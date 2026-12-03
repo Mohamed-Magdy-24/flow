@@ -12,7 +12,7 @@ export interface NotificationRow {
 export class NotificationRepository {
   async insertMany(
     db: Db,
-    items: { userId: string; documentId: string; event: string; payload: Record<string, unknown> }[],
+    items: { userId: string; documentId: string | null; event: string; payload: Record<string, unknown> }[],
   ): Promise<void> {
     for (const n of items) {
       await db.query('INSERT INTO notifications (user_id, document_id, event, payload) VALUES ($1, $2, $3, $4)', [

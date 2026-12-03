@@ -3,6 +3,7 @@ import type { AppConfig } from './config/env.js';
 import { AuthService } from './application/auth-service.js';
 import { AttachmentService } from './application/attachment-service.js';
 import { ChatService } from './application/chat-service.js';
+import { DmService } from './application/dm-service.js';
 import { DashboardService } from './application/dashboard-service.js';
 import { DocumentService } from './application/document-service.js';
 import { SiteService } from './application/site-service.js';
@@ -12,6 +13,7 @@ import { AttachmentRepository } from './infrastructure/repositories/attachment-r
 import { ChatRepository } from './infrastructure/repositories/chat-repository.js';
 import { LocalAttachmentStore } from './infrastructure/storage/local-attachment-store.js';
 import { DocumentRepository } from './infrastructure/repositories/document-repository.js';
+import { DmRepository } from './infrastructure/repositories/dm-repository.js';
 import { NotificationRepository } from './infrastructure/repositories/notification-repository.js';
 import { RefreshTokenRepository } from './infrastructure/repositories/refresh-token-repository.js';
 import { SiteRepository } from './infrastructure/repositories/site-repository.js';
@@ -37,6 +39,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     sites: new SiteService(pool, new SiteRepository(), audit),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, new LocalAttachmentStore(config.attachmentsDir), config.attachmentMaxBytes),
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
+    dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),
     dashboards: new DashboardService(pool),
   };
 }
