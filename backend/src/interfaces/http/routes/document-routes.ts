@@ -72,5 +72,6 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
   action('approve', (p, id, b) => s.documents.approve(p, id, b.version), versionBody);
   action('return', (p, id, b) => s.documents.returnDocument(p, id, b.version, b.comment), returnBody);
   action('relay', (p, id, b) => s.documents.relay(p, id, b.version, b.note), relayBody);
+  action('purchase', (p, id, b) => s.documents.purchase(p, id, b.version, b.note), relayBody);
   action('withdraw', (p, id, b) => s.documents.withdraw(p, id, b.version), versionBody);
 }
