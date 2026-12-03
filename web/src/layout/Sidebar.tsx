@@ -50,12 +50,8 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     { to: '/settings/account', label: t('nav.account'), icon: <UserCog size={ICON} /> },
     ...(can('manageAccess') ? [{ to: '/settings/access', label: t('nav.access'), icon: <ShieldCheck size={ICON} /> }] : []),
     ...(can('manageDocuments') ? [{ to: '/settings/document-types', label: t('nav.docTypes'), icon: <FileCog size={ICON} /> }] : []),
-    ...(can('manageSites')
-      ? [
-          { to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> },
-          { to: '/settings/users', label: t('nav.users'), icon: <Factory size={ICON} /> },
-        ]
-      : []),
+    ...(can('manageSites') ? [{ to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> }] : []),
+    ...(can('manageUserRoles') ? [{ to: '/settings/users', label: t('nav.users'), icon: <Factory size={ICON} /> }] : []),
     ...(can('manageDelegations') ? [{ to: '/settings/delegations', label: t('nav.delegations'), icon: <Factory size={ICON} /> }] : []),
     ...(can('viewAudit') ? [{ to: '/settings/audit', label: t('nav.audit'), icon: <Factory size={ICON} /> }] : []),
   ];

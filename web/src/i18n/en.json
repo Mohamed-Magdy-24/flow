@@ -503,7 +503,10 @@
     "exists": "An account with this email already exists.",
     "weak": "Use at least 8 characters.",
     "confirm": "Confirm password",
-    "mismatch": "Passwords do not match."
+    "mismatch": "Passwords do not match.",
+    "department": "Department",
+    "departmentPlaceholder": "Pick your department",
+    "departmentRequired": "Pick your department"
   },
   "access": {
     "title": "Account access",

@@ -12,7 +12,8 @@ import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 function RoleChecks({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) {
   const { t } = useTranslation();
   const { profile } = useAuth();
-  const ROLE_CODES = profile?.catalog?.roles ?? [];
+  // The CFO and GM roles are never granted through the app, so the picker does not offer them.
+  const ROLE_CODES = (profile?.catalog?.roles ?? []).filter((r) => r !== 'cfo' && r !== 'gm');
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-2)' }}>
       {ROLE_CODES.map((code) => (
@@ -36,9 +37,9 @@ export function UsersPage() {
   const apiError = useApiError();
   const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
-  const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: can('manageSites') });
-  const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites, enabled: can('manageSites') });
-  const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments, enabled: can('manageSites') });
+  const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: can('manageUserRoles') });
+  const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites, enabled: can('manageUserRoles') });
+  const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments, enabled: can('manageUserRoles') });
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<UserWithSites | null>(null);
   const [form, setForm] = useState({ fullName: '', email: '', password: '', departmentId: '' });
@@ -70,7 +71,7 @@ export function UsersPage() {
     onError: (e) => toast('error', apiError(e)),
   });
 
-  if (!can('manageSites')) return <EmptyState title={t('settings.noAccess')} />;
+  if (!can('manageUserRoles')) return <EmptyState title={t('settings.noAccess')} />;
   if (users.isLoading || sites.isLoading || departments.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (users.isError || sites.isError || departments.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
 

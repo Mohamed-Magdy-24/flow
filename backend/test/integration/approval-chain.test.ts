@@ -211,14 +211,16 @@ describe('scope and access control', () => {
     expect((await h.call('GET', '/inbox', { token: tokens.cfo!, site: 'ALL' })).status).toBe(200);
   });
 
-  it('lets only the CFO manage factories and assignments', async () => {
+  it('lets only the CFO manage factories, while the GM shares user admin', async () => {
     const body = { code: 'F3', nameEn: 'Factory 3', nameAr: 'المصنع الثالث' };
     expect((await h.call('POST', '/sites', { token: tokens.gm!, body })).status).toBe(403);
     expect((await h.call('POST', '/sites', { token: tokens.cfo!, body })).status).toBe(201);
     expect((await h.call('POST', '/sites', { token: tokens.cfo!, body })).status).toBe(409);
     const unknown = await h.call('PUT', `/users/${h.ids.employee}/sites`, { token: tokens.cfo!, body: { siteIds: ['00000000-0000-4000-8000-000000000000'] } });
     expect(unknown.status).toBe(422);
-    expect((await h.call('GET', '/users', { token: tokens.gm! })).status).toBe(403);
+    // User accounts are managed by the CFO and the GM alike.
+    expect((await h.call('GET', '/users', { token: tokens.gm! })).status).toBe(200);
+    expect((await h.call('GET', '/users', { token: tokens.employee! })).status).toBe(403);
     expect((await h.call('GET', '/users', { token: tokens.cfo! })).body.items.length).toBeGreaterThan(5);
     expect((await h.call('PUT', `/users/${h.ids.employee}/sites`, { token: tokens.employee!, body: { siteIds: [h.sites.F1] } })).status).toBe(403);
     expect((await h.call('PUT', `/users/${h.ids.employee}/sites`, { token: tokens.cfo!, body: { siteIds: [h.sites.F1] } })).status).toBe(204);
