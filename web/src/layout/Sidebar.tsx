@@ -49,6 +49,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
       ? [
           { to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> },
           { to: '/settings/users', label: t('nav.users'), icon: <Factory size={ICON} /> },
+          { to: '/settings/delegations', label: t('nav.delegations'), icon: <Factory size={ICON} /> },
         ]
       : []),
   ];

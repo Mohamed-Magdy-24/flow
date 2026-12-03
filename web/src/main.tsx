@@ -9,9 +9,9 @@ import { App } from './App';
 import { ToastProvider } from './design-system/components';
 import { AuthProvider } from './shared/auth/AuthContext';
 import { ThemeProvider } from './shared/theme/ThemeProvider';
+import { env } from './config/env';
 
-const STALE_MS = 15_000;
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: STALE_MS, retry: 1, refetchOnWindowFocus: false } } });
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: env.queryStaleMs, retry: 1, refetchOnWindowFocus: false } } });
 applyLanguage(storedLanguage());
 
 createRoot(document.getElementById('root')!).render(

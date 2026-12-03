@@ -1,0 +1,122 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
+import { PageHeader } from '../../layout/PageHeader';
+import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
+import type { Delegation } from '../../shared/api/types';
+import { useAuth } from '../../shared/auth/AuthContext';
+import { useApiError } from '../../shared/hooks/useApiError';
+import { formatDateTime } from '../../shared/format';
+
+export function DelegationsPage() {
+  const { t, i18n } = useTranslation();
+  const { profile, hasRole } = useAuth();
+  const toast = useToast();
+  const apiError = useApiError();
+  const queryClient = useQueryClient();
+  const canManageOthers = hasRole('accounts_admin') || hasRole('cfo') || hasRole('system_admin');
+  const delegations = useQuery({ queryKey: ['delegations'], queryFn: queries.delegations });
+  const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: queries.dmContacts });
+  const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: canManageOthers });
+  const [creating, setCreating] = useState(false);
+  const [form, setForm] = useState({ delegatorId: '', delegateId: '', startsAt: '', endsAt: '' });
+
+  const create = useMutation({
+    mutationFn: () =>
+      api('/delegations', {
+        method: 'POST',
+        body: {
+          delegateId: form.delegateId,
+          startsAt: new Date(form.startsAt).toISOString(),
+          endsAt: new Date(form.endsAt).toISOString(),
+          ...(form.delegatorId ? { delegatorId: form.delegatorId } : {}),
+        },
+      }),
+    onSuccess: async () => { setCreating(false); setForm({ delegatorId: '', delegateId: '', startsAt: '', endsAt: '' }); toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['delegations'] }); },
+    onError: (e) => toast('error', apiError(e)),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api(`/delegations/${id}`, { method: 'DELETE' }),
+    onSuccess: async () => { toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['delegations'] }); },
+    onError: (e) => toast('error', apiError(e)),
+  });
+
+  if (delegations.isLoading || contacts.isLoading) return <SkeletonRows label={t('common.loading')} />;
+  if (delegations.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+
+  const now = Date.now();
+  const columns: Column<Delegation>[] = [
+    { key: 'delegator', header: t('delegation.delegator'), render: (d) => d.delegatorName },
+    { key: 'delegate', header: t('delegation.delegate'), render: (d) => d.delegateName },
+    {
+      key: 'window',
+      header: t('delegation.window'),
+      render: (d) => `${formatDateTime(d.startsAt, i18n.language)} → ${formatDateTime(d.endsAt, i18n.language)}`,
+    },
+    {
+      key: 'state',
+      header: t('common.status'),
+      render: (d) => {
+        const active = Date.parse(d.startsAt) <= now && now < Date.parse(d.endsAt);
+        return <Badge tone={active ? 'success' : 'neutral'}>{active ? t('common.active') : t('delegation.inactive')}</Badge>;
+      },
+    },
+    {
+      key: 'act',
+      header: '',
+      render: (d) =>
+        d.delegatorId === profile?.id || canManageOthers ? (
+          <Button size="sm" variant="danger" onClick={() => remove.mutate(d.id)}>{t('common.delete')}</Button>
+        ) : null,
+    },
+  ];
+
+  const valid = form.delegateId && form.startsAt && form.endsAt && Date.parse(form.endsAt) > Date.parse(form.startsAt);
+
+  return (
+    <>
+      <PageHeader
+        title={t('delegation.title')}
+        subtitle={t('delegation.subtitle')}
+        actions={<Button onClick={() => setCreating(true)}>{t('delegation.new')}</Button>}
+      />
+      <Card>
+        <Table columns={columns} rows={delegations.data!.items} rowKey={(d) => d.id} />
+      </Card>
+
+      {creating && (
+        <Dialog
+          title={t('delegation.new')}
+          onClose={() => setCreating(false)}
+          actions={
+            <>
+              <Button variant="ghost" onClick={() => setCreating(false)}>{t('common.cancel')}</Button>
+              <Button disabled={!valid} loading={create.isPending} onClick={() => create.mutate()}>{t('delegation.create')}</Button>
+            </>
+          }
+        >
+          <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+            {canManageOthers && (
+              <Select label={t('delegation.delegator')} value={form.delegatorId} onChange={(e) => setForm({ ...form, delegatorId: e.target.value })}>
+                <option value="">{t('delegation.myself', { name: profile?.fullName ?? '' })}</option>
+                {(users.data?.items ?? []).filter((u) => u.id !== profile?.id).map((u) => (
+                  <option key={u.id} value={u.id}>{u.fullName}</option>
+                ))}
+              </Select>
+            )}
+            <Select label={t('delegation.delegate')} value={form.delegateId} onChange={(e) => setForm({ ...form, delegateId: e.target.value })} required>
+              <option value="">{t('delegation.chooseDelegate')}</option>
+              {(contacts.data?.items ?? []).filter((c) => c.id !== (form.delegatorId || profile?.id)).map((c) => (
+                <option key={c.id} value={c.id}>{c.full_name}</option>
+              ))}
+            </Select>
+            <Input label={t('delegation.startsAt')} type="datetime-local" value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} required />
+            <Input label={t('delegation.endsAt')} type="datetime-local" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} required />
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}

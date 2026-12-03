@@ -89,6 +89,7 @@ const LIST_SELECT = `SELECT d.id, d.number, t.code AS type_code, d.summary, d.am
 
 export interface ListItem {
   id: string;
+  onBehalf?: boolean;
   number: string | null;
   typeCode: string;
   summary: string;
@@ -108,6 +109,7 @@ export interface ListItem {
 
 const mapItem = (r: Record<string, any>): ListItem => ({
   id: r.id,
+  onBehalf: r.on_behalf ?? false,
   number: r.number,
   typeCode: r.type_code,
   summary: r.summary,
@@ -266,12 +268,12 @@ export class DocumentRepository {
 
   async closeStepInstance(
     db: Db,
-    p: { documentId: string; stepNo: number; revision: number; assigneeId: string; decision: 'approved' | 'returned'; comment?: string | undefined },
+    p: { documentId: string; stepNo: number; revision: number; assigneeId: string; decision: 'approved' | 'returned'; comment?: string | undefined; onBehalfOf?: string | null | undefined },
   ): Promise<void> {
     await db.query(
-      `UPDATE step_instances SET assignee_id = $4, decision = $5, comment = $6, received_at = COALESCE(received_at, now()), decided_at = now()
+      `UPDATE step_instances SET assignee_id = $4, decision = $5, comment = $6, on_behalf_of = $7, received_at = COALESCE(received_at, now()), decided_at = now()
        WHERE document_id = $1 AND step_no = $2 AND revision = $3 AND decided_at IS NULL`,
-      [p.documentId, p.stepNo, p.revision, p.assigneeId, p.decision, p.comment ?? null],
+      [p.documentId, p.stepNo, p.revision, p.assigneeId, p.decision, p.comment ?? null, p.onBehalfOf ?? null],
     );
   }
 
@@ -342,9 +344,17 @@ export class DocumentRepository {
   async inbox(db: Db, p: Principal, activeSiteId: string | undefined, limit: number, offset: number): Promise<{ items: ListItem[]; total: number }> {
     const allSites = p.roles.some((r) => (ALL_SITE_ROLES as readonly RoleCode[]).includes(r));
     const isAdmin = p.roles.includes(ROLE.ACCOUNTS_ADMIN);
-    const params: unknown[] = [p.id, p.roles, p.siteIds, allSites, isAdmin, activeSiteId ?? null, limit, offset];
+    const params: unknown[] = [p.id, p.roles, p.siteIds, allSites, isAdmin, activeSiteId ?? null, limit, offset, ALL_SITE_ROLES];
     const r = await db.query(
-      `${LIST_SELECT}
+      `${LIST_SELECT.replace(
+        'SELECT d.id,',
+        `SELECT EXISTS (
+          SELECT 1 FROM delegations del2
+          WHERE del2.delegate_id = $1 AND del2.starts_at <= now() AND del2.ends_at > now()
+            AND (del2.doc_type_ids IS NULL OR d.doc_type_id = ANY(del2.doc_type_ids))
+            AND ws.role_code IN (SELECT ro4.code FROM user_roles ur4 JOIN roles ro4 ON ro4.id = ur4.role_id WHERE ur4.user_id = del2.delegator_id)
+        ) AS on_behalf, d.id,`,
+      )}
        LEFT JOIN departments dep ON dep.id = d.department_id
        WHERE d.creator_id <> $1
          AND ($6::uuid IS NULL OR d.site_id = $6)
@@ -356,6 +366,18 @@ export class DocumentRepository {
                SELECT 1 FROM step_instances si
                WHERE si.document_id = d.id AND si.revision = d.revision AND si.decision = 'approved' AND si.assignee_id = $1))
            OR (d.status = 'RETURNED_TO_ADMIN' AND $5::boolean AND ($4::boolean OR d.site_id = ANY($3::uuid[])))
+           OR (d.status = 'IN_REVIEW' AND EXISTS (
+             SELECT 1 FROM delegations del
+             WHERE del.delegate_id = $1 AND del.starts_at <= now() AND del.ends_at > now()
+               AND (del.doc_type_ids IS NULL OR d.doc_type_id = ANY(del.doc_type_ids))
+               AND ws.role_code IN (SELECT ro.code FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = del.delegator_id)
+               AND (CASE WHEN ws.resolver = 'creator_department_manager' THEN dep.manager_user_id = del.delegator_id
+                         ELSE (d.site_id IN (SELECT us2.site_id FROM user_sites us2 WHERE us2.user_id = del.delegator_id)
+                               OR EXISTS (SELECT 1 FROM user_roles ur3 JOIN roles ro3 ON ro3.id = ur3.role_id
+                                          WHERE ur3.user_id = del.delegator_id AND ro3.code = ANY($9::text[]))) END)
+               AND NOT EXISTS (
+                 SELECT 1 FROM step_instances si2
+                 WHERE si2.document_id = d.id AND si2.revision = d.revision AND si2.decision = 'approved' AND si2.assignee_id = $1)))
          )
        ORDER BY d.updated_at ASC, d.id LIMIT $7 OFFSET $8`,
       params,
@@ -368,8 +390,9 @@ export class DocumentRepository {
     handover: Record<string, unknown>[];
   }> {
     const steps = await db.query(
-      `SELECT si.step_no, si.revision, si.decision, si.comment, si.assigned_at, si.received_at, si.decided_at, u.full_name AS assignee_name
-       FROM step_instances si LEFT JOIN users u ON u.id = si.assignee_id
+      `SELECT si.step_no, si.revision, si.decision, si.comment, si.assigned_at, si.received_at, si.decided_at, u.full_name AS assignee_name,
+              ou.full_name AS on_behalf_name
+       FROM step_instances si LEFT JOIN users u ON u.id = si.assignee_id LEFT JOIN users ou ON ou.id = si.on_behalf_of
        WHERE si.document_id = $1 ORDER BY si.revision, si.step_no`,
       [documentId],
     );

@@ -9,6 +9,7 @@ import { queries } from '../../shared/api/queries';
 import type { DocumentDetail } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { formatAmount, formatDateTime } from '../../shared/format';
+import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
 import { AttachmentsPanel } from './AttachmentsPanel';
 import { ChatPanel } from './ChatPanel';
@@ -78,6 +79,7 @@ export function DocumentDetailPage() {
         <StatusBadge status={doc.status} />
         {doc.stepRole && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.inStage', { step: doc.currentStep, role: t(`roles.${doc.stepRole}`) })}</span>}
         {doc.status === 'RETURNED_TO_ADMIN' && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.waitingRelay')}</span>}
+        {doc.onBehalfOfName && <Badge tone="warning">{t('detail.actingOnBehalf', { name: doc.onBehalfOfName })}</Badge>}
       </div>
       {doc.returnedComment && (doc.status === 'RETURNED' || doc.status === 'RETURNED_TO_ADMIN') && (
         <Card role="note" style={{ borderColor: 'var(--color-warning)' }}>
@@ -176,7 +178,7 @@ function Timeline({ doc, lang }: { doc: DocumentDetail; lang: string }) {
   const columns: Column<(typeof rows)[number]>[] = [
     { key: 'stage', header: t('detail.columns.stage'), render: (r) => `${r.step_no} · ${t(`roles.${roleOf(r.step_no) ?? 'standard_user'}`)}` },
     { key: 'decision', header: t('detail.columns.decision'), render: (r) => t(`detail.decision.${r.decision}`) },
-    { key: 'by', header: t('detail.columns.by'), render: (r) => r.assignee_name ?? '' },
+    { key: 'by', header: t('detail.columns.by'), render: (r) => (r.on_behalf_name ? `${r.assignee_name ?? ''} (${t('detail.onBehalfOf', { name: r.on_behalf_name })})` : r.assignee_name ?? '') },
     { key: 'when', header: t('detail.columns.when'), render: (r) => (r.decided_at ? formatDateTime(r.decided_at, lang) : '') },
     { key: 'comment', header: t('detail.columns.comment'), render: (r) => r.comment ?? '' },
   ];
