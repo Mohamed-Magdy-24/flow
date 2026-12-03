@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { hasAnyRole, type Principal } from '../domain/authorization.js';
 import { ACTION_ROLES } from '../domain/permissions.js';
-import { ALL_ROLES } from '../domain/roles.js';
+import { ALL_ROLES, ROLE } from '../domain/roles.js';
 import { hashPassword } from '../infrastructure/security/password.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
@@ -38,17 +38,28 @@ export class AccountService {
     private readonly audit: AuditRepository,
   ) {}
 
-  /** A new registration has no roles, no factories and no document grants: it can sign in and edit its profile, nothing else. */
-  async register(input: { fullName: string; email: string; password: string }): Promise<{ id: string; publicId: string }> {
+  /** A new registration has no roles, no factories and no document grants: it can sign in and edit its profile, nothing else.
+      It carries the department chosen at signup, so the first approval step (the department manager) can find its documents. */
+  async register(input: { fullName: string; email: string; password: string; departmentId: string }): Promise<{ id: string; publicId: string }> {
     const email = input.email.trim().toLowerCase();
     const hash = await hashPassword(input.password);
     return withTransaction(this.pool, async (tx) => {
       const dup = await tx.query('SELECT 1 FROM users WHERE lower(email) = $1', [email]);
       if (dup.rows.length) throw conflict('An account with this email already exists');
-      const r = await tx.query('INSERT INTO users (email, full_name, password_hash) VALUES ($1,$2,$3) RETURNING id, public_id', [email, input.fullName.trim(), hash]);
-      await this.audit.append(tx, { actorId: r.rows[0].id, entity: 'user', entityId: r.rows[0].id, action: 'register', before: null, after: { email } });
+      const dep = await tx.query('SELECT 1 FROM departments d JOIN sites s ON s.id = d.site_id WHERE d.id = $1 AND s.active', [input.departmentId]);
+      if (!dep.rows.length) throw invalid('Unknown department', { departmentId: 'unknown' });
+      const r = await tx.query('INSERT INTO users (email, full_name, password_hash, department_id) VALUES ($1,$2,$3,$4) RETURNING id, public_id', [email, input.fullName.trim(), hash, input.departmentId]);
+      await this.audit.append(tx, { actorId: r.rows[0].id, entity: 'user', entityId: r.rows[0].id, action: 'register', before: null, after: { email, departmentId: input.departmentId } });
       return { id: r.rows[0].id, publicId: r.rows[0].public_id };
     });
+  }
+
+  /** The departments a registration form can offer: every department of an active factory. */
+  async registrationOptions(): Promise<{ id: string; siteCode: string; nameEn: string; nameAr: string }[]> {
+    const r = await this.pool.query(
+      `SELECT d.id, s.code AS site_code, d.name_en, d.name_ar FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.active ORDER BY s.code, d.name_en`,
+    );
+    return r.rows.map((x) => ({ id: x.id, siteCode: x.site_code, nameEn: x.name_en, nameAr: x.name_ar }));
   }
 
   async updateProfile(p: Principal, input: { fullName?: string | undefined; locale?: 'en' | 'ar' | undefined; jobTitle?: string | null | undefined; phone?: string | null | undefined }): Promise<void> {
@@ -131,6 +142,7 @@ export class AccountService {
     this.requireAccess(p);
     if (input.roleCodes && !hasAnyRole(p, ACTION_ROLES.manageDocuments)) throw forbidden('Only the CFO or GM can change approval roles');
     if (input.roleCodes && !input.roleCodes.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
+    if (input.roleCodes?.some((r) => r === ROLE.CFO || r === ROLE.GM)) throw invalid('The CFO and GM roles cannot be granted', { roleCodes: 'forbidden' });
     await withTransaction(this.pool, async (tx) => {
       const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
       if (!u.rows.length) throw notFound('User not found');
