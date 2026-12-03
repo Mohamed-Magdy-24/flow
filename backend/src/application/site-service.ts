@@ -3,7 +3,7 @@ import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { ROLE } from '../domain/roles.js';
 import { hasAnyRole, type Principal } from '../domain/authorization.js';
-import { ACTION_ROLES } from '../domain/permissions.js';
+import { can } from '../domain/capabilities.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import { ALL_ROLES, ALL_SITE_ROLES } from '../domain/roles.js';
@@ -111,11 +111,11 @@ export class SiteService {
   }
 
   private requireCfo(p: Principal): void {
-    if (!hasAnyRole(p, ACTION_ROLES.manageSites)) throw forbidden('Only the CFO can manage factories');
+    if (!can(p, 'admin.factories')) throw forbidden('Only the CFO can manage factories');
   }
 
   private requireUserAdmin(p: Principal): void {
-    if (!hasAnyRole(p, ACTION_ROLES.manageUserRoles)) throw forbidden('Only the CFO or GM can manage user accounts');
+    if (!can(p, 'admin.userRoles')) throw forbidden('Only the CFO or GM can manage user accounts');
   }
 }
 
