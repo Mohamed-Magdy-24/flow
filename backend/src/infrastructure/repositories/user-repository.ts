@@ -14,7 +14,12 @@ export interface UserProfile {
   id: string;
   email: string;
   fullName: string;
+  publicId: string;
+  hasAvatar: boolean;
+  jobTitle: string | null;
+  phone: string | null;
   locale: 'en' | 'ar';
+  typeCodes: string[];
   roles: RoleCode[];
   sites: { id: string; code: string; nameEn: string; nameAr: string; isDefault: boolean }[];
 }
@@ -78,7 +83,7 @@ export class UserRepository {
   }
 
   async loadProfile(db: Db, userId: string): Promise<UserProfile | null> {
-    const u = await db.query('SELECT id, email, full_name, locale FROM users WHERE id = $1', [userId]);
+    const u = await db.query('SELECT id, email, full_name, locale, public_id, job_title, phone, avatar IS NOT NULL AS has_avatar FROM users WHERE id = $1', [userId]);
     const row = u.rows[0];
     if (!row) return null;
     const roles = await db.query(
@@ -92,11 +97,17 @@ export class UserRepository {
        WHERE s.active ORDER BY s.code`,
       [userId],
     );
+    const grants = await db.query('SELECT t.code FROM user_type_grants g JOIN document_types t ON t.id = g.doc_type_id WHERE g.user_id = $1 ORDER BY t.code', [userId]);
     return {
       id: row.id,
       email: row.email,
       fullName: row.full_name,
+      publicId: row.public_id,
+      hasAvatar: row.has_avatar,
+      jobTitle: row.job_title,
+      phone: row.phone,
       locale: row.locale,
+      typeCodes: grants.rows.map((g) => g.code),
       roles: roles.rows.map((x) => x.code),
       sites: sites.rows.map((s) => ({ id: s.id, code: s.code, nameEn: s.name_en, nameAr: s.name_ar, isDefault: s.is_default })),
     };

@@ -12,7 +12,9 @@ import { ALL_ROLES } from '../../../domain/roles.js';
 import { FULL_9 } from '../../../domain/workflow.js';
 
 const loginBody = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(256) });
-const patchMeBody = z.object({ locale: z.enum(['en', 'ar']) });
+const registerBody = z
+  .object({ fullName: z.string().trim().min(2).max(120), email: z.string().email().max(254), password: z.string().min(8).max(128) })
+  .strict();
 
 export function authRoutes(app: FastifyInstance, s: Services): void {
   const guard = authenticate(s);
@@ -28,6 +30,12 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   app.post('/auth/login', loginLimit, async (req, reply) => {
     const body = parse(loginBody, req.body);
     return sendSession(reply, await s.auth.login(body.email, body.password, req.ip));
+  });
+
+  app.post('/auth/register', loginLimit, async (req, reply) => {
+    const body = parse(registerBody, req.body);
+    await s.accounts.register(body);
+    return reply.status(201).send(sendSession(reply, await s.auth.login(body.email, body.password, req.ip)));
   });
 
   app.post('/auth/refresh', loginLimit, async (req, reply) => {
@@ -54,10 +62,5 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
       actions: ACTION_ROLES,
       catalog: { roles: ALL_ROLES, stageRoles: FULL_9.steps.map((s) => s.roleCode) },
     };
-  });
-
-  app.patch('/me', { preHandler: guard }, async (req, reply) => {
-    await s.users.updateLocale(s.pool, requirePrincipal(req).id, parse(patchMeBody, req.body).locale);
-    return reply.status(204).send();
   });
 }
