@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { canActOnStep, canCreateType, canRelay, canView, viewScopes, type Principal } from '../../src/domain/authorization.js';
+import type { RoleCode } from '../../src/domain/roles.js';
+
+const principal = (over: Partial<Principal> & { roles: RoleCode[] }): Principal => ({
+  id: 'p',
+  siteIds: ['s1'],
+  departmentId: null,
+  managedDepartmentIds: [],
+  ...over,
+});
+const ctx = { creatorId: 'c', siteId: 's1', departmentManagerId: 'dm', priorApproverIds: [] as string[] };
+
+describe('step authority', () => {
+  const fixed = { roleCode: 'accountant' as const, resolver: 'fixed_role' };
+
+  it('requires the step role and site access', () => {
+    expect(canActOnStep(principal({ roles: ['accountant'] }), fixed, ctx)).toBe(true);
+    expect(canActOnStep(principal({ roles: ['accountant'], siteIds: ['s2'] }), fixed, ctx)).toBe(false);
+    expect(canActOnStep(principal({ roles: ['finance_manager'] }), fixed, ctx)).toBe(false);
+  });
+
+  it('CFO and GM have access to every factory', () => {
+    const cfo = { roleCode: 'cfo' as const, resolver: 'fixed_role' };
+    expect(canActOnStep(principal({ roles: ['cfo'], siteIds: [] }), cfo, ctx)).toBe(true);
+  });
+
+  it('stage 1 belongs to the creator department manager only', () => {
+    const step = { roleCode: 'dept_manager' as const, resolver: 'creator_department_manager' };
+    expect(canActOnStep(principal({ id: 'dm', roles: ['dept_manager'] }), step, ctx)).toBe(true);
+    expect(canActOnStep(principal({ id: 'other', roles: ['dept_manager'] }), step, ctx)).toBe(false);
+  });
+
+  it('enforces segregation of duties', () => {
+    expect(canActOnStep(principal({ id: 'c', roles: ['accountant'] }), fixed, ctx)).toBe(false);
+    expect(canActOnStep(principal({ id: 'a', roles: ['accountant'] }), fixed, { ...ctx, priorApproverIds: ['a'] })).toBe(false);
+  });
+});
+
+describe('visibility and creation', () => {
+  it('standard users see only their own documents', () => {
+    const p = principal({ id: 'me', roles: ['standard_user'] });
+    expect(viewScopes(p)).toEqual([{ kind: 'own' }]);
+    expect(canView(p, { creatorId: 'other', siteId: 's1', departmentId: null, status: 'IN_REVIEW' })).toBe(false);
+  });
+
+  it('department managers see their departments and factory managers their factory', () => {
+    const dm = principal({ roles: ['dept_manager'], managedDepartmentIds: ['d1'] });
+    expect(canView(dm, { creatorId: 'x', siteId: 's1', departmentId: 'd1', status: 'IN_REVIEW' })).toBe(true);
+    expect(canView(dm, { creatorId: 'x', siteId: 's1', departmentId: 'd2', status: 'IN_REVIEW' })).toBe(false);
+    const fm = principal({ roles: ['factory_manager'] });
+    expect(canView(fm, { creatorId: 'x', siteId: 's1', departmentId: null, status: 'IN_REVIEW' })).toBe(true);
+    expect(canView(fm, { creatorId: 'x', siteId: 's2', departmentId: null, status: 'IN_REVIEW' })).toBe(false);
+  });
+
+  it('nobody but the creator sees a draft', () => {
+    const cfo = principal({ roles: ['cfo'], siteIds: [] });
+    expect(canView(cfo, { creatorId: 'x', siteId: 's1', departmentId: null, status: 'DRAFT' })).toBe(false);
+  });
+
+  it('system admin sees no documents by default', () => {
+    expect(viewScopes(principal({ roles: ['system_admin'] }))).toEqual([{ kind: 'own' }]);
+  });
+
+  it('creation follows the type creator roles', () => {
+    expect(canCreateType(principal({ roles: ['standard_user'] }), ['standard_user'])).toBe(true);
+    expect(canCreateType(principal({ roles: ['cfo'] }), ['standard_user'])).toBe(false);
+  });
+
+  it('only Accounts Admin with factory access can relay', () => {
+    expect(canRelay(principal({ roles: ['accounts_admin'] }), 's1')).toBe(true);
+    expect(canRelay(principal({ roles: ['accounts_admin'] }), 's2')).toBe(false);
+    expect(canRelay(principal({ roles: ['accountant'] }), 's1')).toBe(false);
+  });
+});

@@ -1,0 +1,32 @@
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import { forbidden, unauthorized } from '../../shared/errors.js';
+import { hasSiteAccess } from '../../domain/authorization.js';
+import type { Services } from './context.js';
+
+export function authenticate(services: Services) {
+  return async (req: FastifyRequest, _reply: FastifyReply): Promise<void> => {
+    const header = req.headers.authorization;
+    if (!header?.startsWith('Bearer ')) throw unauthorized();
+    let userId: string;
+    try {
+      userId = (await services.tokens.verifyAccess(header.slice(7))).userId;
+    } catch {
+      throw unauthorized('Invalid or expired token');
+    }
+    const principal = await services.users.loadPrincipal(services.pool, userId);
+    if (!principal) throw unauthorized('Account unavailable');
+    req.principal = principal;
+  };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Reads X-Active-Site (spec 10): a site id the caller may access, or ALL, or absent. */
+export function activeSite(req: FastifyRequest): string | undefined {
+  const raw = req.headers['x-active-site'];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (!value || value === 'ALL') return undefined;
+  if (!UUID.test(value)) throw forbidden('Invalid active factory');
+  if (!req.principal || !hasSiteAccess(req.principal, value)) throw forbidden('No access to this factory');
+  return value;
+}

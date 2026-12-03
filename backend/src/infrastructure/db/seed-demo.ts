@@ -1,0 +1,69 @@
+import type pg from 'pg';
+import { hashPassword } from '../security/password.js';
+import { withTransaction } from './pool.js';
+
+export interface DemoUser {
+  key: string;
+  fullName: string;
+  roles: string[];
+  site: 'F1' | 'F2' | 'BOTH';
+  department?: 'D1' | 'D2';
+  managesDepartment?: 'D1' | 'D2';
+}
+
+export const DEMO_USERS: DemoUser[] = [
+  { key: 'employee', fullName: 'Hana Employee', roles: ['standard_user'], site: 'F1', department: 'D1' },
+  { key: 'employee2', fullName: 'Omar Employee', roles: ['standard_user'], site: 'F2', department: 'D2' },
+  { key: 'deptmanager', fullName: 'Dina Department Manager', roles: ['standard_user', 'dept_manager'], site: 'F1', department: 'D1', managesDepartment: 'D1' },
+  { key: 'factorymanager', fullName: 'Fadi Factory Manager', roles: ['standard_user', 'factory_manager'], site: 'F1' },
+  { key: 'factorymanager2', fullName: 'Farah Factory Manager', roles: ['standard_user', 'factory_manager'], site: 'F2' },
+  { key: 'accountsadmin', fullName: 'Adel Accounts Admin', roles: ['standard_user', 'accounts_admin'], site: 'BOTH' },
+  { key: 'accountant', fullName: 'Amal Accountant', roles: ['standard_user', 'accountant'], site: 'BOTH' },
+  { key: 'supervisor', fullName: 'Sami Supervisor', roles: ['standard_user', 'accounts_supervisor'], site: 'BOTH' },
+  { key: 'finance', fullName: 'Fares Finance Manager', roles: ['standard_user', 'finance_manager'], site: 'BOTH' },
+  { key: 'treasury', fullName: 'Tarek Treasury Manager', roles: ['standard_user', 'treasury_manager'], site: 'BOTH' },
+  { key: 'cfo', fullName: 'Chadi CFO', roles: ['standard_user', 'cfo'], site: 'BOTH' },
+  { key: 'gm', fullName: 'Gamal General Manager', roles: ['standard_user', 'gm'], site: 'BOTH' },
+];
+
+/** Demo and test accounts covering the whole approval chain. Never used in production seeding. */
+export async function seedDemo(pool: pg.Pool, password: string, emailDomain: string): Promise<Record<string, string>> {
+  const hashed = await hashPassword(password);
+  const ids: Record<string, string> = {};
+  await withTransaction(pool, async (tx) => {
+    await tx.query(
+      `INSERT INTO sites (code, name_en, name_ar) VALUES ('F1', 'Factory 1', 'المصنع الأول'), ('F2', 'Factory 2', 'المصنع الثاني')
+       ON CONFLICT (code) DO NOTHING`,
+    );
+    const dep: Record<string, string> = {};
+    for (const [key, site, en, ar] of [
+      ['D1', 'F1', 'Production', 'الإنتاج'],
+      ['D2', 'F2', 'Maintenance', 'الصيانة'],
+    ] as const) {
+      const found = await tx.query('SELECT d.id FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.code = $1 AND d.name_en = $2', [site, en]);
+      dep[key] =
+        found.rows[0]?.id ??
+        (await tx.query('INSERT INTO departments (site_id, name_en, name_ar) VALUES ((SELECT id FROM sites WHERE code = $1), $2, $3) RETURNING id', [site, en, ar])).rows[0].id;
+    }
+    for (const u of DEMO_USERS) {
+      const email = `${u.key}@${emailDomain}`;
+      const r = await tx.query(
+        `INSERT INTO users (email, full_name, password_hash, department_id) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (email) DO UPDATE SET full_name = $2 RETURNING id`,
+        [email, u.fullName, hashed, u.department ? dep[u.department] : null],
+      );
+      const id = r.rows[0].id as string;
+      ids[u.key] = id;
+      await tx.query('DELETE FROM user_roles WHERE user_id = $1', [id]);
+      await tx.query('INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = ANY($2::text[])', [id, u.roles]);
+      await tx.query('DELETE FROM user_sites WHERE user_id = $1', [id]);
+      await tx.query(
+        `INSERT INTO user_sites (user_id, site_id, is_default)
+         SELECT $1, s.id, row_number() OVER (ORDER BY s.code) = 1 FROM sites s WHERE ($2 = 'BOTH' AND s.code IN ('F1', 'F2')) OR s.code = $2`,
+        [id, u.site],
+      );
+      if (u.managesDepartment) await tx.query('UPDATE departments SET manager_user_id = $1 WHERE id = $2', [id, dep[u.managesDepartment]]);
+    }
+  });
+  return ids;
+}
