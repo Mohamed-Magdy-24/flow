@@ -58,3 +58,8 @@
 .btn--full {
   width: 100%;
 }
+@media (max-width: 900px) {
+  .btn--sm {
+    height: var(--touch-target);
+  }
+}
