@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { forbidden } from '../shared/errors.js';
 import { hasAnyRole, hasRole, type Principal } from '../domain/authorization.js';
 import { ALL_SITE_ROLES, ROLE } from '../domain/roles.js';
-import { ACTION_ROLES } from '../domain/permissions.js';
+import { can } from '../domain/capabilities.js';
 import { LruCache } from '../shared/lru-cache.js';
 
 export interface DashboardFilters {
@@ -20,7 +20,6 @@ export interface DashboardSummary {
   avgDecisionHours: number | null;
 }
 
-const ALLOWED = ACTION_ROLES.dashboards;
 const CACHE_TTL_MS = 5 * 60_000;
 /** Upper bound on cached scopes so filter combinations cannot grow memory without limit. */
 export const DASHBOARD_CACHE_MAX = 200;
@@ -32,7 +31,7 @@ export class DashboardService {
   constructor(private readonly pool: pg.Pool) {}
 
   async summary(p: Principal, f: DashboardFilters): Promise<DashboardSummary> {
-    if (!hasAnyRole(p, ALLOWED)) throw forbidden('No access to dashboards');
+    if (!can(p, 'reports.dashboards')) throw forbidden('No access to dashboards');
     // Scope: CFO/GM see all factories; factory managers their factories; department managers their departments.
     const siteIds = hasAnyRole(p, ALL_SITE_ROLES) ? null : p.siteIds;
     const deptIds = hasRole(p, ROLE.DEPT_MANAGER) && !hasAnyRole(p, [ROLE.FACTORY_MANAGER, ...ALL_SITE_ROLES]) ? p.managedDepartmentIds : null;
