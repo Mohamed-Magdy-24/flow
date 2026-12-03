@@ -1,27 +1,15 @@
-import { can } from '../domain/capabilities.js';
+import { can, defaultRolesOf } from '../domain/capabilities.js';
 import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
-import { hasAnyRole, type Principal } from '../domain/authorization.js';
-import { ROLE } from '../domain/roles.js';
+import { type Principal } from '../domain/authorization.js';
 import type { DmRepository, DmContactRow, DmConversationRow, DmMessageRow } from '../infrastructure/repositories/dm-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
 import { canOpenDocument } from './document-visibility.js';
 
-/** Admins and managers may open a direct conversation with anyone in their scope. */
-const MANAGER_ROLES = [
-  ROLE.SYSTEM_ADMIN,
-  ROLE.CFO,
-  ROLE.GM,
-  ROLE.ACCOUNTS_ADMIN,
-  ROLE.FINANCE_MANAGER,
-  ROLE.DEPT_MANAGER,
-  ROLE.FACTORY_MANAGER,
-  ROLE.PURCHASING_MANAGER,
-] as const;
-
-const CROSS_SITE_ROLES = [ROLE.SYSTEM_ADMIN, ROLE.CFO, ROLE.GM] as const;
+/** Roles a target holds that make them messageable by anyone: the default holders of communication.dmAnyone. */
+const targetIsManager = (roles: readonly string[]): boolean => roles.some((r) => (defaultRolesOf('communication.dmAnyone') as readonly string[]).includes(r));
 
 export class DmService {
   constructor(
@@ -34,10 +22,10 @@ export class DmService {
 
   /** People this user may start a conversation with, mirroring the open() rules. */
   async contacts(p: Principal): Promise<DmContactRow[]> {
-    const cross = hasAnyRole(p, [...CROSS_SITE_ROLES]);
+    const cross = can(p, 'communication.dmCrossSite');
     const rows = await this.dms.listContacts(this.pool, p.id, cross);
-    if (cross || hasAnyRole(p, [...MANAGER_ROLES])) return rows;
-    return rows.filter((r) => r.roles.some((role) => (MANAGER_ROLES as readonly string[]).includes(role)));
+    if (cross || can(p, 'communication.dmAnyone')) return rows;
+    return rows.filter((r) => targetIsManager(r.roles));
   }
 
   async list(p: Principal): Promise<{ items: DmConversationRow[]; unreadTotal: number }> {
@@ -55,15 +43,15 @@ export class DmService {
     const existing = await this.dms.findDirect(this.pool, p.id, targetUserId);
     if (existing) return { id: existing, reused: true };
 
-    // Role-based initiation rules: managers/admins message anyone in scope; other
-    // users may start a conversation with someone who shares a site (their managers
-    // and admins are in scope by definition). Cross-site DMs need an all-site role.
-    if (!hasAnyRole(p, [...CROSS_SITE_ROLES])) {
+    // Capability-based initiation rules: communication.dmAnyone messages anyone in scope;
+    // other users may start a conversation with someone who shares a factory (their managers
+    // and admins are in scope by definition). Cross-factory DMs need communication.dmCrossSite.
+    if (!can(p, 'communication.dmCrossSite')) {
       const shared = await this.dms.sharedSites(this.pool, p.id, targetUserId);
       if (shared.length === 0) throw forbidden('No shared factory with this user');
-      if (!hasAnyRole(p, [...MANAGER_ROLES])) {
-        const targetIsManager = target.roles.some((r) => (MANAGER_ROLES as readonly string[]).includes(r));
-        if (!targetIsManager) throw forbidden('You can start a conversation only with a manager or admin');
+      if (!can(p, 'communication.dmAnyone')) {
+        const tp = await this.users.loadPrincipal(this.pool, targetUserId);
+        if (!tp || !can(tp, 'communication.dmAnyone')) throw forbidden('You can start a conversation only with a manager or admin');
       }
     }
 
