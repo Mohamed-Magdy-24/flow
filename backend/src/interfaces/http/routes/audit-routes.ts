@@ -1,0 +1,29 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import type { Services } from '../context.js';
+import { requirePrincipal } from '../context.js';
+import { authenticate } from '../auth-hooks.js';
+import { pageParams, parse } from '../validation.js';
+import { hasAnyRole } from '../../../domain/authorization.js';
+import { ROLE } from '../../../domain/roles.js';
+import { forbidden } from '../../../shared/errors.js';
+
+const listQuery = z
+  .object({
+    user: z.string().max(100).optional(),
+    document: z.string().max(40).optional(),
+  })
+  .strict();
+
+export function auditRoutes(app: FastifyInstance, s: Services): void {
+  const guard = { preHandler: authenticate(s) };
+
+  app.get('/audit-log', guard, async (req) => {
+    const p = requirePrincipal(req);
+    if (!hasAnyRole(p, [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN])) throw forbidden('Audit log requires CFO or GM');
+    const q = parse(listQuery, req.query);
+    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    const res = await s.audit.list(s.pool, { user: q.user, document: q.document }, page);
+    return { items: res.items, total: res.total, page: page.page, pageSize: page.pageSize };
+  });
+}
