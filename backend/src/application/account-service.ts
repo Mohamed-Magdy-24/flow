@@ -1,7 +1,7 @@
 import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { hasAnyRole, type Principal } from '../domain/authorization.js';
-import { ACTION_ROLES } from '../domain/permissions.js';
+import { can } from '../domain/capabilities.js';
 import { ALL_ROLES, ROLE } from '../domain/roles.js';
 import { hashPassword } from '../infrastructure/security/password.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -103,7 +103,7 @@ export class AccountService {
   }
 
   private requireAccess(p: Principal): void {
-    if (!hasAnyRole(p, ACTION_ROLES.manageAccess)) throw forbidden('Only the finance manager, CFO or GM can grant access');
+    if (!can(p, 'admin.access')) throw forbidden('Only the finance manager, CFO or GM can grant access');
   }
 
   /** The choices the access screen offers: enabled document types and active factories. */
@@ -140,13 +140,13 @@ export class AccountService {
    */
   async setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined }): Promise<void> {
     this.requireAccess(p);
-    if (input.roleCodes && !hasAnyRole(p, ACTION_ROLES.manageDocuments)) throw forbidden('Only the CFO or GM can change approval roles');
+    if (input.roleCodes && !can(p, 'admin.userRoles')) throw forbidden('Only the CFO or GM can change approval roles');
     if (input.roleCodes && !input.roleCodes.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
     if (input.roleCodes?.some((r) => r === ROLE.CFO || r === ROLE.GM)) throw invalid('The CFO and GM roles cannot be granted', { roleCodes: 'forbidden' });
     await withTransaction(this.pool, async (tx) => {
       const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
       if (!u.rows.length) throw notFound('User not found');
-      if (!hasAnyRole(p, ACTION_ROLES.manageDocuments)) {
+      if (!can(p, 'admin.userRoles')) {
         // The finance manager sets up ordinary accounts only; people who already approve are managed by the CFO or GM.
         const held = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code <> 'standard_user'`, [userId]);
         if (held.rows.length) throw forbidden('Only the CFO or GM can change accounts that hold approval roles');

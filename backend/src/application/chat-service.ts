@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { can } from '../domain/capabilities.js';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { hasAnyRole, type Principal } from '../domain/authorization.js';
@@ -10,7 +11,6 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import { canOpenDocument } from './document-visibility.js';
 
-const MODERATOR_ROLES = [ROLE.ACCOUNTS_ADMIN, ROLE.CFO, ROLE.GM] as const;
 
 export class ChatService {
   constructor(
@@ -32,7 +32,7 @@ export class ChatService {
 
   async list(p: Principal, documentId: string): Promise<ChatMessageRow[]> {
     await this.requireOpenDoc(p, documentId);
-    return this.chat.listByDocument(this.pool, documentId, hasAnyRole(p, [...MODERATOR_ROLES]));
+    return this.chat.listByDocument(this.pool, documentId, can(p, 'communication.moderate'));
   }
 
   async post(p: Principal, documentId: string, body: string, attachmentId: string | undefined): Promise<ChatMessageRow> {
@@ -73,7 +73,7 @@ export class ChatService {
   }
 
   async hide(p: Principal, messageId: string): Promise<void> {
-    if (!hasAnyRole(p, [...MODERATOR_ROLES])) throw forbidden('Only moderators can hide messages');
+    if (!can(p, 'communication.moderate')) throw forbidden('Only moderators can hide messages');
     const msg = await this.chat.find(this.pool, messageId);
     if (!msg || msg.hiddenAt) throw notFound('Message not found');
     await withTransaction(this.pool, async (tx) => {

@@ -1,5 +1,6 @@
 import { ACTION_ROLES } from './permissions.js';
 import { ROLE, type RoleCode } from './roles.js';
+import type { Principal } from './authorization.js';
 
 /**
  * The capability catalog: one entry per thing the system lets a person do.
@@ -62,3 +63,8 @@ export function defaultRolesOf(key: CapabilityKey): readonly RoleCode[] {
 }
 
 export { FINANCE_LEADERSHIP };
+
+/** Does the principal hold the capability through a position role? The single check every endpoint uses. */
+export function can(p: Principal, key: CapabilityKey): boolean {
+  return defaultRolesOf(key).some((r) => p.roles.includes(r));
+}
