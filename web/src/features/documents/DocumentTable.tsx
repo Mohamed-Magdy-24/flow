@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { EmptyState, Pager, Table, type Column } from '../../design-system/components';
 import type { DocumentListItem, Paged } from '../../shared/api/types';
 import { formatAmount, formatDateTime } from '../../shared/format';
 import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
+import './DocumentTable.css';
 
 interface Selection {
   selected: Set<string>;
@@ -48,7 +49,18 @@ export function DocumentTable({ data, emptyTitle, emptyBody, onPage, selection }
           } as Column<DocumentListItem>,
         ]
       : []),
-    { key: 'number', header: t('common.number'), render: (d) => d.number ?? t('common.draftNumber') },
+    {
+      key: 'number',
+      header: t('common.number'),
+      render: (d) =>
+        d.number ? (
+          <Link to={`/documents/${d.id}`} className="doc-number-link" onClick={(e) => e.stopPropagation()}>
+            {d.number}
+          </Link>
+        ) : (
+          t('common.draftNumber')
+        ),
+    },
     { key: 'type', header: t('common.type'), render: (d) => t(`docTypes.${d.typeCode}`, { defaultValue: d.typeCode }) },
     { key: 'summary', header: t('common.summary'), render: (d) => d.summary },
     { key: 'amount', header: t('common.amount'), render: (d) => formatAmount(d.amount, d.currency, i18n.language) },

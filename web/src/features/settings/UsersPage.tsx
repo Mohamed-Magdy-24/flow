@@ -71,7 +71,7 @@ export function UsersPage() {
     onError: (e) => toast('error', apiError(e)),
   });
 
-  if (!can('manageUserRoles')) return <EmptyState title={t('settings.noAccess')} />;
+  if (!can('manageUserRoles')) return <EmptyState title={t('settings.noAccessUsers')} />;
   if (users.isLoading || sites.isLoading || departments.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (users.isError || sites.isError || departments.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
 

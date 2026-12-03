@@ -80,7 +80,9 @@
     "delete": "Delete",
     "version": "Version",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "noAccessPage": "You do not have access to this page.",
+    "backHome": "Back to home"
   },
   "status": {
     "DRAFT": "Draft",
@@ -333,7 +335,8 @@
     "password": "Password",
     "passwordHint": "At least 8 characters",
     "usersPageTitle": "Users",
-    "usersPageSubtitle": "Create people, assign roles and factories."
+    "usersPageSubtitle": "Create people, assign roles and factories.",
+    "noAccessUsers": "Only the CFO and GM can manage users and their roles."
   },
   "errors": {
     "unauthorized": "Your session ended. Sign in again.",
