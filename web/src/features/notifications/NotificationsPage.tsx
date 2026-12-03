@@ -42,11 +42,16 @@ export function NotificationsPage() {
                     style={{ width: '100%', height: 'auto', padding: 'var(--space-4)', justifyContent: 'space-between', textAlign: 'start' }}
                     onClick={() => {
                       if (!n.readAt) readOne.mutate(n.id);
-                      if (n.documentId) navigate(`/documents/${n.documentId}`);
+                      if (n.event === 'dm_message' && n.payload.conversationId) navigate(`/inbox?c=${String(n.payload.conversationId)}`);
+                      else if (n.documentId) navigate(`/documents/${n.documentId}`);
                     }}
                   >
                     <span>
-                      {t(`notifications.events.${n.event}`, { type: t(`docTypes.${n.payload.typeCode ?? ''}`, { defaultValue: n.payload.typeCode ?? '' }) })}
+                      {t(`notifications.events.${n.event}`, {
+                        type: t(`docTypes.${n.payload.typeCode ?? ''}`, { defaultValue: n.payload.typeCode ?? '' }),
+                        sender: String(n.payload.senderName ?? ''),
+                        excerpt: String(n.payload.excerpt ?? ''),
+                      })}
                       <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}>{formatDateTime(n.createdAt, i18n.language)}</span>
                     </span>
                     {!n.readAt && <Badge tone="info">{t('home.open')}</Badge>}

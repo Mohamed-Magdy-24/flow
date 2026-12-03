@@ -87,7 +87,7 @@ export interface NotificationItem {
   id: string;
   documentId: string | null;
   event: string;
-  payload: { typeCode?: string };
+  payload: { typeCode?: string; conversationId?: string; senderName?: string; excerpt?: string };
   readAt: string | null;
   createdAt: string;
 }
