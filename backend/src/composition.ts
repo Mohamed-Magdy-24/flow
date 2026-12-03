@@ -3,6 +3,7 @@ import type { AppConfig } from './config/env.js';
 import { AuthService } from './application/auth-service.js';
 import { AttachmentService } from './application/attachment-service.js';
 import { ChatService } from './application/chat-service.js';
+import { DashboardService } from './application/dashboard-service.js';
 import { DocumentService } from './application/document-service.js';
 import { SiteService } from './application/site-service.js';
 import type { Services } from './interfaces/http/context.js';
@@ -36,5 +37,6 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     sites: new SiteService(pool, new SiteRepository(), audit),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, new LocalAttachmentStore(config.attachmentsDir), config.attachmentMaxBytes),
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
+    dashboards: new DashboardService(pool),
   };
 }

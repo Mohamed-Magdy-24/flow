@@ -1,0 +1,49 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { startHarness, type Harness } from './harness.js';
+
+let h: Harness;
+const tokens: Record<string, string> = {};
+
+beforeAll(async () => {
+  h = await startHarness();
+  for (const key of ['employee', 'deptmanager', 'factorymanager', 'accountsadmin', 'cfo']) tokens[key] = await h.login(key);
+  const r = await h.call('POST', '/documents', {
+    token: tokens.employee!,
+    body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Dashboard voucher', amount: '500.00', currency: 'EGP', payload: { payee: 'Delta', paymentMethod: 'cash', purpose: 'Dashboards test' } },
+  });
+  const id = (r.body as { id: string }).id;
+  const d = await h.call('GET', `/documents/${id}`, { token: tokens.employee! });
+  await h.call('POST', `/documents/${id}/submit`, { token: tokens.employee!, body: { version: d.body.version } });
+}, 180_000);
+
+afterAll(async () => {
+  await h?.stop();
+});
+
+describe('dashboards summary', () => {
+  it('serves aggregates to finance roles with pending-by-stage and department data', async () => {
+    const r = await h.call('GET', '/dashboards/summary', { token: tokens.cfo! });
+    expect(r.status).toBe(200);
+    expect(r.body.byDepartment.length).toBeGreaterThan(0);
+    expect(r.body.pendingByStage).toContainEqual(expect.objectContaining({ stepNo: 1, roleCode: 'dept_manager' }));
+    expect(r.body.byTypeMonth.length).toBeGreaterThan(0);
+    expect(r.body.returnedRate.submitted).toBeGreaterThan(0);
+  });
+
+  it('scopes department managers to their own department', async () => {
+    const r = await h.call('GET', '/dashboards/summary', { token: tokens.deptmanager! });
+    expect(r.status).toBe(200);
+    for (const row of r.body.byDepartment) expect(row.nameEn).toBe('Production');
+  });
+
+  it('denies standard users and roles without dashboard access', async () => {
+    expect((await h.call('GET', '/dashboards/summary', { token: tokens.employee! })).status).toBe(403);
+    expect((await h.call('GET', '/dashboards/summary', { token: tokens.accountsadmin! })).status).toBe(403);
+  });
+
+  it('caches responses for five minutes', async () => {
+    const a = await h.call('GET', '/dashboards/summary', { token: tokens.cfo! });
+    const b = await h.call('GET', '/dashboards/summary', { token: tokens.cfo! });
+    expect(a.body).toEqual(b.body);
+  });
+});

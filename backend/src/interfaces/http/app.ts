@@ -12,6 +12,7 @@ import { documentRoutes } from './routes/document-routes.js';
 import { notificationRoutes } from './routes/notification-routes.js';
 import { attachmentRoutes } from './routes/attachment-routes.js';
 import { chatRoutes } from './routes/chat-routes.js';
+import { dashboardRoutes } from './routes/dashboard-routes.js';
 
 const API_PREFIX = '/api/v1';
 const BODY_LIMIT_BYTES = 1_048_576;
@@ -35,6 +36,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       notificationRoutes(api, s);
       attachmentRoutes(api, s);
       chatRoutes(api, s);
+      dashboardRoutes(api, s);
     },
     { prefix: API_PREFIX },
   );

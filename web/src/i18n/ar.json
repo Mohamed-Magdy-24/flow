@@ -14,7 +14,8 @@
     "notifications": "الإشعارات",
     "factories": "المصانع",
     "collapse": "تبديل القائمة",
-    "search": "بحث بالرقم أو الملخص"
+    "search": "بحث بالرقم أو الملخص",
+    "dashboards": "لوحات المتابعة"
   },
   "topbar": {
     "factory": "المصنع",
@@ -252,5 +253,20 @@
     "placeholder": "اكتب رسالة",
     "send": "إرسال",
     "edited": "معدّلة"
+  },
+  "dashboard": {
+    "subtitle": "المستندات في نطاقك، مجمّعة كل خمس دقائق.",
+    "byDepartment": "حسب القسم",
+    "pendingByStage": "المعلّق حسب المرحلة",
+    "byMonth": "المقدَّم شهريًا",
+    "byType": "حسب نوع المستند",
+    "returnedRate": "نسبة المرتجعات",
+    "returnedNote": "{{returned}} من {{submitted}} مستندًا مقدَّمًا أُعيد مرة واحدة على الأقل.",
+    "measure": {
+      "count": "العدد",
+      "amount": "المبلغ"
+    },
+    "stage": "المرحلة",
+    "empty": "لا يوجد ما يعرض بعد."
   }
 }
