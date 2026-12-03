@@ -14,7 +14,8 @@
     "notifications": "Notifications",
     "factories": "Factories",
     "collapse": "Toggle navigation",
-    "search": "Search by number or summary"
+    "search": "Search by number or summary",
+    "dashboards": "Dashboards"
   },
   "topbar": {
     "factory": "Factory",
@@ -252,5 +253,20 @@
     "placeholder": "Write a message",
     "send": "Send",
     "edited": "edited"
+  },
+  "dashboard": {
+    "subtitle": "Documents across your scope, aggregated every five minutes.",
+    "byDepartment": "By department",
+    "pendingByStage": "Pending by stage",
+    "byMonth": "Submitted per month",
+    "byType": "By document type",
+    "returnedRate": "Returned rate",
+    "returnedNote": "{{returned}} of {{submitted}} submitted documents were returned at least once.",
+    "measure": {
+      "count": "Count",
+      "amount": "Amount"
+    },
+    "stage": "Stage",
+    "empty": "Nothing to show yet."
   }
 }
