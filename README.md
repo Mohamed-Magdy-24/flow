@@ -22,4 +22,16 @@ Flow is a document-tracking and multi-stage accounting approval system for a com
 
 ## Status
 
-Design phase. This repository is intentionally empty until the design is approved.
+Friday slice (web): login and roles, two factories, PR/CDV/PCV documents, 9-step and 2-step workflows, inbox, timeline and handover, in-app notifications, English and Arabic (RTL), light and dark themes. Not built yet: attachments, chat, dashboards, Excel/OCR import, delegation, mobile app, 2FA, portal.
+
+## Run
+
+```
+cp .env.example .env   # set secrets
+docker compose up --build
+docker compose exec api node dist/infrastructure/db/seed-cli.js   # demo data, if built
+```
+
+Web: http://localhost:8080. Local dev: `cd backend && npm run migrate && npm run dev`, `cd web && npm run dev`.
+
+Tests: `npm test` in `backend` (needs embedded Postgres) and in `web`. Rules: docs/ENGINEERING_RULES.md.
