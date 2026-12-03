@@ -1,11 +1,18 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
-import { Button, Card, Input } from '../../design-system/components';
+import { Button, Card, Input, Select } from '../../design-system/components';
 import { applyLanguage } from '../../i18n';
-import { ApiError } from '../../shared/api/client';
+import { ApiError, api } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthContext';
 import './LoginPage.css';
+
+interface RegistrationDepartment {
+  id: string;
+  siteCode: string;
+  nameEn: string;
+  nameAr: string;
+}
 
 export function LoginPage() {
   const { t, i18n } = useTranslation();
@@ -17,6 +24,15 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [departmentId, setDepartmentId] = useState('');
+  const [departments, setDepartments] = useState<RegistrationDepartment[]>([]);
+
+  useEffect(() => {
+    if (mode !== 'register' || departments.length > 0) return;
+    api<{ departments: RegistrationDepartment[] }>('/auth/registration-options', { anonymous: true })
+      .then((r) => setDepartments(r.departments))
+      .catch(() => setDepartments([]));
+  }, [mode, departments.length]);
 
   if (profile) return <Navigate to="/" replace />;
 
@@ -28,7 +44,8 @@ export function LoginPage() {
       if (mode === 'register') {
         if (password.length < 8) { setError(t('register.weak')); return; }
         if (password !== confirm) { setError(t('register.mismatch')); return; }
-        await register(fullName.trim(), email.trim(), password);
+        if (!departmentId) { setError(t('register.departmentRequired')); return; }
+        await register(fullName.trim(), email.trim(), password, departmentId);
       } else {
         await signIn(email.trim(), password);
       }
@@ -54,6 +71,18 @@ export function LoginPage() {
           <Input label={t('auth.email')} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} />
           <Input label={t('auth.password')} type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} required error={mode === 'register' && confirm ? undefined : (error ?? undefined)} />
           {mode === 'register' && <Input label={t('register.confirm')} type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required error={error ?? undefined} />}
+          {mode === 'register' && (
+            <Select label={t('register.department')} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} required>
+              <option value="" disabled>
+                {t('register.departmentPlaceholder')}
+              </option>
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.siteCode} · {i18n.language === 'ar' ? d.nameAr : d.nameEn}
+                </option>
+              ))}
+            </Select>
+          )}
           <Button type="submit" fullWidth loading={busy}>{mode === 'register' ? t('register.submit') : t('auth.submit')}</Button>
         </form>
         <Button variant="ghost" size="sm" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(null); }}>

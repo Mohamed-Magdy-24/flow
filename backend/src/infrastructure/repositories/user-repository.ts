@@ -19,6 +19,7 @@ export interface UserProfile {
   jobTitle: string | null;
   phone: string | null;
   locale: 'en' | 'ar';
+  departmentId: string | null;
   typeCodes: string[];
   roles: RoleCode[];
   sites: { id: string; code: string; nameEn: string; nameAr: string; isDefault: boolean }[];
@@ -83,7 +84,7 @@ export class UserRepository {
   }
 
   async loadProfile(db: Db, userId: string): Promise<UserProfile | null> {
-    const u = await db.query('SELECT id, email, full_name, locale, public_id, job_title, phone, avatar IS NOT NULL AS has_avatar FROM users WHERE id = $1', [userId]);
+    const u = await db.query('SELECT id, email, full_name, locale, public_id, job_title, phone, department_id, avatar IS NOT NULL AS has_avatar FROM users WHERE id = $1', [userId]);
     const row = u.rows[0];
     if (!row) return null;
     const roles = await db.query(
@@ -107,6 +108,7 @@ export class UserRepository {
       jobTitle: row.job_title,
       phone: row.phone,
       locale: row.locale,
+      departmentId: row.department_id,
       typeCodes: grants.rows.map((g) => g.code),
       roles: roles.rows.map((x) => x.code),
       sites: sites.rows.map((s) => ({ id: s.id, code: s.code, nameEn: s.name_en, nameAr: s.name_ar, isDefault: s.is_default })),
