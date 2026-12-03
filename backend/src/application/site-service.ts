@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { ROLE } from '../domain/roles.js';
-import { type Principal } from '../domain/authorization.js';
+import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
@@ -17,9 +17,14 @@ export class SiteService {
     private readonly audit: AuditRepository,
   ) {}
 
-  list(p: Principal): Promise<SiteRow[]> {
-    if (can(p, 'visibility.otherFactories')) return this.sites.listAll(this.pool);
-    return this.sites.listForUser(this.pool, p.id, false);
+  async list(p: Principal): Promise<SiteRow[]> {
+    const vis = visibleSiteIds(p);
+    if (vis === 'all') return this.sites.listAll(this.pool);
+    const mine = await this.sites.listForUser(this.pool, p.id, false);
+    const extra = vis.filter((id) => !mine.some((s) => s.id === id));
+    if (!extra.length) return mine;
+    const all = await this.sites.listAll(this.pool);
+    return all.filter((s) => vis.includes(s.id));
   }
 
   listUsers(p: Principal) {
