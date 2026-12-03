@@ -1,7 +1,10 @@
 {
   "app": {
     "name": "Flow",
-    "tagline": "Every document, from request to approval"
+    "tagline": "Every document, from request to approval",
+    "copyright": "© Flow 2026",
+    "note": "The approval desk for every factory and department.",
+    "deskTagline": "Approval desk · {{site}}"
   },
   "nav": {
     "desk": "Desk",
@@ -15,7 +18,8 @@
     "factories": "Factories",
     "collapse": "Toggle navigation",
     "search": "Search by number or summary",
-    "dashboards": "Dashboards"
+    "dashboards": "Dashboards",
+    "new": "New"
   },
   "topbar": {
     "factory": "Factory",
@@ -124,7 +128,23 @@
     "returned": "Returned to you",
     "recent": "Your recent documents",
     "recentEmpty": "You have not created any documents yet.",
-    "open": "Open"
+    "open": "Open",
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "queue": "Approval queue",
+    "throughput": "Submitted this month",
+    "thisMonth": "this month",
+    "vsLastMonth": "vs last month",
+    "pendingNow": "Pending now",
+    "returnedRate": "Returned",
+    "approvedMonth": "Approved this month",
+    "stageMix": "Stage mix",
+    "stageMixSub": "{{total}} documents in the pipeline",
+    "stage": "Stage {{n}}",
+    "noPending": "Nothing is waiting in the pipeline.",
+    "cleanRate": "{{pct}}% of submitted documents were never returned.",
+    "viewAll": "View all"
   },
   "documents": {
     "mineTitle": "My Documents",

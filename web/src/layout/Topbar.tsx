@@ -1,20 +1,47 @@
-import { Bell, LogOut, Menu, Moon, Plus, Sun } from 'lucide-react';
+import { Bell, Menu, Moon, Plus, Sun } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { Badge, Button, IconButton } from '../design-system/components';
+import { Link, useLocation } from 'react-router-dom';
+import { IconButton } from '../design-system/components';
 import { applyLanguage, type Language } from '../i18n';
 import { ALL_SITES, useAuth } from '../shared/auth/AuthContext';
 import { queries } from '../shared/api/queries';
 import { useTheme } from '../shared/theme/ThemeProvider';
 import { api } from '../shared/api/client';
 
+const CRUMB_KEYS: [RegExp, string][] = [
+  [/^\/$/, 'home'],
+  [/^\/approvals/, 'approvals'],
+  [/^\/documents\/new/, 'newDocument'],
+  [/^\/documents\/all/, 'allDocuments'],
+  [/^\/documents/, 'myDocuments'],
+  [/^\/dashboards/, 'dashboards'],
+  [/^\/notifications/, 'notifications'],
+  [/^\/settings/, 'factories'],
+];
+
+function useClock(locale: string) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(now);
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(now);
+  return { time, weekday };
+}
+
 export function Topbar({ onMenu }: { onMenu: () => void }) {
   const { t, i18n } = useTranslation();
-  const { profile, signOut, activeSite, setActiveSite, canSeeAllSites } = useAuth();
+  const { profile, activeSite, setActiveSite, canSeeAllSites } = useAuth();
   const { theme, toggle } = useTheme();
+  const { pathname } = useLocation();
   const notes = useQuery({ queryKey: ['notif-count'], queryFn: () => queries.notifications(new URLSearchParams({ page: '1', page_size: '1' })) });
   const nextLang: Language = i18n.language === 'ar' ? 'en' : 'ar';
+  const clock = useClock(i18n.language === 'ar' ? 'ar-EG' : 'en-GB');
+  const crumb = CRUMB_KEYS.find(([re]) => re.test(pathname))?.[1] ?? 'home';
+  const siteCode = profile?.sites.find((s) => s.id === activeSite)?.code ?? t('topbar.allFactories');
 
   const switchLanguage = () => {
     applyLanguage(nextLang);
@@ -26,7 +53,12 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
       <IconButton className="topbar__menu" label={t('nav.collapse')} variant="ghost" onClick={onMenu}>
         <Menu size={18} />
       </IconButton>
-      <div className="topbar__title" />
+      <nav className="topbar__crumbs" aria-label="breadcrumbs">
+        <span className="topbar__crumb">{siteCode}</span>
+        <span className="topbar__sep">›</span>
+        <span className="topbar__crumb topbar__crumb--current">{t(`nav.${crumb}`)}</span>
+      </nav>
+      <div className="topbar__spacer" />
       {profile && (canSeeAllSites || profile.sites.length > 1) && (
         <select className="topbar__select" aria-label={t('topbar.factory')} value={activeSite} onChange={(e) => setActiveSite(e.target.value)}>
           <option value={ALL_SITES}>{t('topbar.allFactories')}</option>
@@ -37,27 +69,26 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
           ))}
         </select>
       )}
-      <Button variant="ghost" size="sm" onClick={switchLanguage} aria-label={t('topbar.language')}>
+      <span className="topbar__status">
+        <span className="topbar__dot" aria-hidden="true" />
+        {clock.time}
+        <span className="topbar__sep">·</span>
+        {clock.weekday}
+      </span>
+      <button type="button" className="topbar__lang" onClick={switchLanguage} aria-label={t('topbar.language')}>
         {nextLang === 'ar' ? 'العربية' : 'English'}
-      </Button>
-      <IconButton label={t('topbar.theme')} onClick={toggle}>
-        {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+      </button>
+      <IconButton label={t('topbar.theme')} variant="ghost" onClick={toggle}>
+        {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
       </IconButton>
-      <Link to="/notifications" className="bell btn btn--secondary btn--icon" aria-label={t('topbar.notifications')}>
-        <Bell size={18} />
-        {notes.data?.unread ? (
-          <span className="bell__count">
-            <Badge tone="danger">{notes.data.unread}</Badge>
-          </span>
-        ) : null}
+      <Link to="/notifications" className="topbar__bell" aria-label={t('topbar.notifications')}>
+        <Bell size={17} />
+        {notes.data?.unread ? <span className="topbar__bellcount">{notes.data.unread}</span> : null}
       </Link>
-      <Link to="/documents/new" className="btn btn--primary">
+      <Link to="/documents/new" className="topbar__new">
         <Plus size={16} />
-        {t('nav.newDocument')}
+        {t('nav.new')}
       </Link>
-      <IconButton label={t('topbar.signOut')} variant="ghost" onClick={() => void signOut()}>
-        <LogOut size={18} />
-      </IconButton>
     </header>
   );
 }

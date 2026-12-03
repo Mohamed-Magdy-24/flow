@@ -12,6 +12,7 @@ export interface DashboardSummary {
   byDepartment: { departmentId: string | null; nameEn: string; nameAr: string; count: number; amount: string }[];
   pendingByStage: { stepNo: number; roleCode: string; count: number }[];
   byTypeMonth: { month: string; typeCode: string; count: number }[];
+  byMonth: { month: string; submitted: number; approved: number }[];
   returnedRate: { submitted: number; returned: number };
 }
 
@@ -40,7 +41,7 @@ export class DashboardService {
     if (deptIds) { params.push(deptIds.length ? deptIds : ['00000000-0000-0000-0000-000000000000']); where.push(`d.department_id = ANY($${params.length})`); }
     const cond = where.join(' AND ');
 
-    const [byDepartment, pendingByStage, byTypeMonth, returned] = await Promise.all([
+    const [byDepartment, pendingByStage, byTypeMonth, byMonth, returned] = await Promise.all([
       this.pool.query(
         `SELECT d.department_id AS "departmentId", coalesce(dep.name_en, '') AS "nameEn", coalesce(dep.name_ar, '') AS "nameAr",
                 count(*)::int AS count, coalesce(sum(d.amount), 0)::text AS amount
@@ -62,6 +63,16 @@ export class DashboardService {
         [...params, String(f.months - 1)],
       ),
       this.pool.query(
+        `SELECT to_char(m.month, 'YYYY-MM') AS month,
+                coalesce(s.submitted, 0)::int AS submitted,
+                coalesce(a.approved, 0)::int AS approved
+         FROM generate_series(date_trunc('month', now()) - ($${params.length + 1} || ' months')::interval, date_trunc('month', now()), '1 month') AS m(month)
+         LEFT JOIN (SELECT date_trunc('month', d.submitted_at) AS month, count(*) AS submitted FROM documents d WHERE ${cond} AND d.submitted_at IS NOT NULL GROUP BY 1) s ON s.month = m.month
+         LEFT JOIN (SELECT date_trunc('month', d.updated_at) AS month, count(*) AS approved FROM documents d WHERE ${cond} AND d.status = 'APPROVED' GROUP BY 1) a ON a.month = m.month
+         ORDER BY m.month`,
+        [...params, String(f.months - 1)],
+      ),
+      this.pool.query(
         `SELECT count(*) FILTER (WHERE d.submitted_at IS NOT NULL)::int AS submitted,
                 count(*) FILTER (WHERE d.status IN ('RETURNED', 'RETURNED_TO_ADMIN') OR d.revision > 1)::int AS returned
          FROM documents d WHERE ${cond}`,
@@ -73,6 +84,7 @@ export class DashboardService {
       byDepartment: byDepartment.rows,
       pendingByStage: pendingByStage.rows,
       byTypeMonth: byTypeMonth.rows,
+      byMonth: byMonth.rows,
       returnedRate: returned.rows[0] ?? { submitted: 0, returned: 0 },
     };
     this.cache.set(key, { at: Date.now(), value });

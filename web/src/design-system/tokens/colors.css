@@ -55,3 +55,28 @@
   --color-overlay: rgba(15, 15, 17, 0.4);
   color-scheme: light;
 }
+
+/* Raveno hero + metallic accents */
+:root,
+[data-theme='dark'] {
+  --color-hero-bg: #ededf0;
+  --color-hero-text: #101013;
+  --color-hero-muted: #62626c;
+  --color-hero-border: #dedee4;
+  --color-metal-start: rgba(255, 255, 255, 0.3);
+  --color-metal-end: rgba(255, 255, 255, 0.05);
+  --color-tile-highlight: linear-gradient(135deg, #2c2c31 0%, #17171a 70%);
+  --color-chip-bg: rgba(255, 255, 255, 0.92);
+  --color-chip-text: #101013;
+}
+[data-theme='light'] {
+  --color-hero-bg: #101013;
+  --color-hero-text: #f4f4f5;
+  --color-hero-muted: #a2a2ac;
+  --color-hero-border: #2a2a2e;
+  --color-metal-start: rgba(16, 16, 19, 0.85);
+  --color-metal-end: rgba(16, 16, 19, 0.45);
+  --color-tile-highlight: linear-gradient(135deg, #ffffff 0%, #e6e6ea 70%);
+  --color-chip-bg: rgba(16, 16, 19, 0.92);
+  --color-chip-text: #fafafa;
+}
