@@ -22,6 +22,11 @@ export class NotificationRepository {
         [n.userId, n.documentId, n.event, JSON.stringify(n.payload)],
       );
     }
+    const userIds = [...new Set(items.map((n) => n.userId))];
+    if (userIds.length > 0) {
+      // Delivered on COMMIT, so clients are only pinged for notifications that truly landed.
+      await db.query(`SELECT pg_notify('flow_realtime', $1)`, [JSON.stringify({ userIds })]);
+    }
   }
 
   async list(db: Db, userId: string, limit: number, offset: number): Promise<{ rows: NotificationRow[]; total: number; unread: number }> {
