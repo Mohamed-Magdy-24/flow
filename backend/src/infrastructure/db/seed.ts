@@ -89,8 +89,7 @@ export async function seedReference(pool: pg.Pool): Promise<void> {
       await tx.query(
         `INSERT INTO document_types (code, name_en, name_ar, numbering_prefix, workflow_id, creator_roles, form_schema)
          VALUES ($1, $2, $3, $1, (SELECT id FROM workflows WHERE code = $4), $5, $6)
-         ON CONFLICT (code) DO UPDATE SET name_en = $2, name_ar = $3, workflow_id = (SELECT id FROM workflows WHERE code = $4),
-           creator_roles = $5, form_schema = $6`,
+         ON CONFLICT (code) DO NOTHING`,
         [t.code, t.nameEn, t.nameAr, t.workflow, t.creatorRoles, JSON.stringify(t.schema)],
       );
     }

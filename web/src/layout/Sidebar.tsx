@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Search } from 'lucide-react';
+import { ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Search, ShieldCheck, UserCog, FileCog } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
@@ -22,6 +22,8 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   const navigate = useNavigate();
   const [term, setTerm] = useState('');
 
+  const pending = (profile?.sites.length ?? 0) === 0 && !can('allSites');
+  const creatable = useQuery({ queryKey: ['types'], queryFn: queries.types, enabled: !pending });
   const approver = (profile?.roles ?? []).some((r) => r !== 'standard_user');
   const probe = new URLSearchParams({ page: '1', page_size: '1' });
   const inbox = useQuery({ queryKey: ['inbox-count', activeSite], queryFn: () => queries.inbox(probe, activeSite), enabled: approver });
@@ -34,9 +36,9 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
 
   const desk: NavEntry[] = [
     { to: '/', label: t('nav.home'), icon: <Home size={ICON} /> },
-    ...(approver ? [{ to: '/approvals', label: t('nav.approvals'), icon: <CheckSquare size={ICON} />, badge: inbox.data?.total }] : []),
-    { to: '/documents', label: t('nav.myDocuments'), icon: <FileText size={ICON} />, badge: mine.data?.total },
-    ...(approver ? [{ to: '/documents/all', label: t('nav.allDocuments'), icon: <Files size={ICON} /> }] : []),
+    ...(approver && !pending ? [{ to: '/approvals', label: t('nav.approvals'), icon: <CheckSquare size={ICON} />, badge: inbox.data?.total }] : []),
+    ...(pending ? [] : [{ to: '/documents', label: t('nav.myDocuments'), icon: <FileText size={ICON} />, badge: mine.data?.total }]),
+    ...(approver && !pending ? [{ to: '/documents/all', label: t('nav.allDocuments'), icon: <Files size={ICON} /> }] : []),
     ...(can('dashboards')
       ? [{ to: '/dashboards', label: t('nav.dashboards'), icon: <PieIcon size={ICON} /> }]
       : []),
@@ -45,6 +47,9 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     { to: '/inbox', label: t('nav.inbox'), icon: <Mail size={ICON} />, badge: dms.data?.unreadTotal },
     { to: '/notifications', label: t('nav.notifications'), icon: <Bell size={ICON} />, badge: notes.data?.unread },
     { to: '/settings/notifications', label: t('nav.notificationPrefs'), icon: <Bell size={ICON} /> },
+    { to: '/settings/account', label: t('nav.account'), icon: <UserCog size={ICON} /> },
+    ...(can('manageAccess') ? [{ to: '/settings/access', label: t('nav.access'), icon: <ShieldCheck size={ICON} /> }] : []),
+    ...(can('manageDocuments') ? [{ to: '/settings/document-types', label: t('nav.docTypes'), icon: <FileCog size={ICON} /> }] : []),
     ...(can('manageSites')
       ? [
           { to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> },
@@ -96,20 +101,22 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
       {renderGroup(desk)}
       <div className="sidebar__group">{t('nav.support')}</div>
       {renderGroup(support)}
-      <NavLink to="/documents/new" className="nav__item nav__item--cta" onClick={onNavigate}>
-        <FilePlus2 size={ICON} />
-        <span className="nav__label">{t('nav.newDocument')}</span>
-      </NavLink>
+      {!pending && (creatable.data?.items.length ?? 1) > 0 && (
+        <NavLink to="/documents/new" className="nav__item nav__item--cta" onClick={onNavigate}>
+          <FilePlus2 size={ICON} />
+          <span className="nav__label">{t('nav.newDocument')}</span>
+        </NavLink>
+      )}
       <div className="sidebar__spacer" />
       {profile && (
         <div className="userbox">
           <span className="userbox__avatar">
-            <Avatar name={profile.fullName} />
+            <Avatar name={profile.fullName} userId={profile.id} hasPhoto={profile.hasAvatar} />
             <span className="userbox__online" aria-hidden="true" />
           </span>
           <div className="userbox__meta">
             <div className="userbox__name">{profile.fullName}</div>
-            <div className="userbox__role">{t(`roles.${profile.roles.find((r) => r !== 'standard_user') ?? 'standard_user'}`)}</div>
+            <div className="userbox__role">{profile.roles.length === 0 ? t('access.pending') : t(`roles.${profile.roles.find((r) => r !== 'standard_user') ?? 'standard_user'}`)}</div>
           </div>
           <button type="button" className="userbox__switch" aria-label={t('topbar.signOut')} title={t('topbar.signOut')} onClick={onSignOut}>
             <ArrowLeftRight size={15} />

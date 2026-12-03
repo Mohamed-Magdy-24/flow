@@ -10,3 +10,5 @@
   font-weight: var(--weight-semibold);
   flex: none;
 }
+.avatar { overflow: hidden; }
+.avatar__img { width: 100%; height: 100%; object-fit: cover; display: block; }

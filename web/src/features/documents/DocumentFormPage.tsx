@@ -107,7 +107,7 @@ export function DocumentFormPage() {
     save.mutate(false);
   };
 
-  const label = (key: string) => t(key);
+  const label = (f: { labelKey: string; labelEn?: string; labelAr?: string }) => (i18n.language === 'ar' ? f.labelAr : f.labelEn) ?? t(f.labelKey, { defaultValue: f.labelEn ?? f.labelKey });
   const typeName = (c: string, fallback: string) => t(`docTypes.${c}`, { defaultValue: fallback });
 
   return (
@@ -151,7 +151,7 @@ export function DocumentFormPage() {
                 <Input label={t('common.currency')} value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} maxLength={3} pattern="[A-Z]{3}" />
               </div>
               {fields.map((f) => {
-                const common = { label: label(f.labelKey), value: values[f.key] ?? '', required: f.required, error: errors[f.key] };
+                const common = { label: label(f), value: values[f.key] ?? '', required: f.required, error: errors[f.key] };
                 const set = (v: string) => setValues((prev) => ({ ...prev, [f.key]: v }));
                 if (f.type === 'longtext') return <Textarea key={f.key} {...common} onChange={(e) => set(e.target.value)} />;
                 if (f.type === 'select')
@@ -171,10 +171,13 @@ export function DocumentFormPage() {
                 <Button type="submit" variant="secondary" loading={save.isPending}>
                   {t('documents.saveDraft')}
                 </Button>
-                <Button type="button" loading={save.isPending} onClick={() => { setErrors({}); save.mutate(true); }}>
-                  {t('documents.saveAndSubmit')}
-                </Button>
+                {(type.minAttachments ?? 0) === 0 && (
+                  <Button type="button" loading={save.isPending} onClick={() => { setErrors({}); save.mutate(true); }}>
+                    {t('documents.saveAndSubmit')}
+                  </Button>
+                )}
               </div>
+              {(type.minAttachments ?? 0) > 0 && <div className="field__hint">{t('docadmin.needsAttachments', { count: type.minAttachments })}</div>}
             </>
           )}
         </form>

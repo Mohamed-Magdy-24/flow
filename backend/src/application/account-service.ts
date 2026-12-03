@@ -1,0 +1,166 @@
+import type pg from 'pg';
+import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import { hasAnyRole, type Principal } from '../domain/authorization.js';
+import { ACTION_ROLES } from '../domain/permissions.js';
+import { ALL_ROLES } from '../domain/roles.js';
+import { hashPassword } from '../infrastructure/security/password.js';
+import { withTransaction } from '../infrastructure/db/pool.js';
+import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+
+const AVATAR_MAX = 2 * 1024 * 1024;
+
+/** Returns the image type from magic bytes; never trusts the client's content type. */
+export function sniffImage(buf: Buffer): 'image/png' | 'image/jpeg' | 'image/webp' | null {
+  if (buf.length > 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
+  if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
+  if (buf.length > 12 && buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP') return 'image/webp';
+  return null;
+}
+
+export interface AccessUser {
+  id: string;
+  publicId: string;
+  fullName: string;
+  email: string;
+  roleCodes: string[];
+  siteIds: string[];
+  typeCodes: string[];
+  createdAt: string;
+  hasAvatar: boolean;
+}
+
+/** Self-registration, profile, photo, directory and the access grants for new accounts. */
+export class AccountService {
+  constructor(
+    private readonly pool: pg.Pool,
+    private readonly audit: AuditRepository,
+  ) {}
+
+  /** A new registration has no roles, no factories and no document grants: it can sign in and edit its profile, nothing else. */
+  async register(input: { fullName: string; email: string; password: string }): Promise<{ id: string; publicId: string }> {
+    const email = input.email.trim().toLowerCase();
+    const hash = await hashPassword(input.password);
+    return withTransaction(this.pool, async (tx) => {
+      const dup = await tx.query('SELECT 1 FROM users WHERE lower(email) = $1', [email]);
+      if (dup.rows.length) throw conflict('An account with this email already exists');
+      const r = await tx.query('INSERT INTO users (email, full_name, password_hash) VALUES ($1,$2,$3) RETURNING id, public_id', [email, input.fullName.trim(), hash]);
+      await this.audit.append(tx, { actorId: r.rows[0].id, entity: 'user', entityId: r.rows[0].id, action: 'register', before: null, after: { email } });
+      return { id: r.rows[0].id, publicId: r.rows[0].public_id };
+    });
+  }
+
+  async updateProfile(p: Principal, input: { fullName?: string | undefined; locale?: 'en' | 'ar' | undefined; jobTitle?: string | null | undefined; phone?: string | null | undefined }): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const sets: string[] = [];
+      const vals: unknown[] = [p.id];
+      const add = (col: string, v: unknown) => {
+        vals.push(v);
+        sets.push(`${col} = $${vals.length}`);
+      };
+      if (input.fullName !== undefined) add('full_name', input.fullName.trim());
+      if (input.locale !== undefined) add('locale', input.locale);
+      if (input.jobTitle !== undefined) add('job_title', input.jobTitle?.trim() || null);
+      if (input.phone !== undefined) add('phone', input.phone?.trim() || null);
+      if (!sets.length) return;
+      await tx.query(`UPDATE users SET ${sets.join(', ')}, updated_at = now() WHERE id = $1`, vals);
+      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: p.id, action: 'update_profile', before: null, after: { fields: Object.keys(input) } });
+    });
+  }
+
+  async setAvatar(p: Principal, data: Buffer): Promise<void> {
+    if (data.length === 0 || data.length > AVATAR_MAX) throw invalid('Photo must be 2 MB or smaller', { file: 'size' });
+    const mime = sniffImage(data);
+    if (!mime) throw invalid('Photo must be a PNG, JPEG or WebP image', { file: 'type' });
+    await this.pool.query('UPDATE users SET avatar = $2, avatar_mime = $3, avatar_updated_at = now(), updated_at = now() WHERE id = $1', [p.id, data, mime]);
+  }
+
+  async removeAvatar(p: Principal): Promise<void> {
+    await this.pool.query('UPDATE users SET avatar = NULL, avatar_mime = NULL, avatar_updated_at = NULL WHERE id = $1', [p.id]);
+  }
+
+  async avatar(userId: string): Promise<{ data: Buffer; mime: string } | null> {
+    const r = await this.pool.query('SELECT avatar, avatar_mime FROM users WHERE id = $1 AND avatar IS NOT NULL', [userId]);
+    return r.rows[0] ? { data: r.rows[0].avatar, mime: r.rows[0].avatar_mime } : null;
+  }
+
+  /** What other users may see: ID, name, photo flag. Never email or roles. */
+  async directory(): Promise<{ id: string; publicId: string; fullName: string; hasAvatar: boolean }[]> {
+    const r = await this.pool.query(`SELECT id, public_id, full_name, avatar IS NOT NULL AS has_avatar FROM users WHERE status = 'active' ORDER BY full_name`);
+    return r.rows.map((x) => ({ id: x.id, publicId: x.public_id, fullName: x.full_name, hasAvatar: x.has_avatar }));
+  }
+
+  private requireAccess(p: Principal): void {
+    if (!hasAnyRole(p, ACTION_ROLES.manageAccess)) throw forbidden('Only the finance manager, CFO or GM can grant access');
+  }
+
+  /** The choices the access screen offers: enabled document types and active factories. */
+  async accessOptions(p: Principal): Promise<{ types: { code: string; nameEn: string; nameAr: string }[]; sites: { id: string; code: string; nameEn: string; nameAr: string }[] }> {
+    this.requireAccess(p);
+    const t = await this.pool.query('SELECT code, name_en, name_ar FROM document_types WHERE enabled ORDER BY code');
+    const s = await this.pool.query('SELECT id, code, name_en, name_ar FROM sites WHERE active ORDER BY code');
+    return {
+      types: t.rows.map((x) => ({ code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),
+      sites: s.rows.map((x) => ({ id: x.id, code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),
+    };
+  }
+
+  async listAccess(p: Principal): Promise<AccessUser[]> {
+    this.requireAccess(p);
+    const r = await this.pool.query(
+      `SELECT u.id, u.public_id, u.full_name, u.email, u.created_at, u.avatar IS NOT NULL AS has_avatar,
+         COALESCE((SELECT array_agg(ro.code) FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS role_codes,
+         COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids,
+         COALESCE((SELECT array_agg(t.code) FROM user_type_grants g JOIN document_types t ON t.id = g.doc_type_id WHERE g.user_id = u.id), '{}') AS type_codes
+       FROM users u WHERE u.status = 'active' ORDER BY (SELECT count(*) FROM user_roles x WHERE x.user_id = u.id) , u.created_at DESC`,
+    );
+    return r.rows.map((x) => ({
+      id: x.id, publicId: x.public_id, fullName: x.full_name, email: x.email, roleCodes: x.role_codes, siteIds: x.site_ids,
+      typeCodes: x.type_codes, createdAt: x.created_at.toISOString(), hasAvatar: x.has_avatar,
+    }));
+  }
+
+  /**
+   * Finance manager, CFO and GM can set which document types an account may create and which factories it works in.
+   * Changing role codes stays with the CFO and GM, because roles carry approval authority.
+   */
+  async setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined }): Promise<void> {
+    this.requireAccess(p);
+    if (input.roleCodes && !hasAnyRole(p, ACTION_ROLES.manageDocuments)) throw forbidden('Only the CFO or GM can change approval roles');
+    if (input.roleCodes && !input.roleCodes.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
+    await withTransaction(this.pool, async (tx) => {
+      const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
+      if (!u.rows.length) throw notFound('User not found');
+      if (!hasAnyRole(p, ACTION_ROLES.manageDocuments)) {
+        // The finance manager sets up ordinary accounts only; people who already approve are managed by the CFO or GM.
+        const held = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code <> 'standard_user'`, [userId]);
+        if (held.rows.length) throw forbidden('Only the CFO or GM can change accounts that hold approval roles');
+      }
+      const types = await tx.query('SELECT id, code FROM document_types WHERE code = ANY($1) AND enabled', [input.typeCodes]);
+      if (types.rows.length !== new Set(input.typeCodes).size) throw invalid('Unknown document type', { typeCodes: 'unknown' });
+      const siteIds = [...new Set(input.siteIds)];
+      const ok = await tx.query('SELECT count(*)::int AS n FROM sites WHERE id = ANY($1) AND active', [siteIds]);
+      if (ok.rows[0].n !== siteIds.length) throw invalid('Unknown or inactive site', { siteIds: 'unknown' });
+      const before = await tx.query(
+        `SELECT COALESCE((SELECT array_agg(t.code) FROM user_type_grants g JOIN document_types t ON t.id = g.doc_type_id WHERE g.user_id = $1), '{}') AS types,
+                COALESCE((SELECT array_agg(site_id) FROM user_sites WHERE user_id = $1), '{}') AS sites`,
+        [userId],
+      );
+      await tx.query('DELETE FROM user_type_grants WHERE user_id = $1', [userId]);
+      for (const t of types.rows) await tx.query('INSERT INTO user_type_grants (user_id, doc_type_id, granted_by) VALUES ($1,$2,$3)', [userId, t.id, p.id]);
+      const prevSites = new Set<string>(before.rows[0].sites);
+      await tx.query('DELETE FROM user_sites WHERE user_id = $1', [userId]);
+      for (const [i, s] of siteIds.entries()) {
+        await tx.query('INSERT INTO user_sites (user_id, site_id, is_default, assigned_by) VALUES ($1,$2,$3,$4)', [userId, s, i === 0, p.id]);
+      }
+      if (input.roleCodes) {
+        await tx.query('DELETE FROM user_roles WHERE user_id = $1', [userId]);
+        for (const code of new Set(input.roleCodes)) await tx.query('INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = $2', [userId, code]);
+      }
+      await this.audit.append(tx, {
+        actorId: p.id, entity: 'user_access', entityId: userId, action: 'replace',
+        before: { typeCodes: before.rows[0].types, siteIds: [...prevSites] },
+        after: { typeCodes: input.typeCodes, siteIds, ...(input.roleCodes ? { roleCodes: input.roleCodes } : {}) },
+      });
+    });
+  }
+}
