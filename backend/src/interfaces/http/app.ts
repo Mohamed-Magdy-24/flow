@@ -19,6 +19,8 @@ import { dmRoutes } from './routes/dm-routes.js';
 import { dashboardRoutes } from './routes/dashboard-routes.js';
 import { savedFilterRoutes } from './routes/saved-filter-routes.js';
 import { auditRoutes } from './routes/audit-routes.js';
+import { accountRoutes } from './routes/account-routes.js';
+import { documentAdminRoutes } from './routes/document-admin-routes.js';
 import { realtimeRoutes } from './routes/realtime-routes.js';
 
 const API_PREFIX = '/api/v1';
@@ -53,6 +55,8 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       dashboardRoutes(api, s);
       savedFilterRoutes(api, s);
       auditRoutes(api, s);
+      documentAdminRoutes(api, s);
+      accountRoutes(api, s);
       realtimeRoutes(api, s);
     },
     { prefix: API_PREFIX },

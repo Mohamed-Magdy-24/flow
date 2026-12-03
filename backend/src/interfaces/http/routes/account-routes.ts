@@ -1,0 +1,63 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import type { Services } from '../context.js';
+import { requirePrincipal } from '../context.js';
+import { authenticate } from '../auth-hooks.js';
+import { parse } from '../validation.js';
+import { invalid, notFound } from '../../../shared/errors.js';
+
+const idParam = z.object({ id: z.string().uuid() });
+const patchMe = z
+  .object({
+    fullName: z.string().trim().min(2).max(120).optional(),
+    locale: z.enum(['en', 'ar']).optional(),
+    jobTitle: z.string().trim().max(80).nullable().optional(),
+    phone: z.string().trim().max(30).nullable().optional(),
+  })
+  .strict();
+const accessBody = z
+  .object({
+    typeCodes: z.array(z.string().min(1).max(10)).max(50),
+    siteIds: z.array(z.string().uuid()).max(50),
+    roleCodes: z.array(z.string().min(1).max(60)).max(20).optional(),
+  })
+  .strict();
+
+export function accountRoutes(app: FastifyInstance, s: Services): void {
+  const guard = { preHandler: authenticate(s) };
+
+  app.patch('/me', guard, async (req, reply) => {
+    await s.accounts.updateProfile(requirePrincipal(req), parse(patchMe, req.body));
+    return reply.status(204).send();
+  });
+
+  app.post('/me/avatar', guard, async (req, reply) => {
+    const file = await req.file({ limits: { fileSize: 2 * 1024 * 1024 + 1, files: 1 } });
+    if (!file) throw invalid('A file is required');
+    const buf = await file.toBuffer();
+    await s.accounts.setAvatar(requirePrincipal(req), buf);
+    return reply.status(204).send();
+  });
+
+  app.delete('/me/avatar', guard, async (req, reply) => {
+    await s.accounts.removeAvatar(requirePrincipal(req));
+    return reply.status(204).send();
+  });
+
+  app.get('/users/:id/avatar', guard, async (req, reply) => {
+    const a = await s.accounts.avatar(parse(idParam, req.params).id);
+    if (!a) throw notFound('No photo');
+    reply.header('content-type', a.mime);
+    reply.header('cache-control', 'private, max-age=60');
+    reply.header('x-content-type-options', 'nosniff');
+    return reply.send(a.data);
+  });
+
+  app.get('/directory', guard, async () => ({ items: await s.accounts.directory() }));
+
+  app.get('/access/users', guard, async (req) => ({ items: await s.accounts.listAccess(requirePrincipal(req)) }));
+  app.put('/access/users/:id', guard, async (req, reply) => {
+    await s.accounts.setAccess(requirePrincipal(req), parse(idParam, req.params).id, parse(accessBody, req.body));
+    return reply.status(204).send();
+  });
+}

@@ -20,6 +20,10 @@ export const ACTION_ROLES = {
   manageSites: [ROLE.CFO],
   /** Delegations can be set up for others by accounts admin, CFO and system admin. */
   manageDelegations: [ROLE.ACCOUNTS_ADMIN, ROLE.CFO, ROLE.SYSTEM_ADMIN],
+  /** Document types, their approval cycles, fields and attachment rules: CFO and GM only. */
+  manageDocuments: [ROLE.CFO, ROLE.GM],
+  /** Give a new account its document permissions and factories: finance manager, CFO, GM. */
+  manageAccess: [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM],
   /** Site-wide view across all factories (same roles as ALL_SITE_ROLES). */
   allSites: [ROLE.CFO, ROLE.GM],
 } as const satisfies Record<string, readonly RoleCode[]>;
