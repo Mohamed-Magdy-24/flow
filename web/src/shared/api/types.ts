@@ -153,3 +153,11 @@ export interface DmMessage {
   body: string;
   created_at: string;
 }
+
+export interface DmContact {
+  id: string;
+  full_name: string;
+  email: string;
+  roles: string[];
+  site_ids: string[];
+}
