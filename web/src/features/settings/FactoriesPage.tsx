@@ -11,13 +11,13 @@ import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 
 export function FactoriesPage() {
   const { t, i18n } = useTranslation();
-  const { hasRole } = useAuth();
+  const { can } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
   const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
-  const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites, enabled: hasRole('cfo') });
-  const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: hasRole('cfo') });
+  const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites, enabled: can('manageSites') });
+  const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: can('manageSites') });
   const [form, setForm] = useState({ code: '', nameEn: '', nameAr: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -37,7 +37,7 @@ export function FactoriesPage() {
     onError: (e) => toast('error', apiError(e)),
   });
 
-  if (!hasRole('cfo')) return <EmptyState title={t('settings.noAccess')} />;
+  if (!can('manageSites')) return <EmptyState title={t('settings.noAccess')} />;
   if (sites.isLoading || users.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (sites.isError || users.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
 

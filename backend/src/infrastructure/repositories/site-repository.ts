@@ -1,3 +1,4 @@
+import type pg from 'pg';
 import type { Db } from '../db/pool.js';
 
 export interface SiteRow {
@@ -9,7 +10,7 @@ export interface SiteRow {
   active: boolean;
 }
 
-const map = (r: Record<string, any>): SiteRow => ({
+const map = (r: pg.QueryResultRow): SiteRow => ({
   id: r.id,
   code: r.code,
   nameEn: r.name_en,

@@ -53,7 +53,7 @@ function DocCard({ doc, stageTotal }: { doc: DocumentListItem; stageTotal: numbe
   );
 }
 
-function fmtAge(hours: number, lang: string): string {
+function fmtAge(hours: number): string {
   if (hours < 1) return '<1h';
   if (hours < 48) return `${Math.floor(hours)}h`;
   return `${Math.floor(hours / 24)}d`;
@@ -61,13 +61,13 @@ function fmtAge(hours: number, lang: string): string {
 
 /** Waiting-time chip on kanban cards; turns red once the step's SLA is exceeded. */
 function StepAge({ item }: { item: DocumentListItem }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   if (!item.stepAssignedAt || item.stepSlaHours === null) return null;
   const ageH = (Date.now() - new Date(item.stepAssignedAt).getTime()) / 3_600_000;
   const overdue = ageH > item.stepSlaHours;
   return (
     <div className={`kanban-card__age${overdue ? ' kanban-card__age--over' : ''}`}>
-      {overdue ? t('approvals.overdue', { age: fmtAge(ageH, i18n.language) }) : t('approvals.waiting', { age: fmtAge(ageH, i18n.language) })}
+      {overdue ? t('approvals.overdue', { age: fmtAge(ageH) }) : t('approvals.waiting', { age: fmtAge(ageH) })}
     </div>
   );
 }

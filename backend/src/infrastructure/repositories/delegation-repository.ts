@@ -18,7 +18,7 @@ const SELECT = `SELECT d.id, d.delegator_id, a.full_name AS delegator_name, d.de
     d.starts_at, d.ends_at, d.doc_type_ids, d.created_by
   FROM delegations d JOIN users a ON a.id = d.delegator_id JOIN users b ON b.id = d.delegate_id`;
 
-const map = (r: Record<string, any>): DelegationRow => ({
+const map = (r: pg.QueryResultRow): DelegationRow => ({
   id: r.id,
   delegatorId: r.delegator_id,
   delegatorName: r.delegator_name,

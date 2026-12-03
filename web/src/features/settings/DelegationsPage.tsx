@@ -12,11 +12,11 @@ import { formatDateTime } from '../../shared/format';
 
 export function DelegationsPage() {
   const { t, i18n } = useTranslation();
-  const { profile, hasRole } = useAuth();
+  const { profile, can } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const canManageOthers = hasRole('accounts_admin') || hasRole('cfo') || hasRole('system_admin');
+  const canManageOthers = can('manageDelegations');
   const delegations = useQuery({ queryKey: ['delegations'], queryFn: queries.delegations });
   const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: queries.dmContacts });
   const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: canManageOthers });
