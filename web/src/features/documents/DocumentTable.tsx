@@ -6,17 +6,48 @@ import { formatAmount, formatDateTime } from '../../shared/format';
 import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
 
+interface Selection {
+  selected: Set<string>;
+  onToggle: (id: string) => void;
+  onToggleAll: (ids: string[], on: boolean) => void;
+}
+
 interface Props {
   data: Paged<DocumentListItem>;
   emptyTitle: string;
   emptyBody?: string;
   onPage?: (page: number) => void;
+  selection?: Selection;
 }
 
-export function DocumentTable({ data, emptyTitle, emptyBody, onPage }: Props) {
+export function DocumentTable({ data, emptyTitle, emptyBody, onPage, selection }: Props) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const columns: Column<DocumentListItem>[] = [
+    ...(selection
+      ? [
+          {
+            key: 'select',
+            header: (
+              <input
+                type="checkbox"
+                aria-label={t('approvals.selectAll')}
+                checked={data.items.length > 0 && data.items.every((d) => selection.selected.has(d.id))}
+                onChange={(e) => selection.onToggleAll(data.items.map((d) => d.id), e.target.checked)}
+              />
+            ),
+            render: (d: DocumentListItem) => (
+              <input
+                type="checkbox"
+                aria-label={t('approvals.selectRow')}
+                checked={selection.selected.has(d.id)}
+                onClick={(e) => e.stopPropagation()}
+                onChange={() => selection.onToggle(d.id)}
+              />
+            ),
+          } as Column<DocumentListItem>,
+        ]
+      : []),
     { key: 'number', header: t('common.number'), render: (d) => d.number ?? t('common.draftNumber') },
     { key: 'type', header: t('common.type'), render: (d) => t(`docTypes.${d.typeCode}`, { defaultValue: d.typeCode }) },
     { key: 'summary', header: t('common.summary'), render: (d) => d.summary },

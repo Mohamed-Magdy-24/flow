@@ -60,8 +60,8 @@ Numbered business features with honest status. Statuses:
 ## Planned (next batches)
 
 35. **New conversation UI** — people directory inside Inbox (role-scoped contacts endpoint), opens or reuses the 1:1 thread. **DONE**
-36. **Cancel document** — creator withdraw exists (see 14a); CFO cancel of in-review documents with a reason. **PLANNED**
-37. **Bulk approve** — select several documents in the list view and approve them in one action (each still validated). **PLANNED**
+36. **Cancel document** — creator withdraw exists (see 14a); CFO/GM cancel of in-review documents with a mandatory reason: POST /documents/:id/cancel, reason stored on the document and shown in a banner, handover + audit + creator notification. **DONE**
+37. **Bulk approve** — checkbox selection in the approvals list view with a confirm dialog; each document is validated individually, failures are skipped and reported in a toast. **DONE**
 38. **Purchasing action** — purchasing manager (or CFO/GM) marks a requisition AT_PURCHASING as purchased with an optional supplier/reference note; the document closes APPROVED, the creator is notified, and the handover log records it. **DONE**; attach-invoice-on-purchase is covered by ordinary attachments (#13).
 39. **Treasury disbursement actions** — mark an approved CDV/PCV as paid with a required reference + optional note (treasury manager/CFO, site-scoped); payment shown on the document, creator notified, handover + audit logged. **DONE**
 40. **User admin UI** — Settings → Users (CFO): create users with roles/department/factories, edit roles; POST /users, PUT /users/:id/roles, GET /departments. **DONE**

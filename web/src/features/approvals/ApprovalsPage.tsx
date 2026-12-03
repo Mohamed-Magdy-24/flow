@@ -1,9 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { CheckCircle2, Check, List, Columns3, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Avatar, Badge, Button, Card, EmptyState, SkeletonRows } from '../../design-system/components';
+import { Avatar, Badge, Button, Card, Dialog, EmptyState, SkeletonRows, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
+import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import type { DocumentListItem } from '../../shared/api/types';
@@ -86,7 +88,47 @@ function StepAge({ item }: { item: DocumentListItem }) {
 export function ApprovalsPage() {
   const { t } = useTranslation();
   const { activeSite } = useAuth();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [confirmBulk, setConfirmBulk] = useState(false);
   const [params, setParams] = useSearchParams();
+
+  const bulk = useMutation({
+    mutationFn: async (items: DocumentListItem[]) => {
+      let ok = 0;
+      let failed = 0;
+      for (const d of items) {
+        try {
+          await api(`/documents/${d.id}/approve`, { method: 'POST', body: { version: d.version } });
+          ok++;
+        } catch {
+          failed++;
+        }
+      }
+      return { ok, failed };
+    },
+    onSuccess: async ({ ok, failed }) => {
+      setSelected(new Set());
+      if (ok > 0) toast('success', t('approvals.bulkDone', { count: ok }));
+      if (failed > 0) toast('error', t('approvals.bulkFailed', { count: failed }));
+      await queryClient.invalidateQueries();
+    },
+  });
+
+  const toggle = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const toggleAll = (ids: string[], on: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const id of ids) { if (on) next.add(id); else next.delete(id); }
+      return next;
+    });
   const view = params.get('view') ?? 'pipeline';
   const inbox = useQuery({ queryKey: ['inbox', params.toString(), activeSite], queryFn: () => queries.inbox(params, activeSite) });
   const pipeline = useQuery({
@@ -127,7 +169,21 @@ export function ApprovalsPage() {
           ) : inbox.isError ? (
             <EmptyState tone="error" title={t('errors.unknown')} action={<Button variant="secondary" onClick={() => void inbox.refetch()}>{t('common.retry')}</Button>} />
           ) : (
-            <DocumentTable data={inbox.data!} emptyTitle={t('approvals.empty')} onPage={(p) => setParams(new URLSearchParams({ view: 'list', page: String(p) }))} />
+            <>
+              {selected.size > 0 && (
+                <div className="bulkbar">
+                  <span>{t('approvals.selected', { count: selected.size })}</span>
+                  <Button onClick={() => setConfirmBulk(true)}>{t('approvals.approveSelected')}</Button>
+                  <Button variant="ghost" onClick={() => setSelected(new Set())}>{t('approvals.clearSelection')}</Button>
+                </div>
+              )}
+              <DocumentTable
+                data={inbox.data!}
+                emptyTitle={t('approvals.empty')}
+                onPage={(p) => setParams(new URLSearchParams({ view: 'list', page: String(p) }))}
+                selection={{ selected, onToggle: toggle, onToggleAll: toggleAll }}
+              />
+            </>
           )}
         </Card>
       ) : (
@@ -172,6 +228,29 @@ export function ApprovalsPage() {
             </div>
           </section>
         </div>
+      )}
+      {confirmBulk && (
+        <Dialog
+          title={t('approvals.bulkTitle', { count: selected.size })}
+          onClose={() => setConfirmBulk(false)}
+          actions={
+            <>
+              <Button variant="ghost" onClick={() => setConfirmBulk(false)}>{t('common.cancel')}</Button>
+              <Button
+                loading={bulk.isPending}
+                onClick={() => {
+                  const items = (inbox.data?.items ?? []).filter((d) => selected.has(d.id));
+                  setConfirmBulk(false);
+                  bulk.mutate(items);
+                }}
+              >
+                {t('approvals.approveSelected')}
+              </Button>
+            </>
+          }
+        >
+          <p>{t('approvals.bulkBody', { count: selected.size })}</p>
+        </Dialog>
       )}
     </>
   );
