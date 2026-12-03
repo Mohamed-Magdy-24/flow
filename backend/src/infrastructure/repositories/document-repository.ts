@@ -405,9 +405,9 @@ export class DocumentRepository {
     return { steps: steps.rows, handover: handover.rows };
   }
 
-  async detail(db: Db, id: string): Promise<(DocumentRow & { typeCode: string; siteCode: string; creatorName: string; stepRole: string | null }) | null> {
+  async detail(db: Db, id: string): Promise<(DocumentRow & { typeCode: string; siteCode: string; creatorName: string; stepRole: string | null; createdAt: Date }) | null> {
     const r = await db.query(
-      `SELECT ${DOC_COLUMNS}, t.code AS type_code, s.code AS site_code, u.full_name AS creator_name, ws.role_code AS step_role
+      `SELECT ${DOC_COLUMNS}, d.created_at, t.code AS type_code, s.code AS site_code, u.full_name AS creator_name, ws.role_code AS step_role
        FROM documents d
        JOIN document_types t ON t.id = d.doc_type_id
        JOIN sites s ON s.id = d.site_id
@@ -417,7 +417,7 @@ export class DocumentRepository {
       [id],
     );
     const row = r.rows[0];
-    return row ? { ...mapDoc(row), typeCode: row.type_code, siteCode: row.site_code, creatorName: row.creator_name, stepRole: row.step_role } : null;
+    return row ? { ...mapDoc(row), typeCode: row.type_code, siteCode: row.site_code, creatorName: row.creator_name, stepRole: row.step_role, createdAt: row.created_at } : null;
   }
 }
 

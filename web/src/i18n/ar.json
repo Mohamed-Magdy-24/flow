@@ -72,7 +72,8 @@
     "active": "نشط",
     "inactive": "غير نشط",
     "close": "إغلاق",
-    "delete": "حذف"
+    "delete": "حذف",
+    "version": "النسخة"
   },
   "status": {
     "DRAFT": "مسودة",
@@ -206,7 +207,11 @@
     "paidBy": "صُرف بواسطة",
     "paidAt": "تاريخ الصرف",
     "actingOnBehalf": "تتصرف نيابة عن {{name}}",
-    "onBehalfOf": "نيابة عن {{name}}"
+    "onBehalfOf": "نيابة عن {{name}}",
+    "overview": "نظرة عامة",
+    "createdAt": "تاريخ الإنشاء",
+    "stage": "المرحلة",
+    "waiting": "مدة الانتظار"
   },
   "actions": {
     "submit": "إرسال",
