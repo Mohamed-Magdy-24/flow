@@ -65,6 +65,9 @@ export interface DocumentListItem {
   updatedAt: string;
   siteCode: string;
   creatorName: string;
+  creatorPublicId?: string;
+  creatorUserId?: string;
+  creatorHasAvatar?: boolean;
 }
 
 export interface Paged<T> {
@@ -81,7 +84,9 @@ export interface DocumentDetail {
   siteCode: string;
   siteId: string;
   creatorName: string;
+  creatorId?: string;
   creatorPublicId?: string;
+  creatorHasAvatar?: boolean;
   minAttachments?: number;
   createdAt: string;
   status: DocumentStatus;
@@ -107,7 +112,8 @@ export interface NotificationItem {
   id: string;
   documentId: string | null;
   event: string;
-  payload: { typeCode?: string; conversationId?: string; senderName?: string; excerpt?: string };
+  payload: { typeCode?: string; conversationId?: string; senderName?: string;
+    typeCodes?: string[]; excerpt?: string };
   readAt: string | null;
   createdAt: string;
 }
@@ -155,6 +161,8 @@ export interface ChatMessage {
   documentId: string;
   authorId: string;
   authorName: string;
+  authorPublicId?: string;
+  authorHasAvatar?: boolean;
   body: string;
   attachmentId: string | null;
   attachmentName: string | null;
@@ -179,6 +187,8 @@ export interface DmConversation {
   created_at: string;
   peer_id: string;
   peer_name: string;
+  peer_public_id?: string;
+  peer_has_avatar?: boolean;
   peer_roles: string[];
   document_number: string | null;
   last_body: string | null;
@@ -199,6 +209,8 @@ export interface DmMessage {
 export interface DmContact {
   id: string;
   full_name: string;
+  public_id?: string;
+  has_avatar?: boolean;
   email: string;
   roles: string[];
   site_ids: string[];
@@ -255,9 +267,11 @@ export interface AccessUser {
   typeCodes: string[];
   createdAt: string;
   hasAvatar: boolean;
+  departmentId: string | null;
 }
 
 export interface AccessOptions {
   types: { code: string; nameEn: string; nameAr: string }[];
   sites: { id: string; code: string; nameEn: string; nameAr: string }[];
+  departments: { id: string; siteId: string; nameEn: string; nameAr: string }[];
 }

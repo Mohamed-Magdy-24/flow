@@ -189,7 +189,7 @@ export function HomePage() {
             {recent.data!.items.map((d) => (
               <li key={d.id}>
                 <Link to={`/documents/${d.id}`} className="recent__row">
-                  <Avatar name={d.creatorName} />
+                  <Avatar name={d.creatorName} userId={d.creatorUserId} hasPhoto={d.creatorHasAvatar} />
                   <div className="recent__meta">
                     <div className="recent__title">{d.summary}</div>
                     <div className="recent__sub">

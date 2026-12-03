@@ -11,6 +11,7 @@ export const NOTIFICATION_EVENTS = [
   'chat_message',
   'dm_message',
   'delegation_started',
+  'access_granted',
 ] as const;
 
 export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];
