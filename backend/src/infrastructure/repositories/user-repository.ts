@@ -46,6 +46,11 @@ export class UserRepository {
     await db.query('UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = $1', [userId]);
   }
 
+  async fullName(db: Db, userId: string): Promise<string | null> {
+    const r = await db.query(`SELECT full_name FROM users WHERE id = $1`, [userId]);
+    return r.rows[0]?.full_name ?? null;
+  }
+
   async loadPrincipal(db: Db, userId: string): Promise<Principal | null> {
     const r = await db.query(
       `SELECT u.id, u.department_id, u.status,

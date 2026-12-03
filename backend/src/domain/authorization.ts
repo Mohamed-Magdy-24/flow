@@ -47,6 +47,28 @@ export function canRelay(p: Principal, siteId: string): boolean {
   return hasRole(p, ROLE.ACCOUNTS_ADMIN) && hasSiteAccess(p, siteId);
 }
 
+/**
+ * Absent-manager delegation (spec 4.6): a delegate acts with the delegator's
+ * authority while the delegation is active. Returns the delegator id the
+ * principal acts for, or null when no delegation covers this step. The
+ * delegate never acts on a document they created, and the segregation-of-duties
+ * exclusions apply to both names.
+ */
+export function canActOnBehalf(
+  p: Principal,
+  delegators: readonly Principal[],
+  step: { roleCode: RoleCode; resolver: string },
+  ctx: StepContext,
+): string | null {
+  if (p.id === ctx.creatorId) return null;
+  if (ctx.priorApproverIds.includes(p.id)) return null;
+  for (const d of delegators) {
+    if (d.id === ctx.creatorId) continue;
+    if (canActOnStep(d, step, ctx)) return d.id;
+  }
+  return null;
+}
+
 export type ViewScope =
   | { kind: 'own' }
   | { kind: 'department'; departmentIds: readonly string[] }

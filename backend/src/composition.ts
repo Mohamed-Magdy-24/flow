@@ -6,12 +6,14 @@ import { ChatService } from './application/chat-service.js';
 import { DmService } from './application/dm-service.js';
 import { DashboardService } from './application/dashboard-service.js';
 import { DocumentService } from './application/document-service.js';
+import { DelegationService } from './application/delegation-service.js';
 import { SiteService } from './application/site-service.js';
 import type { Services } from './interfaces/http/context.js';
 import { AuditRepository } from './infrastructure/repositories/audit-repository.js';
 import { AttachmentRepository } from './infrastructure/repositories/attachment-repository.js';
 import { ChatRepository } from './infrastructure/repositories/chat-repository.js';
 import { LocalAttachmentStore } from './infrastructure/storage/local-attachment-store.js';
+import { DelegationRepository } from './infrastructure/repositories/delegation-repository.js';
 import { DocumentRepository } from './infrastructure/repositories/document-repository.js';
 import { DmRepository } from './infrastructure/repositories/dm-repository.js';
 import { NotificationRepository } from './infrastructure/repositories/notification-repository.js';
@@ -27,6 +29,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const notifications = new NotificationRepository();
   const tokens = new TokenService(config.jwtAccessSecret, config.jwtAccessTtlSeconds);
   const documentsRepo = new DocumentRepository();
+  const delegationRepo = new DelegationRepository();
   const attachmentRepo = new AttachmentRepository();
   return {
     config,
@@ -35,7 +38,8 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     users,
     notifications,
     auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository()),
-    documents: new DocumentService(pool, documentsRepo, users, audit, notifications),
+    documents: new DocumentService(pool, documentsRepo, users, audit, notifications, delegationRepo),
+    delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     sites: new SiteService(pool, new SiteRepository(), audit),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, new LocalAttachmentStore(config.attachmentsDir), config.attachmentMaxBytes),
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),

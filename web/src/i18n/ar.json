@@ -21,7 +21,8 @@
     "dashboards": "لوحات المتابعة",
     "new": "جديد",
     "inbox": "الرسائل",
-    "users": "المستخدمون"
+    "users": "المستخدمون",
+    "delegations": "التفويضات"
   },
   "topbar": {
     "factory": "المصنع",
@@ -70,7 +71,8 @@
     "code": "الرمز",
     "active": "نشط",
     "inactive": "غير نشط",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "delete": "حذف"
   },
   "status": {
     "DRAFT": "مسودة",
@@ -202,7 +204,9 @@
     },
     "waitingRelay": "في انتظار أدمن الحسابات لتحويل هذا المرتجع إلى المنشئ.",
     "paidBy": "صُرف بواسطة",
-    "paidAt": "تاريخ الصرف"
+    "paidAt": "تاريخ الصرف",
+    "actingOnBehalf": "تتصرف نيابة عن {{name}}",
+    "onBehalfOf": "نيابة عن {{name}}"
   },
   "actions": {
     "submit": "إرسال",
@@ -248,7 +252,8 @@
     "finalNote": "المستندات التي اجتازت كل المراحل تصل هنا ثم تنتقل إلى الصرف.",
     "viewApproved": "عرض المعتمد",
     "waiting": "ينتظر منذ {{age}}",
-    "overdue": "متأخر · {{age}}"
+    "overdue": "متأخر · {{age}}",
+    "onBehalf": "نيابة عن مدير"
   },
   "notifications": {
     "title": "الإشعارات",
@@ -262,7 +267,8 @@
       "return_to_relay": "{{type}} مُرتجع يحتاج تحويلك",
       "dm_message": "{{sender}}: {{excerpt}}",
       "purchased": "تم شراء {{type}} الخاص بك",
-      "paid": "تم صرف {{type}} الخاص بك"
+      "paid": "تم صرف {{type}} الخاص بك",
+      "delegation_started": "فُوِّضت إليك صلاحية الاعتماد حتى {{endsAt}}"
     }
   },
   "settings": {
@@ -355,5 +361,19 @@
     "send": "إرسال",
     "new": "محادثة جديدة",
     "searchPeople": "ابحث في الأشخاص"
+  },
+  "delegation": {
+    "title": "التفويضات",
+    "subtitle": "تغطية للمدير الغائب: يعتمد المفوَّض نيابة عن المدير لفترة محددة.",
+    "new": "تفويض جديد",
+    "create": "إنشاء التفويض",
+    "delegator": "المفوِّض",
+    "delegate": "المفوَّض",
+    "myself": "أنا ({{name}})",
+    "chooseDelegate": "اختر شخصاً",
+    "startsAt": "يبدأ في",
+    "endsAt": "ينتهي في",
+    "window": "الفترة",
+    "inactive": "منتهٍ"
   }
 }

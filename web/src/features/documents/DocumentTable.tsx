@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { EmptyState, Pager, Table, type Column } from '../../design-system/components';
 import type { DocumentListItem, Paged } from '../../shared/api/types';
 import { formatAmount, formatDateTime } from '../../shared/format';
+import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
 
 interface Props {
@@ -24,7 +25,15 @@ export function DocumentTable({ data, emptyTitle, emptyBody, onPage }: Props) {
     {
       key: 'holder',
       header: t('common.holder'),
-      render: (d) => (d.stepRole ? `${t('common.step', { step: d.currentStep })} · ${t(`roles.${d.stepRole}`)}` : ''),
+      render: (d) =>
+        d.stepRole ? (
+          <span>
+            {t('common.step', { step: d.currentStep })} · {t(`roles.${d.stepRole}`)}
+            {d.onBehalf && <span style={{ marginInlineStart: 'var(--space-2)' }}><Badge tone="warning">{t('approvals.onBehalf')}</Badge></span>}
+          </span>
+        ) : (
+          ''
+        ),
     },
     { key: 'factory', header: t('common.factory'), render: (d) => d.siteCode },
     { key: 'creator', header: t('common.creator'), render: (d) => d.creatorName },
