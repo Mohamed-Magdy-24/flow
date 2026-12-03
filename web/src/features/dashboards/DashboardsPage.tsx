@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
-import { BarChart, Card, EmptyState, PieChart, SkeletonRows, Tabs } from '../../design-system/components';
+import { Download, FileText, Hourglass, Send, Undo2 } from 'lucide-react';
+import { BarChart, Button, Card, EmptyState, PieChart, SkeletonRows, Tabs } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
@@ -40,10 +41,55 @@ export function DashboardsPage() {
     value: d.byTypeMonth.filter((r) => r.month === m).reduce((a, r) => a + r.count, 0),
   }));
   const rate = d.returnedRate.submitted === 0 ? 0 : Math.round((d.returnedRate.returned / d.returnedRate.submitted) * 100);
+  const totalDocs = d.byDepartment.reduce((a, r) => a + r.count, 0);
+  const pendingDocs = d.pendingByStage.reduce((a, r) => a + r.count, 0);
+
+  const exportCsv = () => {
+    const rows: string[][] = [['section', 'label', 'count', 'amount']];
+    for (const r of d.byDepartment) rows.push(['by_department', r.nameEn, String(r.count), String(r.amount)]);
+    for (const r of d.pendingByStage) rows.push(['pending_by_stage', `step ${r.stepNo} ${r.roleCode}`, String(r.count), '']);
+    for (const r of d.byTypeMonth) rows.push(['by_type_month', `${r.typeCode} ${r.month}`, String(r.count), '']);
+    rows.push(['returned_rate', `${d.returnedRate.returned}/${d.returnedRate.submitted}`, String(rate), '']);
+    const csv = rows.map((r) => r.map((c) => `"${c.replaceAll('"', '""')}"`).join(',')).join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `flow-dashboard-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const kpis = [
+    { icon: <FileText size={15} />, label: t('dashboard.kpi.total'), value: String(totalDocs), note: t('dashboard.kpi.totalNote') },
+    { icon: <Hourglass size={15} />, label: t('dashboard.kpi.pending'), value: String(pendingDocs), note: t('dashboard.kpi.pendingNote') },
+    { icon: <Send size={15} />, label: t('dashboard.kpi.submitted'), value: String(d.returnedRate.submitted), note: t('dashboard.kpi.submittedNote') },
+    { icon: <Undo2 size={15} />, label: t('dashboard.kpi.returned'), value: `${rate}%`, note: t('dashboard.kpi.returnedNote') },
+  ];
 
   return (
     <>
-      <PageHeader title={t('nav.dashboards')} subtitle={t('dashboard.subtitle')} />
+      <PageHeader
+        title={t('nav.dashboards')}
+        subtitle={t('dashboard.subtitle')}
+        actions={
+          <Button variant="secondary" onClick={exportCsv}>
+            <Download size={15} />
+            {t('dashboard.export')}
+          </Button>
+        }
+      />
+      <div className="dash-kpis">
+        {kpis.map((k) => (
+          <div key={k.label} className="dash-kpi">
+            <div className="dash-kpi__top">
+              <span className="dash-kpi__icon" aria-hidden="true">{k.icon}</span>
+              <span className="dash-kpi__label">{k.label}</span>
+            </div>
+            <span className="dash-kpi__value">{k.value}</span>
+            <span className="dash-kpi__note">{k.note}</span>
+          </div>
+        ))}
+      </div>
       <div className="dashboards-grid">
         <Card>
           <div className="dashboards-card-head">
