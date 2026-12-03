@@ -40,6 +40,7 @@ export function HomePage() {
   const returnedPct = summary && summary.returnedRate.submitted > 0 ? Math.round((summary.returnedRate.returned / summary.returnedRate.submitted) * 100) : 0;
   const cleanPct = summary && summary.returnedRate.submitted > 0 ? 100 - returnedPct : 100;
   const delta = thisMonth && lastMonth && lastMonth.submitted > 0 ? Math.round(((thisMonth.submitted - lastMonth.submitted) / lastMonth.submitted) * 100) : null;
+  const deltaApproved = thisMonth && lastMonth && lastMonth.approved > 0 ? Math.round(((thisMonth.approved - lastMonth.approved) / lastMonth.approved) * 100) : null;
   const spark = byMonth.map((m) => m.submitted);
   const sparkApproved = byMonth.map((m) => m.approved);
   const hour = new Date().getHours();
@@ -146,7 +147,7 @@ export function HomePage() {
       <div className="tiles">
         {[
           { icon: <Inbox size={16} />, label: t('home.awaiting'), value: awaiting.data?.total ?? '-', data: spark, to: '/approvals', show: approver, hl: true },
-          { icon: <CheckCircle2 size={16} />, label: t('home.approvedMonth'), value: thisMonth?.approved ?? '-', data: sparkApproved, to: '/documents?status=APPROVED', show: true },
+          { icon: <CheckCircle2 size={16} />, label: t('home.approvedMonth'), value: thisMonth?.approved ?? '-', data: sparkApproved, to: '/documents?status=APPROVED', show: true, chip: deltaApproved !== null ? `${deltaApproved >= 0 ? '↑' : '↓'} ${Math.abs(deltaApproved)}%` : null, chipCaption: t('home.vsLastMonth') },
           { icon: <Reply size={16} />, label: t('home.returned'), value: returned.data?.total ?? '-', data: spark, to: '/documents?status=RETURNED', show: true },
           { icon: <Inbox size={16} />, label: t('home.inReview'), value: review.data?.total ?? '-', data: spark, to: '/documents?status=IN_REVIEW', show: true },
         ]
@@ -159,6 +160,12 @@ export function HomePage() {
               </div>
               <div className="tile__value">{x.value}</div>
               <div className="tile__foot">
+                {'chip' in x && x.chip ? (
+                  <span className="tile__delta">
+                    <span className="tile__chip">{x.chip}</span>
+                    <span className="tile__caption">{x.chipCaption}</span>
+                  </span>
+                ) : null}
                 <Sparkline values={x.data} />
               </div>
             </Link>

@@ -1,34 +1,163 @@
 import { useQuery } from '@tanstack/react-query';
+import { CheckCircle2, Check, List, Columns3, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
-import { Button, Card, EmptyState, SkeletonRows } from '../../design-system/components';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Avatar, Badge, Button, Card, EmptyState, SkeletonRows } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
+import type { DocumentListItem } from '../../shared/api/types';
 import { DocumentTable } from '../documents/DocumentTable';
+import './ApprovalsPage.css';
+
+const STAGE_ROLES = [
+  'dept_manager',
+  'factory_manager',
+  'accounts_admin',
+  'accountant',
+  'accounts_supervisor',
+  'finance_manager',
+  'treasury_manager',
+  'cfo',
+  'gm',
+];
+const TOTAL_STAGES = STAGE_ROLES.length;
+
+function StepDots({ step, total }: { step: number | null; total: number }) {
+  const current = step ?? 0;
+  return (
+    <div className="kanban-card__dots" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={`dot${i < current - 1 ? ' dot--done' : i === current - 1 ? ' dot--now' : ''}`}>
+          {i < current - 1 ? <Check size={9} /> : null}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function DocCard({ doc }: { doc: DocumentListItem }) {
+  const { t } = useTranslation();
+  return (
+    <article className="kanban-card">
+      <div className="kanban-card__head">
+        <Avatar name={doc.creatorName} />
+        <div className="kanban-card__meta">
+          <div className="kanban-card__title">{doc.summary}</div>
+          <div className="kanban-card__sub">
+            {t(`docTypes.${doc.typeCode}`)}
+            {doc.number ? ` · ${doc.number}` : ''}
+          </div>
+        </div>
+      </div>
+      <StepDots step={doc.currentStep} total={doc.stepTotal ?? TOTAL_STAGES} />
+      <div className="kanban-card__count">
+        {t('approvals.stepOf', { n: doc.currentStep ?? 0, total: doc.stepTotal ?? TOTAL_STAGES })}
+        {doc.amount ? ` · ${doc.amount} ${doc.currency ?? ''}` : ''}
+      </div>
+      <Link to={`/documents/${doc.id}`} className="kanban-card__action">
+        <Check size={14} />
+        {t('approvals.open')}
+      </Link>
+    </article>
+  );
+}
 
 export function ApprovalsPage() {
   const { t } = useTranslation();
   const { activeSite } = useAuth();
   const [params, setParams] = useSearchParams();
-  const query = useQuery({ queryKey: ['inbox', params.toString(), activeSite], queryFn: () => queries.inbox(params, activeSite) });
+  const view = params.get('view') ?? 'pipeline';
+  const inbox = useQuery({ queryKey: ['inbox', params.toString(), activeSite], queryFn: () => queries.inbox(params, activeSite) });
+  const pipeline = useQuery({
+    queryKey: ['pipeline', activeSite],
+    queryFn: () => queries.documents(new URLSearchParams({ status: 'IN_REVIEW', scope: 'visible', page: '1', page_size: '100' }), activeSite),
+    enabled: view === 'pipeline',
+  });
+  const approved = useQuery({
+    queryKey: ['pipeline-approved', activeSite],
+    queryFn: () => queries.documents(new URLSearchParams({ status: 'APPROVED', scope: 'visible', page: '1', page_size: '1' }), activeSite),
+    enabled: view === 'pipeline',
+  });
+
+  const setView = (v: string) => setParams(new URLSearchParams({ view: v }));
+  const byStage = new Map<number, DocumentListItem[]>();
+  for (const d of pipeline.data?.items ?? []) {
+    const s = d.currentStep ?? 0;
+    byStage.set(s, [...(byStage.get(s) ?? []), d]);
+  }
 
   return (
     <>
-      <PageHeader title={t('approvals.title')} subtitle={t('approvals.subtitle')} />
-      <Card flush>
-        {query.isLoading ? (
-          <SkeletonRows label={t('common.loading')} />
-        ) : query.isError ? (
-          <EmptyState tone="error" title={t('errors.unknown')} action={<Button variant="secondary" onClick={() => void query.refetch()}>{t('common.retry')}</Button>} />
-        ) : (
-          <DocumentTable
-            data={query.data!}
-            emptyTitle={t('approvals.empty')}
-            onPage={(p) => setParams(new URLSearchParams({ page: String(p) }))}
-          />
-        )}
-      </Card>
+      <PageHeader
+        title={t('approvals.title')}
+        subtitle={t('approvals.subtitle')}
+        actions={
+          <div className="viewtabs">
+            <button type="button" className={`viewtabs__tab${view === 'pipeline' ? ' is-active' : ''}`} onClick={() => setView('pipeline')}>
+              <Columns3 size={15} />
+              {t('approvals.pipeline')}
+            </button>
+            <button type="button" className={`viewtabs__tab${view === 'list' ? ' is-active' : ''}`} onClick={() => setView('list')}>
+              <List size={15} />
+              {t('approvals.list')}
+            </button>
+          </div>
+        }
+      />
+      {view === 'list' ? (
+        <Card flush>
+          {inbox.isLoading ? (
+            <SkeletonRows label={t('common.loading')} />
+          ) : inbox.isError ? (
+            <EmptyState tone="error" title={t('errors.unknown')} action={<Button variant="secondary" onClick={() => void inbox.refetch()}>{t('common.retry')}</Button>} />
+          ) : (
+            <DocumentTable data={inbox.data!} emptyTitle={t('approvals.empty')} onPage={(p) => setParams(new URLSearchParams({ view: 'list', page: String(p) }))} />
+          )}
+        </Card>
+      ) : (
+        <div className="kanban">
+          {STAGE_ROLES.map((role, i) => {
+            const stage = i + 1;
+            const docs = byStage.get(stage) ?? [];
+            return (
+              <section key={role} className="kanban-col">
+                <header className="kanban-col__head">
+                  <span className="kanban-col__num">{stage}</span>
+                  <span className="kanban-col__name">{t(`roles.${role}`)}</span>
+                  <span className="kanban-col__count">{docs.length}</span>
+                </header>
+                <div className="kanban-col__body">
+                  {pipeline.isLoading ? (
+                    <SkeletonRows rows={1} label={t('common.loading')} />
+                  ) : docs.length === 0 ? (
+                    <div className="kanban-col__empty">{t('approvals.noDocs')}</div>
+                  ) : (
+                    docs.map((d) => <DocCard key={d.id} doc={d} />)
+                  )}
+                </div>
+              </section>
+            );
+          })}
+          <section className="kanban-col kanban-col--final">
+            <header className="kanban-col__head">
+              <span className="kanban-col__num kanban-col__num--done">
+                <CheckCircle2 size={14} />
+              </span>
+              <span className="kanban-col__name">{t('status.APPROVED')}</span>
+              <span className="kanban-col__count">{approved.data?.total ?? 0}</span>
+            </header>
+            <div className="kanban-col__body">
+              <Badge tone="success">{t('approvals.readyToPay')}</Badge>
+              <p className="kanban-col__note">{t('approvals.finalNote')}</p>
+              <Link to="/documents/all?status=APPROVED" className="kanban-card__action kanban-card__action--ghost">
+                <Plus size={14} />
+                {t('approvals.viewApproved')}
+              </Link>
+            </div>
+          </section>
+        </div>
+      )}
     </>
   );
 }

@@ -45,6 +45,7 @@ export interface DocumentListItem {
   status: DocumentStatus;
   currentStep: number | null;
   stepRole: string | null;
+  stepTotal: number | null;
   version: number;
   updatedAt: string;
   siteCode: string;
@@ -68,6 +69,7 @@ export interface DocumentDetail {
   status: DocumentStatus;
   currentStep: number | null;
   stepRole: string | null;
+  stepTotal: number | null;
   summary: string;
   amount: string | null;
   currency: string | null;
