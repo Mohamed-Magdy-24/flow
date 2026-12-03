@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, Card, EmptyState, Input, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
@@ -36,8 +36,11 @@ export function DocumentFormPage() {
   const apiError = useApiError();
   const fieldErrors = useFieldErrors();
 
+  const [searchParams] = useSearchParams();
+  const fromId = searchParams.get('from');
   const types = useQuery({ queryKey: ['types'], queryFn: queries.types });
   const existing = useQuery({ queryKey: ['document', id], queryFn: () => queries.detail(id!), enabled: editing });
+  const duplicateSource = useQuery({ queryKey: ['document', fromId], queryFn: () => queries.detail(fromId!), enabled: !editing && Boolean(fromId) });
 
   const [typeCode, setTypeCode] = useState('');
   const [siteId, setSiteId] = useState(() => (activeSite !== ALL_SITES ? activeSite : (profile?.sites.find((s) => s.isDefault)?.id ?? profile?.sites[0]?.id ?? '')));
@@ -48,7 +51,7 @@ export function DocumentFormPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [hydrated, setHydrated] = useState(false);
 
-  const detail: DocumentDetail | undefined = existing.data;
+  const detail: DocumentDetail | undefined = existing.data ?? duplicateSource.data;
   if (detail && !hydrated) {
     setHydrated(true);
     setTypeCode(detail.typeCode);

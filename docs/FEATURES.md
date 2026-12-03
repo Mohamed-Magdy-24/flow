@@ -59,14 +59,14 @@ Numbered business features with honest status. Statuses:
 
 ## Planned (next batches)
 
-35. **New conversation UI** — people directory inside Inbox to start a DM without deep-linking. **PLANNED**
+35. **New conversation UI** — people directory inside Inbox (role-scoped contacts endpoint), opens or reuses the 1:1 thread. **DONE**
 36. **Cancel document** — creator withdraw exists (see 14a); CFO cancel of in-review documents with a reason. **PLANNED**
 37. **Bulk approve** — select several documents in the list view and approve them in one action (each still validated). **PLANNED**
 38. **Purchasing actions** — mark a PR as purchased, attach the invoice, route to accounts. **PLANNED**
 39. **Treasury disbursement actions** — mark a CDV/PCV as paid with a reference number. **PLANNED**
 40. **User admin UI** — create users, assign roles and factories from Settings (API exists for assignment). **PLANNED**
 41. **Document PDF export + print view** — official-looking voucher printout per type. **PLANNED**
-42. **Duplicate as new** — copy an existing document's fields into a new draft. **PLANNED**
+42. **Duplicate as new** — one click from the document detail opens the new-document form with type, factory, summary, amount and every payload field prefilled; saves as a fresh draft. **DONE**
 43. **Step SLAs** — expected hours per step, overdue badges on the kanban and a "waiting longest" sort. **PLANNED**
 44. **Average approval time per stage** — analytics tile and per-stage bar on dashboards. **PLANNED**
 45. **Documents list CSV export** — exports the filtered list (up to 500 rows) with localized type/status/role columns. **DONE**
