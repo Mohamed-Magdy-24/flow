@@ -1,3 +1,4 @@
+import { can } from '../domain/capabilities.js';
 import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { hasAnyRole, type Principal } from '../domain/authorization.js';
@@ -46,6 +47,7 @@ export class DmService {
 
   /** Open (or reuse) the 1:1 conversation with another user, optionally anchored to a document. */
   async open(p: Principal, targetUserId: string, documentId?: string): Promise<{ id: string; reused: boolean }> {
+    if (!can(p, 'communication.dm')) throw forbidden('Direct messages are not allowed for your account');
     if (targetUserId === p.id) throw invalid('Cannot message yourself');
     const target = await this.users.loadProfile(this.pool, targetUserId);
     if (!target) throw notFound('User not found');
@@ -81,6 +83,7 @@ export class DmService {
   }
 
   async post(p: Principal, conversationId: string, body: string): Promise<DmMessageRow> {
+    if (!can(p, 'communication.dm')) throw forbidden('Direct messages are not allowed for your account');
     const text = body.trim();
     if (!text) throw invalid('Message needs text');
     if (!(await this.dms.isParticipant(this.pool, conversationId, p.id))) throw forbidden('Not a participant');

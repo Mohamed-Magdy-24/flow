@@ -1,7 +1,8 @@
 import type pg from 'pg';
 import type { Db } from '../db/pool.js';
 import { viewScopes, type Principal } from '../../domain/authorization.js';
-import { ALL_SITE_ROLES, ROLE, type RoleCode } from '../../domain/roles.js';
+import { can } from '../../domain/capabilities.js';
+import { ALL_SITE_ROLES, ROLE } from '../../domain/roles.js';
 import type { DocumentStatus, Transition } from '../../domain/document-state.js';
 import type { FormSchema } from '../../domain/form-schema.js';
 import type { WorkflowDefinition } from '../../domain/workflow.js';
@@ -380,7 +381,7 @@ export class DocumentRepository {
 
   /** Documents waiting on this user at their step, plus returns waiting for Accounts Admin to relay (spec 4.4, 6). */
   async inbox(db: Db, p: Principal, activeSiteId: string | undefined, limit: number, offset: number): Promise<{ items: ListItem[]; total: number }> {
-    const allSites = p.roles.some((r) => (ALL_SITE_ROLES as readonly RoleCode[]).includes(r));
+    const allSites = can(p, 'visibility.otherFactories');
     const isAdmin = p.roles.includes(ROLE.ACCOUNTS_ADMIN);
     const params: unknown[] = [p.id, p.roles, p.siteIds, allSites, isAdmin, activeSiteId ?? null, limit, offset, ALL_SITE_ROLES];
     const r = await db.query(
