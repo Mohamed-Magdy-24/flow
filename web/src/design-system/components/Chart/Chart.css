@@ -123,3 +123,25 @@
 [dir='rtl'] .prow__bar { transform-origin: right; }
 @keyframes growBar { from { transform: scaleX(0); } }
 .sparkline { opacity: 0; animation: fadeIn 0.7s ease 0.3s forwards; }
+
+/* Hover tooltip, matching the reference f003: dark card above the point with
+   big value, month and comparison line. */
+.area-chart-wrap { position: relative; }
+.area-chart__hoverdot { fill: var(--chart-line, #d4d4da); stroke: var(--color-surface); stroke-width: 1.5; }
+.area-chart__tooltip {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0.5rem 0.75rem;
+  background: #161719;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 5;
+}
+.area-chart__tipvalue { color: #f4f5f6; font-size: var(--text-lg); font-weight: var(--weight-bold); letter-spacing: var(--tracking-tight); }
+.area-chart__tiplabel { color: #9a9ca0; font-size: var(--text-xs); }
+.area-chart__tipcompare { color: #7c7e82; font-size: var(--text-xs); }
