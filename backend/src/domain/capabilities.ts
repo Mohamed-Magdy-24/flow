@@ -1,6 +1,6 @@
 import { ACTION_ROLES } from './permissions.js';
 import { ROLE, type RoleCode } from './roles.js';
-import type { Principal } from './authorization.js';
+import type { CapabilityOverride, Principal } from './authorization.js';
 
 /**
  * The capability catalog: one entry per thing the system lets a person do.
@@ -45,6 +45,8 @@ export const CAPABILITIES: readonly Capability[] = [
   // Communication
   { key: 'communication.chat', area: 'communication', roles: [], description: 'Chat on documents the account can see.', enforced: true, everyone: true },
   { key: 'communication.dm', area: 'communication', roles: [], description: 'Direct-message managers and admins.', enforced: true, everyone: true },
+  { key: 'communication.dmAnyone', area: 'communication', roles: [ROLE.SYSTEM_ADMIN, ROLE.CFO, ROLE.GM, ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.DEPT_MANAGER, ROLE.FACTORY_MANAGER, ROLE.PURCHASING_MANAGER], description: 'Start a direct conversation with anyone in scope, not only managers and admins.', enforced: true },
+  { key: 'communication.dmCrossSite', area: 'communication', roles: [ROLE.SYSTEM_ADMIN, ROLE.CFO, ROLE.GM], description: 'Direct-message people in factories the account is not assigned to.', enforced: true },
   { key: 'communication.moderate', area: 'communication', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.CFO, ROLE.GM], description: 'Hide chat messages.', enforced: true },
   // Admin
   { key: 'admin.access', area: 'admin', roles: ACTION_ROLES.manageAccess, description: 'Grant document types, factories and department to accounts.', enforced: true },
@@ -68,12 +70,23 @@ export function defaultRolesOf(key: CapabilityKey): readonly RoleCode[] {
 
 export { FINANCE_LEADERSHIP };
 
-/** Does the principal hold the capability through a position role? The single check every endpoint uses. */
-export function can(p: Principal, key: CapabilityKey): boolean {
-  const o = p.capabilityOverrides?.[key];
-  if (o === 'deny') return false;
-  if (o === 'allow') return true;
+/**
+ * Does the principal hold the capability? The single check every endpoint uses.
+ * With a siteId, an override scoped to that factory wins over the global one;
+ * without one only the global override counts.
+ */
+export function can(p: Principal, key: CapabilityKey, siteId?: string): boolean {
+  const ovs = (p.capabilityOverrides ?? []).filter((o) => o.key === key);
+  const scoped = siteId !== undefined ? ovs.find((o) => o.siteId === siteId) : undefined;
+  const effect = (scoped ?? ovs.find((o) => o.siteId === null))?.effect;
+  if (effect === 'deny') return false;
+  if (effect === 'allow') return true;
   return capabilityMap.get(key)?.everyone === true || defaultRolesOf(key).some((r) => p.roles.includes(r));
+}
+
+/** The effect an override sets for a capability in one factory or globally, for the admin surface. */
+export function overrideEffect(overrides: readonly CapabilityOverride[], key: string, siteId: string | null): 'allow' | 'deny' | undefined {
+  return overrides.find((o) => o.key === key && o.siteId === siteId)?.effect;
 }
 
 /** The UI's action names mapped to the capability that decides them. */

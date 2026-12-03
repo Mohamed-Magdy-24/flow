@@ -23,10 +23,10 @@ export class AttachmentService {
   ) {}
 
   async upload(p: Principal, documentId: string, file: { fileName: string; mimeType: string; data: Readable }): Promise<AttachmentRow> {
-    if (!can(p, 'files.upload')) throw forbidden('Uploading files is not allowed for your account');
     if (BLOCKED_TYPES.has(file.mimeType)) throw invalid('This file type is not allowed');
     const doc = await this.docs.detail(this.pool, documentId);
     if (!doc) throw notFound('Document not found');
+    if (!can(p, 'files.upload', doc.siteId)) throw forbidden('Uploading files is not allowed for your account');
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
     const stored = await this.store.put(documentId, file.fileName, file.data);
     if (stored.byteSize > this.maxBytes) throw invalid('File exceeds the size limit');
@@ -60,11 +60,11 @@ export class AttachmentService {
   }
 
   async openDownload(p: Principal, attachmentId: string): Promise<{ row: AttachmentRow; stream: Readable }> {
-    if (!can(p, 'files.download')) throw forbidden('Downloading files is not allowed for your account');
     const row = await this.attachments.find(this.pool, attachmentId);
     if (!row) throw notFound('Attachment not found');
     const doc = await this.docs.detail(this.pool, row.documentId);
     if (!doc) throw notFound('Document not found');
+    if (!can(p, 'files.download', doc.siteId)) throw forbidden('Downloading files is not allowed for your account');
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
     return { row, stream: this.store.openStream(row.storageKey) };
   }

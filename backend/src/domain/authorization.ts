@@ -1,6 +1,13 @@
 import { can } from './capabilities.js';
 import { ROLE, SITE_WIDE_VIEW_ROLES, type RoleCode } from './roles.js';
 
+export interface CapabilityOverride {
+  readonly key: string;
+  readonly effect: 'allow' | 'deny';
+  /** Factory the override is limited to; null means it applies everywhere. */
+  readonly siteId: string | null;
+}
+
 export interface Principal {
   readonly id: string;
   readonly roles: readonly RoleCode[];
@@ -8,7 +15,7 @@ export interface Principal {
   readonly departmentId: string | null;
   readonly managedDepartmentIds: readonly string[];
   /** Per-user allow/deny on top of position roles (see capabilities.ts). */
-  readonly capabilityOverrides?: Readonly<Record<string, 'allow' | 'deny'>>;
+  readonly capabilityOverrides?: readonly CapabilityOverride[];
 }
 
 export interface StepContext {
@@ -23,7 +30,7 @@ export const hasRole = (p: Principal, role: RoleCode): boolean => p.roles.includ
 export const hasAnyRole = (p: Principal, roles: readonly RoleCode[]): boolean => roles.some((r) => hasRole(p, r));
 
 export function hasSiteAccess(p: Principal, siteId: string): boolean {
-  return can(p, 'visibility.otherFactories') || p.siteIds.includes(siteId);
+  return can(p, 'visibility.otherFactories', siteId) || p.siteIds.includes(siteId);
 }
 
 export function canCreateType(p: Principal, creatorRoles: readonly string[]): boolean {
@@ -72,6 +79,19 @@ export function canActOnBehalf(
   return null;
 }
 
+/**
+ * The factories whose documents the principal may see: 'all' when they hold
+ * visibility.otherFactories outright, otherwise their own factories plus any
+ * factory a scoped allow override names.
+ */
+export function visibleSiteIds(p: Principal): readonly string[] | 'all' {
+  if (can(p, 'visibility.otherFactories')) return 'all';
+  const extra = (p.capabilityOverrides ?? [])
+    .filter((o) => o.key === 'visibility.otherFactories' && o.effect === 'allow' && o.siteId !== null)
+    .map((o) => o.siteId as string);
+  return [...new Set([...p.siteIds, ...extra])];
+}
+
 export type ViewScope =
   | { kind: 'own' }
   | { kind: 'department'; departmentIds: readonly string[] }
@@ -83,8 +103,18 @@ export function viewScopes(p: Principal): ViewScope[] {
   if (hasRole(p, ROLE.DEPT_MANAGER) && p.managedDepartmentIds.length > 0) {
     scopes.push({ kind: 'department', departmentIds: p.managedDepartmentIds });
   }
-  if (hasRole(p, ROLE.FACTORY_MANAGER) || hasAnyRole(p, SITE_WIDE_VIEW_ROLES) || can(p, 'visibility.otherFactories')) {
-    scopes.push({ kind: 'site', siteIds: can(p, 'visibility.otherFactories') ? 'all' : p.siteIds });
+  const globalVis = can(p, 'visibility.otherFactories');
+  const siteWide = hasRole(p, ROLE.FACTORY_MANAGER) || hasAnyRole(p, SITE_WIDE_VIEW_ROLES);
+  const vis = visibleSiteIds(p);
+  if (globalVis) {
+    scopes.push({ kind: 'site', siteIds: 'all' });
+  } else if (siteWide) {
+    // Site-wide roles see every document of the factories they can access: their own,
+    // plus any factory a scoped visibility allow names.
+    scopes.push({ kind: 'site', siteIds: vis === 'all' ? 'all' : vis });
+  } else if (vis !== 'all' && vis.some((s) => !p.siteIds.includes(s))) {
+    // A scoped visibility allow opens exactly those factories, nothing else.
+    scopes.push({ kind: 'site', siteIds: vis.filter((s) => !p.siteIds.includes(s)) });
   }
   return scopes;
 }
