@@ -13,7 +13,6 @@ export const ROLE = {
   GM: 'gm',
   PURCHASING_MANAGER: 'purchasing_manager',
   PURCHASING_OFFICER: 'purchasing_officer',
-  STOREKEEPER: 'storekeeper',
   SYSTEM_ADMIN: 'system_admin',
 } as const;
 
@@ -54,6 +53,5 @@ export const ROLE_NAMES: Record<RoleCode, { en: string; ar: string }> = {
   gm: { en: 'General Manager', ar: 'المدير العام' },
   purchasing_manager: { en: 'Purchasing Manager', ar: 'مدير المشتريات' },
   purchasing_officer: { en: 'Purchasing Officer', ar: 'مسؤول مشتريات' },
-  storekeeper: { en: 'Storekeeper', ar: 'أمين المخزن' },
   system_admin: { en: 'System Admin', ar: 'مسؤول النظام' },
 };

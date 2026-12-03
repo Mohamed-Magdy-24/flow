@@ -12,19 +12,6 @@ import type { DocumentListItem } from '../../shared/api/types';
 import { DocumentTable } from '../documents/DocumentTable';
 import './ApprovalsPage.css';
 
-const STAGE_ROLES = [
-  'dept_manager',
-  'factory_manager',
-  'accounts_admin',
-  'accountant',
-  'accounts_supervisor',
-  'finance_manager',
-  'treasury_manager',
-  'cfo',
-  'gm',
-];
-const TOTAL_STAGES = STAGE_ROLES.length;
-
 function StepDots({ step, total }: { step: number | null; total: number }) {
   const current = step ?? 0;
   return (
@@ -38,7 +25,7 @@ function StepDots({ step, total }: { step: number | null; total: number }) {
   );
 }
 
-function DocCard({ doc }: { doc: DocumentListItem }) {
+function DocCard({ doc, stageTotal }: { doc: DocumentListItem; stageTotal: number }) {
   const { t } = useTranslation();
   return (
     <article className="kanban-card">
@@ -52,9 +39,9 @@ function DocCard({ doc }: { doc: DocumentListItem }) {
           </div>
         </div>
       </div>
-      <StepDots step={doc.currentStep} total={doc.stepTotal ?? TOTAL_STAGES} />
+      <StepDots step={doc.currentStep} total={doc.stepTotal ?? stageTotal} />
       <div className="kanban-card__count">
-        {t('approvals.stepOf', { n: doc.currentStep ?? 0, total: doc.stepTotal ?? TOTAL_STAGES })}
+        {t('approvals.stepOf', { n: doc.currentStep ?? 0, total: doc.stepTotal ?? stageTotal })}
         {doc.amount ? ` · ${doc.amount} ${doc.currency ?? ''}` : ''}
       </div>
       <StepAge item={doc} />
@@ -87,7 +74,8 @@ function StepAge({ item }: { item: DocumentListItem }) {
 
 export function ApprovalsPage() {
   const { t } = useTranslation();
-  const { activeSite } = useAuth();
+  const { activeSite, profile } = useAuth();
+  const STAGE_ROLES = profile?.catalog?.stageRoles ?? [];
   const toast = useToast();
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -208,7 +196,7 @@ export function ApprovalsPage() {
                   ) : docs.length === 0 ? (
                     <div className="kanban-col__empty">{t('approvals.noDocs')}</div>
                   ) : (
-                    docs.map((d) => <DocCard key={d.id} doc={d} />)
+                    docs.map((d) => <DocCard key={d.id} doc={d} stageTotal={STAGE_ROLES.length} />)
                   )}
                 </div>
               </section>

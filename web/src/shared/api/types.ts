@@ -18,6 +18,8 @@ export interface Profile {
   sites: { id: string; code: string; nameEn: string; nameAr: string; isDefault: boolean }[];
   /** Role codes allowed per action, from the server (single source of truth for button and link visibility). */
   actions?: { dashboards: string[]; [action: string]: string[] };
+  /** Role codes and the nine-stage approval order, served by the API so the web never hardcodes them. */
+  catalog?: { roles: string[]; stageRoles: string[] };
 }
 
 export interface FormField {

@@ -94,13 +94,14 @@
     "accounts_admin": "Accounts Admin",
     "accountant": "Accountant",
     "accounts_supervisor": "Accounts Supervisor",
+    "accounts_manager": "Accounts Manager",
+    "treasury_officer": "Treasury Officer",
     "finance_manager": "Finance Manager",
     "treasury_manager": "Treasury Manager",
     "cfo": "CFO",
     "gm": "General Manager",
     "purchasing_manager": "Purchasing Manager",
     "purchasing_officer": "Purchasing Officer",
-    "storekeeper": "Storekeeper",
     "system_admin": "System Admin"
   },
   "docTypes": {
