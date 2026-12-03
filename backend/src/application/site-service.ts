@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { ROLE } from '../domain/roles.js';
-import { hasAnyRole, hasRole, type Principal } from '../domain/authorization.js';
+import { hasAnyRole, type Principal } from '../domain/authorization.js';
 import { ACTION_ROLES } from '../domain/permissions.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
@@ -18,7 +18,7 @@ export class SiteService {
   ) {}
 
   list(p: Principal): Promise<SiteRow[]> {
-    if (hasRole(p, ROLE.CFO)) return this.sites.listAll(this.pool);
+    if (hasAnyRole(p, ALL_SITE_ROLES)) return this.sites.listAll(this.pool);
     return this.sites.listForUser(this.pool, p.id, p.roles.some((r) => ALL_SITE_ROLES.includes(r)));
   }
 
