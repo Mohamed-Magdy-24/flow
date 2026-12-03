@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { AttachmentItem, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, NotificationItem, Paged, Site, UserWithSites } from './types';
+import type { AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, NotificationItem, Paged, Site, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -27,4 +27,5 @@ export const queries = {
   savedFilters: () => api<{ items: SavedFilter[] }>('/saved-filters'),
   savedFilterCreate: (name: string, params: SavedFilter['params']) => api<SavedFilter>('/saved-filters', { method: 'POST', body: { name, params } }),
   savedFilterRemove: (id: string) => api<void>(`/saved-filters/${id}`, { method: 'DELETE' }),
+  auditLog: (params: URLSearchParams) => api<Paged<AuditEntry>>(`/audit-log?${params.toString()}`),
 };

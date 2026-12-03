@@ -22,7 +22,8 @@
     "new": "New",
     "inbox": "Inbox",
     "users": "Users",
-    "delegations": "Delegations"
+    "delegations": "Delegations",
+    "audit": "Audit log"
   },
   "topbar": {
     "factory": "Factory",
@@ -410,5 +411,19 @@
     "endsAt": "Ends at",
     "window": "Period",
     "inactive": "Ended"
+  },
+  "audit": {
+    "title": "Audit log",
+    "subtitle": "Every action in the system, hash-chained and tamper-evident.",
+    "userFilter": "Filter by user (name or email)",
+    "docFilter": "Filter by document number",
+    "colWhen": "When",
+    "colUser": "User",
+    "colAction": "Action",
+    "colEntity": "Entity",
+    "colDocument": "Document",
+    "colDetails": "Details",
+    "empty": "No audit entries match these filters.",
+    "system": "System"
   }
 }
