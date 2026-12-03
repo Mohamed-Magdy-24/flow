@@ -89,22 +89,17 @@ export function ApprovalsPage() {
 
   return (
     <>
-      <PageHeader
-        title={t('approvals.title')}
-        subtitle={t('approvals.subtitle')}
-        actions={
-          <div className="viewtabs">
-            <button type="button" className={`viewtabs__tab${view === 'pipeline' ? ' is-active' : ''}`} onClick={() => setView('pipeline')}>
-              <Columns3 size={15} />
-              {t('approvals.pipeline')}
-            </button>
-            <button type="button" className={`viewtabs__tab${view === 'list' ? ' is-active' : ''}`} onClick={() => setView('list')}>
-              <List size={15} />
-              {t('approvals.list')}
-            </button>
-          </div>
-        }
-      />
+      <PageHeader title={t('approvals.title')} subtitle={t('approvals.subtitle')} />
+      <div className="viewtabs">
+        <button type="button" className={`viewtabs__tab${view === 'pipeline' ? ' is-active' : ''}`} onClick={() => setView('pipeline')}>
+          <Columns3 size={15} />
+          {t('approvals.pipeline')}
+        </button>
+        <button type="button" className={`viewtabs__tab${view === 'list' ? ' is-active' : ''}`} onClick={() => setView('list')}>
+          <List size={15} />
+          {t('approvals.list')}
+        </button>
+      </div>
       {view === 'list' ? (
         <Card flush>
           {inbox.isLoading ? (
