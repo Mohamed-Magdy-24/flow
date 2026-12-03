@@ -24,7 +24,7 @@ export interface Profile {
   /** Role codes allowed per action, from the server (single source of truth for button and link visibility). */
   actions?: { dashboards: string[]; [action: string]: string[] };
   /** Role codes and the nine-stage approval order, served by the API so the web never hardcodes them. */
-  catalog?: { roles: string[]; stageRoles: string[]; capabilities?: { key: string; area: string; roles: string[]; description: string; enforced: boolean }[] };
+  catalog?: { roles: string[]; stageRoles: string[]; capabilities?: { key: string; area: string; roles: string[]; description: string; enforced: boolean; everyone?: boolean }[] };
   /** What the account may do after per-user overrides, by action name. */
   effective?: Record<string, boolean>;
 }

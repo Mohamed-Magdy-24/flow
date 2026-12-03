@@ -35,6 +35,7 @@ export class ChatService {
   }
 
   async post(p: Principal, documentId: string, body: string, attachmentId: string | undefined): Promise<ChatMessageRow> {
+    if (!can(p, 'communication.chat')) throw forbidden('Chat is not allowed for your account');
     const text = body.trim();
     if (!text && !attachmentId) throw invalid('Message needs text or an attachment');
     if (text.length > 4000) throw invalid('Message is too long');
