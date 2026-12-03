@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { hasAnyRole, type Principal } from '../domain/authorization.js';
 import { ROLE } from '../domain/roles.js';
-import type { DmRepository, DmConversationRow, DmMessageRow } from '../infrastructure/repositories/dm-repository.js';
+import type { DmRepository, DmContactRow, DmConversationRow, DmMessageRow } from '../infrastructure/repositories/dm-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
@@ -30,6 +30,14 @@ export class DmService {
     private readonly docs: DocumentRepository,
     private readonly notifications: NotificationRepository,
   ) {}
+
+  /** People this user may start a conversation with, mirroring the open() rules. */
+  async contacts(p: Principal): Promise<DmContactRow[]> {
+    const cross = hasAnyRole(p, [...CROSS_SITE_ROLES]);
+    const rows = await this.dms.listContacts(this.pool, p.id, cross);
+    if (cross || hasAnyRole(p, [...MANAGER_ROLES])) return rows;
+    return rows.filter((r) => r.roles.some((role) => (MANAGER_ROLES as readonly string[]).includes(role)));
+  }
 
   async list(p: Principal): Promise<{ items: DmConversationRow[]; unreadTotal: number }> {
     const [items, unreadTotal] = await Promise.all([this.dms.listForUser(this.pool, p.id), this.dms.unreadTotal(this.pool, p.id)]);
