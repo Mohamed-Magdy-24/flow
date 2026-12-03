@@ -55,6 +55,7 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/directory', guard, async () => ({ items: await s.accounts.directory() }));
 
+  app.get('/access/options', guard, async (req) => s.accounts.accessOptions(requirePrincipal(req)));
   app.get('/access/users', guard, async (req) => ({ items: await s.accounts.listAccess(requirePrincipal(req)) }));
   app.put('/access/users/:id', guard, async (req, reply) => {
     await s.accounts.setAccess(requirePrincipal(req), parse(idParam, req.params).id, parse(accessBody, req.body));
