@@ -29,7 +29,10 @@ services:
       PAGE_SIZE_DEFAULT: 25
       PAGE_SIZE_MAX: 100
   web:
-    build: ./web
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: /api
     depends_on: [api]
     ports: ["8080:80"]
 volumes:
