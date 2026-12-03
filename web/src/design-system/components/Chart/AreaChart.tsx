@@ -17,16 +17,38 @@ const PAD_X = 8;
 const PAD_TOP = 14;
 const PAD_BOTTOM = 26;
 
-function pathFor(values: number[], min: number, max: number, h: number): string {
+interface Pt {
+  x: number;
+  y: number;
+}
+
+function toPts(values: number[], min: number, max: number, h: number): Pt[] {
   const span = max - min || 1;
   const stepX = (W - PAD_X * 2) / Math.max(values.length - 1, 1);
-  return values
-    .map((v, i) => {
-      const x = PAD_X + i * stepX;
-      const y = PAD_TOP + (1 - (v - min) / span) * (h - PAD_TOP - PAD_BOTTOM);
-      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
+  return values.map((v, i) => ({
+    x: PAD_X + i * stepX,
+    y: PAD_TOP + (1 - (v - min) / span) * (h - PAD_TOP - PAD_BOTTOM),
+  }));
+}
+
+/** Catmull-Rom spline rendered as cubic Beziers: the smooth Raveno curve, no straight segments. */
+function smoothPath(pts: Pt[]): string {
+  const start = pts[0];
+  if (!start) return '';
+  let d = `M${start.x.toFixed(1)},${start.y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    const p1 = pts[i] as Pt;
+    const p2 = pts[i + 1] as Pt;
+    const p0 = pts[i - 1] ?? p1;
+    const p3 = pts[i + 2] ?? p2;
+    const clampY = (y: number) => Math.min(Math.max(y, PAD_TOP), pts.length > 0 ? H - PAD_BOTTOM : y);
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = clampY(p1.y + (p2.y - p0.y) / 6);
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = clampY(p2.y - (p3.y - p1.y) / 6);
+    d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+  }
+  return d;
 }
 
 /** Solid area line with a dashed comparison series, axes like the Raveno hero chart. */
@@ -39,13 +61,22 @@ export function AreaChart({ points, height = H, tone = 'dark', formatValue = (v)
   const span = max - min || 1;
   const floor = Math.max(0, Math.floor(min - span * 0.2));
   const ceil = Math.ceil(max + span * 0.15);
-  const line = pathFor(values, floor, ceil, H);
-  const dashed = pathFor(compare, floor, ceil, H);
-  const area = `${line} L${W - PAD_X},${H - PAD_BOTTOM} L${PAD_X},${H - PAD_BOTTOM} Z`;
-  const ticks = [0, 0.5, 1].map((f) => floor + (ceil - floor) * f);
+  const line = smoothPath(toPts(values, floor, ceil, H));
+  const dashed = smoothPath(toPts(compare, floor, ceil, H));
+  const last = toPts(values, floor, ceil, H).at(-1);
+  const first = toPts(values, floor, ceil, H)[0];
+  const area = `${line} L${last?.x ?? W - PAD_X},${H - PAD_BOTTOM} L${first?.x ?? PAD_X},${H - PAD_BOTTOM} Z`;
+  const ticks = [0, 1 / 3, 2 / 3, 1].map((f) => floor + (ceil - floor) * f);
   const stepX = (W - PAD_X * 2) / Math.max(points.length - 1, 1);
+  const showLabel = (i: number) => i % 2 === 0 || i === points.length - 1;
   return (
     <svg className={`area-chart area-chart--${tone}`} viewBox={`0 0 ${W} ${H}`} style={{ blockSize: height }} role="img" aria-hidden="true">
+      <defs>
+        <linearGradient id="area-chart-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" className="area-chart__fill-top" />
+          <stop offset="1" className="area-chart__fill-bottom" />
+        </linearGradient>
+      </defs>
       {ticks.map((tv, i) => {
         const y = PAD_TOP + (1 - (tv - floor) / (ceil - floor)) * (H - PAD_TOP - PAD_BOTTOM);
         return (
@@ -60,11 +91,13 @@ export function AreaChart({ points, height = H, tone = 'dark', formatValue = (v)
       <path className="area-chart__fill" d={area} />
       <path className="area-chart__dashed" d={dashed} fill="none" />
       <path className="area-chart__line" d={line} fill="none" pathLength={1} />
-      {points.map((p, i) => (
-        <text key={p.label} className="area-chart__label" x={PAD_X + i * stepX} y={H - 8} textAnchor="middle">
-          {p.label}
-        </text>
-      ))}
+      {points.map((p, i) =>
+        showLabel(i) ? (
+          <text key={p.label} className="area-chart__label" x={PAD_X + i * stepX} y={H - 8} textAnchor="middle">
+            {p.label}
+          </text>
+        ) : null,
+      )}
     </svg>
   );
 }
