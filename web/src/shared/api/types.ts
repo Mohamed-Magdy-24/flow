@@ -100,6 +100,15 @@ export interface UserWithSites {
   fullName: string;
   email: string;
   siteIds: string[];
+  roleCodes: string[];
+  departmentId: string | null;
+}
+
+export interface Department {
+  id: string;
+  siteId: string;
+  nameEn: string;
+  nameAr: string;
 }
 
 export interface AttachmentItem {

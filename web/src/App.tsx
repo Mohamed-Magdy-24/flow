@@ -11,6 +11,7 @@ import { DocumentListPage } from './features/documents/DocumentListPage';
 import { HomePage } from './features/home/HomePage';
 import { NotificationsPage } from './features/notifications/NotificationsPage';
 import { FactoriesPage } from './features/settings/FactoriesPage';
+import { UsersPage } from './features/settings/UsersPage';
 import { AppShell } from './layout/AppShell';
 import { useAuth } from './shared/auth/AuthContext';
 import { tokenStore } from './shared/auth/token-store';
@@ -43,6 +44,7 @@ export function App() {
         <Route path="dashboards" element={<DashboardsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="settings/factories" element={<FactoriesPage />} />
+        <Route path="settings/users" element={<UsersPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

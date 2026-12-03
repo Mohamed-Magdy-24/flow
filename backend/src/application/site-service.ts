@@ -5,7 +5,9 @@ import { ROLE } from '../domain/roles.js';
 import { hasRole, type Principal } from '../domain/authorization.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-import { ALL_SITE_ROLES } from '../domain/roles.js';
+import { ALL_ROLES, ALL_SITE_ROLES } from '../domain/roles.js';
+import { conflict } from '../shared/errors.js';
+import { hashPassword } from '../infrastructure/security/password.js';
 
 export class SiteService {
   constructor(
@@ -44,6 +46,48 @@ export class SiteService {
       if (!site) throw notFound('Site not found');
       await this.audit.append(tx, { actorId: p.id, entity: 'site', entityId: id, action: 'update', before: null, after: input });
       return site;
+    });
+  }
+
+  listDepartments(p: Principal) {
+    this.requireCfo(p);
+    return this.sites.listDepartments(this.pool);
+  }
+
+  async createUser(
+    p: Principal,
+    input: { email: string; fullName: string; password: string; roleCodes: string[]; departmentId?: string | undefined; siteIds?: string[] | undefined },
+  ): Promise<{ id: string }> {
+    this.requireCfo(p);
+    const roles = [...new Set(input.roleCodes)];
+    if (!roles.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
+    const email = input.email.trim().toLowerCase();
+    const result = await withTransaction(this.pool, async (tx) => {
+      if (await this.sites.userEmailExists(tx, email)) throw conflict('A user with this email already exists');
+      let departmentId: string | null = null;
+      if (input.departmentId) {
+        if (!(await this.sites.departmentExists(tx, input.departmentId))) throw invalid('Unknown department', { departmentId: 'unknown' });
+        departmentId = input.departmentId;
+      }
+      const siteIds = [...new Set(input.siteIds ?? [])];
+      if (siteIds.length > 0 && (await this.sites.countExisting(tx, siteIds)) !== siteIds.length) throw invalid('Unknown or inactive site', { siteIds: 'unknown' });
+      const user = await this.sites.createUser(tx, { email, fullName: input.fullName.trim(), passwordHash: await hashPassword(input.password), departmentId });
+      await this.sites.replaceUserRoles(tx, user.id, roles.length > 0 ? roles : ['standard_user']);
+      if (siteIds.length > 0) await this.sites.replaceUserSites(tx, user.id, siteIds, p.id);
+      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: user.id, action: 'create', before: null, after: { email, roleCodes: roles } });
+      return user;
+    });
+    return result;
+  }
+
+  async assignUserRoles(p: Principal, userId: string, roleCodes: string[]): Promise<void> {
+    this.requireCfo(p);
+    const roles = [...new Set(roleCodes)];
+    if (!roles.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
+    if (roles.length === 0) throw invalid('A user needs at least one role', { roleCodes: 'required' });
+    await withTransaction(this.pool, async (tx) => {
+      await this.sites.replaceUserRoles(tx, userId, roles);
+      await this.audit.append(tx, { actorId: p.id, entity: 'user_roles', entityId: userId, action: 'replace', before: null, after: roles });
     });
   }
 
