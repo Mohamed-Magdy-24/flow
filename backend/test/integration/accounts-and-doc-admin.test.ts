@@ -53,6 +53,8 @@ describe('registration and access grants', () => {
     expect(put.status).toBe(204);
     const types = await h.call('GET', '/document-types', { token: t });
     expect(types.body.items.map((x: { code: string }) => x.code)).toEqual(['CDV']);
+    const notes = await h.call('GET', '/notifications', { token: t });
+    expect(notes.body.items.map((n: { event: string }) => n.event)).toContain('access_granted');
     expect((await h.call('POST', '/documents', { token: t, body: draftBody('CDV', { payee: 'Acme', paymentMethod: 'cash', purpose: 'Test' }) })).status).toBe(201);
     expect((await h.call('POST', '/documents', { token: t, body: draftBody('PR', { description: 'x', requiredBy: '2026-12-20' }) })).status).toBe(403);
   });
@@ -66,6 +68,15 @@ describe('registration and access grants', () => {
     expect((await h.call('PUT', `/access/users/${omar}`, { token: tokens.finance!, body: { typeCodes: [], siteIds: [], roleCodes: ['cfo'] } })).status).toBe(403);
     expect((await h.call('PUT', `/access/users/${omar}`, { token: tokens.cfo!, body: { typeCodes: ['PR'], siteIds: [h.sites.F1], roleCodes: ['standard_user'] } })).status).toBe(204);
     expect((await h.call('PUT', `/access/users/${omar}`, { token: tokens.cfo!, body: { typeCodes: ['NOPE'], siteIds: [] } })).status).toBe(422);
+  });
+
+  it('document lists and chat carry the creator Flow ID and photo flag', async () => {
+    await h.call('POST', '/documents', { token: tokens.employee!, body: draftBody('PR', { description: 'ids', requiredBy: '2026-12-20' }) });
+    const mine = await h.call('GET', '/documents?scope=mine', { token: tokens.employee! });
+    expect(mine.body.items[0].creatorPublicId).toMatch(/^FL-\d+$/);
+    expect(typeof mine.body.items[0].creatorHasAvatar).toBe('boolean');
+    const contacts = await h.call('GET', '/dm/contacts', { token: tokens.employee! });
+    expect(contacts.body.items[0].public_id).toMatch(/^FL-\d+$/);
   });
 
   it('existing demo users keep their behaviour', async () => {

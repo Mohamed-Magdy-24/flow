@@ -133,9 +133,9 @@ export function InboxPage() {
                   .map((c) => (
                     <li key={c.id}>
                       <button type="button" className="inbox__row" onClick={() => openConv.mutate(c.id)} disabled={openConv.isPending}>
-                        <Avatar name={c.full_name} />
+                        <Avatar name={c.full_name} userId={c.id} hasPhoto={c.has_avatar} />
                         <span className="inbox__rowmain">
-                          <span className="inbox__name">{c.full_name}</span>
+                          <span className="inbox__name">{c.full_name}{c.public_id ? ` · ${c.public_id}` : ''}</span>
                           <span className="inbox__preview">{c.roles.filter((r) => r !== 'standard_user').map((r) => t(`roles.${r}`, { defaultValue: r })).join(' · ') || t('roles.standard_user')}</span>
                         </span>
                       </button>
@@ -161,7 +161,7 @@ export function InboxPage() {
               {filtered.map((c) => (
                 <li key={c.id}>
                   <button type="button" className={`inbox__row${c.id === activeId ? ' is-active' : ''}`} onClick={() => setParams(c.id === activeId ? {} : { c: c.id })}>
-                    <Avatar name={c.peer_name} />
+                    <Avatar name={c.peer_name} userId={c.peer_id} hasPhoto={c.peer_has_avatar} />
                     <span className="inbox__rowmain">
                       <span className="inbox__rowtop">
                         <span className="inbox__name">
@@ -190,9 +190,9 @@ export function InboxPage() {
           ) : (
             <>
               <header className="inbox__peer">
-                <Avatar name={active.peer_name} />
+                <Avatar name={active.peer_name} userId={active.peer_id} hasPhoto={active.peer_has_avatar} />
                 <div className="inbox__peermeta">
-                  <div className="inbox__peername">{active.peer_name}</div>
+                  <div className="inbox__peername">{active.peer_name}{active.peer_public_id ? ` · ${active.peer_public_id}` : ''}</div>
                   <div className="inbox__peerroles">{active.peer_roles.map((r) => t(`roles.${r}`, { defaultValue: r })).join(' · ')}</div>
                 </div>
                 {active.document_id && active.document_number ? (
