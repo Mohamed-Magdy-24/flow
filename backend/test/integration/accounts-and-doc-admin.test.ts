@@ -2,11 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from './harness.js';
 
 let h: Harness;
+let departmentId = '';
 const tokens: Record<string, string> = {};
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64)]);
 
 beforeAll(async () => {
   h = await startHarness();
+  departmentId = (await h.pool.query(`SELECT d.id FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.code = 'F1' ORDER BY d.name_en LIMIT 1`)).rows[0].id;
   for (const key of ['cfo', 'gm', 'finance', 'employee', 'deptmanager', 'factorymanager']) tokens[key] = await h.login(key);
 }, 180_000);
 
@@ -17,7 +19,7 @@ afterAll(async () => {
 const draftBody = (typeCode: string, payload: Record<string, unknown>) => ({ typeCode, siteId: h.sites.F1, summary: 'Account test', amount: '100.00', currency: 'EGP', payload });
 
 async function register(email: string) {
-  const r = await h.call('POST', '/auth/register', { body: { fullName: 'Rana Registrant', email, password: 'Passw0rd!xyz' } });
+  const r = await h.call('POST', '/auth/register', { body: { fullName: 'Rana Registrant', email, password: 'Passw0rd!xyz', departmentId } });
   expect(r.status).toBe(201);
   return r.body.accessToken as string;
 }
@@ -36,10 +38,41 @@ describe('registration and access grants', () => {
   });
 
   it('rejects duplicate email and weak password', async () => {
-    expect((await h.call('POST', '/auth/register', { body: { fullName: 'Dup', email: 'RANA@test.flow.demo', password: 'Passw0rd!xyz' } })).status).toBe(409);
-    expect((await h.call('POST', '/auth/register', { body: { fullName: 'Weak', email: 'weak@test.flow.demo', password: 'short' } })).status).toBe(422);
+    expect((await h.call('POST', '/auth/register', { body: { fullName: 'Dup', email: 'RANA@test.flow.demo', password: 'Passw0rd!xyz', departmentId } })).status).toBe(409);
+    expect((await h.call('POST', '/auth/register', { body: { fullName: 'Weak', email: 'weak@test.flow.demo', password: 'short', departmentId } })).status).toBe(422);
     // registration cannot smuggle roles
-    expect((await h.call('POST', '/auth/register', { body: { fullName: 'Evil', email: 'evil@test.flow.demo', password: 'Passw0rd!xyz', roleCodes: ['cfo'] } })).status).toBe(422);
+    expect((await h.call('POST', '/auth/register', { body: { fullName: 'Evil', email: 'evil@test.flow.demo', password: 'Passw0rd!xyz', departmentId, roleCodes: ['cfo'] } })).status).toBe(422);
+  });
+
+  it('registration requires a real department and carries it from signup', async () => {
+    expect((await h.call('POST', '/auth/register', { body: { fullName: 'No Dept', email: 'nodept@test.flow.demo', password: 'Passw0rd!xyz' } })).status).toBe(422);
+    expect(
+      (await h.call('POST', '/auth/register', { body: { fullName: 'Bad Dept', email: 'baddept@test.flow.demo', password: 'Passw0rd!xyz', departmentId: '00000000-0000-0000-0000-000000000000' } })).status,
+    ).toBe(422);
+    const options = await h.call('GET', '/auth/registration-options');
+    expect(options.status).toBe(200);
+    expect((options.body.departments as { id: string; siteCode: string }[]).some((d) => d.id === departmentId && d.siteCode === 'F1')).toBe(true);
+    const t = await register('dept@test.flow.demo');
+    const me = await h.call('GET', '/me', { token: t });
+    expect(me.body.departmentId).toBe(departmentId);
+  });
+
+  it('neither the access screen nor user admin can grant the CFO or GM role, and the GM has the CFO\'s user-admin powers', async () => {
+    const t = await register('noroles@test.flow.demo');
+    const me = await h.call('GET', '/me', { token: t });
+    const viaAccess = await h.call('PUT', `/access/users/${me.body.id}`, { token: tokens.cfo!, body: { typeCodes: [], siteIds: [h.sites.F1], roleCodes: ['standard_user', 'cfo'] } });
+    expect(viaAccess.status).toBe(422);
+    const viaUsers = await h.call('PUT', `/users/${me.body.id}/roles`, { token: tokens.cfo!, body: { roleCodes: ['standard_user', 'gm'] } });
+    expect(viaUsers.status).toBe(422);
+    const createTop = await h.call('POST', '/users', { token: tokens.cfo!, body: { email: 'top@test.flow.demo', fullName: 'Top Role', password: 'Passw0rd!x', roleCodes: ['standard_user', 'cfo'] } });
+    expect(createTop.status).toBe(422);
+    // The GM can do the same user-admin work the CFO can.
+    const gmList = await h.call('GET', '/users', { token: tokens.gm! });
+    expect(gmList.status).toBe(200);
+    const gmRoles = await h.call('PUT', `/users/${me.body.id}/roles`, { token: tokens.gm!, body: { roleCodes: ['standard_user', 'accountant'] } });
+    expect(gmRoles.status).toBe(204);
+    const gmRolesBlocked = await h.call('PUT', `/users/${me.body.id}/roles`, { token: tokens.gm!, body: { roleCodes: ['standard_user', 'gm'] } });
+    expect(gmRolesBlocked.status).toBe(422);
   });
 
   it('finance manager grants CDV creation and a factory; the account can then create only CDV', async () => {
