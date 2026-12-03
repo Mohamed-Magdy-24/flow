@@ -16,8 +16,10 @@ export const ACTION_ROLES = {
   viewAudit: [ROLE.CFO, ROLE.GM],
   /** Dashboards are for finance head, CFO and GM only (requirements section 4). */
   dashboards: [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM],
-  /** Factories and user accounts are managed by the CFO only. */
+  /** Factories are managed by the CFO only. */
   manageSites: [ROLE.CFO],
+  /** User accounts and their roles: CFO and GM. Neither can grant the CFO or GM role itself. */
+  manageUserRoles: [ROLE.CFO, ROLE.GM],
   /** Delegations can be set up for others by accounts admin, CFO and system admin. */
   manageDelegations: [ROLE.ACCOUNTS_ADMIN, ROLE.CFO, ROLE.SYSTEM_ADMIN],
   /** Document types, their approval cycles, fields and attachment rules: CFO and GM only. */

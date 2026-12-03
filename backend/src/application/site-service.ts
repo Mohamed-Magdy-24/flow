@@ -23,7 +23,7 @@ export class SiteService {
   }
 
   listUsers(p: Principal) {
-    this.requireCfo(p);
+    this.requireUserAdmin(p);
     return this.sites.listUsersWithSites(this.pool);
   }
 
@@ -53,7 +53,7 @@ export class SiteService {
   }
 
   listDepartments(p: Principal) {
-    this.requireCfo(p);
+    this.requireUserAdmin(p);
     return this.sites.listDepartments(this.pool);
   }
 
@@ -61,9 +61,10 @@ export class SiteService {
     p: Principal,
     input: { email: string; fullName: string; password: string; roleCodes: string[]; departmentId?: string | undefined; siteIds?: string[] | undefined },
   ): Promise<{ id: string }> {
-    this.requireCfo(p);
+    this.requireUserAdmin(p);
     const roles = [...new Set(input.roleCodes)];
     if (!roles.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
+    assertNoTopRoles(roles);
     const email = input.email.trim().toLowerCase();
     const result = await withTransaction(this.pool, async (tx) => {
       if (await this.sites.userEmailExists(tx, email)) throw conflict('A user with this email already exists');
@@ -84,9 +85,10 @@ export class SiteService {
   }
 
   async assignUserRoles(p: Principal, userId: string, roleCodes: string[]): Promise<void> {
-    this.requireCfo(p);
+    this.requireUserAdmin(p);
     const roles = [...new Set(roleCodes)];
     if (!roles.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
+    assertNoTopRoles(roles);
     if (roles.length === 0) throw invalid('A user needs at least one role', { roleCodes: 'required' });
     await withTransaction(this.pool, async (tx) => {
       const before = await this.sites.roleCodesOf(tx, userId);
@@ -111,4 +113,13 @@ export class SiteService {
   private requireCfo(p: Principal): void {
     if (!hasAnyRole(p, ACTION_ROLES.manageSites)) throw forbidden('Only the CFO can manage factories');
   }
+
+  private requireUserAdmin(p: Principal): void {
+    if (!hasAnyRole(p, ACTION_ROLES.manageUserRoles)) throw forbidden('Only the CFO or GM can manage user accounts');
+  }
+}
+
+/** The CFO and GM decide every other position, but neither can create another CFO or GM. */
+function assertNoTopRoles(roles: string[]): void {
+  if (roles.includes(ROLE.CFO) || roles.includes(ROLE.GM)) throw invalid('The CFO and GM roles cannot be granted', { roleCodes: 'forbidden' });
 }
