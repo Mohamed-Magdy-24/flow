@@ -15,6 +15,7 @@ export interface DocumentTypeRow {
   workflowId: string;
   creatorRoles: string[];
   formSchema: FormSchema;
+  minAttachments: number;
 }
 
 export interface DocumentRow {
@@ -75,7 +76,7 @@ const mapDoc = (r: pg.QueryResultRow): DocumentRow => ({
 });
 
 const LIST_SELECT = `SELECT d.id, d.number, t.code AS type_code, d.summary, d.amount, d.currency, d.status, d.current_step,
-    d.version, d.updated_at, s.code AS site_code, u.full_name AS creator_name,
+    d.version, d.updated_at, s.code AS site_code, u.full_name AS creator_name, u.public_id AS creator_public_id,
     ws.role_code AS step_role,
     ws.sla_hours AS step_sla_hours,
     (SELECT si.assigned_at FROM step_instances si
@@ -107,6 +108,7 @@ export interface ListItem {
   updatedAt: Date;
   siteCode: string;
   creatorName: string;
+  creatorPublicId: string;
 }
 
 const mapItem = (r: pg.QueryResultRow): ListItem => ({
@@ -127,12 +129,23 @@ const mapItem = (r: pg.QueryResultRow): ListItem => ({
   updatedAt: r.updated_at,
   siteCode: r.site_code,
   creatorName: r.creator_name,
+  creatorPublicId: r.creator_public_id,
 });
 
 export class DocumentRepository {
   async listTypes(db: Db): Promise<DocumentTypeRow[]> {
     const r = await db.query('SELECT * FROM document_types WHERE enabled ORDER BY code');
     return r.rows.map(mapType);
+  }
+
+  async grantedTypeIds(db: Db, userId: string): Promise<string[]> {
+    const r = await db.query('SELECT doc_type_id FROM user_type_grants WHERE user_id = $1', [userId]);
+    return r.rows.map((x) => x.doc_type_id as string);
+  }
+
+  async findTypeById(db: Db, id: string): Promise<DocumentTypeRow | null> {
+    const r = await db.query('SELECT * FROM document_types WHERE id = $1', [id]);
+    return r.rows[0] ? mapType(r.rows[0]) : null;
   }
 
   async findTypeByCode(db: Db, code: string): Promise<DocumentTypeRow | null> {
@@ -426,9 +439,9 @@ export class DocumentRepository {
     return { steps: steps.rows, handover: handover.rows };
   }
 
-  async detail(db: Db, id: string): Promise<(DocumentRow & { typeCode: string; siteCode: string; creatorName: string; stepRole: string | null; createdAt: Date }) | null> {
+  async detail(db: Db, id: string): Promise<(DocumentRow & { typeCode: string; siteCode: string; creatorName: string; creatorPublicId: string; stepRole: string | null; createdAt: Date }) | null> {
     const r = await db.query(
-      `SELECT ${DOC_COLUMNS}, d.created_at, t.code AS type_code, s.code AS site_code, u.full_name AS creator_name, ws.role_code AS step_role
+      `SELECT ${DOC_COLUMNS}, d.created_at, t.code AS type_code, s.code AS site_code, u.full_name AS creator_name, u.public_id AS creator_public_id, ws.role_code AS step_role
        FROM documents d
        JOIN document_types t ON t.id = d.doc_type_id
        JOIN sites s ON s.id = d.site_id
@@ -438,7 +451,7 @@ export class DocumentRepository {
       [id],
     );
     const row = r.rows[0];
-    return row ? { ...mapDoc(row), typeCode: row.type_code, siteCode: row.site_code, creatorName: row.creator_name, stepRole: row.step_role, createdAt: row.created_at } : null;
+    return row ? { ...mapDoc(row), typeCode: row.type_code, siteCode: row.site_code, creatorName: row.creator_name, creatorPublicId: row.public_id, stepRole: row.step_role, createdAt: row.created_at } : null;
   }
 }
 
@@ -452,5 +465,6 @@ function mapType(r: pg.QueryResultRow): DocumentTypeRow {
     workflowId: r.workflow_id,
     creatorRoles: r.creator_roles,
     formSchema: r.form_schema,
+    minAttachments: r.min_attachments ?? 0,
   };
 }
