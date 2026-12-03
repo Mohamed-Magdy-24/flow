@@ -18,6 +18,7 @@ const EVENTS = [
   'chat_message',
   'dm_message',
   'delegation_started',
+  'access_granted',
 ];
 
 export function NotificationPrefsPage() {

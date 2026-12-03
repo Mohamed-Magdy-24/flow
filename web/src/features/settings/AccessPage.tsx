@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Badge, Button, Card, Dialog, EmptyState, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
+import { Avatar, Badge, Button, Card, Dialog, EmptyState, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -36,12 +36,13 @@ export function AccessPage() {
   const [typeCodes, setTypeCodes] = useState<string[]>([]);
   const [siteIds, setSiteIds] = useState<string[]>([]);
   const [roleCodes, setRoleCodes] = useState<string[]>([]);
+  const [departmentId, setDepartmentId] = useState('');
   const ar = i18n.language === 'ar';
   const canRoles = can('manageDocuments');
 
-  const open = (u: AccessUser) => { setEditing(u); setTypeCodes(u.typeCodes); setSiteIds(u.siteIds); setRoleCodes(u.roleCodes); };
+  const open = (u: AccessUser) => { setEditing(u); setTypeCodes(u.typeCodes); setSiteIds(u.siteIds); setRoleCodes(u.roleCodes); setDepartmentId(u.departmentId ?? ''); };
   const save = useMutation({
-    mutationFn: () => api(`/access/users/${editing!.id}`, { method: 'PUT', body: { typeCodes, siteIds, ...(canRoles ? { roleCodes } : {}) } }),
+    mutationFn: () => api(`/access/users/${editing!.id}`, { method: 'PUT', body: { typeCodes, siteIds, departmentId: departmentId || null, ...(canRoles ? { roleCodes } : {}) } }),
     onSuccess: async () => {
       setEditing(null);
       toast('success', t('access.saved'));
@@ -111,6 +112,12 @@ export function AccessPage() {
               <div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('access.sites')}</div>
               <Checks items={opt.sites.map((s) => ({ key: s.id, label: `${s.code} · ${ar ? s.nameAr : s.nameEn}` }))} value={siteIds} onChange={setSiteIds} />
             </div>
+            <Select label={t('settings.department')} hint={t('access.departmentHint')} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
+              <option value="">{t('common.none')}</option>
+              {opt.departments.filter((d) => siteIds.includes(d.siteId)).map((d) => (
+                <option key={d.id} value={d.id}>{siteCode(d.siteId)} · {ar ? d.nameAr : d.nameEn}</option>
+              ))}
+            </Select>
             {canRoles && (
               <div>
                 <div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('access.roles')}</div>
