@@ -13,6 +13,7 @@ import { api } from '../shared/api/client';
 const CRUMB_KEYS: [RegExp, string][] = [
   [/^\/$/, 'home'],
   [/^\/approvals/, 'approvals'],
+  [/^\/inbox/, 'inbox'],
   [/^\/documents\/new/, 'newDocument'],
   [/^\/documents\/all/, 'allDocuments'],
   [/^\/documents/, 'myDocuments'],

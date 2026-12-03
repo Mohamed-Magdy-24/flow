@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, PieChart as PieIcon, Search } from 'lucide-react';
+import { ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Search } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
@@ -26,6 +26,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   const probe = new URLSearchParams({ page: '1', page_size: '1' });
   const inbox = useQuery({ queryKey: ['inbox-count', activeSite], queryFn: () => queries.inbox(probe, activeSite), enabled: approver, refetchInterval: 60_000 });
   const notes = useQuery({ queryKey: ['notif-count'], queryFn: () => queries.notifications(probe), refetchInterval: 60_000 });
+  const dms = useQuery({ queryKey: ['dm-count'], queryFn: () => queries.dmList(), refetchInterval: 30_000 });
   const mine = useQuery({
     queryKey: ['mine-count', activeSite],
     queryFn: () => queries.documents(new URLSearchParams({ scope: 'mine', page: '1', page_size: '1' }), activeSite),
@@ -42,6 +43,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
       : []),
   ];
   const support: NavEntry[] = [
+    { to: '/inbox', label: t('nav.inbox'), icon: <Mail size={ICON} />, badge: dms.data?.unreadTotal },
     { to: '/notifications', label: t('nav.notifications'), icon: <Bell size={ICON} />, badge: notes.data?.unread },
     ...(hasRole('cfo') ? [{ to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> }] : []),
   ];

@@ -1,0 +1,233 @@
+/* Inbox: master-detail like the reference Reviews layout (f012). */
+.inbox {
+  display: grid;
+  grid-template-columns: minmax(18rem, 24rem) 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+.inbox__list {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: calc(100vh - 12rem);
+  overflow-y: auto;
+}
+.inbox__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+.inbox__search input {
+  flex: 1;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  outline: none;
+}
+.inbox__threads {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.inbox__row {
+  display: flex;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: start;
+  padding: var(--space-3);
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.inbox__row:hover {
+  background: var(--color-surface-raised);
+}
+.inbox__row.is-active {
+  background: var(--color-surface-raised);
+  border-inline-start-color: var(--color-text);
+}
+.inbox__rowmain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.inbox__rowtop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.inbox__name {
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.inbox__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+.inbox__time {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+.inbox__doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.inbox__preview {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.inbox__detail {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  min-height: 24rem;
+  max-height: calc(100vh - 12rem);
+}
+.inbox__peer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.inbox__peermeta {
+  flex: 1;
+  min-width: 0;
+}
+.inbox__peername {
+  font-weight: var(--weight-semibold);
+}
+.inbox__peerroles {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.inbox__doclink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 2rem;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+.inbox__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.inbox__msg {
+  display: flex;
+  justify-content: flex-start;
+}
+.inbox__msg--own {
+  justify-content: flex-end;
+}
+.inbox__bubble {
+  max-width: min(70%, 34rem);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+.inbox__msg--own .inbox__bubble {
+  background: var(--color-chip-bg);
+  color: var(--color-chip-text);
+  border-color: transparent;
+}
+.inbox__sender {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
+}
+.inbox__body {
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.inbox__msgtime {
+  font-size: 10px;
+  color: var(--color-text-subtle);
+  margin-top: 2px;
+  text-align: end;
+}
+.inbox__msg--own .inbox__msgtime {
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+.inbox__composer {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.inbox__composer textarea {
+  flex: 1;
+  resize: none;
+  max-height: 8rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.inbox__composer textarea:focus {
+  outline: none;
+  border-color: var(--color-text-subtle);
+}
+
+@media (max-width: 900px) {
+  .inbox {
+    grid-template-columns: 1fr;
+  }
+  .inbox__detail {
+    min-height: 18rem;
+  }
+}
