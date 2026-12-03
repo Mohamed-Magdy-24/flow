@@ -76,3 +76,33 @@
   text-align: end;
   color: var(--color-text-muted);
 }
+
+/* Area chart (hero) */
+.area-chart { inline-size: 100%; display: block; }
+.area-chart__grid { stroke: var(--chart-grid, #3a3a40); stroke-width: 0.5; stroke-dasharray: 2 4; }
+.area-chart__tick { fill: var(--chart-tick, #8a8a93); font-size: 9px; }
+.area-chart__label { fill: var(--chart-tick, #8a8a93); font-size: 10px; }
+.area-chart__line { stroke: var(--chart-line, #d4d4da); stroke-width: 1.75; }
+.area-chart__dashed { stroke: var(--chart-dashed, #7a7a84); stroke-width: 1.25; stroke-dasharray: 4 4; }
+.area-chart__fill { fill: var(--chart-fill, rgba(212, 212, 218, 0.14)); }
+.area-chart--light {
+  --chart-grid: #d8d8de;
+  --chart-tick: #8a8a93;
+  --chart-line: #17171a;
+  --chart-dashed: #9a9aa4;
+  --chart-fill: rgba(23, 23, 26, 0.08);
+}
+
+/* Sparkline */
+.sparkline__line { stroke: var(--color-text-muted); stroke-width: 1.5; }
+.sparkline__fill { fill: var(--color-text-muted); opacity: 0.14; }
+
+/* Progress rows */
+.prow { display: flex; align-items: center; gap: var(--space-3); }
+.prow__meta { display: flex; flex-direction: column; min-inline-size: 5.5rem; }
+.prow__label { font-size: var(--text-sm); color: var(--color-text); }
+.prow__caption { font-size: var(--text-xs); color: var(--color-text-subtle); }
+.prow__track { flex: 1; block-size: 0.375rem; border-radius: var(--radius-pill); background: var(--color-surface-hover); overflow: hidden; }
+.prow__bar { block-size: 100%; border-radius: inherit; background: linear-gradient(to right, var(--color-text-muted), var(--color-text)); }
+[dir='rtl'] .prow__bar { background: linear-gradient(to left, var(--color-text-muted), var(--color-text)); }
+.prow__value { font-size: var(--text-sm); color: var(--color-text-muted); min-inline-size: 2.5rem; text-align: end; font-variant-numeric: tabular-nums; }
