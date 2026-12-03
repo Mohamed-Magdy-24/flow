@@ -31,14 +31,14 @@ function RoleChecks({ value, onChange }: { value: string[]; onChange: (next: str
 
 export function UsersPage() {
   const { t, i18n } = useTranslation();
-  const { hasRole } = useAuth();
+  const { can } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
   const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
-  const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: hasRole('cfo') });
-  const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites, enabled: hasRole('cfo') });
-  const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments, enabled: hasRole('cfo') });
+  const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: can('manageSites') });
+  const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites, enabled: can('manageSites') });
+  const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments, enabled: can('manageSites') });
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<UserWithSites | null>(null);
   const [form, setForm] = useState({ fullName: '', email: '', password: '', departmentId: '' });
@@ -70,7 +70,7 @@ export function UsersPage() {
     onError: (e) => toast('error', apiError(e)),
   });
 
-  if (!hasRole('cfo')) return <EmptyState title={t('settings.noAccess')} />;
+  if (!can('manageSites')) return <EmptyState title={t('settings.noAccess')} />;
   if (users.isLoading || sites.isLoading || departments.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (users.isError || sites.isError || departments.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
 

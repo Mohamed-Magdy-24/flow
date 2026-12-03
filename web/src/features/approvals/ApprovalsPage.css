@@ -70,7 +70,7 @@
 }
 .kanban-col__num--done {
   background: var(--color-success);
-  color: #08130c;
+  color: var(--color-on-success);
 }
 .kanban-col__name {
   flex: 1;

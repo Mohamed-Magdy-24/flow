@@ -25,7 +25,8 @@ export const CSRF_HEADERS = { 'x-requested-with': 'flow' } as const;
 
 let refreshing: Promise<boolean> | null = null;
 
-async function refreshSession(): Promise<boolean> {
+/** Trades the HttpOnly refresh cookie for a new access token. Shared by concurrent callers. */
+export async function refreshSession(): Promise<boolean> {
   refreshing ??= fetch(`${env.apiUrl}/auth/refresh`, {
     method: 'POST',
     credentials: 'include',
