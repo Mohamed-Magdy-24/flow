@@ -85,8 +85,9 @@
 .area-chart__line { stroke: var(--chart-line, #d4d4da); stroke-width: 2; stroke-linecap: round; }
 .area-chart__dashed { stroke: var(--chart-dashed, #6f7175); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .area-chart__fill { fill: url(#area-chart-fill); }
-.area-chart__fill-top { stop-color: var(--chart-fill-top, #d4d4da); stop-opacity: 0.18; }
-.area-chart__fill-bottom { stop-color: var(--chart-fill-top, #d4d4da); stop-opacity: 0.02; }
+.area-chart__grain-dot { fill: var(--chart-line, #d4d4da); opacity: 0.5; }
+.area-chart__fill-top { stop-color: var(--chart-fill-top, #d4d4da); stop-opacity: 0.1; }
+.area-chart__fill-bottom { stop-color: var(--chart-fill-top, #d4d4da); stop-opacity: 0.01; }
 .area-chart--light {
   --chart-grid: #dcdddd;
   --chart-tick: #969898;
@@ -94,8 +95,10 @@
   --chart-dashed: #616363;
   --chart-fill-top: #121313;
 }
-.area-chart--light .area-chart__fill-top { stop-opacity: 0.2; }
-.area-chart--light .area-chart__fill-bottom { stop-opacity: 0.03; }
+.area-chart--light .area-chart__fill-top { stop-opacity: 0.12; }
+.area-chart--light .area-chart__fill-bottom { stop-opacity: 0.02; }
+.area-chart__rise { transform: translateY(190px); animation: riseSand 0.85s cubic-bezier(0.22, 0.9, 0.24, 1) 0.15s forwards; }
+@keyframes riseSand { to { transform: translateY(0); } }
 
 /* Sparkline */
 .sparkline__line { stroke: var(--color-text-muted); stroke-width: 1.5; }
@@ -114,7 +117,6 @@
 /* Chart draw-on animation */
 .area-chart__line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawLine 0.7s ease-out 0.1s forwards; }
 .area-chart__dashed { stroke-dasharray: 5 4; opacity: 0; animation: fadeIn 0.5s ease 0.55s forwards; }
-.area-chart__fill { opacity: 0; animation: fadeIn 0.5s ease 0.4s forwards; }
 @keyframes drawLine { to { stroke-dashoffset: 0; } }
 @keyframes fadeIn { to { opacity: 1; } }
 .prow__bar { transform-origin: left; animation: growBar 0.9s var(--ease-standard) both; }

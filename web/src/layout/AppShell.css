@@ -60,7 +60,7 @@
   border-color: var(--color-border-strong);
 }
 .sidebar__group {
-  font-size: var(--text-xs);
+  font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-text-subtle);
