@@ -130,3 +130,26 @@ export interface DashboardSummary {
   byMonth: { month: string; submitted: number; approved: number }[];
   returnedRate: { submitted: number; returned: number };
 }
+
+export interface DmConversation {
+  id: string;
+  document_id: string | null;
+  created_at: string;
+  peer_id: string;
+  peer_name: string;
+  peer_roles: string[];
+  document_number: string | null;
+  last_body: string | null;
+  last_sender_id: string | null;
+  last_at: string | null;
+  unread: number;
+}
+
+export interface DmMessage {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  sender_name: string;
+  body: string;
+  created_at: string;
+}

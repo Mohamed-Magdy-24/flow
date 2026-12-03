@@ -3,6 +3,7 @@ import { DashboardsPage } from './features/dashboards/DashboardsPage';
 import { EmptyState, SkeletonRows } from './design-system/components';
 import { useTranslation } from 'react-i18next';
 import { ApprovalsPage } from './features/approvals/ApprovalsPage';
+import { InboxPage } from './features/inbox/InboxPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { DocumentDetailPage } from './features/documents/DocumentDetailPage';
 import { DocumentFormPage } from './features/documents/DocumentFormPage';
@@ -38,6 +39,7 @@ export function App() {
           <Route path=":id/edit" element={<DocumentFormPage />} />
         </Route>
         <Route path="approvals" element={<ApprovalsPage />} />
+        <Route path="inbox" element={<InboxPage />} />
         <Route path="dashboards" element={<DashboardsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="settings/factories" element={<FactoriesPage />} />
