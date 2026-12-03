@@ -23,7 +23,8 @@
     "inbox": "Inbox",
     "users": "Users",
     "delegations": "Delegations",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "notificationPrefs": "Notification preferences"
   },
   "topbar": {
     "factory": "Factory",
@@ -425,5 +426,24 @@
     "colDetails": "Details",
     "empty": "No audit entries match these filters.",
     "system": "System"
+  },
+  "notifprefs": {
+    "title": "Notification preferences",
+    "subtitle": "Choose which events land in your notifications. Changes apply to new notifications only.",
+    "on": "On",
+    "off": "Muted",
+    "event": {
+      "awaiting_action": "Waiting for my action",
+      "approved": "Approved",
+      "at_purchasing": "Sent to purchasing",
+      "returned": "Returned to me",
+      "return_to_relay": "Return to relay",
+      "paid": "Paid",
+      "purchased": "Purchased",
+      "cancelled": "Cancelled",
+      "chat_message": "Document chat messages",
+      "dm_message": "Direct messages",
+      "delegation_started": "Delegation assigned to me"
+    }
   }
 }
