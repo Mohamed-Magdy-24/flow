@@ -31,19 +31,25 @@ export class UserRepository {
       : null;
   }
 
-  async registerFailure(db: Db, userId: string, maxFailures: number, lockMinutes: number): Promise<void> {
+  async isLocked(db: Db, attemptKey: string): Promise<boolean> {
+    const r = await db.query('SELECT 1 FROM login_attempts WHERE attempt_key = $1 AND locked_until > now()', [attemptKey]);
+    return (r.rowCount ?? 0) > 0;
+  }
+
+  async registerFailure(db: Db, attemptKey: string, maxFailures: number, lockMinutes: number): Promise<void> {
     await db.query(
-      `UPDATE users SET
-         failed_logins = CASE WHEN failed_logins + 1 >= $2 THEN 0 ELSE failed_logins + 1 END,
-         locked_until = CASE WHEN failed_logins + 1 >= $2 THEN now() + make_interval(mins => $3) ELSE locked_until END,
-         updated_at = now()
-       WHERE id = $1`,
-      [userId, maxFailures, lockMinutes],
+      `INSERT INTO login_attempts (attempt_key, failures, locked_until)
+       VALUES ($1, 1, CASE WHEN 1 >= $2 THEN now() + make_interval(mins => $3) END)
+       ON CONFLICT (attempt_key) DO UPDATE SET
+         failures = CASE WHEN login_attempts.failures + 1 >= $2 THEN 0 ELSE login_attempts.failures + 1 END,
+         locked_until = CASE WHEN login_attempts.failures + 1 >= $2 THEN now() + make_interval(mins => $3) ELSE login_attempts.locked_until END,
+         updated_at = now()`,
+      [attemptKey, maxFailures, lockMinutes],
     );
   }
 
-  async clearFailures(db: Db, userId: string): Promise<void> {
-    await db.query('UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = $1', [userId]);
+  async clearFailures(db: Db, attemptKey: string): Promise<void> {
+    await db.query('DELETE FROM login_attempts WHERE attempt_key = $1', [attemptKey]);
   }
 
   async fullName(db: Db, userId: string): Promise<string | null> {

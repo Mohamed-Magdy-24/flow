@@ -16,25 +16,28 @@ interface RequestOptions {
   body?: unknown;
   siteId?: string | null;
   anonymous?: boolean;
+  /** Sends the HttpOnly refresh cookie and the CSRF header (login, refresh, logout only). */
+  withCookies?: boolean;
 }
+
+/** Header the backend requires on cookie-based auth calls; a cross-site form cannot set it. */
+export const CSRF_HEADERS = { 'x-requested-with': 'flow' } as const;
 
 let refreshing: Promise<boolean> | null = null;
 
 async function refreshSession(): Promise<boolean> {
-  const refreshToken = tokenStore.getRefresh();
-  if (!refreshToken) return false;
   refreshing ??= fetch(`${env.apiUrl}/auth/refresh`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ refreshToken }),
+    credentials: 'include',
+    headers: { ...CSRF_HEADERS },
   })
     .then(async (res) => {
       if (!res.ok) {
         tokenStore.clear();
         return false;
       }
-      const pair = (await res.json()) as { accessToken: string; refreshToken: string };
-      tokenStore.set(pair.accessToken, pair.refreshToken);
+      const pair = (await res.json()) as { accessToken: string };
+      tokenStore.set(pair.accessToken);
       return true;
     })
     .catch(() => false)
@@ -50,9 +53,11 @@ async function send(path: string, opts: RequestOptions): Promise<Response> {
   const access = tokenStore.getAccess();
   if (access && !opts.anonymous) headers.authorization = `Bearer ${access}`;
   if (opts.siteId) headers['x-active-site'] = opts.siteId;
+  if (opts.withCookies) Object.assign(headers, CSRF_HEADERS);
   return fetch(`${env.apiUrl}${path}`, {
     method: opts.method ?? 'GET',
     headers,
+    ...(opts.withCookies ? { credentials: 'include' as const } : {}),
     ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}),
   });
 }

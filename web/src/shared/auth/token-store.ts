@@ -1,25 +1,25 @@
 const ACCESS_KEY = 'flow.access';
-const REFRESH_KEY = 'flow.refresh';
+// Older builds kept the refresh token in sessionStorage; drop it. The refresh token now lives only in an HttpOnly cookie.
+const LEGACY_REFRESH_KEY = 'flow.refresh';
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
 
-/** Access token lives in memory plus sessionStorage; both are cleared on sign out or failed refresh. */
+sessionStorage.removeItem(LEGACY_REFRESH_KEY);
+
+/** Short-lived access token, kept in memory and sessionStorage so a reload keeps the session. */
 let access: string | null = sessionStorage.getItem(ACCESS_KEY);
 
 export const tokenStore = {
   getAccess: () => access,
-  getRefresh: () => sessionStorage.getItem(REFRESH_KEY),
-  set(accessToken: string, refreshToken: string) {
+  set(accessToken: string) {
     access = accessToken;
     sessionStorage.setItem(ACCESS_KEY, accessToken);
-    sessionStorage.setItem(REFRESH_KEY, refreshToken);
     listeners.forEach((l) => l());
   },
   clear() {
     access = null;
     sessionStorage.removeItem(ACCESS_KEY);
-    sessionStorage.removeItem(REFRESH_KEY);
     listeners.forEach((l) => l());
   },
   subscribe(l: Listener) {

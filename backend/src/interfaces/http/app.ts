@@ -1,4 +1,4 @@
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
@@ -25,11 +25,15 @@ const API_PREFIX = '/api/v1';
 const BODY_LIMIT_BYTES = 1_048_576;
 
 export async function buildApp(s: Services, logger: boolean): Promise<FastifyInstance> {
-  const app = Fastify({ logger, bodyLimit: BODY_LIMIT_BYTES, trustProxy: true });
+  const hops = s.config.trustProxyHops;
+  // Trust X-Forwarded-For only for the first `hops` proxies; hop 0 is the direct peer.
+  const trustProxy: boolean | ((address: string, hop: number) => boolean) = hops > 0 ? (_address, hop) => hop < hops : false;
+  const fastifyOptions: FastifyServerOptions = { logger, bodyLimit: BODY_LIMIT_BYTES, trustProxy };
+  const app = Fastify(fastifyOptions);
   app.decorateRequest('principal', null);
 
   await app.register(helmet);
-  await app.register(cors, { origin: s.config.corsOrigins, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['authorization', 'content-type', 'x-active-site'] });
+  await app.register(cors, { origin: s.config.corsOrigins, credentials: true, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['authorization', 'content-type', 'x-active-site', 'x-requested-with'] });
   await app.register(rateLimit, { max: s.config.rateLimitPerMinute, timeWindow: '1 minute' });
   await app.register(multipart);
   await app.register(websocket, { options: { maxPayload: 1024 } });

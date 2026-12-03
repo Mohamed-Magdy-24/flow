@@ -17,7 +17,10 @@ const schema = z.object({
   ATTACHMENTS_DIR: z.string().min(1),
   ATTACHMENT_MAX_BYTES: z.coerce.number().int().positive(),
   CHAT_EDIT_MINUTES: z.coerce.number().int().positive(),
-  CHROME_PATH: z.string().min(1).default('google-chrome'),
+  /** Number of reverse-proxy hops whose X-Forwarded-For is trusted. 0 means the socket address is used. */
+  COOKIE_SECURE: z.enum(['true', 'false']).default('true'),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  CHROME_PATH: z.string().min(1).default('chromium'),
   WEB_URL: z.string().min(1).default('http://localhost:5100'),
 });
 
@@ -38,6 +41,8 @@ export type AppConfig = Readonly<{
   attachmentsDir: string;
   attachmentMaxBytes: number;
   chatEditMinutes: number;
+  trustProxyHops: number;
+  cookieSecure: boolean;
   chromePath: string;
   webUrl: string;
 }>;
@@ -66,6 +71,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     attachmentsDir: e.ATTACHMENTS_DIR,
     attachmentMaxBytes: e.ATTACHMENT_MAX_BYTES,
     chatEditMinutes: e.CHAT_EDIT_MINUTES,
+    trustProxyHops: e.TRUST_PROXY_HOPS,
+    cookieSecure: e.COOKIE_SECURE === 'true',
     chromePath: e.CHROME_PATH,
     webUrl: e.WEB_URL,
   };
