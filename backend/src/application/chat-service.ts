@@ -78,7 +78,7 @@ export class ChatService {
     if (!msg || msg.hiddenAt) throw notFound('Message not found');
     await withTransaction(this.pool, async (tx) => {
       await this.chat.hide(tx, messageId, p.id);
-      await this.audit.append(tx, { actorId: p.id, entity: 'chat_message', entityId: messageId, action: 'hide', before: null, after: { documentId: msg.documentId } });
+      await this.audit.append(tx, { actorId: p.id, entity: 'chat_message', entityId: messageId, action: 'hide', before: { hidden: false, documentId: msg.documentId }, after: { hidden: true, documentId: msg.documentId } });
     });
   }
 }
