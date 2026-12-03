@@ -187,7 +187,8 @@
       "return": "Returned",
       "relay": "Relayed to creator",
       "withdraw": "Withdrawn",
-      "purchase": "Purchased"
+      "purchase": "Purchased",
+      "pay": "Paid"
     },
     "columns": {
       "stage": "Stage",
@@ -198,7 +199,9 @@
       "decision": "Decision",
       "comment": "Comment"
     },
-    "waitingRelay": "Waiting for Accounts Admin to relay this return to the creator."
+    "waitingRelay": "Waiting for Accounts Admin to relay this return to the creator.",
+    "paidBy": "Paid by",
+    "paidAt": "Paid at"
   },
   "actions": {
     "submit": "Submit",
@@ -222,7 +225,12 @@
     "purchase": "Mark purchased",
     "purchaseTitle": "Mark as purchased",
     "purchaseBody": "The requisition is bought and closed. You can add a note (supplier, reference).",
-    "purchaseNote": "Purchasing note"
+    "purchaseNote": "Purchasing note",
+    "pay": "Mark paid",
+    "payTitle": "Mark as paid",
+    "payBody": "Record the treasury disbursement reference. This cannot be undone.",
+    "payReference": "Payment reference",
+    "payNote": "Note"
   },
   "approvals": {
     "title": "Approvals",
@@ -251,7 +259,8 @@
       "at_purchasing": "Your {{type}} reached Purchasing",
       "return_to_relay": "A returned {{type}} needs your relay",
       "dm_message": "{{sender}}: {{excerpt}}",
-      "purchased": "Your {{type}} was purchased"
+      "purchased": "Your {{type}} was purchased",
+      "paid": "Your {{type}} was paid"
     }
   },
   "settings": {

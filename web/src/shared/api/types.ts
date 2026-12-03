@@ -79,7 +79,8 @@ export interface DocumentDetail {
   version: number;
   revision: number;
   returnedComment: string | null;
-  actions: { approve: boolean; return: boolean; relay: boolean; edit: boolean; submit: boolean; withdraw: boolean; purchase: boolean };
+  actions: { approve: boolean; return: boolean; relay: boolean; edit: boolean; submit: boolean; withdraw: boolean; purchase: boolean; pay: boolean };
+  payment: { reference: string; note: string | null; paidBy: string; paidByName: string; paidAt: string } | null;
   steps: { step_no: number; revision: number; decision: string | null; comment: string | null; decided_at: string | null; assignee_name: string | null }[];
   handover: { step_no: number | null; kind: string; handed_over_at: string; reason: string | null; actor_name: string }[];
   workflowSteps: { stepNo: number; roleCode: string }[];

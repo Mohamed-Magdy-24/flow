@@ -63,7 +63,7 @@ Numbered business features with honest status. Statuses:
 36. **Cancel document** — creator withdraw exists (see 14a); CFO cancel of in-review documents with a reason. **PLANNED**
 37. **Bulk approve** — select several documents in the list view and approve them in one action (each still validated). **PLANNED**
 38. **Purchasing action** — purchasing manager (or CFO/GM) marks a requisition AT_PURCHASING as purchased with an optional supplier/reference note; the document closes APPROVED, the creator is notified, and the handover log records it. **DONE**; attach-invoice-on-purchase is covered by ordinary attachments (#13).
-39. **Treasury disbursement actions** — mark a CDV/PCV as paid with a reference number. **PLANNED**
+39. **Treasury disbursement actions** — mark an approved CDV/PCV as paid with a required reference + optional note (treasury manager/CFO, site-scoped); payment shown on the document, creator notified, handover + audit logged. **DONE**
 40. **User admin UI** — create users, assign roles and factories from Settings (API exists for assignment). **PLANNED**
 41. **Document PDF export + print view** — official-looking voucher printout per type. **PLANNED**
 42. **Duplicate as new** — one click from the document detail opens the new-document form with type, factory, summary, amount and every payload field prefilled; saves as a fresh draft. **DONE**
