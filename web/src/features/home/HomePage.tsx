@@ -1,56 +1,202 @@
 import { useQuery } from '@tanstack/react-query';
+import { ArrowUpRight, CheckCircle2, Inbox, Reply, Send, ThumbsUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Card, EmptyState, SkeletonRows, Stat } from '../../design-system/components';
-import { PageHeader } from '../../layout/PageHeader';
+import { AreaChart, Avatar, Badge, EmptyState, ProgressRow, Skeleton, Sparkline } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { DocumentTable } from '../documents/DocumentTable';
+import './HomePage.css';
 
 const one = () => new URLSearchParams({ page: '1', page_size: '1' });
+const DASH_ROLES = ['finance_manager', 'cfo', 'gm', 'factory_manager', 'dept_manager'];
+const STAGE_ROLES = ['dept_manager', 'factory_manager', 'accounts_admin', 'accountant', 'supervisor', 'finance_manager', 'treasury', 'cfo', 'gm'];
+
+const monthLabel = (ym: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, { month: 'short' }).format(new Date(`${ym}-01T00:00:00`));
 
 export function HomePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { profile, activeSite } = useAuth();
-  const approver = (profile?.roles ?? []).some((r) => r !== 'standard_user');
+  const roles = profile?.roles ?? [];
+  const approver = roles.some((r) => r !== 'standard_user');
+  const canDash = roles.some((r) => DASH_ROLES.includes(r));
+  const locale = i18n.language === 'ar' ? 'ar-EG' : 'en-GB';
 
   const awaiting = useQuery({ queryKey: ['inbox-count', activeSite], queryFn: () => queries.inbox(one(), activeSite), enabled: approver });
   const review = useQuery({ queryKey: ['home-review', activeSite], queryFn: () => queries.documents(new URLSearchParams({ status: 'IN_REVIEW', scope: 'mine', page: '1', page_size: '1' }), activeSite) });
   const returned = useQuery({ queryKey: ['home-returned', activeSite], queryFn: () => queries.documents(new URLSearchParams({ status: 'RETURNED', scope: 'mine', page: '1', page_size: '1' }), activeSite) });
   const recent = useQuery({ queryKey: ['home-recent', activeSite], queryFn: () => queries.documents(new URLSearchParams({ scope: 'mine', page: '1', page_size: '5' }), activeSite) });
+  const dash = useQuery({
+    queryKey: ['home-dash', activeSite],
+    queryFn: () => queries.dashboard(new URLSearchParams({ months: '12' }), activeSite),
+    enabled: canDash,
+  });
 
-  const open = (review.data?.total ?? 0) + (returned.data?.total ?? 0);
+  const summary = dash.data;
+  const byMonth = summary?.byMonth ?? [];
+  const thisMonth = byMonth[byMonth.length - 1];
+  const lastMonth = byMonth[byMonth.length - 2];
+  const pendingTotal = summary?.pendingByStage.reduce((a, s) => a + s.count, 0) ?? 0;
+  const returnedPct = summary && summary.returnedRate.submitted > 0 ? Math.round((summary.returnedRate.returned / summary.returnedRate.submitted) * 100) : 0;
+  const cleanPct = summary && summary.returnedRate.submitted > 0 ? 100 - returnedPct : 100;
+  const delta = thisMonth && lastMonth && lastMonth.submitted > 0 ? Math.round(((thisMonth.submitted - lastMonth.submitted) / lastMonth.submitted) * 100) : null;
+  const spark = byMonth.map((m) => m.submitted);
+  const sparkApproved = byMonth.map((m) => m.approved);
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? t('home.morning') : hour < 18 ? t('home.afternoon') : t('home.evening');
+
   return (
-    <>
-      <PageHeader
-        title={t('home.greeting', { name: profile?.fullName.split(' ')[0] ?? '' })}
-        subtitle={t('home.subtitle', { awaiting: awaiting.data?.total ?? 0, mine: open })}
-      />
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(14rem, 1fr))', gap: 'var(--space-4)' }}>
-        {approver && (
-          <Link to="/approvals">
-            <Stat label={t('home.awaiting')} value={awaiting.data?.total ?? '-'} />
+    <div className="home">
+      <header className="home__head">
+        <div>
+          <h1 className="home__greeting">
+            {greeting}, {profile?.fullName.split(' ')[0] ?? ''}
+          </h1>
+          <p className="home__sub">{t('home.subtitle', { awaiting: awaiting.data?.total ?? 0, mine: (review.data?.total ?? 0) + (returned.data?.total ?? 0) })}</p>
+        </div>
+        <div className="home__actions">
+          <Link to="/documents/new" className="pill pill--ghost">
+            <Send size={15} />
+            {t('nav.newDocument')}
           </Link>
-        )}
-        <Link to="/documents?status=IN_REVIEW">
-          <Stat label={t('home.inReview')} value={review.data?.total ?? '-'} />
-        </Link>
-        <Link to="/documents?status=RETURNED">
-          <Stat label={t('home.returned')} value={returned.data?.total ?? '-'} />
-        </Link>
+          {approver && (
+            <Link to="/approvals" className="pill pill--solid">
+              <Reply size={15} />
+              {t('home.queue')}
+              <span className="pill__chip">{awaiting.data?.total ?? 0}</span>
+            </Link>
+          )}
+        </div>
+      </header>
+
+      <div className="home__grid">
+        <section className="hero">
+          <div className="hero__top">
+            <div>
+              <div className="hero__label">{t('home.throughput')}</div>
+              <div className="hero__number">
+                {thisMonth?.submitted ?? '-'}
+                <span className="hero__unit">{t('home.thisMonth')}</span>
+              </div>
+              {delta !== null && (
+                <span className="hero__delta">
+                  <ArrowUpRight size={13} />
+                  {Math.abs(delta)}% {t('home.vsLastMonth')}
+                </span>
+              )}
+            </div>
+            <div className="hero__kpis">
+              <div className="hero__kpi">
+                <div className="hero__kpiv">{pendingTotal}</div>
+                <div className="hero__kpil">{t('home.pendingNow')}</div>
+              </div>
+              <div className="hero__kpi">
+                <div className="hero__kpiv">{returnedPct}%</div>
+                <div className="hero__kpil">{t('home.returnedRate')}</div>
+              </div>
+              <div className="hero__kpi">
+                <div className="hero__kpiv">{thisMonth?.approved ?? 0}</div>
+                <div className="hero__kpil">{t('home.approvedMonth')}</div>
+              </div>
+            </div>
+          </div>
+          {byMonth.length > 1 ? (
+            <AreaChart
+              tone="light"
+              points={byMonth.map((m) => ({ label: monthLabel(m.month, locale), value: m.submitted, compare: m.approved }))}
+            />
+          ) : (
+            <div className="hero__nochart">{canDash ? <Skeleton width="100%" /> : null}</div>
+          )}
+        </section>
+
+        <section className="card stagemix">
+          <div className="stagemix__head">
+            <div>
+              <h3 className="card__title">{t('home.stageMix')}</h3>
+              <p className="card__subtitle">{t('home.stageMixSub', { total: pendingTotal })}</p>
+            </div>
+            <Link to="/approvals" className="stagemix__link" aria-label={t('approvals.title')}>
+              <ArrowUpRight size={16} />
+            </Link>
+          </div>
+          <div className="stagemix__rows">
+            {(summary?.pendingByStage ?? []).map((s) => (
+              <ProgressRow
+                key={s.stepNo}
+                label={t('home.stage', { n: s.stepNo })}
+                caption={t(`roles.${s.roleCode}`)}
+                value={s.count}
+                max={Math.max(...(summary?.pendingByStage ?? [{ count: 1 }]).map((x) => x.count))}
+                display={String(s.count)}
+              />
+            ))}
+            {summary && summary.pendingByStage.length === 0 && <EmptyState title={t('home.noPending')} />}
+            {!summary && <Skeleton width="100%" />}
+          </div>
+          <footer className="stagemix__foot">
+            <span className="stagemix__thumb">
+              <ThumbsUp size={14} />
+            </span>
+            {t('home.cleanRate', { pct: cleanPct })}
+          </footer>
+        </section>
       </div>
-      <Card flush>
-        <h3 className="card__title" style={{ padding: 'var(--space-5) var(--space-5) 0' }}>
-          {t('home.recent')}
-        </h3>
+
+      <div className="tiles">
+        {[
+          { icon: <Inbox size={16} />, label: t('home.awaiting'), value: awaiting.data?.total ?? '-', data: spark, to: '/approvals', show: approver, hl: true },
+          { icon: <CheckCircle2 size={16} />, label: t('home.approvedMonth'), value: thisMonth?.approved ?? '-', data: sparkApproved, to: '/documents?status=APPROVED', show: true },
+          { icon: <Reply size={16} />, label: t('home.returned'), value: returned.data?.total ?? '-', data: spark, to: '/documents?status=RETURNED', show: true },
+          { icon: <Inbox size={16} />, label: t('home.inReview'), value: review.data?.total ?? '-', data: spark, to: '/documents?status=IN_REVIEW', show: true },
+        ]
+          .filter((x) => x.show)
+          .map((x) => (
+            <Link key={x.label} to={x.to} className={`tile${x.hl ? ' tile--hl' : ''}`}>
+              <div className="tile__head">
+                <span className="tile__icon">{x.icon}</span>
+                <span className="tile__label">{x.label}</span>
+              </div>
+              <div className="tile__value">{x.value}</div>
+              <div className="tile__foot">
+                <Sparkline values={x.data} />
+              </div>
+            </Link>
+          ))}
+      </div>
+
+      <section className="card recent">
+        <div className="recent__head">
+          <h3 className="card__title">{t('home.recent')}</h3>
+          <Link to="/documents" className="recent__all">
+            {t('home.viewAll')}
+          </Link>
+        </div>
         {recent.isLoading ? (
-          <SkeletonRows rows={3} label={t('common.loading')} />
+          <Skeleton width="100%" />
         ) : recent.isError ? (
           <EmptyState tone="error" title={t('errors.unknown')} />
+        ) : (recent.data?.items.length ?? 0) === 0 ? (
+          <EmptyState title={t('home.recentEmpty')} />
         ) : (
-          <DocumentTable data={recent.data!} emptyTitle={t('home.recentEmpty')} />
+          <ul className="recent__list">
+            {recent.data!.items.map((d) => (
+              <li key={d.id}>
+                <Link to={`/documents/${d.id}`} className="recent__row">
+                  <Avatar name={d.creatorName} />
+                  <div className="recent__meta">
+                    <div className="recent__title">{d.summary}</div>
+                    <div className="recent__sub">
+                      {d.number ?? t(`status.${d.status}`)} · {new Intl.RelativeTimeFormat(i18n.language === 'ar' ? 'ar' : 'en', { numeric: 'auto' }).format(-Math.max(1, Math.round((Date.now() - new Date(d.updatedAt).getTime()) / 86_400_000)), 'day')}
+                    </div>
+                  </div>
+                  <Badge tone={d.status === 'APPROVED' ? 'success' : d.status.startsWith('RETURNED') ? 'danger' : 'neutral'}>{t(`status.${d.status}`)}</Badge>
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
-      </Card>
-    </>
+      </section>
+    </div>
   );
 }
