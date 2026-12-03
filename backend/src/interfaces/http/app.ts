@@ -3,6 +3,8 @@ import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import multipart from '@fastify/multipart';
+import websocket from '@fastify/websocket';
+import pg from 'pg';
 import type { Services } from './context.js';
 import { registerErrorHandler } from './error-handler.js';
 import { systemRoutes } from './routes/system-routes.js';
@@ -17,6 +19,7 @@ import { dmRoutes } from './routes/dm-routes.js';
 import { dashboardRoutes } from './routes/dashboard-routes.js';
 import { savedFilterRoutes } from './routes/saved-filter-routes.js';
 import { auditRoutes } from './routes/audit-routes.js';
+import { realtimeRoutes } from './routes/realtime-routes.js';
 
 const API_PREFIX = '/api/v1';
 const BODY_LIMIT_BYTES = 1_048_576;
@@ -29,6 +32,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   await app.register(cors, { origin: s.config.corsOrigins, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['authorization', 'content-type', 'x-active-site'] });
   await app.register(rateLimit, { max: s.config.rateLimitPerMinute, timeWindow: '1 minute' });
   await app.register(multipart);
+  await app.register(websocket, { options: { maxPayload: 1024 } });
   registerErrorHandler(app);
 
   await app.register(
@@ -45,8 +49,31 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       dashboardRoutes(api, s);
       savedFilterRoutes(api, s);
       auditRoutes(api, s);
+      realtimeRoutes(api, s);
     },
     { prefix: API_PREFIX },
   );
+  // Realtime fan-out: notifications INSERTs emit pg_notify on commit; this dedicated
+  // connection forwards them to the in-process hub so each recipient's sockets get a ping.
+  const listener = new pg.Client({ connectionString: s.config.databaseUrl });
+  listener.on('notification', (msg) => {
+    try {
+      const { userIds } = JSON.parse(msg.payload ?? '{}') as { userIds?: string[] };
+      if (Array.isArray(userIds)) s.hub.publish(userIds, { type: 'invalidate', at: new Date().toISOString() });
+    } catch {
+      app.log.warn({ payload: msg.payload }, 'ignoring malformed realtime notification');
+    }
+  });
+  listener.on('error', (err) => app.log.warn({ err }, 'realtime listener error'));
+  try {
+    await listener.connect();
+    await listener.query('LISTEN flow_realtime');
+    app.addHook('onClose', async () => {
+      await listener.end().catch(() => undefined);
+    });
+  } catch (err) {
+    app.log.warn({ err }, 'realtime listener unavailable; live updates disabled');
+  }
+
   return app;
 }
