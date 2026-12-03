@@ -219,7 +219,15 @@
     "title": "Approvals",
     "subtitle": "Documents waiting for your decision, oldest first.",
     "empty": "Nothing is waiting for you.",
-    "relayTag": "Needs relay"
+    "relayTag": "Needs relay",
+    "pipeline": "Pipeline",
+    "list": "List",
+    "stepOf": "Step {{n}} of {{total}}",
+    "open": "Open",
+    "noDocs": "No documents",
+    "readyToPay": "Ready for payment",
+    "finalNote": "Documents that cleared every stage land here and move on to payment.",
+    "viewApproved": "View approved"
   },
   "notifications": {
     "title": "Notifications",

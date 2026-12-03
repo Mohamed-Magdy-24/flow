@@ -106,3 +106,14 @@
 .prow__bar { block-size: 100%; border-radius: inherit; background: linear-gradient(to right, var(--color-text-muted), var(--color-text)); }
 [dir='rtl'] .prow__bar { background: linear-gradient(to left, var(--color-text-muted), var(--color-text)); }
 .prow__value { font-size: var(--text-sm); color: var(--color-text-muted); min-inline-size: 2.5rem; text-align: end; font-variant-numeric: tabular-nums; }
+
+/* Chart draw-on animation */
+.area-chart__line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawLine 1.2s var(--ease-standard) 0.1s forwards; }
+.area-chart__dashed { stroke-dasharray: 4 4; opacity: 0; animation: fadeIn 0.8s ease 0.9s forwards; }
+.area-chart__fill { opacity: 0; animation: fadeIn 0.9s ease 0.7s forwards; }
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
+@keyframes fadeIn { to { opacity: 1; } }
+.prow__bar { transform-origin: left; animation: growBar 0.9s var(--ease-standard) both; }
+[dir='rtl'] .prow__bar { transform-origin: right; }
+@keyframes growBar { from { transform: scaleX(0); } }
+.sparkline { opacity: 0; animation: fadeIn 0.7s ease 0.3s forwards; }
