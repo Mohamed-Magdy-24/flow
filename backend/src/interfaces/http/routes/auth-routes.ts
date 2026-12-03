@@ -13,7 +13,7 @@ import { FULL_9 } from '../../../domain/workflow.js';
 
 const loginBody = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(256) });
 const registerBody = z
-  .object({ fullName: z.string().trim().min(2).max(120), email: z.string().email().max(254), password: z.string().min(8).max(128) })
+  .object({ fullName: z.string().trim().min(2).max(120), email: z.string().email().max(254), password: z.string().min(8).max(128), departmentId: z.string().uuid() })
   .strict();
 
 export function authRoutes(app: FastifyInstance, s: Services): void {
@@ -37,6 +37,9 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
     await s.accounts.register(body);
     return reply.status(201).send(sendSession(reply, await s.auth.login(body.email, body.password, req.ip)));
   });
+
+  // Public: the registration form offers the departments a new account can join.
+  app.get('/auth/registration-options', loginLimit, async () => ({ departments: await s.accounts.registrationOptions() }));
 
   app.post('/auth/refresh', loginLimit, async (req, reply) => {
     if (!hasCsrfHeader(req.headers)) throw forbidden('Missing request header');
