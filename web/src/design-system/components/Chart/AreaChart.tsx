@@ -1,3 +1,5 @@
+import { useState, type MouseEvent as ReactMouseEvent } from 'react';
+
 interface AreaPoint {
   label: string;
   value: number;
@@ -9,6 +11,7 @@ interface Props {
   height?: number;
   tone?: 'light' | 'dark';
   formatValue?: (v: number) => string;
+  compareLabel?: string;
 }
 
 const W = 640;
@@ -52,7 +55,8 @@ function smoothPath(pts: Pt[]): string {
 }
 
 /** Solid area line with a dashed comparison series, axes like the Raveno hero chart. */
-export function AreaChart({ points, height = H, tone = 'dark', formatValue = (v) => String(v) }: Props) {
+export function AreaChart({ points, height = H, tone = 'dark', formatValue = (v) => String(v), compareLabel }: Props) {
+  const [hover, setHover] = useState<number | null>(null);
   const values = points.map((p) => p.value);
   const compare = points.map((p) => p.compare ?? 0);
   const all = [...values, ...compare];
@@ -69,8 +73,30 @@ export function AreaChart({ points, height = H, tone = 'dark', formatValue = (v)
   const ticks = [0, 1 / 3, 2 / 3, 1].map((f) => floor + (ceil - floor) * f);
   const stepX = (W - PAD_X * 2) / Math.max(points.length - 1, 1);
   const showLabel = (i: number) => i % 2 === 0 || i === points.length - 1;
+  const mainPts = toPts(values, floor, ceil, H);
+  const hoverPt = hover === null ? undefined : mainPts[hover];
+  const hoverData = hover === null ? undefined : points[hover];
+  const fx = hoverPt ? hoverPt.x / W : 0;
+  const tipShift = fx < 0.18 ? '-12%' : fx > 0.82 ? '-88%' : '-50%';
+
+  const onMove = (e: ReactMouseEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * W;
+    const i = Math.round((x - PAD_X) / stepX);
+    setHover(Math.max(0, Math.min(points.length - 1, i)));
+  };
+
   return (
-    <svg className={`area-chart area-chart--${tone}`} viewBox={`0 0 ${W} ${H}`} style={{ blockSize: height }} role="img" aria-hidden="true">
+    <div className="area-chart-wrap">
+    <svg
+      className={`area-chart area-chart--${tone}`}
+      viewBox={`0 0 ${W} ${H}`}
+      style={{ blockSize: height }}
+      role="img"
+      aria-hidden="true"
+      onMouseMove={onMove}
+      onMouseLeave={() => setHover(null)}
+    >
       <defs>
         <linearGradient id="area-chart-fill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" className="area-chart__fill-top" />
@@ -112,6 +138,22 @@ export function AreaChart({ points, height = H, tone = 'dark', formatValue = (v)
           </text>
         ) : null,
       )}
+      {hoverPt ? <circle className="area-chart__hoverdot" cx={hoverPt.x} cy={hoverPt.y} r="3.5" /> : null}
     </svg>
+    {hoverPt && hoverData ? (
+      <div
+        className="area-chart__tooltip"
+        style={{ insetInlineStart: `${fx * 100}%`, top: `${(hoverPt.y / H) * 100}%`, transform: `translate(${tipShift}, calc(-100% - 12px))` }}
+      >
+        <span className="area-chart__tipvalue">{formatValue(hoverData.value)}</span>
+        <span className="area-chart__tiplabel">{hoverData.label}</span>
+        {compareLabel !== undefined && hoverData.compare !== undefined ? (
+          <span className="area-chart__tipcompare">
+            {compareLabel} {formatValue(hoverData.compare)}
+          </span>
+        ) : null}
+      </div>
+    ) : null}
+    </div>
   );
 }
