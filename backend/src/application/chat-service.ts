@@ -35,11 +35,11 @@ export class ChatService {
   }
 
   async post(p: Principal, documentId: string, body: string, attachmentId: string | undefined): Promise<ChatMessageRow> {
-    if (!can(p, 'communication.chat')) throw forbidden('Chat is not allowed for your account');
     const text = body.trim();
     if (!text && !attachmentId) throw invalid('Message needs text or an attachment');
     if (text.length > 4000) throw invalid('Message is too long');
     const doc = await this.requireOpenDoc(p, documentId);
+    if (!can(p, 'communication.chat', doc.siteId)) throw forbidden('Chat is not allowed for your account');
     if (attachmentId) {
       const att = await this.attachments.find(this.pool, attachmentId);
       if (!att || att.documentId !== documentId) throw invalid('Attachment does not belong to this document');

@@ -2,6 +2,9 @@ import type { Db } from '../db/pool.js';
 import type { Principal } from '../../domain/authorization.js';
 import type { RoleCode } from '../../domain/roles.js';
 
+/** Sentinel stored in user_capabilities.site_id for a global (factory-less) override. */
+export const GLOBAL_SITE = '00000000-0000-0000-0000-000000000000';
+
 export interface AuthRecord {
   id: string;
   passwordHash: string;
@@ -83,9 +86,9 @@ export class UserRepository {
     );
     const row = r.rows[0];
     if (!row || row.status !== 'active') return null;
-    const ov = await db.query('SELECT capability, effect FROM user_capabilities WHERE user_id = $1', [userId]);
+    const ov = await db.query('SELECT capability, effect, site_id FROM user_capabilities WHERE user_id = $1', [userId]);
     return {
-      capabilityOverrides: Object.fromEntries(ov.rows.map((x) => [x.capability, x.effect])),
+      capabilityOverrides: ov.rows.map((x) => ({ key: x.capability, effect: x.effect, siteId: x.site_id === GLOBAL_SITE ? null : x.site_id })),
       id: row.id,
       roles: row.roles,
       siteIds: row.site_ids,
