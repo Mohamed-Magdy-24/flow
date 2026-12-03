@@ -59,7 +59,7 @@ export function AreaChart({ points, height = H, tone = 'dark', formatValue = (v)
       })}
       <path className="area-chart__fill" d={area} />
       <path className="area-chart__dashed" d={dashed} fill="none" />
-      <path className="area-chart__line" d={line} fill="none" />
+      <path className="area-chart__line" d={line} fill="none" pathLength={1} />
       {points.map((p, i) => (
         <text key={p.label} className="area-chart__label" x={PAD_X + i * stepX} y={H - 8} textAnchor="middle">
           {p.label}
