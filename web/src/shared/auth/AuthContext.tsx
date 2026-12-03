@@ -25,6 +25,7 @@ interface AuthValue {
 }
 
 function holdsAction(profile: Profile | null, action: string): boolean {
+  if (profile?.effective && action in profile.effective) return profile.effective[action] === true;
   return (profile?.roles ?? []).some((r) => profile?.actions?.[action]?.includes(r) ?? false);
 }
 
