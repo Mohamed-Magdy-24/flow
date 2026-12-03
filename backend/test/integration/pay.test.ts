@@ -3,11 +3,11 @@ import { startHarness, type Harness } from './harness.js';
 
 let h: Harness;
 const tokens: Record<string, string> = {};
-const CHAIN = ['deptmanager', 'factorymanager', 'accountsadmin', 'accountant', 'supervisor', 'finance', 'treasury', 'cfo', 'gm'];
+const CHAIN = ['deptmanager', 'factorymanager', 'accountsadmin', 'accountant', 'supervisor', 'accountsmanager', 'treasury', 'cfo', 'gm'];
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['employee', ...CHAIN]) tokens[key] = await h.login(key);
+  for (const key of ['employee', 'treasuryofficer', ...CHAIN]) tokens[key] = await h.login(key);
 }, 180_000);
 
 afterAll(async () => {
@@ -38,7 +38,7 @@ async function approvedCdv(): Promise<{ id: string; version: number }> {
 describe('treasury payment', () => {
   it('marks an approved CDV as paid with a reference, records it, and notifies the creator', async () => {
     const { id, version } = await approvedCdv();
-    const r = await h.call('POST', `/documents/${id}/pay`, { token: tokens.treasury!, body: { version, reference: 'TRX-2026-991', note: 'Paid by bank transfer' } });
+    const r = await h.call('POST', `/documents/${id}/pay`, { token: tokens.treasuryofficer!, body: { version, reference: 'TRX-2026-991', note: 'Paid by bank transfer' } });
     expect(r.status).toBe(204);
 
     const after = await h.call('GET', `/documents/${id}`, { token: tokens.cfo! });
@@ -57,7 +57,7 @@ describe('treasury payment', () => {
   it('rejects pay from a non-treasury role, a missing reference, a non-approved document, and double payment', async () => {
     const { id, version } = await approvedCdv();
     expect((await h.call('POST', `/documents/${id}/pay`, { token: tokens.employee!, body: { version, reference: 'XX-1' } })).status).toBe(403);
-    expect((await h.call('POST', `/documents/${id}/pay`, { token: tokens.treasury!, body: { version, reference: 'x' } })).status).toBe(422);
+    expect((await h.call('POST', `/documents/${id}/pay`, { token: tokens.treasuryofficer!, body: { version, reference: 'x' } })).status).toBe(422);
 
     // non-approved document cannot be paid
     const draft = await h.call('POST', '/documents', {
@@ -66,10 +66,20 @@ describe('treasury payment', () => {
     });
     const { id: draftId } = draft.body as { id: string };
     const dv = (draft.body as { version: number }).version;
-    expect((await h.call('POST', `/documents/${draftId}/pay`, { token: tokens.treasury!, body: { version: dv, reference: 'TRX-2' } })).status).toBe(409);
+    expect((await h.call('POST', `/documents/${draftId}/pay`, { token: tokens.treasuryofficer!, body: { version: dv, reference: 'TRX-2' } })).status).toBe(409);
 
-    expect((await h.call('POST', `/documents/${id}/pay`, { token: tokens.treasury!, body: { version, reference: 'TRX-2026-991' } })).status).toBe(204);
-    const again = await h.call('POST', `/documents/${id}/pay`, { token: tokens.cfo!, body: { version: version + 1, reference: 'TRX-DOUBLE' } });
+    expect((await h.call('POST', `/documents/${id}/pay`, { token: tokens.treasuryofficer!, body: { version, reference: 'TRX-2026-991' } })).status).toBe(204);
+    const again = await h.call('POST', `/documents/${id}/pay`, { token: tokens.treasuryofficer!, body: { version: version + 1, reference: 'TRX-DOUBLE' } });
     expect(again.status).toBe(409);
+  });
+
+  it('denies payment to the treasury manager who approved stage 7, the CFO and the system admin role', async () => {
+    const { id, version } = await approvedCdv();
+    expect((await h.call('POST', `/documents/${id}/pay`, { token: tokens.treasury!, body: { version, reference: 'TRX-SOD-1' } })).status).toBe(403);
+    expect((await h.call('POST', `/documents/${id}/pay`, { token: tokens.cfo!, body: { version, reference: 'TRX-SOD-2' } })).status).toBe(403);
+    const after = await h.call('GET', `/documents/${id}`, { token: tokens.treasury! });
+    expect((after.body as { actions: { pay: boolean } }).actions.pay).toBe(false);
+    const officer = await h.call('GET', `/documents/${id}`, { token: tokens.treasuryofficer! });
+    expect((officer.body as { actions: { pay: boolean } }).actions.pay).toBe(true);
   });
 });

@@ -31,7 +31,7 @@ export interface Harness {
   app: FastifyInstance;
   ids: Record<string, string>;
   sites: { F1: string; F2: string };
-  call: (method: string, url: string, opts?: { token?: string; body?: unknown; site?: string; raw?: boolean }) => Promise<{ status: number; body: any; headers?: Record<string, unknown> }>;
+  call: (method: string, url: string, opts?: { token?: string; body?: unknown; site?: string; raw?: boolean; headers?: Record<string, string> }) => Promise<{ status: number; body: any; headers?: Record<string, unknown> }>;
   login: (key: string) => Promise<string>;
   stop: () => Promise<void>;
   pool: ReturnType<typeof createPool>;
@@ -76,13 +76,13 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
     const res = await app.inject({
       method: method as 'GET',
       url: `/api/v1${url2}`,
-      headers: { ...(opts.token ? { authorization: `Bearer ${opts.token}` } : {}), ...(opts.site ? { 'x-active-site': opts.site } : {}) },
+      headers: { ...(opts.token ? { authorization: `Bearer ${opts.token}` } : {}), ...(opts.site ? { 'x-active-site': opts.site } : {}), ...(opts.headers ?? {}) },
       ...(opts.body !== undefined ? { payload: opts.body as object } : {}),
     });
     if ((opts as { raw?: boolean }).raw) {
       return { status: res.statusCode, body: res.rawPayload as unknown, headers: res.headers } as never;
     }
-    return { status: res.statusCode, body: res.body ? safeJson(res.body) : null };
+    return { status: res.statusCode, body: res.body ? safeJson(res.body) : null, headers: res.headers };
   };
   const login = async (key: string): Promise<string> => {
     const r = await call('POST', '/auth/login', { body: { email: `${key}@${DOMAIN}`, password: TEST_PASSWORD } });

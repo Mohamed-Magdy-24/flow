@@ -1,6 +1,6 @@
 import type pg from 'pg';
 import type { AppConfig } from '../config/env.js';
-import { AppError, unauthorized } from '../shared/errors.js';
+import { unauthorized } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { verifyPassword } from '../infrastructure/security/password.js';
 import { TokenService, hashToken, newRefreshToken } from '../infrastructure/security/tokens.js';
@@ -23,16 +23,18 @@ export class AuthService {
     private readonly refreshTokens: RefreshTokenRepository,
   ) {}
 
-  async login(email: string, password: string): Promise<TokenPair> {
+  async login(email: string, password: string, clientAddress: string): Promise<TokenPair> {
+    // Failures count per (email, address) pair, and every failure gets the same answer.
+    const attemptKey = hashToken(`${email.trim().toLowerCase()}|${clientAddress}`);
+    const deny = () => unauthorized('Invalid credentials');
+    if (await this.users.isLocked(this.pool, attemptKey)) throw deny();
     const record = await this.users.findAuthByEmail(this.pool, email);
-    if (!record || record.status !== 'active') throw unauthorized('Invalid credentials');
-    if (record.lockedUntil && record.lockedUntil > new Date()) throw new AppError('locked', 'Account temporarily locked');
-    const ok = await verifyPassword(record.passwordHash, password);
-    if (!ok) {
-      await this.users.registerFailure(this.pool, record.id, this.config.loginMaxFailures, this.config.loginLockMinutes);
-      throw unauthorized('Invalid credentials');
+    const ok = record && record.status === 'active' ? await verifyPassword(record.passwordHash, password) : false;
+    if (!record || !ok) {
+      await this.users.registerFailure(this.pool, attemptKey, this.config.loginMaxFailures, this.config.loginLockMinutes);
+      throw deny();
     }
-    await this.users.clearFailures(this.pool, record.id);
+    await this.users.clearFailures(this.pool, attemptKey);
     return this.issue(record.id, randomUUID());
   }
 

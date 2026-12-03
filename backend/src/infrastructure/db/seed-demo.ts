@@ -21,8 +21,10 @@ export const DEMO_USERS: DemoUser[] = [
   { key: 'accountsadmin', fullName: 'Adel Accounts Admin', roles: ['standard_user', 'accounts_admin'], site: 'BOTH' },
   { key: 'accountant', fullName: 'Amal Accountant', roles: ['standard_user', 'accountant'], site: 'BOTH' },
   { key: 'supervisor', fullName: 'Sami Supervisor', roles: ['standard_user', 'accounts_supervisor'], site: 'BOTH' },
+  { key: 'accountsmanager', fullName: 'Nour Accounts Manager', roles: ['standard_user', 'accounts_manager'], site: 'BOTH' },
   { key: 'finance', fullName: 'Fares Finance Manager', roles: ['standard_user', 'finance_manager'], site: 'BOTH' },
   { key: 'treasury', fullName: 'Tarek Treasury Manager', roles: ['standard_user', 'treasury_manager'], site: 'BOTH' },
+  { key: 'treasuryofficer', fullName: 'Rania Treasury Officer', roles: ['standard_user', 'treasury_officer'], site: 'BOTH' },
   { key: 'cfo', fullName: 'Chadi CFO', roles: ['standard_user', 'cfo'], site: 'BOTH' },
   { key: 'gm', fullName: 'Gamal General Manager', roles: ['standard_user', 'gm'], site: 'BOTH' },
 ];

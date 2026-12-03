@@ -12,6 +12,9 @@ afterAll(async () => {
 });
 
 const creds = (key: string, password = TEST_PASSWORD) => ({ email: `${key}@flow.test`, password });
+const CSRF = { 'x-requested-with': 'flow' };
+// Returns the request Cookie header built from a response's Set-Cookie refresh cookie.
+const cookieFrom = (r: { headers?: Record<string, unknown> }): string => String(r.headers?.['set-cookie']).split(';')[0] ?? '';
 
 describe('authentication', () => {
   it('logs in and returns the profile with roles and factories', async () => {
@@ -32,23 +35,55 @@ describe('authentication', () => {
 
   it('rotates refresh tokens and revokes the family when an old one is replayed', async () => {
     const login = await h.call('POST', '/auth/login', { body: creds('employee') });
-    const first = login.body.refreshToken;
-    const rotated = await h.call('POST', '/auth/refresh', { body: { refreshToken: first } });
+    const first = cookieFrom(login);
+    const rotated = await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie: first }, body: {} });
     expect(rotated.status).toBe(200);
-    expect((await h.call('POST', '/auth/refresh', { body: { refreshToken: first } })).status).toBe(401);
-    expect((await h.call('POST', '/auth/refresh', { body: { refreshToken: rotated.body.refreshToken } })).status).toBe(401);
+    expect(rotated.body.refreshToken).toBeUndefined();
+    const second = cookieFrom(rotated);
+    expect((await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie: first }, body: {} })).status).toBe(401);
+    expect((await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie: second }, body: {} })).status).toBe(401);
   });
 
-  it('logout revokes the session', async () => {
+  it('logout revokes the session and clears the cookie', async () => {
     const login = await h.call('POST', '/auth/login', { body: creds('employee2') });
-    expect((await h.call('POST', '/auth/logout', { body: { refreshToken: login.body.refreshToken } })).status).toBe(204);
-    expect((await h.call('POST', '/auth/refresh', { body: { refreshToken: login.body.refreshToken } })).status).toBe(401);
+    const cookie = cookieFrom(login);
+    const out = await h.call('POST', '/auth/logout', { headers: { ...CSRF, cookie }, body: {} });
+    expect(out.status).toBe(204);
+    expect(String(out.headers?.['set-cookie'])).toMatch(/flow_rt=;.*Max-Age=0/);
+    expect((await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie }, body: {} })).status).toBe(401);
   });
 
-  it('locks the account after repeated failures', async () => {
+  it('sets the refresh cookie HttpOnly, SameSite=Strict and scoped to the auth path', async () => {
+    const login = await h.call('POST', '/auth/login', { body: creds('cfo') });
+    const setCookie = String(login.headers?.['set-cookie']);
+    expect(setCookie).toMatch(/^flow_rt=[^;]+;/);
+    expect(setCookie).toContain('Path=/api/v1/auth');
+    expect(setCookie).toContain('HttpOnly');
+    expect(setCookie).toContain('SameSite=Strict');
+    expect(login.body.accessToken).toBeTruthy();
+    expect(login.body.refreshToken).toBeUndefined();
+  });
+
+  it('refuses refresh and logout without the CSRF header even with a valid cookie', async () => {
+    const login = await h.call('POST', '/auth/login', { body: creds('gm') });
+    const cookie = cookieFrom(login);
+    expect((await h.call('POST', '/auth/refresh', { headers: { cookie }, body: {} })).status).toBe(403);
+    expect((await h.call('POST', '/auth/logout', { headers: { cookie }, body: {} })).status).toBe(403);
+    expect((await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie }, body: {} })).status).toBe(200);
+  });
+
+  it('returns 401 on refresh when no cookie is sent', async () => {
+    expect((await h.call('POST', '/auth/refresh', { headers: CSRF, body: {} })).status).toBe(401);
+  });
+
+  it('blocks repeated failures from one address with the same answer as a wrong password', async () => {
+    const wrong = await h.call('POST', '/auth/login', { body: creds('treasury', 'bad-password') });
     for (let i = 0; i < 3; i++) await h.call('POST', '/auth/login', { body: creds('treasury', 'bad-password') });
     const locked = await h.call('POST', '/auth/login', { body: creds('treasury') });
-    expect(locked.status).toBe(423);
+    expect(locked.status).toBe(401);
+    expect(locked.body.error.code).toBe(wrong.body.error.code);
+    const unknown = await h.call('POST', '/auth/login', { body: creds('nobody-here') });
+    expect(unknown.body.error.code).toBe(wrong.body.error.code);
   });
 
   it('exposes health and readiness without authentication', async () => {

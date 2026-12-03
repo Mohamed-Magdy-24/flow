@@ -36,6 +36,18 @@ describe('configuration', () => {
   });
 });
 
+describe('proxy trust and form select validation', () => {
+  it('trusts no proxy hop by default and parses an explicit hop count', () => {
+    expect(loadConfig(env).trustProxyHops).toBe(0);
+    expect(loadConfig({ ...env, TRUST_PROXY_HOPS: '1' }).trustProxyHops).toBe(1);
+  });
+
+  it('rejects a negative or absurd hop count', () => {
+    expect(() => loadConfig({ ...env, TRUST_PROXY_HOPS: '-1' })).toThrow('TRUST_PROXY_HOPS');
+    expect(() => loadConfig({ ...env, TRUST_PROXY_HOPS: '50' })).toThrow('TRUST_PROXY_HOPS');
+  });
+});
+
 describe('security primitives', () => {
   it('hashes passwords with argon2id and verifies them', async () => {
     const h = await hashPassword('s3cret-value');

@@ -16,6 +16,8 @@ export interface Profile {
   locale: 'en' | 'ar';
   roles: string[];
   sites: { id: string; code: string; nameEn: string; nameAr: string; isDefault: boolean }[];
+  /** Role codes allowed per action, from the server (single source of truth for button and link visibility). */
+  actions?: { dashboards: string[]; [action: string]: string[] };
 }
 
 export interface FormField {

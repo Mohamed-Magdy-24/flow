@@ -6,7 +6,7 @@ const tokens: Record<string, string> = {};
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['employee', 'deptmanager', 'factorymanager', 'accountsadmin', 'cfo']) tokens[key] = await h.login(key);
+  for (const key of ['employee', 'deptmanager', 'factorymanager', 'accountsadmin', 'accountsmanager', 'finance', 'gm', 'cfo']) tokens[key] = await h.login(key);
   const r = await h.call('POST', '/documents', {
     token: tokens.employee!,
     body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Dashboard voucher', amount: '500.00', currency: 'EGP', payload: { payee: 'Delta', paymentMethod: 'cash', purpose: 'Dashboards test' } },
@@ -44,15 +44,20 @@ describe('dashboards summary', () => {
     expect(typeof r.body.avgDecisionHours === 'number' || r.body.avgDecisionHours === null).toBe(true);
   });
 
-  it('scopes department managers to their own department', async () => {
-    const r = await h.call('GET', '/dashboards/summary', { token: tokens.deptmanager! });
-    expect(r.status).toBe(200);
-    for (const row of r.body.byDepartment) expect(row.nameEn).toBe('Production');
+  it('denies department managers and factory managers the dashboards (requirements: CFO, finance head and GM only)', async () => {
+    expect((await h.call('GET', '/dashboards/summary', { token: tokens.deptmanager! })).status).toBe(403);
+    expect((await h.call('GET', '/dashboards/summary', { token: tokens.factorymanager! })).status).toBe(403);
   });
 
   it('denies standard users and roles without dashboard access', async () => {
     expect((await h.call('GET', '/dashboards/summary', { token: tokens.employee! })).status).toBe(403);
     expect((await h.call('GET', '/dashboards/summary', { token: tokens.accountsadmin! })).status).toBe(403);
+    expect((await h.call('GET', '/dashboards/summary', { token: tokens.accountsmanager! })).status).toBe(403);
+  });
+
+  it('serves the finance head and the GM', async () => {
+    expect((await h.call('GET', '/dashboards/summary', { token: tokens.finance! })).status).toBe(200);
+    expect((await h.call('GET', '/dashboards/summary', { token: tokens.gm! })).status).toBe(200);
   });
 
   it('caches responses for five minutes', async () => {

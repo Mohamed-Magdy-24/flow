@@ -2,6 +2,8 @@ import type pg from 'pg';
 import { forbidden } from '../shared/errors.js';
 import { hasAnyRole, hasRole, type Principal } from '../domain/authorization.js';
 import { ALL_SITE_ROLES, ROLE } from '../domain/roles.js';
+import { ACTION_ROLES } from '../domain/permissions.js';
+import { LruCache } from '../shared/lru-cache.js';
 
 export interface DashboardFilters {
   siteId?: string | undefined;
@@ -18,23 +20,26 @@ export interface DashboardSummary {
   avgDecisionHours: number | null;
 }
 
-const ALLOWED = [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.FACTORY_MANAGER, ROLE.DEPT_MANAGER] as const;
+const ALLOWED = ACTION_ROLES.dashboards;
 const CACHE_TTL_MS = 5 * 60_000;
+/** Upper bound on cached scopes so filter combinations cannot grow memory without limit. */
+export const DASHBOARD_CACHE_MAX = 200;
 
 /** Aggregate reads for the dashboards screen (spec 8.3), cached per scope for five minutes. */
 export class DashboardService {
-  private readonly cache = new Map<string, { at: number; value: DashboardSummary }>();
+  private readonly cache = new LruCache<string, { at: number; value: DashboardSummary }>(DASHBOARD_CACHE_MAX);
 
   constructor(private readonly pool: pg.Pool) {}
 
   async summary(p: Principal, f: DashboardFilters): Promise<DashboardSummary> {
-    if (!hasAnyRole(p, [...ALLOWED])) throw forbidden('No access to dashboards');
+    if (!hasAnyRole(p, ALLOWED)) throw forbidden('No access to dashboards');
     // Scope: CFO/GM see all factories; factory managers their factories; department managers their departments.
     const siteIds = hasAnyRole(p, ALL_SITE_ROLES) ? null : p.siteIds;
     const deptIds = hasRole(p, ROLE.DEPT_MANAGER) && !hasAnyRole(p, [ROLE.FACTORY_MANAGER, ...ALL_SITE_ROLES]) ? p.managedDepartmentIds : null;
     const key = JSON.stringify({ s: siteIds, d: deptIds, f });
     const hit = this.cache.get(key);
     if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.value;
+    if (hit) this.cache.delete(key);
 
     const where: string[] = ["d.status <> 'DRAFT'"];
     const params: unknown[] = [];
