@@ -84,6 +84,7 @@
     "RETURNED_TO_ADMIN": "Returned to Accounts Admin",
     "RETURNED": "Returned",
     "APPROVED": "Approved",
+    "PAID": "Paid",
     "CANCELLED": "Cancelled"
   },
   "roles": {

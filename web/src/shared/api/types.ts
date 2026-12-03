@@ -1,4 +1,4 @@
-export type DocumentStatus = 'DRAFT' | 'IN_REVIEW' | 'AT_PURCHASING' | 'RETURNED_TO_ADMIN' | 'RETURNED' | 'APPROVED' | 'CANCELLED';
+export type DocumentStatus = 'DRAFT' | 'IN_REVIEW' | 'AT_PURCHASING' | 'RETURNED_TO_ADMIN' | 'RETURNED' | 'APPROVED' | 'PAID' | 'CANCELLED';
 
 export interface Site {
   id: string;
@@ -83,7 +83,7 @@ export interface DocumentDetail {
   version: number;
   revision: number;
   returnedComment: string | null;
-  actions: { approve: boolean; return: boolean; relay: boolean; edit: boolean; submit: boolean; withdraw: boolean; purchase: boolean; pay: boolean; cancel: boolean };
+  actions: { approve: boolean; receive: boolean; return: boolean; relay: boolean; edit: boolean; submit: boolean; withdraw: boolean; purchase: boolean; pay: boolean; cancel: boolean };
   payment: { reference: string; note: string | null; paidBy: string; paidByName: string; paidAt: string } | null;
   onBehalfOfName: string | null;
   steps: { step_no: number; revision: number; decision: string | null; comment: string | null; decided_at: string | null; assignee_name: string | null; on_behalf_name: string | null }[];

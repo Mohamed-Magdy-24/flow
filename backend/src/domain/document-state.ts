@@ -8,6 +8,7 @@ export type DocumentStatus =
   | 'RETURNED_TO_ADMIN'
   | 'RETURNED'
   | 'APPROVED'
+  | 'PAID'
   | 'CANCELLED';
 
 export interface DocumentState {
@@ -21,7 +22,7 @@ export interface Transition {
   readonly status: DocumentStatus;
   readonly currentStep: number | null;
   readonly revision: number;
-  readonly handoverKind: 'submit' | 'approve' | 'return' | 'relay' | 'withdraw' | 'purchase' | 'cancel';
+  readonly handoverKind: 'submit' | 'approve' | 'return' | 'relay' | 'withdraw' | 'purchase' | 'cancel' | 'pay';
   readonly fromStep: number | null;
 }
 
@@ -100,6 +101,12 @@ export function relay(state: DocumentState): Transition {
 export function purchase(state: DocumentState): Transition {
   if (state.status !== 'AT_PURCHASING') throw conflict('Document is not waiting for purchasing');
   return { status: 'APPROVED', currentStep: null, revision: state.revision, handoverKind: 'purchase', fromStep: null };
+}
+
+/** Treasury officer records the disbursement of an approved monetary voucher: APPROVED -> PAID (design 4.1). */
+export function pay(state: DocumentState): Transition {
+  if (state.status !== 'APPROVED') throw conflict('Only an approved document can be marked paid');
+  return { status: 'PAID', currentStep: null, revision: state.revision, handoverKind: 'pay', fromStep: null };
 }
 
 export function withdraw(state: DocumentState, userId: string): Transition {

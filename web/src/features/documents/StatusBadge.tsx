@@ -9,6 +9,7 @@ const TONE: Record<DocumentStatus, Tone> = {
   RETURNED_TO_ADMIN: 'warning',
   RETURNED: 'warning',
   APPROVED: 'success',
+  PAID: 'success',
   CANCELLED: 'danger',
 };
 

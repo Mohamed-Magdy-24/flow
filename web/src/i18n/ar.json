@@ -84,6 +84,7 @@
     "RETURNED_TO_ADMIN": "مُرتجع إلى أدمن الحسابات",
     "RETURNED": "مُرتجع",
     "APPROVED": "معتمد",
+    "PAID": "مدفوع",
     "CANCELLED": "ملغي"
   },
   "roles": {
