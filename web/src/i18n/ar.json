@@ -295,6 +295,15 @@
       "amount": "المبلغ"
     },
     "stage": "المرحلة",
-    "empty": "لا يوجد ما يعرض بعد."
+    "empty": "لا يوجد ما يعرض بعد.",
+    "export": "تصدير",
+    "kpi.total": "إجمالي المستندات",
+    "kpi.totalNote": "في نطاق صلاحياتك",
+    "kpi.pending": "بانتظار قرار",
+    "kpi.pendingNote": "عبر كل المراحل",
+    "kpi.submitted": "المُقدَّمة",
+    "kpi.submittedNote": "آخر ٦ شهور",
+    "kpi.returned": "معدل الإرجاع",
+    "kpi.returnedNote": "من المستندات المُقدَّمة"
   }
 }
