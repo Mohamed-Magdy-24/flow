@@ -23,7 +23,7 @@ Numbered business features with honest status. Statuses:
 12. **Per-document chat** — timestamped discussion thread on each document, with hide/edit support for the author. **DONE-LOCAL**
 13. **Attachments** — upload and download files on a document (local disk storage). **DONE-LOCAL** (S3/virus-scan not wired)
 14. **Audit trail** — every action (create, submit, approve, return, edit) recorded with actor and timestamp. **DONE**
-14a. **Withdraw document** — the creator cancels a draft or returned document (status CANCELLED). **DONE**; CFO cancel of in-review documents is **PLANNED**.
+14a. **Withdraw document** — the creator cancels a draft or returned document (status CANCELLED). **DONE**; CFO cancel of in-review documents is **DONE** (#36).
 
 ## Communication
 
