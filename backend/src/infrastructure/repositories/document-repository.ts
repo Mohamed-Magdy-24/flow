@@ -66,7 +66,9 @@ const mapDoc = (r: Record<string, any>): DocumentRow => ({
 
 const LIST_SELECT = `SELECT d.id, d.number, t.code AS type_code, d.summary, d.amount, d.currency, d.status, d.current_step,
     d.version, d.updated_at, s.code AS site_code, u.full_name AS creator_name,
-    ws.role_code AS step_role, count(*) OVER ()::int AS total
+    ws.role_code AS step_role,
+    (SELECT max(ws2.step_no) FROM workflow_steps ws2 WHERE ws2.workflow_id = d.workflow_id) AS step_total,
+    count(*) OVER ()::int AS total
   FROM documents d
   JOIN document_types t ON t.id = d.doc_type_id
   JOIN sites s ON s.id = d.site_id
@@ -83,6 +85,7 @@ export interface ListItem {
   status: DocumentStatus;
   currentStep: number | null;
   stepRole: string | null;
+  stepTotal: number | null;
   version: number;
   updatedAt: Date;
   siteCode: string;
@@ -99,6 +102,7 @@ const mapItem = (r: Record<string, any>): ListItem => ({
   status: r.status,
   currentStep: r.current_step,
   stepRole: r.step_role,
+  stepTotal: r.step_total ?? null,
   version: r.version,
   updatedAt: r.updated_at,
   siteCode: r.site_code,

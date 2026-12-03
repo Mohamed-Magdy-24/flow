@@ -63,9 +63,9 @@
   --color-hero-text: #101013;
   --color-hero-muted: #62626c;
   --color-hero-border: #dedee4;
-  --color-metal-start: rgba(255, 255, 255, 0.3);
+  --color-metal-start: rgba(255, 255, 255, 0.22);
   --color-metal-end: rgba(255, 255, 255, 0.05);
-  --color-tile-highlight: linear-gradient(135deg, #2c2c31 0%, #17171a 70%);
+  --color-tile-highlight: linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.02) 55%), var(--color-surface);
   --color-chip-bg: rgba(255, 255, 255, 0.92);
   --color-chip-text: #101013;
 }
