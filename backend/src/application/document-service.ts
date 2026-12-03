@@ -187,6 +187,7 @@ export class DocumentService {
 
   /** Data for the printable voucher / PDF export (spec 8.4). */
   async voucher(p: Principal, id: string) {
+    if (!can(p, 'documents.exportPdf')) throw forbidden('PDF export is not allowed for your account');
     const detail = await this.detail(p, id);
     const type = await this.typeById(this.pool, detail.docTypeId);
     return { detail, typeNameEn: type.nameEn, typeNameAr: type.nameAr };

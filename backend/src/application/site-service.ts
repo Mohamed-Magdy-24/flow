@@ -2,11 +2,11 @@ import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { ROLE } from '../domain/roles.js';
-import { hasAnyRole, type Principal } from '../domain/authorization.js';
+import { type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-import { ALL_ROLES, ALL_SITE_ROLES } from '../domain/roles.js';
+import { ALL_ROLES } from '../domain/roles.js';
 import { conflict } from '../shared/errors.js';
 import { hashPassword } from '../infrastructure/security/password.js';
 
@@ -18,8 +18,8 @@ export class SiteService {
   ) {}
 
   list(p: Principal): Promise<SiteRow[]> {
-    if (hasAnyRole(p, ALL_SITE_ROLES)) return this.sites.listAll(this.pool);
-    return this.sites.listForUser(this.pool, p.id, p.roles.some((r) => ALL_SITE_ROLES.includes(r)));
+    if (can(p, 'visibility.otherFactories')) return this.sites.listAll(this.pool);
+    return this.sites.listForUser(this.pool, p.id, false);
   }
 
   listUsers(p: Principal) {
