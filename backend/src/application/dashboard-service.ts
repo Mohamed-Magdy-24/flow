@@ -75,7 +75,7 @@ export class DashboardService {
                 coalesce(a.approved, 0)::int AS approved
          FROM generate_series(date_trunc('month', now()) - ($${params.length + 1} || ' months')::interval, date_trunc('month', now()), '1 month') AS m(month)
          LEFT JOIN (SELECT date_trunc('month', d.submitted_at) AS month, count(*) AS submitted FROM documents d WHERE ${cond} AND d.submitted_at IS NOT NULL GROUP BY 1) s ON s.month = m.month
-         LEFT JOIN (SELECT date_trunc('month', d.updated_at) AS month, count(*) AS approved FROM documents d WHERE ${cond} AND d.status = 'APPROVED' GROUP BY 1) a ON a.month = m.month
+         LEFT JOIN (SELECT date_trunc('month', d.updated_at) AS month, count(*) AS approved FROM documents d WHERE ${cond} AND d.status IN ('APPROVED', 'PAID') GROUP BY 1) a ON a.month = m.month
          ORDER BY m.month`,
         [...params, String(f.months - 1)],
       ),

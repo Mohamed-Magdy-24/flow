@@ -186,16 +186,16 @@ export class DocumentService {
       const doc = await this.docs.lock(tx, id);
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
-      if (doc.status !== 'APPROVED') throw conflict('Only an approved document can be marked paid');
+      const t = state.pay(toState(doc));
       const type = await this.typeById(tx, doc.docTypeId);
       if (!['CDV', 'PCV'].includes(type.code)) throw invalid('Only monetary vouchers can be marked paid');
       if (!hasAnyRole(p, ACTION_ROLES.pay) || hasAnyRole(p, PAYMENT_BLOCKED_ROLES)) throw forbidden('Only the treasury officer can mark paid');
       if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
       if (!(await this.docs.recordPayment(tx, id, ref, note?.trim() ? note.trim() : null, p.id))) throw conflict('Document is already marked paid');
+      await this.docs.applyTransition(tx, id, t);
       await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'pay', actorId: p.id, reason: ref });
-      await this.docs.touch(tx, id);
       await this.notifyCreator(tx, doc, 'paid', type.code);
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'pay', before: { status: doc.status }, after: { status: doc.status, reference: ref } });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'pay', before: { status: doc.status }, after: { status: t.status, reference: ref } });
     });
   }
 
@@ -304,6 +304,7 @@ export class DocumentService {
       onBehalfOfName,
       actions: {
         approve: actionable,
+        receive: actionable && step !== null && !(await this.docs.currentStepReceived(this.pool, id, step.stepNo, doc.revision)),
         return: actionable,
         relay: relayable,
         edit: state.canEdit(toState(doc), p.id),

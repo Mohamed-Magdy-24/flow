@@ -54,7 +54,7 @@ describe('FULL_9 approval chain', () => {
     }
     const done = await h.call('GET', `/documents/${id}`, { token: tokens.employee! });
     expect(done.body.status).toBe('APPROVED');
-    expect(done.body.number).toMatch(/^CDV-\d{4}-F1-\d{6}$/);
+    expect(done.body.number).toMatch(/^CDV-F1-\d{4}-\d{5}$/);
     expect(done.body.handover.length).toBe(10);
   });
 
@@ -139,7 +139,7 @@ describe('FULL_9 approval chain', () => {
     await submit(b.id);
     const na = (await h.call('GET', `/documents/${a.id}`, { token: tokens.employee! })).body.number as string;
     const nb = (await h.call('GET', `/documents/${b.id}`, { token: tokens.employee! })).body.number as string;
-    expect(Number(nb.slice(-6)) - Number(na.slice(-6))).toBe(1);
+    expect(Number(nb.slice(-5)) - Number(na.slice(-5))).toBe(1);
   });
 
   it('writes in-app notifications for the next holder and the creator', async () => {

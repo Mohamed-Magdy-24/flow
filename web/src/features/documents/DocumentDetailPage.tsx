@@ -70,6 +70,7 @@ export function DocumentDetailPage() {
             {doc.actions.withdraw && <Button variant="danger" onClick={() => setDialog('withdraw')}>{t('actions.withdraw')}</Button>}
             {doc.actions.cancel && <Button variant="danger" onClick={() => setDialog('cancel')}>{t('actions.cancel')}</Button>}
             {doc.actions.return && <Button variant="secondary" onClick={() => setDialog('return')}>{t('actions.return')}</Button>}
+            {doc.actions.receive && <Button variant="secondary" loading={run.isPending} onClick={() => run.mutate({ action: 'receive' })}>{t('actions.receive')}</Button>}
             {doc.actions.approve && <Button onClick={() => setDialog('approve')}>{t('actions.approve')}</Button>}
             {doc.actions.relay && <Button onClick={() => setDialog('relay')}>{t('actions.relay')}</Button>}
             {doc.actions.purchase && <Button onClick={() => setDialog('purchase')}>{t('actions.purchase')}</Button>}
