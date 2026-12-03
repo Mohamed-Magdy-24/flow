@@ -65,7 +65,7 @@ Numbered business features with honest status. Statuses:
 38. **Purchasing action** — purchasing manager (or CFO/GM) marks a requisition AT_PURCHASING as purchased with an optional supplier/reference note; the document closes APPROVED, the creator is notified, and the handover log records it. **DONE**; attach-invoice-on-purchase is covered by ordinary attachments (#13).
 39. **Treasury disbursement actions** — mark an approved CDV/PCV as paid with a required reference + optional note (treasury manager/CFO, site-scoped); payment shown on the document, creator notified, handover + audit logged. **DONE**
 40. **User admin UI** — Settings → Users (CFO): create users with roles/department/factories, edit roles; POST /users, PUT /users/:id/roles, GET /departments. **DONE**
-41. **Document PDF export + print view** — official-looking voucher printout per type. **PLANNED**
+41. **Document PDF export + print view** — GET /documents/:id/pdf (EN/AR HTML voucher template, QR linking to the document, approval stamps, payment block), Export PDF button on the detail page. **DONE**
 42. **Duplicate as new** — one click from the document detail opens the new-document form with type, factory, summary, amount and every payload field prefilled; saves as a fresh draft. **DONE**
 43. **Step SLAs** — sla_hours per workflow step (24h default, 48h for finance-heavy roles); kanban cards show waiting time and a red overdue badge past the SLA. **DONE**; "waiting longest" sort is **PLANNED**.
 44. **Average approval time per stage** — analytics tile and per-stage bar on dashboards. **PLANNED**
