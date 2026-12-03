@@ -5,6 +5,9 @@ export const fieldSchema = z.object({
   type: z.enum(['text', 'longtext', 'number', 'date', 'select']),
   required: z.boolean(),
   labelKey: z.string().min(1),
+  /** Labels for fields added by an admin (no translation key exists for them). */
+  labelEn: z.string().min(1).max(80).optional(),
+  labelAr: z.string().min(1).max(80).optional(),
   options: z.array(z.string()).optional(),
   maxLength: z.number().int().positive().optional(),
 });

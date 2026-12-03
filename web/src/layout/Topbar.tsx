@@ -19,6 +19,9 @@ const CRUMB_KEYS: [RegExp, string][] = [
   [/^\/documents/, 'myDocuments'],
   [/^\/dashboards/, 'dashboards'],
   [/^\/notifications/, 'notifications'],
+  [/^\/settings\/account/, 'account'],
+  [/^\/settings\/access/, 'access'],
+  [/^\/settings\/document-types/, 'docTypes'],
   [/^\/settings/, 'factories'],
 ];
 
@@ -39,6 +42,8 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
   const { theme, toggle } = useTheme();
   const { pathname } = useLocation();
   const notes = useQuery({ queryKey: ['notif-count'], queryFn: () => queries.notifications(new URLSearchParams({ page: '1', page_size: '1' })) });
+  const creatable = useQuery({ queryKey: ['types'], queryFn: queries.types });
+  const canCreate = (creatable.data?.items.length ?? 1) > 0 && ((profile?.sites.length ?? 0) > 0 || canSeeAllSites);
   const nextLang: Language = i18n.language === 'ar' ? 'en' : 'ar';
   const clock = useClock(i18n.language === 'ar' ? 'ar-EG' : 'en-GB');
   const crumb = CRUMB_KEYS.find(([re]) => re.test(pathname))?.[1] ?? 'home';
@@ -86,10 +91,12 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
         <Bell size={17} />
         {notes.data?.unread ? <span className="topbar__bellcount">{notes.data.unread}</span> : null}
       </Link>
-      <Link to="/documents/new" className="topbar__new">
-        <Plus size={16} />
-        {t('nav.new')}
-      </Link>
+      {canCreate && (
+        <Link to="/documents/new" className="topbar__new">
+          <Plus size={16} />
+          {t('nav.new')}
+        </Link>
+      )}
     </header>
   );
 }

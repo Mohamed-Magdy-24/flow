@@ -9,6 +9,8 @@ import type { ChatService } from '../../application/chat-service.js';
 import type { DelegationService } from '../../application/delegation-service.js';
 import type { DmService } from '../../application/dm-service.js';
 import type { DashboardService } from '../../application/dashboard-service.js';
+import type { AccountService } from '../../application/account-service.js';
+import type { DocumentAdminService } from '../../application/document-admin-service.js';
 import type { SavedFilterService } from '../../application/saved-filter-service.js';
 import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
 import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';
@@ -30,6 +32,8 @@ export interface Services {
   dms: DmService;
   dashboards: DashboardService;
   savedFilters: SavedFilterService;
+  documentAdmin: DocumentAdminService;
+  accounts: AccountService;
   users: UserRepository;
   notifications: NotificationRepository;
   audit: AuditRepository;
