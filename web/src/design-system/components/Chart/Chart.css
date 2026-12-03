@@ -145,3 +145,14 @@
 .area-chart__tipvalue { color: #f4f5f6; font-size: var(--text-lg); font-weight: var(--weight-bold); letter-spacing: var(--tracking-tight); }
 .area-chart__tiplabel { color: #9a9ca0; font-size: var(--text-xs); }
 .area-chart__tipcompare { color: #7c7e82; font-size: var(--text-xs); }
+
+@media (max-width: 900px) {
+  .chart-pie {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .chart-legend {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+}
