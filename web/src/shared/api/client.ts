@@ -90,9 +90,20 @@ export async function uploadFile<T>(path: string, file: File): Promise<T> {
   };
   let res = await sendOnce();
   if (res.status === 401 && (await refreshSession())) res = await sendOnce();
-  const data = (await res.json().catch(() => null)) as { error?: { code: string } } | null;
-  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'unknown');
+  const data = (await res.json().catch(() => null)) as { error?: { code: string; fields?: Record<string, string> } } | null;
+  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'unknown', data?.error?.fields);
   return data as T;
+}
+
+export async function fetchBlobUrl(path: string): Promise<string | null> {
+  const sendOnce = () => {
+    const access = tokenStore.getAccess();
+    return fetch(`${env.apiUrl}${path}`, { headers: access ? { authorization: `Bearer ${access}` } : {} });
+  };
+  let res = await sendOnce();
+  if (res.status === 401 && (await refreshSession())) res = await sendOnce();
+  if (!res.ok) return null;
+  return URL.createObjectURL(await res.blob());
 }
 
 export async function downloadFile(path: string, fileName: string): Promise<void> {
