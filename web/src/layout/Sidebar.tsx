@@ -52,6 +52,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
           { to: '/settings/delegations', label: t('nav.delegations'), icon: <Factory size={ICON} /> },
         ]
       : []),
+    ...(hasRole('cfo') || hasRole('gm') ? [{ to: '/settings/audit', label: t('nav.audit'), icon: <Factory size={ICON} /> }] : []),
   ];
 
   const submit = (e: FormEvent) => {

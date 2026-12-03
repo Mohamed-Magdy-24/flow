@@ -38,6 +38,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     tokens,
     users,
     notifications,
+    audit,
     auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository()),
     documents: new DocumentService(pool, documentsRepo, users, audit, notifications, delegationRepo),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
