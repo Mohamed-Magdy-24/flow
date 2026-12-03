@@ -70,3 +70,37 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
   if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'unknown', data?.error?.fields);
   return data as T;
 }
+
+export async function uploadFile<T>(path: string, file: File): Promise<T> {
+  const sendOnce = () => {
+    const form = new FormData();
+    form.append('file', file);
+    const access = tokenStore.getAccess();
+    return fetch(`${env.apiUrl}${path}`, {
+      method: 'POST',
+      headers: access ? { authorization: `Bearer ${access}` } : {},
+      body: form,
+    });
+  };
+  let res = await sendOnce();
+  if (res.status === 401 && (await refreshSession())) res = await sendOnce();
+  const data = (await res.json().catch(() => null)) as { error?: { code: string } } | null;
+  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'unknown');
+  return data as T;
+}
+
+export async function downloadFile(path: string, fileName: string): Promise<void> {
+  const sendOnce = () => {
+    const access = tokenStore.getAccess();
+    return fetch(`${env.apiUrl}${path}`, { headers: access ? { authorization: `Bearer ${access}` } : {} });
+  };
+  let res = await sendOnce();
+  if (res.status === 401 && (await refreshSession())) res = await sendOnce();
+  if (!res.ok) throw new ApiError(res.status, 'unknown');
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(url);
+}

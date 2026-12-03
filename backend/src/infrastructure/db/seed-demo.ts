@@ -15,6 +15,7 @@ export const DEMO_USERS: DemoUser[] = [
   { key: 'employee', fullName: 'Hana Employee', roles: ['standard_user'], site: 'F1', department: 'D1' },
   { key: 'employee2', fullName: 'Omar Employee', roles: ['standard_user'], site: 'F2', department: 'D2' },
   { key: 'deptmanager', fullName: 'Dina Department Manager', roles: ['standard_user', 'dept_manager'], site: 'F1', department: 'D1', managesDepartment: 'D1' },
+  { key: 'deptmanager2', fullName: 'Mona Department Manager', roles: ['standard_user', 'dept_manager'], site: 'F2', department: 'D2', managesDepartment: 'D2' },
   { key: 'factorymanager', fullName: 'Fadi Factory Manager', roles: ['standard_user', 'factory_manager'], site: 'F1' },
   { key: 'factorymanager2', fullName: 'Farah Factory Manager', roles: ['standard_user', 'factory_manager'], site: 'F2' },
   { key: 'accountsadmin', fullName: 'Adel Accounts Admin', roles: ['standard_user', 'accounts_admin'], site: 'BOTH' },

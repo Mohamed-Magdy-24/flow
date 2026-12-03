@@ -58,6 +58,9 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
     LOGIN_RATE_LIMIT_PER_MINUTE: '100000',
     PAGE_SIZE_DEFAULT: '25',
     PAGE_SIZE_MAX: '100',
+    ATTACHMENTS_DIR: process.env.FLOW_TEST_ATTACHMENTS_DIR ?? '/tmp/flow-test-attachments',
+    ATTACHMENT_MAX_BYTES: '10485760',
+    CHAT_EDIT_MINUTES: '5',
     ...overrides,
   });
   const pool = createPool(url);

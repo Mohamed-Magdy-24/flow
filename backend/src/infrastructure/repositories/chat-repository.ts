@@ -1,0 +1,59 @@
+import type pg from 'pg';
+
+export interface ChatMessageRow {
+  id: string;
+  documentId: string;
+  authorId: string;
+  authorName: string;
+  body: string;
+  attachmentId: string | null;
+  attachmentName: string | null;
+  editedAt: string | null;
+  hiddenAt: string | null;
+  createdAt: string;
+}
+
+const SELECT = `
+  SELECT m.id, m.document_id AS "documentId", m.author_id AS "authorId", u.full_name AS "authorName",
+         m.body, m.attachment_id AS "attachmentId", a.file_name AS "attachmentName",
+         m.edited_at AS "editedAt", m.hidden_at AS "hiddenAt", m.created_at AS "createdAt"
+  FROM chat_messages m
+  JOIN users u ON u.id = m.author_id
+  LEFT JOIN attachments a ON a.id = m.attachment_id`;
+
+export class ChatRepository {
+  async listByDocument(db: pg.Pool | pg.PoolClient, documentId: string, includeHidden: boolean): Promise<ChatMessageRow[]> {
+    const r = await db.query(
+      `${SELECT} WHERE m.document_id = $1 ${includeHidden ? '' : 'AND m.hidden_at IS NULL'} ORDER BY m.created_at, m.id`,
+      [documentId],
+    );
+    return r.rows;
+  }
+
+  async insert(
+    db: pg.Pool | pg.PoolClient,
+    row: { documentId: string; authorId: string; body: string; attachmentId: string | null },
+  ): Promise<ChatMessageRow> {
+    const r = await db.query(
+      `INSERT INTO chat_messages (document_id, author_id, body, attachment_id) VALUES ($1, $2, $3, $4)
+       RETURNING id, created_at AS "createdAt"`,
+      [row.documentId, row.authorId, row.body, row.attachmentId],
+    );
+    const found = await this.find(db, r.rows[0].id);
+    if (!found) throw new Error('Inserted message missing');
+    return found;
+  }
+
+  async find(db: pg.Pool | pg.PoolClient, id: string): Promise<ChatMessageRow | null> {
+    const r = await db.query(`${SELECT} WHERE m.id = $1`, [id]);
+    return r.rows[0] ?? null;
+  }
+
+  async edit(db: pg.Pool | pg.PoolClient, id: string, body: string): Promise<void> {
+    await db.query('UPDATE chat_messages SET body = $2, edited_at = now() WHERE id = $1', [id, body]);
+  }
+
+  async hide(db: pg.Pool | pg.PoolClient, id: string, hiddenBy: string): Promise<void> {
+    await db.query('UPDATE chat_messages SET hidden_at = now(), hidden_by = $2 WHERE id = $1 AND hidden_at IS NULL', [id, hiddenBy]);
+  }
+}

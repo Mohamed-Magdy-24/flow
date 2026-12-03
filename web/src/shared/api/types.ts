@@ -96,3 +96,27 @@ export interface UserWithSites {
   email: string;
   siteIds: string[];
 }
+
+export interface AttachmentItem {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  byteSize: number;
+  sha256: string;
+  uploadedBy: string;
+  uploadedByName: string;
+  createdAt: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  documentId: string;
+  authorId: string;
+  authorName: string;
+  body: string;
+  attachmentId: string | null;
+  attachmentName: string | null;
+  editedAt: string | null;
+  hiddenAt: string | null;
+  createdAt: string;
+}

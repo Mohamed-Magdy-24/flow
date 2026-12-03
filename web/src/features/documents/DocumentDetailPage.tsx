@@ -10,6 +10,8 @@ import type { DocumentDetail } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { formatAmount, formatDateTime } from '../../shared/format';
 import { StatusBadge } from './StatusBadge';
+import { AttachmentsPanel } from './AttachmentsPanel';
+import { ChatPanel } from './ChatPanel';
 
 type Dialogs = null | 'approve' | 'return' | 'relay' | 'withdraw';
 const COMMENT_MIN = 10;
@@ -82,11 +84,15 @@ export function DocumentDetailPage() {
         onChange={setTab}
         items={[
           { id: 'details', label: t('detail.tabs.details') },
+          { id: 'attachments', label: t('detail.tabs.attachments') },
+          { id: 'chat', label: t('detail.tabs.chat') },
           { id: 'timeline', label: t('detail.tabs.timeline') },
           { id: 'handover', label: t('detail.tabs.handover') },
         ]}
       />
       {tab === 'details' && <Details doc={doc} lang={i18n.language} />}
+      {tab === 'attachments' && <AttachmentsPanel documentId={id} lang={i18n.language} />}
+      {tab === 'chat' && <ChatPanel documentId={id} lang={i18n.language} />}
       {tab === 'timeline' && <Timeline doc={doc} lang={i18n.language} />}
       {tab === 'handover' && <Handover doc={doc} lang={i18n.language} />}
 
