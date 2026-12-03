@@ -6,6 +6,7 @@ import { ALL_ROLES, ROLE } from '../domain/roles.js';
 import { hashPassword } from '../infrastructure/security/password.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
+import { GLOBAL_SITE } from '../infrastructure/repositories/user-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 
 const AVATAR_MAX = 2 * 1024 * 1024;
@@ -192,30 +193,36 @@ export class AccountService {
   }
 
   /** Per-user capability overrides. Managed by whoever holds admin.userRoles (CFO and GM by default). */
-  async listCapabilityOverrides(p: Principal, userId: string): Promise<{ key: string; effect: 'allow' | 'deny' }[]> {
+  async listCapabilityOverrides(p: Principal, userId: string): Promise<{ key: string; effect: 'allow' | 'deny'; siteId: string | null }[]> {
     if (!can(p, 'admin.userRoles')) throw forbidden('Only the CFO or GM can manage capabilities');
-    const r = await this.pool.query('SELECT capability, effect FROM user_capabilities WHERE user_id = $1 ORDER BY capability', [userId]);
-    return r.rows.map((x) => ({ key: x.capability, effect: x.effect }));
+    const r = await this.pool.query('SELECT capability, effect, site_id FROM user_capabilities WHERE user_id = $1 ORDER BY capability, site_id', [userId]);
+    return r.rows.map((x) => ({ key: x.capability, effect: x.effect, siteId: x.site_id === GLOBAL_SITE ? null : x.site_id }));
   }
 
-  /** Replaces the user's overrides. Only enforced capabilities can be overridden; CFO and GM accounts and your own account are fixed. */
-  async setCapabilityOverrides(p: Principal, userId: string, overrides: { key: string; effect: 'allow' | 'deny' }[]): Promise<void> {
+  /** Replaces the user's overrides. Only enforced capabilities can be overridden; CFO and GM accounts and your own account are fixed. An override can be global or limited to one factory. */
+  async setCapabilityOverrides(p: Principal, userId: string, overrides: { key: string; effect: 'allow' | 'deny'; siteId?: string | undefined }[]): Promise<void> {
     if (!can(p, 'admin.userRoles')) throw forbidden('Only the CFO or GM can manage capabilities');
     if (userId === p.id) throw forbidden('You cannot change your own capabilities');
     const enforced = new Set(CAPABILITIES.filter((c) => c.enforced).map((c) => c.key as string));
-    const keys = overrides.map((o) => o.key);
-    if (new Set(keys).size !== keys.length || !keys.every((k) => enforced.has(k))) throw invalid('Unknown or not yet enforced capability', { overrides: 'unknown' });
+    const pairs = overrides.map((o) => `${o.key}:${o.siteId ?? ''}`);
+    if (new Set(pairs).size !== pairs.length || !overrides.every((o) => enforced.has(o.key))) throw invalid('Unknown or not yet enforced capability', { overrides: 'unknown' });
     await withTransaction(this.pool, async (tx) => {
       const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
       if (!u.rows.length) throw notFound('User not found');
       const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN ('cfo','gm')`, [userId]);
       if (top.rows.length) throw forbidden('CFO and GM capabilities cannot be changed');
-      const before = await tx.query('SELECT capability, effect FROM user_capabilities WHERE user_id = $1', [userId]);
+      const siteIds = [...new Set(overrides.map((o) => o.siteId).filter((s): s is string => Boolean(s)))];
+      if (siteIds.length) {
+        const ok = await tx.query('SELECT count(*)::int AS n FROM sites WHERE id = ANY($1)', [siteIds]);
+        if (ok.rows[0].n !== siteIds.length) throw invalid('Unknown factory', { overrides: 'unknown' });
+      }
+      const before = await tx.query('SELECT capability, effect, site_id FROM user_capabilities WHERE user_id = $1', [userId]);
       await tx.query('DELETE FROM user_capabilities WHERE user_id = $1', [userId]);
-      for (const o of overrides) await tx.query('INSERT INTO user_capabilities (user_id, capability, effect, set_by) VALUES ($1,$2,$3,$4)', [userId, o.key, o.effect, p.id]);
+      for (const o of overrides) await tx.query('INSERT INTO user_capabilities (user_id, capability, effect, site_id, set_by) VALUES ($1,$2,$3,$4,$5)', [userId, o.key, o.effect, o.siteId ?? GLOBAL_SITE, p.id]);
+      const expand = (rows: { capability: string; effect: string; site_id: string }[]) => rows.map((x) => ({ key: x.capability, effect: x.effect, siteId: x.site_id === GLOBAL_SITE ? null : x.site_id }));
       await this.audit.append(tx, {
         actorId: p.id, entity: 'user_capabilities', entityId: userId, action: 'replace',
-        before: { overrides: before.rows.map((x) => ({ key: x.capability, effect: x.effect })) }, after: { overrides },
+        before: { overrides: expand(before.rows) }, after: { overrides: overrides.map((o) => ({ key: o.key, effect: o.effect, siteId: o.siteId ?? null })) },
       });
     });
   }

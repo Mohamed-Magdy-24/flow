@@ -72,4 +72,26 @@ describe('visibility and creation', () => {
     expect(canRelay(principal({ roles: ['accounts_admin'] }), 's2')).toBe(false);
     expect(canRelay(principal({ roles: ['accountant'] }), 's1')).toBe(false);
   });
+
+  it('a factory-scoped visibility allow opens exactly that factory for a standard user', () => {
+    const p = principal({
+      id: 'me',
+      roles: ['standard_user'],
+      capabilityOverrides: [{ key: 'visibility.otherFactories', effect: 'allow', siteId: 's2' }],
+    });
+    expect(canView(p, { creatorId: 'x', siteId: 's2', departmentId: null, status: 'IN_REVIEW' })).toBe(true);
+    // Own factory stays mine-only: the scoped allow does not widen it.
+    expect(canView(p, { creatorId: 'x', siteId: 's1', departmentId: null, status: 'IN_REVIEW' })).toBe(false);
+    expect(canView(p, { creatorId: 'x', siteId: 's3', departmentId: null, status: 'IN_REVIEW' })).toBe(false);
+  });
+
+  it('a global visibility deny confines an all-site role to its own factories', () => {
+    const p = principal({
+      roles: ['cfo'],
+      siteIds: ['s1'],
+      capabilityOverrides: [{ key: 'visibility.otherFactories', effect: 'deny', siteId: null }],
+    });
+    expect(canView(p, { creatorId: 'x', siteId: 's2', departmentId: null, status: 'IN_REVIEW' })).toBe(false);
+    expect(canView(p, { creatorId: 'x', siteId: 's1', departmentId: null, status: 'IN_REVIEW' })).toBe(true);
+  });
 });

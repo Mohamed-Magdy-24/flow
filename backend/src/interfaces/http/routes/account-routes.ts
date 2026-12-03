@@ -25,7 +25,7 @@ const accessBody = z
   .strict();
 
 const capabilitiesBody = z
-  .object({ overrides: z.array(z.object({ key: z.string().min(1).max(60), effect: z.enum(['allow', 'deny']) }).strict()).max(50) })
+  .object({ overrides: z.array(z.object({ key: z.string().min(1).max(60), effect: z.enum(['allow', 'deny']), siteId: z.string().uuid().optional() }).strict()).max(100) })
   .strict();
 
 export function accountRoutes(app: FastifyInstance, s: Services): void {
