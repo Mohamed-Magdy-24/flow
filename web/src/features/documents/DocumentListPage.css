@@ -1,0 +1,34 @@
+/* Filter row styled flat like the reference directory page (f2): no raised
+   panel, labels are visually hidden and placeholders carry the meaning. */
+.docfilters {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+.docfilters .field {
+  gap: 0;
+}
+.docfilters .field__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.docfilters__search {
+  flex: 1 1 16rem;
+  min-width: 12rem;
+}
+.docfilters .field__control {
+  border-radius: 10px;
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+.docfilters select.field__control {
+  width: auto;
+  min-width: 10rem;
+  padding-inline-end: var(--space-8);
+}
