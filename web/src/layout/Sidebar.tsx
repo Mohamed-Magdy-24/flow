@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Bell, CheckSquare, Factory, FilePlus2, FileText, Files, Home, Search } from 'lucide-react';
+import { Bell, CheckSquare, Factory, FilePlus2, FileText, Files, Home, PieChart as PieIcon, Search } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
@@ -33,6 +33,9 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
     { to: '/documents/new', label: t('nav.newDocument'), icon: <FilePlus2 size={ICON} /> },
     ...(approver ? [{ to: '/approvals', label: t('nav.approvals'), icon: <CheckSquare size={ICON} />, badge: inbox.data?.total }] : []),
     ...(approver ? [{ to: '/documents/all', label: t('nav.allDocuments'), icon: <Files size={ICON} /> }] : []),
+    ...((profile?.roles ?? []).some((r) => ['finance_manager', 'cfo', 'gm', 'factory_manager', 'dept_manager'].includes(r))
+      ? [{ to: '/dashboards', label: t('nav.dashboards'), icon: <PieIcon size={ICON} /> }]
+      : []),
   ];
   const support: NavEntry[] = [
     { to: '/notifications', label: t('nav.notifications'), icon: <Bell size={ICON} />, badge: notes.data?.unread },

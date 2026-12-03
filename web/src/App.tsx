@@ -1,4 +1,5 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { DashboardsPage } from './features/dashboards/DashboardsPage';
 import { EmptyState, SkeletonRows } from './design-system/components';
 import { useTranslation } from 'react-i18next';
 import { ApprovalsPage } from './features/approvals/ApprovalsPage';
@@ -37,6 +38,7 @@ export function App() {
           <Route path=":id/edit" element={<DocumentFormPage />} />
         </Route>
         <Route path="approvals" element={<ApprovalsPage />} />
+        <Route path="dashboards" element={<DashboardsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="settings/factories" element={<FactoriesPage />} />
       </Route>
