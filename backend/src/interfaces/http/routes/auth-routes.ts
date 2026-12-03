@@ -66,4 +66,29 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
       catalog: { roles: ALL_ROLES, stageRoles: FULL_9.steps.map((s) => s.roleCode) },
     };
   });
+
+  // Security: change the password, list signed-in sessions, end one or all other sessions.
+  const changePasswordBody = z.object({ currentPassword: z.string().min(1).max(256), newPassword: z.string().min(8).max(128) }).strict();
+  const sessionParams = z.object({ id: z.string().uuid() });
+
+  app.post('/me/password', { preHandler: guard }, async (req, reply) => {
+    const body = parse(changePasswordBody, req.body);
+    return sendSession(reply, await s.auth.changePassword(requirePrincipal(req).id, body.currentPassword, body.newPassword));
+  });
+
+  app.get('/me/sessions', { preHandler: guard }, async (req) => {
+    const items = await s.auth.listSessions(requirePrincipal(req).id, readCookie(req.headers.cookie, REFRESH_COOKIE) ?? null);
+    return { items };
+  });
+
+  app.delete('/me/sessions/:id', { preHandler: guard }, async (req, reply) => {
+    const { id } = parse(sessionParams, req.params);
+    await s.auth.endSession(requirePrincipal(req).id, id);
+    return reply.status(204).send();
+  });
+
+  app.post('/me/sessions/revoke-others', { preHandler: guard }, async (req, reply) => {
+    await s.auth.endOtherSessions(requirePrincipal(req).id, readCookie(req.headers.cookie, REFRESH_COOKIE) ?? null);
+    return reply.status(204).send();
+  });
 }
