@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Button, Card, EmptyState, Input, Select, SkeletonRows } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
+import './DocumentListPage.css';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { DocumentTable } from './DocumentTable';
@@ -31,30 +32,27 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
   return (
     <>
       <PageHeader title={scope === 'mine' ? t('documents.mineTitle') : t('documents.allTitle')} />
-      <Card>
-        <form
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--space-4)' }}
-          onSubmit={(e) => e.preventDefault()}
-        >
+      <form className="docfilters" onSubmit={(e) => e.preventDefault()}>
+        <div className="docfilters__search">
           <Input label={t('common.search')} defaultValue={params.get('q') ?? ''} placeholder={t('documents.searchPlaceholder')} maxLength={100} onBlur={(e) => update('q', e.target.value.trim())} />
-          <Select label={t('common.status')} value={params.get('status') ?? ''} onChange={(e) => update('status', e.target.value)}>
-            <option value="">{t('common.all')}</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {t(`status.${s}`)}
-              </option>
-            ))}
-          </Select>
-          <Select label={t('common.type')} value={params.get('type') ?? ''} onChange={(e) => update('type', e.target.value)}>
-            <option value="">{t('common.all')}</option>
-            {TYPES.map((c) => (
-              <option key={c} value={c}>
-                {t(`docTypes.${c}`)}
-              </option>
-            ))}
-          </Select>
-        </form>
-      </Card>
+        </div>
+        <Select label={t('common.type')} value={params.get('type') ?? ''} onChange={(e) => update('type', e.target.value)}>
+          <option value="">{t('common.all')} · {t('common.type')}</option>
+          {TYPES.map((c) => (
+            <option key={c} value={c}>
+              {t(`docTypes.${c}`)}
+            </option>
+          ))}
+        </Select>
+        <Select label={t('common.status')} value={params.get('status') ?? ''} onChange={(e) => update('status', e.target.value)}>
+          <option value="">{t('common.all')} · {t('common.status')}</option>
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {t(`status.${s}`)}
+            </option>
+          ))}
+        </Select>
+      </form>
       <Card flush>
         {query.isLoading ? (
           <SkeletonRows label={t('common.loading')} />
