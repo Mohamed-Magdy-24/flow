@@ -218,6 +218,8 @@ describe('scope and access control', () => {
     expect((await h.call('POST', '/sites', { token: tokens.cfo!, body })).status).toBe(409);
     const unknown = await h.call('PUT', `/users/${h.ids.employee}/sites`, { token: tokens.cfo!, body: { siteIds: ['00000000-0000-4000-8000-000000000000'] } });
     expect(unknown.status).toBe(422);
+    expect((await h.call('GET', '/users', { token: tokens.gm! })).status).toBe(403);
+    expect((await h.call('GET', '/users', { token: tokens.cfo! })).body.items.length).toBeGreaterThan(5);
     expect((await h.call('PUT', `/users/${h.ids.employee}/sites`, { token: tokens.employee!, body: { siteIds: [h.sites.F1] } })).status).toBe(403);
     expect((await h.call('PUT', `/users/${h.ids.employee}/sites`, { token: tokens.cfo!, body: { siteIds: [h.sites.F1] } })).status).toBe(204);
   });

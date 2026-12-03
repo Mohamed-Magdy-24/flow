@@ -33,6 +33,7 @@ export function siteRoutes(app: FastifyInstance, s: Services): void {
   app.patch('/sites/:id', guard, async (req) =>
     s.sites.update(requirePrincipal(req), parse(id, req.params).id, parse(updateBody, req.body)),
   );
+  app.get('/users', guard, async (req) => ({ items: await s.sites.listUsers(requirePrincipal(req)) }));
   app.put('/users/:id/sites', guard, async (req, reply) => {
     await s.sites.assignUserSites(requirePrincipal(req), parse(id, req.params).id, parse(assignBody, req.body).siteIds);
     return reply.status(204).send();
