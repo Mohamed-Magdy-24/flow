@@ -164,7 +164,10 @@
     "chooseFactory": "المصنع",
     "saveDraft": "حفظ كمسودة",
     "saveAndSubmit": "حفظ وإرسال",
-    "noTypes": "صلاحياتك لا تسمح بإنشاء مستندات."
+    "noTypes": "صلاحياتك لا تسمح بإنشاء مستندات.",
+    "sortLabel": "الترتيب",
+    "sortUpdated": "الأحدث تحديثًا",
+    "sortWaiting": "الأطول انتظارًا"
   },
   "detail": {
     "tabs": {
@@ -366,7 +369,12 @@
     "kpi.submitted": "المُقدَّمة",
     "kpi.submittedNote": "آخر ٦ شهور",
     "kpi.returned": "معدل الإرجاع",
-    "kpi.returnedNote": "من المستندات المُقدَّمة"
+    "kpi.returnedNote": "من المستندات المُقدَّمة",
+    "avgByStage": "متوسط وقت الاعتماد حسب المرحلة",
+    "hoursValue": "{{hours}} ساعة",
+    "kpi.avgDecision": "متوسط وقت القرار",
+    "kpi.avgDecisionNote": "لكل مرحلة، للخطوات المنتهية",
+    "lessThanHour": "أقل من ساعة"
   },
   "inbox": {
     "title": "الرسائل",

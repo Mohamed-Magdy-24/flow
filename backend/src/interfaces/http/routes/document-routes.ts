@@ -27,6 +27,7 @@ const listQuery = z.object({
   type: z.string().max(10).optional(),
   q: z.string().max(100).optional(),
   scope: z.enum(['mine', 'visible']).optional(),
+  sort: z.enum(['updated', 'waiting']).optional(),
 });
 
 export function documentRoutes(app: FastifyInstance, s: Services): void {
@@ -39,7 +40,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     const page = pageParams(s.config, req.query as Record<string, unknown>);
     const res = await s.documents.list(
       requirePrincipal(req),
-      { status: q.status, typeCode: q.type, q: q.q, activeSiteId: activeSite(req) },
+      { status: q.status, typeCode: q.type, q: q.q, activeSiteId: activeSite(req), sort: q.sort },
       page,
       q.scope !== 'visible',
     );

@@ -245,3 +245,20 @@ describe('concurrency', () => {
     expect(after.body.currentStep).toBe(2);
   });
 });
+
+describe('list sorting', () => {
+  it('sort=waiting returns in-review documents longest-waiting first', async () => {
+    const r = await h.call('GET', '/documents?status=IN_REVIEW&scope=visible&sort=waiting&page=1&page_size=50', { token: tokens.cfo! });
+    expect(r.status).toBe(200);
+    const items = (r.body as { items: { stepAssignedAt: string | null }[] }).items;
+    const assigned = items.map((d) => d.stepAssignedAt).filter((x): x is string => x !== null);
+    const sorted = [...assigned].sort();
+    expect(assigned).toEqual(sorted);
+
+    const def = await h.call('GET', '/documents?status=IN_REVIEW&scope=visible&page=1&page_size=50', { token: tokens.cfo! });
+    expect(def.status).toBe(200);
+    const updated = (def.body as { items: { updatedAt: string }[] }).items.map((d) => d.updatedAt);
+    const desc = [...updated].sort().reverse();
+    expect(updated).toEqual(desc);
+  });
+});
