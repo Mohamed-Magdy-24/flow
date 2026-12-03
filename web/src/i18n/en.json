@@ -231,7 +231,9 @@
     "noDocs": "No documents",
     "readyToPay": "Ready for payment",
     "finalNote": "Documents that cleared every stage land here and move on to payment.",
-    "viewApproved": "View approved"
+    "viewApproved": "View approved",
+    "waiting": "Waiting {{age}}",
+    "overdue": "Overdue · {{age}}"
   },
   "notifications": {
     "title": "Notifications",

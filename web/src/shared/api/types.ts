@@ -46,6 +46,8 @@ export interface DocumentListItem {
   currentStep: number | null;
   stepRole: string | null;
   stepTotal: number | null;
+  stepSlaHours: number | null;
+  stepAssignedAt: string | null;
   version: number;
   updatedAt: string;
   siteCode: string;
