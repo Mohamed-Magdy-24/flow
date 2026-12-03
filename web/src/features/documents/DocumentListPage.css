@@ -32,3 +32,10 @@
   min-width: 10rem;
   padding-inline-end: var(--space-8);
 }
+
+.docfilters__actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
+  padding-bottom: var(--space-1);
+}

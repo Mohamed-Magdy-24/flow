@@ -15,6 +15,7 @@ import { chatRoutes } from './routes/chat-routes.js';
 import { delegationRoutes } from './routes/delegation-routes.js';
 import { dmRoutes } from './routes/dm-routes.js';
 import { dashboardRoutes } from './routes/dashboard-routes.js';
+import { savedFilterRoutes } from './routes/saved-filter-routes.js';
 
 const API_PREFIX = '/api/v1';
 const BODY_LIMIT_BYTES = 1_048_576;
@@ -41,6 +42,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       delegationRoutes(api, s);
       dmRoutes(api, s);
       dashboardRoutes(api, s);
+      savedFilterRoutes(api, s);
     },
     { prefix: API_PREFIX },
   );

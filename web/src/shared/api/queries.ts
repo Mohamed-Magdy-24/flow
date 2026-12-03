@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { AttachmentItem, ChatMessage, DashboardSummary, DmContact, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, NotificationItem, Paged, Site, UserWithSites } from './types';
+import type { AttachmentItem, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, NotificationItem, Paged, Site, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -24,4 +24,7 @@ export const queries = {
   dmMessages: (id: string) => api<{ items: DmMessage[] }>(`/dm/conversations/${id}/messages`),
   dmSend: (id: string, body: string) => api<DmMessage>(`/dm/conversations/${id}/messages`, { method: 'POST', body: { body } }),
   dmRead: (id: string) => api<void>(`/dm/conversations/${id}/read`, { method: 'POST', body: {} }),
+  savedFilters: () => api<{ items: SavedFilter[] }>('/saved-filters'),
+  savedFilterCreate: (name: string, params: SavedFilter['params']) => api<SavedFilter>('/saved-filters', { method: 'POST', body: { name, params } }),
+  savedFilterRemove: (id: string) => api<void>(`/saved-filters/${id}`, { method: 'DELETE' }),
 };

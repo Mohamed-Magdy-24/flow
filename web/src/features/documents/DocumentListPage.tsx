@@ -1,12 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Card, EmptyState, Input, Select, SkeletonRows } from '../../design-system/components';
+import { Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import './DocumentListPage.css';
 import { queries } from '../../shared/api/queries';
+import { useApiError } from '../../shared/hooks/useApiError';
+import type { SavedFilter } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { DocumentTable } from './DocumentTable';
 
@@ -23,7 +25,42 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
   apiParams.set('scope', scope);
   const query = useQuery({ queryKey: ['documents', scope, params.toString(), activeSite], queryFn: () => queries.documents(apiParams, activeSite) });
 
+  const toast = useToast();
+  const apiError = useApiError();
+  const queryClient = useQueryClient();
+  const savedFilters = useQuery({ queryKey: ['saved-filters'], queryFn: queries.savedFilters });
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [filterName, setFilterName] = useState('');
   const [exporting, setExporting] = useState(false);
+
+  const FILTER_KEYS = ['q', 'status', 'type', 'sort'] as const;
+  const currentFilterParams = (): SavedFilter['params'] => {
+    const out: Record<string, string> = {};
+    for (const k of FILTER_KEYS) {
+      const v = params.get(k);
+      if (v) out[k] = v;
+    }
+    return out;
+  };
+  const activeSaved = savedFilters.data?.items.find((f) => FILTER_KEYS.every((k) => (f.params[k] ?? '') === (params.get(k) ?? '')));
+  const saveMut = useMutation({
+    mutationFn: () => queries.savedFilterCreate(filterName.trim(), currentFilterParams()),
+    onSuccess: async () => {
+      setSaveOpen(false);
+      setFilterName('');
+      toast('success', t('documents.filterSaved'));
+      await queryClient.invalidateQueries({ queryKey: ['saved-filters'] });
+    },
+    onError: (e) => toast('error', apiError(e)),
+  });
+  const delMut = useMutation({
+    mutationFn: (id: string) => queries.savedFilterRemove(id),
+    onSuccess: async () => {
+      toast('success', t('documents.filterDeleted'));
+      await queryClient.invalidateQueries({ queryKey: ['saved-filters'] });
+    },
+    onError: (e) => toast('error', apiError(e)),
+  });
   const exportCsv = async () => {
     setExporting(true);
     try {
@@ -86,6 +123,29 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
           <option value="">{t('documents.sortUpdated')}</option>
           <option value="waiting">{t('documents.sortWaiting')}</option>
         </Select>
+        <Select
+          label={t('documents.savedFilters')}
+          value={activeSaved?.id ?? ''}
+          onChange={(e) => {
+            const f = savedFilters.data?.items.find((x) => x.id === e.target.value);
+            if (f) {
+              const next = new URLSearchParams();
+              for (const [k, v] of Object.entries(f.params)) if (v) next.set(k, String(v));
+              setParams(next);
+            }
+          }}
+        >
+          <option value="">{t('documents.savedFiltersPlaceholder')}</option>
+          {(savedFilters.data?.items ?? []).map((f) => (
+            <option key={f.id} value={f.id}>{f.name}</option>
+          ))}
+        </Select>
+        <div className="docfilters__actions">
+          <Button variant="secondary" type="button" onClick={() => setSaveOpen(true)}>{t('documents.saveFilter')}</Button>
+          {activeSaved && (
+            <Button variant="ghost" type="button" loading={delMut.isPending} onClick={() => delMut.mutate(activeSaved.id)}>{t('common.delete')}</Button>
+          )}
+        </div>
         <Select label={t('common.status')} value={params.get('status') ?? ''} onChange={(e) => update('status', e.target.value)}>
           <option value="">{t('common.all')} · {t('common.status')}</option>
           {STATUSES.map((s) => (
@@ -95,6 +155,20 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
           ))}
         </Select>
       </form>
+      {saveOpen && (
+        <Dialog
+          title={t('documents.saveFilterTitle')}
+          onClose={() => setSaveOpen(false)}
+          actions={
+            <>
+              <Button variant="ghost" onClick={() => setSaveOpen(false)}>{t('common.cancel')}</Button>
+              <Button disabled={!filterName.trim()} loading={saveMut.isPending} onClick={() => saveMut.mutate()}>{t('documents.saveFilter')}</Button>
+            </>
+          }
+        >
+          <Input label={t('documents.filterName')} value={filterName} onChange={(e) => setFilterName(e.target.value)} maxLength={60} />
+        </Dialog>
+      )}
       <Card flush>
         {query.isLoading ? (
           <SkeletonRows label={t('common.loading')} />
