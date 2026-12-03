@@ -1,0 +1,76 @@
+# Flow — Feature Inventory
+
+Numbered business features with honest status. Statuses:
+
+- **DONE** — implemented and verified end-to-end (API tests and/or live UI run with screenshots).
+- **DONE-LOCAL** — implemented and verified against the local stack only; not yet exercised through the Docker compose deployment.
+- **WIP** — started, not finished.
+- **PLANNED** — agreed scope, not started.
+
+## Documents and workflow
+
+1. **Multi-type financial documents** — Purchase Requisition, Cash Disbursement Voucher, Petty Cash Voucher, each with its own dynamic form fields (text, longtext, number, date, select) defined per type. **DONE**
+2. **Sequential approval pipelines** — each document type carries an ordered chain of role steps (e.g. PR: dept manager → factory manager; CDV/PCV: 9 steps through accounts, treasury and CFO). Current step is always explicit (`stepTotal` from the list API). **DONE**
+3. **Approve action** — moves the document to the next step; last step marks it APPROVED. **DONE**
+4. **Return with note** — a reviewer returns the document to the admin/creator with a mandatory note; the document shows as RETURNED and can be edited and resubmitted. **DONE**
+5. **Drafts** — create and edit a document before submitting; drafts are visible only to their creator. **DONE**
+6. **Document numbering** — automatic per type/factory/year (`PR-2026-F2-000002`), concurrency-safe. **DONE**
+7. **Approvals kanban** — pipeline view grouped by stage with step dots, counts and one card per waiting document; list view for the same queue. Pixel-matched to the reference. **DONE**
+8. **My Documents / All Documents** — creator view and role-scoped visibility view (`scope=visible`), both filterable. **DONE**
+9. **List filters in the URL** — search (number or summary), status and type filters survive reloads and can be shared as links (spec 7.9). **DONE**
+10. **Global search** — sidebar search jumps to All Documents filtered by number or summary (`⌘K`). **DONE**
+11. **Document detail** — status timeline, current step, waiting-for role, fields, amounts with currency formatting. **DONE**
+12. **Per-document chat** — timestamped discussion thread on each document, with hide/edit support for the author. **DONE-LOCAL**
+13. **Attachments** — upload and download files on a document (local disk storage). **DONE-LOCAL** (S3/virus-scan not wired)
+14. **Audit trail** — every action (create, submit, approve, return, edit) recorded with actor and timestamp. **DONE**
+
+## Communication
+
+15. **Direct messages (Inbox)** — 1:1 conversations with role-gated initiation: managers/admins can start a DM with anyone in scope; other users can start one only with a manager/admin who shares a factory; cross-factory DMs need CFO/GM/system admin; participants can always reply. **DONE**
+16. **Inbox UI** — master-detail threads (search, unread dots, previews, timestamps), composer with Enter-to-send, live polling (list 15 s, thread 5 s), mark-read on open, EN/AR, dark/light, responsive. **DONE**
+17. **Document-anchored conversations** — a DM can be anchored to a document; the thread header links straight to it. **DONE**
+18. **Message notifications** — a DM lands as a `dm_message` notification (sender + excerpt); clicking it opens the exact conversation. **DONE**
+19. **Notification center** — unread counts, per-item and mark-all read, deep links to the document or conversation. **DONE**
+20. **Sidebar badges** — live unread chips for Inbox (30 s) and Notifications (60 s), approvals queue count for approvers, my-documents count. **DONE**
+
+## Insight
+
+21. **Dashboards** — documents by department (count or amount), pending by stage, submitted per month, returned rate, by type; aggregated every five minutes, scoped to the viewer's factories. **DONE**
+22. **Dashboard CSV export** — one-click export of every dashboard aggregate. **DONE**
+23. **Home hero analytics** — submitted/pending/returned/approved KPIs with a 12-month submitted-vs-approved area chart (smooth curve, grain fill, rise animation, hover tooltip with month values). **DONE**
+24. **KPI tiles** — total / waiting / submitted / returned-rate tiles on dashboards. **DONE**
+
+## Platform
+
+25. **Multi-factory scoping** — every list, dashboard and queue respects the active factory; an "All factories" view for cross-site roles. **DONE**
+26. **Role-based access control** — 7 roles (standard user, dept manager, factory manager, purchasing, accounts admin, accountant, accounts supervisor, treasury manager, finance manager, CFO, GM, system admin) with per-site assignment. **DONE**
+27. **Factory administration** — CFO can create and edit factories (code, EN/AR names). **DONE**
+28. **User-site assignment** — assign users to factories via API. **DONE-LOCAL** (no admin UI yet — see #40)
+29. **Full Arabic + English** — every screen translated, RTL layout, Egyptian Arabic formats for dates and numbers. **DONE** (Arabic wording not yet reviewed by a native speaker)
+30. **Dark and light themes** — full token inversion, pixel-matched to the reference in dark. **DONE**
+31. **Responsive layout** — desktop sidebar collapses to a drawer under 900 px; kanban scrolls horizontally. **DONE**
+32. **Session auth** — login with short-lived access tokens, refresh rotation, logout; locale preference persists on the profile. **DONE**
+33. **Health and readiness endpoints** — `/health` and `/ready` for deployment probes. **DONE-LOCAL**
+
+## In progress
+
+34. **Approval delegation** — a manager delegates their approval power to another user for a period (leave, travel); delegated documents show who acted on whose behalf. **WIP** (stashed branch work, migration renumbering needed)
+
+## Planned (next batches)
+
+35. **New conversation UI** — people directory inside Inbox to start a DM without deep-linking. **PLANNED**
+36. **Cancel document** — creator or CFO cancels a draft/in-review document with a reason. **PLANNED**
+37. **Bulk approve** — select several documents in the list view and approve them in one action (each still validated). **PLANNED**
+38. **Purchasing actions** — mark a PR as purchased, attach the invoice, route to accounts. **PLANNED**
+39. **Treasury disbursement actions** — mark a CDV/PCV as paid with a reference number. **PLANNED**
+40. **User admin UI** — create users, assign roles and factories from Settings (API exists for assignment). **PLANNED**
+41. **Document PDF export + print view** — official-looking voucher printout per type. **PLANNED**
+42. **Duplicate as new** — copy an existing document's fields into a new draft. **PLANNED**
+43. **Step SLAs** — expected hours per step, overdue badges on the kanban and a "waiting longest" sort. **PLANNED**
+44. **Average approval time per stage** — analytics tile and per-stage bar on dashboards. **PLANNED**
+45. **Documents list CSV export** — export the filtered list. **PLANNED**
+46. **Saved filters** — named filter sets per user. **PLANNED**
+47. **Audit log screen** — CFO/GM view of the full action history, filterable by user and document. **PLANNED**
+48. **Notification preferences** — per-event mute switches. **PLANNED**
+49. **WebSocket live updates** — replace polling for inbox/notifications. **PLANNED**
+50. **Flutter mobile app** — the same workflows on iOS/Android. **BLOCKED** (not started; mobile demo videos impossible until it exists)
