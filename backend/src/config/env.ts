@@ -17,6 +17,8 @@ const schema = z.object({
   ATTACHMENTS_DIR: z.string().min(1),
   ATTACHMENT_MAX_BYTES: z.coerce.number().int().positive(),
   CHAT_EDIT_MINUTES: z.coerce.number().int().positive(),
+  CHROME_PATH: z.string().min(1).default('google-chrome'),
+  WEB_URL: z.string().min(1).default('http://localhost:5100'),
 });
 
 export type AppConfig = Readonly<{
@@ -36,6 +38,8 @@ export type AppConfig = Readonly<{
   attachmentsDir: string;
   attachmentMaxBytes: number;
   chatEditMinutes: number;
+  chromePath: string;
+  webUrl: string;
 }>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -62,5 +66,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     attachmentsDir: e.ATTACHMENTS_DIR,
     attachmentMaxBytes: e.ATTACHMENT_MAX_BYTES,
     chatEditMinutes: e.CHAT_EDIT_MINUTES,
+    chromePath: e.CHROME_PATH,
+    webUrl: e.WEB_URL,
   };
 }

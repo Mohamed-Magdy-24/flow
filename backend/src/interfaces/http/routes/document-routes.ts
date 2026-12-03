@@ -4,6 +4,7 @@ import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { activeSite, authenticate } from '../auth-hooks.js';
 import { pageParams, parse } from '../validation.js';
+import { htmlToPdf, renderVoucherHtml } from '../../../infrastructure/pdf/voucher-pdf.js';
 
 const idParam = z.object({ id: z.string().uuid() });
 const amount = z.string().regex(/^\d{1,16}(\.\d{1,2})?$/);
@@ -75,5 +76,38 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
   action('relay', (p, id, b) => s.documents.relay(p, id, b.version, b.note), relayBody);
   action('purchase', (p, id, b) => s.documents.purchase(p, id, b.version, b.note), relayBody);
   action('pay', (p, id, b) => s.documents.pay(p, id, b.version, b.reference, b.note), payBody);
+
+  app.get('/documents/:id/pdf', guard, async (req, reply) => {
+    const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
+    const { lang } = parse(z.object({ lang: z.enum(['en', 'ar']).default('en') }), req.query ?? {});
+    const { detail, typeNameEn, typeNameAr } = await s.documents.voucher(requirePrincipal(req), id);
+    const link = `${s.config.webUrl}/documents/${id}`;
+    const html = renderVoucherHtml(
+      {
+        number: detail.number,
+        id: detail.id,
+        typeCode: detail.typeCode,
+        typeName: lang === 'ar' ? typeNameAr : typeNameEn,
+        siteCode: detail.siteCode,
+        status: detail.status,
+        summary: detail.summary,
+        amount: detail.amount,
+        currency: detail.currency,
+        creatorName: detail.creatorName,
+        revision: detail.revision,
+        payload: detail.payload,
+        payment: detail.payment,
+        steps: detail.steps as { step_no: number; decision: string | null; assignee_name: string | null; decided_at: string | null }[],
+        workflowSteps: detail.workflowSteps,
+      },
+      lang,
+      link,
+    );
+    const pdf = await htmlToPdf(html, s.config.chromePath);
+    return reply
+      .header('content-disposition', `attachment; filename="${detail.number ?? id}.pdf"`)
+      .type('application/pdf')
+      .send(pdf);
+  });
   action('withdraw', (p, id, b) => s.documents.withdraw(p, id, b.version), versionBody);
 }

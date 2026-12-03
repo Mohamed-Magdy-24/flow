@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Card, Dialog, EmptyState, SkeletonRows, Table, Tabs, Textarea, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
-import { api, ApiError } from '../../shared/api/client';
+import { api, ApiError, downloadFile } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { DocumentDetail } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
@@ -70,6 +70,7 @@ export function DocumentDetailPage() {
             {doc.actions.relay && <Button onClick={() => setDialog('relay')}>{t('actions.relay')}</Button>}
             {doc.actions.purchase && <Button onClick={() => setDialog('purchase')}>{t('actions.purchase')}</Button>}
             {doc.actions.pay && <Button onClick={() => setDialog('pay')}>{t('actions.pay')}</Button>}
+            <Button variant="secondary" onClick={() => void downloadFile(`/documents/${id}/pdf?lang=${i18n.language === 'ar' ? 'ar' : 'en'}`, `${doc.number ?? id}.pdf`).catch((e) => toast('error', apiError(e)))}>{t('actions.exportPdf')}</Button>
           </div>
         }
       />

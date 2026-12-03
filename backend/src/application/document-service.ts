@@ -166,6 +166,13 @@ export class DocumentService {
     });
   }
 
+  /** Data for the printable voucher / PDF export (spec 8.4). */
+  async voucher(p: Principal, id: string) {
+    const detail = await this.detail(p, id);
+    const type = await this.typeById(this.pool, detail.docTypeId);
+    return { detail, typeNameEn: type.nameEn, typeNameAr: type.nameAr };
+  }
+
   /** Treasury marks an approved monetary voucher (CDV/PCV) as paid with a reference. */
   async pay(p: Principal, id: string, version: number, reference: string, note: string | undefined): Promise<void> {
     const ref = reference.trim();

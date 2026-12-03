@@ -231,7 +231,8 @@
     "payTitle": "Mark as paid",
     "payBody": "Record the treasury disbursement reference. This cannot be undone.",
     "payReference": "Payment reference",
-    "payNote": "Note"
+    "payNote": "Note",
+    "exportPdf": "Export PDF"
   },
   "approvals": {
     "title": "Approvals",
