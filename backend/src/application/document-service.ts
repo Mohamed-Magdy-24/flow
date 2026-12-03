@@ -166,6 +166,27 @@ export class DocumentService {
     });
   }
 
+  /** Treasury marks an approved monetary voucher (CDV/PCV) as paid with a reference. */
+  async pay(p: Principal, id: string, version: number, reference: string, note: string | undefined): Promise<void> {
+    const ref = reference.trim();
+    if (ref.length < 2 || ref.length > 120) throw invalid('Payment reference length is out of range', { reference: 'length' });
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.docs.lock(tx, id);
+      if (!doc) throw notFound('Document not found');
+      if (doc.version !== version) throw conflict('Document changed, reload and retry');
+      if (doc.status !== 'APPROVED') throw conflict('Only an approved document can be marked paid');
+      const type = await this.typeById(tx, doc.docTypeId);
+      if (!['CDV', 'PCV'].includes(type.code)) throw invalid('Only monetary vouchers can be marked paid');
+      if (!hasAnyRole(p, [ROLE.TREASURY_MANAGER, ROLE.CFO, ROLE.SYSTEM_ADMIN])) throw forbidden('Only treasury can mark paid');
+      if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
+      if (!(await this.docs.recordPayment(tx, id, ref, note?.trim() ? note.trim() : null, p.id))) throw conflict('Document is already marked paid');
+      await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'pay', actorId: p.id, reason: ref });
+      await this.docs.touch(tx, id);
+      await this.notifyCreator(tx, doc, 'paid', type.code);
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'pay', before: null, after: { reference: ref } });
+    });
+  }
+
   /** Purchasing manager closes an approved requisition: AT_PURCHASING -> APPROVED. */
   async purchase(p: Principal, id: string, version: number, note: string | undefined): Promise<void> {
     await withTransaction(this.pool, async (tx) => {
@@ -231,8 +252,11 @@ export class DocumentService {
     const relayable = doc.status === 'RETURNED_TO_ADMIN' && canRelay(p, doc.siteId);
     if (!canView(p, doc) && !actionable && !relayable) throw notFound('Document not found');
     const timeline = await this.docs.timeline(this.pool, id);
+    const payment = await this.docs.payment(this.pool, id);
+    const docType = await this.typeById(this.pool, doc.docTypeId);
     return {
       ...doc,
+      payment,
       actions: {
         approve: actionable,
         return: actionable,
@@ -241,6 +265,12 @@ export class DocumentService {
         submit: state.canEdit(toState(doc), p.id),
         withdraw: state.canEdit(toState(doc), p.id),
         purchase: doc.status === 'AT_PURCHASING' && hasAnyRole(p, [ROLE.PURCHASING_MANAGER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN]) && hasSiteAccess(p, doc.siteId),
+        pay:
+          doc.status === 'APPROVED' &&
+          ['CDV', 'PCV'].includes(docType.code) &&
+          !payment &&
+          hasAnyRole(p, [ROLE.TREASURY_MANAGER, ROLE.CFO, ROLE.SYSTEM_ADMIN]) &&
+          hasSiteAccess(p, doc.siteId),
       },
       steps: timeline.steps,
       handover: timeline.handover,
