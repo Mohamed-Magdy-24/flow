@@ -605,5 +605,36 @@
     "attachmentsNeeded": "أرفق {{count}} ملف على الأقل قبل الإرسال.",
     "needsAttachments": "هذا النوع يحتاج {{count}} مرفقات. احفظ المسودة وأرفق الملفات من صفحة المستند ثم أرسله.",
     "edit": "تعديل"
+  },
+  "capabilities": {
+    "button": "الصلاحيات",
+    "title": "صلاحيات {{name}}",
+    "note": "غيّر ما تسمح به أدوار المنصب لهذا الشخص. الافتراضي يتبع الأدوار. معروضة فقط الصلاحيات التي يطبّقها الخادم.",
+    "default": "الافتراضي ({{state}})",
+    "has": "مسموح",
+    "hasNot": "غير مسموح",
+    "allow": "السماح دائماً",
+    "deny": "المنع دائماً",
+    "area": {
+      "documents": "العمل على المستندات",
+      "files": "الملفات",
+      "visibility": "الرؤية",
+      "reports": "التقارير",
+      "communication": "التواصل",
+      "admin": "الإدارة"
+    },
+    "name": {
+      "documents.pay": "تسجيل الدفع",
+      "documents.purchase": "إغلاق طلبات الشراء",
+      "documents.cancel": "إلغاء مستند قيد المراجعة",
+      "reports.dashboards": "فتح لوحات المتابعة",
+      "communication.moderate": "إخفاء رسائل المحادثة",
+      "admin.access": "منح أنواع المستندات والمصانع",
+      "admin.userRoles": "إدارة الحسابات والأدوار",
+      "admin.factories": "إدارة المصانع",
+      "admin.documentTypes": "إدارة أنواع المستندات",
+      "admin.delegations": "إعداد التفويض للآخرين",
+      "admin.audit": "قراءة سجل التدقيق"
+    }
   }
 }

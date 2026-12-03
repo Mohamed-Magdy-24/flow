@@ -24,6 +24,10 @@ const accessBody = z
   })
   .strict();
 
+const capabilitiesBody = z
+  .object({ overrides: z.array(z.object({ key: z.string().min(1).max(60), effect: z.enum(['allow', 'deny']) }).strict()).max(50) })
+  .strict();
+
 export function accountRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
 
@@ -58,6 +62,11 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/access/options', guard, async (req) => s.accounts.accessOptions(requirePrincipal(req)));
   app.get('/access/users', guard, async (req) => ({ items: await s.accounts.listAccess(requirePrincipal(req)) }));
+  app.get('/access/users/:id/capabilities', guard, async (req) => ({ overrides: await s.accounts.listCapabilityOverrides(requirePrincipal(req), parse(idParam, req.params).id) }));
+  app.put('/access/users/:id/capabilities', guard, async (req, reply) => {
+    await s.accounts.setCapabilityOverrides(requirePrincipal(req), parse(idParam, req.params).id, parse(capabilitiesBody, req.body).overrides);
+    return reply.status(204).send();
+  });
   app.put('/access/users/:id', guard, async (req, reply) => {
     await s.accounts.setAccess(requirePrincipal(req), parse(idParam, req.params).id, parse(accessBody, req.body));
     return reply.status(204).send();

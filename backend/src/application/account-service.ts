@@ -1,7 +1,7 @@
 import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { type Principal } from '../domain/authorization.js';
-import { can } from '../domain/capabilities.js';
+import { can, CAPABILITIES } from '../domain/capabilities.js';
 import { ALL_ROLES, ROLE } from '../domain/roles.js';
 import { hashPassword } from '../infrastructure/security/password.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -187,6 +187,35 @@ export class AccountService {
         actorId: p.id, entity: 'user_access', entityId: userId, action: 'replace',
         before: { typeCodes: before.rows[0].types, siteIds: [...prevSites] },
         after: { typeCodes: input.typeCodes, siteIds, ...(input.roleCodes ? { roleCodes: input.roleCodes } : {}) },
+      });
+    });
+  }
+
+  /** Per-user capability overrides. Managed by whoever holds admin.userRoles (CFO and GM by default). */
+  async listCapabilityOverrides(p: Principal, userId: string): Promise<{ key: string; effect: 'allow' | 'deny' }[]> {
+    if (!can(p, 'admin.userRoles')) throw forbidden('Only the CFO or GM can manage capabilities');
+    const r = await this.pool.query('SELECT capability, effect FROM user_capabilities WHERE user_id = $1 ORDER BY capability', [userId]);
+    return r.rows.map((x) => ({ key: x.capability, effect: x.effect }));
+  }
+
+  /** Replaces the user's overrides. Only enforced capabilities can be overridden; CFO and GM accounts and your own account are fixed. */
+  async setCapabilityOverrides(p: Principal, userId: string, overrides: { key: string; effect: 'allow' | 'deny' }[]): Promise<void> {
+    if (!can(p, 'admin.userRoles')) throw forbidden('Only the CFO or GM can manage capabilities');
+    if (userId === p.id) throw forbidden('You cannot change your own capabilities');
+    const enforced = new Set(CAPABILITIES.filter((c) => c.enforced).map((c) => c.key as string));
+    const keys = overrides.map((o) => o.key);
+    if (new Set(keys).size !== keys.length || !keys.every((k) => enforced.has(k))) throw invalid('Unknown or not yet enforced capability', { overrides: 'unknown' });
+    await withTransaction(this.pool, async (tx) => {
+      const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
+      if (!u.rows.length) throw notFound('User not found');
+      const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN ('cfo','gm')`, [userId]);
+      if (top.rows.length) throw forbidden('CFO and GM capabilities cannot be changed');
+      const before = await tx.query('SELECT capability, effect FROM user_capabilities WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM user_capabilities WHERE user_id = $1', [userId]);
+      for (const o of overrides) await tx.query('INSERT INTO user_capabilities (user_id, capability, effect, set_by) VALUES ($1,$2,$3,$4)', [userId, o.key, o.effect, p.id]);
+      await this.audit.append(tx, {
+        actorId: p.id, entity: 'user_capabilities', entityId: userId, action: 'replace',
+        before: { overrides: before.rows.map((x) => ({ key: x.capability, effect: x.effect })) }, after: { overrides },
       });
     });
   }
