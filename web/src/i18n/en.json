@@ -263,7 +263,16 @@
     "viewApproved": "View approved",
     "waiting": "Waiting {{age}}",
     "overdue": "Overdue · {{age}}",
-    "onBehalf": "On behalf of"
+    "onBehalf": "On behalf of",
+    "selected": "{{count}} selected",
+    "selectAll": "Select all on this page",
+    "selectRow": "Select document",
+    "approveSelected": "Approve selected",
+    "clearSelection": "Clear",
+    "bulkTitle": "Approve {{count}} documents?",
+    "bulkBody": "Each document is validated on its own. Anything already actioned by someone else is skipped and reported.",
+    "bulkDone": "Approved {{count}} documents",
+    "bulkFailed": "{{count}} documents could not be approved (already actioned or changed)"
   },
   "notifications": {
     "title": "Notifications",
