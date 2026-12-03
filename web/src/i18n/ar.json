@@ -1,0 +1,220 @@
+{
+  "app": { "name": "Flow", "tagline": "كل مستند، من الطلب حتى الاعتماد" },
+  "nav": {
+    "desk": "المكتب",
+    "support": "الدعم",
+    "home": "الرئيسية",
+    "myDocuments": "مستنداتي",
+    "newDocument": "مستند جديد",
+    "approvals": "الموافقات",
+    "allDocuments": "كل المستندات",
+    "notifications": "الإشعارات",
+    "factories": "المصانع",
+    "collapse": "تبديل القائمة",
+    "search": "بحث بالرقم أو الملخص"
+  },
+  "topbar": {
+    "factory": "المصنع",
+    "allFactories": "كل المصانع",
+    "theme": "تبديل المظهر",
+    "language": "تبديل اللغة",
+    "signOut": "تسجيل الخروج",
+    "notifications": "الإشعارات"
+  },
+  "auth": {
+    "title": "تسجيل الدخول إلى Flow",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "submit": "دخول",
+    "invalid": "البريد أو كلمة المرور غير صحيحة.",
+    "locked": "محاولات كثيرة. حاول لاحقاً.",
+    "accessPending": "الدخول قيد الانتظار. اطلب من المدير المالي التنفيذي ربطك بمصنع."
+  },
+  "common": {
+    "loading": "جارٍ التحميل",
+    "retry": "حاول مرة أخرى",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "save": "حفظ",
+    "create": "إنشاء",
+    "previous": "السابق",
+    "next": "التالي",
+    "all": "الكل",
+    "none": "لا شيء",
+    "search": "بحث",
+    "status": "الحالة",
+    "type": "النوع",
+    "factory": "المصنع",
+    "creator": "أنشأه",
+    "updated": "آخر تحديث",
+    "number": "الرقم",
+    "summary": "الملخص",
+    "amount": "المبلغ",
+    "currency": "العملة",
+    "holder": "في انتظار",
+    "step": "المرحلة {{step}}",
+    "pageSummary": "{{from}} إلى {{to}} من {{total}}",
+    "draftNumber": "مسودة",
+    "optional": "اختياري",
+    "name": "الاسم",
+    "code": "الرمز",
+    "active": "نشط",
+    "inactive": "غير نشط"
+  },
+  "status": {
+    "DRAFT": "مسودة",
+    "IN_REVIEW": "قيد المراجعة",
+    "AT_PURCHASING": "لدى المشتريات",
+    "RETURNED_TO_ADMIN": "مُرتجع إلى أدمن الحسابات",
+    "RETURNED": "مُرتجع",
+    "APPROVED": "معتمد",
+    "CANCELLED": "ملغي"
+  },
+  "roles": {
+    "standard_user": "مستخدم",
+    "dept_manager": "مدير القسم",
+    "factory_manager": "مدير المصنع",
+    "accounts_admin": "أدمن الحسابات",
+    "accountant": "محاسب",
+    "accounts_supervisor": "مشرف الحسابات",
+    "finance_manager": "المدير المالي",
+    "treasury_manager": "مدير الخزينة",
+    "cfo": "المدير المالي التنفيذي",
+    "gm": "المدير العام",
+    "purchasing_manager": "مدير المشتريات",
+    "purchasing_officer": "مسؤول مشتريات",
+    "storekeeper": "أمين المخزن",
+    "system_admin": "مسؤول النظام"
+  },
+  "docTypes": {
+    "PR": "طلب شراء",
+    "CDV": "إذن صرف نقدية",
+    "PCV": "إذن صرف عهدة"
+  },
+  "forms": {
+    "pr": {
+      "description": "المطلوب",
+      "requiredBy": "مطلوب قبل",
+      "justification": "المبررات"
+    },
+    "cdv": {
+      "payee": "المستفيد",
+      "paymentMethod": "طريقة الدفع",
+      "purpose": "الغرض"
+    },
+    "pcv": {
+      "payee": "المستفيد",
+      "purpose": "الغرض"
+    },
+    "options": { "cash": "نقداً", "cheque": "شيك", "transfer": "تحويل بنكي" }
+  },
+  "home": {
+    "greeting": "مرحباً، {{name}}",
+    "subtitle": "{{awaiting}} في انتظار إجرائك. لديك {{mine}} مستند مفتوح.",
+    "awaiting": "في انتظارك",
+    "inReview": "مستنداتك قيد المراجعة",
+    "returned": "مُرتجعة إليك",
+    "recent": "آخر مستنداتك",
+    "recentEmpty": "لم تنشئ أي مستند بعد.",
+    "open": "فتح"
+  },
+  "documents": {
+    "mineTitle": "مستنداتي",
+    "allTitle": "كل المستندات",
+    "empty": "لا توجد مستندات تطابق هذه الفلاتر.",
+    "emptyHint": "أنشئ مستنداً أو غيّر الفلاتر.",
+    "searchPlaceholder": "الرقم أو الملخص",
+    "newTitle": "مستند جديد",
+    "chooseType": "نوع المستند",
+    "chooseFactory": "المصنع",
+    "saveDraft": "حفظ كمسودة",
+    "saveAndSubmit": "حفظ وإرسال",
+    "noTypes": "صلاحياتك لا تسمح بإنشاء مستندات."
+  },
+  "detail": {
+    "tabs": { "details": "التفاصيل", "timeline": "الجدول الزمني", "handover": "التسليم" },
+    "returnedBanner": "تم الإرجاع مع هذا التعليق",
+    "createdBy": "أنشأه {{name}}",
+    "inStage": "في المرحلة {{step}}: {{role}}",
+    "revision": "النسخة {{revision}}",
+    "timelineEmpty": "لا توجد قرارات بعد.",
+    "handoverEmpty": "لا توجد حركات بعد.",
+    "decision": { "approved": "تم الاعتماد", "returned": "تم الإرجاع" },
+    "kind": {
+      "submit": "تم الإرسال",
+      "receive": "تم الاستلام",
+      "approve": "تم الاعتماد",
+      "return": "تم الإرجاع",
+      "relay": "تم التحويل إلى المنشئ",
+      "withdraw": "تم السحب"
+    },
+    "columns": { "stage": "المرحلة", "by": "بواسطة", "when": "الوقت", "action": "الإجراء", "reason": "السبب", "decision": "القرار", "comment": "التعليق" },
+    "waitingRelay": "في انتظار أدمن الحسابات لتحويل هذا المرتجع إلى المنشئ."
+  },
+  "actions": {
+    "submit": "إرسال",
+    "edit": "تعديل",
+    "withdraw": "سحب",
+    "approve": "اعتماد",
+    "return": "إرجاع",
+    "relay": "تحويل إلى المنشئ",
+    "receive": "تأكيد الاستلام",
+    "approveTitle": "اعتماد هذا المستند؟",
+    "approveBody": "سينتقل إلى المرحلة التالية ولا يمكنك التراجع.",
+    "returnTitle": "إرجاع هذا المستند",
+    "returnComment": "تعليق للمنشئ",
+    "returnHint": "مطلوب. من 10 إلى 2000 حرف.",
+    "relayTitle": "تحويل هذا المرتجع",
+    "relayNote": "ملاحظة إضافية للمنشئ",
+    "withdrawTitle": "سحب هذا المستند؟",
+    "withdrawBody": "سيتم إلغاؤه ولن يُعاد استخدام رقمه إن وُجد.",
+    "done": "تم"
+  },
+  "approvals": {
+    "title": "الموافقات",
+    "subtitle": "المستندات التي تنتظر قرارك، الأقدم أولاً.",
+    "empty": "لا شيء في انتظارك.",
+    "relayTag": "يحتاج تحويلاً"
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "empty": "لا توجد إشعارات جديدة.",
+    "markAll": "تحديد الكل كمقروء",
+    "events": {
+      "awaiting_action": "{{type}} في انتظار إجرائك",
+      "returned": "تم إرجاع {{type}} الخاص بك",
+      "approved": "تم اعتماد {{type}} الخاص بك",
+      "at_purchasing": "وصل {{type}} الخاص بك إلى المشتريات",
+      "return_to_relay": "{{type}} مُرتجع يحتاج تحويلك"
+    }
+  },
+  "settings": {
+    "factoriesTitle": "المصانع",
+    "factoriesSubtitle": "أنشئ المصانع واربط الأشخاص بها. للمدير المالي التنفيذي فقط.",
+    "newFactory": "مصنع جديد",
+    "nameEn": "الاسم (إنجليزي)",
+    "nameAr": "الاسم (عربي)",
+    "codeHint": "حروف وأرقام حتى 8. يُستخدم في أرقام المستندات.",
+    "usersTitle": "صلاحية المصانع",
+    "usersSubtitle": "حدد المصانع التي يعمل فيها كل شخص.",
+    "saved": "تم الحفظ",
+    "noAccess": "إدارة المصانع للمدير المالي التنفيذي فقط."
+  },
+  "errors": {
+    "unauthorized": "انتهت الجلسة. سجّل الدخول مرة أخرى.",
+    "forbidden": "غير مسموح لك بهذا الإجراء.",
+    "not_found": "لم يتم العثور على العنصر.",
+    "conflict": "تغيّر هذا المستند أثناء عرضك له. تم تحميل أحدث نسخة.",
+    "validation_failed": "بعض القيم غير صحيحة.",
+    "locked": "محاولات كثيرة. حاول لاحقاً.",
+    "rate_limited": "طلبات كثيرة. انتظر قليلاً.",
+    "internal": "حدث خطأ من جانبنا.",
+    "network": "تعذر الوصول إلى الخادم.",
+    "unknown": "حدث خطأ ما.",
+    "field": {
+      "required": "هذا الحقل مطلوب.",
+      "invalid": "هذه القيمة غير صحيحة.",
+      "length": "الطول خارج النطاق."
+    }
+  }
+}

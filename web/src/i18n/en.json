@@ -1,0 +1,220 @@
+{
+  "app": { "name": "Flow", "tagline": "Every document, from request to approval" },
+  "nav": {
+    "desk": "Desk",
+    "support": "Support",
+    "home": "Home",
+    "myDocuments": "My Documents",
+    "newDocument": "New Document",
+    "approvals": "Approvals",
+    "allDocuments": "All Documents",
+    "notifications": "Notifications",
+    "factories": "Factories",
+    "collapse": "Toggle navigation",
+    "search": "Search by number or summary"
+  },
+  "topbar": {
+    "factory": "Factory",
+    "allFactories": "All factories",
+    "theme": "Switch theme",
+    "language": "Switch language",
+    "signOut": "Sign out",
+    "notifications": "Notifications"
+  },
+  "auth": {
+    "title": "Sign in to Flow",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "invalid": "Email or password is incorrect.",
+    "locked": "Too many attempts. Try again later.",
+    "accessPending": "Access pending. Ask the CFO to assign you to a factory."
+  },
+  "common": {
+    "loading": "Loading",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "create": "Create",
+    "previous": "Previous",
+    "next": "Next",
+    "all": "All",
+    "none": "None",
+    "search": "Search",
+    "status": "Status",
+    "type": "Type",
+    "factory": "Factory",
+    "creator": "Created by",
+    "updated": "Updated",
+    "number": "Number",
+    "summary": "Summary",
+    "amount": "Amount",
+    "currency": "Currency",
+    "holder": "Waiting for",
+    "step": "Stage {{step}}",
+    "pageSummary": "{{from}} to {{to}} of {{total}}",
+    "draftNumber": "Draft",
+    "optional": "Optional",
+    "name": "Name",
+    "code": "Code",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "IN_REVIEW": "In review",
+    "AT_PURCHASING": "At purchasing",
+    "RETURNED_TO_ADMIN": "Returned to Accounts Admin",
+    "RETURNED": "Returned",
+    "APPROVED": "Approved",
+    "CANCELLED": "Cancelled"
+  },
+  "roles": {
+    "standard_user": "Standard User",
+    "dept_manager": "Department Manager",
+    "factory_manager": "Factory Manager",
+    "accounts_admin": "Accounts Admin",
+    "accountant": "Accountant",
+    "accounts_supervisor": "Accounts Supervisor",
+    "finance_manager": "Finance Manager",
+    "treasury_manager": "Treasury Manager",
+    "cfo": "CFO",
+    "gm": "General Manager",
+    "purchasing_manager": "Purchasing Manager",
+    "purchasing_officer": "Purchasing Officer",
+    "storekeeper": "Storekeeper",
+    "system_admin": "System Admin"
+  },
+  "docTypes": {
+    "PR": "Purchase Requisition",
+    "CDV": "Cash Disbursement Voucher",
+    "PCV": "Petty Cash Voucher"
+  },
+  "forms": {
+    "pr": {
+      "description": "What is needed",
+      "requiredBy": "Required by",
+      "justification": "Justification"
+    },
+    "cdv": {
+      "payee": "Payee",
+      "paymentMethod": "Payment method",
+      "purpose": "Purpose"
+    },
+    "pcv": {
+      "payee": "Payee",
+      "purpose": "Purpose"
+    },
+    "options": { "cash": "Cash", "cheque": "Cheque", "transfer": "Bank transfer" }
+  },
+  "home": {
+    "greeting": "Hello, {{name}}",
+    "subtitle": "{{awaiting}} waiting for your action. {{mine}} documents of yours are open.",
+    "awaiting": "Waiting for you",
+    "inReview": "Your documents in review",
+    "returned": "Returned to you",
+    "recent": "Your recent documents",
+    "recentEmpty": "You have not created any documents yet.",
+    "open": "Open"
+  },
+  "documents": {
+    "mineTitle": "My Documents",
+    "allTitle": "All Documents",
+    "empty": "No documents match these filters.",
+    "emptyHint": "Create a document or change the filters.",
+    "searchPlaceholder": "Number or summary",
+    "newTitle": "New Document",
+    "chooseType": "Document type",
+    "chooseFactory": "Factory",
+    "saveDraft": "Save draft",
+    "saveAndSubmit": "Save and submit",
+    "noTypes": "Your roles cannot create documents."
+  },
+  "detail": {
+    "tabs": { "details": "Details", "timeline": "Timeline", "handover": "Handover" },
+    "returnedBanner": "Returned with this comment",
+    "createdBy": "Created by {{name}}",
+    "inStage": "At stage {{step}}: {{role}}",
+    "revision": "Version {{revision}}",
+    "timelineEmpty": "No decisions yet.",
+    "handoverEmpty": "No movements yet.",
+    "decision": { "approved": "Approved", "returned": "Returned" },
+    "kind": {
+      "submit": "Submitted",
+      "receive": "Received",
+      "approve": "Approved",
+      "return": "Returned",
+      "relay": "Relayed to creator",
+      "withdraw": "Withdrawn"
+    },
+    "columns": { "stage": "Stage", "by": "By", "when": "When", "action": "Action", "reason": "Reason", "decision": "Decision", "comment": "Comment" },
+    "waitingRelay": "Waiting for Accounts Admin to relay this return to the creator."
+  },
+  "actions": {
+    "submit": "Submit",
+    "edit": "Edit",
+    "withdraw": "Withdraw",
+    "approve": "Approve",
+    "return": "Return",
+    "relay": "Relay to creator",
+    "receive": "Mark as received",
+    "approveTitle": "Approve this document?",
+    "approveBody": "It moves to the next stage and cannot be undone by you.",
+    "returnTitle": "Return this document",
+    "returnComment": "Comment for the creator",
+    "returnHint": "Required. 10 to 2000 characters.",
+    "relayTitle": "Relay this return",
+    "relayNote": "Extra note for the creator",
+    "withdrawTitle": "Withdraw this document?",
+    "withdrawBody": "It will be cancelled and its number, if any, is not reused.",
+    "done": "Done"
+  },
+  "approvals": {
+    "title": "Approvals",
+    "subtitle": "Documents waiting for your decision, oldest first.",
+    "empty": "Nothing is waiting for you.",
+    "relayTag": "Needs relay"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "You are all caught up.",
+    "markAll": "Mark all as read",
+    "events": {
+      "awaiting_action": "{{type}} is waiting for your action",
+      "returned": "Your {{type}} was returned",
+      "approved": "Your {{type}} was approved",
+      "at_purchasing": "Your {{type}} reached Purchasing",
+      "return_to_relay": "A returned {{type}} needs your relay"
+    }
+  },
+  "settings": {
+    "factoriesTitle": "Factories",
+    "factoriesSubtitle": "Create factories and assign people to them. CFO only.",
+    "newFactory": "New factory",
+    "nameEn": "Name (English)",
+    "nameAr": "Name (Arabic)",
+    "codeHint": "Letters and digits, up to 8. Used in document numbers.",
+    "usersTitle": "Factory access",
+    "usersSubtitle": "Choose which factories each person can work in.",
+    "saved": "Saved",
+    "noAccess": "Only the CFO can manage factories."
+  },
+  "errors": {
+    "unauthorized": "Your session ended. Sign in again.",
+    "forbidden": "You are not allowed to do that.",
+    "not_found": "This item was not found.",
+    "conflict": "This document changed while you were looking at it. Reloaded the latest version.",
+    "validation_failed": "Some values are not valid.",
+    "locked": "Too many attempts. Try again later.",
+    "rate_limited": "Too many requests. Wait a moment.",
+    "internal": "Something went wrong on our side.",
+    "network": "Cannot reach the server.",
+    "unknown": "Something went wrong.",
+    "field": {
+      "required": "This field is required.",
+      "invalid": "This value is not valid.",
+      "length": "The length is out of range."
+    }
+  }
+}

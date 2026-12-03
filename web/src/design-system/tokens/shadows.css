@@ -1,0 +1,7 @@
+:root {
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.45);
+  --z-topbar: 20;
+  --z-overlay: 50;
+  --z-toast: 60;
+}
