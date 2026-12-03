@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { hasAnyRole, type Principal } from '../domain/authorization.js';
-import { ACTION_ROLES } from '../domain/permissions.js';
+import { can } from '../domain/capabilities.js';
 import { ALL_ROLES } from '../domain/roles.js';
 import { fieldSchema, type FormSchema } from '../domain/form-schema.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
@@ -63,7 +63,7 @@ export class DocumentAdminService {
   ) {}
 
   private require(p: Principal): void {
-    if (!hasAnyRole(p, ACTION_ROLES.manageDocuments)) throw forbidden('Only the CFO or GM can manage document types');
+    if (!can(p, 'admin.documentTypes')) throw forbidden('Only the CFO or GM can manage document types');
   }
 
   async list(p: Principal): Promise<AdminType[]> {

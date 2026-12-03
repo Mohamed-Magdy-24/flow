@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { hasAnyRole, type Principal } from '../domain/authorization.js';
-import { ACTION_ROLES } from '../domain/permissions.js';
+import { can } from '../domain/capabilities.js';
 import type { DelegationRepository, DelegationRow } from '../infrastructure/repositories/delegation-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
@@ -18,7 +18,7 @@ export class DelegationService {
   ) {}
 
   list(p: Principal): Promise<DelegationRow[]> {
-    return this.delegations.listFor(this.pool, p.id, hasAnyRole(p, ACTION_ROLES.manageDelegations));
+    return this.delegations.listFor(this.pool, p.id, can(p, 'admin.delegations'));
   }
 
   async create(
@@ -26,7 +26,7 @@ export class DelegationService {
     input: { delegatorId?: string | undefined; delegateId: string; startsAt: Date; endsAt: Date; docTypeIds?: string[] | undefined },
   ): Promise<DelegationRow> {
     const delegatorId = input.delegatorId ?? p.id;
-    if (delegatorId !== p.id && !hasAnyRole(p, ACTION_ROLES.manageDelegations)) {
+    if (delegatorId !== p.id && !can(p, 'admin.delegations')) {
       throw forbidden('Only Accounts Admin or CFO can delegate for someone else');
     }
     if (delegatorId === input.delegateId) throw invalid('Delegator and delegate must differ', { delegateId: 'same' });
@@ -53,7 +53,7 @@ export class DelegationService {
     await withTransaction(this.pool, async (tx) => {
       const row = await this.delegations.findById(tx, id);
       if (!row) throw notFound('Delegation not found');
-      if (row.delegatorId !== p.id && !hasAnyRole(p, ACTION_ROLES.manageDelegations)) throw forbidden('Not your delegation');
+      if (row.delegatorId !== p.id && !can(p, 'admin.delegations')) throw forbidden('Not your delegation');
       await this.delegations.remove(tx, id);
       await this.audit.append(tx, { actorId: p.id, entity: 'delegation', entityId: id, action: 'delete', before: row, after: null });
     });
