@@ -12,6 +12,7 @@ import { documentRoutes } from './routes/document-routes.js';
 import { notificationRoutes } from './routes/notification-routes.js';
 import { attachmentRoutes } from './routes/attachment-routes.js';
 import { chatRoutes } from './routes/chat-routes.js';
+import { delegationRoutes } from './routes/delegation-routes.js';
 import { dmRoutes } from './routes/dm-routes.js';
 import { dashboardRoutes } from './routes/dashboard-routes.js';
 
@@ -37,6 +38,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       notificationRoutes(api, s);
       attachmentRoutes(api, s);
       chatRoutes(api, s);
+      delegationRoutes(api, s);
       dmRoutes(api, s);
       dashboardRoutes(api, s);
     },

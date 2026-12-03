@@ -23,7 +23,7 @@ describe('document PDF export', () => {
 
     const en = await h.call('GET', `/documents/${id}/pdf`, { token: tokens.employee!, raw: true });
     expect(en.status).toBe(200);
-    expect(en.headers['content-type']).toContain('application/pdf');
+    expect(en.headers!['content-type']).toContain('application/pdf');
     expect((en.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
 
     const ar = await h.call('GET', `/documents/${id}/pdf?lang=ar`, { token: tokens.employee!, raw: true });

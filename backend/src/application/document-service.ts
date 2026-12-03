@@ -2,6 +2,7 @@ import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import {
+  canActOnBehalf,
   canActOnStep,
   canCreateType,
   canRelay,
@@ -24,6 +25,7 @@ import type {
 } from '../infrastructure/repositories/document-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import type { DelegationRepository } from '../infrastructure/repositories/delegation-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 
 export interface DraftInput {
@@ -49,6 +51,7 @@ export class DocumentService {
     private readonly users: UserRepository,
     private readonly audit: AuditRepository,
     private readonly notifications: NotificationRepository,
+    private readonly delegations: DelegationRepository,
   ) {}
 
   listTypes(p: Principal): Promise<DocumentTypeRow[]> {
@@ -131,11 +134,12 @@ export class DocumentService {
   async approve(p: Principal, id: string, version: number): Promise<void> {
     await withTransaction(this.pool, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
-      await this.requireStepAuthority(tx, p, doc, step);
+      const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
       const t = state.approve(toState(doc), wf);
-      await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'approved' });
+      await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'approved', onBehalfOf });
       await this.docs.applyTransition(tx, id, t);
-      await this.docs.logHandover(tx, { documentId: id, stepNo: step.stepNo, kind: 'approve', actorId: p.id });
+      const behalfer = onBehalfOf ? await this.users.fullName(tx, onBehalfOf) : null;
+      await this.docs.logHandover(tx, { documentId: id, stepNo: step.stepNo, kind: 'approve', actorId: p.id, ...(behalfer ? { reason: `on behalf of ${behalfer}` } : {}) });
       const type = await this.typeById(tx, doc.docTypeId);
       if (t.currentStep !== null) {
         await this.docs.openStepInstance(tx, id, t.currentStep, doc.revision);
@@ -151,9 +155,9 @@ export class DocumentService {
     const clean = state.validateReturnComment(comment);
     await withTransaction(this.pool, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
-      await this.requireStepAuthority(tx, p, doc, step);
+      const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
       const t = state.returnDocument(toState(doc), wf);
-      await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'returned', comment: clean });
+      await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'returned', comment: clean, onBehalfOf });
       await this.docs.applyTransition(tx, id, t, { returnedComment: clean });
       await this.docs.logHandover(tx, { documentId: id, stepNo: step.stepNo, kind: 'return', actorId: p.id, reason: clean });
       const type = await this.typeById(tx, doc.docTypeId);
@@ -253,8 +257,22 @@ export class DocumentService {
     const wf = await this.docs.loadWorkflow(this.pool, doc.workflowId);
     const step = wf.steps.find((s) => s.stepNo === doc.currentStep) ?? null;
     let actionable = false;
+    let onBehalfOfName: string | null = null;
     if (step && doc.status === 'IN_REVIEW') {
       actionable = canActOnStep(p, step, await this.stepContext(this.pool, doc));
+      if (!actionable) {
+        const delegatorIds = await this.delegations.activeDelegatorIds(this.pool, p.id, doc.docTypeId);
+        const delegators: Principal[] = [];
+        for (const delegatorId of delegatorIds) {
+          const dp = await this.users.loadPrincipal(this.pool, delegatorId);
+          if (dp) delegators.push(dp);
+        }
+        const onBehalfOf = delegators.length > 0 ? canActOnBehalf(p, delegators, step, await this.stepContext(this.pool, doc)) : null;
+        if (onBehalfOf) {
+          actionable = true;
+          onBehalfOfName = await this.users.fullName(this.pool, onBehalfOf);
+        }
+      }
     }
     const relayable = doc.status === 'RETURNED_TO_ADMIN' && canRelay(p, doc.siteId);
     if (!canView(p, doc) && !actionable && !relayable) throw notFound('Document not found');
@@ -264,6 +282,7 @@ export class DocumentService {
     return {
       ...doc,
       payment,
+      onBehalfOfName,
       actions: {
         approve: actionable,
         return: actionable,
@@ -334,9 +353,24 @@ export class DocumentService {
     };
   }
 
-  private async requireStepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep): Promise<void> {
+  /** Direct step authority, or a delegator whose active delegation covers this document (spec 4.6). */
+  private async stepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep): Promise<string | null> {
     const ctx = await this.stepContext(tx, doc);
-    if (!canActOnStep(p, step, ctx)) throw forbidden('You cannot act on this step');
+    if (canActOnStep(p, step, ctx)) return null;
+    const delegatorIds = await this.delegations.activeDelegatorIds(tx, p.id, doc.docTypeId);
+    if (delegatorIds.length === 0) throw forbidden('You cannot act on this step');
+    const delegators: Principal[] = [];
+    for (const id of delegatorIds) {
+      const dp = await this.users.loadPrincipal(tx, id);
+      if (dp) delegators.push(dp);
+    }
+    const onBehalfOf = canActOnBehalf(p, delegators, step, ctx);
+    if (!onBehalfOf) throw forbidden('You cannot act on this step');
+    return onBehalfOf;
+  }
+
+  private async requireStepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep): Promise<void> {
+    await this.stepAuthority(tx, p, doc, step);
   }
 
   private async notifyStepHolders(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string): Promise<void> {
