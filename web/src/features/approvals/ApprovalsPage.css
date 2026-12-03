@@ -205,3 +205,19 @@
   color: var(--color-danger);
   font-weight: var(--weight-semibold);
 }
+
+.bulkbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg, 12px);
+}
+
+.bulkbar span {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

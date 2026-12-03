@@ -263,7 +263,16 @@
     "viewApproved": "عرض المعتمد",
     "waiting": "ينتظر منذ {{age}}",
     "overdue": "متأخر · {{age}}",
-    "onBehalf": "نيابة عن مدير"
+    "onBehalf": "نيابة عن مدير",
+    "selected": "تم تحديد {{count}}",
+    "selectAll": "تحديد الكل في هذه الصفحة",
+    "selectRow": "تحديد المستند",
+    "approveSelected": "اعتماد المحدد",
+    "clearSelection": "مسح",
+    "bulkTitle": "اعتماد {{count}} مستندات؟",
+    "bulkBody": "يتم التحقق من كل مستند على حدة. أي مستند اتُّخذ إجراء عليه بالفعل سيتم تخطيه والإبلاغ عنه.",
+    "bulkDone": "تم اعتماد {{count}} مستندات",
+    "bulkFailed": "تعذر اعتماد {{count}} مستندات (اتُّخذ إجراء عليها أو تغيرت)"
   },
   "notifications": {
     "title": "الإشعارات",
