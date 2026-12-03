@@ -16,6 +16,14 @@ export interface DmConversationRow {
   unread: number;
 }
 
+export interface DmContactRow {
+  id: string;
+  full_name: string;
+  email: string;
+  roles: string[];
+  site_ids: string[];
+}
+
 export interface DmMessageRow {
   id: string;
   conversation_id: string;
@@ -110,6 +118,24 @@ export class DmRepository {
   }
 
   /** Shared site ids between two users. */
+  /** Active users this user may see in the new-conversation directory. When
+      includeAll is false, only users sharing at least one site are listed. */
+  async listContacts(db: Db, userId: string, includeAll: boolean): Promise<DmContactRow[]> {
+    const r = await db.query(
+      `SELECT u.id, u.full_name, u.email,
+              COALESCE((SELECT array_agg(r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS roles,
+              COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids
+       FROM users u
+       WHERE u.status = 'active' AND u.id <> $1
+         AND ($2::bool OR EXISTS (
+           SELECT 1 FROM user_sites s1 JOIN user_sites s2 ON s2.site_id = s1.site_id
+           WHERE s1.user_id = $1 AND s2.user_id = u.id))
+       ORDER BY u.full_name`,
+      [userId, includeAll],
+    );
+    return r.rows as DmContactRow[];
+  }
+
   async sharedSites(db: Db, a: string, b: string): Promise<string[]> {
     const r = await db.query(
       `SELECT s1.site_id FROM user_sites s1 JOIN user_sites s2 ON s2.site_id = s1.site_id WHERE s1.user_id = $1 AND s2.user_id = $2`,

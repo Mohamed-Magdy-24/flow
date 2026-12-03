@@ -13,6 +13,10 @@ const listQuery = z.object({ limit: z.coerce.number().int().min(1).max(200).defa
 export function dmRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
 
+  app.get('/dm/contacts', guard, async (req) => {
+    return { items: await s.dms.contacts(requirePrincipal(req)) };
+  });
+
   app.get('/dm/conversations', guard, async (req) => {
     return s.dms.list(requirePrincipal(req));
   });

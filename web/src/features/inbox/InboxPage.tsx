@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileText, Search, Send } from 'lucide-react';
+import { FileText, Search, Send, UserPlus, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -17,11 +17,23 @@ export function InboxPage() {
   const [params, setParams] = useSearchParams();
   const activeId = params.get('c');
   const [term, setTerm] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerTerm, setPickerTerm] = useState('');
   const [draft, setDraft] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const locale = i18n.language;
 
   const list = useQuery({ queryKey: ['dm-list'], queryFn: () => queries.dmList(), refetchInterval: 15_000 });
+  const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: () => queries.dmContacts(), enabled: pickerOpen });
+  const openConv = useMutation({
+    mutationFn: (userId: string) => queries.dmOpen(userId),
+    onSuccess: (r) => {
+      setPickerOpen(false);
+      setPickerTerm('');
+      void qc.invalidateQueries({ queryKey: ['dm-list'] });
+      setParams({ c: r.id });
+    },
+  });
   const conversations = useMemo(() => list.data?.items ?? [], [list.data]);
   const active = conversations.find((c) => c.id === activeId) ?? null;
 
@@ -89,7 +101,51 @@ export function InboxPage() {
 
   return (
     <>
-      <PageHeader title={t('inbox.title')} subtitle={t('inbox.subtitle')} />
+      <PageHeader
+        title={t('inbox.title')}
+        subtitle={t('inbox.subtitle')}
+        actions={
+          <Button variant="primary" onClick={() => setPickerOpen(true)}>
+            <UserPlus size={15} />
+            {t('inbox.new')}
+          </Button>
+        }
+      />
+      {pickerOpen ? (
+        <div className="inbox__overlay" role="dialog" aria-modal="true" aria-label={t('inbox.new')}>
+          <div className="inbox__picker">
+            <div className="inbox__pickerhead">
+              <span className="inbox__pickertitle">{t('inbox.new')}</span>
+              <button type="button" className="inbox__pickerclose" onClick={() => setPickerOpen(false)} aria-label={t('common.close')}>
+                <X size={16} />
+              </button>
+            </div>
+            <div className="inbox__search">
+              <Search size={15} aria-hidden="true" />
+              <input autoFocus value={pickerTerm} onChange={(e) => setPickerTerm(e.target.value)} placeholder={t('inbox.searchPeople')} aria-label={t('inbox.searchPeople')} />
+            </div>
+            {contacts.isLoading ? (
+              <SkeletonRows label={t('common.loading')} />
+            ) : (
+              <ul className="inbox__contacts">
+                {(contacts.data?.items ?? [])
+                  .filter((c) => !pickerTerm.trim() || c.full_name.toLowerCase().includes(pickerTerm.trim().toLowerCase()) || c.email.toLowerCase().includes(pickerTerm.trim().toLowerCase()))
+                  .map((c) => (
+                    <li key={c.id}>
+                      <button type="button" className="inbox__row" onClick={() => openConv.mutate(c.id)} disabled={openConv.isPending}>
+                        <Avatar name={c.full_name} />
+                        <span className="inbox__rowmain">
+                          <span className="inbox__name">{c.full_name}</span>
+                          <span className="inbox__preview">{c.roles.filter((r) => r !== 'standard_user').map((r) => t(`roles.${r}`, { defaultValue: r })).join(' · ') || t('roles.standard_user')}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      ) : null}
       <div className="inbox">
         <section className="inbox__list">
           <div className="inbox__search">
