@@ -35,4 +35,27 @@ describe('capability catalog', () => {
     expect(can(who(ROLE.GM), 'admin.userRoles')).toBe(true);
     expect(can(who(ROLE.STANDARD_USER), 'admin.audit')).toBe(false);
   });
+
+  it('a factory-scoped override wins over the global one in that factory only', () => {
+    const p: Principal = {
+      ...who(ROLE.STANDARD_USER),
+      capabilityOverrides: [
+        { key: 'files.download', effect: 'allow', siteId: null },
+        { key: 'files.download', effect: 'deny', siteId: 'site-1' },
+      ],
+    };
+    expect(can(p, 'files.download', 'site-1')).toBe(false);
+    expect(can(p, 'files.download', 'site-2')).toBe(true);
+    expect(can(p, 'files.download')).toBe(true);
+  });
+
+  it('a factory-scoped allow grants what the roles do not, without leaking to other factories', () => {
+    const p: Principal = {
+      ...who(ROLE.STANDARD_USER),
+      capabilityOverrides: [{ key: 'reports.dashboards', effect: 'allow', siteId: 'site-1' }],
+    };
+    expect(can(p, 'reports.dashboards', 'site-1')).toBe(true);
+    expect(can(p, 'reports.dashboards', 'site-2')).toBe(false);
+    expect(can(p, 'reports.dashboards')).toBe(false);
+  });
 });

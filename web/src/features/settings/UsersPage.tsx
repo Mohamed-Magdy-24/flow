@@ -168,7 +168,7 @@ export function UsersPage() {
         </Dialog>
       )}
 
-      {capsFor && <CapabilitiesDialog user={capsFor} onClose={() => setCapsFor(null)} />}
+      {capsFor && <CapabilitiesDialog user={capsFor} sites={sites.data?.items ?? []} onClose={() => setCapsFor(null)} />}
 
       {editing && (
         <Dialog

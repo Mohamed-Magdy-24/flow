@@ -39,7 +39,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/documents', guard, async (req) => {
     const q = parse(listQuery, req.query);
-    if ((req.query as Record<string, unknown>).export === '1' && !can(requirePrincipal(req), 'reports.export')) throw forbidden('Exporting is not allowed for your account');
+    if ((req.query as Record<string, unknown>).export === '1' && !can(requirePrincipal(req), 'reports.export', activeSite(req) ?? undefined)) throw forbidden('Exporting is not allowed for your account');
     const page = pageParams(s.config, req.query as Record<string, unknown>);
     const res = await s.documents.list(
       requirePrincipal(req),
