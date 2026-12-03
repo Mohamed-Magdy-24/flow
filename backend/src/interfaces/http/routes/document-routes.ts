@@ -1,0 +1,76 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import type { Services } from '../context.js';
+import { requirePrincipal } from '../context.js';
+import { activeSite, authenticate } from '../auth-hooks.js';
+import { pageParams, parse } from '../validation.js';
+
+const idParam = z.object({ id: z.string().uuid() });
+const amount = z.string().regex(/^\d{1,16}(\.\d{1,2})?$/);
+const currency = z.string().regex(/^[A-Z]{3}$/);
+const content = {
+  summary: z.string().min(3).max(300),
+  amount: amount.nullish(),
+  currency: currency.nullish(),
+  payload: z.record(z.unknown()),
+};
+const createBody = z.object({ typeCode: z.string().min(1).max(10), siteId: z.string().uuid(), ...content }).strict();
+const updateBody = z.object({ version: z.number().int().positive(), ...content }).strict();
+const versionBody = z.object({ version: z.number().int().positive() }).strict();
+const returnBody = z.object({ version: z.number().int().positive(), comment: z.string().max(5000) }).strict();
+const relayBody = z.object({ version: z.number().int().positive(), note: z.string().max(2000).optional() }).strict();
+const listQuery = z.object({
+  status: z.string().max(30).optional(),
+  type: z.string().max(10).optional(),
+  q: z.string().max(100).optional(),
+  scope: z.enum(['mine', 'visible']).optional(),
+});
+
+export function documentRoutes(app: FastifyInstance, s: Services): void {
+  const guard = { preHandler: authenticate(s) };
+
+  app.get('/document-types', guard, async (req) => ({ items: await s.documents.listTypes(requirePrincipal(req)) }));
+
+  app.get('/documents', guard, async (req) => {
+    const q = parse(listQuery, req.query);
+    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    const res = await s.documents.list(
+      requirePrincipal(req),
+      { status: q.status, typeCode: q.type, q: q.q, activeSiteId: activeSite(req) },
+      page,
+      q.scope !== 'visible',
+    );
+    return { items: res.items, total: res.total, page: page.page, pageSize: page.pageSize };
+  });
+
+  app.get('/inbox', guard, async (req) => {
+    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    const res = await s.documents.inbox(requirePrincipal(req), activeSite(req), page);
+    return { items: res.items, total: res.total, page: page.page, pageSize: page.pageSize };
+  });
+
+  app.post('/documents', guard, async (req, reply) =>
+    reply.status(201).send(await s.documents.createDraft(requirePrincipal(req), parse(createBody, req.body))),
+  );
+
+  app.get('/documents/:id', guard, async (req) => s.documents.detail(requirePrincipal(req), parse(idParam, req.params).id));
+
+  app.patch('/documents/:id', guard, async (req, reply) => {
+    const b = parse(updateBody, req.body);
+    await s.documents.updateDraft(requirePrincipal(req), parse(idParam, req.params).id, b.version, b);
+    return reply.status(204).send();
+  });
+
+  const action = (name: string, run: (principal: ReturnType<typeof requirePrincipal>, id: string, body: any) => Promise<void>, schema: z.ZodTypeAny) =>
+    app.post(`/documents/:id/${name}`, guard, async (req, reply) => {
+      await run(requirePrincipal(req), parse(idParam, req.params).id, parse(schema, req.body));
+      return reply.status(204).send();
+    });
+
+  action('submit', (p, id, b) => s.documents.submit(p, id, b.version), versionBody);
+  action('receive', (p, id, b) => s.documents.receive(p, id, b.version), versionBody);
+  action('approve', (p, id, b) => s.documents.approve(p, id, b.version), versionBody);
+  action('return', (p, id, b) => s.documents.returnDocument(p, id, b.version, b.comment), returnBody);
+  action('relay', (p, id, b) => s.documents.relay(p, id, b.version, b.note), relayBody);
+  action('withdraw', (p, id, b) => s.documents.withdraw(p, id, b.version), versionBody);
+}

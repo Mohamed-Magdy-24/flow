@@ -1,0 +1,53 @@
+export const ROLE = {
+  STANDARD_USER: 'standard_user',
+  DEPT_MANAGER: 'dept_manager',
+  FACTORY_MANAGER: 'factory_manager',
+  ACCOUNTS_ADMIN: 'accounts_admin',
+  ACCOUNTANT: 'accountant',
+  ACCOUNTS_SUPERVISOR: 'accounts_supervisor',
+  FINANCE_MANAGER: 'finance_manager',
+  TREASURY_MANAGER: 'treasury_manager',
+  CFO: 'cfo',
+  GM: 'gm',
+  PURCHASING_MANAGER: 'purchasing_manager',
+  PURCHASING_OFFICER: 'purchasing_officer',
+  STOREKEEPER: 'storekeeper',
+  SYSTEM_ADMIN: 'system_admin',
+} as const;
+
+export type RoleCode = (typeof ROLE)[keyof typeof ROLE];
+
+export const ALL_ROLES: readonly RoleCode[] = Object.values(ROLE);
+
+/** Roles that always have access to every factory (spec 2.3). */
+export const ALL_SITE_ROLES: readonly RoleCode[] = [ROLE.CFO, ROLE.GM];
+
+/** Roles allowed to see every document of the factories they can access (spec 2.3). */
+export const SITE_WIDE_VIEW_ROLES: readonly RoleCode[] = [
+  ROLE.ACCOUNTS_ADMIN,
+  ROLE.ACCOUNTANT,
+  ROLE.ACCOUNTS_SUPERVISOR,
+  ROLE.FINANCE_MANAGER,
+  ROLE.TREASURY_MANAGER,
+  ROLE.CFO,
+  ROLE.GM,
+  ROLE.PURCHASING_MANAGER,
+  ROLE.PURCHASING_OFFICER,
+];
+
+export const ROLE_NAMES: Record<RoleCode, { en: string; ar: string }> = {
+  standard_user: { en: 'Standard User', ar: 'مستخدم' },
+  dept_manager: { en: 'Department Manager', ar: 'مدير القسم' },
+  factory_manager: { en: 'Factory Manager', ar: 'مدير المصنع' },
+  accounts_admin: { en: 'Accounts Admin', ar: 'أدمن الحسابات' },
+  accountant: { en: 'Accountant', ar: 'محاسب' },
+  accounts_supervisor: { en: 'Accounts Supervisor', ar: 'مشرف الحسابات' },
+  finance_manager: { en: 'Finance Manager', ar: 'المدير المالي' },
+  treasury_manager: { en: 'Treasury Manager', ar: 'مدير الخزينة' },
+  cfo: { en: 'CFO', ar: 'المدير المالي التنفيذي' },
+  gm: { en: 'General Manager', ar: 'المدير العام' },
+  purchasing_manager: { en: 'Purchasing Manager', ar: 'مدير المشتريات' },
+  purchasing_officer: { en: 'Purchasing Officer', ar: 'مسؤول مشتريات' },
+  storekeeper: { en: 'Storekeeper', ar: 'أمين المخزن' },
+  system_admin: { en: 'System Admin', ar: 'مسؤول النظام' },
+};
