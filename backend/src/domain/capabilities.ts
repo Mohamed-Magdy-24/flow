@@ -17,38 +17,40 @@ export interface Capability {
   roles: readonly RoleCode[];
   /** What it covers, for the admin surface. */
   description: string;
+  /** True when a server check reads this capability today, so a per-user override takes effect. */
+  enforced: boolean;
 }
 
 const FINANCE_LEADERSHIP = [ROLE.CFO, ROLE.GM] as const;
 
 export const CAPABILITIES: readonly Capability[] = [
   // Document work
-  { key: 'documents.create', area: 'documents', roles: [], description: 'Create documents of the types granted on the access screen, in the factories granted there.' },
-  { key: 'documents.approve', area: 'documents', roles: [], description: 'Act on approval steps whose role the account holds (approve, return, mark received).' },
-  { key: 'documents.pay', area: 'documents', roles: ACTION_ROLES.pay, description: 'Record payment on an approved document.' },
-  { key: 'documents.purchase', area: 'documents', roles: ACTION_ROLES.purchase, description: 'Close a purchase requisition that is at purchasing.' },
-  { key: 'documents.cancel', area: 'documents', roles: ACTION_ROLES.cancel, description: 'Cancel a document that is in review.' },
-  { key: 'documents.exportPdf', area: 'documents', roles: [], description: 'Export a document the account can see as PDF.' },
+  { key: 'documents.create', area: 'documents', roles: [], description: 'Create documents of the types granted on the access screen, in the factories granted there.', enforced: false },
+  { key: 'documents.approve', area: 'documents', roles: [], description: 'Act on approval steps whose role the account holds (approve, return, mark received).', enforced: false },
+  { key: 'documents.pay', area: 'documents', roles: ACTION_ROLES.pay, description: 'Record payment on an approved document.', enforced: true },
+  { key: 'documents.purchase', area: 'documents', roles: ACTION_ROLES.purchase, description: 'Close a purchase requisition that is at purchasing.', enforced: true },
+  { key: 'documents.cancel', area: 'documents', roles: ACTION_ROLES.cancel, description: 'Cancel a document that is in review.', enforced: true },
+  { key: 'documents.exportPdf', area: 'documents', roles: [], description: 'Export a document the account can see as PDF.', enforced: false },
   // Files
-  { key: 'files.upload', area: 'files', roles: [], description: 'Attach files to a document the account can edit.' },
-  { key: 'files.download', area: 'files', roles: [], description: 'Download attachments from documents the account can see.' },
+  { key: 'files.upload', area: 'files', roles: [], description: 'Attach files to a document the account can edit.', enforced: false },
+  { key: 'files.download', area: 'files', roles: [], description: 'Download attachments from documents the account can see.', enforced: false },
   // Visibility
-  { key: 'visibility.otherFactories', area: 'visibility', roles: [ROLE.CFO, ROLE.GM], description: 'See documents and dashboards across factories the account is not assigned to.' },
-  { key: 'visibility.pipeline', area: 'visibility', roles: [], description: 'See the pipeline of documents waiting for the account\u2019s approval roles.' },
+  { key: 'visibility.otherFactories', area: 'visibility', roles: [ROLE.CFO, ROLE.GM], description: 'See documents and dashboards across factories the account is not assigned to.', enforced: false },
+  { key: 'visibility.pipeline', area: 'visibility', roles: [], description: 'See the pipeline of documents waiting for the account\u2019s approval roles.', enforced: false },
   // Reports
-  { key: 'reports.dashboards', area: 'reports', roles: ACTION_ROLES.dashboards, description: 'Open the dashboards.' },
-  { key: 'reports.export', area: 'reports', roles: ACTION_ROLES.dashboards, description: 'Download document lists and reports (CSV export).' },
+  { key: 'reports.dashboards', area: 'reports', roles: ACTION_ROLES.dashboards, description: 'Open the dashboards.', enforced: true },
+  { key: 'reports.export', area: 'reports', roles: ACTION_ROLES.dashboards, description: 'Download document lists and reports (CSV export).', enforced: false },
   // Communication
-  { key: 'communication.chat', area: 'communication', roles: [], description: 'Chat on documents the account can see.' },
-  { key: 'communication.dm', area: 'communication', roles: [], description: 'Direct-message managers and admins.' },
-  { key: 'communication.moderate', area: 'communication', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.CFO, ROLE.GM], description: 'Hide chat messages.' },
+  { key: 'communication.chat', area: 'communication', roles: [], description: 'Chat on documents the account can see.', enforced: false },
+  { key: 'communication.dm', area: 'communication', roles: [], description: 'Direct-message managers and admins.', enforced: false },
+  { key: 'communication.moderate', area: 'communication', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.CFO, ROLE.GM], description: 'Hide chat messages.', enforced: true },
   // Admin
-  { key: 'admin.access', area: 'admin', roles: ACTION_ROLES.manageAccess, description: 'Grant document types, factories and department to accounts.' },
-  { key: 'admin.userRoles', area: 'admin', roles: ACTION_ROLES.manageUserRoles, description: 'Create accounts and assign position roles (never CFO or GM).' },
-  { key: 'admin.factories', area: 'admin', roles: ACTION_ROLES.manageSites, description: 'Create and edit factories.' },
-  { key: 'admin.documentTypes', area: 'admin', roles: ACTION_ROLES.manageDocuments, description: 'Define document types, fields, attachment rules and approval cycles.' },
-  { key: 'admin.delegations', area: 'admin', roles: ACTION_ROLES.manageDelegations, description: 'Set up delegations for other people.' },
-  { key: 'admin.audit', area: 'admin', roles: ACTION_ROLES.viewAudit, description: 'Read the audit log.' },
+  { key: 'admin.access', area: 'admin', roles: ACTION_ROLES.manageAccess, description: 'Grant document types, factories and department to accounts.', enforced: true },
+  { key: 'admin.userRoles', area: 'admin', roles: ACTION_ROLES.manageUserRoles, description: 'Create accounts and assign position roles (never CFO or GM).', enforced: true },
+  { key: 'admin.factories', area: 'admin', roles: ACTION_ROLES.manageSites, description: 'Create and edit factories.', enforced: true },
+  { key: 'admin.documentTypes', area: 'admin', roles: ACTION_ROLES.manageDocuments, description: 'Define document types, fields, attachment rules and approval cycles.', enforced: true },
+  { key: 'admin.delegations', area: 'admin', roles: ACTION_ROLES.manageDelegations, description: 'Set up delegations for other people.', enforced: true },
+  { key: 'admin.audit', area: 'admin', roles: ACTION_ROLES.viewAudit, description: 'Read the audit log.', enforced: true },
 ] as const;
 
 export type CapabilityKey = (typeof CAPABILITIES)[number]['key'];
@@ -66,5 +68,15 @@ export { FINANCE_LEADERSHIP };
 
 /** Does the principal hold the capability through a position role? The single check every endpoint uses. */
 export function can(p: Principal, key: CapabilityKey): boolean {
+  const o = p.capabilityOverrides?.[key];
+  if (o === 'deny') return false;
+  if (o === 'allow') return true;
   return defaultRolesOf(key).some((r) => p.roles.includes(r));
 }
+
+/** The UI's action names mapped to the capability that decides them. */
+export const ACTION_CAPABILITY: Readonly<Record<string, CapabilityKey>> = {
+  pay: 'documents.pay', purchase: 'documents.purchase', cancel: 'documents.cancel', viewAudit: 'admin.audit',
+  dashboards: 'reports.dashboards', manageSites: 'admin.factories', manageUserRoles: 'admin.userRoles',
+  manageDocuments: 'admin.documentTypes', manageAccess: 'admin.access', manageDelegations: 'admin.delegations',
+};
