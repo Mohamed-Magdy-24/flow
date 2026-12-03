@@ -231,7 +231,9 @@
     "noDocs": "لا توجد مستندات",
     "readyToPay": "جاهز للصرف",
     "finalNote": "المستندات التي اجتازت كل المراحل تصل هنا ثم تنتقل إلى الصرف.",
-    "viewApproved": "عرض المعتمد"
+    "viewApproved": "عرض المعتمد",
+    "waiting": "ينتظر منذ {{age}}",
+    "overdue": "متأخر · {{age}}"
   },
   "notifications": {
     "title": "الإشعارات",
