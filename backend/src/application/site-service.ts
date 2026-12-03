@@ -42,9 +42,11 @@ export class SiteService {
   ): Promise<SiteRow> {
     this.requireCfo(p);
     return withTransaction(this.pool, async (tx) => {
+      const prev = await this.sites.findSite(tx, id);
+      if (!prev) throw notFound('Site not found');
       const site = await this.sites.update(tx, id, input);
       if (!site) throw notFound('Site not found');
-      await this.audit.append(tx, { actorId: p.id, entity: 'site', entityId: id, action: 'update', before: null, after: input });
+      await this.audit.append(tx, { actorId: p.id, entity: 'site', entityId: id, action: 'update', before: { nameEn: prev.nameEn, nameAr: prev.nameAr, address: prev.address, active: prev.active }, after: input });
       return site;
     });
   }
@@ -86,8 +88,9 @@ export class SiteService {
     if (!roles.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
     if (roles.length === 0) throw invalid('A user needs at least one role', { roleCodes: 'required' });
     await withTransaction(this.pool, async (tx) => {
+      const before = await this.sites.roleCodesOf(tx, userId);
       await this.sites.replaceUserRoles(tx, userId, roles);
-      await this.audit.append(tx, { actorId: p.id, entity: 'user_roles', entityId: userId, action: 'replace', before: null, after: roles });
+      await this.audit.append(tx, { actorId: p.id, entity: 'user_roles', entityId: userId, action: 'replace', before: { roleCodes: before }, after: { roleCodes: roles } });
     });
   }
 
@@ -98,8 +101,9 @@ export class SiteService {
       if (unique.length > 0 && (await this.sites.countExisting(tx, unique)) !== unique.length) {
         throw invalid('Unknown or inactive site', { siteIds: 'unknown' });
       }
+      const before = await this.sites.siteIdsOf(tx, userId);
       await this.sites.replaceUserSites(tx, userId, unique, p.id);
-      await this.audit.append(tx, { actorId: p.id, entity: 'user_sites', entityId: userId, action: 'replace', before: null, after: unique });
+      await this.audit.append(tx, { actorId: p.id, entity: 'user_sites', entityId: userId, action: 'replace', before: { siteIds: before }, after: { siteIds: unique } });
     });
   }
 

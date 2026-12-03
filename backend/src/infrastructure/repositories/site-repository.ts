@@ -56,6 +56,24 @@ export class SiteRepository {
     return r.rows[0] ? map(r.rows[0]) : null;
   }
 
+  async findSite(db: Db, id: string): Promise<SiteRow | null> {
+    const r = await db.query('SELECT * FROM sites WHERE id = $1 FOR UPDATE', [id]);
+    return r.rows[0] ? map(r.rows[0]) : null;
+  }
+
+  async roleCodesOf(db: Db, userId: string): Promise<string[]> {
+    const r = await db.query(
+      'SELECT r.code FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 ORDER BY r.code',
+      [userId],
+    );
+    return r.rows.map((x) => x.code as string);
+  }
+
+  async siteIdsOf(db: Db, userId: string): Promise<string[]> {
+    const r = await db.query('SELECT site_id FROM user_sites WHERE user_id = $1 ORDER BY site_id', [userId]);
+    return r.rows.map((x) => x.site_id as string);
+  }
+
   async replaceUserSites(db: Db, userId: string, siteIds: string[], assignedBy: string): Promise<void> {
     await db.query('DELETE FROM user_sites WHERE user_id = $1', [userId]);
     for (const [i, siteId] of siteIds.entries()) {

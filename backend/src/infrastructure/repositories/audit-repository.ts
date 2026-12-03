@@ -64,7 +64,12 @@ export class AuditRepository {
          AND ($2::text IS NULL OR d.number ILIKE '%' || $2 || '%' OR a.entity_id::text = $2)
        ORDER BY a.seq DESC
        LIMIT $3 OFFSET $4`,
-      [filters.user ?? null, filters.document ?? null, page.limit, page.offset],
+      [
+        filters.user ? filters.user.replace(/[\\%_]/g, '\\$&') : null,
+        filters.document ? filters.document.replace(/[\\%_]/g, '\\$&') : null,
+        page.limit,
+        page.offset,
+      ],
     );
     const items = res.rows.map((r) => ({
       seq: Number(r.seq),
