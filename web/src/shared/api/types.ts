@@ -196,3 +196,16 @@ export interface SavedFilter {
   params: { q?: string; status?: string; type?: string; sort?: 'updated' | 'waiting' };
   createdAt: string;
 }
+
+export interface AuditEntry {
+  seq: number;
+  actorName: string | null;
+  actorEmail: string | null;
+  entity: string;
+  entityId: string | null;
+  action: string;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  at: string;
+  documentNumber: string | null;
+}

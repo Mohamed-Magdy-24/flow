@@ -11,6 +11,7 @@ import type { DmService } from '../../application/dm-service.js';
 import type { DashboardService } from '../../application/dashboard-service.js';
 import type { SavedFilterService } from '../../application/saved-filter-service.js';
 import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
+import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';
 import type { UserRepository } from '../../infrastructure/repositories/user-repository.js';
 import type { TokenService } from '../../infrastructure/security/tokens.js';
 import type pg from 'pg';
@@ -30,6 +31,7 @@ export interface Services {
   savedFilters: SavedFilterService;
   users: UserRepository;
   notifications: NotificationRepository;
+  audit: AuditRepository;
 }
 
 declare module 'fastify' {
