@@ -31,7 +31,7 @@ export function CapabilitiesDialog({ user, onClose }: { user: { id: string; full
     onError: (e) => toast('error', apiError(e)),
   });
   const byArea = caps.reduce<Record<string, typeof caps>>((acc, c) => ({ ...acc, [c.area]: [...(acc[c.area] ?? []), c] }), {});
-  const heldByRole = (roles: string[]) => roles.some((r) => user.roleCodes.includes(r));
+  const heldByRole = (c: (typeof caps)[number]) => c.everyone === true || c.roles.some((r) => user.roleCodes.includes(r));
 
   return (
     <Dialog
@@ -59,7 +59,7 @@ export function CapabilitiesDialog({ user, onClose }: { user: { id: string; full
                   value={values[c.key] ?? 'default'}
                   onChange={(e) => setValues({ ...values, [c.key]: e.target.value as Effect })}
                 >
-                  <option value="default">{t('capabilities.default', { state: heldByRole(c.roles) ? t('capabilities.has') : t('capabilities.hasNot') })}</option>
+                  <option value="default">{t('capabilities.default', { state: heldByRole(c) ? t('capabilities.has') : t('capabilities.hasNot') })}</option>
                   <option value="allow">{t('capabilities.allow')}</option>
                   <option value="deny">{t('capabilities.deny')}</option>
                 </Select>

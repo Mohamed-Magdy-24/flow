@@ -19,6 +19,8 @@ export interface Capability {
   description: string;
   /** True when a server check reads this capability today, so a per-user override takes effect. */
   enforced: boolean;
+  /** Held by every signed-in account unless an override denies it (access to the document still applies). */
+  everyone?: boolean;
 }
 
 const FINANCE_LEADERSHIP = [ROLE.CFO, ROLE.GM] as const;
@@ -30,19 +32,19 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'documents.pay', area: 'documents', roles: ACTION_ROLES.pay, description: 'Record payment on an approved document.', enforced: true },
   { key: 'documents.purchase', area: 'documents', roles: ACTION_ROLES.purchase, description: 'Close a purchase requisition that is at purchasing.', enforced: true },
   { key: 'documents.cancel', area: 'documents', roles: ACTION_ROLES.cancel, description: 'Cancel a document that is in review.', enforced: true },
-  { key: 'documents.exportPdf', area: 'documents', roles: [], description: 'Export a document the account can see as PDF.', enforced: false },
+  { key: 'documents.exportPdf', area: 'documents', roles: [], description: 'Export a document the account can see as PDF.', enforced: true, everyone: true },
   // Files
-  { key: 'files.upload', area: 'files', roles: [], description: 'Attach files to a document the account can edit.', enforced: false },
-  { key: 'files.download', area: 'files', roles: [], description: 'Download attachments from documents the account can see.', enforced: false },
+  { key: 'files.upload', area: 'files', roles: [], description: 'Attach files to a document the account can edit.', enforced: true, everyone: true },
+  { key: 'files.download', area: 'files', roles: [], description: 'Download attachments from documents the account can see.', enforced: true, everyone: true },
   // Visibility
-  { key: 'visibility.otherFactories', area: 'visibility', roles: [ROLE.CFO, ROLE.GM], description: 'See documents and dashboards across factories the account is not assigned to.', enforced: false },
+  { key: 'visibility.otherFactories', area: 'visibility', roles: [ROLE.CFO, ROLE.GM], description: 'See documents and dashboards across factories the account is not assigned to.', enforced: true },
   { key: 'visibility.pipeline', area: 'visibility', roles: [], description: 'See the pipeline of documents waiting for the account\u2019s approval roles.', enforced: false },
   // Reports
   { key: 'reports.dashboards', area: 'reports', roles: ACTION_ROLES.dashboards, description: 'Open the dashboards.', enforced: true },
-  { key: 'reports.export', area: 'reports', roles: ACTION_ROLES.dashboards, description: 'Download document lists and reports (CSV export).', enforced: false },
+  { key: 'reports.export', area: 'reports', roles: ACTION_ROLES.dashboards, description: 'Download document lists and reports (CSV export).', enforced: true, everyone: true },
   // Communication
-  { key: 'communication.chat', area: 'communication', roles: [], description: 'Chat on documents the account can see.', enforced: false },
-  { key: 'communication.dm', area: 'communication', roles: [], description: 'Direct-message managers and admins.', enforced: false },
+  { key: 'communication.chat', area: 'communication', roles: [], description: 'Chat on documents the account can see.', enforced: true, everyone: true },
+  { key: 'communication.dm', area: 'communication', roles: [], description: 'Direct-message managers and admins.', enforced: true, everyone: true },
   { key: 'communication.moderate', area: 'communication', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.CFO, ROLE.GM], description: 'Hide chat messages.', enforced: true },
   // Admin
   { key: 'admin.access', area: 'admin', roles: ACTION_ROLES.manageAccess, description: 'Grant document types, factories and department to accounts.', enforced: true },
@@ -71,7 +73,7 @@ export function can(p: Principal, key: CapabilityKey): boolean {
   const o = p.capabilityOverrides?.[key];
   if (o === 'deny') return false;
   if (o === 'allow') return true;
-  return defaultRolesOf(key).some((r) => p.roles.includes(r));
+  return capabilityMap.get(key)?.everyone === true || defaultRolesOf(key).some((r) => p.roles.includes(r));
 }
 
 /** The UI's action names mapped to the capability that decides them. */

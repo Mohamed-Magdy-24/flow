@@ -70,6 +70,7 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
         p.set('scope', scope);
         p.set('page', String(page));
         p.set('page_size', '100');
+        p.set('export', '1');
         const res = await queries.documents(p, activeSite);
         for (const d of res.items) {
           rows.push([d.number ?? '', t(`docTypes.${d.typeCode}`, { defaultValue: d.typeCode }), d.summary, d.amount ?? '', d.currency ?? '', t(`status.${d.status}`, { defaultValue: d.status }), d.currentStep !== null && d.stepTotal !== null ? `${d.currentStep}/${d.stepTotal}` : '', d.stepRole ? t(`roles.${d.stepRole}`, { defaultValue: d.stepRole }) : '', d.siteCode, d.creatorName, d.updatedAt]);
