@@ -76,6 +76,17 @@ export function AreaChart({ points, height = H, tone = 'dark', formatValue = (v)
           <stop offset="0" className="area-chart__fill-top" />
           <stop offset="1" className="area-chart__fill-bottom" />
         </linearGradient>
+        <pattern id="area-chart-stipple" width="4.2" height="4.2" patternUnits="userSpaceOnUse">
+          <circle cx="1.1" cy="1.1" r="0.68" className="area-chart__grain-dot" />
+        </pattern>
+        <linearGradient id="area-chart-grainfade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.9" />
+          <stop offset="0.75" stopColor="#ffffff" stopOpacity="0.25" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+        <mask id="area-chart-grainmask">
+          <rect x="0" y="0" width={W} height={H} fill="url(#area-chart-grainfade)" />
+        </mask>
       </defs>
       {ticks.map((tv, i) => {
         const y = PAD_TOP + (1 - (tv - floor) / (ceil - floor)) * (H - PAD_TOP - PAD_BOTTOM);
@@ -88,7 +99,10 @@ export function AreaChart({ points, height = H, tone = 'dark', formatValue = (v)
           </g>
         );
       })}
-      <path className="area-chart__fill" d={area} />
+      <g className="area-chart__rise">
+        <path className="area-chart__fill" d={area} />
+        <path className="area-chart__grain" d={area} fill="url(#area-chart-stipple)" mask="url(#area-chart-grainmask)" />
+      </g>
       <path className="area-chart__dashed" d={dashed} fill="none" />
       <path className="area-chart__line" d={line} fill="none" pathLength={1} />
       {points.map((p, i) =>
