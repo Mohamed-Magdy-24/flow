@@ -189,3 +189,10 @@ export interface DmContact {
   roles: string[];
   site_ids: string[];
 }
+
+export interface SavedFilter {
+  id: string;
+  name: string;
+  params: { q?: string; status?: string; type?: string; sort?: 'updated' | 'waiting' };
+  createdAt: string;
+}

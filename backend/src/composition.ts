@@ -7,6 +7,7 @@ import { DmService } from './application/dm-service.js';
 import { DashboardService } from './application/dashboard-service.js';
 import { DocumentService } from './application/document-service.js';
 import { DelegationService } from './application/delegation-service.js';
+import { SavedFilterService } from './application/saved-filter-service.js';
 import { SiteService } from './application/site-service.js';
 import type { Services } from './interfaces/http/context.js';
 import { AuditRepository } from './infrastructure/repositories/audit-repository.js';
@@ -40,6 +41,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository()),
     documents: new DocumentService(pool, documentsRepo, users, audit, notifications, delegationRepo),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
+    savedFilters: new SavedFilterService(pool, audit),
     sites: new SiteService(pool, new SiteRepository(), audit),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, new LocalAttachmentStore(config.attachmentsDir), config.attachmentMaxBytes),
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),

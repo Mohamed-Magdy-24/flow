@@ -167,7 +167,14 @@
     "noTypes": "Your roles cannot create documents.",
     "sortLabel": "Sort",
     "sortUpdated": "Recently updated",
-    "sortWaiting": "Waiting longest"
+    "sortWaiting": "Waiting longest",
+    "savedFilters": "Saved filters",
+    "savedFiltersPlaceholder": "Apply a saved filter",
+    "saveFilter": "Save filter",
+    "saveFilterTitle": "Save current filters",
+    "filterName": "Filter name",
+    "filterSaved": "Filter saved",
+    "filterDeleted": "Filter deleted"
   },
   "detail": {
     "tabs": {
