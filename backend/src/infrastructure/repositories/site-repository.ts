@@ -70,4 +70,13 @@ export class SiteRepository {
     const r = await db.query('SELECT count(*)::int AS n FROM sites WHERE id = ANY($1::uuid[]) AND active', [siteIds]);
     return r.rows[0].n;
   }
+
+  async listUsersWithSites(db: Db): Promise<{ id: string; fullName: string; email: string; siteIds: string[] }[]> {
+    const r = await db.query(
+      `SELECT u.id, u.full_name, u.email,
+              COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids
+       FROM users u WHERE u.status = 'active' ORDER BY u.full_name`,
+    );
+    return r.rows.map((x) => ({ id: x.id, fullName: x.full_name, email: x.email, siteIds: x.site_ids }));
+  }
 }
