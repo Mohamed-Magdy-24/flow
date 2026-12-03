@@ -76,7 +76,7 @@ const mapDoc = (r: pg.QueryResultRow): DocumentRow => ({
 });
 
 const LIST_SELECT = `SELECT d.id, d.number, t.code AS type_code, d.summary, d.amount, d.currency, d.status, d.current_step,
-    d.version, d.updated_at, s.code AS site_code, u.full_name AS creator_name, u.public_id AS creator_public_id,
+    d.version, d.updated_at, s.code AS site_code, u.full_name AS creator_name, u.public_id AS creator_public_id, u.id AS creator_user_id, (u.avatar IS NOT NULL) AS creator_has_avatar,
     ws.role_code AS step_role,
     ws.sla_hours AS step_sla_hours,
     (SELECT si.assigned_at FROM step_instances si
@@ -109,6 +109,8 @@ export interface ListItem {
   siteCode: string;
   creatorName: string;
   creatorPublicId: string;
+  creatorUserId: string;
+  creatorHasAvatar: boolean;
 }
 
 const mapItem = (r: pg.QueryResultRow): ListItem => ({
@@ -130,6 +132,8 @@ const mapItem = (r: pg.QueryResultRow): ListItem => ({
   siteCode: r.site_code,
   creatorName: r.creator_name,
   creatorPublicId: r.creator_public_id,
+  creatorUserId: r.creator_user_id,
+  creatorHasAvatar: r.creator_has_avatar,
 });
 
 export class DocumentRepository {
@@ -439,9 +443,9 @@ export class DocumentRepository {
     return { steps: steps.rows, handover: handover.rows };
   }
 
-  async detail(db: Db, id: string): Promise<(DocumentRow & { typeCode: string; siteCode: string; creatorName: string; creatorPublicId: string; stepRole: string | null; createdAt: Date }) | null> {
+  async detail(db: Db, id: string): Promise<(DocumentRow & { typeCode: string; siteCode: string; creatorName: string; creatorPublicId: string; creatorHasAvatar: boolean; stepRole: string | null; createdAt: Date }) | null> {
     const r = await db.query(
-      `SELECT ${DOC_COLUMNS}, d.created_at, t.code AS type_code, s.code AS site_code, u.full_name AS creator_name, u.public_id AS creator_public_id, ws.role_code AS step_role
+      `SELECT ${DOC_COLUMNS}, d.created_at, t.code AS type_code, s.code AS site_code, u.full_name AS creator_name, u.public_id AS creator_public_id, (u.avatar IS NOT NULL) AS creator_has_avatar, ws.role_code AS step_role
        FROM documents d
        JOIN document_types t ON t.id = d.doc_type_id
        JOIN sites s ON s.id = d.site_id
@@ -451,7 +455,7 @@ export class DocumentRepository {
       [id],
     );
     const row = r.rows[0];
-    return row ? { ...mapDoc(row), typeCode: row.type_code, siteCode: row.site_code, creatorName: row.creator_name, creatorPublicId: row.public_id, stepRole: row.step_role, createdAt: row.created_at } : null;
+    return row ? { ...mapDoc(row), typeCode: row.type_code, siteCode: row.site_code, creatorName: row.creator_name, creatorPublicId: row.public_id, creatorHasAvatar: row.creator_has_avatar, stepRole: row.step_role, createdAt: row.created_at } : null;
   }
 }
 
