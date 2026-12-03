@@ -20,7 +20,8 @@
     "search": "Search by number or summary",
     "dashboards": "Dashboards",
     "new": "New",
-    "inbox": "Inbox"
+    "inbox": "Inbox",
+    "users": "Users"
   },
   "topbar": {
     "factory": "Factory",
@@ -273,7 +274,19 @@
     "usersTitle": "Factory access",
     "usersSubtitle": "Choose which factories each person can work in.",
     "saved": "Saved",
-    "noAccess": "Only the CFO can manage factories."
+    "noAccess": "Only the CFO can manage factories.",
+    "email": "Email",
+    "roles": "Roles",
+    "sites": "Factories",
+    "department": "Department",
+    "newUser": "New user",
+    "createUser": "Create user",
+    "editRoles": "Edit roles",
+    "editRolesFor": "Roles for {{name}}",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "usersPageTitle": "Users",
+    "usersPageSubtitle": "Create people, assign roles and factories."
   },
   "errors": {
     "unauthorized": "Your session ended. Sign in again.",

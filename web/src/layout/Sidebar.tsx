@@ -45,7 +45,12 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   const support: NavEntry[] = [
     { to: '/inbox', label: t('nav.inbox'), icon: <Mail size={ICON} />, badge: dms.data?.unreadTotal },
     { to: '/notifications', label: t('nav.notifications'), icon: <Bell size={ICON} />, badge: notes.data?.unread },
-    ...(hasRole('cfo') ? [{ to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> }] : []),
+    ...(hasRole('cfo')
+      ? [
+          { to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> },
+          { to: '/settings/users', label: t('nav.users'), icon: <Factory size={ICON} /> },
+        ]
+      : []),
   ];
 
   const submit = (e: FormEvent) => {

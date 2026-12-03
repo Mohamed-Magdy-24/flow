@@ -1,0 +1,56 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { startHarness, type Harness } from './harness.js';
+
+let h: Harness;
+const tokens: Record<string, string> = {};
+
+beforeAll(async () => {
+  h = await startHarness();
+  for (const key of ['cfo', 'employee']) tokens[key] = await h.login(key);
+}, 180_000);
+
+afterAll(async () => {
+  await h?.stop();
+});
+
+describe('user admin', () => {
+  it('creates a user with roles, department and sites; the new user can log in', async () => {
+    const depts = await h.call('GET', '/departments', { token: tokens.cfo! });
+    expect(depts.status).toBe(200);
+    const dept = (depts.body as { items: { id: string }[] }).items[0]!;
+
+    const r = await h.call('POST', '/users', {
+      token: tokens.cfo!,
+      body: { email: 'newaccountant@test.flow.demo', fullName: 'Nadia New', password: 'Passw0rd!x', roleCodes: ['standard_user', 'accountant'], departmentId: dept.id, siteIds: [h.sites.F1] },
+    });
+    expect(r.status).toBe(201);
+    const { id } = r.body as { id: string };
+
+    const login = await h.call('POST', '/auth/login', { body: { email: 'newaccountant@test.flow.demo', password: 'Passw0rd!x' } });
+    expect(login.status).toBe(200);
+
+    const users = await h.call('GET', '/users', { token: tokens.cfo! });
+    const created = (users.body as { items: { id: string; roleCodes: string[]; siteIds: string[]; departmentId: string }[] }).items.find((u) => u.id === id)!;
+    expect(created.roleCodes.sort()).toEqual(['accountant', 'standard_user']);
+    expect(created.siteIds).toEqual([h.sites.F1]);
+    expect(created.departmentId).toBe(dept.id);
+
+    const replace = await h.call('PUT', `/users/${id}/roles`, { token: tokens.cfo!, body: { roleCodes: ['standard_user', 'treasury_manager'] } });
+    expect(replace.status).toBe(204);
+    const after = await h.call('GET', '/users', { token: tokens.cfo! });
+    const updated = (after.body as { items: { id: string; roleCodes: string[] }[] }).items.find((u) => u.id === id)!;
+    expect(updated.roleCodes.sort()).toEqual(['standard_user', 'treasury_manager']);
+  });
+
+  it('rejects non-CFO callers, duplicate emails and unknown roles', async () => {
+    expect(
+      (await h.call('POST', '/users', { token: tokens.employee!, body: { email: 'x@test.flow.demo', fullName: 'X Y', password: 'Passw0rd!x', roleCodes: ['standard_user'] } })).status,
+    ).toBe(403);
+    expect(
+      (await h.call('POST', '/users', { token: tokens.cfo!, body: { email: 'employee@flow.test', fullName: 'Dup E', password: 'Passw0rd!x', roleCodes: ['standard_user'] } })).status,
+    ).toBe(409);
+    expect(
+      (await h.call('POST', '/users', { token: tokens.cfo!, body: { email: 'y@test.flow.demo', fullName: 'Y Z', password: 'Passw0rd!x', roleCodes: ['wizard'] } })).status,
+    ).toBe(422);
+  });
+});
