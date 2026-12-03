@@ -7,6 +7,7 @@ import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { Department, Site, UserWithSites } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
+import { CapabilitiesDialog } from './CapabilitiesDialog';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 
 function RoleChecks({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) {
@@ -32,7 +33,7 @@ function RoleChecks({ value, onChange }: { value: string[]; onChange: (next: str
 
 export function UsersPage() {
   const { t, i18n } = useTranslation();
-  const { can } = useAuth();
+  const { can, profile } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
   const fieldErrors = useFieldErrors();
@@ -42,6 +43,7 @@ export function UsersPage() {
   const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments, enabled: can('manageUserRoles') });
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<UserWithSites | null>(null);
+  const [capsFor, setCapsFor] = useState<UserWithSites | null>(null);
   const [form, setForm] = useState({ fullName: '', email: '', password: '', departmentId: '' });
   const [roles, setRoles] = useState<string[]>(['standard_user']);
   const [siteIds, setSiteIds] = useState<string[]>([]);
@@ -97,9 +99,14 @@ export function UsersPage() {
       key: 'act',
       header: '',
       render: (u) => (
-        <Button size="sm" variant="secondary" onClick={() => { setEditing(u); setEditRoles(u.roleCodes); }}>
-          {t('settings.editRoles')}
-        </Button>
+        <span style={{ display: 'flex', gap: 'var(--space-2)' }}>
+          <Button size="sm" variant="secondary" onClick={() => { setEditing(u); setEditRoles(u.roleCodes); }}>
+            {t('settings.editRoles')}
+          </Button>
+          {!u.roleCodes.includes('cfo') && !u.roleCodes.includes('gm') && u.id !== profile?.id && (
+            <Button size="sm" variant="secondary" onClick={() => setCapsFor(u)}>{t('capabilities.button')}</Button>
+          )}
+        </span>
       ),
     },
   ];
@@ -160,6 +167,8 @@ export function UsersPage() {
           </div>
         </Dialog>
       )}
+
+      {capsFor && <CapabilitiesDialog user={capsFor} onClose={() => setCapsFor(null)} />}
 
       {editing && (
         <Dialog

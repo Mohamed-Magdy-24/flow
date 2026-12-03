@@ -6,6 +6,8 @@ export interface Principal {
   readonly siteIds: readonly string[];
   readonly departmentId: string | null;
   readonly managedDepartmentIds: readonly string[];
+  /** Per-user allow/deny on top of position roles (see capabilities.ts). */
+  readonly capabilityOverrides?: Readonly<Record<string, 'allow' | 'deny'>>;
 }
 
 export interface StepContext {
