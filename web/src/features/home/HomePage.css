@@ -215,6 +215,21 @@
   background: var(--color-tile-highlight);
   border-color: var(--color-border-strong);
 }
+[data-theme='dark'] .tile--hl {
+  color: var(--color-tile-highlight-text);
+}
+[data-theme='dark'] .tile--hl .tile__label,
+[data-theme='dark'] .tile--hl .tile__caption {
+  color: var(--color-tile-highlight-muted);
+}
+[data-theme='dark'] .tile--hl .tile__icon {
+  color: var(--color-tile-highlight-text);
+  border-color: rgba(23, 24, 27, 0.28);
+}
+[data-theme='dark'] .tile--hl .tile__chip {
+  background: rgba(23, 24, 27, 0.92);
+  color: #f4f4f5;
+}
 .tile__head {
   display: flex;
   align-items: center;
