@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Card, Dialog, EmptyState, SkeletonRows, Table, Tabs, Textarea, useToast, type Column } from '../../design-system/components';
@@ -11,6 +11,8 @@ import { useApiError } from '../../shared/hooks/useApiError';
 import { formatAmount, formatDateTime } from '../../shared/format';
 import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
+import { Avatar } from '../../design-system/components/Avatar/Avatar';
+import './DocumentDetailPage.css';
 import { AttachmentsPanel } from './AttachmentsPanel';
 import { ChatPanel } from './ChatPanel';
 
@@ -157,17 +159,45 @@ function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
       : []),
     ...Object.entries(doc.payload).map(([k, v]): [string, string] => [t(`forms.${doc.typeCode.toLowerCase()}.${k}`, { defaultValue: k }), typeof v === 'string' && doc.payload[k] !== undefined ? t(`forms.options.${v}`, { defaultValue: v }) : String(v)]),
   ];
+  const meta: [string, ReactNode][] = [
+    [t('common.status'), <StatusBadge key="s" status={doc.status} />],
+    ...(doc.stepRole ? [([t('detail.stage'), `${doc.currentStep ?? '-'} / ${doc.workflowSteps.length} · ${t(`roles.${doc.stepRole}`)}`] as [string, ReactNode])] : []),
+    [t('common.type'), t(`docTypes.${doc.typeCode}`, { defaultValue: doc.typeCode })],
+    [t('common.factory'), doc.siteCode],
+    [t('detail.createdAt'), formatDateTime(doc.createdAt, lang)],
+    [t('common.version'), String(doc.revision)],
+  ].map((row): [string, ReactNode] => [String(row[0]), row[1]]);
   return (
-    <Card>
-      <dl style={{ display: 'grid', gridTemplateColumns: 'minmax(8rem, 14rem) 1fr', gap: 'var(--space-3) var(--space-5)', margin: 0 }}>
-        {rows.map(([k, v]) => (
-          <div key={k} style={{ display: 'contents' }}>
-            <dt style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{k}</dt>
-            <dd style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{v}</dd>
+    <div className="detail-grid">
+      <Card>
+        <dl style={{ display: 'grid', gridTemplateColumns: 'minmax(8rem, 14rem) 1fr', gap: 'var(--space-3) var(--space-5)', margin: 0 }}>
+          {rows.map(([k, v]) => (
+            <div key={k} style={{ display: 'contents' }}>
+              <dt style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{k}</dt>
+              <dd style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+      <Card title={t('detail.overview')}>
+        <div className="detail-author">
+          <Avatar name={doc.creatorName} />
+          <div>
+            <div className="detail-author__name">{doc.creatorName}</div>
+            <div className="detail-author__meta">{t('detail.createdAt')} · {formatDateTime(doc.createdAt, lang)}</div>
           </div>
-        ))}
-      </dl>
-    </Card>
+        </div>
+        <hr className="detail-divider" />
+        <dl className="detail-meta">
+          {meta.map(([k, v], i) => (
+            <div key={i}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+    </div>
   );
 }
 
