@@ -1,0 +1,14 @@
+/* Phone: buttons, links-as-buttons, selects and text fields grow to the 44px touch target. Desktop is unchanged. */
+@media (max-width: 900px) {
+  button,
+  .btn,
+  select,
+  input:not([type='checkbox']):not([type='radio']) {
+    min-height: var(--touch-target);
+  }
+
+  /* Anchored and focused content lands below the sticky top bar instead of under it. */
+  html {
+    scroll-padding-top: calc(var(--topbar-height) + env(safe-area-inset-top, 0px) + var(--space-3));
+  }
+}

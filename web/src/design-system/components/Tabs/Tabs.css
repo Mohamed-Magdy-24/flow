@@ -24,3 +24,22 @@
   color: var(--color-text);
   border-block-end-color: var(--color-text);
 }
+
+/* Phone: a long tab row scrolls sideways instead of pushing the page wider. */
+@media (max-width: 900px) {
+  .tabs {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs__tab {
+    flex: none;
+    min-height: var(--touch-target);
+    white-space: nowrap;
+  }
+}
