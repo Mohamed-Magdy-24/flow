@@ -14,6 +14,7 @@ interface AuthValue {
   /** True while a page load tries to restore the session from the refresh cookie. */
   restoring: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  register: (fullName: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   hasRole: (role: string) => boolean;
   /** True when the user holds a role the API maps to this site action. */
@@ -79,6 +80,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   );
 
+  const register = useCallback(
+    async (fullName: string, email: string, password: string) => {
+      const session = await api<{ accessToken: string }>('/auth/register', { method: 'POST', body: { fullName, email, password }, anonymous: true, withCookies: true });
+      tokenStore.set(session.accessToken);
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+    },
+    [queryClient],
+  );
+
   const signOut = useCallback(async () => {
     await api('/auth/logout', { method: 'POST', anonymous: true, withCookies: true }).catch(() => undefined);
     tokenStore.clear();
@@ -91,6 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading: Boolean(token) && profileQuery.isLoading,
       restoring,
       signIn,
+      register,
       signOut,
       hasRole: (role) => profile?.roles.includes(role) ?? false,
       can: (action) => holdsAction(profile, action),
@@ -98,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setActiveSite,
       canSeeAllSites: holdsAction(profile, 'allSites') || (profile?.sites.length ?? 0) > 1,
     }),
-    [profile, token, profileQuery.isLoading, restoring, signIn, signOut, activeSite, setActiveSite],
+    [profile, token, profileQuery.isLoading, restoring, signIn, register, signOut, activeSite, setActiveSite],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

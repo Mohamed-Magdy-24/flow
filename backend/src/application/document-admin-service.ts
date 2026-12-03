@@ -1,0 +1,171 @@
+import type pg from 'pg';
+import { z } from 'zod';
+import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import { hasAnyRole, type Principal } from '../domain/authorization.js';
+import { ACTION_ROLES } from '../domain/permissions.js';
+import { ALL_ROLES } from '../domain/roles.js';
+import { fieldSchema, type FormSchema } from '../domain/form-schema.js';
+import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import { withTransaction } from '../infrastructure/db/pool.js';
+
+export const stepInput = z
+  .object({
+    roleCode: z.string().refine((r) => (ALL_ROLES as string[]).includes(r), 'unknown role'),
+    resolver: z.enum(['creator_department_manager', 'creator_factory_manager', 'fixed_role']),
+    actionKind: z.enum(['approve', 'receive_and_approve']),
+  })
+  .strict();
+
+export const typeInput = z
+  .object({
+    nameEn: z.string().trim().min(2).max(80),
+    nameAr: z.string().trim().min(2).max(80),
+    creatorRoles: z.array(z.string().refine((r) => (ALL_ROLES as string[]).includes(r), 'unknown role')).min(1),
+    amountRequired: z.boolean(),
+    minAttachments: z.number().int().min(0).max(20),
+    enabled: z.boolean(),
+    fields: z.array(fieldSchema.strict()).max(30),
+    terminalState: z.enum(['APPROVED', 'AT_PURCHASING']),
+    steps: z.array(stepInput).min(1).max(15),
+  })
+  .strict();
+
+export type TypeInput = z.infer<typeof typeInput>;
+export const createTypeInput = typeInput.extend({ code: z.string().regex(/^[A-Z]{2,6}$/) }).strict();
+
+export interface AdminStep {
+  stepNo: number;
+  roleCode: string;
+  resolver: string;
+  actionKind: string;
+}
+
+export interface AdminType {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  creatorRoles: string[];
+  enabled: boolean;
+  minAttachments: number;
+  formSchema: FormSchema;
+  workflowId: string;
+  terminalState: string;
+  steps: AdminStep[];
+  inFlight: number;
+}
+
+/** CFO/GM administration of document types and their approval cycles. */
+export class DocumentAdminService {
+  constructor(
+    private readonly pool: pg.Pool,
+    private readonly audit: AuditRepository,
+  ) {}
+
+  private require(p: Principal): void {
+    if (!hasAnyRole(p, ACTION_ROLES.manageDocuments)) throw forbidden('Only the CFO or GM can manage document types');
+  }
+
+  async list(p: Principal): Promise<AdminType[]> {
+    this.require(p);
+    return this.load(this.pool);
+  }
+
+  private async load(db: pg.Pool | pg.PoolClient, onlyId?: string): Promise<AdminType[]> {
+    const r = await db.query(
+      `SELECT t.*, w.terminal_state,
+              (SELECT count(*)::int FROM documents d WHERE d.doc_type_id = t.id AND d.status IN ('IN_REVIEW','RETURNED','RETURNED_TO_ADMIN','AT_PURCHASING')) AS in_flight,
+              COALESCE((SELECT json_agg(json_build_object('stepNo', ws.step_no, 'roleCode', ws.role_code, 'resolver', ws.resolver, 'actionKind', ws.action_kind) ORDER BY ws.step_no)
+                        FROM workflow_steps ws WHERE ws.workflow_id = t.workflow_id), '[]'::json) AS steps
+       FROM document_types t JOIN workflows w ON w.id = t.workflow_id
+       WHERE ($1::uuid IS NULL OR t.id = $1)
+       ORDER BY t.code`,
+      [onlyId ?? null],
+    );
+    return r.rows.map((x) => ({
+      id: x.id,
+      code: x.code,
+      nameEn: x.name_en,
+      nameAr: x.name_ar,
+      creatorRoles: x.creator_roles,
+      enabled: x.enabled,
+      minAttachments: x.min_attachments,
+      formSchema: x.form_schema,
+      workflowId: x.workflow_id,
+      terminalState: x.terminal_state,
+      steps: x.steps,
+      inFlight: x.in_flight,
+    }));
+  }
+
+  private checkContent(input: TypeInput): void {
+    const keys = new Set<string>();
+    for (const f of input.fields) {
+      if (keys.has(f.key)) throw invalid('Duplicate field key', { fields: 'duplicate' });
+      keys.add(f.key);
+      if (f.type === 'select' && (f.options ?? []).length === 0) throw invalid('A select field needs options', { fields: 'options' });
+    }
+    input.steps.forEach((s) => {
+      if (s.resolver === 'creator_department_manager' && s.roleCode !== 'dept_manager') throw invalid('Department-manager routing needs the dept_manager role', { steps: 'resolver' });
+      if (s.resolver === 'creator_factory_manager' && s.roleCode !== 'factory_manager') throw invalid('Factory-manager routing needs the factory_manager role', { steps: 'resolver' });
+    });
+  }
+
+  async create(p: Principal, input: z.infer<typeof createTypeInput>): Promise<{ id: string }> {
+    this.require(p);
+    this.checkContent(input);
+    return withTransaction(this.pool, async (tx) => {
+      const exists = await tx.query('SELECT 1 FROM document_types WHERE code = $1', [input.code]);
+      if (exists.rows.length) throw conflict('A document type with this code already exists');
+      const wfId = await this.insertWorkflow(tx, `${input.code}_1`, input.nameEn, input);
+      const r = await tx.query(
+        `INSERT INTO document_types (code, name_en, name_ar, numbering_prefix, workflow_id, creator_roles, form_schema, enabled, min_attachments)
+         VALUES ($1,$2,$3,$1,$4,$5,$6,$7,$8) RETURNING id`,
+        [input.code, input.nameEn, input.nameAr, wfId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments],
+      );
+      await this.audit.append(tx, { actorId: p.id, entity: 'document_type', entityId: r.rows[0].id, action: 'create', before: null, after: { code: input.code, steps: input.steps.length } });
+      return { id: r.rows[0].id };
+    });
+  }
+
+  /** Changing the cycle makes a new workflow version; documents already in review keep the cycle they started with. */
+  async update(p: Principal, id: string, input: TypeInput): Promise<{ newWorkflowVersion: boolean }> {
+    this.require(p);
+    this.checkContent(input);
+    return withTransaction(this.pool, async (tx) => {
+      const [current] = await this.load(tx, id);
+      if (!current) throw notFound('Document type not found');
+      const same =
+        current.terminalState === input.terminalState &&
+        current.steps.length === input.steps.length &&
+        current.steps.every((s, i) => s.roleCode === input.steps[i]!.roleCode && s.resolver === input.steps[i]!.resolver && s.actionKind === input.steps[i]!.actionKind);
+      let workflowId = current.workflowId;
+      if (!same) {
+        const n = Number((await tx.query('SELECT count(*) AS n FROM workflows WHERE code LIKE $1', [`${current.code}\\_%`])).rows[0].n);
+        workflowId = await this.insertWorkflow(tx, `${current.code}_${n + 1}_${Date.now().toString(36)}`, input.nameEn, input);
+      }
+      await tx.query(
+        `UPDATE document_types SET name_en=$2, name_ar=$3, workflow_id=$4, creator_roles=$5, form_schema=$6, enabled=$7, min_attachments=$8 WHERE id=$1`,
+        [id, input.nameEn, input.nameAr, workflowId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments],
+      );
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'document_type',
+        entityId: id,
+        action: 'update',
+        before: { steps: current.steps.map((s) => s.roleCode), enabled: current.enabled, creatorRoles: current.creatorRoles, minAttachments: current.minAttachments },
+        after: { steps: input.steps.map((s) => s.roleCode), enabled: input.enabled, creatorRoles: input.creatorRoles, minAttachments: input.minAttachments },
+      });
+      return { newWorkflowVersion: !same };
+    });
+  }
+
+  private async insertWorkflow(tx: pg.PoolClient, code: string, name: string, input: TypeInput): Promise<string> {
+    const w = await tx.query('INSERT INTO workflows (code, name, terminal_state) VALUES ($1,$2,$3) RETURNING id', [code, name, input.terminalState]);
+    const wfId = w.rows[0].id as string;
+    for (const [i, s] of input.steps.entries()) {
+      await tx.query('INSERT INTO workflow_steps (workflow_id, step_no, role_code, resolver, action_kind) VALUES ($1,$2,$3,$4,$5)', [wfId, i + 1, s.roleCode, s.resolver, s.actionKind]);
+    }
+    return wfId;
+  }
+}
