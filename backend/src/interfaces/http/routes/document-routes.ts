@@ -21,6 +21,7 @@ const versionBody = z.object({ version: z.number().int().positive() }).strict();
 const returnBody = z.object({ version: z.number().int().positive(), comment: z.string().max(5000) }).strict();
 const relayBody = z.object({ version: z.number().int().positive(), note: z.string().max(2000).optional() }).strict();
 const payBody = z.object({ version: z.number().int().positive(), reference: z.string().min(2).max(120), note: z.string().max(2000).optional() }).strict();
+const cancelBody = z.object({ version: z.number().int().positive(), reason: z.string().max(5000) }).strict();
 const listQuery = z.object({
   status: z.string().max(30).optional(),
   type: z.string().max(10).optional(),
@@ -76,6 +77,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
   action('relay', (p, id, b) => s.documents.relay(p, id, b.version, b.note), relayBody);
   action('purchase', (p, id, b) => s.documents.purchase(p, id, b.version, b.note), relayBody);
   action('pay', (p, id, b) => s.documents.pay(p, id, b.version, b.reference, b.note), payBody);
+  action('cancel', (p, id, b) => s.documents.cancel(p, id, b.version, b.reason), cancelBody);
 
   app.get('/documents/:id/pdf', guard, async (req, reply) => {
     const { id } = parse(z.object({ id: z.string().uuid() }), req.params);

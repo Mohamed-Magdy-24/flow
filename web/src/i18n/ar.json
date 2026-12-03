@@ -192,7 +192,8 @@
       "relay": "تم التحويل إلى المنشئ",
       "withdraw": "تم السحب",
       "purchase": "تم الشراء",
-      "pay": "صُرف"
+      "pay": "صُرف",
+      "cancel": "أُلغي"
     },
     "columns": {
       "stage": "المرحلة",
@@ -241,7 +242,11 @@
     "payBody": "سجّل مرجع الصرف من الخزينة. لا يمكن التراجع عن هذا الإجراء.",
     "payReference": "مرجع الصرف",
     "payNote": "ملاحظة",
-    "exportPdf": "تصدير PDF"
+    "exportPdf": "تصدير PDF",
+    "cancel": "إلغاء المستند",
+    "cancelTitle": "إلغاء هذا المستند؟",
+    "cancelBody": "سيتوقف عن الحركة في المسار ويُغلق كملغي. سيتم إخطار المنشئ بالسبب.",
+    "cancelReason": "السبب الذي سيظهر للمنشئ"
   },
   "approvals": {
     "title": "الموافقات",
@@ -273,7 +278,8 @@
       "dm_message": "{{sender}}: {{excerpt}}",
       "purchased": "تم شراء {{type}} الخاص بك",
       "paid": "تم صرف {{type}} الخاص بك",
-      "delegation_started": "فُوِّضت إليك صلاحية الاعتماد حتى {{endsAt}}"
+      "delegation_started": "فُوِّضت إليك صلاحية الاعتماد حتى {{endsAt}}",
+      "cancelled": "تم إلغاء {{type}} الخاص بك"
     }
   },
   "settings": {

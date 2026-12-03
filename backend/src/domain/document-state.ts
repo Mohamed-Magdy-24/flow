@@ -21,7 +21,7 @@ export interface Transition {
   readonly status: DocumentStatus;
   readonly currentStep: number | null;
   readonly revision: number;
-  readonly handoverKind: 'submit' | 'approve' | 'return' | 'relay' | 'withdraw' | 'purchase';
+  readonly handoverKind: 'submit' | 'approve' | 'return' | 'relay' | 'withdraw' | 'purchase' | 'cancel';
   readonly fromStep: number | null;
 }
 
@@ -106,4 +106,10 @@ export function withdraw(state: DocumentState, userId: string): Transition {
   if (state.creatorId !== userId) throw forbidden('Only the creator can withdraw');
   if (!EDITABLE.includes(state.status)) throw conflict('Document cannot be withdrawn in its current state');
   return { status: 'CANCELLED', currentStep: null, revision: state.revision, handoverKind: 'withdraw', fromStep: null };
+}
+
+/** CFO/GM cancels a document that is still in review, with a mandatory reason (spec: admin cancel). */
+export function cancel(state: DocumentState): Transition {
+  if (state.status !== 'IN_REVIEW') throw conflict('Only a document in review can be cancelled');
+  return { status: 'CANCELLED', currentStep: null, revision: state.revision, handoverKind: 'cancel', fromStep: state.currentStep };
 }
