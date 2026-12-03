@@ -2,7 +2,8 @@ import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { ROLE } from '../domain/roles.js';
-import { hasRole, type Principal } from '../domain/authorization.js';
+import { hasAnyRole, hasRole, type Principal } from '../domain/authorization.js';
+import { ACTION_ROLES } from '../domain/permissions.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import { ALL_ROLES, ALL_SITE_ROLES } from '../domain/roles.js';
@@ -108,6 +109,6 @@ export class SiteService {
   }
 
   private requireCfo(p: Principal): void {
-    if (!hasRole(p, ROLE.CFO)) throw forbidden('Only the CFO can manage factories');
+    if (!hasAnyRole(p, ACTION_ROLES.manageSites)) throw forbidden('Only the CFO can manage factories');
   }
 }

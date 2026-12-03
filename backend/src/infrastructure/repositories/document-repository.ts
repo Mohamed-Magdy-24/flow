@@ -1,3 +1,4 @@
+import type pg from 'pg';
 import type { Db } from '../db/pool.js';
 import { viewScopes, type Principal } from '../../domain/authorization.js';
 import { ALL_SITE_ROLES, ROLE, type RoleCode } from '../../domain/roles.js';
@@ -54,7 +55,7 @@ export interface ListFilters {
 const DOC_COLUMNS = `d.id, d.doc_type_id, d.workflow_id, d.number, d.site_id, d.department_id, d.creator_id, d.status,
   d.current_step, d.amount, d.currency, d.summary, d.payload, d.version, d.revision, d.returned_comment`;
 
-const mapDoc = (r: Record<string, any>): DocumentRow => ({
+const mapDoc = (r: pg.QueryResultRow): DocumentRow => ({
   id: r.id,
   docTypeId: r.doc_type_id,
   workflowId: r.workflow_id,
@@ -108,7 +109,7 @@ export interface ListItem {
   creatorName: string;
 }
 
-const mapItem = (r: Record<string, any>): ListItem => ({
+const mapItem = (r: pg.QueryResultRow): ListItem => ({
   id: r.id,
   onBehalf: r.on_behalf ?? false,
   number: r.number,
@@ -336,9 +337,18 @@ export class DocumentRepository {
     } else {
       where.push(this.visibility(p, params));
     }
-    if (f.status) (params.push(f.status), where.push(`d.status = $${params.length}`));
-    if (f.typeCode) (params.push(f.typeCode), where.push(`t.code = $${params.length}`));
-    if (f.activeSiteId) (params.push(f.activeSiteId), where.push(`d.site_id = $${params.length}`));
+    if (f.status) {
+      params.push(f.status);
+      where.push(`d.status = $${params.length}`);
+    }
+    if (f.typeCode) {
+      params.push(f.typeCode);
+      where.push(`t.code = $${params.length}`);
+    }
+    if (f.activeSiteId) {
+      params.push(f.activeSiteId);
+      where.push(`d.site_id = $${params.length}`);
+    }
     if (f.q) {
       params.push(`%${f.q.replace(/[\\%_]/g, '\\$&')}%`);
       where.push(`(d.number ILIKE $${params.length} OR d.summary ILIKE $${params.length})`);
@@ -432,7 +442,7 @@ export class DocumentRepository {
   }
 }
 
-function mapType(r: Record<string, any>): DocumentTypeRow {
+function mapType(r: pg.QueryResultRow): DocumentTypeRow {
   return {
     id: r.id,
     code: r.code,

@@ -6,7 +6,13 @@ export type Db = pg.Pool | pg.PoolClient;
 pg.types.setTypeParser(1700, (v) => v);
 
 export function createPool(connectionString: string): pg.Pool {
-  return new pg.Pool({ connectionString, max: 20, idleTimeoutMillis: 30_000 });
+  const pool = new pg.Pool({ connectionString, max: 20, idleTimeoutMillis: 30_000 });
+  // An idle client can fail (database restart, network drop). Without a listener Node would
+  // treat that as fatal; log the code only, the raw error can carry connection details.
+  pool.on('error', (err: NodeJS.ErrnoException & { code?: string }) => {
+    console.error(JSON.stringify({ level: 'warn', msg: 'idle database connection failed', code: err.code ?? 'unknown' }));
+  });
+  return pool;
 }
 
 /** Unit of work: one transaction around a use case. */

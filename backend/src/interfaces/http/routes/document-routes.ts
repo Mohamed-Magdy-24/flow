@@ -65,7 +65,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(204).send();
   });
 
-  const action = (name: string, run: (principal: ReturnType<typeof requirePrincipal>, id: string, body: any) => Promise<void>, schema: z.ZodTypeAny) =>
+  const action = <S extends z.ZodTypeAny>(name: string, run: (principal: ReturnType<typeof requirePrincipal>, id: string, body: z.output<S>) => Promise<void>, schema: S) =>
     app.post(`/documents/:id/${name}`, guard, async (req, reply) => {
       await run(requirePrincipal(req), parse(idParam, req.params).id, parse(schema, req.body));
       return reply.status(204).send();

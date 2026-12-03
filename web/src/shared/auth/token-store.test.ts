@@ -7,11 +7,12 @@ describe('tokenStore', () => {
     sessionStorage.clear();
   });
 
-  it('keeps only the access token in sessionStorage', () => {
+  it('keeps the access token in memory only, never in browser storage', () => {
     tokenStore.set('access-1');
     expect(tokenStore.getAccess()).toBe('access-1');
-    expect(sessionStorage.getItem('flow.access')).toBe('access-1');
+    expect(sessionStorage.getItem('flow.access')).toBeNull();
     expect(sessionStorage.getItem('flow.refresh')).toBeNull();
+    expect(localStorage.getItem('flow.access')).toBeNull();
   });
 
   it('clears the access token on clear', () => {

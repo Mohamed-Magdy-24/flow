@@ -231,7 +231,7 @@
 }
 [data-theme='dark'] .tile--hl .tile__chip {
   background: rgba(23, 24, 27, 0.92);
-  color: #f4f4f5;
+  color: var(--color-hero-text);
 }
 .tile__head {
   display: flex;

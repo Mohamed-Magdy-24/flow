@@ -31,6 +31,8 @@ export interface Harness {
   app: FastifyInstance;
   ids: Record<string, string>;
   sites: { F1: string; F2: string };
+  // Test helper: each test checks its own response shape, so the body stays loosely typed.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   call: (method: string, url: string, opts?: { token?: string; body?: unknown; site?: string; raw?: boolean; headers?: Record<string, string> }) => Promise<{ status: number; body: any; headers?: Record<string, unknown> }>;
   login: (key: string) => Promise<string>;
   stop: () => Promise<void>;
