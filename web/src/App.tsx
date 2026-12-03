@@ -16,6 +16,7 @@ import { UsersPage } from './features/settings/UsersPage';
 import { AuditPage } from './features/settings/AuditPage';
 import { NotificationPrefsPage } from './features/settings/NotificationPrefsPage';
 import { AppShell } from './layout/AppShell';
+import { RealtimeSync } from './shared/realtime/RealtimeSync';
 import { useAuth } from './shared/auth/AuthContext';
 import { tokenStore } from './shared/auth/token-store';
 
@@ -26,7 +27,12 @@ function Protected() {
   if (loading || !profile) return <SkeletonRows label={t('common.loading')} />;
   if (profile.sites.length === 0 && !profile.roles.some((r) => r === 'cfo' || r === 'gm'))
     return <EmptyState title={t('auth.accessPending')} action={<button className="btn btn--secondary" onClick={() => void signOut()}>{t('topbar.signOut')}</button>} />;
-  return <AppShell />;
+  return (
+    <>
+      <RealtimeSync />
+      <AppShell />
+    </>
+  );
 }
 
 export function App() {

@@ -11,6 +11,7 @@ import { SavedFilterService } from './application/saved-filter-service.js';
 import { SiteService } from './application/site-service.js';
 import type { Services } from './interfaces/http/context.js';
 import { AuditRepository } from './infrastructure/repositories/audit-repository.js';
+import { RealtimeHub } from './infrastructure/realtime/hub.js';
 import { AttachmentRepository } from './infrastructure/repositories/attachment-repository.js';
 import { ChatRepository } from './infrastructure/repositories/chat-repository.js';
 import { LocalAttachmentStore } from './infrastructure/storage/local-attachment-store.js';
@@ -39,6 +40,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     users,
     notifications,
     audit,
+    hub: new RealtimeHub(),
     auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository()),
     documents: new DocumentService(pool, documentsRepo, users, audit, notifications, delegationRepo),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
