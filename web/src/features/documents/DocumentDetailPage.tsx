@@ -16,7 +16,7 @@ import './DocumentDetailPage.css';
 import { AttachmentsPanel } from './AttachmentsPanel';
 import { ChatPanel } from './ChatPanel';
 
-type Dialogs = null | 'approve' | 'return' | 'relay' | 'purchase' | 'pay' | 'withdraw';
+type Dialogs = null | 'approve' | 'return' | 'relay' | 'purchase' | 'pay' | 'withdraw' | 'cancel';
 const COMMENT_MIN = 10;
 const COMMENT_MAX = 2000;
 
@@ -68,6 +68,7 @@ export function DocumentDetailPage() {
             {doc.actions.edit && <Button variant="secondary" onClick={() => navigate(`/documents/${id}/edit`)}>{t('actions.edit')}</Button>}
             {doc.actions.submit && <Button loading={run.isPending} onClick={() => run.mutate({ action: 'submit' })}>{t('actions.submit')}</Button>}
             {doc.actions.withdraw && <Button variant="danger" onClick={() => setDialog('withdraw')}>{t('actions.withdraw')}</Button>}
+            {doc.actions.cancel && <Button variant="danger" onClick={() => setDialog('cancel')}>{t('actions.cancel')}</Button>}
             {doc.actions.return && <Button variant="secondary" onClick={() => setDialog('return')}>{t('actions.return')}</Button>}
             {doc.actions.approve && <Button onClick={() => setDialog('approve')}>{t('actions.approve')}</Button>}
             {doc.actions.relay && <Button onClick={() => setDialog('relay')}>{t('actions.relay')}</Button>}
@@ -83,9 +84,9 @@ export function DocumentDetailPage() {
         {doc.status === 'RETURNED_TO_ADMIN' && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.waitingRelay')}</span>}
         {doc.onBehalfOfName && <Badge tone="warning">{t('detail.actingOnBehalf', { name: doc.onBehalfOfName })}</Badge>}
       </div>
-      {doc.returnedComment && (doc.status === 'RETURNED' || doc.status === 'RETURNED_TO_ADMIN') && (
+      {doc.returnedComment && (doc.status === 'RETURNED' || doc.status === 'RETURNED_TO_ADMIN' || doc.status === 'CANCELLED') && (
         <Card role="note" style={{ borderColor: 'var(--color-warning)' }}>
-          <h3 className="card__title">{t('detail.returnedBanner')}</h3>
+          <h3 className="card__title">{doc.status === 'CANCELLED' ? t('actions.cancelReason') : t('detail.returnedBanner')}</h3>
           <p style={{ whiteSpace: 'pre-wrap' }}>{doc.returnedComment}</p>
         </Card>
       )}
@@ -132,6 +133,12 @@ export function DocumentDetailPage() {
           <p>{t('actions.payBody')}</p>
           <Textarea label={t('actions.payReference')} value={refText} onChange={(e) => setRefText(e.target.value)} maxLength={120} />
           <Textarea label={t('actions.payNote')} hint={t('common.optional')} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
+        </Dialog>
+      )}
+      {dialog === 'cancel' && (
+        <Dialog title={t('actions.cancelTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button variant="danger" disabled={!commentOk} loading={run.isPending} onClick={() => run.mutate({ action: 'cancel', body: { reason: text.trim() } })}>{t('actions.cancel')}</Button></>}>
+          <p>{t('actions.cancelBody')}</p>
+          <Textarea label={t('actions.cancelReason')} hint={t('actions.returnHint')} value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX} />
         </Dialog>
       )}
       {dialog === 'relay' && (

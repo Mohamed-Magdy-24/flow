@@ -192,7 +192,8 @@
       "relay": "Relayed to creator",
       "withdraw": "Withdrawn",
       "purchase": "Purchased",
-      "pay": "Paid"
+      "pay": "Paid",
+      "cancel": "Cancelled"
     },
     "columns": {
       "stage": "Stage",
@@ -241,7 +242,11 @@
     "payBody": "Record the treasury disbursement reference. This cannot be undone.",
     "payReference": "Payment reference",
     "payNote": "Note",
-    "exportPdf": "Export PDF"
+    "exportPdf": "Export PDF",
+    "cancel": "Cancel document",
+    "cancelTitle": "Cancel this document?",
+    "cancelBody": "It stops moving through the pipeline and closes as cancelled. The creator is notified with your reason.",
+    "cancelReason": "Reason shown to the creator"
   },
   "approvals": {
     "title": "Approvals",
@@ -273,7 +278,8 @@
       "dm_message": "{{sender}}: {{excerpt}}",
       "purchased": "Your {{type}} was purchased",
       "paid": "Your {{type}} was paid",
-      "delegation_started": "You were delegated approval authority until {{endsAt}}"
+      "delegation_started": "You were delegated approval authority until {{endsAt}}",
+      "cancelled": "Your {{type}} was cancelled"
     }
   },
   "settings": {
