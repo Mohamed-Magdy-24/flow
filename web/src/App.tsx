@@ -1,4 +1,4 @@
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { DashboardsPage } from './features/dashboards/DashboardsPage';
 import { EmptyState, SkeletonRows } from './design-system/components';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,10 @@ import { DelegationsPage } from './features/settings/DelegationsPage';
 import { UsersPage } from './features/settings/UsersPage';
 import { AuditPage } from './features/settings/AuditPage';
 import { NotificationPrefsPage } from './features/settings/NotificationPrefsPage';
+import { AccountPage } from './features/account/AccountPage';
+import { AccessPage } from './features/settings/AccessPage';
+import { DocTypesPage } from './features/settings/DocTypesPage';
+import { DocTypeEditorPage } from './features/settings/DocTypeEditorPage';
 import { AppShell } from './layout/AppShell';
 import { RealtimeSync } from './shared/realtime/RealtimeSync';
 import { useAuth } from './shared/auth/AuthContext';
@@ -22,12 +26,10 @@ import { tokenStore } from './shared/auth/token-store';
 
 function Protected() {
   const { t } = useTranslation();
-  const { profile, loading, restoring, can, signOut } = useAuth();
+  const { profile, loading, restoring } = useAuth();
   if (restoring) return <SkeletonRows label={t('common.loading')} />;
   if (!tokenStore.getAccess()) return <Navigate to="/login" replace />;
   if (loading || !profile) return <SkeletonRows label={t('common.loading')} />;
-  if (profile.sites.length === 0 && !can('allSites'))
-    return <EmptyState title={t('auth.accessPending')} action={<button className="btn btn--secondary" onClick={() => void signOut()}>{t('topbar.signOut')}</button>} />;
   return (
     <>
       <RealtimeSync />
@@ -36,12 +38,28 @@ function Protected() {
   );
 }
 
+/** An account with no factory has no permissions yet: it sees how to get access instead of an empty desk. */
+function Landing() {
+  const { t } = useTranslation();
+  const { profile, can } = useAuth();
+  const navigate = useNavigate();
+  if (profile && profile.sites.length === 0 && !can('allSites'))
+    return (
+      <EmptyState
+        title={t('account.pendingTitle')}
+        body={t('account.pendingText', { id: profile.publicId })}
+        action={<button className="btn btn--secondary" onClick={() => navigate('/settings/account')}>{t('account.openSettings')}</button>}
+      />
+    );
+  return <HomePage />;
+}
+
 export function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route element={<Protected />}>
-        <Route index element={<HomePage />} />
+        <Route index element={<Landing />} />
         <Route path="documents" element={<Outlet />}>
           <Route index element={<DocumentListPage scope="mine" />} />
           <Route path="all" element={<DocumentListPage scope="visible" />} />
@@ -58,6 +76,10 @@ export function App() {
         <Route path="settings/delegations" element={<DelegationsPage />} />
         <Route path="settings/audit" element={<AuditPage />} />
         <Route path="settings/notifications" element={<NotificationPrefsPage />} />
+        <Route path="settings/account" element={<AccountPage />} />
+        <Route path="settings/access" element={<AccessPage />} />
+        <Route path="settings/document-types" element={<DocTypesPage />} />
+        <Route path="settings/document-types/:id" element={<DocTypeEditorPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
