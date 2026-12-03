@@ -52,16 +52,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(
     async (email: string, password: string) => {
-      const pair = await api<{ accessToken: string; refreshToken: string }>('/auth/login', { method: 'POST', body: { email, password }, anonymous: true });
-      tokenStore.set(pair.accessToken, pair.refreshToken);
+      const session = await api<{ accessToken: string }>('/auth/login', { method: 'POST', body: { email, password }, anonymous: true, withCookies: true });
+      tokenStore.set(session.accessToken);
       await queryClient.invalidateQueries({ queryKey: ['me'] });
     },
     [queryClient],
   );
 
   const signOut = useCallback(async () => {
-    const refreshToken = tokenStore.getRefresh();
-    if (refreshToken) await api('/auth/logout', { method: 'POST', body: { refreshToken }, anonymous: true }).catch(() => undefined);
+    await api('/auth/logout', { method: 'POST', anonymous: true, withCookies: true }).catch(() => undefined);
     tokenStore.clear();
     queryClient.clear();
   }, [queryClient]);
