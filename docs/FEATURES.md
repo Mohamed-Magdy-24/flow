@@ -70,7 +70,7 @@ Numbered business features with honest status. Statuses:
 43. **Step SLAs** — sla_hours per workflow step (24h default, 48h for finance-heavy roles); kanban cards show waiting time and a red overdue badge past the SLA. **DONE**; waiting-longest sort on the documents list (URL sort param, longest-waiting-first via step assignment time) and longest-waiting-first ordering inside kanban columns are **DONE**.
 44. **Average approval time per stage** — avg decision-hours KPI tile and per-stage bar on dashboards from step_instances assigned/decided timestamps; included in the CSV export. **DONE**
 45. **Documents list CSV export** — exports the filtered list (up to 500 rows) with localized type/status/role columns. **DONE**
-46. **Saved filters** — named filter sets per user. **PLANNED**
+46. **Saved filters** — named filter sets per user: saved_filters table, GET/POST/DELETE /saved-filters, apply/save/delete from the documents list filter bar. **DONE**
 47. **Audit log screen** — CFO/GM view of the full action history, filterable by user and document. **PLANNED**
 48. **Notification preferences** — per-event mute switches. **PLANNED**
 49. **WebSocket live updates** — replace polling for inbox/notifications. **PLANNED**

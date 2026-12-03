@@ -167,7 +167,14 @@
     "noTypes": "صلاحياتك لا تسمح بإنشاء مستندات.",
     "sortLabel": "الترتيب",
     "sortUpdated": "الأحدث تحديثًا",
-    "sortWaiting": "الأطول انتظارًا"
+    "sortWaiting": "الأطول انتظارًا",
+    "savedFilters": "الفلاتر المحفوظة",
+    "savedFiltersPlaceholder": "تطبيق فلتر محفوظ",
+    "saveFilter": "حفظ الفلتر",
+    "saveFilterTitle": "حفظ الفلاتر الحالية",
+    "filterName": "اسم الفلتر",
+    "filterSaved": "تم حفظ الفلتر",
+    "filterDeleted": "تم حذف الفلتر"
   },
   "detail": {
     "tabs": {
