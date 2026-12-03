@@ -186,7 +186,8 @@
       "approve": "Approved",
       "return": "Returned",
       "relay": "Relayed to creator",
-      "withdraw": "Withdrawn"
+      "withdraw": "Withdrawn",
+      "purchase": "Purchased"
     },
     "columns": {
       "stage": "Stage",
@@ -217,7 +218,11 @@
     "withdrawTitle": "Withdraw this document?",
     "withdrawBody": "It will be cancelled and its number, if any, is not reused.",
     "done": "Done",
-    "duplicate": "Duplicate"
+    "duplicate": "Duplicate",
+    "purchase": "Mark purchased",
+    "purchaseTitle": "Mark as purchased",
+    "purchaseBody": "The requisition is bought and closed. You can add a note (supplier, reference).",
+    "purchaseNote": "Purchasing note"
   },
   "approvals": {
     "title": "Approvals",
@@ -245,7 +250,8 @@
       "approved": "Your {{type}} was approved",
       "at_purchasing": "Your {{type}} reached Purchasing",
       "return_to_relay": "A returned {{type}} needs your relay",
-      "dm_message": "{{sender}}: {{excerpt}}"
+      "dm_message": "{{sender}}: {{excerpt}}",
+      "purchased": "Your {{type}} was purchased"
     }
   },
   "settings": {
