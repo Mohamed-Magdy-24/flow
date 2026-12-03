@@ -10,6 +10,7 @@ import type { TokenPair } from '../../../application/auth-service.js';
 import { ACTION_ROLES } from '../../../domain/permissions.js';
 import { ALL_ROLES } from '../../../domain/roles.js';
 import { FULL_9 } from '../../../domain/workflow.js';
+import { CAPABILITIES } from '../../../domain/capabilities.js';
 
 const loginBody = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(256) });
 const registerBody = z
@@ -63,7 +64,7 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
     return {
       ...profile,
       actions: ACTION_ROLES,
-      catalog: { roles: ALL_ROLES, stageRoles: FULL_9.steps.map((s) => s.roleCode) },
+      catalog: { roles: ALL_ROLES, stageRoles: FULL_9.steps.map((s) => s.roleCode), capabilities: CAPABILITIES },
     };
   });
 
