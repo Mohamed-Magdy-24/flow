@@ -14,6 +14,7 @@ import { FactoriesPage } from './features/settings/FactoriesPage';
 import { DelegationsPage } from './features/settings/DelegationsPage';
 import { UsersPage } from './features/settings/UsersPage';
 import { AuditPage } from './features/settings/AuditPage';
+import { NotificationPrefsPage } from './features/settings/NotificationPrefsPage';
 import { AppShell } from './layout/AppShell';
 import { useAuth } from './shared/auth/AuthContext';
 import { tokenStore } from './shared/auth/token-store';
@@ -49,6 +50,7 @@ export function App() {
         <Route path="settings/users" element={<UsersPage />} />
         <Route path="settings/delegations" element={<DelegationsPage />} />
         <Route path="settings/audit" element={<AuditPage />} />
+        <Route path="settings/notifications" element={<NotificationPrefsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

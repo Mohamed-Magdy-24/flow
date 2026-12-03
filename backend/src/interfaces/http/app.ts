@@ -26,7 +26,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   app.decorateRequest('principal', null);
 
   await app.register(helmet);
-  await app.register(cors, { origin: s.config.corsOrigins, allowedHeaders: ['authorization', 'content-type', 'x-active-site'] });
+  await app.register(cors, { origin: s.config.corsOrigins, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['authorization', 'content-type', 'x-active-site'] });
   await app.register(rateLimit, { max: s.config.rateLimitPerMinute, timeWindow: '1 minute' });
   await app.register(multipart);
   registerErrorHandler(app);
