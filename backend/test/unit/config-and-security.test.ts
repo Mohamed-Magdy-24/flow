@@ -17,6 +17,9 @@ const env = {
   LOGIN_RATE_LIMIT_PER_MINUTE: '60',
   PAGE_SIZE_DEFAULT: '25',
   PAGE_SIZE_MAX: '100',
+  ATTACHMENTS_DIR: '/tmp/flow-test-attachments',
+  ATTACHMENT_MAX_BYTES: '10485760',
+  CHAT_EDIT_MINUTES: '5',
 };
 
 describe('configuration', () => {

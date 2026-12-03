@@ -4,6 +4,8 @@ import type { AppConfig } from '../../config/env.js';
 import type { AuthService } from '../../application/auth-service.js';
 import type { DocumentService } from '../../application/document-service.js';
 import type { SiteService } from '../../application/site-service.js';
+import type { AttachmentService } from '../../application/attachment-service.js';
+import type { ChatService } from '../../application/chat-service.js';
 import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
 import type { UserRepository } from '../../infrastructure/repositories/user-repository.js';
 import type { TokenService } from '../../infrastructure/security/tokens.js';
@@ -16,6 +18,8 @@ export interface Services {
   auth: AuthService;
   documents: DocumentService;
   sites: SiteService;
+  attachments: AttachmentService;
+  chat: ChatService;
   users: UserRepository;
   notifications: NotificationRepository;
 }
