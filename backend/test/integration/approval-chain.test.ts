@@ -4,11 +4,11 @@ import { startHarness, type Harness } from './harness.js';
 let h: Harness;
 const tokens: Record<string, string> = {};
 
-const CHAIN = ['deptmanager', 'factorymanager', 'accountsadmin', 'accountant', 'supervisor', 'finance', 'treasury', 'cfo', 'gm'];
+const CHAIN = ['deptmanager', 'factorymanager', 'accountsadmin', 'accountant', 'supervisor', 'accountsmanager', 'treasury', 'cfo', 'gm'];
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['employee', 'employee2', ...CHAIN, 'factorymanager2']) tokens[key] = await h.login(key);
+  for (const key of ['employee', 'employee2', ...CHAIN, 'factorymanager2', 'finance']) tokens[key] = await h.login(key);
 }, 180_000);
 
 afterAll(async () => {

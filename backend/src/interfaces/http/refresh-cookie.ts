@@ -1,0 +1,40 @@
+import type { IncomingHttpHeaders } from 'node:http';
+
+// The refresh token lives only in an HttpOnly cookie scoped to the auth routes.
+// Refresh and logout also require a custom header: a cross-site form cannot set it,
+// and a cross-origin fetch needs a CORS preflight that only allowed origins pass.
+export const REFRESH_COOKIE = 'flow_rt';
+export const CSRF_HEADER = 'x-requested-with';
+export const CSRF_VALUE = 'flow';
+export const REFRESH_COOKIE_PATH = '/api/v1/auth';
+
+export function refreshCookieSet(token: string, ttlSeconds: number, secure: boolean): string {
+  return [
+    `${REFRESH_COOKIE}=${token}`,
+    `Path=${REFRESH_COOKIE_PATH}`,
+    'HttpOnly',
+    'SameSite=Strict',
+    `Max-Age=${ttlSeconds}`,
+    ...(secure ? ['Secure'] : []),
+  ].join('; ');
+}
+
+export function refreshCookieClear(secure: boolean): string {
+  return [`${REFRESH_COOKIE}=`, `Path=${REFRESH_COOKIE_PATH}`, 'HttpOnly', 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; ');
+}
+
+export function readCookie(header: string | undefined, name: string): string | undefined {
+  if (!header) return undefined;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx < 0) continue;
+    if (part.slice(0, idx).trim() !== name) continue;
+    const value = part.slice(idx + 1).trim();
+    return value.length > 0 ? value : undefined;
+  }
+  return undefined;
+}
+
+export function hasCsrfHeader(headers: IncomingHttpHeaders): boolean {
+  return headers[CSRF_HEADER] === CSRF_VALUE;
+}

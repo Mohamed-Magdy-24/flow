@@ -20,8 +20,11 @@ function validatorFor(field: FormField): z.ZodTypeAny {
       return z.number().finite();
     case 'date':
       return z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-    case 'select':
-      return z.enum((field.options ?? ['']) as [string, ...string[]]);
+    case 'select': {
+      const options = field.options ?? [];
+      if (options.length === 0) return z.string().max(field.maxLength ?? 200);
+      return z.enum(options as [string, ...string[]]);
+    }
     default:
       return z.string().max(field.maxLength ?? 2000);
   }

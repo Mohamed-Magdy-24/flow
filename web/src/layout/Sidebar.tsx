@@ -37,7 +37,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     ...(approver ? [{ to: '/approvals', label: t('nav.approvals'), icon: <CheckSquare size={ICON} />, badge: inbox.data?.total }] : []),
     { to: '/documents', label: t('nav.myDocuments'), icon: <FileText size={ICON} />, badge: mine.data?.total },
     ...(approver ? [{ to: '/documents/all', label: t('nav.allDocuments'), icon: <Files size={ICON} /> }] : []),
-    ...((profile?.roles ?? []).some((r) => ['finance_manager', 'cfo', 'gm', 'factory_manager', 'dept_manager'].includes(r))
+    ...((profile?.roles ?? []).some((r) => profile?.actions?.dashboards.includes(r) ?? false)
       ? [{ to: '/dashboards', label: t('nav.dashboards'), icon: <PieIcon size={ICON} /> }]
       : []),
   ];

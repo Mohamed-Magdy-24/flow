@@ -37,7 +37,7 @@ export const FULL_9: WorkflowDefinition = {
     step(3, ROLE.ACCOUNTS_ADMIN, 'fixed_role', 'receive_and_approve'),
     step(4, ROLE.ACCOUNTANT, 'fixed_role'),
     step(5, ROLE.ACCOUNTS_SUPERVISOR, 'fixed_role'),
-    step(6, ROLE.FINANCE_MANAGER, 'fixed_role'),
+    step(6, ROLE.ACCOUNTS_MANAGER, 'fixed_role'),
     step(7, ROLE.TREASURY_MANAGER, 'fixed_role'),
     step(8, ROLE.CFO, 'fixed_role'),
     step(9, ROLE.GM, 'fixed_role'),

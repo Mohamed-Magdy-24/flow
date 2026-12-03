@@ -3,10 +3,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 export type Theme = 'dark' | 'light';
 const STORAGE_KEY = 'flow.theme';
 
+// Dark is the default; a saved choice wins.
 const initialTheme = (): Theme => {
   const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved === 'dark' || saved === 'light') return saved;
-  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  return saved === 'dark' || saved === 'light' ? saved : 'dark';
 };
 
 const ThemeContext = createContext<{ theme: Theme; toggle: () => void } | null>(null);
