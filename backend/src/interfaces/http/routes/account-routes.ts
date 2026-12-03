@@ -20,6 +20,7 @@ const accessBody = z
     typeCodes: z.array(z.string().min(1).max(10)).max(50),
     siteIds: z.array(z.string().uuid()).max(50),
     roleCodes: z.array(z.string().min(1).max(60)).max(20).optional(),
+    departmentId: z.string().uuid().nullable().optional(),
   })
   .strict();
 
