@@ -26,6 +26,15 @@ export interface UserProfile {
 }
 
 export class UserRepository {
+  async passwordHashFor(db: Db, userId: string): Promise<string | null> {
+    const r = await db.query<{ password_hash: string }>('SELECT password_hash FROM users WHERE id = $1', [userId]);
+    return r.rows[0]?.password_hash ?? null;
+  }
+
+  async setPasswordHash(db: Db, userId: string, hash: string): Promise<void> {
+    await db.query('UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1', [userId, hash]);
+  }
+
   async findAuthByEmail(db: Db, email: string): Promise<AuthRecord | null> {
     const r = await db.query(
       'SELECT id, password_hash, status, failed_logins, locked_until FROM users WHERE lower(email) = lower($1)',
