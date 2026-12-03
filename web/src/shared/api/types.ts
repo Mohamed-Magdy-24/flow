@@ -125,5 +125,6 @@ export interface DashboardSummary {
   byDepartment: { departmentId: string | null; nameEn: string; nameAr: string; count: number; amount: string }[];
   pendingByStage: { stepNo: number; roleCode: string; count: number }[];
   byTypeMonth: { month: string; typeCode: string; count: number }[];
+  byMonth: { month: string; submitted: number; approved: number }[];
   returnedRate: { submitted: number; returned: number };
 }
