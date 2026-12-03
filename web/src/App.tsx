@@ -1,4 +1,5 @@
-import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Link, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { DashboardsPage } from './features/dashboards/DashboardsPage';
 import { EmptyState, SkeletonRows } from './design-system/components';
 import { useTranslation } from 'react-i18next';
@@ -54,6 +55,27 @@ function Landing() {
   return <HomePage />;
 }
 
+type AuthState = ReturnType<typeof useAuth>;
+
+/** Pages hidden from a role in the sidebar are also closed by address. */
+function Guard({ allowed, children }: { allowed: (auth: AuthState) => boolean; children: ReactNode }) {
+  const { t } = useTranslation();
+  const auth = useAuth();
+  if (!auth.profile) return null;
+  if (!allowed(auth))
+    return (
+      <EmptyState
+        title={t('common.noAccessPage')}
+        action={<Link className="btn btn--secondary" to="/">{t('common.backHome')}</Link>}
+      />
+    );
+  return <>{children}</>;
+}
+
+/** Same rule as the sidebar: a role other than standard user, and at least one factory. */
+const canApprove = (auth: AuthState) =>
+  !!auth.profile && auth.profile.roles.some((r) => r !== 'standard_user') && (auth.profile.sites.length > 0 || auth.can('allSites'));
+
 export function App() {
   return (
     <Routes>
@@ -67,19 +89,19 @@ export function App() {
           <Route path=":id" element={<DocumentDetailPage />} />
           <Route path=":id/edit" element={<DocumentFormPage />} />
         </Route>
-        <Route path="approvals" element={<ApprovalsPage />} />
+        <Route path="approvals" element={<Guard allowed={canApprove}><ApprovalsPage /></Guard>} />
         <Route path="inbox" element={<InboxPage />} />
-        <Route path="dashboards" element={<DashboardsPage />} />
+        <Route path="dashboards" element={<Guard allowed={(a) => a.can('dashboards')}><DashboardsPage /></Guard>} />
         <Route path="notifications" element={<NotificationsPage />} />
-        <Route path="settings/factories" element={<FactoriesPage />} />
-        <Route path="settings/users" element={<UsersPage />} />
-        <Route path="settings/delegations" element={<DelegationsPage />} />
-        <Route path="settings/audit" element={<AuditPage />} />
+        <Route path="settings/factories" element={<Guard allowed={(a) => a.can('manageSites')}><FactoriesPage /></Guard>} />
+        <Route path="settings/users" element={<Guard allowed={(a) => a.can('manageUserRoles')}><UsersPage /></Guard>} />
+        <Route path="settings/delegations" element={<Guard allowed={(a) => a.can('manageDelegations')}><DelegationsPage /></Guard>} />
+        <Route path="settings/audit" element={<Guard allowed={(a) => a.can('viewAudit')}><AuditPage /></Guard>} />
         <Route path="settings/notifications" element={<NotificationPrefsPage />} />
         <Route path="settings/account" element={<AccountPage />} />
-        <Route path="settings/access" element={<AccessPage />} />
-        <Route path="settings/document-types" element={<DocTypesPage />} />
-        <Route path="settings/document-types/:id" element={<DocTypeEditorPage />} />
+        <Route path="settings/access" element={<Guard allowed={(a) => a.can('manageAccess')}><AccessPage /></Guard>} />
+        <Route path="settings/document-types" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypesPage /></Guard>} />
+        <Route path="settings/document-types/:id" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypeEditorPage /></Guard>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

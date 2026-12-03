@@ -35,7 +35,12 @@ function DocCard({ doc, stageTotal }: { doc: DocumentListItem; stageTotal: numbe
           <div className="kanban-card__title">{doc.summary}</div>
           <div className="kanban-card__sub">
             {t(`docTypes.${doc.typeCode}`)}
-            {doc.number ? ` · ${doc.number}` : ''}
+            {doc.number ? (
+              <>
+                {' · '}
+                <Link to={`/documents/${doc.id}`} className="doc-number-link">{doc.number}</Link>
+              </>
+            ) : ''}
           </div>
         </div>
       </div>
