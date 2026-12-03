@@ -12,6 +12,13 @@ import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 
 const DEFAULT_CURRENCY = 'EGP';
 
+/** The draft was saved but the submit step was refused. */
+class DraftSavedError extends Error {
+  constructor(readonly docId: string, readonly reason: unknown) {
+    super('draft saved, submit refused');
+  }
+}
+
 type Values = Record<string, string>;
 
 function toPayload(fields: FormField[], values: Values): Record<string, unknown> {
@@ -83,7 +90,14 @@ export function DocumentFormPage() {
         docId = created.id;
         version = created.version;
       }
-      if (submitAfter) await api(`/documents/${docId}/submit`, { method: 'POST', body: { version } });
+      if (submitAfter) {
+        // The draft is already saved; if the submit is refused (for example a missing attachment) the page opens that draft instead of creating another.
+        try {
+          await api(`/documents/${docId}/submit`, { method: 'POST', body: { version } });
+        } catch (reason) {
+          throw new DraftSavedError(docId!, reason);
+        }
+      }
       return docId!;
     },
     onSuccess: async (docId) => {
@@ -92,6 +106,13 @@ export function DocumentFormPage() {
       navigate(`/documents/${docId}`);
     },
     onError: (err) => {
+      if (err instanceof DraftSavedError) {
+        void queryClient.invalidateQueries();
+        const needs = type?.minAttachments ?? 0;
+        toast('error', needs > 0 ? t('docadmin.needsAttachments', { count: needs }) : apiError(err.reason));
+        navigate(`/documents/${err.docId}`);
+        return;
+      }
       setErrors(fieldErrors(err));
       toast('error', apiError(err));
     },
@@ -171,11 +192,9 @@ export function DocumentFormPage() {
                 <Button type="submit" variant="secondary" loading={save.isPending}>
                   {t('documents.saveDraft')}
                 </Button>
-                {(type.minAttachments ?? 0) === 0 && (
-                  <Button type="button" loading={save.isPending} onClick={() => { setErrors({}); save.mutate(true); }}>
-                    {t('documents.saveAndSubmit')}
-                  </Button>
-                )}
+                <Button type="button" loading={save.isPending} onClick={() => { setErrors({}); save.mutate(true); }}>
+                  {t('documents.saveAndSubmit')}
+                </Button>
               </div>
               {(type.minAttachments ?? 0) > 0 && <div className="field__hint">{t('docadmin.needsAttachments', { count: type.minAttachments })}</div>}
             </>
