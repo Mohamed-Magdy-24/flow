@@ -1,0 +1,43 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import type { Services } from '../context.js';
+import { requirePrincipal } from '../context.js';
+import { authenticate } from '../auth-hooks.js';
+import { parse } from '../validation.js';
+
+const idParam = z.object({ id: z.string().uuid() });
+const openBody = z.object({ userId: z.string().uuid(), documentId: z.string().uuid().optional() }).strict();
+const messageBody = z.object({ body: z.string().min(1).max(4000) }).strict();
+const listQuery = z.object({ limit: z.coerce.number().int().min(1).max(200).default(100) });
+
+export function dmRoutes(app: FastifyInstance, s: Services): void {
+  const guard = { preHandler: authenticate(s) };
+
+  app.get('/dm/conversations', guard, async (req) => {
+    return s.dms.list(requirePrincipal(req));
+  });
+
+  app.post('/dm/conversations', guard, async (req, reply) => {
+    const b = parse(openBody, req.body);
+    const result = await s.dms.open(requirePrincipal(req), b.userId, b.documentId);
+    return reply.status(result.reused ? 200 : 201).send(result);
+  });
+
+  app.get('/dm/conversations/:id/messages', guard, async (req) => {
+    const { id } = parse(idParam, req.params);
+    const q = parse(listQuery, req.query);
+    return { items: await s.dms.listMessages(requirePrincipal(req), id, q.limit) };
+  });
+
+  app.post('/dm/conversations/:id/messages', guard, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const b = parse(messageBody, req.body);
+    return reply.status(201).send(await s.dms.post(requirePrincipal(req), id, b.body));
+  });
+
+  app.post('/dm/conversations/:id/read', guard, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    await s.dms.markRead(requirePrincipal(req), id);
+    return reply.status(204).send();
+  });
+}
