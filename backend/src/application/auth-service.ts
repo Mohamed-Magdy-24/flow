@@ -1,8 +1,9 @@
 import type pg from 'pg';
 import type { AppConfig } from '../config/env.js';
-import { unauthorized } from '../shared/errors.js';
+import { invalid, unauthorized } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { verifyPassword } from '../infrastructure/security/password.js';
+import { hashPassword, verifyPassword } from '../infrastructure/security/password.js';
+import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import { TokenService, hashToken, newRefreshToken } from '../infrastructure/security/tokens.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
@@ -21,7 +22,49 @@ export class AuthService {
     private readonly tokens: TokenService,
     private readonly users: UserRepository,
     private readonly refreshTokens: RefreshTokenRepository,
+    private readonly audit: AuditRepository,
   ) {}
+
+  /** Changes the password, ends every other session (including the one that was open before), and signs this device in again. */
+  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<TokenPair> {
+    const newHash = await hashPassword(newPassword);
+    return withTransaction(this.pool, async (tx) => {
+      const current = await this.users.passwordHashFor(tx, userId);
+      if (!current) throw unauthorized('Invalid credentials');
+      if (!(await verifyPassword(current, currentPassword))) throw invalid('The current password is wrong', { currentPassword: 'wrong' });
+      await this.users.setPasswordHash(tx, userId, newHash);
+      await this.refreshTokens.revokeAllForUser(tx, userId, null);
+      await this.audit.append(tx, { actorId: userId, entity: 'user', entityId: userId, action: 'change_password', before: null, after: { sessionsEnded: 'all_others' } });
+      return this.issue(userId, randomUUID(), tx);
+    });
+  }
+
+  async listSessions(userId: string, currentRefreshToken: string | null) {
+    const currentFamily = await this.familyOf(currentRefreshToken);
+    const rows = await this.refreshTokens.activeSessions(this.pool, userId);
+    return rows.map((r) => ({ id: r.familyId, startedAt: r.startedAt, lastActiveAt: r.lastActiveAt, current: r.familyId === currentFamily }));
+  }
+
+  async endSession(userId: string, familyId: string): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const n = await this.refreshTokens.revokeUserFamily(tx, userId, familyId);
+      if (n > 0) await this.audit.append(tx, { actorId: userId, entity: 'session', entityId: familyId, action: 'end_session', before: null, after: null });
+    });
+  }
+
+  async endOtherSessions(userId: string, currentRefreshToken: string | null): Promise<void> {
+    const currentFamily = await this.familyOf(currentRefreshToken);
+    await withTransaction(this.pool, async (tx) => {
+      await this.refreshTokens.revokeAllForUser(tx, userId, currentFamily);
+      await this.audit.append(tx, { actorId: userId, entity: 'user', entityId: userId, action: 'end_other_sessions', before: null, after: null });
+    });
+  }
+
+  private async familyOf(token: string | null): Promise<string | null> {
+    if (!token) return null;
+    const stored = await this.refreshTokens.findForUpdate(this.pool, hashToken(token));
+    return stored?.familyId ?? null;
+  }
 
   async login(email: string, password: string, clientAddress: string): Promise<TokenPair> {
     // Failures count per (email, address) pair, and every failure gets the same answer.
