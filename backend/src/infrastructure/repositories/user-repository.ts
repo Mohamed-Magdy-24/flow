@@ -83,7 +83,9 @@ export class UserRepository {
     );
     const row = r.rows[0];
     if (!row || row.status !== 'active') return null;
+    const ov = await db.query('SELECT capability, effect FROM user_capabilities WHERE user_id = $1', [userId]);
     return {
+      capabilityOverrides: Object.fromEntries(ov.rows.map((x) => [x.capability, x.effect])),
       id: row.id,
       roles: row.roles,
       siteIds: row.site_ids,
