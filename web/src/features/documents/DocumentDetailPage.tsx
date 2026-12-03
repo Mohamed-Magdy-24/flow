@@ -59,6 +59,7 @@ export function DocumentDetailPage() {
         subtitle={`${t(`docTypes.${doc.typeCode}`, { defaultValue: doc.typeCode })} · ${t('detail.createdBy', { name: doc.creatorName })} · ${t('detail.revision', { revision: doc.revision })}`}
         actions={
           <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+            <Button variant="secondary" onClick={() => navigate(`/documents/new?from=${id}`)}>{t('actions.duplicate')}</Button>
             {doc.actions.edit && <Button variant="secondary" onClick={() => navigate(`/documents/${id}/edit`)}>{t('actions.edit')}</Button>}
             {doc.actions.submit && <Button loading={run.isPending} onClick={() => run.mutate({ action: 'submit' })}>{t('actions.submit')}</Button>}
             {doc.actions.withdraw && <Button variant="danger" onClick={() => setDialog('withdraw')}>{t('actions.withdraw')}</Button>}
