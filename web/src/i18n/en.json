@@ -144,7 +144,8 @@
     "stage": "Stage {{n}}",
     "noPending": "Nothing is waiting in the pipeline.",
     "cleanRate": "{{pct}}% of submitted documents were never returned.",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "chartApproved": "Approved"
   },
   "documents": {
     "mineTitle": "My Documents",

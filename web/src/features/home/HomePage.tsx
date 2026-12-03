@@ -105,6 +105,7 @@ export function HomePage() {
             <AreaChart
               tone="light"
               points={byMonth.map((m) => ({ label: monthLabel(m.month, locale), value: m.submitted, compare: m.approved }))}
+              compareLabel={t('home.chartApproved')}
             />
           ) : (
             <div className="hero__nochart">{canDash ? <Skeleton width="100%" /> : null}</div>
