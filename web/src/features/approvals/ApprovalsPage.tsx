@@ -148,6 +148,10 @@ export function ApprovalsPage() {
     const s = d.currentStep ?? 0;
     byStage.set(s, [...(byStage.get(s) ?? []), d]);
   }
+  // longest-waiting card first inside every column
+  for (const docs of byStage.values()) {
+    docs.sort((a, b) => (a.stepAssignedAt ?? a.updatedAt).localeCompare(b.stepAssignedAt ?? b.updatedAt));
+  }
 
   return (
     <>

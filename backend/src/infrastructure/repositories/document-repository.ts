@@ -48,6 +48,7 @@ export interface ListFilters {
   typeCode?: string | undefined;
   q?: string | undefined;
   activeSiteId?: string | undefined;
+  sort?: 'updated' | 'waiting' | undefined;
 }
 
 const DOC_COLUMNS = `d.id, d.doc_type_id, d.workflow_id, d.number, d.site_id, d.department_id, d.creator_id, d.status,
@@ -334,7 +335,7 @@ export class DocumentRepository {
     }
     params.push(limit, offset);
     const r = await db.query(
-      `${LIST_SELECT} WHERE ${where.join(' AND ')} ORDER BY d.updated_at DESC, d.id LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      `${LIST_SELECT} WHERE ${where.join(' AND ')} ${f.sort === 'waiting' ? 'ORDER BY step_assigned_at ASC NULLS LAST, d.updated_at ASC, d.id' : 'ORDER BY d.updated_at DESC, d.id'} LIMIT $${params.length - 1} OFFSET $${params.length}`,
       params,
     );
     return { items: r.rows.map(mapItem), total: r.rows[0]?.total ?? 0 };

@@ -82,6 +82,10 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
             </option>
           ))}
         </Select>
+        <Select label={t('documents.sortLabel')} value={params.get('sort') ?? ''} onChange={(e) => update('sort', e.target.value)}>
+          <option value="">{t('documents.sortUpdated')}</option>
+          <option value="waiting">{t('documents.sortWaiting')}</option>
+        </Select>
         <Select label={t('common.status')} value={params.get('status') ?? ''} onChange={(e) => update('status', e.target.value)}>
           <option value="">{t('common.all')} · {t('common.status')}</option>
           {STATUSES.map((s) => (

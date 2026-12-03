@@ -41,6 +41,7 @@ export function DashboardsPage() {
     value: d.byTypeMonth.filter((r) => r.month === m).reduce((a, r) => a + r.count, 0),
   }));
   const rate = d.returnedRate.submitted === 0 ? 0 : Math.round((d.returnedRate.returned / d.returnedRate.submitted) * 100);
+  const fmtHours = (hours: number) => (hours < 1 ? t('dashboard.lessThanHour') : t('dashboard.hoursValue', { hours }));
   const totalDocs = d.byDepartment.reduce((a, r) => a + r.count, 0);
   const pendingDocs = d.pendingByStage.reduce((a, r) => a + r.count, 0);
 
@@ -50,6 +51,7 @@ export function DashboardsPage() {
     for (const r of d.pendingByStage) rows.push(['pending_by_stage', `step ${r.stepNo} ${r.roleCode}`, String(r.count), '']);
     for (const r of d.byTypeMonth) rows.push(['by_type_month', `${r.typeCode} ${r.month}`, String(r.count), '']);
     rows.push(['returned_rate', `${d.returnedRate.returned}/${d.returnedRate.submitted}`, String(rate), '']);
+    for (const r of d.avgApprovalByStage) rows.push(['avg_approval_hours_by_stage', `step ${r.stepNo} ${r.roleCode}`, String(r.avgHours), String(r.count)]);
     const csv = rows.map((r) => r.map((c) => `"${c.replaceAll('"', '""')}"`).join(',')).join('\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     const a = document.createElement('a');
@@ -64,6 +66,7 @@ export function DashboardsPage() {
     { icon: <Hourglass size={15} />, label: t('dashboard.kpi.pending'), value: String(pendingDocs), note: t('dashboard.kpi.pendingNote') },
     { icon: <Send size={15} />, label: t('dashboard.kpi.submitted'), value: String(d.returnedRate.submitted), note: t('dashboard.kpi.submittedNote') },
     { icon: <Undo2 size={15} />, label: t('dashboard.kpi.returned'), value: `${rate}%`, note: t('dashboard.kpi.returnedNote') },
+    { icon: <Hourglass size={15} />, label: t('dashboard.kpi.avgDecision'), value: d.avgDecisionHours === null ? '—' : fmtHours(d.avgDecisionHours), note: t('dashboard.kpi.avgDecisionNote') },
   ];
 
   return (
@@ -112,6 +115,14 @@ export function DashboardsPage() {
         <Card>
           <h3 className="card__title">{t('dashboard.pendingByStage')}</h3>
           {stageRows.length ? <BarChart rows={stageRows} /> : <EmptyState title={t('dashboard.empty')} />}
+        </Card>
+        <Card>
+          <h3 className="card__title">{t('dashboard.avgByStage')}</h3>
+          {d.avgApprovalByStage.length ? (
+            <BarChart rows={d.avgApprovalByStage.map((r) => ({ label: `${t('dashboard.stage')} ${r.stepNo} · ${t(`roles.${r.roleCode}`)} · ${fmtHours(r.avgHours)}`, value: r.avgHours }))} />
+          ) : (
+            <EmptyState title={t('dashboard.empty')} />
+          )}
         </Card>
         <Card>
           <h3 className="card__title">{t('dashboard.byMonth')}</h3>
