@@ -1,0 +1,19 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-10) var(--space-4);
+  text-align: center;
+}
+.empty__title {
+  font-weight: var(--weight-medium);
+}
+.empty__body {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  max-width: 28rem;
+}
+.empty--error .empty__title {
+  color: var(--color-danger);
+}

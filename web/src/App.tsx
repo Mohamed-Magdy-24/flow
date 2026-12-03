@@ -1,0 +1,46 @@
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { EmptyState, SkeletonRows } from './design-system/components';
+import { useTranslation } from 'react-i18next';
+import { ApprovalsPage } from './features/approvals/ApprovalsPage';
+import { LoginPage } from './features/auth/LoginPage';
+import { DocumentDetailPage } from './features/documents/DocumentDetailPage';
+import { DocumentFormPage } from './features/documents/DocumentFormPage';
+import { DocumentListPage } from './features/documents/DocumentListPage';
+import { HomePage } from './features/home/HomePage';
+import { NotificationsPage } from './features/notifications/NotificationsPage';
+import { FactoriesPage } from './features/settings/FactoriesPage';
+import { AppShell } from './layout/AppShell';
+import { useAuth } from './shared/auth/AuthContext';
+import { tokenStore } from './shared/auth/token-store';
+
+function Protected() {
+  const { t } = useTranslation();
+  const { profile, loading, signOut } = useAuth();
+  if (!tokenStore.getAccess()) return <Navigate to="/login" replace />;
+  if (loading || !profile) return <SkeletonRows label={t('common.loading')} />;
+  if (profile.sites.length === 0 && !profile.roles.some((r) => r === 'cfo' || r === 'gm'))
+    return <EmptyState title={t('auth.accessPending')} action={<button className="btn btn--secondary" onClick={() => void signOut()}>{t('topbar.signOut')}</button>} />;
+  return <AppShell />;
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<Protected />}>
+        <Route index element={<HomePage />} />
+        <Route path="documents" element={<Outlet />}>
+          <Route index element={<DocumentListPage scope="mine" />} />
+          <Route path="all" element={<DocumentListPage scope="visible" />} />
+          <Route path="new" element={<DocumentFormPage />} />
+          <Route path=":id" element={<DocumentDetailPage />} />
+          <Route path=":id/edit" element={<DocumentFormPage />} />
+        </Route>
+        <Route path="approvals" element={<ApprovalsPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="settings/factories" element={<FactoriesPage />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
