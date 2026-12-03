@@ -231,3 +231,57 @@
     min-height: 18rem;
   }
 }
+
+/* New-conversation picker overlay. */
+.inbox__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  z-index: 40;
+}
+.inbox__picker {
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hero);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.inbox__pickerhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--space-1);
+}
+.inbox__pickertitle {
+  font-weight: var(--weight-semibold);
+}
+.inbox__pickerclose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.inbox__pickerclose:hover {
+  background: var(--color-surface-raised);
+}
+.inbox__contacts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
