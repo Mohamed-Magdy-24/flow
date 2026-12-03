@@ -8,6 +8,8 @@ import { forbidden, notFound, unauthorized } from '../../../shared/errors.js';
 import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet, REFRESH_COOKIE } from '../refresh-cookie.js';
 import type { TokenPair } from '../../../application/auth-service.js';
 import { ACTION_ROLES } from '../../../domain/permissions.js';
+import { ALL_ROLES } from '../../../domain/roles.js';
+import { FULL_9 } from '../../../domain/workflow.js';
 
 const loginBody = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(256) });
 const patchMeBody = z.object({ locale: z.enum(['en', 'ar']) });
@@ -47,7 +49,11 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
     const profile = await s.users.loadProfile(s.pool, requirePrincipal(req).id);
     if (!profile) throw notFound('User not found');
     // The web app reads the role-to-action map so button visibility follows the same rules as the server.
-    return { ...profile, actions: ACTION_ROLES };
+    return {
+      ...profile,
+      actions: ACTION_ROLES,
+      catalog: { roles: ALL_ROLES, stageRoles: FULL_9.steps.map((s) => s.roleCode) },
+    };
   });
 
   app.patch('/me', { preHandler: guard }, async (req, reply) => {

@@ -9,10 +9,10 @@ import type { Department, Site, UserWithSites } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 
-const ROLE_CODES = ['standard_user', 'dept_manager', 'factory_manager', 'accounts_admin', 'accountant', 'accounts_supervisor', 'finance_manager', 'treasury_manager', 'cfo', 'gm', 'purchasing_manager', 'purchasing_officer', 'storekeeper', 'system_admin'];
-
 function RoleChecks({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) {
   const { t } = useTranslation();
+  const { profile } = useAuth();
+  const ROLE_CODES = profile?.catalog?.roles ?? [];
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-2)' }}>
       {ROLE_CODES.map((code) => (
