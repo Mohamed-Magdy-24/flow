@@ -72,7 +72,8 @@
     "active": "Active",
     "inactive": "Inactive",
     "close": "Close",
-    "delete": "Delete"
+    "delete": "Delete",
+    "version": "Version"
   },
   "status": {
     "DRAFT": "Draft",
@@ -206,7 +207,11 @@
     "paidBy": "Paid by",
     "paidAt": "Paid at",
     "actingOnBehalf": "Acting on behalf of {{name}}",
-    "onBehalfOf": "on behalf of {{name}}"
+    "onBehalfOf": "on behalf of {{name}}",
+    "overview": "Overview",
+    "createdAt": "Created",
+    "stage": "Stage",
+    "waiting": "Waiting"
   },
   "actions": {
     "submit": "Submit",

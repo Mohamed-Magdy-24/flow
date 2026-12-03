@@ -69,6 +69,7 @@ export interface DocumentDetail {
   siteCode: string;
   siteId: string;
   creatorName: string;
+  createdAt: string;
   status: DocumentStatus;
   currentStep: number | null;
   stepRole: string | null;
