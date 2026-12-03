@@ -19,6 +19,8 @@ export interface DmConversationRow {
 export interface DmContactRow {
   id: string;
   full_name: string;
+  public_id: string;
+  has_avatar: boolean;
   email: string;
   roles: string[];
   site_ids: string[];
@@ -64,7 +66,7 @@ export class DmRepository {
   async listForUser(db: Db, userId: string): Promise<DmConversationRow[]> {
     const r = await db.query(
       `SELECT c.id, c.document_id, c.created_at,
-              peer.id AS peer_id, peer.full_name AS peer_name,
+              peer.id AS peer_id, peer.full_name AS peer_name, peer.public_id AS peer_public_id, (peer.avatar IS NOT NULL) AS peer_has_avatar,
               COALESCE((SELECT array_agg(r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = peer.id), '{}') AS peer_roles,
               doc.number AS document_number,
               lm.body AS last_body, lm.sender_id AS last_sender_id, lm.created_at AS last_at,
@@ -122,7 +124,7 @@ export class DmRepository {
       includeAll is false, only users sharing at least one site are listed. */
   async listContacts(db: Db, userId: string, includeAll: boolean): Promise<DmContactRow[]> {
     const r = await db.query(
-      `SELECT u.id, u.full_name, u.email,
+      `SELECT u.id, u.full_name, u.public_id, (u.avatar IS NOT NULL) AS has_avatar, u.email,
               COALESCE((SELECT array_agg(r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS roles,
               COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids
        FROM users u

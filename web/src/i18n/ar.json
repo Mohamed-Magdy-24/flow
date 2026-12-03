@@ -307,7 +307,8 @@
       "purchased": "تم شراء {{type}} الخاص بك",
       "paid": "تم صرف {{type}} الخاص بك",
       "delegation_started": "فُوِّضت إليك صلاحية الاعتماد حتى {{endsAt}}",
-      "cancelled": "تم إلغاء {{type}} الخاص بك"
+      "cancelled": "تم إلغاء {{type}} الخاص بك",
+      "access_granted": "تم تحديث صلاحيات حسابك. يمكنك إنشاء: {{types}}"
     }
   },
   "settings": {
@@ -450,7 +451,8 @@
       "cancelled": "تم الإلغاء",
       "chat_message": "رسائل محادثة المستندات",
       "dm_message": "الرسائل المباشرة",
-      "delegation_started": "تفويض جديد لي"
+      "delegation_started": "تفويض جديد لي",
+      "access_granted": "منح الصلاحيات لحسابي"
     }
   },
   "account": {
@@ -521,7 +523,8 @@
     "joined": "تاريخ التسجيل",
     "none": "لا شيء",
     "saved": "تم حفظ الصلاحيات",
-    "noUsers": "لا توجد حسابات بعد."
+    "noUsers": "لا توجد حسابات بعد.",
+    "departmentHint": "مطلوب حتى يصل المستند إلى أول موافقة (مدير القسم)."
   },
   "docadmin": {
     "title": "أنواع المستندات ودورات الاعتماد",
