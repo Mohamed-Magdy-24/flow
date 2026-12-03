@@ -21,6 +21,7 @@
 .btn--primary {
   background: var(--color-inverse-bg);
   color: var(--color-inverse-text);
+  box-shadow: var(--shadow-whitepill);
 }
 .btn--primary:hover:not(:disabled) {
   opacity: 0.88;
