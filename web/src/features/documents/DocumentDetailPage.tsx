@@ -13,7 +13,7 @@ import { StatusBadge } from './StatusBadge';
 import { AttachmentsPanel } from './AttachmentsPanel';
 import { ChatPanel } from './ChatPanel';
 
-type Dialogs = null | 'approve' | 'return' | 'relay' | 'withdraw';
+type Dialogs = null | 'approve' | 'return' | 'relay' | 'purchase' | 'withdraw';
 const COMMENT_MIN = 10;
 const COMMENT_MAX = 2000;
 
@@ -66,6 +66,7 @@ export function DocumentDetailPage() {
             {doc.actions.return && <Button variant="secondary" onClick={() => setDialog('return')}>{t('actions.return')}</Button>}
             {doc.actions.approve && <Button onClick={() => setDialog('approve')}>{t('actions.approve')}</Button>}
             {doc.actions.relay && <Button onClick={() => setDialog('relay')}>{t('actions.relay')}</Button>}
+            {doc.actions.purchase && <Button onClick={() => setDialog('purchase')}>{t('actions.purchase')}</Button>}
           </div>
         }
       />
@@ -110,6 +111,12 @@ export function DocumentDetailPage() {
       {dialog === 'return' && (
         <Dialog title={t('actions.returnTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button variant="danger" disabled={!commentOk} loading={run.isPending} onClick={() => run.mutate({ action: 'return', body: { comment: text.trim() } })}>{t('actions.return')}</Button></>}>
           <Textarea label={t('actions.returnComment')} hint={t('actions.returnHint')} value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX} />
+        </Dialog>
+      )}
+      {dialog === 'purchase' && (
+        <Dialog title={t('actions.purchaseTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button loading={run.isPending} onClick={() => run.mutate({ action: 'purchase', body: text.trim() ? { note: text.trim() } : {} })}>{t('actions.purchase')}</Button></>}>
+          <p>{t('actions.purchaseBody')}</p>
+          <Textarea label={t('actions.purchaseNote')} hint={t('common.optional')} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
         </Dialog>
       )}
       {dialog === 'relay' && (

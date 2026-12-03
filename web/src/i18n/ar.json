@@ -186,7 +186,8 @@
       "approve": "تم الاعتماد",
       "return": "تم الإرجاع",
       "relay": "تم التحويل إلى المنشئ",
-      "withdraw": "تم السحب"
+      "withdraw": "تم السحب",
+      "purchase": "تم الشراء"
     },
     "columns": {
       "stage": "المرحلة",
@@ -217,7 +218,11 @@
     "withdrawTitle": "سحب هذا المستند؟",
     "withdrawBody": "سيتم إلغاؤه ولن يُعاد استخدام رقمه إن وُجد.",
     "done": "تم",
-    "duplicate": "نسخ كمستند جديد"
+    "duplicate": "نسخ كمستند جديد",
+    "purchase": "تأكيد الشراء",
+    "purchaseTitle": "تأكيد الشراء",
+    "purchaseBody": "تم شراء المستند وإغلاقه. يمكنك إضافة ملاحظة (المورد، المرجع).",
+    "purchaseNote": "ملاحظة الشراء"
   },
   "approvals": {
     "title": "الموافقات",
@@ -245,7 +250,8 @@
       "approved": "تم اعتماد {{type}} الخاص بك",
       "at_purchasing": "وصل {{type}} الخاص بك إلى المشتريات",
       "return_to_relay": "{{type}} مُرتجع يحتاج تحويلك",
-      "dm_message": "{{sender}}: {{excerpt}}"
+      "dm_message": "{{sender}}: {{excerpt}}",
+      "purchased": "تم شراء {{type}} الخاص بك"
     }
   },
   "settings": {
