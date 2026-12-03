@@ -164,7 +164,10 @@
     "chooseFactory": "Factory",
     "saveDraft": "Save draft",
     "saveAndSubmit": "Save and submit",
-    "noTypes": "Your roles cannot create documents."
+    "noTypes": "Your roles cannot create documents.",
+    "sortLabel": "Sort",
+    "sortUpdated": "Recently updated",
+    "sortWaiting": "Waiting longest"
   },
   "detail": {
     "tabs": {
@@ -366,7 +369,12 @@
     "kpi.submitted": "Submitted",
     "kpi.submittedNote": "last 6 months",
     "kpi.returned": "Returned rate",
-    "kpi.returnedNote": "of submitted documents"
+    "kpi.returnedNote": "of submitted documents",
+    "avgByStage": "Avg approval time by stage",
+    "hoursValue": "{{hours}}h",
+    "kpi.avgDecision": "Avg decision time",
+    "kpi.avgDecisionNote": "per step, decided steps",
+    "lessThanHour": "<1h"
   },
   "inbox": {
     "title": "Inbox",

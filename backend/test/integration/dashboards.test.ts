@@ -14,6 +14,17 @@ beforeAll(async () => {
   const id = (r.body as { id: string }).id;
   const d = await h.call('GET', `/documents/${id}`, { token: tokens.employee! });
   await h.call('POST', `/documents/${id}/submit`, { token: tokens.employee!, body: { version: d.body.version } });
+
+  // a second voucher decided at stage 1, so avg-approval-time aggregates have data
+  const r2 = await h.call('POST', '/documents', {
+    token: tokens.employee!,
+    body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Dashboard decided voucher', amount: '250.00', currency: 'EGP', payload: { payee: 'Delta', paymentMethod: 'cash', purpose: 'Avg time test' } },
+  });
+  const id2 = (r2.body as { id: string }).id;
+  const d2 = await h.call('GET', `/documents/${id2}`, { token: tokens.employee! });
+  await h.call('POST', `/documents/${id2}/submit`, { token: tokens.employee!, body: { version: d2.body.version } });
+  const d2b = await h.call('GET', `/documents/${id2}`, { token: tokens.deptmanager! });
+  await h.call('POST', `/documents/${id2}/approve`, { token: tokens.deptmanager!, body: { version: d2b.body.version } });
 }, 180_000);
 
 afterAll(async () => {
@@ -28,6 +39,9 @@ describe('dashboards summary', () => {
     expect(r.body.pendingByStage).toContainEqual(expect.objectContaining({ stepNo: 1, roleCode: 'dept_manager' }));
     expect(r.body.byTypeMonth.length).toBeGreaterThan(0);
     expect(r.body.returnedRate.submitted).toBeGreaterThan(0);
+    expect(Array.isArray(r.body.avgApprovalByStage)).toBe(true);
+    expect(r.body.avgApprovalByStage[0]).toEqual(expect.objectContaining({ stepNo: expect.any(Number), roleCode: expect.any(String), avgHours: expect.any(Number) }));
+    expect(typeof r.body.avgDecisionHours === 'number' || r.body.avgDecisionHours === null).toBe(true);
   });
 
   it('scopes department managers to their own department', async () => {
