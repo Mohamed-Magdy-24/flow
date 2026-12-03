@@ -12,4 +12,12 @@
   --topbar-height: 4rem;
   --content-max: 80rem;
   --control-height: 2.5rem;
+  --touch-target: 2.75rem;
+}
+
+/* Phone: controls grow to the 44px touch target. Desktop keeps 2.5rem. */
+@media (max-width: 900px) {
+  :root {
+    --control-height: var(--touch-target);
+  }
 }

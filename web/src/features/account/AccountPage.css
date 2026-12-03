@@ -16,4 +16,13 @@
 .account__segbtn[data-on='true'] { background: var(--color-surface-hover); color: var(--color-text); font-weight: var(--weight-semibold); }
 .account__access { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); }
 .account__badges { display: flex; gap: var(--space-1); flex-wrap: wrap; margin-block-end: var(--space-2); }
-@media (max-width: 900px) { .account { grid-template-columns: 1fr; } .account__row { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .account { grid-template-columns: minmax(0, 1fr); }
+  .account__side,
+  .account__form,
+  .account__row > * { min-width: 0; }
+  .account__row { grid-template-columns: minmax(0, 1fr); }
+  .account__photo,
+  .account__pref { flex-wrap: wrap; }
+  .account__seg { max-width: 100%; }
+}

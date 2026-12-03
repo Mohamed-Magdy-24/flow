@@ -1,0 +1,36 @@
+/* Phone: buttons, links-as-buttons, selects and text fields grow to the 44px touch target. Desktop is unchanged. */
+@media (max-width: 900px) {
+  button,
+  .btn,
+  select,
+  input:not([type='checkbox']):not([type='radio']) {
+    min-height: var(--touch-target);
+  }
+
+  /* Links styled as buttons or small actions reach the 44px target as well. */
+  .pill,
+  .kanban-card__action,
+  .recent__all,
+  .stagemix__link {
+    min-height: var(--touch-target);
+    display: inline-flex;
+    align-items: center;
+  }
+  .stagemix__link {
+    min-width: var(--touch-target);
+    justify-content: center;
+  }
+
+  /* Form controls may shrink inside narrow grids and flex rows instead of pushing the page wider. */
+  input,
+  select,
+  textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Anchored and focused content lands below the sticky top bar instead of under it. */
+  html {
+    scroll-padding-top: calc(var(--topbar-height) + env(safe-area-inset-top, 0px) + var(--space-3));
+  }
+}
