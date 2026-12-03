@@ -59,7 +59,7 @@ export function AccessPage() {
   const opt = options.data!;
   const typeLabel = (code: string) => t(`docTypes.${code}`, { defaultValue: opt.types.find((x) => x.code === code)?.[ar ? 'nameAr' : 'nameEn'] ?? code });
   const siteCode = (id: string) => opt.sites.find((s) => s.id === id)?.code ?? '?';
-  const roleCatalog = profile?.catalog?.roles ?? [];
+  const roleCatalog = (profile?.catalog?.roles ?? []).filter((r) => r !== 'cfo' && r !== 'gm');
   const holdsApprovalRole = (u: AccessUser) => u.roleCodes.some((r) => r !== 'standard_user');
   const locked = editing ? holdsApprovalRole(editing) && !canRoles : false;
 
@@ -114,7 +114,8 @@ export function AccessPage() {
             </div>
             <Select label={t('settings.department')} hint={t('access.departmentHint')} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
               <option value="">{t('common.none')}</option>
-              {opt.departments.filter((d) => siteIds.includes(d.siteId)).map((d) => (
+              {/* Departments of the chosen factories, plus the account's current one so it never shows as lost. */}
+              {opt.departments.filter((d) => siteIds.includes(d.siteId) || d.id === departmentId).map((d) => (
                 <option key={d.id} value={d.id}>{siteCode(d.siteId)} · {ar ? d.nameAr : d.nameEn}</option>
               ))}
             </Select>
