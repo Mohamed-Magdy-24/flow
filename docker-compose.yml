@@ -1,3 +1,24 @@
+x-api-env: &api-env
+  NODE_ENV: production
+  PORT: 3000
+  DATABASE_URL: postgres://flow:${POSTGRES_PASSWORD}@db:5432/flow
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set in .env}
+  JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:?set in .env}
+  REFRESH_TTL_DAYS: ${REFRESH_TTL_DAYS:?set in .env}
+  CORS_ORIGINS: ${CORS_ORIGINS:?set in .env}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+  LOGIN_MAX_FAILURES: ${LOGIN_MAX_FAILURES:?set in .env}
+  LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:?set in .env}
+  RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:?set in .env}
+  LOGIN_RATE_LIMIT_PER_MINUTE: ${LOGIN_RATE_LIMIT_PER_MINUTE:?set in .env}
+  PAGE_SIZE_DEFAULT: ${PAGE_SIZE_DEFAULT:?set in .env}
+  PAGE_SIZE_MAX: ${PAGE_SIZE_MAX:?set in .env}
+  ATTACHMENTS_DIR: ${ATTACHMENTS_DIR:?set in .env}
+  ATTACHMENT_MAX_BYTES: ${ATTACHMENT_MAX_BYTES:?set in .env}
+  CHAT_EDIT_MINUTES: ${CHAT_EDIT_MINUTES:?set in .env}
+  CHROME_PATH: /usr/bin/chromium
+
 services:
   db:
     image: postgres:16-alpine
@@ -7,38 +28,47 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
     volumes: [dbdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U flow"]
+      test: ["CMD-SHELL", "pg_isready -U flow -d flow"]
       interval: 5s
-      retries: 10
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    build: ./backend
+    command: ["node", "dist/infrastructure/db/migrate-cli.js"]
+    environment: *api-env
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
   api:
     build: ./backend
     depends_on:
       db: { condition: service_healthy }
-    environment:
-      NODE_ENV: production
-      PORT: 3000
-      DATABASE_URL: postgres://flow:${POSTGRES_PASSWORD}@db:5432/flow
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set in .env}
-      JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:?set in .env}
-      REFRESH_TTL_DAYS: ${REFRESH_TTL_DAYS:?set in .env}
-      CORS_ORIGINS: ${CORS_ORIGINS:?set in .env}
-      LOGIN_MAX_FAILURES: ${LOGIN_MAX_FAILURES:?set in .env}
-      LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:?set in .env}
-      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:?set in .env}
-      LOGIN_RATE_LIMIT_PER_MINUTE: ${LOGIN_RATE_LIMIT_PER_MINUTE:?set in .env}
-      PAGE_SIZE_DEFAULT: ${PAGE_SIZE_DEFAULT:?set in .env}
-      PAGE_SIZE_MAX: ${PAGE_SIZE_MAX:?set in .env}
-      ATTACHMENTS_DIR: ${ATTACHMENTS_DIR:?set in .env}
-      ATTACHMENT_MAX_BYTES: ${ATTACHMENT_MAX_BYTES:?set in .env}
-      CHAT_EDIT_MINUTES: ${CHAT_EDIT_MINUTES:?set in .env}
+      migrate: { condition: service_completed_successfully }
+    environment: *api-env
     volumes: [attachments:/data/attachments]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    restart: unless-stopped
   web:
     build:
       context: ./web
       args:
-        VITE_API_URL: /api
-    depends_on: [api]
-    ports: ["8080:80"]
+        VITE_API_URL: /api/v1
+    depends_on:
+      api: { condition: service_healthy }
+    ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    restart: unless-stopped
 volumes:
   dbdata:
   attachments:
