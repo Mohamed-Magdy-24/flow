@@ -21,7 +21,7 @@ export interface Transition {
   readonly status: DocumentStatus;
   readonly currentStep: number | null;
   readonly revision: number;
-  readonly handoverKind: 'submit' | 'approve' | 'return' | 'relay' | 'withdraw';
+  readonly handoverKind: 'submit' | 'approve' | 'return' | 'relay' | 'withdraw' | 'purchase';
   readonly fromStep: number | null;
 }
 
@@ -94,6 +94,12 @@ export function returnDocument(state: DocumentState, workflow: WorkflowDefinitio
 export function relay(state: DocumentState): Transition {
   if (state.status !== 'RETURNED_TO_ADMIN') throw conflict('Document is not waiting for relay');
   return { status: 'RETURNED', currentStep: null, revision: state.revision, handoverKind: 'relay', fromStep: null };
+}
+
+/** Purchasing marks a requisition as purchased: AT_PURCHASING -> APPROVED (spec: purchasing closes the loop). */
+export function purchase(state: DocumentState): Transition {
+  if (state.status !== 'AT_PURCHASING') throw conflict('Document is not waiting for purchasing');
+  return { status: 'APPROVED', currentStep: null, revision: state.revision, handoverKind: 'purchase', fromStep: null };
 }
 
 export function withdraw(state: DocumentState, userId: string): Transition {

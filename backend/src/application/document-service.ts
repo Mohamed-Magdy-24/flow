@@ -6,6 +6,7 @@ import {
   canCreateType,
   canRelay,
   canView,
+  hasAnyRole,
   hasSiteAccess,
   type Principal,
   type StepContext,
@@ -165,6 +166,23 @@ export class DocumentService {
     });
   }
 
+  /** Purchasing manager closes an approved requisition: AT_PURCHASING -> APPROVED. */
+  async purchase(p: Principal, id: string, version: number, note: string | undefined): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.docs.lock(tx, id);
+      if (!doc) throw notFound('Document not found');
+      if (doc.version !== version) throw conflict('Document changed, reload and retry');
+      if (!hasAnyRole(p, [ROLE.PURCHASING_MANAGER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN])) throw forbidden('Only purchasing can mark purchased');
+      if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
+      const t = state.purchase(toState(doc));
+      await this.docs.applyTransition(tx, id, t);
+      await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'purchase', actorId: p.id, reason: note?.trim() ? note.trim() : undefined });
+      const type = await this.typeById(tx, doc.docTypeId);
+      await this.notifyCreator(tx, doc, 'purchased', type.code);
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'purchase', before: { status: doc.status }, after: { status: t.status } });
+    });
+  }
+
   async relay(p: Principal, id: string, version: number, note: string | undefined): Promise<void> {
     await withTransaction(this.pool, async (tx) => {
       const doc = await this.docs.lock(tx, id);
@@ -222,6 +240,7 @@ export class DocumentService {
         edit: state.canEdit(toState(doc), p.id),
         submit: state.canEdit(toState(doc), p.id),
         withdraw: state.canEdit(toState(doc), p.id),
+        purchase: doc.status === 'AT_PURCHASING' && hasAnyRole(p, [ROLE.PURCHASING_MANAGER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN]) && hasSiteAccess(p, doc.siteId),
       },
       steps: timeline.steps,
       handover: timeline.handover,
