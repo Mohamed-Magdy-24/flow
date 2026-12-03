@@ -19,6 +19,11 @@ export class SiteService {
     return this.sites.listForUser(this.pool, p.id, p.roles.some((r) => ALL_SITE_ROLES.includes(r)));
   }
 
+  listUsers(p: Principal) {
+    this.requireCfo(p);
+    return this.sites.listUsersWithSites(this.pool);
+  }
+
   async create(p: Principal, input: { code: string; nameEn: string; nameAr: string; address?: string | undefined }): Promise<SiteRow> {
     this.requireCfo(p);
     return withTransaction(this.pool, async (tx) => {
