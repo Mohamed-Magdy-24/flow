@@ -67,7 +67,7 @@ export function DocumentTable({ data, emptyTitle, emptyBody, onPage, selection }
         ),
     },
     { key: 'factory', header: t('common.factory'), render: (d) => d.siteCode },
-    { key: 'creator', header: t('common.creator'), render: (d) => d.creatorName },
+    { key: 'creator', header: t('common.creator'), render: (d) => <>{d.creatorName}{d.creatorPublicId && <span style={{ display: 'block', color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}>{d.creatorPublicId}</span>}</> },
     { key: 'updated', header: t('common.updated'), render: (d) => formatDateTime(d.updatedAt, i18n.language) },
   ];
   if (data.items.length === 0) return <EmptyState title={emptyTitle} {...(emptyBody ? { body: emptyBody } : {})} />;
