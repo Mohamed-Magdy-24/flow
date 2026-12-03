@@ -113,7 +113,10 @@ export async function downloadFile(path: string, fileName: string): Promise<void
   };
   let res = await sendOnce();
   if (res.status === 401 && (await refreshSession())) res = await sendOnce();
-  if (!res.ok) throw new ApiError(res.status, 'unknown');
+  if (!res.ok) {
+    const data = (await res.json().catch(() => null)) as { error?: { code: string } } | null;
+    throw new ApiError(res.status, data?.error?.code ?? 'unknown');
+  }
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement('a');
   a.href = url;

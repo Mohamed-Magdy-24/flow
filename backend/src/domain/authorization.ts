@@ -1,4 +1,5 @@
-import { ALL_SITE_ROLES, ROLE, SITE_WIDE_VIEW_ROLES, type RoleCode } from './roles.js';
+import { can } from './capabilities.js';
+import { ROLE, SITE_WIDE_VIEW_ROLES, type RoleCode } from './roles.js';
 
 export interface Principal {
   readonly id: string;
@@ -22,7 +23,7 @@ export const hasRole = (p: Principal, role: RoleCode): boolean => p.roles.includ
 export const hasAnyRole = (p: Principal, roles: readonly RoleCode[]): boolean => roles.some((r) => hasRole(p, r));
 
 export function hasSiteAccess(p: Principal, siteId: string): boolean {
-  return hasAnyRole(p, ALL_SITE_ROLES) || p.siteIds.includes(siteId);
+  return can(p, 'visibility.otherFactories') || p.siteIds.includes(siteId);
 }
 
 export function canCreateType(p: Principal, creatorRoles: readonly string[]): boolean {
@@ -82,8 +83,8 @@ export function viewScopes(p: Principal): ViewScope[] {
   if (hasRole(p, ROLE.DEPT_MANAGER) && p.managedDepartmentIds.length > 0) {
     scopes.push({ kind: 'department', departmentIds: p.managedDepartmentIds });
   }
-  if (hasRole(p, ROLE.FACTORY_MANAGER) || hasAnyRole(p, SITE_WIDE_VIEW_ROLES)) {
-    scopes.push({ kind: 'site', siteIds: hasAnyRole(p, ALL_SITE_ROLES) ? 'all' : p.siteIds });
+  if (hasRole(p, ROLE.FACTORY_MANAGER) || hasAnyRole(p, SITE_WIDE_VIEW_ROLES) || can(p, 'visibility.otherFactories')) {
+    scopes.push({ kind: 'site', siteIds: can(p, 'visibility.otherFactories') ? 'all' : p.siteIds });
   }
   return scopes;
 }

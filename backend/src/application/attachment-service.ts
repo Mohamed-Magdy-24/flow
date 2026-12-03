@@ -1,3 +1,4 @@
+import { can } from '../domain/capabilities.js';
 import type pg from 'pg';
 import type { Readable } from 'node:stream';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
@@ -22,6 +23,7 @@ export class AttachmentService {
   ) {}
 
   async upload(p: Principal, documentId: string, file: { fileName: string; mimeType: string; data: Readable }): Promise<AttachmentRow> {
+    if (!can(p, 'files.upload')) throw forbidden('Uploading files is not allowed for your account');
     if (BLOCKED_TYPES.has(file.mimeType)) throw invalid('This file type is not allowed');
     const doc = await this.docs.detail(this.pool, documentId);
     if (!doc) throw notFound('Document not found');
@@ -58,6 +60,7 @@ export class AttachmentService {
   }
 
   async openDownload(p: Principal, attachmentId: string): Promise<{ row: AttachmentRow; stream: Readable }> {
+    if (!can(p, 'files.download')) throw forbidden('Downloading files is not allowed for your account');
     const row = await this.attachments.find(this.pool, attachmentId);
     if (!row) throw notFound('Attachment not found');
     const doc = await this.docs.detail(this.pool, row.documentId);

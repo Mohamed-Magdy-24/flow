@@ -1,7 +1,7 @@
 import type pg from 'pg';
 import { forbidden } from '../shared/errors.js';
 import { hasAnyRole, hasRole, type Principal } from '../domain/authorization.js';
-import { ALL_SITE_ROLES, ROLE } from '../domain/roles.js';
+import { ROLE } from '../domain/roles.js';
 import { can } from '../domain/capabilities.js';
 import { LruCache } from '../shared/lru-cache.js';
 
@@ -33,8 +33,8 @@ export class DashboardService {
   async summary(p: Principal, f: DashboardFilters): Promise<DashboardSummary> {
     if (!can(p, 'reports.dashboards')) throw forbidden('No access to dashboards');
     // Scope: CFO/GM see all factories; factory managers their factories; department managers their departments.
-    const siteIds = hasAnyRole(p, ALL_SITE_ROLES) ? null : p.siteIds;
-    const deptIds = hasRole(p, ROLE.DEPT_MANAGER) && !hasAnyRole(p, [ROLE.FACTORY_MANAGER, ...ALL_SITE_ROLES]) ? p.managedDepartmentIds : null;
+    const siteIds = can(p, 'visibility.otherFactories') ? null : p.siteIds;
+    const deptIds = hasRole(p, ROLE.DEPT_MANAGER) && !hasAnyRole(p, [ROLE.FACTORY_MANAGER]) && !can(p, 'visibility.otherFactories') ? p.managedDepartmentIds : null;
     const key = JSON.stringify({ s: siteIds, d: deptIds, f });
     const hit = this.cache.get(key);
     if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.value;
