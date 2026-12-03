@@ -18,7 +18,7 @@ const ICON = 18;
 
 export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavigate: () => void; onSignOut: () => void }) {
   const { t } = useTranslation();
-  const { profile, hasRole, can, activeSite } = useAuth();
+  const { profile, can, activeSite } = useAuth();
   const navigate = useNavigate();
   const [term, setTerm] = useState('');
 
@@ -45,13 +45,13 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     { to: '/inbox', label: t('nav.inbox'), icon: <Mail size={ICON} />, badge: dms.data?.unreadTotal },
     { to: '/notifications', label: t('nav.notifications'), icon: <Bell size={ICON} />, badge: notes.data?.unread },
     { to: '/settings/notifications', label: t('nav.notificationPrefs'), icon: <Bell size={ICON} /> },
-    ...(hasRole('cfo')
+    ...(can('manageSites')
       ? [
           { to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> },
           { to: '/settings/users', label: t('nav.users'), icon: <Factory size={ICON} /> },
-          { to: '/settings/delegations', label: t('nav.delegations'), icon: <Factory size={ICON} /> },
         ]
       : []),
+    ...(can('manageDelegations') ? [{ to: '/settings/delegations', label: t('nav.delegations'), icon: <Factory size={ICON} /> }] : []),
     ...(can('viewAudit') ? [{ to: '/settings/audit', label: t('nav.audit'), icon: <Factory size={ICON} /> }] : []),
   ];
 

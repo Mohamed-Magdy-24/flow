@@ -22,7 +22,7 @@ Flow is a document-tracking and multi-stage accounting approval system for a com
 
 ## Status
 
-Friday slice (web): login and roles, two factories, PR/CDV/PCV documents, 9-step and 2-step workflows, inbox, timeline and handover, in-app notifications, English and Arabic (RTL), light and dark themes. Not built yet: attachments, chat, dashboards, Excel/OCR import, delegation, mobile app, 2FA, portal.
+Current build: login and roles (access token kept in memory, refresh token in an HttpOnly cookie), two factories, PR/CDV/PCV documents, 9-step and 2-step workflows, treasury payment (PAID status), gapless {TYPE}-{FACTORY}-{YYYY}-{NNNNN} numbers, inbox, timeline and handover, chat, attachments, delegation, dashboards and audit log for finance head, CFO and GM, append-only audit trail, in-app notifications, English and Arabic (RTL), light and dark themes. Not built yet: Excel/OCR import, Navision import, mobile app, push notifications, 2FA, supplier and customer portal, custody ledger states (rejected, settled, void).
 
 ## Run
 

@@ -22,11 +22,11 @@ function detailsOf(row: AuditEntry): string {
 
 export function AuditPage() {
   const { t, i18n } = useTranslation();
-  const { hasRole } = useAuth();
+  const { can } = useAuth();
   const [params, setParams] = useSearchParams();
   const [user, setUser] = useState(params.get('user') ?? '');
   const [document, setDocument] = useState(params.get('document') ?? '');
-  const allowed = hasRole('cfo') || hasRole('gm');
+  const allowed = can('viewAudit');
 
   const query = useQuery({
     queryKey: ['audit-log', params.toString()],

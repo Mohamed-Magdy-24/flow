@@ -22,10 +22,11 @@ import { tokenStore } from './shared/auth/token-store';
 
 function Protected() {
   const { t } = useTranslation();
-  const { profile, loading, signOut } = useAuth();
+  const { profile, loading, restoring, can, signOut } = useAuth();
+  if (restoring) return <SkeletonRows label={t('common.loading')} />;
   if (!tokenStore.getAccess()) return <Navigate to="/login" replace />;
   if (loading || !profile) return <SkeletonRows label={t('common.loading')} />;
-  if (profile.sites.length === 0 && !profile.roles.some((r) => r === 'cfo' || r === 'gm'))
+  if (profile.sites.length === 0 && !can('allSites'))
     return <EmptyState title={t('auth.accessPending')} action={<button className="btn btn--secondary" onClick={() => void signOut()}>{t('topbar.signOut')}</button>} />;
   return (
     <>

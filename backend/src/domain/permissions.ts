@@ -16,6 +16,12 @@ export const ACTION_ROLES = {
   viewAudit: [ROLE.CFO, ROLE.GM],
   /** Dashboards are for finance head, CFO and GM only (requirements section 4). */
   dashboards: [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM],
+  /** Factories and user accounts are managed by the CFO only. */
+  manageSites: [ROLE.CFO],
+  /** Delegations can be set up for others by accounts admin, CFO and system admin. */
+  manageDelegations: [ROLE.ACCOUNTS_ADMIN, ROLE.CFO, ROLE.SYSTEM_ADMIN],
+  /** Site-wide view across all factories (same roles as ALL_SITE_ROLES). */
+  allSites: [ROLE.CFO, ROLE.GM],
 } as const satisfies Record<string, readonly RoleCode[]>;
 
 export type ActionName = keyof typeof ACTION_ROLES;

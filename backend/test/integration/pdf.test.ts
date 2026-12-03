@@ -1,5 +1,11 @@
+import { spawnSync } from 'node:child_process';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from './harness.js';
+
+// The PDF path needs a Chromium binary (CHROME_PATH, default 'chromium'). Skip with a clear message when it is missing.
+const chrome = process.env.CHROME_PATH ?? 'chromium';
+const hasChrome = spawnSync(chrome, ['--version'], { stdio: 'ignore' }).status === 0;
+if (!hasChrome) console.warn(`[pdf.test] Chromium not found at "${chrome}", PDF export tests are skipped`);
 
 let h: Harness;
 const tokens: Record<string, string> = {};
@@ -13,7 +19,7 @@ afterAll(async () => {
   await h?.stop();
 });
 
-describe('document PDF export', () => {
+describe.skipIf(!hasChrome)('document PDF export', () => {
   it('returns a real PDF for a document the caller can view, in EN and AR', async () => {
     const r = await h.call('POST', '/documents', {
       token: tokens.employee!,
