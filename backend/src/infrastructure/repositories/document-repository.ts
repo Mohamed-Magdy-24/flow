@@ -35,6 +35,14 @@ export interface DocumentRow {
   returnedComment: string | null;
 }
 
+export interface PaymentRow {
+  reference: string;
+  note: string | null;
+  paidBy: string;
+  paidByName: string;
+  paidAt: Date;
+}
+
 export interface ListFilters {
   status?: string | undefined;
   typeCode?: string | undefined;
@@ -162,6 +170,24 @@ export class DocumentRepository {
       [p.type.id, p.type.workflowId, p.siteId, p.departmentId, p.creatorId, p.amount, p.currency, p.summary, JSON.stringify(p.payload)],
     );
     return mapDoc(r.rows[0]);
+  }
+
+  async recordPayment(db: Db, documentId: string, reference: string, note: string | null, paidBy: string): Promise<boolean> {
+    const r = await db.query(
+      `INSERT INTO document_payments (document_id, reference, note, paid_by) VALUES ($1, $2, $3, $4) ON CONFLICT (document_id) DO NOTHING`,
+      [documentId, reference, note, paidBy],
+    );
+    return r.rowCount === 1;
+  }
+
+  async payment(db: Db, documentId: string): Promise<PaymentRow | null> {
+    const r = await db.query(
+      `SELECT p.reference, p.note, p.paid_by, u.full_name AS paid_by_name, p.paid_at
+       FROM document_payments p JOIN users u ON u.id = p.paid_by WHERE p.document_id = $1`,
+      [documentId],
+    );
+    const row = r.rows[0];
+    return row ? { reference: row.reference, note: row.note, paidBy: row.paid_by, paidByName: row.paid_by_name, paidAt: row.paid_at } : null;
   }
 
   async lock(db: Db, id: string): Promise<DocumentRow | null> {

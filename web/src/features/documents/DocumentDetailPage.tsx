@@ -13,7 +13,7 @@ import { StatusBadge } from './StatusBadge';
 import { AttachmentsPanel } from './AttachmentsPanel';
 import { ChatPanel } from './ChatPanel';
 
-type Dialogs = null | 'approve' | 'return' | 'relay' | 'purchase' | 'withdraw';
+type Dialogs = null | 'approve' | 'return' | 'relay' | 'purchase' | 'pay' | 'withdraw';
 const COMMENT_MIN = 10;
 const COMMENT_MAX = 2000;
 
@@ -27,6 +27,7 @@ export function DocumentDetailPage() {
   const [tab, setTab] = useState('details');
   const [dialog, setDialog] = useState<Dialogs>(null);
   const [text, setText] = useState('');
+  const [refText, setRefText] = useState('');
 
   const query = useQuery({ queryKey: ['document', id], queryFn: () => queries.detail(id) });
   const doc = query.data;
@@ -37,6 +38,7 @@ export function DocumentDetailPage() {
     onSuccess: async () => {
       setDialog(null);
       setText('');
+      setRefText('');
       toast('success', t('actions.done'));
       await queryClient.invalidateQueries();
     },
@@ -50,7 +52,7 @@ export function DocumentDetailPage() {
   if (query.isError || !doc) return <EmptyState tone="error" title={apiError(query.error)} action={<Link className="btn btn--secondary" to="/documents">{t('nav.myDocuments')}</Link>} />;
 
   const commentOk = text.trim().length >= COMMENT_MIN && text.trim().length <= COMMENT_MAX;
-  const close = () => { setDialog(null); setText(''); };
+  const close = () => { setDialog(null); setText(''); setRefText(''); };
 
   return (
     <>
@@ -67,6 +69,7 @@ export function DocumentDetailPage() {
             {doc.actions.approve && <Button onClick={() => setDialog('approve')}>{t('actions.approve')}</Button>}
             {doc.actions.relay && <Button onClick={() => setDialog('relay')}>{t('actions.relay')}</Button>}
             {doc.actions.purchase && <Button onClick={() => setDialog('purchase')}>{t('actions.purchase')}</Button>}
+            {doc.actions.pay && <Button onClick={() => setDialog('pay')}>{t('actions.pay')}</Button>}
           </div>
         }
       />
@@ -119,6 +122,13 @@ export function DocumentDetailPage() {
           <Textarea label={t('actions.purchaseNote')} hint={t('common.optional')} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
         </Dialog>
       )}
+      {dialog === 'pay' && (
+        <Dialog title={t('actions.payTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button disabled={refText.trim().length < 2 || refText.trim().length > 120} loading={run.isPending} onClick={() => run.mutate({ action: 'pay', body: { reference: refText.trim(), ...(text.trim() ? { note: text.trim() } : {}) } })}>{t('actions.pay')}</Button></>}>
+          <p>{t('actions.payBody')}</p>
+          <Textarea label={t('actions.payReference')} value={refText} onChange={(e) => setRefText(e.target.value)} maxLength={120} />
+          <Textarea label={t('actions.payNote')} hint={t('common.optional')} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
+        </Dialog>
+      )}
       {dialog === 'relay' && (
         <Dialog title={t('actions.relayTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button loading={run.isPending} onClick={() => run.mutate({ action: 'relay', body: text.trim() ? { note: text.trim() } : {} })}>{t('actions.relay')}</Button></>}>
           <Textarea label={t('actions.relayNote')} hint={t('common.optional')} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
@@ -134,6 +144,14 @@ function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
     [t('common.summary'), doc.summary],
     [t('common.amount'), formatAmount(doc.amount, doc.currency, lang)],
     [t('common.factory'), doc.siteCode],
+    ...(doc.payment
+      ? [
+          [t('detail.kind.pay'), doc.payment.reference] as [string, string],
+          [t('detail.paidBy'), doc.payment.paidByName] as [string, string],
+          [t('detail.paidAt'), formatDateTime(doc.payment.paidAt, lang)] as [string, string],
+          ...(doc.payment.note ? [[t('actions.payNote'), doc.payment.note] as [string, string]] : []),
+        ]
+      : []),
     ...Object.entries(doc.payload).map(([k, v]): [string, string] => [t(`forms.${doc.typeCode.toLowerCase()}.${k}`, { defaultValue: k }), typeof v === 'string' && doc.payload[k] !== undefined ? t(`forms.options.${v}`, { defaultValue: v }) : String(v)]),
   ];
   return (
