@@ -198,7 +198,7 @@ export function HomePage() {
                       {d.number ?? t(`status.${d.status}`)} · {new Intl.RelativeTimeFormat(i18n.language === 'ar' ? 'ar' : 'en', { numeric: 'auto' }).format(-Math.max(1, Math.round((Date.now() - new Date(d.updatedAt).getTime()) / 86_400_000)), 'day')}
                     </div>
                   </div>
-                  <Badge tone={d.status === 'APPROVED' ? 'success' : d.status.startsWith('RETURNED') ? 'danger' : 'neutral'}>{t(`status.${d.status}`)}</Badge>
+                  <Badge tone={(d.status === 'APPROVED' || d.status === 'PAID') ? 'success' : d.status.startsWith('RETURNED') ? 'danger' : 'neutral'}>{t(`status.${d.status}`)}</Badge>
                 </Link>
               </li>
             ))}

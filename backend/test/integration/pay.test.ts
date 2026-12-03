@@ -43,7 +43,7 @@ describe('treasury payment', () => {
 
     const after = await h.call('GET', `/documents/${id}`, { token: tokens.cfo! });
     const body = after.body as { status: string; payment: { reference: string; note: string; paidByName: string } | null; actions: { pay: boolean }; handover: { kind: string }[] };
-    expect(body.status).toBe('APPROVED');
+    expect(body.status).toBe('PAID');
     expect(body.payment?.reference).toBe('TRX-2026-991');
     expect(body.payment?.note).toBe('Paid by bank transfer');
     expect(body.actions.pay).toBe(false);
