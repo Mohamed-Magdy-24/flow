@@ -4,7 +4,6 @@ import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { authenticate } from '../auth-hooks.js';
 import { pageParams, parse } from '../validation.js';
-import { hasAnyRole } from '../../../domain/authorization.js';
 import { can } from '../../../domain/capabilities.js';
 import { forbidden } from '../../../shared/errors.js';
 

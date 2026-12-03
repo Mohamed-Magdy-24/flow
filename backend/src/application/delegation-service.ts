@@ -1,7 +1,7 @@
 import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { hasAnyRole, type Principal } from '../domain/authorization.js';
+import { type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import type { DelegationRepository, DelegationRow } from '../infrastructure/repositories/delegation-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';

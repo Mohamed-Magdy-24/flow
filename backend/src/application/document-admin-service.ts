@@ -1,7 +1,7 @@
 import type pg from 'pg';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
-import { hasAnyRole, type Principal } from '../domain/authorization.js';
+import { type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import { ALL_ROLES } from '../domain/roles.js';
 import { fieldSchema, type FormSchema } from '../domain/form-schema.js';

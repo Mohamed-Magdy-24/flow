@@ -1,6 +1,6 @@
 import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
-import { hasAnyRole, type Principal } from '../domain/authorization.js';
+import { type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import { ALL_ROLES, ROLE } from '../domain/roles.js';
 import { hashPassword } from '../infrastructure/security/password.js';
