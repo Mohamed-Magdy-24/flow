@@ -43,7 +43,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     notifications,
     audit,
     hub: new RealtimeHub(),
-    auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository()),
+    auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit),
     documents: new DocumentService(pool, documentsRepo, users, audit, notifications, delegationRepo),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),

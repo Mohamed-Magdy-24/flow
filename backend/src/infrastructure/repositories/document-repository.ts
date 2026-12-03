@@ -455,7 +455,7 @@ export class DocumentRepository {
       [id],
     );
     const row = r.rows[0];
-    return row ? { ...mapDoc(row), typeCode: row.type_code, siteCode: row.site_code, creatorName: row.creator_name, creatorPublicId: row.public_id, creatorHasAvatar: row.creator_has_avatar, stepRole: row.step_role, createdAt: row.created_at } : null;
+    return row ? { ...mapDoc(row), typeCode: row.type_code, siteCode: row.site_code, creatorName: row.creator_name, creatorPublicId: row.creator_public_id, creatorHasAvatar: row.creator_has_avatar, stepRole: row.step_role, createdAt: row.created_at } : null;
   }
 }
 

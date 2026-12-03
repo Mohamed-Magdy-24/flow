@@ -108,6 +108,9 @@ describe('registration and access grants', () => {
     const mine = await h.call('GET', '/documents?scope=mine', { token: tokens.employee! });
     expect(mine.body.items[0].creatorPublicId).toMatch(/^FL-\d+$/);
     expect(typeof mine.body.items[0].creatorHasAvatar).toBe('boolean');
+    const detail = await h.call('GET', `/documents/${mine.body.items[0].id}`, { token: tokens.employee! });
+    expect(detail.body.creatorPublicId).toBe(mine.body.items[0].creatorPublicId);
+    expect(detail.body.creatorPublicId).toMatch(/^FL-\d+$/);
     const contacts = await h.call('GET', '/dm/contacts', { token: tokens.employee! });
     expect(contacts.body.items[0].public_id).toMatch(/^FL-\d+$/);
   });

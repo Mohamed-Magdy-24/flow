@@ -10,6 +10,7 @@ import { api, uploadFile } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { useTheme } from '../../shared/theme/ThemeProvider';
+import { SecurityCard } from './SecurityCard';
 import './AccountPage.css';
 
 export function AccountPage() {
@@ -127,6 +128,7 @@ export function AccountPage() {
             <h3 className="card__title">{t('account.mobile')}</h3>
             <p className="account__hint">{t('account.mobileText')}</p>
           </Card>
+          <SecurityCard />
         </div>
       </div>
     </>
