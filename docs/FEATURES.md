@@ -23,6 +23,7 @@ Numbered business features with honest status. Statuses:
 12. **Per-document chat** — timestamped discussion thread on each document, with hide/edit support for the author. **DONE-LOCAL**
 13. **Attachments** — upload and download files on a document (local disk storage). **DONE-LOCAL** (S3/virus-scan not wired)
 14. **Audit trail** — every action (create, submit, approve, return, edit) recorded with actor and timestamp. **DONE**
+14a. **Withdraw document** — the creator cancels a draft or returned document (status CANCELLED). **DONE**; CFO cancel of in-review documents is **PLANNED**.
 
 ## Communication
 
@@ -59,7 +60,7 @@ Numbered business features with honest status. Statuses:
 ## Planned (next batches)
 
 35. **New conversation UI** — people directory inside Inbox to start a DM without deep-linking. **PLANNED**
-36. **Cancel document** — creator or CFO cancels a draft/in-review document with a reason. **PLANNED**
+36. **Cancel document** — creator withdraw exists (see 14a); CFO cancel of in-review documents with a reason. **PLANNED**
 37. **Bulk approve** — select several documents in the list view and approve them in one action (each still validated). **PLANNED**
 38. **Purchasing actions** — mark a PR as purchased, attach the invoice, route to accounts. **PLANNED**
 39. **Treasury disbursement actions** — mark a CDV/PCV as paid with a reference number. **PLANNED**
@@ -68,7 +69,7 @@ Numbered business features with honest status. Statuses:
 42. **Duplicate as new** — copy an existing document's fields into a new draft. **PLANNED**
 43. **Step SLAs** — expected hours per step, overdue badges on the kanban and a "waiting longest" sort. **PLANNED**
 44. **Average approval time per stage** — analytics tile and per-stage bar on dashboards. **PLANNED**
-45. **Documents list CSV export** — export the filtered list. **PLANNED**
+45. **Documents list CSV export** — exports the filtered list (up to 500 rows) with localized type/status/role columns. **DONE**
 46. **Saved filters** — named filter sets per user. **PLANNED**
 47. **Audit log screen** — CFO/GM view of the full action history, filterable by user and document. **PLANNED**
 48. **Notification preferences** — per-event mute switches. **PLANNED**
