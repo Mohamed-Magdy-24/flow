@@ -605,5 +605,36 @@
     "attachmentsNeeded": "Attach at least {{count}} file(s) before you submit.",
     "needsAttachments": "This type needs {{count}} attachment(s). Save the draft, attach the files on the document page, then submit.",
     "edit": "Edit"
+  },
+  "capabilities": {
+    "button": "Capabilities",
+    "title": "Capabilities for {{name}}",
+    "note": "Override what this person's position roles allow. Default follows the roles. Only capabilities the server enforces are listed.",
+    "default": "Default ({{state}})",
+    "has": "allowed",
+    "hasNot": "not allowed",
+    "allow": "Always allow",
+    "deny": "Always deny",
+    "area": {
+      "documents": "Document work",
+      "files": "Files",
+      "visibility": "Visibility",
+      "reports": "Reports",
+      "communication": "Communication",
+      "admin": "Administration"
+    },
+    "name": {
+      "documents.pay": "Record payment",
+      "documents.purchase": "Close purchase requisitions",
+      "documents.cancel": "Cancel documents in review",
+      "reports.dashboards": "Open dashboards",
+      "communication.moderate": "Hide chat messages",
+      "admin.access": "Grant document types and factories",
+      "admin.userRoles": "Manage accounts and roles",
+      "admin.factories": "Manage factories",
+      "admin.documentTypes": "Manage document types",
+      "admin.delegations": "Set up delegations for others",
+      "admin.audit": "Read the audit log"
+    }
   }
 }
