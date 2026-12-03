@@ -14,6 +14,8 @@ export interface DashboardSummary {
   byTypeMonth: { month: string; typeCode: string; count: number }[];
   byMonth: { month: string; submitted: number; approved: number }[];
   returnedRate: { submitted: number; returned: number };
+  avgApprovalByStage: { stepNo: number; roleCode: string; avgHours: number; count: number }[];
+  avgDecisionHours: number | null;
 }
 
 const ALLOWED = [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.FACTORY_MANAGER, ROLE.DEPT_MANAGER] as const;
@@ -41,7 +43,7 @@ export class DashboardService {
     if (deptIds) { params.push(deptIds.length ? deptIds : ['00000000-0000-0000-0000-000000000000']); where.push(`d.department_id = ANY($${params.length})`); }
     const cond = where.join(' AND ');
 
-    const [byDepartment, pendingByStage, byTypeMonth, byMonth, returned] = await Promise.all([
+    const [byDepartment, pendingByStage, byTypeMonth, byMonth, returned, avgByStage] = await Promise.all([
       this.pool.query(
         `SELECT d.department_id AS "departmentId", coalesce(dep.name_en, '') AS "nameEn", coalesce(dep.name_ar, '') AS "nameAr",
                 count(*)::int AS count, coalesce(sum(d.amount), 0)::text AS amount
@@ -78,7 +80,22 @@ export class DashboardService {
          FROM documents d WHERE ${cond}`,
         params,
       ),
+      this.pool.query(
+        `SELECT si.step_no AS "stepNo", ws.role_code AS "roleCode",
+                round(avg(EXTRACT(EPOCH FROM (si.decided_at - si.assigned_at)) / 3600)::numeric, 1)::float AS "avgHours",
+                count(*)::int AS count
+         FROM step_instances si
+         JOIN documents d ON d.id = si.document_id
+         JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = si.step_no
+         WHERE ${cond} AND si.assigned_at IS NOT NULL AND si.decided_at IS NOT NULL
+         GROUP BY 1, 2 ORDER BY 1`,
+        params,
+      ),
     ]);
+
+    const stageRows = avgByStage.rows as { stepNo: number; roleCode: string; avgHours: number; count: number }[];
+    const totalN = stageRows.reduce((a, r) => a + r.count, 0);
+    const avgDecisionHours = totalN === 0 ? null : Math.round((stageRows.reduce((a, r) => a + r.avgHours * r.count, 0) / totalN) * 10) / 10;
 
     const value: DashboardSummary = {
       byDepartment: byDepartment.rows,
@@ -86,6 +103,8 @@ export class DashboardService {
       byTypeMonth: byTypeMonth.rows,
       byMonth: byMonth.rows,
       returnedRate: returned.rows[0] ?? { submitted: 0, returned: 0 },
+      avgApprovalByStage: stageRows,
+      avgDecisionHours,
     };
     this.cache.set(key, { at: Date.now(), value });
     return value;
