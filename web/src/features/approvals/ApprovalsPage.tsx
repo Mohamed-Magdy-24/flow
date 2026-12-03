@@ -30,7 +30,7 @@ function DocCard({ doc, stageTotal }: { doc: DocumentListItem; stageTotal: numbe
   return (
     <article className="kanban-card">
       <div className="kanban-card__head">
-        <Avatar name={doc.creatorName} />
+        <Avatar name={doc.creatorName} userId={doc.creatorUserId} hasPhoto={doc.creatorHasAvatar} />
         <div className="kanban-card__meta">
           <div className="kanban-card__title">{doc.summary}</div>
           <div className="kanban-card__sub">

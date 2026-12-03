@@ -307,7 +307,8 @@
       "purchased": "Your {{type}} was purchased",
       "paid": "Your {{type}} was paid",
       "delegation_started": "You were delegated approval authority until {{endsAt}}",
-      "cancelled": "Your {{type}} was cancelled"
+      "cancelled": "Your {{type}} was cancelled",
+      "access_granted": "Your account access was updated. You can create: {{types}}"
     }
   },
   "settings": {
@@ -450,7 +451,8 @@
       "cancelled": "Cancelled",
       "chat_message": "Document chat messages",
       "dm_message": "Direct messages",
-      "delegation_started": "Delegation assigned to me"
+      "delegation_started": "Delegation assigned to me",
+      "access_granted": "Access granted to my account"
     }
   },
   "account": {
@@ -521,7 +523,8 @@
     "joined": "Registered",
     "none": "None",
     "saved": "Access saved",
-    "noUsers": "No accounts yet."
+    "noUsers": "No accounts yet.",
+    "departmentHint": "Needed so the first approval (the department manager) can find the document."
   },
   "docadmin": {
     "title": "Document types and approval cycles",

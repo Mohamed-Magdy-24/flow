@@ -93,6 +93,7 @@ function Message({ m, mine, lang }: { m: ChatMessage; mine: boolean; lang: strin
       <div className="chat-message__bubble">
         <div className="chat-message__meta">
           <span className="chat-message__author">{m.authorName}</span>
+          {m.authorPublicId && <span className="chat-message__edited">{m.authorPublicId}</span>}
           <time>{formatDateTime(m.createdAt, lang)}</time>
           {m.editedAt && <span className="chat-message__edited">{t('chat.edited')}</span>}
         </div>

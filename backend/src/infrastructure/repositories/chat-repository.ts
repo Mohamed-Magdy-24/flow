@@ -5,6 +5,8 @@ export interface ChatMessageRow {
   documentId: string;
   authorId: string;
   authorName: string;
+  authorPublicId: string;
+  authorHasAvatar: boolean;
   body: string;
   attachmentId: string | null;
   attachmentName: string | null;
@@ -14,7 +16,7 @@ export interface ChatMessageRow {
 }
 
 const SELECT = `
-  SELECT m.id, m.document_id AS "documentId", m.author_id AS "authorId", u.full_name AS "authorName",
+  SELECT m.id, m.document_id AS "documentId", m.author_id AS "authorId", u.full_name AS "authorName", u.public_id AS "authorPublicId", (u.avatar IS NOT NULL) AS "authorHasAvatar",
          m.body, m.attachment_id AS "attachmentId", a.file_name AS "attachmentName",
          m.edited_at AS "editedAt", m.hidden_at AS "hiddenAt", m.created_at AS "createdAt"
   FROM chat_messages m
