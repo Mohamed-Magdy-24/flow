@@ -55,13 +55,21 @@ export class DocumentService {
     private readonly delegations: DelegationRepository,
   ) {}
 
-  listTypes(p: Principal): Promise<DocumentTypeRow[]> {
-    return this.docs.listTypes(this.pool).then((all) => all.filter((t) => canCreateType(p, t.creatorRoles)));
+  /** A type is creatable through its creator roles or through an explicit grant on the account. */
+  private async creatable(p: Principal, t: DocumentTypeRow, granted: string[]): Promise<boolean> {
+    return (canCreateType(p, t.creatorRoles) || granted.includes(t.id));
+  }
+
+  async listTypes(p: Principal): Promise<DocumentTypeRow[]> {
+    const [all, granted] = await Promise.all([this.docs.listTypes(this.pool), this.docs.grantedTypeIds(this.pool, p.id)]);
+    const out: DocumentTypeRow[] = [];
+    for (const t of all) if (await this.creatable(p, t, granted)) out.push(t);
+    return out;
   }
 
   async createDraft(p: Principal, input: DraftInput): Promise<DocumentRow> {
     const type = await this.requireType(input.typeCode);
-    if (!canCreateType(p, type.creatorRoles)) throw forbidden('Role cannot create this document type');
+    if (!(await this.creatable(p, type, await this.docs.grantedTypeIds(this.pool, p.id)))) throw forbidden('Your account cannot create this document type');
     if (!p.siteIds.includes(input.siteId)) throw forbidden('No access to this factory');
     const payload = this.validatePayload(type, input.payload);
     return withTransaction(this.pool, async (tx) => {
@@ -108,6 +116,10 @@ export class DocumentService {
       const type = await this.typeById(tx, doc.docTypeId);
       this.validatePayload(type, doc.payload);
       if (type.formSchema.amountRequired && !doc.amount) throw invalid('Amount is required', { amount: 'required' });
+      if (type.minAttachments > 0) {
+        const have = Number((await tx.query('SELECT count(*) AS n FROM attachments WHERE document_id = $1', [id])).rows[0].n);
+        if (have < type.minAttachments) throw invalid(`This document type needs at least ${type.minAttachments} attachment(s)`, { attachments: 'required' });
+      }
       const t = state.submit(toState(doc), wf, p.id);
       if (!doc.number) {
         const siteCode = await this.docs.siteCode(tx, doc.siteId);
@@ -301,6 +313,7 @@ export class DocumentService {
     return {
       ...doc,
       payment,
+      minAttachments: docType.minAttachments,
       onBehalfOfName,
       actions: {
         approve: actionable,
@@ -345,8 +358,7 @@ export class DocumentService {
   }
 
   private async typeById(db: pg.Pool | Tx, id: string): Promise<DocumentTypeRow> {
-    const all = await this.docs.listTypes(db);
-    const found = all.find((t) => t.id === id);
+    const found = await this.docs.findTypeById(db, id);
     if (!found) throw notFound('Unknown document type');
     return found;
   }
