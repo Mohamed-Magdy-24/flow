@@ -216,7 +216,8 @@
     "relayNote": "Extra note for the creator",
     "withdrawTitle": "Withdraw this document?",
     "withdrawBody": "It will be cancelled and its number, if any, is not reused.",
-    "done": "Done"
+    "done": "Done",
+    "duplicate": "Duplicate"
   },
   "approvals": {
     "title": "Approvals",
