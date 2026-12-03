@@ -1,0 +1,101 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { createServer } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import EmbeddedPostgres from 'embedded-postgres';
+import type { FastifyInstance } from 'fastify';
+import { loadConfig } from '../../src/config/env.js';
+import { composeServices } from '../../src/composition.js';
+import { createPool } from '../../src/infrastructure/db/pool.js';
+import { runMigrations } from '../../src/infrastructure/db/migrate.js';
+import { seedReference } from '../../src/infrastructure/db/seed.js';
+import { seedDemo } from '../../src/infrastructure/db/seed-demo.js';
+import { buildApp } from '../../src/interfaces/http/app.js';
+
+export const TEST_PASSWORD = 'Correct-Horse-Battery-9';
+const DOMAIN = 'flow.test';
+const MIGRATIONS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../migrations');
+
+const freePort = (): Promise<number> =>
+  new Promise((resolve, reject) => {
+    const srv = createServer();
+    srv.listen(0, () => {
+      const { port } = srv.address() as { port: number };
+      srv.close(() => resolve(port));
+    });
+    srv.on('error', reject);
+  });
+
+export interface Harness {
+  app: FastifyInstance;
+  ids: Record<string, string>;
+  sites: { F1: string; F2: string };
+  call: (method: string, url: string, opts?: { token?: string; body?: unknown; site?: string }) => Promise<{ status: number; body: any }>;
+  login: (key: string) => Promise<string>;
+  stop: () => Promise<void>;
+  pool: ReturnType<typeof createPool>;
+}
+
+export async function startHarness(overrides: Record<string, string> = {}): Promise<Harness> {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'flow-pg-'));
+  const port = await freePort();
+  const pg = new EmbeddedPostgres({ databaseDir: path.join(dir, 'data'), user: 'flow', password: 'flow-test', port, persistent: false, onLog: () => {}, onError: () => {} });
+  await pg.initialise();
+  await pg.start();
+  const url = `postgres://flow:flow-test@localhost:${port}/postgres`;
+  const config = loadConfig({
+    NODE_ENV: 'test',
+    PORT: '4000',
+    DATABASE_URL: url,
+    JWT_ACCESS_SECRET: 'test-secret-test-secret-test-secret-123',
+    JWT_ACCESS_TTL_SECONDS: '900',
+    REFRESH_TTL_DAYS: '30',
+    CORS_ORIGINS: 'http://localhost:5173',
+    LOGIN_MAX_FAILURES: '5',
+    LOGIN_LOCK_MINUTES: '15',
+    RATE_LIMIT_PER_MINUTE: '100000',
+    LOGIN_RATE_LIMIT_PER_MINUTE: '100000',
+    PAGE_SIZE_DEFAULT: '25',
+    PAGE_SIZE_MAX: '100',
+    ...overrides,
+  });
+  const pool = createPool(url);
+  await runMigrations(pool, MIGRATIONS);
+  await seedReference(pool);
+  const ids = await seedDemo(pool, TEST_PASSWORD, DOMAIN);
+  const siteRows = (await pool.query('SELECT id, code FROM sites')).rows;
+  const sites = { F1: siteRows.find((s) => s.code === 'F1').id, F2: siteRows.find((s) => s.code === 'F2').id };
+  const app = await buildApp(composeServices(pool, config), false);
+  await app.ready();
+
+  const call: Harness['call'] = async (method, url2, opts = {}) => {
+    const res = await app.inject({
+      method: method as 'GET',
+      url: `/api/v1${url2}`,
+      headers: { ...(opts.token ? { authorization: `Bearer ${opts.token}` } : {}), ...(opts.site ? { 'x-active-site': opts.site } : {}) },
+      ...(opts.body !== undefined ? { payload: opts.body as object } : {}),
+    });
+    return { status: res.statusCode, body: res.body ? safeJson(res.body) : null };
+  };
+  const login = async (key: string): Promise<string> => {
+    const r = await call('POST', '/auth/login', { body: { email: `${key}@${DOMAIN}`, password: TEST_PASSWORD } });
+    if (r.status !== 200) throw new Error(`login failed for ${key}: ${r.status}`);
+    return r.body.accessToken;
+  };
+  const stop = async (): Promise<void> => {
+    await app.close();
+    await pool.end();
+    await pg.stop();
+    await rm(dir, { recursive: true, force: true });
+  };
+  return { app, ids, sites, call, login, stop, pool };
+}
+
+function safeJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}

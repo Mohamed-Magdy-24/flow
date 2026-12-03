@@ -1,0 +1,374 @@
+import type { Db } from '../db/pool.js';
+import { viewScopes, type Principal } from '../../domain/authorization.js';
+import { ALL_SITE_ROLES, ROLE, type RoleCode } from '../../domain/roles.js';
+import type { DocumentStatus, Transition } from '../../domain/document-state.js';
+import type { FormSchema } from '../../domain/form-schema.js';
+import type { WorkflowDefinition } from '../../domain/workflow.js';
+
+export interface DocumentTypeRow {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  numberingPrefix: string;
+  workflowId: string;
+  creatorRoles: string[];
+  formSchema: FormSchema;
+}
+
+export interface DocumentRow {
+  id: string;
+  docTypeId: string;
+  workflowId: string;
+  number: string | null;
+  siteId: string;
+  departmentId: string | null;
+  creatorId: string;
+  status: DocumentStatus;
+  currentStep: number | null;
+  amount: string | null;
+  currency: string | null;
+  summary: string;
+  payload: Record<string, unknown>;
+  version: number;
+  revision: number;
+  returnedComment: string | null;
+}
+
+export interface ListFilters {
+  status?: string | undefined;
+  typeCode?: string | undefined;
+  q?: string | undefined;
+  activeSiteId?: string | undefined;
+}
+
+const DOC_COLUMNS = `d.id, d.doc_type_id, d.workflow_id, d.number, d.site_id, d.department_id, d.creator_id, d.status,
+  d.current_step, d.amount, d.currency, d.summary, d.payload, d.version, d.revision, d.returned_comment`;
+
+const mapDoc = (r: Record<string, any>): DocumentRow => ({
+  id: r.id,
+  docTypeId: r.doc_type_id,
+  workflowId: r.workflow_id,
+  number: r.number,
+  siteId: r.site_id,
+  departmentId: r.department_id,
+  creatorId: r.creator_id,
+  status: r.status,
+  currentStep: r.current_step,
+  amount: r.amount,
+  currency: r.currency,
+  summary: r.summary,
+  payload: r.payload,
+  version: r.version,
+  revision: r.revision,
+  returnedComment: r.returned_comment,
+});
+
+const LIST_SELECT = `SELECT d.id, d.number, t.code AS type_code, d.summary, d.amount, d.currency, d.status, d.current_step,
+    d.version, d.updated_at, s.code AS site_code, u.full_name AS creator_name,
+    ws.role_code AS step_role, count(*) OVER ()::int AS total
+  FROM documents d
+  JOIN document_types t ON t.id = d.doc_type_id
+  JOIN sites s ON s.id = d.site_id
+  JOIN users u ON u.id = d.creator_id
+  LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step`;
+
+export interface ListItem {
+  id: string;
+  number: string | null;
+  typeCode: string;
+  summary: string;
+  amount: string | null;
+  currency: string | null;
+  status: DocumentStatus;
+  currentStep: number | null;
+  stepRole: string | null;
+  version: number;
+  updatedAt: Date;
+  siteCode: string;
+  creatorName: string;
+}
+
+const mapItem = (r: Record<string, any>): ListItem => ({
+  id: r.id,
+  number: r.number,
+  typeCode: r.type_code,
+  summary: r.summary,
+  amount: r.amount,
+  currency: r.currency,
+  status: r.status,
+  currentStep: r.current_step,
+  stepRole: r.step_role,
+  version: r.version,
+  updatedAt: r.updated_at,
+  siteCode: r.site_code,
+  creatorName: r.creator_name,
+});
+
+export class DocumentRepository {
+  async listTypes(db: Db): Promise<DocumentTypeRow[]> {
+    const r = await db.query('SELECT * FROM document_types WHERE enabled ORDER BY code');
+    return r.rows.map(mapType);
+  }
+
+  async findTypeByCode(db: Db, code: string): Promise<DocumentTypeRow | null> {
+    const r = await db.query('SELECT * FROM document_types WHERE code = $1 AND enabled', [code]);
+    return r.rows[0] ? mapType(r.rows[0]) : null;
+  }
+
+  async loadWorkflow(db: Db, workflowId: string): Promise<WorkflowDefinition> {
+    const w = await db.query('SELECT code, name, terminal_state FROM workflows WHERE id = $1', [workflowId]);
+    const steps = await db.query(
+      'SELECT step_no, role_code, resolver, action_kind FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
+      [workflowId],
+    );
+    return {
+      code: w.rows[0].code,
+      name: w.rows[0].name,
+      terminalState: w.rows[0].terminal_state,
+      steps: steps.rows.map((s) => ({ stepNo: s.step_no, roleCode: s.role_code, resolver: s.resolver, actionKind: s.action_kind })),
+    };
+  }
+
+  async insertDraft(
+    db: Db,
+    p: {
+      type: DocumentTypeRow;
+      siteId: string;
+      departmentId: string | null;
+      creatorId: string;
+      amount: string | null;
+      currency: string | null;
+      summary: string;
+      payload: Record<string, unknown>;
+    },
+  ): Promise<DocumentRow> {
+    const r = await db.query(
+      `INSERT INTO documents (doc_type_id, workflow_id, site_id, department_id, creator_id, status, amount, currency, summary, payload)
+       VALUES ($1, $2, $3, $4, $5, 'DRAFT', $6, $7, $8, $9)
+       RETURNING ${DOC_COLUMNS.replaceAll('d.', '')}`,
+      [p.type.id, p.type.workflowId, p.siteId, p.departmentId, p.creatorId, p.amount, p.currency, p.summary, JSON.stringify(p.payload)],
+    );
+    return mapDoc(r.rows[0]);
+  }
+
+  async lock(db: Db, id: string): Promise<DocumentRow | null> {
+    const r = await db.query(`SELECT ${DOC_COLUMNS} FROM documents d WHERE d.id = $1 FOR UPDATE`, [id]);
+    return r.rows[0] ? mapDoc(r.rows[0]) : null;
+  }
+
+  async get(db: Db, id: string): Promise<DocumentRow | null> {
+    const r = await db.query(`SELECT ${DOC_COLUMNS} FROM documents d WHERE d.id = $1`, [id]);
+    return r.rows[0] ? mapDoc(r.rows[0]) : null;
+  }
+
+  async updateContent(
+    db: Db,
+    id: string,
+    p: { amount: string | null; currency: string | null; summary: string; payload: Record<string, unknown> },
+  ): Promise<void> {
+    await db.query(
+      `UPDATE documents SET amount = $2, currency = $3, summary = $4, payload = $5, version = version + 1, updated_at = now()
+       WHERE id = $1`,
+      [id, p.amount, p.currency, p.summary, JSON.stringify(p.payload)],
+    );
+  }
+
+  async applyTransition(db: Db, id: string, t: Transition, opts: { returnedComment?: string | null; submittedAt?: boolean } = {}): Promise<void> {
+    await db.query(
+      `UPDATE documents SET status = $2, current_step = $3, revision = $4,
+         returned_comment = CASE WHEN $5::boolean THEN $6 WHEN $2 = 'IN_REVIEW' AND $7::boolean THEN NULL ELSE returned_comment END,
+         submitted_at = CASE WHEN $7::boolean THEN COALESCE(submitted_at, now()) ELSE submitted_at END,
+         version = version + 1, updated_at = now()
+       WHERE id = $1`,
+      [id, t.status, t.currentStep, t.revision, opts.returnedComment !== undefined, opts.returnedComment ?? null, opts.submittedAt ?? false],
+    );
+  }
+
+  async touch(db: Db, id: string): Promise<void> {
+    await db.query('UPDATE documents SET version = version + 1, updated_at = now() WHERE id = $1', [id]);
+  }
+
+  async issueNumber(db: Db, type: DocumentTypeRow, siteId: string, siteCode: string, year: number): Promise<string> {
+    const r = await db.query(
+      `INSERT INTO numbering_counters (doc_type_id, year, site_id, last_value) VALUES ($1, $2, $3, 1)
+       ON CONFLICT (doc_type_id, year, site_id) DO UPDATE SET last_value = numbering_counters.last_value + 1
+       RETURNING last_value`,
+      [type.id, year, siteId],
+    );
+    const n = String(r.rows[0].last_value).padStart(6, '0');
+    return `${type.numberingPrefix}-${year}-${siteCode}-${n}`;
+  }
+
+  async setNumber(db: Db, id: string, number: string): Promise<void> {
+    await db.query('UPDATE documents SET number = $2 WHERE id = $1 AND number IS NULL', [id, number]);
+  }
+
+  async siteCode(db: Db, siteId: string): Promise<string> {
+    return (await db.query('SELECT code FROM sites WHERE id = $1', [siteId])).rows[0].code;
+  }
+
+  async departmentManagerId(db: Db, departmentId: string | null): Promise<string | null> {
+    if (!departmentId) return null;
+    return (await db.query('SELECT manager_user_id FROM departments WHERE id = $1', [departmentId])).rows[0]?.manager_user_id ?? null;
+  }
+
+  async priorApproverIds(db: Db, documentId: string, revision: number): Promise<string[]> {
+    const r = await db.query(
+      `SELECT DISTINCT assignee_id FROM step_instances
+       WHERE document_id = $1 AND revision = $2 AND decision = 'approved' AND assignee_id IS NOT NULL`,
+      [documentId, revision],
+    );
+    return r.rows.map((x) => x.assignee_id);
+  }
+
+  async openStepInstance(db: Db, documentId: string, stepNo: number, revision: number): Promise<void> {
+    await db.query('INSERT INTO step_instances (document_id, step_no, revision) VALUES ($1, $2, $3)', [documentId, stepNo, revision]);
+  }
+
+  async closeStepInstance(
+    db: Db,
+    p: { documentId: string; stepNo: number; revision: number; assigneeId: string; decision: 'approved' | 'returned'; comment?: string | undefined },
+  ): Promise<void> {
+    await db.query(
+      `UPDATE step_instances SET assignee_id = $4, decision = $5, comment = $6, received_at = COALESCE(received_at, now()), decided_at = now()
+       WHERE document_id = $1 AND step_no = $2 AND revision = $3 AND decided_at IS NULL`,
+      [p.documentId, p.stepNo, p.revision, p.assigneeId, p.decision, p.comment ?? null],
+    );
+  }
+
+  async markReceived(db: Db, documentId: string, stepNo: number, revision: number, userId: string): Promise<boolean> {
+    const r = await db.query(
+      `UPDATE step_instances SET assignee_id = $4, received_at = now()
+       WHERE document_id = $1 AND step_no = $2 AND revision = $3 AND decided_at IS NULL AND received_at IS NULL`,
+      [documentId, stepNo, revision, userId],
+    );
+    return (r.rowCount ?? 0) > 0;
+  }
+
+  async logHandover(
+    db: Db,
+    p: { documentId: string; stepNo: number | null; kind: string; actorId: string; reason?: string | undefined },
+  ): Promise<void> {
+    await db.query(
+      'INSERT INTO handover_log (document_id, step_no, kind, handed_over_by, reason) VALUES ($1, $2, $3, $4, $5)',
+      [p.documentId, p.stepNo, p.kind, p.actorId, p.reason ?? null],
+    );
+  }
+
+  private visibility(p: Principal, params: unknown[]): string {
+    const parts: string[] = [];
+    for (const scope of viewScopes(p)) {
+      if (scope.kind === 'own') {
+        params.push(p.id);
+        parts.push(`d.creator_id = $${params.length}`);
+      } else if (scope.kind === 'department') {
+        params.push(scope.departmentIds);
+        parts.push(`d.department_id = ANY($${params.length}::uuid[])`);
+      } else if (scope.siteIds === 'all') {
+        parts.push('TRUE');
+      } else {
+        params.push(scope.siteIds);
+        parts.push(`d.site_id = ANY($${params.length}::uuid[])`);
+      }
+    }
+    params.push(p.id);
+    return `(${parts.join(' OR ')}) AND (d.status <> 'DRAFT' OR d.creator_id = $${params.length})`;
+  }
+
+  async list(db: Db, p: Principal, f: ListFilters, limit: number, offset: number, mineOnly: boolean): Promise<{ items: ListItem[]; total: number }> {
+    const params: unknown[] = [];
+    const where: string[] = [];
+    if (mineOnly) {
+      params.push(p.id);
+      where.push(`d.creator_id = $${params.length}`);
+    } else {
+      where.push(this.visibility(p, params));
+    }
+    if (f.status) (params.push(f.status), where.push(`d.status = $${params.length}`));
+    if (f.typeCode) (params.push(f.typeCode), where.push(`t.code = $${params.length}`));
+    if (f.activeSiteId) (params.push(f.activeSiteId), where.push(`d.site_id = $${params.length}`));
+    if (f.q) {
+      params.push(`%${f.q.replace(/[\\%_]/g, '\\$&')}%`);
+      where.push(`(d.number ILIKE $${params.length} OR d.summary ILIKE $${params.length})`);
+    }
+    params.push(limit, offset);
+    const r = await db.query(
+      `${LIST_SELECT} WHERE ${where.join(' AND ')} ORDER BY d.updated_at DESC, d.id LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      params,
+    );
+    return { items: r.rows.map(mapItem), total: r.rows[0]?.total ?? 0 };
+  }
+
+  /** Documents waiting on this user at their step, plus returns waiting for Accounts Admin to relay (spec 4.4, 6). */
+  async inbox(db: Db, p: Principal, activeSiteId: string | undefined, limit: number, offset: number): Promise<{ items: ListItem[]; total: number }> {
+    const allSites = p.roles.some((r) => (ALL_SITE_ROLES as readonly RoleCode[]).includes(r));
+    const isAdmin = p.roles.includes(ROLE.ACCOUNTS_ADMIN);
+    const params: unknown[] = [p.id, p.roles, p.siteIds, allSites, isAdmin, activeSiteId ?? null, limit, offset];
+    const r = await db.query(
+      `${LIST_SELECT}
+       LEFT JOIN departments dep ON dep.id = d.department_id
+       WHERE d.creator_id <> $1
+         AND ($6::uuid IS NULL OR d.site_id = $6)
+         AND (
+           (d.status = 'IN_REVIEW' AND ws.role_code = ANY($2::text[])
+             AND (CASE WHEN ws.resolver = 'creator_department_manager' THEN dep.manager_user_id = $1
+                       ELSE ($4::boolean OR d.site_id = ANY($3::uuid[])) END)
+             AND NOT EXISTS (
+               SELECT 1 FROM step_instances si
+               WHERE si.document_id = d.id AND si.revision = d.revision AND si.decision = 'approved' AND si.assignee_id = $1))
+           OR (d.status = 'RETURNED_TO_ADMIN' AND $5::boolean AND ($4::boolean OR d.site_id = ANY($3::uuid[])))
+         )
+       ORDER BY d.updated_at ASC, d.id LIMIT $7 OFFSET $8`,
+      params,
+    );
+    return { items: r.rows.map(mapItem), total: r.rows[0]?.total ?? 0 };
+  }
+
+  async timeline(db: Db, documentId: string): Promise<{
+    steps: Record<string, unknown>[];
+    handover: Record<string, unknown>[];
+  }> {
+    const steps = await db.query(
+      `SELECT si.step_no, si.revision, si.decision, si.comment, si.assigned_at, si.received_at, si.decided_at, u.full_name AS assignee_name
+       FROM step_instances si LEFT JOIN users u ON u.id = si.assignee_id
+       WHERE si.document_id = $1 ORDER BY si.revision, si.step_no`,
+      [documentId],
+    );
+    const handover = await db.query(
+      `SELECT h.step_no, h.kind, h.handed_over_at, h.reason, u.full_name AS actor_name
+       FROM handover_log h JOIN users u ON u.id = h.handed_over_by
+       WHERE h.document_id = $1 ORDER BY h.handed_over_at, h.id`,
+      [documentId],
+    );
+    return { steps: steps.rows, handover: handover.rows };
+  }
+
+  async detail(db: Db, id: string): Promise<(DocumentRow & { typeCode: string; siteCode: string; creatorName: string; stepRole: string | null }) | null> {
+    const r = await db.query(
+      `SELECT ${DOC_COLUMNS}, t.code AS type_code, s.code AS site_code, u.full_name AS creator_name, ws.role_code AS step_role
+       FROM documents d
+       JOIN document_types t ON t.id = d.doc_type_id
+       JOIN sites s ON s.id = d.site_id
+       JOIN users u ON u.id = d.creator_id
+       LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step
+       WHERE d.id = $1`,
+      [id],
+    );
+    const row = r.rows[0];
+    return row ? { ...mapDoc(row), typeCode: row.type_code, siteCode: row.site_code, creatorName: row.creator_name, stepRole: row.step_role } : null;
+  }
+}
+
+function mapType(r: Record<string, any>): DocumentTypeRow {
+  return {
+    id: r.id,
+    code: r.code,
+    nameEn: r.name_en,
+    nameAr: r.name_ar,
+    numberingPrefix: r.numbering_prefix,
+    workflowId: r.workflow_id,
+    creatorRoles: r.creator_roles,
+    formSchema: r.form_schema,
+  };
+}
