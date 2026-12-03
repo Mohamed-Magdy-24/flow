@@ -1,0 +1,16 @@
+import { api } from './client';
+import type { DocumentDetail, DocumentListItem, DocumentType, NotificationItem, Paged, Site, UserWithSites } from './types';
+import { ALL_SITES } from '../auth/AuthContext';
+
+const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
+
+export const queries = {
+  types: () => api<{ items: DocumentType[] }>('/document-types'),
+  sites: () => api<{ items: Site[] }>('/sites'),
+  users: () => api<{ items: UserWithSites[] }>('/users'),
+  documents: (params: URLSearchParams, activeSite: string) =>
+    api<Paged<DocumentListItem>>(`/documents?${params.toString()}`, { siteId: siteOf(activeSite) }),
+  inbox: (params: URLSearchParams, activeSite: string) => api<Paged<DocumentListItem>>(`/inbox?${params.toString()}`, { siteId: siteOf(activeSite) }),
+  detail: (id: string) => api<DocumentDetail>(`/documents/${id}`),
+  notifications: (params: URLSearchParams) => api<Paged<NotificationItem> & { unread: number }>(`/notifications?${params.toString()}`),
+};

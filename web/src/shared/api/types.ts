@@ -1,0 +1,98 @@
+export type DocumentStatus = 'DRAFT' | 'IN_REVIEW' | 'AT_PURCHASING' | 'RETURNED_TO_ADMIN' | 'RETURNED' | 'APPROVED' | 'CANCELLED';
+
+export interface Site {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  address: string | null;
+  active: boolean;
+}
+
+export interface Profile {
+  id: string;
+  email: string;
+  fullName: string;
+  locale: 'en' | 'ar';
+  roles: string[];
+  sites: { id: string; code: string; nameEn: string; nameAr: string; isDefault: boolean }[];
+}
+
+export interface FormField {
+  key: string;
+  type: 'text' | 'longtext' | 'number' | 'date' | 'select';
+  required: boolean;
+  labelKey: string;
+  options?: string[];
+  maxLength?: number;
+}
+
+export interface DocumentType {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  formSchema: { amountRequired: boolean; fields: FormField[] };
+}
+
+export interface DocumentListItem {
+  id: string;
+  number: string | null;
+  typeCode: string;
+  summary: string;
+  amount: string | null;
+  currency: string | null;
+  status: DocumentStatus;
+  currentStep: number | null;
+  stepRole: string | null;
+  version: number;
+  updatedAt: string;
+  siteCode: string;
+  creatorName: string;
+}
+
+export interface Paged<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface DocumentDetail {
+  id: string;
+  number: string | null;
+  typeCode: string;
+  siteCode: string;
+  siteId: string;
+  creatorName: string;
+  status: DocumentStatus;
+  currentStep: number | null;
+  stepRole: string | null;
+  summary: string;
+  amount: string | null;
+  currency: string | null;
+  payload: Record<string, unknown>;
+  version: number;
+  revision: number;
+  returnedComment: string | null;
+  actions: { approve: boolean; return: boolean; relay: boolean; edit: boolean; submit: boolean; withdraw: boolean };
+  steps: { step_no: number; revision: number; decision: string | null; comment: string | null; decided_at: string | null; assignee_name: string | null }[];
+  handover: { step_no: number | null; kind: string; handed_over_at: string; reason: string | null; actor_name: string }[];
+  workflowSteps: { stepNo: number; roleCode: string }[];
+}
+
+export interface NotificationItem {
+  id: string;
+  documentId: string | null;
+  event: string;
+  payload: { typeCode?: string };
+  readAt: string | null;
+  createdAt: string;
+}
+
+export interface UserWithSites {
+  id: string;
+  fullName: string;
+  email: string;
+  siteIds: string[];
+}
