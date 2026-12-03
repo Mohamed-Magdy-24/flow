@@ -14,6 +14,9 @@ const schema = z.object({
   LOGIN_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive(),
   PAGE_SIZE_DEFAULT: z.coerce.number().int().positive(),
   PAGE_SIZE_MAX: z.coerce.number().int().positive(),
+  ATTACHMENTS_DIR: z.string().min(1),
+  ATTACHMENT_MAX_BYTES: z.coerce.number().int().positive(),
+  CHAT_EDIT_MINUTES: z.coerce.number().int().positive(),
 });
 
 export type AppConfig = Readonly<{
@@ -30,6 +33,9 @@ export type AppConfig = Readonly<{
   loginRateLimitPerMinute: number;
   pageSizeDefault: number;
   pageSizeMax: number;
+  attachmentsDir: string;
+  attachmentMaxBytes: number;
+  chatEditMinutes: number;
 }>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -53,5 +59,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     loginRateLimitPerMinute: e.LOGIN_RATE_LIMIT_PER_MINUTE,
     pageSizeDefault: e.PAGE_SIZE_DEFAULT,
     pageSizeMax: e.PAGE_SIZE_MAX,
+    attachmentsDir: e.ATTACHMENTS_DIR,
+    attachmentMaxBytes: e.ATTACHMENT_MAX_BYTES,
+    chatEditMinutes: e.CHAT_EDIT_MINUTES,
   };
 }

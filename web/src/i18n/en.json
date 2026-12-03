@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Flow", "tagline": "Every document, from request to approval" },
+  "app": {
+    "name": "Flow",
+    "tagline": "Every document, from request to approval"
+  },
   "nav": {
     "desk": "Desk",
     "support": "Support",
@@ -106,7 +109,11 @@
       "payee": "Payee",
       "purpose": "Purpose"
     },
-    "options": { "cash": "Cash", "cheque": "Cheque", "transfer": "Bank transfer" }
+    "options": {
+      "cash": "Cash",
+      "cheque": "Cheque",
+      "transfer": "Bank transfer"
+    }
   },
   "home": {
     "greeting": "Hello, {{name}}",
@@ -132,14 +139,23 @@
     "noTypes": "Your roles cannot create documents."
   },
   "detail": {
-    "tabs": { "details": "Details", "timeline": "Timeline", "handover": "Handover" },
+    "tabs": {
+      "details": "Details",
+      "timeline": "Timeline",
+      "handover": "Handover",
+      "attachments": "Attachments",
+      "chat": "Chat"
+    },
     "returnedBanner": "Returned with this comment",
     "createdBy": "Created by {{name}}",
     "inStage": "At stage {{step}}: {{role}}",
     "revision": "Version {{revision}}",
     "timelineEmpty": "No decisions yet.",
     "handoverEmpty": "No movements yet.",
-    "decision": { "approved": "Approved", "returned": "Returned" },
+    "decision": {
+      "approved": "Approved",
+      "returned": "Returned"
+    },
     "kind": {
       "submit": "Submitted",
       "receive": "Received",
@@ -148,7 +164,15 @@
       "relay": "Relayed to creator",
       "withdraw": "Withdrawn"
     },
-    "columns": { "stage": "Stage", "by": "By", "when": "When", "action": "Action", "reason": "Reason", "decision": "Decision", "comment": "Comment" },
+    "columns": {
+      "stage": "Stage",
+      "by": "By",
+      "when": "When",
+      "action": "Action",
+      "reason": "Reason",
+      "decision": "Decision",
+      "comment": "Comment"
+    },
     "waitingRelay": "Waiting for Accounts Admin to relay this return to the creator."
   },
   "actions": {
@@ -216,5 +240,17 @@
       "invalid": "This value is not valid.",
       "length": "The length is out of range."
     }
+  },
+  "attachments": {
+    "upload": "Upload",
+    "uploaded": "File uploaded",
+    "download": "Download",
+    "empty": "No attachments yet. Upload receipts, quotations or specifications."
+  },
+  "chat": {
+    "empty": "No messages yet. Start the conversation about this document.",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "edited": "edited"
   }
 }
