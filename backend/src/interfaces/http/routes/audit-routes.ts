@@ -5,7 +5,7 @@ import { requirePrincipal } from '../context.js';
 import { authenticate } from '../auth-hooks.js';
 import { pageParams, parse } from '../validation.js';
 import { hasAnyRole } from '../../../domain/authorization.js';
-import { ACTION_ROLES } from '../../../domain/permissions.js';
+import { can } from '../../../domain/capabilities.js';
 import { forbidden } from '../../../shared/errors.js';
 
 const listQuery = z
@@ -20,7 +20,7 @@ export function auditRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/audit-log', guard, async (req) => {
     const p = requirePrincipal(req);
-    if (!hasAnyRole(p, ACTION_ROLES.viewAudit)) throw forbidden('Audit log requires CFO or GM');
+    if (!can(p, 'admin.audit')) throw forbidden('Audit log requires CFO or GM');
     const q = parse(listQuery, req.query);
     const page = pageParams(s.config, req.query as Record<string, unknown>);
     const res = await s.audit.list(s.pool, { user: q.user, document: q.document }, page);

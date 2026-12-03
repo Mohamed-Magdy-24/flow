@@ -16,7 +16,8 @@ import * as state from '../domain/document-state.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type { WorkflowDefinition, WorkflowStep } from '../domain/workflow.js';
 import { ROLE } from '../domain/roles.js';
-import { ACTION_ROLES, PAYMENT_BLOCKED_ROLES } from '../domain/permissions.js';
+import { PAYMENT_BLOCKED_ROLES } from '../domain/permissions.js';
+import { can } from '../domain/capabilities.js';
 import type {
   DocumentRepository,
   DocumentRow,
@@ -201,7 +202,7 @@ export class DocumentService {
       const t = state.pay(toState(doc));
       const type = await this.typeById(tx, doc.docTypeId);
       if (!['CDV', 'PCV'].includes(type.code)) throw invalid('Only monetary vouchers can be marked paid');
-      if (!hasAnyRole(p, ACTION_ROLES.pay) || hasAnyRole(p, PAYMENT_BLOCKED_ROLES)) throw forbidden('Only the treasury officer can mark paid');
+      if (!can(p, 'documents.pay') || hasAnyRole(p, PAYMENT_BLOCKED_ROLES)) throw forbidden('Only the treasury officer can mark paid');
       if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
       if (!(await this.docs.recordPayment(tx, id, ref, note?.trim() ? note.trim() : null, p.id))) throw conflict('Document is already marked paid');
       await this.docs.applyTransition(tx, id, t);
@@ -217,7 +218,7 @@ export class DocumentService {
       const doc = await this.docs.lock(tx, id);
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
-      if (!hasAnyRole(p, ACTION_ROLES.purchase)) throw forbidden('Only purchasing can mark purchased');
+      if (!can(p, 'documents.purchase')) throw forbidden('Only purchasing can mark purchased');
       if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
       const t = state.purchase(toState(doc));
       await this.docs.applyTransition(tx, id, t);
@@ -235,7 +236,7 @@ export class DocumentService {
       const doc = await this.docs.lock(tx, id);
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
-      if (!hasAnyRole(p, ACTION_ROLES.cancel)) throw forbidden('Only finance leadership can cancel a document in review');
+      if (!can(p, 'documents.cancel')) throw forbidden('Only finance leadership can cancel a document in review');
       if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
       const t = state.cancel(toState(doc));
       await this.docs.applyTransition(tx, id, t, { returnedComment: clean });
@@ -323,13 +324,13 @@ export class DocumentService {
         edit: state.canEdit(toState(doc), p.id),
         submit: state.canEdit(toState(doc), p.id),
         withdraw: state.canEdit(toState(doc), p.id),
-        cancel: doc.status === 'IN_REVIEW' && hasAnyRole(p, ACTION_ROLES.cancel) && hasSiteAccess(p, doc.siteId),
-        purchase: doc.status === 'AT_PURCHASING' && hasAnyRole(p, ACTION_ROLES.purchase) && hasSiteAccess(p, doc.siteId),
+        cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel') && hasSiteAccess(p, doc.siteId),
+        purchase: doc.status === 'AT_PURCHASING' && can(p, 'documents.purchase') && hasSiteAccess(p, doc.siteId),
         pay:
           doc.status === 'APPROVED' &&
           ['CDV', 'PCV'].includes(docType.code) &&
           !payment &&
-          hasAnyRole(p, ACTION_ROLES.pay) &&
+          can(p, 'documents.pay') &&
           !hasAnyRole(p, PAYMENT_BLOCKED_ROLES) &&
           hasSiteAccess(p, doc.siteId),
       },
