@@ -67,7 +67,7 @@ Numbered business features with honest status. Statuses:
 40. **User admin UI** — create users, assign roles and factories from Settings (API exists for assignment). **PLANNED**
 41. **Document PDF export + print view** — official-looking voucher printout per type. **PLANNED**
 42. **Duplicate as new** — one click from the document detail opens the new-document form with type, factory, summary, amount and every payload field prefilled; saves as a fresh draft. **DONE**
-43. **Step SLAs** — expected hours per step, overdue badges on the kanban and a "waiting longest" sort. **PLANNED**
+43. **Step SLAs** — sla_hours per workflow step (24h default, 48h for finance-heavy roles); kanban cards show waiting time and a red overdue badge past the SLA. **DONE**; "waiting longest" sort is **PLANNED**.
 44. **Average approval time per stage** — analytics tile and per-stage bar on dashboards. **PLANNED**
 45. **Documents list CSV export** — exports the filtered list (up to 500 rows) with localized type/status/role columns. **DONE**
 46. **Saved filters** — named filter sets per user. **PLANNED**
