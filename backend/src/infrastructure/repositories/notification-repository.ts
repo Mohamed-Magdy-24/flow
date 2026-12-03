@@ -15,12 +15,12 @@ export class NotificationRepository {
     items: { userId: string; documentId: string | null; event: string; payload: Record<string, unknown> }[],
   ): Promise<void> {
     for (const n of items) {
-      await db.query('INSERT INTO notifications (user_id, document_id, event, payload) VALUES ($1, $2, $3, $4)', [
-        n.userId,
-        n.documentId,
-        n.event,
-        JSON.stringify(n.payload),
-      ]);
+      await db.query(
+        `INSERT INTO notifications (user_id, document_id, event, payload)
+         SELECT $1, $2, $3, $4
+         WHERE NOT EXISTS (SELECT 1 FROM notification_mutes WHERE user_id = $1 AND event = $3)`,
+        [n.userId, n.documentId, n.event, JSON.stringify(n.payload)],
+      );
     }
   }
 
@@ -47,5 +47,18 @@ export class NotificationRepository {
 
   async markAllRead(db: Db, userId: string): Promise<void> {
     await db.query('UPDATE notifications SET read_at = now() WHERE user_id = $1 AND read_at IS NULL', [userId]);
+  }
+
+  async listMutes(db: Db, userId: string): Promise<string[]> {
+    const r = await db.query<{ event: string }>('SELECT event FROM notification_mutes WHERE user_id = $1 ORDER BY event', [userId]);
+    return r.rows.map((x) => x.event);
+  }
+
+  async setMute(db: Db, userId: string, event: string, muted: boolean): Promise<void> {
+    if (muted) {
+      await db.query('INSERT INTO notification_mutes (user_id, event) VALUES ($1, $2) ON CONFLICT DO NOTHING', [userId, event]);
+    } else {
+      await db.query('DELETE FROM notification_mutes WHERE user_id = $1 AND event = $2', [userId, event]);
+    }
   }
 }

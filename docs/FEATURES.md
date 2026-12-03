@@ -72,6 +72,6 @@ Numbered business features with honest status. Statuses:
 45. **Documents list CSV export** — exports the filtered list (up to 500 rows) with localized type/status/role columns. **DONE**
 46. **Saved filters** — named filter sets per user: saved_filters table, GET/POST/DELETE /saved-filters, apply/save/delete from the documents list filter bar. **DONE**
 47. **Audit log screen** — CFO/GM view of the full hash-chained action history at /settings/audit (GET /audit-log), filterable by user and document number, paged. **DONE**
-48. **Notification preferences** — per-event mute switches. **PLANNED**
+48. **Notification preferences** — per-event mute switches: notification_mutes table (migration 010), GET/PUT /notification-prefs, muted events are skipped at insert time, preferences page with optimistic toggles. Also fixed CORS to allow PUT/DELETE from the browser. **DONE**
 49. **WebSocket live updates** — replace polling for inbox/notifications. **PLANNED**
 50. **Flutter mobile app** — the same workflows on iOS/Android. **BLOCKED** (not started; mobile demo videos impossible until it exists)
