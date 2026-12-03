@@ -237,8 +237,10 @@ export class DocumentRepository {
        RETURNING last_value`,
       [type.id, year, siteId],
     );
-    const n = String(r.rows[0].last_value).padStart(6, '0');
-    return `${type.numberingPrefix}-${year}-${siteCode}-${n}`;
+    // Design 9.6: {TYPE}-{FACTORY}-{YYYY}-{NNNNN}. The counter row is one series per type, factory and year,
+    // and it is incremented inside the submit transaction, so a rollback leaves no gap.
+    const n = String(r.rows[0].last_value).padStart(5, '0');
+    return `${type.code}-${siteCode}-${year}-${n}`;
   }
 
   async setNumber(db: Db, id: string, number: string): Promise<void> {
@@ -276,6 +278,14 @@ export class DocumentRepository {
        WHERE document_id = $1 AND step_no = $2 AND revision = $3 AND decided_at IS NULL`,
       [p.documentId, p.stepNo, p.revision, p.assigneeId, p.decision, p.comment ?? null, p.onBehalfOf ?? null],
     );
+  }
+
+  async currentStepReceived(db: Db, documentId: string, stepNo: number, revision: number): Promise<boolean> {
+    const r = await db.query(
+      `SELECT received_at FROM step_instances WHERE document_id = $1 AND step_no = $2 AND revision = $3 AND decided_at IS NULL`,
+      [documentId, stepNo, revision],
+    );
+    return r.rows[0]?.received_at != null;
   }
 
   async markReceived(db: Db, documentId: string, stepNo: number, revision: number, userId: string): Promise<boolean> {

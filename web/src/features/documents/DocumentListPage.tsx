@@ -12,7 +12,7 @@ import type { SavedFilter } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { DocumentTable } from './DocumentTable';
 
-const STATUSES = ['DRAFT', 'IN_REVIEW', 'AT_PURCHASING', 'RETURNED_TO_ADMIN', 'RETURNED', 'APPROVED', 'CANCELLED'] as const;
+const STATUSES = ['DRAFT', 'IN_REVIEW', 'AT_PURCHASING', 'RETURNED_TO_ADMIN', 'RETURNED', 'APPROVED', 'PAID', 'CANCELLED'] as const;
 const TYPES = ['PR', 'CDV', 'PCV'] as const;
 
 /** Filters live in the URL so lists can be shared and survive reloads (spec 7.9). */
