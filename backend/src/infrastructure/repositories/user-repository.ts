@@ -1,0 +1,109 @@
+import type { Db } from '../db/pool.js';
+import type { Principal } from '../../domain/authorization.js';
+import type { RoleCode } from '../../domain/roles.js';
+
+export interface AuthRecord {
+  id: string;
+  passwordHash: string;
+  status: string;
+  failedLogins: number;
+  lockedUntil: Date | null;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  fullName: string;
+  locale: 'en' | 'ar';
+  roles: RoleCode[];
+  sites: { id: string; code: string; nameEn: string; nameAr: string; isDefault: boolean }[];
+}
+
+export class UserRepository {
+  async findAuthByEmail(db: Db, email: string): Promise<AuthRecord | null> {
+    const r = await db.query(
+      'SELECT id, password_hash, status, failed_logins, locked_until FROM users WHERE lower(email) = lower($1)',
+      [email],
+    );
+    const row = r.rows[0];
+    return row
+      ? { id: row.id, passwordHash: row.password_hash, status: row.status, failedLogins: row.failed_logins, lockedUntil: row.locked_until }
+      : null;
+  }
+
+  async registerFailure(db: Db, userId: string, maxFailures: number, lockMinutes: number): Promise<void> {
+    await db.query(
+      `UPDATE users SET
+         failed_logins = CASE WHEN failed_logins + 1 >= $2 THEN 0 ELSE failed_logins + 1 END,
+         locked_until = CASE WHEN failed_logins + 1 >= $2 THEN now() + make_interval(mins => $3) ELSE locked_until END,
+         updated_at = now()
+       WHERE id = $1`,
+      [userId, maxFailures, lockMinutes],
+    );
+  }
+
+  async clearFailures(db: Db, userId: string): Promise<void> {
+    await db.query('UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = $1', [userId]);
+  }
+
+  async loadPrincipal(db: Db, userId: string): Promise<Principal | null> {
+    const r = await db.query(
+      `SELECT u.id, u.department_id, u.status,
+         COALESCE((SELECT array_agg(r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS roles,
+         COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids,
+         COALESCE((SELECT array_agg(d.id) FROM departments d WHERE d.manager_user_id = u.id), '{}') AS managed
+       FROM users u WHERE u.id = $1`,
+      [userId],
+    );
+    const row = r.rows[0];
+    if (!row || row.status !== 'active') return null;
+    return {
+      id: row.id,
+      roles: row.roles,
+      siteIds: row.site_ids,
+      departmentId: row.department_id,
+      managedDepartmentIds: row.managed,
+    };
+  }
+
+  async loadProfile(db: Db, userId: string): Promise<UserProfile | null> {
+    const u = await db.query('SELECT id, email, full_name, locale FROM users WHERE id = $1', [userId]);
+    const row = u.rows[0];
+    if (!row) return null;
+    const roles = await db.query(
+      'SELECT r.code FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 ORDER BY r.code',
+      [userId],
+    );
+    const sites = await db.query(
+      `SELECT s.id, s.code, s.name_en, s.name_ar, us.is_default
+       FROM sites s
+       JOIN user_sites us ON us.site_id = s.id AND us.user_id = $1
+       WHERE s.active ORDER BY s.code`,
+      [userId],
+    );
+    return {
+      id: row.id,
+      email: row.email,
+      fullName: row.full_name,
+      locale: row.locale,
+      roles: roles.rows.map((x) => x.code),
+      sites: sites.rows.map((s) => ({ id: s.id, code: s.code, nameEn: s.name_en, nameAr: s.name_ar, isDefault: s.is_default })),
+    };
+  }
+
+  async updateLocale(db: Db, userId: string, locale: 'en' | 'ar'): Promise<void> {
+    await db.query('UPDATE users SET locale = $2, updated_at = now() WHERE id = $1', [userId, locale]);
+  }
+
+  async listByRoleAtSite(db: Db, roleCode: string, siteId: string): Promise<string[]> {
+    const r = await db.query(
+      `SELECT DISTINCT u.id FROM users u
+       JOIN user_roles ur ON ur.user_id = u.id
+       JOIN roles r ON r.id = ur.role_id AND r.code = $1
+       WHERE u.status = 'active'
+         AND (r.code IN ('cfo', 'gm') OR EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = u.id AND us.site_id = $2))`,
+      [roleCode, siteId],
+    );
+    return r.rows.map((x) => x.id);
+  }
+}

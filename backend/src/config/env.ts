@@ -1,0 +1,57 @@
+import { z } from 'zod';
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive(),
+  DATABASE_URL: z.string().url(),
+  JWT_ACCESS_SECRET: z.string().min(32),
+  JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive(),
+  REFRESH_TTL_DAYS: z.coerce.number().int().positive(),
+  CORS_ORIGINS: z.string().min(1),
+  LOGIN_MAX_FAILURES: z.coerce.number().int().positive(),
+  LOGIN_LOCK_MINUTES: z.coerce.number().int().positive(),
+  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive(),
+  LOGIN_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive(),
+  PAGE_SIZE_DEFAULT: z.coerce.number().int().positive(),
+  PAGE_SIZE_MAX: z.coerce.number().int().positive(),
+});
+
+export type AppConfig = Readonly<{
+  nodeEnv: 'development' | 'test' | 'production';
+  port: number;
+  databaseUrl: string;
+  jwtAccessSecret: string;
+  jwtAccessTtlSeconds: number;
+  refreshTtlDays: number;
+  corsOrigins: string[];
+  loginMaxFailures: number;
+  loginLockMinutes: number;
+  rateLimitPerMinute: number;
+  loginRateLimitPerMinute: number;
+  pageSizeDefault: number;
+  pageSizeMax: number;
+}>;
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
+  const parsed = schema.safeParse(env);
+  if (!parsed.success) {
+    const fields = parsed.error.issues.map((i) => i.path.join('.')).join(', ');
+    throw new Error(`Invalid environment configuration: ${fields}`);
+  }
+  const e = parsed.data;
+  return {
+    nodeEnv: e.NODE_ENV,
+    port: e.PORT,
+    databaseUrl: e.DATABASE_URL,
+    jwtAccessSecret: e.JWT_ACCESS_SECRET,
+    jwtAccessTtlSeconds: e.JWT_ACCESS_TTL_SECONDS,
+    refreshTtlDays: e.REFRESH_TTL_DAYS,
+    corsOrigins: e.CORS_ORIGINS.split(',').map((o) => o.trim()),
+    loginMaxFailures: e.LOGIN_MAX_FAILURES,
+    loginLockMinutes: e.LOGIN_LOCK_MINUTES,
+    rateLimitPerMinute: e.RATE_LIMIT_PER_MINUTE,
+    loginRateLimitPerMinute: e.LOGIN_RATE_LIMIT_PER_MINUTE,
+    pageSizeDefault: e.PAGE_SIZE_DEFAULT,
+    pageSizeMax: e.PAGE_SIZE_MAX,
+  };
+}

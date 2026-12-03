@@ -1,0 +1,103 @@
+import { forbidden, conflict, invalid } from '../shared/errors.js';
+import { DIRECT_RETURN_MAX_STEP, type WorkflowDefinition, type WorkflowStep } from './workflow.js';
+
+export type DocumentStatus =
+  | 'DRAFT'
+  | 'IN_REVIEW'
+  | 'AT_PURCHASING'
+  | 'RETURNED_TO_ADMIN'
+  | 'RETURNED'
+  | 'APPROVED'
+  | 'CANCELLED';
+
+export interface DocumentState {
+  readonly status: DocumentStatus;
+  readonly currentStep: number | null;
+  readonly creatorId: string;
+  readonly revision: number;
+}
+
+export interface Transition {
+  readonly status: DocumentStatus;
+  readonly currentStep: number | null;
+  readonly revision: number;
+  readonly handoverKind: 'submit' | 'approve' | 'return' | 'relay' | 'withdraw';
+  readonly fromStep: number | null;
+}
+
+export const COMMENT_MIN = 10;
+export const COMMENT_MAX = 2000;
+
+export function stepFor(workflow: WorkflowDefinition, stepNo: number | null): WorkflowStep {
+  const found = workflow.steps.find((s) => s.stepNo === stepNo);
+  if (!found) throw conflict('Document is not at a workflow step');
+  return found;
+}
+
+const EDITABLE: readonly DocumentStatus[] = ['DRAFT', 'RETURNED'];
+
+export function canEdit(state: DocumentState, userId: string): boolean {
+  return state.creatorId === userId && EDITABLE.includes(state.status);
+}
+
+export function submit(state: DocumentState, workflow: WorkflowDefinition, userId: string): Transition {
+  if (state.creatorId !== userId) throw forbidden('Only the creator can submit');
+  if (!EDITABLE.includes(state.status)) throw conflict('Document cannot be submitted in its current state');
+  const first = workflow.steps[0];
+  if (!first) throw conflict('Workflow has no steps');
+  return {
+    status: 'IN_REVIEW',
+    currentStep: first.stepNo,
+    revision: state.status === 'RETURNED' ? state.revision + 1 : state.revision,
+    handoverKind: 'submit',
+    fromStep: null,
+  };
+}
+
+export function approve(state: DocumentState, workflow: WorkflowDefinition): Transition {
+  if (state.status !== 'IN_REVIEW') throw conflict('Document is not in review');
+  const current = stepFor(workflow, state.currentStep);
+  const next = workflow.steps.find((s) => s.stepNo === current.stepNo + 1);
+  if (next) {
+    return { status: 'IN_REVIEW', currentStep: next.stepNo, revision: state.revision, handoverKind: 'approve', fromStep: current.stepNo };
+  }
+  return {
+    status: workflow.terminalState,
+    currentStep: null,
+    revision: state.revision,
+    handoverKind: 'approve',
+    fromStep: current.stepNo,
+  };
+}
+
+export function validateReturnComment(comment: string): string {
+  const trimmed = comment.trim();
+  if (trimmed.length < COMMENT_MIN || trimmed.length > COMMENT_MAX) {
+    throw invalid('Return comment length is out of range', { comment: 'length' });
+  }
+  return trimmed;
+}
+
+export function returnDocument(state: DocumentState, workflow: WorkflowDefinition): Transition {
+  if (state.status !== 'IN_REVIEW') throw conflict('Document is not in review');
+  const current = stepFor(workflow, state.currentStep);
+  const direct = current.stepNo <= DIRECT_RETURN_MAX_STEP;
+  return {
+    status: direct ? 'RETURNED' : 'RETURNED_TO_ADMIN',
+    currentStep: null,
+    revision: state.revision,
+    handoverKind: 'return',
+    fromStep: current.stepNo,
+  };
+}
+
+export function relay(state: DocumentState): Transition {
+  if (state.status !== 'RETURNED_TO_ADMIN') throw conflict('Document is not waiting for relay');
+  return { status: 'RETURNED', currentStep: null, revision: state.revision, handoverKind: 'relay', fromStep: null };
+}
+
+export function withdraw(state: DocumentState, userId: string): Transition {
+  if (state.creatorId !== userId) throw forbidden('Only the creator can withdraw');
+  if (!EDITABLE.includes(state.status)) throw conflict('Document cannot be withdrawn in its current state');
+  return { status: 'CANCELLED', currentStep: null, revision: state.revision, handoverKind: 'withdraw', fromStep: null };
+}

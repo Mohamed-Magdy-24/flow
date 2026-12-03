@@ -1,0 +1,32 @@
+import type { FastifyRequest } from 'fastify';
+import type { Principal } from '../../domain/authorization.js';
+import type { AppConfig } from '../../config/env.js';
+import type { AuthService } from '../../application/auth-service.js';
+import type { DocumentService } from '../../application/document-service.js';
+import type { SiteService } from '../../application/site-service.js';
+import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
+import type { UserRepository } from '../../infrastructure/repositories/user-repository.js';
+import type { TokenService } from '../../infrastructure/security/tokens.js';
+import type pg from 'pg';
+
+export interface Services {
+  config: AppConfig;
+  pool: pg.Pool;
+  tokens: TokenService;
+  auth: AuthService;
+  documents: DocumentService;
+  sites: SiteService;
+  users: UserRepository;
+  notifications: NotificationRepository;
+}
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    principal: Principal | null;
+  }
+}
+
+export function requirePrincipal(req: FastifyRequest): Principal {
+  if (!req.principal) throw new Error('Route used without authentication hook');
+  return req.principal;
+}

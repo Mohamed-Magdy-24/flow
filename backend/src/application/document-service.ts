@@ -1,0 +1,315 @@
+import type pg from 'pg';
+import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import { withTransaction } from '../infrastructure/db/pool.js';
+import {
+  canActOnStep,
+  canCreateType,
+  canRelay,
+  canView,
+  hasSiteAccess,
+  type Principal,
+  type StepContext,
+} from '../domain/authorization.js';
+import * as state from '../domain/document-state.js';
+import { buildPayloadValidator } from '../domain/form-schema.js';
+import type { WorkflowDefinition, WorkflowStep } from '../domain/workflow.js';
+import { ROLE } from '../domain/roles.js';
+import type {
+  DocumentRepository,
+  DocumentRow,
+  DocumentTypeRow,
+  ListFilters,
+  ListItem,
+} from '../infrastructure/repositories/document-repository.js';
+import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
+import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
+
+export interface DraftInput {
+  typeCode: string;
+  siteId: string;
+  summary: string;
+  amount?: string | null | undefined;
+  currency?: string | null | undefined;
+  payload: Record<string, unknown>;
+}
+
+export interface Page {
+  limit: number;
+  offset: number;
+}
+
+type Tx = pg.PoolClient;
+
+export class DocumentService {
+  constructor(
+    private readonly pool: pg.Pool,
+    private readonly docs: DocumentRepository,
+    private readonly users: UserRepository,
+    private readonly audit: AuditRepository,
+    private readonly notifications: NotificationRepository,
+  ) {}
+
+  listTypes(p: Principal): Promise<DocumentTypeRow[]> {
+    return this.docs.listTypes(this.pool).then((all) => all.filter((t) => canCreateType(p, t.creatorRoles)));
+  }
+
+  async createDraft(p: Principal, input: DraftInput): Promise<DocumentRow> {
+    const type = await this.requireType(input.typeCode);
+    if (!canCreateType(p, type.creatorRoles)) throw forbidden('Role cannot create this document type');
+    if (!p.siteIds.includes(input.siteId)) throw forbidden('No access to this factory');
+    const payload = this.validatePayload(type, input.payload);
+    return withTransaction(this.pool, async (tx) => {
+      const doc = await this.docs.insertDraft(tx, {
+        type,
+        siteId: input.siteId,
+        departmentId: p.departmentId,
+        creatorId: p.id,
+        amount: input.amount ?? null,
+        currency: input.currency ?? null,
+        summary: input.summary,
+        payload,
+      });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: doc.id, action: 'create_draft', before: null, after: { type: type.code } });
+      return doc;
+    });
+  }
+
+  async updateDraft(
+    p: Principal,
+    id: string,
+    version: number,
+    input: Pick<DraftInput, 'summary' | 'amount' | 'currency' | 'payload'>,
+  ): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.lockOwned(tx, id, version);
+      if (!state.canEdit(toState(doc), p.id)) throw forbidden('Document is not editable');
+      const type = await this.typeById(tx, doc.docTypeId);
+      const payload = this.validatePayload(type, input.payload);
+      await this.docs.updateContent(tx, id, {
+        amount: input.amount ?? null,
+        currency: input.currency ?? null,
+        summary: input.summary,
+        payload,
+      });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'update_content', before: null, after: null });
+    });
+  }
+
+  async submit(p: Principal, id: string, version: number): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.lockOwned(tx, id, version);
+      const wf = await this.docs.loadWorkflow(tx, doc.workflowId);
+      const type = await this.typeById(tx, doc.docTypeId);
+      this.validatePayload(type, doc.payload);
+      if (type.formSchema.amountRequired && !doc.amount) throw invalid('Amount is required', { amount: 'required' });
+      const t = state.submit(toState(doc), wf, p.id);
+      if (!doc.number) {
+        const siteCode = await this.docs.siteCode(tx, doc.siteId);
+        const number = await this.docs.issueNumber(tx, type, doc.siteId, siteCode, new Date().getUTCFullYear());
+        await this.docs.setNumber(tx, id, number);
+      }
+      await this.docs.applyTransition(tx, id, t, { submittedAt: true });
+      await this.docs.openStepInstance(tx, id, t.currentStep!, t.revision);
+      await this.docs.logHandover(tx, { documentId: id, stepNo: t.currentStep, kind: 'submit', actorId: p.id });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'submit', before: { status: doc.status }, after: { status: t.status, step: t.currentStep } });
+      await this.notifyStepHolders(tx, { ...doc, revision: t.revision }, wf, t.currentStep!, type.code);
+    });
+  }
+
+  async receive(p: Principal, id: string, version: number): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const { doc, step } = await this.lockInReview(tx, id, version);
+      await this.requireStepAuthority(tx, p, doc, step);
+      if (!(await this.docs.markReceived(tx, id, step.stepNo, doc.revision, p.id))) throw conflict('Step already received');
+      await this.docs.logHandover(tx, { documentId: id, stepNo: step.stepNo, kind: 'receive', actorId: p.id });
+      await this.docs.touch(tx, id);
+    });
+  }
+
+  async approve(p: Principal, id: string, version: number): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const { doc, wf, step } = await this.lockInReview(tx, id, version);
+      await this.requireStepAuthority(tx, p, doc, step);
+      const t = state.approve(toState(doc), wf);
+      await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'approved' });
+      await this.docs.applyTransition(tx, id, t);
+      await this.docs.logHandover(tx, { documentId: id, stepNo: step.stepNo, kind: 'approve', actorId: p.id });
+      const type = await this.typeById(tx, doc.docTypeId);
+      if (t.currentStep !== null) {
+        await this.docs.openStepInstance(tx, id, t.currentStep, doc.revision);
+        await this.notifyStepHolders(tx, doc, wf, t.currentStep, type.code);
+      } else {
+        await this.notifyCreator(tx, doc, t.status === 'APPROVED' ? 'approved' : 'at_purchasing', type.code);
+      }
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'approve', before: { step: step.stepNo }, after: { status: t.status, step: t.currentStep } });
+    });
+  }
+
+  async returnDocument(p: Principal, id: string, version: number, comment: string): Promise<void> {
+    const clean = state.validateReturnComment(comment);
+    await withTransaction(this.pool, async (tx) => {
+      const { doc, wf, step } = await this.lockInReview(tx, id, version);
+      await this.requireStepAuthority(tx, p, doc, step);
+      const t = state.returnDocument(toState(doc), wf);
+      await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'returned', comment: clean });
+      await this.docs.applyTransition(tx, id, t, { returnedComment: clean });
+      await this.docs.logHandover(tx, { documentId: id, stepNo: step.stepNo, kind: 'return', actorId: p.id, reason: clean });
+      const type = await this.typeById(tx, doc.docTypeId);
+      if (t.status === 'RETURNED') {
+        await this.notifyCreator(tx, doc, 'returned', type.code);
+      } else {
+        await this.notifyRole(tx, doc, ROLE.ACCOUNTS_ADMIN, 'return_to_relay', type.code);
+      }
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'return', before: { step: step.stepNo }, after: { status: t.status } });
+    });
+  }
+
+  async relay(p: Principal, id: string, version: number, note: string | undefined): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.docs.lock(tx, id);
+      if (!doc) throw notFound('Document not found');
+      if (doc.version !== version) throw conflict('Document changed, reload and retry');
+      if (!canRelay(p, doc.siteId)) throw forbidden('Only Accounts Admin can relay returns');
+      const t = state.relay(toState(doc));
+      const merged = note?.trim() ? `${doc.returnedComment ?? ''}\n\n${note.trim()}`.trim() : doc.returnedComment;
+      await this.docs.applyTransition(tx, id, t, { returnedComment: merged });
+      await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'relay', actorId: p.id, reason: note?.trim() || undefined });
+      const type = await this.typeById(tx, doc.docTypeId);
+      await this.notifyCreator(tx, doc, 'returned', type.code);
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'relay', before: null, after: { status: t.status } });
+    });
+  }
+
+  async withdraw(p: Principal, id: string, version: number): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.lockOwned(tx, id, version);
+      const t = state.withdraw(toState(doc), p.id);
+      await this.docs.applyTransition(tx, id, t);
+      await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'withdraw', actorId: p.id });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'withdraw', before: { status: doc.status }, after: { status: t.status } });
+    });
+  }
+
+  list(p: Principal, f: ListFilters, page: Page, mineOnly: boolean): Promise<{ items: ListItem[]; total: number }> {
+    if (f.activeSiteId && !hasSiteAccess(p, f.activeSiteId)) throw forbidden('No access to this factory');
+    return this.docs.list(this.pool, p, f, page.limit, page.offset, mineOnly);
+  }
+
+  inbox(p: Principal, activeSiteId: string | undefined, page: Page): Promise<{ items: ListItem[]; total: number }> {
+    if (activeSiteId && !hasSiteAccess(p, activeSiteId)) throw forbidden('No access to this factory');
+    return this.docs.inbox(this.pool, p, activeSiteId, page.limit, page.offset);
+  }
+
+  async detail(p: Principal, id: string) {
+    const doc = await this.docs.detail(this.pool, id);
+    if (!doc) throw notFound('Document not found');
+    const wf = await this.docs.loadWorkflow(this.pool, doc.workflowId);
+    const step = wf.steps.find((s) => s.stepNo === doc.currentStep) ?? null;
+    let actionable = false;
+    if (step && doc.status === 'IN_REVIEW') {
+      actionable = canActOnStep(p, step, await this.stepContext(this.pool, doc));
+    }
+    const relayable = doc.status === 'RETURNED_TO_ADMIN' && canRelay(p, doc.siteId);
+    if (!canView(p, doc) && !actionable && !relayable) throw notFound('Document not found');
+    const timeline = await this.docs.timeline(this.pool, id);
+    return {
+      ...doc,
+      actions: {
+        approve: actionable,
+        return: actionable,
+        relay: relayable,
+        edit: state.canEdit(toState(doc), p.id),
+        submit: state.canEdit(toState(doc), p.id),
+        withdraw: state.canEdit(toState(doc), p.id),
+      },
+      steps: timeline.steps,
+      handover: timeline.handover,
+      workflowSteps: wf.steps,
+    };
+  }
+
+  // ---- internals ----
+
+  private validatePayload(type: DocumentTypeRow, payload: Record<string, unknown>): Record<string, unknown> {
+    const result = buildPayloadValidator(type.formSchema).safeParse(payload);
+    if (!result.success) {
+      const fields: Record<string, string> = {};
+      for (const issue of result.error.issues) fields[String(issue.path[0] ?? '_')] = issue.code;
+      throw invalid('Payload does not match the document form', fields);
+    }
+    return result.data as Record<string, unknown>;
+  }
+
+  private async requireType(code: string): Promise<DocumentTypeRow> {
+    const type = await this.docs.findTypeByCode(this.pool, code);
+    if (!type) throw notFound('Unknown document type');
+    return type;
+  }
+
+  private async typeById(db: pg.Pool | Tx, id: string): Promise<DocumentTypeRow> {
+    const all = await this.docs.listTypes(db);
+    const found = all.find((t) => t.id === id);
+    if (!found) throw notFound('Unknown document type');
+    return found;
+  }
+
+  private async lockOwned(tx: Tx, id: string, version: number): Promise<DocumentRow> {
+    const doc = await this.docs.lock(tx, id);
+    if (!doc) throw notFound('Document not found');
+    if (doc.version !== version) throw conflict('Document changed, reload and retry');
+    return doc;
+  }
+
+  private async lockInReview(tx: Tx, id: string, version: number) {
+    const doc = await this.lockOwned(tx, id, version);
+    if (doc.status !== 'IN_REVIEW') throw conflict('Document is not in review');
+    const wf = await this.docs.loadWorkflow(tx, doc.workflowId);
+    const step = state.stepFor(wf, doc.currentStep);
+    return { doc, wf, step };
+  }
+
+  private async stepContext(db: pg.Pool | Tx, doc: DocumentRow): Promise<StepContext> {
+    return {
+      creatorId: doc.creatorId,
+      siteId: doc.siteId,
+      departmentManagerId: await this.docs.departmentManagerId(db, doc.departmentId),
+      priorApproverIds: await this.docs.priorApproverIds(db, doc.id, doc.revision),
+    };
+  }
+
+  private async requireStepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep): Promise<void> {
+    const ctx = await this.stepContext(tx, doc);
+    if (!canActOnStep(p, step, ctx)) throw forbidden('You cannot act on this step');
+  }
+
+  private async notifyStepHolders(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string): Promise<void> {
+    const step = wf.steps.find((s) => s.stepNo === stepNo);
+    if (!step) return;
+    const ctx = await this.stepContext(tx, doc);
+    let holders: string[];
+    if (step.resolver === 'creator_department_manager') {
+      holders = ctx.departmentManagerId ? [ctx.departmentManagerId] : [];
+    } else {
+      holders = await this.users.listByRoleAtSite(tx, step.roleCode, doc.siteId);
+    }
+    const eligible = holders.filter((id) => id !== doc.creatorId && !ctx.priorApproverIds.includes(id));
+    await this.notifications.insertMany(
+      tx,
+      eligible.map((userId) => ({ userId, documentId: doc.id, event: 'awaiting_action', payload: { typeCode, step: stepNo } })),
+    );
+  }
+
+  private notifyCreator(tx: Tx, doc: DocumentRow, event: string, typeCode: string): Promise<void> {
+    return this.notifications.insertMany(tx, [{ userId: doc.creatorId, documentId: doc.id, event, payload: { typeCode } }]);
+  }
+
+  private async notifyRole(tx: Tx, doc: DocumentRow, role: string, event: string, typeCode: string): Promise<void> {
+    const ids = await this.users.listByRoleAtSite(tx, role, doc.siteId);
+    await this.notifications.insertMany(tx, ids.map((userId) => ({ userId, documentId: doc.id, event, payload: { typeCode } })));
+  }
+}
+
+function toState(doc: DocumentRow): state.DocumentState {
+  return { status: doc.status, currentStep: doc.currentStep, creatorId: doc.creatorId, revision: doc.revision };
+}
