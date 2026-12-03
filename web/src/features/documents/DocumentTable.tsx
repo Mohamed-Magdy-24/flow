@@ -1,0 +1,52 @@
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { EmptyState, Pager, Table, type Column } from '../../design-system/components';
+import type { DocumentListItem, Paged } from '../../shared/api/types';
+import { formatAmount, formatDateTime } from '../../shared/format';
+import { StatusBadge } from './StatusBadge';
+
+interface Props {
+  data: Paged<DocumentListItem>;
+  emptyTitle: string;
+  emptyBody?: string;
+  onPage?: (page: number) => void;
+}
+
+export function DocumentTable({ data, emptyTitle, emptyBody, onPage }: Props) {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const columns: Column<DocumentListItem>[] = [
+    { key: 'number', header: t('common.number'), render: (d) => d.number ?? t('common.draftNumber') },
+    { key: 'type', header: t('common.type'), render: (d) => t(`docTypes.${d.typeCode}`, { defaultValue: d.typeCode }) },
+    { key: 'summary', header: t('common.summary'), render: (d) => d.summary },
+    { key: 'amount', header: t('common.amount'), render: (d) => formatAmount(d.amount, d.currency, i18n.language) },
+    { key: 'status', header: t('common.status'), render: (d) => <StatusBadge status={d.status} /> },
+    {
+      key: 'holder',
+      header: t('common.holder'),
+      render: (d) => (d.stepRole ? `${t('common.step', { step: d.currentStep })} · ${t(`roles.${d.stepRole}`)}` : ''),
+    },
+    { key: 'factory', header: t('common.factory'), render: (d) => d.siteCode },
+    { key: 'creator', header: t('common.creator'), render: (d) => d.creatorName },
+    { key: 'updated', header: t('common.updated'), render: (d) => formatDateTime(d.updatedAt, i18n.language) },
+  ];
+  if (data.items.length === 0) return <EmptyState title={emptyTitle} {...(emptyBody ? { body: emptyBody } : {})} />;
+  const from = (data.page - 1) * data.pageSize + 1;
+  const to = Math.min(data.total, from + data.items.length - 1);
+  return (
+    <>
+      <Table columns={columns} rows={data.items} rowKey={(d) => d.id} onRowClick={(d) => navigate(`/documents/${d.id}`)} />
+      {onPage && data.total > data.pageSize && (
+      <Pager
+        page={data.page}
+        pageSize={data.pageSize}
+        total={data.total}
+        summary={t('common.pageSummary', { from, to, total: data.total })}
+        previousLabel={t('common.previous')}
+        nextLabel={t('common.next')}
+        onPage={onPage}
+      />
+      )}
+    </>
+  );
+}

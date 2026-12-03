@@ -1,0 +1,164 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Button, Card, Dialog, EmptyState, SkeletonRows, Table, Tabs, Textarea, useToast, type Column } from '../../design-system/components';
+import { PageHeader } from '../../layout/PageHeader';
+import { api, ApiError } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
+import type { DocumentDetail } from '../../shared/api/types';
+import { useApiError } from '../../shared/hooks/useApiError';
+import { formatAmount, formatDateTime } from '../../shared/format';
+import { StatusBadge } from './StatusBadge';
+
+type Dialogs = null | 'approve' | 'return' | 'relay' | 'withdraw';
+const COMMENT_MIN = 10;
+const COMMENT_MAX = 2000;
+
+export function DocumentDetailPage() {
+  const { id = '' } = useParams();
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const apiError = useApiError();
+  const queryClient = useQueryClient();
+  const [tab, setTab] = useState('details');
+  const [dialog, setDialog] = useState<Dialogs>(null);
+  const [text, setText] = useState('');
+
+  const query = useQuery({ queryKey: ['document', id], queryFn: () => queries.detail(id) });
+  const doc = query.data;
+
+  const run = useMutation({
+    mutationFn: ({ action, body }: { action: string; body?: Record<string, unknown> }) =>
+      api(`/documents/${id}/${action}`, { method: 'POST', body: { version: doc!.version, ...body } }),
+    onSuccess: async () => {
+      setDialog(null);
+      setText('');
+      toast('success', t('actions.done'));
+      await queryClient.invalidateQueries();
+    },
+    onError: async (err) => {
+      toast('error', apiError(err));
+      if (err instanceof ApiError && err.code === 'conflict') await queryClient.invalidateQueries({ queryKey: ['document', id] });
+    },
+  });
+
+  if (query.isLoading) return <SkeletonRows label={t('common.loading')} />;
+  if (query.isError || !doc) return <EmptyState tone="error" title={apiError(query.error)} action={<Link className="btn btn--secondary" to="/documents">{t('nav.myDocuments')}</Link>} />;
+
+  const commentOk = text.trim().length >= COMMENT_MIN && text.trim().length <= COMMENT_MAX;
+  const close = () => { setDialog(null); setText(''); };
+
+  return (
+    <>
+      <PageHeader
+        title={doc.number ?? t('common.draftNumber')}
+        subtitle={`${t(`docTypes.${doc.typeCode}`, { defaultValue: doc.typeCode })} · ${t('detail.createdBy', { name: doc.creatorName })} · ${t('detail.revision', { revision: doc.revision })}`}
+        actions={
+          <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+            {doc.actions.edit && <Button variant="secondary" onClick={() => navigate(`/documents/${id}/edit`)}>{t('actions.edit')}</Button>}
+            {doc.actions.submit && <Button loading={run.isPending} onClick={() => run.mutate({ action: 'submit' })}>{t('actions.submit')}</Button>}
+            {doc.actions.withdraw && <Button variant="danger" onClick={() => setDialog('withdraw')}>{t('actions.withdraw')}</Button>}
+            {doc.actions.return && <Button variant="secondary" onClick={() => setDialog('return')}>{t('actions.return')}</Button>}
+            {doc.actions.approve && <Button onClick={() => setDialog('approve')}>{t('actions.approve')}</Button>}
+            {doc.actions.relay && <Button onClick={() => setDialog('relay')}>{t('actions.relay')}</Button>}
+          </div>
+        }
+      />
+      <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap' }}>
+        <StatusBadge status={doc.status} />
+        {doc.stepRole && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.inStage', { step: doc.currentStep, role: t(`roles.${doc.stepRole}`) })}</span>}
+        {doc.status === 'RETURNED_TO_ADMIN' && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.waitingRelay')}</span>}
+      </div>
+      {doc.returnedComment && (doc.status === 'RETURNED' || doc.status === 'RETURNED_TO_ADMIN') && (
+        <Card role="note" style={{ borderColor: 'var(--color-warning)' }}>
+          <h3 className="card__title">{t('detail.returnedBanner')}</h3>
+          <p style={{ whiteSpace: 'pre-wrap' }}>{doc.returnedComment}</p>
+        </Card>
+      )}
+      <Tabs
+        active={tab}
+        onChange={setTab}
+        items={[
+          { id: 'details', label: t('detail.tabs.details') },
+          { id: 'timeline', label: t('detail.tabs.timeline') },
+          { id: 'handover', label: t('detail.tabs.handover') },
+        ]}
+      />
+      {tab === 'details' && <Details doc={doc} lang={i18n.language} />}
+      {tab === 'timeline' && <Timeline doc={doc} lang={i18n.language} />}
+      {tab === 'handover' && <Handover doc={doc} lang={i18n.language} />}
+
+      {dialog === 'approve' && (
+        <Dialog title={t('actions.approveTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button loading={run.isPending} onClick={() => run.mutate({ action: 'approve' })}>{t('actions.approve')}</Button></>}>
+          <p>{t('actions.approveBody')}</p>
+        </Dialog>
+      )}
+      {dialog === 'withdraw' && (
+        <Dialog title={t('actions.withdrawTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button variant="danger" loading={run.isPending} onClick={() => run.mutate({ action: 'withdraw' })}>{t('actions.withdraw')}</Button></>}>
+          <p>{t('actions.withdrawBody')}</p>
+        </Dialog>
+      )}
+      {dialog === 'return' && (
+        <Dialog title={t('actions.returnTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button variant="danger" disabled={!commentOk} loading={run.isPending} onClick={() => run.mutate({ action: 'return', body: { comment: text.trim() } })}>{t('actions.return')}</Button></>}>
+          <Textarea label={t('actions.returnComment')} hint={t('actions.returnHint')} value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX} />
+        </Dialog>
+      )}
+      {dialog === 'relay' && (
+        <Dialog title={t('actions.relayTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button loading={run.isPending} onClick={() => run.mutate({ action: 'relay', body: text.trim() ? { note: text.trim() } : {} })}>{t('actions.relay')}</Button></>}>
+          <Textarea label={t('actions.relayNote')} hint={t('common.optional')} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
+  const { t } = useTranslation();
+  const rows: [string, string][] = [
+    [t('common.summary'), doc.summary],
+    [t('common.amount'), formatAmount(doc.amount, doc.currency, lang)],
+    [t('common.factory'), doc.siteCode],
+    ...Object.entries(doc.payload).map(([k, v]): [string, string] => [t(`forms.${doc.typeCode.toLowerCase()}.${k}`, { defaultValue: k }), typeof v === 'string' && doc.payload[k] !== undefined ? t(`forms.options.${v}`, { defaultValue: v }) : String(v)]),
+  ];
+  return (
+    <Card>
+      <dl style={{ display: 'grid', gridTemplateColumns: 'minmax(8rem, 14rem) 1fr', gap: 'var(--space-3) var(--space-5)', margin: 0 }}>
+        {rows.map(([k, v]) => (
+          <div key={k} style={{ display: 'contents' }}>
+            <dt style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{k}</dt>
+            <dd style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  );
+}
+
+function Timeline({ doc, lang }: { doc: DocumentDetail; lang: string }) {
+  const { t } = useTranslation();
+  const roleOf = (stepNo: number) => doc.workflowSteps.find((s) => s.stepNo === stepNo)?.roleCode;
+  const rows = doc.steps.filter((s) => s.decision);
+  const columns: Column<(typeof rows)[number]>[] = [
+    { key: 'stage', header: t('detail.columns.stage'), render: (r) => `${r.step_no} · ${t(`roles.${roleOf(r.step_no) ?? 'standard_user'}`)}` },
+    { key: 'decision', header: t('detail.columns.decision'), render: (r) => t(`detail.decision.${r.decision}`) },
+    { key: 'by', header: t('detail.columns.by'), render: (r) => r.assignee_name ?? '' },
+    { key: 'when', header: t('detail.columns.when'), render: (r) => (r.decided_at ? formatDateTime(r.decided_at, lang) : '') },
+    { key: 'comment', header: t('detail.columns.comment'), render: (r) => r.comment ?? '' },
+  ];
+  return <Card flush>{rows.length ? <Table columns={columns} rows={rows} rowKey={(r) => `${r.revision}-${r.step_no}`} /> : <EmptyState title={t('detail.timelineEmpty')} />}</Card>;
+}
+
+function Handover({ doc, lang }: { doc: DocumentDetail; lang: string }) {
+  const { t } = useTranslation();
+  const rows = doc.handover;
+  const columns: Column<(typeof rows)[number]>[] = [
+    { key: 'action', header: t('detail.columns.action'), render: (r) => t(`detail.kind.${r.kind}`) },
+    { key: 'stage', header: t('detail.columns.stage'), render: (r) => (r.step_no ? String(r.step_no) : '') },
+    { key: 'by', header: t('detail.columns.by'), render: (r) => r.actor_name },
+    { key: 'when', header: t('detail.columns.when'), render: (r) => formatDateTime(r.handed_over_at, lang) },
+    { key: 'reason', header: t('detail.columns.reason'), render: (r) => r.reason ?? '' },
+  ];
+  return <Card flush>{rows.length ? <Table columns={columns} rows={rows} rowKey={(r) => `${r.handed_over_at}-${r.kind}-${r.step_no}`} /> : <EmptyState title={t('detail.handoverEmpty')} />}</Card>;
+}

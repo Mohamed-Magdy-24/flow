@@ -1,0 +1,181 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Button, Card, EmptyState, Input, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
+import { PageHeader } from '../../layout/PageHeader';
+import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
+import type { DocumentDetail, FormField } from '../../shared/api/types';
+import { ALL_SITES, useAuth } from '../../shared/auth/AuthContext';
+import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
+
+const DEFAULT_CURRENCY = 'EGP';
+
+type Values = Record<string, string>;
+
+function toPayload(fields: FormField[], values: Values): Record<string, unknown> {
+  const payload: Record<string, unknown> = {};
+  for (const f of fields) {
+    const raw = (values[f.key] ?? '').trim();
+    if (raw === '') continue;
+    payload[f.key] = f.type === 'number' ? Number(raw) : raw;
+  }
+  return payload;
+}
+
+/** Create a draft, or edit an existing draft or returned document (spec S03). */
+export function DocumentFormPage() {
+  const { id } = useParams();
+  const editing = Boolean(id);
+  const { t, i18n } = useTranslation();
+  const { profile, activeSite } = useAuth();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const apiError = useApiError();
+  const fieldErrors = useFieldErrors();
+
+  const types = useQuery({ queryKey: ['types'], queryFn: queries.types });
+  const existing = useQuery({ queryKey: ['document', id], queryFn: () => queries.detail(id!), enabled: editing });
+
+  const [typeCode, setTypeCode] = useState('');
+  const [siteId, setSiteId] = useState(() => (activeSite !== ALL_SITES ? activeSite : (profile?.sites.find((s) => s.isDefault)?.id ?? profile?.sites[0]?.id ?? '')));
+  const [summary, setSummary] = useState('');
+  const [amount, setAmount] = useState('');
+  const [currency, setCurrency] = useState(DEFAULT_CURRENCY);
+  const [values, setValues] = useState<Values>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [hydrated, setHydrated] = useState(false);
+
+  const detail: DocumentDetail | undefined = existing.data;
+  if (detail && !hydrated) {
+    setHydrated(true);
+    setTypeCode(detail.typeCode);
+    setSiteId(detail.siteId);
+    setSummary(detail.summary);
+    setAmount(detail.amount ?? '');
+    setCurrency(detail.currency ?? DEFAULT_CURRENCY);
+    setValues(Object.fromEntries(Object.entries(detail.payload).map(([k, v]) => [k, String(v)])));
+  }
+
+  const type = types.data?.items.find((x) => x.code === typeCode);
+  const fields = type?.formSchema.fields ?? [];
+
+  const save = useMutation({
+    mutationFn: async (submitAfter: boolean) => {
+      const body = {
+        summary: summary.trim(),
+        amount: amount.trim() === '' ? null : amount.trim(),
+        currency: amount.trim() === '' ? null : currency,
+        payload: toPayload(fields, values),
+      };
+      let docId = id;
+      let version = detail?.version ?? 0;
+      if (editing && detail) {
+        await api(`/documents/${id}`, { method: 'PATCH', body: { ...body, version } });
+        version += 1;
+      } else {
+        const created = await api<{ id: string; version: number }>('/documents', { method: 'POST', body: { ...body, typeCode, siteId } });
+        docId = created.id;
+        version = created.version;
+      }
+      if (submitAfter) await api(`/documents/${docId}/submit`, { method: 'POST', body: { version } });
+      return docId!;
+    },
+    onSuccess: async (docId) => {
+      await queryClient.invalidateQueries();
+      toast('success', t('actions.done'));
+      navigate(`/documents/${docId}`);
+    },
+    onError: (err) => {
+      setErrors(fieldErrors(err));
+      toast('error', apiError(err));
+    },
+  });
+
+  if (types.isLoading || (editing && existing.isLoading)) return <SkeletonRows label={t('common.loading')} />;
+  if (types.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (!editing && types.data!.items.length === 0) return <EmptyState title={t('documents.noTypes')} />;
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    setErrors({});
+    save.mutate(false);
+  };
+
+  const label = (key: string) => t(key);
+  const typeName = (c: string, fallback: string) => t(`docTypes.${c}`, { defaultValue: fallback });
+
+  return (
+    <>
+      <PageHeader title={editing ? t('actions.edit') : t('documents.newTitle')} />
+      <Card>
+        <form onSubmit={onSubmit} style={{ display: 'grid', gap: 'var(--space-5)', maxWidth: '40rem' }}>
+          {!editing && (
+            <>
+              <Select label={t('documents.chooseType')} value={typeCode} onChange={(e) => { setTypeCode(e.target.value); setValues({}); }} required>
+                <option value="" disabled />
+                {types.data!.items.map((x) => (
+                  <option key={x.id} value={x.code}>
+                    {typeName(x.code, i18n.language === 'ar' ? x.nameAr : x.nameEn)}
+                  </option>
+                ))}
+              </Select>
+              <Select label={t('documents.chooseFactory')} value={siteId} onChange={(e) => setSiteId(e.target.value)} required>
+                {profile?.sites.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {i18n.language === 'ar' ? s.nameAr : s.nameEn}
+                  </option>
+                ))}
+              </Select>
+            </>
+          )}
+          {type && (
+            <>
+              <Input label={t('common.summary')} value={summary} onChange={(e) => setSummary(e.target.value)} minLength={3} maxLength={300} required error={errors.summary} />
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 'var(--space-4)' }}>
+                <Input
+                  label={t('common.amount')}
+                  inputMode="decimal"
+                  pattern="\d{1,16}(\.\d{1,2})?"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  required={type.formSchema.amountRequired}
+                  hint={type.formSchema.amountRequired ? undefined : t('common.optional')}
+                  error={errors.amount}
+                />
+                <Input label={t('common.currency')} value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} maxLength={3} pattern="[A-Z]{3}" />
+              </div>
+              {fields.map((f) => {
+                const common = { label: label(f.labelKey), value: values[f.key] ?? '', required: f.required, error: errors[f.key] };
+                const set = (v: string) => setValues((prev) => ({ ...prev, [f.key]: v }));
+                if (f.type === 'longtext') return <Textarea key={f.key} {...common} onChange={(e) => set(e.target.value)} />;
+                if (f.type === 'select')
+                  return (
+                    <Select key={f.key} {...common} onChange={(e) => set(e.target.value)}>
+                      <option value="" disabled />
+                      {f.options?.map((o) => (
+                        <option key={o} value={o}>
+                          {t(`forms.options.${o}`, { defaultValue: o })}
+                        </option>
+                      ))}
+                    </Select>
+                  );
+                return <Input key={f.key} {...common} type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} maxLength={f.maxLength} onChange={(e) => set(e.target.value)} />;
+              })}
+              <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+                <Button type="submit" variant="secondary" loading={save.isPending}>
+                  {t('documents.saveDraft')}
+                </Button>
+                <Button type="button" loading={save.isPending} onClick={() => { setErrors({}); save.mutate(true); }}>
+                  {t('documents.saveAndSubmit')}
+                </Button>
+              </div>
+            </>
+          )}
+        </form>
+      </Card>
+    </>
+  );
+}
