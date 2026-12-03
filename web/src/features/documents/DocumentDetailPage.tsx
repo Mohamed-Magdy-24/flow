@@ -190,7 +190,7 @@ function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
       </Card>
       <Card title={t('detail.overview')}>
         <div className="detail-author">
-          <Avatar name={doc.creatorName} />
+          <Avatar name={doc.creatorName} userId={doc.creatorId} hasPhoto={doc.creatorHasAvatar} />
           <div>
             <div className="detail-author__name">{doc.creatorName}</div>
             <div className="detail-author__meta">{doc.creatorPublicId ? `${doc.creatorPublicId} · ` : ''}{t('detail.createdAt')} · {formatDateTime(doc.createdAt, lang)}</div>

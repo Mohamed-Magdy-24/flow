@@ -5,6 +5,7 @@ import { ACTION_ROLES } from '../domain/permissions.js';
 import { ALL_ROLES } from '../domain/roles.js';
 import { hashPassword } from '../infrastructure/security/password.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
+import { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 
 const AVATAR_MAX = 2 * 1024 * 1024;
@@ -27,6 +28,7 @@ export interface AccessUser {
   typeCodes: string[];
   createdAt: string;
   hasAvatar: boolean;
+  departmentId: string | null;
 }
 
 /** Self-registration, profile, photo, directory and the access grants for new accounts. */
@@ -94,11 +96,13 @@ export class AccountService {
   }
 
   /** The choices the access screen offers: enabled document types and active factories. */
-  async accessOptions(p: Principal): Promise<{ types: { code: string; nameEn: string; nameAr: string }[]; sites: { id: string; code: string; nameEn: string; nameAr: string }[] }> {
+  async accessOptions(p: Principal): Promise<{ types: { code: string; nameEn: string; nameAr: string }[]; sites: { id: string; code: string; nameEn: string; nameAr: string }[]; departments: { id: string; siteId: string; nameEn: string; nameAr: string }[] }> {
     this.requireAccess(p);
     const t = await this.pool.query('SELECT code, name_en, name_ar FROM document_types WHERE enabled ORDER BY code');
     const s = await this.pool.query('SELECT id, code, name_en, name_ar FROM sites WHERE active ORDER BY code');
+    const d = await this.pool.query('SELECT id, site_id, name_en, name_ar FROM departments ORDER BY site_id, name_en');
     return {
+      departments: d.rows.map((x) => ({ id: x.id, siteId: x.site_id, nameEn: x.name_en, nameAr: x.name_ar })),
       types: t.rows.map((x) => ({ code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),
       sites: s.rows.map((x) => ({ id: x.id, code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),
     };
@@ -107,7 +111,7 @@ export class AccountService {
   async listAccess(p: Principal): Promise<AccessUser[]> {
     this.requireAccess(p);
     const r = await this.pool.query(
-      `SELECT u.id, u.public_id, u.full_name, u.email, u.created_at, u.avatar IS NOT NULL AS has_avatar,
+      `SELECT u.id, u.public_id, u.full_name, u.email, u.created_at, u.avatar IS NOT NULL AS has_avatar, u.department_id,
          COALESCE((SELECT array_agg(ro.code) FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS role_codes,
          COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids,
          COALESCE((SELECT array_agg(t.code) FROM user_type_grants g JOIN document_types t ON t.id = g.doc_type_id WHERE g.user_id = u.id), '{}') AS type_codes
@@ -115,7 +119,7 @@ export class AccountService {
     );
     return r.rows.map((x) => ({
       id: x.id, publicId: x.public_id, fullName: x.full_name, email: x.email, roleCodes: x.role_codes, siteIds: x.site_ids,
-      typeCodes: x.type_codes, createdAt: x.created_at.toISOString(), hasAvatar: x.has_avatar,
+      typeCodes: x.type_codes, createdAt: x.created_at.toISOString(), hasAvatar: x.has_avatar, departmentId: x.department_id,
     }));
   }
 
@@ -123,7 +127,7 @@ export class AccountService {
    * Finance manager, CFO and GM can set which document types an account may create and which factories it works in.
    * Changing role codes stays with the CFO and GM, because roles carry approval authority.
    */
-  async setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined }): Promise<void> {
+  async setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined }): Promise<void> {
     this.requireAccess(p);
     if (input.roleCodes && !hasAnyRole(p, ACTION_ROLES.manageDocuments)) throw forbidden('Only the CFO or GM can change approval roles');
     if (input.roleCodes && !input.roleCodes.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
@@ -152,9 +156,20 @@ export class AccountService {
       for (const [i, s] of siteIds.entries()) {
         await tx.query('INSERT INTO user_sites (user_id, site_id, is_default, assigned_by) VALUES ($1,$2,$3,$4)', [userId, s, i === 0, p.id]);
       }
+      if (input.departmentId !== undefined) {
+        if (input.departmentId) {
+          const d = await tx.query('SELECT 1 FROM departments WHERE id = $1 AND site_id = ANY($2)', [input.departmentId, siteIds]);
+          if (!d.rows.length) throw invalid('The department must belong to one of the granted factories', { departmentId: 'unknown' });
+        }
+        await tx.query('UPDATE users SET department_id = $2, updated_at = now() WHERE id = $1', [userId, input.departmentId]);
+      }
       if (input.roleCodes) {
         await tx.query('DELETE FROM user_roles WHERE user_id = $1', [userId]);
         for (const code of new Set(input.roleCodes)) await tx.query('INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = $2', [userId, code]);
+      }
+      const gained = input.typeCodes.filter((c) => !(before.rows[0].types as string[]).includes(c));
+      if (gained.length > 0 || siteIds.some((x) => !prevSites.has(x))) {
+        await new NotificationRepository().insertMany(tx, [{ userId, documentId: null, event: 'access_granted', payload: { typeCodes: input.typeCodes } }]);
       }
       await this.audit.append(tx, {
         actorId: p.id, entity: 'user_access', entityId: userId, action: 'replace',
