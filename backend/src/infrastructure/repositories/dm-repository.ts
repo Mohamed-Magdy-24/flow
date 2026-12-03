@@ -1,0 +1,130 @@
+import type pg from 'pg';
+
+type Db = Pick<pg.Pool | pg.PoolClient, 'query'>;
+
+export interface DmConversationRow {
+  id: string;
+  document_id: string | null;
+  created_at: string;
+  peer_id: string;
+  peer_name: string;
+  peer_roles: string[];
+  document_number: string | null;
+  last_body: string | null;
+  last_sender_id: string | null;
+  last_at: string | null;
+  unread: number;
+}
+
+export interface DmMessageRow {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  sender_name: string;
+  body: string;
+  created_at: string;
+}
+
+export class DmRepository {
+  /** Existing 1:1 conversation between two users, if any. */
+  async findDirect(db: Db, a: string, b: string): Promise<string | null> {
+    const r = await db.query(
+      `SELECT c.id FROM dm_conversations c
+       WHERE (SELECT count(*) FROM dm_participants p WHERE p.conversation_id = c.id) = 2
+         AND EXISTS (SELECT 1 FROM dm_participants p WHERE p.conversation_id = c.id AND p.user_id = $1)
+         AND EXISTS (SELECT 1 FROM dm_participants p WHERE p.conversation_id = c.id AND p.user_id = $2)
+       LIMIT 1`,
+      [a, b],
+    );
+    return (r.rows[0]?.id as string) ?? null;
+  }
+
+  async create(db: Db, createdBy: string, documentId: string | null, memberIds: string[]): Promise<string> {
+    const c = await db.query('INSERT INTO dm_conversations (document_id, created_by) VALUES ($1, $2) RETURNING id', [documentId, createdBy]);
+    const id = c.rows[0].id as string;
+    for (const uid of memberIds) {
+      await db.query('INSERT INTO dm_participants (conversation_id, user_id) VALUES ($1, $2)', [id, uid]);
+    }
+    return id;
+  }
+
+  async isParticipant(db: Db, conversationId: string, userId: string): Promise<boolean> {
+    const r = await db.query('SELECT 1 FROM dm_participants WHERE conversation_id = $1 AND user_id = $2', [conversationId, userId]);
+    return r.rowCount === 1;
+  }
+
+  async listForUser(db: Db, userId: string): Promise<DmConversationRow[]> {
+    const r = await db.query(
+      `SELECT c.id, c.document_id, c.created_at,
+              peer.id AS peer_id, peer.full_name AS peer_name,
+              COALESCE((SELECT array_agg(r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = peer.id), '{}') AS peer_roles,
+              doc.number AS document_number,
+              lm.body AS last_body, lm.sender_id AS last_sender_id, lm.created_at AS last_at,
+              (SELECT count(*)::int FROM dm_messages m
+                WHERE m.conversation_id = c.id AND m.sender_id <> $1
+                  AND (me.last_read_at IS NULL OR m.created_at > me.last_read_at)) AS unread
+       FROM dm_conversations c
+       JOIN dm_participants me ON me.conversation_id = c.id AND me.user_id = $1
+       JOIN dm_participants other ON other.conversation_id = c.id AND other.user_id <> $1
+       JOIN users peer ON peer.id = other.user_id
+       LEFT JOIN documents doc ON doc.id = c.document_id
+       LEFT JOIN LATERAL (
+         SELECT m.body, m.sender_id, m.created_at FROM dm_messages m
+         WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1
+       ) lm ON true
+       ORDER BY lm.created_at DESC NULLS LAST, c.created_at DESC`,
+      [userId],
+    );
+    return r.rows as DmConversationRow[];
+  }
+
+  async listMessages(db: Db, conversationId: string, limit: number): Promise<DmMessageRow[]> {
+    const r = await db.query(
+      `SELECT m.id, m.conversation_id, m.sender_id, u.full_name AS sender_name, m.body, m.created_at
+       FROM dm_messages m JOIN users u ON u.id = m.sender_id
+       WHERE m.conversation_id = $1 ORDER BY m.created_at DESC LIMIT $2`,
+      [conversationId, limit],
+    );
+    return (r.rows as DmMessageRow[]).reverse();
+  }
+
+  async insertMessage(db: Db, conversationId: string, senderId: string, body: string): Promise<DmMessageRow> {
+    const r = await db.query(
+      `INSERT INTO dm_messages (conversation_id, sender_id, body) VALUES ($1, $2, $3)
+       RETURNING id, conversation_id, sender_id, body, created_at`,
+      [conversationId, senderId, body],
+    );
+    const row = r.rows[0] as DmMessageRow & { sender_name?: string };
+    const u = await db.query('SELECT full_name FROM users WHERE id = $1', [senderId]);
+    row.sender_name = u.rows[0]?.full_name as string;
+    return row;
+  }
+
+  async markRead(db: Db, conversationId: string, userId: string): Promise<void> {
+    await db.query('UPDATE dm_participants SET last_read_at = now() WHERE conversation_id = $1 AND user_id = $2', [conversationId, userId]);
+  }
+
+  async otherParticipants(db: Db, conversationId: string, senderId: string): Promise<string[]> {
+    const r = await db.query('SELECT user_id FROM dm_participants WHERE conversation_id = $1 AND user_id <> $2', [conversationId, senderId]);
+    return r.rows.map((x) => x.user_id as string);
+  }
+
+  /** Shared site ids between two users. */
+  async sharedSites(db: Db, a: string, b: string): Promise<string[]> {
+    const r = await db.query(
+      `SELECT s1.site_id FROM user_sites s1 JOIN user_sites s2 ON s2.site_id = s1.site_id WHERE s1.user_id = $1 AND s2.user_id = $2`,
+      [a, b],
+    );
+    return r.rows.map((x) => x.site_id as string);
+  }
+
+  async unreadTotal(db: Db, userId: string): Promise<number> {
+    const r = await db.query(
+      `SELECT count(*)::int AS n FROM dm_messages m
+       JOIN dm_participants me ON me.conversation_id = m.conversation_id AND me.user_id = $1
+       WHERE m.sender_id <> $1 AND (me.last_read_at IS NULL OR m.created_at > me.last_read_at)`,
+      [userId],
+    );
+    return r.rows[0]?.n ?? 0;
+  }
+}
