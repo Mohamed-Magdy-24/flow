@@ -93,6 +93,17 @@ export class AccountService {
     if (!hasAnyRole(p, ACTION_ROLES.manageAccess)) throw forbidden('Only the finance manager, CFO or GM can grant access');
   }
 
+  /** The choices the access screen offers: enabled document types and active factories. */
+  async accessOptions(p: Principal): Promise<{ types: { code: string; nameEn: string; nameAr: string }[]; sites: { id: string; code: string; nameEn: string; nameAr: string }[] }> {
+    this.requireAccess(p);
+    const t = await this.pool.query('SELECT code, name_en, name_ar FROM document_types WHERE enabled ORDER BY code');
+    const s = await this.pool.query('SELECT id, code, name_en, name_ar FROM sites WHERE active ORDER BY code');
+    return {
+      types: t.rows.map((x) => ({ code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),
+      sites: s.rows.map((x) => ({ id: x.id, code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),
+    };
+  }
+
   async listAccess(p: Principal): Promise<AccessUser[]> {
     this.requireAccess(p);
     const r = await this.pool.query(

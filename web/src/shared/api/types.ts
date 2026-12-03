@@ -13,6 +13,11 @@ export interface Profile {
   id: string;
   email: string;
   fullName: string;
+  publicId: string;
+  hasAvatar: boolean;
+  jobTitle: string | null;
+  phone: string | null;
+  typeCodes: string[];
   locale: 'en' | 'ar';
   roles: string[];
   sites: { id: string; code: string; nameEn: string; nameAr: string; isDefault: boolean }[];
@@ -27,6 +32,8 @@ export interface FormField {
   type: 'text' | 'longtext' | 'number' | 'date' | 'select';
   required: boolean;
   labelKey: string;
+  labelEn?: string;
+  labelAr?: string;
   options?: string[];
   maxLength?: number;
 }
@@ -37,6 +44,7 @@ export interface DocumentType {
   nameEn: string;
   nameAr: string;
   formSchema: { amountRequired: boolean; fields: FormField[] };
+  minAttachments?: number;
 }
 
 export interface DocumentListItem {
@@ -73,6 +81,8 @@ export interface DocumentDetail {
   siteCode: string;
   siteId: string;
   creatorName: string;
+  creatorPublicId?: string;
+  minAttachments?: number;
   createdAt: string;
   status: DocumentStatus;
   currentStep: number | null;
@@ -212,4 +222,42 @@ export interface AuditEntry {
   after: Record<string, unknown> | null;
   at: string;
   documentNumber: string | null;
+}
+
+export interface AdminStep {
+  stepNo?: number;
+  roleCode: string;
+  resolver: 'creator_department_manager' | 'creator_factory_manager' | 'fixed_role';
+  actionKind: 'approve' | 'receive_and_approve';
+}
+
+export interface AdminDocType {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  creatorRoles: string[];
+  enabled: boolean;
+  minAttachments: number;
+  formSchema: { amountRequired: boolean; fields: FormField[] };
+  terminalState: 'APPROVED' | 'AT_PURCHASING';
+  steps: AdminStep[];
+  inFlight: number;
+}
+
+export interface AccessUser {
+  id: string;
+  publicId: string;
+  fullName: string;
+  email: string;
+  roleCodes: string[];
+  siteIds: string[];
+  typeCodes: string[];
+  createdAt: string;
+  hasAvatar: boolean;
+}
+
+export interface AccessOptions {
+  types: { code: string; nameEn: string; nameAr: string }[];
+  sites: { id: string; code: string; nameEn: string; nameAr: string }[];
 }

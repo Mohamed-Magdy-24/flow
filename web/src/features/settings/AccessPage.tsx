@@ -1,0 +1,125 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Avatar, Badge, Button, Card, Dialog, EmptyState, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
+import { PageHeader } from '../../layout/PageHeader';
+import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
+import type { AccessUser } from '../../shared/api/types';
+import { useAuth } from '../../shared/auth/AuthContext';
+import { useApiError } from '../../shared/hooks/useApiError';
+import { formatDateTime } from '../../shared/format';
+
+function Checks({ items, value, onChange }: { items: { key: string; label: string }[]; value: string[]; onChange: (v: string[]) => void }) {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-2)' }}>
+      {items.map((i) => (
+        <label key={i.key} style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', fontSize: 'var(--text-sm)', cursor: 'pointer' }}>
+          <input type="checkbox" checked={value.includes(i.key)} onChange={(e) => onChange(e.target.checked ? [...value, i.key] : value.filter((x) => x !== i.key))} />
+          {i.label}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export function AccessPage() {
+  const { t, i18n } = useTranslation();
+  const { can, profile } = useAuth();
+  const toast = useToast();
+  const apiError = useApiError();
+  const queryClient = useQueryClient();
+  const allowed = can('manageAccess');
+  const users = useQuery({ queryKey: ['access-users'], queryFn: queries.accessUsers, enabled: allowed });
+  const options = useQuery({ queryKey: ['access-options'], queryFn: queries.accessOptions, enabled: allowed });
+  const [editing, setEditing] = useState<AccessUser | null>(null);
+  const [typeCodes, setTypeCodes] = useState<string[]>([]);
+  const [siteIds, setSiteIds] = useState<string[]>([]);
+  const [roleCodes, setRoleCodes] = useState<string[]>([]);
+  const ar = i18n.language === 'ar';
+  const canRoles = can('manageDocuments');
+
+  const open = (u: AccessUser) => { setEditing(u); setTypeCodes(u.typeCodes); setSiteIds(u.siteIds); setRoleCodes(u.roleCodes); };
+  const save = useMutation({
+    mutationFn: () => api(`/access/users/${editing!.id}`, { method: 'PUT', body: { typeCodes, siteIds, ...(canRoles ? { roleCodes } : {}) } }),
+    onSuccess: async () => {
+      setEditing(null);
+      toast('success', t('access.saved'));
+      await queryClient.invalidateQueries({ queryKey: ['access-users'] });
+      await queryClient.invalidateQueries({ queryKey: ['users'] });
+    },
+    onError: (e) => toast('error', apiError(e)),
+  });
+
+  if (!allowed) return <EmptyState title={t('settings.noAccess')} />;
+  if (users.isLoading || options.isLoading) return <SkeletonRows label={t('common.loading')} />;
+  if (users.isError || options.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+
+  const opt = options.data!;
+  const typeLabel = (code: string) => t(`docTypes.${code}`, { defaultValue: opt.types.find((x) => x.code === code)?.[ar ? 'nameAr' : 'nameEn'] ?? code });
+  const siteCode = (id: string) => opt.sites.find((s) => s.id === id)?.code ?? '?';
+  const roleCatalog = profile?.catalog?.roles ?? [];
+  const holdsApprovalRole = (u: AccessUser) => u.roleCodes.some((r) => r !== 'standard_user');
+  const locked = editing ? holdsApprovalRole(editing) && !canRoles : false;
+
+  const columns: Column<AccessUser>[] = [
+    {
+      key: 'user', header: t('access.user'),
+      render: (u) => (
+        <span style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center' }}>
+          <Avatar name={u.fullName} userId={u.id} hasPhoto={u.hasAvatar} />
+          <span><div>{u.fullName}</div><div style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}>{u.email}</div></span>
+        </span>
+      ),
+    },
+    { key: 'id', header: t('access.id'), render: (u) => <span style={{ fontVariantNumeric: 'tabular-nums' }}>{u.publicId}</span> },
+    {
+      key: 'status', header: t('access.status'),
+      render: (u) => (u.roleCodes.length === 0 && u.typeCodes.length === 0 ? <Badge tone="warning">{t('access.pending')}</Badge> : <Badge tone="success">{t('access.active')}</Badge>),
+    },
+    {
+      key: 'types', header: t('access.canCreate'),
+      render: (u) => (u.typeCodes.length ? <span style={{ display: 'flex', gap: 'var(--space-1)', flexWrap: 'wrap' }}>{u.typeCodes.map((c) => <Badge key={c} tone="neutral">{typeLabel(c)}</Badge>)}</span> : '—'),
+    },
+    { key: 'sites', header: t('settings.sites'), render: (u) => u.siteIds.map(siteCode).join(', ') || '—' },
+    { key: 'joined', header: t('access.joined'), render: (u) => formatDateTime(u.createdAt, i18n.language) },
+    { key: 'act', header: '', render: (u) => <Button size="sm" variant="secondary" onClick={() => open(u)}>{t('access.edit')}</Button> },
+  ];
+
+  return (
+    <>
+      <PageHeader title={t('access.title')} subtitle={t('access.subtitle')} />
+      <Card>{users.data!.items.length ? <Table columns={columns} rows={users.data!.items} rowKey={(u) => u.id} /> : <EmptyState title={t('access.noUsers')} />}</Card>
+      {editing && (
+        <Dialog
+          title={t('access.editFor', { name: editing.fullName })}
+          onClose={() => setEditing(null)}
+          actions={
+            <>
+              <Button variant="ghost" onClick={() => setEditing(null)}>{t('common.cancel')}</Button>
+              <Button disabled={locked} loading={save.isPending} onClick={() => save.mutate()}>{t('common.save')}</Button>
+            </>
+          }
+        >
+          <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+            {locked && <div className="field__hint">{t('access.rolesLocked')}</div>}
+            <div>
+              <div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('access.types')}</div>
+              <Checks items={opt.types.map((x) => ({ key: x.code, label: typeLabel(x.code) }))} value={typeCodes} onChange={setTypeCodes} />
+            </div>
+            <div>
+              <div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('access.sites')}</div>
+              <Checks items={opt.sites.map((s) => ({ key: s.id, label: `${s.code} · ${ar ? s.nameAr : s.nameEn}` }))} value={siteIds} onChange={setSiteIds} />
+            </div>
+            {canRoles && (
+              <div>
+                <div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('access.roles')}</div>
+                <Checks items={roleCatalog.map((r) => ({ key: r, label: t(`roles.${r}`, { defaultValue: r }) }))} value={roleCodes} onChange={setRoleCodes} />
+              </div>
+            )}
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}

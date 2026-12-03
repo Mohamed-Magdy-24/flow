@@ -103,6 +103,7 @@ export function DocumentDetailPage() {
         ]}
       />
       {tab === 'details' && <Details doc={doc} lang={i18n.language} />}
+      {doc.actions.submit && (doc.minAttachments ?? 0) > 0 && <div className="field__hint" style={{ marginBlock: 'var(--space-2)' }}>{t('docadmin.attachmentsNeeded', { count: doc.minAttachments })}</div>}
       {tab === 'attachments' && <AttachmentsPanel documentId={id} lang={i18n.language} />}
       {tab === 'chat' && <ChatPanel documentId={id} lang={i18n.language} />}
       {tab === 'timeline' && <Timeline doc={doc} lang={i18n.language} />}
@@ -192,7 +193,7 @@ function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
           <Avatar name={doc.creatorName} />
           <div>
             <div className="detail-author__name">{doc.creatorName}</div>
-            <div className="detail-author__meta">{t('detail.createdAt')} · {formatDateTime(doc.createdAt, lang)}</div>
+            <div className="detail-author__meta">{doc.creatorPublicId ? `${doc.creatorPublicId} · ` : ''}{t('detail.createdAt')} · {formatDateTime(doc.createdAt, lang)}</div>
           </div>
         </div>
         <hr className="detail-divider" />

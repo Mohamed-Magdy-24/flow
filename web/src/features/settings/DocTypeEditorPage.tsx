@@ -1,0 +1,218 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Button, Card, EmptyState, IconButton, Input, Select, SkeletonRows, useToast } from '../../design-system/components';
+import { PageHeader } from '../../layout/PageHeader';
+import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
+import type { AdminDocType, AdminStep, FormField } from '../../shared/api/types';
+import { useAuth } from '../../shared/auth/AuthContext';
+import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
+import i18next from '../../i18n';
+import './DocTypeEditorPage.css';
+
+const resolverFor = (role: string): AdminStep['resolver'] =>
+  role === 'dept_manager' ? 'creator_department_manager' : role === 'factory_manager' ? 'creator_factory_manager' : 'fixed_role';
+
+const FIELD_TYPES: FormField['type'][] = ['text', 'longtext', 'number', 'date', 'select'];
+
+interface State {
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  enabled: boolean;
+  amountRequired: boolean;
+  minAttachments: number;
+  terminalState: 'APPROVED' | 'AT_PURCHASING';
+  creatorRoles: string[];
+  steps: AdminStep[];
+  fields: FormField[];
+}
+
+const EMPTY: State = {
+  code: '', nameEn: '', nameAr: '', enabled: true, amountRequired: false, minAttachments: 0, terminalState: 'APPROVED',
+  creatorRoles: ['standard_user'], steps: [{ roleCode: 'dept_manager', resolver: 'creator_department_manager', actionKind: 'approve' }], fields: [],
+};
+
+const move = <T,>(arr: T[], i: number, d: number): T[] => {
+  const j = i + d;
+  if (j < 0 || j >= arr.length) return arr;
+  const next = [...arr];
+  [next[i], next[j]] = [next[j]!, next[i]!];
+  return next;
+};
+
+function fromType(d: AdminDocType): State {
+  return {
+    code: d.code, nameEn: d.nameEn, nameAr: d.nameAr, enabled: d.enabled, amountRequired: d.formSchema.amountRequired, minAttachments: d.minAttachments,
+    terminalState: d.terminalState, creatorRoles: d.creatorRoles,
+    steps: d.steps.map((s) => ({ roleCode: s.roleCode, resolver: s.resolver, actionKind: s.actionKind })),
+    // Built-in fields only carry a translation key, so their labels are filled in from the translations and become editable.
+    fields: d.formSchema.fields.map((f) => ({
+      ...f,
+      labelEn: f.labelEn ?? i18next.t(f.labelKey, { lng: 'en', defaultValue: f.key }),
+      labelAr: f.labelAr ?? i18next.t(f.labelKey, { lng: 'ar', defaultValue: f.key }),
+    })),
+  };
+}
+
+export function DocTypeEditorPage() {
+  const { id } = useParams();
+  const creating = id === 'new';
+  const { t } = useTranslation();
+  const { can, profile } = useAuth();
+  const toast = useToast();
+  const apiError = useApiError();
+  const fieldErrors = useFieldErrors();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const allowed = can('manageDocuments');
+  const list = useQuery({ queryKey: ['admin-doc-types'], queryFn: queries.adminDocTypes, enabled: allowed });
+  const [state, setState] = useState<State | null>(creating ? EMPTY : null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const existing = list.data?.items.find((d) => d.id === id);
+  if (!creating && existing && !state) setState(fromType(existing));
+
+  const roles = profile?.catalog?.roles ?? [];
+  const roleName = (r: string) => t(`roles.${r}`, { defaultValue: r });
+
+  const save = useMutation({
+    mutationFn: () => {
+      const s = state!;
+      const body = {
+        nameEn: s.nameEn.trim(), nameAr: s.nameAr.trim(), creatorRoles: s.creatorRoles, amountRequired: s.amountRequired, minAttachments: s.minAttachments,
+        enabled: s.enabled, terminalState: s.terminalState,
+        fields: s.fields.map((f) => ({
+          key: f.key, type: f.type, required: f.required, labelKey: f.labelKey || `custom.${f.key}`, labelEn: f.labelEn?.trim(), labelAr: f.labelAr?.trim(),
+          ...(f.type === 'select' ? { options: f.options ?? [] } : {}), ...(f.maxLength ? { maxLength: f.maxLength } : {}),
+        })),
+        steps: s.steps,
+      };
+      return creating ? api('/admin/document-types', { method: 'POST', body: { ...body, code: s.code } }) : api(`/admin/document-types/${id}`, { method: 'PUT', body });
+    },
+    onSuccess: async () => {
+      toast('success', creating ? t('docadmin.created') : t('docadmin.saved'));
+      await queryClient.invalidateQueries({ queryKey: ['admin-doc-types'] });
+      await queryClient.invalidateQueries({ queryKey: ['types'] });
+      navigate('/settings/document-types');
+    },
+    onError: (e) => { setErrors(fieldErrors(e)); toast('error', apiError(e)); },
+  });
+
+  if (!allowed) return <EmptyState title={t('settings.noAccess')} />;
+  if (!state) return list.isError ? <EmptyState tone="error" title={t('errors.unknown')} /> : <SkeletonRows label={t('common.loading')} />;
+
+  const set = (patch: Partial<State>) => setState({ ...state, ...patch });
+  const setStep = (i: number, patch: Partial<AdminStep>) => set({ steps: state.steps.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
+  const setField = (i: number, patch: Partial<FormField>) => set({ fields: state.fields.map((f, k) => (k === i ? { ...f, ...patch } : f)) });
+  const keys = state.fields.map((f) => f.key);
+  const fieldsValid = state.fields.every((f) => /^[a-z][a-zA-Z0-9]*$/.test(f.key) && f.labelEn?.trim() && f.labelAr?.trim() && (f.type !== 'select' || (f.options?.length ?? 0) > 0)) && new Set(keys).size === keys.length;
+  const valid = (!creating || /^[A-Z]{2,6}$/.test(state.code)) && state.nameEn.trim().length >= 2 && state.nameAr.trim().length >= 2 && state.steps.length > 0 && state.creatorRoles.length > 0 && fieldsValid;
+
+  return (
+    <>
+      <PageHeader
+        title={creating ? t('docadmin.new') : `${state.code} · ${state.nameEn}`}
+        subtitle={t('docadmin.subtitle')}
+        actions={<Link to="/settings/document-types" className="btn btn--ghost btn--sm">{t('docadmin.back')}</Link>}
+      />
+      <div className="docedit">
+        <Card>
+          <div className="docedit__grid">
+            <Input label={t('docadmin.code')} hint={t('docadmin.codeHint')} value={state.code} onChange={(e) => set({ code: e.target.value.toUpperCase() })} disabled={!creating} maxLength={6} error={errors.code} />
+            <Select label={t('common.status')} value={state.enabled ? '1' : '0'} onChange={(e) => set({ enabled: e.target.value === '1' })}>
+              <option value="1">{t('docadmin.enabled')}</option>
+              <option value="0">{t('docadmin.disabled')}</option>
+            </Select>
+            <Input label={t('docadmin.nameEn')} value={state.nameEn} onChange={(e) => set({ nameEn: e.target.value })} maxLength={80} error={errors.nameEn} />
+            <Input label={t('docadmin.nameAr')} value={state.nameAr} onChange={(e) => set({ nameAr: e.target.value })} maxLength={80} dir="rtl" error={errors.nameAr} />
+            <Select label={t('docadmin.amountRequired')} value={state.amountRequired ? '1' : '0'} onChange={(e) => set({ amountRequired: e.target.value === '1' })}>
+              <option value="0">{t('common.no')}</option>
+              <option value="1">{t('common.yes')}</option>
+            </Select>
+            <Input label={t('docadmin.minAttachments')} hint={t('docadmin.minAttachmentsHint')} type="number" min={0} max={20} value={state.minAttachments} onChange={(e) => set({ minAttachments: Math.max(0, Math.min(20, Number(e.target.value) || 0)) })} />
+          </div>
+          <div className="docedit__sub">
+            <div className="field__label">{t('docadmin.creators')}</div>
+            <div className="docedit__checks">
+              {roles.map((r) => (
+                <label key={r} className="docedit__check">
+                  <input type="checkbox" checked={state.creatorRoles.includes(r)} onChange={(e) => set({ creatorRoles: e.target.checked ? [...state.creatorRoles, r] : state.creatorRoles.filter((x) => x !== r) })} />
+                  {roleName(r)}
+                </label>
+              ))}
+            </div>
+            <span className="field__hint">{t('docadmin.creatorsHint')}</span>
+          </div>
+        </Card>
+
+        <Card>
+          <h3 className="card__title">{t('docadmin.steps')}</h3>
+          {!creating && existing && existing.inFlight > 0 && <p className="field__hint docedit__note">{t('docadmin.newCycleNote', { count: existing.inFlight })}</p>}
+          <ol className="docedit__list">
+            {state.steps.map((s, i) => (
+              <li key={i} className="docedit__row">
+                <span className="docedit__num">{t('docadmin.stage', { n: i + 1 })}</span>
+                <Select label={t('docadmin.role')} value={s.roleCode} onChange={(e) => setStep(i, { roleCode: e.target.value, resolver: resolverFor(e.target.value) })}>
+                  {roles.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
+                </Select>
+                <Select label={t('docadmin.action')} value={s.actionKind} onChange={(e) => setStep(i, { actionKind: e.target.value as AdminStep['actionKind'] })}>
+                  <option value="approve">{t('docadmin.approve')}</option>
+                  <option value="receive_and_approve">{t('docadmin.receiveApprove')}</option>
+                </Select>
+                <span className="docedit__tools">
+                  <IconButton label={t('docadmin.up')} variant="ghost" onClick={() => set({ steps: move(state.steps, i, -1) })}><ArrowUp size={15} /></IconButton>
+                  <IconButton label={t('docadmin.down')} variant="ghost" onClick={() => set({ steps: move(state.steps, i, 1) })}><ArrowDown size={15} /></IconButton>
+                  <IconButton label={t('docadmin.remove')} variant="ghost" disabled={state.steps.length === 1} onClick={() => set({ steps: state.steps.filter((_, k) => k !== i) })}><Trash2 size={15} /></IconButton>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="docedit__foot">
+            <Button variant="secondary" size="sm" disabled={state.steps.length >= 15} onClick={() => set({ steps: [...state.steps, { roleCode: 'accounts_manager', resolver: 'fixed_role', actionKind: 'approve' }] })}>{t('docadmin.addStage')}</Button>
+            <Select label={t('docadmin.terminal')} value={state.terminalState} onChange={(e) => set({ terminalState: e.target.value as State['terminalState'] })}>
+              <option value="APPROVED">{t('docadmin.terminalApproved')}</option>
+              <option value="AT_PURCHASING">{t('docadmin.terminalPurchasing')}</option>
+            </Select>
+          </div>
+        </Card>
+
+        <Card>
+          <h3 className="card__title">{t('docadmin.fields')}</h3>
+          {state.fields.length === 0 && <p className="field__hint">{t('docadmin.noFields')}</p>}
+          <ol className="docedit__list">
+            {state.fields.map((f, i) => (
+              <li key={i} className="docedit__row docedit__row--field">
+                <Input label={t('docadmin.fieldKey')} value={f.key} disabled={Boolean(f.labelKey && !f.labelKey.startsWith('custom.') && !creating && existing?.formSchema.fields.some((x) => x.key === f.key))} onChange={(e) => setField(i, { key: e.target.value, ...(f.labelKey.startsWith('custom.') || !f.labelKey ? { labelKey: `custom.${e.target.value}` } : {}) })} maxLength={40} />
+                <Input label={t('docadmin.labelEn')} value={f.labelEn ?? ''} onChange={(e) => setField(i, { labelEn: e.target.value })} maxLength={80} />
+                <Input label={t('docadmin.labelAr')} value={f.labelAr ?? ''} dir="rtl" onChange={(e) => setField(i, { labelAr: e.target.value })} maxLength={80} />
+                <Select label={t('docadmin.fieldType')} value={f.type} onChange={(e) => setField(i, { type: e.target.value as FormField['type'] })}>
+                  {FIELD_TYPES.map((x) => <option key={x} value={x}>{t(`docadmin.type.${x}`)}</option>)}
+                </Select>
+                <Select label={t('docadmin.required')} value={f.required ? '1' : '0'} onChange={(e) => setField(i, { required: e.target.value === '1' })}>
+                  <option value="1">{t('common.yes')}</option>
+                  <option value="0">{t('common.no')}</option>
+                </Select>
+                {f.type === 'select' && <Input label={t('docadmin.options')} value={(f.options ?? []).join(',')} onChange={(e) => setField(i, { options: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} />}
+                <span className="docedit__tools">
+                  <IconButton label={t('docadmin.up')} variant="ghost" onClick={() => set({ fields: move(state.fields, i, -1) })}><ArrowUp size={15} /></IconButton>
+                  <IconButton label={t('docadmin.down')} variant="ghost" onClick={() => set({ fields: move(state.fields, i, 1) })}><ArrowDown size={15} /></IconButton>
+                  <IconButton label={t('docadmin.remove')} variant="ghost" onClick={() => set({ fields: state.fields.filter((_, k) => k !== i) })}><Trash2 size={15} /></IconButton>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="docedit__foot">
+            <Button variant="secondary" size="sm" disabled={state.fields.length >= 30} onClick={() => set({ fields: [...state.fields, { key: '', type: 'text', required: false, labelKey: '', labelEn: '', labelAr: '' }] })}>{t('docadmin.addField')}</Button>
+          </div>
+        </Card>
+
+        <div className="docedit__save">
+          <Button disabled={!valid} loading={save.isPending} onClick={() => { setErrors({}); save.mutate(); }}>{creating ? t('docadmin.create') : t('docadmin.save')}</Button>
+        </div>
+      </div>
+    </>
+  );
+}

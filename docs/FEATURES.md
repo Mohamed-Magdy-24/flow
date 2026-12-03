@@ -53,6 +53,14 @@ Numbered business features with honest status. Statuses:
 32. **Session auth** — login with short-lived access tokens, refresh rotation, logout; locale preference persists on the profile. **DONE**
 33. **Health and readiness endpoints** — `/health` and `/ready` for deployment probes. **DONE-LOCAL**
 
+## Accounts and document administration
+- Self-registration (`/auth/register`): a new account has no roles, no factories and no document grants. It can only sign in, see its Flow ID and edit its profile.
+- Access screen (finance manager, CFO, GM): grant document types and factories to an account. Approval roles can only be changed by the CFO or GM, and the finance manager cannot touch accounts that already hold approval roles. Every change is audited.
+- Every user has a unique Flow ID (FL-1001...) shown with their name (document author, access screen) and an optional profile photo (PNG/JPEG/WebP up to 2 MB, checked by content, not by file name).
+- Account settings page: profile, photo, language, theme, notification preferences link, read-only view of what the account can do.
+- Document types admin (CFO and GM only): create and edit document types, who can create them, form fields (text, long text, number, date, choice, labels in EN and AR), required attachment count, the approval cycle (stages, role per stage, receive-then-approve) and what happens at the end. Editing a cycle makes a new workflow version: documents already in review keep the cycle they started with.
+- The UI follows permissions: New document buttons and sidebar entries only appear when the account can use them.
+
 ## In progress
 
 34. **Approval delegation** — spec 4.6: GET/POST/DELETE /delegations; a delegate acts with the delegator's authority while the delegation is active, inbox marks items "On behalf of", timeline records both names, expiry is time-based, all audited. **DONE**

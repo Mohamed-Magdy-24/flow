@@ -1,0 +1,14 @@
+.docedit { display: grid; gap: var(--space-5); max-width: 62rem; }
+.docedit__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-block-start: var(--space-4); }
+.docedit__sub { margin-block-start: var(--space-5); display: grid; gap: var(--space-2); }
+.docedit__checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.docedit__check { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-sm); cursor: pointer; }
+.docedit__note { margin-block: var(--space-2) var(--space-3); }
+.docedit__list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+.docedit__row { display: grid; grid-template-columns: 5.5rem 1fr 1fr auto; gap: var(--space-3); align-items: end; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.docedit__row--field { grid-template-columns: 1fr 1fr 1fr; }
+.docedit__num { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-muted); padding-block-end: var(--space-3); }
+.docedit__tools { display: inline-flex; gap: 2px; align-items: center; }
+.docedit__foot { display: flex; gap: var(--space-4); align-items: end; margin-block-start: var(--space-4); }
+.docedit__save { display: flex; justify-content: flex-end; }
+@media (max-width: 900px) { .docedit__grid, .docedit__row, .docedit__row--field { grid-template-columns: 1fr; } .docedit__checks { grid-template-columns: 1fr 1fr; } }
