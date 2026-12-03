@@ -138,6 +138,7 @@ export class DocumentService {
     await withTransaction(this.pool, async (tx) => {
       const { doc, step } = await this.lockInReview(tx, id, version);
       await this.requireStepAuthority(tx, p, doc, step);
+      if (step.actionKind !== 'receive_and_approve') throw conflict('This step does not need to be marked as received');
       if (!(await this.docs.markReceived(tx, id, step.stepNo, doc.revision, p.id))) throw conflict('Step already received');
       await this.docs.logHandover(tx, { documentId: id, stepNo: step.stepNo, kind: 'receive', actorId: p.id });
       await this.docs.touch(tx, id);
@@ -317,7 +318,7 @@ export class DocumentService {
       onBehalfOfName,
       actions: {
         approve: actionable,
-        receive: actionable && step !== null && !(await this.docs.currentStepReceived(this.pool, id, step.stepNo, doc.revision)),
+        receive: actionable && step !== null && step.actionKind === 'receive_and_approve' && !(await this.docs.currentStepReceived(this.pool, id, step.stepNo, doc.revision)),
         return: actionable,
         relay: relayable,
         edit: state.canEdit(toState(doc), p.id),
