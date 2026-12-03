@@ -295,6 +295,15 @@
       "amount": "Amount"
     },
     "stage": "Stage",
-    "empty": "Nothing to show yet."
+    "empty": "Nothing to show yet.",
+    "export": "Export",
+    "kpi.total": "Total documents",
+    "kpi.totalNote": "across your scope",
+    "kpi.pending": "Waiting for a decision",
+    "kpi.pendingNote": "across all stages",
+    "kpi.submitted": "Submitted",
+    "kpi.submittedNote": "last 6 months",
+    "kpi.returned": "Returned rate",
+    "kpi.returnedNote": "of submitted documents"
   }
 }
