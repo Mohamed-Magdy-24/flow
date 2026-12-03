@@ -240,7 +240,8 @@
       "returned": "Your {{type}} was returned",
       "approved": "Your {{type}} was approved",
       "at_purchasing": "Your {{type}} reached Purchasing",
-      "return_to_relay": "A returned {{type}} needs your relay"
+      "return_to_relay": "A returned {{type}} needs your relay",
+      "dm_message": "{{sender}}: {{excerpt}}"
     }
   },
   "settings": {
