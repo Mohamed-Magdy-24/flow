@@ -32,6 +32,34 @@ export class RefreshTokenRepository {
     await db.query('UPDATE refresh_tokens SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL', [id]);
   }
 
+  async revokeAllForUser(db: Db, userId: string, exceptFamilyId: string | null): Promise<void> {
+    await db.query(
+      'UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL AND ($2::uuid IS NULL OR family_id <> $2)',
+      [userId, exceptFamilyId],
+    );
+  }
+
+  async revokeUserFamily(db: Db, userId: string, familyId: string): Promise<number> {
+    const r = await db.query(
+      'UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND family_id = $2 AND revoked_at IS NULL',
+      [userId, familyId],
+    );
+    return r.rowCount ?? 0;
+  }
+
+  /** Sessions that can still refresh: one row per sign-in (family), newest activity first. */
+  async activeSessions(db: Db, userId: string): Promise<{ familyId: string; startedAt: Date; lastActiveAt: Date }[]> {
+    const r = await db.query(
+      `SELECT family_id, min(created_at) AS started_at, max(created_at) AS last_active_at
+         FROM refresh_tokens WHERE user_id = $1
+        GROUP BY family_id
+       HAVING bool_or(revoked_at IS NULL AND expires_at > now())
+        ORDER BY max(created_at) DESC`,
+      [userId],
+    );
+    return r.rows.map((row) => ({ familyId: row.family_id, startedAt: row.started_at, lastActiveAt: row.last_active_at }));
+  }
+
   async revokeFamily(db: Db, familyId: string): Promise<void> {
     await db.query('UPDATE refresh_tokens SET revoked_at = now() WHERE family_id = $1 AND revoked_at IS NULL', [familyId]);
   }
