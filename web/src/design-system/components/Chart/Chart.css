@@ -1,0 +1,78 @@
+.chart-pie {
+  display: flex;
+  gap: var(--space-5);
+  align-items: center;
+}
+.chart-pie svg {
+  inline-size: 11rem;
+  flex-shrink: 0;
+}
+.chart-pie__center {
+  fill: var(--color-text);
+  font-size: 0.35rem;
+  font-weight: var(--weight-semibold);
+}
+.chart-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+}
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.chart-legend__dot {
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: var(--radius-pill);
+}
+.chart-legend__value {
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+}
+.chart-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.chart-bars__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+.chart-bars__label {
+  inline-size: 8rem;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chart-bars__track {
+  flex: 1;
+  block-size: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-hover);
+  overflow: hidden;
+}
+.chart-bars__fill {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-accent-start), var(--color-accent-end));
+}
+.chart-bars__value {
+  inline-size: 2.5rem;
+  text-align: end;
+  color: var(--color-text-muted);
+}

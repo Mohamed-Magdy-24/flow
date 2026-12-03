@@ -9,3 +9,5 @@ export { Skeleton, SkeletonRows } from './Skeleton/Skeleton';
 export { Table, Pager, type Column } from './Table/Table';
 export { Tabs, type TabItem } from './Tabs/Tabs';
 export { ToastProvider, useToast } from './Toast/Toast';
+export { PieChart, type PieSlice } from './Chart/PieChart';
+export { BarChart, type BarRow } from './Chart/BarChart';
