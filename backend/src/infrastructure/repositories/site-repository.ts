@@ -71,12 +71,45 @@ export class SiteRepository {
     return r.rows[0].n;
   }
 
-  async listUsersWithSites(db: Db): Promise<{ id: string; fullName: string; email: string; siteIds: string[] }[]> {
+  async listUsersWithSites(db: Db): Promise<{ id: string; fullName: string; email: string; siteIds: string[]; roleCodes: string[]; departmentId: string | null }[]> {
     const r = await db.query(
-      `SELECT u.id, u.full_name, u.email,
-              COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids
+      `SELECT u.id, u.full_name, u.email, u.department_id,
+              COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids,
+              COALESCE((SELECT array_agg(ro.code) FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS role_codes
        FROM users u WHERE u.status = 'active' ORDER BY u.full_name`,
     );
-    return r.rows.map((x) => ({ id: x.id, fullName: x.full_name, email: x.email, siteIds: x.site_ids }));
+    return r.rows.map((x) => ({ id: x.id, fullName: x.full_name, email: x.email, siteIds: x.site_ids, roleCodes: x.role_codes, departmentId: x.department_id }));
+  }
+
+  async listDepartments(db: Db): Promise<{ id: string; siteId: string; nameEn: string; nameAr: string }[]> {
+    const r = await db.query(`SELECT id, site_id, name_en, name_ar FROM departments ORDER BY site_id, name_en`);
+    return r.rows.map((x) => ({ id: x.id, siteId: x.site_id, nameEn: x.name_en, nameAr: x.name_ar }));
+  }
+
+  async createUser(db: Db, input: { email: string; fullName: string; passwordHash: string; departmentId: string | null }): Promise<{ id: string }> {
+    const r = await db.query(`INSERT INTO users (email, full_name, password_hash, department_id) VALUES ($1, $2, $3, $4) RETURNING id`, [
+      input.email,
+      input.fullName,
+      input.passwordHash,
+      input.departmentId,
+    ]);
+    return { id: r.rows[0].id as string };
+  }
+
+  async userEmailExists(db: Db, email: string): Promise<boolean> {
+    const r = await db.query(`SELECT 1 FROM users WHERE lower(email) = lower($1)`, [email]);
+    return r.rowCount === 1;
+  }
+
+  async replaceUserRoles(db: Db, userId: string, roleCodes: string[]): Promise<void> {
+    await db.query(`DELETE FROM user_roles WHERE user_id = $1`, [userId]);
+    if (roleCodes.length > 0) {
+      await db.query(`INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = ANY($2)`, [userId, roleCodes]);
+    }
+  }
+
+  async departmentExists(db: Db, id: string): Promise<boolean> {
+    const r = await db.query(`SELECT 1 FROM departments WHERE id = $1`, [id]);
+    return r.rowCount === 1;
   }
 }

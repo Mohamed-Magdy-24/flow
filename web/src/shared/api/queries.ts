@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { AttachmentItem, ChatMessage, DashboardSummary, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentType, NotificationItem, Paged, Site, UserWithSites } from './types';
+import type { AttachmentItem, ChatMessage, DashboardSummary, DmContact, DmConversation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, NotificationItem, Paged, Site, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -8,6 +8,7 @@ export const queries = {
   types: () => api<{ items: DocumentType[] }>('/document-types'),
   sites: () => api<{ items: Site[] }>('/sites'),
   users: () => api<{ items: UserWithSites[] }>('/users'),
+  departments: () => api<{ items: Department[] }>('/departments'),
   documents: (params: URLSearchParams, activeSite: string) =>
     api<Paged<DocumentListItem>>(`/documents?${params.toString()}`, { siteId: siteOf(activeSite) }),
   inbox: (params: URLSearchParams, activeSite: string) => api<Paged<DocumentListItem>>(`/inbox?${params.toString()}`, { siteId: siteOf(activeSite) }),
