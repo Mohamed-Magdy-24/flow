@@ -1,0 +1,84 @@
+import type pg from 'pg';
+import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { withTransaction } from '../infrastructure/db/pool.js';
+import { hasAnyRole, type Principal } from '../domain/authorization.js';
+import { ROLE } from '../domain/roles.js';
+import type { ChatRepository, ChatMessageRow } from '../infrastructure/repositories/chat-repository.js';
+import type { AttachmentRepository } from '../infrastructure/repositories/attachment-repository.js';
+import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
+import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
+import { canOpenDocument } from './document-visibility.js';
+
+const MODERATOR_ROLES = [ROLE.ACCOUNTS_ADMIN, ROLE.CFO, ROLE.GM] as const;
+
+export class ChatService {
+  constructor(
+    private readonly pool: pg.Pool,
+    private readonly docs: DocumentRepository,
+    private readonly chat: ChatRepository,
+    private readonly attachments: AttachmentRepository,
+    private readonly audit: AuditRepository,
+    private readonly notifications: NotificationRepository,
+    private readonly editWindowMinutes: number,
+  ) {}
+
+  private async requireOpenDoc(p: Principal, documentId: string) {
+    const doc = await this.docs.detail(this.pool, documentId);
+    if (!doc) throw notFound('Document not found');
+    if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
+    return doc;
+  }
+
+  async list(p: Principal, documentId: string): Promise<ChatMessageRow[]> {
+    await this.requireOpenDoc(p, documentId);
+    return this.chat.listByDocument(this.pool, documentId, hasAnyRole(p, [...MODERATOR_ROLES]));
+  }
+
+  async post(p: Principal, documentId: string, body: string, attachmentId: string | undefined): Promise<ChatMessageRow> {
+    const text = body.trim();
+    if (!text && !attachmentId) throw invalid('Message needs text or an attachment');
+    if (text.length > 4000) throw invalid('Message is too long');
+    const doc = await this.requireOpenDoc(p, documentId);
+    if (attachmentId) {
+      const att = await this.attachments.find(this.pool, attachmentId);
+      if (!att || att.documentId !== documentId) throw invalid('Attachment does not belong to this document');
+    }
+    return withTransaction(this.pool, async (tx) => {
+      const row = await this.chat.insert(tx, { documentId, authorId: p.id, body: text, attachmentId: attachmentId ?? null });
+      const prior = await this.docs.priorApproverIds(tx, documentId, doc.revision);
+      const recipients = [...new Set([doc.creatorId, ...prior])].filter((id) => id !== p.id);
+      await this.notifications.insertMany(
+        tx,
+        recipients.map((userId) => ({ userId, documentId, event: 'chat_message', payload: { author: p.id } })),
+      );
+      await this.audit.append(tx, { actorId: p.id, entity: 'chat_message', entityId: row.id, action: 'post', before: null, after: { documentId } });
+      return row;
+    });
+  }
+
+  async edit(p: Principal, messageId: string, body: string): Promise<void> {
+    const text = body.trim();
+    if (!text) throw invalid('Message text is required');
+    if (text.length > 4000) throw invalid('Message is too long');
+    const msg = await this.chat.find(this.pool, messageId);
+    if (!msg || msg.hiddenAt) throw notFound('Message not found');
+    if (msg.authorId !== p.id) throw forbidden('Only the author can edit a message');
+    const ageMs = Date.now() - new Date(msg.createdAt).getTime();
+    if (ageMs > this.editWindowMinutes * 60_000) throw forbidden('The edit window has closed');
+    await withTransaction(this.pool, async (tx) => {
+      await this.chat.edit(tx, messageId, text);
+      await this.audit.append(tx, { actorId: p.id, entity: 'chat_message', entityId: messageId, action: 'edit', before: { body: msg.body }, after: { body: text } });
+    });
+  }
+
+  async hide(p: Principal, messageId: string): Promise<void> {
+    if (!hasAnyRole(p, [...MODERATOR_ROLES])) throw forbidden('Only moderators can hide messages');
+    const msg = await this.chat.find(this.pool, messageId);
+    if (!msg || msg.hiddenAt) throw notFound('Message not found');
+    await withTransaction(this.pool, async (tx) => {
+      await this.chat.hide(tx, messageId, p.id);
+      await this.audit.append(tx, { actorId: p.id, entity: 'chat_message', entityId: messageId, action: 'hide', before: null, after: { documentId: msg.documentId } });
+    });
+  }
+}
