@@ -10,13 +10,11 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import { formatAmount } from '../../shared/format';
 import './DashboardsPage.css';
 
-const DASHBOARD_ROLES = ['finance_manager', 'cfo', 'gm', 'factory_manager', 'dept_manager'];
-
 export function DashboardsPage() {
   const { t, i18n } = useTranslation();
-  const { profile, activeSite } = useAuth();
+  const { can, activeSite } = useAuth();
   const [measure, setMeasure] = useState('count');
-  const allowed = (profile?.roles ?? []).some((r) => DASHBOARD_ROLES.includes(r));
+  const allowed = can('dashboards');
   const query = useQuery({
     queryKey: ['dashboard', activeSite],
     queryFn: () => queries.dashboard(new URLSearchParams({ months: '6' }), activeSite),

@@ -18,7 +18,7 @@ const ICON = 18;
 
 export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavigate: () => void; onSignOut: () => void }) {
   const { t } = useTranslation();
-  const { profile, hasRole, activeSite } = useAuth();
+  const { profile, hasRole, can, activeSite } = useAuth();
   const navigate = useNavigate();
   const [term, setTerm] = useState('');
 
@@ -37,7 +37,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     ...(approver ? [{ to: '/approvals', label: t('nav.approvals'), icon: <CheckSquare size={ICON} />, badge: inbox.data?.total }] : []),
     { to: '/documents', label: t('nav.myDocuments'), icon: <FileText size={ICON} />, badge: mine.data?.total },
     ...(approver ? [{ to: '/documents/all', label: t('nav.allDocuments'), icon: <Files size={ICON} /> }] : []),
-    ...((profile?.roles ?? []).some((r) => profile?.actions?.dashboards.includes(r) ?? false)
+    ...(can('dashboards')
       ? [{ to: '/dashboards', label: t('nav.dashboards'), icon: <PieIcon size={ICON} /> }]
       : []),
   ];
@@ -52,7 +52,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
           { to: '/settings/delegations', label: t('nav.delegations'), icon: <Factory size={ICON} /> },
         ]
       : []),
-    ...(hasRole('cfo') || hasRole('gm') ? [{ to: '/settings/audit', label: t('nav.audit'), icon: <Factory size={ICON} /> }] : []),
+    ...(can('viewAudit') ? [{ to: '/settings/audit', label: t('nav.audit'), icon: <Factory size={ICON} /> }] : []),
   ];
 
   const submit = (e: FormEvent) => {

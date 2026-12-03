@@ -8,18 +8,16 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import './HomePage.css';
 
 const one = () => new URLSearchParams({ page: '1', page_size: '1' });
-const DASH_ROLES = ['finance_manager', 'cfo', 'gm', 'factory_manager', 'dept_manager'];
-const STAGE_ROLES = ['dept_manager', 'factory_manager', 'accounts_admin', 'accountant', 'supervisor', 'finance_manager', 'treasury', 'cfo', 'gm'];
 
 const monthLabel = (ym: string, locale: string) =>
   new Intl.DateTimeFormat(locale, { month: 'short' }).format(new Date(`${ym}-01T00:00:00`));
 
 export function HomePage() {
   const { t, i18n } = useTranslation();
-  const { profile, activeSite } = useAuth();
+  const { profile, can, activeSite } = useAuth();
   const roles = profile?.roles ?? [];
   const approver = roles.some((r) => r !== 'standard_user');
-  const canDash = roles.some((r) => DASH_ROLES.includes(r));
+  const canDash = can('dashboards');
   const locale = i18n.language === 'ar' ? 'ar-EG' : 'en-GB';
 
   const awaiting = useQuery({ queryKey: ['inbox-count', activeSite], queryFn: () => queries.inbox(one(), activeSite), enabled: approver });

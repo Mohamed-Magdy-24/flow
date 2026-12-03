@@ -14,6 +14,8 @@ interface AuthValue {
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   hasRole: (role: string) => boolean;
+  /** True when the user holds a role the API maps to this site action. */
+  can: (action: string) => boolean;
   activeSite: string;
   setActiveSite: (id: string) => void;
   canSeeAllSites: boolean;
@@ -72,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
       hasRole: (role) => profile?.roles.includes(role) ?? false,
+      can: (action) => (profile?.roles ?? []).some((r) => profile?.actions?.[action]?.includes(r) ?? false),
       activeSite,
       setActiveSite,
       canSeeAllSites: (profile?.roles.includes('cfo') || profile?.roles.includes('gm') || (profile?.sites.length ?? 0) > 1) ?? false,
