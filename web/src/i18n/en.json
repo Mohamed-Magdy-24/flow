@@ -21,7 +21,8 @@
     "dashboards": "Dashboards",
     "new": "New",
     "inbox": "Inbox",
-    "users": "Users"
+    "users": "Users",
+    "delegations": "Delegations"
   },
   "topbar": {
     "factory": "Factory",
@@ -70,7 +71,8 @@
     "code": "Code",
     "active": "Active",
     "inactive": "Inactive",
-    "close": "Close"
+    "close": "Close",
+    "delete": "Delete"
   },
   "status": {
     "DRAFT": "Draft",
@@ -202,7 +204,9 @@
     },
     "waitingRelay": "Waiting for Accounts Admin to relay this return to the creator.",
     "paidBy": "Paid by",
-    "paidAt": "Paid at"
+    "paidAt": "Paid at",
+    "actingOnBehalf": "Acting on behalf of {{name}}",
+    "onBehalfOf": "on behalf of {{name}}"
   },
   "actions": {
     "submit": "Submit",
@@ -248,7 +252,8 @@
     "finalNote": "Documents that cleared every stage land here and move on to payment.",
     "viewApproved": "View approved",
     "waiting": "Waiting {{age}}",
-    "overdue": "Overdue · {{age}}"
+    "overdue": "Overdue · {{age}}",
+    "onBehalf": "On behalf of"
   },
   "notifications": {
     "title": "Notifications",
@@ -262,7 +267,8 @@
       "return_to_relay": "A returned {{type}} needs your relay",
       "dm_message": "{{sender}}: {{excerpt}}",
       "purchased": "Your {{type}} was purchased",
-      "paid": "Your {{type}} was paid"
+      "paid": "Your {{type}} was paid",
+      "delegation_started": "You were delegated approval authority until {{endsAt}}"
     }
   },
   "settings": {
@@ -355,5 +361,19 @@
     "send": "Send",
     "new": "New conversation",
     "searchPeople": "Search people"
+  },
+  "delegation": {
+    "title": "Delegations",
+    "subtitle": "Cover for absent managers: a delegate approves on behalf of the manager for a period.",
+    "new": "New delegation",
+    "create": "Create delegation",
+    "delegator": "Delegator",
+    "delegate": "Delegate",
+    "myself": "Myself ({{name}})",
+    "chooseDelegate": "Choose a person",
+    "startsAt": "Starts at",
+    "endsAt": "Ends at",
+    "window": "Period",
+    "inactive": "Ended"
   }
 }

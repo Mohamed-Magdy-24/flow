@@ -6,6 +6,7 @@ import type { DocumentService } from '../../application/document-service.js';
 import type { SiteService } from '../../application/site-service.js';
 import type { AttachmentService } from '../../application/attachment-service.js';
 import type { ChatService } from '../../application/chat-service.js';
+import type { DelegationService } from '../../application/delegation-service.js';
 import type { DmService } from '../../application/dm-service.js';
 import type { DashboardService } from '../../application/dashboard-service.js';
 import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
@@ -22,6 +23,7 @@ export interface Services {
   sites: SiteService;
   attachments: AttachmentService;
   chat: ChatService;
+  delegations: DelegationService;
   dms: DmService;
   dashboards: DashboardService;
   users: UserRepository;

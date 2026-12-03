@@ -55,7 +55,7 @@ Numbered business features with honest status. Statuses:
 
 ## In progress
 
-34. **Approval delegation** — a manager delegates their approval power to another user for a period (leave, travel); delegated documents show who acted on whose behalf. **WIP** (stashed branch work, migration renumbering needed)
+34. **Approval delegation** — spec 4.6: GET/POST/DELETE /delegations; a delegate acts with the delegator's authority while the delegation is active, inbox marks items "On behalf of", timeline records both names, expiry is time-based, all audited. **DONE**
 
 ## Planned (next batches)
 
