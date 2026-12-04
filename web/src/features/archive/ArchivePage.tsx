@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Paperclip, Plus, Trash2, Upload } from 'lucide-react';
+import { Download, Link2, Paperclip, Plus, Trash2, Unlink, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button, Card, Dialog, EmptyState, Input, Pager, Select, SkeletonRows, Table, Textarea, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { downloadFile } from '../../shared/api/client';
@@ -26,7 +26,7 @@ export function ArchivePage() {
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [addOpen, setAddOpen] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(params.get('open'));
 
   // The factory filter defaults to the topbar factory when one is selected.
   const siteFilter = params.get('site_id') ?? (activeSite !== ALL_SITES ? activeSite : '');
@@ -221,6 +221,20 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
     mutationFn: (f: { id: string; fileName: string }) => downloadFile(`/archive/files/${f.id}/download`, f.fileName),
     onError: (e) => toast('error', apiError(e)),
   });
+  const [linkNumber, setLinkNumber] = useState('');
+  const link = useMutation({
+    mutationFn: (number: string) => queries.archiveLink(id, number),
+    onSuccess: async () => { setLinkNumber(''); toast('success', t('archive.linked')); await queryClient.invalidateQueries({ queryKey: ['archive-item', id] }); },
+    onError: (e) => {
+      const err = e as { status?: number };
+      toast('error', err.status === 404 ? t('archive.linkNotFound') : err.status === 409 ? t('archive.linkExists') : apiError(e));
+    },
+  });
+  const unlink = useMutation({
+    mutationFn: (documentId: string) => queries.archiveUnlink(id, documentId),
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ['archive-item', id] }); },
+    onError: (e) => toast('error', apiError(e)),
+  });
   const remove = useMutation({
     mutationFn: () => queries.archiveDelete(id),
     onSuccess: () => { toast('success', t('archive.deleted')); onChanged(); },
@@ -229,6 +243,7 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
 
   const item = query.data?.item;
   const files = query.data?.files ?? [];
+  const links = query.data?.links ?? [];
   const fmtDay = (d: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(`${d}T00:00:00`));
 
   return (
@@ -252,8 +267,11 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
       ) : (
         <>
           <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>
-            {item.siteCode} · {item.typeCode} · {fmtDay(item.docDate)}
-            {item.referenceNo ? ` · ${item.referenceNo}` : ''} · {item.createdByName}
+            {[item.siteCode, item.typeCode, fmtDay(item.docDate), item.referenceNo, item.createdByName]
+              .filter(Boolean)
+              .map((part, i) => (
+                <span key={i}>{i > 0 ? ' · ' : ''}<bdi>{part}</bdi></span>
+              ))}
           </p>
           {item.notes && <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>{item.notes}</p>}
           {confirmDelete && <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-danger, #b3261e)' }}>{t('archive.deleteConfirm')}</p>}
@@ -280,7 +298,7 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
                   <Paperclip size={16} aria-hidden />
                   <span className="archive-files__name">{f.fileName}</span>
                   <span className="archive-files__meta">
-                    {formatSize(f.byteSize)} · {f.uploadedByName} · {formatDateTime(f.createdAt, i18n.language)}
+                    <bdi>{formatSize(f.byteSize)}</bdi> · <bdi>{f.uploadedByName}</bdi> · <bdi>{formatDateTime(f.createdAt, i18n.language)}</bdi>
                   </span>
                   <Button variant="ghost" size="sm" aria-label={t('attachments.download')} loading={download.isPending && download.variables?.id === f.id} onClick={() => download.mutate(f)}>
                     <Download size={16} />
@@ -288,6 +306,36 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
                 </li>
               ))}
             </ul>
+          )}
+          <strong style={{ fontSize: 'var(--text-sm)' }}>{t('archive.linkedDocs')}</strong>
+          {links.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t('archive.noLinks')}</p>
+          ) : (
+            <ul className="archive-files">
+              {links.map((l) => (
+                <li key={l.documentId} className="archive-files__item">
+                  <Link2 size={16} aria-hidden />
+                  <Link className="archive-files__name" style={{ whiteSpace: 'nowrap' }} to={`/documents/${l.documentId}`}>{l.number ?? l.summary}</Link>
+                  <span className="archive-files__meta">{t(`docTypes.${l.typeCode}`, { defaultValue: l.typeCode })} · {l.summary}</span>
+                  {can('archiveUpload') && (
+                    <Button variant="ghost" size="sm" aria-label={t('archive.unlink')} loading={unlink.isPending && unlink.variables === l.documentId} onClick={() => unlink.mutate(l.documentId)}>
+                      <Unlink size={16} />
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {can('archiveUpload') && (
+            <form
+              style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'flex-end' }}
+              onSubmit={(e) => { e.preventDefault(); if (linkNumber.trim()) link.mutate(linkNumber.trim()); }}
+            >
+              <div style={{ flex: 1 }}>
+                <Input label={t('archive.linkPlaceholder')} aria-label={t('archive.linkPlaceholder')} placeholder="CDV-F1-2026-00001" value={linkNumber} onChange={(e) => setLinkNumber(e.target.value)} />
+              </div>
+              <Button type="submit" variant="secondary" loading={link.isPending} disabled={!linkNumber.trim()}>{t('archive.link')}</Button>
+            </form>
           )}
         </>
       )}
