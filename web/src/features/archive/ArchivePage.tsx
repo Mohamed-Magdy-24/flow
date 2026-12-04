@@ -26,6 +26,7 @@ export function ArchivePage() {
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [addOpen, setAddOpen] = useState(false);
+  const [ruleOpen, setRuleOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(params.get('open'));
 
   // The factory filter defaults to the topbar factory when one is selected.
@@ -63,12 +64,15 @@ export function ArchivePage() {
         title={t('archive.title')}
         subtitle={t('archive.subtitle')}
         actions={
-          can('archiveUpload') ? (
-            <Button onClick={() => setAddOpen(true)}>
-              <Plus size={15} />
-              {t('archive.add')}
-            </Button>
-          ) : undefined
+          <>
+            {can('archiveManage') && <Button variant="secondary" onClick={() => setRuleOpen(true)}>{t('archive.ruleButton')}</Button>}
+            {can('archiveUpload') ? (
+              <Button onClick={() => setAddOpen(true)}>
+                <Plus size={15} />
+                {t('archive.add')}
+              </Button>
+            ) : undefined}
+          </>
         }
       />
       <form className="docfilters" onSubmit={(e) => e.preventDefault()}>
@@ -112,9 +116,48 @@ export function ArchivePage() {
           </>
         )}
       </Card>
+      {ruleOpen && <RuleDialog onClose={() => setRuleOpen(false)} />}
       {addOpen && <AddDialog onClose={() => setAddOpen(false)} onDone={() => { setAddOpen(false); void queryClient.invalidateQueries({ queryKey: ['archive'] }); }} />}
       {openId && <DetailDialog id={openId} onClose={() => setOpenId(null)} onChanged={() => { setOpenId(null); void queryClient.invalidateQueries({ queryKey: ['archive'] }); }} />}
     </>
+  );
+}
+
+/** The automatic rule: how many days after a document closes it is filed into the archive. CFO and GM only. */
+function RuleDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const apiError = useApiError();
+  const queryClient = useQueryClient();
+  const policy = useQuery({ queryKey: ['archive-policy'], queryFn: () => queries.archivePolicy() });
+  const [typed, setTyped] = useState<string | null>(null);
+  const value = typed ?? String(policy.data?.autoArchiveDays ?? '');
+  const days = Number(value);
+  const valid = value.trim() !== '' && Number.isInteger(days) && days >= 0 && days <= 3650;
+
+  const save = useMutation({
+    mutationFn: () => queries.archivePolicySet(days),
+    onSuccess: async () => {
+      toast('success', t('archive.ruleSaved'));
+      await queryClient.invalidateQueries({ queryKey: ['archive-policy'] });
+      onClose();
+    },
+    onError: (e) => toast('error', apiError(e)),
+  });
+
+  return (
+    <Dialog
+      title={t('archive.ruleTitle')}
+      onClose={onClose}
+      actions={
+        <>
+          <Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button>
+          <Button disabled={!valid || policy.isLoading} loading={save.isPending} onClick={() => save.mutate()}>{t('common.save')}</Button>
+        </>
+      }
+    >
+      <Input label={t('archive.ruleLabel')} type="number" min={0} max={3650} step={1} value={value} hint={t('archive.ruleHint')} onChange={(e) => setTyped(e.target.value)} />
+    </Dialog>
   );
 }
 
