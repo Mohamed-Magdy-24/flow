@@ -740,7 +740,7 @@
   "archive": {
     "title": "الأرشيف",
     "subtitle": "الملفات القديمة محفوظة للرجوع إليها، مع بحث بالنوع والتاريخ.",
-    "searchPlaceholder": "العنوان أو المرجع أو الملاحظات أو اسم الملف",
+    "searchPlaceholder": "العنوان أو المرجع أو الملاحظات أو اسم الملف أو محتواه",
     "typePlaceholder": "النوع، مثال CDV",
     "year": "السنة",
     "month": "الشهر",
@@ -780,7 +780,7 @@
     "linkNotFound": "لا يوجد مستند بهذا الرقم، أو لا تملك صلاحية رؤيته.",
     "linkExists": "مرتبط بالفعل.",
     "relatedRecords": "سجلات الأرشيف المرتبطة",
-    "zipHint": "ملف الـ zip بيتحول لسجل مستقل لكل ملف. ضيف ملف manifest.csv (file, title, reference, date, notes) لتحديد بيانات كل ملف، وإلا هيكون اسم الملف هو العنوان والتاريخ اللي فوق هو اللي يتطبق.",
+    "zipHint": "يُستورد ملف zip كسجل مستقل لكل ملف. أضف ملف manifest.csv (file, title, reference, date, notes) لتحديد بيانات كل ملف، وإلا يكون اسم الملف هو العنوان ويُطبَّق التاريخ أعلاه.",
     "importDone": "تم استيراد {{count}} سجل",
     "importSummary": "تم استيراد {{created}}، وتخطي {{duplicates}} مكرر، وفشل {{failed}}",
     "importDuplicate": "مؤرشف بالفعل"

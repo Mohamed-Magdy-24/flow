@@ -2,6 +2,7 @@ import { can } from '../domain/capabilities.js';
 import type pg from 'pg';
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
+import { extractText } from '../infrastructure/storage/text-extractor.js';
 import { readZip, ZipError } from '../infrastructure/storage/zip-reader.js';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -11,6 +12,12 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { AttachmentStore } from '../infrastructure/storage/local-attachment-store.js';
 
 const BLOCKED_TYPES = new Set(['application/x-msdownload', 'application/x-executable', 'application/x-dosexec']);
+
+async function streamToBuffer(stream: Readable): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  for await (const c of stream) chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c));
+  return Buffer.concat(chunks);
+}
 
 export interface ImportResult {
   created: number;
@@ -136,7 +143,17 @@ export class ArchiveService {
         before: null,
         after: { fileId: id, fileName: file.fileName, byteSize: stored.byteSize, sha256: stored.sha256 },
       });
-      return (await this.repo.filesOfItem(tx, itemId)).find((f) => f.id === id)!;
+      return { id, stored };
+    }).then(async ({ id, stored: st }) => {
+      // Content search is best effort and never blocks or fails the upload.
+      try {
+        const buf = await streamToBuffer(this.store.openStream(st.storageKey));
+        const ex = await extractText(file.mimeType, file.fileName, buf);
+        if (ex) await this.repo.setFileText(this.pool, id, ex.text, ex.source);
+      } catch {
+        /* name-only search remains */
+      }
+      return (await this.repo.filesOfItem(this.pool, itemId)).find((f) => f.id === id)!;
     });
   }
 
