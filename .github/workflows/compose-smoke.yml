@@ -1,0 +1,39 @@
+# Advisory check: builds the production images, boots the whole stack with docker compose
+# and hits the health endpoint through nginx. It is a separate workflow from CI, the job is
+# continue-on-error, and nothing requires it, so a failure here can never block a merge or a release.
+name: compose-smoke
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: compose-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare env
+        run: cp .env.example .env
+      - name: Build and start the stack
+        run: docker compose up -d --build --wait --wait-timeout 240
+      - name: Health through nginx
+        run: |
+          curl -fsS http://localhost:8080/api/v1/health
+          echo
+          curl -fsS -o /dev/null -w "web index: %{http_code}\n" http://localhost:8080/
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose ps -a && docker compose logs --no-color --tail=120
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
