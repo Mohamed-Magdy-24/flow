@@ -107,10 +107,36 @@ def api(method, path, token=None, body=None):
         return e.code, None
 
 
+_rec = None
+
+
+def rec_start(name):
+    """Real screen recording from the emulator (adb screenrecord, 3 minute cap per file)."""
+    global _rec
+    adb('shell', 'rm', '-f', f'/sdcard/{name}.mp4', check=False)
+    _rec = (name, subprocess.Popen(['adb', 'shell', 'screenrecord', '--bit-rate', '3000000', '--time-limit', '175', f'/sdcard/{name}.mp4']))
+
+
+def rec_stop():
+    global _rec
+    if not _rec:
+        return
+    name, proc = _rec
+    adb('shell', 'pkill', '-2', 'screenrecord', check=False)
+    try:
+        proc.wait(timeout=15)
+    except Exception:
+        proc.kill()
+    time.sleep(2)
+    adb('pull', f'/sdcard/{name}.mp4', os.path.join(OUT, f'{name}.mp4'), check=False)
+    _rec = None
+
+
 def journey(tag, lang):
     """A brand-new person registers in the app; an admin then grants access and tracking.view through the API; the app reflects each step."""
     ar = lang == 'ar'
     email = f'journey-{lang}@{DOMAIN}'
+    rec_start(f'video-{lang}-1-register')
     adb('shell', 'am', 'force-stop', PKG, check=False)
     adb('shell', 'pm', 'clear', PKG)
     adb('shell', 'input', 'keyevent', '3')
@@ -143,6 +169,9 @@ def journey(tag, lang):
     adb('shell', 'input', 'tap', str(matches[-1][1]), str(matches[-1][2]))
     wait_for('Documents', 'المستندات')
     shot(f'{tag}-3-new-user-no-access-empty-list')
+    time.sleep(2)
+    rec_stop()
+    rec_start(f'video-{lang}-2-grant-and-tracking')
     # admin grants access to factory 1 and the voucher type; the new user then files one voucher (API), still without custody data
     _, cfo = api('POST', '/auth/login', body={'email': f'cfo@{DOMAIN}', 'password': PASSWORD})
     ctok = cfo['accessToken']
@@ -168,10 +197,19 @@ def journey(tag, lang):
     tap('CDV-F1')
     wait_for('Where it is now', 'مكانه الآن')
     shot(f'{tag}-6-detail-with-tracking-cards-after-grant')
+    time.sleep(2)
+    rec_stop()
+    # a fresh voucher from the demo employee waits for the department manager, who approves it in the app
+    _, emp = api('POST', '/auth/login', body={'email': f'employee@{DOMAIN}', 'password': PASSWORD})
+    _, nd = api('POST', '/documents', emp['accessToken'], {'typeCode': 'CDV', 'siteId': f1, 'summary': f'Approval demo {lang}', 'amount': '900.00', 'currency': 'EGP', 'payload': {'payee': 'Acme', 'paymentMethod': 'cash', 'purpose': 'Demo'}})
+    api('POST', f'/documents/{nd["id"]}/submit', emp['accessToken'], {'version': nd['version']})
+    rec_start(f'video-{lang}-3-approve')
+    scenario(f'{tag}-approver', 'deptmanager', lang, approve=True, pick=f'Approval demo {lang}')
+    rec_stop()
 
 
 
-def scenario(tag, user, lang, approve=False):
+def scenario(tag, user, lang, approve=False, pick='CDV-F1'):
     adb('shell', 'am', 'force-stop', PKG, check=False)
     adb('shell', 'pm', 'clear', PKG)
     adb('shell', 'input', 'keyevent', '3')
@@ -193,9 +231,9 @@ def scenario(tag, user, lang, approve=False):
     # the sign-in button label equals the screen title text, so tap the last match (the button)
     matches = [n for n in nodes() if n[0] in ('Sign in', 'دخول')]
     adb('shell', 'input', 'tap', str(matches[-1][1]), str(matches[-1][2]))
-    wait_for('CDV-F1')
+    wait_for(pick)
     shot(f'{tag}-3-list')
-    tap('CDV-F1')
+    tap(pick)
     wait_for('Hana Employee')
     shot(f'{tag}-4-detail')
     sw, sh = screen()
