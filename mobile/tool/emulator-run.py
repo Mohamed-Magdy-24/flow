@@ -93,6 +93,84 @@ def register_shots(tag):
     tap('Sign in', 'سجّل الدخول')
 
 
+import json, urllib.request
+
+
+def api(method, path, token=None, body=None):
+    req = urllib.request.Request('http://localhost:4000/api/v1' + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={'content-type': 'application/json', **({'authorization': 'Bearer ' + token} if token else {})})
+    try:
+        with urllib.request.urlopen(req) as r:
+            raw = r.read()
+            return r.status, (json.loads(raw) if raw else None)
+    except urllib.error.HTTPError as e:
+        return e.code, None
+
+
+def journey(tag, lang):
+    """A brand-new person registers in the app; an admin then grants access and tracking.view through the API; the app reflects each step."""
+    ar = lang == 'ar'
+    email = f'journey-{lang}@{DOMAIN}'
+    adb('shell', 'am', 'force-stop', PKG, check=False)
+    adb('shell', 'pm', 'clear', PKG)
+    adb('shell', 'input', 'keyevent', '3')
+    time.sleep(2)
+    adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
+    wait_for('Sign in', 'تسجيل الدخول', 'دخول')
+    if ar and find('Sign in'):
+        tap('العربية')
+    if not ar and find('تسجيل الدخول'):
+        tap('English')
+    tap('Create an account', 'أنشئ حسابًا')
+    type_into(0, SERVER)
+    type_into(1, 'Sara Newuser')
+    tap('Pick your factory', 'اختر مصنعك')
+    tap('F1')
+    tap('Pick your department', 'اختر قسمك')
+    sw, sh = screen()
+    time.sleep(2)
+    shot(f'{tag}-1-register-department-sheet')
+    # take the first department row offered in the sheet
+    rows = [n for n in nodes() if n[2] > sh * 0.4 and n[0] and n[0] not in ('Pick your department', 'اختر قسمك')]
+    adb('shell', 'input', 'tap', str(rows[0][1]), str(rows[0][2]))
+    time.sleep(1)
+    type_into(2, 'Accountant')
+    type_into(3, email)
+    type_into(4, 'Correct-Horse-9')
+    type_into(5, 'Correct-Horse-9')
+    shot(f'{tag}-2-register-filled')
+    matches = [n for n in nodes() if n[0] in ('Create account', 'إنشاء الحساب')]
+    adb('shell', 'input', 'tap', str(matches[-1][1]), str(matches[-1][2]))
+    wait_for('Documents', 'المستندات')
+    shot(f'{tag}-3-new-user-no-access-empty-list')
+    # admin grants access to factory 1 and the voucher type; the new user then files one voucher (API), still without custody data
+    _, cfo = api('POST', '/auth/login', body={'email': f'cfo@{DOMAIN}', 'password': PASSWORD})
+    ctok = cfo['accessToken']
+    _, sites = api('GET', '/sites', ctok)
+    f1 = [x for x in sites['items'] if x['code'] == 'F1'][0]['id']
+    _, me = api('POST', '/auth/login', body={'email': email, 'password': 'Correct-Horse-9'})
+    utok = me['accessToken']
+    _, prof = api('GET', '/me', utok)
+    print('grant access', api('PUT', f'/access/users/{prof["id"]}', ctok, {'typeCodes': ['CDV'], 'siteIds': [f1]})[0])
+    st, d = api('POST', '/documents', utok, {'typeCode': 'CDV', 'siteId': f1, 'summary': 'Journey voucher', 'amount': '250.00', 'currency': 'EGP', 'payload': {'payee': 'Acme', 'paymentMethod': 'cash', 'purpose': 'Journey'}})
+    print('create doc', st)
+    api('POST', f'/documents/{d["id"]}/submit', utok, {'version': d['version']})
+    sw, sh = screen()
+    adb('shell', 'input', 'swipe', str(sw // 2), str(int(sh * 0.3)), str(sw // 2), str(int(sh * 0.7)), '300')
+    wait_for('CDV-F1')
+    shot(f'{tag}-4-after-access-grant-list')
+    tap('CDV-F1')
+    wait_for('Journey voucher', 'Sara Newuser')
+    shot(f'{tag}-5-detail-no-tracking-cards')
+    print('grant tracking.view', api('PUT', f'/access/users/{prof["id"]}/capabilities', ctok, {'overrides': [{'key': 'tracking.view', 'effect': 'allow'}]})[0])
+    adb('shell', 'input', 'keyevent', '4')
+    time.sleep(1.5)
+    tap('CDV-F1')
+    wait_for('Where it is now', 'مكانه الآن')
+    shot(f'{tag}-6-detail-with-tracking-cards-after-grant')
+
+
+
 def scenario(tag, user, lang, approve=False):
     adb('shell', 'am', 'force-stop', PKG, check=False)
     adb('shell', 'pm', 'clear', PKG)
@@ -147,6 +225,10 @@ def launcher_icon(name):
 
 
 label = 'large' if not size else 'small'
+if os.environ.get('JOURNEY'):
+    journey(f'journey-{label}-en', 'en')
+    journey(f'journey-{label}-ar', 'ar')
+    sys.exit(0)
 launcher_icon(f'{label}-launcher-icon')
 scenario(f'{label}-cfo-ar', 'cfo', 'ar')
 scenario(f'{label}-cfo-en', 'cfo', 'en')
