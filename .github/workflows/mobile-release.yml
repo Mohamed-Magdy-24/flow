@@ -76,11 +76,14 @@ jobs:
           ls -la dist
       - name: Verify the APK is release-signed
         run: |
-          APKSIGNER="$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)"
-          for f in dist/*.apk; do "$APKSIGNER" verify --print-certs "$f" | grep -E "Signer #1 certificate (DN|SHA-256)"; done
-          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-            for f in dist/*.apk; do "$APKSIGNER" verify --print-certs "$f" | grep -q "CN=Flow" || { echo "$f is not signed with the Flow release key"; exit 1; }; done
-          fi
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(ls "$SDK"/build-tools/*/apksigner | sort -V | tail -1)"
+          echo "apksigner: $APKSIGNER"
+          for f in dist/*.apk; do
+            OUT="$("$APKSIGNER" verify --verbose --print-certs "$f" 2>&1)" || { echo "$OUT"; echo "apksigner failed for $f"; exit 1; }
+            echo "== $f"; echo "$OUT" | grep -iE "Verifies|certificate (DN|SHA-256)" || true
+            if [[ "$GITHUB_REF_TYPE" == "tag" ]] && ! echo "$OUT" | grep -q "CN=Flow"; then echo "$f is not signed with the Flow release key"; exit 1; fi
+          done
       - name: Keep APKs as a run artifact
         # Account artifact storage can be full; release assets (next step) do not depend on it.
         continue-on-error: true
