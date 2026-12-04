@@ -53,6 +53,14 @@ def wait_for(*needles, timeout=40):
 
 
 def tap(*needles, timeout=40):
+    # On a small screen the target can sit below the fold: look, then scroll up a little and look again.
+    for _ in range(4):
+        hit = find(*needles)
+        if hit:
+            break
+        sw, sh = screen()
+        adb('shell', 'input', 'swipe', str(sw // 2), str(int(sh * 0.75)), str(sw // 2), str(int(sh * 0.35)), '300')
+        time.sleep(1)
     x, y, _ = wait_for(*needles, timeout=timeout)
     adb('shell', 'input', 'tap', str(x), str(y))
     time.sleep(1.2)
