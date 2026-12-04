@@ -1,6 +1,18 @@
 import { z } from 'zod';
 
-const schema = z.object({
+const PLACEHOLDER_FRAGMENTS = ['change-me', 'changeme', 'replace-with', 'placeholder', 'example', 'secret', 'password'];
+
+/**
+ * True when a signing secret looks like a sample value or is too repetitive to be random.
+ * Only the field name is ever reported; the value itself is never echoed.
+ */
+export function isWeakSecret(value: string): boolean {
+  const lower = value.toLowerCase();
+  if (PLACEHOLDER_FRAGMENTS.some((f) => lower.includes(f))) return true;
+  return new Set(value).size < 10;
+}
+
+const baseSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive(),
   DATABASE_URL: z.string().url(),
@@ -30,6 +42,12 @@ const schema = z.object({
   ARCHIVE_ZIP_MAX_TOTAL_BYTES: z.coerce.number().int().positive().default(419430400),
   AVATAR_MAX_BYTES: z.coerce.number().int().positive().default(2097152),
   WEB_URL: z.string().min(1).default('http://localhost:5100'),
+});
+
+const schema = baseSchema.superRefine((env, ctx) => {
+  if (env.NODE_ENV === 'production' && isWeakSecret(env.JWT_ACCESS_SECRET)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['JWT_ACCESS_SECRET'], message: 'weak or placeholder secret' });
+  }
 });
 
 export type AppConfig = Readonly<{
