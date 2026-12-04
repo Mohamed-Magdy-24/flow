@@ -76,7 +76,7 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
   });
 
   app.post('/archive/import', guard, async (req) => {
-    const file = await req.file({ limits: { fileSize: 100 * 1024 * 1024, files: 1 } });
+    const file = await req.file({ limits: { fileSize: s.config.archiveZipMaxBytes, files: 1 } });
     if (!file) throw invalid('A zip file is required');
     const field = (name: string): string => {
       const f = file.fields[name] as { value?: unknown } | undefined;
@@ -87,7 +87,7 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
       { siteId: field('siteId'), typeCode: field('typeCode'), docDate: field('docDate') },
     );
     const zip = await file.toBuffer();
-    if (file.file.truncated) throw invalid('The zip exceeds the 100 MB limit');
+    if (file.file.truncated) throw invalid(`The zip exceeds the ${Math.round(s.config.archiveZipMaxBytes / 1048576)} MB limit`);
     return s.archive.importZip(requirePrincipal(req), { ...meta, zip });
   });
 

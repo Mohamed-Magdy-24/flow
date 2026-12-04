@@ -25,6 +25,10 @@ const schema = z.object({
   SLA_ESCALATE_HOURS: z.coerce.number().positive().default(48),
   SLA_SWEEP_MINUTES: z.coerce.number().positive().default(15),
   AUTO_ARCHIVE_COMPLETED: z.enum(['true', 'false']).default('true'),
+  ARCHIVE_ZIP_MAX_BYTES: z.coerce.number().int().positive().default(104857600),
+  ARCHIVE_ZIP_MAX_ENTRIES: z.coerce.number().int().positive().default(500),
+  ARCHIVE_ZIP_MAX_TOTAL_BYTES: z.coerce.number().int().positive().default(419430400),
+  AVATAR_MAX_BYTES: z.coerce.number().int().positive().default(2097152),
   WEB_URL: z.string().min(1).default('http://localhost:5100'),
 });
 
@@ -44,6 +48,10 @@ export type AppConfig = Readonly<{
   pageSizeMax: number;
   attachmentsDir: string;
   attachmentMaxBytes: number;
+  archiveZipMaxBytes: number;
+  archiveZipMaxEntries: number;
+  archiveZipMaxTotalBytes: number;
+  avatarMaxBytes: number;
   chatEditMinutes: number;
   trustProxyHops: number;
   cookieSecure: boolean;
@@ -78,6 +86,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     pageSizeMax: e.PAGE_SIZE_MAX,
     attachmentsDir: e.ATTACHMENTS_DIR,
     attachmentMaxBytes: e.ATTACHMENT_MAX_BYTES,
+    archiveZipMaxBytes: e.ARCHIVE_ZIP_MAX_BYTES,
+    archiveZipMaxEntries: e.ARCHIVE_ZIP_MAX_ENTRIES,
+    archiveZipMaxTotalBytes: e.ARCHIVE_ZIP_MAX_TOTAL_BYTES,
+    avatarMaxBytes: e.AVATAR_MAX_BYTES,
     chatEditMinutes: e.CHAT_EDIT_MINUTES,
     trustProxyHops: e.TRUST_PROXY_HOPS,
     cookieSecure: e.COOKIE_SECURE === 'true',
