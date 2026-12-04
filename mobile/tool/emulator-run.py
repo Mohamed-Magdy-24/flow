@@ -159,7 +159,13 @@ def journey(tag, lang):
     tap('Create an account', 'أنشئ حسابًا')
     fill(SERVER)
     fill('Sara Newuser')
-    tap('Pick your factory', 'اختر مصنعك')
+    for _try in range(4):
+        tap('Pick your factory', 'اختر مصنعك')
+        time.sleep(2)
+        if find('F1'):
+            break
+        adb('shell', 'input', 'keyevent', '4')
+        time.sleep(1.5)
     tap('F1')
     tap('Pick your department', 'اختر قسمك')
     sw, sh = screen()
