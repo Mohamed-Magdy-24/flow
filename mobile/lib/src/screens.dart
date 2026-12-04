@@ -49,7 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _toggleMode() {
     setState(() { _register = !_register; _error = null; });
-    if (_register && _departments.isEmpty) _loadDepartments();
+    if (_register && _departments.isEmpty && (compiledApiUrl.isNotEmpty || _server.text.trim().isNotEmpty)) _loadDepartments();
   }
 
   Future<void> _submit() async {
