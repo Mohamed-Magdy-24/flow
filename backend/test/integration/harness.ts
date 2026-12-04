@@ -64,6 +64,7 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
     ATTACHMENTS_DIR: process.env.FLOW_TEST_ATTACHMENTS_DIR ?? '/tmp/flow-test-attachments',
     ATTACHMENT_MAX_BYTES: '10485760',
     CHAT_EDIT_MINUTES: '5',
+    CHROME_NO_SANDBOX: process.env.CHROME_NO_SANDBOX ?? 'false',
     ...overrides,
   });
   const pool = createPool(url);
