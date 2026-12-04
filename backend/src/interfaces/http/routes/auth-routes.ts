@@ -35,7 +35,12 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
 
   app.post('/auth/register', loginLimit, async (req, reply) => {
     const body = parse(registerBody, req.body);
-    await s.accounts.register(body);
+    const created = await s.accounts.register(body);
+    if (!created) {
+      // Same status and shape as a new account, with no session: the owner of that email is told through the audit trail.
+      await s.auth.burnPasswordCheck(body.password);
+      return reply.status(201).send({ accessToken: null, expiresIn: 0 });
+    }
     return reply.status(201).send(sendSession(reply, await s.auth.login(body.email, body.password, req.ip)));
   });
 

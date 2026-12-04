@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { type Principal } from '../domain/authorization.js';
 import { can, CAPABILITIES } from '../domain/capabilities.js';
 import { ALL_ROLES, ROLE } from '../domain/roles.js';
@@ -42,12 +42,17 @@ export class AccountService {
 
   /** A new registration has no roles, no factories and no document grants: it can sign in and edit its profile, nothing else.
       It carries the department chosen at signup, so the first approval step (the department manager) can find its documents. */
-  async register(input: { fullName: string; email: string; password: string; departmentId: string; jobTitle: string; locale?: 'en' | 'ar' | undefined }): Promise<{ id: string; publicId: string }> {
+  /** Returns null when the email already has an account. The caller answers the same way either way, so the response does not reveal which emails exist. */
+  async register(input: { fullName: string; email: string; password: string; departmentId: string; jobTitle: string; locale?: 'en' | 'ar' | undefined }): Promise<{ id: string; publicId: string } | null> {
     const email = input.email.trim().toLowerCase();
     const hash = await this.hasher.hash(input.password);
     return withTransaction(this.pool, async (tx) => {
-      const dup = await tx.query('SELECT 1 FROM users WHERE lower(email) = $1', [email]);
-      if (dup.rows.length) throw conflict('An account with this email already exists');
+      const dup = await tx.query('SELECT id FROM users WHERE lower(email) = $1', [email]);
+      if (dup.rows.length) {
+        const existingId = dup.rows[0].id as string;
+        await this.audit.append(tx, { actorId: existingId, entity: 'user', entityId: existingId, action: 'register_duplicate', before: null, after: null });
+        return null;
+      }
       const dep = await tx.query('SELECT 1 FROM departments d JOIN sites s ON s.id = d.site_id WHERE d.id = $1 AND s.active', [input.departmentId]);
       if (!dep.rows.length) throw invalid('Unknown department', { departmentId: 'unknown' });
       const r = await tx.query('INSERT INTO users (email, full_name, password_hash, department_id, job_title, locale) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, public_id', [email, input.fullName.trim(), hash, input.departmentId, input.jobTitle.trim(), input.locale ?? 'en']);

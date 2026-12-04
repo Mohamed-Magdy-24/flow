@@ -47,7 +47,10 @@ describe('registration and access grants', () => {
   });
 
   it('rejects duplicate email and weak password', async () => {
-    expect((await h.call('POST', '/auth/register', { body: { fullName: 'Dup', email: 'RANA@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId } })).status).toBe(409);
+    // An existing email gets the same 201 as a new one, but no session (no enumeration).
+    const dup = await h.call('POST', '/auth/register', { body: { fullName: 'Dup', email: 'RANA@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId } });
+    expect(dup.status).toBe(201);
+    expect((dup.body as { accessToken: unknown }).accessToken).toBeNull();
     expect((await h.call('POST', '/auth/register', { body: { fullName: 'Weak', email: 'weak@test.flow.demo', password: 'short', jobTitle: 'Accountant', departmentId } })).status).toBe(422);
     // registration cannot smuggle roles
     expect((await h.call('POST', '/auth/register', { body: { fullName: 'Evil', email: 'evil@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId, roleCodes: ['cfo'] } })).status).toBe(422);

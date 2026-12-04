@@ -83,8 +83,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (fullName: string, email: string, password: string, departmentId: string, jobTitle: string, locale: 'en' | 'ar') => {
-      const session = await api<{ accessToken: string }>('/auth/register', { method: 'POST', body: { fullName, email, password, departmentId, jobTitle, locale }, anonymous: true, withCookies: true });
-      tokenStore.set(session.accessToken);
+      const session = await api<{ accessToken: string | null }>('/auth/register', { method: 'POST', body: { fullName, email, password, departmentId, jobTitle, locale }, anonymous: true, withCookies: true });
+      // A null token means the email already has an account: nothing is signed in.
+      if (session.accessToken) tokenStore.set(session.accessToken);
+      else tokenStore.clear();
       await queryClient.invalidateQueries({ queryKey: ['me'] });
     },
     [queryClient],

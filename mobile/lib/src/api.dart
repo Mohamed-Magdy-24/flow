@@ -110,7 +110,8 @@ class ApiClient {
 
   Future<void> _takeSession(http.Response res) async {
     if (res.statusCode != 200 && res.statusCode != 201) throw ApiException(res.statusCode, _decode(res));
-    _access = (jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>)['accessToken'] as String;
+    // A null token (registration for an email that already has an account) signs nothing in.
+    _access = (jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>)['accessToken'] as String?;
     final cookie = RegExp('$_refreshCookie=([^;]+)').firstMatch(res.headers['set-cookie'] ?? '');
     if (cookie != null) await _storage.write(_refreshCookie, cookie.group(1)!);
   }
