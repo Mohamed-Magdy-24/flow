@@ -1,14 +1,21 @@
-FROM node:22-alpine AS build
+FROM node:22-alpine3.23 AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM node:22-alpine
+FROM node:22-alpine3.23
 WORKDIR /app
 ENV NODE_ENV=production
-RUN apk add --no-cache chromium \
+# chromium renders PDF exports; poppler-utils (pdftotext) and tesseract with English and Arabic data
+# extract text for archive search. Versions are pinned to the Alpine 3.23 packages.
+RUN apk add --no-cache \
+    chromium \
+    poppler-utils=25.12.0-r0 \
+    tesseract-ocr=5.5.1-r0 \
+    tesseract-ocr-data-eng=5.5.1-r0 \
+    tesseract-ocr-data-ara=5.5.1-r0 \
   && mkdir -p /data/attachments && chown node:node /data/attachments
 COPY package*.json ./
 RUN npm ci --omit=dev
