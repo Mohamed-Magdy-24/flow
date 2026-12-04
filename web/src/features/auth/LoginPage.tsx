@@ -20,6 +20,7 @@ export function LoginPage() {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [fullName, setFullName] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [jobTitle, setJobTitle] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +46,8 @@ export function LoginPage() {
         if (password.length < 8) { setError(t('register.weak')); return; }
         if (password !== confirm) { setError(t('register.mismatch')); return; }
         if (!departmentId) { setError(t('register.departmentRequired')); return; }
-        await register(fullName.trim(), email.trim(), password, departmentId);
+        if (jobTitle.trim().length < 2) { setError(t('register.positionRequired')); return; }
+        await register(fullName.trim(), email.trim(), password, departmentId, jobTitle.trim());
       } else {
         await signIn(email.trim(), password);
       }
@@ -83,6 +85,7 @@ export function LoginPage() {
               ))}
             </Select>
           )}
+          {mode === 'register' && <Input label={t('register.position')} autoComplete="organization-title" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} required minLength={2} maxLength={80} />}
           <Button type="submit" fullWidth loading={busy}>{mode === 'register' ? t('register.submit') : t('auth.submit')}</Button>
         </form>
         <Button variant="ghost" size="sm" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(null); }}>
