@@ -112,3 +112,10 @@ jobs:
         run: |
           ls shots || exit 0
           gh release create "mobile-screenshots-${{ github.run_id }}" shots/* --prerelease --title "Screenshots of ${{ inputs.tag }} (run ${{ github.run_id }})" --notes "Real emulator screenshots of a release-mode build of ${{ inputs.tag }}, Android 34, demo data."
+      - name: Verify the videos were captured (fails the run if not)
+        if: always()
+        run: |
+          n=$(ls shots/video-*.mp4 2>/dev/null | wc -l)
+          echo "videos captured: $n"
+          ls -la shots | grep -E 'video|journey' || true
+          test "$n" -ge 6
