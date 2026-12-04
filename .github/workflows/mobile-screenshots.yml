@@ -10,6 +10,10 @@ on:
         description: Label for the release name only (the APK is built from this commit)
         required: true
         default: mobile-v1.0.1
+      only_journey:
+        description: Record only the registration journey and its videos
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -104,8 +108,8 @@ jobs:
           script: |
             adb install -r apk/*.apk
             JOURNEY=1 python3 mobile/tool/emulator-run.py shots || echo 'journey failed'
-            python3 mobile/tool/emulator-run.py shots || echo 'large phone failed'
-            python3 mobile/tool/emulator-run.py shots 720x1280x320 || echo 'small phone failed'
+            [ '${{ inputs.only_journey }}' = 'true' ] || python3 mobile/tool/emulator-run.py shots || echo 'large phone failed'
+            [ '${{ inputs.only_journey }}' = 'true' ] || python3 mobile/tool/emulator-run.py shots 720x1280x320 || echo 'small phone failed'
       - name: Attach screenshots to a prerelease
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
