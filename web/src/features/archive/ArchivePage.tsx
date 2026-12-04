@@ -1,0 +1,296 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Download, Paperclip, Plus, Trash2, Upload } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
+import { Button, Card, Dialog, EmptyState, Input, Pager, Select, SkeletonRows, Table, Textarea, useToast, type Column } from '../../design-system/components';
+import { PageHeader } from '../../layout/PageHeader';
+import { downloadFile } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
+import type { ArchiveItem } from '../../shared/api/types';
+import { ALL_SITES, useAuth } from '../../shared/auth/AuthContext';
+import { formatDateTime } from '../../shared/format';
+import { useApiError } from '../../shared/hooks/useApiError';
+import './ArchivePage.css';
+
+const formatSize = (bytes: number): string => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+/** The archive: legacy files uploaded as searchable records, outside the approval workflow. */
+export function ArchivePage() {
+  const { t, i18n } = useTranslation();
+  const { profile, can, activeSite } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const queryClient = useQueryClient();
+  const [addOpen, setAddOpen] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  // The factory filter defaults to the topbar factory when one is selected.
+  const siteFilter = params.get('site_id') ?? (activeSite !== ALL_SITES ? activeSite : '');
+  const apiParams = new URLSearchParams(params);
+  if (siteFilter) apiParams.set('site_id', siteFilter);
+  else apiParams.delete('site_id');
+  const query = useQuery({ queryKey: ['archive', apiParams.toString()], queryFn: () => queries.archiveItems(apiParams) });
+
+  const update = (key: string, value: string) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    next.delete('page');
+    setParams(next);
+  };
+
+  const fmtDay = (d: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(`${d}T00:00:00`));
+
+  const columns: Column<ArchiveItem>[] = [
+    { key: 'date', header: t('archive.date'), render: (r) => fmtDay(r.docDate) },
+    { key: 'type', header: t('common.type'), render: (r) => r.typeCode },
+    { key: 'title', header: t('archive.fieldTitle'), render: (r) => r.title },
+    { key: 'ref', header: t('archive.reference'), render: (r) => r.referenceNo ?? '' },
+    { key: 'factory', header: t('common.factory'), render: (r) => r.siteCode },
+    { key: 'files', header: t('archive.files'), render: (r) => t('archive.fileCount', { count: r.fileCount }) },
+  ];
+
+  const data = query.data;
+  const filtered = ['q', 'type', 'year', 'month', 'day'].some((k) => params.get(k)) || !!siteFilter;
+
+  return (
+    <>
+      <PageHeader
+        title={t('archive.title')}
+        subtitle={t('archive.subtitle')}
+        actions={
+          can('archiveUpload') ? (
+            <Button onClick={() => setAddOpen(true)}>
+              <Plus size={15} />
+              {t('archive.add')}
+            </Button>
+          ) : undefined
+        }
+      />
+      <form className="docfilters" onSubmit={(e) => e.preventDefault()}>
+        <div className="docfilters__search">
+          <Input label={t('common.search')} defaultValue={params.get('q') ?? ''} placeholder={t('archive.searchPlaceholder')} maxLength={100} onBlur={(e) => update('q', e.target.value.trim())} />
+        </div>
+        <Input label={t('common.type')} defaultValue={params.get('type') ?? ''} placeholder={t('archive.typePlaceholder')} maxLength={40} onBlur={(e) => update('type', e.target.value.trim())} />
+        <Select label={t('common.factory')} value={siteFilter} onChange={(e) => update('site_id', e.target.value)}>
+          <option value="">{t('topbar.allFactories')}</option>
+          {(profile?.sites ?? []).map((s) => (
+            <option key={s.id} value={s.id}>{s.code}</option>
+          ))}
+        </Select>
+        <Input label={t('archive.year')} type="number" min={1900} max={2100} placeholder={t('archive.year')} value={params.get('year') ?? ''} onChange={(e) => update('year', e.target.value)} style={{ width: '6.5rem' }} />
+        <Input label={t('archive.month')} type="number" min={1} max={12} placeholder={t('archive.month')} value={params.get('month') ?? ''} onChange={(e) => update('month', e.target.value)} style={{ width: '5.5rem' }} />
+        <Input label={t('archive.day')} type="number" min={1} max={31} placeholder={t('archive.day')} value={params.get('day') ?? ''} onChange={(e) => update('day', e.target.value)} style={{ width: '5.5rem' }} />
+      </form>
+      <Card flush>
+        {query.isLoading ? (
+          <SkeletonRows label={t('common.loading')} />
+        ) : query.isError ? (
+          <EmptyState tone="error" title={t('errors.unknown')} action={<Button variant="secondary" onClick={() => void query.refetch()}>{t('common.retry')}</Button>} />
+        ) : data!.items.length === 0 ? (
+          <EmptyState title={filtered ? t('archive.noResults') : t('archive.empty')} body={filtered ? undefined : t('archive.emptyHint')} />
+        ) : (
+          <>
+            <Table columns={columns} rows={data!.items} rowKey={(r) => r.id} onRowClick={(r) => setOpenId(r.id)} />
+            <Pager
+              page={data!.page}
+              pageSize={data!.pageSize}
+              total={data!.total}
+              summary={t('common.pageSummary', { from: (data!.page - 1) * data!.pageSize + 1, to: Math.min(data!.page * data!.pageSize, data!.total), total: data!.total })}
+              previousLabel={t('common.previous')}
+              nextLabel={t('common.next')}
+              onPage={(p) => {
+                const next = new URLSearchParams(params);
+                next.set('page', String(p));
+                setParams(next);
+              }}
+            />
+          </>
+        )}
+      </Card>
+      {addOpen && <AddDialog onClose={() => setAddOpen(false)} onDone={() => { setAddOpen(false); void queryClient.invalidateQueries({ queryKey: ['archive'] }); }} />}
+      {openId && <DetailDialog id={openId} onClose={() => setOpenId(null)} onChanged={() => { setOpenId(null); void queryClient.invalidateQueries({ queryKey: ['archive'] }); }} />}
+    </>
+  );
+}
+
+function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const { t } = useTranslation();
+  const { profile, activeSite } = useAuth();
+  const toast = useToast();
+  const apiError = useApiError();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const defaultSite = activeSite !== ALL_SITES ? activeSite : (profile?.sites[0]?.id ?? '');
+  const [siteId, setSiteId] = useState(defaultSite);
+  const [typeCode, setTypeCode] = useState('');
+  const [title, setTitle] = useState('');
+  const [referenceNo, setReferenceNo] = useState('');
+  const [docDate, setDocDate] = useState('');
+  const [notes, setNotes] = useState('');
+  const [files, setFiles] = useState<File[]>([]);
+  const [bulk, setBulk] = useState(false);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (bulk) {
+        for (const f of files) {
+          const item = await queries.archiveCreate({ siteId, typeCode: typeCode.trim(), title: f.name, referenceNo: referenceNo.trim() || undefined, docDate, notes: notes.trim() || undefined });
+          await queries.archiveUpload(item.id, f);
+        }
+      } else {
+        const item = await queries.archiveCreate({ siteId, typeCode: typeCode.trim(), title: title.trim(), referenceNo: referenceNo.trim() || undefined, docDate, notes: notes.trim() || undefined });
+        for (const f of files) await queries.archiveUpload(item.id, f);
+      }
+    },
+    onSuccess: () => { toast('success', t('archive.created')); onDone(); },
+    onError: (e) => toast('error', apiError(e)),
+  });
+
+  const ready = !!siteId && !!typeCode.trim() && !!docDate && (bulk ? files.length > 0 : !!title.trim());
+
+  return (
+    <Dialog
+      title={t('archive.addTitle')}
+      onClose={onClose}
+      actions={
+        <>
+          <Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button>
+          <Button disabled={!ready} loading={save.isPending} onClick={() => save.mutate()}>{t('common.save')}</Button>
+        </>
+      }
+    >
+      <Select label={t('common.factory')} value={siteId} onChange={(e) => setSiteId(e.target.value)}>
+        {(profile?.sites ?? []).map((s) => (
+          <option key={s.id} value={s.id}>{s.code} · {s.nameEn}</option>
+        ))}
+      </Select>
+      <Input label={t('common.type')} value={typeCode} onChange={(e) => setTypeCode(e.target.value)} placeholder={t('archive.typePlaceholder')} maxLength={40} />
+      {!bulk && <Input label={t('archive.fieldTitle')} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />}
+      <Input label={t('archive.reference')} value={referenceNo} onChange={(e) => setReferenceNo(e.target.value)} maxLength={80} />
+      <Input label={t('archive.docDate')} type="date" value={docDate} onChange={(e) => setDocDate(e.target.value)} />
+      <Textarea label={t('archive.notes')} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} rows={2} />
+      <div>
+        <Button variant="secondary" size="sm" onClick={() => fileRef.current?.click()}>
+          <Upload size={15} /> {t('archive.files')} ({files.length})
+        </Button>
+        <input
+          ref={fileRef}
+          type="file"
+          multiple
+          hidden
+          onChange={(e) => { setFiles(Array.from(e.target.files ?? [])); e.target.value = ''; }}
+        />
+        {files.length > 0 && (
+          <ul style={{ margin: 'var(--space-2) 0 0', padding: 0, listStyle: 'none', fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>
+            {files.map((f) => <li key={f.name}>{f.name} · {formatSize(f.size)}</li>)}
+          </ul>
+        )}
+      </div>
+      <label style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', fontSize: 'var(--text-sm)' }}>
+        <input type="checkbox" checked={bulk} onChange={(e) => setBulk(e.target.checked)} />
+        {t('archive.bulk')}
+      </label>
+      {bulk && <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t('archive.bulkHint')}</p>}
+    </Dialog>
+  );
+}
+
+function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => void }) {
+  const { t, i18n } = useTranslation();
+  const { can } = useAuth();
+  const toast = useToast();
+  const apiError = useApiError();
+  const queryClient = useQueryClient();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const query = useQuery({ queryKey: ['archive-item', id], queryFn: () => queries.archiveItem(id) });
+
+  const upload = useMutation({
+    mutationFn: (file: File) => queries.archiveUpload(id, file),
+    onSuccess: async () => { toast('success', t('archive.fileAdded')); await queryClient.invalidateQueries({ queryKey: ['archive-item', id] }); await queryClient.invalidateQueries({ queryKey: ['archive'] }); },
+    onError: (e) => {
+      const err = e as { status?: number };
+      toast('error', err.status === 409 ? t('archive.duplicate') : apiError(e));
+    },
+  });
+  const download = useMutation({
+    mutationFn: (f: { id: string; fileName: string }) => downloadFile(`/archive/files/${f.id}/download`, f.fileName),
+    onError: (e) => toast('error', apiError(e)),
+  });
+  const remove = useMutation({
+    mutationFn: () => queries.archiveDelete(id),
+    onSuccess: () => { toast('success', t('archive.deleted')); onChanged(); },
+    onError: (e) => toast('error', apiError(e)),
+  });
+
+  const item = query.data?.item;
+  const files = query.data?.files ?? [];
+  const fmtDay = (d: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(`${d}T00:00:00`));
+
+  return (
+    <Dialog
+      title={item ? item.title : t('common.loading')}
+      onClose={onClose}
+      actions={
+        <>
+          {can('archiveDelete') && !confirmDelete && (
+            <Button variant="ghost" onClick={() => setConfirmDelete(true)}><Trash2 size={15} /> {t('common.delete')}</Button>
+          )}
+          {confirmDelete && (
+            <Button loading={remove.isPending} onClick={() => remove.mutate()}><Trash2 size={15} /> {t('common.confirm')}</Button>
+          )}
+          <Button variant="ghost" onClick={onClose}>{t('common.close')}</Button>
+        </>
+      }
+    >
+      {query.isLoading || !item ? (
+        <SkeletonRows label={t('common.loading')} />
+      ) : (
+        <>
+          <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>
+            {item.siteCode} · {item.typeCode} · {fmtDay(item.docDate)}
+            {item.referenceNo ? ` · ${item.referenceNo}` : ''} · {item.createdByName}
+          </p>
+          {item.notes && <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>{item.notes}</p>}
+          {confirmDelete && <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-danger, #b3261e)' }}>{t('archive.deleteConfirm')}</p>}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <strong style={{ fontSize: 'var(--text-sm)' }}>{t('archive.files')}</strong>
+            {can('archiveUpload') && (
+              <Button variant="secondary" size="sm" loading={upload.isPending} onClick={() => fileRef.current?.click()}>
+                <Upload size={15} /> {t('archive.uploadMore')}
+              </Button>
+            )}
+            <input
+              ref={fileRef}
+              type="file"
+              hidden
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); e.target.value = ''; }}
+            />
+          </div>
+          {files.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t('attachments.empty')}</p>
+          ) : (
+            <ul className="archive-files">
+              {files.map((f) => (
+                <li key={f.id} className="archive-files__item">
+                  <Paperclip size={16} aria-hidden />
+                  <span className="archive-files__name">{f.fileName}</span>
+                  <span className="archive-files__meta">
+                    {formatSize(f.byteSize)} · {f.uploadedByName} · {formatDateTime(f.createdAt, i18n.language)}
+                  </span>
+                  <Button variant="ghost" size="sm" aria-label={t('attachments.download')} loading={download.isPending && download.variables?.id === f.id} onClick={() => download.mutate(f)}>
+                    <Download size={16} />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </Dialog>
+  );
+}

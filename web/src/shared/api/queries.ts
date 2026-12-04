@@ -1,5 +1,5 @@
-import { api } from './client';
-import type { AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, NotificationItem, Paged, Site, UserWithSites } from './types';
+import { api, uploadFile } from './client';
+import type { ArchiveFile, ArchiveItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, NotificationItem, Paged, Site, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -33,4 +33,10 @@ export const queries = {
   accessOptions: () => api<AccessOptions>('/access/options'),
   notificationPrefs: () => api<{ muted: string[] }>('/notification-prefs'),
   setNotificationPref: (event: string, muted: boolean) => api<void>('/notification-prefs', { method: 'PUT', body: { event, muted } }),
+  archiveItems: (params: URLSearchParams) => api<Paged<ArchiveItem>>(`/archive/items?${params.toString()}`),
+  archiveItem: (id: string) => api<{ item: ArchiveItem; files: ArchiveFile[] }>(`/archive/items/${id}`),
+  archiveCreate: (body: { siteId: string; typeCode: string; title: string; referenceNo?: string; docDate: string; notes?: string }) =>
+    api<ArchiveItem>('/archive/items', { method: 'POST', body }),
+  archiveUpload: (itemId: string, file: File) => uploadFile<ArchiveFile>(`/archive/items/${itemId}/files`, file),
+  archiveDelete: (id: string) => api<void>(`/archive/items/${id}`, { method: 'DELETE' }),
 };
