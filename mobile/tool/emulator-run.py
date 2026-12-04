@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Drives the installed release APK on a running emulator with adb and saves real screenshots.
+
+Usage: emulator-run.py OUT_DIR
+Env: DEMO_PASSWORD, SEED_EMAIL_DOMAIN. The server address is typed into the app's own login field.
+"""
+import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
+
+PKG = 'com.flow.flow_mobile'
+SERVER = 'http://10.0.2.2:4000'
+OUT = sys.argv[1]
+os.makedirs(OUT, exist_ok=True)
+PASSWORD = os.environ['DEMO_PASSWORD']
+DOMAIN = os.environ['SEED_EMAIL_DOMAIN']
+
+
+def adb(*a, check=True):
+    return subprocess.run(['adb', *a], capture_output=True, text=True, check=check).stdout
+
+
+def nodes():
+    adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml', check=False)
+    xml = adb('exec-out', 'cat', '/sdcard/ui.xml', check=False)
+    try:
+        root = ET.fromstring(xml[xml.index('<'):])
+    except Exception:
+        return []
+    out = []
+    for n in root.iter('node'):
+        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds', ''))
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            label = ' '.join(filter(None, [n.get('text'), n.get('content-desc')]))
+            out.append((label, (x1 + x2) // 2, (y1 + y2) // 2, n.get('class', '')))
+    return out
+
+
+def find(*needles, want_class=None):
+    for label, x, y, cls in nodes():
+        if any(n.lower() in label.lower() for n in needles) and (want_class is None or want_class in cls):
+            return x, y, label
+    return None
+
+
+def wait_for(*needles, timeout=40):
+    end = time.time() + timeout
+    while time.time() < end:
+        hit = find(*needles)
+        if hit:
+            return hit
+        time.sleep(1.5)
+    raise SystemExit(f'timed out waiting for any of {needles}; screen has: {[n[0] for n in nodes()][:25]}')
+
+
+def tap(*needles, timeout=40):
+    x, y, _ = wait_for(*needles, timeout=timeout)
+    adb('shell', 'input', 'tap', str(x), str(y))
+    time.sleep(1.2)
+
+
+def screen():
+    m = re.findall(r'(\d+)x(\d+)', adb('shell', 'wm', 'size'))
+    return tuple(map(int, m[-1]))
+
+
+def shot(name):
+    time.sleep(1.5)
+    data = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, check=True).stdout
+    with open(os.path.join(OUT, name + '.png'), 'wb') as f:
+        f.write(data)
+    print('saved', name, len(data))
+
+
+def type_into(needle, text):
+    tap(needle)
+    adb('shell', 'input', 'text', text.replace(' ', '%s'))
+    adb('shell', 'input', 'keyevent', '111')  # close the keyboard
+    time.sleep(0.8)
+
+
+def scenario(tag, user, lang, approve=False):
+    adb('shell', 'pm', 'clear', PKG)
+    adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
+    wait_for('Sign in', 'تسجيل الدخول')
+    if lang == 'ar' and find('Sign in'):
+        tap('العربية')
+    if lang == 'en' and find('تسجيل الدخول'):
+        tap('English')
+    ar = lang == 'ar'
+    shot(f'{tag}-1-login')
+    type_into('عنوان الخادم' if ar else 'Server address', SERVER)
+    type_into('البريد الإلكتروني' if ar else 'Email', f'{user}@{DOMAIN}')
+    type_into('كلمة المرور' if ar else 'Password', PASSWORD)
+    shot(f'{tag}-2-login-filled')
+    # the sign-in button label equals the screen title text, so tap the last match (the button)
+    matches = [n for n in nodes() if n[0] in ('Sign in', 'تسجيل الدخول')]
+    adb('shell', 'input', 'tap', str(matches[-1][1]), str(matches[-1][2]))
+    wait_for('CDV-F1')
+    shot(f'{tag}-3-list')
+    tap('CDV-F1')
+    wait_for('Hana Employee')
+    shot(f'{tag}-4-detail')
+    sw, sh = screen()
+    adb('shell', 'input', 'swipe', str(sw // 2), str(int(sh * 0.8)), str(sw // 2), str(int(sh * 0.25)), '300')
+    shot(f'{tag}-5-detail-scrolled')
+    if approve:
+        tap('اعتماد', 'Approve')
+        shot(f'{tag}-6-approve-dialog')
+        tap('تأكيد', 'Confirm')
+        time.sleep(2)
+        shot(f'{tag}-7-after-approve')
+
+
+size = sys.argv[2] if len(sys.argv) > 2 else None
+if size:
+    w, h, d = size.split('x')
+    adb('shell', 'wm', 'size', f'{w}x{h}')
+    adb('shell', 'wm', 'density', d)
+label = 'large' if not size else 'small'
+scenario(f'{label}-cfo-ar', 'cfo', 'ar')
+scenario(f'{label}-cfo-en', 'cfo', 'en')
+scenario(f'{label}-employee-ar', 'employee', 'ar')
+scenario(f'{label}-employee-en', 'employee', 'en')
+scenario(f'{label}-deptmanager-en', 'deptmanager', 'en', approve=True)
+if size:
+    adb('shell', 'wm', 'size', 'reset')
+    adb('shell', 'wm', 'density', 'reset')

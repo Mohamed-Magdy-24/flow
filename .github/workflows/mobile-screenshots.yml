@@ -1,0 +1,104 @@
+name: mobile-screenshots
+
+# Installs a published Flow release APK on an Android emulator, starts the real backend with demo data,
+# drives the app with adb and attaches the real screenshots to a prerelease.
+# Manual only and separate from ci, so it can never block a web change or a release.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag whose APK to install
+        required: true
+        default: mobile-v1.0.1
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: flow, POSTGRES_PASSWORD: flow, POSTGRES_DB: flow }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U flow" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DEMO_PASSWORD: FlowDemo!2026
+      SEED_EMAIL_DOMAIN: flow.demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - name: Start the backend with demo data
+        working-directory: backend
+        run: |
+          npm ci
+          cat > .env <<EOF
+          NODE_ENV=development
+          PORT=4000
+          DATABASE_URL=postgres://flow:flow@localhost:5432/flow
+          JWT_ACCESS_SECRET=screenshot-run-secret-with-at-least-32-characters
+          JWT_ACCESS_TTL_SECONDS=900
+          REFRESH_TTL_DAYS=7
+          CORS_ORIGINS=http://localhost:4000
+          LOGIN_MAX_FAILURES=50
+          LOGIN_LOCK_MINUTES=1
+          RATE_LIMIT_PER_MINUTE=3000
+          LOGIN_RATE_LIMIT_PER_MINUTE=300
+          PAGE_SIZE_DEFAULT=25
+          PAGE_SIZE_MAX=100
+          ATTACHMENTS_DIR=/tmp/flow-attachments
+          ATTACHMENT_MAX_BYTES=20971520
+          CHAT_EDIT_MINUTES=5
+          COOKIE_SECURE=false
+          SEED_BOOTSTRAP_PASSWORD=${DEMO_PASSWORD}
+          SEED_BOOTSTRAP_EMAIL=cfo@flow.demo
+          SEED_BOOTSTRAP_NAME=Bootstrap CFO
+          SEED_DEMO=true
+          SEED_EMAIL_DOMAIN=flow.demo
+          AUTO_ARCHIVE_COMPLETED=false
+          EOF
+          node --env-file=.env node_modules/.bin/tsx src/infrastructure/db/migrate-cli.ts
+          node --env-file=.env node_modules/.bin/tsx src/infrastructure/db/seed-cli.ts
+          (nohup node --env-file=.env node_modules/.bin/tsx src/main.ts > "$RUNNER_TEMP/api.log" 2>&1 &)
+          for i in $(seq 1 40); do curl -fsS localhost:4000/api/v1/health && break; sleep 2; done
+          cd .. && node mobile/tool/seed-demo-doc.mjs
+      - name: Download the release APK
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir apk && gh release download "${{ inputs.tag }}" --pattern '*-x86_64.apk' --dir apk
+          ls -la apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Large phone (1080x2340)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r apk/*.apk
+            python3 mobile/tool/emulator-run.py shots
+      - name: Small phone (720x1280)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r apk/*.apk
+            python3 mobile/tool/emulator-run.py shots 720x1280x320
+      - name: Attach screenshots to a prerelease
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          ls shots || exit 0
+          gh release create "mobile-screenshots-${{ github.run_id }}" shots/*.png --prerelease --title "Screenshots of ${{ inputs.tag }} (run ${{ github.run_id }})" --notes "Real emulator screenshots of the published ${{ inputs.tag }} x86_64 release APK, Android 34, demo data."
