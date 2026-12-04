@@ -637,7 +637,7 @@
     "mismatch": "Passwords do not match.",
     "department": "Department",
     "departmentPlaceholder": "Pick your department",
-    "departmentRequired": "Pick your department"
+    "position": "Position", "positionRequired": "Enter your position", "departmentRequired": "Pick your department"
   },
   "access": {
     "title": "Account access",

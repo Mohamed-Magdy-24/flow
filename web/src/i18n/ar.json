@@ -637,7 +637,7 @@
     "mismatch": "كلمتا المرور غير متطابقتين.",
     "department": "القسم",
     "departmentPlaceholder": "اختر قسمك",
-    "departmentRequired": "اختر قسمك"
+    "position": "المنصب", "positionRequired": "أدخل منصبك", "departmentRequired": "اختر قسمك"
   },
   "access": {
     "title": "صلاحيات الحسابات",

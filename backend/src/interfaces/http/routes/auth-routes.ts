@@ -14,7 +14,7 @@ import { ACTION_CAPABILITY, CAPABILITIES, can } from '../../../domain/capabiliti
 
 const loginBody = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(256) });
 const registerBody = z
-  .object({ fullName: z.string().trim().min(2).max(120), email: z.string().email().max(254), password: z.string().min(8).max(128), departmentId: z.string().uuid() })
+  .object({ fullName: z.string().trim().min(2).max(120), email: z.string().email().max(254), password: z.string().min(8).max(128), departmentId: z.string().uuid(), jobTitle: z.string().trim().min(2).max(80) })
   .strict();
 
 export function authRoutes(app: FastifyInstance, s: Services): void {

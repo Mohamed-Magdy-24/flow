@@ -62,15 +62,10 @@ class ApiClient {
   }
 
   /// Creates a zero-permission account (same call as the web form) and signs it in.
-  Future<void> register(String server, {required String fullName, required String email, required String password, required String departmentId, String? jobTitle}) async {
+  Future<void> register(String server, {required String fullName, required String email, required String password, required String departmentId, required String jobTitle}) async {
     await useServer(server);
-    final res = await _http.post(_uri('/auth/register'), headers: {'content-type': 'application/json'}, body: jsonEncode({'fullName': fullName, 'email': email, 'password': password, 'departmentId': departmentId}));
+    final res = await _http.post(_uri('/auth/register'), headers: {'content-type': 'application/json'}, body: jsonEncode({'fullName': fullName, 'email': email, 'password': password, 'departmentId': departmentId, 'jobTitle': jobTitle.trim()}));
     await _takeSession(res);
-    if (jobTitle != null && jobTitle.trim().isNotEmpty) {
-      try {
-        await _send('PATCH', '/me', body: {'jobTitle': jobTitle.trim()});
-      } catch (_) {/* the account exists; the position can be set later */}
-    }
   }
 
   /// Public list the registration form offers: departments of active factories.
