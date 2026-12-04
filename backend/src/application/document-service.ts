@@ -412,6 +412,21 @@ export class DocumentService {
     await this.stepAuthority(tx, p, doc, step);
   }
 
+  /** People who can act on the document's current step now, for reminders and escalation. */
+  async currentStepHolderIds(db: pg.Pool | Tx, documentId: string): Promise<{ doc: DocumentRow; typeCode: string; holderIds: string[] } | null> {
+    const doc = await this.docs.detail(db, documentId);
+    if (!doc || doc.status !== 'IN_REVIEW' || doc.currentStep === null) return null;
+    const wf = await this.docs.loadWorkflow(db, doc.workflowId);
+    const step = wf.steps.find((s) => s.stepNo === doc.currentStep);
+    if (!step) return null;
+    const ctx = await this.stepContext(db, doc);
+    const holders =
+      step.resolver === 'creator_department_manager'
+        ? ctx.departmentManagerId ? [ctx.departmentManagerId] : []
+        : await this.users.listByRoleAtSite(db, step.roleCode, doc.siteId);
+    return { doc, typeCode: doc.typeCode, holderIds: holders.filter((id) => id !== doc.creatorId && !ctx.priorApproverIds.includes(id)) };
+  }
+
   /** Names of the people who can act on the current step now (same rules as canActOnStep). */
   private async pendingHolderNames(doc: DocumentRow, step: { roleCode: string; resolver: string }): Promise<{ id: string; name: string; onBehalfOfName?: string }[]> {
     const ctx = await this.stepContext(this.pool, doc);

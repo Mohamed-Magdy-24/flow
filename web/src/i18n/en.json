@@ -315,7 +315,9 @@
       "paid": "Your {{type}} was paid",
       "delegation_started": "You were delegated approval authority until {{endsAt}}",
       "cancelled": "Your {{type}} was cancelled",
-      "access_granted": "Your account access was updated. You can create: {{types}}"
+      "access_granted": "Your account access was updated. You can create: {{types}}",
+      "step_reminder": "{{type}} has been waiting for you for {{hours}} hours",
+      "step_escalated": "{{type}} has been stuck at stage {{step}} for {{hours}} hours"
     }
   },
   "settings": {
@@ -539,7 +541,9 @@
       "chat_message": "Document chat messages",
       "dm_message": "Direct messages",
       "delegation_started": "Delegation assigned to me",
-      "access_granted": "Access granted to my account"
+      "access_granted": "Access granted to my account",
+      "step_reminder": "Reminder: waiting too long",
+      "step_escalated": "Escalation: stuck document"
     }
   },
   "account": {
