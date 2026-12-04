@@ -45,3 +45,23 @@ jobs:
         with: { persist-credentials: false }
       - run: docker build -t flow-api:ci backend
       - run: docker build -t flow-web:ci --build-arg VITE_API_URL=/api/v1 web
+
+  # The mobile app is compiled, analysed and tested on every push, not only when a release tag is cut.
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FLUTTER_VERSION: 3.50.1
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - name: Install Flutter ${{ env.FLUTTER_VERSION }}
+        working-directory: .
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/flutter.tar.xz" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          tar xf "$RUNNER_TEMP/flutter.tar.xz" -C "$HOME"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
