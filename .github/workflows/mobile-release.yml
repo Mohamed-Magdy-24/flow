@@ -62,6 +62,7 @@ jobs:
         env:
           FLOW_API_URL: ${{ vars.FLOW_API_URL }}
         run: |
+          if [[ -n "$FLOW_API_URL" && "$FLOW_API_URL" != https://* ]]; then echo "FLOW_API_URL must start with https://"; exit 1; fi
           DEFINE=()
           if [[ -n "$FLOW_API_URL" ]]; then DEFINE=(--dart-define=API_URL="$FLOW_API_URL"); fi
           flutter build apk --release --split-per-abi --build-name "${{ steps.v.outputs.name }}" --build-number "${{ steps.v.outputs.number }}" "${DEFINE[@]}"
