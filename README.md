@@ -35,3 +35,5 @@ docker compose exec api node dist/infrastructure/db/seed-cli.js   # demo data, i
 Web: http://localhost:8080. Local dev: `cd backend && npm run migrate && npm run dev`, `cd web && npm run dev`.
 
 Tests: `npm test` in `backend` (needs embedded Postgres) and in `web`. Rules: docs/ENGINEERING_RULES.md.
+
+Browser check (real UI, needs the API and web running with the demo seed; Chromium installed): `cd web && FINANCE_PASSWORD=<demo finance password> CHROME_PATH=/usr/bin/chromium npm run e2e:grant`. It registers a new account, the finance manager grants it a document type and a factory by clicking Set access and Save, then the new account saves a draft. Optional: `WEB_URL` (default http://localhost:5100), `NEW_USER_PASSWORD`, `SHOTS_DIR` for screenshots. Nothing is written to disk unless `SHOTS_DIR` is set.
