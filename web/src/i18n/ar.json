@@ -809,6 +809,18 @@
     "atStage": "في المرحلة {{step}}: {{role}}",
     "heldBy": "لدى {{names}}",
     "sinceFor": "منذ {{waited}}",
-    "nobody": "لا يوجد من يملك الإجراء"
+    "nobody": "لا يوجد من يملك الإجراء",
+    "trailTitle": "مسار التسليم",
+    "stepN": "المرحلة {{step}}",
+    "afterGap": "بعد {{waited}}",
+    "kind": {
+      "arrived": "وصل إلى المرحلة",
+      "received": "استلام الورقة",
+      "approved": "اعتماد",
+      "returned": "إرجاع",
+      "submit": "تقديم",
+      "relay": "إعادة توجيه",
+      "withdraw": "سحب"
+    }
   }
 }

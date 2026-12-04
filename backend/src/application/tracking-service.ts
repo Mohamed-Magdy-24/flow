@@ -2,7 +2,7 @@ import type pg from 'pg';
 import type { Principal } from '../domain/authorization.js';
 import { visibleSiteIds } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
-import { forbidden } from '../shared/errors.js';
+import { forbidden, notFound } from '../shared/errors.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { DocumentService } from './document-service.js';
 
@@ -25,6 +25,15 @@ export interface HolderLoad {
   oldestHours: number;
   oldestDocumentId: string;
   oldestNumber: string | null;
+}
+
+export interface TrailEvent {
+  kind: 'arrived' | 'received' | 'approved' | 'returned' | 'submit' | 'relay' | 'withdraw';
+  step: number | null;
+  actor: string | null;
+  at: string;
+  /** Hours since the previous event, so each gap shows how long the paper sat. */
+  gapHours: number;
 }
 
 /**
@@ -95,5 +104,32 @@ export class TrackingService {
     }
     for (const l of byUser.values()) l.name = (await this.users.fullName(this.pool, l.userId)) ?? '';
     return [...byUser.values()].filter((l) => l.name).sort((a, b) => b.count - a.count || b.oldestHours - a.oldestHours);
+  }
+
+  /** The custody trail of one document: every arrival, receipt and hand-over with who and when. */
+  async trail(p: Principal, documentId: string): Promise<TrailEvent[]> {
+    const sites = this.scope(p);
+    const doc = await this.pool.query('SELECT site_id FROM documents WHERE id = $1', [documentId]);
+    const siteId = doc.rows[0]?.site_id as string | undefined;
+    if (!siteId || (sites !== null && !sites.includes(siteId))) throw notFound('Document not found');
+    const r = await this.pool.query(
+      `SELECT kind, step_no AS step, actor, at FROM (
+         SELECT 'arrived' AS kind, si.step_no, NULL::text AS actor, si.assigned_at AS at FROM step_instances si WHERE si.document_id = $1
+         UNION ALL
+         SELECT 'received', si.step_no, u.full_name, si.received_at FROM step_instances si LEFT JOIN users u ON u.id = si.assignee_id WHERE si.document_id = $1 AND si.received_at IS NOT NULL
+         UNION ALL
+         SELECT h.kind, h.step_no, u.full_name, h.handed_over_at FROM handover_log h JOIN users u ON u.id = h.handed_over_by WHERE h.document_id = $1 AND h.kind IN ('submit', 'relay', 'withdraw')
+         UNION ALL
+         SELECT si.decision, si.step_no, u.full_name, si.decided_at FROM step_instances si LEFT JOIN users u ON u.id = si.assignee_id WHERE si.document_id = $1 AND si.decided_at IS NOT NULL
+       ) e ORDER BY at, step_no`,
+      [documentId],
+    );
+    let prev: number | null = null;
+    return r.rows.map((x) => {
+      const t = new Date(x.at).getTime();
+      const gap = prev === null ? 0 : Math.max(0, Math.floor((t - prev) / 3_600_000));
+      prev = t;
+      return { kind: x.kind, step: x.step, actor: x.actor, at: new Date(x.at).toISOString(), gapHours: gap };
+    });
   }
 }

@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { StuckDocument, HolderLoad, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, NotificationItem, Paged, Site, UserWithSites } from './types';
+import type { TrailEvent, StuckDocument, HolderLoad, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, NotificationItem, Paged, Site, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -35,6 +35,7 @@ export const queries = {
   setNotificationPref: (event: string, muted: boolean) => api<void>('/notification-prefs', { method: 'PUT', body: { event, muted } }),
   trackingStuck: (hours: number, siteId?: string) => api<{ items: StuckDocument[] }>(`/tracking/stuck?hours=${hours}${siteId ? `&siteId=${siteId}` : ''}`),
   trackingWorkload: (siteId?: string) => api<{ holders: HolderLoad[] }>(`/tracking/workload${siteId ? `?siteId=${siteId}` : ''}`),
+  trackingTrail: (documentId: string) => api<{ events: TrailEvent[] }>(`/tracking/documents/${documentId}/trail`),
   archiveItems: (params: URLSearchParams) => api<Paged<ArchiveItem>>(`/archive/items?${params.toString()}`),
   archiveItem: (id: string) => api<{ item: ArchiveItem; files: ArchiveFile[]; links: ArchiveLink[] }>(`/archive/items/${id}`),
   archiveLink: (id: string, documentNumber: string) => api<{ links: ArchiveLink[] }>(`/archive/items/${id}/links`, { method: 'POST', body: { documentNumber } }),
