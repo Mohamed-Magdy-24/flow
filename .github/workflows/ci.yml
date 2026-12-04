@@ -20,7 +20,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      # CI runners have a working Chrome sandbox, so the PDF export test runs here (it skips locally when the sandbox is unavailable).
       - run: npm test
+        env: { CHROME_PATH: google-chrome-stable }
       # Fails the build on any known high or critical advisory in the dependency tree.
       - run: npm audit --audit-level=high
   web:
