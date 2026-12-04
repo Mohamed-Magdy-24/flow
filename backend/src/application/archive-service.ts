@@ -88,6 +88,7 @@ export class ArchiveService {
     private readonly audit: AuditRepository,
     private readonly store: AttachmentStore,
     private readonly maxBytes: number,
+    private readonly zipLimits: { maxEntries: number; maxTotalBytes: number },
   ) {}
 
   /** Factories whose archive the account may read: visible factories that also pass archive.view. */
@@ -193,7 +194,7 @@ export class ArchiveService {
     if (!site.rows[0]) throw notFound('Factory not found');
     let entries;
     try {
-      entries = readZip(input.zip, { maxEntries: 500, maxEntryBytes: this.maxBytes, maxTotalBytes: 400 * 1024 * 1024 });
+      entries = readZip(input.zip, { maxEntries: this.zipLimits.maxEntries, maxEntryBytes: this.maxBytes, maxTotalBytes: this.zipLimits.maxTotalBytes });
     } catch (e) {
       if (e instanceof ZipError) throw invalid(e.message);
       throw e;

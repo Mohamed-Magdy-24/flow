@@ -37,7 +37,7 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
   });
 
   app.post('/me/avatar', guard, async (req, reply) => {
-    const file = await req.file({ limits: { fileSize: 2 * 1024 * 1024 + 1, files: 1 } });
+    const file = await req.file({ limits: { fileSize: s.config.avatarMaxBytes + 1, files: 1 } });
     if (!file) throw invalid('A file is required');
     const buf = await file.toBuffer();
     await s.accounts.setAvatar(requirePrincipal(req), buf);

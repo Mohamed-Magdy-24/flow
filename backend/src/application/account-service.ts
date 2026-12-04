@@ -9,7 +9,6 @@ import { NotificationRepository } from '../infrastructure/repositories/notificat
 import { GLOBAL_SITE } from '../infrastructure/repositories/user-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 
-const AVATAR_MAX = 2 * 1024 * 1024;
 
 /** Returns the image type from magic bytes; never trusts the client's content type. */
 export function sniffImage(buf: Buffer): 'image/png' | 'image/jpeg' | 'image/webp' | null {
@@ -37,6 +36,7 @@ export class AccountService {
   constructor(
     private readonly pool: pg.Pool,
     private readonly audit: AuditRepository,
+    private readonly avatarMaxBytes: number,
   ) {}
 
   /** A new registration has no roles, no factories and no document grants: it can sign in and edit its profile, nothing else.
@@ -82,7 +82,7 @@ export class AccountService {
   }
 
   async setAvatar(p: Principal, data: Buffer): Promise<void> {
-    if (data.length === 0 || data.length > AVATAR_MAX) throw invalid('Photo must be 2 MB or smaller', { file: 'size' });
+    if (data.length === 0 || data.length > this.avatarMaxBytes) throw invalid(`Photo must be ${Math.round(this.avatarMaxBytes / 1048576)} MB or smaller`, { file: 'size' });
     const mime = sniffImage(data);
     if (!mime) throw invalid('Photo must be a PNG, JPEG or WebP image', { file: 'type' });
     await this.pool.query('UPDATE users SET avatar = $2, avatar_mime = $3, avatar_updated_at = now(), updated_at = now() WHERE id = $1', [p.id, data, mime]);
