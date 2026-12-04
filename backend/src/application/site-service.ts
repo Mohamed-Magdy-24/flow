@@ -1,13 +1,11 @@
 import type pg from 'pg';
-import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { ROLE } from '../domain/roles.js';
+import { ALL_ROLES, ROLE } from '../domain/roles.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-import { ALL_ROLES } from '../domain/roles.js';
-import { conflict } from '../shared/errors.js';
 import type { PasswordHasher } from './ports.js';
 
 export class SiteService {
@@ -96,8 +94,10 @@ export class SiteService {
     if (!roles.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
     assertNoTopRoles(roles);
     if (roles.length === 0) throw invalid('A user needs at least one role', { roleCodes: 'required' });
+    if (userId === p.id) throw forbidden('You cannot change your own roles');
     await withTransaction(this.pool, async (tx) => {
       const before = await this.sites.roleCodesOf(tx, userId);
+      if (before.includes(ROLE.CFO) || before.includes(ROLE.GM)) throw forbidden('Top approver accounts cannot be changed here');
       await this.sites.replaceUserRoles(tx, userId, roles);
       await this.audit.append(tx, { actorId: p.id, entity: 'user_roles', entityId: userId, action: 'replace', before: { roleCodes: before }, after: { roleCodes: roles } });
     });
@@ -117,15 +117,15 @@ export class SiteService {
   }
 
   private requireCfo(p: Principal): void {
-    if (!can(p, 'admin.factories')) throw forbidden('Only the CFO can manage factories');
+    if (!can(p, 'admin.factories')) throw forbidden('Only a top approver can manage factories');
   }
 
   private requireUserAdmin(p: Principal): void {
-    if (!can(p, 'admin.userRoles')) throw forbidden('Only the CFO or GM can manage user accounts');
+    if (!can(p, 'admin.userRoles')) throw forbidden('Only a top approver can manage user accounts');
   }
 }
 
 /** The CFO and GM decide every other position, but neither can create another CFO or GM. */
 function assertNoTopRoles(roles: string[]): void {
-  if (roles.includes(ROLE.CFO) || roles.includes(ROLE.GM)) throw invalid('The CFO and GM roles cannot be granted', { roleCodes: 'forbidden' });
+  if (roles.includes(ROLE.CFO) || roles.includes(ROLE.GM)) throw invalid('Top approval roles cannot be granted', { roleCodes: 'forbidden' });
 }

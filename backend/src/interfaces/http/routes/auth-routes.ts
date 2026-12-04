@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Services } from '../context.js';
@@ -11,6 +12,14 @@ import { ACTION_ROLES } from '../../../domain/permissions.js';
 import { ALL_ROLES } from '../../../domain/roles.js';
 import { FULL_9 } from '../../../domain/workflow.js';
 import { ACTION_CAPABILITY, CAPABILITIES, can } from '../../../domain/capabilities.js';
+
+// A stand-in session for a sign-up whose email already has an account. It has the same shape as a real one
+// (JWT-looking access token, refresh cookie), so the answer does not show which emails exist. It is never stored and
+// is rejected by every endpoint that checks a session.
+const decoyPair = (accessTtlSeconds: number): TokenPair => {
+  const part = (bytes: number) => randomBytes(bytes).toString('base64url');
+  return { accessToken: `${part(24)}.${part(72)}.${part(32)}`, refreshToken: part(32), expiresIn: accessTtlSeconds };
+};
 
 const loginBody = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(256) });
 const registerBody = z
@@ -35,7 +44,12 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
 
   app.post('/auth/register', loginLimit, async (req, reply) => {
     const body = parse(registerBody, req.body);
-    await s.accounts.register(body);
+    const created = await s.accounts.register(body);
+    if (!created) {
+      // Same status, shape and cookie as a new account, but no real session: the owner of that email is told through the audit trail.
+      await s.auth.burnPasswordCheck(body.password);
+      return reply.status(201).send(sendSession(reply, decoyPair(s.config.jwtAccessTtlSeconds)));
+    }
     return reply.status(201).send(sendSession(reply, await s.auth.login(body.email, body.password, req.ip)));
   });
 
@@ -66,12 +80,15 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
     if (!profile) throw notFound('User not found');
     // The web app reads the role-to-action map so button visibility follows the same rules as the server.
     const principal = requirePrincipal(req);
+    // Only the actions this account's own roles can perform, and the capability list only for people who manage it.
+    const mine = new Set<string>(principal.roles);
+    const actions = Object.fromEntries(Object.entries(ACTION_ROLES).map(([a, roles]) => [a, (roles as readonly string[]).filter((r) => mine.has(r))]));
     return {
       ...profile,
-      actions: ACTION_ROLES,
+      actions,
       // What this account may do after per-user overrides, keyed by the same action names the UI asks about.
       effective: Object.fromEntries(Object.entries(ACTION_CAPABILITY).map(([a, k]) => [a, can(principal, k)])),
-      catalog: { roles: ALL_ROLES, stageRoles: FULL_9.steps.map((s) => s.roleCode), capabilities: CAPABILITIES },
+      catalog: { roles: ALL_ROLES, stageRoles: FULL_9.steps.map((s) => s.roleCode), capabilities: can(principal, 'admin.userRoles') ? CAPABILITIES : [] },
     };
   });
 

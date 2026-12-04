@@ -22,7 +22,8 @@ beforeAll(async () => {
   const addr = h.app.server.address() as { port: number };
   base = `ws://127.0.0.1:${addr.port}/api/v1/ws`;
   for (const k of KEYS) {
-    const ws = new WebSocket(`${base}?token=${tok[k]}`);
+    const r = await h.call('POST', '/realtime/ticket', { token: tok[k]! });
+    const ws = new WebSocket(`${base}?ticket=${(r.body as { ticket: string }).ticket}`);
     const got: Record<string, unknown>[] = [];
     ws.on('message', (data) => got.push(JSON.parse(String(data)) as Record<string, unknown>));
     await new Promise((res, rej) => {
