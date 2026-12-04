@@ -23,13 +23,20 @@ describe('registration does not reveal which emails exist', () => {
     expect(fresh.status).toBe(201);
     expect(again.status).toBe(201);
     expect(typeof (fresh.body as { accessToken: unknown }).accessToken).toBe('string');
-    expect((again.body as { accessToken: unknown }).accessToken).toBeNull();
+    expect(typeof (again.body as { accessToken: unknown }).accessToken).toBe('string');
+    expect((again.body as { accessToken: string }).accessToken.split('.')).toHaveLength(3);
     expect(Object.keys(again.body as object).sort()).toEqual(Object.keys(fresh.body as object).sort());
   });
 
-  it('sets no session cookie for the existing email and records the attempt in the audit trail', async () => {
+  it('sets the same kind of cookie for the existing email, which is not a working session, and records the attempt in the audit trail', async () => {
+    const fresh = await signup('nour.fresh2@test.flow.demo');
     const again = await signup('nour.new@test.flow.demo');
-    expect(again.headers?.['set-cookie']).toBeUndefined();
+    const cookieName = (r: { headers?: Record<string, unknown> }) => (String(r.headers?.['set-cookie']).split(';')[0] ?? '').split('=')[0];
+    expect(cookieName(again)).not.toBe('');
+    expect(cookieName(again)).toBe(cookieName(fresh));
+    const decoyToken = (again.body as { accessToken: string }).accessToken;
+    const me = await h.call('GET', '/me', { token: decoyToken });
+    expect(me.status).toBe(401);
     const row = await h.pool.query(`SELECT count(*)::int AS n FROM audit_log WHERE action = 'register_duplicate'`);
     expect(row.rows[0].n).toBeGreaterThanOrEqual(1);
   });

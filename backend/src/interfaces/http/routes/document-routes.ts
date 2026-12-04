@@ -1,3 +1,4 @@
+import { safeDownloadStem } from '../download-headers.js';
 import { can } from '../../../domain/capabilities.js';
 import { forbidden } from '../../../shared/errors.js';
 import type { FastifyInstance } from 'fastify';
@@ -111,7 +112,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     );
     const pdf = await htmlToPdf(html, s.config.chromePath, { noSandbox: s.config.chromeNoSandbox });
     return reply
-      .header('content-disposition', `attachment; filename="${detail.number ?? id}.pdf"`)
+      .header('content-disposition', `attachment; filename="${safeDownloadStem(detail.number ?? id)}.pdf"`)
       .type('application/pdf')
       .send(pdf);
   });

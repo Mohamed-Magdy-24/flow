@@ -1,3 +1,4 @@
+import { AppError } from '../shared/errors.js';
 import { can } from '../domain/capabilities.js';
 import type pg from 'pg';
 import { createHash } from 'node:crypto';
@@ -244,7 +245,7 @@ export class ArchiveService {
         result.rows.push({ file: e.name, status: 'created', itemId: item.id });
       } catch (err) {
         result.failed += 1;
-        result.rows.push({ file: e.name, status: 'failed', error: err instanceof Error ? err.message : 'Failed' });
+        result.rows.push({ file: e.name, status: 'failed', error: importFailureMessage(err) });
       }
     }
     return result;
@@ -433,4 +434,9 @@ export class ArchiveService {
       });
     });
   }
+}
+
+/** The message shown for a file that could not be imported: our own validation messages only. Anything else stays generic. */
+export function importFailureMessage(err: unknown): string {
+  return err instanceof AppError ? err.message : 'Failed';
 }

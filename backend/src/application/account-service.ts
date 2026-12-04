@@ -122,7 +122,7 @@ export class AccountService {
   }
 
   private requireAccess(p: Principal): void {
-    if (!can(p, 'admin.access')) throw forbidden('Only the finance manager, CFO or GM can grant access');
+    if (!can(p, 'admin.access')) throw forbidden('Only the finance manager or a top approver can grant access');
   }
 
   /** The choices the access screen offers: enabled document types and active factories. */
@@ -159,21 +159,21 @@ export class AccountService {
    */
   async setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined }): Promise<void> {
     this.requireAccess(p);
-    if (input.roleCodes && !can(p, 'admin.userRoles')) throw forbidden('Only the CFO or GM can change approval roles');
+    if (input.roleCodes && !can(p, 'admin.userRoles')) throw forbidden('Only a top approver can change approval roles');
     if (input.roleCodes && !input.roleCodes.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
-    if (input.roleCodes?.some((r) => r === ROLE.CFO || r === ROLE.GM)) throw invalid('The CFO and GM roles cannot be granted', { roleCodes: 'forbidden' });
+    if (input.roleCodes?.some((r) => r === ROLE.CFO || r === ROLE.GM)) throw invalid('Top approval roles cannot be granted', { roleCodes: 'forbidden' });
     await withTransaction(this.pool, async (tx) => {
       const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
       if (!u.rows.length) throw notFound('User not found');
       if (input.roleCodes) {
         // Replacing roles drops every role not listed, so CFO and GM holders cannot be touched here (this also keeps the last one in place).
         const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN ('cfo','gm')`, [userId]);
-        if (top.rows.length) throw forbidden('CFO and GM roles cannot be changed here; the last active CFO or GM must stay in place');
+        if (top.rows.length) throw forbidden('Top approval roles cannot be changed here; the last active holder must stay in place');
       }
       if (!can(p, 'admin.userRoles')) {
         // The finance manager sets up ordinary accounts only; people who already approve are managed by the CFO or GM.
         const held = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code <> 'standard_user'`, [userId]);
-        if (held.rows.length) throw forbidden('Only the CFO or GM can change accounts that hold approval roles');
+        if (held.rows.length) throw forbidden('Only a top approver can change accounts that hold approval roles');
       }
       const types = await tx.query('SELECT id, code FROM document_types WHERE code = ANY($1) AND enabled', [input.typeCodes]);
       if (types.rows.length !== new Set(input.typeCodes).size) throw invalid('Unknown document type', { typeCodes: 'unknown' });
@@ -217,14 +217,14 @@ export class AccountService {
 
   /** Per-user capability overrides. Managed by whoever holds admin.userRoles (CFO and GM by default). */
   async listCapabilityOverrides(p: Principal, userId: string): Promise<{ key: string; effect: 'allow' | 'deny'; siteId: string | null }[]> {
-    if (!can(p, 'admin.userRoles')) throw forbidden('Only the CFO or GM can manage capabilities');
+    if (!can(p, 'admin.userRoles')) throw forbidden('Only a top approver can manage capabilities');
     const r = await this.pool.query('SELECT capability, effect, site_id FROM user_capabilities WHERE user_id = $1 ORDER BY capability, site_id', [userId]);
     return r.rows.map((x) => ({ key: x.capability, effect: x.effect, siteId: x.site_id === GLOBAL_SITE ? null : x.site_id }));
   }
 
   /** Replaces the user's overrides. Only enforced capabilities can be overridden; CFO and GM accounts and your own account are fixed. An override can be global or limited to one factory. */
   async setCapabilityOverrides(p: Principal, userId: string, overrides: { key: string; effect: 'allow' | 'deny'; siteId?: string | undefined }[]): Promise<void> {
-    if (!can(p, 'admin.userRoles')) throw forbidden('Only the CFO or GM can manage capabilities');
+    if (!can(p, 'admin.userRoles')) throw forbidden('Only a top approver can manage capabilities');
     if (userId === p.id) throw forbidden('You cannot change your own capabilities');
     const enforced = new Set(CAPABILITIES.filter((c) => c.enforced).map((c) => c.key as string));
     const pairs = overrides.map((o) => `${o.key}:${o.siteId ?? ''}`);
@@ -233,7 +233,7 @@ export class AccountService {
       const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
       if (!u.rows.length) throw notFound('User not found');
       const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN ('cfo','gm')`, [userId]);
-      if (top.rows.length) throw forbidden('CFO and GM capabilities cannot be changed');
+      if (top.rows.length) throw forbidden('Top approver capabilities cannot be changed');
       const siteIds = [...new Set(overrides.map((o) => o.siteId).filter((s): s is string => Boolean(s)))];
       if (siteIds.length) {
         const ok = await tx.query('SELECT count(*)::int AS n FROM sites WHERE id = ANY($1)', [siteIds]);
