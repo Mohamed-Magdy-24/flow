@@ -42,7 +42,7 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
   });
   final api = ApiClient(client: mock, storage: MemoryStore());
   api.baseUrl = 'https://flow.test';
-  await api.login('', 'a@b.c', 'x');
+  await api.login('https://flow.test', 'a@b.c', 'x');
   return (api, calls);
 }
 
