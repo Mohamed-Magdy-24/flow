@@ -9,6 +9,17 @@ class ApiException implements Exception {
   final Map<String, dynamic>? body;
 }
 
+/// Why a request failed, so each cause gets its own sentence. Anything the server did not answer is a network failure.
+enum FailureKind { network, rateLimited, sessionEnded, serverProblem, other }
+
+FailureKind failureKind(Object error) {
+  if (error is! ApiException) return FailureKind.network;
+  if (error.status == 429) return FailureKind.rateLimited;
+  if (error.status == 401) return FailureKind.sessionEnded;
+  if (error.status >= 500) return FailureKind.serverProblem;
+  return FailureKind.other;
+}
+
 /// Where the API lives: compiled in with --dart-define=API_URL, otherwise typed once at sign-in.
 const String compiledApiUrl = String.fromEnvironment('API_URL');
 const String _csrfHeader = 'x-requested-with';
@@ -49,9 +60,15 @@ class ApiClient {
     if (baseUrl.isEmpty) baseUrl = await _storage.read('server') ?? '';
   }
 
+  /// Signs back in from the saved refresh token. A failed try returns false and keeps the token when the cause is temporary.
   Future<bool> restore() async {
     await loadServer();
-    return baseUrl.isNotEmpty && await _refresh();
+    if (baseUrl.isEmpty) return false;
+    try {
+      return await _refresh();
+    } on ApiException {
+      return false;
+    }
   }
 
   /// Remembers the typed server address. Does nothing when the address is compiled in.
@@ -103,8 +120,9 @@ class ApiClient {
     if (token == null) return false;
     final res = await _http.post(_uri('/auth/refresh'), headers: {_csrfHeader: _csrfValue, 'cookie': '$_refreshCookie=$token'});
     if (res.statusCode != 200) {
-      // Only a refusal ends the session. A rate limit or server error keeps the saved token for the next try.
+      // Only a refusal ends the session. A rate limit or server error keeps the saved token and reports its cause.
       if (res.statusCode == 401 || res.statusCode == 403) await _storage.delete(_refreshCookie);
+      if (res.statusCode == 429 || res.statusCode >= 500) throw ApiException(res.statusCode, _decode(res));
       return false;
     }
     await _takeSession(res);
