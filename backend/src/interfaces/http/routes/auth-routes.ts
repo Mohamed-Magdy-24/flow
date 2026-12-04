@@ -42,7 +42,9 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   // Public: the registration form offers the departments a new account can join.
   app.get('/auth/registration-options', loginLimit, async () => ({ departments: await s.accounts.registrationOptions() }));
 
-  app.post('/auth/refresh', loginLimit, async (req, reply) => {
+  // Refresh is not in the login-class limit: the apps refresh on every expired access token, and sharing that
+  // small per-address budget with sign-in and registration made ordinary use fail with 429. It keeps the global limit.
+  app.post('/auth/refresh', async (req, reply) => {
     if (!hasCsrfHeader(req.headers)) throw forbidden('Missing request header');
     const token = readCookie(req.headers.cookie, REFRESH_COOKIE);
     if (!token) throw unauthorized('Invalid refresh token');
