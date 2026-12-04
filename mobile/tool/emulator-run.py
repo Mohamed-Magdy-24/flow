@@ -48,6 +48,11 @@ def wait_for(*needles, timeout=40):
         hit = find(*needles)
         if hit:
             return hit
+        wait_btn = find("isn't responding")
+        if wait_btn:
+            w = find('Wait')
+            if w:
+                adb('shell', 'input', 'tap', str(w[0]), str(w[1]))
         time.sleep(1.5)
     raise SystemExit(f'timed out waiting for any of {needles}; screen has: {[n[0] for n in nodes()][:25]}')
 
@@ -192,6 +197,8 @@ def journey(tag, lang):
     labels = [n[0] for n in nodes() if 'EditText' in n[3]]
     print('register form fields', labels)
     filled = [l for l in labels if l]
+    if find('Pick your department', 'اختر قسمك'):
+        raise SystemExit('REGISTRATION CHECK FAILED: department not chosen')
     if len(labels) < 6 or len(filled) < 6:
         raise SystemExit(f'REGISTRATION CHECK FAILED: expected 6 filled fields, got {labels}')
     print('REGISTRATION CHECK OK')
@@ -242,19 +249,32 @@ def journey(tag, lang):
 TYPED = []
 
 
+def hide_keyboard():
+    for _ in range(3):
+        if 'mInputShown=true' not in adb('shell', 'dumpsys', 'input_method', check=False):
+            return
+        adb('shell', 'input', 'keyevent', '4')
+        time.sleep(1)
+
+
 def fill(text):
-    # Types into the first still-empty field that is on screen (scrolling to find one), so it works on any screen size.
+    """Types into the first field that is still really empty (no text at all); scrolls to find one."""
     for attempt in range(6):
         eds = sorted([n for n in nodes() if 'EditText' in n[3]], key=lambda n: n[2])
-        masked = lambda l: l != '' and l.strip('\u2022*\u25cf ') == ''
-        empty = [n for n in eds if n[0] not in TYPED and not masked(n[0])]
-        if empty:
-            n = empty[0]
-            adb('shell', 'input', 'tap', str(n[1]), str(n[2]))
+        if text == SERVER and any(n[0] == text for n in eds):
+            TYPED.append(text)
+            return
+        if text == SERVER and eds and eds[0][0] != '':
+            target = eds[0]
+        else:
+            empty = [n for n in eds if n[0] == '']
+            target = empty[0] if empty else None
+        if target:
+            adb('shell', 'input', 'tap', str(target[1]), str(target[2]))
             time.sleep(0.8)
             adb('shell', 'input', 'text', text.replace(' ', '%s'))
-            adb('shell', 'input', 'keyevent', '111')
-            time.sleep(0.8)
+            time.sleep(0.5)
+            hide_keyboard()
             TYPED.append(text)
             return
         sw, sh = screen()
