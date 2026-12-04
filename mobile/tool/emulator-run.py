@@ -168,43 +168,23 @@ def journey(tag, lang):
     tap('Create an account', 'أنشئ حسابًا')
     fill(SERVER)
     fill('Sara Newuser')
-    # the factory sheet rows are not always labelled for uiautomator: use the label when present, else tap the first row by position
+    # factory: open the sheet and tap the F1 row (labelled in the UI dump)
     for _try in range(3):
-        if find('Pick your factory', 'اختر مصنعك'):
-            tap('Pick your factory', 'اختر مصنعك')
-            time.sleep(2.5)
-        if _try == 0:
-            shot(f'{tag}-1a-register-factory-sheet')
-        hit = find('F1')
-        sw, sh = screen()
-        if hit and not find('Scrim'):
-            adb('shell', 'input', 'tap', str(hit[0]), str(hit[1]))
-        else:
-            for yf in (0.856, 0.84, 0.872):
-                adb('shell', 'input', 'tap', str(sw // 3), str(int(sh * yf)))
-                time.sleep(1.5)
-                if not find('Scrim'):
-                    break
+        tap_above_keyboard('Pick your factory', 'اختر مصنعك')
         time.sleep(1.5)
-        hide_keyboard()
-        if not find('Scrim') and not find('Pick your factory', 'اختر مصنعك'):
+        if find('F1'):
             break
-    time.sleep(1)
-    hide_keyboard()
-    tap('Pick your department', 'اختر قسمك')
-    sw, sh = screen()
+    shot(f'{tag}-1a-register-factory-sheet')
+    x, y, _ = wait_for('F1', timeout=15)
+    adb('shell', 'input', 'tap', str(x), str(y))
     time.sleep(2)
+    # department: bring its field above the keyboard, open the sheet, tap its first row by position (row has no label)
+    tap_above_keyboard('Pick your department', 'اختر قسمك')
+    time.sleep(2)
+    sw, sh = screen()
     shot(f'{tag}-1-register-department-sheet')
-    # take the first department row offered in the sheet
-    # the sheet rows expose no label to uiautomator: tap where the first row sits and check the form is reachable again
-    hide_keyboard()
-    for yf in (0.917, 0.905, 0.93, 0.89, 0.917):
-        adb('shell', 'input', 'tap', str(sw // 3), str(int(sh * yf)))
-        time.sleep(1.5)
-        if len([n for n in nodes() if 'EditText' in n[3]]) >= 3:
-            break
-    # closing the sheet gives focus back to the name field and reopens the keyboard: close it again
-    hide_keyboard()
+    adb('shell', 'input', 'tap', str(sw // 3), str(int(sh * 0.917)))
+    time.sleep(2)
     shot(f'{tag}-1b-register-after-department')
     time.sleep(1)
     fill('Accountant')
@@ -217,8 +197,8 @@ def journey(tag, lang):
     filled = [l for l in labels if l]
     if find('Pick your department', 'اختر قسمك'):
         raise SystemExit('REGISTRATION CHECK FAILED: department not chosen')
-    if len(labels) < 6 or len(filled) < 6:
-        raise SystemExit(f'REGISTRATION CHECK FAILED: expected 6 filled fields, got {labels}')
+    if len(filled) != len(labels) or any(l != l.strip() for l in labels):
+        raise SystemExit(f'REGISTRATION CHECK FAILED: a visible field is empty or polluted: {labels}')
     print('REGISTRATION CHECK OK')
     matches = [n for n in nodes() if n[0] in ('Create account', 'إنشاء الحساب')]
     adb('shell', 'input', 'tap', str(matches[-1][1]), str(matches[-1][2]))
@@ -267,19 +247,29 @@ def journey(tag, lang):
 TYPED = []
 
 
-def keyboard_visible():
-    adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml', check=False)
-    xml = adb('exec-out', 'cat', '/sdcard/ui.xml', check=False)
-    return 'inputmethod' in xml
-
-
 def hide_keyboard():
-    # BACK closes the soft keyboard first (it only leaves the screen when no keyboard is showing), so look before pressing it
-    for _ in range(3):
-        if not keyboard_visible():
+    # ESC only. BACK mangled the typed text and left the sheet scrim stuck; work around the keyboard by scrolling instead
+    adb('shell', 'input', 'keyevent', '111')
+    time.sleep(0.5)
+
+
+def scroll_up_small():
+    """Scrolls the form with a swipe that stays above the soft keyboard."""
+    sw, sh = screen()
+    adb('shell', 'input', 'swipe', str(sw // 2), str(int(sh * 0.5)), str(sw // 2), str(int(sh * 0.15)), '400')
+    time.sleep(1)
+
+
+def tap_above_keyboard(*labels):
+    for _ in range(4):
+        hit = find(*labels)
+        sw, sh = screen()
+        if hit and hit[1] < sh * 0.55:
+            adb('shell', 'input', 'tap', str(hit[0]), str(hit[1]))
+            time.sleep(1.5)
             return
-        adb('shell', 'input', 'keyevent', '4')
-        time.sleep(1.2)
+        scroll_up_small()
+    raise SystemExit(f'cannot reach {labels}')
 
 
 def fill(text):
@@ -303,11 +293,10 @@ def fill(text):
             TYPED.append(text)
             return
         sw, sh = screen()
-        hide_keyboard()
-        if attempt % 2 == 0:
-            adb('shell', 'input', 'swipe', str(sw // 2), str(int(sh * 0.7)), str(sw // 2), str(int(sh * 0.35)), '300')
+        if attempt % 3 == 2:
+            adb('shell', 'input', 'swipe', str(sw // 2), str(int(sh * 0.15)), str(sw // 2), str(int(sh * 0.5)), '400')
         else:
-            adb('shell', 'input', 'swipe', str(sw // 2), str(int(sh * 0.3)), str(sw // 2), str(int(sh * 0.8)), '300')
+            scroll_up_small()
         time.sleep(1)
     raise SystemExit('no empty field found; fields seen: ' + repr([n[0] for n in eds]) + ' typed: ' + repr(TYPED))
 
