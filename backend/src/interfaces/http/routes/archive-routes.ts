@@ -44,7 +44,7 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
 
   app.post('/archive/items/:id/files', guard, async (req, reply) => {
     const { id } = parse(idParam, req.params);
-    const file = await req.file({ limits: { fileSize: s.config.attachmentMaxBytes, files: 1 } });
+    const file = await req.file({ limits: { fileSize: s.config.attachmentMaxBytes + 1, files: 1 } });
     if (!file) throw invalid('A file is required');
     const row = await s.archive.addFile(requirePrincipal(req), id, {
       fileName: file.filename,

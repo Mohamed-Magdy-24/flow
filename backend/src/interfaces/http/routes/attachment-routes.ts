@@ -13,7 +13,7 @@ export function attachmentRoutes(app: FastifyInstance, s: Services): void {
 
   app.post('/documents/:id/attachments', guard, async (req, reply) => {
     const { id } = parse(idParam, req.params);
-    const file = await req.file({ limits: { fileSize: s.config.attachmentMaxBytes, files: 1 } });
+    const file = await req.file({ limits: { fileSize: s.config.attachmentMaxBytes + 1, files: 1 } });
     if (!file) throw invalid('A file is required');
     const row = await s.attachments.upload(requirePrincipal(req), id, {
       fileName: file.filename,
