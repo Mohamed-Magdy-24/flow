@@ -56,6 +56,17 @@ export function DocumentDetailPage() {
     },
   });
 
+  // CFO and GM only: file this approved or paid document into the archive now (same record the automatic rule makes).
+  const archiveNow = useMutation({
+    mutationFn: () => queries.archiveFileNow(id),
+    onSuccess: async (r) => {
+      toast('success', t(r.filed ? 'archive.filedNow' : 'archive.alreadyFiled'));
+      await queryClient.invalidateQueries({ queryKey: ['archive'] });
+      await queryClient.invalidateQueries({ queryKey: ['archive-by-document', id] });
+    },
+    onError: (err) => toast('error', apiError(err)),
+  });
+
   if (query.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (query.isError || !doc) return <EmptyState tone="error" title={apiError(query.error)} action={<Link className="btn btn--secondary" to="/documents">{t('nav.myDocuments')}</Link>} />;
 
@@ -80,6 +91,9 @@ export function DocumentDetailPage() {
             {doc.actions.relay && <Button onClick={() => setDialog('relay')}>{t('actions.relay')}</Button>}
             {doc.actions.purchase && <Button onClick={() => setDialog('purchase')}>{t('actions.purchase')}</Button>}
             {doc.actions.pay && <Button onClick={() => setDialog('pay')}>{t('actions.pay')}</Button>}
+            {can('archiveManage') && (doc.status === 'APPROVED' || doc.status === 'PAID') && (
+              <Button variant="secondary" loading={archiveNow.isPending} onClick={() => archiveNow.mutate()}>{t('archive.fileNow')}</Button>
+            )}
             <Button variant="secondary" onClick={() => void downloadFile(`/documents/${id}/pdf?lang=${i18n.language === 'ar' ? 'ar' : 'en'}`, `${doc.number ?? id}.pdf`).catch((e) => toast('error', apiError(e)))}>{t('actions.exportPdf')}</Button>
           </div>
         }

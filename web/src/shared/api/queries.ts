@@ -49,4 +49,7 @@ export const queries = {
     uploadFile<{ created: number; duplicates: number; failed: number; rows: { file: string; status: string; error?: string }[] }>('/archive/import', file, fields),
   archiveUpload: (itemId: string, file: File) => uploadFile<ArchiveFile>(`/archive/items/${itemId}/files`, file),
   archiveDelete: (id: string) => api<void>(`/archive/items/${id}`, { method: 'DELETE' }),
+  archivePolicy: () => api<{ autoArchiveDays: number }>('/archive/policy'),
+  archivePolicySet: (autoArchiveDays: number) => api<{ autoArchiveDays: number }>('/archive/policy', { method: 'PUT', body: { autoArchiveDays } }),
+  archiveFileNow: (documentId: string) => api<{ itemId: string; filed: boolean }>(`/archive/documents/${documentId}/file`, { method: 'POST' }),
 };
