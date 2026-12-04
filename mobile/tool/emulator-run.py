@@ -145,6 +145,7 @@ def journey(tag, lang):
     ar = lang == 'ar'
     email = f'journey-{lang}@{DOMAIN}'
     rec_start(f'video-{lang}-1-register')
+    TYPED.clear()
     adb('shell', 'am', 'force-stop', PKG, check=False)
     adb('shell', 'pm', 'clear', PKG)
     adb('shell', 'input', 'keyevent', '3')
@@ -217,11 +218,15 @@ def journey(tag, lang):
 
 
 
+TYPED = []
+
+
 def fill(text):
     # Types into the first still-empty field that is on screen (scrolling to find one), so it works on any screen size.
     for attempt in range(6):
         eds = sorted([n for n in nodes() if 'EditText' in n[3]], key=lambda n: n[2])
-        empty = [n for n in eds if n[0] == '' or n[0].startswith('https://flow.example')]
+        masked = lambda l: l != '' and l.strip('\u2022*\u25cf ') == ''
+        empty = [n for n in eds if n[0] not in TYPED and not masked(n[0])]
         if empty:
             n = empty[0]
             adb('shell', 'input', 'tap', str(n[1]), str(n[2]))
@@ -229,6 +234,7 @@ def fill(text):
             adb('shell', 'input', 'text', text.replace(' ', '%s'))
             adb('shell', 'input', 'keyevent', '111')
             time.sleep(0.8)
+            TYPED.append(text)
             return
         sw, sh = screen()
         if attempt % 2 == 0:
@@ -236,10 +242,11 @@ def fill(text):
         else:
             adb('shell', 'input', 'swipe', str(sw // 2), str(int(sh * 0.3)), str(sw // 2), str(int(sh * 0.8)), '300')
         time.sleep(1)
-    raise SystemExit('no empty field found to type ' + text[:3])
+    raise SystemExit('no empty field found; fields seen: ' + repr([n[0] for n in eds]) + ' typed: ' + repr(TYPED))
 
 
 def scenario(tag, user, lang, approve=False, pick='CDV-F1'):
+    TYPED.clear()
     adb('shell', 'am', 'force-stop', PKG, check=False)
     adb('shell', 'pm', 'clear', PKG)
     adb('shell', 'input', 'keyevent', '3')
