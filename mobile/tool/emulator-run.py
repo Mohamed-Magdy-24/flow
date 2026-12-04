@@ -170,11 +170,11 @@ def journey(tag, lang):
     fill('Sara Newuser')
     for _try in range(4):
         tap('Pick your factory', 'اختر مصنعك')
-        time.sleep(2)
+        end = time.time() + 8
+        while time.time() < end and not find('F1'):
+            time.sleep(1)
         if find('F1'):
             break
-        adb('shell', 'input', 'keyevent', '4')
-        time.sleep(1.5)
     tap('F1')
     time.sleep(1.5)
     hide_keyboard()
