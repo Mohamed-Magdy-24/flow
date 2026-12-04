@@ -17,4 +17,8 @@ export function trackingRoutes(app: FastifyInstance, s: Services): void {
     const q = parse(loadQuery, req.query);
     return { holders: await s.tracking.workload(requirePrincipal(req), { siteId: q.siteId }) };
   });
+  app.get('/tracking/documents/:id/trail', { preHandler: authenticate(s) }, async (req) => {
+    const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
+    return { events: await s.tracking.trail(requirePrincipal(req), id) };
+  });
 }

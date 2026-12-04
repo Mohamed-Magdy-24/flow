@@ -31,6 +31,8 @@ describe('paper tracking is permission gated', () => {
     const own = await h.call('GET', `/documents/${id}`, { token: tokens.employee! });
     expect(own.body.where).toBeNull();
 
+    expect((await h.call('GET', `/tracking/documents/${id}/trail`, { token: tokens.employee! })).status).toBe(403);
+
     // the CFO holds it by default
     const stuck = await h.call('GET', '/tracking/stuck?hours=0', { token: tokens.cfo! });
     expect(stuck.status).toBe(200);
@@ -44,6 +46,10 @@ describe('paper tracking is permission gated', () => {
     expect(seen.body.where.step).toBe(1);
     expect(seen.body.where.holders.length).toBeGreaterThan(0);
 
+    const trail = await h.call('GET', `/tracking/documents/${id}/trail`, { token: tokens.cfo! });
+    expect(trail.status).toBe(200);
+    expect((trail.body.events as { kind: string }[]).map((e) => e.kind)).toContain('arrived');
+
     // granting the capability from the access screen opens it; denying closes it again
     const grant = await h.call('PUT', `/access/users/${h.ids.employee2}/capabilities`, { token: tokens.cfo!, body: { overrides: [{ key: 'tracking.view', effect: 'allow' }] } });
     expect(grant.status).toBe(204);
@@ -54,12 +60,14 @@ describe('paper tracking is permission gated', () => {
 
   it('after a grant only covers the factories the person can see', async () => {
     const id = await submitted(); // an F1 document
+    expect((await h.call('GET', `/tracking/documents/${id}/trail`, { token: tokens.cfo! })).status).toBe(200);
     const grant = await h.call('PUT', `/access/users/${h.ids.factorymanager2}/capabilities`, { token: tokens.cfo!, body: { overrides: [{ key: 'tracking.view', effect: 'allow' }] } });
     expect(grant.status).toBe(204);
     const stuck = await h.call('GET', '/tracking/stuck?hours=0', { token: tokens.factorymanager2! });
     expect(stuck.status).toBe(200);
     expect((stuck.body.items as { siteId: string }[]).every((i) => i.siteId !== h.sites.F1)).toBe(true);
     expect((stuck.body.items as { id: string }[]).some((i) => i.id === id)).toBe(false);
+    expect((await h.call('GET', `/tracking/documents/${id}/trail`, { token: tokens.factorymanager2! })).status).toBe(404);
     const load = await h.call('GET', '/tracking/workload', { token: tokens.factorymanager2! });
     expect(load.status).toBe(200);
     // no F1 paper is counted: every oldest-document pointer is outside F1
