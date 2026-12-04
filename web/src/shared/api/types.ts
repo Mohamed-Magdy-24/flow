@@ -314,3 +314,4 @@ export interface ArchiveFile {
 export interface StuckDocument { id: string; number: string | null; typeCode: string; summary: string; siteId: string; siteCode: string; step: number; roleCode: string; hours: number }
 export interface HolderLoad { userId: string; name: string; count: number; oldestHours: number; oldestDocumentId: string; oldestNumber: string | null }
 export interface TrailEvent { kind: string; step: number | null; actor: string | null; at: string; gapHours: number }
+export interface PaperState { holder: string | null; location: string | null; updatedByName: string | null; updatedAt: string | null }

@@ -62,6 +62,6 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
     dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),
     dashboards: new DashboardService(pool),
-    tracking: new TrackingService(pool, documents, users),
+    tracking: new TrackingService(pool, documents, users, audit),
   };
 }

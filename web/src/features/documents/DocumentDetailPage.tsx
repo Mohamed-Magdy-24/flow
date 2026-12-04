@@ -1,3 +1,4 @@
+import { PaperCard } from '../tracking/PaperCard';
 import { useWaited } from '../tracking/TrackingPage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
@@ -110,6 +111,7 @@ export function DocumentDetailPage() {
       />
       {tab === 'details' && <Details doc={doc} lang={i18n.language} />}
       {tab === 'details' && doc.where && <WhereNow where={doc.where} />}
+      {tab === 'details' && can('tracking') && <PaperCard documentId={doc.id} lang={i18n.language} />}
       {tab === 'details' && can('tracking') && <TrailCard documentId={doc.id} lang={i18n.language} />}
       {tab === 'details' && can('archive') && <ArchiveLinks documentId={doc.id} lang={i18n.language} />}
       {doc.actions.submit && (doc.minAttachments ?? 0) > 0 && <div className="field__hint" style={{ marginBlock: 'var(--space-2)' }}>{t('docadmin.attachmentsNeeded', { count: doc.minAttachments })}</div>}

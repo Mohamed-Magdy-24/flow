@@ -738,7 +738,8 @@
       "archive.upload": "الرفع إلى الأرشيف",
       "archive.delete": "حذف سجلات الأرشيف",
       "tracking.view": "رؤية مكان المستندات ومن يحملها",
-      "archive.crossSearch": "البحث في الأرشيف برقم المستند المرتبط أو مورده"
+      "archive.crossSearch": "البحث في الأرشيف برقم المستند المرتبط أو مورده",
+      "tracking.paper": "تسجيل من يحمل الأصل الورقي ومكانه"
     }
   },
   "archive": {
@@ -823,6 +824,14 @@
       "submit": "تقديم",
       "relay": "إعادة توجيه",
       "withdraw": "سحب"
-    }
+    },
+    "paperTitle": "الأصل الورقي",
+    "paperRecord": "تسجيل",
+    "paperHolder": "لدى",
+    "paperLocation": "مكان الحفظ",
+    "paperUpdated": "حدّثه {{name}} · {{at}}",
+    "paperNone": "لم يسجّل أحد مكان الأصل الورقي.",
+    "paperSaved": "تم حفظ بيانات الأصل الورقي",
+    "paperEdit": "تعديل"
   }
 }
