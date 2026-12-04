@@ -250,11 +250,9 @@ TYPED = []
 
 
 def hide_keyboard():
-    for _ in range(3):
-        if 'mInputShown=true' not in adb('shell', 'dumpsys', 'input_method', check=False):
-            return
-        adb('shell', 'input', 'keyevent', '4')
-        time.sleep(1)
+    # ESC closes the keyboard without leaving the screen (BACK can pop the route)
+    adb('shell', 'input', 'keyevent', '111')
+    time.sleep(1)
 
 
 def fill(text):
