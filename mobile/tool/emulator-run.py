@@ -71,8 +71,13 @@ def shot(name):
     print('saved', name, len(data))
 
 
-def type_into(needle, text):
-    tap(needle)
+def type_into(index, text):
+    # Flutter exposes the field labels only inside the semantics tree, so pick the field by its order on screen.
+    fields = sorted([n for n in nodes() if 'EditText' in n[3]], key=lambda n: n[2])
+    if len(fields) <= index:
+        raise SystemExit(f'expected field {index}, found {len(fields)}: {[n for n in nodes()][:30]}')
+    adb('shell', 'input', 'tap', str(fields[index][1]), str(fields[index][2]))
+    time.sleep(0.8)
     adb('shell', 'input', 'text', text.replace(' ', '%s'))
     adb('shell', 'input', 'keyevent', '111')  # close the keyboard
     time.sleep(0.8)
@@ -88,9 +93,9 @@ def scenario(tag, user, lang, approve=False):
         tap('English')
     ar = lang == 'ar'
     shot(f'{tag}-1-login')
-    type_into('عنوان الخادم' if ar else 'Server address', SERVER)
-    type_into('البريد الإلكتروني' if ar else 'Email', f'{user}@{DOMAIN}')
-    type_into('كلمة المرور' if ar else 'Password', PASSWORD)
+    type_into(0, SERVER)
+    type_into(1, f'{user}@{DOMAIN}')
+    type_into(2, PASSWORD)
     shot(f'{tag}-2-login-filled')
     # the sign-in button label equals the screen title text, so tap the last match (the button)
     matches = [n for n in nodes() if n[0] in ('Sign in', 'تسجيل الدخول')]
