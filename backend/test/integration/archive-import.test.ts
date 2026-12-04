@@ -76,3 +76,17 @@ describe('bulk archive import', () => {
     expect((await importZip(tokens.employee!, h.sites.F1, zip)).status).toBe(403);
   });
 });
+
+describe('archive content search', () => {
+  it('finds a record by words inside its text file, not only by name', async () => {
+    const item = await h.call('POST', '/archive/items', { token: tokens.accountsadmin!, body: { siteId: h.sites.F1, typeCode: 'CDV', title: 'Plain record', docDate: '2017-01-01' } });
+    const b = '----flowc';
+    const payload = [`--${b}`, 'Content-Disposition: form-data; name="file"; filename="scan001.txt"', 'Content-Type: text/plain', '', 'Settlement with Zephyrine Logistics for pallet rental', `--${b}--`, ''].join('\r\n');
+    const up = await h.app.inject({ method: 'POST', url: `/api/v1/archive/items/${item.body.id}/files`, headers: { authorization: `Bearer ${tokens.accountsadmin!}`, 'content-type': `multipart/form-data; boundary=${b}` }, payload });
+    expect(up.statusCode).toBe(201);
+    const hit = await h.call('GET', '/archive/items?q=zephyrine', { token: tokens.accountsadmin! });
+    expect((hit.body.items as { id: string }[]).map((i) => i.id)).toContain(item.body.id);
+    const miss = await h.call('GET', '/archive/items?q=nonexistentword', { token: tokens.accountsadmin! });
+    expect(miss.body.items).toHaveLength(0);
+  });
+});
