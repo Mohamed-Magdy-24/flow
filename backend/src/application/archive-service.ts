@@ -1,3 +1,4 @@
+import { AppError } from '../shared/errors.js';
 import { can } from '../domain/capabilities.js';
 import type pg from 'pg';
 import { createHash } from 'node:crypto';
@@ -125,8 +126,7 @@ export class ArchiveService {
     const item = await this.repo.findItem(this.pool, itemId);
     if (!item) throw notFound('Archive record not found');
     if (!can(p, 'archive.upload', item.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
-    const stored = await this.store.put(`archive/${itemId}`, file.fileName, file.data);
-    if (stored.byteSize > this.maxBytes) throw invalid('File exceeds the size limit');
+    const stored = await this.store.put(`archive/${itemId}`, file.fileName, file.data, this.maxBytes);
     return withTransaction(this.pool, async (tx) => {
       const dupe = await this.repo.findBySha(tx, stored.sha256);
       if (dupe) throw conflict(`This exact file is already archived on record ${dupe.itemId}`);
@@ -245,7 +245,7 @@ export class ArchiveService {
         result.rows.push({ file: e.name, status: 'created', itemId: item.id });
       } catch (err) {
         result.failed += 1;
-        result.rows.push({ file: e.name, status: 'failed', error: err instanceof Error ? err.message : 'Failed' });
+        result.rows.push({ file: e.name, status: 'failed', error: importFailureMessage(err) });
       }
     }
     return result;
@@ -434,4 +434,9 @@ export class ArchiveService {
       });
     });
   }
+}
+
+/** The message shown for a file that could not be imported: our own validation messages only. Anything else stays generic. */
+export function importFailureMessage(err: unknown): string {
+  return err instanceof AppError ? err.message : 'Failed';
 }

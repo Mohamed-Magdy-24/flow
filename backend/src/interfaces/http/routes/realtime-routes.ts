@@ -1,20 +1,32 @@
 import type { FastifyInstance } from 'fastify';
 import type { Services } from '../context.js';
+import { requirePrincipal } from '../context.js';
+import { authenticate } from '../auth-hooks.js';
 
 /**
- * Realtime channel. Browsers cannot set Authorization on WebSocket handshakes,
- * so the access token travels as a query parameter; it is verified the same way.
+ * Realtime channel. The browser first asks for a single-use ticket with its normal Bearer token,
+ * then opens the socket with only that ticket in the URL. The access token never appears in a URL.
+ * The handshake must also come from an allowed web origin when the browser sends one.
  */
 export function realtimeRoutes(app: FastifyInstance, s: Services): void {
+  const guard = { preHandler: authenticate(s) };
+
+  app.post('/realtime/ticket', guard, async (req) => s.wsTickets.issue(requirePrincipal(req).id));
+
   app.get('/ws', { websocket: true }, (socket, req) => {
-    const token = (req.query as { token?: string }).token ?? '';
-    s.tokens
-      .verifyAccess(token)
-      .then((claims) => {
-        s.hub.add(claims.userId, socket);
-        socket.on('close', () => s.hub.remove(claims.userId, socket));
-        socket.on('error', () => s.hub.remove(claims.userId, socket));
-      })
-      .catch(() => socket.close(4401, 'unauthorized'));
+    const origin = req.headers.origin;
+    if (origin && !s.config.corsOrigins.includes(origin)) {
+      socket.close(4403, 'forbidden origin');
+      return;
+    }
+    const ticket = (req.query as { ticket?: string }).ticket ?? '';
+    const userId = ticket ? s.wsTickets.consume(ticket) : null;
+    if (!userId) {
+      socket.close(4401, 'unauthorized');
+      return;
+    }
+    s.hub.add(userId, socket);
+    socket.on('close', () => s.hub.remove(userId, socket));
+    socket.on('error', () => s.hub.remove(userId, socket));
   });
 }

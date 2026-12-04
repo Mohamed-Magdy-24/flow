@@ -14,6 +14,9 @@ import { seedDemo } from '../../src/infrastructure/db/seed-demo.js';
 import { buildApp } from '../../src/interfaces/http/app.js';
 
 export const TEST_PASSWORD = 'Correct-Horse-Battery-9';
+export const TEST_CORS_ORIGINS = ['http://localhost:5173', 'http://localhost:4173'] as const;
+/** The Chromium binary used by PDF export tests. Tests always keep the Chrome sandbox on; there is no test-time opt-out. */
+export const CHROME_PATH = process.env.CHROME_PATH ?? 'chromium';
 const DOMAIN = 'flow.test';
 const MIGRATIONS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../migrations');
 
@@ -54,7 +57,7 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
     JWT_ACCESS_SECRET: 'test-secret-test-secret-test-secret-123',
     JWT_ACCESS_TTL_SECONDS: '900',
     REFRESH_TTL_DAYS: '30',
-    CORS_ORIGINS: 'http://localhost:5173',
+    CORS_ORIGINS: TEST_CORS_ORIGINS.join(','),
     LOGIN_MAX_FAILURES: '5',
     LOGIN_LOCK_MINUTES: '15',
     RATE_LIMIT_PER_MINUTE: '100000',
@@ -64,6 +67,8 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
     ATTACHMENTS_DIR: process.env.FLOW_TEST_ATTACHMENTS_DIR ?? '/tmp/flow-test-attachments',
     ATTACHMENT_MAX_BYTES: '10485760',
     CHAT_EDIT_MINUTES: '5',
+    CHROME_PATH,
+    CHROME_NO_SANDBOX: 'false',
     ...overrides,
   });
   const pool = createPool(url);
