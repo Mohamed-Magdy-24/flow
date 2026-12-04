@@ -809,6 +809,18 @@
     "atStage": "At stage {{step}}: {{role}}",
     "heldBy": "Held by {{names}}",
     "sinceFor": "For {{waited}}",
-    "nobody": "No eligible holder found"
+    "nobody": "No eligible holder found",
+    "trailTitle": "Custody trail",
+    "stepN": "Stage {{step}}",
+    "afterGap": "after {{waited}}",
+    "kind": {
+      "arrived": "Reached the stage",
+      "received": "Paper received",
+      "approved": "Approved",
+      "returned": "Returned",
+      "submit": "Submitted",
+      "relay": "Relayed",
+      "withdraw": "Withdrawn"
+    }
   }
 }

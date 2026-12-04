@@ -110,6 +110,7 @@ export function DocumentDetailPage() {
       />
       {tab === 'details' && <Details doc={doc} lang={i18n.language} />}
       {tab === 'details' && doc.where && <WhereNow where={doc.where} />}
+      {tab === 'details' && can('tracking') && <TrailCard documentId={doc.id} lang={i18n.language} />}
       {tab === 'details' && can('archive') && <ArchiveLinks documentId={doc.id} lang={i18n.language} />}
       {doc.actions.submit && (doc.minAttachments ?? 0) > 0 && <div className="field__hint" style={{ marginBlock: 'var(--space-2)' }}>{t('docadmin.attachmentsNeeded', { count: doc.minAttachments })}</div>}
       {tab === 'attachments' && <AttachmentsPanel documentId={id} lang={i18n.language} />}
@@ -230,6 +231,30 @@ function WhereNow({ where }: { where: NonNullable<DocumentDetail['where']> }) {
         <span>{where.holders.length > 0 ? t('tracking.heldBy', { names }) : t('tracking.nobody')}</span>
         <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('tracking.sinceFor', { waited: waited(where.hours) })}</span>
       </div>
+    </Card>
+  );
+}
+
+function TrailCard({ documentId, lang }: { documentId: string; lang: string }) {
+  const { t } = useTranslation();
+  const waited = useWaited();
+  const query = useQuery({ queryKey: ['tracking-trail', documentId], queryFn: () => queries.trackingTrail(documentId) });
+  const events = query.data?.events ?? [];
+  if (events.length === 0) return null;
+  const fmt = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' });
+  return (
+    <Card>
+      <h3 className="card__title">{t('tracking.trailTitle')}</h3>
+      <ol style={{ margin: 0, paddingInline: 'var(--space-4)', display: 'grid', gap: 'var(--space-2)' }}>
+        {events.map((e, i) => (
+          <li key={i}>
+            <strong>{t(`tracking.kind.${e.kind}`)}</strong>
+            {e.step !== null ? <span> · {t('tracking.stepN', { step: e.step })}</span> : null}
+            {e.actor ? <span> · {e.actor}</span> : null}
+            <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}> · <bdi>{fmt.format(new Date(e.at))}</bdi>{i > 0 && e.gapHours > 0 ? ` · ${t('tracking.afterGap', { waited: waited(e.gapHours) })}` : ''}</span>
+          </li>
+        ))}
+      </ol>
     </Card>
   );
 }
