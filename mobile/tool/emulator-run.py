@@ -172,8 +172,15 @@ def journey(tag, lang):
     time.sleep(2)
     shot(f'{tag}-1-register-department-sheet')
     # take the first department row offered in the sheet
-    rows = [n for n in nodes() if n[2] > sh * 0.86 and n[0] and n[0] not in ('Pick your department', 'اختر قسمك')]
-    adb('shell', 'input', 'tap', str(rows[0][1]), str(rows[0][2]))
+    skip = ('Pick your department', 'اختر قسمك', 'Back', 'Home', 'Overview', 'Recent apps', 'Scrim', 'رجوع')
+    for _try in range(3):
+        rows = [n for n in nodes() if n[2] > sh * 0.5 and n[0] and n[0] not in skip and 'Button' not in n[3] and 'EditText' not in n[3]]
+        print('department rows', rows)
+        pick_row = [r for r in rows if r[2] > sh * 0.8] or rows
+        adb('shell', 'input', 'tap', str(pick_row[0][1]), str(pick_row[0][2]))
+        time.sleep(1.5)
+        if not [n for n in nodes() if n[0] == pick_row[0][0] and n[2] > sh * 0.8]:
+            break
     time.sleep(1)
     fill('Accountant')
     fill(email)
