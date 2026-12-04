@@ -50,7 +50,7 @@ const _en = <String, String>{
   'trail': 'Custody trail',
   'approve': 'Approve',
   'approveTitle': 'Approve this document?',
-  'approveBody': 'It moves to the next stage. You cannot undo this.',
+  'approveBody': 'It moves to the next stage and cannot be undone by you.',
   'cancel': 'Cancel',
   'confirm': 'Confirm',
   'approved': 'Approved',

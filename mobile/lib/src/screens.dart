@@ -111,10 +111,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     const Center(child: FlowLogo(size: 56)),
                     const SizedBox(height: Tk.s3),
-                    Text(t(_register ? 'regTitle' : 'title'), textAlign: TextAlign.center, style: flowText(Tk.tXl, w: FontWeight.w600, letter: -0.48)),
-                    const SizedBox(height: Tk.s2),
+                    Text(t(_register ? 'regTitle' : 'title'), textAlign: TextAlign.center, style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.5)),
+                    const SizedBox(height: Tk.s3),
                     Text(t(_register ? 'regNote' : 'tagline'), textAlign: TextAlign.center, style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
-                    const SizedBox(height: Tk.s5),
+                    const SizedBox(height: Tk.s6),
                     if (compiledApiUrl.isEmpty) ...[
                       FlowField(label: t('server'), controller: _server, hint: t('serverHint'), keyboard: TextInputType.url),
                       const SizedBox(height: Tk.s4),
@@ -273,7 +273,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
 
   Future<void> _approve(Map<String, dynamic> doc) async {
     final t = widget.session.strings;
-    final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(title: Text(t('approveTitle')), content: Text(t('approveBody')), actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('confirm')))]));
+    final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(title: Text(t('approveTitle')), content: Text(t('approveBody')), actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('approve')))]));
     if (ok != true) return;
     try {
       await widget.session.api.post('/documents/${widget.id}/approve', {'version': doc['version']});
