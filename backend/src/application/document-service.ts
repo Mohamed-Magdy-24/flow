@@ -314,9 +314,17 @@ export class DocumentService {
     const payment = await this.docs.payment(this.pool, id);
     const docType = await this.typeById(this.pool, doc.docTypeId);
     const pendingHolders = step && doc.status === 'IN_REVIEW' ? await this.pendingHolderNames(doc, step) : [];
+    // "Where is it now": only for accounts holding the tracking capability.
+    let where: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null = null;
+    if (can(p, 'tracking.view') && step && doc.status === 'IN_REVIEW') {
+      const cur = timeline.steps.find((x) => x.step_no === step.stepNo && x.revision === doc.revision && x.decided_at === null) as { assigned_at?: Date } | undefined;
+      const since = cur?.assigned_at ?? doc.createdAt;
+      if (since) where = { step: step.stepNo, roleCode: step.roleCode, since: new Date(since).toISOString(), hours: Math.max(0, Math.floor((Date.now() - new Date(since).getTime()) / 3_600_000)), holders: pendingHolders };
+    }
     return {
       ...doc,
       pendingHolders,
+      where,
       payment,
       minAttachments: docType.minAttachments,
       onBehalfOfName,

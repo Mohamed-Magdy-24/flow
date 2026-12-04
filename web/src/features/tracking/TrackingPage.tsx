@@ -1,0 +1,59 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { Card, EmptyState, Select, SkeletonRows, Table, type Column } from '../../design-system/components';
+import { PageHeader } from '../../layout/PageHeader';
+import { queries } from '../../shared/api/queries';
+import type { StuckDocument, HolderLoad } from '../../shared/api/types';
+import { ALL_SITES, useAuth } from '../../shared/auth/AuthContext';
+
+/** Formats a waiting time as days and hours. */
+export function useWaited() {
+  const { t } = useTranslation();
+  return (hours: number) => (hours >= 24 ? t('tracking.daysHours', { days: Math.floor(hours / 24), hours: hours % 24 }) : t('tracking.hoursOnly', { hours }));
+}
+
+/** Paper tracking: documents that stopped moving, and who is holding how many. Gated by tracking.view. */
+export function TrackingPage() {
+  const { t } = useTranslation();
+  const { activeSite } = useAuth();
+  const waited = useWaited();
+  const [minHours, setMinHours] = useState(24);
+  const siteId = activeSite !== ALL_SITES ? activeSite : undefined;
+  const stuck = useQuery({ queryKey: ['tracking-stuck', minHours, siteId], queryFn: () => queries.trackingStuck(minHours, siteId) });
+  const load = useQuery({ queryKey: ['tracking-workload', siteId], queryFn: () => queries.trackingWorkload(siteId) });
+
+  const stuckCols: Column<StuckDocument>[] = [
+    { key: 'num', header: t('tracking.number'), render: (r) => <Link to={`/documents/${r.id}`}><bdi>{r.number ?? '-'}</bdi></Link> },
+    { key: 'type', header: t('common.type'), render: (r) => <bdi>{r.typeCode}</bdi> },
+    { key: 'sum', header: t('tracking.summary'), render: (r) => r.summary },
+    { key: 'site', header: t('common.factory'), render: (r) => r.siteCode },
+    { key: 'stage', header: t('tracking.stage'), render: (r) => `${r.step} · ${r.roleCode ? t(`roles.${r.roleCode}`) : ''}` },
+    { key: 'wait', header: t('tracking.waiting'), render: (r) => waited(r.hours) },
+  ];
+  const loadCols: Column<HolderLoad>[] = [
+    { key: 'name', header: t('tracking.person'), render: (r) => r.name },
+    { key: 'count', header: t('tracking.papers'), render: (r) => r.count },
+    { key: 'old', header: t('tracking.oldest'), render: (r) => <Link to={`/documents/${r.oldestDocumentId}`}><bdi>{r.oldestNumber ?? '-'}</bdi> · {waited(r.oldestHours)}</Link> },
+  ];
+
+  return (
+    <>
+      <PageHeader title={t('tracking.title')} subtitle={t('tracking.subtitle')} />
+      <h3 className="card__title" style={{ marginBlock: 'var(--space-3)' }}>{t('tracking.stuckTitle')}</h3>
+      <div style={{ maxWidth: '16rem', marginBlockEnd: 'var(--space-3)' }}>
+        <Select label={t('tracking.waitingAtLeast')} value={String(minHours)} onChange={(e) => setMinHours(Number(e.target.value))}>
+          {[4, 24, 48, 72, 168].map((h) => <option key={h} value={h}>{waited(h)}</option>)}
+        </Select>
+      </div>
+      <Card flush>
+        {stuck.isLoading ? <SkeletonRows label={t('common.loading')} /> : (stuck.data?.items.length ?? 0) === 0 ? <EmptyState title={t('tracking.noneStuck')} /> : <Table columns={stuckCols} rows={stuck.data!.items} rowKey={(r) => r.id} />}
+      </Card>
+      <h3 className="card__title" style={{ marginBlock: 'var(--space-5) var(--space-3)' }}>{t('tracking.loadTitle')}</h3>
+      <Card flush>
+        {load.isLoading ? <SkeletonRows label={t('common.loading')} /> : (load.data?.holders.length ?? 0) === 0 ? <EmptyState title={t('tracking.noneHeld')} /> : <Table columns={loadCols} rows={load.data!.holders} rowKey={(r) => r.userId} />}
+      </Card>
+    </>
+  );
+}

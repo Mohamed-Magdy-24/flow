@@ -17,6 +17,7 @@ import { archiveRoutes } from './routes/archive-routes.js';
 import { chatRoutes } from './routes/chat-routes.js';
 import { delegationRoutes } from './routes/delegation-routes.js';
 import { dmRoutes } from './routes/dm-routes.js';
+import { trackingRoutes } from './routes/tracking-routes.js';
 import { dashboardRoutes } from './routes/dashboard-routes.js';
 import { savedFilterRoutes } from './routes/saved-filter-routes.js';
 import { auditRoutes } from './routes/audit-routes.js';
@@ -55,6 +56,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       delegationRoutes(api, s);
       dmRoutes(api, s);
       dashboardRoutes(api, s);
+      trackingRoutes(api, s);
       savedFilterRoutes(api, s);
       auditRoutes(api, s);
       documentAdminRoutes(api, s);
