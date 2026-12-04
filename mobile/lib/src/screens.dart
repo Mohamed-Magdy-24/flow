@@ -193,9 +193,9 @@ class _DocumentScreenState extends State<DocumentScreen> {
             Text('${doc['summary']}'),
             const SizedBox(height: 12),
             _Row(t('status'), t(doc['status'] as String)),
-            _Row(t('amount'), '${doc['amount']} ${doc['currency']}'),
+            _Row(t('amount'), Strings.ltr('${doc['amount']} ${doc['currency']}')),
             _Row(t('creator'), Strings.iso('${doc['creatorName']}')),
-            _Row(t('stage'), '${doc['currentStep']} / ${(doc['workflowSteps'] as List?)?.length ?? ''}'),
+            _Row(t('stage'), Strings.ltr('${doc['currentStep']} / ${(doc['workflowSteps'] as List?)?.length ?? ''}')),
             if (where != null)
               _Section(t('whereNow'), [
                 Text('${t('stageN')} ${where['step']}'),
