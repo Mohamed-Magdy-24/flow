@@ -40,6 +40,8 @@ export const queries = {
   archiveByDocument: (documentId: string) => api<{ items: ArchiveLinkedItem[] }>(`/archive/by-document/${documentId}`),
   archiveCreate: (body: { siteId: string; typeCode: string; title: string; referenceNo?: string; docDate: string; notes?: string }) =>
     api<ArchiveItem>('/archive/items', { method: 'POST', body }),
+  archiveImport: (file: File, fields: { siteId: string; typeCode: string; docDate: string }) =>
+    uploadFile<{ created: number; duplicates: number; failed: number; rows: { file: string; status: string; error?: string }[] }>('/archive/import', file, fields),
   archiveUpload: (itemId: string, file: File) => uploadFile<ArchiveFile>(`/archive/items/${itemId}/files`, file),
   archiveDelete: (id: string) => api<void>(`/archive/items/${id}`, { method: 'DELETE' }),
 };

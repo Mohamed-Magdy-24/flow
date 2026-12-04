@@ -1,6 +1,8 @@
 import { can } from '../domain/capabilities.js';
 import type pg from 'pg';
-import type { Readable } from 'node:stream';
+import { createHash } from 'node:crypto';
+import { Readable } from 'node:stream';
+import { readZip, ZipError } from '../infrastructure/storage/zip-reader.js';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
@@ -9,6 +11,46 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { AttachmentStore } from '../infrastructure/storage/local-attachment-store.js';
 
 const BLOCKED_TYPES = new Set(['application/x-msdownload', 'application/x-executable', 'application/x-dosexec']);
+
+export interface ImportResult {
+  created: number;
+  duplicates: number;
+  failed: number;
+  rows: { file: string; status: 'created' | 'duplicate' | 'failed'; itemId?: string; error?: string }[];
+}
+
+const MIME_BY_EXT: Record<string, string> = {
+  pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', tif: 'image/tiff', tiff: 'image/tiff',
+  txt: 'text/plain', csv: 'text/csv', doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+};
+
+/** Parses a small CSV (quotes, commas, CRLF). Returns rows of cells. */
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]!;
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); cell = '';
+      if (row.some((x) => x.trim() !== '')) rows.push(row);
+      row = [];
+    } else cell += c;
+  }
+  row.push(cell);
+  if (row.some((x) => x.trim() !== '')) rows.push(row);
+  return rows;
+}
 
 export interface LinkedDocument {
   documentId: string;
@@ -115,6 +157,72 @@ export class ArchiveService {
       throw forbidden('No access to this archive record');
     }
     return { item, files: await this.repo.filesOfItem(this.pool, id), links: await this.linkedDocuments(p, id) };
+  }
+
+  /**
+   * Bulk import: a zip of old files becomes one archive record per file. An optional
+   * manifest.csv (columns: file,title,reference,date,type,notes) sets the details per file;
+   * without it the file name is the title and the given date and type apply. Identical
+   * content already archived is skipped as a duplicate, never imported twice.
+   */
+  async importZip(p: Principal, input: { siteId: string; typeCode: string; docDate: string; zip: Buffer }): Promise<ImportResult> {
+    if (!can(p, 'archive.upload', input.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
+    const site = await this.pool.query('SELECT id FROM sites WHERE id = $1', [input.siteId]);
+    if (!site.rows[0]) throw notFound('Factory not found');
+    let entries;
+    try {
+      entries = readZip(input.zip, { maxEntries: 500, maxEntryBytes: this.maxBytes, maxTotalBytes: 400 * 1024 * 1024 });
+    } catch (e) {
+      if (e instanceof ZipError) throw invalid(e.message);
+      throw e;
+    }
+    const base = (n: string) => n.split('/').pop() ?? n;
+    const files = entries.filter((e) => !e.name.startsWith('__MACOSX/') && !base(e.name).startsWith('.') && base(e.name).toLowerCase() !== 'manifest.csv');
+    const manifestEntry = entries.find((e) => base(e.name).toLowerCase() === 'manifest.csv');
+    const manifest = new Map<string, Record<string, string>>();
+    if (manifestEntry) {
+      const rows = parseCsv(manifestEntry.data.toString('utf8').replace(/^\uFEFF/, ''));
+      const head = (rows[0] ?? []).map((h) => h.trim().toLowerCase());
+      for (const r of rows.slice(1)) {
+        const rec: Record<string, string> = {};
+        head.forEach((h, i) => { rec[h] = (r[i] ?? '').trim(); });
+        if (rec.file) manifest.set(rec.file.toLowerCase(), rec);
+      }
+    }
+    const result: ImportResult = { created: 0, duplicates: 0, failed: 0, rows: [] };
+    for (const e of files) {
+      const name = base(e.name);
+      const meta = manifest.get(e.name.toLowerCase()) ?? manifest.get(name.toLowerCase()) ?? {};
+      try {
+        const ext = name.includes('.') ? name.split('.').pop()!.toLowerCase() : '';
+        const mime = MIME_BY_EXT[ext] ?? 'application/octet-stream';
+        if (BLOCKED_TYPES.has(mime) || ['exe', 'dll', 'bat', 'sh', 'js'].includes(ext)) throw invalid('This file type is not allowed');
+        const sha = createHash('sha256').update(e.data).digest('hex');
+        if (await this.repo.findBySha(this.pool, sha)) {
+          result.duplicates += 1;
+          result.rows.push({ file: e.name, status: 'duplicate' });
+          continue;
+        }
+        const date = meta.date || input.docDate;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw invalid(`Bad date "${date}", use YYYY-MM-DD`);
+        const title = (meta.title || name.replace(/\.[^.]+$/, '')).slice(0, 200);
+        const item = await this.createItem(p, {
+          siteId: input.siteId,
+          typeCode: (meta.type || input.typeCode).slice(0, 40),
+          title,
+          referenceNo: meta.reference ? meta.reference.slice(0, 80) : null,
+          docDate: date,
+          notes: meta.notes ? meta.notes.slice(0, 2000) : null,
+        });
+        await this.addFile(p, item.id, { fileName: name.slice(0, 200), mimeType: mime, data: Readable.from(e.data) });
+        result.created += 1;
+        result.rows.push({ file: e.name, status: 'created', itemId: item.id });
+      } catch (err) {
+        result.failed += 1;
+        result.rows.push({ file: e.name, status: 'failed', error: err instanceof Error ? err.message : 'Failed' });
+      }
+    }
+    return result;
   }
 
   /** Live documents linked to a record, limited to the factories the account can see. */
