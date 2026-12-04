@@ -103,7 +103,8 @@ class ApiClient {
     if (token == null) return false;
     final res = await _http.post(_uri('/auth/refresh'), headers: {_csrfHeader: _csrfValue, 'cookie': '$_refreshCookie=$token'});
     if (res.statusCode != 200) {
-      await _storage.delete(_refreshCookie);
+      // Only a refusal ends the session. A rate limit or server error keeps the saved token for the next try.
+      if (res.statusCode == 401 || res.statusCode == 403) await _storage.delete(_refreshCookie);
       return false;
     }
     await _takeSession(res);

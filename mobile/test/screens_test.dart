@@ -114,6 +114,29 @@ void main() {
     expect(store.m['flow_rt'], 'def');
   });
 
+  test('a rate-limited refresh keeps the saved session; only a refusal ends it', () async {
+    final store = MemoryStore()..m['flow_rt'] = 'abc';
+    var limited = true;
+    final mock = MockClient((req) async {
+      if (limited) return http.Response(jsonEncode({'error': {'code': 'rate_limited'}}), 429);
+      return http.Response(jsonEncode({'accessToken': 't2'}), 200, headers: {'set-cookie': 'flow_rt=def; Path=/'});
+    });
+    final a = ApiClient(client: mock, storage: store)..baseUrl = 'https://flow.test';
+    expect(await a.restore(), isFalse);
+    expect(store.m['flow_rt'], 'abc', reason: 'a 429 must not log the user out');
+    limited = false;
+    expect(await a.restore(), isTrue);
+    expect(store.m['flow_rt'], 'def');
+  });
+
+  test('a refused refresh (401) ends the saved session', () async {
+    final store = MemoryStore()..m['flow_rt'] = 'abc';
+    final mock = MockClient((req) async => http.Response(jsonEncode({'error': {'code': 'unauthorized'}}), 401));
+    final a = ApiClient(client: mock, storage: store)..baseUrl = 'https://flow.test';
+    expect(await a.restore(), isFalse);
+    expect(store.m.containsKey('flow_rt'), isFalse);
+  });
+
   // Layout across phone sizes: a layout overflow throws and fails the test.
   const sizes = {'small phone': Size(320, 568), 'regular phone': Size(390, 844), 'large phone': Size(430, 932), 'foldable/tablet': Size(768, 1024)};
   for (final lang in ['en', 'ar']) {
