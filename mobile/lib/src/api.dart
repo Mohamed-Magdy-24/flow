@@ -15,20 +15,38 @@ const String _csrfHeader = 'x-requested-with';
 const String _csrfValue = 'flow';
 const String _refreshCookie = 'flow_rt';
 
+/// Where the server address and refresh token are kept. Production uses the platform keystore.
+abstract class TokenStore {
+  Future<String?> read(String key);
+  Future<void> write(String key, String value);
+  Future<void> delete(String key);
+}
+
+class SecureTokenStore implements TokenStore {
+  const SecureTokenStore();
+  static const _s = FlutterSecureStorage();
+  @override
+  Future<String?> read(String key) => _s.read(key: key);
+  @override
+  Future<void> write(String key, String value) => _s.write(key: key, value: value);
+  @override
+  Future<void> delete(String key) => _s.delete(key: key);
+}
+
 class ApiClient {
-  ApiClient({http.Client? client, FlutterSecureStorage? storage})
+  ApiClient({http.Client? client, TokenStore? storage})
       : _http = client ?? http.Client(),
-        _storage = storage ?? const FlutterSecureStorage();
+        _storage = storage ?? const SecureTokenStore();
 
   final http.Client _http;
-  final FlutterSecureStorage _storage;
+  final TokenStore _storage;
   String? _access;
   String baseUrl = compiledApiUrl;
 
   Uri _uri(String path) => Uri.parse('${baseUrl.replaceAll(RegExp(r'/+$'), '')}/api/v1$path');
 
   Future<void> loadServer() async {
-    if (baseUrl.isEmpty) baseUrl = await _storage.read(key: 'server') ?? '';
+    if (baseUrl.isEmpty) baseUrl = await _storage.read('server') ?? '';
   }
 
   Future<bool> restore() async {
@@ -39,20 +57,20 @@ class ApiClient {
   Future<void> login(String server, String email, String password) async {
     if (compiledApiUrl.isEmpty) {
       baseUrl = server.trim();
-      await _storage.write(key: 'server', value: baseUrl);
+      await _storage.write('server', baseUrl);
     }
     final res = await _http.post(_uri('/auth/login'), headers: {'content-type': 'application/json'}, body: jsonEncode({'email': email, 'password': password}));
     await _takeSession(res);
   }
 
   Future<void> logout() async {
-    final token = await _storage.read(key: _refreshCookie);
+    final token = await _storage.read(_refreshCookie);
     if (token != null && baseUrl.isNotEmpty) {
       try {
         await _http.post(_uri('/auth/logout'), headers: {_csrfHeader: _csrfValue, 'cookie': '$_refreshCookie=$token'});
       } catch (_) {/* signing out locally is enough */}
     }
-    await _storage.delete(key: _refreshCookie);
+    await _storage.delete(_refreshCookie);
     _access = null;
   }
 
@@ -60,15 +78,15 @@ class ApiClient {
     if (res.statusCode != 200) throw ApiException(res.statusCode, _decode(res));
     _access = (jsonDecode(res.body) as Map<String, dynamic>)['accessToken'] as String;
     final cookie = RegExp('$_refreshCookie=([^;]+)').firstMatch(res.headers['set-cookie'] ?? '');
-    if (cookie != null) await _storage.write(key: _refreshCookie, value: cookie.group(1));
+    if (cookie != null) await _storage.write(_refreshCookie, cookie.group(1)!);
   }
 
   Future<bool> _refresh() async {
-    final token = await _storage.read(key: _refreshCookie);
+    final token = await _storage.read(_refreshCookie);
     if (token == null) return false;
     final res = await _http.post(_uri('/auth/refresh'), headers: {_csrfHeader: _csrfValue, 'cookie': '$_refreshCookie=$token'});
     if (res.statusCode != 200) {
-      await _storage.delete(key: _refreshCookie);
+      await _storage.delete(_refreshCookie);
       return false;
     }
     await _takeSession(res);

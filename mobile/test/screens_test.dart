@@ -1,0 +1,124 @@
+import 'dart:convert';
+
+import 'package:flow_mobile/src/api.dart';
+import 'package:flow_mobile/src/screens.dart';
+import 'package:flow_mobile/src/strings.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+
+class MemoryStore implements TokenStore {
+  final Map<String, String> m = {};
+  @override
+  Future<String?> read(String key) async => m[key];
+  @override
+  Future<void> write(String key, String value) async => m[key] = value;
+  @override
+  Future<void> delete(String key) async => m.remove(key);
+}
+
+Map<String, dynamic> _doc({required bool privileged}) => {
+      'id': 'd1', 'number': 'CDV-F1-2026-00002', 'summary': 'Workshop materials', 'amount': '12500.00', 'currency': 'EGP', 'status': 'IN_REVIEW',
+      'currentStep': 3, 'version': 4, 'creatorName': 'Hana Employee', 'workflowSteps': [1, 2, 3],
+      'where': privileged ? {'step': 3, 'holders': [{'name': 'Adel Accounts Admin'}]} : null,
+      'actions': {'approve': privileged},
+    };
+
+/// Fake server. [privileged] mimics an account with tracking.view and an approvable document.
+Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
+  final calls = <String>[];
+  final mock = MockClient((req) async {
+    calls.add('${req.method} ${req.url.path}');
+    final p = req.url.path.replaceFirst('/api/v1', '');
+    Map<String, dynamic>? body;
+    if (p == '/auth/login') return http.Response(jsonEncode({'accessToken': 't', 'expiresIn': 900}), 200, headers: {'set-cookie': 'flow_rt=r1; Path=/'});
+    if (p == '/documents') body = {'items': [_doc(privileged: privileged)]};
+    if (p == '/documents/d1') body = _doc(privileged: privileged);
+    if (p == '/me') body = {'effective': {'tracking': privileged}};
+    if (p == '/tracking/documents/d1/paper') return privileged ? http.Response(jsonEncode({'holder': 'Accounts manager', 'location': 'Cabinet 2'}), 200) : http.Response('{}', 403);
+    if (p == '/tracking/documents/d1/trail') return privileged ? http.Response(jsonEncode({'events': [{'kind': 'arrived', 'step': 3}]}), 200) : http.Response('{}', 403);
+    return body == null ? http.Response('{}', 404) : http.Response(jsonEncode(body), 200);
+  });
+  final api = ApiClient(client: mock, storage: MemoryStore());
+  api.baseUrl = 'https://flow.test';
+  await api.login('', 'a@b.c', 'x');
+  return (api, calls);
+}
+
+Widget _app(Widget child, Strings s) => MaterialApp(builder: (c, w) => Directionality(textDirection: s.isAr ? TextDirection.rtl : TextDirection.ltr, child: w!), home: child);
+
+void main() {
+  for (final lang in ['en', 'ar']) {
+    testWidgets('$lang: account without tracking sees no custody cards and no approve button', (tester) async {
+      final (api, calls) = await _client(privileged: false);
+      final s = Strings(lang);
+      await tester.pumpWidget(_app(DocumentScreen(session: Session(api, s, () {}, () {}), id: 'd1'), s));
+      await tester.pumpAndSettle();
+      expect(find.text('CDV-F1-2026-00002'), findsOneWidget);
+      expect(find.text(s('whereNow')), findsNothing);
+      expect(find.text(s('paperTitle')), findsNothing);
+      expect(find.text(s('trail')), findsNothing);
+      expect(find.text(s('approve')), findsNothing);
+      expect(calls.any((c) => c.contains('/tracking/')), isFalse, reason: 'never even asks for tracking data');
+    });
+
+    testWidgets('$lang: account with tracking and approve sees every card and the approve button', (tester) async {
+      final (api, _) = await _client(privileged: true);
+      final s = Strings(lang);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 2400);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(DocumentScreen(session: Session(api, s, () {}, () {}), id: 'd1'), s));
+      await tester.pumpAndSettle();
+      expect(find.text(s('whereNow')), findsOneWidget);
+      expect(find.text(s('paperTitle')), findsOneWidget);
+      expect(find.text(s('trail')), findsOneWidget);
+      expect(find.text(s('approve')), findsOneWidget);
+    });
+  }
+
+  testWidgets('documents list shows the document and its status label', (tester) async {
+    final (api, _) = await _client(privileged: true);
+    const s = Strings('ar');
+    await tester.pumpWidget(_app(DocumentsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpAndSettle();
+    expect(find.text('CDV-F1-2026-00002'), findsOneWidget);
+    expect(find.text(s('IN_REVIEW')), findsOneWidget);
+  });
+
+  test('refresh token is stored after login and survives a restart', () async {
+    final store = MemoryStore();
+    final mock = MockClient((req) async => req.url.path.endsWith('/auth/login')
+        ? http.Response(jsonEncode({'accessToken': 't'}), 200, headers: {'set-cookie': 'flow_rt=abc; Path=/; HttpOnly'})
+        : http.Response(jsonEncode({'accessToken': 't2'}), req.headers['cookie'] == 'flow_rt=abc' && req.headers['x-requested-with'] == 'flow' ? 200 : 401, headers: {'set-cookie': 'flow_rt=def; Path=/'}));
+    final a = ApiClient(client: mock, storage: store)..baseUrl = 'https://flow.test';
+    await a.login('', 'a@b.c', 'x');
+    expect(store.m['flow_rt'], 'abc');
+    final b = ApiClient(client: mock, storage: store)..baseUrl = 'https://flow.test';
+    expect(await b.restore(), isTrue);
+    expect(store.m['flow_rt'], 'def');
+  });
+
+  // Layout across phone sizes: a layout overflow throws and fails the test.
+  const sizes = {'small phone': Size(320, 568), 'regular phone': Size(390, 844), 'large phone': Size(430, 932), 'foldable/tablet': Size(768, 1024)};
+  for (final lang in ['en', 'ar']) {
+    for (final e in sizes.entries) {
+      testWidgets('$lang: login, list and detail lay out on a ${e.key} (${e.value.width.toInt()}x${e.value.height.toInt()})', (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = e.value;
+        addTearDown(tester.view.reset);
+        final (api, _) = await _client(privileged: true);
+        final s = Strings(lang);
+        final session = Session(api, s, () {}, () {});
+        await tester.pumpWidget(_app(LoginScreen(api: api, strings: s, onLanguage: () {}, onSignedIn: () {}), s));
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(_app(DocumentsScreen(session: session), s));
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(_app(DocumentScreen(session: session, id: 'd1'), s));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+}
