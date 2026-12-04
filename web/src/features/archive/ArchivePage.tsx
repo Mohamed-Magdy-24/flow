@@ -118,6 +118,9 @@ export function ArchivePage() {
   );
 }
 
+type ImportReport = { created: number; duplicates: number; failed: number; rows: { file: string; status: string; error?: string }[] };
+class ImportNothing extends Error {}
+
 function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const { t } = useTranslation();
   const { profile, activeSite } = useAuth();
@@ -133,10 +136,17 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => voi
   const [notes, setNotes] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [bulk, setBulk] = useState(false);
+  const [report, setReport] = useState<ImportReport | null>(null);
+  const isZip = files.length === 1 && /\.zip$/i.test(files[0]!.name);
 
   const save = useMutation({
     mutationFn: async () => {
-      if (bulk) {
+      if (isZip) {
+        const r = await queries.archiveImport(files[0]!, { siteId, typeCode: typeCode.trim(), docDate });
+        setReport(r);
+        if (r.created === 0) throw new ImportNothing();
+        return r;
+      } else if (bulk) {
         for (const f of files) {
           const item = await queries.archiveCreate({ siteId, typeCode: typeCode.trim(), title: f.name, referenceNo: referenceNo.trim() || undefined, docDate, notes: notes.trim() || undefined });
           await queries.archiveUpload(item.id, f);
@@ -146,11 +156,14 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => voi
         for (const f of files) await queries.archiveUpload(item.id, f);
       }
     },
-    onSuccess: () => { toast('success', t('archive.created')); onDone(); },
-    onError: (e) => toast('error', apiError(e)),
+    onSuccess: (r) => {
+      if (r) { toast('success', t('archive.importDone', { count: r.created })); return; }
+      toast('success', t('archive.created')); onDone();
+    },
+    onError: (e) => { if (!(e instanceof ImportNothing)) toast('error', apiError(e)); },
   });
 
-  const ready = !!siteId && !!typeCode.trim() && !!docDate && (bulk ? files.length > 0 : !!title.trim());
+  const ready = !!siteId && !!typeCode.trim() && !!docDate && (isZip ? files.length === 1 : bulk ? files.length > 0 : !!title.trim());
 
   return (
     <Dialog
@@ -169,7 +182,7 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => voi
         ))}
       </Select>
       <Input label={t('common.type')} value={typeCode} onChange={(e) => setTypeCode(e.target.value)} placeholder={t('archive.typePlaceholder')} maxLength={40} />
-      {!bulk && <Input label={t('archive.fieldTitle')} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />}
+      {!bulk && !isZip && <Input label={t('archive.fieldTitle')} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />}
       <Input label={t('archive.reference')} value={referenceNo} onChange={(e) => setReferenceNo(e.target.value)} maxLength={80} />
       <Input label={t('archive.docDate')} type="date" value={docDate} onChange={(e) => setDocDate(e.target.value)} />
       <Textarea label={t('archive.notes')} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} rows={2} />
@@ -190,6 +203,18 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => voi
           </ul>
         )}
       </div>
+      {isZip && <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t('archive.zipHint')}</p>}
+      {report && (
+        <div role="status" style={{ fontSize: 'var(--text-sm)' }}>
+          <strong>{t('archive.importSummary', { created: report.created, duplicates: report.duplicates, failed: report.failed })}</strong>
+          <ul style={{ margin: 'var(--space-1) 0 0', padding: 0, listStyle: 'none', color: 'var(--color-text-muted)' }}>
+            {report.rows.filter((r) => r.status !== 'created').map((r) => (
+              <li key={r.file}><bdi>{r.file}</bdi> · {r.status === 'duplicate' ? t('archive.importDuplicate') : r.error}</li>
+            ))}
+          </ul>
+          {report.created > 0 && <Button variant="secondary" size="sm" onClick={onDone}>{t('common.close')}</Button>}
+        </div>
+      )}
       <label style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', fontSize: 'var(--text-sm)' }}>
         <input type="checkbox" checked={bulk} onChange={(e) => setBulk(e.target.checked)} />
         {t('archive.bulk')}

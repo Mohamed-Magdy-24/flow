@@ -779,6 +779,10 @@
     "linked": "Document linked",
     "linkNotFound": "No document with that number, or you cannot see it.",
     "linkExists": "Already linked.",
-    "relatedRecords": "Related archive records"
+    "relatedRecords": "Related archive records",
+    "zipHint": "A zip file is imported as one record per file. Add a manifest.csv (file, title, reference, date, notes) to set details per file; otherwise the file name is the title and the date above applies.",
+    "importDone": "{{count}} records imported",
+    "importSummary": "Imported {{created}}, duplicates skipped {{duplicates}}, failed {{failed}}",
+    "importDuplicate": "Already archived"
   }
 }
