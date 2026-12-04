@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SignJWT } from 'jose';
-import { startHarness, TEST_PASSWORD, type Harness } from './harness.js';
+import { startHarness, TEST_CORS_ORIGINS, TEST_PASSWORD, type Harness } from './harness.js';
 
 // Attack-style checks: forged or malformed credentials, cookie and CSRF abuse, enumeration,
 // mass assignment, injection-shaped input, path tricks, oversized bodies and error leakage.
@@ -111,11 +111,32 @@ describe('cookie and CSRF abuse on the refresh and logout endpoints', () => {
     expect((await h.call('POST', '/auth/logout', { headers: { ...CSRF, cookie: s.cookie } })).status).toBe(204);
     expect((await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie: s.cookie } })).status).toBe(401);
   });
+});
 
-  it('does not reflect a foreign Origin in CORS headers', async () => {
-    const res = await h.app.inject({ method: 'OPTIONS', url: '/api/v1/auth/login', headers: { origin: 'https://evil.example', 'access-control-request-method': 'POST' } });
-    expect(res.headers['access-control-allow-origin']).not.toBe('https://evil.example');
-    expect(res.headers['access-control-allow-credentials'] === 'true' && res.headers['access-control-allow-origin'] === '*').toBe(false);
+describe('CORS allow-list', () => {
+  const preflight = (origin: string) => h.app.inject({ method: 'OPTIONS', url: '/api/v1/auth/login', headers: { origin, 'access-control-request-method': 'POST' } });
+  const plain = (origin: string) => h.app.inject({ method: 'GET', url: '/api/v1/health', headers: { origin } });
+
+  it('the loaded allow-list is exactly the configured origins, in order', () => {
+    expect(h.services.config.corsOrigins).toEqual([...TEST_CORS_ORIGINS]);
+  });
+
+  it('echoes each allowed origin exactly, on preflight and on a normal request', async () => {
+    for (const origin of TEST_CORS_ORIGINS) {
+      const pre = await preflight(origin);
+      expect(pre.headers['access-control-allow-origin'], origin).toBe(origin);
+      expect(pre.headers['access-control-allow-credentials'], origin).toBe('true');
+      const get = await plain(origin);
+      expect(get.headers['access-control-allow-origin'], origin).toBe(origin);
+    }
+  });
+
+  it('gives no allow-origin header to a foreign origin or a near-miss of an allowed one', async () => {
+    const refused = ['https://evil.example', 'http://localhost:5173.evil.example', 'http://localhost:51730', 'https://localhost:5173', 'http://localhost:5173/', 'null'];
+    for (const origin of refused) {
+      expect((await preflight(origin)).headers['access-control-allow-origin'], origin).toBeUndefined();
+      expect((await plain(origin)).headers['access-control-allow-origin'], origin).toBeUndefined();
+    }
   });
 });
 
