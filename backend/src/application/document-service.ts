@@ -313,8 +313,10 @@ export class DocumentService {
     const timeline = await this.docs.timeline(this.pool, id);
     const payment = await this.docs.payment(this.pool, id);
     const docType = await this.typeById(this.pool, doc.docTypeId);
+    const pendingHolders = step && doc.status === 'IN_REVIEW' ? await this.pendingHolderNames(doc, step) : [];
     return {
       ...doc,
+      pendingHolders,
       payment,
       minAttachments: docType.minAttachments,
       onBehalfOfName,
@@ -408,6 +410,22 @@ export class DocumentService {
 
   private async requireStepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep): Promise<void> {
     await this.stepAuthority(tx, p, doc, step);
+  }
+
+  /** Names of the people who can act on the current step now (same rules as canActOnStep). */
+  private async pendingHolderNames(doc: DocumentRow, step: { roleCode: string; resolver: string }): Promise<{ id: string; name: string }[]> {
+    const ctx = await this.stepContext(this.pool, doc);
+    const holders =
+      step.resolver === 'creator_department_manager'
+        ? ctx.departmentManagerId ? [ctx.departmentManagerId] : []
+        : await this.users.listByRoleAtSite(this.pool, step.roleCode, doc.siteId);
+    const out: { id: string; name: string }[] = [];
+    for (const id of holders) {
+      if (id === doc.creatorId || ctx.priorApproverIds.includes(id)) continue;
+      const name = await this.users.fullName(this.pool, id);
+      if (name) out.push({ id, name });
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name));
   }
 
   private async notifyStepHolders(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string): Promise<void> {

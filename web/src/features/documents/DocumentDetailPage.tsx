@@ -82,6 +82,9 @@ export function DocumentDetailPage() {
       <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap' }}>
         <StatusBadge status={doc.status} />
         {doc.stepRole && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.inStage', { step: doc.currentStep, role: t(`roles.${doc.stepRole}`) })}</span>}
+        {doc.stepRole && doc.pendingHolders.length > 0 && (
+          <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.withPeople', { names: doc.pendingHolders.map((h) => h.name).join(t('detail.nameSep')) })}</span>
+        )}
         {doc.status === 'RETURNED_TO_ADMIN' && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.waitingRelay')}</span>}
         {doc.onBehalfOfName && <Badge tone="warning">{t('detail.actingOnBehalf', { name: doc.onBehalfOfName })}</Badge>}
       </div>
@@ -213,15 +216,20 @@ function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
 function Timeline({ doc, lang }: { doc: DocumentDetail; lang: string }) {
   const { t } = useTranslation();
   const roleOf = (stepNo: number) => doc.workflowSteps.find((s) => s.stepNo === stepNo)?.roleCode;
-  const rows = doc.steps.filter((s) => s.decision);
+  const decided = doc.steps.filter((s) => s.decision);
+  const pending =
+    doc.status === 'IN_REVIEW' && doc.currentStep !== null
+      ? [{ step_no: doc.currentStep, revision: doc.revision, decision: null, comment: null, decided_at: null, assignee_name: doc.pendingHolders.map((h) => h.name).join(t('detail.nameSep')), on_behalf_name: null }]
+      : [];
+  const rows: DocumentDetail['steps'] = [...decided, ...pending];
   const columns: Column<(typeof rows)[number]>[] = [
     { key: 'stage', header: t('detail.columns.stage'), render: (r) => `${r.step_no} · ${t(`roles.${roleOf(r.step_no) ?? 'standard_user'}`)}` },
-    { key: 'decision', header: t('detail.columns.decision'), render: (r) => t(`detail.decision.${r.decision}`) },
-    { key: 'by', header: t('detail.columns.by'), render: (r) => (r.on_behalf_name ? `${r.assignee_name ?? ''} (${t('detail.onBehalfOf', { name: r.on_behalf_name })})` : r.assignee_name ?? '') },
+    { key: 'decision', header: t('detail.columns.decision'), render: (r) => (r.decision ? t(`detail.decision.${r.decision}`) : t('detail.pendingDecision')) },
+    { key: 'by', header: t('detail.columns.by'), render: (r) => (!r.decision ? (r.assignee_name ? t('detail.waitingFor', { names: r.assignee_name }) : t('detail.noHolder')) : r.on_behalf_name ? `${r.assignee_name ?? ''} (${t('detail.onBehalfOf', { name: r.on_behalf_name })})` : r.assignee_name ?? '') },
     { key: 'when', header: t('detail.columns.when'), render: (r) => (r.decided_at ? formatDateTime(r.decided_at, lang) : '') },
     { key: 'comment', header: t('detail.columns.comment'), render: (r) => r.comment ?? '' },
   ];
-  return <Card flush>{rows.length ? <Table columns={columns} rows={rows} rowKey={(r) => `${r.revision}-${r.step_no}`} /> : <EmptyState title={t('detail.timelineEmpty')} />}</Card>;
+  return <Card flush>{rows.length ? <Table columns={columns} rows={rows} rowKey={(r) => `${r.revision}-${r.step_no}-${r.decision ?? 'pending'}`} /> : <EmptyState title={t('detail.timelineEmpty')} />}</Card>;
 }
 
 function Handover({ doc, lang }: { doc: DocumentDetail; lang: string }) {
