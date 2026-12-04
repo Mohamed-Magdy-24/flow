@@ -73,3 +73,19 @@ describe('mark as received only on receive-and-approve steps', () => {
     expect(again.status).toBe(409);
   });
 });
+
+describe('pending step shows who holds the role', () => {
+  it('lists current holders, excludes the creator, and moves on after approval', async () => {
+    const id = await submittedCdv();
+    const s1 = await current(id, 'deptmanager');
+    expect(s1.body.pendingHolders.length).toBe(1);
+    expect(s1.body.pendingHolders[0].name).toBeTruthy();
+    expect((await approve(id, 'deptmanager')).status).toBe(204);
+    const s2 = await current(id, 'employee');
+    expect(s2.body.currentStep).toBe(2);
+    expect(s2.body.pendingHolders.length).toBeGreaterThan(0);
+    expect(s2.body.pendingHolders.some((x: { name: string }) => x.name === s1.body.pendingHolders[0].name)).toBe(false);
+    const ids = s2.body.pendingHolders.map((x: { id: string }) => x.id);
+    expect(ids).not.toContain(s2.body.creatorId);
+  });
+});
