@@ -1,9 +1,8 @@
 import { execFile } from 'node:child_process';
 
-export interface Extracted {
-  text: string;
-  source: 'text' | 'pdf' | 'ocr';
-}
+import type { Extracted, TextExtractor } from '../../application/ports.js';
+
+export type { Extracted };
 
 const MAX_CHARS = 200_000;
 
@@ -42,3 +41,5 @@ export async function extractText(mimeType: string, fileName: string, data: Buff
   const text = out.text.replace(/\u0000/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX_CHARS);
   return text ? { text, source: out.source } : null;
 }
+
+export const textExtractor: TextExtractor = { extract: extractText };

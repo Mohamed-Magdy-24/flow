@@ -8,13 +8,14 @@ import type { SiteRepository, SiteRow } from '../infrastructure/repositories/sit
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import { ALL_ROLES } from '../domain/roles.js';
 import { conflict } from '../shared/errors.js';
-import { hashPassword } from '../infrastructure/security/password.js';
+import type { PasswordHasher } from './ports.js';
 
 export class SiteService {
   constructor(
     private readonly pool: pg.Pool,
     private readonly sites: SiteRepository,
     private readonly audit: AuditRepository,
+    private readonly hasher: PasswordHasher,
   ) {}
 
   async list(p: Principal): Promise<SiteRow[]> {
@@ -80,7 +81,7 @@ export class SiteService {
       }
       const siteIds = [...new Set(input.siteIds ?? [])];
       if (siteIds.length > 0 && (await this.sites.countExisting(tx, siteIds)) !== siteIds.length) throw invalid('Unknown or inactive site', { siteIds: 'unknown' });
-      const user = await this.sites.createUser(tx, { email, fullName: input.fullName.trim(), passwordHash: await hashPassword(input.password), departmentId });
+      const user = await this.sites.createUser(tx, { email, fullName: input.fullName.trim(), passwordHash: await this.hasher.hash(input.password), departmentId });
       await this.sites.replaceUserRoles(tx, user.id, roles.length > 0 ? roles : ['standard_user']);
       if (siteIds.length > 0) await this.sites.replaceUserSites(tx, user.id, siteIds, p.id);
       await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: user.id, action: 'create', before: null, after: { email, roleCodes: roles } });

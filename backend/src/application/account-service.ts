@@ -3,7 +3,7 @@ import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { type Principal } from '../domain/authorization.js';
 import { can, CAPABILITIES } from '../domain/capabilities.js';
 import { ALL_ROLES, ROLE } from '../domain/roles.js';
-import { hashPassword } from '../infrastructure/security/password.js';
+import type { PasswordHasher } from './ports.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import { GLOBAL_SITE } from '../infrastructure/repositories/user-repository.js';
@@ -37,13 +37,14 @@ export class AccountService {
     private readonly pool: pg.Pool,
     private readonly audit: AuditRepository,
     private readonly avatarMaxBytes: number,
+    private readonly hasher: PasswordHasher,
   ) {}
 
   /** A new registration has no roles, no factories and no document grants: it can sign in and edit its profile, nothing else.
       It carries the department chosen at signup, so the first approval step (the department manager) can find its documents. */
   async register(input: { fullName: string; email: string; password: string; departmentId: string }): Promise<{ id: string; publicId: string }> {
     const email = input.email.trim().toLowerCase();
-    const hash = await hashPassword(input.password);
+    const hash = await this.hasher.hash(input.password);
     return withTransaction(this.pool, async (tx) => {
       const dup = await tx.query('SELECT 1 FROM users WHERE lower(email) = $1', [email]);
       if (dup.rows.length) throw conflict('An account with this email already exists');

@@ -2,9 +2,8 @@ import type pg from 'pg';
 import type { AppConfig } from '../config/env.js';
 import { invalid, unauthorized } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { hashPassword, verifyPassword } from '../infrastructure/security/password.js';
+import type { AccessTokenSigner, PasswordHasher, RefreshTokenCodec } from './ports.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-import { TokenService, hashToken, newRefreshToken } from '../infrastructure/security/tokens.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
 import { randomUUID } from 'node:crypto';
@@ -19,19 +18,21 @@ export class AuthService {
   constructor(
     private readonly pool: pg.Pool,
     private readonly config: AppConfig,
-    private readonly tokens: TokenService,
+    private readonly tokens: AccessTokenSigner,
     private readonly users: UserRepository,
     private readonly refreshTokens: RefreshTokenRepository,
     private readonly audit: AuditRepository,
+    private readonly hasher: PasswordHasher,
+    private readonly refreshCodec: RefreshTokenCodec,
   ) {}
 
   /** Changes the password, ends every other session (including the one that was open before), and signs this device in again. */
   async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<TokenPair> {
-    const newHash = await hashPassword(newPassword);
+    const newHash = await this.hasher.hash(newPassword);
     return withTransaction(this.pool, async (tx) => {
       const current = await this.users.passwordHashFor(tx, userId);
       if (!current) throw unauthorized('Invalid credentials');
-      if (!(await verifyPassword(current, currentPassword))) throw invalid('The current password is wrong', { currentPassword: 'wrong' });
+      if (!(await this.hasher.verify(current, currentPassword))) throw invalid('The current password is wrong', { currentPassword: 'wrong' });
       await this.users.setPasswordHash(tx, userId, newHash);
       await this.refreshTokens.revokeAllForUser(tx, userId, null);
       await this.audit.append(tx, { actorId: userId, entity: 'user', entityId: userId, action: 'change_password', before: null, after: { sessionsEnded: 'all_others' } });
@@ -62,17 +63,17 @@ export class AuthService {
 
   private async familyOf(token: string | null): Promise<string | null> {
     if (!token) return null;
-    const stored = await this.refreshTokens.findForUpdate(this.pool, hashToken(token));
+    const stored = await this.refreshTokens.findForUpdate(this.pool, this.refreshCodec.digest(token));
     return stored?.familyId ?? null;
   }
 
   async login(email: string, password: string, clientAddress: string): Promise<TokenPair> {
     // Failures count per (email, address) pair, and every failure gets the same answer.
-    const attemptKey = hashToken(`${email.trim().toLowerCase()}|${clientAddress}`);
+    const attemptKey = this.refreshCodec.digest(`${email.trim().toLowerCase()}|${clientAddress}`);
     const deny = () => unauthorized('Invalid credentials');
     if (await this.users.isLocked(this.pool, attemptKey)) throw deny();
     const record = await this.users.findAuthByEmail(this.pool, email);
-    const ok = record && record.status === 'active' ? await verifyPassword(record.passwordHash, password) : false;
+    const ok = record && record.status === 'active' ? await this.hasher.verify(record.passwordHash, password) : false;
     if (!record || !ok) {
       await this.users.registerFailure(this.pool, attemptKey, this.config.loginMaxFailures, this.config.loginLockMinutes);
       throw deny();
@@ -83,7 +84,7 @@ export class AuthService {
 
   async refresh(refreshToken: string): Promise<TokenPair> {
     const outcome = await withTransaction(this.pool, async (tx): Promise<TokenPair | 'reuse' | 'invalid'> => {
-      const stored = await this.refreshTokens.findForUpdate(tx, hashToken(refreshToken));
+      const stored = await this.refreshTokens.findForUpdate(tx, this.refreshCodec.digest(refreshToken));
       if (!stored) return 'invalid';
       if (stored.revokedAt) {
         // A rotated token was presented again: treat as theft and end the whole session family.
@@ -103,17 +104,17 @@ export class AuthService {
 
   async logout(refreshToken: string): Promise<void> {
     await withTransaction(this.pool, async (tx) => {
-      const stored = await this.refreshTokens.findForUpdate(tx, hashToken(refreshToken));
+      const stored = await this.refreshTokens.findForUpdate(tx, this.refreshCodec.digest(refreshToken));
       if (stored) await this.refreshTokens.revokeFamily(tx, stored.familyId);
     });
   }
 
   private async issue(userId: string, familyId: string, db: pg.Pool | pg.PoolClient = this.pool): Promise<TokenPair> {
-    const refreshToken = newRefreshToken();
+    const refreshToken = this.refreshCodec.generate();
     await this.refreshTokens.insert(db, {
       userId,
       familyId,
-      tokenHash: hashToken(refreshToken),
+      tokenHash: this.refreshCodec.digest(refreshToken),
       ttlDays: this.config.refreshTtlDays,
     });
     return {
