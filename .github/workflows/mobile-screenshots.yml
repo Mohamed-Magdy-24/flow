@@ -30,6 +30,10 @@ jobs:
       DEMO_PASSWORD: FlowDemo!2026
       SEED_EMAIL_DOMAIN: flow.demo
     steps:
+      - name: Free disk space (the emulator needs room after the Flutter build)
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/lib/node_modules /usr/share/swift || true
+          df -h /
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
@@ -84,6 +88,8 @@ jobs:
           flutter build apk --release --target-platform android-x64
           mkdir -p ../apk && cp build/app/outputs/flutter-apk/app-release.apk ../apk/flow-emulator-x86_64.apk
           ls -la ../apk
+          rm -rf build "$HOME/.gradle/caches" "$HOME/flutter/bin/cache/artifacts/engine/ios" || true
+          df -h /
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
