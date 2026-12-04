@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
-import { authenticate } from '../auth-hooks.js';
+import { authenticate, authenticateWith } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 
 const id = z.object({ id: z.string().uuid() });
@@ -38,20 +38,20 @@ export function siteRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
 
   app.get('/sites', guard, async (req) => ({ items: await s.sites.list(requirePrincipal(req)) }));
-  app.post('/sites', guard, async (req, reply) =>
+  app.post('/sites', { preHandler: authenticateWith(s, 'admin.factories') }, async (req, reply) =>
     reply.status(201).send(await s.sites.create(requirePrincipal(req), parse(createBody, req.body))),
   );
-  app.patch('/sites/:id', guard, async (req) =>
+  app.patch('/sites/:id', { preHandler: authenticateWith(s, 'admin.factories') }, async (req) =>
     s.sites.update(requirePrincipal(req), parse(id, req.params).id, parse(updateBody, req.body)),
   );
   app.get('/users', guard, async (req) => ({ items: await s.sites.listUsers(requirePrincipal(req)) }));
-  app.post('/users', guard, async (req, reply) => reply.status(201).send(await s.sites.createUser(requirePrincipal(req), parse(createUserBody, req.body))));
-  app.put('/users/:id/roles', guard, async (req, reply) => {
+  app.post('/users', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => reply.status(201).send(await s.sites.createUser(requirePrincipal(req), parse(createUserBody, req.body))));
+  app.put('/users/:id/roles', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => {
     await s.sites.assignUserRoles(requirePrincipal(req), parse(id, req.params).id, parse(rolesBody, req.body).roleCodes);
     return reply.status(204).send();
   });
   app.get('/departments', guard, async (req) => ({ items: await s.sites.listDepartments(requirePrincipal(req)) }));
-  app.put('/users/:id/sites', guard, async (req, reply) => {
+  app.put('/users/:id/sites', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => {
     await s.sites.assignUserSites(requirePrincipal(req), parse(id, req.params).id, parse(assignBody, req.body).siteIds);
     return reply.status(204).send();
   });

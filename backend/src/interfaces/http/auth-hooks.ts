@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { forbidden, unauthorized } from '../../shared/errors.js';
 import { hasSiteAccess } from '../../domain/authorization.js';
+import { can, type CapabilityKey } from '../../domain/capabilities.js';
 import type { Services } from './context.js';
 
 export function authenticate(services: Services) {
@@ -29,4 +30,16 @@ export function activeSite(req: FastifyRequest): string | undefined {
   if (!UUID.test(value)) throw forbidden('Invalid active factory');
   if (!req.principal || !hasSiteAccess(req.principal, value)) throw forbidden('No access to this factory');
   return value;
+}
+
+/**
+ * Authenticate, then require a capability before the route parses its body, so a caller without
+ * the right gets 403 (never a 422 that leaks the body shape). The service still enforces it too.
+ */
+export function authenticateWith(services: Services, key: CapabilityKey) {
+  const auth = authenticate(services);
+  return async (req: FastifyRequest, reply: FastifyReply): Promise<void> => {
+    await auth(req, reply);
+    if (!can(req.principal!, key)) throw forbidden('You do not have permission for this action');
+  };
 }
