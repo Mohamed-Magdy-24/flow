@@ -63,6 +63,7 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'archive.upload', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Upload legacy files into the archive, per factory.', enforced: true },
   { key: 'archive.crossSearch', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Find archive records by the number, supplier or summary of the live documents linked to them (only documents in factories you can see).', enforced: true },
   { key: 'archive.delete', area: 'archive', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Remove an archive record (soft delete).', enforced: true },
+  { key: 'archive.manage', area: 'archive', roles: [ROLE.CFO, ROLE.GM], description: 'Set after how many days approved documents are archived, and archive a document now.', enforced: true },
 ] as const;
 
 export type CapabilityKey = (typeof CAPABILITIES)[number]['key'];
@@ -102,5 +103,5 @@ export const ACTION_CAPABILITY: Readonly<Record<string, CapabilityKey>> = {
   pay: 'documents.pay', purchase: 'documents.purchase', cancel: 'documents.cancel', viewAudit: 'admin.audit',
   dashboards: 'reports.dashboards', manageSites: 'admin.factories', manageUserRoles: 'admin.userRoles',
   manageDocuments: 'admin.documentTypes', manageAccess: 'admin.access', manageDelegations: 'admin.delegations',
-  tracking: 'tracking.view', trackingPaper: 'tracking.paper', archive: 'archive.view', archiveUpload: 'archive.upload', archiveDelete: 'archive.delete', archiveCrossSearch: 'archive.crossSearch',
+  tracking: 'tracking.view', trackingPaper: 'tracking.paper', archive: 'archive.view', archiveUpload: 'archive.upload', archiveDelete: 'archive.delete', archiveCrossSearch: 'archive.crossSearch', archiveManage: 'archive.manage',
 };
