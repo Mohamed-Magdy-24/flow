@@ -104,15 +104,6 @@ jobs:
           script: |
             adb install -r apk/*.apk
             python3 mobile/tool/emulator-run.py shots
-      - name: Small phone (720x1280)
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          script: |
-            adb install -r apk/*.apk
             python3 mobile/tool/emulator-run.py shots 720x1280x320
       - name: Attach screenshots to a prerelease
         if: always()
