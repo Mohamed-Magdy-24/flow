@@ -187,6 +187,8 @@ def journey(tag, lang):
         time.sleep(1.5)
         if len([n for n in nodes() if 'EditText' in n[3]]) >= 3:
             break
+    # closing the sheet gives focus back to the name field and reopens the keyboard: close it again
+    hide_keyboard()
     shot(f'{tag}-1b-register-after-department')
     time.sleep(1)
     fill('Accountant')
@@ -276,6 +278,7 @@ def fill(text):
             TYPED.append(text)
             return
         sw, sh = screen()
+        hide_keyboard()
         if attempt % 2 == 0:
             adb('shell', 'input', 'swipe', str(sw // 2), str(int(sh * 0.7)), str(sw // 2), str(int(sh * 0.35)), '300')
         else:
