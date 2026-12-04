@@ -138,6 +138,10 @@ def rec_stop():
     time.sleep(2)
     adb('pull', f'/sdcard/{name}.mp4', os.path.join(OUT, f'{name}.mp4'), check=False)
     _rec = None
+    out = os.path.join(OUT, f'{name}.mp4')
+    if not os.path.exists(out) or os.path.getsize(out) < 20000:
+        raise SystemExit(f'CAPTURE FAILED: {name}.mp4 missing or empty')
+    print('recorded', name, os.path.getsize(out))
 
 
 def journey(tag, lang):
@@ -185,6 +189,12 @@ def journey(tag, lang):
     fill('Correct-Horse-9')
     fill('Correct-Horse-9')
     shot(f'{tag}-2-register-filled')
+    labels = [n[0] for n in nodes() if 'EditText' in n[3]]
+    print('register form fields', labels)
+    filled = [l for l in labels if l]
+    if len(labels) < 6 or len(filled) < 6:
+        raise SystemExit(f'REGISTRATION CHECK FAILED: expected 6 filled fields, got {labels}')
+    print('REGISTRATION CHECK OK')
     matches = [n for n in nodes() if n[0] in ('Create account', 'إنشاء الحساب')]
     adb('shell', 'input', 'tap', str(matches[-1][1]), str(matches[-1][2]))
     wait_for('Documents', 'المستندات')
