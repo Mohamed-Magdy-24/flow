@@ -11,7 +11,7 @@ import { ALL_SITES, useAuth } from '../../shared/auth/AuthContext';
 /** Formats a waiting time as days and hours. */
 export function useWaited() {
   const { t } = useTranslation();
-  return (hours: number) => (hours >= 24 ? t('tracking.daysHours', { days: Math.floor(hours / 24), hours: hours % 24 }) : t('tracking.hoursOnly', { hours }));
+  return (hours: number) => (hours >= 24 ? (hours % 24 === 0 ? t('tracking.daysOnly', { days: hours / 24 }) : t('tracking.daysHours', { days: Math.floor(hours / 24), hours: hours % 24 })) : t('tracking.hoursOnly', { hours }));
 }
 
 /** Paper tracking: documents that stopped moving, and who is holding how many. Gated by tracking.view. */

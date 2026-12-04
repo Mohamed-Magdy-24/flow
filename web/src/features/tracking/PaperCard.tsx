@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Dialog, Input, useToast } from '../../design-system/components';
+import { iso } from '../../shared/bidi';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
@@ -38,9 +39,9 @@ export function PaperCard({ documentId, lang }: { documentId: string; lang: stri
       </div>
       {recorded ? (
         <div style={{ display: 'grid', gap: 'var(--space-1)', marginBlockStart: 'var(--space-2)' }}>
-          {paper.holder && <span>{t('tracking.paperHolder')}: <strong>{paper.holder}</strong></span>}
-          {paper.location && <span>{t('tracking.paperLocation')}: <strong>{paper.location}</strong></span>}
-          {paper.updatedAt && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('tracking.paperUpdated', { name: paper.updatedByName ?? '', at: new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(paper.updatedAt)) })}</span>}
+          {paper.holder && <span>{t('tracking.paperHolder')}: <strong>{iso(paper.holder)}</strong></span>}
+          {paper.location && <span>{t('tracking.paperLocation')}: <strong>{iso(paper.location)}</strong></span>}
+          {paper.updatedAt && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('tracking.paperUpdated', { name: iso(paper.updatedByName ?? ''), at: new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(paper.updatedAt)) })}</span>}
         </div>
       ) : (
         <p style={{ margin: 'var(--space-2) 0 0', color: 'var(--color-text-muted)' }}>{t('tracking.paperNone')}</p>
