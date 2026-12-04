@@ -24,6 +24,7 @@ const schema = z.object({
   SLA_REMIND_HOURS: z.coerce.number().positive().default(24),
   SLA_ESCALATE_HOURS: z.coerce.number().positive().default(48),
   SLA_SWEEP_MINUTES: z.coerce.number().positive().default(15),
+  AUTO_ARCHIVE_COMPLETED: z.enum(['true', 'false']).default('true'),
   WEB_URL: z.string().min(1).default('http://localhost:5100'),
 });
 
@@ -51,6 +52,7 @@ export type AppConfig = Readonly<{
   slaRemindHours: number;
   slaEscalateHours: number;
   slaSweepMinutes: number;
+  autoArchiveCompleted: boolean;
 }>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -84,5 +86,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     slaRemindHours: e.SLA_REMIND_HOURS,
     slaEscalateHours: e.SLA_ESCALATE_HOURS,
     slaSweepMinutes: e.SLA_SWEEP_MINUTES,
+    autoArchiveCompleted: e.AUTO_ARCHIVE_COMPLETED === 'true',
   };
 }

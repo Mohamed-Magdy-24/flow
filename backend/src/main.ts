@@ -27,3 +27,14 @@ const sweepTimer = setInterval(() => {
     .catch((err: unknown) => app.log.error({ err }, 'sla sweep failed'));
 }, config.slaSweepMinutes * 60_000);
 sweepTimer.unref();
+
+// Completed (approved) documents are filed into the archive with their attachments. Idempotent per document.
+if (config.autoArchiveCompleted) {
+  const archiveTimer = setInterval(() => {
+    services.archive
+      .autoFileCompleted(50)
+      .then((n) => { if (n > 0) app.log.info({ filed: n }, 'auto archive'); })
+      .catch((err: unknown) => app.log.error({ err }, 'auto archive failed'));
+  }, config.slaSweepMinutes * 60_000);
+  archiveTimer.unref();
+}
