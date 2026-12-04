@@ -69,8 +69,9 @@ ThemeData flowTheme() {
       elevation: 8,
       shadowColor: const Color(0xFF101114).withValues(alpha: 0.25),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.rLg), side: const BorderSide(color: Tk.borderStrong)),
+      insetPadding: const EdgeInsets.all(Tk.s4),
       titleTextStyle: flowText(Tk.tLg, w: FontWeight.w600),
-      contentTextStyle: flowText(Tk.tSm, color: Tk.muted, height: 1.5),
+      contentTextStyle: flowText(Tk.tMd, height: 1.5),
       actionsPadding: const EdgeInsets.fromLTRB(Tk.s6, 0, Tk.s6, Tk.s6),
     ),
     filledButtonTheme: FilledButtonThemeData(

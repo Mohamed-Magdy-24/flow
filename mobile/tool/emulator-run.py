@@ -335,7 +335,10 @@ def scenario(tag, user, lang, approve=False, pick='CDV-F1'):
     if approve:
         tap('اعتماد', 'Approve')
         shot(f'{tag}-6-approve-dialog')
-        tap('تأكيد', 'Confirm')
+        # The dialog's confirm button carries the same label as the page button under it: take the last one on screen.
+        hits = [(x, y) for label, x, y, cls in nodes() if any(n.lower() in label.lower() for n in ('اعتماد', 'Approve'))]
+        x, y = hits[-1]
+        adb('shell', 'input', 'tap', str(x), str(y))
         time.sleep(2)
         shot(f'{tag}-7-after-approve')
 
