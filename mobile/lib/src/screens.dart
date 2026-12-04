@@ -26,19 +26,49 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _server = TextEditingController();
+  final _name = TextEditingController();
+  final _position = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _confirm = TextEditingController();
   bool _busy = false;
+  bool _register = false;
   String? _error;
+  List<dynamic> _departments = const [];
+  String? _factory;
+  String? _departmentId;
+
+  Future<void> _loadDepartments() async {
+    try {
+      final list = await widget.api.registrationDepartments(_server.text);
+      if (mounted) setState(() => _departments = list);
+    } catch (_) {
+      if (mounted) setState(() => _error = widget.strings('network'));
+    }
+  }
+
+  void _toggleMode() {
+    setState(() { _register = !_register; _error = null; });
+    if (_register && _departments.isEmpty) _loadDepartments();
+  }
 
   Future<void> _submit() async {
     final t = widget.strings;
+    if (_register) {
+      if (_name.text.trim().length < 2 || _email.text.trim().isEmpty || _departmentId == null || _position.text.trim().isEmpty) { setState(() => _error = t('fieldsRequired')); return; }
+      if (_password.text.length < 8) { setState(() => _error = t('weak')); return; }
+      if (_password.text != _confirm.text) { setState(() => _error = t('mismatch')); return; }
+    }
     setState(() { _busy = true; _error = null; });
     try {
-      await widget.api.login(_server.text, _email.text.trim(), _password.text);
+      if (_register) {
+        await widget.api.register(_server.text, fullName: _name.text.trim(), email: _email.text.trim(), password: _password.text, departmentId: _departmentId!, jobTitle: _position.text);
+      } else {
+        await widget.api.login(_server.text, _email.text.trim(), _password.text);
+      }
       widget.onSignedIn();
-    } on ApiException {
-      setState(() => _error = t('invalidLogin'));
+    } on ApiException catch (e) {
+      setState(() => _error = _register ? (e.status == 409 ? t('exists') : t('network')) : t('invalidLogin'));
     } catch (_) {
       setState(() => _error = t('network'));
     } finally {
@@ -49,6 +79,9 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final t = widget.strings;
+    List<String> factories() => <String>{for (final d in _departments) (d as Map<String, dynamic>)['siteCode'] as String}.toList()..sort();
+    List<dynamic> deps() => [for (final d in _departments) if ((d as Map<String, dynamic>)['siteCode'] == _factory) d];
+    String depName(dynamic d) => (t.isAr ? d['nameAr'] : d['nameEn']) as String;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -62,22 +95,39 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     const Center(child: FlowLogo(size: 56)),
                     const SizedBox(height: Tk.s3),
-                    Text(t('appName'), textAlign: TextAlign.center, style: flowText(Tk.tXl, w: FontWeight.w600, letter: -0.48)),
-                    const SizedBox(height: Tk.s3),
+                    Text(t(_register ? 'regTitle' : 'title'), textAlign: TextAlign.center, style: flowText(Tk.tXl, w: FontWeight.w600, letter: -0.48)),
+                    const SizedBox(height: Tk.s2),
+                    Text(t(_register ? 'regNote' : 'tagline'), textAlign: TextAlign.center, style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+                    const SizedBox(height: Tk.s5),
                     if (compiledApiUrl.isEmpty) ...[
                       FlowField(label: t('server'), controller: _server, hint: t('serverHint'), keyboard: TextInputType.url),
                       const SizedBox(height: Tk.s4),
                     ],
+                    if (_register) ...[
+                      FlowField(label: t('fullName'), controller: _name, keyboard: TextInputType.name, rtlAware: true),
+                      const SizedBox(height: Tk.s4),
+                      FlowPicker(label: t('factory'), placeholder: t('factoryPick'), value: _factory, options: () => {for (final f in factories()) f: f}, onBeforeOpen: _loadDepartments, onChanged: (v) => setState(() { _factory = v; _departmentId = null; })),
+                      const SizedBox(height: Tk.s4),
+                      FlowPicker(label: t('department'), placeholder: t('departmentPick'), value: _departmentId, options: () => {for (final d in deps()) d['id'] as String: depName(d)}, onChanged: (v) => setState(() => _departmentId = v)),
+                      const SizedBox(height: Tk.s4),
+                      FlowField(label: t('position'), controller: _position, rtlAware: true),
+                      const SizedBox(height: Tk.s4),
+                    ],
                     FlowField(label: t('email'), controller: _email, keyboard: TextInputType.emailAddress),
                     const SizedBox(height: Tk.s4),
-                    FlowField(label: t('password'), controller: _password, obscure: true, onSubmitted: (_) => _submit()),
+                    FlowField(label: t('password'), controller: _password, obscure: true, onSubmitted: _register ? null : (_) => _submit()),
+                    if (_register) ...[
+                      const SizedBox(height: Tk.s4),
+                      FlowField(label: t('confirmPassword'), controller: _confirm, obscure: true, onSubmitted: (_) => _submit()),
+                    ],
                     if (_error != null) Padding(padding: const EdgeInsets.only(top: Tk.s3), child: Text(_error!, style: flowText(Tk.tXs, color: Tk.danger))),
                     const SizedBox(height: Tk.s4),
                     DecoratedBox(
                       decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.rMd), boxShadow: _busy ? null : Tk.shadowPill),
-                      child: FilledButton(onPressed: _busy ? null : _submit, child: _busy ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Tk.inverseText)) : Text(t('signIn'))),
+                      child: FilledButton(onPressed: _busy ? null : _submit, child: _busy ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Tk.inverseText)) : Text(t(_register ? 'regSubmit' : 'signIn'))),
                     ),
                     const SizedBox(height: Tk.s3),
+                    Center(child: TextButton(onPressed: _toggleMode, child: Text(t(_register ? 'haveAccount' : 'newHere')))),
                     Center(child: TextButton(onPressed: widget.onLanguage, child: Text(t('language')))),
                   ]),
                 ),
