@@ -47,7 +47,7 @@ export function LoginPage() {
         if (password !== confirm) { setError(t('register.mismatch')); return; }
         if (!departmentId) { setError(t('register.departmentRequired')); return; }
         if (jobTitle.trim().length < 2) { setError(t('register.positionRequired')); return; }
-        await register(fullName.trim(), email.trim(), password, departmentId, jobTitle.trim());
+        await register(fullName.trim(), email.trim(), password, departmentId, jobTitle.trim(), i18n.language === 'ar' ? 'ar' : 'en');
       } else {
         await signIn(email.trim(), password);
       }

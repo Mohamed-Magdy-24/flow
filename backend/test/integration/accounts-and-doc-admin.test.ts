@@ -37,6 +37,15 @@ describe('registration and access grants', () => {
     expect(create.status).toBe(403);
   });
 
+  it('keeps the language chosen on the registration form', async () => {
+    const ar = await h.call('POST', '/auth/register', { body: { fullName: 'Layla Arabic', email: 'layla@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId, locale: 'ar' } });
+    expect(ar.status).toBe(201);
+    expect((await h.call('GET', '/me', { token: ar.body.accessToken })).body.locale).toBe('ar');
+    const dflt = await h.call('POST', '/auth/register', { body: { fullName: 'Eli English', email: 'eli@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId } });
+    expect((await h.call('GET', '/me', { token: dflt.body.accessToken })).body.locale).toBe('en');
+    expect((await h.call('POST', '/auth/register', { body: { fullName: 'Bad Lang', email: 'badlang@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId, locale: 'fr' } })).status).toBe(422);
+  });
+
   it('rejects duplicate email and weak password', async () => {
     expect((await h.call('POST', '/auth/register', { body: { fullName: 'Dup', email: 'RANA@test.flow.demo', password: 'Passw0rd!xyz', jobTitle: 'Accountant', departmentId } })).status).toBe(409);
     expect((await h.call('POST', '/auth/register', { body: { fullName: 'Weak', email: 'weak@test.flow.demo', password: 'short', jobTitle: 'Accountant', departmentId } })).status).toBe(422);
