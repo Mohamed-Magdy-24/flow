@@ -15,7 +15,7 @@ const content = {
   summary: z.string().min(3).max(300),
   amount: amount.nullish(),
   currency: currency.nullish(),
-  payload: z.record(z.unknown()),
+  payload: z.record(z.string(), z.unknown()),
 };
 const createBody = z.object({ typeCode: z.string().min(1).max(10), siteId: z.string().uuid(), ...content }).strict();
 const updateBody = z.object({ version: z.number().int().positive(), ...content }).strict();
