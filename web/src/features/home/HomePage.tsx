@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { iso } from '../../shared/bidi';
 import { ArrowUpRight, CheckCircle2, Inbox, Reply, Send, ThumbsUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -49,7 +50,7 @@ export function HomePage() {
       <header className="home__head">
         <div>
           <h1 className="home__greeting">
-            {greeting}, {profile?.fullName.split(' ')[0] ?? ''}
+            {greeting}{t('detail.nameSep')}{iso(profile?.fullName.split(' ')[0] ?? '')}
           </h1>
           <p className="home__sub">{t('home.subtitle', { awaiting: awaiting.data?.total ?? 0, mine: (review.data?.total ?? 0) + (returned.data?.total ?? 0) })}</p>
         </div>

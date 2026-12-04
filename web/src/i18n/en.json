@@ -291,15 +291,35 @@
     "waiting": "Waiting {{age}}",
     "overdue": "Overdue · {{age}}",
     "onBehalf": "On behalf of",
-    "selected": "{{count}} selected",
     "selectAll": "Select all on this page",
     "selectRow": "Select document",
     "approveSelected": "Approve selected",
     "clearSelection": "Clear",
-    "bulkTitle": "Approve {{count}} documents?",
     "bulkBody": "Each document is validated on its own. Anything already actioned by someone else is skipped and reported.",
-    "bulkDone": "Approved {{count}} documents",
-    "bulkFailed": "{{count}} documents could not be approved (already actioned or changed)"
+    "selected_zero": "{{count}} selected",
+    "selected_one": "{{count}} selected",
+    "selected_two": "{{count}} selected",
+    "selected_few": "{{count}} selected",
+    "selected_many": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "bulkTitle_zero": "Approve {{count}} documents?",
+    "bulkTitle_one": "Approve {{count}} document?",
+    "bulkTitle_two": "Approve {{count}} documents?",
+    "bulkTitle_few": "Approve {{count}} documents?",
+    "bulkTitle_many": "Approve {{count}} documents?",
+    "bulkTitle_other": "Approve {{count}} documents?",
+    "bulkDone_zero": "Approved {{count}} documents",
+    "bulkDone_one": "Approved {{count}} document",
+    "bulkDone_two": "Approved {{count}} documents",
+    "bulkDone_few": "Approved {{count}} documents",
+    "bulkDone_many": "Approved {{count}} documents",
+    "bulkDone_other": "Approved {{count}} documents",
+    "bulkFailed_zero": "{{count}} documents could not be approved (already actioned or changed)",
+    "bulkFailed_one": "{{count}} document could not be approved (already actioned or changed)",
+    "bulkFailed_two": "{{count}} documents could not be approved (already actioned or changed)",
+    "bulkFailed_few": "{{count}} documents could not be approved (already actioned or changed)",
+    "bulkFailed_many": "{{count}} documents could not be approved (already actioned or changed)",
+    "bulkFailed_other": "{{count}} documents could not be approved (already actioned or changed)"
   },
   "notifications": {
     "title": "Notifications",
@@ -473,7 +493,9 @@
       "remind": "Sent reminder",
       "escalate": "Escalated",
       "link": "Linked document",
-      "unlink": "Removed link"
+      "unlink": "Removed link",
+      "auto_archive": "Filed automatically",
+      "paper": "Recorded the paper original"
     },
     "entity": {
       "archive_item": "Archive record",
@@ -523,7 +545,9 @@
       "byteSize": "Size (bytes)",
       "delegateName": "Delegate",
       "delegatorName": "Delegator",
-      "documentNumber": "Document"
+      "documentNumber": "Document",
+      "holder": "Held by",
+      "location": "Kept at"
     }
   },
   "notifprefs": {
@@ -647,7 +671,6 @@
     "enabled": "Enabled",
     "disabled": "Disabled",
     "steps": "Approval cycle",
-    "stepsCount": "{{count}} stages",
     "inFlight": "In review",
     "creators": "Roles that can create it",
     "creatorsHint": "Accounts can also be granted this type one by one on the access screen.",
@@ -691,7 +714,13 @@
     "at": "at least {{count}}",
     "attachmentsNeeded": "Attach at least {{count}} file(s) before you submit.",
     "needsAttachments": "This type needs {{count}} attachment(s). Save the draft, attach the files on the document page, then submit.",
-    "edit": "Edit"
+    "edit": "Edit",
+    "stepsCount_zero": "{{count}} stages",
+    "stepsCount_one": "{{count}} stage",
+    "stepsCount_two": "{{count}} stages",
+    "stepsCount_few": "{{count}} stages",
+    "stepsCount_many": "{{count}} stages",
+    "stepsCount_other": "{{count}} stages"
   },
   "capabilities": {
     "button": "Capabilities",
@@ -832,6 +861,7 @@
     "paperUpdated": "Updated by {{name}} · {{at}}",
     "paperNone": "Nobody has recorded where the paper original is.",
     "paperSaved": "Paper original saved",
-    "paperEdit": "Edit"
+    "paperEdit": "Edit",
+    "daysOnly": "{{days}}d"
   }
 }

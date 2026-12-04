@@ -1,3 +1,4 @@
+import { iso } from '../../shared/bidi';
 import { PaperCard } from '../tracking/PaperCard';
 import { useWaited } from '../tracking/TrackingPage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -87,7 +88,7 @@ export function DocumentDetailPage() {
         <StatusBadge status={doc.status} />
         {doc.stepRole && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.inStage', { step: doc.currentStep, role: t(`roles.${doc.stepRole}`) })}</span>}
         {doc.stepRole && doc.pendingHolders.length > 0 && (
-          <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.withPeople', { names: doc.pendingHolders.map((h) => (h.onBehalfOfName ? `${h.name} (${t('detail.onBehalfOf', { name: h.onBehalfOfName })})` : h.name)).join(t('detail.nameSep')) })}</span>
+          <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.withPeople', { names: doc.pendingHolders.map((h) => (h.onBehalfOfName ? `${iso(h.name)} (${t('detail.onBehalfOf', { name: iso(h.onBehalfOfName) })})` : iso(h.name))).join(t('detail.nameSep')) })}</span>
         )}
         {doc.status === 'RETURNED_TO_ADMIN' && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.waitingRelay')}</span>}
         {doc.onBehalfOfName && <Badge tone="warning">{t('detail.actingOnBehalf', { name: doc.onBehalfOfName })}</Badge>}
@@ -224,7 +225,7 @@ function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
 function WhereNow({ where }: { where: NonNullable<DocumentDetail['where']> }) {
   const { t } = useTranslation();
   const waited = useWaited();
-  const names = where.holders.map((h) => (h.onBehalfOfName ? `${h.name} (${t('detail.onBehalfOf', { name: h.onBehalfOfName })})` : h.name)).join(t('detail.nameSep'));
+  const names = where.holders.map((h) => (h.onBehalfOfName ? `${iso(h.name)} (${t('detail.onBehalfOf', { name: iso(h.onBehalfOfName) })})` : iso(h.name))).join(t('detail.nameSep'));
   return (
     <Card>
       <h3 className="card__title">{t('tracking.whereNow')}</h3>
@@ -287,13 +288,13 @@ function Timeline({ doc, lang }: { doc: DocumentDetail; lang: string }) {
   const decided = doc.steps.filter((s) => s.decision);
   const pending =
     doc.status === 'IN_REVIEW' && doc.currentStep !== null
-      ? [{ step_no: doc.currentStep, revision: doc.revision, decision: null, comment: null, decided_at: null, assignee_name: doc.pendingHolders.map((h) => (h.onBehalfOfName ? `${h.name} (${t('detail.onBehalfOf', { name: h.onBehalfOfName })})` : h.name)).join(t('detail.nameSep')), on_behalf_name: null }]
+      ? [{ step_no: doc.currentStep, revision: doc.revision, decision: null, comment: null, decided_at: null, assignee_name: doc.pendingHolders.map((h) => (h.onBehalfOfName ? `${iso(h.name)} (${t('detail.onBehalfOf', { name: iso(h.onBehalfOfName) })})` : iso(h.name))).join(t('detail.nameSep')), on_behalf_name: null }]
       : [];
   const rows: DocumentDetail['steps'] = [...decided, ...pending];
   const columns: Column<(typeof rows)[number]>[] = [
     { key: 'stage', header: t('detail.columns.stage'), render: (r) => `${r.step_no} · ${t(`roles.${roleOf(r.step_no) ?? 'standard_user'}`)}` },
     { key: 'decision', header: t('detail.columns.decision'), render: (r) => (r.decision ? t(`detail.decision.${r.decision}`) : t('detail.pendingDecision')) },
-    { key: 'by', header: t('detail.columns.by'), render: (r) => (!r.decision ? (r.assignee_name ? t('detail.waitingFor', { names: r.assignee_name }) : t('detail.noHolder')) : r.on_behalf_name ? `${r.assignee_name ?? ''} (${t('detail.onBehalfOf', { name: r.on_behalf_name })})` : r.assignee_name ?? '') },
+    { key: 'by', header: t('detail.columns.by'), render: (r) => (!r.decision ? (r.assignee_name ? t('detail.waitingFor', { names: r.assignee_name }) : t('detail.noHolder')) : r.on_behalf_name ? `${iso(r.assignee_name ?? '')} (${t('detail.onBehalfOf', { name: iso(r.on_behalf_name) })})` : r.assignee_name ? iso(r.assignee_name) : '') },
     { key: 'when', header: t('detail.columns.when'), render: (r) => (r.decided_at ? formatDateTime(r.decided_at, lang) : '') },
     { key: 'comment', header: t('detail.columns.comment'), render: (r) => r.comment ?? '' },
   ];
