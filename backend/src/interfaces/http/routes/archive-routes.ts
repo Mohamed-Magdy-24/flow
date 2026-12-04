@@ -17,6 +17,8 @@ const createBody = z.object({
   notes: z.string().trim().max(2000).nullish(),
 });
 
+const policyBody = z.object({ autoArchiveDays: z.number().int().min(0).max(3650) });
+
 const searchQuery = z.object({
   q: z.string().trim().max(100).optional(),
   type: z.string().trim().max(40).optional(),
@@ -122,5 +124,18 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
     const { id } = parse(idParam, req.params);
     await s.archive.remove(requirePrincipal(req), id);
     return reply.status(204).send();
+  });
+
+  app.get('/archive/policy', guard, async (req) => s.archive.getPolicy(requirePrincipal(req)));
+
+  app.put('/archive/policy', guard, async (req) => {
+    const body = parse(policyBody, req.body);
+    return s.archive.setPolicy(requirePrincipal(req), body.autoArchiveDays);
+  });
+
+  app.post('/archive/documents/:id/file', guard, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const r = await s.archive.fileNow(requirePrincipal(req), id);
+    return reply.status(r.filed ? 201 : 200).send({ itemId: r.itemId });
   });
 }

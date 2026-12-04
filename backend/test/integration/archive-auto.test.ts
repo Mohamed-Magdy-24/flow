@@ -29,6 +29,8 @@ describe('auto-archive of completed documents', () => {
 
     // approved (test data): filed once, however often the sweep runs
     await h.pool.query(`UPDATE documents SET status = 'APPROVED' WHERE id = $1`, [id]);
+    // closed 31 days ago: past the default 30-day rule
+    await h.pool.query(`UPDATE documents SET closed_at = now() - interval '31 days' WHERE id = $1`, [id]);
     expect(await h.services.archive.autoFileCompleted(50)).toBeGreaterThanOrEqual(1);
     expect(await h.services.archive.autoFileCompleted(50)).toBe(0);
     const rows = await h.pool.query('SELECT id FROM archive_items WHERE source_document_id = $1', [id]);
