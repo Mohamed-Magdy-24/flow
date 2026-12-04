@@ -105,6 +105,7 @@ jobs:
             adb install -r apk/*.apk
             python3 mobile/tool/emulator-run.py shots
             python3 mobile/tool/emulator-run.py shots 720x1280x320
+            JOURNEY=1 python3 mobile/tool/emulator-run.py shots
       - name: Attach screenshots to a prerelease
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }

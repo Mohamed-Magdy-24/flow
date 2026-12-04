@@ -1,0 +1,46 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { startHarness, type Harness } from './harness.js';
+
+let h: Harness;
+beforeAll(async () => { h = await startHarness(); }, 180_000);
+afterAll(async () => { await h?.stop(); });
+
+describe('new account journey (the one the mobile app walks)', () => {
+  it('register, see nothing, get access, see documents without custody data, get tracking.view, see custody data', async () => {
+    const cfo = await h.login('cfo');
+    const employee = await h.login('employee');
+    const doc = await h.call('POST', '/documents', { token: employee, body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Journey doc', amount: '10.00', currency: 'EGP', payload: { payee: 'x', paymentMethod: 'cash', purpose: 'x' } } });
+    await h.call('POST', `/documents/${doc.body.id}/submit`, { token: employee, body: { version: doc.body.version } });
+    const dep = (await h.call('GET', '/auth/registration-options')).body.departments.find((d: { siteCode: string }) => d.siteCode === 'F1');
+    const reg = await h.call('POST', '/auth/register', { body: { fullName: 'Sara Newuser', email: 'sara@flow.test', password: 'Correct-Horse-9', departmentId: dep.id, jobTitle: 'Accountant' } });
+    expect(reg.status).toBe(201);
+    const t = reg.body.accessToken as string;
+    const me0 = await h.call('GET', '/me', { token: t });
+    const userId = me0.body.id ?? me0.body.user?.id;
+    const l0 = await h.call('GET', '/documents', { token: t });
+    expect(l0.body.items).toHaveLength(0);
+    expect(me0.body.roles).toEqual([]);
+    expect(me0.body.sites).toEqual([]);
+    // an admin grants factory 1 and the voucher type; the account may now file its own document
+    expect((await h.call('PUT', `/access/users/${userId}`, { token: cfo, body: { typeCodes: ['CDV'], siteIds: [h.sites.F1] } })).status).toBe(204);
+    const own = await h.call('POST', '/documents', { token: t, body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Sara own voucher', amount: '5.00', currency: 'EGP', payload: { payee: 'x', paymentMethod: 'cash', purpose: 'x' } } });
+    expect(own.status).toBe(201);
+    await h.call('POST', `/documents/${own.body.id}/submit`, { token: t, body: { version: own.body.version } });
+    const l1 = await h.call('GET', '/documents', { token: t });
+    expect(l1.body.items.map((d: { id: string }) => d.id)).toEqual([own.body.id]); // only her own document, never the other F1 documents
+    expect(JSON.stringify(l1.body)).not.toContain('Journey doc');
+    // without tracking.view: no custody data and the server refuses it
+    expect((await h.call('GET', `/tracking/documents/${own.body.id}/paper`, { token: t })).status).toBe(403);
+    expect((await h.call('GET', `/tracking/documents/${own.body.id}/trail`, { token: t })).status).toBe(403);
+    // the admin grants tracking.view: custody data now opens, only for the factories she can see
+    expect((await h.call('PUT', `/access/users/${userId}/capabilities`, { token: cfo, body: { overrides: [{ key: 'tracking.view', effect: 'allow' }] } })).status).toBe(204);
+    expect((await h.call('GET', `/tracking/documents/${own.body.id}/trail`, { token: t })).status).toBe(200);
+    // tracking.view is by design factory-wide: she sees custody of F1 documents, never of F2
+    const e2 = await h.login('employee2');
+    const f2 = await h.call('POST', '/documents', { token: e2, body: { typeCode: 'CDV', siteId: h.sites.F2, summary: 'F2 voucher', amount: '5.00', currency: 'EGP', payload: { payee: 'x', paymentMethod: 'cash', purpose: 'x' } } });
+    await h.call('POST', `/documents/${f2.body.id}/submit`, { token: e2, body: { version: f2.body.version } });
+    expect([403, 404]).toContain((await h.call('GET', `/tracking/documents/${f2.body.id}/trail`, { token: t })).status);
+    // she cannot approve her own document
+    expect((await h.call('POST', `/documents/${own.body.id}/approve`, { token: t, body: { version: 2 } })).status).toBe(403);
+  });
+});
