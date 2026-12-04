@@ -28,7 +28,8 @@
     "account": "Account settings",
     "access": "Account access",
     "docTypes": "Document types",
-    "archive": "Archive"
+    "archive": "Archive",
+    "tracking": "Paper tracking"
   },
   "topbar": {
     "factory": "Factory",
@@ -709,7 +710,8 @@
       "reports": "Reports",
       "communication": "Communication",
       "admin": "Administration",
-      "archive": "Archive"
+      "archive": "Archive",
+      "tracking": "Paper tracking"
     },
     "name": {
       "documents.pay": "Record payment",
@@ -734,7 +736,8 @@
       "admin.audit": "Read the audit log",
       "archive.view": "Open the archive",
       "archive.upload": "Upload to the archive",
-      "archive.delete": "Delete archive records"
+      "archive.delete": "Delete archive records",
+      "tracking.view": "See where documents are and who holds them"
     }
   },
   "archive": {
@@ -784,5 +787,28 @@
     "importDone": "{{count}} records imported",
     "importSummary": "Imported {{created}}, duplicates skipped {{duplicates}}, failed {{failed}}",
     "importDuplicate": "Already archived"
+  },
+  "tracking": {
+    "title": "Paper tracking",
+    "subtitle": "Where each document is now, who holds it, and what has stopped moving.",
+    "stuckTitle": "Stuck documents",
+    "loadTitle": "Who holds how many",
+    "waitingAtLeast": "Waiting at least",
+    "number": "Number",
+    "summary": "Summary",
+    "stage": "Stage",
+    "waiting": "Waiting",
+    "person": "Person",
+    "papers": "Documents",
+    "oldest": "Oldest",
+    "noneStuck": "Nothing is stuck for this long",
+    "noneHeld": "No document is waiting on anyone",
+    "daysHours": "{{days}}d {{hours}}h",
+    "hoursOnly": "{{hours}}h",
+    "whereNow": "Where it is now",
+    "atStage": "At stage {{step}}: {{role}}",
+    "heldBy": "Held by {{names}}",
+    "sinceFor": "For {{waited}}",
+    "nobody": "No eligible holder found"
   }
 }

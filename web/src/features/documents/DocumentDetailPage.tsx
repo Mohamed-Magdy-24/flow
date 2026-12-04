@@ -1,3 +1,4 @@
+import { useWaited } from '../tracking/TrackingPage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useAuth } from '../../shared/auth/AuthContext';
@@ -108,6 +109,7 @@ export function DocumentDetailPage() {
         ]}
       />
       {tab === 'details' && <Details doc={doc} lang={i18n.language} />}
+      {tab === 'details' && doc.where && <WhereNow where={doc.where} />}
       {tab === 'details' && can('archive') && <ArchiveLinks documentId={doc.id} lang={i18n.language} />}
       {doc.actions.submit && (doc.minAttachments ?? 0) > 0 && <div className="field__hint" style={{ marginBlock: 'var(--space-2)' }}>{t('docadmin.attachmentsNeeded', { count: doc.minAttachments })}</div>}
       {tab === 'attachments' && <AttachmentsPanel documentId={id} lang={i18n.language} />}
@@ -213,6 +215,22 @@ function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
         </dl>
       </Card>
     </div>
+  );
+}
+
+function WhereNow({ where }: { where: NonNullable<DocumentDetail['where']> }) {
+  const { t } = useTranslation();
+  const waited = useWaited();
+  const names = where.holders.map((h) => (h.onBehalfOfName ? `${h.name} (${t('detail.onBehalfOf', { name: h.onBehalfOfName })})` : h.name)).join(t('detail.nameSep'));
+  return (
+    <Card>
+      <h3 className="card__title">{t('tracking.whereNow')}</h3>
+      <div style={{ display: 'grid', gap: 'var(--space-1)' }}>
+        <strong>{t('tracking.atStage', { step: where.step, role: t(`roles.${where.roleCode}`) })}</strong>
+        <span>{where.holders.length > 0 ? t('tracking.heldBy', { names }) : t('tracking.nobody')}</span>
+        <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('tracking.sinceFor', { waited: waited(where.hours) })}</span>
+      </div>
+    </Card>
   );
 }
 
