@@ -83,25 +83,37 @@ def type_into(index, text):
     time.sleep(0.8)
 
 
+def register_shots(tag):
+    # Opens the registration form, scrolls through it, then goes back to sign-in.
+    tap('Create an account', 'أنشئ حسابًا')
+    shot(f'{tag}-1b-register')
+    sw, sh = screen()
+    adb('shell', 'input', 'swipe', str(sw // 2), str(int(sh * 0.8)), str(sw // 2), str(int(sh * 0.2)), '300')
+    shot(f'{tag}-1c-register-scrolled')
+    tap('Sign in', 'سجّل الدخول')
+
+
 def scenario(tag, user, lang, approve=False):
     adb('shell', 'am', 'force-stop', PKG, check=False)
     adb('shell', 'pm', 'clear', PKG)
     adb('shell', 'input', 'keyevent', '3')
     time.sleep(2)
     adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
-    wait_for('Sign in', 'تسجيل الدخول')
+    wait_for('Sign in', 'تسجيل الدخول', 'دخول')
     if lang == 'ar' and find('Sign in'):
         tap('العربية')
     if lang == 'en' and find('تسجيل الدخول'):
         tap('English')
     ar = lang == 'ar'
     shot(f'{tag}-1-login')
+    if tag.endswith('cfo-ar') or tag.endswith('cfo-en'):
+        register_shots(tag)
     type_into(0, SERVER)
     type_into(1, f'{user}@{DOMAIN}')
     type_into(2, PASSWORD)
     shot(f'{tag}-2-login-filled')
     # the sign-in button label equals the screen title text, so tap the last match (the button)
-    matches = [n for n in nodes() if n[0] in ('Sign in', 'تسجيل الدخول')]
+    matches = [n for n in nodes() if n[0] in ('Sign in', 'دخول')]
     adb('shell', 'input', 'tap', str(matches[-1][1]), str(matches[-1][2]))
     wait_for('CDV-F1')
     shot(f'{tag}-3-list')
