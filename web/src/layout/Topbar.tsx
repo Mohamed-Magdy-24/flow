@@ -1,4 +1,4 @@
-import { Bell, Menu, Moon, Plus, Sun } from 'lucide-react';
+import { Bell, Menu, Plus } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +7,6 @@ import { IconButton } from '../design-system/components';
 import { applyLanguage, type Language } from '../i18n';
 import { ALL_SITES, useAuth } from '../shared/auth/AuthContext';
 import { queries } from '../shared/api/queries';
-import { useTheme } from '../shared/theme/ThemeProvider';
 import { api } from '../shared/api/client';
 
 const CRUMB_KEYS: [RegExp, string][] = [
@@ -39,7 +38,6 @@ function useClock(locale: string) {
 export function Topbar({ onMenu }: { onMenu: () => void }) {
   const { t, i18n } = useTranslation();
   const { profile, activeSite, setActiveSite, canSeeAllSites } = useAuth();
-  const { theme, toggle } = useTheme();
   const { pathname } = useLocation();
   const notes = useQuery({ queryKey: ['notif-count'], queryFn: () => queries.notifications(new URLSearchParams({ page: '1', page_size: '1' })) });
   const creatable = useQuery({ queryKey: ['types'], queryFn: queries.types });
@@ -84,9 +82,6 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
       <button type="button" className="topbar__lang" onClick={switchLanguage} aria-label={t('topbar.language')}>
         {nextLang === 'ar' ? 'العربية' : 'English'}
       </button>
-      <IconButton label={t('topbar.theme')} variant="ghost" onClick={toggle}>
-        {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-      </IconButton>
       <Link to="/notifications" className="topbar__bell" aria-label={t('topbar.notifications')}>
         <Bell size={17} />
         {notes.data?.unread ? <span className="topbar__bellcount">{notes.data.unread}</span> : null}

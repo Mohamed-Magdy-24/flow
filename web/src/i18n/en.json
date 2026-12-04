@@ -32,7 +32,6 @@
   "topbar": {
     "factory": "Factory",
     "allFactories": "All factories",
-    "theme": "Switch theme",
     "language": "Switch language",
     "signOut": "Sign out",
     "notifications": "Notifications"
@@ -475,9 +474,6 @@
     "saveProfile": "Save profile",
     "preferences": "Preferences",
     "language": "Language",
-    "theme": "Theme",
-    "themeLight": "Light",
-    "themeDark": "Dark",
     "notifications": "Notification settings",
     "notificationsHint": "Choose which events notify you.",
     "myAccess": "What you can do",

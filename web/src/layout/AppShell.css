@@ -479,7 +479,7 @@
   animation: pageIn var(--duration-slow) var(--ease-standard) both;
 }
 
-/* Bordered circle theme toggle like the reference */
+/* Bordered circle icon buttons in the topbar, like the reference */
 .topbar .btn--icon.btn--ghost {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);

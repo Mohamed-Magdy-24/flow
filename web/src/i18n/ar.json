@@ -32,7 +32,6 @@
   "topbar": {
     "factory": "المصنع",
     "allFactories": "كل المصانع",
-    "theme": "تبديل المظهر",
     "language": "تبديل اللغة",
     "signOut": "تسجيل الخروج",
     "notifications": "الإشعارات"
@@ -475,9 +474,6 @@
     "saveProfile": "حفظ البيانات",
     "preferences": "التفضيلات",
     "language": "اللغة",
-    "theme": "المظهر",
-    "themeLight": "فاتح",
-    "themeDark": "داكن",
     "notifications": "إعدادات الإشعارات",
     "notificationsHint": "اختر الأحداث التي تصلك عنها إشعارات.",
     "myAccess": "صلاحياتك",
