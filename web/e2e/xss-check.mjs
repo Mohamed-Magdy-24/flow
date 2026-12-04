@@ -20,7 +20,7 @@ for(const [key,ar] of [['cfo',false],['cfo',true]]){
   p.on('dialog',async dg=>{fired.push('dialog');await dg.dismiss();});
   await p.goto(W+'/',{waitUntil:'networkidle0'});
   await p.type('input[type=email],input[name=email]',key+'@flow.demo');await p.type('input[type=password]','FlowDemo!2026');await p.keyboard.press('Enter');await sleep(3000);
-  await p.evaluate((ar)=>{const x=[...document.querySelectorAll('button')].find(e=>(e.innerText||'').trim()===(ar?'العربية':'English'));x&&x.click();},ar);await sleep(1000);
+  await p.evaluate((ar)=>{const x=[...document.querySelectorAll('button')].find(e=>(e.innerText||'').trim()===(ar?'العربية':'English'));if (x) x.click();},ar);await sleep(1000);
   for(const [n,u] of [['detail','/documents/'+id],['list','/documents'],['board','/approvals']]){
     await p.goto(W+u,{waitUntil:'networkidle0'});await sleep(1800);
     const x=await p.evaluate(()=>window.__xss);const injected=await p.evaluate(()=>[...document.querySelectorAll('img[src=x],svg[onload],script:not([src])')].map(e=>e.outerHTML.slice(0,60)).join(' || '));const txt=await p.evaluate(()=>document.body.innerText.includes('<img src=x'));console.log('literal-text-shown',txt);
