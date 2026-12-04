@@ -183,7 +183,7 @@ describe('public and cross-cutting endpoints', () => {
   });
   it('a newly registered account has no factory access and sees no documents from either factory', async () => {
     const dep = (await h.call('GET', '/auth/registration-options')).body.departments.find((d: { siteCode: string }) => d.siteCode === 'F2');
-    const reg = await h.call('POST', '/auth/register', { body: { fullName: 'New Person', email: 'new.person@flow.test', password: 'Correct-Horse-9', departmentId: dep.id } });
+    const reg = await h.call('POST', '/auth/register', { body: { fullName: 'New Person', email: 'new.person@flow.test', password: 'Correct-Horse-9', departmentId: dep.id, jobTitle: 'Clerk' } });
     expect(reg.status).toBe(201);
     const token = reg.body.accessToken as string;
     const list = await h.call('GET', '/documents', { token });

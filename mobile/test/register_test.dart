@@ -20,13 +20,12 @@ class _Store implements TokenStore {
 
 void main() {
   for (final lang in ['en', 'ar']) {
-    testWidgets('$lang: registering sends name, department (from factory) and email, then sets the position', (tester) async {
+    testWidgets('$lang: registering sends name, department (from factory) and email, and the position in one call', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(800, 2600);
       addTearDown(tester.view.reset);
       final calls = <String>[];
       Map<String, dynamic>? registered;
-      Map<String, dynamic>? patched;
       final mock = MockClient((req) async {
         final p = req.url.path.replaceFirst('/api/v1', '');
         calls.add('${req.method} $p');
@@ -39,10 +38,6 @@ void main() {
         if (p == '/auth/register') {
           registered = jsonDecode(req.body) as Map<String, dynamic>;
           return http.Response(jsonEncode({'accessToken': 't'}), 201, headers: {'set-cookie': 'flow_rt=r; Path=/'});
-        }
-        if (p == '/me' && req.method == 'PATCH') {
-          patched = jsonDecode(req.body) as Map<String, dynamic>;
-          return http.Response('', 204);
         }
         return http.Response('{}', 404);
       });
@@ -73,8 +68,7 @@ void main() {
       await tester.enterText(fields.at(5), 'Password1!');
       await tester.tap(find.text(s('regSubmit')));
       await tester.pumpAndSettle();
-      expect(registered, {'fullName': 'Sara Ali', 'email': 'sara@flow.test', 'password': 'Password1!', 'departmentId': 'd-f2'});
-      expect(patched, {'jobTitle': 'Accountant'});
+      expect(registered, {'fullName': 'Sara Ali', 'email': 'sara@flow.test', 'password': 'Password1!', 'departmentId': 'd-f2', 'jobTitle': 'Accountant'});
       expect(signedIn, isTrue);
     });
   }
