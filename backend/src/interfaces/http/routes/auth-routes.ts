@@ -40,7 +40,9 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   });
 
   // Public: the registration form offers the departments a new account can join.
-  app.get('/auth/registration-options', loginLimit, async () => ({ departments: await s.accounts.registrationOptions() }));
+  // Not in the sign-in limit either: every sign-up screen opening on the same address (an office or an emulator)
+  // shared that small budget and got 429, which the app shows as "could not reach the server". It keeps the global limit.
+  app.get('/auth/registration-options', async () => ({ departments: await s.accounts.registrationOptions() }));
 
   // Refresh is not in the login-class limit: the apps refresh on every expired access token, and sharing that
   // small per-address budget with sign-in and registration made ordinary use fail with 429. It keeps the global limit.

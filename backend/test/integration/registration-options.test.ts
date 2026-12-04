@@ -3,7 +3,8 @@ import { startHarness, type Harness } from './harness.js';
 
 /**
  * GET /auth/registration-options is public (the sign-up screen needs it before an account exists).
- * It must stay minimal: department ids/names and factory codes only, and it is rate limited per client.
+ * It must stay minimal: department ids/names and factory codes only. It is not in the sign-in budget, so many sign-up
+ * screens on one address keep working; the global per-client limit still applies.
  */
 let h: Harness;
 
@@ -31,12 +32,9 @@ describe('registration options', () => {
     expect(text).not.toMatch(/@flow\.test|employee|manager|total|count|users/i);
   });
 
-  it('is rate limited per client after the configured number of requests in a minute', async () => {
+  it('is not limited by the sign-in budget (many sign-up screens on one address keep working)', async () => {
     const statuses: number[] = [];
-    for (let i = 0; i < 5; i++) statuses.push((await h.call('GET', '/auth/registration-options')).status);
-    const first = statuses.indexOf(429);
-    expect(first).toBeGreaterThan(0);
-    expect(statuses.slice(0, first).every((s) => s === 200)).toBe(true);
-    expect(statuses.slice(first).every((s) => s === 429)).toBe(true);
+    for (let i = 0; i < 8; i++) statuses.push((await h.call('GET', '/auth/registration-options')).status);
+    expect(statuses.every((s) => s === 200)).toBe(true);
   });
 });
