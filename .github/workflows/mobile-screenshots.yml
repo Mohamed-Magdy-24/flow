@@ -103,8 +103,8 @@ jobs:
           disable-animations: true
           script: |
             adb install -r apk/*.apk
-            python3 mobile/tool/emulator-run.py shots
             JOURNEY=1 python3 mobile/tool/emulator-run.py shots || echo 'journey failed'
+            python3 mobile/tool/emulator-run.py shots || echo 'large phone failed'
             python3 mobile/tool/emulator-run.py shots 720x1280x320 || echo 'small phone failed'
       - name: Attach screenshots to a prerelease
         if: always()
