@@ -14,6 +14,14 @@ beforeAll(async () => {
   base = `ws://127.0.0.1:${addr.port}/api/v1/ws`;
 }, 180_000);
 
+async function ticketFor(key: string): Promise<string> {
+  const r = await h.call('POST', '/realtime/ticket', { token: tokens[key]! });
+  expect(r.status).toBe(200);
+  return (r.body as { ticket: string }).ticket;
+}
+
+const closeCodeOf = (ws: WebSocket): Promise<number> => new Promise((res) => ws.once('close', (code) => res(code)));
+
 afterAll(async () => {
   await h?.stop();
 });
@@ -29,9 +37,9 @@ const nextMessage = (ws: WebSocket, ms = 8000): Promise<Record<string, unknown>>
 
 describe('realtime updates', () => {
   it('pushes an invalidate ping to a notified user and not to a stranger', async () => {
-    const dept = new WebSocket(`${base}?token=${tokens.deptmanager}`);
+    const dept = new WebSocket(`${base}?ticket=${await ticketFor('deptmanager')}`);
     await new Promise((res) => dept.once('open', res));
-    const stranger = new WebSocket(`${base}?token=${tokens.employee}`);
+    const stranger = new WebSocket(`${base}?ticket=${await ticketFor('employee')}`);
     await new Promise((res) => stranger.once('open', res));
 
     // employee submits a PR: the dept manager gets an awaiting_action notification
@@ -54,9 +62,31 @@ describe('realtime updates', () => {
     stranger.close();
   });
 
-  it('rejects a bad token at the handshake', async () => {
-    const ws = new WebSocket(`${base}?token=garbage`);
-    const code = await new Promise<number>((res) => ws.once('close', res));
-    expect(code).toBe(4401);
+  it('rejects a missing or made-up ticket at the handshake', async () => {
+    expect(await closeCodeOf(new WebSocket(base))).toBe(4401);
+    expect(await closeCodeOf(new WebSocket(`${base}?ticket=garbage`))).toBe(4401);
+  });
+
+  it('does not accept an access token in the URL in place of a ticket', async () => {
+    expect(await closeCodeOf(new WebSocket(`${base}?ticket=${tokens.employee}`))).toBe(4401);
+    expect(await closeCodeOf(new WebSocket(`${base}?token=${tokens.employee}`))).toBe(4401);
+  });
+
+  it('accepts a ticket once only', async () => {
+    const ticket = await ticketFor('employee');
+    const first = new WebSocket(`${base}?ticket=${ticket}`);
+    await new Promise((res) => first.once('open', res));
+    expect(await closeCodeOf(new WebSocket(`${base}?ticket=${ticket}`))).toBe(4401);
+    first.close();
+  });
+
+  it('refuses a socket from a web origin that is not allowed', async () => {
+    const ws = new WebSocket(`${base}?ticket=${await ticketFor('employee')}`, { headers: { Origin: 'https://evil.example' } });
+    expect(await closeCodeOf(ws)).toBe(4403);
+  });
+
+  it('requires a signed-in user to request a ticket', async () => {
+    const r = await h.call('POST', '/realtime/ticket', {});
+    expect(r.status).toBe(401);
   });
 });
