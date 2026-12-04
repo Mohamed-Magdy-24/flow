@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Search, ShieldCheck, UserCog, FileCog } from 'lucide-react';
+import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Search, ShieldCheck, UserCog, FileCog } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
@@ -42,6 +42,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     ...(can('dashboards')
       ? [{ to: '/dashboards', label: t('nav.dashboards'), icon: <PieIcon size={ICON} /> }]
       : []),
+    ...(can('archive') ? [{ to: '/archive', label: t('nav.archive'), icon: <Archive size={ICON} /> }] : []),
   ];
   const support: NavEntry[] = [
     { to: '/inbox', label: t('nav.inbox'), icon: <Mail size={ICON} />, badge: dms.data?.unreadTotal },

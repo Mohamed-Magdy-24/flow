@@ -1,0 +1,93 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import type { Services } from '../context.js';
+import { requirePrincipal } from '../context.js';
+import { authenticate } from '../auth-hooks.js';
+import { pageParams, parse } from '../validation.js';
+import { invalid } from '../../../shared/errors.js';
+
+const idParam = z.object({ id: z.string().uuid() });
+
+const createBody = z.object({
+  siteId: z.string().uuid(),
+  typeCode: z.string().trim().min(1).max(40),
+  title: z.string().trim().min(1).max(200),
+  referenceNo: z.string().trim().max(80).nullish(),
+  docDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  notes: z.string().trim().max(2000).nullish(),
+});
+
+const searchQuery = z.object({
+  q: z.string().trim().max(100).optional(),
+  type: z.string().trim().max(40).optional(),
+  site_id: z.string().uuid().optional(),
+  year: z.coerce.number().int().min(1900).max(2100).optional(),
+  month: z.coerce.number().int().min(1).max(12).optional(),
+  day: z.coerce.number().int().min(1).max(31).optional(),
+});
+
+export function archiveRoutes(app: FastifyInstance, s: Services): void {
+  const guard = { preHandler: authenticate(s) };
+
+  app.post('/archive/items', guard, async (req, reply) => {
+    const body = parse(createBody, req.body);
+    const row = await s.archive.createItem(requirePrincipal(req), {
+      siteId: body.siteId,
+      typeCode: body.typeCode,
+      title: body.title,
+      referenceNo: body.referenceNo ?? null,
+      docDate: body.docDate,
+      notes: body.notes ?? null,
+    });
+    return reply.status(201).send(row);
+  });
+
+  app.post('/archive/items/:id/files', guard, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const file = await req.file({ limits: { fileSize: s.config.attachmentMaxBytes, files: 1 } });
+    if (!file) throw invalid('A file is required');
+    const row = await s.archive.addFile(requirePrincipal(req), id, {
+      fileName: file.filename,
+      mimeType: file.mimetype,
+      data: file.file,
+    });
+    return reply.status(201).send(row);
+  });
+
+  app.get('/archive/items', guard, async (req) => {
+    const q = parse(searchQuery, req.query);
+    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    const res = await s.archive.search(requirePrincipal(req), {
+      q: q.q,
+      typeCode: q.type,
+      siteId: q.site_id,
+      year: q.year,
+      month: q.month,
+      day: q.day,
+      limit: page.limit,
+      offset: page.offset,
+    });
+    return { items: res.items, total: res.total, page: page.page, pageSize: page.pageSize };
+  });
+
+  app.get('/archive/items/:id', guard, async (req) => {
+    const { id } = parse(idParam, req.params);
+    return s.archive.detail(requirePrincipal(req), id);
+  });
+
+  app.get('/archive/files/:id/download', guard, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const { row, stream } = await s.archive.openDownload(requirePrincipal(req), id);
+    reply.header('content-type', row.mimeType);
+    reply.header('content-length', String(row.byteSize));
+    reply.header('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(row.fileName)}`);
+    reply.header('x-content-sha256', row.sha256);
+    return reply.send(stream);
+  });
+
+  app.delete('/archive/items/:id', guard, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    await s.archive.remove(requirePrincipal(req), id);
+    return reply.status(204).send();
+  });
+}

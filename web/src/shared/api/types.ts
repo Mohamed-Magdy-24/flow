@@ -277,3 +277,30 @@ export interface AccessOptions {
   sites: { id: string; code: string; nameEn: string; nameAr: string }[];
   departments: { id: string; siteId: string; nameEn: string; nameAr: string }[];
 }
+
+export interface ArchiveItem {
+  id: string;
+  siteId: string;
+  siteCode: string;
+  typeCode: string;
+  title: string;
+  referenceNo: string | null;
+  docDate: string;
+  notes: string | null;
+  fileCount: number;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+}
+
+export interface ArchiveFile {
+  id: string;
+  itemId: string;
+  fileName: string;
+  mimeType: string;
+  byteSize: number;
+  sha256: string;
+  uploadedBy: string;
+  uploadedByName: string;
+  createdAt: string;
+}

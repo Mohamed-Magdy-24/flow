@@ -17,6 +17,7 @@ const CRUMB_KEYS: [RegExp, string][] = [
   [/^\/documents\/all/, 'allDocuments'],
   [/^\/documents/, 'myDocuments'],
   [/^\/dashboards/, 'dashboards'],
+  [/^\/archive/, 'archive'],
   [/^\/notifications/, 'notifications'],
   [/^\/settings\/account/, 'account'],
   [/^\/settings\/access/, 'access'],

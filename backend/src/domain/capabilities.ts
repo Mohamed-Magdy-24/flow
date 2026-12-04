@@ -12,7 +12,7 @@ import type { CapabilityOverride, Principal } from './authorization.js';
 export interface Capability {
   /** Stable key, used in the API, the admin surface and (stage 2) the overrides table. */
   key: string;
-  area: 'documents' | 'files' | 'visibility' | 'reports' | 'communication' | 'admin';
+  area: 'documents' | 'files' | 'visibility' | 'reports' | 'communication' | 'admin' | 'archive';
   /** Position roles that hold this capability by default. */
   roles: readonly RoleCode[];
   /** What it covers, for the admin surface. */
@@ -55,6 +55,10 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'admin.documentTypes', area: 'admin', roles: ACTION_ROLES.manageDocuments, description: 'Define document types, fields, attachment rules and approval cycles.', enforced: true },
   { key: 'admin.delegations', area: 'admin', roles: ACTION_ROLES.manageDelegations, description: 'Set up delegations for other people.', enforced: true },
   { key: 'admin.audit', area: 'admin', roles: ACTION_ROLES.viewAudit, description: 'Read the audit log.', enforced: true },
+  // Archive
+  { key: 'archive.view', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTANT, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER, ROLE.TREASURY_MANAGER, ROLE.TREASURY_OFFICER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Search and open archived legacy files, per factory.', enforced: true },
+  { key: 'archive.upload', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Upload legacy files into the archive, per factory.', enforced: true },
+  { key: 'archive.delete', area: 'archive', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Remove an archive record (soft delete).', enforced: true },
 ] as const;
 
 export type CapabilityKey = (typeof CAPABILITIES)[number]['key'];
@@ -94,4 +98,5 @@ export const ACTION_CAPABILITY: Readonly<Record<string, CapabilityKey>> = {
   pay: 'documents.pay', purchase: 'documents.purchase', cancel: 'documents.cancel', viewAudit: 'admin.audit',
   dashboards: 'reports.dashboards', manageSites: 'admin.factories', manageUserRoles: 'admin.userRoles',
   manageDocuments: 'admin.documentTypes', manageAccess: 'admin.access', manageDelegations: 'admin.delegations',
+  archive: 'archive.view', archiveUpload: 'archive.upload', archiveDelete: 'archive.delete',
 };
