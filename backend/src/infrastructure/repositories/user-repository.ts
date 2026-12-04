@@ -1,9 +1,8 @@
 import type { Db } from '../db/pool.js';
 import type { Principal } from '../../domain/authorization.js';
 import type { RoleCode } from '../../domain/roles.js';
+import { GLOBAL_SITE } from '../../shared/constants.js';
 
-/** Sentinel stored in user_capabilities.site_id for a global (factory-less) override. */
-export const GLOBAL_SITE = '00000000-0000-0000-0000-000000000000';
 
 export interface AuthRecord {
   id: string;

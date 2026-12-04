@@ -31,7 +31,7 @@ const BODY_LIMIT_BYTES = 1_048_576;
 export async function buildApp(s: Services, logger: boolean): Promise<FastifyInstance> {
   const hops = s.config.trustProxyHops;
   // Trust X-Forwarded-For only for the first `hops` proxies; hop 0 is the direct peer.
-  const trustProxy: boolean | ((address: string, hop: number) => boolean) = hops > 0 ? (_address, hop) => hop < hops : false;
+  const trustProxy = trustProxyOption(hops);
   const fastifyOptions: FastifyServerOptions = { logger, bodyLimit: BODY_LIMIT_BYTES, trustProxy };
   const app = Fastify(fastifyOptions);
   app.decorateRequest('principal', null);
@@ -88,4 +88,9 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   }
 
   return app;
+}
+
+/** Trust X-Forwarded-For only for the first `hops` proxies. Hop 0 is the direct peer, so `hops` 0 trusts no forwarded address. */
+export function trustProxyOption(hops: number): boolean | ((address: string, hop: number) => boolean) {
+  return hops > 0 ? (_address: string, hop: number) => hop < hops : false;
 }

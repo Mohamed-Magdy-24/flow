@@ -73,13 +73,27 @@ export class AuthService {
     const deny = () => unauthorized('Invalid credentials');
     if (await this.users.isLocked(this.pool, attemptKey)) throw deny();
     const record = await this.users.findAuthByEmail(this.pool, email);
-    const ok = record && record.status === 'active' ? await this.hasher.verify(record.passwordHash, password) : false;
+    // Always run one password verification, so an unknown email is not faster than a wrong password.
+    const matches = await this.hasher.verify(record?.passwordHash ?? (await this.dummyHash()), password);
+    const ok = !!record && record.status === 'active' && matches;
     if (!record || !ok) {
       await this.users.registerFailure(this.pool, attemptKey, this.config.loginMaxFailures, this.config.loginLockMinutes);
       throw deny();
     }
     await this.users.clearFailures(this.pool, attemptKey);
     return this.issue(record.id, randomUUID());
+  }
+
+  /** Spends the same time a real verification costs. Used when no account answers to the email. */
+  async burnPasswordCheck(password: string): Promise<void> {
+    await this.hasher.verify(await this.dummyHash(), password);
+  }
+
+  private dummyHashPromise: Promise<string> | null = null;
+
+  private dummyHash(): Promise<string> {
+    this.dummyHashPromise ??= this.hasher.hash(randomUUID());
+    return this.dummyHashPromise;
   }
 
   async refresh(refreshToken: string): Promise<TokenPair> {

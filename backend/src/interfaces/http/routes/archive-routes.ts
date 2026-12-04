@@ -1,3 +1,4 @@
+import { setDownloadHeaders } from '../download-headers.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Services } from '../context.js';
@@ -113,10 +114,8 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
   app.get('/archive/files/:id/download', guard, async (req, reply) => {
     const { id } = parse(idParam, req.params);
     const { row, stream } = await s.archive.openDownload(requirePrincipal(req), id);
-    reply.header('content-type', row.mimeType);
     reply.header('content-length', String(row.byteSize));
-    reply.header('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(row.fileName)}`);
-    reply.header('x-content-sha256', row.sha256);
+    setDownloadHeaders(reply, row.fileName, row.sha256);
     return reply.send(stream);
   });
 

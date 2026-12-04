@@ -2,9 +2,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { env } from '../../config/env';
 import { tokenStore } from '../auth/token-store';
+import { api } from '../api/client';
 
 const INVALIDATE_KEYS = ['inbox-count', 'notif-count', 'notifications', 'dm-count', 'dm-list', 'mine-count'];
-const wsUrl = () => `${env.apiUrl.replace(/^http/, 'ws')}/ws?token=${encodeURIComponent(tokenStore.getAccess() ?? '')}`;
+const wsBase = () => env.apiUrl.replace(/^http/, 'ws');
 
 /**
  * Keeps the inbox and notification surfaces live: the API pings every notified
@@ -20,10 +21,26 @@ export function RealtimeSync() {
     let attempts = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
-    const connect = () => {
+    const scheduleRetry = () => {
+      if (stopped) return;
+      attempts += 1;
+      const delay = Math.min(30_000, 1000 * 2 ** attempts);
+      timer = setTimeout(connect, delay);
+    };
+
+    const connect = async () => {
       if (stopped) return;
       if (!tokenStore.getAccess()) return;
-      socket = new WebSocket(wsUrl());
+      // The access token stays in the Authorization header; the socket only gets a single-use ticket.
+      let ticket: string;
+      try {
+        ticket = (await api<{ ticket: string }>('/realtime/ticket', { method: 'POST' })).ticket;
+      } catch {
+        scheduleRetry();
+        return;
+      }
+      if (stopped) return;
+      socket = new WebSocket(`${wsBase()}/ws?ticket=${encodeURIComponent(ticket)}`);
       socket.onopen = () => {
         attempts = 0;
       };
@@ -39,14 +56,11 @@ export function RealtimeSync() {
       };
       socket.onclose = () => {
         socket = null;
-        if (stopped) return;
-        attempts += 1;
-        const delay = Math.min(30_000, 1000 * 2 ** attempts);
-        timer = setTimeout(connect, delay);
+        scheduleRetry();
       };
     };
 
-    connect();
+    void connect();
     return () => {
       stopped = true;
       if (timer) clearTimeout(timer);
