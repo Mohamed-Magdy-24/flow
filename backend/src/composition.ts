@@ -17,6 +17,7 @@ import { AuditRepository } from './infrastructure/repositories/audit-repository.
 import { AccountService } from './application/account-service.js';
 import { DocumentAdminService } from './application/document-admin-service.js';
 import { RealtimeHub } from './infrastructure/realtime/hub.js';
+import { WsTicketStore } from './infrastructure/realtime/tickets.js';
 import { ArchiveRepository } from './infrastructure/repositories/archive-repository.js';
 import { AttachmentRepository } from './infrastructure/repositories/attachment-repository.js';
 import { ChatRepository } from './infrastructure/repositories/chat-repository.js';
@@ -52,13 +53,14 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     notifications,
     audit,
     hub: new RealtimeHub(),
+    wsTickets: new WsTicketStore(),
     auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec),
     documents,
     sla: new SlaService(pool, documents, users, notifications, audit),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit),
-    accounts: new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher),
+    accounts: new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications),
     sites: new SiteService(pool, new SiteRepository(), audit, passwordHasher),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes),
     archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader),

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../../src/config/env.js';
 import { GENESIS_HASH, chainHash } from '../../src/infrastructure/security/audit-hash.js';
@@ -33,6 +34,38 @@ describe('configuration', () => {
     expect(() => loadConfig({ ...env, JWT_ACCESS_SECRET: 'short' })).toThrow('JWT_ACCESS_SECRET');
     const { DATABASE_URL: _omit, ...rest } = env;
     expect(() => loadConfig(rest)).toThrow('DATABASE_URL');
+  });
+});
+
+describe('signing secret in production', () => {
+  const prod = { ...env, NODE_ENV: 'production' };
+
+  it('refuses the sample values shipped in the example env files', () => {
+    expect(() => loadConfig({ ...prod, JWT_ACCESS_SECRET: 'change-me-to-a-random-string-of-at-least-32-characters' })).toThrow('JWT_ACCESS_SECRET');
+    expect(() => loadConfig({ ...prod, JWT_ACCESS_SECRET: 'replace-with-at-least-32-random-characters' })).toThrow('JWT_ACCESS_SECRET');
+  });
+
+  it('refuses a long but repetitive secret', () => {
+    expect(() => loadConfig({ ...prod, JWT_ACCESS_SECRET: 'a'.repeat(64) })).toThrow('JWT_ACCESS_SECRET');
+  });
+
+  it('accepts a random secret', () => {
+    const secret = randomBytes(48).toString('base64url');
+    expect(loadConfig({ ...prod, JWT_ACCESS_SECRET: secret }).jwtAccessSecret).toBe(secret);
+  });
+
+  it('does not echo the rejected value in the error', () => {
+    const bad = 'change-me-to-a-random-string-of-at-least-32-characters';
+    try {
+      loadConfig({ ...prod, JWT_ACCESS_SECRET: bad });
+      throw new Error('expected rejection');
+    } catch (err) {
+      expect((err as Error).message).not.toContain(bad);
+    }
+  });
+
+  it('keeps the placeholder accepted outside production so local tooling still starts', () => {
+    expect(loadConfig({ ...env, JWT_ACCESS_SECRET: 'change-me-to-a-random-string-of-at-least-32-characters' }).jwtAccessSecret).toContain('change-me');
   });
 });
 
