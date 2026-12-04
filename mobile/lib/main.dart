@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'src/api.dart';
 import 'src/screens.dart';
 import 'src/strings.dart';
+import 'src/theme.dart';
 
 void main() => runApp(FlowApp(api: ApiClient()));
 
@@ -31,7 +32,7 @@ class _FlowAppState extends State<FlowApp> {
     return MaterialApp(
       title: strings('appName'),
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true, brightness: Brightness.light, colorSchemeSeed: const Color(0xFF111111)),
+      theme: flowTheme(),
       builder: (context, child) => Directionality(textDirection: strings.isAr ? TextDirection.rtl : TextDirection.ltr, child: child!),
       home: _signedIn == null
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))

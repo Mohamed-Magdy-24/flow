@@ -124,7 +124,18 @@ if size:
     w, h, d = size.split('x')
     adb('shell', 'wm', 'size', f'{w}x{h}')
     adb('shell', 'wm', 'density', d)
+def launcher_icon(name):
+    adb('shell', 'input', 'keyevent', '3')
+    time.sleep(2)
+    w, h = screen()
+    adb('shell', 'input', 'swipe', str(w // 2), str(int(h * 0.85)), str(w // 2), str(int(h * 0.2)), '300')
+    time.sleep(2)
+    shot(name)
+    adb('shell', 'input', 'keyevent', '3')
+
+
 label = 'large' if not size else 'small'
+launcher_icon(f'{label}-launcher-icon')
 scenario(f'{label}-cfo-ar', 'cfo', 'ar')
 scenario(f'{label}-cfo-en', 'cfo', 'en')
 scenario(f'{label}-employee-ar', 'employee', 'ar')

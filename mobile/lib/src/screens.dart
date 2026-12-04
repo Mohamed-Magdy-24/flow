@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import 'api.dart';
 import 'strings.dart';
+import 'theme.dart';
 
 class Session {
   Session(this.api, this.strings, this.onLanguage, this.onSignedOut);
@@ -50,24 +53,35 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(Tk.s4),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: widget.onLanguage, child: Text(t('language')))),
-                Text(t('appName'), style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
-                const SizedBox(height: 24),
-                if (compiledApiUrl.isEmpty) ...[
-                  TextField(controller: _server, keyboardType: TextInputType.url, textDirection: TextDirection.ltr, decoration: InputDecoration(labelText: t('server'), hintText: t('serverHint'), border: const OutlineInputBorder())),
-                  const SizedBox(height: 12),
-                ],
-                TextField(controller: _email, keyboardType: TextInputType.emailAddress, textDirection: TextDirection.ltr, decoration: InputDecoration(labelText: t('email'), border: const OutlineInputBorder())),
-                const SizedBox(height: 12),
-                TextField(controller: _password, obscureText: true, textDirection: TextDirection.ltr, onSubmitted: (_) => _submit(), decoration: InputDecoration(labelText: t('password'), border: const OutlineInputBorder())),
-                if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
-                const SizedBox(height: 20),
-                FilledButton(onPressed: _busy ? null : _submit, child: _busy ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(t('signIn'))),
-              ]),
+              constraints: const BoxConstraints(maxWidth: 416),
+              child: PageIn(
+                child: FlowCard(
+                  padding: const EdgeInsets.all(Tk.s8),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    const Center(child: FlowLogo(size: 56)),
+                    const SizedBox(height: Tk.s3),
+                    Text(t('appName'), textAlign: TextAlign.center, style: flowText(Tk.tXl, w: FontWeight.w600, letter: -0.48)),
+                    const SizedBox(height: Tk.s3),
+                    if (compiledApiUrl.isEmpty) ...[
+                      FlowField(label: t('server'), controller: _server, hint: t('serverHint'), keyboard: TextInputType.url),
+                      const SizedBox(height: Tk.s4),
+                    ],
+                    FlowField(label: t('email'), controller: _email, keyboard: TextInputType.emailAddress),
+                    const SizedBox(height: Tk.s4),
+                    FlowField(label: t('password'), controller: _password, obscure: true, onSubmitted: (_) => _submit()),
+                    if (_error != null) Padding(padding: const EdgeInsets.only(top: Tk.s3), child: Text(_error!, style: flowText(Tk.tXs, color: Tk.danger))),
+                    const SizedBox(height: Tk.s4),
+                    DecoratedBox(
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.rMd), boxShadow: _busy ? null : Tk.shadowPill),
+                      child: FilledButton(onPressed: _busy ? null : _submit, child: _busy ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Tk.inverseText)) : Text(t('signIn'))),
+                    ),
+                    const SizedBox(height: Tk.s3),
+                    Center(child: TextButton(onPressed: widget.onLanguage, child: Text(t('language')))),
+                  ]),
+                ),
+              ),
             ),
           ),
         ),
@@ -92,35 +106,75 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   Widget build(BuildContext context) {
     final t = widget.session.strings;
     return Scaffold(
-      appBar: AppBar(title: Text(t('documents')), actions: [
-        TextButton(onPressed: widget.session.onLanguage, child: Text(t('language'))),
-        IconButton(tooltip: t('signOut'), icon: const Icon(Icons.logout), onPressed: () async { await widget.session.api.logout(); widget.session.onSignedOut(); }),
-      ]),
+      appBar: FlowTopBar(
+        leading: const FlowLogo(size: 36),
+        actions: [
+          LangPill(label: t('language'), onPressed: widget.session.onLanguage),
+          RoundIconButton(icon: LucideIcons.logOut, tooltip: t('signOut'), onPressed: () async { await widget.session.api.logout(); widget.session.onSignedOut(); }),
+        ],
+      ),
       body: FutureBuilder<List<dynamic>>(
         future: _items,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          if (snap.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(t('network')), TextButton(onPressed: _reload, child: Text(t('retry')))]));
+          if (snap.connectionState != ConnectionState.done) {
+            return ListView(padding: const EdgeInsets.all(Tk.s4), children: [
+              for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: Tk.s3), child: FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 140), SizedBox(height: Tk.s3), Skeleton()]))),
+            ]);
+          }
+          if (snap.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(t('network'), style: flowText(Tk.tSm, color: Tk.muted)), TextButton(onPressed: _reload, child: Text(t('retry')))]));
           final items = snap.data!;
-          if (items.isEmpty) return Center(child: Text(t('empty')));
           return RefreshIndicator(
+            color: Tk.inverseBg,
             onRefresh: () async { _reload(); await _items; },
-            child: ListView.separated(
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, i) {
-                final d = items[i] as Map<String, dynamic>;
-                return ListTile(
-                  title: Text(d['number'] as String, textDirection: TextDirection.ltr, textAlign: t.isAr ? TextAlign.right : TextAlign.left),
-                  subtitle: Text('${d['summary']}'),
-                  trailing: Chip(label: Text(t(d['status'] as String))),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DocumentScreen(session: widget.session, id: d['id'] as String))).then((_) => _reload()),
-                );
-              },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
+              children: [
+                PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: Text(t('documents'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)))),
+                if (items.isEmpty) PageIn(child: FlowCard(child: Center(child: Text(t('empty'), style: flowText(Tk.tSm, color: Tk.muted))))),
+                for (final raw in items)
+                  PageIn(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Tk.s3),
+                      child: _DocCard(
+                        doc: raw as Map<String, dynamic>,
+                        t: t,
+                        onTap: () => Navigator.of(context).push(flowRoute((_) => DocumentScreen(session: widget.session, id: raw['id'] as String))).then((_) => _reload()),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           );
         },
       ),
+    );
+  }
+}
+
+class _DocCard extends StatelessWidget {
+  const _DocCard({required this.doc, required this.t, required this.onTap});
+  final Map<String, dynamic> doc;
+  final Strings t;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final status = doc['status'] as String;
+    return FlowCard(
+      onTap: onTap,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(doc['number'] as String, textDirection: TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600)),
+            const SizedBox(height: Tk.s1),
+            Text('${doc['summary']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            const SizedBox(height: Tk.s3),
+            FlowBadge(t(status), tone: statusTone(status)),
+          ]),
+        ),
+        const SizedBox(width: Tk.s3),
+        Padding(padding: const EdgeInsets.only(top: 2), child: Icon(t.isAr ? LucideIcons.chevronLeft : LucideIcons.chevronRight, size: 18, color: Tk.subtle)),
+      ]),
     );
   }
 }
@@ -177,40 +231,59 @@ class _DocumentScreenState extends State<DocumentScreen> {
   Widget build(BuildContext context) {
     final t = widget.session.strings;
     return Scaffold(
-      appBar: AppBar(title: const Text('')),
+      appBar: FlowTopBar(
+        leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: 'Back', onPressed: () => Navigator.of(context).maybePop()),
+        actions: [LangPill(label: t('language'), onPressed: widget.session.onLanguage)],
+      ),
       body: FutureBuilder<_Detail>(
         future: _detail,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          if (snap.hasError) return Center(child: Text(t('network')));
+          if (snap.connectionState != ConnectionState.done) {
+            return ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 160, height: 24), SizedBox(height: Tk.s3), Skeleton(), SizedBox(height: Tk.s2), Skeleton(width: 220)]))]);
+          }
+          if (snap.hasError) return Center(child: Text(t('network'), style: flowText(Tk.tSm, color: Tk.muted)));
           final d = snap.data!;
           final doc = d.doc;
           final where = doc['where'] as Map<String, dynamic>?;
           final actions = (doc['actions'] as Map<String, dynamic>?) ?? const {};
-          return ListView(padding: const EdgeInsets.all(16), children: [
-            Text(doc['number'] as String, style: Theme.of(context).textTheme.headlineSmall, textDirection: TextDirection.ltr, textAlign: t.isAr ? TextAlign.right : TextAlign.left),
-            const SizedBox(height: 4),
-            Text('${doc['summary']}'),
-            const SizedBox(height: 12),
-            _Row(t('status'), t(doc['status'] as String)),
-            _Row(t('amount'), Strings.ltr('${doc['amount']} ${doc['currency']}')),
-            _Row(t('creator'), Strings.iso('${doc['creatorName']}')),
-            _Row(t('stage'), Strings.ltr('${doc['currentStep']} / ${(doc['workflowSteps'] as List?)?.length ?? ''}')),
+          final status = doc['status'] as String;
+          final cards = <Widget>[
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: Text(doc['number'] as String, style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.15, letter: -0.48), textDirection: TextDirection.ltr, textAlign: t.isAr ? TextAlign.right : TextAlign.left)),
+              FlowBadge(t(status), tone: statusTone(status)),
+            ]),
+            Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text('${doc['summary']}', style: flowText(Tk.tSm, color: Tk.muted, height: 1.5))),
+            const SizedBox(height: Tk.s4),
+            FlowCard(child: Column(children: [
+              _Row(t('status'), t(status)),
+              _Row(t('amount'), Strings.ltr('${doc['amount']} ${doc['currency']}')),
+              _Row(t('creator'), Strings.iso('${doc['creatorName']}')),
+              _Row(t('stage'), Strings.ltr('${doc['currentStep']} / ${(doc['workflowSteps'] as List?)?.length ?? ''}')),
+            ])),
             if (where != null)
-              _Section(t('whereNow'), [
-                Text('${t('stageN')} ${where['step']}'),
-                Text((where['holders'] as List).isEmpty ? t('noHolder') : '${t('heldBy')} ${_holders(where['holders'] as List, t)}'),
+              _Section(t('whereNow'), LucideIcons.mapPin, [
+                Text('${t('stageN')} ${where['step']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
+                const SizedBox(height: Tk.s1),
+                Text((where['holders'] as List).isEmpty ? t('noHolder') : '${t('heldBy')} ${_holders(where['holders'] as List, t)}', style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
               ]),
             if (d.paper != null)
-              _Section(t('paperTitle'), [
-                if (d.paper!['holder'] == null && d.paper!['location'] == null) Text(t('paperNone')),
-                if (d.paper!['holder'] != null) Text('${t('paperHolder')}: ${Strings.iso(d.paper!['holder'] as String)}'),
-                if (d.paper!['location'] != null) Text('${t('paperLocation')}: ${Strings.iso(d.paper!['location'] as String)}'),
+              _Section(t('paperTitle'), LucideIcons.fileText, [
+                if (d.paper!['holder'] == null && d.paper!['location'] == null) Text(t('paperNone'), style: flowText(Tk.tSm, color: Tk.muted)),
+                if (d.paper!['holder'] != null) Text('${t('paperHolder')}: ${Strings.iso(d.paper!['holder'] as String)}', style: flowText(Tk.tSm, height: 1.6)),
+                if (d.paper!['location'] != null) Text('${t('paperLocation')}: ${Strings.iso(d.paper!['location'] as String)}', style: flowText(Tk.tSm, height: 1.6)),
               ]),
             if (d.trail != null)
-              _Section(t('trail'), [for (final e in d.trail!) Text('${t('kind.${(e as Map<String, dynamic>)['kind']}')} · ${t('stageN')} ${e['step']}')]),
-            if (actions['approve'] == true) Padding(padding: const EdgeInsets.only(top: 16), child: FilledButton(onPressed: () => _approve(doc), child: Text(t('approve')))),
-          ]);
+              _Section(t('trail'), LucideIcons.history, [for (final e in d.trail!) Padding(padding: const EdgeInsets.only(bottom: Tk.s1), child: Text('${t('kind.${(e as Map<String, dynamic>)['kind']}')} · ${t('stageN')} ${e['step']}', style: flowText(Tk.tSm, height: 1.5)))]),
+            if (actions['approve'] == true)
+              Padding(
+                padding: const EdgeInsets.only(top: Tk.s4),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.rMd), boxShadow: Tk.shadowPill),
+                  child: FilledButton.icon(onPressed: () => _approve(doc), icon: const Icon(LucideIcons.check, size: 16), label: Text(t('approve'))),
+                ),
+              ),
+          ];
+          return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [for (final c in cards) PageIn(child: c)]);
         },
       ),
     );
@@ -230,18 +303,25 @@ class _Row extends StatelessWidget {
   final String value;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 110, child: Text(label, style: TextStyle(color: Theme.of(context).hintColor))), Expanded(child: Text(value))]),
+        padding: const EdgeInsets.symmetric(vertical: Tk.s1),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(width: 110, child: Text(label, style: flowText(Tk.tSm, color: Tk.muted))),
+          Expanded(child: Text(value, style: flowText(Tk.tSm))),
+        ]),
       );
 }
 
 class _Section extends StatelessWidget {
-  const _Section(this.title, this.children);
+  const _Section(this.title, this.icon, this.children);
   final String title;
+  final IconData icon;
   final List<Widget> children;
   @override
-  Widget build(BuildContext context) => Card(
-        margin: const EdgeInsets.only(top: 16),
-        child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: Theme.of(context).textTheme.titleMedium), const SizedBox(height: 8), ...children])),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: Tk.s4),
+        child: SizedBox(
+          width: double.infinity,
+          child: FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [CardTitle(title, icon: icon), ...children])),
+        ),
       );
 }
