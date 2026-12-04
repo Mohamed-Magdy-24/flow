@@ -83,7 +83,7 @@ export function DocumentDetailPage() {
         <StatusBadge status={doc.status} />
         {doc.stepRole && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.inStage', { step: doc.currentStep, role: t(`roles.${doc.stepRole}`) })}</span>}
         {doc.stepRole && doc.pendingHolders.length > 0 && (
-          <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.withPeople', { names: doc.pendingHolders.map((h) => h.name).join(t('detail.nameSep')) })}</span>
+          <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.withPeople', { names: doc.pendingHolders.map((h) => (h.onBehalfOfName ? `${h.name} (${t('detail.onBehalfOf', { name: h.onBehalfOfName })})` : h.name)).join(t('detail.nameSep')) })}</span>
         )}
         {doc.status === 'RETURNED_TO_ADMIN' && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.waitingRelay')}</span>}
         {doc.onBehalfOfName && <Badge tone="warning">{t('detail.actingOnBehalf', { name: doc.onBehalfOfName })}</Badge>}
@@ -219,7 +219,7 @@ function Timeline({ doc, lang }: { doc: DocumentDetail; lang: string }) {
   const decided = doc.steps.filter((s) => s.decision);
   const pending =
     doc.status === 'IN_REVIEW' && doc.currentStep !== null
-      ? [{ step_no: doc.currentStep, revision: doc.revision, decision: null, comment: null, decided_at: null, assignee_name: doc.pendingHolders.map((h) => h.name).join(t('detail.nameSep')), on_behalf_name: null }]
+      ? [{ step_no: doc.currentStep, revision: doc.revision, decision: null, comment: null, decided_at: null, assignee_name: doc.pendingHolders.map((h) => (h.onBehalfOfName ? `${h.name} (${t('detail.onBehalfOf', { name: h.onBehalfOfName })})` : h.name)).join(t('detail.nameSep')), on_behalf_name: null }]
       : [];
   const rows: DocumentDetail['steps'] = [...decided, ...pending];
   const columns: Column<(typeof rows)[number]>[] = [

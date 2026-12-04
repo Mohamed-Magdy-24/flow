@@ -97,3 +97,28 @@ describe('absent-manager delegation (spec 4.6)', () => {
     expect((await h.call('DELETE', `/delegations/${delId}`, { token: tokens.deptmanager! })).status).toBe(204);
   });
 });
+
+describe('pending names include active delegates', () => {
+  it('lists the delegate with the delegator they cover', async () => {
+    const id = await submittedPcv();
+    const before = await h.call('GET', `/documents/${id}`, { token: tokens.cfo! });
+    expect(before.body.pendingHolders.some((x: { id: string }) => x.id === h.ids.accountant)).toBe(false);
+    const create = await h.call('POST', '/delegations', {
+      token: tokens.factorymanager!,
+      body: { delegateId: h.ids.accountant, startsAt: new Date(Date.now() - 60000).toISOString(), endsAt: new Date(Date.now() + day).toISOString() },
+    });
+    expect(create.status).toBe(201);
+    const dm = await h.call('GET', `/documents/${id}`, { token: tokens.cfo! });
+    // step 1 is the department manager; the factory-manager delegation does not apply yet
+    expect(dm.body.pendingHolders.some((x: { id: string }) => x.id === h.ids.accountant)).toBe(false);
+    const d1 = await h.call('POST', '/delegations', {
+      token: tokens.deptmanager!,
+      body: { delegateId: h.ids.accountant, startsAt: new Date(Date.now() - 60000).toISOString(), endsAt: new Date(Date.now() + day).toISOString() },
+    });
+    expect(d1.status).toBe(201);
+    const after = await h.call('GET', `/documents/${id}`, { token: tokens.cfo! });
+    const entry = after.body.pendingHolders.find((x: { id: string }) => x.id === h.ids.accountant);
+    expect(entry).toBeDefined();
+    expect(entry.onBehalfOfName).toBe('Dina Department Manager');
+  });
+});
