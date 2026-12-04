@@ -315,7 +315,9 @@
       "paid": "تم صرف {{type}} الخاص بك",
       "delegation_started": "فُوِّضت إليك صلاحية الاعتماد حتى {{endsAt}}",
       "cancelled": "تم إلغاء {{type}} الخاص بك",
-      "access_granted": "تم تحديث صلاحيات حسابك. يمكنك إنشاء: {{types}}"
+      "access_granted": "تم تحديث صلاحيات حسابك. يمكنك إنشاء: {{types}}",
+      "step_reminder": "{{type}} في انتظارك منذ {{hours}} ساعة",
+      "step_escalated": "{{type}} متوقف عند المرحلة {{step}} منذ {{hours}} ساعة"
     }
   },
   "settings": {
@@ -539,7 +541,9 @@
       "chat_message": "رسائل محادثة المستندات",
       "dm_message": "الرسائل المباشرة",
       "delegation_started": "تفويض جديد لي",
-      "access_granted": "منح الصلاحيات لحسابي"
+      "access_granted": "منح الصلاحيات لحسابي",
+      "step_reminder": "تذكير: انتظار طويل",
+      "step_escalated": "تصعيد: مستند متوقف"
     }
   },
   "account": {
