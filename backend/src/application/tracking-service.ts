@@ -2,7 +2,9 @@ import type pg from 'pg';
 import type { Principal } from '../domain/authorization.js';
 import { visibleSiteIds } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
-import { forbidden, notFound } from '../shared/errors.js';
+import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { withTransaction } from '../infrastructure/db/pool.js';
+import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { DocumentService } from './document-service.js';
 
@@ -16,6 +18,13 @@ export interface StuckRow {
   step: number;
   roleCode: string;
   hours: number;
+}
+
+export interface PaperState {
+  holder: string | null;
+  location: string | null;
+  updatedByName: string | null;
+  updatedAt: string | null;
 }
 
 export interface HolderLoad {
@@ -46,6 +55,7 @@ export class TrackingService {
     private readonly pool: pg.Pool,
     private readonly documents: DocumentService,
     private readonly users: UserRepository,
+    private readonly audit: AuditRepository,
   ) {}
 
   private scope(p: Principal): string[] | null {
@@ -131,5 +141,44 @@ export class TrackingService {
       prev = t;
       return { kind: x.kind, step: x.step, actor: x.actor, at: new Date(x.at).toISOString(), gapHours: gap };
     });
+  }
+
+  private async visibleDocSite(p: Principal, documentId: string): Promise<string> {
+    const sites = this.scope(p);
+    const doc = await this.pool.query('SELECT site_id FROM documents WHERE id = $1', [documentId]);
+    const siteId = doc.rows[0]?.site_id as string | undefined;
+    if (!siteId || (sites !== null && !sites.includes(siteId))) throw notFound('Document not found');
+    return siteId;
+  }
+
+  /** Where the paper original is now (empty fields when nobody recorded it). */
+  async paper(p: Principal, documentId: string): Promise<PaperState> {
+    await this.visibleDocSite(p, documentId);
+    const r = await this.pool.query(
+      `SELECT dp.holder, dp.location, u.full_name AS "updatedByName", dp.updated_at AS "updatedAt"
+       FROM document_paper dp LEFT JOIN users u ON u.id = dp.updated_by WHERE dp.document_id = $1`,
+      [documentId],
+    );
+    const row = r.rows[0];
+    return row ? { holder: row.holder, location: row.location, updatedByName: row.updatedByName, updatedAt: new Date(row.updatedAt).toISOString() } : { holder: null, location: null, updatedByName: null, updatedAt: null };
+  }
+
+  /** Record who holds the paper original and where it is. Needs tracking.paper and sight of the factory. */
+  async setPaper(p: Principal, documentId: string, input: { holder: string | null; location: string | null }): Promise<PaperState> {
+    const siteId = await this.visibleDocSite(p, documentId);
+    if (!can(p, 'tracking.paper', siteId)) throw forbidden('Recording the paper original is not enabled for your account');
+    const holder = input.holder?.trim() || null;
+    const location = input.location?.trim() || null;
+    if (!holder && !location) throw invalid('Say who holds the paper or where it is kept');
+    await withTransaction(this.pool, async (tx) => {
+      const before = await tx.query('SELECT holder, location FROM document_paper WHERE document_id = $1', [documentId]);
+      await tx.query(
+        `INSERT INTO document_paper (document_id, holder, location, updated_by) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (document_id) DO UPDATE SET holder = $2, location = $3, updated_by = $4, updated_at = now()`,
+        [documentId, holder, location, p.id],
+      );
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'paper', before: before.rows[0] ?? null, after: { holder, location } });
+    });
+    return this.paper(p, documentId);
   }
 }

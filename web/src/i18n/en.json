@@ -738,7 +738,8 @@
       "archive.upload": "Upload to the archive",
       "archive.delete": "Delete archive records",
       "tracking.view": "See where documents are and who holds them",
-      "archive.crossSearch": "Find archive records by linked document number or supplier"
+      "archive.crossSearch": "Find archive records by linked document number or supplier",
+      "tracking.paper": "Record who holds the paper original and where it is"
     }
   },
   "archive": {
@@ -823,6 +824,14 @@
       "submit": "Submitted",
       "relay": "Relayed",
       "withdraw": "Withdrawn"
-    }
+    },
+    "paperTitle": "Paper original",
+    "paperRecord": "Record",
+    "paperHolder": "Held by",
+    "paperLocation": "Kept at",
+    "paperUpdated": "Updated by {{name}} · {{at}}",
+    "paperNone": "Nobody has recorded where the paper original is.",
+    "paperSaved": "Paper original saved",
+    "paperEdit": "Edit"
   }
 }
