@@ -60,7 +60,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit),
-    accounts: new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher),
+    accounts: new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications),
     sites: new SiteService(pool, new SiteRepository(), audit, passwordHasher),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes),
     archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader),

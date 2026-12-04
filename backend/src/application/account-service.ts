@@ -5,8 +5,8 @@ import { can, CAPABILITIES } from '../domain/capabilities.js';
 import { ALL_ROLES, ROLE } from '../domain/roles.js';
 import type { PasswordHasher } from './ports.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
-import { GLOBAL_SITE } from '../infrastructure/repositories/user-repository.js';
+import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
+import { GLOBAL_SITE } from '../shared/constants.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 
 
@@ -38,6 +38,7 @@ export class AccountService {
     private readonly audit: AuditRepository,
     private readonly avatarMaxBytes: number,
     private readonly hasher: PasswordHasher,
+    private readonly notifications: NotificationRepository,
   ) {}
 
   /** A new registration has no roles, no factories and no document grants: it can sign in and edit its profile, nothing else.
@@ -205,7 +206,7 @@ export class AccountService {
       }
       const gained = input.typeCodes.filter((c) => !(before.rows[0].types as string[]).includes(c));
       if (gained.length > 0 || siteIds.some((x) => !prevSites.has(x))) {
-        await new NotificationRepository().insertMany(tx, [{ userId, documentId: null, event: 'access_granted', payload: { typeCodes: input.typeCodes } }]);
+        await this.notifications.insertMany(tx, [{ userId, documentId: null, event: 'access_granted', payload: { typeCodes: input.typeCodes } }]);
       }
       await this.audit.append(tx, {
         actorId: p.id, entity: 'user_access', entityId: userId, action: 'replace',

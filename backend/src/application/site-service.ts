@@ -1,13 +1,11 @@
 import type pg from 'pg';
-import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { ROLE } from '../domain/roles.js';
+import { ALL_ROLES, ROLE } from '../domain/roles.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-import { ALL_ROLES } from '../domain/roles.js';
-import { conflict } from '../shared/errors.js';
 import type { PasswordHasher } from './ports.js';
 
 export class SiteService {
