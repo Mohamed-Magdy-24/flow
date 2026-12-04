@@ -1,0 +1,83 @@
+name: mobile-release
+
+# Builds the Flutter Android app and publishes it as a GitHub Release.
+# Separate from the web "ci" workflow, so it can never block a web change.
+#   - push a tag like  mobile-v1.2.0   -> test, build, publish release "Flow mobile 1.2.0"
+#   - run manually (workflow_dispatch) -> test and build only; the APK is kept as a run artifact
+on:
+  push:
+    tags: ['mobile-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: 3.50.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Flutter ${{ env.FLUTTER_VERSION }}
+        working-directory: .
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/flutter.tar.xz" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          tar xf "$RUNNER_TEMP/flutter.tar.xz" -C "$HOME"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - name: Resolve version
+        id: v
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then V="${GITHUB_REF_NAME#mobile-v}"; else V="$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)-dev"; fi
+          echo "name=$V" >> "$GITHUB_OUTPUT"
+          echo "number=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build release APK
+        env:
+          FLOW_API_URL: ${{ vars.FLOW_API_URL }}
+        run: |
+          DEFINE=()
+          if [[ -n "$FLOW_API_URL" ]]; then DEFINE=(--dart-define=API_URL="$FLOW_API_URL"); fi
+          flutter build apk --release --split-per-abi --build-name "${{ steps.v.outputs.name }}" --build-number "${{ steps.v.outputs.number }}" "${DEFINE[@]}"
+      - name: Name the artifacts
+        run: |
+          mkdir -p dist
+          for f in build/app/outputs/flutter-apk/app-*-release.apk; do
+            abi="$(basename "$f" | sed -E 's/app-(.*)-release.apk/\1/')"
+            cp "$f" "dist/flow-${{ steps.v.outputs.name }}-${abi}.apk"
+          done
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flow-mobile-${{ steps.v.outputs.name }}
+          path: mobile/dist/*
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PREV="$(git tag --list 'mobile-v*' --sort=-v:refname | grep -vx "$GITHUB_REF_NAME" | head -1 || true)"
+          if [[ -n "$PREV" ]]; then RANGE="$PREV..$GITHUB_REF_NAME"; else RANGE="$GITHUB_REF_NAME"; fi
+          {
+            echo "## Changes"
+            git log "$RANGE" --no-merges --pretty='- %s (%h)' -- mobile backend/src/interfaces
+            echo
+            echo "Built from commit $GITHUB_SHA. Android APKs per CPU type; use arm64-v8a for almost all current phones."
+            echo "The APK is signed with the debug key (no release keystore yet), so it installs directly but is not ready for the Play Store."
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" mobile/dist/* --title "Flow mobile ${{ steps.v.outputs.name }}" --notes-file notes.md --verify-tag
