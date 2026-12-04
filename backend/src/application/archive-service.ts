@@ -2,8 +2,7 @@ import { can } from '../domain/capabilities.js';
 import type pg from 'pg';
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
-import { extractText } from '../infrastructure/storage/text-extractor.js';
-import { readZip, ZipError } from '../infrastructure/storage/zip-reader.js';
+import { ZipError, type TextExtractor, type ZipReader } from './ports.js';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
@@ -89,6 +88,8 @@ export class ArchiveService {
     private readonly store: AttachmentStore,
     private readonly maxBytes: number,
     private readonly zipLimits: { maxEntries: number; maxTotalBytes: number },
+    private readonly extractor: TextExtractor,
+    private readonly zips: ZipReader,
   ) {}
 
   /** Factories whose archive the account may read: visible factories that also pass archive.view. */
@@ -149,7 +150,7 @@ export class ArchiveService {
       // Content search is best effort and never blocks or fails the upload.
       try {
         const buf = await streamToBuffer(this.store.openStream(st.storageKey));
-        const ex = await extractText(file.mimeType, file.fileName, buf);
+        const ex = await this.extractor.extract(file.mimeType, file.fileName, buf);
         if (ex) await this.repo.setFileText(this.pool, id, ex.text, ex.source);
       } catch {
         /* name-only search remains */
@@ -194,7 +195,7 @@ export class ArchiveService {
     if (!site.rows[0]) throw notFound('Factory not found');
     let entries;
     try {
-      entries = readZip(input.zip, { maxEntries: this.zipLimits.maxEntries, maxEntryBytes: this.maxBytes, maxTotalBytes: this.zipLimits.maxTotalBytes });
+      entries = this.zips.read(input.zip, { maxEntries: this.zipLimits.maxEntries, maxEntryBytes: this.maxBytes, maxTotalBytes: this.zipLimits.maxTotalBytes });
     } catch (e) {
       if (e instanceof ZipError) throw invalid(e.message);
       throw e;
@@ -283,7 +284,7 @@ export class ArchiveService {
         try {
           const stored = await this.store.put(`archive/${itemId}`, a.file_name, this.store.openStream(a.storage_key));
           const fileId = await this.repo.insertFile(this.pool, { itemId, fileName: a.file_name.slice(0, 200), mimeType: a.mime_type, byteSize: stored.byteSize, storageKey: stored.storageKey, sha256: stored.sha256, uploadedBy: a.uploaded_by });
-          const ex = await extractText(a.mime_type, a.file_name, await streamToBuffer(this.store.openStream(stored.storageKey))).catch(() => null);
+          const ex = await this.extractor.extract(a.mime_type, a.file_name, await streamToBuffer(this.store.openStream(stored.storageKey))).catch(() => null);
           if (ex) await this.repo.setFileText(this.pool, fileId, ex.text, ex.source);
         } catch {
           /* a missing source file must not stop the record; it stays filed without that file */

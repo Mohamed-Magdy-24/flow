@@ -1,17 +1,8 @@
 import { inflateRawSync } from 'node:zlib';
 
-export interface ZipEntry {
-  name: string;
-  data: Buffer;
-}
+import { ZipError, type ZipEntry, type ZipLimits, type ZipReader } from '../../application/ports.js';
 
-export interface ZipLimits {
-  maxEntries: number;
-  maxEntryBytes: number;
-  maxTotalBytes: number;
-}
-
-export class ZipError extends Error {}
+export { ZipError, type ZipEntry, type ZipLimits };
 
 /**
  * Minimal, dependency-free zip reader for archive imports. Supports stored and
@@ -69,3 +60,5 @@ export function readZip(buf: Buffer, limits: ZipLimits): ZipEntry[] {
   }
   return out;
 }
+
+export const zipReader: ZipReader = { read: readZip };
