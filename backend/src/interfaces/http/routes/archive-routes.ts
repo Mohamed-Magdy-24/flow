@@ -75,6 +75,23 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
     return s.archive.detail(requirePrincipal(req), id);
   });
 
+  app.post('/archive/items/:id/links', guard, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const body = parse(z.object({ documentNumber: z.string().trim().min(1).max(60) }), req.body);
+    return reply.status(201).send({ links: await s.archive.linkDocument(requirePrincipal(req), id, body.documentNumber) });
+  });
+
+  app.delete('/archive/items/:id/links/:documentId', guard, async (req, reply) => {
+    const { id, documentId } = parse(z.object({ id: z.string().uuid(), documentId: z.string().uuid() }), req.params);
+    await s.archive.unlinkDocument(requirePrincipal(req), id, documentId);
+    return reply.status(204).send();
+  });
+
+  app.get('/archive/by-document/:id', guard, async (req) => {
+    const { id } = parse(idParam, req.params);
+    return { items: await s.archive.linkedItems(requirePrincipal(req), id) };
+  });
+
   app.get('/archive/files/:id/download', guard, async (req, reply) => {
     const { id } = parse(idParam, req.params);
     const { row, stream } = await s.archive.openDownload(requirePrincipal(req), id);
