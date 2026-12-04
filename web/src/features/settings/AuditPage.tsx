@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Button, Card, EmptyState, Input, SkeletonRows, Table, Pager, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
@@ -9,13 +10,22 @@ import type { AuditEntry } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { formatDateTime } from '../../shared/format';
 
-function detailsOf(row: AuditEntry): string {
+const HIDDEN_KEY = /(^id$|Id$|Ids$|sha256|hash|checksum|By$)/;
+
+function detailsOf(row: AuditEntry, t: TFunction, lang: string): string {
   const src = row.after ?? row.before;
   if (!src) return '';
+  const show = (v: unknown): string => {
+    if (Array.isArray(v)) return v.map((x) => (typeof x === 'string' ? t(`audit.field.${x}`, { defaultValue: x }) : show(x))).join('، ');
+    if (v && typeof v === 'object') return JSON.stringify(v);
+    const text = String(v);
+    if (/^\d{4}-\d{2}-\d{2}T/.test(text)) return formatDateTime(text, lang);
+    return t(`status.${text}`, { defaultValue: text });
+  };
   const pairs = Object.entries(src)
-    .filter(([k, v]) => v !== null && !['passwordHash', 'password_hash'].includes(k))
+    .filter(([k, v]) => v !== null && !HIDDEN_KEY.test(k))
     .slice(0, 4)
-    .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`);
+    .map(([k, v]) => `${t(`audit.field.${k}`, { defaultValue: k })}: ${show(v)}`);
   const text = pairs.join(' · ');
   return text.length > 90 ? `${text.slice(0, 90)}…` : text;
 }
@@ -54,7 +64,7 @@ export function AuditPage() {
     { key: 'action', header: t('audit.colAction'), render: (r) => t(`audit.action.${r.action}`, { defaultValue: r.action }) },
     { key: 'entity', header: t('audit.colEntity'), render: (r) => t(`audit.entity.${r.entity}`, { defaultValue: r.entity }) },
     { key: 'doc', header: t('audit.colDocument'), render: (r) => r.documentNumber ?? '—' },
-    { key: 'details', header: t('audit.colDetails'), render: (r) => <span title={JSON.stringify({ before: r.before, after: r.after })}>{detailsOf(r)}</span> },
+    { key: 'details', header: t('audit.colDetails'), render: (r) => <span title={JSON.stringify({ before: r.before, after: r.after })}>{detailsOf(r, t, i18n.language)}</span> },
   ];
 
   const data = query.data;
