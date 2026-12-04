@@ -264,12 +264,16 @@ def tap_above_keyboard(*labels):
     for _ in range(4):
         hit = find(*labels)
         sw, sh = screen()
-        if hit and hit[1] < sh * 0.55:
+        if hit and hit[1] < sh * 0.62:
             adb('shell', 'input', 'tap', str(hit[0]), str(hit[1]))
             time.sleep(1.5)
             return
         scroll_up_small()
-    raise SystemExit(f'cannot reach {labels}')
+    try:
+        shot('debug-cannot-reach')
+    except Exception:
+        pass
+    raise SystemExit(f'cannot reach {labels}; screen has: {[(n[0], n[2]) for n in nodes()][:25]}')
 
 
 def fill(text):
