@@ -72,6 +72,15 @@ describe('attachments', () => {
     expect(dl.headers['x-content-sha256']).toMatch(/^[0-9a-f]{64}$/);
   });
 
+  it('refuses a file over the size limit instead of silently truncating it', async () => {
+    const id = await draftAndSubmit();
+    const exact = await upload(tokens.employee!, id, 'exact.bin', 'x'.repeat(10 * 1024 * 1024));
+    expect(exact.status).toBe(201);
+    expect(exact.body.byteSize).toBe(10 * 1024 * 1024);
+    const over = await upload(tokens.employee!, id, 'over.bin', 'x'.repeat(10 * 1024 * 1024 + 1));
+    expect(over.status).toBe(422);
+  });
+
   it('denies upload and download to users who cannot open the document', async () => {
     const id = await draftAndSubmit();
     const up = await upload(tokens.employee!, id, 'spec.txt', 'spec');
