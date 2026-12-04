@@ -73,3 +73,14 @@ describe('CI workflows', () => {
     expect(ci.match(/npm audit --audit-level=high/g)?.length).toBe(2);
   });
 });
+
+describe('image package pins', () => {
+  it('pins every apk package, chromium included, to an exact version', () => {
+    const df = read('backend/Dockerfile');
+    const block = df.slice(df.indexOf('apk add'), df.indexOf('mkdir -p /data'));
+    const pkgs = block.match(/^\s+[a-z][\w.-]*(=\S+)?\s*\\?$/gm) ?? [];
+    expect(pkgs.length).toBeGreaterThan(3);
+    for (const line of pkgs) expect(line, line).toMatch(/=\d/);
+    expect(block).toMatch(/chromium=\d+\.\d+\.\d+\.\d+-r\d+/);
+  });
+});
