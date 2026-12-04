@@ -107,7 +107,7 @@ void main() {
         ? http.Response(jsonEncode({'accessToken': 't'}), 200, headers: {'set-cookie': 'flow_rt=abc; Path=/; HttpOnly'})
         : http.Response(jsonEncode({'accessToken': 't2'}), req.headers['cookie'] == 'flow_rt=abc' && req.headers['x-requested-with'] == 'flow' ? 200 : 401, headers: {'set-cookie': 'flow_rt=def; Path=/'}));
     final a = ApiClient(client: mock, storage: store)..baseUrl = 'https://flow.test';
-    await a.login('', 'a@b.c', 'x');
+    await a.login('https://flow.test', 'a@b.c', 'x');
     expect(store.m['flow_rt'], 'abc');
     final b = ApiClient(client: mock, storage: store)..baseUrl = 'https://flow.test';
     expect(await b.restore(), isTrue);
