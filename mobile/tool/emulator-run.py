@@ -156,8 +156,8 @@ def journey(tag, lang):
     if not ar and find('تسجيل الدخول'):
         tap('English')
     tap('Create an account', 'أنشئ حسابًا')
-    type_into(0, SERVER)
-    type_into(1, 'Sara Newuser')
+    fill(SERVER)
+    fill('Sara Newuser')
     tap('Pick your factory', 'اختر مصنعك')
     tap('F1')
     tap('Pick your department', 'اختر قسمك')
@@ -168,10 +168,10 @@ def journey(tag, lang):
     rows = [n for n in nodes() if n[2] > sh * 0.4 and n[0] and n[0] not in ('Pick your department', 'اختر قسمك')]
     adb('shell', 'input', 'tap', str(rows[0][1]), str(rows[0][2]))
     time.sleep(1)
-    type_into(2, 'Accountant')
-    type_into(3, email)
-    type_into(4, 'Correct-Horse-9')
-    type_into(5, 'Correct-Horse-9')
+    fill('Accountant')
+    fill(email)
+    fill('Correct-Horse-9')
+    fill('Correct-Horse-9')
     shot(f'{tag}-2-register-filled')
     matches = [n for n in nodes() if n[0] in ('Create account', 'إنشاء الحساب')]
     adb('shell', 'input', 'tap', str(matches[-1][1]), str(matches[-1][2]))
@@ -217,6 +217,28 @@ def journey(tag, lang):
 
 
 
+def fill(text):
+    # Types into the first still-empty field that is on screen (scrolling to find one), so it works on any screen size.
+    for attempt in range(6):
+        eds = sorted([n for n in nodes() if 'EditText' in n[3]], key=lambda n: n[2])
+        empty = [n for n in eds if n[0] == '' or n[0].startswith('https://flow.example')]
+        if empty:
+            n = empty[0]
+            adb('shell', 'input', 'tap', str(n[1]), str(n[2]))
+            time.sleep(0.8)
+            adb('shell', 'input', 'text', text.replace(' ', '%s'))
+            adb('shell', 'input', 'keyevent', '111')
+            time.sleep(0.8)
+            return
+        sw, sh = screen()
+        if attempt % 2 == 0:
+            adb('shell', 'input', 'swipe', str(sw // 2), str(int(sh * 0.7)), str(sw // 2), str(int(sh * 0.35)), '300')
+        else:
+            adb('shell', 'input', 'swipe', str(sw // 2), str(int(sh * 0.3)), str(sw // 2), str(int(sh * 0.8)), '300')
+        time.sleep(1)
+    raise SystemExit('no empty field found to type ' + text[:3])
+
+
 def scenario(tag, user, lang, approve=False, pick='CDV-F1'):
     adb('shell', 'am', 'force-stop', PKG, check=False)
     adb('shell', 'pm', 'clear', PKG)
@@ -232,9 +254,9 @@ def scenario(tag, user, lang, approve=False, pick='CDV-F1'):
     shot(f'{tag}-1-login')
     if tag.endswith('cfo-ar') or tag.endswith('cfo-en'):
         register_shots(tag)
-    type_into(0, SERVER)
-    type_into(1, f'{user}@{DOMAIN}')
-    type_into(2, PASSWORD)
+    fill(SERVER)
+    fill(f'{user}@{DOMAIN}')
+    fill(PASSWORD)
     shot(f'{tag}-2-login-filled')
     # the sign-in button label equals the screen title text, so tap the last match (the button)
     matches = [n for n in nodes() if n[0] in ('Sign in', 'دخول')]
