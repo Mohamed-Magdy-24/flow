@@ -111,4 +111,4 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           ls shots || exit 0
-          gh release create "mobile-screenshots-${{ github.run_id }}" shots/*.png --prerelease --title "Screenshots of ${{ inputs.tag }} (run ${{ github.run_id }})" --notes "Real emulator screenshots of a release-mode build of ${{ inputs.tag }}, Android 34, demo data."
+          gh release create "mobile-screenshots-${{ github.run_id }}" shots/* --prerelease --title "Screenshots of ${{ inputs.tag }} (run ${{ github.run_id }})" --notes "Real emulator screenshots of a release-mode build of ${{ inputs.tag }}, Android 34, demo data."
