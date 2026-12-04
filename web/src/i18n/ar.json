@@ -28,7 +28,8 @@
     "account": "إعدادات الحساب",
     "access": "صلاحيات الحسابات",
     "docTypes": "أنواع المستندات",
-    "archive": "الأرشيف"
+    "archive": "الأرشيف",
+    "tracking": "تتبع الورق"
   },
   "topbar": {
     "factory": "المصنع",
@@ -709,7 +710,8 @@
       "reports": "التقارير",
       "communication": "التواصل",
       "admin": "الإدارة",
-      "archive": "الأرشيف"
+      "archive": "الأرشيف",
+      "tracking": "تتبع الورق"
     },
     "name": {
       "documents.pay": "تسجيل الدفع",
@@ -734,7 +736,8 @@
       "admin.audit": "قراءة سجل التدقيق",
       "archive.view": "فتح الأرشيف",
       "archive.upload": "الرفع إلى الأرشيف",
-      "archive.delete": "حذف سجلات الأرشيف"
+      "archive.delete": "حذف سجلات الأرشيف",
+      "tracking.view": "رؤية مكان المستندات ومن يحملها"
     }
   },
   "archive": {
@@ -784,5 +787,28 @@
     "importDone": "تم استيراد {{count}} سجل",
     "importSummary": "تم استيراد {{created}}، وتخطي {{duplicates}} مكرر، وفشل {{failed}}",
     "importDuplicate": "مؤرشف بالفعل"
+  },
+  "tracking": {
+    "title": "تتبع الورق",
+    "subtitle": "أين يوجد كل مستند الآن، ومن يحمله، وما الذي توقف عن الحركة.",
+    "stuckTitle": "المستندات المتوقفة",
+    "loadTitle": "من يحمل كم مستندًا",
+    "waitingAtLeast": "مدة الانتظار لا تقل عن",
+    "number": "الرقم",
+    "summary": "الملخص",
+    "stage": "المرحلة",
+    "waiting": "مدة الانتظار",
+    "person": "الشخص",
+    "papers": "المستندات",
+    "oldest": "الأقدم",
+    "noneStuck": "لا يوجد مستند متوقف لهذه المدة",
+    "noneHeld": "لا يوجد مستند بانتظار أحد",
+    "daysHours": "{{days}} يوم و{{hours}} ساعة",
+    "hoursOnly": "{{hours}} ساعة",
+    "whereNow": "مكانه الآن",
+    "atStage": "في المرحلة {{step}}: {{role}}",
+    "heldBy": "لدى {{names}}",
+    "sinceFor": "منذ {{waited}}",
+    "nobody": "لا يوجد من يملك الإجراء"
   }
 }

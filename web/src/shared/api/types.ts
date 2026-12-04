@@ -106,6 +106,8 @@ export interface DocumentDetail {
   payment: { reference: string; note: string | null; paidBy: string; paidByName: string; paidAt: string } | null;
   onBehalfOfName: string | null;
   pendingHolders: { id: string; name: string; onBehalfOfName?: string }[];
+  /** Only present for accounts holding paper tracking. */
+  where?: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null;
   steps: { step_no: number; revision: number; decision: string | null; comment: string | null; decided_at: string | null; assignee_name: string | null; on_behalf_name: string | null }[];
   handover: { step_no: number | null; kind: string; handed_over_at: string; reason: string | null; actor_name: string }[];
   workflowSteps: { stepNo: number; roleCode: string }[];
@@ -308,3 +310,6 @@ export interface ArchiveFile {
   uploadedByName: string;
   createdAt: string;
 }
+
+export interface StuckDocument { id: string; number: string | null; typeCode: string; summary: string; siteId: string; siteCode: string; step: number; roleCode: string; hours: number }
+export interface HolderLoad { userId: string; name: string; count: number; oldestHours: number; oldestDocumentId: string; oldestNumber: string | null }

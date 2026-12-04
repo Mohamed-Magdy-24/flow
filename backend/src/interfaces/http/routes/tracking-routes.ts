@@ -1,0 +1,20 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import type { Services } from '../context.js';
+import { requirePrincipal } from '../context.js';
+import { authenticate } from '../auth-hooks.js';
+import { parse } from '../validation.js';
+
+const stuckQuery = z.object({ hours: z.coerce.number().min(0).max(24 * 365).default(24), siteId: z.string().uuid().optional() });
+const loadQuery = z.object({ siteId: z.string().uuid().optional() });
+
+export function trackingRoutes(app: FastifyInstance, s: Services): void {
+  app.get('/tracking/stuck', { preHandler: authenticate(s) }, async (req) => {
+    const q = parse(stuckQuery, req.query);
+    return { items: await s.tracking.stuck(requirePrincipal(req), { minHours: q.hours, siteId: q.siteId }) };
+  });
+  app.get('/tracking/workload', { preHandler: authenticate(s) }, async (req) => {
+    const q = parse(loadQuery, req.query);
+    return { holders: await s.tracking.workload(requirePrincipal(req), { siteId: q.siteId }) };
+  });
+}

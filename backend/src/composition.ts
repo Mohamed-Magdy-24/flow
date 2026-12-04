@@ -6,6 +6,7 @@ import { AttachmentService } from './application/attachment-service.js';
 import { ChatService } from './application/chat-service.js';
 import { DmService } from './application/dm-service.js';
 import { SlaService } from './application/sla-service.js';
+import { TrackingService } from './application/tracking-service.js';
 import { DashboardService } from './application/dashboard-service.js';
 import { DocumentService } from './application/document-service.js';
 import { DelegationService } from './application/delegation-service.js';
@@ -61,5 +62,6 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
     dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),
     dashboards: new DashboardService(pool),
+    tracking: new TrackingService(pool, documents, users),
   };
 }
