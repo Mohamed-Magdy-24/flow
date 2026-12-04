@@ -14,6 +14,15 @@ class Session {
   final VoidCallback onSignedOut;
 }
 
+/// The sentence a person reads when a request failed. Each cause has its own text.
+String failureText(Strings t, Object error) => switch (failureKind(error)) {
+      FailureKind.rateLimited => t('rateLimited'),
+      FailureKind.sessionEnded => t('sessionEnded'),
+      FailureKind.serverProblem => t('serverProblem'),
+      FailureKind.network => t('network'),
+      FailureKind.other => t('failed'),
+    };
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.api, required this.strings, required this.onLanguage, required this.onSignedIn});
   final ApiClient api;
@@ -42,10 +51,19 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final list = await widget.api.registrationDepartments(_server.text);
       if (mounted) setState(() => _departments = list);
-    } catch (_) {
-      if (mounted) setState(() => _error = widget.strings('network'));
+    } catch (e) {
+      if (mounted) setState(() => _error = failureText(widget.strings, e));
     }
   }
+
+  /// A refused sign-in (wrong password, locked account) reads as wrong email or password. A rate limit or server problem never does.
+  String _signInError(Object e) {
+    final kind = failureKind(e);
+    final refused = kind == FailureKind.sessionEnded || kind == FailureKind.other;
+    return refused ? widget.strings('invalidLogin') : failureText(widget.strings, e);
+  }
+
+  String _registerError(Object e) => e is ApiException && e.status == 409 ? widget.strings('exists') : failureText(widget.strings, e);
 
   void _toggleMode() {
     setState(() { _register = !_register; _error = null; });
@@ -67,10 +85,8 @@ class _LoginScreenState extends State<LoginScreen> {
         await widget.api.login(_server.text, _email.text.trim(), _password.text);
       }
       widget.onSignedIn();
-    } on ApiException catch (e) {
-      setState(() => _error = _register ? (e.status == 409 ? t('exists') : t('network')) : t('invalidLogin'));
-    } catch (_) {
-      setState(() => _error = t('network'));
+    } catch (e) {
+      setState(() => _error = _register ? _registerError(e) : _signInError(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -171,7 +187,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: Tk.s3), child: FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 140), SizedBox(height: Tk.s3), Skeleton()]))),
             ]);
           }
-          if (snap.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(t('network'), style: flowText(Tk.tSm, color: Tk.muted)), TextButton(onPressed: _reload, child: Text(t('retry')))]));
+          if (snap.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)), TextButton(onPressed: _reload, child: Text(t('retry')))]));
           final items = snap.data!;
           return RefreshIndicator(
             color: Tk.inverseBg,
@@ -262,8 +278,9 @@ class _DocumentScreenState extends State<DocumentScreen> {
     try {
       await widget.session.api.post('/documents/${widget.id}/approve', {'version': doc['version']});
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('approved'))));
-    } on ApiException catch (e) {
-      if (e.status == 409 && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('changed'))));
+    } catch (e) {
+      final message = e is ApiException && e.status == 409 ? t('changed') : failureText(t, e);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
     setState(() => _detail = _load());
   }
@@ -291,7 +308,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
           if (snap.connectionState != ConnectionState.done) {
             return ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 160, height: 24), SizedBox(height: Tk.s3), Skeleton(), SizedBox(height: Tk.s2), Skeleton(width: 220)]))]);
           }
-          if (snap.hasError) return Center(child: Text(t('network'), style: flowText(Tk.tSm, color: Tk.muted)));
+          if (snap.hasError) return Center(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)));
           final d = snap.data!;
           final doc = d.doc;
           final where = doc['where'] as Map<String, dynamic>?;
