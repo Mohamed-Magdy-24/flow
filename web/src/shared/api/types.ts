@@ -294,6 +294,9 @@ export interface ArchiveItem {
   createdAt: string;
 }
 
+export interface ArchiveLink { documentId: string; number: string | null; summary: string; status: string; typeCode: string }
+export interface ArchiveLinkedItem { id: string; title: string; referenceNo: string | null; docDate: string; typeCode: string }
+
 export interface ArchiveFile {
   id: string;
   itemId: string;

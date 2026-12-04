@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
+import { useAuth } from '../../shared/auth/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Card, Dialog, EmptyState, SkeletonRows, Table, Tabs, Textarea, useToast, type Column } from '../../design-system/components';
@@ -23,6 +24,7 @@ const COMMENT_MAX = 2000;
 export function DocumentDetailPage() {
   const { id = '' } = useParams();
   const { t, i18n } = useTranslation();
+  const { can } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
   const apiError = useApiError();
@@ -106,6 +108,7 @@ export function DocumentDetailPage() {
         ]}
       />
       {tab === 'details' && <Details doc={doc} lang={i18n.language} />}
+      {tab === 'details' && can('archive') && <ArchiveLinks documentId={doc.id} lang={i18n.language} />}
       {doc.actions.submit && (doc.minAttachments ?? 0) > 0 && <div className="field__hint" style={{ marginBlock: 'var(--space-2)' }}>{t('docadmin.attachmentsNeeded', { count: doc.minAttachments })}</div>}
       {tab === 'attachments' && <AttachmentsPanel documentId={id} lang={i18n.language} />}
       {tab === 'chat' && <ChatPanel documentId={id} lang={i18n.language} />}
@@ -210,6 +213,26 @@ function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
         </dl>
       </Card>
     </div>
+  );
+}
+
+function ArchiveLinks({ documentId, lang }: { documentId: string; lang: string }) {
+  const { t } = useTranslation();
+  const query = useQuery({ queryKey: ['archive-by-document', documentId], queryFn: () => queries.archiveByDocument(documentId) });
+  const items = query.data?.items ?? [];
+  if (items.length === 0) return null;
+  return (
+    <Card>
+      <h3 className="card__title">{t('archive.relatedRecords')}</h3>
+      <ul style={{ margin: 0, paddingInline: 'var(--space-4)', display: 'grid', gap: 'var(--space-2)' }}>
+        {items.map((i) => (
+          <li key={i.id}>
+            <Link to={`/archive?open=${i.id}`}>{i.title}</Link>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}> · <bdi>{i.typeCode}</bdi>{i.referenceNo ? <> · <bdi>{i.referenceNo}</bdi></> : null} · <bdi>{new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(new Date(`${i.docDate}T00:00:00`))}</bdi></span>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 

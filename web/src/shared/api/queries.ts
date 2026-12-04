@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { ArchiveFile, ArchiveItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, NotificationItem, Paged, Site, UserWithSites } from './types';
+import type { ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, NotificationItem, Paged, Site, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -34,7 +34,10 @@ export const queries = {
   notificationPrefs: () => api<{ muted: string[] }>('/notification-prefs'),
   setNotificationPref: (event: string, muted: boolean) => api<void>('/notification-prefs', { method: 'PUT', body: { event, muted } }),
   archiveItems: (params: URLSearchParams) => api<Paged<ArchiveItem>>(`/archive/items?${params.toString()}`),
-  archiveItem: (id: string) => api<{ item: ArchiveItem; files: ArchiveFile[] }>(`/archive/items/${id}`),
+  archiveItem: (id: string) => api<{ item: ArchiveItem; files: ArchiveFile[]; links: ArchiveLink[] }>(`/archive/items/${id}`),
+  archiveLink: (id: string, documentNumber: string) => api<{ links: ArchiveLink[] }>(`/archive/items/${id}/links`, { method: 'POST', body: { documentNumber } }),
+  archiveUnlink: (id: string, documentId: string) => api<void>(`/archive/items/${id}/links/${documentId}`, { method: 'DELETE' }),
+  archiveByDocument: (documentId: string) => api<{ items: ArchiveLinkedItem[] }>(`/archive/by-document/${documentId}`),
   archiveCreate: (body: { siteId: string; typeCode: string; title: string; referenceNo?: string; docDate: string; notes?: string }) =>
     api<ArchiveItem>('/archive/items', { method: 'POST', body }),
   archiveUpload: (itemId: string, file: File) => uploadFile<ArchiveFile>(`/archive/items/${itemId}/files`, file),

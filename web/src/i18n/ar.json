@@ -471,8 +471,8 @@
       "receive": "سجّل الاستلام",
       "remind": "أرسل تذكيرًا",
       "escalate": "صعّد",
-      "link": "ربط",
-      "unlink": "فك الربط"
+      "link": "ربط مستندًا",
+      "unlink": "أزال الربط"
     },
     "entity": {
       "archive_item": "سجل أرشيف",
@@ -521,7 +521,8 @@
       "fileName": "الملف",
       "byteSize": "الحجم (بايت)",
       "delegateName": "المفوَّض",
-      "delegatorName": "المفوِّض"
+      "delegatorName": "المفوِّض",
+      "documentNumber": "المستند"
     }
   },
   "notifprefs": {
@@ -769,6 +770,15 @@
     "fileCount_few": "{{count}} ملفات",
     "fileCount_many": "{{count}} ملفًا",
     "fileCount_other": "{{count}} ملف",
-    "uploadMore": "إضافة ملفات"
+    "uploadMore": "إضافة ملفات",
+    "linkedDocs": "المستندات المرتبطة",
+    "noLinks": "لا توجد مستندات مرتبطة بعد.",
+    "linkPlaceholder": "رقم المستند المراد ربطه",
+    "link": "ربط",
+    "unlink": "إزالة الربط",
+    "linked": "تم ربط المستند",
+    "linkNotFound": "لا يوجد مستند بهذا الرقم، أو لا تملك صلاحية رؤيته.",
+    "linkExists": "مرتبط بالفعل.",
+    "relatedRecords": "سجلات الأرشيف المرتبطة"
   }
 }
