@@ -109,7 +109,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
       lang,
       link,
     );
-    const pdf = await htmlToPdf(html, s.config.chromePath);
+    const pdf = await htmlToPdf(html, s.config.chromePath, { noSandbox: s.config.chromeNoSandbox });
     return reply
       .header('content-disposition', `attachment; filename="${detail.number ?? id}.pdf"`)
       .type('application/pdf')

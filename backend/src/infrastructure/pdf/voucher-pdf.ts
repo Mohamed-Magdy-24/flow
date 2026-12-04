@@ -115,13 +115,18 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
 </html>`;
 }
 
-export async function htmlToPdf(html: string, chromePath: string): Promise<Buffer> {
+/**
+ * Renders the voucher to PDF with headless Chrome. The Chrome sandbox stays on unless the operator
+ * explicitly opts out (CHROME_NO_SANDBOX=true) for a host where the sandbox cannot start.
+ */
+export async function htmlToPdf(html: string, chromePath: string, options: { noSandbox?: boolean } = {}): Promise<Buffer> {
   const dir = await mkdtemp(join(tmpdir(), 'flow-pdf-'));
   try {
     const htmlPath = join(dir, 'voucher.html');
     const pdfPath = join(dir, 'voucher.pdf');
     await writeFile(htmlPath, html, 'utf8');
-    await execFileAsync(chromePath, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--no-pdf-header-footer', `--print-to-pdf=${pdfPath}`, `file://${htmlPath}`], { timeout: 60_000 });
+    const sandbox = options.noSandbox ? ['--no-sandbox'] : [];
+    await execFileAsync(chromePath, ['--headless=new', ...sandbox, '--disable-gpu', '--disable-dev-shm-usage', '--no-pdf-header-footer', `--print-to-pdf=${pdfPath}`, `file://${htmlPath}`], { timeout: 60_000 });
     return await readFile(pdfPath);
   } finally {
     await rm(dir, { recursive: true, force: true });
