@@ -78,6 +78,20 @@ void main() {
     });
   }
 
+  for (final lang in ['en', 'ar']) {
+    testWidgets('$lang: stage fraction and amount read left to right and are laid out the same in both languages', (tester) async {
+      final (api, _) = await _client(privileged: true);
+      final s = Strings(lang);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 2400);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(DocumentScreen(session: Session(api, s, () {}, () {}), id: 'd1'), s));
+      await tester.pumpAndSettle();
+      expect(find.text('\u20663 / 3\u2069'), findsOneWidget);
+      expect(find.text('\u206612500.00 EGP\u2069'), findsOneWidget);
+    });
+  }
+
   testWidgets('documents list shows the document and its status label', (tester) async {
     final (api, _) = await _client(privileged: true);
     const s = Strings('ar');

@@ -109,6 +109,8 @@ class Strings {
   String call(String key) => (isAr ? _ar : _en)[key] ?? key;
   /// Wraps a name in Unicode isolates so it keeps its own direction inside Arabic text.
   static String iso(String text) => '\u2068$text\u2069';
+  /// Numbers and codes always read left to right ("1 / 9", "12500.00 EGP") even inside Arabic text.
+  static String ltr(String text) => '\u2066$text\u2069';
 }
 
 /// Keys the two languages must share; checked by a unit test.
