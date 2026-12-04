@@ -28,8 +28,7 @@ export class AttachmentService {
     if (!doc) throw notFound('Document not found');
     if (!can(p, 'files.upload', doc.siteId)) throw forbidden('Uploading files is not allowed for your account');
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
-    const stored = await this.store.put(documentId, file.fileName, file.data);
-    if (stored.byteSize > this.maxBytes) throw invalid('File exceeds the size limit');
+    const stored = await this.store.put(documentId, file.fileName, file.data, this.maxBytes);
     return withTransaction(this.pool, async (tx) => {
       const row = await this.attachments.insert(tx, {
         documentId,

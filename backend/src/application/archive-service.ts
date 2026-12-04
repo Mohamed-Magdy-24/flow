@@ -125,8 +125,7 @@ export class ArchiveService {
     const item = await this.repo.findItem(this.pool, itemId);
     if (!item) throw notFound('Archive record not found');
     if (!can(p, 'archive.upload', item.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
-    const stored = await this.store.put(`archive/${itemId}`, file.fileName, file.data);
-    if (stored.byteSize > this.maxBytes) throw invalid('File exceeds the size limit');
+    const stored = await this.store.put(`archive/${itemId}`, file.fileName, file.data, this.maxBytes);
     return withTransaction(this.pool, async (tx) => {
       const dupe = await this.repo.findBySha(tx, stored.sha256);
       if (dupe) throw conflict(`This exact file is already archived on record ${dupe.itemId}`);
