@@ -35,6 +35,9 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Production is HTTPS only. Only the emulator screenshot build (never published) allows http to 10.0.2.2.
+        manifestPlaceholders["networkSecurityConfig"] =
+            if (System.getenv("FLOW_EMULATOR_BUILD") == "true") "@xml/network_security_config_emulator" else "@xml/network_security_config"
     }
 
     signingConfigs {
