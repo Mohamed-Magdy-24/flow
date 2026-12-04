@@ -6,7 +6,7 @@ const tokens: Record<string, string> = {};
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['employee', 'accountsadmin', 'accountant', 'factorymanager2']) tokens[key] = await h.login(key);
+  for (const key of ['employee', 'accountsadmin', 'accountant', 'factorymanager2', 'cfo']) tokens[key] = await h.login(key);
 }, 180_000);
 
 afterAll(async () => {
@@ -27,7 +27,7 @@ describe('archive records linked to live documents', () => {
   it('links, lists both ways, refuses duplicates, unknown numbers and users without upload access, and unlinks', async () => {
     const doc = await liveDoc();
     expect(doc.number).toBeTruthy();
-    const item = await h.call('POST', '/archive/items', { token: tokens.accountsadmin!, body: { siteId: h.sites.F1, typeCode: 'CDV', title: 'Old payment to Delta', referenceNo: 'OLD-9', docDate: '2020-05-01' } });
+    const item = await h.call('POST', '/archive/items', { token: tokens.accountsadmin!, body: { siteId: h.sites.F1, typeCode: 'CDV', title: 'Old payment 2020', referenceNo: 'OLD-9', docDate: '2020-05-01' } });
     expect(item.status).toBe(201);
 
     const link = await h.call('POST', `/archive/items/${item.body.id}/links`, { token: tokens.accountsadmin!, body: { documentNumber: doc.number } });
@@ -49,6 +49,17 @@ describe('archive records linked to live documents', () => {
     // an employee has no archive access: nothing is returned
     const none = await h.call('GET', `/archive/by-document/${doc.id}`, { token: tokens.employee! });
     expect(none.body.items).toEqual([]);
+
+    // search by the linked document's number or supplier: only with archive.crossSearch
+    const ids = async (token: string, q: string) => ((await h.call('GET', `/archive/items?q=${encodeURIComponent(q)}`, { token })).body.items as { id: string }[]).map((i) => i.id);
+    expect(await ids(tokens.accountsadmin!, doc.number)).toContain(item.body.id);
+    expect(await ids(tokens.accountsadmin!, 'Delta')).toContain(item.body.id);
+    expect(await ids(tokens.accountant!, doc.number)).not.toContain(item.body.id); // reads the archive, no cross search
+    expect(await ids(tokens.accountant!, 'Delta')).not.toContain(item.body.id);
+    const deny = await h.call('PUT', `/access/users/${h.ids.accountsadmin}/capabilities`, { token: tokens.cfo!, body: { overrides: [{ key: 'archive.crossSearch', effect: 'deny' }] } });
+    expect(deny.status).toBe(204);
+    expect(await ids(tokens.accountsadmin!, 'Delta')).not.toContain(item.body.id);
+    await h.call('PUT', `/access/users/${h.ids.accountsadmin}/capabilities`, { token: tokens.cfo!, body: { overrides: [] } });
 
     const un = await h.call('DELETE', `/archive/items/${item.body.id}/links/${doc.id}`, { token: tokens.accountsadmin! });
     expect(un.status).toBe(204);

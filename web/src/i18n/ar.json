@@ -737,7 +737,8 @@
       "archive.view": "فتح الأرشيف",
       "archive.upload": "الرفع إلى الأرشيف",
       "archive.delete": "حذف سجلات الأرشيف",
-      "tracking.view": "رؤية مكان المستندات ومن يحملها"
+      "tracking.view": "رؤية مكان المستندات ومن يحملها",
+      "archive.crossSearch": "البحث في الأرشيف برقم المستند المرتبط أو مورده"
     }
   },
   "archive": {
@@ -786,7 +787,8 @@
     "zipHint": "يُستورد ملف zip كسجل مستقل لكل ملف. أضف ملف manifest.csv (file, title, reference, date, notes) لتحديد بيانات كل ملف، وإلا يكون اسم الملف هو العنوان ويُطبَّق التاريخ أعلاه.",
     "importDone": "تم استيراد {{count}} سجل",
     "importSummary": "تم استيراد {{created}}، وتخطي {{duplicates}} مكرر، وفشل {{failed}}",
-    "importDuplicate": "مؤرشف بالفعل"
+    "importDuplicate": "مؤرشف بالفعل",
+    "searchPlaceholderCross": "العنوان أو المرجع أو محتوى الملفات أو رقم المستند المرتبط أو مورده"
   },
   "tracking": {
     "title": "تتبع الورق",

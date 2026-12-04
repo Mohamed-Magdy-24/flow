@@ -164,7 +164,12 @@ export class ArchiveService {
     const siteIds = await this.readableSiteIds(p);
     if (siteIds.length === 0) return { items: [], total: 0 };
     if (f.siteId && !siteIds.includes(f.siteId)) return { items: [], total: 0 };
-    return this.repo.search(this.pool, { ...f, siteIds });
+    let linkedSiteIds: string[] | undefined;
+    if (f.q && can(p, 'archive.crossSearch')) {
+      const vis = visibleSiteIds(p);
+      linkedSiteIds = vis === 'all' ? (await this.pool.query('SELECT id FROM sites')).rows.map((r) => r.id as string) : [...vis];
+    }
+    return this.repo.search(this.pool, { ...f, siteIds, ...(linkedSiteIds ? { linkedSiteIds } : {}) });
   }
 
   async detail(p: Principal, id: string): Promise<{ item: ArchiveItemRow; files: ArchiveFileRow[]; links: LinkedDocument[] }> {

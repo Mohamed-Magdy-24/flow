@@ -60,6 +60,7 @@ export const CAPABILITIES: readonly Capability[] = [
   // Archive
   { key: 'archive.view', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTANT, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER, ROLE.TREASURY_MANAGER, ROLE.TREASURY_OFFICER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Search and open archived legacy files, per factory.', enforced: true },
   { key: 'archive.upload', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Upload legacy files into the archive, per factory.', enforced: true },
+  { key: 'archive.crossSearch', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Find archive records by the number, supplier or summary of the live documents linked to them (only documents in factories you can see).', enforced: true },
   { key: 'archive.delete', area: 'archive', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Remove an archive record (soft delete).', enforced: true },
 ] as const;
 
@@ -100,5 +101,5 @@ export const ACTION_CAPABILITY: Readonly<Record<string, CapabilityKey>> = {
   pay: 'documents.pay', purchase: 'documents.purchase', cancel: 'documents.cancel', viewAudit: 'admin.audit',
   dashboards: 'reports.dashboards', manageSites: 'admin.factories', manageUserRoles: 'admin.userRoles',
   manageDocuments: 'admin.documentTypes', manageAccess: 'admin.access', manageDelegations: 'admin.delegations',
-  tracking: 'tracking.view', archive: 'archive.view', archiveUpload: 'archive.upload', archiveDelete: 'archive.delete',
+  tracking: 'tracking.view', archive: 'archive.view', archiveUpload: 'archive.upload', archiveDelete: 'archive.delete', archiveCrossSearch: 'archive.crossSearch',
 };
