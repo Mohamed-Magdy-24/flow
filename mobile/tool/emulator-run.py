@@ -84,7 +84,10 @@ def type_into(index, text):
 
 
 def scenario(tag, user, lang, approve=False):
+    adb('shell', 'am', 'force-stop', PKG, check=False)
     adb('shell', 'pm', 'clear', PKG)
+    adb('shell', 'input', 'keyevent', '3')
+    time.sleep(2)
     adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
     wait_for('Sign in', 'تسجيل الدخول')
     if lang == 'ar' and find('Sign in'):
