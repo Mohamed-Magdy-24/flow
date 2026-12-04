@@ -166,7 +166,7 @@ def journey(tag, lang):
     time.sleep(2)
     shot(f'{tag}-1-register-department-sheet')
     # take the first department row offered in the sheet
-    rows = [n for n in nodes() if n[2] > sh * 0.4 and n[0] and n[0] not in ('Pick your department', 'اختر قسمك')]
+    rows = [n for n in nodes() if n[2] > sh * 0.86 and n[0] and n[0] not in ('Pick your department', 'اختر قسمك')]
     adb('shell', 'input', 'tap', str(rows[0][1]), str(rows[0][2]))
     time.sleep(1)
     fill('Accountant')
