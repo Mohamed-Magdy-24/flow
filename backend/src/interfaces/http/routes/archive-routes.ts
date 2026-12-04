@@ -75,6 +75,22 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
     return s.archive.detail(requirePrincipal(req), id);
   });
 
+  app.post('/archive/import', guard, async (req) => {
+    const file = await req.file({ limits: { fileSize: 100 * 1024 * 1024, files: 1 } });
+    if (!file) throw invalid('A zip file is required');
+    const field = (name: string): string => {
+      const f = file.fields[name] as { value?: unknown } | undefined;
+      return typeof f?.value === 'string' ? f.value : '';
+    };
+    const meta = parse(
+      z.object({ siteId: z.string().uuid(), typeCode: z.string().trim().min(1).max(40), docDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+      { siteId: field('siteId'), typeCode: field('typeCode'), docDate: field('docDate') },
+    );
+    const zip = await file.toBuffer();
+    if (file.file.truncated) throw invalid('The zip exceeds the 100 MB limit');
+    return s.archive.importZip(requirePrincipal(req), { ...meta, zip });
+  });
+
   app.post('/archive/items/:id/links', guard, async (req, reply) => {
     const { id } = parse(idParam, req.params);
     const body = parse(z.object({ documentNumber: z.string().trim().min(1).max(60) }), req.body);

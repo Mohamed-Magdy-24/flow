@@ -1,0 +1,78 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { crc32, deflateRawSync } from 'node:zlib';
+import { startHarness, type Harness } from './harness.js';
+
+let h: Harness;
+const tokens: Record<string, string> = {};
+
+beforeAll(async () => {
+  h = await startHarness();
+  for (const key of ['accountsadmin', 'employee']) tokens[key] = await h.login(key);
+}, 180_000);
+afterAll(async () => {
+  await h?.stop();
+});
+
+function makeZip(files: { name: string; data: string; deflate?: boolean }[]): Buffer {
+  const locals: Buffer[] = [];
+  const central: Buffer[] = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = Buffer.from(f.name, 'utf8');
+    const raw = Buffer.from(f.data, 'utf8');
+    const comp = f.deflate ? deflateRawSync(raw) : raw;
+    const crc = crc32(raw);
+    const lh = Buffer.alloc(30);
+    lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(0x800, 6); lh.writeUInt16LE(f.deflate ? 8 : 0, 8);
+    lh.writeUInt32LE(crc, 14); lh.writeUInt32LE(comp.length, 18); lh.writeUInt32LE(raw.length, 22); lh.writeUInt16LE(name.length, 26);
+    const local = Buffer.concat([lh, name, comp]);
+    const ch = Buffer.alloc(46);
+    ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt16LE(0x800, 8); ch.writeUInt16LE(f.deflate ? 8 : 0, 10);
+    ch.writeUInt32LE(crc, 16); ch.writeUInt32LE(comp.length, 20); ch.writeUInt32LE(raw.length, 24); ch.writeUInt16LE(name.length, 28); ch.writeUInt32LE(offset, 42);
+    central.push(Buffer.concat([ch, name]));
+    locals.push(local);
+    offset += local.length;
+  }
+  const cd = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, cd, end]);
+}
+
+const importZip = async (token: string, siteId: string, zip: Buffer) => {
+  const b = '----flowz';
+  const parts: Buffer[] = [];
+  for (const [k, v] of Object.entries({ siteId, typeCode: 'CDV', docDate: '2018-06-01' }))
+    parts.push(Buffer.from(`--${b}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`));
+  parts.push(Buffer.from(`--${b}\r\nContent-Disposition: form-data; name="file"; filename="old.zip"\r\nContent-Type: application/zip\r\n\r\n`), zip, Buffer.from(`\r\n--${b}--\r\n`));
+  const res = await h.app.inject({ method: 'POST', url: '/api/v1/archive/import', headers: { authorization: `Bearer ${token}`, 'content-type': `multipart/form-data; boundary=${b}` }, payload: Buffer.concat(parts) });
+  return { status: res.statusCode, body: res.body ? JSON.parse(res.body) : null };
+};
+
+describe('bulk archive import', () => {
+  it('creates one record per file, applies the manifest, skips duplicates, and refuses bad input', async () => {
+    const zip = makeZip([
+      { name: 'scans/invoice-a.txt', data: 'invoice A body', deflate: true },
+      { name: 'scans/invoice-b.pdf', data: 'invoice B body' },
+      { name: 'manifest.csv', data: 'file,title,reference,date\r\ninvoice-a.txt,"Invoice A, March",REF-7,2019-03-02\r\n' },
+      { name: '__MACOSX/junk', data: 'x' },
+    ]);
+    const r = await importZip(tokens.accountsadmin!, h.sites.F1, zip);
+    expect(r.status).toBe(200);
+    expect(r.body.created).toBe(2);
+    expect(r.body.failed).toBe(0);
+
+    const list = await h.call('GET', '/archive/items?q=Invoice', { token: tokens.accountsadmin! });
+    const a = (list.body.items as { title: string; referenceNo: string; docDate: string }[]).find((i) => i.title === 'Invoice A, March');
+    expect(a?.referenceNo).toBe('REF-7');
+    expect(String(a?.docDate).slice(0, 10)).toBe('2019-03-02');
+    expect((list.body.items as { title: string }[]).some((i) => i.title === 'invoice-b')).toBe(true);
+
+    const again = await importZip(tokens.accountsadmin!, h.sites.F1, zip);
+    expect(again.body.created).toBe(0);
+    expect(again.body.duplicates).toBe(2);
+
+    expect((await importZip(tokens.accountsadmin!, h.sites.F1, Buffer.from("not a zip at all, just text"))).status).toBe(422);
+    expect((await importZip(tokens.employee!, h.sites.F1, zip)).status).toBe(403);
+  });
+});
