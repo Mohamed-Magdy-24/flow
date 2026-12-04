@@ -9,35 +9,60 @@ export interface NotificationRow {
   createdAt: Date;
 }
 
+/**
+ * A user may see a document-scoped notification only while they can see the document's factory:
+ * cfo and gm are global, everyone else needs a user_sites row for the document's site.
+ * `userRef` and `docRef` are SQL column or parameter references.
+ */
+export const canSeeDocumentSql = (userRef: string, docRef: string): string => `(
+  EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${userRef} AND r.code IN ('cfo', 'gm'))
+  OR EXISTS (SELECT 1 FROM user_sites us JOIN documents d ON d.site_id = us.site_id WHERE us.user_id = ${userRef} AND d.id = ${docRef}))`;
+
 export class NotificationRepository {
+  /**
+   * Stores notifications only for recipients who may see the document they point at, so a chat message,
+   * approval or reminder never lands in (or pings) an account outside that factory. Returns the users who got a row.
+   */
   async insertMany(
     db: Db,
     items: { userId: string; documentId: string | null; event: string; payload: Record<string, unknown> }[],
   ): Promise<void> {
+    const notified = new Set<string>();
     for (const n of items) {
-      await db.query(
+      const r = await db.query<{ user_id: string }>(
         `INSERT INTO notifications (user_id, document_id, event, payload)
-         SELECT $1, $2, $3, $4
-         WHERE NOT EXISTS (SELECT 1 FROM notification_mutes WHERE user_id = $1 AND event = $3)`,
+         SELECT $1::uuid, $2::uuid, $3, $4
+         WHERE NOT EXISTS (SELECT 1 FROM notification_mutes WHERE user_id = $1::uuid AND event = $3)
+           AND ($2::uuid IS NULL OR ${canSeeDocumentSql('$1::uuid', '$2::uuid')})
+         RETURNING user_id`,
         [n.userId, n.documentId, n.event, JSON.stringify(n.payload)],
       );
+      for (const row of r.rows) notified.add(row.user_id);
     }
-    const userIds = [...new Set(items.map((n) => n.userId))];
-    if (userIds.length > 0) {
+    if (notified.size > 0) {
       // Delivered on COMMIT, so clients are only pinged for notifications that truly landed.
-      await db.query(`SELECT pg_notify('flow_realtime', $1)`, [JSON.stringify({ userIds })]);
+      await db.query(`SELECT pg_notify('flow_realtime', $1)`, [JSON.stringify({ userIds: [...notified] })]);
     }
   }
 
   async list(db: Db, userId: string, limit: number, offset: number): Promise<{ rows: NotificationRow[]; total: number; unread: number }> {
+    // Rows about a document the user can no longer see (access removed later) are hidden, not only future ones.
+    const visible = canSeeDocumentSql('notifications.user_id', 'notifications.document_id');
     const r = await db.query(
       `SELECT id, document_id, event, payload, read_at, created_at,
-              count(*) OVER ()::int AS total,
-              (SELECT count(*)::int FROM notifications WHERE user_id = $1 AND read_at IS NULL) AS unread
-       FROM notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3`,
+              count(*) OVER ()::int AS total
+       FROM notifications
+       WHERE user_id = $1 AND (document_id IS NULL OR ${visible})
+       ORDER BY created_at DESC LIMIT $2 OFFSET $3`,
       [userId, limit, offset],
     );
-    const unread = r.rows[0]?.unread ?? (await db.query('SELECT count(*)::int AS n FROM notifications WHERE user_id=$1 AND read_at IS NULL', [userId])).rows[0].n;
+    const unread = (
+      await db.query<{ n: number }>(
+        `SELECT count(*)::int AS n FROM notifications n2 WHERE n2.user_id = $1 AND n2.read_at IS NULL
+           AND (n2.document_id IS NULL OR ${canSeeDocumentSql('n2.user_id', 'n2.document_id')})`,
+        [userId],
+      )
+    ).rows[0]!.n;
     return {
       total: r.rows[0]?.total ?? 0,
       unread,
