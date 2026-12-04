@@ -247,6 +247,52 @@ export class ArchiveService {
     return result;
   }
 
+  /**
+   * Files approved documents that are not archived yet: one archive record per document
+   * (unique on the source document, so repeating is harmless), the document's attachments
+   * copied in, and the record linked back to the live document. Runs as the system.
+   * Returns how many documents were filed.
+   */
+  async autoFileCompleted(limit: number): Promise<number> {
+    const todo = await this.pool.query(
+      `SELECT d.id, d.number, d.summary, d.site_id AS "siteId", d.creator_id AS "creatorId", d.updated_at AS "doneAt", t.code AS "typeCode"
+       FROM documents d JOIN document_types t ON t.id = d.doc_type_id
+       WHERE d.status IN ('APPROVED', 'PAID') AND d.number IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM archive_items a WHERE a.source_document_id = d.id)
+       ORDER BY d.updated_at LIMIT $1`,
+      [limit],
+    );
+    let filed = 0;
+    for (const d of todo.rows as { id: string; number: string; summary: string; siteId: string; creatorId: string; doneAt: Date; typeCode: string }[]) {
+      const itemId = await withTransaction(this.pool, async (tx) => {
+        const ins = await tx.query(
+          `INSERT INTO archive_items (site_id, type_code, title, reference_no, doc_date, notes, created_by, source_document_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT DO NOTHING RETURNING id`,
+          [d.siteId, d.typeCode, `${d.number} · ${d.summary}`.slice(0, 200), d.number, d.doneAt.toISOString().slice(0, 10), null, d.creatorId, d.id],
+        );
+        const id = ins.rows[0]?.id as string | undefined;
+        if (!id) return null;
+        await tx.query('INSERT INTO archive_item_documents (archive_item_id, document_id, linked_by) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [id, d.id, d.creatorId]);
+        await this.audit.append(tx, { actorId: null, entity: 'archive_item', entityId: id, action: 'auto_archive', before: null, after: { documentId: d.id, number: d.number } });
+        return id;
+      });
+      if (!itemId) continue;
+      const atts = await this.pool.query('SELECT file_name, mime_type, storage_key, uploaded_by FROM attachments WHERE document_id = $1 ORDER BY created_at', [d.id]);
+      for (const a of atts.rows as { file_name: string; mime_type: string; storage_key: string; uploaded_by: string }[]) {
+        try {
+          const stored = await this.store.put(`archive/${itemId}`, a.file_name, this.store.openStream(a.storage_key));
+          const fileId = await this.repo.insertFile(this.pool, { itemId, fileName: a.file_name.slice(0, 200), mimeType: a.mime_type, byteSize: stored.byteSize, storageKey: stored.storageKey, sha256: stored.sha256, uploadedBy: a.uploaded_by });
+          const ex = await extractText(a.mime_type, a.file_name, await streamToBuffer(this.store.openStream(stored.storageKey))).catch(() => null);
+          if (ex) await this.repo.setFileText(this.pool, fileId, ex.text, ex.source);
+        } catch {
+          /* a missing source file must not stop the record; it stays filed without that file */
+        }
+      }
+      filed += 1;
+    }
+    return filed;
+  }
+
   /** Live documents linked to a record, limited to the factories the account can see. */
   async linkedDocuments(p: Principal, itemId: string): Promise<LinkedDocument[]> {
     const vis = visibleSiteIds(p);
