@@ -168,15 +168,28 @@ def journey(tag, lang):
     tap('Create an account', 'أنشئ حسابًا')
     fill(SERVER)
     fill('Sara Newuser')
-    for _try in range(4):
-        tap('Pick your factory', 'اختر مصنعك')
-        end = time.time() + 8
-        while time.time() < end and not find('F1'):
-            time.sleep(1)
-        if find('F1'):
+    # the factory sheet rows are not always labelled for uiautomator: use the label when present, else tap the first row by position
+    for _try in range(3):
+        if find('Pick your factory', 'اختر مصنعك'):
+            tap('Pick your factory', 'اختر مصنعك')
+            time.sleep(2.5)
+        if _try == 0:
+            shot(f'{tag}-1a-register-factory-sheet')
+        hit = find('F1')
+        sw, sh = screen()
+        if hit and not find('Scrim'):
+            adb('shell', 'input', 'tap', str(hit[0]), str(hit[1]))
+        else:
+            for yf in (0.856, 0.84, 0.872):
+                adb('shell', 'input', 'tap', str(sw // 3), str(int(sh * yf)))
+                time.sleep(1.5)
+                if not find('Scrim'):
+                    break
+        time.sleep(1.5)
+        hide_keyboard()
+        if not find('Scrim') and not find('Pick your factory', 'اختر مصنعك'):
             break
-    tap('F1')
-    time.sleep(1.5)
+    time.sleep(1)
     hide_keyboard()
     tap('Pick your department', 'اختر قسمك')
     sw, sh = screen()
