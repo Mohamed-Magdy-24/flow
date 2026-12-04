@@ -42,6 +42,19 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then V="${GITHUB_REF_NAME#mobile-v}"; else V="$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)-dev"; fi
           echo "name=$V" >> "$GITHUB_OUTPUT"
           echo "number=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+      - name: Set up release signing
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [[ -z "$KS_B64" || -z "$KS_PASS" || -z "$KEY_PASS" || -z "$KEY_ALIAS" ]]; then
+            if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then echo "Release signing secrets are missing; refusing to publish a debug-signed release."; exit 1; fi
+            echo "No signing secrets: building with the debug key (not published)."; exit 0
+          fi
+          echo "$KS_B64" | base64 -d > android/app/release.jks
+          printf 'storeFile=app/release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KS_PASS" "$KEY_ALIAS" "$KEY_PASS" > android/key.properties
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
@@ -61,6 +74,13 @@ jobs:
           done
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           ls -la dist
+      - name: Verify the APK is release-signed
+        run: |
+          APKSIGNER="$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)"
+          for f in dist/*.apk; do "$APKSIGNER" verify --print-certs "$f" | grep -E "Signer #1 certificate (DN|SHA-256)"; done
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            for f in dist/*.apk; do "$APKSIGNER" verify --print-certs "$f" | grep -q "CN=Flow" || { echo "$f is not signed with the Flow release key"; exit 1; }; done
+          fi
       - name: Keep APKs as a run artifact
         # Account artifact storage can be full; release assets (next step) do not depend on it.
         continue-on-error: true
@@ -81,6 +101,6 @@ jobs:
             git log "$RANGE" --no-merges --pretty='- %s (%h)' -- mobile backend/src/interfaces
             echo
             echo "Built from commit $GITHUB_SHA. Android APKs per CPU type; use arm64-v8a for almost all current phones."
-            echo "The APK is signed with the debug key (no release keystore yet), so it installs directly but is not ready for the Play Store."
+            echo "Signed with the Flow release key (certificate CN=Flow). Release build: R8 shrinking on, same code as the debug app."
           } > notes.md
           gh release create "$GITHUB_REF_NAME" mobile/dist/* --title "Flow mobile ${{ steps.v.outputs.name }}" --notes-file notes.md --verify-tag
