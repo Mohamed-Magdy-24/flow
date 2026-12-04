@@ -740,7 +740,7 @@
   "archive": {
     "title": "Archive",
     "subtitle": "Legacy files kept for reference, searchable by type and date.",
-    "searchPlaceholder": "Title, reference, notes or file name",
+    "searchPlaceholder": "Title, reference, notes, file name or file contents",
     "typePlaceholder": "Type, for example CDV",
     "year": "Year",
     "month": "Month",

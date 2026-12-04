@@ -80,6 +80,10 @@ export class ArchiveRepository {
     return r.rows[0].id as string;
   }
 
+  async setFileText(db: pg.Pool | pg.PoolClient, fileId: string, text: string, source: string): Promise<void> {
+    await db.query('UPDATE archive_files SET content_text = $2, text_source = $3 WHERE id = $1', [fileId, text, source]);
+  }
+
   async findItem(db: pg.Pool | pg.PoolClient, id: string): Promise<ArchiveItemRow | null> {
     const r = await db.query(`${ITEM_SELECT} WHERE i.id = $1 AND i.deleted_at IS NULL`, [id]);
     return r.rows[0] ?? null;
@@ -119,7 +123,7 @@ export class ArchiveRepository {
     if (s.q) {
       params.push(`%${s.q}%`);
       where.push(`(i.title ILIKE $${params.length} OR i.reference_no ILIKE $${params.length} OR i.notes ILIKE $${params.length}
-        OR EXISTS (SELECT 1 FROM archive_files af WHERE af.item_id = i.id AND af.file_name ILIKE $${params.length}))`);
+        OR EXISTS (SELECT 1 FROM archive_files af WHERE af.item_id = i.id AND (af.file_name ILIKE $${params.length} OR af.content_text ILIKE $${params.length})))`);
     }
     if (s.siteId) { params.push(s.siteId); where.push(`i.site_id = $${params.length}`); }
     if (s.typeCode) { params.push(s.typeCode); where.push(`i.type_code ILIKE $${params.length}`); }
