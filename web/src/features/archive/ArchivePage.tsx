@@ -73,7 +73,7 @@ export function ArchivePage() {
       />
       <form className="docfilters" onSubmit={(e) => e.preventDefault()}>
         <div className="docfilters__search">
-          <Input label={t('common.search')} defaultValue={params.get('q') ?? ''} placeholder={t('archive.searchPlaceholder')} maxLength={100} onBlur={(e) => update('q', e.target.value.trim())} />
+          <Input label={t('common.search')} defaultValue={params.get('q') ?? ''} placeholder={can('archiveCrossSearch') ? t('archive.searchPlaceholderCross') : t('archive.searchPlaceholder')} maxLength={100} onBlur={(e) => update('q', e.target.value.trim())} />
         </div>
         <Input label={t('common.type')} defaultValue={params.get('type') ?? ''} placeholder={t('archive.typePlaceholder')} maxLength={40} onBlur={(e) => update('type', e.target.value.trim())} />
         <Select label={t('common.factory')} value={siteFilter} onChange={(e) => update('site_id', e.target.value)}>

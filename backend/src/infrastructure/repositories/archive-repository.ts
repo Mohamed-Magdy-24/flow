@@ -45,6 +45,8 @@ const FILE_SELECT = `
 
 export interface ArchiveSearch {
   siteIds: readonly string[];
+  /** When set, q also matches live documents linked to the record, limited to these factories. */
+  linkedSiteIds?: readonly string[];
   q?: string;
   typeCode?: string;
   siteId?: string;
@@ -123,7 +125,13 @@ export class ArchiveRepository {
     if (s.q) {
       params.push(`%${s.q}%`);
       where.push(`(i.title ILIKE $${params.length} OR i.reference_no ILIKE $${params.length} OR i.notes ILIKE $${params.length}
-        OR EXISTS (SELECT 1 FROM archive_files af WHERE af.item_id = i.id AND (af.file_name ILIKE $${params.length} OR af.content_text ILIKE $${params.length})))`);
+        OR EXISTS (SELECT 1 FROM archive_files af WHERE af.item_id = i.id AND (af.file_name ILIKE $${params.length} OR af.content_text ILIKE $${params.length}))`
+        + (s.linkedSiteIds
+          ? ` OR EXISTS (SELECT 1 FROM archive_item_documents l JOIN documents ld ON ld.id = l.document_id
+               WHERE l.archive_item_id = i.id AND ld.site_id = ANY($${params.push([...s.linkedSiteIds])})
+                 AND (ld.number ILIKE $${params.length - 1} OR ld.summary ILIKE $${params.length - 1} OR ld.payload->>'payee' ILIKE $${params.length - 1}))`
+          : '')
+        + ')');
     }
     if (s.siteId) { params.push(s.siteId); where.push(`i.site_id = $${params.length}`); }
     if (s.typeCode) { params.push(s.typeCode); where.push(`i.type_code ILIKE $${params.length}`); }
