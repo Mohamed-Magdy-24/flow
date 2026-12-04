@@ -9,6 +9,7 @@ import type { ArchiveService } from '../../application/archive-service.js';
 import type { ChatService } from '../../application/chat-service.js';
 import type { DelegationService } from '../../application/delegation-service.js';
 import type { DmService } from '../../application/dm-service.js';
+import type { SlaService } from '../../application/sla-service.js';
 import type { DashboardService } from '../../application/dashboard-service.js';
 import type { AccountService } from '../../application/account-service.js';
 import type { DocumentAdminService } from '../../application/document-admin-service.js';
@@ -33,6 +34,7 @@ export interface Services {
   delegations: DelegationService;
   dms: DmService;
   dashboards: DashboardService;
+  sla: SlaService;
   savedFilters: SavedFilterService;
   documentAdmin: DocumentAdminService;
   accounts: AccountService;

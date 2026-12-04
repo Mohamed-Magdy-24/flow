@@ -52,6 +52,8 @@ export function NotificationsPage() {
                         sender: String(n.payload.senderName ?? ''),
                         types: ((n.payload.typeCodes as string[] | undefined) ?? []).map((c) => t(`docTypes.${c}`, { defaultValue: c })).join(', '),
                         excerpt: String(n.payload.excerpt ?? ''),
+                        hours: String(n.payload.hours ?? ''),
+                        step: String(n.payload.step ?? ''),
                       })}
                       <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}>{formatDateTime(n.createdAt, i18n.language)}</span>
                     </span>

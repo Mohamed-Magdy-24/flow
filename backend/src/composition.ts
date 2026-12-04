@@ -5,6 +5,7 @@ import { ArchiveService } from './application/archive-service.js';
 import { AttachmentService } from './application/attachment-service.js';
 import { ChatService } from './application/chat-service.js';
 import { DmService } from './application/dm-service.js';
+import { SlaService } from './application/sla-service.js';
 import { DashboardService } from './application/dashboard-service.js';
 import { DocumentService } from './application/document-service.js';
 import { DelegationService } from './application/delegation-service.js';
@@ -38,6 +39,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const delegationRepo = new DelegationRepository();
   const attachmentRepo = new AttachmentRepository();
   const archiveStore = new LocalAttachmentStore(config.attachmentsDir);
+  const documents = new DocumentService(pool, documentsRepo, users, audit, notifications, delegationRepo);
   return {
     config,
     pool,
@@ -47,7 +49,8 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     audit,
     hub: new RealtimeHub(),
     auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit),
-    documents: new DocumentService(pool, documentsRepo, users, audit, notifications, delegationRepo),
+    documents,
+    sla: new SlaService(pool, documents, users, notifications, audit),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit),

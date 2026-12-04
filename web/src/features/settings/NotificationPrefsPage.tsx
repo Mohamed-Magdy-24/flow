@@ -19,6 +19,8 @@ const EVENTS = [
   'dm_message',
   'delegation_started',
   'access_granted',
+  'step_reminder',
+  'step_escalated',
 ];
 
 export function NotificationPrefsPage() {

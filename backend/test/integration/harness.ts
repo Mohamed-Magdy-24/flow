@@ -37,6 +37,7 @@ export interface Harness {
   login: (key: string) => Promise<string>;
   stop: () => Promise<void>;
   pool: ReturnType<typeof createPool>;
+  services: ReturnType<typeof composeServices>;
 }
 
 export async function startHarness(overrides: Record<string, string> = {}): Promise<Harness> {
@@ -71,7 +72,8 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
   const ids = await seedDemo(pool, TEST_PASSWORD, DOMAIN);
   const siteRows = (await pool.query('SELECT id, code FROM sites')).rows;
   const sites = { F1: siteRows.find((s) => s.code === 'F1').id, F2: siteRows.find((s) => s.code === 'F2').id };
-  const app = await buildApp(composeServices(pool, config), false);
+  const services = composeServices(pool, config);
+  const app = await buildApp(services, false);
   await app.ready();
 
   const call: Harness['call'] = async (method, url2, opts = {}) => {
@@ -97,7 +99,7 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
     await pg.stop();
     await rm(dir, { recursive: true, force: true });
   };
-  return { app, ids, sites, call, login, stop, pool };
+  return { app, ids, sites, call, login, stop, pool, services };
 }
 
 function safeJson(text: string): unknown {
