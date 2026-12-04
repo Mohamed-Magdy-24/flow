@@ -176,7 +176,7 @@ def journey(tag, lang):
     for _try in range(3):
         rows = [n for n in nodes() if n[2] > sh * 0.5 and n[0] and n[0] not in skip and 'Button' not in n[3] and 'EditText' not in n[3]]
         print('department rows', rows)
-        pick_row = [r for r in rows if r[2] > sh * 0.8] or rows
+        pick_row = [r for r in rows if r[2] > sh * 0.8] or rows or [('(sheet row by position)', sw // 2, int(sh * 0.915), '')]
         adb('shell', 'input', 'tap', str(pick_row[0][1]), str(pick_row[0][2]))
         time.sleep(1.5)
         if not [n for n in nodes() if n[0] == pick_row[0][0] and n[2] > sh * 0.8]:
