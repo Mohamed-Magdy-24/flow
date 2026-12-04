@@ -1,13 +1,13 @@
 name: mobile-screenshots
 
-# Installs a published Flow release APK on an Android emulator, starts the real backend with demo data,
+# Installs a published Flow emulator build of this commit on an Android emulator, starts the real backend with demo data,
 # drives the app with adb and attaches the real screenshots to a prerelease.
 # Manual only and separate from ci, so it can never block a web change or a release.
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag whose APK to install
+        description: Label for the release name only (the APK is built from this commit)
         required: true
         default: mobile-v1.0.1
 
@@ -67,11 +67,23 @@ jobs:
           (nohup node --env-file=.env node_modules/.bin/tsx src/main.ts > "$RUNNER_TEMP/api.log" 2>&1 &)
           for i in $(seq 1 40); do curl -fsS localhost:4000/api/v1/health && break; sleep 2; done
           cd .. && node mobile/tool/seed-demo-doc.mjs
-      - name: Download the release APK
-        env: { GH_TOKEN: '${{ github.token }}' }
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Flutter 3.50.1
         run: |
-          mkdir apk && gh release download "${{ inputs.tag }}" --pattern '*-x86_64.apk' --dir apk
-          ls -la apk
+          curl -fsSL -o "$RUNNER_TEMP/flutter.tar.xz" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.1-stable.tar.xz"
+          tar xf "$RUNNER_TEMP/flutter.tar.xz" -C "$HOME"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - name: Build the emulator APK (release build of this commit, http to 10.0.2.2 allowed; never published)
+        working-directory: mobile
+        env: { FLOW_EMULATOR_BUILD: 'true' }
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-x64
+          mkdir -p ../apk && cp build/app/outputs/flutter-apk/app-release.apk ../apk/flow-emulator-x86_64.apk
+          ls -la ../apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -101,4 +113,4 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           ls shots || exit 0
-          gh release create "mobile-screenshots-${{ github.run_id }}" shots/*.png --prerelease --title "Screenshots of ${{ inputs.tag }} (run ${{ github.run_id }})" --notes "Real emulator screenshots of the published ${{ inputs.tag }} x86_64 release APK, Android 34, demo data."
+          gh release create "mobile-screenshots-${{ github.run_id }}" shots/*.png --prerelease --title "Screenshots of ${{ inputs.tag }} (run ${{ github.run_id }})" --notes "Real emulator screenshots of a release-mode build of ${{ inputs.tag }}, Android 34, demo data."
