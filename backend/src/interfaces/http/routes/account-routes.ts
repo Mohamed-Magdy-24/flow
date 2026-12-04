@@ -50,7 +50,7 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
   });
 
   app.get('/users/:id/avatar', guard, async (req, reply) => {
-    const a = await s.accounts.avatar(parse(idParam, req.params).id);
+    const a = await s.accounts.avatar(requirePrincipal(req), parse(idParam, req.params).id);
     if (!a) throw notFound('No photo');
     reply.header('content-type', a.mime);
     reply.header('cache-control', 'private, max-age=60');
@@ -58,7 +58,7 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
     return reply.send(a.data);
   });
 
-  app.get('/directory', guard, async () => ({ items: await s.accounts.directory() }));
+  app.get('/directory', guard, async (req) => ({ items: await s.accounts.directory(requirePrincipal(req)) }));
 
   app.get('/access/options', guard, async (req) => s.accounts.accessOptions(requirePrincipal(req)));
   app.get('/access/users', guard, async (req) => ({ items: await s.accounts.listAccess(requirePrincipal(req)) }));

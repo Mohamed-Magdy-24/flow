@@ -93,14 +93,26 @@ export class AccountService {
     await this.pool.query('UPDATE users SET avatar = NULL, avatar_mime = NULL, avatar_updated_at = NULL WHERE id = $1', [p.id]);
   }
 
-  async avatar(userId: string): Promise<{ data: Buffer; mime: string } | null> {
-    const r = await this.pool.query('SELECT avatar, avatar_mime FROM users WHERE id = $1 AND avatar IS NOT NULL', [userId]);
+  /** A photo is visible to its owner and to accounts that share a factory with the owner (or see all factories). */
+  async avatar(p: Principal, userId: string): Promise<{ data: Buffer; mime: string } | null> {
+    const r = await this.pool.query(
+      `SELECT u.avatar, u.avatar_mime FROM users u
+       WHERE u.id = $1 AND u.avatar IS NOT NULL
+         AND ($1 = $2 OR $3::bool OR EXISTS (SELECT 1 FROM user_sites a JOIN user_sites b ON b.site_id = a.site_id WHERE a.user_id = $2 AND b.user_id = u.id))`,
+      [userId, p.id, can(p, 'visibility.otherFactories')],
+    );
     return r.rows[0] ? { data: r.rows[0].avatar, mime: r.rows[0].avatar_mime } : null;
   }
 
-  /** What other users may see: ID, name, photo flag. Never email or roles. */
-  async directory(): Promise<{ id: string; publicId: string; fullName: string; hasAvatar: boolean }[]> {
-    const r = await this.pool.query(`SELECT id, public_id, full_name, avatar IS NOT NULL AS has_avatar FROM users WHERE status = 'active' ORDER BY full_name`);
+  /** What other users may see: ID, name, photo flag. Never email or roles. Only people of the caller's own factories (all factories with visibility.otherFactories). */
+  async directory(p: Principal): Promise<{ id: string; publicId: string; fullName: string; hasAvatar: boolean }[]> {
+    const r = await this.pool.query(
+      `SELECT u.id, u.public_id, u.full_name, u.avatar IS NOT NULL AS has_avatar FROM users u
+       WHERE u.status = 'active'
+         AND (u.id = $1 OR $2::bool OR EXISTS (SELECT 1 FROM user_sites a JOIN user_sites b ON b.site_id = a.site_id WHERE a.user_id = $1 AND b.user_id = u.id))
+       ORDER BY u.full_name`,
+      [p.id, can(p, 'visibility.otherFactories')],
+    );
     return r.rows.map((x) => ({ id: x.id, publicId: x.public_id, fullName: x.full_name, hasAvatar: x.has_avatar }));
   }
 
