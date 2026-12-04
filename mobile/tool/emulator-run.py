@@ -176,12 +176,15 @@ def journey(tag, lang):
         adb('shell', 'input', 'keyevent', '4')
         time.sleep(1.5)
     tap('F1')
+    time.sleep(1.5)
+    hide_keyboard()
     tap('Pick your department', 'اختر قسمك')
     sw, sh = screen()
     time.sleep(2)
     shot(f'{tag}-1-register-department-sheet')
     # take the first department row offered in the sheet
     # the sheet rows expose no label to uiautomator: tap where the first row sits and check the form is reachable again
+    hide_keyboard()
     for yf in (0.917, 0.905, 0.93, 0.89, 0.917):
         adb('shell', 'input', 'tap', str(sw // 3), str(int(sh * yf)))
         time.sleep(1.5)
@@ -251,10 +254,19 @@ def journey(tag, lang):
 TYPED = []
 
 
+def keyboard_visible():
+    adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml', check=False)
+    xml = adb('exec-out', 'cat', '/sdcard/ui.xml', check=False)
+    return 'inputmethod' in xml
+
+
 def hide_keyboard():
-    # ESC closes the keyboard without leaving the screen (BACK can pop the route)
-    adb('shell', 'input', 'keyevent', '111')
-    time.sleep(1)
+    # BACK closes the soft keyboard first (it only leaves the screen when no keyboard is showing), so look before pressing it
+    for _ in range(3):
+        if not keyboard_visible():
+            return
+        adb('shell', 'input', 'keyevent', '4')
+        time.sleep(1.2)
 
 
 def fill(text):
