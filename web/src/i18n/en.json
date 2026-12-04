@@ -27,7 +27,8 @@
     "notificationPrefs": "Notification preferences",
     "account": "Account settings",
     "access": "Account access",
-    "docTypes": "Document types"
+    "docTypes": "Document types",
+    "archive": "Archive"
   },
   "topbar": {
     "factory": "Factory",
@@ -618,7 +619,8 @@
       "visibility": "Visibility",
       "reports": "Reports",
       "communication": "Communication",
-      "admin": "Administration"
+      "admin": "Administration",
+      "archive": "Archive"
     },
     "name": {
       "documents.pay": "Record payment",
@@ -640,7 +642,41 @@
       "admin.factories": "Manage factories",
       "admin.documentTypes": "Manage document types",
       "admin.delegations": "Set up delegations for others",
-      "admin.audit": "Read the audit log"
+      "admin.audit": "Read the audit log",
+      "archive.view": "Open the archive",
+      "archive.upload": "Upload to the archive",
+      "archive.delete": "Delete archive records"
     }
+  },
+  "archive": {
+    "title": "Archive",
+    "subtitle": "Legacy files kept for reference, searchable by type and date.",
+    "searchPlaceholder": "Title, reference, notes or file name",
+    "typePlaceholder": "Type, for example CDV",
+    "year": "Year",
+    "month": "Month",
+    "day": "Day",
+    "add": "Add record",
+    "addTitle": "Add an archive record",
+    "fieldTitle": "Title",
+    "reference": "Reference no",
+    "docDate": "Document date",
+    "notes": "Notes",
+    "files": "Files",
+    "bulk": "Create one record per file",
+    "bulkHint": "Each file becomes its own record, titled with the file name.",
+    "created": "Record added",
+    "fileAdded": "File added",
+    "duplicate": "This exact file is already archived.",
+    "deleted": "Record deleted",
+    "deleteConfirm": "Delete this archive record? Its files will no longer be available.",
+    "empty": "Nothing in the archive yet",
+    "emptyHint": "Upload the old files and they become searchable here.",
+    "noResults": "No records match the filters.",
+    "date": "Date",
+    "openFiles": "files",
+    "fileCount_one": "{{count}} file",
+    "fileCount_other": "{{count}} files",
+    "uploadMore": "Add files"
   }
 }

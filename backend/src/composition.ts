@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import type { AppConfig } from './config/env.js';
 import { AuthService } from './application/auth-service.js';
+import { ArchiveService } from './application/archive-service.js';
 import { AttachmentService } from './application/attachment-service.js';
 import { ChatService } from './application/chat-service.js';
 import { DmService } from './application/dm-service.js';
@@ -14,6 +15,7 @@ import { AuditRepository } from './infrastructure/repositories/audit-repository.
 import { AccountService } from './application/account-service.js';
 import { DocumentAdminService } from './application/document-admin-service.js';
 import { RealtimeHub } from './infrastructure/realtime/hub.js';
+import { ArchiveRepository } from './infrastructure/repositories/archive-repository.js';
 import { AttachmentRepository } from './infrastructure/repositories/attachment-repository.js';
 import { ChatRepository } from './infrastructure/repositories/chat-repository.js';
 import { LocalAttachmentStore } from './infrastructure/storage/local-attachment-store.js';
@@ -35,6 +37,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const documentsRepo = new DocumentRepository();
   const delegationRepo = new DelegationRepository();
   const attachmentRepo = new AttachmentRepository();
+  const archiveStore = new LocalAttachmentStore(config.attachmentsDir);
   return {
     config,
     pool,
@@ -50,7 +53,8 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     documentAdmin: new DocumentAdminService(pool, audit),
     accounts: new AccountService(pool, audit),
     sites: new SiteService(pool, new SiteRepository(), audit),
-    attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, new LocalAttachmentStore(config.attachmentsDir), config.attachmentMaxBytes),
+    attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes),
+    archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes),
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
     dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),
     dashboards: new DashboardService(pool),

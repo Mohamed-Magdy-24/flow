@@ -1,0 +1,139 @@
+import type pg from 'pg';
+
+export interface ArchiveItemRow {
+  id: string;
+  siteId: string;
+  siteCode: string;
+  typeCode: string;
+  title: string;
+  referenceNo: string | null;
+  docDate: string;
+  notes: string | null;
+  fileCount: number;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+}
+
+export interface ArchiveFileRow {
+  id: string;
+  itemId: string;
+  fileName: string;
+  mimeType: string;
+  byteSize: number;
+  storageKey: string;
+  sha256: string;
+  uploadedBy: string;
+  uploadedByName: string;
+  createdAt: string;
+}
+
+const ITEM_SELECT = `
+  SELECT i.id, i.site_id AS "siteId", s.code AS "siteCode", i.type_code AS "typeCode", i.title,
+         i.reference_no AS "referenceNo", i.doc_date::text AS "docDate", i.notes,
+         (SELECT count(*) FROM archive_files f WHERE f.item_id = i.id)::int AS "fileCount",
+         i.created_by AS "createdBy", u.full_name AS "createdByName", i.created_at AS "createdAt"
+  FROM archive_items i
+  JOIN sites s ON s.id = i.site_id
+  JOIN users u ON u.id = i.created_by`;
+
+const FILE_SELECT = `
+  SELECT f.id, f.item_id AS "itemId", f.file_name AS "fileName", f.mime_type AS "mimeType",
+         f.byte_size AS "byteSize", f.storage_key AS "storageKey", f.sha256,
+         f.uploaded_by AS "uploadedBy", u.full_name AS "uploadedByName", f.created_at AS "createdAt"
+  FROM archive_files f JOIN users u ON u.id = f.uploaded_by`;
+
+export interface ArchiveSearch {
+  siteIds: readonly string[];
+  q?: string;
+  typeCode?: string;
+  siteId?: string;
+  year?: number;
+  month?: number;
+  day?: number;
+  limit: number;
+  offset: number;
+}
+
+export class ArchiveRepository {
+  async insertItem(
+    db: pg.Pool | pg.PoolClient,
+    row: { siteId: string; typeCode: string; title: string; referenceNo: string | null; docDate: string; notes: string | null; createdBy: string },
+  ): Promise<string> {
+    const r = await db.query(
+      `INSERT INTO archive_items (site_id, type_code, title, reference_no, doc_date, notes, created_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      [row.siteId, row.typeCode, row.title, row.referenceNo, row.docDate, row.notes, row.createdBy],
+    );
+    return r.rows[0].id as string;
+  }
+
+  async insertFile(
+    db: pg.Pool | pg.PoolClient,
+    row: { itemId: string; fileName: string; mimeType: string; byteSize: number; storageKey: string; sha256: string; uploadedBy: string },
+  ): Promise<string> {
+    const r = await db.query(
+      `INSERT INTO archive_files (item_id, file_name, mime_type, byte_size, storage_key, sha256, uploaded_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      [row.itemId, row.fileName, row.mimeType, row.byteSize, row.storageKey, row.sha256, row.uploadedBy],
+    );
+    return r.rows[0].id as string;
+  }
+
+  async findItem(db: pg.Pool | pg.PoolClient, id: string): Promise<ArchiveItemRow | null> {
+    const r = await db.query(`${ITEM_SELECT} WHERE i.id = $1 AND i.deleted_at IS NULL`, [id]);
+    return r.rows[0] ?? null;
+  }
+
+  async findFile(db: pg.Pool | pg.PoolClient, id: string): Promise<(ArchiveFileRow & { itemSiteId: string }) | null> {
+    const r = await db.query(
+      `SELECT f.id, f.item_id AS "itemId", f.file_name AS "fileName", f.mime_type AS "mimeType",
+              f.byte_size AS "byteSize", f.storage_key AS "storageKey", f.sha256,
+              f.uploaded_by AS "uploadedBy", u.full_name AS "uploadedByName", f.created_at AS "createdAt",
+              i.site_id AS "itemSiteId"
+       FROM archive_files f JOIN users u ON u.id = f.uploaded_by
+       JOIN archive_items i ON i.id = f.item_id WHERE f.id = $1 AND i.deleted_at IS NULL`,
+      [id],
+    );
+    return r.rows[0] ?? null;
+  }
+
+  async filesOfItem(db: pg.Pool | pg.PoolClient, itemId: string): Promise<ArchiveFileRow[]> {
+    const r = await db.query(`${FILE_SELECT} WHERE f.item_id = $1 ORDER BY f.created_at`, [itemId]);
+    return r.rows;
+  }
+
+  /** The live item that already holds this exact file content, for duplicate refusal. */
+  async findBySha(db: pg.Pool | pg.PoolClient, sha256: string): Promise<{ fileId: string; itemId: string } | null> {
+    const r = await db.query(
+      `SELECT f.id AS "fileId", f.item_id AS "itemId" FROM archive_files f
+       JOIN archive_items i ON i.id = f.item_id WHERE f.sha256 = $1 AND i.deleted_at IS NULL LIMIT 1`,
+      [sha256],
+    );
+    return r.rows[0] ?? null;
+  }
+
+  async search(db: pg.Pool | pg.PoolClient, s: ArchiveSearch): Promise<{ items: ArchiveItemRow[]; total: number }> {
+    const where: string[] = ['i.deleted_at IS NULL', 'i.site_id = ANY($1)'];
+    const params: unknown[] = [[...s.siteIds]];
+    if (s.q) {
+      params.push(`%${s.q}%`);
+      where.push(`(i.title ILIKE $${params.length} OR i.reference_no ILIKE $${params.length} OR i.notes ILIKE $${params.length}
+        OR EXISTS (SELECT 1 FROM archive_files af WHERE af.item_id = i.id AND af.file_name ILIKE $${params.length}))`);
+    }
+    if (s.siteId) { params.push(s.siteId); where.push(`i.site_id = $${params.length}`); }
+    if (s.typeCode) { params.push(s.typeCode); where.push(`i.type_code ILIKE $${params.length}`); }
+    if (s.year) { params.push(s.year); where.push(`EXTRACT(YEAR FROM i.doc_date) = $${params.length}`); }
+    if (s.month) { params.push(s.month); where.push(`EXTRACT(MONTH FROM i.doc_date) = $${params.length}`); }
+    if (s.day) { params.push(s.day); where.push(`EXTRACT(DAY FROM i.doc_date) = $${params.length}`); }
+    const cond = where.join(' AND ');
+    const total = (await db.query(`SELECT count(*)::int AS c FROM archive_items i WHERE ${cond}`, params)).rows[0].c as number;
+    params.push(s.limit, s.offset);
+    const r = await db.query(`${ITEM_SELECT} WHERE ${cond} ORDER BY i.doc_date DESC, i.created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`, params);
+    return { items: r.rows, total };
+  }
+
+  async softDelete(db: pg.Pool | pg.PoolClient, id: string, by: string): Promise<void> {
+    await db.query('UPDATE archive_items SET deleted_at = now(), deleted_by = $2 WHERE id = $1', [id, by]);
+  }
+}

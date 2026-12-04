@@ -4,6 +4,7 @@ import { DashboardsPage } from './features/dashboards/DashboardsPage';
 import { EmptyState, SkeletonRows } from './design-system/components';
 import { useTranslation } from 'react-i18next';
 import { ApprovalsPage } from './features/approvals/ApprovalsPage';
+import { ArchivePage } from './features/archive/ArchivePage';
 import { InboxPage } from './features/inbox/InboxPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { DocumentDetailPage } from './features/documents/DocumentDetailPage';
@@ -92,6 +93,7 @@ export function App() {
         <Route path="approvals" element={<Guard allowed={canApprove}><ApprovalsPage /></Guard>} />
         <Route path="inbox" element={<InboxPage />} />
         <Route path="dashboards" element={<Guard allowed={(a) => a.can('dashboards')}><DashboardsPage /></Guard>} />
+        <Route path="archive" element={<Guard allowed={(a) => a.can('archive')}><ArchivePage /></Guard>} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="settings/factories" element={<Guard allowed={(a) => a.can('manageSites')}><FactoriesPage /></Guard>} />
         <Route path="settings/users" element={<Guard allowed={(a) => a.can('manageUserRoles')}><UsersPage /></Guard>} />

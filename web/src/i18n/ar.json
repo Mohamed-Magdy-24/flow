@@ -27,7 +27,8 @@
     "notificationPrefs": "تفضيلات الإشعارات",
     "account": "إعدادات الحساب",
     "access": "صلاحيات الحسابات",
-    "docTypes": "أنواع المستندات"
+    "docTypes": "أنواع المستندات",
+    "archive": "الأرشيف"
   },
   "topbar": {
     "factory": "المصنع",
@@ -618,7 +619,8 @@
       "visibility": "الرؤية",
       "reports": "التقارير",
       "communication": "التواصل",
-      "admin": "الإدارة"
+      "admin": "الإدارة",
+      "archive": "الأرشيف"
     },
     "name": {
       "documents.pay": "تسجيل الدفع",
@@ -640,7 +642,45 @@
       "admin.factories": "إدارة المصانع",
       "admin.documentTypes": "إدارة أنواع المستندات",
       "admin.delegations": "إعداد التفويض للآخرين",
-      "admin.audit": "قراءة سجل التدقيق"
+      "admin.audit": "قراءة سجل التدقيق",
+      "archive.view": "فتح الأرشيف",
+      "archive.upload": "الرفع إلى الأرشيف",
+      "archive.delete": "حذف سجلات الأرشيف"
     }
+  },
+  "archive": {
+    "title": "الأرشيف",
+    "subtitle": "الملفات القديمة محفوظة للرجوع إليها، مع بحث بالنوع والتاريخ.",
+    "searchPlaceholder": "العنوان أو المرجع أو الملاحظات أو اسم الملف",
+    "typePlaceholder": "النوع، مثال CDV",
+    "year": "السنة",
+    "month": "الشهر",
+    "day": "اليوم",
+    "add": "إضافة سجل",
+    "addTitle": "إضافة سجل للأرشيف",
+    "fieldTitle": "العنوان",
+    "reference": "رقم المرجع",
+    "docDate": "تاريخ المستند",
+    "notes": "ملاحظات",
+    "files": "الملفات",
+    "bulk": "إنشاء سجل لكل ملف",
+    "bulkHint": "كل ملف يصبح سجلًا مستقلًا بعنوان اسم الملف.",
+    "created": "تمت إضافة السجل",
+    "fileAdded": "تمت إضافة الملف",
+    "duplicate": "هذا الملف موجود بالفعل في الأرشيف.",
+    "deleted": "تم حذف السجل",
+    "deleteConfirm": "حذف سجل الأرشيف؟ لن تكون ملفاته متاحة بعد ذلك.",
+    "empty": "لا يوجد شيء في الأرشيف بعد",
+    "emptyHint": "ارفع الملفات القديمة وستصبح قابلة للبحث هنا.",
+    "noResults": "لا توجد سجلات مطابقة للفلاتر.",
+    "date": "التاريخ",
+    "openFiles": "ملفات",
+    "fileCount_zero": "{{count}} ملفات",
+    "fileCount_one": "ملف واحد",
+    "fileCount_two": "ملفان",
+    "fileCount_few": "{{count}} ملفات",
+    "fileCount_many": "{{count}} ملفًا",
+    "fileCount_other": "{{count}} ملف",
+    "uploadMore": "إضافة ملفات"
   }
 }
