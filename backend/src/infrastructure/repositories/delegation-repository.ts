@@ -66,4 +66,16 @@ export class DelegationRepository {
     );
     return r.rows.map((x) => x.delegator_id as string);
   }
+
+  /** Active delegates covering the given delegators for a document type. */
+  async activeDelegatesOf(db: Db, delegatorIds: string[], docTypeId: string): Promise<{ delegatorId: string; delegateId: string }[]> {
+    if (delegatorIds.length === 0) return [];
+    const r = await db.query(
+      `SELECT delegator_id, delegate_id FROM delegations
+       WHERE delegator_id = ANY($1::uuid[]) AND starts_at <= now() AND ends_at > now()
+         AND (doc_type_ids IS NULL OR $2 = ANY(doc_type_ids))`,
+      [delegatorIds, docTypeId],
+    );
+    return r.rows.map((x) => ({ delegatorId: x.delegator_id as string, delegateId: x.delegate_id as string }));
+  }
 }
