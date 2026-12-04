@@ -96,8 +96,10 @@ export class SiteService {
     if (!roles.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
     assertNoTopRoles(roles);
     if (roles.length === 0) throw invalid('A user needs at least one role', { roleCodes: 'required' });
+    if (userId === p.id) throw forbidden('You cannot change your own roles');
     await withTransaction(this.pool, async (tx) => {
       const before = await this.sites.roleCodesOf(tx, userId);
+      if (before.includes(ROLE.CFO) || before.includes(ROLE.GM)) throw forbidden('CFO and GM accounts cannot be changed here');
       await this.sites.replaceUserRoles(tx, userId, roles);
       await this.audit.append(tx, { actorId: p.id, entity: 'user_roles', entityId: userId, action: 'replace', before: { roleCodes: before }, after: { roleCodes: roles } });
     });
