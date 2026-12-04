@@ -42,7 +42,7 @@ export class AccountService {
 
   /** A new registration has no roles, no factories and no document grants: it can sign in and edit its profile, nothing else.
       It carries the department chosen at signup, so the first approval step (the department manager) can find its documents. */
-  async register(input: { fullName: string; email: string; password: string; departmentId: string; jobTitle: string }): Promise<{ id: string; publicId: string }> {
+  async register(input: { fullName: string; email: string; password: string; departmentId: string; jobTitle: string; locale?: 'en' | 'ar' | undefined }): Promise<{ id: string; publicId: string }> {
     const email = input.email.trim().toLowerCase();
     const hash = await this.hasher.hash(input.password);
     return withTransaction(this.pool, async (tx) => {
@@ -50,7 +50,7 @@ export class AccountService {
       if (dup.rows.length) throw conflict('An account with this email already exists');
       const dep = await tx.query('SELECT 1 FROM departments d JOIN sites s ON s.id = d.site_id WHERE d.id = $1 AND s.active', [input.departmentId]);
       if (!dep.rows.length) throw invalid('Unknown department', { departmentId: 'unknown' });
-      const r = await tx.query('INSERT INTO users (email, full_name, password_hash, department_id, job_title) VALUES ($1,$2,$3,$4,$5) RETURNING id, public_id', [email, input.fullName.trim(), hash, input.departmentId, input.jobTitle.trim()]);
+      const r = await tx.query('INSERT INTO users (email, full_name, password_hash, department_id, job_title, locale) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, public_id', [email, input.fullName.trim(), hash, input.departmentId, input.jobTitle.trim(), input.locale ?? 'en']);
       await this.audit.append(tx, { actorId: r.rows[0].id, entity: 'user', entityId: r.rows[0].id, action: 'register', before: null, after: { email, departmentId: input.departmentId, jobTitle: input.jobTitle.trim() } });
       return { id: r.rows[0].id, publicId: r.rows[0].public_id };
     });
