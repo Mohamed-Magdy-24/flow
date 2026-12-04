@@ -1,6 +1,18 @@
 import { z } from 'zod';
 
-const schema = z.object({
+const PLACEHOLDER_FRAGMENTS = ['change-me', 'changeme', 'replace-with', 'placeholder', 'example', 'secret', 'password'];
+
+/**
+ * True when a signing secret looks like a sample value or is too repetitive to be random.
+ * Only the field name is ever reported; the value itself is never echoed.
+ */
+export function isWeakSecret(value: string): boolean {
+  const lower = value.toLowerCase();
+  if (PLACEHOLDER_FRAGMENTS.some((f) => lower.includes(f))) return true;
+  return new Set(value).size < 10;
+}
+
+const baseSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive(),
   DATABASE_URL: z.string().url(),
@@ -21,6 +33,7 @@ const schema = z.object({
   COOKIE_SECURE: z.enum(['true', 'false']).default('true'),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   CHROME_PATH: z.string().min(1).default('chromium'),
+  CHROME_NO_SANDBOX: z.enum(['true', 'false']).default('false'),
   SLA_REMIND_HOURS: z.coerce.number().positive().default(24),
   SLA_ESCALATE_HOURS: z.coerce.number().positive().default(48),
   SLA_SWEEP_MINUTES: z.coerce.number().positive().default(15),
@@ -30,6 +43,12 @@ const schema = z.object({
   ARCHIVE_ZIP_MAX_TOTAL_BYTES: z.coerce.number().int().positive().default(419430400),
   AVATAR_MAX_BYTES: z.coerce.number().int().positive().default(2097152),
   WEB_URL: z.string().min(1).default('http://localhost:5100'),
+});
+
+const schema = baseSchema.superRefine((env, ctx) => {
+  if (env.NODE_ENV === 'production' && isWeakSecret(env.JWT_ACCESS_SECRET)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['JWT_ACCESS_SECRET'], message: 'weak or placeholder secret' });
+  }
 });
 
 export type AppConfig = Readonly<{
@@ -56,6 +75,7 @@ export type AppConfig = Readonly<{
   trustProxyHops: number;
   cookieSecure: boolean;
   chromePath: string;
+  chromeNoSandbox: boolean;
   webUrl: string;
   slaRemindHours: number;
   slaEscalateHours: number;
@@ -94,6 +114,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     trustProxyHops: e.TRUST_PROXY_HOPS,
     cookieSecure: e.COOKIE_SECURE === 'true',
     chromePath: e.CHROME_PATH,
+    chromeNoSandbox: e.CHROME_NO_SANDBOX === 'true',
     webUrl: e.WEB_URL,
     slaRemindHours: e.SLA_REMIND_HOURS,
     slaEscalateHours: e.SLA_ESCALATE_HOURS,

@@ -22,6 +22,17 @@ FailureKind failureKind(Object error) {
 
 /// Where the API lives: compiled in with --dart-define=API_URL, otherwise typed once at sign-in.
 const String compiledApiUrl = String.fromEnvironment('API_URL');
+
+/// True only in the emulator build, which may reach the emulator's own host over plain http.
+const bool emulatorBuild = bool.fromEnvironment('FLOW_EMULATOR_BUILD');
+
+/// Passwords and tokens only travel to an https address. Plain http is allowed in the emulator build alone, and only to the emulator's loopback hosts.
+bool isAllowedServer(String server, {bool emulator = emulatorBuild}) {
+  final uri = Uri.tryParse(server.trim());
+  if (uri == null || uri.host.isEmpty) return false;
+  if (uri.scheme == 'https') return true;
+  return emulator && uri.scheme == 'http' && const {'10.0.2.2', 'localhost', '127.0.0.1'}.contains(uri.host);
+}
 const String _csrfHeader = 'x-requested-with';
 const String _csrfValue = 'flow';
 const String _refreshCookie = 'flow_rt';
@@ -57,7 +68,11 @@ class ApiClient {
   Uri _uri(String path) => Uri.parse('${baseUrl.replaceAll(RegExp(r'/+$'), '')}/api/v1$path');
 
   Future<void> loadServer() async {
-    if (baseUrl.isEmpty) baseUrl = await _storage.read('server') ?? '';
+    if (baseUrl.isEmpty) {
+      final saved = await _storage.read('server') ?? '';
+      // An address saved before the https rule is not used.
+      if (isAllowedServer(saved)) baseUrl = saved.trim();
+    }
   }
 
   /// Signs back in from the saved refresh token. A failed try returns false and keeps the token when the cause is temporary.
@@ -74,6 +89,7 @@ class ApiClient {
   /// Remembers the typed server address. Does nothing when the address is compiled in.
   Future<void> useServer(String server) async {
     if (compiledApiUrl.isNotEmpty) return;
+    if (!isAllowedServer(server)) throw ApiException(0);
     baseUrl = server.trim();
     await _storage.write('server', baseUrl);
   }
@@ -110,7 +126,8 @@ class ApiClient {
 
   Future<void> _takeSession(http.Response res) async {
     if (res.statusCode != 200 && res.statusCode != 201) throw ApiException(res.statusCode, _decode(res));
-    _access = (jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>)['accessToken'] as String;
+    // A null token (registration for an email that already has an account) signs nothing in.
+    _access = (jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>)['accessToken'] as String?;
     final cookie = RegExp('$_refreshCookie=([^;]+)').firstMatch(res.headers['set-cookie'] ?? '');
     if (cookie != null) await _storage.write(_refreshCookie, cookie.group(1)!);
   }

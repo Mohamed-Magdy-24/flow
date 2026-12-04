@@ -19,7 +19,7 @@ export function auditRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/audit-log', guard, async (req) => {
     const p = requirePrincipal(req);
-    if (!can(p, 'admin.audit')) throw forbidden('Audit log requires CFO or GM');
+    if (!can(p, 'admin.audit')) throw forbidden('Your account cannot view the audit log');
     const q = parse(listQuery, req.query);
     const page = pageParams(s.config, req.query as Record<string, unknown>);
     const res = await s.audit.list(s.pool, { user: q.user, document: q.document }, page);
