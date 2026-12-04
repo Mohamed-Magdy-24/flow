@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
+import type { RefreshTokenCodec } from '../../application/ports.js';
 
 const ISSUER = 'flow-api';
 const AUDIENCE = 'flow-web';
@@ -39,3 +40,5 @@ export class TokenService {
 export const newRefreshToken = (): string => randomBytes(48).toString('base64url');
 
 export const hashToken = (token: string): string => createHash('sha256').update(token).digest('hex');
+
+export const refreshTokenCodec: RefreshTokenCodec = { generate: newRefreshToken, digest: hashToken };

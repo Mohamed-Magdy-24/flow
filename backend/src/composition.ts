@@ -28,7 +28,10 @@ import { NotificationRepository } from './infrastructure/repositories/notificati
 import { RefreshTokenRepository } from './infrastructure/repositories/refresh-token-repository.js';
 import { SiteRepository } from './infrastructure/repositories/site-repository.js';
 import { UserRepository } from './infrastructure/repositories/user-repository.js';
-import { TokenService } from './infrastructure/security/tokens.js';
+import { TokenService, refreshTokenCodec } from './infrastructure/security/tokens.js';
+import { passwordHasher } from './infrastructure/security/password.js';
+import { textExtractor } from './infrastructure/storage/text-extractor.js';
+import { zipReader } from './infrastructure/storage/zip-reader.js';
 
 /** Composition root: the only place that wires concrete classes together. */
 export function composeServices(pool: pg.Pool, config: AppConfig): Services {
@@ -49,16 +52,16 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     notifications,
     audit,
     hub: new RealtimeHub(),
-    auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit),
+    auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec),
     documents,
     sla: new SlaService(pool, documents, users, notifications, audit),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit),
-    accounts: new AccountService(pool, audit, config.avatarMaxBytes),
-    sites: new SiteService(pool, new SiteRepository(), audit),
+    accounts: new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher),
+    sites: new SiteService(pool, new SiteRepository(), audit, passwordHasher),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes),
-    archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }),
+    archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader),
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
     dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),
     dashboards: new DashboardService(pool),
