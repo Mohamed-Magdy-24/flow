@@ -17,6 +17,7 @@ import { AuditRepository } from './infrastructure/repositories/audit-repository.
 import { AccountService } from './application/account-service.js';
 import { DocumentAdminService } from './application/document-admin-service.js';
 import { RealtimeHub } from './infrastructure/realtime/hub.js';
+import { WsTicketStore } from './infrastructure/realtime/tickets.js';
 import { ArchiveRepository } from './infrastructure/repositories/archive-repository.js';
 import { AttachmentRepository } from './infrastructure/repositories/attachment-repository.js';
 import { ChatRepository } from './infrastructure/repositories/chat-repository.js';
@@ -52,6 +53,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     notifications,
     audit,
     hub: new RealtimeHub(),
+    wsTickets: new WsTicketStore(),
     auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec),
     documents,
     sla: new SlaService(pool, documents, users, notifications, audit),
