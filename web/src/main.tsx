@@ -8,16 +8,17 @@ import { applyLanguage, storedLanguage } from './i18n';
 import { App } from './App';
 import { ToastProvider } from './design-system/components';
 import { AuthProvider } from './shared/auth/AuthContext';
-import { ThemeProvider } from './shared/theme/ThemeProvider';
 import { env } from './config/env';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: env.queryStaleMs, retry: 1, refetchOnWindowFocus: false } } });
 applyLanguage(storedLanguage());
 
+// Light is the only theme; drop any saved dark choice from earlier versions.
+localStorage.removeItem('flow.theme');
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
         <ToastProvider>
           <BrowserRouter>
             <AuthProvider>
@@ -25,7 +26,6 @@ createRoot(document.getElementById('root')!).render(
             </AuthProvider>
           </BrowserRouter>
         </ToastProvider>
-      </ThemeProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

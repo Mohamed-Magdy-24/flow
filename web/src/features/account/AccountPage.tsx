@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Moon, Sun } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -9,14 +8,12 @@ import { applyLanguage, type Language } from '../../i18n';
 import { api, uploadFile } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { useTheme } from '../../shared/theme/ThemeProvider';
 import { SecurityCard } from './SecurityCard';
 import './AccountPage.css';
 
 export function AccountPage() {
   const { t, i18n } = useTranslation();
   const { profile } = useAuth();
-  const { theme, toggle } = useTheme();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
@@ -100,12 +97,6 @@ export function AccountPage() {
                   <button key={l} type="button" className="account__segbtn" data-on={i18n.language === l} onClick={() => setLanguage(l)}>{l === 'en' ? 'English' : 'العربية'}</button>
                 ))}
               </span>
-            </div>
-            <div className="account__pref">
-              <span>{t('account.theme')}</span>
-              <Button variant="secondary" size="sm" onClick={toggle}>
-                {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />} {theme === 'dark' ? t('account.themeLight') : t('account.themeDark')}
-              </Button>
             </div>
             <div className="account__pref">
               <span>{t('account.notifications')}<span className="account__hint account__hint--block">{t('account.notificationsHint')}</span></span>
