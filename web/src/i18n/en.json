@@ -737,7 +737,8 @@
       "archive.view": "Open the archive",
       "archive.upload": "Upload to the archive",
       "archive.delete": "Delete archive records",
-      "tracking.view": "See where documents are and who holds them"
+      "tracking.view": "See where documents are and who holds them",
+      "archive.crossSearch": "Find archive records by linked document number or supplier"
     }
   },
   "archive": {
@@ -786,7 +787,8 @@
     "zipHint": "A zip file is imported as one record per file. Add a manifest.csv (file, title, reference, date, notes) to set details per file; otherwise the file name is the title and the date above applies.",
     "importDone": "{{count}} records imported",
     "importSummary": "Imported {{created}}, duplicates skipped {{duplicates}}, failed {{failed}}",
-    "importDuplicate": "Already archived"
+    "importDuplicate": "Already archived",
+    "searchPlaceholderCross": "Title, reference, file contents, or the number or supplier of a linked document"
   },
   "tracking": {
     "title": "Paper tracking",
