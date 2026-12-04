@@ -165,6 +165,11 @@ export class AccountService {
     await withTransaction(this.pool, async (tx) => {
       const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
       if (!u.rows.length) throw notFound('User not found');
+      if (input.roleCodes) {
+        // Replacing roles drops every role not listed, so CFO and GM holders cannot be touched here (this also keeps the last one in place).
+        const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN ('cfo','gm')`, [userId]);
+        if (top.rows.length) throw forbidden('CFO and GM roles cannot be changed here; the last active CFO or GM must stay in place');
+      }
       if (!can(p, 'admin.userRoles')) {
         // The finance manager sets up ordinary accounts only; people who already approve are managed by the CFO or GM.
         const held = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code <> 'standard_user'`, [userId]);
