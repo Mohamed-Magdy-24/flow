@@ -681,6 +681,10 @@
     "date": "Date",
     "openFiles": "files",
     "fileCount_one": "{{count}} file",
+    "fileCount_zero": "{{count}} files",
+    "fileCount_two": "{{count}} files",
+    "fileCount_few": "{{count}} files",
+    "fileCount_many": "{{count}} files",
     "fileCount_other": "{{count}} files",
     "uploadMore": "Add files"
   }
