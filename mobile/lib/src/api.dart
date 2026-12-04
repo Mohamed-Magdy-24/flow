@@ -54,11 +54,33 @@ class ApiClient {
     return baseUrl.isNotEmpty && await _refresh();
   }
 
-  Future<void> login(String server, String email, String password) async {
-    if (compiledApiUrl.isEmpty) {
-      baseUrl = server.trim();
-      await _storage.write('server', baseUrl);
+  /// Remembers the typed server address. Does nothing when the address is compiled in.
+  Future<void> useServer(String server) async {
+    if (compiledApiUrl.isNotEmpty) return;
+    baseUrl = server.trim();
+    await _storage.write('server', baseUrl);
+  }
+
+  /// Creates a zero-permission account (same call as the web form) and signs it in.
+  Future<void> register(String server, {required String fullName, required String email, required String password, required String departmentId, String? jobTitle}) async {
+    await useServer(server);
+    final res = await _http.post(_uri('/auth/register'), headers: {'content-type': 'application/json'}, body: jsonEncode({'fullName': fullName, 'email': email, 'password': password, 'departmentId': departmentId}));
+    await _takeSession(res);
+    if (jobTitle != null && jobTitle.trim().isNotEmpty) {
+      try {
+        await _send('PATCH', '/me', body: {'jobTitle': jobTitle.trim()});
+      } catch (_) {/* the account exists; the position can be set later */}
     }
+  }
+
+  /// Public list the registration form offers: departments of active factories.
+  Future<List<dynamic>> registrationDepartments(String server) async {
+    await useServer(server);
+    return (await getMap('/auth/registration-options'))['departments'] as List<dynamic>;
+  }
+
+  Future<void> login(String server, String email, String password) async {
+    await useServer(server);
     final res = await _http.post(_uri('/auth/login'), headers: {'content-type': 'application/json'}, body: jsonEncode({'email': email, 'password': password}));
     await _takeSession(res);
   }
@@ -75,8 +97,8 @@ class ApiClient {
   }
 
   Future<void> _takeSession(http.Response res) async {
-    if (res.statusCode != 200) throw ApiException(res.statusCode, _decode(res));
-    _access = (jsonDecode(res.body) as Map<String, dynamic>)['accessToken'] as String;
+    if (res.statusCode != 200 && res.statusCode != 201) throw ApiException(res.statusCode, _decode(res));
+    _access = (jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>)['accessToken'] as String;
     final cookie = RegExp('$_refreshCookie=([^;]+)').firstMatch(res.headers['set-cookie'] ?? '');
     if (cookie != null) await _storage.write(_refreshCookie, cookie.group(1)!);
   }
@@ -95,7 +117,7 @@ class ApiClient {
 
   Map<String, dynamic>? _decode(http.Response r) {
     try {
-      final v = jsonDecode(r.body);
+      final v = jsonDecode(utf8.decode(r.bodyBytes));
       return v is Map<String, dynamic> ? v : null;
     } catch (_) {
       return null;
@@ -112,7 +134,7 @@ class ApiClient {
     final res = await http.Response.fromStream(await _http.send(req));
     if (res.statusCode == 401 && !retried && await _refresh()) return _send(method, path, body: body, retried: true);
     if (res.statusCode >= 400) throw ApiException(res.statusCode, _decode(res));
-    return res.body.isEmpty ? null : jsonDecode(res.body);
+    return res.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
   }
 
   Future<Map<String, dynamic>> getMap(String path) async => (await _send('GET', path)) as Map<String, dynamic>;

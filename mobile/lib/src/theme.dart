@@ -227,7 +227,8 @@ Tone statusTone(String status) => switch (status) {
 
 /// .field: label above, 44px control, 12px radius, strong border.
 class FlowField extends StatelessWidget {
-  const FlowField({super.key, required this.label, required this.controller, this.hint, this.obscure = false, this.keyboard, this.onSubmitted});
+  const FlowField({super.key, required this.label, required this.controller, this.hint, this.obscure = false, this.keyboard, this.onSubmitted, this.rtlAware = false});
+  final bool rtlAware;
   final String label;
   final TextEditingController controller;
   final String? hint;
@@ -245,7 +246,7 @@ class FlowField extends StatelessWidget {
         obscureText: obscure,
         keyboardType: keyboard,
         onSubmitted: onSubmitted,
-        textDirection: TextDirection.ltr,
+        textDirection: rtlAware ? null : TextDirection.ltr,
         style: flowText(Tk.tSm),
         cursorColor: Tk.focus,
         decoration: InputDecoration(
@@ -371,4 +372,49 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
           );
         },
       );
+}
+
+/// A select field like the web `<select>`: tap to pick one option from a sheet.
+class FlowPicker extends StatelessWidget {
+  const FlowPicker({super.key, required this.label, required this.placeholder, required this.value, required this.options, required this.onChanged, this.onBeforeOpen});
+  /// Lets the form fetch its options first when the list is still empty.
+  final Future<void> Function()? onBeforeOpen;
+  final String label;
+  final String placeholder;
+  final String? value;
+  final Map<String, String> Function() options;
+  final ValueChanged<String> onChanged;
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+      const SizedBox(height: Tk.s2),
+      InkWell(
+        borderRadius: BorderRadius.circular(Tk.rMd),
+        onTap: () async {
+                if (options().isEmpty) await onBeforeOpen?.call();
+                if (!context.mounted) return;
+                final picked = await showModalBottomSheet<String>(
+                  context: context,
+                  backgroundColor: Tk.surface,
+                  builder: (ctx) => SafeArea(
+                    child: ListView(shrinkWrap: true, children: [
+                      for (final e in options().entries) ListTile(title: Text(e.value, style: flowText(Tk.tSm)), selected: e.key == value, onTap: () => Navigator.of(ctx).pop(e.key)),
+                    ]),
+                  ),
+                );
+                if (picked != null) onChanged(picked);
+              },
+        child: Container(
+          constraints: const BoxConstraints(minHeight: Tk.control),
+          padding: const EdgeInsets.symmetric(horizontal: Tk.s3),
+          decoration: BoxDecoration(color: Tk.surface, borderRadius: BorderRadius.circular(Tk.rMd), border: Border.all(color: Tk.borderStrong)),
+          child: Row(children: [
+            Expanded(child: Text(value == null ? placeholder : (options()[value] ?? placeholder), style: flowText(Tk.tSm, color: value == null ? Tk.subtle : Tk.text))),
+            const Icon(LucideIcons.chevronDown, size: 16, color: Tk.subtle),
+          ]),
+        ),
+      ),
+    ]);
+  }
 }
