@@ -413,17 +413,29 @@ export class DocumentService {
   }
 
   /** Names of the people who can act on the current step now (same rules as canActOnStep). */
-  private async pendingHolderNames(doc: DocumentRow, step: { roleCode: string; resolver: string }): Promise<{ id: string; name: string }[]> {
+  private async pendingHolderNames(doc: DocumentRow, step: { roleCode: string; resolver: string }): Promise<{ id: string; name: string; onBehalfOfName?: string }[]> {
     const ctx = await this.stepContext(this.pool, doc);
     const holders =
       step.resolver === 'creator_department_manager'
         ? ctx.departmentManagerId ? [ctx.departmentManagerId] : []
         : await this.users.listByRoleAtSite(this.pool, step.roleCode, doc.siteId);
-    const out: { id: string; name: string }[] = [];
+    const out: { id: string; name: string; onBehalfOfName?: string }[] = [];
+    const eligible: string[] = [];
     for (const id of holders) {
       if (id === doc.creatorId || ctx.priorApproverIds.includes(id)) continue;
       const name = await this.users.fullName(this.pool, id);
-      if (name) out.push({ id, name });
+      if (name) {
+        out.push({ id, name });
+        eligible.push(id);
+      }
+    }
+    // Active delegates of those holders can act too (same exclusions as canActOnBehalf).
+    const delegates = await this.delegations.activeDelegatesOf(this.pool, eligible, doc.docTypeId);
+    for (const d of delegates) {
+      if (d.delegateId === doc.creatorId || ctx.priorApproverIds.includes(d.delegateId) || out.some((o) => o.id === d.delegateId)) continue;
+      const name = await this.users.fullName(this.pool, d.delegateId);
+      const via = await this.users.fullName(this.pool, d.delegatorId);
+      if (name) out.push({ id: d.delegateId, name, ...(via ? { onBehalfOfName: via } : {}) });
     }
     return out.sort((a, b) => a.name.localeCompare(b.name));
   }
