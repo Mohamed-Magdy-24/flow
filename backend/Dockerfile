@@ -9,9 +9,9 @@ FROM node:22-alpine3.23
 WORKDIR /app
 ENV NODE_ENV=production
 # chromium renders PDF exports; poppler-utils (pdftotext) and tesseract with English and Arabic data
-# extract text for archive search. Versions are pinned to the Alpine 3.23 packages.
+# extract text for archive search. Versions are pinned to the Alpine 3.23 packages (chromium 149.0.7827.53-r0 on x86_64 and aarch64).
 RUN apk add --no-cache \
-    chromium \
+    chromium=149.0.7827.53-r0 \
     poppler-utils=25.12.0-r0 \
     tesseract-ocr=5.5.1-r0 \
     tesseract-ocr-data-eng=5.5.1-r0 \
