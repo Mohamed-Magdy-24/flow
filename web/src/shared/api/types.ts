@@ -118,7 +118,7 @@ export interface NotificationItem {
   documentId: string | null;
   event: string;
   payload: { typeCode?: string; conversationId?: string; senderName?: string;
-    typeCodes?: string[]; excerpt?: string; hours?: number; step?: number };
+    typeCodes?: string[]; excerpt?: string; hours?: number;  step?: number; note?: string };
   readAt: string | null;
   createdAt: string;
 }
@@ -315,3 +315,40 @@ export interface StuckDocument { id: string; number: string | null; typeCode: st
 export interface HolderLoad { userId: string; name: string; count: number; oldestHours: number; oldestDocumentId: string; oldestNumber: string | null }
 export interface TrailEvent { kind: string; step: number | null; actor: string | null; at: string; gapHours: number }
 export interface PaperState { holder: string | null; location: string | null; updatedByName: string | null; updatedAt: string | null }
+
+export interface AccessRequestOptions {
+  roles: string[];
+  types: { code: string; nameEn: string; nameAr: string }[];
+  sites: { id: string; code: string; nameEn: string; nameAr: string }[];
+  capabilities: { key: string; area: string }[];
+}
+
+export interface AccessRequestItem {
+  id: string;
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  reason: string;
+  roleCodes: string[];
+  typeCodes: string[];
+  siteIds: string[];
+  capabilityKeys: string[];
+  decisionNote: string | null;
+  granted: { roleCodes?: string[]; typeCodes: string[]; siteIds: string[]; capabilityKeys: string[] } | null;
+  createdAt: string;
+  decidedAt: string | null;
+  decidedByName?: string | null;
+  requester?: {
+    id: string;
+    publicId: string;
+    fullName: string;
+    email: string;
+    jobTitle: string | null;
+    hasAvatar: boolean;
+    roleCodes: string[];
+    siteIds: string[];
+    siteCodes: string[];
+    typeCodes: string[];
+    departmentId: string | null;
+    departmentNameEn: string | null;
+    departmentNameAr: string | null;
+  };
+}

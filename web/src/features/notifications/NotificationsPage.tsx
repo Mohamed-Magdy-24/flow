@@ -54,6 +54,7 @@ export function NotificationsPage() {
                         excerpt: String(n.payload.excerpt ?? ''),
                         hours: String(n.payload.hours ?? ''),
                         step: String(n.payload.step ?? ''),
+                        note: String(n.payload.note ?? ''),
                       })}
                       <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}>{formatDateTime(n.createdAt, i18n.language)}</span>
                     </span>

@@ -29,6 +29,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   const inbox = useQuery({ queryKey: ['inbox-count', activeSite], queryFn: () => queries.inbox(probe, activeSite), enabled: approver });
   const notes = useQuery({ queryKey: ['notif-count'], queryFn: () => queries.notifications(probe) });
   const dms = useQuery({ queryKey: ['dm-count'], queryFn: () => queries.dmList() });
+  const accessReqs = useQuery({ queryKey: ['access-requests'], queryFn: queries.accessRequests, enabled: can('manageAccess') || can('manageUserRoles') });
   const mine = useQuery({
     queryKey: ['mine-count', activeSite],
     queryFn: () => queries.documents(new URLSearchParams({ scope: 'mine', page: '1', page_size: '1' }), activeSite),
@@ -51,6 +52,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     { to: '/settings/notifications', label: t('nav.notificationPrefs'), icon: <Bell size={ICON} /> },
     { to: '/settings/account', label: t('nav.account'), icon: <UserCog size={ICON} /> },
     ...(can('manageAccess') ? [{ to: '/settings/access', label: t('nav.access'), icon: <ShieldCheck size={ICON} /> }] : []),
+    ...(can('manageAccess') || can('manageUserRoles') ? [{ to: '/settings/access-requests', label: t('nav.accessRequests'), icon: <ShieldCheck size={ICON} />, badge: accessReqs.data?.pending }] : []),
     ...(can('manageDocuments') ? [{ to: '/settings/document-types', label: t('nav.docTypes'), icon: <FileCog size={ICON} /> }] : []),
     ...(can('manageSites') ? [{ to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> }] : []),
     ...(can('manageUserRoles') ? [{ to: '/settings/users', label: t('nav.users'), icon: <Factory size={ICON} /> }] : []),
