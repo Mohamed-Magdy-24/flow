@@ -55,8 +55,8 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     ...(can('manageAccess') || can('manageUserRoles') ? [{ to: '/settings/access-requests', label: t('nav.accessRequests'), icon: <ShieldCheck size={ICON} />, badge: accessReqs.data?.pending }] : []),
     ...(can('manageDocuments') ? [{ to: '/settings/document-types', label: t('nav.docTypes'), icon: <FileCog size={ICON} /> }] : []),
     ...(can('manageSites') ? [{ to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> }] : []),
-    ...(can('manageUserRoles') ? [{ to: '/settings/users', label: t('nav.users'), icon: <Factory size={ICON} /> }] : []),
-    ...(can('manageDelegations') ? [{ to: '/settings/delegations', label: t('nav.delegations'), icon: <Factory size={ICON} /> }] : []),
+    ...(can('manageUserRoles') || can('users.suspend') || can('users.resetPassword') || can('security.sessions') ? [{ to: '/settings/users', label: t('nav.users'), icon: <Factory size={ICON} /> }] : []),
+    ...(can('manageDelegations') || can('delegations.selfRequest') ? [{ to: '/settings/delegations', label: t('nav.delegations'), icon: <Factory size={ICON} /> }] : []),
     ...(can('security.ownAudit') ? [{ to: '/settings/my-activity', label: t('nav.myActivity'), icon: <ShieldCheck size={ICON} /> }] : []),
     ...(can('viewAudit') ? [{ to: '/settings/audit', label: t('nav.audit'), icon: <Factory size={ICON} /> }] : []),
   ];
