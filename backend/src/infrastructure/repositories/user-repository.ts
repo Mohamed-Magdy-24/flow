@@ -28,6 +28,11 @@ export interface UserProfile {
 }
 
 export class UserRepository {
+  async policyContext(db: Db, userId: string): Promise<{ email: string; fullName: string } | null> {
+    const r = await db.query<{ email: string; full_name: string }>('SELECT email, full_name FROM users WHERE id = $1', [userId]);
+    return r.rows[0] ? { email: r.rows[0].email, fullName: r.rows[0].full_name } : null;
+  }
+
   async passwordHashFor(db: Db, userId: string): Promise<string | null> {
     const r = await db.query<{ password_hash: string }>('SELECT password_hash FROM users WHERE id = $1', [userId]);
     return r.rows[0]?.password_hash ?? null;
@@ -48,18 +53,30 @@ export class UserRepository {
       : null;
   }
 
-  async isLocked(db: Db, attemptKey: string): Promise<boolean> {
-    const r = await db.query('SELECT 1 FROM login_attempts WHERE attempt_key = $1 AND locked_until > now()', [attemptKey]);
-    return (r.rowCount ?? 0) > 0;
+  /** Returns the attempt keys that are locked right now. */
+  async lockedAttemptKeys(db: Db, attemptKeys: string[]): Promise<Set<string>> {
+    const r = await db.query('SELECT attempt_key FROM login_attempts WHERE attempt_key = ANY($1::text[]) AND locked_until > now()', [attemptKeys]);
+    return new Set<string>(r.rows.map((row) => row.attempt_key as string));
   }
 
+  /**
+   * Counts one failure. A key whose last failure is older than the lock window starts over, and a lock that
+   * has run out is cleared, so a lock always lasts lockMinutes and never sticks.
+   */
   async registerFailure(db: Db, attemptKey: string, maxFailures: number, lockMinutes: number): Promise<void> {
+    const stale = `login_attempts.updated_at < now() - make_interval(mins => $3)`;
     await db.query(
       `INSERT INTO login_attempts (attempt_key, failures, locked_until)
        VALUES ($1, 1, CASE WHEN 1 >= $2 THEN now() + make_interval(mins => $3) END)
        ON CONFLICT (attempt_key) DO UPDATE SET
-         failures = CASE WHEN login_attempts.failures + 1 >= $2 THEN 0 ELSE login_attempts.failures + 1 END,
-         locked_until = CASE WHEN login_attempts.failures + 1 >= $2 THEN now() + make_interval(mins => $3) ELSE login_attempts.locked_until END,
+         failures = CASE
+           WHEN ${stale} THEN 1
+           WHEN login_attempts.failures + 1 >= $2 THEN 0
+           ELSE login_attempts.failures + 1 END,
+         locked_until = CASE
+           WHEN ${stale} THEN CASE WHEN 1 >= $2 THEN now() + make_interval(mins => $3) END
+           WHEN login_attempts.failures + 1 >= $2 THEN now() + make_interval(mins => $3)
+           ELSE login_attempts.locked_until END,
          updated_at = now()`,
       [attemptKey, maxFailures, lockMinutes],
     );

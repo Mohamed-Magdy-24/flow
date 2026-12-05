@@ -12,6 +12,9 @@ export function isWeakSecret(value: string): boolean {
   return new Set(value).size < 10;
 }
 
+/** Argon2id cost settings. These defaults meet the OWASP minimum for interactive sign-in and are the only place they are written. */
+export const ARGON2_DEFAULTS = { memoryKib: 19_456, timeCost: 2, parallelism: 1 } as const;
+
 const baseSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive(),
@@ -20,8 +23,18 @@ const baseSchema = z.object({
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive(),
   REFRESH_TTL_DAYS: z.coerce.number().int().positive(),
   CORS_ORIGINS: z.string().min(1),
+  /** Failures for one (email, address) pair before that pair is locked. */
   LOGIN_MAX_FAILURES: z.coerce.number().int().positive(),
+  /** Failures for one account from any address before the account is locked. Higher than the pair limit so one address cannot lock a user out on its own. */
+  LOGIN_ACCOUNT_MAX_FAILURES: z.coerce.number().int().positive().default(20),
+  /** Failures from one client address across any accounts before that address is locked. */
+  LOGIN_IP_MAX_FAILURES: z.coerce.number().int().positive().default(50),
   LOGIN_LOCK_MINUTES: z.coerce.number().int().positive(),
+  ARGON2_MEMORY_KIB: z.coerce.number().int().positive().default(ARGON2_DEFAULTS.memoryKib),
+  ARGON2_TIME_COST: z.coerce.number().int().positive().default(ARGON2_DEFAULTS.timeCost),
+  ARGON2_PARALLELISM: z.coerce.number().int().positive().default(ARGON2_DEFAULTS.parallelism),
+  /** Longest a sign-in can stay alive, counted from its first sign-in, however often it refreshes. */
+  REFRESH_ABSOLUTE_TTL_DAYS: z.coerce.number().int().positive().default(30),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive(),
   LOGIN_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive(),
   PAGE_SIZE_DEFAULT: z.coerce.number().int().positive(),
@@ -29,8 +42,8 @@ const baseSchema = z.object({
   ATTACHMENTS_DIR: z.string().min(1),
   ATTACHMENT_MAX_BYTES: z.coerce.number().int().positive(),
   CHAT_EDIT_MINUTES: z.coerce.number().int().positive(),
-  /** Number of reverse-proxy hops whose X-Forwarded-For is trusted. 0 means the socket address is used. */
   COOKIE_SECURE: z.enum(['true', 'false']).default('true'),
+  /** Number of reverse-proxy hops whose X-Forwarded-For is trusted. 0 means the socket address is used. */
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   CHROME_PATH: z.string().min(1).default('chromium'),
   CHROME_NO_SANDBOX: z.enum(['true', 'false']).default('false'),
@@ -49,6 +62,13 @@ const schema = baseSchema.superRefine((env, ctx) => {
   if (env.NODE_ENV === 'production' && isWeakSecret(env.JWT_ACCESS_SECRET)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['JWT_ACCESS_SECRET'], message: 'weak or placeholder secret' });
   }
+  if (env.NODE_ENV === 'production') {
+    if (env.ARGON2_MEMORY_KIB < ARGON2_DEFAULTS.memoryKib) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ARGON2_MEMORY_KIB'], message: 'below the production minimum' });
+    if (env.ARGON2_TIME_COST < ARGON2_DEFAULTS.timeCost) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ARGON2_TIME_COST'], message: 'below the production minimum' });
+  }
+  if (env.REFRESH_ABSOLUTE_TTL_DAYS < env.REFRESH_TTL_DAYS) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['REFRESH_ABSOLUTE_TTL_DAYS'], message: 'must be at least REFRESH_TTL_DAYS' });
+  }
 });
 
 export type AppConfig = Readonly<{
@@ -60,7 +80,11 @@ export type AppConfig = Readonly<{
   refreshTtlDays: number;
   corsOrigins: string[];
   loginMaxFailures: number;
+  loginAccountMaxFailures: number;
+  loginIpMaxFailures: number;
   loginLockMinutes: number;
+  argon2: { memoryKib: number; timeCost: number; parallelism: number };
+  refreshAbsoluteTtlDays: number;
   rateLimitPerMinute: number;
   loginRateLimitPerMinute: number;
   pageSizeDefault: number;
@@ -99,7 +123,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     refreshTtlDays: e.REFRESH_TTL_DAYS,
     corsOrigins: e.CORS_ORIGINS.split(',').map((o) => o.trim()),
     loginMaxFailures: e.LOGIN_MAX_FAILURES,
+    loginAccountMaxFailures: e.LOGIN_ACCOUNT_MAX_FAILURES,
+    loginIpMaxFailures: e.LOGIN_IP_MAX_FAILURES,
     loginLockMinutes: e.LOGIN_LOCK_MINUTES,
+    argon2: { memoryKib: e.ARGON2_MEMORY_KIB, timeCost: e.ARGON2_TIME_COST, parallelism: e.ARGON2_PARALLELISM },
+    refreshAbsoluteTtlDays: e.REFRESH_ABSOLUTE_TTL_DAYS,
     rateLimitPerMinute: e.RATE_LIMIT_PER_MINUTE,
     loginRateLimitPerMinute: e.LOGIN_RATE_LIMIT_PER_MINUTE,
     pageSizeDefault: e.PAGE_SIZE_DEFAULT,

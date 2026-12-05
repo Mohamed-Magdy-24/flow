@@ -8,6 +8,7 @@ import type { PasswordHasher } from './ports.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import { GLOBAL_SITE } from '../shared/constants.js';
+import { passwordProblems } from '../domain/password-policy.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 
 
@@ -64,20 +65,29 @@ export class AccountService {
   /** Returns null when the email already has an account. The caller answers the same way either way, so the response does not reveal which emails exist. */
   async register(input: { fullName: string; email: string; password: string; departmentId: string; jobTitle: string; locale?: 'en' | 'ar' | undefined }): Promise<{ id: string; publicId: string } | null> {
     const email = input.email.trim().toLowerCase();
+    const problems = passwordProblems(input.password, { email, fullName: input.fullName });
+    if (problems.length) throw invalid('The password is not strong enough', { password: problems[0] ?? 'weak' });
     const hash = await this.hasher.hash(input.password);
-    return withTransaction(this.pool, async (tx) => {
-      const dup = await tx.query('SELECT id FROM users WHERE lower(email) = $1', [email]);
-      if (dup.rows.length) {
-        const existingId = dup.rows[0].id as string;
-        await this.audit.append(tx, { actorId: existingId, entity: 'user', entityId: existingId, action: 'register_duplicate', before: null, after: null });
-        return null;
-      }
-      const dep = await tx.query('SELECT 1 FROM departments d JOIN sites s ON s.id = d.site_id WHERE d.id = $1 AND s.active', [input.departmentId]);
-      if (!dep.rows.length) throw invalid('Unknown department', { departmentId: 'unknown' });
-      const r = await tx.query('INSERT INTO users (email, full_name, password_hash, department_id, job_title, locale) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, public_id', [email, input.fullName.trim(), hash, input.departmentId, input.jobTitle.trim(), input.locale ?? 'en']);
-      await this.audit.append(tx, { actorId: r.rows[0].id, entity: 'user', entityId: r.rows[0].id, action: 'register', before: null, after: { email, departmentId: input.departmentId, jobTitle: input.jobTitle.trim() } });
-      return { id: r.rows[0].id, publicId: r.rows[0].public_id };
-    });
+    try {
+      return await withTransaction(this.pool, async (tx) => {
+        const dup = await tx.query('SELECT id FROM users WHERE lower(email) = $1', [email]);
+        if (dup.rows.length) {
+          const existingId = dup.rows[0].id as string;
+          await this.audit.append(tx, { actorId: existingId, entity: 'user', entityId: existingId, action: 'register_duplicate', before: null, after: null });
+          return null;
+        }
+        const dep = await tx.query('SELECT 1 FROM departments d JOIN sites s ON s.id = d.site_id WHERE d.id = $1 AND s.active', [input.departmentId]);
+        if (!dep.rows.length) throw invalid('Unknown department', { departmentId: 'unknown' });
+        const r = await tx.query('INSERT INTO users (email, full_name, password_hash, department_id, job_title, locale) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, public_id', [email, input.fullName.trim(), hash, input.departmentId, input.jobTitle.trim(), input.locale ?? 'en']);
+        await this.audit.append(tx, { actorId: r.rows[0].id, entity: 'user', entityId: r.rows[0].id, action: 'register', before: null, after: { email, departmentId: input.departmentId, jobTitle: input.jobTitle.trim() } });
+        return { id: r.rows[0].id, publicId: r.rows[0].public_id };
+      });
+    } catch (err) {
+      // Two sign-ups with the same email at the same moment: the unique email index rejects the second one.
+      // It gets the same answer as an existing account, so the race does not reveal the email either.
+      if ((err as { code?: string }).code === '23505') return null;
+      throw err;
+    }
   }
 
   /** The departments a registration form can offer: every department of an active factory. */

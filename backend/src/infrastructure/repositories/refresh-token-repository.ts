@@ -28,6 +28,12 @@ export class RefreshTokenRepository {
       : null;
   }
 
+  /** When the sign-in that started this family happened (the first token of the family). */
+  async familyStartedAt(db: Db, familyId: string): Promise<Date | null> {
+    const r = await db.query<{ started: Date | null }>('SELECT min(created_at) AS started FROM refresh_tokens WHERE family_id = $1', [familyId]);
+    return r.rows[0]?.started ?? null;
+  }
+
   async revoke(db: Db, id: string): Promise<void> {
     await db.query('UPDATE refresh_tokens SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL', [id]);
   }
