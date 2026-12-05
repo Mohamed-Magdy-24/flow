@@ -75,6 +75,35 @@ describe('bulk archive import', () => {
     expect((await importZip(tokens.accountsadmin!, h.sites.F1, Buffer.from("not a zip at all, just text"))).status).toBe(422);
     expect((await importZip(tokens.employee!, h.sites.F1, zip)).status).toBe(403);
   });
+
+  it('imports hostile entry names under their safe base names only', async () => {
+    const longName = `${'n'.repeat(300)}.txt`;
+    const zip = makeZip([
+      { name: '../../etc/evil.txt', data: 'traversal attempt' },
+      { name: '/absolute/path/leak.txt', data: 'absolute path' },
+      { name: '....//dots.txt', data: 'dot segments' },
+      { name: '.hidden', data: 'dotfile' },
+      { name: longName, data: 'long name' },
+      { name: 'a/dup.txt', data: 'first copy' },
+      { name: 'b/dup.txt', data: 'second copy' },
+    ]);
+    const r = await importZip(tokens.accountsadmin!, h.sites.F1, zip);
+    expect(r.status).toBe(200);
+    expect(r.body.failed).toBe(0);
+    expect(r.body.duplicates).toBe(0);
+    // .hidden is skipped as a dotfile; the rest import under their base name.
+    expect(r.body.created).toBe(6);
+    const rows = r.body.rows as { file: string; status: string; itemId?: string }[];
+    expect(rows.some((row) => row.file === '.hidden')).toBe(false);
+    for (const row of rows) expect(row.status).toBe('created');
+
+    const list = await h.call('GET', '/archive/items?q=dup', { token: tokens.accountsadmin! });
+    expect((list.body.items as { title: string }[]).filter((i) => i.title === 'dup')).toHaveLength(2);
+    const long = await h.call('GET', `/archive/items?q=${'n'.repeat(40)}`, { token: tokens.accountsadmin! });
+    const longItem = (long.body.items as { title: string }[]).find((i) => i.title.startsWith('n'.repeat(40)));
+    expect(longItem).toBeDefined();
+    expect(longItem!.title.length).toBeLessThanOrEqual(200);
+  });
 });
 
 describe('archive content search', () => {
