@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { PasswordInput } from './Field';
 
 function renderField(value = 'secret-123') {
@@ -41,13 +42,24 @@ describe('PasswordInput', () => {
     expect(screen.getByLabelText('Password')).toHaveValue('secret-123');
   });
 
-  it('the toggle is a native button outside the form submit, reachable by keyboard', () => {
+  it('the toggle is a native button that keyboard users can reach and press', async () => {
+    const user = userEvent.setup();
     renderField();
+    const input = screen.getByLabelText('Password');
     const button = screen.getByRole('button', { name: 'Show password' });
     expect(button.tagName).toBe('BUTTON');
     expect(button).toHaveAttribute('type', 'button');
-    expect(button.tabIndex).toBeGreaterThanOrEqual(0);
-    button.focus();
+
+    input.focus();
+    await user.tab();
     expect(document.activeElement).toBe(button);
+
+    await user.keyboard('{Enter}');
+    expect(input).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: 'Hide password' })).toHaveAttribute('aria-pressed', 'true');
+
+    await user.keyboard(' ');
+    expect(input).toHaveAttribute('type', 'password');
+    expect(screen.getByRole('button', { name: 'Show password' })).toHaveAttribute('aria-pressed', 'false');
   });
 });
