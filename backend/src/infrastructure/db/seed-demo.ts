@@ -52,7 +52,7 @@ export async function seedDemo(pool: pg.Pool, password: string, emailDomain: str
       const email = `${u.key}@${emailDomain}`;
       const r = await tx.query(
         `INSERT INTO users (email, full_name, password_hash, department_id) VALUES ($1, $2, $3, $4)
-         ON CONFLICT (email) DO UPDATE SET full_name = $2 RETURNING id`,
+         ON CONFLICT ((lower(email))) DO UPDATE SET full_name = $2 RETURNING id`,
         [email, u.fullName, hashed, u.department ? dep[u.department] : null],
       );
       const id = r.rows[0].id as string;
