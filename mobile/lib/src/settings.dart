@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'dart:typed_data';
 
+import 'access_requests.dart';
 import 'api.dart';
 import 'screens.dart';
 import 'strings.dart';
@@ -213,6 +214,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 const SizedBox(height: Tk.s3),
                 Text(t('account.accessNote'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5)),
               ])),
+              const SizedBox(height: Tk.s3),
+              RequestAccessCard(session: widget.session, me: me),
               const SizedBox(height: Tk.s3),
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('account.security'), style: flowText(Tk.tMd, w: FontWeight.w600)),
