@@ -368,9 +368,11 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
                   <span className="archive-files__meta">
                     <bdi>{formatSize(f.byteSize)}</bdi> · <bdi>{f.uploadedByName}</bdi> · <bdi>{formatDateTime(f.createdAt, i18n.language)}</bdi>
                   </span>
-                  <Button variant="ghost" size="sm" aria-label={t('attachments.download')} loading={download.isPending && download.variables?.id === f.id} onClick={() => download.mutate(f)}>
-                    <Download size={16} />
-                  </Button>
+                  {can('files.download') && can('archive.download') && (
+                    <Button variant="ghost" size="sm" aria-label={t('attachments.download')} loading={download.isPending && download.variables?.id === f.id} onClick={() => download.mutate(f)}>
+                      <Download size={16} />
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>
