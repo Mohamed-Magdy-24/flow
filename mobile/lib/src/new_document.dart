@@ -2,13 +2,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
+import 'granular.dart';
 import 'screens.dart';
 import 'strings.dart';
 import 'theme.dart';
 
 /// New document form. The types, factories and fields all come from the server, so the same permissions and factory rules apply as on the web.
 class NewDocumentScreen extends StatefulWidget {
-  const NewDocumentScreen({super.key, required this.session, required this.types, required this.sites});
+  const NewDocumentScreen({super.key, required this.session, required this.types, required this.sites, this.canOnBehalf = false});
+  final bool canOnBehalf;
   final Session session;
   final List<Map<String, dynamic>> types;
   final List<Map<String, dynamic>> sites;
@@ -19,6 +21,7 @@ class NewDocumentScreen extends StatefulWidget {
 class _NewDocumentScreenState extends State<NewDocumentScreen> {
   Map<String, dynamic>? _type;
   String? _siteId;
+  String? _onBehalfId;
   final _summary = TextEditingController();
   final _amount = TextEditingController();
   final _currency = TextEditingController(text: 'EGP');
@@ -54,7 +57,7 @@ class _NewDocumentScreenState extends State<NewDocumentScreen> {
     String? id;
     try {
       final created = await widget.session.api.postMap('/documents', {
-        'typeCode': type['code'], 'siteId': _siteId, 'summary': _summary.text.trim(),
+        'typeCode': type['code'], 'siteId': _siteId, if (_onBehalfId != null) 'onBehalfOfId': _onBehalfId, 'summary': _summary.text.trim(),
         'amount': amount.isEmpty ? null : amount, 'currency': amount.isEmpty ? null : _currency.text.trim().toUpperCase(), 'payload': payload,
       });
       id = created['id'] as String;
@@ -123,6 +126,20 @@ class _NewDocumentScreenState extends State<NewDocumentScreen> {
             ),
             if (type != null) ...[
               const SizedBox(height: Tk.s4),
+              if (widget.canOnBehalf) ...[
+                FlowCard(
+                  padding: const EdgeInsets.symmetric(horizontal: Tk.s4),
+                  child: ActionTile(
+                    icon: LucideIcons.userPlus,
+                    label: _onBehalfId == null ? t('g.onBehalf') : '${t('g.onBehalf')} ✓',
+                    onTap: () async {
+                      final id = await pickPerson(context, widget.session, title: t('g.onBehalf'));
+                      if (id != null && mounted) setState(() => _onBehalfId = id);
+                    },
+                  ),
+                ),
+                const SizedBox(height: Tk.s4),
+              ],
               FlowField(label: t('summaryLabel'), controller: _summary, rtlAware: true),
               const SizedBox(height: Tk.s4),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

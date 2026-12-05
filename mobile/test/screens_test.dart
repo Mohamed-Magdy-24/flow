@@ -8,6 +8,8 @@ import 'package:flow_mobile/src/access_requests.dart';
 import 'package:flow_mobile/src/admin.dart';
 import 'package:flow_mobile/src/doctype_editor.dart';
 import 'package:flow_mobile/src/strings.dart';
+import 'package:flow_mobile/src/theme.dart';
+import 'package:flow_mobile/src/granular.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -432,7 +434,7 @@ void main() {
     expect(calls, contains('PUT /api/v1/access/users/u5'));
     expect(calls.any((c) => c.startsWith('BODY') && c.contains('CDV') && c.contains('s1')), isTrue);
     // Users: create
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(UsersScreen(session: session, roleCatalog: const ['standard_user', 'dept_manager']), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(UsersScreen(session: session, eff: const {'manageUserRoles': true}, roleCatalog: const ['standard_user', 'dept_manager']), s)));
     await tester.pumpAndSettle();
     await tester.tap(find.text(s('settings.newUser')));
     await tester.pumpAndSettle();
@@ -583,10 +585,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(s('capabilities.name.archive.upload')), findsOneWidget);
     expect(find.text(s('capabilities.name.reports.export')), findsNothing, reason: 'only enforced capabilities are listed');
-    await tester.tap(find.byType(DropdownButton<String>).at(1));
+    final card = find.ancestor(of: find.text(s('capabilities.name.archive.upload')), matching: find.byType(FlowCard));
+    final deny = find.descendant(of: card, matching: find.text(s('capabilities.deny')));
+    await tester.ensureVisible(deny);
+    await tester.tap(deny);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(s('capabilities.deny')));
-    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(s('save')));
     await tester.tap(find.text(s('save')));
     await tester.pumpAndSettle();
     expect(calls, contains('PUT /api/v1/access/users/u5/capabilities'));
