@@ -10,6 +10,7 @@ import type { RefreshTokenRepository } from '../infrastructure/repositories/refr
 import { randomBytes, randomUUID } from 'node:crypto';
 import { can } from '../domain/capabilities.js';
 import { assertUserInScope } from './user-scope.js';
+import { passwordProblems } from '../domain/password-policy.js';
 
 export interface TokenPair {
   accessToken: string;
@@ -29,13 +30,20 @@ export class AuthService {
     private readonly refreshCodec: RefreshTokenCodec,
   ) {}
 
-  /** Changes the password, ends every other session (including the one that was open before), and signs this device in again. */
+  /**
+   * Changes the password, ends every other session (including the one that was open before), and signs this device in again.
+   * The current password must be right, and the new one must pass the password policy and differ from the current one.
+   */
   async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<TokenPair> {
-    const newHash = await this.hasher.hash(newPassword);
     return withTransaction(this.pool, async (tx) => {
       const current = await this.users.passwordHashFor(tx, userId);
       if (!current) throw unauthorized('Invalid credentials');
       if (!(await this.hasher.verify(current, currentPassword))) throw invalid('The current password is wrong', { currentPassword: 'wrong' });
+      if (await this.hasher.verify(current, newPassword)) throw invalid('The new password must be different from the current one', { newPassword: 'same_as_current' });
+      const ctx = await this.users.policyContext(tx, userId);
+      const problems = passwordProblems(newPassword, ctx ?? {});
+      if (problems.length) throw invalid('The new password is not strong enough', { newPassword: problems[0] ?? 'weak' });
+      const newHash = await this.hasher.hash(newPassword);
       await this.users.setPasswordHash(tx, userId, newHash);
       await this.refreshTokens.revokeAllForUser(tx, userId, null);
       await this.audit.append(tx, { actorId: userId, entity: 'user', entityId: userId, action: 'change_password', before: null, after: { sessionsEnded: 'all_others' } });
@@ -97,21 +105,38 @@ export class AuthService {
     return stored?.familyId ?? null;
   }
 
+  /**
+   * Signs in by email and password. Three counters run side by side: one per (email, address) pair, one per
+   * account, and one per address. Any locked counter gives the same answer as a wrong password. One password
+   * check always runs, locked or not, so the response time does not reveal an unknown email or a lock.
+   */
   async login(email: string, password: string, clientAddress: string): Promise<TokenPair> {
-    // Failures count per (email, address) pair, and every failure gets the same answer.
-    const attemptKey = this.refreshCodec.digest(`${email.trim().toLowerCase()}|${clientAddress}`);
-    const deny = () => unauthorized('Invalid credentials');
-    if (await this.users.isLocked(this.pool, attemptKey)) throw deny();
+    const normalized = email.trim().toLowerCase();
+    const scopes = this.loginScopes(normalized, clientAddress);
+    const locked = await this.users.lockedAttemptKeys(this.pool, scopes.map((s) => s.key));
     const record = await this.users.findAuthByEmail(this.pool, email);
-    // Always run one password verification, so an unknown email is not faster than a wrong password.
     const matches = await this.hasher.verify(record?.passwordHash ?? (await this.dummyHash()), password);
-    const ok = !!record && record.status === 'active' && matches;
-    if (!record || !ok) {
-      await this.users.registerFailure(this.pool, attemptKey, this.config.loginMaxFailures, this.config.loginLockMinutes);
-      throw deny();
+    const anyLocked = scopes.some((s) => locked.has(s.key));
+    if (!record || record.status !== 'active' || !matches || anyLocked) {
+      // A counter that is already locked is not counted again, so its lock is not extended by the attempts made during it.
+      for (const s of scopes) {
+        if (!locked.has(s.key)) await this.users.registerFailure(this.pool, s.key, s.max, this.config.loginLockMinutes);
+      }
+      throw unauthorized('Invalid credentials');
     }
-    await this.users.clearFailures(this.pool, attemptKey);
+    for (const s of scopes) {
+      if (s.clearOnSuccess) await this.users.clearFailures(this.pool, s.key);
+    }
     return this.issue(record.id, randomUUID());
+  }
+
+  private loginScopes(email: string, address: string): Array<{ key: string; max: number; clearOnSuccess: boolean }> {
+    const digest = (scope: string) => this.refreshCodec.digest(scope);
+    return [
+      { key: digest(`pair|${email}|${address}`), max: this.config.loginMaxFailures, clearOnSuccess: true },
+      { key: digest(`account|${email}`), max: this.config.loginAccountMaxFailures, clearOnSuccess: true },
+      { key: digest(`address|${address}`), max: this.config.loginIpMaxFailures, clearOnSuccess: false },
+    ];
   }
 
   /** Spends the same time a real verification costs. Used when no account answers to the email. */
@@ -137,6 +162,12 @@ export class AuthService {
         return 'reuse';
       }
       if (stored.expiresAt < new Date()) return 'invalid';
+      // A session has an absolute end, counted from its sign-in, so rotation alone never keeps it alive forever.
+      const started = await this.refreshTokens.familyStartedAt(tx, stored.familyId);
+      if (!started || started.getTime() < Date.now() - this.config.refreshAbsoluteTtlDays * 86_400_000) {
+        await this.refreshTokens.revokeFamily(tx, stored.familyId);
+        return 'invalid';
+      }
       const principal = await this.users.loadPrincipal(tx, stored.userId);
       if (!principal) return 'invalid';
       await this.refreshTokens.revoke(tx, stored.id);
