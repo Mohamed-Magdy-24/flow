@@ -77,7 +77,7 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'documents.viewHandlers', area: 'documents', roles: [], description: 'See who handled each step of a document.', enforced: true, everyone: true },
   // Document actions, separately grantable
   { key: 'documents.editAfterSubmit', area: 'documents', roles: [], description: 'Edit the content of a document while it is in review.', enforced: true },
-  { key: 'documents.deleteDraft', area: 'documents', roles: [], description: 'Delete another person\u2019s draft in the factories the account can see.', enforced: true },
+  { key: 'documents.deleteDraft', area: 'documents', roles: [], description: 'Delete your own draft documents.', enforced: true },
   { key: 'documents.createOnBehalf', area: 'documents', roles: [], description: 'Create a document in another person\u2019s name (recorded in the audit log).', enforced: true },
   { key: 'documents.forward', area: 'documents', roles: [], description: 'Share a document with one person in scope for viewing.', enforced: true },
   { key: 'files.downloadBulk', area: 'files', roles: [], description: 'Download all attachments of a document in one file.', enforced: true },
