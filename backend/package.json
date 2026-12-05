@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:unit": "vitest run test/unit"
+    "test:unit": "vitest run test/unit",
+    "test:load": "vitest run --config vitest.load.config.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.0",

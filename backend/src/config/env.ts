@@ -42,6 +42,8 @@ const baseSchema = z.object({
   LOGIN_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive(),
   PAGE_SIZE_DEFAULT: z.coerce.number().int().positive(),
   PAGE_SIZE_MAX: z.coerce.number().int().positive(),
+  /** Lists count matches only up to this many rows, so one list request stays fast however large the table grows. */
+  LIST_TOTAL_CAP: z.coerce.number().int().positive().default(10_000),
   ATTACHMENTS_DIR: z.string().min(1),
   ATTACHMENT_MAX_BYTES: z.coerce.number().int().positive(),
   CHAT_EDIT_MINUTES: z.coerce.number().int().positive(),
@@ -95,6 +97,7 @@ export type AppConfig = Readonly<{
   loginRateLimitPerMinute: number;
   pageSizeDefault: number;
   pageSizeMax: number;
+  listTotalCap: number;
   attachmentsDir: string;
   attachmentMaxBytes: number;
   archiveZipMaxBytes: number;
@@ -138,6 +141,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     loginRateLimitPerMinute: e.LOGIN_RATE_LIMIT_PER_MINUTE,
     pageSizeDefault: e.PAGE_SIZE_DEFAULT,
     pageSizeMax: e.PAGE_SIZE_MAX,
+    listTotalCap: e.LIST_TOTAL_CAP,
     attachmentsDir: e.ATTACHMENTS_DIR,
     attachmentMaxBytes: e.ATTACHMENT_MAX_BYTES,
     archiveZipMaxBytes: e.ARCHIVE_ZIP_MAX_BYTES,

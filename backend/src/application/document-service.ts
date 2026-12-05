@@ -44,6 +44,8 @@ export interface DraftInput {
 export interface Page {
   limit: number;
   offset: number;
+  /** Matches are counted only up to this many rows. */
+  totalCap: number;
 }
 
 type Tx = pg.PoolClient;
@@ -364,9 +366,9 @@ export class DocumentService {
     return { ...item, creatorName: '', creatorPublicId: '', creatorHasAvatar: false };
   }
 
-  list(p: Principal, f: ListFilters, page: Page, mineOnly: boolean): Promise<{ items: ListItem[]; total: number }> {
+  list(p: Principal, f: ListFilters, page: Page, mineOnly: boolean): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
     if (f.activeSiteId && !hasSiteAccess(p, f.activeSiteId)) throw forbidden('No access to this factory');
-    return this.docs.list(this.pool, p, f, page.limit, page.offset, mineOnly).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
+    return this.docs.list(this.pool, p, f, page, mineOnly).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
   }
 
   inbox(p: Principal, activeSiteId: string | undefined, page: Page): Promise<{ items: ListItem[]; total: number }> {

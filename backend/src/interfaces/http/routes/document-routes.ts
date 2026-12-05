@@ -52,7 +52,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
       page,
       q.scope !== 'visible',
     );
-    return { items: res.items, total: res.total, page: page.page, pageSize: page.pageSize };
+    return { items: res.items, total: res.total, totalCapped: res.totalCapped, page: page.page, pageSize: page.pageSize };
   });
 
   app.get('/inbox', guard, async (req) => {
