@@ -79,7 +79,7 @@ function StepAge({ item }: { item: DocumentListItem }) {
 
 export function ApprovalsPage() {
   const { t } = useTranslation();
-  const { activeSite, profile } = useAuth();
+  const { activeSite, profile, can } = useAuth();
   const STAGE_ROLES = profile?.catalog?.stageRoles ?? [];
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -89,18 +89,11 @@ export function ApprovalsPage() {
 
   const bulk = useMutation({
     mutationFn: async (items: DocumentListItem[]) => {
-      let ok = 0;
-      let failed = 0;
-      for (const d of items) {
-        try {
-          await api(`/documents/${d.id}/approve`, { method: 'POST', body: { version: d.version } });
-          ok++;
-        } catch {
-          failed++;
-        }
-      }
-      return { ok, failed };
+      const r = await api<{ results: { ok: boolean }[] }>('/documents/bulk-approve', { method: 'POST', body: { items: items.map((d) => ({ id: d.id, version: d.version })) } });
+      const ok = r.results.filter((x) => x.ok).length;
+      return { ok, failed: r.results.length - ok };
     },
+    onError: (e) => toast('error', e instanceof Error ? e.message : t('errors.unknown')),
     onSuccess: async ({ ok, failed }) => {
       setSelected(new Set());
       if (ok > 0) toast('success', t('approvals.bulkDone', { count: ok }));
@@ -178,7 +171,7 @@ export function ApprovalsPage() {
                 data={inbox.data!}
                 emptyTitle={t('approvals.empty')}
                 onPage={(p) => setParams(new URLSearchParams({ view: 'list', page: String(p) }))}
-                selection={{ selected, onToggle: toggle, onToggleAll: toggleAll }}
+                {...(can('approvals.bulkApprove') ? { selection: { selected, onToggle: toggle, onToggleAll: toggleAll } } : {})}
               />
             </>
           )}

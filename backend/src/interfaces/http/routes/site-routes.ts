@@ -44,7 +44,7 @@ export function siteRoutes(app: FastifyInstance, s: Services): void {
   app.patch('/sites/:id', { preHandler: authenticateWith(s, 'admin.factories') }, async (req) =>
     s.sites.update(requirePrincipal(req), parse(id, req.params).id, parse(updateBody, req.body)),
   );
-  app.get('/users', guard, async (req) => ({ items: await s.sites.listUsers(requirePrincipal(req)) }));
+  app.get('/users', guard, async (req) => ({ items: await s.sites.listUsers(requirePrincipal(req), (req.query as Record<string, unknown>).includeDisabled === '1') }));
   app.post('/users', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => reply.status(201).send(await s.sites.createUser(requirePrincipal(req), parse(createUserBody, req.body))));
   app.put('/users/:id/roles', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => {
     await s.sites.assignUserRoles(requirePrincipal(req), parse(id, req.params).id, parse(rolesBody, req.body).roleCodes);

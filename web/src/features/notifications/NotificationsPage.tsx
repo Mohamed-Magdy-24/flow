@@ -1,15 +1,28 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Badge, Button, Card, EmptyState, Pager, SkeletonRows } from '../../design-system/components';
+import { Badge, Button, Card, Dialog, EmptyState, Input, Pager, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
+import { useAuth } from '../../shared/auth/AuthContext';
+import { useApiError } from '../../shared/hooks/useApiError';
 import { formatDateTime } from '../../shared/format';
 
 export function NotificationsPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const { can, profile } = useAuth();
+  const toast = useToast();
+  const apiError = useApiError();
+  const [announcing, setAnnouncing] = useState(false);
+  const [ann, setAnn] = useState({ siteId: '', title: '', body: '' });
+  const announce = useMutation({
+    mutationFn: () => api<{ sent: number }>('/announce', { method: 'POST', body: { title: ann.title.trim(), body: ann.body.trim(), ...(ann.siteId ? { siteId: ann.siteId } : {}) } }),
+    onSuccess: (r) => { setAnnouncing(false); setAnn({ siteId: '', title: '', body: '' }); toast('success', t('granular.announced', { count: r.sent })); },
+    onError: (e) => toast('error', apiError(e)),
+  });
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const query = useQuery({ queryKey: ['notifications', params.toString()], queryFn: () => queries.notifications(params) });
@@ -22,8 +35,25 @@ export function NotificationsPage() {
     <>
       <PageHeader
         title={t('notifications.title')}
-        actions={data && data.unread > 0 ? <Button variant="secondary" loading={readAll.isPending} onClick={() => readAll.mutate()}>{t('notifications.markAll')}</Button> : undefined}
+        actions={
+          <span style={{ display: 'flex', gap: 'var(--space-2)' }}>
+            {can('communication.announce') && <Button onClick={() => setAnnouncing(true)}>{t('granular.announce')}</Button>}
+            {data && data.unread > 0 ? <Button variant="secondary" loading={readAll.isPending} onClick={() => readAll.mutate()}>{t('notifications.markAll')}</Button> : null}
+          </span>
+        }
       />
+      {announcing && (
+        <Dialog title={t('granular.announceTitle')} onClose={() => setAnnouncing(false)} actions={<><Button variant="ghost" onClick={() => setAnnouncing(false)}>{t('common.cancel')}</Button><Button disabled={ann.title.trim().length < 2 || ann.body.trim().length < 2} loading={announce.isPending} onClick={() => announce.mutate()}>{t('granular.send')}</Button></>}>
+          <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
+            <Select label={t('granular.audience')} value={ann.siteId} onChange={(e) => setAnn({ ...ann, siteId: e.target.value })}>
+              {can('visibility.otherFactories') && <option value="">{t('granular.allCompany')}</option>}
+              {(profile?.sites ?? []).map((s) => <option key={s.id} value={s.id}>{i18n.language === 'ar' ? s.nameAr : s.nameEn}</option>)}
+            </Select>
+            <Input label={t('granular.announceSubject')} value={ann.title} onChange={(e) => setAnn({ ...ann, title: e.target.value })} maxLength={120} />
+            <Textarea label={t('granular.note')} value={ann.body} onChange={(e) => setAnn({ ...ann, body: e.target.value })} maxLength={2000} />
+          </div>
+        </Dialog>
+      )}
       <Card flush>
         {query.isLoading ? (
           <SkeletonRows label={t('common.loading')} />
@@ -55,6 +85,9 @@ export function NotificationsPage() {
                         hours: String(n.payload.hours ?? ''),
                         step: String(n.payload.step ?? ''),
                         note: String(n.payload.note ?? ''),
+                        title: String(n.payload.title ?? ''),
+                        from: String(n.payload.from ?? ''),
+                        reason: String(n.payload.reason ?? ''),
                       })}
                       <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}>{formatDateTime(n.createdAt, i18n.language)}</span>
                     </span>

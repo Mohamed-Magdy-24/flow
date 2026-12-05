@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, Card, EmptyState, Input, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
+import { PersonSelect } from './PersonSelect';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -36,7 +37,7 @@ export function DocumentFormPage() {
   const { id } = useParams();
   const editing = Boolean(id);
   const { t, i18n } = useTranslation();
-  const { profile, activeSite } = useAuth();
+  const { profile, activeSite, can } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -50,6 +51,7 @@ export function DocumentFormPage() {
   const duplicateSource = useQuery({ queryKey: ['document', fromId], queryFn: () => queries.detail(fromId!), enabled: !editing && Boolean(fromId) });
 
   const [typeCode, setTypeCode] = useState('');
+  const [onBehalf, setOnBehalf] = useState('');
   const [siteId, setSiteId] = useState(() => (activeSite !== ALL_SITES ? activeSite : (profile?.sites.find((s) => s.isDefault)?.id ?? profile?.sites[0]?.id ?? '')));
   const [summary, setSummary] = useState('');
   const [amount, setAmount] = useState('');
@@ -86,7 +88,7 @@ export function DocumentFormPage() {
         await api(`/documents/${id}`, { method: 'PATCH', body: { ...body, version } });
         version += 1;
       } else {
-        const created = await api<{ id: string; version: number }>('/documents', { method: 'POST', body: { ...body, typeCode, siteId } });
+        const created = await api<{ id: string; version: number }>('/documents', { method: 'POST', body: { ...body, typeCode, siteId, ...(onBehalf ? { onBehalfOfId: onBehalf } : {}) } });
         docId = created.id;
         version = created.version;
       }
@@ -153,6 +155,7 @@ export function DocumentFormPage() {
                   </option>
                 ))}
               </Select>
+              {!editing && can('documents.createOnBehalf') && <PersonSelect label={t('granular.onBehalf')} value={onBehalf} onChange={setOnBehalf} />}
             </>
           )}
           {type && (

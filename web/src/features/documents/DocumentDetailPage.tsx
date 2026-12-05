@@ -19,8 +19,9 @@ import { Avatar } from '../../design-system/components/Avatar/Avatar';
 import './DocumentDetailPage.css';
 import { AttachmentsPanel } from './AttachmentsPanel';
 import { ChatPanel } from './ChatPanel';
+import { PersonSelect } from './PersonSelect';
 
-type Dialogs = null | 'approve' | 'return' | 'relay' | 'purchase' | 'pay' | 'withdraw' | 'cancel';
+type Dialogs = null | 'approve' | 'return' | 'relay' | 'purchase' | 'pay' | 'withdraw' | 'cancel' | 'forward' | 'reassign' | 'delete';
 const COMMENT_MIN = 10;
 const COMMENT_MAX = 2000;
 
@@ -28,6 +29,8 @@ export function DocumentDetailPage() {
   const { id = '' } = useParams();
   const { t, i18n } = useTranslation();
   const { can } = useAuth();
+  const [person, setPerson] = useState('');
+  const [glassReason, setGlassReason] = useState('');
   const navigate = useNavigate();
   const toast = useToast();
   const apiError = useApiError();
@@ -56,6 +59,27 @@ export function DocumentDetailPage() {
     },
   });
 
+  const forward = useMutation({
+    mutationFn: () => api(`/documents/${id}/forward`, { method: 'POST', body: { userId: person } }),
+    onSuccess: () => { setDialog(null); setPerson(''); toast('success', t('granular.forwarded')); },
+    onError: (e) => toast('error', apiError(e)),
+  });
+  const reassign = useMutation({
+    mutationFn: () => api(`/documents/${id}/reassign`, { method: 'POST', body: { version: doc!.version, userId: person } }),
+    onSuccess: async () => { setDialog(null); setPerson(''); toast('success', t('granular.reassigned')); await queryClient.invalidateQueries(); },
+    onError: (e) => toast('error', apiError(e)),
+  });
+  const remove = useMutation({
+    mutationFn: () => api(`/documents/${id}?version=${doc!.version}`, { method: 'DELETE' }),
+    onSuccess: async () => { toast('success', t('granular.deleted')); await queryClient.invalidateQueries(); navigate('/documents'); },
+    onError: (e) => toast('error', apiError(e)),
+  });
+  const glass = useMutation({
+    mutationFn: () => api<DocumentDetail>(`/documents/${id}/break-glass`, { method: 'POST', body: { reason: glassReason.trim() } }),
+    onSuccess: (d) => { queryClient.setQueryData(['document', id], d); setGlassReason(''); toast('success', t('granular.glassOpened')); },
+    onError: (e) => toast('error', apiError(e)),
+  });
+
   // CFO and GM only: file this approved or paid document into the archive now (same record the automatic rule makes).
   const archiveNow = useMutation({
     mutationFn: () => queries.archiveFileNow(id),
@@ -68,7 +92,23 @@ export function DocumentDetailPage() {
   });
 
   if (query.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (query.isError || !doc) return <EmptyState tone="error" title={apiError(query.error)} action={<Link className="btn btn--secondary" to="/documents">{t('nav.myDocuments')}</Link>} />;
+  if (query.isError || !doc) {
+    return (
+      <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+        <EmptyState tone="error" title={apiError(query.error)} action={<Link className="btn btn--secondary" to="/documents">{t('nav.myDocuments')}</Link>} />
+        {can('security.breakGlass') && (
+          <Card>
+            <h3 className="card__title">{t('granular.glassTitle')}</h3>
+            <p style={{ color: 'var(--color-text-muted)' }}>{t('granular.glassBody')}</p>
+            <Textarea label={t('granular.reason')} hint={t('granular.reasonHint')} value={glassReason} onChange={(e) => setGlassReason(e.target.value)} maxLength={1000} />
+            <div style={{ marginBlockStart: 'var(--space-3)' }}>
+              <Button variant="danger" disabled={glassReason.trim().length < 10} loading={glass.isPending} onClick={() => glass.mutate()}>{t('granular.glassOpen')}</Button>
+            </div>
+          </Card>
+        )}
+      </div>
+    );
+  }
 
   const commentOk = text.trim().length >= COMMENT_MIN && text.trim().length <= COMMENT_MAX;
   const close = () => { setDialog(null); setText(''); setRefText(''); };
@@ -84,6 +124,9 @@ export function DocumentDetailPage() {
             {doc.actions.edit && <Button variant="secondary" onClick={() => navigate(`/documents/${id}/edit`)}>{t('actions.edit')}</Button>}
             {doc.actions.submit && <Button loading={run.isPending} onClick={() => run.mutate({ action: 'submit' })}>{t('actions.submit')}</Button>}
             {doc.actions.withdraw && <Button variant="danger" onClick={() => setDialog('withdraw')}>{t('actions.withdraw')}</Button>}
+            {doc.actions.forward && <Button variant="secondary" onClick={() => { setPerson(''); setDialog('forward'); }}>{t('granular.forward')}</Button>}
+            {doc.actions.reassign && <Button variant="secondary" onClick={() => { setPerson(''); setDialog('reassign'); }}>{t('granular.reassign')}</Button>}
+            {doc.actions.delete && <Button variant="danger" onClick={() => setDialog('delete')}>{t('granular.deleteDraft')}</Button>}
             {doc.actions.cancel && <Button variant="danger" onClick={() => setDialog('cancel')}>{t('actions.cancel')}</Button>}
             {doc.actions.return && <Button variant="secondary" onClick={() => setDialog('return')}>{t('actions.return')}</Button>}
             {doc.actions.receive && <Button variant="secondary" loading={run.isPending} onClick={() => run.mutate({ action: 'receive' })}>{t('actions.receive')}</Button>}
@@ -135,6 +178,23 @@ export function DocumentDetailPage() {
       {tab === 'timeline' && <Timeline doc={doc} lang={i18n.language} />}
       {tab === 'handover' && <Handover doc={doc} lang={i18n.language} />}
 
+      {dialog === 'forward' && (
+        <Dialog title={t('granular.forwardTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button disabled={!person} loading={forward.isPending} onClick={() => forward.mutate()}>{t('granular.forward')}</Button></>}>
+          <p>{t('granular.forwardBody')}</p>
+          <PersonSelect label={t('granular.person')} value={person} onChange={setPerson} />
+        </Dialog>
+      )}
+      {dialog === 'reassign' && (
+        <Dialog title={t('granular.reassignTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button disabled={!person} loading={reassign.isPending} onClick={() => reassign.mutate()}>{t('granular.reassign')}</Button></>}>
+          <p>{t('granular.reassignBody')}</p>
+          <PersonSelect label={t('granular.person')} value={person} onChange={setPerson} />
+        </Dialog>
+      )}
+      {dialog === 'delete' && (
+        <Dialog title={t('granular.deleteTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate()}>{t('granular.deleteDraft')}</Button></>}>
+          <p>{t('granular.deleteBody')}</p>
+        </Dialog>
+      )}
       {dialog === 'approve' && (
         <Dialog title={t('actions.approveTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button loading={run.isPending} onClick={() => run.mutate({ action: 'approve' })}>{t('actions.approve')}</Button></>}>
           <p>{t('actions.approveBody')}</p>
