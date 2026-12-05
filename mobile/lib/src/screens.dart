@@ -6,6 +6,7 @@ import 'api.dart';
 import 'access_requests.dart';
 import 'admin.dart';
 import 'archive.dart';
+import 'granular.dart';
 import 'home.dart';
 import 'messages.dart';
 import 'new_document.dart';
@@ -212,7 +213,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   List<Map<String, dynamic>> get _sites => ((_me?['sites'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>();
 
   Future<void> _newDocument() async {
-    final id = await Navigator.of(context).push<String>(flowRoute((_) => NewDocumentScreen(session: _s, types: _types, sites: _sites)));
+    final id = await Navigator.of(context).push<String>(flowRoute((_) => NewDocumentScreen(session: _s, types: _types, sites: _sites, canOnBehalf: _me?['effective']?['documents.createOnBehalf'] == true)));
     if (id == null || !mounted) return;
     _reload();
     _openDoc(id);
@@ -302,6 +303,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: Text(_title(t), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)))),
                 if (_current == _View.mine || _current == _View.all)
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: FlowField(label: t('search'), controller: _search, rtlAware: true, onSubmitted: (v) { _q = v.trim(); _reload(); }))),
+                if (isNotes && _me?['effective']?['communication.announce'] == true)
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton.icon(onPressed: () => announceSheet(context, _s), icon: const Icon(LucideIcons.megaphone, size: 16), label: Text(t('g.announce')))))),
                 if (_current == _View.messages)
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: () => startConversation(context, _s, onDone: _reload), child: Text(t('newConv')))))),
                 if (isNotes && items.any((n) => (n as Map<String, dynamic>)['readAt'] == null))
@@ -384,10 +387,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 if (_me?['effective']?['tracking'] == true) item(LucideIcons.route, t('navTracking'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => TrackingScreen(session: _s, onOpenDoc: _openDoc, sites: _sites)))),
                 if (_me?['effective']?['archive'] == true) item(LucideIcons.archive, t('navArchive'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => ArchiveScreen(session: _s, crossSearch: _me?['effective']?['archiveCrossSearch'] == true, onOpenDoc: _openDoc, sites: _sites, canUpload: _me?['effective']?['archiveUpload'] == true, canManage: _me?['effective']?['archiveManage'] == true, canDelete: _me?['effective']?['archiveDelete'] == true)))),
                 if (_me?['effective']?['viewAudit'] == true) item(LucideIcons.scrollText, t('navAudit'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AuditScreen(session: _s)))),
-                if (_me?['effective']?['manageDelegations'] == true) item(LucideIcons.userCheck, t('navDelegations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DelegationsScreen(session: _s, myId: _me?['id'] as String?, myName: '${_me?['fullName'] ?? ''}')))),
+                if (_me?['effective']?['manageDelegations'] == true || _me?['effective']?['delegations.selfRequest'] == true) item(LucideIcons.userCheck, t('navDelegations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DelegationsScreen(session: _s, myId: _me?['id'] as String?, myName: '${_me?['fullName'] ?? ''}', canManage: _me?['effective']?['manageDelegations'] == true)))),
+                if (_me?['effective']?['security.ownAudit'] == true) item(LucideIcons.history, t('g.navActivity'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => MyActivityScreen(session: _s)))),
                 if (_me?['effective']?['manageAccess'] == true) item(LucideIcons.shieldCheck, t('navAccess'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AccessScreen(session: _s)))),
                 if (_me?['effective']?['manageAccess'] == true || _me?['effective']?['manageUserRoles'] == true) item(LucideIcons.userPlus, t('navAccessRequests'), badge: _reqPending, active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AccessRequestsScreen(session: _s)))),
-                if (_me?['effective']?['manageUserRoles'] == true) item(LucideIcons.users, t('navUsers'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => UsersScreen(session: _s, roleCatalog: (((_me?['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? const ['standard_user', 'dept_manager', 'factory_manager', 'accounts_admin', 'accountant', 'accounts_supervisor', 'accounts_manager', 'treasury_officer', 'finance_manager', 'treasury_manager', 'purchasing_manager', 'purchasing_officer', 'system_admin']).cast<String>())))),
+                if (_me?['effective']?['manageUserRoles'] == true || _me?['effective']?['users.suspend'] == true || _me?['effective']?['users.resetPassword'] == true || _me?['effective']?['security.sessions'] == true) item(LucideIcons.users, t('navUsers'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => UsersScreen(session: _s, myId: _me?['id'] as String?, eff: (_me?['effective'] as Map<String, dynamic>?) ?? const {}, roleCatalog: (((_me?['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? const ['standard_user', 'dept_manager', 'factory_manager', 'accounts_admin', 'accountant', 'accounts_supervisor', 'accounts_manager', 'treasury_officer', 'finance_manager', 'treasury_manager', 'purchasing_manager', 'purchasing_officer', 'system_admin']).cast<String>())))),
                 if (_me?['effective']?['manageSites'] == true) item(LucideIcons.factory, t('navFactories'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => FactoriesScreen(session: _s)))),
                 if (_me?['effective']?['manageDocuments'] == true) item(LucideIcons.fileCog, t('navDocTypes'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DocTypesScreen(session: _s)))),
                 group(t('navSupport')),
@@ -477,6 +481,9 @@ class _NoteCard extends StatelessWidget {
         .replaceAll('{step}', '${p['step'] ?? ''}')
         .replaceAll('{types}', types)
         .replaceAll('{note}', '${p['note'] ?? ''}')
+        .replaceAll('{title}', '${p['title'] ?? ''}')
+        .replaceAll('{from}', '${p['from'] ?? ''}')
+        .replaceAll('{reason}', '${p['reason'] ?? ''}')
         .replaceAll('{endsAt}', '${p['endsAt'] ?? ''}'.split('T').first);
   }
 
@@ -529,13 +536,15 @@ class DocumentScreen extends StatefulWidget {
 }
 
 class _DocumentScreenState extends State<DocumentScreen> {
+  Map<String, dynamic> _eff = const {};
   late Future<_Detail> _detail = _load();
 
   Future<_Detail> _load() async {
     final api = widget.session.api;
-    final doc = await api.getMap('/documents/${widget.id}');
     final me = await api.getMap('/me');
     final eff = (me['effective'] as Map<String, dynamic>?) ?? const {};
+    _eff = eff;
+    final doc = await api.getMap('/documents/${widget.id}');
     Map<String, dynamic>? paper;
     List<dynamic>? trail;
     // Shown only when the account holds the capability; the server enforces it too.
@@ -543,7 +552,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
       try { paper = await api.getMap('/tracking/documents/${widget.id}/paper'); } on ApiException { paper = null; }
       try { trail = (await api.getMap('/tracking/documents/${widget.id}/trail'))['events'] as List<dynamic>; } on ApiException { trail = null; }
     }
-    return _Detail(doc, paper, trail, eff['trackingPaper'] == true);
+    return _Detail(doc, paper, trail, eff['trackingPaper'] == true, eff);
   }
 
   Future<void> _approve(Map<String, dynamic> doc) async {
@@ -558,6 +567,63 @@ class _DocumentScreenState extends State<DocumentScreen> {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
     setState(() => _detail = _load());
+  }
+
+  Future<void> _run(Future<void> Function() job, String okKey, {bool pop = false}) async {
+    final t = widget.session.strings;
+    try {
+      await job();
+      if (!mounted) return;
+      gToast(context, t(okKey));
+      if (pop) { Navigator.of(context).pop(); return; }
+    } catch (e) {
+      if (mounted) gToast(context, failureText(t, e));
+    }
+    if (mounted) setState(() { _detail = _load(); });
+  }
+
+  Future<void> _forward() async {
+    final t = widget.session.strings;
+    final id = await pickPerson(context, widget.session, title: t('g.forwardTitle'));
+    if (id == null) return;
+    await _run(() => widget.session.api.post('/documents/${widget.id}/forward', {'userId': id}), 'g.forwarded');
+  }
+
+  Future<void> _reassign(Map<String, dynamic> doc) async {
+    final t = widget.session.strings;
+    final id = await pickPerson(context, widget.session, title: t('g.reassignTitle'));
+    if (id == null) return;
+    await _run(() => widget.session.api.post('/documents/${widget.id}/reassign', {'version': doc['version'], 'userId': id}), 'g.reassigned');
+  }
+
+  Future<void> _deleteDraft(Map<String, dynamic> doc) async {
+    final t = widget.session.strings;
+    if (!await confirmDialog(context, t, icon: LucideIcons.trash2, title: t('g.deleteTitle'), body: t('g.deleteBody'), danger: true)) return;
+    await _run(() => widget.session.api.delete('/documents/${widget.id}?version=${doc['version']}'), 'g.deleted', pop: true);
+  }
+
+  Future<void> _breakGlass() async {
+    final t = widget.session.strings;
+    final r = await askFields(context, t, icon: LucideIcons.triangleAlert, title: t('g.glassTitle'), body: t('g.glassBody'), labels: ['${t('g.reason')} (${t('g.reasonHint')})'], minLen: 10);
+    if (r == null) return;
+    await _run(() async { await widget.session.api.postMap('/documents/${widget.id}/break-glass', {'reason': r[0]}); }, 'g.glassOpened');
+  }
+
+  Future<void> _transfer() async {
+    final t = widget.session.strings;
+    final id = await pickPerson(context, widget.session, title: t('g.transferTitle'));
+    if (id == null) return;
+    await _run(() => widget.session.api.post('/tracking/documents/${widget.id}/transfer', {'userId': id}), 'g.transferred');
+  }
+
+  Future<void> _remind() async {
+    final t = widget.session.strings;
+    try {
+      final r = await widget.session.api.postMap('/tracking/documents/${widget.id}/remind', {});
+      if (mounted) gToast(context, t('g.reminded').replaceAll('{count}', '${r['sent'] ?? 0}'));
+    } catch (e) {
+      if (mounted) gToast(context, failureText(t, e));
+    }
   }
 
   String _holders(List<dynamic> holders, Strings t) => holders
@@ -612,7 +678,19 @@ class _DocumentScreenState extends State<DocumentScreen> {
           if (snap.connectionState != ConnectionState.done) {
             return ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 160, height: 24), SizedBox(height: Tk.s3), Skeleton(), SizedBox(height: Tk.s2), Skeleton(width: 220)]))]);
           }
-          if (snap.hasError) return Center(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)));
+          if (snap.hasError) {
+            final forbidden = snap.error is ApiException && (snap.error as ApiException).status == 403;
+            return ListView(padding: const EdgeInsets.all(Tk.s4), children: [
+              FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)),
+                // Emergency access: shown only with security.breakGlass; the reason is required and logged.
+                if (forbidden && _eff['security.breakGlass'] == true) ...[
+                  const SizedBox(height: Tk.s3),
+                  ActionTile(icon: LucideIcons.triangleAlert, label: t('g.glassOpen'), danger: true, onTap: _breakGlass),
+                ],
+              ])),
+            ]);
+          }
           final d = snap.data!;
           final doc = d.doc;
           final where = doc['where'] as Map<String, dynamic>?;
@@ -646,6 +724,15 @@ class _DocumentScreenState extends State<DocumentScreen> {
               ]),
             if (d.trail != null)
               _Section(t('trail'), LucideIcons.history, [for (final e in d.trail!) Padding(padding: const EdgeInsets.only(bottom: Tk.s1), child: Text('${t('kind.${(e as Map<String, dynamic>)['kind']}')} · ${t('stageN')} ${e['step']}', style: flowText(Tk.tSm, height: 1.5)))]),
+            if (d.eff['documents.forward'] == true || actions['forward'] == true || actions['reassign'] == true || actions['delete'] == true || (d.eff['files.downloadBulk'] == true && d.eff['files.download'] == true) || (d.paper != null && (d.eff['tracking.transfer'] == true || d.eff['tracking.reminders'] == true)))
+              FlowCard(child: Column(children: [
+                if (actions['forward'] == true) ActionTile(icon: LucideIcons.share2, label: t('g.forward'), onTap: _forward),
+                if (actions['reassign'] == true) ActionTile(icon: LucideIcons.arrowLeftRight, label: t('g.reassign'), onTap: () => _reassign(doc)),
+                if (d.eff['files.downloadBulk'] == true && d.eff['files.download'] == true) ActionTile(icon: LucideIcons.download, label: t('g.downloadAll'), onTap: () => downloadZip(context, widget.session, widget.id, '${doc['number']}')),
+                if (d.paper != null && d.eff['tracking.transfer'] == true) ActionTile(icon: LucideIcons.handshake, label: t('g.transfer'), onTap: _transfer),
+                if (d.paper != null && d.eff['tracking.reminders'] == true) ActionTile(icon: LucideIcons.bell, label: t('g.remind'), onTap: _remind),
+                if (actions['delete'] == true) ActionTile(icon: LucideIcons.trash2, label: t('g.deleteDraft'), danger: true, onTap: () => _deleteDraft(doc)),
+              ])),
             if (actions['approve'] == true)
               Padding(
                 padding: const EdgeInsets.only(top: Tk.s4),
@@ -663,7 +750,8 @@ class _DocumentScreenState extends State<DocumentScreen> {
 }
 
 class _Detail {
-  _Detail(this.doc, this.paper, this.trail, this.canPaper);
+  final Map<String, dynamic> eff;
+  _Detail(this.doc, this.paper, this.trail, this.canPaper, this.eff);
   final Map<String, dynamic> doc;
   final Map<String, dynamic>? paper;
   final List<dynamic>? trail;
