@@ -83,7 +83,7 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'files.downloadBulk', area: 'files', roles: [], description: 'Download all attachments of a document in one file.', enforced: true },
   // Approvals
   { key: 'approvals.reassign', area: 'approvals', roles: [], description: 'Assign the current step of a document to another person who holds the step\u2019s role.', enforced: true },
-  { key: 'approvals.bulkApprove', area: 'approvals', roles: [], description: 'Approve several documents in one action (every document still checks the account\u2019s own rights).', enforced: true },
+  { key: 'approvals.bulkApprove', area: 'approvals', everyone: true, roles: [], description: 'Approve several documents in one action (every document still checks the account\u2019s own rights).', enforced: true },
   // Archive
   { key: 'archive.download', area: 'archive', everyone: true, roles: [ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTANT, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER, ROLE.TREASURY_MANAGER, ROLE.TREASURY_OFFICER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Download archive files (separate from viewing them).', enforced: true },
   // Paper tracking

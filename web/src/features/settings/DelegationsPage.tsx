@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
+import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, Textarea, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -21,6 +21,13 @@ export function DelegationsPage() {
   const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: queries.dmContacts });
   const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: canManageOthers });
   const [creating, setCreating] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [askNote, setAskNote] = useState('');
+  const ask = useMutation({
+    mutationFn: () => api('/delegations/request', { method: 'POST', body: { note: askNote.trim() } }),
+    onSuccess: () => { setAsking(false); setAskNote(''); toast('success', t('granular.requested')); },
+    onError: (e) => toast('error', apiError(e)),
+  });
   const [form, setForm] = useState({ delegatorId: '', delegateId: '', startsAt: '', endsAt: '' });
 
   const create = useMutation({
@@ -80,12 +87,23 @@ export function DelegationsPage() {
       <PageHeader
         title={t('delegation.title')}
         subtitle={t('delegation.subtitle')}
-        actions={<Button onClick={() => setCreating(true)}>{t('delegation.new')}</Button>}
+        actions={
+          <span style={{ display: 'flex', gap: 'var(--space-2)' }}>
+            {can('delegations.selfRequest') && !canManageOthers && <Button variant="secondary" onClick={() => setAsking(true)}>{t('granular.requestDelegation')}</Button>}
+            <Button onClick={() => setCreating(true)}>{t('delegation.new')}</Button>
+          </span>
+        }
       />
       <Card>
         <Table columns={columns} rows={delegations.data!.items} rowKey={(d) => d.id} />
       </Card>
 
+      {asking && (
+        <Dialog title={t('granular.requestDelegation')} onClose={() => setAsking(false)} actions={<><Button variant="ghost" onClick={() => setAsking(false)}>{t('common.cancel')}</Button><Button disabled={askNote.trim().length < 2} loading={ask.isPending} onClick={() => ask.mutate()}>{t('granular.send')}</Button></>}>
+          <p>{t('granular.requestDelegationBody')}</p>
+          <Textarea label={t('granular.note')} value={askNote} onChange={(e) => setAskNote(e.target.value)} maxLength={1000} />
+        </Dialog>
+      )}
       {creating && (
         <Dialog
           title={t('delegation.new')}
