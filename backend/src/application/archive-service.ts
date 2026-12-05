@@ -414,7 +414,7 @@ export class ArchiveService {
     if (!can(p, 'archive.view', row.itemSiteId) || !(await this.readableSiteIds(p)).includes(row.itemSiteId)) {
       throw forbidden('No access to this archive record');
     }
-    if (!can(p, 'files.download', row.itemSiteId)) throw forbidden('Downloading files is not allowed for your account');
+    if (!can(p, 'files.download', row.itemSiteId) || !can(p, 'archive.download', row.itemSiteId)) throw forbidden('Downloading files is not allowed for your account');
     return { row, stream: this.store.openStream(row.storageKey) };
   }
 

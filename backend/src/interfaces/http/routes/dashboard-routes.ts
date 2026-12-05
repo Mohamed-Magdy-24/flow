@@ -3,14 +3,17 @@ import { z } from 'zod';
 import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { activeSite, authenticate } from '../auth-hooks.js';
+import { can } from '../../../domain/capabilities.js';
+import { forbidden } from '../../../shared/errors.js';
 import { parse } from '../validation.js';
 
-const query = z.object({ months: z.coerce.number().int().min(1).max(24).default(6) });
+const query = z.object({ months: z.coerce.number().int().min(1).max(24).default(6), download: z.enum(['1']).optional() });
 
 export function dashboardRoutes(app: FastifyInstance, s: Services): void {
   app.get('/dashboards/summary', { preHandler: authenticate(s) }, async (req) => {
     const q = parse(query, req.query);
     const siteId = activeSite(req);
+    if (q.download && !can(requirePrincipal(req), 'reports.download.summary')) throw forbidden('Downloading this report is not allowed for your account');
     return s.dashboards.summary(requirePrincipal(req), { siteId, months: q.months });
   });
 }

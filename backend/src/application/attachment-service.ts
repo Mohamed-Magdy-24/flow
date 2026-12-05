@@ -8,6 +8,7 @@ import type { AttachmentRepository, AttachmentRow } from '../infrastructure/repo
 import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { AttachmentStore } from '../infrastructure/storage/local-attachment-store.js';
+import { buildZip } from '../infrastructure/zip.js';
 import { canOpenDocument } from './document-visibility.js';
 
 const BLOCKED_TYPES = new Set(['application/x-msdownload', 'application/x-executable', 'application/x-dosexec']);
@@ -66,5 +67,28 @@ export class AttachmentService {
     if (!can(p, 'files.download', doc.siteId)) throw forbidden('Downloading files is not allowed for your account');
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
     return { row, stream: this.store.openStream(row.storageKey) };
+  }
+
+  /** All of a document's files in one zip. A separate capability from downloading one file at a time. */
+  async downloadAll(p: Principal, documentId: string): Promise<{ name: string; data: Buffer }> {
+    const doc = await this.docs.detail(this.pool, documentId);
+    if (!doc) throw notFound('Document not found');
+    if (!can(p, 'files.downloadBulk', doc.siteId) || !can(p, 'files.download', doc.siteId)) throw forbidden('Downloading all files is not allowed for your account');
+    if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
+    const rows = await this.attachments.listByDocument(this.pool, documentId);
+    if (!rows.length) throw notFound('No files on this document');
+    const used = new Map<string, number>();
+    const files: { name: string; data: Buffer }[] = [];
+    for (const r of rows) {
+      const chunks: Buffer[] = [];
+      for await (const c of this.store.openStream(r.storageKey)) chunks.push(Buffer.from(c as Buffer));
+      const n = (used.get(r.fileName) ?? 0) + 1;
+      used.set(r.fileName, n);
+      const dot = r.fileName.lastIndexOf('.');
+      const name = n === 1 ? r.fileName : dot > 0 ? `${r.fileName.slice(0, dot)} (${n})${r.fileName.slice(dot)}` : `${r.fileName} (${n})`;
+      files.push({ name: name.replace(/[\\/]/g, '_'), data: Buffer.concat(chunks) });
+    }
+    await withTransaction(this.pool, (tx) => this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'download_all', before: null, after: { count: rows.length } }));
+    return { name: `${doc.number ?? documentId}.zip`, data: buildZip(files) };
   }
 }

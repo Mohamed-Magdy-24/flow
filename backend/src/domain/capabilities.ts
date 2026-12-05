@@ -12,7 +12,7 @@ import type { CapabilityOverride, Principal } from './authorization.js';
 export interface Capability {
   /** Stable key, used in the API, the admin surface and (stage 2) the overrides table. */
   key: string;
-  area: 'documents' | 'files' | 'visibility' | 'reports' | 'communication' | 'admin' | 'archive' | 'tracking';
+  area: 'documents' | 'files' | 'visibility' | 'reports' | 'communication' | 'admin' | 'archive' | 'tracking' | 'approvals' | 'users' | 'security' | 'delegations';
   /** Position roles that hold this capability by default. */
   roles: readonly RoleCode[];
   /** What it covers, for the admin surface. */
@@ -24,6 +24,8 @@ export interface Capability {
 }
 
 const FINANCE_LEADERSHIP = [ROLE.CFO, ROLE.GM] as const;
+
+
 
 export const CAPABILITIES: readonly Capability[] = [
   // Document work
@@ -64,6 +66,41 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'archive.crossSearch', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Find archive records by the number, supplier or summary of the live documents linked to them (only documents in factories you can see).', enforced: true },
   { key: 'archive.delete', area: 'archive', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Remove an archive record (soft delete).', enforced: true },
   { key: 'archive.manage', area: 'archive', roles: [ROLE.CFO, ROLE.GM], description: 'Set after how many days approved documents are archived, and archive a document now.', enforced: true },
+{ key: 'departments.viewOwn', area: 'visibility', roles: [], description: 'See the documents of the department the account manages.', enforced: true, everyone: true },
+  { key: 'departments.viewSpecific', area: 'visibility', roles: [], description: 'See the documents of specific other departments in the account\u2019s factories (granted department by department).', enforced: true },
+  { key: 'departments.viewAll', area: 'visibility', roles: [], description: 'See every department\u2019s documents in the account\u2019s factories.', enforced: true },
+  // Reports, one by one: view, download, and hiding one report from one person
+  { key: 'reports.view.summary', area: 'reports', roles: ACTION_ROLES.dashboards, everyone: true, description: 'Open the summary dashboard report.', enforced: true },
+  { key: 'reports.download.summary', area: 'reports', roles: ACTION_ROLES.dashboards, everyone: true, description: 'Download the summary report as CSV.', enforced: true },
+  // Names on a document
+  { key: 'documents.viewCreator', area: 'documents', roles: [], description: 'See who created a document.', enforced: true, everyone: true },
+  { key: 'documents.viewHandlers', area: 'documents', roles: [], description: 'See who handled each step of a document.', enforced: true, everyone: true },
+  // Document actions, separately grantable
+  { key: 'documents.editAfterSubmit', area: 'documents', roles: [], description: 'Edit the content of a document while it is in review.', enforced: true },
+  { key: 'documents.deleteDraft', area: 'documents', roles: [], description: 'Delete another person\u2019s draft in the factories the account can see.', enforced: true },
+  { key: 'documents.createOnBehalf', area: 'documents', roles: [], description: 'Create a document in another person\u2019s name (recorded in the audit log).', enforced: true },
+  { key: 'documents.forward', area: 'documents', roles: [], description: 'Share a document with one person in scope for viewing.', enforced: true },
+  { key: 'files.downloadBulk', area: 'files', roles: [], description: 'Download all attachments of a document in one file.', enforced: true },
+  // Approvals
+  { key: 'approvals.reassign', area: 'approvals', roles: [], description: 'Assign the current step of a document to another person who holds the step\u2019s role.', enforced: true },
+  { key: 'approvals.bulkApprove', area: 'approvals', roles: [], description: 'Approve several documents in one action (every document still checks the account\u2019s own rights).', enforced: true },
+  // Archive
+  { key: 'archive.download', area: 'archive', everyone: true, roles: [ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTANT, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER, ROLE.TREASURY_MANAGER, ROLE.TREASURY_OFFICER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Download archive files (separate from viewing them).', enforced: true },
+  // Paper tracking
+  { key: 'tracking.transfer', area: 'tracking', roles: [], description: 'Hand the paper original of a document to another person, recorded in the trail.', enforced: true },
+  { key: 'tracking.crossSite', area: 'tracking', roles: [ROLE.CFO, ROLE.GM], description: 'Track paper in factories the account is not assigned to.', enforced: true },
+  { key: 'tracking.reminders', area: 'tracking', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN, ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER], description: 'Send a reminder to the current holders of a document.', enforced: true },
+  // Users and security
+  { key: 'users.viewDirectory', area: 'users', roles: [], description: 'See the staff directory (name, Flow ID, photo).', enforced: true, everyone: true },
+  { key: 'sites.viewDirectory', area: 'visibility', roles: [], description: 'See the list of factories the account can access.', enforced: true, everyone: true },
+  { key: 'users.suspend', area: 'users', roles: [ROLE.CFO, ROLE.GM], description: 'Suspend or reactivate an account.', enforced: true },
+  { key: 'users.resetPassword', area: 'users', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Reset another person\u2019s password (ends their sessions).', enforced: true },
+  { key: 'security.sessions', area: 'security', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'End another person\u2019s signed-in sessions.', enforced: true },
+  { key: 'security.ownAudit', area: 'security', roles: [], description: 'Read the audit entries for the account\u2019s own actions.', enforced: true, everyone: true },
+  { key: 'security.breakGlass', area: 'security', roles: [ROLE.CFO], description: 'Emergency access to one document outside the account\u2019s scope, with a mandatory reason, a prominent audit entry and an instant notice to the CFO and GM.', enforced: true },
+  // Communication and delegations
+  { key: 'communication.announce', area: 'communication', roles: [ROLE.CFO, ROLE.GM], description: 'Send an announcement to a whole factory or the whole company.', enforced: true },
+  { key: 'delegations.selfRequest', area: 'delegations', roles: [], description: 'Ask for a delegation to be set up (an approver still creates it).', enforced: true, everyone: true },
 ] as const;
 
 export type CapabilityKey = (typeof CAPABILITIES)[number]['key'];

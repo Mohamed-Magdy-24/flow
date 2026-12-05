@@ -12,6 +12,7 @@ import {
   type Principal,
   type StepContext,
 } from '../domain/authorization.js';
+import { canOpenDocument } from './document-visibility.js';
 import * as state from '../domain/document-state.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type { WorkflowDefinition, WorkflowStep } from '../domain/workflow.js';
@@ -37,6 +38,7 @@ export interface DraftInput {
   amount?: string | null | undefined;
   currency?: string | null | undefined;
   payload: Record<string, unknown>;
+  onBehalfOfId?: string | undefined;
 }
 
 export interface Page {
@@ -75,18 +77,27 @@ export class DocumentService {
     // Per-account switch on top of type and factory grants; default allows exactly what the grants allow.
     if (!can(p, 'documents.create', input.siteId)) throw forbidden('Creating documents is disabled for this account');
     const payload = this.validatePayload(type, input.payload);
+    let owner: Principal = p;
+    if (input.onBehalfOfId && input.onBehalfOfId !== p.id) {
+      if (!can(p, 'documents.createOnBehalf', input.siteId)) throw forbidden('Creating documents on behalf of someone is not allowed for your account');
+      const target = await this.users.loadPrincipal(this.pool, input.onBehalfOfId);
+      if (!target || !target.siteIds.includes(input.siteId)) throw invalid('That person does not work at this factory', { onBehalfOfId: 'unknown' });
+      if (!(await this.creatable(target, type, await this.docs.grantedTypeIds(this.pool, target.id)))) throw invalid('That person cannot create this document type', { onBehalfOfId: 'type' });
+      owner = target;
+    }
     return withTransaction(this.pool, async (tx) => {
       const doc = await this.docs.insertDraft(tx, {
         type,
         siteId: input.siteId,
-        departmentId: p.departmentId,
-        creatorId: p.id,
+        departmentId: owner.departmentId,
+        creatorId: owner.id,
         amount: input.amount ?? null,
         currency: input.currency ?? null,
         summary: input.summary,
         payload,
       });
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: doc.id, action: 'create_draft', before: null, after: { type: type.code } });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: doc.id, action: 'create_draft', before: null, after: { type: type.code, ...(owner.id !== p.id ? { onBehalfOf: owner.id } : {}) } });
+      if (owner.id !== p.id) await this.notifications.insertMany(tx, [{ userId: owner.id, documentId: doc.id, event: 'draft_created_for_you', payload: { typeCode: type.code } }]);
       return doc;
     });
   }
@@ -99,7 +110,8 @@ export class DocumentService {
   ): Promise<void> {
     await withTransaction(this.pool, async (tx) => {
       const doc = await this.lockOwned(tx, id, version);
-      if (!state.canEdit(toState(doc), p.id)) throw forbidden('Document is not editable');
+      const afterSubmit = doc.status === 'IN_REVIEW' && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId);
+      if (!state.canEdit(toState(doc), p.id) && !afterSubmit) throw forbidden('Document is not editable');
       const type = await this.typeById(tx, doc.docTypeId);
       const payload = this.validatePayload(type, input.payload);
       await this.docs.updateContent(tx, id, {
@@ -108,7 +120,7 @@ export class DocumentService {
         summary: input.summary,
         payload,
       });
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'update_content', before: { version: doc.version }, after: { version: doc.version + 1 } });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: afterSubmit ? 'edit_after_submit' : 'update_content', before: { version: doc.version }, after: { version: doc.version + 1 } });
     });
   }
 
@@ -277,19 +289,94 @@ export class DocumentService {
     });
   }
 
+  async deleteDraft(p: Principal, id: string, version: number): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.lockOwned(tx, id, version);
+      if (doc.creatorId !== p.id || doc.status !== 'DRAFT') throw forbidden('Only your own draft can be deleted');
+      if (!can(p, 'documents.deleteDraft', doc.siteId)) throw forbidden('Deleting drafts is not allowed for your account');
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'delete_draft', before: { summary: doc.summary }, after: null });
+      await tx.query('DELETE FROM documents WHERE id = $1', [id]);
+    });
+  }
+
+  /** Share a document you can open with one more colleague (read access only). */
+  async forward(p: Principal, id: string, toUserId: string): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.docs.detail(tx, id);
+      if (!doc) throw notFound('Document not found');
+      if (!can(p, 'documents.forward', doc.siteId)) throw forbidden('Forwarding documents is not allowed for your account');
+      if (doc.status === 'DRAFT') throw forbidden('Drafts cannot be forwarded');
+      if (!(await canOpenDocument(tx, this.docs, p, doc))) throw notFound('Document not found');
+      const target = await this.users.loadPrincipal(tx, toUserId);
+      if (!target || toUserId === p.id) throw invalid('Choose another colleague', { userId: 'unknown' });
+      if (!target.siteIds.includes(doc.siteId) && !can(p, 'visibility.otherFactories')) throw forbidden('That colleague is outside this factory');
+      await tx.query('INSERT INTO document_shares (document_id, user_id, granted_by) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [id, toUserId, p.id]);
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'forward', before: null, after: { toUserId } });
+      await this.notifications.insertMany(tx, [{ userId: toUserId, documentId: id, event: 'document_forwarded', payload: { typeCode: doc.typeCode } }]);
+    });
+  }
+
+  /** Hands the current step to a named colleague who holds the same step role: they are told, the move is audited. Nobody gains authority they did not already have. */
+  async reassign(p: Principal, id: string, version: number, toUserId: string): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const { doc, step } = await this.lockInReview(tx, id, version);
+      if (!can(p, 'approvals.reassign', doc.siteId)) throw forbidden('Reassigning is not allowed for your account');
+      await this.requireStepAuthority(tx, p, doc, step);
+      const holders = await this.currentStepHolderIds(tx, id);
+      if (!holders || toUserId === p.id || !holders.holderIds.includes(toUserId)) throw invalid('That colleague cannot act on this step', { userId: 'ineligible' });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'reassign', before: { step: step.stepNo }, after: { toUserId } });
+      await this.notifications.insertMany(tx, [{ userId: toUserId, documentId: id, event: 'document_reassigned', payload: { typeCode: holders.typeCode } }]);
+    });
+  }
+
+  /** Approves several documents in one go; each one is checked and decided on its own. */
+  async bulkApprove(p: Principal, items: { id: string; version: number }[]): Promise<{ id: string; ok: boolean; error?: string }[]> {
+    if (!can(p, 'approvals.bulkApprove')) throw forbidden('Bulk approval is not allowed for your account');
+    const out: { id: string; ok: boolean; error?: string }[] = [];
+    for (const it of items) {
+      try {
+        await this.approve(p, it.id, it.version);
+        out.push({ id: it.id, ok: true });
+      } catch (e) {
+        out.push({ id: it.id, ok: false, error: e instanceof Error ? e.message : 'failed' });
+      }
+    }
+    return out;
+  }
+
+  /** Emergency read of any document: CFO only, reason required, logged and announced to the CFO and GM. */
+  async breakGlass(p: Principal, id: string, reason: string) {
+    if (!can(p, 'security.breakGlass')) throw forbidden('Break-glass access is not allowed for your account');
+    if (reason.trim().length < 10) throw invalid('Give a reason of at least 10 characters', { reason: 'short' });
+    const doc = await this.docs.detail(this.pool, id);
+    if (!doc) throw notFound('Document not found');
+    await withTransaction(this.pool, async (tx) => {
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'break_glass', before: null, after: { reason: reason.trim() } });
+      const top = await tx.query(`SELECT DISTINCT ur.user_id FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.code IN ('cfo','gm')`);
+      await this.notifications.insertMany(tx, top.rows.map((x) => ({ userId: x.user_id as string, documentId: id, event: 'break_glass', payload: { by: p.id, reason: reason.trim() } })));
+    });
+    return this.detail(p, id, true);
+  }
+
+  /** Hides the creator's and the handlers' names unless the account holds the matching capability (own documents stay named). */
+  maskNames<T extends { creatorUserId?: string; creatorName?: string; creatorPublicId?: string; creatorHasAvatar?: boolean }>(p: Principal, item: T): T {
+    if (can(p, 'documents.viewCreator') || item.creatorUserId === p.id) return item;
+    return { ...item, creatorName: '', creatorPublicId: '', creatorHasAvatar: false };
+  }
+
   list(p: Principal, f: ListFilters, page: Page, mineOnly: boolean): Promise<{ items: ListItem[]; total: number }> {
     if (f.activeSiteId && !hasSiteAccess(p, f.activeSiteId)) throw forbidden('No access to this factory');
-    return this.docs.list(this.pool, p, f, page.limit, page.offset, mineOnly);
+    return this.docs.list(this.pool, p, f, page.limit, page.offset, mineOnly).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
   }
 
   inbox(p: Principal, activeSiteId: string | undefined, page: Page): Promise<{ items: ListItem[]; total: number }> {
     // Per-account switch for the approval queue; default shows exactly what the roles show.
     if (!can(p, 'visibility.pipeline')) throw forbidden('The approval pipeline is disabled for this account');
     if (activeSiteId && !hasSiteAccess(p, activeSiteId)) throw forbidden('No access to this factory');
-    return this.docs.inbox(this.pool, p, activeSiteId, page.limit, page.offset);
+    return this.docs.inbox(this.pool, p, activeSiteId, page.limit, page.offset).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
   }
 
-  async detail(p: Principal, id: string) {
+  async detail(p: Principal, id: string, bypassView = false) {
     const doc = await this.docs.detail(this.pool, id);
     if (!doc) throw notFound('Document not found');
     const wf = await this.docs.loadWorkflow(this.pool, doc.workflowId);
@@ -313,7 +400,8 @@ export class DocumentService {
       }
     }
     const relayable = doc.status === 'RETURNED_TO_ADMIN' && canRelay(p, doc.siteId);
-    if (!canView(p, doc) && !actionable && !relayable) throw notFound('Document not found');
+    const shared = !bypassView && !canView(p, doc) && !actionable && !relayable ? (await this.pool.query('SELECT 1 FROM document_shares WHERE document_id = $1 AND user_id = $2', [id, p.id])).rows.length > 0 : false;
+    if (!bypassView && !canView(p, doc) && !actionable && !relayable && !shared) throw notFound('Document not found');
     const timeline = await this.docs.timeline(this.pool, id);
     const payment = await this.docs.payment(this.pool, id);
     const docType = await this.typeById(this.pool, doc.docTypeId);
@@ -325,10 +413,13 @@ export class DocumentService {
       const since = cur?.assigned_at ?? doc.createdAt;
       if (since) where = { step: step.stepNo, roleCode: step.roleCode, since: new Date(since).toISOString(), hours: Math.max(0, Math.floor((Date.now() - new Date(since).getTime()) / 3_600_000)), holders: pendingHolders };
     }
+    const names = can(p, 'documents.viewHandlers');
+    const hide = (v: string | null | undefined) => (names ? v ?? null : null);
+    const masked = this.maskNames(p, { ...doc, creatorUserId: doc.creatorId });
     return {
-      ...doc,
-      pendingHolders,
-      where,
+      ...masked,
+      pendingHolders: names ? pendingHolders : pendingHolders.map((h) => ({ id: h.id, name: '' })),
+      where: where && !names ? { ...where, holders: where.holders.map((h) => ({ id: h.id, name: '' })) } : where,
       payment,
       minAttachments: docType.minAttachments,
       onBehalfOfName,
@@ -337,7 +428,10 @@ export class DocumentService {
         receive: actionable && step !== null && step.actionKind === 'receive_and_approve' && !(await this.docs.currentStepReceived(this.pool, id, step.stepNo, doc.revision)),
         return: actionable,
         relay: relayable,
-        edit: state.canEdit(toState(doc), p.id),
+        edit: state.canEdit(toState(doc), p.id) || (doc.status === 'IN_REVIEW' && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId)),
+        delete: doc.status === 'DRAFT' && doc.creatorId === p.id && can(p, 'documents.deleteDraft', doc.siteId),
+        forward: doc.status !== 'DRAFT' && can(p, 'documents.forward', doc.siteId),
+        reassign: actionable && can(p, 'approvals.reassign', doc.siteId),
         submit: state.canEdit(toState(doc), p.id),
         withdraw: state.canEdit(toState(doc), p.id),
         cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel') && hasSiteAccess(p, doc.siteId),
@@ -350,8 +444,8 @@ export class DocumentService {
           !hasAnyRole(p, PAYMENT_BLOCKED_ROLES) &&
           hasSiteAccess(p, doc.siteId),
       },
-      steps: timeline.steps,
-      handover: timeline.handover,
+      steps: names ? timeline.steps : timeline.steps.map((x) => ({ ...x, assignee_name: hide(x.assignee_name as string | null), on_behalf_name: hide(x.on_behalf_name as string | null) })),
+      handover: names ? timeline.handover : timeline.handover.map((x) => ({ ...x, actor_name: '', reason: null })),
       workflowSteps: wf.steps,
     };
   }

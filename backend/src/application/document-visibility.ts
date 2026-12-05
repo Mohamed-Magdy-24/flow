@@ -13,6 +13,7 @@ export async function canOpenDocument(
   doc: DocumentRow,
 ): Promise<boolean> {
   if (canView(p, doc)) return true;
+  if ((await db.query('SELECT 1 FROM document_shares WHERE document_id = $1 AND user_id = $2', [doc.id, p.id])).rows.length) return true;
   if (doc.status === 'RETURNED_TO_ADMIN' && canRelay(p, doc.siteId)) return true;
   if (doc.status !== 'IN_REVIEW') return false;
   const wf = await docs.loadWorkflow(db, doc.workflowId);

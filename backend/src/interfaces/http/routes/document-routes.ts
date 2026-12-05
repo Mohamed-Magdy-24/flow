@@ -18,7 +18,11 @@ const content = {
   currency: currency.nullish(),
   payload: z.record(z.string(), z.unknown()),
 };
-const createBody = z.object({ typeCode: z.string().min(1).max(10), siteId: z.string().uuid(), ...content }).strict();
+const createBody = z.object({ typeCode: z.string().min(1).max(10), siteId: z.string().uuid(), onBehalfOfId: z.string().uuid().optional(), ...content }).strict();
+const forwardBody = z.object({ userId: z.string().uuid() }).strict();
+const reassignBody = z.object({ version: z.number().int().positive(), userId: z.string().uuid() }).strict();
+const bulkBody = z.object({ items: z.array(z.object({ id: z.string().uuid(), version: z.number().int().positive() }).strict()).min(1).max(50) }).strict();
+const glassBody = z.object({ reason: z.string().min(10).max(1000) }).strict();
 const updateBody = z.object({ version: z.number().int().positive(), ...content }).strict();
 const versionBody = z.object({ version: z.number().int().positive() }).strict();
 const returnBody = z.object({ version: z.number().int().positive(), comment: z.string().max(5000) }).strict();
@@ -60,6 +64,27 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
   app.post('/documents', guard, async (req, reply) =>
     reply.status(201).send(await s.documents.createDraft(requirePrincipal(req), parse(createBody, req.body))),
   );
+
+  app.post('/documents/bulk-approve', guard, async (req) => ({ results: await s.documents.bulkApprove(requirePrincipal(req), parse(bulkBody, req.body).items) }));
+
+  app.post('/documents/:id/forward', guard, async (req, reply) => {
+    await s.documents.forward(requirePrincipal(req), parse(idParam, req.params).id, parse(forwardBody, req.body).userId);
+    return reply.status(204).send();
+  });
+
+  app.post('/documents/:id/reassign', guard, async (req, reply) => {
+    const b = parse(reassignBody, req.body);
+    await s.documents.reassign(requirePrincipal(req), parse(idParam, req.params).id, b.version, b.userId);
+    return reply.status(204).send();
+  });
+
+  app.post('/documents/:id/break-glass', guard, async (req) => s.documents.breakGlass(requirePrincipal(req), parse(idParam, req.params).id, parse(glassBody, req.body).reason));
+
+  app.delete('/documents/:id', guard, async (req, reply) => {
+    const { version } = parse(z.object({ version: z.coerce.number().int().positive() }), req.query);
+    await s.documents.deleteDraft(requirePrincipal(req), parse(idParam, req.params).id, version);
+    return reply.status(204).send();
+  });
 
   app.get('/documents/:id', guard, async (req) => s.documents.detail(requirePrincipal(req), parse(idParam, req.params).id));
 

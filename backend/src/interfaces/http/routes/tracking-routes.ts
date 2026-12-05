@@ -25,6 +25,15 @@ export function trackingRoutes(app: FastifyInstance, s: Services): void {
     const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
     return s.tracking.paper(requirePrincipal(req), id);
   });
+  app.post('/tracking/documents/:id/transfer', { preHandler: authenticate(s) }, async (req) => {
+    const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
+    const body = parse(z.object({ userId: z.string().uuid() }).strict(), req.body);
+    return s.tracking.transferPaper(requirePrincipal(req), id, body.userId);
+  });
+  app.post('/tracking/documents/:id/remind', { preHandler: authenticate(s) }, async (req) => {
+    const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
+    return s.tracking.remind(requirePrincipal(req), id);
+  });
   app.put('/tracking/documents/:id/paper', { preHandler: authenticate(s) }, async (req) => {
     const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
     const body = parse(z.object({ holder: z.string().trim().max(120).nullable().optional(), location: z.string().trim().max(120).nullable().optional() }), req.body);

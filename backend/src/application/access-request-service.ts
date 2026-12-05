@@ -1,5 +1,6 @@
 import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import { GLOBAL_SITE } from '../shared/constants.js';
 import { can, CAPABILITIES } from '../domain/capabilities.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import { ALL_ROLES, ROLE, type RoleCode } from '../domain/roles.js';
@@ -251,11 +252,15 @@ export class AccessRequestService {
       assertSitesInScope(p, siteIds);
       await this.accounts.applyAccess(tx, p, req.userId, { typeCodes, siteIds, ...(roleCodes ? { roleCodes } : {}) });
       if (capabilityKeys.length) {
-        const existing = await tx.query(`SELECT capability, effect, site_id FROM user_capabilities WHERE user_id = $1`, [req.userId]);
-        const merged = new Map<string, { key: string; effect: 'allow' | 'deny'; siteId?: string }>();
-        for (const x of existing.rows) merged.set(`${x.capability}:${x.site_id}`, { key: x.capability, effect: x.effect, ...(x.site_id ? { siteId: x.site_id } : {}) });
-        for (const k of capabilityKeys) if (![...merged.keys()].some((mk) => mk.startsWith(`${k}:`))) merged.set(`${k}:`, { key: k, effect: 'allow' });
-        await this.accounts.applyCapabilityOverrides(tx, p, req.userId, [...merged.values()].map((o) => ({ key: o.key, effect: o.effect, ...(o.siteId ? { siteId: o.siteId } : {}) })));
+        const existing = await tx.query(`SELECT capability, effect, site_id, department_id, expires_at FROM user_capabilities WHERE user_id = $1 AND (expires_at IS NULL OR expires_at > now())`, [req.userId]);
+        const merged: { key: string; effect: 'allow' | 'deny'; siteId?: string; departmentId?: string; expiresAt?: string }[] = existing.rows.map((x) => ({
+          key: x.capability, effect: x.effect,
+          ...(x.site_id && x.site_id !== GLOBAL_SITE ? { siteId: x.site_id as string } : {}),
+          ...(x.department_id && x.department_id !== GLOBAL_SITE ? { departmentId: x.department_id as string } : {}),
+          ...(x.expires_at ? { expiresAt: (x.expires_at as Date).toISOString() } : {}),
+        }));
+        for (const k of capabilityKeys) if (!merged.some((m) => m.key === k)) merged.push({ key: k, effect: 'allow' });
+        await this.accounts.applyCapabilityOverrides(tx, p, req.userId, merged);
       }
       const granted = { ...(roleCodes ? { roleCodes } : {}), typeCodes, siteIds, capabilityKeys };
       await tx.query(`UPDATE access_requests SET status = 'approved', decided_by = $2, decided_at = now(), decision_note = $3, granted = $4 WHERE id = $1`, [id, p.id, edit.note ?? null, JSON.stringify(granted)]);
