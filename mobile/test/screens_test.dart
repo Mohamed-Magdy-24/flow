@@ -4,6 +4,7 @@ import 'package:flow_mobile/src/api.dart';
 import 'package:flow_mobile/src/screens.dart';
 import 'package:flow_mobile/src/settings.dart';
 import 'package:flow_mobile/src/archive.dart';
+import 'package:flow_mobile/src/admin.dart';
 import 'package:flow_mobile/src/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -37,7 +38,7 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/auth/login') return http.Response(jsonEncode({'accessToken': 't', 'expiresIn': 900}), 200, headers: {'set-cookie': 'flow_rt=r1; Path=/'});
     if (p == '/documents') body = {'items': [_doc(privileged: privileged)]};
     if (p == '/documents/d1') body = _doc(privileged: privileged);
-    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged, 'trackingPaper': privileged, 'archive': privileged, 'viewAudit': privileged, 'manageDelegations': privileged, 'archiveUpload': privileged, 'archiveManage': privileged, 'archiveDelete': privileged}};
+    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged, 'trackingPaper': privileged, 'archive': privileged, 'viewAudit': privileged, 'manageDelegations': privileged, 'archiveUpload': privileged, 'archiveManage': privileged, 'archiveDelete': privileged, 'manageAccess': privileged, 'manageUserRoles': privileged, 'manageSites': privileged, 'manageDocuments': privileged}};
     if (p == '/dm/conversations' && req.method == 'GET') body = {'items': [{'id': 'c1', 'peer_name': 'Adel Accounts Admin', 'last_body': 'Please relay the paper', 'document_number': 'CDV-F1-2026-00002', 'unread': 2}], 'unreadTotal': 2};
     if (p == '/dm/conversations/c1/messages' && req.method == 'GET') body = {'items': [{'id': 'm1', 'sender_id': 'other', 'body': 'Please relay the paper'}]};
     if (p == '/dm/conversations/c1/messages' && req.method == 'POST') return http.Response(jsonEncode({'id': 'm2', 'body': 'On it'}), 201);
@@ -67,6 +68,16 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/archive/policy' && req.method == 'GET') body = {'autoArchiveDays': 30};
     if (p == '/archive/policy' && req.method == 'PUT') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'autoArchiveDays': 45}), 200); }
     if (p == '/archive/files/f1/download') return http.Response.bytes([1, 2, 3], 200);
+    if (p == '/access/users') body = {'items': [{'id': 'u5', 'publicId': 'FL-9', 'fullName': 'New Nadia', 'email': 'nadia@example.com', 'roleCodes': ['standard_user'], 'siteIds': [], 'typeCodes': [], 'departmentId': null}]};
+    if (p == '/access/options') body = {'types': [{'code': 'CDV', 'nameEn': 'Cash Voucher', 'nameAr': 'CDV'}], 'sites': [{'id': 's1', 'code': 'F1', 'nameEn': 'Factory 1', 'nameAr': 'F1'}], 'departments': [{'id': 'dp1', 'siteId': 's1', 'nameEn': 'Workshop', 'nameAr': 'Workshop'}]};
+    if (p == '/access/users/u5' && req.method == 'PUT') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
+    if (p == '/users' && req.method == 'GET') body = {'items': [{'id': 'u5', 'fullName': 'New Nadia', 'email': 'nadia@example.com', 'siteIds': [], 'roleCodes': ['standard_user'], 'departmentId': null}]};
+    if (p == '/users' && req.method == 'POST') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'id': 'u6'}), 201); }
+    if (p == '/users/u5/roles' && req.method == 'PUT') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
+    if (p == '/sites') body = {'items': [{'id': 's1', 'code': 'F1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'address': 'Industrial zone', 'active': true}]};
+    if (p == '/sites' && req.method == 'POST') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'id': 's2'}), 201); }
+    if (p == '/sites/s1' && req.method == 'PATCH') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'id': 's1'}), 200); }
+    if (p == '/admin/document-types') body = {'items': [{'id': 't1', 'code': 'CDV', 'nameEn': 'Cash Voucher', 'nameAr': 'CDV', 'enabled': true, 'steps': [{'stepNo': 1}], 'formSchema': {'fields': [{'key': 'payee'}]}, 'inFlight': 3}]};
     if (p == '/tracking/stuck') return privileged ? http.Response(jsonEncode({'items': [{'id': 'd1', 'number': 'CDV-F1-2026-00002', 'typeCode': 'CDV', 'summary': 'Stuck voucher', 'siteCode': 'F1', 'step': 2, 'roleCode': 'dept_manager', 'hours': 50}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/workload') return privileged ? http.Response(jsonEncode({'holders': [{'userId': 'u1', 'name': 'Holder Hana', 'count': 3, 'oldestHours': 30, 'oldestDocumentId': 'd1', 'oldestNumber': 'CDV-F1-2026-00002'}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/documents/d1/paper' && req.method == 'GET') return privileged ? http.Response(jsonEncode({'holder': 'Accounts manager', 'location': 'Cabinet 2'}), 200) : http.Response('{}', 403);
@@ -385,6 +396,72 @@ void main() {
     await tester.tap(find.byTooltip(s('download')));
     await tester.pumpAndSettle();
     expect(calls, contains('GET /api/v1/archive/files/f1/download'));
+  });
+
+  testWidgets('admin: access grants types and a factory; users create; factory create; doc types list', (tester) async {
+    tester.view.physicalSize = const Size(800, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const s = Strings('en');
+    final (api, calls) = await _client(privileged: true);
+    final session = Session(api, s, () {}, () {});
+    // Access
+    await tester.pumpWidget(_app(AccessScreen(session: session), s));
+    await tester.pumpAndSettle();
+    expect(find.text('New Nadia'), findsOneWidget);
+    expect(find.text(s('access.pending')), findsOneWidget);
+    await tester.tap(find.text('New Nadia'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('CDV · Cash Voucher'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('F1 · Factory 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('save')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('PUT /api/v1/access/users/u5'));
+    expect(calls.any((c) => c.startsWith('BODY') && c.contains('CDV') && c.contains('s1')), isTrue);
+    // Users: create
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(UsersScreen(session: session, roleCatalog: const ['standard_user', 'dept_manager']), s)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('settings.newUser')));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(of: find.byType(SingleChildScrollView).first, matching: find.byType(TextField));
+    await tester.enterText(fields.at(0), 'Khaled Keeper');
+    await tester.enterText(fields.at(1), 'khaled@example.com');
+    await tester.enterText(fields.at(2), 'secret123');
+    expect(find.byType(SingleChildScrollView).evaluate().length, 1, reason: 'one sheet scroll view');
+    expect(find.descendant(of: find.byType(SingleChildScrollView).first, matching: find.byType(TextField)).evaluate().length, 3, reason: 'three fields');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, s('settings.createUser')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('POST /api/v1/users'));
+    expect(calls.any((c) => c.startsWith('BODY') && c.contains('khaled@example.com')), isTrue);
+    // Users: edit roles
+    await tester.tap(find.text(s('settings.editRoles')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('role.dept_manager')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('save')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('PUT /api/v1/users/u5/roles'));
+    // Factories: create
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(FactoriesScreen(session: session), s)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('settings.newFactory')));
+    await tester.pumpAndSettle();
+    final f2 = find.descendant(of: find.byType(SingleChildScrollView).first, matching: find.byType(TextField));
+    await tester.enterText(f2.at(0), 'F2');
+    await tester.enterText(f2.at(1), 'Factory 2');
+    await tester.enterText(f2.at(2), 'Factory 2');
+    await tester.pump();
+    await tester.tap(find.text(s('save')));
+    await tester.pumpAndSettle();
+    expect(calls.any((c) => c.startsWith('BODY') && c.contains('"code":"F2"')), isTrue);
+    // Doc types: read-only list
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocTypesScreen(session: session), s)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('CDV'), findsWidgets);
+    expect(find.textContaining('${s('docadmin.inFlight')}: 3'), findsOneWidget);
   });
 
   testWidgets('inbox: conversations list, open one, send a message, start a new one from contacts', (tester) async {
