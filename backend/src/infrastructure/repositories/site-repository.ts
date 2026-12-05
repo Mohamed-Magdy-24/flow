@@ -90,14 +90,15 @@ export class SiteRepository {
     return r.rows[0].n;
   }
 
-  async listUsersWithSites(db: Db): Promise<{ id: string; fullName: string; email: string; siteIds: string[]; roleCodes: string[]; departmentId: string | null }[]> {
+  async listUsersWithSites(db: Db, includeDisabled = false): Promise<{ id: string; fullName: string; email: string; siteIds: string[]; roleCodes: string[]; departmentId: string | null; status: string }[]> {
     const r = await db.query(
-      `SELECT u.id, u.full_name, u.email, u.department_id,
+      `SELECT u.id, u.full_name, u.email, u.department_id, u.status,
               COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids,
               COALESCE((SELECT array_agg(ro.code) FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS role_codes
-       FROM users u WHERE u.status = 'active' ORDER BY u.full_name`,
+       FROM users u WHERE ($1::boolean OR u.status = 'active') ORDER BY u.full_name`,
+      [includeDisabled],
     );
-    return r.rows.map((x) => ({ id: x.id, fullName: x.full_name, email: x.email, siteIds: x.site_ids, roleCodes: x.role_codes, departmentId: x.department_id }));
+    return r.rows.map((x) => ({ id: x.id, fullName: x.full_name, email: x.email, siteIds: x.site_ids, roleCodes: x.role_codes, departmentId: x.department_id, status: x.status }));
   }
 
   async listDepartments(db: Db): Promise<{ id: string; siteId: string; nameEn: string; nameAr: string }[]> {

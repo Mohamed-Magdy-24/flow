@@ -28,9 +28,9 @@ export class SiteService {
     return all.filter((s) => vis.includes(s.id));
   }
 
-  async listUsers(p: Principal) {
+  async listUsers(p: Principal, includeDisabled = false) {
     this.requireUserAdmin(p);
-    const all = await this.sites.listUsersWithSites(this.pool);
+    const all = await this.sites.listUsersWithSites(this.pool, includeDisabled && can(p, 'users.suspend'));
     const vis = visibleSiteIds(p);
     if (vis === 'all') return all;
     const deptSite = new Map((await this.sites.listDepartments(this.pool)).map((d) => [d.id, d.siteId]));

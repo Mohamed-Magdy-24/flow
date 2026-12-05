@@ -38,7 +38,23 @@ export function UsersPage() {
   const apiError = useApiError();
   const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
-  const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: can('manageUserRoles') });
+  const users = useQuery({ queryKey: ['users-admin'], queryFn: () => api<{ items: UserWithSites[] }>('/users?includeDisabled=1'), enabled: can('manageUserRoles') });
+  const [confirm, setConfirm] = useState<null | { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions'; user: UserWithSites }>(null);
+  const [tempPw, setTempPw] = useState<string | null>(null);
+  const accountAction = useMutation({
+    mutationFn: async (c: { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions'; user: UserWithSites }) => {
+      if (c.kind === 'suspend' || c.kind === 'reactivate') return api(`/access/users/${c.user.id}/status`, { method: 'PATCH', body: { status: c.kind === 'suspend' ? 'disabled' : 'active' } });
+      if (c.kind === 'reset') return api<{ temporaryPassword: string }>(`/access/users/${c.user.id}/password-reset`, { method: 'POST' });
+      return api(`/access/users/${c.user.id}/sessions`, { method: 'DELETE' });
+    },
+    onSuccess: async (r, c) => {
+      setConfirm(null);
+      if (c.kind === 'reset') setTempPw((r as { temporaryPassword: string }).temporaryPassword);
+      else toast('success', t('granular.done'));
+      await queryClient.invalidateQueries({ queryKey: ['users-admin'] });
+    },
+    onError: (e) => { setConfirm(null); toast('error', apiError(e)); },
+  });
   const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites, enabled: can('manageUserRoles') });
   const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments, enabled: can('manageUserRoles') });
   const [creating, setCreating] = useState(false);
@@ -95,6 +111,7 @@ export function UsersPage() {
       ),
     },
     { key: 'sites', header: t('settings.sites'), render: (u) => u.siteIds.map(siteCode).join(', ') || '—' },
+    { key: 'status', header: t('common.status'), render: (u) => (u.status === 'disabled' ? <Badge tone="warning">{t('granular.suspended')}</Badge> : <Badge tone="success">{t('granular.active')}</Badge>) },
     {
       key: 'act',
       header: '',
@@ -105,6 +122,13 @@ export function UsersPage() {
           </Button>
           {!u.roleCodes.includes('cfo') && !u.roleCodes.includes('gm') && u.id !== profile?.id && (
             <Button size="sm" variant="secondary" onClick={() => setCapsFor(u)}>{t('capabilities.button')}</Button>
+          )}
+          {!u.roleCodes.includes('cfo') && !u.roleCodes.includes('gm') && u.id !== profile?.id && (
+            <>
+              {can('users.suspend') && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: u.status === 'disabled' ? 'reactivate' : 'suspend', user: u })}>{t(u.status === 'disabled' ? 'granular.reactivate' : 'granular.suspend')}</Button>}
+              {can('users.resetPassword') && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: 'reset', user: u })}>{t('granular.resetPassword')}</Button>}
+              {can('security.sessions') && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: 'sessions', user: u })}>{t('granular.endSessions')}</Button>}
+            </>
           )}
         </span>
       ),
@@ -168,6 +192,17 @@ export function UsersPage() {
         </Dialog>
       )}
 
+      {confirm && (
+        <Dialog title={t(`granular.confirm.${confirm.kind}`, { name: confirm.user.fullName })} onClose={() => setConfirm(null)} actions={<><Button variant="ghost" onClick={() => setConfirm(null)}>{t('common.cancel')}</Button><Button variant="danger" loading={accountAction.isPending} onClick={() => accountAction.mutate(confirm)}>{t('common.confirm', { defaultValue: 'OK' })}</Button></>}>
+          <p>{t(`granular.confirmBody.${confirm.kind}`)}</p>
+        </Dialog>
+      )}
+      {tempPw && (
+        <Dialog title={t('granular.tempPasswordTitle')} onClose={() => setTempPw(null)} actions={<Button onClick={() => setTempPw(null)}>{t('common.close', { defaultValue: 'Close' })}</Button>}>
+          <p>{t('granular.tempPasswordNote')}</p>
+          <code dir="ltr" style={{ display: 'block', padding: 'var(--space-3)', background: 'var(--color-surface-muted, #f3f4f6)', borderRadius: 'var(--radius-md)', fontSize: 'var(--text-lg)', userSelect: 'all' }}>{tempPw}</code>
+        </Dialog>
+      )}
       {capsFor && <CapabilitiesDialog user={capsFor} sites={sites.data?.items ?? []} onClose={() => setCapsFor(null)} />}
 
       {editing && (
