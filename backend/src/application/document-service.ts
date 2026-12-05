@@ -371,11 +371,11 @@ export class DocumentService {
     return this.docs.list(this.pool, p, f, page, mineOnly).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
   }
 
-  inbox(p: Principal, activeSiteId: string | undefined, page: Page): Promise<{ items: ListItem[]; total: number }> {
+  inbox(p: Principal, activeSiteId: string | undefined, page: Page): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
     // Per-account switch for the approval queue; default shows exactly what the roles show.
     if (!can(p, 'visibility.pipeline')) throw forbidden('The approval pipeline is disabled for this account');
     if (activeSiteId && !hasSiteAccess(p, activeSiteId)) throw forbidden('No access to this factory');
-    return this.docs.inbox(this.pool, p, activeSiteId, page.limit, page.offset).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
+    return this.docs.inbox(this.pool, p, activeSiteId, page).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
   }
 
   async detail(p: Principal, id: string, bypassView = false) {

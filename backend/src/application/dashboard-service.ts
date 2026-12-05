@@ -27,6 +27,8 @@ export const DASHBOARD_CACHE_MAX = 200;
 /** Aggregate reads for the dashboards screen (spec 8.3), cached per scope for five minutes. */
 export class DashboardService {
   private readonly cache = new LruCache<string, { at: number; value: DashboardSummary }>(DASHBOARD_CACHE_MAX);
+  /** Requests for a scope that is being computed wait for that one computation instead of starting their own. */
+  private readonly inflight = new Map<string, Promise<DashboardSummary>>();
 
   constructor(private readonly pool: pg.Pool) {}
 
@@ -40,7 +42,21 @@ export class DashboardService {
     const hit = this.cache.get(key);
     if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.value;
     if (hit) this.cache.delete(key);
+    const running = this.inflight.get(key);
+    if (running) return running;
+    const computation = this.compute(siteIds, deptIds, f).then((value) => {
+      this.cache.set(key, { at: Date.now(), value });
+      return value;
+    });
+    this.inflight.set(key, computation);
+    try {
+      return await computation;
+    } finally {
+      this.inflight.delete(key);
+    }
+  }
 
+  private async compute(siteIds: readonly string[] | null, deptIds: readonly string[] | null, f: DashboardFilters): Promise<DashboardSummary> {
     const where: string[] = ["d.status <> 'DRAFT'"];
     const params: unknown[] = [];
     if (f.siteId) { params.push(f.siteId); where.push(`d.site_id = $${params.length}`); }
@@ -111,7 +127,6 @@ export class DashboardService {
       avgApprovalByStage: stageRows,
       avgDecisionHours,
     };
-    this.cache.set(key, { at: Date.now(), value });
     return value;
   }
 }
