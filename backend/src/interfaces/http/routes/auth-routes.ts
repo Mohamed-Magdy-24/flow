@@ -87,7 +87,7 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
       ...profile,
       actions,
       // What this account may do after per-user overrides, keyed by the same action names the UI asks about.
-      effective: Object.fromEntries(Object.entries(ACTION_CAPABILITY).map(([a, k]) => [a, can(principal, k)])),
+      effective: { ...Object.fromEntries(Object.entries(ACTION_CAPABILITY).map(([a, k]) => [a, can(principal, k)])), ...Object.fromEntries(CAPABILITIES.filter((c) => c.enforced).map((c) => [c.key, can(principal, c.key)])) },
       catalog: { roles: ALL_ROLES, stageRoles: FULL_9.steps.map((s) => s.roleCode), capabilities: can(principal, 'admin.userRoles') ? CAPABILITIES : [] },
     };
   });

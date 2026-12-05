@@ -29,6 +29,12 @@ export function attachmentRoutes(app: FastifyInstance, s: Services): void {
     return { items: await s.attachments.list(requirePrincipal(req), id) };
   });
 
+  app.get('/documents/:id/attachments.zip', guard, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const z2 = await s.attachments.downloadAll(requirePrincipal(req), id);
+    return reply.header('content-disposition', `attachment; filename="${z2.name.replace(/[^A-Za-z0-9._-]/g, '_')}"`).type('application/zip').send(z2.data);
+  });
+
   app.get('/attachments/:id/download', guard, async (req, reply) => {
     const { id } = parse(idParam, req.params);
     const { row, stream } = await s.attachments.openDownload(requirePrincipal(req), id);
