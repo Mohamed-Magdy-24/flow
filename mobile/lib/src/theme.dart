@@ -210,9 +210,34 @@ class FlowBadge extends StatelessWidget {
     return Container(
       height: 24,
       padding: const EdgeInsets.symmetric(horizontal: Tk.s3),
-      alignment: Alignment.center,
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-      child: Text(label, style: flowText(Tk.tXs, w: FontWeight.w500, color: fg, height: 1.1)),
+      child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+        Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: flowText(Tk.tXs, w: FontWeight.w500, color: fg, height: 1.1))),
+      ]),
+    );
+  }
+}
+
+/// Empty state: circular icon + muted message, matching the web EmptyState.
+class FlowEmpty extends StatelessWidget {
+  const FlowEmpty(this.message, {super.key});
+  final String message;
+  @override
+  Widget build(BuildContext context) {
+    return FlowCard(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Tk.s4),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: Tk.surfaceHover, shape: BoxShape.circle),
+            child: Icon(LucideIcons.inbox, size: 20, color: Tk.subtle),
+          ),
+          const SizedBox(height: Tk.s3),
+          Text(message, textAlign: TextAlign.center, style: flowText(Tk.tSm, color: Tk.muted)),
+        ]),
+      ),
     );
   }
 }

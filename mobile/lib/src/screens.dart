@@ -309,7 +309,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: () => startConversation(context, _s, onDone: _reload), child: Text(t('newConv')))))),
                 if (isNotes && items.any((n) => (n as Map<String, dynamic>)['readAt'] == null))
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: _markAll, child: Text(t('notifMarkAll')))))),
-                if (items.isEmpty) PageIn(child: FlowCard(child: Center(child: Text(isNotes ? t('notifEmpty') : _current == _View.messages ? t('inboxEmpty') : t('empty'), style: flowText(Tk.tSm, color: Tk.muted))))),
+                if (items.isEmpty) PageIn(child: FlowEmpty(isNotes ? t('notifEmpty') : _current == _View.messages ? t('inboxEmpty') : t('empty'))),
                 for (final raw in items)
                   PageIn(
                     child: Padding(
