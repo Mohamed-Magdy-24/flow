@@ -4,6 +4,7 @@ import 'package:flow_mobile/src/api.dart';
 import 'package:flow_mobile/src/screens.dart';
 import 'package:flow_mobile/src/settings.dart';
 import 'package:flow_mobile/src/archive.dart';
+import 'package:flow_mobile/src/access_requests.dart';
 import 'package:flow_mobile/src/admin.dart';
 import 'package:flow_mobile/src/doctype_editor.dart';
 import 'package:flow_mobile/src/strings.dart';
@@ -87,6 +88,11 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/tracking/workload') return privileged ? http.Response(jsonEncode({'holders': [{'userId': 'u1', 'name': 'Holder Hana', 'count': 3, 'oldestHours': 30, 'oldestDocumentId': 'd1', 'oldestNumber': 'CDV-F1-2026-00002'}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/documents/d1/paper' && req.method == 'GET') return privileged ? http.Response(jsonEncode({'holder': 'Accounts manager', 'location': 'Cabinet 2'}), 200) : http.Response('{}', 403);
     if (p == '/tracking/documents/d1/paper' && req.method == 'PUT') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
+    if (p == '/access-requests/options') body = {'roles': ['accounts_supervisor', 'auditor', 'dept_manager', 'factory_manager', 'accounts_admin', 'finance_manager'], 'types': [{'code': 'CDV', 'nameEn': 'Cash Voucher', 'nameAr': 'CDV'}, {'code': 'PCV', 'nameEn': 'Petty Cash Voucher', 'nameAr': 'PCV'}], 'sites': [{'id': 's1', 'code': 'F1', 'nameEn': 'Factory 1', 'nameAr': 'F1'}, {'id': 's2', 'code': 'F2', 'nameEn': 'Factory 2', 'nameAr': 'F2'}], 'caps': [{'key': 'archive.upload', 'name': 'archive.upload', 'area': 'archive', 'roles': ['accounts_admin']}, {'key': 'dashboards.executive', 'name': 'Executive dashboards', 'area': 'dashboards', 'roles': []}]};
+    if (p == '/access-requests/mine') body = {'items': []};
+    if (p == '/access-requests' && req.method == 'GET') body = privileged ? {'items': [{'id': 'r1', 'status': 'pending', 'reason': 'I need factory 2 access for month end', 'createdAt': '2026-12-05T10:00:00Z', 'requester': {'id': 'u1', 'email': 'hana@flow.test', 'fullName': 'Hana Employee', 'publicId': 'FLOW-0001', 'jobTitle': 'Accountant', 'hasAvatar': false, 'siteIds': ['s1'], 'siteCodes': ['F1'], 'departmentNameEn': 'Finance', 'roleCodes': ['standard_user'], 'typeCodes': ['CDV']}, 'roleCodes': ['dept_manager'], 'typeCodes': [], 'siteIds': ['s2'], 'capabilityKeys': []}], 'pending': 1} : {'items': [], 'pending': 0};
+    if (p == '/access-requests' && req.method == 'POST') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'id': 'r9', 'status': 'pending'}), 201); }
+    if (p == '/access-requests/r1/approve') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
     if (p == '/tracking/documents/d1/trail') return privileged ? http.Response(jsonEncode({'events': [{'kind': 'arrived', 'step': 3}]}), 200) : http.Response('{}', 403);
     return body == null ? http.Response('{}', 404) : http.Response(jsonEncode(body), 200);
   });
@@ -623,4 +629,48 @@ void main() {
       });
     }
   }
+
+  testWidgets('request access: pick a role and send', (tester) async {
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(800, 2400);
+    addTearDown(tester.view.reset);
+    final (api, calls) = await _client(privileged: false);
+    final s = Strings('en');
+    await tester.pumpWidget(_app(Scaffold(body: RequestAccessCard(session: Session(api, s, () {}, () {}), me: {'roles': ['standard_user'], 'typeCodes': ['CDV'], 'sites': [{'id': 's1', 'code': 'F1'}]})), s));
+    await tester.pumpAndSettle();
+    expect(find.text('Request access'), findsOneWidget);
+    await tester.tap(find.text('Request access'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'I need factory 2 access for month end close.');
+    await tester.pump();
+    await tester.tap(find.text('Department Manager').first);
+    await tester.pump();
+    await tester.tap(find.text('Send request'));
+    await tester.pumpAndSettle();
+    final body = calls.lastWhere((c) => c.startsWith('BODY'));
+    expect(body, contains('"roleCodes":["dept_manager"]'));
+    expect(find.text('Request sent'), findsOneWidget);
+  });
+
+  testWidgets('approver sees the request with requester profile and approves as asked', (tester) async {
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(800, 2400);
+    addTearDown(tester.view.reset);
+    final (api, calls) = await _client(privileged: true);
+    final s = Strings('en');
+    await tester.pumpWidget(_app(AccessRequestsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpAndSettle();
+    expect(find.text('Hana Employee · FLOW-0001'), findsOneWidget);
+    expect(find.textContaining('Accountant'), findsOneWidget);
+    expect(find.textContaining('hana@flow.test'), findsOneWidget);
+    expect(find.text('I need factory 2 access for month end'), findsOneWidget);
+    expect(find.text('Department Manager'), findsWidgets);
+    final approveBtn = find.text('Approve as asked');
+    await tester.scrollUntilVisible(approveBtn, 200, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    await tester.tap(approveBtn);
+    await tester.pumpAndSettle();
+    expect(calls.any((c) => c == 'POST /api/v1/access-requests/r1/approve'), isTrue);
+  });
 }
+
