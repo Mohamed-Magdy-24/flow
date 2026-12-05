@@ -65,7 +65,7 @@ class _HomeViewState extends State<HomeView> {
         final maxCount = pending.fold<int>(1, (a, s) => (s['count'] as num).toInt() > a ? (s['count'] as num).toInt() : a);
         return RefreshIndicator(
           color: Tk.inverseBg,
-          onRefresh: () async { setState(() => _data = _load()); await _data; },
+          onRefresh: () async { setState(() { _data = _load(); }); await _data; },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
