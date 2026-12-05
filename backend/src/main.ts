@@ -4,7 +4,7 @@ import { createPool } from './infrastructure/db/pool.js';
 import { buildApp } from './interfaces/http/app.js';
 
 const config = loadConfig();
-const pool = createPool(config.databaseUrl);
+const pool = createPool(config.databaseUrl, { max: config.db.poolMax, idleTimeoutMs: config.db.idleTimeoutMs, statementTimeoutMs: config.db.statementTimeoutMs });
 const services = composeServices(pool, config);
 const app = await buildApp(services, true);
 

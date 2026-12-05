@@ -13,12 +13,17 @@ export function isWeakSecret(value: string): boolean {
 }
 
 /** Argon2id cost settings. These defaults meet the OWASP minimum for interactive sign-in and are the only place they are written. */
+export const POOL_DEFAULTS = { max: 20, idleTimeoutMs: 30_000, statementTimeoutMs: 30_000 } as const;
 export const ARGON2_DEFAULTS = { memoryKib: 19_456, timeCost: 2, parallelism: 1 } as const;
 
 const baseSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive(),
   DATABASE_URL: z.string().url(),
+  DB_POOL_MAX: z.coerce.number().int().positive().default(POOL_DEFAULTS.max),
+  DB_IDLE_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.idleTimeoutMs),
+  /** Longest one database statement may run for the API server. */
+  DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.statementTimeoutMs),
   JWT_ACCESS_SECRET: z.string().min(32),
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive(),
   REFRESH_TTL_DAYS: z.coerce.number().int().positive(),
@@ -83,6 +88,7 @@ export type AppConfig = Readonly<{
   nodeEnv: 'development' | 'test' | 'production';
   port: number;
   databaseUrl: string;
+  db: { poolMax: number; idleTimeoutMs: number; statementTimeoutMs: number };
   jwtAccessSecret: string;
   jwtAccessTtlSeconds: number;
   refreshTtlDays: number;
@@ -127,6 +133,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     nodeEnv: e.NODE_ENV,
     port: e.PORT,
     databaseUrl: e.DATABASE_URL,
+    db: { poolMax: e.DB_POOL_MAX, idleTimeoutMs: e.DB_IDLE_TIMEOUT_MS, statementTimeoutMs: e.DB_STATEMENT_TIMEOUT_MS },
     jwtAccessSecret: e.JWT_ACCESS_SECRET,
     jwtAccessTtlSeconds: e.JWT_ACCESS_TTL_SECONDS,
     refreshTtlDays: e.REFRESH_TTL_DAYS,
