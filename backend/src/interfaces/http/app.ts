@@ -7,6 +7,7 @@ import websocket from '@fastify/websocket';
 import pg from 'pg';
 import type { Services } from './context.js';
 import { registerErrorHandler } from './error-handler.js';
+import { rejectNulBytes } from './reject-nul-bytes.js';
 import { systemRoutes } from './routes/system-routes.js';
 import { authRoutes } from './routes/auth-routes.js';
 import { siteRoutes } from './routes/site-routes.js';
@@ -43,6 +44,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   await app.register(multipart);
   await app.register(websocket, { options: { maxPayload: 1024 } });
   registerErrorHandler(app);
+  rejectNulBytes(app);
 
   await app.register(
     async (api) => {
