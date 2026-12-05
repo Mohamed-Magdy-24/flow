@@ -5,7 +5,7 @@ import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { authenticate } from '../auth-hooks.js';
 import { parse } from '../validation.js';
-import { forbidden, notFound, unauthorized } from '../../../shared/errors.js';
+import { AppError, forbidden, notFound, unauthorized } from '../../../shared/errors.js';
 import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet, REFRESH_COOKIE } from '../refresh-cookie.js';
 import type { TokenPair } from '../../../application/auth-service.js';
 import { ACTION_ROLES } from '../../../domain/permissions.js';
@@ -26,6 +26,12 @@ const registerBody = z
   .object({ fullName: z.string().trim().min(2).max(120), email: z.string().email().max(254), password: z.string().min(8).max(128), departmentId: z.string().uuid(), jobTitle: z.string().trim().min(2).max(80), locale: z.enum(['en', 'ar']).optional() })
   .strict();
 
+/** Sign-in and sign-up take JSON only. A form posted from another site cannot reach them with this content type. */
+const requireJson = (headers: Record<string, unknown>): void => {
+  const type = typeof headers['content-type'] === 'string' ? headers['content-type'] : '';
+  if (!/^application\/json(?:\s*;|$)/iu.test(type.trim())) throw new AppError('bad_request', 'Send the request as JSON');
+};
+
 export function authRoutes(app: FastifyInstance, s: Services): void {
   const guard = authenticate(s);
   const loginLimit = { config: { rateLimit: { max: s.config.loginRateLimitPerMinute, timeWindow: '1 minute' } } };
@@ -38,11 +44,13 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   };
 
   app.post('/auth/login', loginLimit, async (req, reply) => {
+    requireJson(req.headers);
     const body = parse(loginBody, req.body);
     return sendSession(reply, await s.auth.login(body.email, body.password, req.ip));
   });
 
   app.post('/auth/register', loginLimit, async (req, reply) => {
+    requireJson(req.headers);
     const body = parse(registerBody, req.body);
     const created = await s.accounts.register(body);
     if (!created) {
@@ -96,7 +104,8 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   const changePasswordBody = z.object({ currentPassword: z.string().min(1).max(256), newPassword: z.string().min(8).max(128) }).strict();
   const sessionParams = z.object({ id: z.string().uuid() });
 
-  app.post('/me/password', { preHandler: guard }, async (req, reply) => {
+  // Rate limited like sign-in: the current password is checked here, and a stolen session must not be able to guess it.
+  app.post('/me/password', { preHandler: guard, ...loginLimit }, async (req, reply) => {
     const body = parse(changePasswordBody, req.body);
     return sendSession(reply, await s.auth.changePassword(requirePrincipal(req).id, body.currentPassword, body.newPassword));
   });

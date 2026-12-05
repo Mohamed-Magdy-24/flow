@@ -31,7 +31,7 @@ import { RefreshTokenRepository } from './infrastructure/repositories/refresh-to
 import { SiteRepository } from './infrastructure/repositories/site-repository.js';
 import { UserRepository } from './infrastructure/repositories/user-repository.js';
 import { TokenService, refreshTokenCodec } from './infrastructure/security/tokens.js';
-import { passwordHasher } from './infrastructure/security/password.js';
+import { createPasswordHasher } from './infrastructure/security/password.js';
 import { textExtractor } from './infrastructure/storage/text-extractor.js';
 import { zipReader } from './infrastructure/storage/zip-reader.js';
 
@@ -46,6 +46,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const attachmentRepo = new AttachmentRepository();
   const archiveStore = new LocalAttachmentStore(config.attachmentsDir);
   const documents = new DocumentService(pool, documentsRepo, users, audit, notifications, delegationRepo);
+  const passwordHasher = createPasswordHasher(config.argon2);
   const accountsSvc = new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications);
   return {
     config,
