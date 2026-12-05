@@ -7,6 +7,7 @@ import 'home.dart';
 import 'messages.dart';
 import 'new_document.dart';
 import 'strings.dart';
+import 'tracking.dart';
 import 'theme.dart';
 
 class Session {
@@ -372,6 +373,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 item(LucideIcons.fileText, t('navMine'), badge: _mineTotal, active: _current == _View.mine, onTap: () => _open(_View.mine)),
                 if (_approver) item(LucideIcons.squareCheck, t('navApprovals'), badge: _inboxTotal, active: _current == _View.approvals, onTap: () => _open(_View.approvals)),
                 if (_approver) item(LucideIcons.files, t('navAll'), active: _current == _View.all, onTap: () => _open(_View.all)),
+                if (_me?['effective']?['tracking'] == true) item(LucideIcons.route, t('navTracking'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => TrackingScreen(session: _s, onOpenDoc: _openDoc)))),
                 group(t('navSupport')),
                 item(LucideIcons.mail, t('inboxTitle'), badge: _dmUnread, active: _current == _View.messages, onTap: () => _open(_View.messages)),
                 item(LucideIcons.bell, t('navNotifications'), badge: _unread, active: _current == _View.notifications, onTap: () => _open(_View.notifications)),

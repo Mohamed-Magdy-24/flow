@@ -48,6 +48,8 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/inbox') body = {'items': [_doc(privileged: privileged)], 'total': 1};
     if (p == '/notifications') body = {'items': [{'id': 'n1', 'event': 'approved', 'payload': {'typeCode': 'CDV'}, 'documentId': 'd1', 'readAt': null}], 'total': 1, 'unread': 1};
     if (p == '/notifications/n1/read' || p == '/notifications/read-all') return http.Response('', 204);
+    if (p == '/tracking/stuck') return privileged ? http.Response(jsonEncode({'items': [{'id': 'd1', 'number': 'CDV-F1-2026-00002', 'typeCode': 'CDV', 'summary': 'Stuck voucher', 'siteCode': 'F1', 'step': 2, 'roleCode': 'dept_manager', 'hours': 50}]}), 200) : http.Response('{}', 403);
+    if (p == '/tracking/workload') return privileged ? http.Response(jsonEncode({'holders': [{'userId': 'u1', 'name': 'Holder Hana', 'count': 3, 'oldestHours': 30, 'oldestDocumentId': 'd1', 'oldestNumber': 'CDV-F1-2026-00002'}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/documents/d1/paper') return privileged ? http.Response(jsonEncode({'holder': 'Accounts manager', 'location': 'Cabinet 2'}), 200) : http.Response('{}', 403);
     if (p == '/tracking/documents/d1/trail') return privileged ? http.Response(jsonEncode({'events': [{'kind': 'arrived', 'step': 3}]}), 200) : http.Response('{}', 403);
     return body == null ? http.Response('{}', 404) : http.Response(jsonEncode(body), 200);
@@ -169,6 +171,30 @@ void main() {
       await tester.pumpAndSettle();
       expect(calls, contains('POST /api/v1/notifications/n1/read'));
     }
+  });
+
+  testWidgets('tracking: only accounts with tracking see the drawer item; stuck and workload lists load', (tester) async {
+    const s = Strings('en');
+    final (noApi, noCalls) = await _client(privileged: false);
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(noApi, s, () {}, () {})), s)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(s('menu')));
+    await tester.pumpAndSettle();
+    expect(find.text(s('navTracking')), findsNothing);
+    expect(noCalls.any((c) => c.contains('/tracking/')), isFalse);
+    final (api, calls) = await _client(privileged: true);
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(api, s, () {}, () {})), s)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(s('menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('navTracking')));
+    await tester.pumpAndSettle();
+    expect(find.text('Stuck voucher'), findsOneWidget);
+    expect(find.text('Holder Hana'), findsOneWidget);
+    expect(find.text('2d 2h'), findsOneWidget);
+    await tester.tap(find.text('4h'));
+    await tester.pumpAndSettle();
+    expect(calls.where((c) => c == 'GET /api/v1/tracking/stuck').length, 2);
   });
 
   testWidgets('inbox: conversations list, open one, send a message, start a new one from contacts', (tester) async {
