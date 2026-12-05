@@ -335,3 +335,184 @@ class _AuditScreenState extends State<AuditScreen> {
     );
   }
 }
+
+/// Delegations: who approves for whom, and when. Gated on admin.delegations; the delegate list is the same contact list the inbox uses.
+class DelegationsScreen extends StatefulWidget {
+  const DelegationsScreen({super.key, required this.session, required this.myId});
+  final Session session;
+  final String? myId;
+  @override
+  State<DelegationsScreen> createState() => _DelegationsScreenState();
+}
+
+class _DelegationsScreenState extends State<DelegationsScreen> {
+  late Future<List<Map<String, dynamic>>> _items;
+  Strings get t => widget.session.strings;
+
+  @override
+  void initState() {
+    super.initState();
+    _items = _fetch();
+  }
+
+  Future<List<Map<String, dynamic>>> _fetch() async => ((await widget.session.api.getMap('/delegations'))['items'] as List<dynamic>).cast<Map<String, dynamic>>();
+
+  void _reload() {
+    final f = _fetch();
+    setState(() { _items = f; });
+  }
+
+  String _when(String iso) {
+    final d = DateTime.tryParse(iso)?.toLocal();
+    if (d == null) return iso;
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)} ${two(d.hour)}:${two(d.minute)}';
+  }
+
+  Future<void> _delete(String id) async {
+    try {
+      await widget.session.api.delete('/delegations/$id');
+      if (mounted) _toast(context, t('saved'));
+      _reload();
+    } catch (e) {
+      if (mounted) _toast(context, failureText(t, e));
+    }
+  }
+
+  Future<void> _create() async {
+    List<Map<String, dynamic>> contacts;
+    try {
+      contacts = ((await widget.session.api.getMap('/dm/contacts'))['items'] as List<dynamic>).cast<Map<String, dynamic>>();
+    } catch (e) {
+      if (mounted) _toast(context, failureText(t, e));
+      return;
+    }
+    if (!mounted) return;
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Tk.surface,
+      builder: (_) => _DelegationSheet(session: widget.session, contacts: contacts, myId: widget.myId),
+    );
+    if (ok == true) _reload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    return Scaffold(
+      appBar: _backBar(t, context),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _items,
+        builder: (context, snap) {
+          final items = snap.data ?? const <Map<String, dynamic>>[];
+          return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
+            Text(t('delegation.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
+            const SizedBox(height: Tk.s2),
+            Text(t('delegation.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            const SizedBox(height: Tk.s4),
+            Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: _create, child: Text(t('delegation.new')))),
+            const SizedBox(height: Tk.s4),
+            if (snap.connectionState != ConnectionState.done) const FlowCard(child: Skeleton())
+            else if (snap.hasError) FlowCard(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted))),
+            for (final d in items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Tk.s3),
+                child: FlowCard(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Expanded(child: Text('${d['delegatorName']} → ${d['delegateName']}', style: flowText(Tk.tMd, w: FontWeight.w600))),
+                      Builder(builder: (_) {
+                        final s = DateTime.tryParse('${d['startsAt']}'), e = DateTime.tryParse('${d['endsAt']}');
+                        final active = s != null && e != null && !s.isAfter(now) && now.isBefore(e);
+                        return FlowBadge(active ? t('active') : t('delegation.inactive'), tone: active ? Tone.success : Tone.neutral);
+                      }),
+                    ]),
+                    const SizedBox(height: Tk.s1),
+                    Text('${_when('${d['startsAt']}')} → ${_when('${d['endsAt']}')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                    Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => _delete('${d['id']}'), child: Text(t('delete')))),
+                  ]),
+                ),
+              ),
+          ]);
+        },
+      ),
+    );
+  }
+}
+
+class _DelegationSheet extends StatefulWidget {
+  const _DelegationSheet({required this.session, required this.contacts, required this.myId});
+  final Session session;
+  final List<Map<String, dynamic>> contacts;
+  final String? myId;
+  @override
+  State<_DelegationSheet> createState() => _DelegationSheetState();
+}
+
+class _DelegationSheetState extends State<_DelegationSheet> {
+  String? _delegate;
+  DateTime? _start, _end;
+  bool _busy = false;
+  Strings get t => widget.session.strings;
+
+  Future<DateTime?> _pick(DateTime? initial) async {
+    final now = DateTime.now();
+    final d = await showDatePicker(context: context, initialDate: initial ?? now, firstDate: now.subtract(const Duration(days: 1)), lastDate: now.add(const Duration(days: 3650)));
+    if (d == null || !mounted) return null;
+    final tm = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(initial ?? now));
+    if (tm == null) return null;
+    return DateTime(d.year, d.month, d.day, tm.hour, tm.minute);
+  }
+
+  String _fmt(DateTime? d) {
+    if (d == null) return '-';
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)} ${two(d.hour)}:${two(d.minute)}';
+  }
+
+  bool get _valid => _delegate != null && _start != null && _end != null && _end!.isAfter(_start!);
+
+  Future<void> _save() async {
+    setState(() => _busy = true);
+    try {
+      await widget.session.api.post('/delegations', {'delegateId': _delegate, 'startsAt': _start!.toUtc().toIso8601String(), 'endsAt': _end!.toUtc().toIso8601String()});
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) { setState(() => _busy = false); _toast(context, failureText(t, e)); }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final people = widget.contacts.where((c) => c['id'] != widget.myId).toList();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(Tk.s4, Tk.s4, Tk.s4, MediaQuery.of(context).viewInsets.bottom + Tk.s4),
+      child: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(t('delegation.new'), style: flowText(Tk.tLg, w: FontWeight.w600)),
+          const SizedBox(height: Tk.s3),
+          Text(t('delegation.delegate'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+          const SizedBox(height: Tk.s2),
+          DropdownButton<String>(
+            isExpanded: true,
+            value: _delegate,
+            hint: Text(t('delegation.chooseDelegate')),
+            items: [for (final c in people) DropdownMenuItem(value: '${c['id']}', child: Text('${c['full_name']}'))],
+            onChanged: (v) => setState(() => _delegate = v),
+          ),
+          const SizedBox(height: Tk.s3),
+          OutlinedButton(onPressed: () async { final d = await _pick(_start); if (d != null) setState(() => _start = d); }, child: Text('${t('delegation.startsAt')}: ${_fmt(_start)}')),
+          const SizedBox(height: Tk.s2),
+          OutlinedButton(onPressed: () async { final d = await _pick(_end ?? _start); if (d != null) setState(() => _end = d); }, child: Text('${t('delegation.endsAt')}: ${_fmt(_end)}')),
+          const SizedBox(height: Tk.s4),
+          Row(children: [
+            TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
+            const Spacer(),
+            FilledButton(onPressed: _valid && !_busy ? _save : null, child: Text(t('delegation.create'))),
+          ]),
+        ]),
+      ),
+    );
+  }
+}

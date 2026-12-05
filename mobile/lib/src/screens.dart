@@ -378,6 +378,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 if (_me?['effective']?['tracking'] == true) item(LucideIcons.route, t('navTracking'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => TrackingScreen(session: _s, onOpenDoc: _openDoc)))),
                 if (_me?['effective']?['archive'] == true) item(LucideIcons.archive, t('navArchive'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => ArchiveScreen(session: _s, crossSearch: _me?['effective']?['archiveCrossSearch'] == true, onOpenDoc: _openDoc)))),
                 if (_me?['effective']?['viewAudit'] == true) item(LucideIcons.scrollText, t('navAudit'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AuditScreen(session: _s)))),
+                if (_me?['effective']?['manageDelegations'] == true) item(LucideIcons.userCheck, t('navDelegations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DelegationsScreen(session: _s, myId: _me?['id'] as String?)))),
                 group(t('navSupport')),
                 item(LucideIcons.mail, t('inboxTitle'), badge: _dmUnread, active: _current == _View.messages, onTap: () => _open(_View.messages)),
                 item(LucideIcons.bell, t('navNotifications'), badge: _unread, active: _current == _View.notifications, onTap: () => _open(_View.notifications)),

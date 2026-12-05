@@ -298,6 +298,18 @@ const _en = <String, String>{
   'audit.entity.user_sites': 'Factories',
   'navAudit': 'Audit log',
   'audit.more': 'Load more',
+  'delegation.title': 'Delegations',
+  'delegation.subtitle': 'Cover for absent managers: a delegate approves on behalf of the manager for a period.',
+  'delegation.new': 'New delegation',
+  'delegation.create': 'Create delegation',
+  'delegation.delegate': 'Delegate',
+  'delegation.chooseDelegate': 'Choose a person',
+  'delegation.startsAt': 'Starts at',
+  'delegation.endsAt': 'Ends at',
+  'delegation.inactive': 'Ended',
+  'navDelegations': 'Delegations',
+  'active': 'Active',
+  'delete': 'Delete',
 };
 const _ar = <String, String>{
   'appName': 'Flow',
@@ -598,6 +610,18 @@ const _ar = <String, String>{
   'audit.entity.user_sites': 'المصانع',
   'navAudit': 'سجل التدقيق',
   'audit.more': 'عرض المزيد',
+  'delegation.title': 'التفويضات',
+  'delegation.subtitle': 'تغطية للمدير الغائب: يعتمد المفوَّض نيابة عن المدير لفترة محددة.',
+  'delegation.new': 'تفويض جديد',
+  'delegation.create': 'إنشاء التفويض',
+  'delegation.delegate': 'المفوَّض',
+  'delegation.chooseDelegate': 'اختر شخصًا',
+  'delegation.startsAt': 'يبدأ في',
+  'delegation.endsAt': 'ينتهي في',
+  'delegation.inactive': 'منتهٍ',
+  'navDelegations': 'التفويضات',
+  'active': 'نشط',
+  'delete': 'حذف',
 };
 
 class Strings {
