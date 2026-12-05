@@ -111,7 +111,7 @@ export async function seedBootstrap(pool: pg.Pool, input: BootstrapInput): Promi
        ON CONFLICT (code) DO NOTHING`,
     );
     await tx.query(
-      `INSERT INTO users (email, full_name, password_hash) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING`,
+      `INSERT INTO users (email, full_name, password_hash) VALUES ($1, $2, $3) ON CONFLICT ((lower(email))) DO NOTHING`,
       [input.email, input.fullName, passwordHash],
     );
     await tx.query(
