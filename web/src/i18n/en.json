@@ -50,6 +50,7 @@
     "accessPending": "Access pending. Ask the CFO to assign you to a factory."
   },
   "common": {
+    "choose": "Choose…",
     "loading": "Loading",
     "retry": "Try again",
     "cancel": "Cancel",
@@ -451,6 +452,7 @@
     "searchPeople": "Search people"
   },
   "delegation": {
+    "empty": "No delegations yet. Create one when a manager will be away.",
     "title": "Delegations",
     "subtitle": "Cover for absent managers: a delegate approves on behalf of the manager for a period.",
     "new": "New delegation",

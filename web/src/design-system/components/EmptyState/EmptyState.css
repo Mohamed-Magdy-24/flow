@@ -17,3 +17,20 @@
 .empty--error .empty__title {
   color: var(--color-danger);
 }
+
+.empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgb(15 15 17 / 6%));
+  margin-block-end: var(--space-1);
+}
+.empty--error .empty__icon {
+  color: var(--color-danger);
+}
