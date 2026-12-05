@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
+import { Badge, Button, Card, Dialog, EmptyState, Input, PasswordInput, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -165,7 +165,7 @@ export function UsersPage() {
           <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
             <Input label={t('common.name')} value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} maxLength={200} required error={errors.fullName} />
             <Input label={t('settings.email')} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} maxLength={254} required error={errors.email} />
-            <Input label={t('settings.password')} type="password" hint={t('settings.passwordHint')} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} maxLength={128} required error={errors.password} />
+            <PasswordInput label={t('settings.password')} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} hint={t('settings.passwordHint')} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} maxLength={128} required error={errors.password} />
             <Select label={t('settings.department')} value={form.departmentId} onChange={(e) => setForm({ ...form, departmentId: e.target.value })}>
               <option value="">{t('common.none')}</option>
               {deptRows.map((d) => (
