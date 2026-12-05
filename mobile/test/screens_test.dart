@@ -36,7 +36,7 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/auth/login') return http.Response(jsonEncode({'accessToken': 't', 'expiresIn': 900}), 200, headers: {'set-cookie': 'flow_rt=r1; Path=/'});
     if (p == '/documents') body = {'items': [_doc(privileged: privileged)]};
     if (p == '/documents/d1') body = _doc(privileged: privileged);
-    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged}};
+    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged, 'archive': privileged}};
     if (p == '/dm/conversations' && req.method == 'GET') body = {'items': [{'id': 'c1', 'peer_name': 'Adel Accounts Admin', 'last_body': 'Please relay the paper', 'document_number': 'CDV-F1-2026-00002', 'unread': 2}], 'unreadTotal': 2};
     if (p == '/dm/conversations/c1/messages' && req.method == 'GET') body = {'items': [{'id': 'm1', 'sender_id': 'other', 'body': 'Please relay the paper'}]};
     if (p == '/dm/conversations/c1/messages' && req.method == 'POST') return http.Response(jsonEncode({'id': 'm2', 'body': 'On it'}), 201);
@@ -54,6 +54,8 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/me' && req.method == 'PATCH') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
     if (p == '/me/sessions') body = {'items': [{'id': 'x1', 'current': true, 'startedAt': '2026-12-01T10:00:00Z', 'lastActiveAt': '2026-12-05T10:00:00Z'}, {'id': 'x2', 'current': false, 'startedAt': '2026-12-02T10:00:00Z', 'lastActiveAt': '2026-12-03T10:00:00Z'}]};
     if (p == '/me/sessions/x2' && req.method == 'DELETE') return http.Response('', 204);
+    if (p == '/archive/items') body = privileged ? {'items': [{'id': 'a1', 'title': 'Legacy contract 2019', 'typeCode': 'CONTRACT', 'docDate': '2019-05-01', 'siteCode': 'F1', 'referenceNo': 'REF-7', 'fileCount': 2}]} : null;
+    if (p == '/archive/items/a1') body = {'item': {'id': 'a1', 'title': 'Legacy contract 2019', 'typeCode': 'CONTRACT', 'docDate': '2019-05-01', 'siteCode': 'F1', 'referenceNo': 'REF-7', 'notes': 'Signed copy'}, 'files': [{'id': 'f1', 'fileName': 'contract.pdf', 'byteSize': 2048}], 'links': [{'documentId': 'd1', 'number': 'CDV-F1-2026-00002', 'summary': 'Linked voucher'}]};
     if (p == '/tracking/stuck') return privileged ? http.Response(jsonEncode({'items': [{'id': 'd1', 'number': 'CDV-F1-2026-00002', 'typeCode': 'CDV', 'summary': 'Stuck voucher', 'siteCode': 'F1', 'step': 2, 'roleCode': 'dept_manager', 'hours': 50}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/workload') return privileged ? http.Response(jsonEncode({'holders': [{'userId': 'u1', 'name': 'Holder Hana', 'count': 3, 'oldestHours': 30, 'oldestDocumentId': 'd1', 'oldestNumber': 'CDV-F1-2026-00002'}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/documents/d1/paper') return privileged ? http.Response(jsonEncode({'holder': 'Accounts manager', 'location': 'Cabinet 2'}), 200) : http.Response('{}', 403);
@@ -242,12 +244,43 @@ void main() {
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, s('account.changePassword'))).onPressed, isNull, reason: 'empty password form cannot submit');
   });
 
+  testWidgets('archive: hidden without the capability; list, search and a record open for those who have it', (tester) async {
+    const s = Strings('en');
+    final (noApi, noCalls) = await _client(privileged: false);
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(noApi, s, () {}, () {})), s)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(s('menu')));
+    await tester.pumpAndSettle();
+    expect(find.text(s('navArchive')), findsNothing);
+    expect(noCalls.any((c) => c.contains('/archive/')), isFalse);
+    final (api, calls) = await _client(privileged: true);
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(api, s, () {}, () {})), s)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(s('menu')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(s('navArchive')));
+    await tester.tap(find.text(s('navArchive')));
+    await tester.pumpAndSettle();
+    expect(find.text('Legacy contract 2019'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'contract');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(calls.where((c) => c == 'GET /api/v1/archive/items').length, 2);
+    await tester.tap(find.text('Legacy contract 2019'));
+    await tester.pumpAndSettle();
+    expect(find.text('contract.pdf'), findsOneWidget);
+    expect(find.text('CDV-F1-2026-00002'), findsOneWidget);
+    expect(calls, contains('GET /api/v1/archive/items/a1'));
+  });
+
   testWidgets('inbox: conversations list, open one, send a message, start a new one from contacts', (tester) async {
     final (api, calls) = await _client(privileged: true);
     const s = Strings('en');
     await tester.pumpWidget(_app(DocumentsScreen(session: Session(api, s, () {}, () {})), s));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(s('menu')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(s('inboxTitle')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(s('inboxTitle')));
     await tester.pumpAndSettle();
