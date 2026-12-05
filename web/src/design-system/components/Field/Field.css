@@ -40,3 +40,19 @@ textarea.field__control {
   font-size: var(--text-xs);
   color: var(--color-text-subtle);
 }
+.field__affix {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.field__control--affix {
+  padding-inline-end: calc(var(--control-height) + var(--space-1));
+}
+.field__reveal.btn {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-end: 1px;
+  width: calc(var(--control-height) - 2px);
+  height: calc(var(--control-height) - 2px);
+  border-radius: var(--radius-md);
+}
