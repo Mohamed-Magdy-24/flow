@@ -40,7 +40,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     ...(approver && !pending ? [{ to: '/approvals', label: t('nav.approvals'), icon: <CheckSquare size={ICON} />, badge: inbox.data?.total }] : []),
     ...(pending ? [] : [{ to: '/documents', label: t('nav.myDocuments'), icon: <FileText size={ICON} />, badge: mine.data?.total }]),
     ...(approver && !pending ? [{ to: '/documents/all', label: t('nav.allDocuments'), icon: <Files size={ICON} /> }] : []),
-    ...(can('dashboards')
+    ...(can('dashboards') && can('reports.view.summary')
       ? [{ to: '/dashboards', label: t('nav.dashboards'), icon: <PieIcon size={ICON} /> }]
       : []),
     ...(can('tracking') ? [{ to: '/tracking', label: t('nav.tracking'), icon: <Radar size={ICON} /> }] : []),
@@ -57,6 +57,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     ...(can('manageSites') ? [{ to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> }] : []),
     ...(can('manageUserRoles') ? [{ to: '/settings/users', label: t('nav.users'), icon: <Factory size={ICON} /> }] : []),
     ...(can('manageDelegations') ? [{ to: '/settings/delegations', label: t('nav.delegations'), icon: <Factory size={ICON} /> }] : []),
+    ...(can('security.ownAudit') ? [{ to: '/settings/my-activity', label: t('nav.myActivity'), icon: <ShieldCheck size={ICON} /> }] : []),
     ...(can('viewAudit') ? [{ to: '/settings/audit', label: t('nav.audit'), icon: <Factory size={ICON} /> }] : []),
   ];
 

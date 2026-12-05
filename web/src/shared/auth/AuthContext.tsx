@@ -38,7 +38,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryKey: ['me'],
     queryFn: () => api<Profile>('/me'),
     enabled: Boolean(token),
-    staleTime: 5 * 60_000,
+    // Short stale time plus a poll so a grant or revoke shows up in the menus and buttons within a minute, no sign-out needed.
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
   });
   const profile = token ? (profileQuery.data ?? null) : null;
   const [activeSite, setActive] = useState<string>(() => localStorage.getItem(ACTIVE_SITE_KEY) ?? ALL_SITES);

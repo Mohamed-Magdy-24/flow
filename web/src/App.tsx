@@ -14,6 +14,7 @@ import { DocumentListPage } from './features/documents/DocumentListPage';
 import { HomePage } from './features/home/HomePage';
 import { NotificationsPage } from './features/notifications/NotificationsPage';
 import { FactoriesPage } from './features/settings/FactoriesPage';
+import { MyActivityPage } from './features/settings/MyActivityPage';
 import { DelegationsPage } from './features/settings/DelegationsPage';
 import { UsersPage } from './features/settings/UsersPage';
 import { AuditPage } from './features/settings/AuditPage';
@@ -100,6 +101,7 @@ export function App() {
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="settings/factories" element={<Guard allowed={(a) => a.can('manageSites')}><FactoriesPage /></Guard>} />
         <Route path="settings/users" element={<Guard allowed={(a) => a.can('manageUserRoles')}><UsersPage /></Guard>} />
+        <Route path="settings/my-activity" element={<Guard allowed={(a) => a.can('security.ownAudit')}><MyActivityPage /></Guard>} />
         <Route path="settings/delegations" element={<Guard allowed={(a) => a.can('manageDelegations')}><DelegationsPage /></Guard>} />
         <Route path="settings/audit" element={<Guard allowed={(a) => a.can('viewAudit')}><AuditPage /></Guard>} />
         <Route path="settings/notifications" element={<NotificationPrefsPage />} />

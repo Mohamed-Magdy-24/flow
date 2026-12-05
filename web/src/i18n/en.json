@@ -7,6 +7,7 @@
     "deskTagline": "Approval desk · {{site}}"
   },
   "nav": {
+    "myActivity": "My activity",
     "desk": "Desk",
     "support": "Support",
     "home": "Home",
@@ -796,6 +797,9 @@
       "reset": "A temporary password is shown once. Their sessions end now.",
       "sessions": "They are signed out everywhere and must sign in again."
     },
+    "downloadAll": "Download all (zip)",
+    "activityTitle": "My activity",
+    "activitySubtitle": "What you did in the system. Only your own actions.",
     "tempPasswordTitle": "Temporary password",
     "tempPasswordNote": "Give this to the person now. It is shown only once."
   },
