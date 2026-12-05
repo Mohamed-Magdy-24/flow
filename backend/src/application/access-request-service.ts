@@ -1,3 +1,4 @@
+import { ACCESS_REQUESTS_REVIEW_LIMIT, MY_ACCESS_REQUESTS_LIMIT } from '../shared/constants.js';
 import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { GLOBAL_SITE } from '../shared/constants.js';
@@ -172,7 +173,7 @@ export class AccessRequestService {
 
   async mine(p: Principal): Promise<AccessRequestView[]> {
     const r = await this.pool.query(
-      `SELECT ar.*, du.full_name AS decided_by_name FROM access_requests ar LEFT JOIN users du ON du.id = ar.decided_by WHERE ar.user_id = $1 ORDER BY ar.created_at DESC LIMIT 50`,
+      `SELECT ar.*, du.full_name AS decided_by_name FROM access_requests ar LEFT JOIN users du ON du.id = ar.decided_by WHERE ar.user_id = $1 ORDER BY ar.created_at DESC LIMIT ${MY_ACCESS_REQUESTS_LIMIT}`,
       [p.id],
     );
     return r.rows.map(toView);
@@ -207,7 +208,7 @@ export class AccessRequestService {
          du.full_name AS decided_by_name
        FROM access_requests ar JOIN users u ON u.id = ar.user_id LEFT JOIN departments d ON d.id = u.department_id LEFT JOIN users du ON du.id = ar.decided_by
        WHERE ${scope} ${status ? 'AND ar.status = $3' : ''}
-       ORDER BY CASE WHEN ar.status = 'pending' THEN 0 ELSE 1 END, ar.created_at DESC LIMIT 100`,
+       ORDER BY CASE WHEN ar.status = 'pending' THEN 0 ELSE 1 END, ar.created_at DESC LIMIT ${ACCESS_REQUESTS_REVIEW_LIMIT}`,
       status ? [...params, status] : params,
     );
     const c = await this.pool.query(`SELECT count(*)::int AS n FROM access_requests ar WHERE ar.status = 'pending' AND ${scope}`, params);
