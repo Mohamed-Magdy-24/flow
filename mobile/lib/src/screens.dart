@@ -6,6 +6,7 @@ import 'api.dart';
 import 'home.dart';
 import 'messages.dart';
 import 'new_document.dart';
+import 'settings.dart';
 import 'strings.dart';
 import 'tracking.dart';
 import 'theme.dart';
@@ -377,6 +378,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 group(t('navSupport')),
                 item(LucideIcons.mail, t('inboxTitle'), badge: _dmUnread, active: _current == _View.messages, onTap: () => _open(_View.messages)),
                 item(LucideIcons.bell, t('navNotifications'), badge: _unread, active: _current == _View.notifications, onTap: () => _open(_View.notifications)),
+                group(t('navSettings')),
+                item(LucideIcons.userCog, t('navAccount'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AccountScreen(session: _s)))),
+                item(LucideIcons.bellRing, t('navNotifPrefs'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => NotificationPrefsScreen(session: _s)))),
               ]),
             ),
             const Divider(height: Tk.s6),

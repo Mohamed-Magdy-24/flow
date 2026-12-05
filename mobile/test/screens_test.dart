@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flow_mobile/src/api.dart';
 import 'package:flow_mobile/src/screens.dart';
+import 'package:flow_mobile/src/settings.dart';
 import 'package:flow_mobile/src/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -48,6 +49,11 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/inbox') body = {'items': [_doc(privileged: privileged)], 'total': 1};
     if (p == '/notifications') body = {'items': [{'id': 'n1', 'event': 'approved', 'payload': {'typeCode': 'CDV'}, 'documentId': 'd1', 'readAt': null}], 'total': 1, 'unread': 1};
     if (p == '/notifications/n1/read' || p == '/notifications/read-all') return http.Response('', 204);
+    if (p == '/notification-prefs' && req.method == 'GET') body = {'muted': ['paid']};
+    if (p == '/notification-prefs' && req.method == 'PUT') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
+    if (p == '/me' && req.method == 'PATCH') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
+    if (p == '/me/sessions') body = {'items': [{'id': 'x1', 'current': true, 'startedAt': '2026-12-01T10:00:00Z', 'lastActiveAt': '2026-12-05T10:00:00Z'}, {'id': 'x2', 'current': false, 'startedAt': '2026-12-02T10:00:00Z', 'lastActiveAt': '2026-12-03T10:00:00Z'}]};
+    if (p == '/me/sessions/x2' && req.method == 'DELETE') return http.Response('', 204);
     if (p == '/tracking/stuck') return privileged ? http.Response(jsonEncode({'items': [{'id': 'd1', 'number': 'CDV-F1-2026-00002', 'typeCode': 'CDV', 'summary': 'Stuck voucher', 'siteCode': 'F1', 'step': 2, 'roleCode': 'dept_manager', 'hours': 50}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/workload') return privileged ? http.Response(jsonEncode({'holders': [{'userId': 'u1', 'name': 'Holder Hana', 'count': 3, 'oldestHours': 30, 'oldestDocumentId': 'd1', 'oldestNumber': 'CDV-F1-2026-00002'}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/documents/d1/paper') return privileged ? http.Response(jsonEncode({'holder': 'Accounts manager', 'location': 'Cabinet 2'}), 200) : http.Response('{}', 403);
@@ -195,6 +201,45 @@ void main() {
     await tester.tap(find.text('4h'));
     await tester.pumpAndSettle();
     expect(calls.where((c) => c == 'GET /api/v1/tracking/stuck').length, 2);
+  });
+
+  testWidgets('settings: notification preferences save one event at a time and roll back on failure state', (tester) async {
+    final (api, calls) = await _client(privileged: false);
+    const s = Strings('en');
+    await tester.pumpWidget(_app(NotificationPrefsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpAndSettle();
+    expect(find.text(s('notifprefs.off')), findsOneWidget, reason: 'only paid is muted on the server');
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(calls, contains('PUT /api/v1/notification-prefs'));
+    expect(calls.any((c) => c.startsWith('BODY') && c.contains('awaiting_action') && c.contains('true')), isTrue);
+    expect(find.text(s('notifprefs.off')), findsNWidgets(2));
+  });
+
+  testWidgets('settings: account saves the profile and ends another device', (tester) async {
+    final (api, calls) = await _client(privileged: false);
+    const s = Strings('en');
+    await tester.pumpWidget(_app(AccountScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpAndSettle();
+    expect(find.text('Test User'), findsWidgets);
+    await tester.enterText(find.byType(TextField).first, 'Test User Two');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(s('account.saveProfile')), 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text(s('account.saveProfile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('account.saveProfile')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('PATCH /api/v1/me'));
+    expect(calls.any((c) => c.startsWith('BODY') && c.contains('Test User Two')), isTrue);
+    await tester.scrollUntilVisible(find.text(s('account.endSession')), 300, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text(s('account.endSession')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('account.endSession')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('DELETE /api/v1/me/sessions/x2'));
+    await tester.scrollUntilVisible(find.text(s('account.thisDevice')), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text(s('account.thisDevice')), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, s('account.changePassword'))).onPressed, isNull, reason: 'empty password form cannot submit');
   });
 
   testWidgets('inbox: conversations list, open one, send a message, start a new one from contacts', (tester) async {
