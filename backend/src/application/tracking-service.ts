@@ -61,6 +61,8 @@ export class TrackingService {
   private scope(p: Principal): string[] | null {
     if (!can(p, 'tracking.view')) throw forbidden('Paper tracking is not enabled for your account');
     const vis = visibleSiteIds(p);
+    // Other factories need tracking.crossSite; without it the view stays on the account's own factories.
+    if (!can(p, 'tracking.crossSite')) return vis === 'all' ? [...p.siteIds] : vis.filter((id) => p.siteIds.includes(id));
     return vis === 'all' ? null : [...vis];
   }
 
@@ -161,6 +163,38 @@ export class TrackingService {
     );
     const row = r.rows[0];
     return row ? { holder: row.holder, location: row.location, updatedByName: row.updatedByName, updatedAt: new Date(row.updatedAt).toISOString() } : { holder: null, location: null, updatedByName: null, updatedAt: null };
+  }
+
+  /** Hand the paper original to a named colleague: recorded as the holder, they are told, the trail shows it. */
+  async transferPaper(p: Principal, documentId: string, toUserId: string): Promise<PaperState> {
+    const siteId = await this.visibleDocSite(p, documentId);
+    if (!can(p, 'tracking.transfer', siteId)) throw forbidden('Handing over the paper original is not enabled for your account');
+    const to = await this.users.fullName(this.pool, toUserId);
+    if (!to || toUserId === p.id) throw invalid('Choose another colleague', { userId: 'unknown' });
+    await withTransaction(this.pool, async (tx) => {
+      const before = await tx.query('SELECT holder, location FROM document_paper WHERE document_id = $1', [documentId]);
+      await tx.query(
+        `INSERT INTO document_paper (document_id, holder, location, updated_by) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (document_id) DO UPDATE SET holder = $2, updated_by = $4, updated_at = now()`,
+        [documentId, to, before.rows[0]?.location ?? null, p.id],
+      );
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'paper_transfer', before: before.rows[0] ?? null, after: { holder: to } });
+      await tx.query(`INSERT INTO notifications (user_id, document_id, event, payload) VALUES ($1, $2, 'paper_transferred', '{}'::jsonb)`, [toUserId, documentId]);
+    });
+    return this.paper(p, documentId);
+  }
+
+  /** Nudge the people who hold the current step. Needs tracking.reminders. */
+  async remind(p: Principal, documentId: string): Promise<{ sent: number }> {
+    const siteId = await this.visibleDocSite(p, documentId);
+    if (!can(p, 'tracking.reminders', siteId)) throw forbidden('Sending reminders is not enabled for your account');
+    const h = await this.documents.currentStepHolderIds(this.pool, documentId);
+    if (!h || h.holderIds.length === 0) throw invalid('Nobody is holding this document now');
+    await withTransaction(this.pool, async (tx) => {
+      for (const id of h.holderIds) await tx.query(`INSERT INTO notifications (user_id, document_id, event, payload) VALUES ($1, $2, 'step_reminder', $3::jsonb)`, [id, documentId, JSON.stringify({ typeCode: h.typeCode, manual: true })]);
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'manual_reminder', before: null, after: { holders: h.holderIds.length } });
+    });
+    return { sent: h.holderIds.length };
   }
 
   /** Record who holds the paper original and where it is. Needs tracking.paper and sight of the factory. */

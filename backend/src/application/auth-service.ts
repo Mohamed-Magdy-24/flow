@@ -1,12 +1,15 @@
 import type pg from 'pg';
 import type { AppConfig } from '../config/env.js';
-import { invalid, unauthorized } from '../shared/errors.js';
+import { forbidden, invalid, unauthorized } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AccessTokenSigner, PasswordHasher, RefreshTokenCodec } from './ports.js';
+import type { Principal } from '../domain/authorization.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { can } from '../domain/capabilities.js';
+import { assertUserInScope } from './user-scope.js';
 
 export interface TokenPair {
   accessToken: string;
@@ -37,6 +40,33 @@ export class AuthService {
       await this.refreshTokens.revokeAllForUser(tx, userId, null);
       await this.audit.append(tx, { actorId: userId, entity: 'user', entityId: userId, action: 'change_password', before: null, after: { sessionsEnded: 'all_others' } });
       return this.issue(userId, randomUUID(), tx);
+    });
+  }
+
+  /** Admin resets someone's password: a one-time temporary password is returned to the admin, and every session ends. */
+  async adminResetPassword(p: Principal, userId: string): Promise<{ temporaryPassword: string }> {
+    if (!can(p, 'users.resetPassword')) throw forbidden('Resetting passwords is not allowed for this account');
+    if (userId === p.id) throw forbidden('Use the change-password flow for your own account');
+    await assertUserInScope(this.pool, p, userId);
+    const top = await this.pool.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN ('cfo','gm')`, [userId]);
+    if (top.rows.length) throw forbidden('Top approver passwords cannot be reset here');
+    const temp = randomBytes(9).toString('base64url');
+    const hash = await this.hasher.hash(temp);
+    await withTransaction(this.pool, async (tx) => {
+      await this.users.setPasswordHash(tx, userId, hash);
+      await this.refreshTokens.revokeAllForUser(tx, userId, null);
+      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: 'admin_reset_password', before: null, after: { sessionsEnded: 'all' } });
+    });
+    return { temporaryPassword: temp };
+  }
+
+  /** Admin ends every signed-in session of an account. */
+  async adminEndSessions(p: Principal, userId: string): Promise<void> {
+    if (!can(p, 'security.sessions')) throw forbidden('Ending sessions is not allowed for this account');
+    await assertUserInScope(this.pool, p, userId);
+    await withTransaction(this.pool, async (tx) => {
+      await this.refreshTokens.revokeAllForUser(tx, userId, null);
+      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: 'admin_end_sessions', before: null, after: null });
     });
   }
 

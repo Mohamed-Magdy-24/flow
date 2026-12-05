@@ -17,6 +17,13 @@ export const NOTIFICATION_EVENTS = [
   'access_request_rejected',
   'step_reminder',
   'step_escalated',
+  'draft_created_for_you',
+  'document_forwarded',
+  'document_reassigned',
+  'break_glass',
+  'announcement',
+  'delegation_requested',
+  'paper_transferred',
 ] as const;
 
 export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];
