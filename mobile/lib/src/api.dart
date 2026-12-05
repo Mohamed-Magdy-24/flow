@@ -158,6 +158,8 @@ class ApiClient {
   Future<dynamic> _send(String method, String path, {Object? body, bool retried = false}) async {
     final req = http.Request(method, _uri(path));
     if (_access != null) req.headers['authorization'] = 'Bearer $_access';
+    // Factory switch: only the document lists and dashboards read it, like the web header.
+    if (activeSite != null && (path.startsWith('/documents?') || path.startsWith('/inbox') || path.startsWith('/dashboards/'))) req.headers['x-active-site'] = activeSite!;
     // The server tells this device's session apart from the others by the refresh cookie, so the session calls carry it.
     if (path.startsWith('/me/sessions') || path == '/me/password') {
       final token = await _storage.read(_refreshCookie);
@@ -172,6 +174,9 @@ class ApiClient {
     if (res.statusCode >= 400) throw ApiException(res.statusCode, _decode(res));
     return res.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
   }
+
+  /// Factory chosen in the switcher; null means all factories.
+  String? activeSite;
 
   Future<void> put(String path, Object body) => _send('PUT', path, body: body);
 
