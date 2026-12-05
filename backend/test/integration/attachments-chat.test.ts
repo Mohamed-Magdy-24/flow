@@ -94,6 +94,38 @@ describe('attachments', () => {
     });
     expect([403, 404]).toContain(deniedDownload.statusCode);
   });
+
+  it('keeps hostile file names out of the storage path and download headers', async () => {
+    const id = await draftAndSubmit();
+    const names = [
+      '../../etc/passwd',
+      '..\\..\\windows\\system32\\evil.dll.txt',
+      `${'a'.repeat(400)}.txt`,
+      'résumé – copy (2).pdf',
+      '...',
+    ];
+    for (const name of names) {
+      const up = await upload(tokens.employee!, id, name, `payload for ${name}`);
+      expect(up.status, name).toBe(201);
+      const segments = String(up.body.storageKey).split('/');
+      expect(segments, name).not.toContain('..');
+      expect(segments, name).not.toContain('.');
+      expect(up.body.storageKey, name).not.toMatch(/[\\]/);
+    }
+    const list = await h.call('GET', `/documents/${id}/attachments`, { token: tokens.employee! });
+    expect(list.body.items).toHaveLength(names.length);
+    for (const item of list.body.items as { id: string }[]) {
+      const dl = await h.app.inject({
+        method: 'GET',
+        url: `/api/v1/attachments/${item.id}/download`,
+        headers: { authorization: `Bearer ${tokens.employee!}` },
+      });
+      expect(dl.statusCode).toBe(200);
+      const cd = String(dl.headers['content-disposition']);
+      expect(cd).not.toMatch(/[\r\n]/);
+      expect(cd).toContain("filename*=UTF-8''");
+    }
+  });
 });
 
 describe('document chat', () => {
