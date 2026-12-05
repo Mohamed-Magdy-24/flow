@@ -342,8 +342,7 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
         Text('${r['reason'] ?? ''}', style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
         if (needsTop) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('req.needsTop'), style: flowText(Tk.tXs, color: Tk.warning))),
         const SizedBox(height: Tk.s3),
-        Row(children: [
-          const Spacer(),
+        Wrap(alignment: WrapAlignment.end, spacing: Tk.s1, runSpacing: Tk.s1, children: [
           TextButton(onPressed: () => _reject(r), child: Text(t('req.reject'))),
           TextButton(onPressed: () => _edit(r, opts), child: Text(t('req.edit'))),
           FilledButton(onPressed: needsTop ? null : () => _act('${r['id']}', 'approve', {}, t('settings.saved')), child: Text(t('req.approve'))),
