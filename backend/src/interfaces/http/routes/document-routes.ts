@@ -78,7 +78,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(204).send();
   });
 
-  app.post('/documents/:id/break-glass', guard, async (req) => s.documents.breakGlass(requirePrincipal(req), parse(idParam, req.params).id, parse(glassBody, req.body).reason));
+  app.post('/documents/:id/break-glass', { ...guard, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req) => s.documents.breakGlass(requirePrincipal(req), parse(idParam, req.params).id, parse(glassBody, req.body).reason));
 
   app.delete('/documents/:id', guard, async (req, reply) => {
     const { version } = parse(z.object({ version: z.coerce.number().int().positive() }), req.query);
