@@ -7,6 +7,8 @@ export interface AuditEntryInput {
   readonly action: string;
   readonly before: unknown;
   readonly after: unknown;
+  /** Factory the entry belongs to. Left out, it is worked out from the entity. Not part of the hash. */
+  readonly siteId?: string | null;
 }
 
 export const GENESIS_HASH = '0'.repeat(64);
