@@ -82,4 +82,35 @@ describe('load', () => {
     await time('GET /notifications (employee)', () => h.call('GET', '/notifications', { token: emp }));
     await time('POST /auth/login', () => h.call('POST', '/auth/login', { body: { email: 'load5@load.test', password: 'wrong-password-123' } }));
   });
+
+  it('measures concurrent writes and reads', async () => {
+    const emp = await h.login('employee');
+    const cfo = await h.login('cfo');
+    const create = () =>
+      h.call('POST', '/documents', {
+        token: emp,
+        body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'load create', amount: '10.00', currency: 'EGP', payload: { payee: 'Acme', paymentMethod: 'cash', purpose: 'load' } },
+      });
+    for (const concurrency of [1, 10, 50]) {
+      const total = 100;
+      const t = performance.now();
+      let ok = 0;
+      for (let done = 0; done < total; done += concurrency) {
+        const batch = await Promise.all(Array.from({ length: Math.min(concurrency, total - done) }, create));
+        ok += batch.filter((r) => r.status === 201).length;
+      }
+      const s = (performance.now() - t) / 1000;
+      rows.push(`create document, concurrency ${String(concurrency).padEnd(3)} ${ok}/${total} ok, ${(total / s).toFixed(0)} req/s`);
+    }
+    for (const concurrency of [10, 50]) {
+      const total = 200;
+      const t = performance.now();
+      let ok = 0;
+      for (let done = 0; done < total; done += concurrency) {
+        const batch = await Promise.all(Array.from({ length: Math.min(concurrency, total - done) }, () => h.call('GET', '/documents?scope=visible', { token: cfo })));
+        ok += batch.filter((r) => r.status === 200).length;
+      }
+      rows.push(`list documents, concurrency ${String(concurrency).padEnd(3)} ${ok}/${total} ok, ${(total / ((performance.now() - t) / 1000)).toFixed(0)} req/s`);
+    }
+  });
 });

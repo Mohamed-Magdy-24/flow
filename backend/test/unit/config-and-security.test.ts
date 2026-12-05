@@ -30,6 +30,13 @@ describe('configuration', () => {
     expect(c.pageSizeMax).toBe(100);
   });
 
+  it('reads database pool limits and the statement timeout from the environment, with safe defaults', () => {
+    expect(loadConfig(env).db).toEqual({ poolMax: 20, idleTimeoutMs: 30_000, statementTimeoutMs: 30_000 });
+    const c = loadConfig({ ...env, DB_POOL_MAX: '50', DB_IDLE_TIMEOUT_MS: '5000', DB_STATEMENT_TIMEOUT_MS: '8000', LIST_TOTAL_CAP: '500' });
+    expect(c.db).toEqual({ poolMax: 50, idleTimeoutMs: 5000, statementTimeoutMs: 8000 });
+    expect(c.listTotalCap).toBe(500);
+  });
+
   it('fails fast on missing or weak values and never prints their content', () => {
     expect(() => loadConfig({ ...env, JWT_ACCESS_SECRET: 'short' })).toThrow('JWT_ACCESS_SECRET');
     const { DATABASE_URL: _omit, ...rest } = env;
