@@ -148,9 +148,10 @@ describe('new capabilities: defaults and switches', () => {
     expect((await setOv('employee', [])).status).toBe(204);
   });
 
-  it('approvals.bulkApprove is a grant; security.breakGlass is CFO only with a reason and is logged', async () => {
+  it('approvals.bulkApprove is on by default and deniable; security.breakGlass is CFO only with a reason and is logged', async () => {
+    expect((await setOv('deptmanager', [{ key: 'approvals.bulkApprove', effect: 'deny' }])).status).toBe(204);
     expect((await h.call('POST', '/documents/bulk-approve', { token: tokens.deptmanager!, body: { items: [{ id: h.ids.cfo, version: 1 }] } })).status).toBe(403);
-    expect((await setOv('deptmanager', [{ key: 'approvals.bulkApprove', effect: 'allow' }])).status).toBe(204);
+    expect((await setOv('deptmanager', [])).status).toBe(204);
     const d = await draft();
     expect((await submit(d.body.id)).status).toBe(204);
     const cur = await h.call('GET', `/documents/${d.body.id}`, { token: tokens.deptmanager! });
