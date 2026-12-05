@@ -155,13 +155,13 @@ void main() {
       const s = Strings('en');
       await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(api, s, () {}, () {})), s)));
       await tester.pumpAndSettle();
-      expect(find.text(privileged ? s('navAll') : s('navMine')), findsOneWidget, reason: 'title of the default view');
       await tester.tap(find.byTooltip(s('menu')));
       await tester.pumpAndSettle();
       expect(find.text(s('navApprovals')), privileged ? findsOneWidget : findsNothing);
       expect(find.text('Test User'), findsOneWidget);
-      await tester.tapAt(const Offset(780, 300));
+      await tester.tap(find.text(privileged ? s('navAll') : s('navMine')).last);
       await tester.pumpAndSettle();
+      expect(find.text(privileged ? s('navAll') : s('navMine')), findsOneWidget, reason: 'title of the documents view');
       await tester.tap(find.byTooltip(s('navNotifications')));
       await tester.pumpAndSettle();
       expect(find.text('Your Cash Disbursement Voucher was approved'), findsOneWidget);
@@ -202,6 +202,10 @@ void main() {
     final (api, calls) = await _client(privileged: false);
     const s = Strings('en');
     await tester.pumpWidget(_app(DocumentsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(s('menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('navMine')).first);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'workshop');
     await tester.testTextInput.receiveAction(TextInputAction.done);
