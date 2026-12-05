@@ -20,6 +20,7 @@ import { AuditPage } from './features/settings/AuditPage';
 import { NotificationPrefsPage } from './features/settings/NotificationPrefsPage';
 import { AccountPage } from './features/account/AccountPage';
 import { AccessPage } from './features/settings/AccessPage';
+import { AccessRequestsPage } from './features/settings/AccessRequestsPage';
 import { DocTypesPage } from './features/settings/DocTypesPage';
 import { DocTypeEditorPage } from './features/settings/DocTypeEditorPage';
 import { AppShell } from './layout/AppShell';
@@ -104,6 +105,7 @@ export function App() {
         <Route path="settings/notifications" element={<NotificationPrefsPage />} />
         <Route path="settings/account" element={<AccountPage />} />
         <Route path="settings/access" element={<Guard allowed={(a) => a.can('manageAccess')}><AccessPage /></Guard>} />
+        <Route path="settings/access-requests" element={<Guard allowed={(a) => a.can('manageAccess') || a.can('manageUserRoles')}><AccessRequestsPage /></Guard>} />
         <Route path="settings/document-types" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypesPage /></Guard>} />
         <Route path="settings/document-types/:id" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypeEditorPage /></Guard>} />
       </Route>

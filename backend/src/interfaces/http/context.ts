@@ -13,6 +13,7 @@ import type { SlaService } from '../../application/sla-service.js';
 import type { TrackingService } from '../../application/tracking-service.js';
 import type { DashboardService } from '../../application/dashboard-service.js';
 import type { AccountService } from '../../application/account-service.js';
+import type { AccessRequestService } from '../../application/access-request-service.js';
 import type { DocumentAdminService } from '../../application/document-admin-service.js';
 import type { SavedFilterService } from '../../application/saved-filter-service.js';
 import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
@@ -41,6 +42,7 @@ export interface Services {
   savedFilters: SavedFilterService;
   documentAdmin: DocumentAdminService;
   accounts: AccountService;
+  accessRequests: AccessRequestService;
   users: UserRepository;
   notifications: NotificationRepository;
   audit: AuditRepository;

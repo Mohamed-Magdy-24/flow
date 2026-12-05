@@ -15,6 +15,7 @@ import { SiteService } from './application/site-service.js';
 import type { Services } from './interfaces/http/context.js';
 import { AuditRepository } from './infrastructure/repositories/audit-repository.js';
 import { AccountService } from './application/account-service.js';
+import { AccessRequestService } from './application/access-request-service.js';
 import { DocumentAdminService } from './application/document-admin-service.js';
 import { RealtimeHub } from './infrastructure/realtime/hub.js';
 import { WsTicketStore } from './infrastructure/realtime/tickets.js';
@@ -45,6 +46,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const attachmentRepo = new AttachmentRepository();
   const archiveStore = new LocalAttachmentStore(config.attachmentsDir);
   const documents = new DocumentService(pool, documentsRepo, users, audit, notifications, delegationRepo);
+  const accountsSvc = new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications);
   return {
     config,
     pool,
@@ -60,7 +62,8 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit),
-    accounts: new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications),
+    accounts: accountsSvc,
+    accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
     sites: new SiteService(pool, new SiteRepository(), audit, passwordHasher),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes),
     archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader),

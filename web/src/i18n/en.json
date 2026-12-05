@@ -29,7 +29,8 @@
     "access": "Account access",
     "docTypes": "Document types",
     "archive": "Archive",
-    "tracking": "Paper tracking"
+    "tracking": "Paper tracking",
+    "accessRequests": "Access requests"
   },
   "topbar": {
     "factory": "Factory",
@@ -338,7 +339,10 @@
       "cancelled": "Your {{type}} was cancelled",
       "access_granted": "Your account access was updated. You can create: {{types}}",
       "step_reminder": "{{type}} has been waiting for you for {{hours}} hours",
-      "step_escalated": "{{type}} has been stuck at stage {{step}} for {{hours}} hours"
+      "step_escalated": "{{type}} has been stuck at stage {{step}} for {{hours}} hours",
+      "access_request_submitted": "{{sender}} asked for access",
+      "access_request_approved": "Your access request was approved. {{note}}",
+      "access_request_rejected": "Your access request was rejected. {{note}}"
     }
   },
   "settings": {
@@ -569,7 +573,10 @@
       "delegation_started": "Delegation assigned to me",
       "access_granted": "Access granted to my account",
       "step_reminder": "Reminder: waiting too long",
-      "step_escalated": "Escalation: stuck document"
+      "step_escalated": "Escalation: stuck document",
+      "access_request_submitted": "Access requests to answer",
+      "access_request_approved": "My access request approved",
+      "access_request_rejected": "My access request rejected"
     }
   },
   "account": {
@@ -637,7 +644,9 @@
     "mismatch": "Passwords do not match.",
     "department": "Department",
     "departmentPlaceholder": "Pick your department",
-    "position": "Position", "positionRequired": "Enter your position", "departmentRequired": "Pick your department"
+    "position": "Position",
+    "positionRequired": "Enter your position",
+    "departmentRequired": "Pick your department"
   },
   "access": {
     "title": "Account access",
@@ -872,5 +881,38 @@
     "paperSaved": "Paper original saved",
     "paperEdit": "Edit",
     "daysOnly": "{{days}}d"
+  },
+  "req": {
+    "title": "Access requests",
+    "subtitle": "People asking for roles, factories, document types or capabilities.",
+    "request": "Request access",
+    "requestTitle": "Ask for access",
+    "reason": "Why do you need it?",
+    "reasonHint": "A short note for whoever answers.",
+    "roles": "Approval roles",
+    "types": "Document types",
+    "sites": "Factories",
+    "caps": "Capabilities",
+    "send": "Send request",
+    "sent": "Request sent",
+    "pending": "Waiting for an answer",
+    "cancel": "Withdraw request",
+    "cancelled": "Request withdrawn",
+    "approve": "Approve as asked",
+    "edit": "Edit and approve",
+    "reject": "Reject",
+    "rejectTitle": "Reject the request",
+    "note": "Note to the requester (optional)",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "withdrawn": "Withdrawn",
+    "empty": "No requests yet.",
+    "history": "Earlier requests",
+    "askedFor": "Asked for",
+    "current": "Has today",
+    "needsTop": "This request includes roles or capabilities. Only the CFO or GM can grant those.",
+    "decidedBy": "Answered by {{name}}",
+    "nothingChosen": "Choose at least one role, factory, document type or capability",
+    "yourPending": "Your request is waiting for an answer"
   }
 }

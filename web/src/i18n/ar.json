@@ -29,7 +29,8 @@
     "access": "صلاحيات الحسابات",
     "docTypes": "أنواع المستندات",
     "archive": "الأرشيف",
-    "tracking": "تتبع الورق"
+    "tracking": "تتبع الورق",
+    "accessRequests": "طلبات الصلاحيات"
   },
   "topbar": {
     "factory": "المصنع",
@@ -338,7 +339,10 @@
       "cancelled": "تم إلغاء {{type}} الخاص بك",
       "access_granted": "تم تحديث صلاحيات حسابك. يمكنك إنشاء: {{types}}",
       "step_reminder": "{{type}} في انتظارك منذ {{hours}} ساعة",
-      "step_escalated": "{{type}} متوقف عند المرحلة {{step}} منذ {{hours}} ساعة"
+      "step_escalated": "{{type}} متوقف عند المرحلة {{step}} منذ {{hours}} ساعة",
+      "access_request_submitted": "{{sender}} يطلب صلاحية وصول",
+      "access_request_approved": "تمت الموافقة على طلب الصلاحيات الخاص بك. {{note}}",
+      "access_request_rejected": "تم رفض طلب الصلاحيات الخاص بك. {{note}}"
     }
   },
   "settings": {
@@ -569,7 +573,10 @@
       "delegation_started": "تفويض جديد لي",
       "access_granted": "منح الصلاحيات لحسابي",
       "step_reminder": "تذكير: انتظار طويل",
-      "step_escalated": "تصعيد: مستند متوقف"
+      "step_escalated": "تصعيد: مستند متوقف",
+      "access_request_submitted": "طلبات صلاحيات للرد عليها",
+      "access_request_approved": "الموافقة على طلب الصلاحيات",
+      "access_request_rejected": "رفض طلب الصلاحيات"
     }
   },
   "account": {
@@ -637,7 +644,9 @@
     "mismatch": "كلمتا المرور غير متطابقتين.",
     "department": "القسم",
     "departmentPlaceholder": "اختر قسمك",
-    "position": "المنصب", "positionRequired": "أدخل منصبك", "departmentRequired": "اختر قسمك"
+    "position": "المنصب",
+    "positionRequired": "أدخل منصبك",
+    "departmentRequired": "اختر قسمك"
   },
   "access": {
     "title": "صلاحيات الحسابات",
@@ -872,5 +881,38 @@
     "paperSaved": "تم حفظ بيانات الأصل الورقي",
     "paperEdit": "تعديل",
     "daysOnly": "{{days}} يوم"
+  },
+  "req": {
+    "title": "طلبات الصلاحيات",
+    "subtitle": "أشخاص يطلبون أدوارًا أو مصانع أو أنواع مستندات أو صلاحيات.",
+    "request": "اطلب صلاحيات",
+    "requestTitle": "طلب صلاحيات",
+    "reason": "لماذا تحتاجها؟",
+    "reasonHint": "ملاحظة قصيرة لمن سيرد على الطلب.",
+    "roles": "أدوار الاعتماد",
+    "types": "أنواع المستندات",
+    "sites": "المصانع",
+    "caps": "الصلاحيات",
+    "send": "إرسال الطلب",
+    "sent": "تم إرسال الطلب",
+    "pending": "في انتظار الرد",
+    "cancel": "سحب الطلب",
+    "cancelled": "تم سحب الطلب",
+    "approve": "اعتماد كما طُلب",
+    "edit": "تعديل ثم اعتماد",
+    "reject": "رفض",
+    "rejectTitle": "رفض الطلب",
+    "note": "ملاحظة لمقدم الطلب (اختياري)",
+    "approved": "تمت الموافقة",
+    "rejected": "مرفوض",
+    "withdrawn": "مسحوب",
+    "empty": "لا توجد طلبات بعد.",
+    "history": "طلبات سابقة",
+    "askedFor": "المطلوب",
+    "current": "الحالي",
+    "needsTop": "هذا الطلب يتضمن أدوارًا أو صلاحيات. المدير المالي التنفيذي أو المدير العام فقط يمكنه منحها.",
+    "decidedBy": "أجاب {{name}}",
+    "nothingChosen": "اختر دورًا أو مصنعًا أو نوع مستند أو صلاحية واحدة على الأقل",
+    "yourPending": "طلبك في انتظار الرد"
   }
 }
