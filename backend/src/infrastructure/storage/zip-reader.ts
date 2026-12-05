@@ -26,6 +26,7 @@ export function readZip(buf: Buffer, limits: ZipLimits): ZipEntry[] {
 
   const out: ZipEntry[] = [];
   let sum = 0;
+  let unpacked = 0;
   for (let n = 0; n < total; n++) {
     if (p + 46 > buf.length || buf.readUInt32LE(p) !== 0x02014b50) throw new ZipError('Corrupt zip directory');
     const flags = buf.readUInt16LE(p + 8);
@@ -56,6 +57,9 @@ export function readZip(buf: Buffer, limits: ZipLimits): ZipEntry[] {
         throw new ZipError(`"${name}" could not be unpacked`);
       }
     } else throw new ZipError(`"${name}" uses an unsupported compression method`);
+    // The headers may understate the size, so the total is counted from what was really unpacked.
+    unpacked += data.length;
+    if (unpacked > limits.maxTotalBytes) throw new ZipError('The zip is too large when unpacked');
     out.push({ name, data });
   }
   return out;
