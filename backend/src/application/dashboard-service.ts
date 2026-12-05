@@ -31,7 +31,7 @@ export class DashboardService {
   constructor(private readonly pool: pg.Pool) {}
 
   async summary(p: Principal, f: DashboardFilters): Promise<DashboardSummary> {
-    if (!can(p, 'reports.dashboards')) throw forbidden('No access to dashboards');
+    if (!can(p, 'reports.dashboards') || !can(p, 'reports.view.summary')) throw forbidden('No access to dashboards');
     // Scope: all factories when the account holds visibility.otherFactories; otherwise the factories it can see.
     const vis = visibleSiteIds(p);
     const siteIds = vis === 'all' ? null : vis;

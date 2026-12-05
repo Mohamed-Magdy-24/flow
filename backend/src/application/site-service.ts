@@ -18,6 +18,7 @@ export class SiteService {
   ) {}
 
   async list(p: Principal): Promise<SiteRow[]> {
+    if (!can(p, 'sites.viewDirectory')) return (await this.sites.listForUser(this.pool, p.id, false));
     const vis = visibleSiteIds(p);
     if (vis === 'all') return this.sites.listAll(this.pool);
     const mine = await this.sites.listForUser(this.pool, p.id, false);

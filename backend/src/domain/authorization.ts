@@ -6,6 +6,8 @@ export interface CapabilityOverride {
   readonly effect: 'allow' | 'deny';
   /** Factory the override is limited to; null means it applies everywhere. */
   readonly siteId: string | null;
+  /** Department the override is limited to (departments.* capabilities); null/undefined means not department-scoped. */
+  readonly departmentId?: string | null;
 }
 
 export interface Principal {
@@ -92,6 +94,23 @@ export function visibleSiteIds(p: Principal): readonly string[] | 'all' {
   return [...new Set([...p.siteIds, ...extra])];
 }
 
+/** Departments the account may see: managed ones (unless departments.viewOwn is denied), plus department-scoped grants. */
+export function visibleDepartmentIds(p: Principal): readonly string[] {
+  const own = can(p, 'departments.viewOwn') ? p.managedDepartmentIds : [];
+  const granted = (p.capabilityOverrides ?? [])
+    .filter((o) => o.key === 'departments.viewSpecific' && o.effect === 'allow' && o.departmentId)
+    .map((o) => o.departmentId as string);
+  const denied = new Set((p.capabilityOverrides ?? [])
+    .filter((o) => o.key === 'departments.viewSpecific' && o.effect === 'deny' && o.departmentId)
+    .map((o) => o.departmentId as string));
+  return [...new Set([...own, ...granted])].filter((d) => !denied.has(d));
+}
+
+/** Whether a departments.viewAll grant opens one factory for this account. */
+export function hasAllDepartments(p: Principal, siteId: string): boolean {
+  return can(p, 'departments.viewAll', siteId);
+}
+
 export type ViewScope =
   | { kind: 'own' }
   | { kind: 'department'; departmentIds: readonly string[] }
@@ -100,8 +119,12 @@ export type ViewScope =
 /** Union of the visibility granted by each of the principal's roles (spec 2.3). */
 export function viewScopes(p: Principal): ViewScope[] {
   const scopes: ViewScope[] = [{ kind: 'own' }];
-  if (hasRole(p, ROLE.DEPT_MANAGER) && p.managedDepartmentIds.length > 0) {
-    scopes.push({ kind: 'department', departmentIds: p.managedDepartmentIds });
+  const deptIds = hasRole(p, ROLE.DEPT_MANAGER) || (p.capabilityOverrides ?? []).some((o) => o.key === 'departments.viewSpecific')
+    ? visibleDepartmentIds(p)
+    : [];
+  if (deptIds.length > 0) scopes.push({ kind: 'department', departmentIds: deptIds });
+  for (const siteId of p.siteIds) {
+    if (hasAllDepartments(p, siteId)) scopes.push({ kind: 'site', siteIds: [siteId] });
   }
   const globalVis = can(p, 'visibility.otherFactories');
   const siteWide = hasRole(p, ROLE.FACTORY_MANAGER) || hasAnyRole(p, SITE_WIDE_VIEW_ROLES);
