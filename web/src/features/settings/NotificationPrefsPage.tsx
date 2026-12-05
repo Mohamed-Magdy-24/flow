@@ -19,6 +19,9 @@ const EVENTS = [
   'dm_message',
   'delegation_started',
   'access_granted',
+  'access_request_submitted',
+  'access_request_approved',
+  'access_request_rejected',
   'step_reminder',
   'step_escalated',
 ];

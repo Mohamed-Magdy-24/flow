@@ -165,10 +165,16 @@ export class AccountService {
    */
   async setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined }): Promise<void> {
     this.requireAccess(p);
+    await withTransaction(this.pool, (tx) => this.applyAccess(tx, p, userId, input));
+  }
+
+  /** The grant itself, inside the caller's transaction, so an access-request decision and its grant commit together. */
+  async applyAccess(tx: pg.PoolClient, p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined }): Promise<void> {
+    this.requireAccess(p);
     if (input.roleCodes && !can(p, 'admin.userRoles')) throw forbidden('Only a top approver can change approval roles');
     if (input.roleCodes && !input.roleCodes.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
     if (input.roleCodes?.some((r) => r === ROLE.CFO || r === ROLE.GM)) throw invalid('Top approval roles cannot be granted', { roleCodes: 'forbidden' });
-    await withTransaction(this.pool, async (tx) => {
+    {
       const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
       if (!u.rows.length) throw notFound('User not found');
       await assertUserInScope(tx, p, userId);
@@ -220,7 +226,7 @@ export class AccountService {
         before: { typeCodes: before.rows[0].types, siteIds: [...prevSites] },
         after: { typeCodes: input.typeCodes, siteIds, ...(input.roleCodes ? { roleCodes: input.roleCodes } : {}) },
       });
-    });
+    }
   }
 
   /** Per-user capability overrides. Managed by whoever holds admin.userRoles (CFO and GM by default). */
@@ -233,12 +239,17 @@ export class AccountService {
 
   /** Replaces the user's overrides. Only enforced capabilities can be overridden; CFO and GM accounts and your own account are fixed. An override can be global or limited to one factory. */
   async setCapabilityOverrides(p: Principal, userId: string, overrides: { key: string; effect: 'allow' | 'deny'; siteId?: string | undefined }[]): Promise<void> {
+    await withTransaction(this.pool, (tx) => this.applyCapabilityOverrides(tx, p, userId, overrides));
+  }
+
+  /** The override replace itself, inside the caller's transaction, so an access-request decision and its grant commit together. */
+  async applyCapabilityOverrides(tx: pg.PoolClient, p: Principal, userId: string, overrides: { key: string; effect: 'allow' | 'deny'; siteId?: string | undefined }[]): Promise<void> {
     if (!can(p, 'admin.userRoles')) throw forbidden('Only a top approver can manage capabilities');
     if (userId === p.id) throw forbidden('You cannot change your own capabilities');
     const enforced = new Set(CAPABILITIES.filter((c) => c.enforced).map((c) => c.key as string));
     const pairs = overrides.map((o) => `${o.key}:${o.siteId ?? ''}`);
     if (new Set(pairs).size !== pairs.length || !overrides.every((o) => enforced.has(o.key))) throw invalid('Unknown or not yet enforced capability', { overrides: 'unknown' });
-    await withTransaction(this.pool, async (tx) => {
+    {
       const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
       if (!u.rows.length) throw notFound('User not found');
       await assertUserInScope(tx, p, userId);
@@ -258,6 +269,6 @@ export class AccountService {
         actorId: p.id, entity: 'user_capabilities', entityId: userId, action: 'replace',
         before: { overrides: expand(before.rows) }, after: { overrides: overrides.map((o) => ({ key: o.key, effect: o.effect, siteId: o.siteId ?? null })) },
       });
-    });
+    }
   }
 }

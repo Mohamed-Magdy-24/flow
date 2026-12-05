@@ -22,6 +22,7 @@ import { dashboardRoutes } from './routes/dashboard-routes.js';
 import { savedFilterRoutes } from './routes/saved-filter-routes.js';
 import { auditRoutes } from './routes/audit-routes.js';
 import { accountRoutes } from './routes/account-routes.js';
+import { accessRequestRoutes } from './routes/access-request-routes.js';
 import { documentAdminRoutes } from './routes/document-admin-routes.js';
 import { realtimeRoutes } from './routes/realtime-routes.js';
 
@@ -61,6 +62,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       auditRoutes(api, s);
       documentAdminRoutes(api, s);
       accountRoutes(api, s);
+      accessRequestRoutes(api, s);
       realtimeRoutes(api, s);
     },
     { prefix: API_PREFIX },

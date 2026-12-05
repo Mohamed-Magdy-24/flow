@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { PaperState, TrailEvent, StuckDocument, HolderLoad, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, NotificationItem, Paged, Site, UserWithSites } from './types';
+import type { PaperState, TrailEvent, StuckDocument, HolderLoad, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, AccessRequestItem, AccessRequestOptions, NotificationItem, Paged, Site, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -31,6 +31,9 @@ export const queries = {
   adminDocTypes: () => api<{ items: AdminDocType[] }>('/admin/document-types'),
   accessUsers: () => api<{ items: AccessUser[] }>('/access/users'),
   accessOptions: () => api<AccessOptions>('/access/options'),
+  accessRequestOptions: () => api<AccessRequestOptions>('/access-requests/options'),
+  myAccessRequests: () => api<{ items: AccessRequestItem[] }>('/access-requests/mine'),
+  accessRequests: () => api<{ items: AccessRequestItem[]; pending: number }>('/access-requests'),
   notificationPrefs: () => api<{ muted: string[] }>('/notification-prefs'),
   setNotificationPref: (event: string, muted: boolean) => api<void>('/notification-prefs', { method: 'PUT', body: { event, muted } }),
   trackingStuck: (hours: number, siteId?: string) => api<{ items: StuckDocument[] }>(`/tracking/stuck?hours=${hours}${siteId ? `&siteId=${siteId}` : ''}`),
