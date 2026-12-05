@@ -27,8 +27,8 @@ const FINANCE_LEADERSHIP = [ROLE.CFO, ROLE.GM] as const;
 
 export const CAPABILITIES: readonly Capability[] = [
   // Document work
-  { key: 'documents.create', area: 'documents', roles: [], description: 'Create documents of the types granted on the access screen, in the factories granted there.', enforced: false },
-  { key: 'documents.approve', area: 'documents', roles: [], description: 'Act on approval steps whose role the account holds (approve, return, mark received).', enforced: false },
+  { key: 'documents.create', area: 'documents', roles: [], description: 'Create documents of the types granted on the access screen, in the factories granted there.', enforced: true, everyone: true },
+  { key: 'documents.approve', area: 'documents', roles: [], description: 'Act on approval steps whose role the account holds (approve, return, mark received).', enforced: true, everyone: true },
   { key: 'documents.pay', area: 'documents', roles: ACTION_ROLES.pay, description: 'Record payment on an approved document.', enforced: true },
   { key: 'documents.purchase', area: 'documents', roles: ACTION_ROLES.purchase, description: 'Close a purchase requisition that is at purchasing.', enforced: true },
   { key: 'documents.cancel', area: 'documents', roles: ACTION_ROLES.cancel, description: 'Cancel a document that is in review.', enforced: true },
@@ -38,7 +38,7 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'files.download', area: 'files', roles: [], description: 'Download attachments from documents the account can see.', enforced: true, everyone: true },
   // Visibility
   { key: 'visibility.otherFactories', area: 'visibility', roles: [ROLE.CFO, ROLE.GM], description: 'See documents and dashboards across factories the account is not assigned to.', enforced: true },
-  { key: 'visibility.pipeline', area: 'visibility', roles: [], description: 'See the pipeline of documents waiting for the account\u2019s approval roles.', enforced: false },
+  { key: 'visibility.pipeline', area: 'visibility', roles: [], description: 'See the pipeline of documents waiting for the account\u2019s approval roles.', enforced: true, everyone: true },
   // Reports
   { key: 'reports.dashboards', area: 'reports', roles: ACTION_ROLES.dashboards, description: 'Open the dashboards.', enforced: true },
   { key: 'reports.export', area: 'reports', roles: ACTION_ROLES.dashboards, description: 'Download document lists and reports (CSV export).', enforced: true, everyone: true },

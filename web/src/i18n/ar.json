@@ -778,7 +778,10 @@
       "archive.manage": "ضبط قاعدة الأرشيف وأرشفة المستندات الآن",
       "tracking.view": "رؤية مكان المستندات ومن يحملها",
       "archive.crossSearch": "البحث في الأرشيف برقم المستند المرتبط أو مورده",
-      "tracking.paper": "تسجيل من يحمل الأصل الورقي ومكانه"
+      "tracking.paper": "تسجيل من يحمل الأصل الورقي ومكانه",
+      "documents.create": "إنشاء مستندات",
+      "documents.approve": "التعامل مع خطوات الاعتماد",
+      "visibility.pipeline": "رؤية خط الانتظار"
     }
   },
   "archive": {

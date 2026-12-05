@@ -39,7 +39,8 @@ describe('per-user capability overrides', () => {
     expect((await put('employee', tokens.employee!, o)).status).toBe(403);
     expect((await put('cfo', tokens.cfo!, o)).status).toBe(403);
     expect((await put('gm', tokens.cfo!, [{ key: 'admin.audit', effect: 'deny' }])).status).toBe(403);
-    expect((await put('employee', tokens.cfo!, [{ key: 'documents.create', effect: 'allow' }])).status).toBe(422);
+    expect((await put('employee', tokens.cfo!, [{ key: 'visibility.pipeline', effect: 'allow' }])).status).toBe(204);
+    expect((await put('employee', tokens.cfo!, [])).status).toBe(204);
     expect((await put('employee', tokens.cfo!, [{ key: 'nope', effect: 'allow' }])).status).toBe(422);
     expect((await h.call('GET', `/access/users/${h.ids.employee}/capabilities`, { token: tokens.finance! })).status).toBe(403);
   });
