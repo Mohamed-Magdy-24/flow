@@ -13,8 +13,11 @@ export function setDownloadHeaders(reply: HeaderSink, fileName: string, sha256: 
   reply.header('x-content-sha256', sha256);
 }
 
+/** Longest stem kept inside a quoted Content-Disposition filename. */
+const DOWNLOAD_STEM_MAX = 120;
+
 /** A file name stem that is safe inside a quoted Content-Disposition filename: letters, digits, dot, dash, underscore. */
 export function safeDownloadStem(name: string): string {
-  const cleaned = name.replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '').slice(0, 120);
+  const cleaned = name.replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '').slice(0, DOWNLOAD_STEM_MAX);
   return cleaned.length > 0 ? cleaned : 'document';
 }
