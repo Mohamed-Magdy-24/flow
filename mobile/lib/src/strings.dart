@@ -486,6 +486,7 @@ const _en = <String, String>{
   'archive.importDone': '{count} records imported',
   'archive.importSummary': 'Imported {created}, duplicates skipped {duplicates}, failed {failed}',
   'archive.importDuplicate': 'Already archived',
+  'save': 'Save',
 };
 const _ar = <String, String>{
   'appName': 'Flow',
@@ -974,6 +975,7 @@ const _ar = <String, String>{
   'archive.importDone': 'تم استيراد {count} سجل',
   'archive.importSummary': 'تم استيراد {created}، وتخطي {duplicates} مكرر، وفشل {failed}',
   'archive.importDuplicate': 'مؤرشف بالفعل',
+  'save': 'حفظ',
 };
 
 class Strings {
