@@ -1,5 +1,4 @@
 // Design tokens copied from the web app (web/src/design-system/tokens/*.css) so the app looks and moves the same.
-import 'package:flutter/material.dart' show Icons;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
