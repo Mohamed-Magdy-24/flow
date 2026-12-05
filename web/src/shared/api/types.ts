@@ -102,7 +102,7 @@ export interface DocumentDetail {
   version: number;
   revision: number;
   returnedComment: string | null;
-  actions: { approve: boolean; receive: boolean; return: boolean; relay: boolean; edit: boolean; submit: boolean; withdraw: boolean; purchase: boolean; pay: boolean; cancel: boolean };
+  actions: { approve: boolean; receive: boolean; return: boolean; relay: boolean; edit: boolean; submit: boolean; withdraw: boolean; purchase: boolean; pay: boolean; cancel: boolean; delete?: boolean; forward?: boolean; reassign?: boolean };
   payment: { reference: string; note: string | null; paidBy: string; paidByName: string; paidAt: string } | null;
   onBehalfOfName: string | null;
   pendingHolders: { id: string; name: string; onBehalfOfName?: string }[];
@@ -118,7 +118,7 @@ export interface NotificationItem {
   documentId: string | null;
   event: string;
   payload: { typeCode?: string; conversationId?: string; senderName?: string;
-    typeCodes?: string[]; excerpt?: string; hours?: number;  step?: number; note?: string };
+    typeCodes?: string[]; excerpt?: string; hours?: number;  step?: number; note?: string; title?: string; from?: string; reason?: string };
   readAt: string | null;
   createdAt: string;
 }
@@ -130,6 +130,7 @@ export interface UserWithSites {
   siteIds: string[];
   roleCodes: string[];
   departmentId: string | null;
+  status?: string;
 }
 
 export interface Delegation {
