@@ -39,11 +39,11 @@ function useClock(locale: string) {
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
   const { t, i18n } = useTranslation();
-  const { profile, activeSite, setActiveSite, canSeeAllSites } = useAuth();
+  const { profile, activeSite, setActiveSite, canSeeAllSites, can } = useAuth();
   const { pathname } = useLocation();
   const notes = useQuery({ queryKey: ['notif-count'], queryFn: () => queries.notifications(new URLSearchParams({ page: '1', page_size: '1' })) });
   const creatable = useQuery({ queryKey: ['types'], queryFn: queries.types });
-  const canCreate = (creatable.data?.items.length ?? 1) > 0 && ((profile?.sites.length ?? 0) > 0 || canSeeAllSites);
+  const canCreate = can('documents.create') && (creatable.data?.items.length ?? 1) > 0 && ((profile?.sites.length ?? 0) > 0 || canSeeAllSites);
   const nextLang: Language = i18n.language === 'ar' ? 'en' : 'ar';
   const clock = useClock(i18n.language === 'ar' ? 'ar-EG' : 'en-GB');
   const crumb = CRUMB_KEYS.find(([re]) => re.test(pathname))?.[1] ?? 'home';

@@ -75,10 +75,12 @@ export function DashboardsPage() {
         title={t('nav.dashboards')}
         subtitle={t('dashboard.subtitle')}
         actions={
-          <Button variant="secondary" onClick={exportCsv}>
-            <Download size={15} />
-            {t('dashboard.export')}
-          </Button>
+          can('reports.download.summary') ? (
+            <Button variant="secondary" onClick={exportCsv}>
+              <Download size={15} />
+              {t('dashboard.export')}
+            </Button>
+          ) : undefined
         }
       />
       <div className="dash-kpis">
