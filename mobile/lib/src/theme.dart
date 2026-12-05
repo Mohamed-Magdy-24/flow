@@ -1,4 +1,5 @@
 // Design tokens copied from the web app (web/src/design-system/tokens/*.css) so the app looks and moves the same.
+import 'package:flutter/material.dart' show Icons;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -274,7 +275,7 @@ class _FlowFieldState extends State<FlowField> {
           suffixIcon: canReveal
               ? IconButton(
                   tooltip: _visible ? f.hideLabel : f.showLabel,
-                  icon: Icon(_visible ? LucideIcons.eyeOff : LucideIcons.eye, size: 18, color: Tk.muted),
+                  icon: Icon(_visible ? Icons.visibility_off : Icons.visibility, size: 18, color: Tk.muted),
                   onPressed: () => setState(() => _visible = !_visible),
                 )
               : null,

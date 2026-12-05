@@ -1,3 +1,4 @@
+// NOT RUN: Flutter is not installed where this change was written, so this test has not been executed.
 import 'package:flow_mobile/src/strings.dart';
 import 'package:flow_mobile/src/theme.dart';
 import 'package:flutter/material.dart';
