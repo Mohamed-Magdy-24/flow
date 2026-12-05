@@ -342,6 +342,7 @@ const _en = <String, String>{
   'account.photoSaved': 'Photo updated',
   'account.photoRemoved': 'Photo removed',
   'account.photoTooBig': 'The photo must be a PNG, JPEG or WebP image up to 2 MB.',
+  'download': 'Download',
 };
 const _ar = <String, String>{
   'appName': 'Flow',
@@ -686,6 +687,7 @@ const _ar = <String, String>{
   'paperEdit': 'تعديل',
   'paperRecord': 'تسجيل',
   'paperSaved': 'تم حفظ بيانات الأصل الورقي',
+  'download': 'تنزيل',
 };
 
 class Strings {

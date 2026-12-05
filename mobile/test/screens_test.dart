@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flow_mobile/src/api.dart';
 import 'package:flow_mobile/src/screens.dart';
 import 'package:flow_mobile/src/settings.dart';
+import 'package:flow_mobile/src/archive.dart';
 import 'package:flow_mobile/src/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -36,7 +37,7 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/auth/login') return http.Response(jsonEncode({'accessToken': 't', 'expiresIn': 900}), 200, headers: {'set-cookie': 'flow_rt=r1; Path=/'});
     if (p == '/documents') body = {'items': [_doc(privileged: privileged)]};
     if (p == '/documents/d1') body = _doc(privileged: privileged);
-    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged, 'trackingPaper': privileged, 'archive': privileged, 'viewAudit': privileged, 'manageDelegations': privileged}};
+    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged, 'trackingPaper': privileged, 'archive': privileged, 'viewAudit': privileged, 'manageDelegations': privileged, 'archiveUpload': privileged, 'archiveManage': privileged, 'archiveDelete': privileged}};
     if (p == '/dm/conversations' && req.method == 'GET') body = {'items': [{'id': 'c1', 'peer_name': 'Adel Accounts Admin', 'last_body': 'Please relay the paper', 'document_number': 'CDV-F1-2026-00002', 'unread': 2}], 'unreadTotal': 2};
     if (p == '/dm/conversations/c1/messages' && req.method == 'GET') body = {'items': [{'id': 'm1', 'sender_id': 'other', 'body': 'Please relay the paper'}]};
     if (p == '/dm/conversations/c1/messages' && req.method == 'POST') return http.Response(jsonEncode({'id': 'm2', 'body': 'On it'}), 201);
@@ -59,6 +60,13 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/audit-log') body = privileged ? {'items': [{'seq': 1, 'actorName': 'Audit Anna', 'entity': 'document', 'action': 'approve', 'at': '2026-12-01T10:00:00Z', 'documentNumber': 'CDV-F1-2026-00002'}], 'total': 1, 'page': 1, 'pageSize': 25} : null;
     if (p == '/delegations' && req.method == 'GET') body = {'items': [{'id': 'g1', 'delegatorId': 'me1', 'delegatorName': 'Test User', 'delegateId': 'u9', 'delegateName': 'Sami Supervisor', 'startsAt': '2026-12-01T10:00:00Z', 'endsAt': '2099-01-01T10:00:00Z'}]};
     if (p == '/delegations/g1' && req.method == 'DELETE') return http.Response('', 204);
+    if (p == '/archive/items' && req.method == 'POST') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'id': 'a2'}), 201); }
+    if (p == '/archive/items/a1/links' && req.method == 'POST') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'links': []}), 201); }
+    if (p == '/archive/items/a1/links/d1' && req.method == 'DELETE') return http.Response('', 204);
+    if (p == '/archive/items/a1' && req.method == 'DELETE') return http.Response('', 204);
+    if (p == '/archive/policy' && req.method == 'GET') body = {'autoArchiveDays': 30};
+    if (p == '/archive/policy' && req.method == 'PUT') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'autoArchiveDays': 45}), 200); }
+    if (p == '/archive/files/f1/download') return http.Response.bytes([1, 2, 3], 200);
     if (p == '/tracking/stuck') return privileged ? http.Response(jsonEncode({'items': [{'id': 'd1', 'number': 'CDV-F1-2026-00002', 'typeCode': 'CDV', 'summary': 'Stuck voucher', 'siteCode': 'F1', 'step': 2, 'roleCode': 'dept_manager', 'hours': 50}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/workload') return privileged ? http.Response(jsonEncode({'holders': [{'userId': 'u1', 'name': 'Holder Hana', 'count': 3, 'oldestHours': 30, 'oldestDocumentId': 'd1', 'oldestNumber': 'CDV-F1-2026-00002'}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/documents/d1/paper' && req.method == 'GET') return privileged ? http.Response(jsonEncode({'holder': 'Accounts manager', 'location': 'Cabinet 2'}), 200) : http.Response('{}', 403);
@@ -318,6 +326,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls, contains('PUT /api/v1/tracking/documents/d1/paper'));
     expect(calls.any((c) => c.startsWith('BODY') && c.contains('Warehouse keeper')), isTrue);
+  });
+
+  testWidgets('archive write: add a record, link by number, unlink, policy rule; download fetches bytes', (tester) async {
+    tester.view.physicalSize = const Size(800, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const s = Strings('en');
+    final (api, calls) = await _client(privileged: true);
+    final session = Session(api, s, () {}, () {});
+    await tester.pumpWidget(_app(ArchiveScreen(session: session, crossSearch: false, onOpenDoc: (_) {}, sites: const [
+      {'id': 's1', 'code': 'F1'},
+    ], canUpload: true, canManage: true), s));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('archive.ruleButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('30'), findsOneWidget);
+    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), '45');
+    await tester.tap(find.text(s('save')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('PUT /api/v1/archive/policy'));
+    expect(calls.any((c) => c.startsWith('BODY') && c.contains('45')), isTrue);
+    await tester.tap(find.text(s('archive.add')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(s('factory')));
+    await tester.tap(find.text(s('factory')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('F1').last);
+    await tester.pumpAndSettle();
+    final fields = find.descendant(of: find.byType(SingleChildScrollView).first, matching: find.byType(TextField));
+    await tester.enterText(fields.at(0), 'CONTRACT');
+    await tester.enterText(fields.at(1), 'New legacy record');
+    await tester.ensureVisible(find.textContaining(s('archive.docDate')));
+    await tester.tap(find.textContaining(s('archive.docDate')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(s('archive.add')).last);
+    await tester.tap(find.text(s('archive.add')).last);
+    await tester.pumpAndSettle();
+    expect(calls.any((c) => c.startsWith('BODY') && c.contains('New legacy record') && c.contains('CONTRACT')), isTrue);
+    // Detail: link, unlink.
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(ArchiveItemScreen(session: session, id: 'a1', onOpenDoc: (_) {}, canUpload: true), s)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('archive.link')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'CDV-F1-2026-00003');
+    await tester.tap(find.text(s('archive.link')).last);
+    await tester.pumpAndSettle();
+    expect(calls.any((c) => c.startsWith('BODY') && c.contains('CDV-F1-2026-00003')), isTrue);
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(ArchiveItemScreen(session: session, id: 'a1', onOpenDoc: (_) {}, canUpload: true), s)));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byTooltip(s('archive.unlink')));
+    await tester.tap(find.byTooltip(s('archive.unlink')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('DELETE /api/v1/archive/items/a1/links/d1'));
+    await tester.ensureVisible(find.byTooltip(s('download')));
+    await tester.tap(find.byTooltip(s('download')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('GET /api/v1/archive/files/f1/download'));
   });
 
   testWidgets('inbox: conversations list, open one, send a message, start a new one from contacts', (tester) async {
