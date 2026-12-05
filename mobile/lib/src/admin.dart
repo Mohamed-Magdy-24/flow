@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'doctype_editor.dart';
+import 'granular.dart';
 import 'screens.dart';
 import 'strings.dart';
 import 'theme.dart';
@@ -159,7 +160,9 @@ class _AccessSheetState extends State<_AccessSheet> {
 
 /// Users: create people, edit their roles and factories. admin.userRoles only. CFO and GM roles are never offered, same as the web.
 class UsersScreen extends StatefulWidget {
-  const UsersScreen({super.key, required this.session, required this.roleCatalog});
+  const UsersScreen({super.key, required this.session, required this.roleCatalog, this.eff = const {}, this.myId});
+  final Map<String, dynamic> eff;
+  final String? myId;
   final Session session;
   final List<String> roleCatalog;
   @override
@@ -180,11 +183,45 @@ class _UsersScreenState extends State<UsersScreen> {
     _depts = widget.session.api.getMap('/access/options').then((m) => ((m['departments'] as List?) ?? const []).cast<Map<String, dynamic>>()).catchError((_) => <Map<String, dynamic>>[]);
   }
 
-  Future<List<Map<String, dynamic>>> _fetch() async => ((await widget.session.api.getMap('/users'))['items'] as List).cast<Map<String, dynamic>>();
+  Future<List<Map<String, dynamic>>> _fetch() async => ((await widget.session.api.getMap(widget.eff['users.suspend'] == true ? '/users?includeDisabled=1' : '/users'))['items'] as List).cast<Map<String, dynamic>>();
 
   void _reload() {
     final f = _fetch();
     setState(() { _users = f; });
+  }
+
+  Future<void> _account(Map<String, dynamic> u, String kind) async {
+    final name = Strings.iso('${u['fullName']}');
+    final icon = switch (kind) { 'suspend' => LucideIcons.userX, 'reactivate' => LucideIcons.userCheck, 'reset' => LucideIcons.keyRound, _ => LucideIcons.logOut };
+    if (!await confirmDialog(context, t, icon: icon, title: t('g.confirm.$kind').replaceAll('{name}', name), body: t('g.confirmBody.$kind'), danger: kind != 'reactivate')) return;
+    try {
+      final api = widget.session.api;
+      String? temp;
+      if (kind == 'suspend' || kind == 'reactivate') {
+        await api.patch('/access/users/${u['id']}/status', {'status': kind == 'suspend' ? 'disabled' : 'active'});
+      } else if (kind == 'reset') {
+        temp = (await api.postMap('/access/users/${u['id']}/password-reset', {}))['temporaryPassword'] as String?;
+      } else {
+        await api.delete('/access/users/${u['id']}/sessions');
+      }
+      if (!mounted) return;
+      _reload();
+      if (temp != null) {
+        await showDialog<void>(context: context, builder: (c) => AlertDialog(
+          title: Row(children: [const Icon(LucideIcons.keyRound, size: 18), const SizedBox(width: Tk.s2), Expanded(child: Text(t('g.tempPasswordTitle'), style: flowText(Tk.tLg, w: FontWeight.w600)))]),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t('g.tempPasswordNote'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            const SizedBox(height: Tk.s3),
+            SelectableText(temp!, textDirection: TextDirection.ltr, style: flowText(Tk.tLg, w: FontWeight.w600)),
+          ]),
+          actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(t('g.done')))],
+        ));
+      } else {
+        _toast(context, t('settings.saved'));
+      }
+    } catch (e) {
+      if (mounted) _toast(context, failureText(t, e));
+    }
   }
 
   Future<void> _open(Widget sheet) async {
@@ -204,15 +241,17 @@ class _UsersScreenState extends State<UsersScreen> {
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             _pageTitle(t, t('settings.usersPageTitle'), t('settings.usersPageSubtitle')),
             const SizedBox(height: Tk.s4),
-            Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(
-              onPressed: () async {
-                final sites = await _sites, depts = await _depts;
-                if (!context.mounted) return;
-                _open(_UserCreateSheet(session: widget.session, roles: roles, sites: sites, depts: depts));
-              },
-              child: Text(t('settings.newUser')),
-            )),
-            const SizedBox(height: Tk.s4),
+            if (widget.eff['manageUserRoles'] == true) ...[
+              Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(
+                onPressed: () async {
+                  final sites = await _sites, depts = await _depts;
+                  if (!context.mounted) return;
+                  _open(_UserCreateSheet(session: widget.session, roles: roles, sites: sites, depts: depts));
+                },
+                child: Text(t('settings.newUser')),
+              )),
+              const SizedBox(height: Tk.s4),
+            ],
             if (snap.connectionState != ConnectionState.done) const FlowCard(child: Skeleton())
             else if (snap.hasError) FlowCard(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted))),
             for (final u in users)
@@ -220,15 +259,25 @@ class _UsersScreenState extends State<UsersScreen> {
                 padding: const EdgeInsets.only(bottom: Tk.s3),
                 child: FlowCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${u['fullName']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
+                    Row(children: [
+                      Expanded(child: Text('${u['fullName']}', style: flowText(Tk.tMd, w: FontWeight.w600))),
+                      if (u['status'] != null) FlowBadge(u['status'] == 'disabled' ? t('g.suspended') : t('g.active'), tone: u['status'] == 'disabled' ? Tone.danger : Tone.success),
+                    ]),
                     Text('${u['email']}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
                     const SizedBox(height: Tk.s2),
                     Wrap(spacing: Tk.s1, runSpacing: Tk.s1, children: [for (final r in (u['roleCodes'] as List? ?? const [])) FlowBadge(t('role.$r'), tone: Tone.neutral)]),
-                    Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                      TextButton(onPressed: () => Navigator.of(context).push(flowRoute((_) => CapabilitiesScreen(session: widget.session, user: u))), child: Text(t('capabilities.button'))),
-                      TextButton(onPressed: () => _open(_RolesSheet(session: widget.session, user: u, roles: roles)), child: Text(t('settings.editRoles'))),
-                      TextButton(onPressed: () async { final sites = await _sites; if (!context.mounted) return; _open(_UserSitesSheet(session: widget.session, user: u, sites: sites)); }, child: Text(t('settings.sites'))),
-                    ]),
+                    if (widget.eff['manageUserRoles'] == true)
+                      Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                        TextButton(onPressed: () => Navigator.of(context).push(flowRoute((_) => CapabilitiesScreen(session: widget.session, user: u))), child: Text(t('capabilities.button'))),
+                        TextButton(onPressed: () => _open(_RolesSheet(session: widget.session, user: u, roles: roles)), child: Text(t('settings.editRoles'))),
+                        TextButton(onPressed: () async { final sites = await _sites; if (!context.mounted) return; _open(_UserSitesSheet(session: widget.session, user: u, sites: sites)); }, child: Text(t('settings.sites'))),
+                      ]),
+                    if (u['id'] != widget.myId)
+                      Wrap(spacing: Tk.s2, runSpacing: Tk.s1, children: [
+                        if (widget.eff['users.suspend'] == true) OutlinedButton.icon(onPressed: () => _account(u, u['status'] == 'disabled' ? 'reactivate' : 'suspend'), icon: Icon(u['status'] == 'disabled' ? LucideIcons.userCheck : LucideIcons.userX, size: 14), label: Text(u['status'] == 'disabled' ? t('g.reactivate') : t('g.suspend'))),
+                        if (widget.eff['users.resetPassword'] == true) OutlinedButton.icon(onPressed: () => _account(u, 'reset'), icon: const Icon(LucideIcons.keyRound, size: 14), label: Text(t('g.resetPassword'))),
+                        if (widget.eff['security.sessions'] == true) OutlinedButton.icon(onPressed: () => _account(u, 'sessions'), icon: const Icon(LucideIcons.logOut, size: 14), label: Text(t('g.endSessions'))),
+                      ]),
                   ]),
                 ),
               ),
@@ -604,14 +653,18 @@ class CapabilitiesScreen extends StatefulWidget {
 
 class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
   static const _global = '';
+  static const _specific = 'departments.viewSpecific';
+  static const _durations = {'none': null, 'day': Duration(days: 1), 'week': Duration(days: 7), 'month': Duration(days: 30)};
   bool _loading = true;
   Object? _error;
   List<Map<String, dynamic>> _caps = const [];
   List<Map<String, dynamic>> _sites = const [];
+  List<Map<String, dynamic>> _deptList = const [];
   String _scope = _global;
+  String _dur = 'none';
+  final Set<String> _depts = {};
   final Map<String, Map<String, String>> _values = {};
-  // Department-scoped grants and expiries are managed on the web; they are carried through unchanged.
-  final List<Map<String, dynamic>> _kept = [];
+  // key|site|department -> what is stored now, so an unchanged grant keeps its own end date.
   final Map<String, Map<String, dynamic>> _orig = {};
   bool _saving = false;
   Strings get t => widget.session.strings;
@@ -629,14 +682,18 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
       try {
         _sites = ((await widget.session.api.getMap('/sites'))['items'] as List).cast<Map<String, dynamic>>();
       } catch (_) {}
+      try {
+        _deptList = ((await widget.session.api.getMap('/access/options'))['departments'] as List).cast<Map<String, dynamic>>();
+      } catch (_) {}
       final cur = await widget.session.api.getMap('/access/users/${widget.user['id']}/capabilities');
       for (final o in ((cur['overrides'] as List?) ?? const []).cast<Map<String, dynamic>>()) {
-        if (o['departmentId'] != null) {
-          _kept.add({'key': o['key'], 'effect': o['effect'], 'departmentId': o['departmentId'], if (o['expiresAt'] != null) 'expiresAt': o['expiresAt']});
+        final dept = '${o['departmentId'] ?? ''}';
+        final scope = '${o['siteId'] ?? ''}';
+        _orig['${o['key']}|$scope|$dept'] = {'effect': '${o['effect']}', 'expiresAt': o['expiresAt']};
+        if (dept.isNotEmpty) {
+          _depts.add(dept);
           continue;
         }
-        final scope = '${o['siteId'] ?? ''}';
-        _orig['${o['key']}|$scope'] = {'effect': '${o['effect']}', 'expiresAt': o['expiresAt']};
         _values[scope] = {...?_values[scope], '${o['key']}': '${o['effect']}'};
       }
       if (mounted) setState(() => _loading = false);
@@ -655,19 +712,20 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
     return _heldByRole(c);
   }
 
+  Map<String, dynamic> _expiry(String id, String effect) {
+    final o = _orig[id];
+    if (o != null && o['effect'] == effect) return o['expiresAt'] == null ? const {} : {'expiresAt': o['expiresAt']};
+    final d = _durations[_dur];
+    return d == null ? const {} : {'expiresAt': DateTime.now().toUtc().add(d).toIso8601String()};
+  }
+
   Future<void> _save() async {
     setState(() => _saving = true);
     final overrides = [
       for (final e in _values.entries)
         for (final kv in e.value.entries)
-          if (kv.value != 'default')
-            {
-              'key': kv.key,
-              'effect': kv.value,
-              if (e.key.isNotEmpty) 'siteId': e.key,
-              if (_orig['${kv.key}|${e.key}']?['effect'] == kv.value && _orig['${kv.key}|${e.key}']?['expiresAt'] != null) 'expiresAt': _orig['${kv.key}|${e.key}']!['expiresAt'],
-            },
-      ..._kept,
+          if (kv.value != 'default' && kv.key != _specific) {'key': kv.key, 'effect': kv.value, if (e.key.isNotEmpty) 'siteId': e.key, ..._expiry('${kv.key}|${e.key}|', kv.value)},
+      for (final d in _depts) {'key': _specific, 'effect': 'allow', 'departmentId': d, ..._expiry('$_specific||$d', 'allow')},
     ];
     try {
       await widget.session.api.put('/access/users/${widget.user['id']}/capabilities', {'overrides': overrides});
@@ -681,10 +739,63 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
     }
   }
 
+  Future<void> _readOnly(bool on) async {
+    try {
+      await widget.session.api.put('/access/users/${widget.user['id']}/read-only', {'readOnly': on});
+      if (mounted) _toast(context, t('settings.saved'));
+    } catch (e) {
+      if (mounted) _toast(context, failureText(t, e));
+    }
+  }
+
+  IconData _areaIcon(String a) => switch (a) {
+        'visibility' => LucideIcons.eye,
+        'documents' => LucideIcons.fileText,
+        'files' => LucideIcons.paperclip,
+        'approvals' => LucideIcons.checkCheck,
+        'tracking' => LucideIcons.route,
+        'reports' => LucideIcons.chartPie,
+        'archive' => LucideIcons.archive,
+        'users' => LucideIcons.users,
+        'security' => LucideIcons.shieldCheck,
+        'communication' => LucideIcons.megaphone,
+        'delegations' => LucideIcons.userCheck,
+        _ => LucideIcons.slidersHorizontal,
+      };
+
+  Widget _seg(Map<String, dynamic> c) {
+    final cur = _values[_scope]?['${c['key']}'] ?? 'default';
+    Widget chip(String v, String label) {
+      final on = cur == v;
+      final tone = v == 'allow' ? Tk.success : v == 'deny' ? Tk.danger : Tk.text;
+      return Expanded(
+        child: GestureDetector(
+          onTap: () => setState(() => _values[_scope] = {...?_values[_scope], '${c['key']}': v}),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: Tk.s2),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: on ? tone : Colors.transparent, borderRadius: BorderRadius.circular(Tk.rMd)),
+            child: Text(label, style: flowText(Tk.tXs, w: FontWeight.w600, color: on ? Tk.inverseText : Tk.muted)),
+          ),
+        ),
+      );
+    }
+    return Container(
+      decoration: BoxDecoration(color: Tk.bg, border: Border.all(color: Tk.border), borderRadius: BorderRadius.circular(Tk.rMd)),
+      padding: const EdgeInsets.all(2),
+      child: Row(children: [
+        chip('default', t('capabilities.default').replaceAll('{state}', _defaultState(c) ? t('capabilities.has') : t('capabilities.hasNot'))),
+        chip('allow', t('capabilities.allow')),
+        chip('deny', t('capabilities.deny')),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final areas = <String, List<Map<String, dynamic>>>{};
     for (final c in _caps) {
+      if (c['key'] == _specific) continue;
       areas.putIfAbsent('${c['area']}', () => []).add(c);
     }
     return Scaffold(
@@ -695,36 +806,72 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
               Text(t('capabilities.title').replaceAll('{name}', '${widget.user['fullName']}'), style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.2)),
               const SizedBox(height: Tk.s2),
               Text(t('capabilities.note'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
-              const SizedBox(height: Tk.s3),
-              DropdownButton<String>(
-                isExpanded: true,
-                value: _scope,
-                items: [
-                  DropdownMenuItem(value: _global, child: Text(t('allFactories'))),
-                  for (final si in _sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code']} · ${t.isAr ? si['nameAr'] : si['nameEn']}')),
-                ],
-                onChanged: (v) => setState(() => _scope = v ?? _global),
-              ),
-              const SizedBox(height: Tk.s3),
+              const SizedBox(height: Tk.s4),
+              FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [const Icon(LucideIcons.factory, size: 16), const SizedBox(width: Tk.s2), Text(t('capabilities.scope'), style: flowText(Tk.tSm, w: FontWeight.w600))]),
+                DropdownButton<String>(
+                  isExpanded: true,
+                  value: _scope,
+                  items: [
+                    DropdownMenuItem(value: _global, child: Text(t('allFactories'))),
+                    for (final si in _sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code']} · ${t.isAr ? si['nameAr'] : si['nameEn']}')),
+                  ],
+                  onChanged: (v) => setState(() => _scope = v ?? _global),
+                ),
+                const SizedBox(height: Tk.s3),
+                Row(children: [const Icon(LucideIcons.clock, size: 16), const SizedBox(width: Tk.s2), Text(t('capabilities.expiry'), style: flowText(Tk.tSm, w: FontWeight.w600))]),
+                const SizedBox(height: Tk.s2),
+                Wrap(spacing: Tk.s2, runSpacing: Tk.s2, children: [
+                  for (final d in _durations.keys)
+                    ChoiceChip(label: Text(t('g.dur.$d')), selected: _dur == d, onSelected: (_) => setState(() => _dur = d)),
+                ]),
+              ])),
               for (final area in areas.entries) ...[
-                Padding(padding: const EdgeInsets.only(top: Tk.s3, bottom: Tk.s2), child: Text(t('capabilities.area.${area.key}'), style: flowText(Tk.tSm, w: FontWeight.w600, color: Tk.muted))),
+                Padding(padding: const EdgeInsets.only(top: Tk.s5, bottom: Tk.s2), child: Row(children: [
+                  Icon(_areaIcon(area.key), size: 16, color: Tk.muted),
+                  const SizedBox(width: Tk.s2),
+                  Text(t('capabilities.area.${area.key}'), style: flowText(Tk.tSm, w: FontWeight.w600, color: Tk.muted)),
+                ])),
                 for (final c in area.value)
                   Padding(
                     padding: const EdgeInsets.only(bottom: Tk.s2),
-                    child: Row(children: [
-                      Expanded(child: Text(t('capabilities.name.${c['key']}'), style: flowText(Tk.tSm))),
-                      DropdownButton<String>(
-                        value: _values[_scope]?['${c['key']}'] ?? 'default',
-                        items: [
-                          DropdownMenuItem(value: 'default', child: Text(t('capabilities.default').replaceAll('{state}', _defaultState(c) ? t('capabilities.has') : t('capabilities.hasNot')), style: flowText(Tk.tXs))),
-                          DropdownMenuItem(value: 'allow', child: Text(t('capabilities.allow'), style: flowText(Tk.tXs))),
-                          DropdownMenuItem(value: 'deny', child: Text(t('capabilities.deny'), style: flowText(Tk.tXs))),
-                        ],
-                        onChanged: (v) => setState(() => _values[_scope] = {...?_values[_scope], '${c['key']}': v!}),
-                      ),
+                    child: FlowCard(
+                      padding: const EdgeInsets.all(Tk.s4),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(t('capabilities.name.${c['key']}'), style: flowText(Tk.tSm, w: FontWeight.w600)),
+                        const SizedBox(height: Tk.s3),
+                        _seg(c),
+                      ]),
+                    ),
+                  ),
+                if (area.key == 'visibility' && _deptList.isNotEmpty)
+                  FlowCard(
+                    padding: const EdgeInsets.all(Tk.s4),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [const Icon(LucideIcons.building2, size: 16), const SizedBox(width: Tk.s2), Expanded(child: Text(t('capabilities.departments'), style: flowText(Tk.tSm, w: FontWeight.w600)))]),
+                      const SizedBox(height: Tk.s3),
+                      Wrap(spacing: Tk.s2, runSpacing: Tk.s2, children: [
+                        for (final d in _deptList)
+                          FilterChip(
+                            label: Text('${t.isAr ? d['nameAr'] : d['nameEn']}'),
+                            selected: _depts.contains('${d['id']}'),
+                            onSelected: (v) => setState(() { v ? _depts.add('${d['id']}') : _depts.remove('${d['id']}'); }),
+                          ),
+                      ]),
                     ]),
                   ),
               ],
+              const SizedBox(height: Tk.s5),
+              FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [const Icon(LucideIcons.lock, size: 16), const SizedBox(width: Tk.s2), Text(t('capabilities.readOnly'), style: flowText(Tk.tSm, w: FontWeight.w600))]),
+                const SizedBox(height: Tk.s2),
+                Text(t('capabilities.readOnlyHint'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5)),
+                const SizedBox(height: Tk.s2),
+                Wrap(spacing: Tk.s2, children: [
+                  OutlinedButton(onPressed: () => _readOnly(true), child: Text(t('capabilities.readOnlyOn'))),
+                  OutlinedButton(onPressed: () => _readOnly(false), child: Text(t('capabilities.readOnlyOff'))),
+                ]),
+              ])),
               const SizedBox(height: Tk.s4),
               FilledButton(onPressed: _saving ? null : _save, child: Text(t('save'))),
             ]),

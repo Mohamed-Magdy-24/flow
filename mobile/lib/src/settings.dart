@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'access_requests.dart';
 import 'api.dart';
+import 'granular.dart';
 import 'screens.dart';
 import 'strings.dart';
 import 'theme.dart';
@@ -405,7 +406,8 @@ class _AuditScreenState extends State<AuditScreen> {
 
 /// Delegations: who approves for whom, and when. Gated on admin.delegations; the delegate list is the same contact list the inbox uses.
 class DelegationsScreen extends StatefulWidget {
-  const DelegationsScreen({super.key, required this.session, required this.myId, this.myName = ''});
+  const DelegationsScreen({super.key, required this.session, required this.myId, this.myName = '', this.canManage = true});
+  final bool canManage;
   final Session session;
   final String? myId;
   final String myName;
@@ -423,7 +425,7 @@ class _DelegationsScreenState extends State<DelegationsScreen> {
     _items = _fetch();
   }
 
-  Future<List<Map<String, dynamic>>> _fetch() async => ((await widget.session.api.getMap('/delegations'))['items'] as List<dynamic>).cast<Map<String, dynamic>>();
+  Future<List<Map<String, dynamic>>> _fetch() async => !widget.canManage ? <Map<String, dynamic>>[] : ((await widget.session.api.getMap('/delegations'))['items'] as List<dynamic>).cast<Map<String, dynamic>>();
 
   void _reload() {
     final f = _fetch();
@@ -479,7 +481,7 @@ class _DelegationsScreenState extends State<DelegationsScreen> {
             const SizedBox(height: Tk.s2),
             Text(t('delegation.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
-            Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: _create, child: Text(t('delegation.new')))),
+            Align(alignment: AlignmentDirectional.centerStart, child: widget.canManage ? FilledButton(onPressed: _create, child: Text(t('delegation.new'))) : FilledButton.icon(onPressed: () => delegationRequest(context, widget.session), icon: const Icon(LucideIcons.userCheck, size: 16), label: Text(t('g.requestDelegation')))),
             const SizedBox(height: Tk.s4),
             if (snap.connectionState != ConnectionState.done) const FlowCard(child: Skeleton())
             else if (snap.hasError) FlowCard(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted))),
