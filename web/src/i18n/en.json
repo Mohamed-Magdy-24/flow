@@ -75,6 +75,8 @@
     "pageSummary": "{{from}} to {{to}} of {{total}}",
     "draftNumber": "Draft",
     "optional": "Optional",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "name": "Name",
     "code": "Code",
     "active": "Active",

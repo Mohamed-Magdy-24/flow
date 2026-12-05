@@ -140,10 +140,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                     FlowField(label: t('email'), controller: _email, keyboard: TextInputType.emailAddress),
                     const SizedBox(height: Tk.s4),
-                    FlowField(label: t('password'), controller: _password, obscure: true, onSubmitted: _register ? null : (_) => _submit()),
+                    FlowField(label: t('password'), controller: _password, obscure: true, showLabel: t('showPassword'), hideLabel: t('hidePassword'), onSubmitted: _register ? null : (_) => _submit()),
                     if (_register) ...[
                       const SizedBox(height: Tk.s4),
-                      FlowField(label: t('confirmPassword'), controller: _confirm, obscure: true, onSubmitted: (_) => _submit()),
+                      FlowField(label: t('confirmPassword'), controller: _confirm, obscure: true, showLabel: t('showPassword'), hideLabel: t('hidePassword'), onSubmitted: (_) => _submit()),
                     ],
                     if (_error != null) Padding(padding: const EdgeInsets.only(top: Tk.s3), child: Text(_error!, style: flowText(Tk.tXs, color: Tk.danger))),
                     const SizedBox(height: Tk.s4),
