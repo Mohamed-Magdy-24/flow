@@ -80,7 +80,7 @@ export function SecurityCard() {
         {(sessions.data?.items ?? []).map((s) => (
           <div key={s.id} className="account__pref">
             <span>
-              {s.current ? t('account.thisDevice') : t('account.sessions')}
+              {s.current ? t('account.thisDevice') : t('account.otherDevice')}
               <span className="account__hint account__hint--block">{t('account.startedAt')}: {when(s.startedAt)} · {t('account.lastActive')}: {when(s.lastActiveAt)}</span>
             </span>
             {!s.current && <Button variant="secondary" size="sm" loading={endOne.isPending} onClick={() => endOne.mutate(s.id)}>{t('account.endSession')}</Button>}
