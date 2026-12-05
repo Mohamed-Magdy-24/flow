@@ -116,12 +116,17 @@ export function AreaChart({ points, height = H, tone = 'dark', formatValue = (v)
       </defs>
       {ticks.map((tv, i) => {
         const y = PAD_TOP + (1 - (tv - floor) / (ceil - floor)) * (H - PAD_TOP - PAD_BOTTOM);
+        const label = Math.round(tv);
+        // Small ranges round several ticks to the same number; label each value once and keep the grid lines.
+        const repeated = ticks.slice(0, i).some((prev) => Math.round(prev) === label);
         return (
           <g key={i}>
             <line className="area-chart__grid" x1={PAD_X} x2={W - PAD_X} y1={y} y2={y} />
-            <text className="area-chart__tick" x={PAD_X} y={y - 4}>
-              {formatValue(Math.round(tv))}
-            </text>
+            {repeated ? null : (
+              <text className="area-chart__tick" x={PAD_X} y={y - 4}>
+                {formatValue(label)}
+              </text>
+            )}
           </g>
         );
       })}

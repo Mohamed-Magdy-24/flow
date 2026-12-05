@@ -638,6 +638,7 @@
     "sessions": "Signed-in devices",
     "sessionsHint": "Each row is a place where this account is signed in.",
     "thisDevice": "This device",
+    "otherDevice": "Other device",
     "startedAt": "Signed in",
     "lastActive": "Last active",
     "endSession": "Sign out",
