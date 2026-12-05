@@ -393,13 +393,43 @@ export class DocumentRepository {
   }
 
   /** Documents waiting on this user at their step, plus returns waiting for Accounts Admin to relay (spec 4.4, 6). */
-  async inbox(db: Db, p: Principal, activeSiteId: string | undefined, limit: number, offset: number): Promise<{ items: ListItem[]; total: number }> {
+  async inbox(db: Db, p: Principal, activeSiteId: string | undefined, page: { limit: number; offset: number; totalCap: number }): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
     const vis = visibleSiteIds(p);
     const allSites = vis === 'all';
     const isAdmin = p.roles.includes(ROLE.ACCOUNTS_ADMIN);
-    const params: unknown[] = [p.id, p.roles, allSites ? [] : vis, allSites, isAdmin, activeSiteId ?? null, limit, offset, ALL_SITE_ROLES];
+    const base: unknown[] = [p.id, p.roles, allSites ? [] : vis, allSites, isAdmin, activeSiteId ?? null, ALL_SITE_ROLES];
+    const filtered = `FROM documents d
+       LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step
+       LEFT JOIN departments dep ON dep.id = d.department_id
+       WHERE d.creator_id <> $1
+           AND ($6::uuid IS NULL OR d.site_id = $6)
+           AND (
+             (d.status = 'IN_REVIEW' AND ws.role_code = ANY($2::text[])
+               AND (CASE WHEN ws.resolver = 'creator_department_manager' THEN dep.manager_user_id = $1
+                         ELSE ($4::boolean OR d.site_id = ANY($3::uuid[])) END)
+               AND NOT EXISTS (
+                 SELECT 1 FROM step_instances si
+                 WHERE si.document_id = d.id AND si.revision = d.revision AND si.decision = 'approved' AND si.assignee_id = $1))
+             OR (d.status = 'RETURNED_TO_ADMIN' AND $5::boolean AND ($4::boolean OR d.site_id = ANY($3::uuid[])))
+             OR (d.status = 'IN_REVIEW' AND EXISTS (
+               SELECT 1 FROM delegations del
+               WHERE del.delegate_id = $1 AND del.starts_at <= now() AND del.ends_at > now()
+                 AND (del.doc_type_ids IS NULL OR d.doc_type_id = ANY(del.doc_type_ids))
+                 AND ws.role_code IN (SELECT ro.code FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = del.delegator_id)
+                 AND (CASE WHEN ws.resolver = 'creator_department_manager' THEN dep.manager_user_id = del.delegator_id
+                           ELSE (d.site_id IN (SELECT us2.site_id FROM user_sites us2 WHERE us2.user_id = del.delegator_id)
+                                 OR EXISTS (SELECT 1 FROM user_roles ur3 JOIN roles ro3 ON ro3.id = ur3.role_id
+                                            WHERE ur3.user_id = del.delegator_id AND ro3.code = ANY($7::text[]))) END)
+                 AND NOT EXISTS (
+                   SELECT 1 FROM step_instances si2
+                   WHERE si2.document_id = d.id AND si2.revision = d.revision AND si2.decision = 'approved' AND si2.assignee_id = $1)))
+           )`;
+    const counted = await db.query(`SELECT count(*)::int AS n FROM (SELECT 1 ${filtered} LIMIT $8) c`, [...base, page.totalCap]);
+    const total: number = counted.rows[0].n;
+    if (page.offset >= total) return { items: [], total, totalCapped: total >= page.totalCap };
+    const ids = await db.query(`SELECT d.id ${filtered} ORDER BY d.updated_at ASC, d.id LIMIT $8 OFFSET $9`, [...base, page.limit, page.offset]);
     const r = await db.query(
-      `${LIST_SELECT.replace(
+      `${LIST_SELECT.replace(', count(*) OVER ()::int AS total', '').replace(
         'SELECT d.id,',
         `SELECT EXISTS (
           SELECT 1 FROM delegations del2
@@ -407,35 +437,10 @@ export class DocumentRepository {
             AND (del2.doc_type_ids IS NULL OR d.doc_type_id = ANY(del2.doc_type_ids))
             AND ws.role_code IN (SELECT ro4.code FROM user_roles ur4 JOIN roles ro4 ON ro4.id = ur4.role_id WHERE ur4.user_id = del2.delegator_id)
         ) AS on_behalf, d.id,`,
-      )}
-       LEFT JOIN departments dep ON dep.id = d.department_id
-       WHERE d.creator_id <> $1
-         AND ($6::uuid IS NULL OR d.site_id = $6)
-         AND (
-           (d.status = 'IN_REVIEW' AND ws.role_code = ANY($2::text[])
-             AND (CASE WHEN ws.resolver = 'creator_department_manager' THEN dep.manager_user_id = $1
-                       ELSE ($4::boolean OR d.site_id = ANY($3::uuid[])) END)
-             AND NOT EXISTS (
-               SELECT 1 FROM step_instances si
-               WHERE si.document_id = d.id AND si.revision = d.revision AND si.decision = 'approved' AND si.assignee_id = $1))
-           OR (d.status = 'RETURNED_TO_ADMIN' AND $5::boolean AND ($4::boolean OR d.site_id = ANY($3::uuid[])))
-           OR (d.status = 'IN_REVIEW' AND EXISTS (
-             SELECT 1 FROM delegations del
-             WHERE del.delegate_id = $1 AND del.starts_at <= now() AND del.ends_at > now()
-               AND (del.doc_type_ids IS NULL OR d.doc_type_id = ANY(del.doc_type_ids))
-               AND ws.role_code IN (SELECT ro.code FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = del.delegator_id)
-               AND (CASE WHEN ws.resolver = 'creator_department_manager' THEN dep.manager_user_id = del.delegator_id
-                         ELSE (d.site_id IN (SELECT us2.site_id FROM user_sites us2 WHERE us2.user_id = del.delegator_id)
-                               OR EXISTS (SELECT 1 FROM user_roles ur3 JOIN roles ro3 ON ro3.id = ur3.role_id
-                                          WHERE ur3.user_id = del.delegator_id AND ro3.code = ANY($9::text[]))) END)
-               AND NOT EXISTS (
-                 SELECT 1 FROM step_instances si2
-                 WHERE si2.document_id = d.id AND si2.revision = d.revision AND si2.decision = 'approved' AND si2.assignee_id = $1)))
-         )
-       ORDER BY d.updated_at ASC, d.id LIMIT $7 OFFSET $8`,
-      params,
+      )} WHERE d.id = ANY($2::uuid[]) ORDER BY d.updated_at ASC, d.id`,
+      [p.id, ids.rows.map((x) => x.id)],
     );
-    return { items: r.rows.map(mapItem), total: r.rows[0]?.total ?? 0 };
+    return { items: r.rows.map(mapItem), total, totalCapped: total >= page.totalCap };
   }
 
   async timeline(db: Db, documentId: string): Promise<{
