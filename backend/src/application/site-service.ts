@@ -29,7 +29,7 @@ export class SiteService {
   }
 
   async listUsers(p: Principal, includeDisabled = false) {
-    this.requireUserAdmin(p);
+    if (!can(p, 'admin.userRoles') && !can(p, 'users.suspend') && !can(p, 'users.resetPassword') && !can(p, 'security.sessions')) throw forbidden('Not allowed to list accounts');
     const all = await this.sites.listUsersWithSites(this.pool, includeDisabled && can(p, 'users.suspend'));
     const vis = visibleSiteIds(p);
     if (vis === 'all') return all;
