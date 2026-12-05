@@ -1,0 +1,40 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const ROUTES = join(__dirname, '../../src/interfaces/http/routes');
+
+/** The only endpoints that answer without a signed-in session. Anything new here needs a reason. */
+const PUBLIC = new Set([
+  'post /auth/login',
+  'post /auth/register',
+  'get /auth/registration-options',
+  'post /auth/refresh',
+  'post /auth/logout',
+  'get /health',
+  'get /ready',
+  'get /ws',
+]);
+
+describe('every route is behind the session guard unless it is on the public list', () => {
+  it('finds no unguarded route outside the list', () => {
+    const unguarded: string[] = [];
+    for (const file of readdirSync(ROUTES).filter((f) => f.endsWith('.ts'))) {
+      const text = readFileSync(join(ROUTES, file), 'utf8');
+      for (const m of text.matchAll(/app\.(get|post|put|patch|delete)\(\s*(['`])([^'`]+)\2([^\n]*)/g)) {
+        const [, verb, , path, rest] = m;
+        const guarded = /guard|preHandler|authenticate/.test(rest ?? '');
+        if (!guarded && !PUBLIC.has(`${verb} ${path}`)) unguarded.push(`${verb} ${path} (${file})`);
+      }
+    }
+    expect(unguarded).toEqual([]);
+  });
+
+  it('the public list has no stale entries', () => {
+    const all = new Set<string>();
+    for (const file of readdirSync(ROUTES).filter((f) => f.endsWith('.ts'))) {
+      for (const m of readFileSync(join(ROUTES, file), 'utf8').matchAll(/app\.(get|post|put|patch|delete)\(\s*(['`])([^'`]+)\2/g)) all.add(`${m[1]} ${m[3]}`);
+    }
+    for (const entry of PUBLIC) expect(all.has(entry), entry).toBe(true);
+  });
+});

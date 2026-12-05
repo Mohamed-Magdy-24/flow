@@ -25,5 +25,3 @@ export const NOTIFICATION_EVENTS = [
   'delegation_requested',
   'paper_transferred',
 ] as const;
-
-export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];
