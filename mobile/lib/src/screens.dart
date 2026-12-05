@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'api.dart';
+import 'messages.dart';
 import 'strings.dart';
 import 'theme.dart';
 
@@ -80,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() { _busy = true; _error = null; });
     try {
       if (_register) {
-        await widget.api.register(_server.text, fullName: _name.text.trim(), email: _email.text.trim(), password: _password.text, departmentId: _departmentId!, jobTitle: _position.text);
+        await widget.api.register(_server.text, fullName: _name.text.trim(), email: _email.text.trim(), password: _password.text, departmentId: _departmentId!, jobTitle: _position.text, locale: widget.strings.code);
       } else {
         await widget.api.login(_server.text, _email.text.trim(), _password.text);
       }
@@ -156,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-enum _View { mine, approvals, all, notifications }
+enum _View { mine, approvals, all, notifications, messages }
 
 /// The app shell, same structure as the web phone shell: topbar with menu, bell and language, a drawer with the desk and support groups, a user box and sign-out.
 class DocumentsScreen extends StatefulWidget {
@@ -170,7 +171,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   final _scaffold = GlobalKey<ScaffoldState>();
   _View? _view;
   Map<String, dynamic>? _me;
-  int _unread = 0, _inboxTotal = 0, _mineTotal = 0;
+  int _unread = 0, _inboxTotal = 0, _mineTotal = 0, _dmUnread = 0;
+  String _q = '';
+  final _search = TextEditingController();
   late Future<Map<String, dynamic>> _data;
 
   Session get _s => widget.session;
@@ -201,17 +204,22 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     final n = await total('/notifications?page=1&page_size=1', 'unread');
     final i = _approver ? await total('/inbox?page=1&page_size=1', 'total') : 0;
     final m = await total('/documents?scope=mine&page=1&page_size=1', 'total');
-    if (mounted) setState(() { _unread = n; _inboxTotal = i; _mineTotal = m; });
+    final d = await total('/dm/conversations', 'unreadTotal');
+    if (mounted) setState(() { _unread = n; _inboxTotal = i; _mineTotal = m; _dmUnread = d; });
   }
 
   Future<Map<String, dynamic>> _fetch(_View v) => _s.api.getMap(switch (v) {
-        _View.mine => '/documents?scope=mine',
-        _View.all => '/documents?scope=visible',
+        _View.mine => '/documents?scope=mine${_qParam()}',
+        _View.all => '/documents?scope=visible${_qParam()}',
         _View.approvals => '/inbox',
         _View.notifications => '/notifications',
+        _View.messages => '/dm/conversations',
       });
 
+  String _qParam() => _q.isEmpty ? '' : '&q=${Uri.encodeQueryComponent(_q)}';
+
   void _open(_View v) {
+    if (v != _current) { _q = ''; _search.clear(); }
     setState(() { _view = v; _data = _fetch(v); });
     _loadCounts();
   }
@@ -223,6 +231,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         _View.all => t('navAll'),
         _View.approvals => t('navApprovals'),
         _View.notifications => t('navNotifications'),
+        _View.messages => t('inboxTitle'),
       };
 
   @override
@@ -257,14 +266,20 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
               children: [
                 PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: Text(_title(t), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)))),
+                if (_current == _View.mine || _current == _View.all)
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: FlowField(label: t('search'), controller: _search, rtlAware: true, onSubmitted: (v) { _q = v.trim(); _reload(); }))),
+                if (_current == _View.messages)
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: () => startConversation(context, _s, onDone: _reload), child: Text(t('newConv')))))),
                 if (isNotes && items.any((n) => (n as Map<String, dynamic>)['readAt'] == null))
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: _markAll, child: Text(t('notifMarkAll')))))),
-                if (items.isEmpty) PageIn(child: FlowCard(child: Center(child: Text(isNotes ? t('notifEmpty') : t('empty'), style: flowText(Tk.tSm, color: Tk.muted))))),
+                if (items.isEmpty) PageIn(child: FlowCard(child: Center(child: Text(isNotes ? t('notifEmpty') : _current == _View.messages ? t('inboxEmpty') : t('empty'), style: flowText(Tk.tSm, color: Tk.muted))))),
                 for (final raw in items)
                   PageIn(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: Tk.s3),
-                      child: isNotes
+                      child: _current == _View.messages
+                          ? ConversationCard(conv: raw as Map<String, dynamic>, t: t, onTap: () => Navigator.of(context).push(flowRoute((_) => ThreadScreen(session: _s, id: raw['id'] as String, peer: '${raw['peer_name']}'))).then((_) => _reload()))
+                          : isNotes
                           ? _NoteCard(note: raw as Map<String, dynamic>, t: t, onTap: () => _openNote(raw))
                           : _DocCard(doc: raw as Map<String, dynamic>, t: t, onTap: () => _openDoc(raw['id'] as String)),
                     ),
@@ -330,6 +345,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 if (_approver) item(LucideIcons.squareCheck, t('navApprovals'), badge: _inboxTotal, active: _current == _View.approvals, onTap: () => _open(_View.approvals)),
                 if (_approver) item(LucideIcons.files, t('navAll'), active: _current == _View.all, onTap: () => _open(_View.all)),
                 group(t('navSupport')),
+                item(LucideIcons.mail, t('inboxTitle'), badge: _dmUnread, active: _current == _View.messages, onTap: () => _open(_View.messages)),
                 item(LucideIcons.bell, t('navNotifications'), badge: _unread, active: _current == _View.notifications, onTap: () => _open(_View.notifications)),
               ]),
             ),

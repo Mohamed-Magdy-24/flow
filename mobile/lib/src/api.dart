@@ -95,9 +95,9 @@ class ApiClient {
   }
 
   /// Creates a zero-permission account (same call as the web form) and signs it in.
-  Future<void> register(String server, {required String fullName, required String email, required String password, required String departmentId, required String jobTitle}) async {
+  Future<void> register(String server, {required String fullName, required String email, required String password, required String departmentId, required String jobTitle, String? locale}) async {
     await useServer(server);
-    final res = await _http.post(_uri('/auth/register'), headers: {'content-type': 'application/json'}, body: jsonEncode({'fullName': fullName, 'email': email, 'password': password, 'departmentId': departmentId, 'jobTitle': jobTitle.trim()}));
+    final res = await _http.post(_uri('/auth/register'), headers: {'content-type': 'application/json'}, body: jsonEncode({'fullName': fullName, 'email': email, 'password': password, 'departmentId': departmentId, 'jobTitle': jobTitle.trim(), 'locale': ?locale}));
     await _takeSession(res);
   }
 
@@ -170,4 +170,5 @@ class ApiClient {
 
   Future<Map<String, dynamic>> getMap(String path) async => (await _send('GET', path)) as Map<String, dynamic>;
   Future<void> post(String path, Object body) => _send('POST', path, body: body);
+  Future<Map<String, dynamic>> postMap(String path, Object body) async => (await _send('POST', path, body: body)) as Map<String, dynamic>;
 }
