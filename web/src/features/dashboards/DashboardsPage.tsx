@@ -5,6 +5,7 @@ import { Navigate } from 'react-router-dom';
 import { Download, FileText, Hourglass, Send, Undo2 } from 'lucide-react';
 import { BarChart, Button, Card, EmptyState, PieChart, SkeletonRows, Tabs } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
+import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { formatAmount } from '../../shared/format';
@@ -43,7 +44,8 @@ export function DashboardsPage() {
   const totalDocs = d.byDepartment.reduce((a, r) => a + r.count, 0);
   const pendingDocs = d.pendingByStage.reduce((a, r) => a + r.count, 0);
 
-  const exportCsv = () => {
+  const exportCsv = async () => {
+    try { await api('/dashboards/summary?months=1&download=1'); } catch { return; }
     const rows: string[][] = [['section', 'label', 'count', 'amount']];
     for (const r of d.byDepartment) rows.push(['by_department', r.nameEn, String(r.count), String(r.amount)]);
     for (const r of d.pendingByStage) rows.push(['pending_by_stage', `step ${r.stepNo} ${r.roleCode}`, String(r.count), '']);
