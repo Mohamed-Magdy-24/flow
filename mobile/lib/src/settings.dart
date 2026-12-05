@@ -250,3 +250,88 @@ class _NotificationPrefsScreenState extends State<NotificationPrefsScreen> {
     );
   }
 }
+
+/// Read-only audit log, for accounts that hold the audit capability. The server enforces it and scopes rows to visible factories.
+class AuditScreen extends StatefulWidget {
+  const AuditScreen({super.key, required this.session});
+  final Session session;
+  @override
+  State<AuditScreen> createState() => _AuditScreenState();
+}
+
+class _AuditScreenState extends State<AuditScreen> {
+  final _doc = TextEditingController();
+  final _rows = <Map<String, dynamic>>[];
+  int _page = 0, _total = 0;
+  bool _loading = true;
+  Object? _error;
+  Strings get t => widget.session.strings;
+
+  @override
+  void initState() {
+    super.initState();
+    _more(reset: true);
+  }
+
+  Future<void> _more({bool reset = false}) async {
+    if (reset) { _rows.clear(); _page = 0; }
+    setState(() { _loading = true; _error = null; });
+    try {
+      final d = _doc.text.trim();
+      final m = await widget.session.api.getMap('/audit-log?page=${_page + 1}${d.isEmpty ? '' : '&document=${Uri.encodeQueryComponent(d)}'}');
+      if (!mounted) return;
+      setState(() {
+        _rows.addAll(((m['items'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>());
+        _total = (m['total'] as num?)?.toInt() ?? _rows.length;
+        _page += 1;
+        _loading = false;
+      });
+    } catch (e) {
+      if (mounted) setState(() { _error = e; _loading = false; });
+    }
+  }
+
+  String _name(String prefix, String key) {
+    final v = t('$prefix.$key');
+    return v == '$prefix.$key' ? key : v;
+  }
+
+  String _when(String iso) {
+    final d = DateTime.tryParse(iso)?.toLocal();
+    if (d == null) return iso;
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)} ${two(d.hour)}:${two(d.minute)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: _backBar(t, context),
+      body: ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
+        Text(t('audit.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
+        const SizedBox(height: Tk.s2),
+        Text(t('audit.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+        const SizedBox(height: Tk.s4),
+        FlowField(label: t('audit.docFilter'), controller: _doc, onSubmitted: (_) => _more(reset: true)),
+        const SizedBox(height: Tk.s4),
+        if (_error != null) FlowCard(child: Text(failureText(t, _error!), style: flowText(Tk.tSm, color: Tk.muted))),
+        if (!_loading && _error == null && _rows.isEmpty) FlowCard(child: Center(child: Text(t('audit.empty'), style: flowText(Tk.tSm, color: Tk.muted)))),
+        for (final r in _rows)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Tk.s3),
+            child: FlowCard(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${_name('audit.action', '${r['action']}')} · ${_name('audit.entity', '${r['entity']}')}', style: flowText(Tk.tSm, w: FontWeight.w600)),
+                const SizedBox(height: Tk.s1),
+                Text(r['actorName'] == null ? t('audit.system') : '${r['actorName']}', style: flowText(Tk.tXs, color: Tk.muted)),
+                if (r['documentNumber'] != null) Text('${r['documentNumber']}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                Text(_when('${r['at']}'), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.subtle)),
+              ]),
+            ),
+          ),
+        if (_loading) const FlowCard(child: Skeleton()),
+        if (!_loading && _rows.length < _total) Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: _more, child: Text(t('audit.more')))),
+      ]),
+    );
+  }
+}
