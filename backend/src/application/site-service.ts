@@ -3,6 +3,7 @@ import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { ALL_ROLES, ROLE } from '../domain/roles.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
+import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
@@ -26,9 +27,13 @@ export class SiteService {
     return all.filter((s) => vis.includes(s.id));
   }
 
-  listUsers(p: Principal) {
+  async listUsers(p: Principal) {
     this.requireUserAdmin(p);
-    return this.sites.listUsersWithSites(this.pool);
+    const all = await this.sites.listUsersWithSites(this.pool);
+    const vis = visibleSiteIds(p);
+    if (vis === 'all') return all;
+    const deptSite = new Map((await this.sites.listDepartments(this.pool)).map((d) => [d.id, d.siteId]));
+    return all.filter((u) => u.id === p.id || u.siteIds.some((s) => vis.includes(s)) || (u.departmentId !== null && vis.includes(deptSite.get(u.departmentId) ?? '')));
   }
 
   async create(p: Principal, input: { code: string; nameEn: string; nameAr: string; address?: string | undefined }): Promise<SiteRow> {
@@ -69,6 +74,7 @@ export class SiteService {
     const roles = [...new Set(input.roleCodes)];
     if (!roles.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
     assertNoTopRoles(roles);
+    assertSitesInScope(p, input.siteIds ?? []);
     const email = input.email.trim().toLowerCase();
     const result = await withTransaction(this.pool, async (tx) => {
       if (await this.sites.userEmailExists(tx, email)) throw conflict('A user with this email already exists');
@@ -96,6 +102,7 @@ export class SiteService {
     if (roles.length === 0) throw invalid('A user needs at least one role', { roleCodes: 'required' });
     if (userId === p.id) throw forbidden('You cannot change your own roles');
     await withTransaction(this.pool, async (tx) => {
+      await assertUserInScope(tx, p, userId);
       const before = await this.sites.roleCodesOf(tx, userId);
       if (before.includes(ROLE.CFO) || before.includes(ROLE.GM)) throw forbidden('Top approver accounts cannot be changed here');
       await this.sites.replaceUserRoles(tx, userId, roles);
@@ -106,7 +113,9 @@ export class SiteService {
   async assignUserSites(p: Principal, userId: string, siteIds: string[]): Promise<void> {
     this.requireCfo(p);
     const unique = [...new Set(siteIds)];
+    assertSitesInScope(p, unique);
     await withTransaction(this.pool, async (tx) => {
+      await assertUserInScope(tx, p, userId);
       if (unique.length > 0 && (await this.sites.countExisting(tx, unique)) !== unique.length) {
         throw invalid('Unknown or inactive site', { siteIds: 'unknown' });
       }

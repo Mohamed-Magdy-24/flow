@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
-import { type Principal } from '../domain/authorization.js';
+import { visibleSiteIds, type Principal } from '../domain/authorization.js';
+import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can, CAPABILITIES } from '../domain/capabilities.js';
 import { ALL_ROLES, ROLE } from '../domain/roles.js';
 import type { PasswordHasher } from './ports.js';
@@ -141,12 +142,16 @@ export class AccountService {
 
   async listAccess(p: Principal): Promise<AccessUser[]> {
     this.requireAccess(p);
+    const vis = visibleSiteIds(p);
     const r = await this.pool.query(
       `SELECT u.id, u.public_id, u.full_name, u.email, u.created_at, u.avatar IS NOT NULL AS has_avatar, u.department_id,
          COALESCE((SELECT array_agg(ro.code) FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS role_codes,
          COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids,
          COALESCE((SELECT array_agg(t.code) FROM user_type_grants g JOIN document_types t ON t.id = g.doc_type_id WHERE g.user_id = u.id), '{}') AS type_codes
-       FROM users u WHERE u.status = 'active' ORDER BY (SELECT count(*) FROM user_roles x WHERE x.user_id = u.id) , u.created_at DESC`,
+       FROM users u WHERE u.status = 'active'
+         AND ($1::boolean OR u.id = $3 OR EXISTS (SELECT 1 FROM user_sites v WHERE v.user_id = u.id AND v.site_id = ANY($2::uuid[])) OR u.department_id IN (SELECT id FROM departments WHERE site_id = ANY($2::uuid[])))
+       ORDER BY (SELECT count(*) FROM user_roles x WHERE x.user_id = u.id) , u.created_at DESC`,
+      [vis === 'all', vis === 'all' ? [] : [...vis], p.id],
     );
     return r.rows.map((x) => ({
       id: x.id, publicId: x.public_id, fullName: x.full_name, email: x.email, roleCodes: x.role_codes, siteIds: x.site_ids,
@@ -166,6 +171,8 @@ export class AccountService {
     await withTransaction(this.pool, async (tx) => {
       const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
       if (!u.rows.length) throw notFound('User not found');
+      await assertUserInScope(tx, p, userId);
+      assertSitesInScope(p, input.siteIds);
       if (input.roleCodes) {
         // Replacing roles drops every role not listed, so CFO and GM holders cannot be touched here (this also keeps the last one in place).
         const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN ('cfo','gm')`, [userId]);
@@ -219,6 +226,7 @@ export class AccountService {
   /** Per-user capability overrides. Managed by whoever holds admin.userRoles (CFO and GM by default). */
   async listCapabilityOverrides(p: Principal, userId: string): Promise<{ key: string; effect: 'allow' | 'deny'; siteId: string | null }[]> {
     if (!can(p, 'admin.userRoles')) throw forbidden('Only a top approver can manage capabilities');
+    await assertUserInScope(this.pool, p, userId);
     const r = await this.pool.query('SELECT capability, effect, site_id FROM user_capabilities WHERE user_id = $1 ORDER BY capability, site_id', [userId]);
     return r.rows.map((x) => ({ key: x.capability, effect: x.effect, siteId: x.site_id === GLOBAL_SITE ? null : x.site_id }));
   }
@@ -233,6 +241,8 @@ export class AccountService {
     await withTransaction(this.pool, async (tx) => {
       const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
       if (!u.rows.length) throw notFound('User not found');
+      await assertUserInScope(tx, p, userId);
+      assertSitesInScope(p, overrides.map((o) => o.siteId).filter((x): x is string => Boolean(x)));
       const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN ('cfo','gm')`, [userId]);
       if (top.rows.length) throw forbidden('Top approver capabilities cannot be changed');
       const siteIds = [...new Set(overrides.map((o) => o.siteId).filter((s): s is string => Boolean(s)))];
