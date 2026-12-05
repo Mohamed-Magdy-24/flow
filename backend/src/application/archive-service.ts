@@ -13,6 +13,14 @@ import type { AttachmentStore } from '../infrastructure/storage/local-attachment
 
 const BLOCKED_TYPES = new Set(['application/x-msdownload', 'application/x-executable', 'application/x-dosexec']);
 
+/** Column length limits mirrored from the archive schema (migration 018); inputs are clipped, never rejected. */
+const ARCHIVE_TITLE_MAX = 200;
+const ARCHIVE_TYPE_CODE_MAX = 40;
+const ARCHIVE_REFERENCE_MAX = 80;
+const ARCHIVE_NOTES_MAX = 2000;
+const ARCHIVE_FILE_NAME_MAX = 200;
+const ISO_DATE_LENGTH = 10;
+
 async function streamToBuffer(stream: Readable): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const c of stream) chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c));
@@ -231,16 +239,16 @@ export class ArchiveService {
         }
         const date = meta.date || input.docDate;
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw invalid(`Bad date "${date}", use YYYY-MM-DD`);
-        const title = (meta.title || name.replace(/\.[^.]+$/, '')).slice(0, 200);
+        const title = (meta.title || name.replace(/\.[^.]+$/, '')).slice(0, ARCHIVE_TITLE_MAX);
         const item = await this.createItem(p, {
           siteId: input.siteId,
-          typeCode: (meta.type || input.typeCode).slice(0, 40),
+          typeCode: (meta.type || input.typeCode).slice(0, ARCHIVE_TYPE_CODE_MAX),
           title,
-          referenceNo: meta.reference ? meta.reference.slice(0, 80) : null,
+          referenceNo: meta.reference ? meta.reference.slice(0, ARCHIVE_REFERENCE_MAX) : null,
           docDate: date,
-          notes: meta.notes ? meta.notes.slice(0, 2000) : null,
+          notes: meta.notes ? meta.notes.slice(0, ARCHIVE_NOTES_MAX) : null,
         });
-        await this.addFile(p, item.id, { fileName: name.slice(0, 200), mimeType: mime, data: Readable.from(e.data) });
+        await this.addFile(p, item.id, { fileName: name.slice(0, ARCHIVE_FILE_NAME_MAX), mimeType: mime, data: Readable.from(e.data) });
         result.created += 1;
         result.rows.push({ file: e.name, status: 'created', itemId: item.id });
       } catch (err) {
@@ -323,7 +331,7 @@ export class ArchiveService {
       const ins = await tx.query(
         `INSERT INTO archive_items (site_id, type_code, title, reference_no, doc_date, notes, created_by, source_document_id)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT DO NOTHING RETURNING id`,
-        [d.siteId, d.typeCode, `${d.number} · ${d.summary}`.slice(0, 200), d.number, d.doneAt.toISOString().slice(0, 10), null, d.creatorId, d.id],
+        [d.siteId, d.typeCode, `${d.number} · ${d.summary}`.slice(0, ARCHIVE_TITLE_MAX), d.number, d.doneAt.toISOString().slice(0, ISO_DATE_LENGTH), null, d.creatorId, d.id],
       );
       const id = ins.rows[0]?.id as string | undefined;
       if (!id) return null;
@@ -336,7 +344,7 @@ export class ArchiveService {
     for (const a of atts.rows as { file_name: string; mime_type: string; storage_key: string; uploaded_by: string }[]) {
       try {
         const stored = await this.store.put(`archive/${itemId}`, a.file_name, this.store.openStream(a.storage_key));
-        const fileId = await this.repo.insertFile(this.pool, { itemId, fileName: a.file_name.slice(0, 200), mimeType: a.mime_type, byteSize: stored.byteSize, storageKey: stored.storageKey, sha256: stored.sha256, uploadedBy: a.uploaded_by });
+        const fileId = await this.repo.insertFile(this.pool, { itemId, fileName: a.file_name.slice(0, ARCHIVE_FILE_NAME_MAX), mimeType: a.mime_type, byteSize: stored.byteSize, storageKey: stored.storageKey, sha256: stored.sha256, uploadedBy: a.uploaded_by });
         const ex = await this.extractor.extract(a.mime_type, a.file_name, await streamToBuffer(this.store.openStream(stored.storageKey))).catch(() => null);
         if (ex) await this.repo.setFileText(this.pool, fileId, ex.text, ex.source);
       } catch {

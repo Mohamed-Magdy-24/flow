@@ -8,6 +8,9 @@ import type { UserRepository } from '../infrastructure/repositories/user-reposit
 import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
 import { canOpenDocument } from './document-visibility.js';
 
+/** Characters of a DM shown in the notification preview. */
+const NOTIFICATION_EXCERPT_MAX = 120;
+
 /** Roles a target holds that make them messageable by anyone: the default holders of communication.dmAnyone. */
 const targetIsManager = (roles: readonly string[]): boolean => roles.some((r) => (defaultRolesOf('communication.dmAnyone') as readonly string[]).includes(r));
 
@@ -84,7 +87,7 @@ export class DmService {
           userId,
           documentId: null,
           event: 'dm_message',
-          payload: { conversationId, senderName: row.sender_name, excerpt: text.slice(0, 120) },
+          payload: { conversationId, senderName: row.sender_name, excerpt: text.slice(0, NOTIFICATION_EXCERPT_MAX) },
         })),
       );
     }
