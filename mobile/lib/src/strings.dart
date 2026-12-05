@@ -112,6 +112,18 @@ const _en = <String, String>{
   'type.PR': 'Purchase Requisition',
   'type.CDV': 'Cash Disbursement Voucher',
   'type.PCV': 'Petty Cash Voucher',
+  'search': 'Search by number or summary',
+  'back': 'Back',
+  'inboxTitle': 'Inbox',
+  'inboxEmpty': 'No conversations yet',
+  'inboxHint': 'A conversation starts when a manager or admin messages you, or when you message your manager about a returned paper.',
+  'noMessages': 'No messages yet',
+  'composer': 'Write a message',
+  'send': 'Send',
+  'newConv': 'New conversation',
+  'searchPeople': 'Search people',
+  'unreadN': '{count} unread',
+  'noMatches': 'No results.',
 };
 const _ar = <String, String>{
   'appName': 'Flow',
@@ -226,6 +238,18 @@ const _ar = <String, String>{
   'type.PR': 'طلب شراء',
   'type.CDV': 'إذن صرف نقدية',
   'type.PCV': 'إذن صرف عهدة',
+  'search': 'بحث بالرقم أو الملخص',
+  'back': 'رجوع',
+  'inboxTitle': 'الرسائل',
+  'inboxEmpty': 'لا توجد محادثات بعد',
+  'inboxHint': 'تبدأ المحادثة عندما يراسلك مدير أو مسؤول، أو عندما تراسل مديرك بخصوص مستند مُرجَع.',
+  'noMessages': 'لا توجد رسائل بعد',
+  'composer': 'اكتب رسالة',
+  'send': 'إرسال',
+  'newConv': 'محادثة جديدة',
+  'searchPeople': 'ابحث في الأشخاص',
+  'unreadN': '{count} غير مقروءة',
+  'noMatches': 'لا نتائج.',
 };
 
 class Strings {

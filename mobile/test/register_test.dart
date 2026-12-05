@@ -68,7 +68,7 @@ void main() {
       await tester.enterText(fields.at(5), 'Password1!');
       await tester.tap(find.text(s('regSubmit')));
       await tester.pumpAndSettle();
-      expect(registered, {'fullName': 'Sara Ali', 'email': 'sara@flow.test', 'password': 'Password1!', 'departmentId': 'd-f2', 'jobTitle': 'Accountant'});
+      expect(registered, {'fullName': 'Sara Ali', 'email': 'sara@flow.test', 'password': 'Password1!', 'departmentId': 'd-f2', 'jobTitle': 'Accountant', 'locale': lang});
       expect(signedIn, isTrue);
     });
   }
