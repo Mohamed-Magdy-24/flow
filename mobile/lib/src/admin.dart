@@ -410,7 +410,7 @@ class _UserCreateSheetState extends State<_UserCreateSheet> {
             const SizedBox(height: Tk.s3),
             FlowField(label: t('account.email'), controller: _email, keyboard: TextInputType.emailAddress, onChanged: (_) => setState(() {})),
             const SizedBox(height: Tk.s3),
-            FlowField(label: t('settings.password'), controller: _password, obscure: true, hint: t('settings.passwordHint'), onChanged: (_) => setState(() {})),
+            FlowField(label: t('settings.password'), controller: _password, obscure: true, showLabel: t('showPassword'), hideLabel: t('hidePassword'), hint: t('settings.passwordHint'), onChanged: (_) => setState(() {})),
             const SizedBox(height: Tk.s3),
             Text(t('settings.roles'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
             Wrap(spacing: Tk.s2, children: [

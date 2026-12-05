@@ -1,6 +1,8 @@
 /// All user-visible text lives here, in English and Arabic. Screens never hold literals.
 const _en = <String, String>{
   'appName': 'Flow',
+  'showPassword': 'Show password',
+  'hidePassword': 'Hide password',
   'title': 'Sign in to Flow',
   'tagline': 'Every document, from request to approval',
   'newHere': 'New here? Create an account',
@@ -642,6 +644,8 @@ const _en = <String, String>{
 };
 const _ar = <String, String>{
   'appName': 'Flow',
+  'showPassword': 'إظهار كلمة المرور',
+  'hidePassword': 'إخفاء كلمة المرور',
   'title': 'تسجيل الدخول إلى Flow',
   'tagline': 'كل مستند، من الطلب إلى الاعتماد',
   'newHere': 'مستخدم جديد؟ أنشئ حسابًا',

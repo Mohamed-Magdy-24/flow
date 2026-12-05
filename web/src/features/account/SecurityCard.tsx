@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Input, useToast } from '../../design-system/components';
+import { Button, Card, PasswordInput, useToast } from '../../design-system/components';
 import { api } from '../../shared/api/client';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { tokenStore } from '../../shared/auth/token-store';
@@ -68,9 +68,9 @@ export function SecurityCard() {
       <h3 className="card__title">{t('account.security')}</h3>
       <p className="account__hint">{t('account.securityHint')}</p>
       <form className="account__form" onSubmit={onChange}>
-        <Input label={t('account.currentPassword')} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
-        <Input label={t('account.newPassword')} type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} minLength={8} maxLength={128} required hint={t('account.passwordHint')} />
-        <Input label={t('account.confirmPassword')} type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} maxLength={128} required error={mismatch ? t('account.passwordMismatch') : undefined} />
+        <PasswordInput label={t('account.currentPassword')} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
+        <PasswordInput label={t('account.newPassword')} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} minLength={8} maxLength={128} required hint={t('account.passwordHint')} />
+        <PasswordInput label={t('account.confirmPassword')} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} maxLength={128} required error={mismatch ? t('account.passwordMismatch') : undefined} />
         <div><Button type="submit" disabled={!canChange} loading={changePassword.isPending}>{t('account.changePassword')}</Button></div>
       </form>
 

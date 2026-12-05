@@ -4,7 +4,7 @@ export { Button, IconButton } from './Button/Button';
 export { Card, Stat } from './Card/Card';
 export { Dialog } from './Dialog/Dialog';
 export { EmptyState } from './EmptyState/EmptyState';
-export { Input, Select, Textarea } from './Field/Field';
+export { Input, PasswordInput, Select, Textarea } from './Field/Field';
 export { Skeleton, SkeletonRows } from './Skeleton/Skeleton';
 export { Table, Pager, type Column } from './Table/Table';
 export { Tabs, type TabItem } from './Tabs/Tabs';

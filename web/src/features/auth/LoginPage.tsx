@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
-import { Button, Card, Input, Select } from '../../design-system/components';
+import { Button, Card, Input, PasswordInput, Select } from '../../design-system/components';
 import { applyLanguage } from '../../i18n';
 import { ApiError, api } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthContext';
@@ -71,8 +71,8 @@ export function LoginPage() {
         <form onSubmit={onSubmit} className="login__form">
           {mode === 'register' && <Input label={t('account.fullName')} autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} required minLength={2} maxLength={120} />}
           <Input label={t('auth.email')} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} />
-          <Input label={t('auth.password')} type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} required error={mode === 'register' && confirm ? undefined : (error ?? undefined)} />
-          {mode === 'register' && <Input label={t('register.confirm')} type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required error={error ?? undefined} />}
+          <PasswordInput label={t('auth.password')} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} required error={mode === 'register' && confirm ? undefined : (error ?? undefined)} />
+          {mode === 'register' && <PasswordInput label={t('register.confirm')} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required error={error ?? undefined} />}
           {mode === 'register' && (
             <Select label={t('register.department')} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} required>
               <option value="" disabled>
