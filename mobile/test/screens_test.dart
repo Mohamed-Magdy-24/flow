@@ -9,7 +9,6 @@ import 'package:flow_mobile/src/admin.dart';
 import 'package:flow_mobile/src/doctype_editor.dart';
 import 'package:flow_mobile/src/strings.dart';
 import 'package:flow_mobile/src/theme.dart';
-import 'package:flow_mobile/src/granular.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
