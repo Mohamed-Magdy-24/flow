@@ -9,6 +9,9 @@ import { ALL_SITES, useAuth } from '../shared/auth/AuthContext';
 import { queries } from '../shared/api/queries';
 import { api } from '../shared/api/client';
 
+/** How often the clock in the top bar refreshes. */
+const CLOCK_REFRESH_MS = 30_000;
+
 const CRUMB_KEYS: [RegExp, string][] = [
   [/^\/$/, 'home'],
   [/^\/approvals/, 'approvals'],
@@ -29,7 +32,7 @@ const CRUMB_KEYS: [RegExp, string][] = [
 function useClock(locale: string) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
+    const id = setInterval(() => setNow(new Date()), CLOCK_REFRESH_MS);
     return () => clearInterval(id);
   }, []);
   const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(now);

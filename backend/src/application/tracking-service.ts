@@ -3,6 +3,7 @@ import type { Principal } from '../domain/authorization.js';
 import { visibleSiteIds } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { STUCK_DOCUMENTS_LIMIT } from '../shared/constants.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
@@ -83,7 +84,7 @@ export class TrackingService {
          AND ($2::uuid IS NULL OR d.site_id = $2)
          AND si.assigned_at <= now() - ($3::float8 * interval '1 hour')
        ORDER BY si.assigned_at ASC
-       LIMIT 200`,
+       LIMIT ${STUCK_DOCUMENTS_LIMIT}`,
       [sites, opts.siteId ?? null, opts.minHours],
     );
     return r.rows.map((x) => ({ ...x, hours: Math.floor(Number(x.hours)) })) as StuckRow[];
