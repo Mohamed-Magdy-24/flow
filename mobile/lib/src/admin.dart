@@ -610,6 +610,9 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
   List<Map<String, dynamic>> _sites = const [];
   String _scope = _global;
   final Map<String, Map<String, String>> _values = {};
+  // Department-scoped grants and expiries are managed on the web; they are carried through unchanged.
+  final List<Map<String, dynamic>> _kept = [];
+  final Map<String, Map<String, dynamic>> _orig = {};
   bool _saving = false;
   Strings get t => widget.session.strings;
 
@@ -628,7 +631,12 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
       } catch (_) {}
       final cur = await widget.session.api.getMap('/access/users/${widget.user['id']}/capabilities');
       for (final o in ((cur['overrides'] as List?) ?? const []).cast<Map<String, dynamic>>()) {
+        if (o['departmentId'] != null) {
+          _kept.add({'key': o['key'], 'effect': o['effect'], 'departmentId': o['departmentId'], if (o['expiresAt'] != null) 'expiresAt': o['expiresAt']});
+          continue;
+        }
         final scope = '${o['siteId'] ?? ''}';
+        _orig['${o['key']}|$scope'] = {'effect': '${o['effect']}', 'expiresAt': o['expiresAt']};
         _values[scope] = {...?_values[scope], '${o['key']}': '${o['effect']}'};
       }
       if (mounted) setState(() => _loading = false);
@@ -652,7 +660,14 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
     final overrides = [
       for (final e in _values.entries)
         for (final kv in e.value.entries)
-          if (kv.value != 'default') {'key': kv.key, 'effect': kv.value, if (e.key.isNotEmpty) 'siteId': e.key},
+          if (kv.value != 'default')
+            {
+              'key': kv.key,
+              'effect': kv.value,
+              if (e.key.isNotEmpty) 'siteId': e.key,
+              if (_orig['${kv.key}|${e.key}']?['effect'] == kv.value && _orig['${kv.key}|${e.key}']?['expiresAt'] != null) 'expiresAt': _orig['${kv.key}|${e.key}']!['expiresAt'],
+            },
+      ..._kept,
     ];
     try {
       await widget.session.api.put('/access/users/${widget.user['id']}/capabilities', {'overrides': overrides});
