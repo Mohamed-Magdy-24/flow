@@ -76,6 +76,8 @@
     "pageSummary": "{{from}} إلى {{to}} من {{total}}",
     "draftNumber": "مسودة",
     "optional": "اختياري",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
     "name": "الاسم",
     "code": "الرمز",
     "active": "نشط",
