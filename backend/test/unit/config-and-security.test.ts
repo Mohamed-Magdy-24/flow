@@ -81,6 +81,18 @@ describe('proxy trust and form select validation', () => {
   });
 });
 
+describe('sign-in lockout limits', () => {
+  it('defaults the account backstop to 100, above the pair limit', () => {
+    const c = loadConfig(env);
+    expect(c.loginAccountMaxFailures).toBe(100);
+    expect(c.loginAccountMaxFailures).toBeGreaterThan(c.loginMaxFailures);
+  });
+
+  it('refuses an account backstop that is not above the pair limit', () => {
+    expect(() => loadConfig({ ...env, LOGIN_ACCOUNT_MAX_FAILURES: '5' })).toThrow('LOGIN_ACCOUNT_MAX_FAILURES');
+  });
+});
+
 describe('security primitives', () => {
   it('hashes passwords with argon2id and verifies them', async () => {
     const h = await hashPassword('s3cret-value');
