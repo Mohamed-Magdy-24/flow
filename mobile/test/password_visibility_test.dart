@@ -1,8 +1,8 @@
 // NOT RUN: Flutter is not installed where this change was written, so this test has not been executed.
 import 'package:flow_mobile/src/strings.dart';
 import 'package:flow_mobile/src/theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final lang in ['en', 'ar']) {
