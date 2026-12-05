@@ -228,7 +228,8 @@ Tone statusTone(String status) => switch (status) {
 
 /// .field: label above, 44px control, 12px radius, strong border.
 class FlowField extends StatelessWidget {
-  const FlowField({super.key, required this.label, required this.controller, this.hint, this.obscure = false, this.keyboard, this.onSubmitted, this.rtlAware = false});
+  const FlowField({super.key, required this.label, required this.controller, this.hint, this.obscure = false, this.keyboard, this.onSubmitted, this.onChanged, this.rtlAware = false});
+  final ValueChanged<String>? onChanged;
   final bool rtlAware;
   final String label;
   final TextEditingController controller;
@@ -247,6 +248,7 @@ class FlowField extends StatelessWidget {
         obscureText: obscure,
         keyboardType: keyboard,
         onSubmitted: onSubmitted,
+        onChanged: onChanged,
         textDirection: rtlAware ? null : TextDirection.ltr,
         style: flowText(Tk.tSm),
         cursorColor: Tk.focus,
