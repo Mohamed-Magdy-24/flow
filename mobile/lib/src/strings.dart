@@ -523,6 +523,9 @@ const _en = <String, String>{
   'ev.access_request_submitted': '{sender} asked for access',
   'ev.access_request_approved': 'Your access request was approved. {note}',
   'ev.access_request_rejected': 'Your access request was rejected. {note}',
+  'capabilities.name.documents.create': 'Create documents',
+  'capabilities.name.documents.approve': 'Act on approval steps',
+  'capabilities.name.visibility.pipeline': 'See the approval pipeline',
 };
 const _ar = <String, String>{
   'appName': 'Flow',
@@ -1048,6 +1051,9 @@ const _ar = <String, String>{
   'ev.access_request_submitted': '{sender} يطلب صلاحية وصول',
   'ev.access_request_approved': 'تمت الموافقة على طلب الصلاحيات الخاص بك. {note}',
   'ev.access_request_rejected': 'تم رفض طلب الصلاحيات الخاص بك. {note}',
+  'capabilities.name.documents.create': 'إنشاء مستندات',
+  'capabilities.name.documents.approve': 'التعامل مع خطوات الاعتماد',
+  'capabilities.name.visibility.pipeline': 'رؤية خط الانتظار',
 };
 
 class Strings {
