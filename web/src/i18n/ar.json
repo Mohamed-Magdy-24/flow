@@ -638,6 +638,7 @@
     "sessions": "الأجهزة المسجّل فيها الدخول",
     "sessionsHint": "كل صف مكان مسجّل فيه دخول هذا الحساب.",
     "thisDevice": "هذا الجهاز",
+    "otherDevice": "جهاز آخر",
     "startedAt": "تم الدخول",
     "lastActive": "آخر نشاط",
     "endSession": "تسجيل الخروج",
