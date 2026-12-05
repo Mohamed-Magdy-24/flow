@@ -23,7 +23,7 @@ describe('per-user capability overrides', () => {
     const me = await h.call('GET', '/me', { token: tokens.employee! });
     expect(me.body.effective.dashboards).toBe(true);
     const list = await h.call('GET', `/access/users/${h.ids.employee}/capabilities`, { token: tokens.gm! });
-    expect(list.body.overrides).toEqual([{ key: 'reports.dashboards', effect: 'allow', siteId: null }]);
+    expect(list.body.overrides).toEqual([{ key: 'reports.dashboards', effect: 'allow', siteId: null, departmentId: null, expiresAt: null }]);
 
     expect((await h.call('GET', '/dashboards/summary', { token: tokens.finance! })).status).toBe(200);
     expect((await put('finance', tokens.gm!, [{ key: 'reports.dashboards', effect: 'deny' }])).status).toBe(204);

@@ -25,8 +25,18 @@ const accessBody = z
   .strict();
 
 const capabilitiesBody = z
-  .object({ overrides: z.array(z.object({ key: z.string().min(1).max(60), effect: z.enum(['allow', 'deny']), siteId: z.string().uuid().optional() }).strict()).max(100) })
+  .object({
+    overrides: z.array(z.object({
+      key: z.string().min(1).max(60),
+      effect: z.enum(['allow', 'deny']),
+      siteId: z.string().uuid().optional(),
+      departmentId: z.string().uuid().optional(),
+      expiresAt: z.string().datetime().optional(),
+    }).strict()).max(150),
+  })
   .strict();
+const statusBody = z.object({ status: z.enum(['active', 'disabled']) }).strict();
+const readOnlyBody = z.object({ readOnly: z.boolean() }).strict();
 
 export function accountRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
@@ -71,4 +81,26 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
     await s.accounts.setAccess(requirePrincipal(req), parse(idParam, req.params).id, parse(accessBody, req.body));
     return reply.status(204).send();
   });
+  app.patch('/access/users/:id/status', guard, async (req, reply) => {
+    await s.accounts.setStatus(requirePrincipal(req), parse(idParam, req.params).id, parse(statusBody, req.body).status);
+    return reply.status(204).send();
+  });
+  app.put('/access/users/:id/read-only', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => {
+    await s.accounts.setReadOnly(requirePrincipal(req), parse(idParam, req.params).id, parse(readOnlyBody, req.body).readOnly);
+    return reply.status(204).send();
+  });
+  app.post('/access/users/:id/password-reset', guard, async (req) =>
+    s.auth.adminResetPassword(requirePrincipal(req), parse(idParam, req.params).id),
+  );
+  app.delete('/access/users/:id/sessions', guard, async (req, reply) => {
+    await s.auth.adminEndSessions(requirePrincipal(req), parse(idParam, req.params).id);
+    return reply.status(204).send();
+  });
+  app.post('/announce', guard, async (req) =>
+    s.accounts.announce(requirePrincipal(req), parse(z.object({ siteId: z.string().uuid().optional(), title: z.string().trim().min(2).max(120), body: z.string().trim().min(2).max(2000) }).strict(), req.body)),
+  );
+  app.post('/delegations/request', guard, async (req) =>
+    s.accounts.requestDelegation(requirePrincipal(req), parse(z.object({ delegateId: z.string().uuid().optional(), note: z.string().trim().min(2).max(1000) }).strict(), req.body)),
+  );
+  app.get('/me/audit', guard, async (req) => ({ items: await s.accounts.ownAudit(requirePrincipal(req), 100) }));
 }
