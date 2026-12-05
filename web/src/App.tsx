@@ -100,9 +100,9 @@ export function App() {
         <Route path="archive" element={<Guard allowed={(a) => a.can('archive')}><ArchivePage /></Guard>} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="settings/factories" element={<Guard allowed={(a) => a.can('manageSites')}><FactoriesPage /></Guard>} />
-        <Route path="settings/users" element={<Guard allowed={(a) => a.can('manageUserRoles')}><UsersPage /></Guard>} />
+        <Route path="settings/users" element={<Guard allowed={(a) => a.can('manageUserRoles') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions')}><UsersPage /></Guard>} />
         <Route path="settings/my-activity" element={<Guard allowed={(a) => a.can('security.ownAudit')}><MyActivityPage /></Guard>} />
-        <Route path="settings/delegations" element={<Guard allowed={(a) => a.can('manageDelegations')}><DelegationsPage /></Guard>} />
+        <Route path="settings/delegations" element={<Guard allowed={(a) => a.can('manageDelegations') || a.can('delegations.selfRequest')}><DelegationsPage /></Guard>} />
         <Route path="settings/audit" element={<Guard allowed={(a) => a.can('viewAudit')}><AuditPage /></Guard>} />
         <Route path="settings/notifications" element={<NotificationPrefsPage />} />
         <Route path="settings/account" element={<AccountPage />} />

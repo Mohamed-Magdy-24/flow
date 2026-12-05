@@ -38,7 +38,7 @@ export function UsersPage() {
   const apiError = useApiError();
   const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
-  const users = useQuery({ queryKey: ['users-admin'], queryFn: () => api<{ items: UserWithSites[] }>('/users?includeDisabled=1'), enabled: can('manageUserRoles') });
+  const users = useQuery({ queryKey: ['users-admin'], queryFn: () => api<{ items: UserWithSites[] }>('/users?includeDisabled=1'), enabled: can('manageUserRoles') || can('users.suspend') || can('users.resetPassword') || can('security.sessions') });
   const [confirm, setConfirm] = useState<null | { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions'; user: UserWithSites }>(null);
   const [tempPw, setTempPw] = useState<string | null>(null);
   const accountAction = useMutation({
@@ -89,13 +89,14 @@ export function UsersPage() {
     onError: (e) => toast('error', apiError(e)),
   });
 
-  if (!can('manageUserRoles')) return <EmptyState title={t('settings.noAccessUsers')} />;
+  const admin = can('manageUserRoles');
+  if (!admin && !can('users.suspend') && !can('users.resetPassword') && !can('security.sessions')) return <EmptyState title={t('settings.noAccessUsers')} />;
   if (users.isLoading || sites.isLoading || departments.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (users.isError || sites.isError || departments.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
 
-  const siteCode = (id: string) => sites.data!.items.find((s: Site) => s.id === id)?.code ?? '?';
-  const siteRows = sites.data!.items;
-  const deptRows = departments.data!.items;
+  const siteCode = (id: string) => sites.data?.items.find((s: Site) => s.id === id)?.code ?? '?';
+  const siteRows = sites.data?.items ?? [];
+  const deptRows = departments.data?.items ?? [];
   const deptName = (d: Department) => (i18n.language === 'ar' ? d.nameAr : d.nameEn);
 
   const columns: Column<UserWithSites>[] = [
@@ -117,10 +118,12 @@ export function UsersPage() {
       header: '',
       render: (u) => (
         <span style={{ display: 'flex', gap: 'var(--space-2)' }}>
-          <Button size="sm" variant="secondary" onClick={() => { setEditing(u); setEditRoles(u.roleCodes); }}>
-            {t('settings.editRoles')}
-          </Button>
-          {!u.roleCodes.includes('cfo') && !u.roleCodes.includes('gm') && u.id !== profile?.id && (
+          {admin && (
+            <Button size="sm" variant="secondary" onClick={() => { setEditing(u); setEditRoles(u.roleCodes); }}>
+              {t('settings.editRoles')}
+            </Button>
+          )}
+          {admin && !u.roleCodes.includes('cfo') && !u.roleCodes.includes('gm') && u.id !== profile?.id && (
             <Button size="sm" variant="secondary" onClick={() => setCapsFor(u)}>{t('capabilities.button')}</Button>
           )}
           {!u.roleCodes.includes('cfo') && !u.roleCodes.includes('gm') && u.id !== profile?.id && (
@@ -142,7 +145,7 @@ export function UsersPage() {
       <PageHeader
         title={t('settings.usersPageTitle')}
         subtitle={t('settings.usersPageSubtitle')}
-        actions={<Button onClick={() => setCreating(true)}>{t('settings.newUser')}</Button>}
+        actions={admin ? <Button onClick={() => setCreating(true)}>{t('settings.newUser')}</Button> : undefined}
       />
       <Card>
         <Table columns={columns} rows={users.data!.items} rowKey={(u) => u.id} />
