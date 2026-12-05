@@ -158,6 +158,11 @@ class ApiClient {
   Future<dynamic> _send(String method, String path, {Object? body, bool retried = false}) async {
     final req = http.Request(method, _uri(path));
     if (_access != null) req.headers['authorization'] = 'Bearer $_access';
+    // The server tells this device's session apart from the others by the refresh cookie, so the session calls carry it.
+    if (path.startsWith('/me/sessions') || path == '/me/password') {
+      final token = await _storage.read(_refreshCookie);
+      if (token != null) { req.headers['cookie'] = '$_refreshCookie=$token'; req.headers[_csrfHeader] = _csrfValue; }
+    }
     if (body != null) {
       req.headers['content-type'] = 'application/json';
       req.body = jsonEncode(body);
@@ -168,6 +173,16 @@ class ApiClient {
     return res.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
   }
 
+  Future<void> put(String path, Object body) => _send('PUT', path, body: body);
+  Future<void> patch(String path, Object body) => _send('PATCH', path, body: body);
+  Future<void> delete(String path) => _send('DELETE', path);
+
+  /// Changes the password. The server signs out every other device and answers with this device's new session.
+  Future<void> changePassword(String current, String next) async {
+    final token = await _storage.read(_refreshCookie);
+    final res = await _http.post(_uri('/me/password'), headers: {'content-type': 'application/json', 'authorization': 'Bearer ${_access ?? ''}', _csrfHeader: _csrfValue, if (token != null) 'cookie': '$_refreshCookie=$token'}, body: jsonEncode({'currentPassword': current, 'newPassword': next}));
+    await _takeSession(res);
+  }
   Future<Map<String, dynamic>> getMap(String path) async => (await _send('GET', path)) as Map<String, dynamic>;
   Future<void> post(String path, Object body) => _send('POST', path, body: body);
   Future<Map<String, dynamic>> postMap(String path, Object body) async => (await _send('POST', path, body: body)) as Map<String, dynamic>;
