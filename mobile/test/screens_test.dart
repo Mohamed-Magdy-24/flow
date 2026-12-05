@@ -5,6 +5,7 @@ import 'package:flow_mobile/src/screens.dart';
 import 'package:flow_mobile/src/settings.dart';
 import 'package:flow_mobile/src/archive.dart';
 import 'package:flow_mobile/src/admin.dart';
+import 'package:flow_mobile/src/doctype_editor.dart';
 import 'package:flow_mobile/src/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -38,7 +39,7 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/auth/login') return http.Response(jsonEncode({'accessToken': 't', 'expiresIn': 900}), 200, headers: {'set-cookie': 'flow_rt=r1; Path=/'});
     if (p == '/documents') body = {'items': [_doc(privileged: privileged)]};
     if (p == '/documents/d1') body = _doc(privileged: privileged);
-    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged, 'trackingPaper': privileged, 'archive': privileged, 'viewAudit': privileged, 'manageDelegations': privileged, 'archiveUpload': privileged, 'archiveManage': privileged, 'archiveDelete': privileged, 'manageAccess': privileged, 'manageUserRoles': privileged, 'manageSites': privileged, 'manageDocuments': privileged}};
+    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged, 'trackingPaper': privileged, 'archive': privileged, 'viewAudit': privileged, 'manageDelegations': privileged, 'archiveUpload': privileged, 'archiveManage': privileged, 'archiveDelete': privileged, 'manageAccess': privileged, 'manageUserRoles': privileged, 'manageSites': privileged, 'manageDocuments': privileged}, 'catalog': {'roles': ['standard_user', 'dept_manager', 'factory_manager', 'accounts_admin'], 'capabilities': [{'key': 'archive.upload', 'area': 'archive', 'roles': ['accounts_admin'], 'everyone': false, 'enforced': true}, {'key': 'communication.dm', 'area': 'communication', 'roles': [], 'everyone': true, 'enforced': true}, {'key': 'reports.export', 'area': 'reports', 'roles': [], 'everyone': false, 'enforced': false}]}};
     if (p == '/dm/conversations' && req.method == 'GET') body = {'items': [{'id': 'c1', 'peer_name': 'Adel Accounts Admin', 'last_body': 'Please relay the paper', 'document_number': 'CDV-F1-2026-00002', 'unread': 2}], 'unreadTotal': 2};
     if (p == '/dm/conversations/c1/messages' && req.method == 'GET') body = {'items': [{'id': 'm1', 'sender_id': 'other', 'body': 'Please relay the paper'}]};
     if (p == '/dm/conversations/c1/messages' && req.method == 'POST') return http.Response(jsonEncode({'id': 'm2', 'body': 'On it'}), 201);
@@ -77,7 +78,11 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/sites') body = {'items': [{'id': 's1', 'code': 'F1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'address': 'Industrial zone', 'active': true}]};
     if (p == '/sites' && req.method == 'POST') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'id': 's2'}), 201); }
     if (p == '/sites/s1' && req.method == 'PATCH') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'id': 's1'}), 200); }
-    if (p == '/admin/document-types') body = {'items': [{'id': 't1', 'code': 'CDV', 'nameEn': 'Cash Voucher', 'nameAr': 'CDV', 'enabled': true, 'steps': [{'stepNo': 1}], 'formSchema': {'fields': [{'key': 'payee'}]}, 'inFlight': 3}]};
+    if (p == '/admin/document-types' && req.method == 'POST') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'id': 't9'}), 201); }
+    if (p == '/admin/document-types/t1' && req.method == 'PUT') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'id': 't1'}), 200); }
+    if (p == '/admin/document-types') body = {'items': [{'id': 't1', 'code': 'CDV', 'nameEn': 'Cash Voucher', 'nameAr': 'CDV', 'enabled': true, 'creatorRoles': ['standard_user'], 'terminalState': 'APPROVED', 'minAttachments': 1, 'steps': [{'roleCode': 'dept_manager', 'actionKind': 'approve'}], 'formSchema': {'amountRequired': true, 'fields': [{'key': 'payee', 'type': 'text', 'required': true, 'labelKey': 'forms.cdv.payee', 'labelEn': 'Payee', 'labelAr': 'Payee'}]}, 'inFlight': 3}]};
+    if (p == '/access/users/u5/capabilities' && req.method == 'GET') body = {'overrides': [{'key': 'archive.upload', 'effect': 'allow'}]};
+    if (p == '/access/users/u5/capabilities' && req.method == 'PUT') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
     if (p == '/tracking/stuck') return privileged ? http.Response(jsonEncode({'items': [{'id': 'd1', 'number': 'CDV-F1-2026-00002', 'typeCode': 'CDV', 'summary': 'Stuck voucher', 'siteCode': 'F1', 'step': 2, 'roleCode': 'dept_manager', 'hours': 50}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/workload') return privileged ? http.Response(jsonEncode({'holders': [{'userId': 'u1', 'name': 'Holder Hana', 'count': 3, 'oldestHours': 30, 'oldestDocumentId': 'd1', 'oldestNumber': 'CDV-F1-2026-00002'}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/documents/d1/paper' && req.method == 'GET') return privileged ? http.Response(jsonEncode({'holder': 'Accounts manager', 'location': 'Cabinet 2'}), 200) : http.Response('{}', 403);
@@ -529,6 +534,72 @@ void main() {
     await tester.tap(find.text(s('saveAndSubmit')));
     await tester.pumpAndSettle();
     expect(calls, containsAll(['POST /api/v1/documents', 'POST /api/v1/documents/d9/submit']));
+  });
+
+  testWidgets('doc type editor: create posts code and the approval cycle; edit puts it back', (tester) async {
+    tester.view.physicalSize = const Size(800, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const s = Strings('en');
+    final (api, calls) = await _client(privileged: true);
+    final session = Session(api, s, () {}, () {});
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocTypeEditorScreen(session: session), s)));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'XVR');
+    await tester.enterText(fields.at(1), 'Extra Voucher');
+    await tester.enterText(fields.at(2), 'Extra Voucher AR');
+    await tester.ensureVisible(find.text(s('docadmin.create')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('docadmin.create')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('POST /api/v1/admin/document-types'));
+    expect(calls.any((c) => c.startsWith('BODY') && c.contains('"code":"XVR"') && c.contains('"steps"')), isTrue);
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocTypeEditorScreen(session: session, typeId: 't1'), s)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('CDV'), findsWidgets);
+    await tester.ensureVisible(find.text(s('docadmin.save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('docadmin.save')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('PUT /api/v1/admin/document-types/t1'));
+    expect(calls.any((c) => c.startsWith('BODY') && c.contains('"terminalState":"APPROVED"') && c.contains('creator_department_manager')), isTrue, reason: 'dept_manager stages resolve to the creator department manager, like the web');
+  });
+
+  testWidgets('capabilities: overrides load, a deny choice is put back', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const s = Strings('en');
+    final (api, calls) = await _client(privileged: true);
+    final session = Session(api, s, () {}, () {});
+    await tester.pumpWidget(_app(CapabilitiesScreen(session: session, user: const {'id': 'u5', 'fullName': 'New Nadia', 'roleCodes': ['standard_user']}), s));
+    await tester.pumpAndSettle();
+    expect(find.text(s('capabilities.name.archive.upload')), findsOneWidget);
+    expect(find.text(s('capabilities.name.reports.export')), findsNothing, reason: 'only enforced capabilities are listed');
+    await tester.tap(find.byType(DropdownButton<String>).at(1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('capabilities.deny')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('save')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('PUT /api/v1/access/users/u5/capabilities'));
+    expect(calls.any((c) => c.startsWith('BODY') && c.contains('"key":"archive.upload"') && c.contains('"effect":"deny"')), isTrue);
+  });
+
+  testWidgets('archive bulk: the import sheet asks for factory, type, date and a file; submit stays disabled without a file', (tester) async {
+    tester.view.physicalSize = const Size(800, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const s = Strings('en');
+    final (api, _) = await _client(privileged: true);
+    final session = Session(api, s, () {}, () {});
+    await tester.pumpWidget(_app(ArchiveScreen(session: session, crossSearch: false, onOpenDoc: (_) {}, sites: const [{'id': 's1', 'code': 'F1'}], canUpload: true), s));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('archive.bulk')));
+    await tester.pumpAndSettle();
+    expect(find.text(s('archive.bulkHint')), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, s('archive.bulk'))).onPressed, isNull, reason: 'no file picked yet');
   });
 
   // Layout across phone sizes: a layout overflow throws and fails the test.

@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'doctype_editor.dart';
 import 'screens.dart';
 import 'strings.dart';
 import 'theme.dart';
@@ -224,6 +225,7 @@ class _UsersScreenState extends State<UsersScreen> {
                     const SizedBox(height: Tk.s2),
                     Wrap(spacing: Tk.s1, runSpacing: Tk.s1, children: [for (final r in (u['roleCodes'] as List? ?? const [])) FlowBadge(t('role.$r'), tone: Tone.neutral)]),
                     Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                      TextButton(onPressed: () => Navigator.of(context).push(flowRoute((_) => CapabilitiesScreen(session: widget.session, user: u))), child: Text(t('capabilities.button'))),
                       TextButton(onPressed: () => _open(_RolesSheet(session: widget.session, user: u, roles: roles)), child: Text(t('settings.editRoles'))),
                       TextButton(onPressed: () async { final sites = await _sites; if (!context.mounted) return; _open(_UserSitesSheet(session: widget.session, user: u, sites: sites)); }, child: Text(t('settings.sites'))),
                     ]),
@@ -544,10 +546,15 @@ class _FactorySheetState extends State<_FactorySheet> {
       );
 }
 
-/// Document types and their approval cycles, read only on mobile: the full field and cycle editor stays on the web.
+/// Document types and their approval cycles. The list opens the same full editor the web has.
 class DocTypesScreen extends StatelessWidget {
   const DocTypesScreen({super.key, required this.session});
   final Session session;
+
+  Future<void> _openEditor(BuildContext context, {String? id}) async {
+    final ok = await Navigator.of(context).push<bool>(flowRoute((_) => DocTypeEditorScreen(session: session, typeId: id)));
+    if (ok == true && context.mounted) Navigator.of(context).pushReplacement(flowRoute((_) => DocTypesScreen(session: session)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -561,12 +568,14 @@ class DocTypesScreen extends StatelessWidget {
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             _pageTitle(t, t('docadmin.title'), t('docadmin.subtitle')),
             const SizedBox(height: Tk.s4),
+            Align(alignment: AlignmentDirectional.centerStart, child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: FilledButton(onPressed: () => _openEditor(context), child: Text(t('docadmin.new'))))),
             if (snap.connectionState != ConnectionState.done) const FlowCard(child: Skeleton())
             else if (snap.hasError) FlowCard(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted))),
             for (final d in items)
               Padding(
                 padding: const EdgeInsets.only(bottom: Tk.s3),
                 child: FlowCard(
+                  onTap: () => _openEditor(context, id: '${d['id']}'),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Expanded(child: Text('${d['code']} · ${t.isAr ? d['nameAr'] : d['nameEn']}', style: flowText(Tk.tMd, w: FontWeight.w600))),
@@ -580,6 +589,130 @@ class DocTypesScreen extends StatelessWidget {
           ]);
         },
       ),
+    );
+  }
+}
+
+/// Per-user allow/deny on top of position roles, global or limited to one factory. Same model as the web dialog: default follows the roles, then the global override.
+class CapabilitiesScreen extends StatefulWidget {
+  const CapabilitiesScreen({super.key, required this.session, required this.user});
+  final Session session;
+  final Map<String, dynamic> user;
+  @override
+  State<CapabilitiesScreen> createState() => _CapabilitiesScreenState();
+}
+
+class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
+  static const _global = '';
+  bool _loading = true;
+  Object? _error;
+  List<Map<String, dynamic>> _caps = const [];
+  List<Map<String, dynamic>> _sites = const [];
+  String _scope = _global;
+  final Map<String, Map<String, String>> _values = {};
+  bool _saving = false;
+  Strings get t => widget.session.strings;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final me = await widget.session.api.getMap('/me');
+      _caps = ((((me['catalog'] as Map<String, dynamic>?)?['capabilities'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>()).where((c) => c['enforced'] == true).toList();
+      try {
+        _sites = ((await widget.session.api.getMap('/sites'))['items'] as List).cast<Map<String, dynamic>>();
+      } catch (_) {}
+      final cur = await widget.session.api.getMap('/access/users/${widget.user['id']}/capabilities');
+      for (final o in ((cur['overrides'] as List?) ?? const []).cast<Map<String, dynamic>>()) {
+        final scope = '${o['siteId'] ?? ''}';
+        _values[scope] = {...?_values[scope], '${o['key']}': '${o['effect']}'};
+      }
+      if (mounted) setState(() => _loading = false);
+    } catch (e) {
+      if (mounted) setState(() { _error = e; _loading = false; });
+    }
+  }
+
+  bool _heldByRole(Map<String, dynamic> c) => c['everyone'] == true || ((c['roles'] as List?) ?? const []).any((r) => ((widget.user['roleCodes'] as List?) ?? const []).contains(r));
+
+  bool _defaultState(Map<String, dynamic> c) {
+    if (_scope == _global) return _heldByRole(c);
+    final g = _values[_global]?['${c['key']}'];
+    if (g == 'allow') return true;
+    if (g == 'deny') return false;
+    return _heldByRole(c);
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    final overrides = [
+      for (final e in _values.entries)
+        for (final kv in e.value.entries)
+          if (kv.value != 'default') {'key': kv.key, 'effect': kv.value, if (e.key.isNotEmpty) 'siteId': e.key},
+    ];
+    try {
+      await widget.session.api.put('/access/users/${widget.user['id']}/capabilities', {'overrides': overrides});
+      if (!mounted) return;
+      _toast(context, t('settings.saved'));
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      _toast(context, failureText(t, e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final areas = <String, List<Map<String, dynamic>>>{};
+    for (final c in _caps) {
+      areas.putIfAbsent('${c['area']}', () => []).add(c);
+    }
+    return Scaffold(
+      appBar: _bar(t, context),
+      body: _loading
+          ? Center(child: _error == null ? const CircularProgressIndicator() : Text(failureText(t, _error!), style: flowText(Tk.tSm, color: Tk.muted)))
+          : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
+              Text(t('capabilities.title').replaceAll('{name}', '${widget.user['fullName']}'), style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.2)),
+              const SizedBox(height: Tk.s2),
+              Text(t('capabilities.note'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+              const SizedBox(height: Tk.s3),
+              DropdownButton<String>(
+                isExpanded: true,
+                value: _scope,
+                items: [
+                  DropdownMenuItem(value: _global, child: Text(t('allFactories'))),
+                  for (final si in _sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code']} · ${t.isAr ? si['nameAr'] : si['nameEn']}')),
+                ],
+                onChanged: (v) => setState(() => _scope = v ?? _global),
+              ),
+              const SizedBox(height: Tk.s3),
+              for (final area in areas.entries) ...[
+                Padding(padding: const EdgeInsets.only(top: Tk.s3, bottom: Tk.s2), child: Text(t('capabilities.area.${area.key}'), style: flowText(Tk.tSm, w: FontWeight.w600, color: Tk.muted))),
+                for (final c in area.value)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Tk.s2),
+                    child: Row(children: [
+                      Expanded(child: Text(t('capabilities.name.${c['key']}'), style: flowText(Tk.tSm))),
+                      DropdownButton<String>(
+                        value: _values[_scope]?['${c['key']}'] ?? 'default',
+                        items: [
+                          DropdownMenuItem(value: 'default', child: Text(t('capabilities.default').replaceAll('{state}', _defaultState(c) ? t('capabilities.has') : t('capabilities.hasNot')), style: flowText(Tk.tXs))),
+                          DropdownMenuItem(value: 'allow', child: Text(t('capabilities.allow'), style: flowText(Tk.tXs))),
+                          DropdownMenuItem(value: 'deny', child: Text(t('capabilities.deny'), style: flowText(Tk.tXs))),
+                        ],
+                        onChanged: (v) => setState(() => _values[_scope] = {...?_values[_scope], '${c['key']}': v!}),
+                      ),
+                    ]),
+                  ),
+              ],
+              const SizedBox(height: Tk.s4),
+              FilledButton(onPressed: _saving ? null : _save, child: Text(t('save'))),
+            ]),
     );
   }
 }
