@@ -18,7 +18,7 @@ const TYPES = ['PR', 'CDV', 'PCV'] as const;
 /** Filters live in the URL so lists can be shared and survive reloads (spec 7.9). */
 export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
   const { t } = useTranslation();
-  const { activeSite } = useAuth();
+  const { can, activeSite } = useAuth();
   const [params, setParams] = useSearchParams();
 
   const apiParams = new URLSearchParams(params);
@@ -102,10 +102,12 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
       <PageHeader
         title={scope === 'mine' ? t('documents.mineTitle') : t('documents.allTitle')}
         actions={
-          <Button variant="secondary" onClick={() => void exportCsv()} disabled={exporting}>
-            <Download size={15} />
-            {t('dashboard.export')}
-          </Button>
+          can('reports.export') ? (
+            <Button variant="secondary" onClick={() => void exportCsv()} disabled={exporting}>
+              <Download size={15} />
+              {t('dashboard.export')}
+            </Button>
+          ) : undefined
         }
       />
       <form className="docfilters" onSubmit={(e) => e.preventDefault()}>
