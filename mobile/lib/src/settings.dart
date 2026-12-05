@@ -1,6 +1,10 @@
+import 'package:file_picker/file_picker.dart' as fp;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:typed_data';
+
+import 'api.dart';
 import 'screens.dart';
 import 'strings.dart';
 import 'theme.dart';
@@ -22,8 +26,9 @@ class _AccountScreenState extends State<AccountScreen> {
   final _cur = TextEditingController(), _new = TextEditingController(), _conf = TextEditingController();
   Map<String, dynamic>? _me;
   List<Map<String, dynamic>> _sessions = const [];
+  List<int>? _avatar;
   Object? _error;
-  bool _saving = false, _changing = false;
+  bool _saving = false, _changing = false, _photoBusy = false;
 
   Strings get t => widget.session.strings;
 
@@ -43,10 +48,57 @@ class _AccountScreenState extends State<AccountScreen> {
         _job.text = '${me['jobTitle'] ?? ''}';
         _phone.text = '${me['phone'] ?? ''}';
       });
+      _loadAvatar();
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
     _loadSessions();
+  }
+
+  Future<void> _loadAvatar() async {
+    final me = _me;
+    if (me == null || me['hasAvatar'] != true || me['id'] == null) {
+      if (mounted) setState(() => _avatar = null);
+      return;
+    }
+    try {
+      final b = await widget.session.api.download('/users/${me['id']}/avatar?v=${DateTime.now().millisecondsSinceEpoch}');
+      if (mounted) setState(() => _avatar = b);
+    } catch (_) {}
+  }
+
+  Future<void> _uploadPhoto() async {
+    fp.PlatformFile? f;
+    try {
+      f = await fp.FilePicker.pickFile(type: fp.FileType.image);
+    } catch (_) {
+      return; // No picker on this platform.
+    }
+    if (f == null) return;
+    final bytes = await f.readAsBytes();
+    setState(() => _photoBusy = true);
+    try {
+      await widget.session.api.uploadMap('/me/avatar', f.name, bytes);
+      if (mounted) _toast(context, t('account.photoSaved'));
+      await _load();
+    } catch (e) {
+      if (mounted) _toast(context, e is ApiException && e.status == 400 ? t('account.photoTooBig') : failureText(t, e));
+    } finally {
+      if (mounted) setState(() => _photoBusy = false);
+    }
+  }
+
+  Future<void> _removePhoto() async {
+    setState(() => _photoBusy = true);
+    try {
+      await widget.session.api.delete('/me/avatar');
+      if (mounted) _toast(context, t('account.photoRemoved'));
+      await _load();
+    } catch (e) {
+      if (mounted) _toast(context, failureText(t, e));
+    } finally {
+      if (mounted) setState(() => _photoBusy = false);
+    }
   }
 
   Future<void> _loadSessions() async {
@@ -122,6 +174,18 @@ class _AccountScreenState extends State<AccountScreen> {
               const SizedBox(height: Tk.s4),
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('account.profile'), style: flowText(Tk.tMd, w: FontWeight.w600)),
+                const SizedBox(height: Tk.s3),
+                Row(children: [
+                  CircleAvatar(radius: 28, backgroundColor: Tk.surfaceHover, backgroundImage: _avatar == null ? null : MemoryImage(Uint8List.fromList(_avatar!)), child: _avatar == null ? Text('${me['fullName'] ?? ''}'.trim().isEmpty ? '?' : '${me['fullName']}'.trim()[0].toUpperCase()) : null),
+                  const SizedBox(width: Tk.s3),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Wrap(spacing: Tk.s2, children: [
+                      OutlinedButton(onPressed: _photoBusy ? null : _uploadPhoto, child: Text(t('account.upload'))),
+                      if (me['hasAvatar'] == true) TextButton(onPressed: _photoBusy ? null : _removePhoto, child: Text(t('account.removePhoto'))),
+                    ]),
+                    Text(t('account.photoHint'), style: flowText(Tk.tXs, color: Tk.muted)),
+                  ])),
+                ]),
                 _label(t('account.flowId')),
                 Text('${me['publicId'] ?? ''}', textDirection: TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600)),
                 Text(t('account.flowIdHint'), style: flowText(Tk.tXs, color: Tk.muted)),
@@ -338,9 +402,10 @@ class _AuditScreenState extends State<AuditScreen> {
 
 /// Delegations: who approves for whom, and when. Gated on admin.delegations; the delegate list is the same contact list the inbox uses.
 class DelegationsScreen extends StatefulWidget {
-  const DelegationsScreen({super.key, required this.session, required this.myId});
+  const DelegationsScreen({super.key, required this.session, required this.myId, this.myName = ''});
   final Session session;
   final String? myId;
+  final String myName;
   @override
   State<DelegationsScreen> createState() => _DelegationsScreenState();
 }
@@ -392,7 +457,7 @@ class _DelegationsScreenState extends State<DelegationsScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Tk.surface,
-      builder: (_) => _DelegationSheet(session: widget.session, contacts: contacts, myId: widget.myId),
+      builder: (_) => _DelegationSheet(session: widget.session, contacts: contacts, myId: widget.myId, myName: widget.myName),
     );
     if (ok == true) _reload();
   }
@@ -442,19 +507,30 @@ class _DelegationsScreenState extends State<DelegationsScreen> {
 }
 
 class _DelegationSheet extends StatefulWidget {
-  const _DelegationSheet({required this.session, required this.contacts, required this.myId});
+  const _DelegationSheet({required this.session, required this.contacts, required this.myId, required this.myName});
   final Session session;
   final List<Map<String, dynamic>> contacts;
   final String? myId;
+  final String myName;
   @override
   State<_DelegationSheet> createState() => _DelegationSheetState();
 }
 
 class _DelegationSheetState extends State<_DelegationSheet> {
   String? _delegate;
+  String? _delegator; // null means myself
+  List<Map<String, dynamic>> _users = const [];
   DateTime? _start, _end;
   bool _busy = false;
   Strings get t => widget.session.strings;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.session.api.getMap('/users').then((m) {
+      if (mounted) setState(() => _users = ((m['items'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>());
+    }).catchError((_) {});
+  }
 
   Future<DateTime?> _pick(DateTime? initial) async {
     final now = DateTime.now();
@@ -476,7 +552,7 @@ class _DelegationSheetState extends State<_DelegationSheet> {
   Future<void> _save() async {
     setState(() => _busy = true);
     try {
-      await widget.session.api.post('/delegations', {'delegateId': _delegate, 'startsAt': _start!.toUtc().toIso8601String(), 'endsAt': _end!.toUtc().toIso8601String()});
+      await widget.session.api.post('/delegations', {'delegateId': _delegate, if (_delegator != null) 'delegatorId': _delegator, 'startsAt': _start!.toUtc().toIso8601String(), 'endsAt': _end!.toUtc().toIso8601String()});
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) { setState(() => _busy = false); _toast(context, failureText(t, e)); }
@@ -485,13 +561,24 @@ class _DelegationSheetState extends State<_DelegationSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final people = widget.contacts.where((c) => c['id'] != widget.myId).toList();
+    final people = widget.contacts.where((c) => c['id'] != (_delegator ?? widget.myId)).toList();
     return Padding(
       padding: EdgeInsets.fromLTRB(Tk.s4, Tk.s4, Tk.s4, MediaQuery.of(context).viewInsets.bottom + Tk.s4),
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(t('delegation.new'), style: flowText(Tk.tLg, w: FontWeight.w600)),
           const SizedBox(height: Tk.s3),
+          if (_users.isNotEmpty) ...[
+            Text(t('delegation.delegator'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+            const SizedBox(height: Tk.s2),
+            DropdownButton<String?>(
+              isExpanded: true,
+              value: _delegator,
+              items: [DropdownMenuItem(value: null, child: Text(t('delegation.myself').replaceAll('{name}', widget.myName))), for (final u in _users.where((u) => u['id'] != widget.myId)) DropdownMenuItem(value: '${u['id']}', child: Text('${u['fullName']}'))],
+              onChanged: (v) => setState(() => _delegator = v),
+            ),
+            const SizedBox(height: Tk.s3),
+          ],
           Text(t('delegation.delegate'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
           const SizedBox(height: Tk.s2),
           DropdownButton<String>(

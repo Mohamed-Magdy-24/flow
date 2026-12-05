@@ -375,10 +375,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 item(LucideIcons.fileText, t('navMine'), badge: _mineTotal, active: _current == _View.mine, onTap: () => _open(_View.mine)),
                 if (_approver) item(LucideIcons.squareCheck, t('navApprovals'), badge: _inboxTotal, active: _current == _View.approvals, onTap: () => _open(_View.approvals)),
                 if (_approver) item(LucideIcons.files, t('navAll'), active: _current == _View.all, onTap: () => _open(_View.all)),
-                if (_me?['effective']?['tracking'] == true) item(LucideIcons.route, t('navTracking'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => TrackingScreen(session: _s, onOpenDoc: _openDoc)))),
-                if (_me?['effective']?['archive'] == true) item(LucideIcons.archive, t('navArchive'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => ArchiveScreen(session: _s, crossSearch: _me?['effective']?['archiveCrossSearch'] == true, onOpenDoc: _openDoc)))),
+                if (_me?['effective']?['tracking'] == true) item(LucideIcons.route, t('navTracking'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => TrackingScreen(session: _s, onOpenDoc: _openDoc, sites: _sites)))),
+                if (_me?['effective']?['archive'] == true) item(LucideIcons.archive, t('navArchive'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => ArchiveScreen(session: _s, crossSearch: _me?['effective']?['archiveCrossSearch'] == true, onOpenDoc: _openDoc, sites: _sites)))),
                 if (_me?['effective']?['viewAudit'] == true) item(LucideIcons.scrollText, t('navAudit'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AuditScreen(session: _s)))),
-                if (_me?['effective']?['manageDelegations'] == true) item(LucideIcons.userCheck, t('navDelegations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DelegationsScreen(session: _s, myId: _me?['id'] as String?)))),
+                if (_me?['effective']?['manageDelegations'] == true) item(LucideIcons.userCheck, t('navDelegations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DelegationsScreen(session: _s, myId: _me?['id'] as String?, myName: '${_me?['fullName'] ?? ''}')))),
                 group(t('navSupport')),
                 item(LucideIcons.mail, t('inboxTitle'), badge: _dmUnread, active: _current == _View.messages, onTap: () => _open(_View.messages)),
                 item(LucideIcons.bell, t('navNotifications'), badge: _unread, active: _current == _View.notifications, onTap: () => _open(_View.notifications)),
@@ -531,7 +531,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
       try { paper = await api.getMap('/tracking/documents/${widget.id}/paper'); } on ApiException { paper = null; }
       try { trail = (await api.getMap('/tracking/documents/${widget.id}/trail'))['events'] as List<dynamic>; } on ApiException { trail = null; }
     }
-    return _Detail(doc, paper, trail);
+    return _Detail(doc, paper, trail, eff['trackingPaper'] == true);
   }
 
   Future<void> _approve(Map<String, dynamic> doc) async {
@@ -556,6 +556,35 @@ class _DocumentScreenState extends State<DocumentScreen> {
         return on == null ? name : '$name (${t('onBehalf')} ${Strings.iso(on)})';
       })
       .join(t.isAr ? '، ' : ', ');
+
+  /// Records who holds the paper original and where it is. tracking.paper accounts only; the server enforces it too.
+  Future<void> _editPaper(Map<String, dynamic> paper) async {
+    final t = widget.session.strings;
+    final holder = TextEditingController(text: '${paper['holder'] ?? ''}');
+    final location = TextEditingController(text: '${paper['location'] ?? ''}');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(t('paperTitle')),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          FlowField(label: t('paperHolder'), controller: holder, rtlAware: true),
+          const SizedBox(height: Tk.s3),
+          FlowField(label: t('paperLocation'), controller: location, rtlAware: true),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('save'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await widget.session.api.put('/tracking/documents/${widget.id}/paper', {'holder': holder.text.trim().isEmpty ? null : holder.text.trim(), 'location': location.text.trim().isEmpty ? null : location.text.trim()});
+      if (mounted) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('paperSaved')))); setState(() { _detail = _load(); }); }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(t, e))));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -598,6 +627,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
               ]),
             if (d.paper != null)
               _Section(t('paperTitle'), LucideIcons.fileText, [
+                if (d.canPaper) Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => _editPaper(d.paper!), child: Text(d.paper!['holder'] == null && d.paper!['location'] == null ? t('paperRecord') : t('paperEdit')))),
                 if (d.paper!['holder'] == null && d.paper!['location'] == null) Text(t('paperNone'), style: flowText(Tk.tSm, color: Tk.muted)),
                 if (d.paper!['holder'] != null) Text('${t('paperHolder')}: ${Strings.iso(d.paper!['holder'] as String)}', style: flowText(Tk.tSm, height: 1.6)),
                 if (d.paper!['location'] != null) Text('${t('paperLocation')}: ${Strings.iso(d.paper!['location'] as String)}', style: flowText(Tk.tSm, height: 1.6)),
@@ -621,10 +651,11 @@ class _DocumentScreenState extends State<DocumentScreen> {
 }
 
 class _Detail {
-  _Detail(this.doc, this.paper, this.trail);
+  _Detail(this.doc, this.paper, this.trail, this.canPaper);
   final Map<String, dynamic> doc;
   final Map<String, dynamic>? paper;
   final List<dynamic>? trail;
+  final bool canPaper;
 }
 
 class _Row extends StatelessWidget {

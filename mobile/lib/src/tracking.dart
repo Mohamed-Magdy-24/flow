@@ -16,15 +16,17 @@ String waitedText(Strings t, int hours) {
 
 /// Paper tracking: documents that stopped moving, and who holds how many. The server scopes both lists to the factories this account may see.
 class TrackingScreen extends StatefulWidget {
-  const TrackingScreen({super.key, required this.session, required this.onOpenDoc});
+  const TrackingScreen({super.key, required this.session, required this.onOpenDoc, this.sites = const []});
   final Session session;
   final void Function(String id) onOpenDoc;
+  final List<Map<String, dynamic>> sites;
   @override
   State<TrackingScreen> createState() => _TrackingScreenState();
 }
 
 class _TrackingScreenState extends State<TrackingScreen> {
   int _hours = 24;
+  String? _site;
   late Future<List<Map<String, dynamic>>> _stuck;
   late Future<List<Map<String, dynamic>>> _load;
 
@@ -36,8 +38,8 @@ class _TrackingScreenState extends State<TrackingScreen> {
 
   void _refresh() {
     final api = widget.session.api;
-    _stuck = api.getMap('/tracking/stuck?hours=$_hours').then((m) => ((m['items'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>());
-    _load = api.getMap('/tracking/workload').then((m) => ((m['holders'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>());
+    _stuck = api.getMap('/tracking/stuck?hours=$_hours${_site == null ? '' : '&siteId=${Uri.encodeQueryComponent(_site!)}'}').then((m) => ((m['items'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>());
+    _load = api.getMap('/tracking/workload${_site == null ? '' : '?siteId=${Uri.encodeQueryComponent(_site!)}'}').then((m) => ((m['holders'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>());
   }
 
   Widget _section<T>(Strings t, Future<List<Map<String, dynamic>>> f, String empty, Widget Function(Map<String, dynamic>) row) => FutureBuilder<List<Map<String, dynamic>>>(
@@ -61,6 +63,13 @@ class _TrackingScreenState extends State<TrackingScreen> {
         const SizedBox(height: Tk.s2),
         Text(t('tracking.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
         const SizedBox(height: Tk.s5),
+        if (widget.sites.length > 1) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: DropdownButton<String?>(
+          isExpanded: true,
+          value: _site,
+          hint: Text(t('factory')),
+          items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in widget.sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
+          onChanged: (v) => setState(() { _site = v; _refresh(); }),
+        )),
         Text(t('tracking.stuckTitle'), style: flowText(Tk.tMd, w: FontWeight.w600)),
         const SizedBox(height: Tk.s3),
         Text(t('tracking.waitingAtLeast'), style: flowText(Tk.tXs, color: Tk.muted)),

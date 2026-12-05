@@ -36,7 +36,7 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/auth/login') return http.Response(jsonEncode({'accessToken': 't', 'expiresIn': 900}), 200, headers: {'set-cookie': 'flow_rt=r1; Path=/'});
     if (p == '/documents') body = {'items': [_doc(privileged: privileged)]};
     if (p == '/documents/d1') body = _doc(privileged: privileged);
-    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged, 'archive': privileged, 'viewAudit': privileged, 'manageDelegations': privileged}};
+    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged, 'trackingPaper': privileged, 'archive': privileged, 'viewAudit': privileged, 'manageDelegations': privileged}};
     if (p == '/dm/conversations' && req.method == 'GET') body = {'items': [{'id': 'c1', 'peer_name': 'Adel Accounts Admin', 'last_body': 'Please relay the paper', 'document_number': 'CDV-F1-2026-00002', 'unread': 2}], 'unreadTotal': 2};
     if (p == '/dm/conversations/c1/messages' && req.method == 'GET') body = {'items': [{'id': 'm1', 'sender_id': 'other', 'body': 'Please relay the paper'}]};
     if (p == '/dm/conversations/c1/messages' && req.method == 'POST') return http.Response(jsonEncode({'id': 'm2', 'body': 'On it'}), 201);
@@ -61,7 +61,8 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/delegations/g1' && req.method == 'DELETE') return http.Response('', 204);
     if (p == '/tracking/stuck') return privileged ? http.Response(jsonEncode({'items': [{'id': 'd1', 'number': 'CDV-F1-2026-00002', 'typeCode': 'CDV', 'summary': 'Stuck voucher', 'siteCode': 'F1', 'step': 2, 'roleCode': 'dept_manager', 'hours': 50}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/workload') return privileged ? http.Response(jsonEncode({'holders': [{'userId': 'u1', 'name': 'Holder Hana', 'count': 3, 'oldestHours': 30, 'oldestDocumentId': 'd1', 'oldestNumber': 'CDV-F1-2026-00002'}]}), 200) : http.Response('{}', 403);
-    if (p == '/tracking/documents/d1/paper') return privileged ? http.Response(jsonEncode({'holder': 'Accounts manager', 'location': 'Cabinet 2'}), 200) : http.Response('{}', 403);
+    if (p == '/tracking/documents/d1/paper' && req.method == 'GET') return privileged ? http.Response(jsonEncode({'holder': 'Accounts manager', 'location': 'Cabinet 2'}), 200) : http.Response('{}', 403);
+    if (p == '/tracking/documents/d1/paper' && req.method == 'PUT') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
     if (p == '/tracking/documents/d1/trail') return privileged ? http.Response(jsonEncode({'events': [{'kind': 'arrived', 'step': 3}]}), 200) : http.Response('{}', 403);
     return body == null ? http.Response('{}', 404) : http.Response(jsonEncode(body), 200);
   });
@@ -302,6 +303,21 @@ void main() {
     await tester.tap(find.text(s('delete')));
     await tester.pumpAndSettle();
     expect(calls, contains('DELETE /api/v1/delegations/g1'));
+  });
+
+  testWidgets('paper: an account with tracking.paper records who holds the original', (tester) async {
+    final (api, calls) = await _client(privileged: true);
+    const s = Strings('en');
+    await tester.pumpWidget(_app(DocumentScreen(session: Session(api, s, () {}, () {}), id: 'd1'), s));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(s('paperEdit')), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text(s('paperEdit')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Warehouse keeper');
+    await tester.tap(find.text(s('save')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('PUT /api/v1/tracking/documents/d1/paper'));
+    expect(calls.any((c) => c.startsWith('BODY') && c.contains('Warehouse keeper')), isTrue);
   });
 
   testWidgets('inbox: conversations list, open one, send a message, start a new one from contacts', (tester) async {

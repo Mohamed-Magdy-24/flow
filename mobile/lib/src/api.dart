@@ -174,6 +174,28 @@ class ApiClient {
   }
 
   Future<void> put(String path, Object body) => _send('PUT', path, body: body);
+
+  /// Multipart upload of one file under the part name the server expects.
+  Future<Map<String, dynamic>> uploadMap(String path, String filename, List<int> bytes, {Map<String, String> fields = const {}, bool retried = false}) async {
+    final req = http.MultipartRequest('POST', _uri(path));
+    if (_access != null) req.headers['authorization'] = 'Bearer $_access';
+    fields.forEach((k, v) => req.fields[k] = v);
+    req.files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+    final res = await http.Response.fromStream(await _http.send(req));
+    if (res.statusCode == 401 && !retried && await _refresh()) return uploadMap(path, filename, bytes, fields: fields, retried: true);
+    if (res.statusCode >= 400) throw ApiException(res.statusCode, _decode(res));
+    return res.bodyBytes.isEmpty ? <String, dynamic>{} : jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+  }
+
+  /// Authenticated file download.
+  Future<List<int>> download(String path, {bool retried = false}) async {
+    final req = http.Request('GET', _uri(path));
+    if (_access != null) req.headers['authorization'] = 'Bearer $_access';
+    final res = await http.Response.fromStream(await _http.send(req));
+    if (res.statusCode == 401 && !retried && await _refresh()) return download(path, retried: true);
+    if (res.statusCode >= 400) throw ApiException(res.statusCode, _decode(res));
+    return res.bodyBytes;
+  }
   Future<void> patch(String path, Object body) => _send('PATCH', path, body: body);
   Future<void> delete(String path) => _send('DELETE', path);
 
