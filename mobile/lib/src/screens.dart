@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'api.dart';
+import 'home.dart';
 import 'messages.dart';
 import 'new_document.dart';
 import 'strings.dart';
@@ -158,7 +159,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-enum _View { mine, approvals, all, notifications, messages }
+enum _View { home, mine, approvals, all, notifications, messages }
 
 /// The app shell, same structure as the web phone shell: topbar with menu, bell and language, a drawer with the desk and support groups, a user box and sign-out.
 class DocumentsScreen extends StatefulWidget {
@@ -180,7 +181,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   Session get _s => widget.session;
   bool get _approver => ((_me?['roles'] as List<dynamic>?) ?? const []).any((r) => r != 'standard_user');
-  _View get _current => _view ?? (_approver ? _View.all : _View.mine);
+  _View get _current => _view ?? _View.home;
 
   @override
   void initState() {
@@ -194,7 +195,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     try {
       final me = await _s.api.getMap('/me');
       if (!mounted) return;
-      setState(() { _me = me; if (_view == null) _data = _fetch(_current); });
+      setState(() => _me = me);
     } catch (_) {}
     try {
       final ty = ((await _s.api.getMap('/document-types'))['items'] as List<dynamic>).cast<Map<String, dynamic>>();
@@ -223,7 +224,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     if (mounted) setState(() { _unread = n; _inboxTotal = i; _mineTotal = m; _dmUnread = d; });
   }
 
-  Future<Map<String, dynamic>> _fetch(_View v) => _s.api.getMap(switch (v) {
+  Future<Map<String, dynamic>> _fetch(_View v) => v == _View.home ? Future.value(const <String, dynamic>{}) : _s.api.getMap(switch (v) {
+        _View.home => '/me',
         _View.mine => '/documents?scope=mine${_qParam()}',
         _View.all => '/documents?scope=visible${_qParam()}',
         _View.approvals => '/inbox',
@@ -242,6 +244,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   void _reload() => _open(_current);
 
   String _title(Strings t) => switch (_current) {
+        _View.home => t('navHome'),
         _View.mine => t('navMine'),
         _View.all => t('navAll'),
         _View.approvals => t('navApprovals'),
@@ -262,7 +265,16 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           _Bell(count: _unread, tooltip: t('navNotifications'), onPressed: () => _open(_View.notifications)),
         ],
       ),
-      body: FutureBuilder<Map<String, dynamic>>(
+      body: _current == _View.home
+          ? HomeView(
+              key: ValueKey(_me != null),
+              session: _s,
+              me: _me,
+              approver: _approver,
+              onOpenDoc: _openDoc,
+              onGo: (v) => _open(switch (v) { 'approvals' => _View.approvals, _ => _View.mine }),
+            )
+          : FutureBuilder<Map<String, dynamic>>(
         future: _data,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
@@ -356,6 +368,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             Expanded(
               child: ListView(padding: EdgeInsets.zero, children: [
                 group(t('navDesk')),
+                item(LucideIcons.house, t('navHome'), active: _current == _View.home, onTap: () => _open(_View.home)),
                 item(LucideIcons.fileText, t('navMine'), badge: _mineTotal, active: _current == _View.mine, onTap: () => _open(_View.mine)),
                 if (_approver) item(LucideIcons.squareCheck, t('navApprovals'), badge: _inboxTotal, active: _current == _View.approvals, onTap: () => _open(_View.approvals)),
                 if (_approver) item(LucideIcons.files, t('navAll'), active: _current == _View.all, onTap: () => _open(_View.all)),

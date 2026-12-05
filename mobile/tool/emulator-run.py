@@ -202,7 +202,7 @@ def journey(tag, lang):
     print('REGISTRATION CHECK OK')
     matches = [n for n in nodes() if n[0] in ('Create account', 'إنشاء الحساب')]
     adb('shell', 'input', 'tap', str(matches[-1][1]), str(matches[-1][2]))
-    wait_for('My Documents', 'مستنداتي', 'All Documents', 'كل المستندات')
+    wait_for('Good morning', 'Good afternoon', 'Good evening', 'صباح الخير', 'مساء الخير')
     shot(f'{tag}-3-new-user-no-access-empty-list')
     time.sleep(2)
     rec_stop()
