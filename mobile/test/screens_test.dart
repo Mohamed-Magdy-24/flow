@@ -35,7 +35,10 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/auth/login') return http.Response(jsonEncode({'accessToken': 't', 'expiresIn': 900}), 200, headers: {'set-cookie': 'flow_rt=r1; Path=/'});
     if (p == '/documents') body = {'items': [_doc(privileged: privileged)]};
     if (p == '/documents/d1') body = _doc(privileged: privileged);
-    if (p == '/me') body = {'effective': {'tracking': privileged}};
+    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'effective': {'tracking': privileged}};
+    if (p == '/inbox') body = {'items': [_doc(privileged: privileged)], 'total': 1};
+    if (p == '/notifications') body = {'items': [{'id': 'n1', 'event': 'approved', 'payload': {'typeCode': 'CDV'}, 'documentId': 'd1', 'readAt': null}], 'total': 1, 'unread': 1};
+    if (p == '/notifications/n1/read' || p == '/notifications/read-all') return http.Response('', 204);
     if (p == '/tracking/documents/d1/paper') return privileged ? http.Response(jsonEncode({'holder': 'Accounts manager', 'location': 'Cabinet 2'}), 200) : http.Response('{}', 403);
     if (p == '/tracking/documents/d1/trail') return privileged ? http.Response(jsonEncode({'events': [{'kind': 'arrived', 'step': 3}]}), 200) : http.Response('{}', 403);
     return body == null ? http.Response('{}', 404) : http.Response(jsonEncode(body), 200);
@@ -135,6 +138,28 @@ void main() {
     final a = ApiClient(client: mock, storage: store)..baseUrl = 'https://flow.test';
     expect(await a.restore(), isFalse);
     expect(store.m.containsKey('flow_rt'), isFalse);
+  });
+
+  testWidgets('shell: approvers get Approvals and All Documents, others only their own; the bell opens notifications', (tester) async {
+    for (final privileged in [true, false]) {
+      final (api, calls) = await _client(privileged: privileged);
+      const s = Strings('en');
+      await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(api, s, () {}, () {})), s)));
+      await tester.pumpAndSettle();
+      expect(find.text(privileged ? s('navAll') : s('navMine')), findsOneWidget, reason: 'title of the default view');
+      await tester.tap(find.byTooltip(s('menu')));
+      await tester.pumpAndSettle();
+      expect(find.text(s('navApprovals')), privileged ? findsOneWidget : findsNothing);
+      expect(find.text('Test User'), findsOneWidget);
+      await tester.tapAt(const Offset(780, 300));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(s('navNotifications')));
+      await tester.pumpAndSettle();
+      expect(find.text('Your Cash Disbursement Voucher was approved'), findsOneWidget);
+      await tester.tap(find.text('Your Cash Disbursement Voucher was approved'));
+      await tester.pumpAndSettle();
+      expect(calls, contains('POST /api/v1/notifications/n1/read'));
+    }
   });
 
   // Layout across phone sizes: a layout overflow throws and fails the test.

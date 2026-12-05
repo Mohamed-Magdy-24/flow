@@ -156,6 +156,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
+enum _View { mine, approvals, all, notifications }
+
+/// The app shell, same structure as the web phone shell: topbar with menu, bell and language, a drawer with the desk and support groups, a user box and sign-out.
 class DocumentsScreen extends StatefulWidget {
   const DocumentsScreen({super.key, required this.session});
   final Session session;
@@ -164,23 +167,79 @@ class DocumentsScreen extends StatefulWidget {
 }
 
 class _DocumentsScreenState extends State<DocumentsScreen> {
-  late Future<List<dynamic>> _items = _load();
-  Future<List<dynamic>> _load() async => (await widget.session.api.getMap('/documents?scope=visible'))['items'] as List<dynamic>;
-  void _reload() => setState(() => _items = _load());
+  final _scaffold = GlobalKey<ScaffoldState>();
+  _View? _view;
+  Map<String, dynamic>? _me;
+  int _unread = 0, _inboxTotal = 0, _mineTotal = 0;
+  late Future<Map<String, dynamic>> _data;
+
+  Session get _s => widget.session;
+  bool get _approver => ((_me?['roles'] as List<dynamic>?) ?? const []).any((r) => r != 'standard_user');
+  _View get _current => _view ?? (_approver ? _View.all : _View.mine);
+
+  @override
+  void initState() {
+    super.initState();
+    _data = _fetch(_current);
+    _loadMe();
+  }
+
+  /// Profile and counters. Each one is optional: a failure leaves the shell usable.
+  Future<void> _loadMe() async {
+    try {
+      final me = await _s.api.getMap('/me');
+      if (!mounted) return;
+      setState(() { _me = me; if (_view == null) _data = _fetch(_current); });
+    } catch (_) {}
+    _loadCounts();
+  }
+
+  Future<void> _loadCounts() async {
+    Future<int> total(String path, String key) async {
+      try { return ((await _s.api.getMap(path))[key] as num?)?.toInt() ?? 0; } catch (_) { return 0; }
+    }
+    final n = await total('/notifications?page=1&page_size=1', 'unread');
+    final i = _approver ? await total('/inbox?page=1&page_size=1', 'total') : 0;
+    final m = await total('/documents?scope=mine&page=1&page_size=1', 'total');
+    if (mounted) setState(() { _unread = n; _inboxTotal = i; _mineTotal = m; });
+  }
+
+  Future<Map<String, dynamic>> _fetch(_View v) => _s.api.getMap(switch (v) {
+        _View.mine => '/documents?scope=mine',
+        _View.all => '/documents?scope=visible',
+        _View.approvals => '/inbox',
+        _View.notifications => '/notifications',
+      });
+
+  void _open(_View v) {
+    setState(() { _view = v; _data = _fetch(v); });
+    _loadCounts();
+  }
+
+  void _reload() => _open(_current);
+
+  String _title(Strings t) => switch (_current) {
+        _View.mine => t('navMine'),
+        _View.all => t('navAll'),
+        _View.approvals => t('navApprovals'),
+        _View.notifications => t('navNotifications'),
+      };
 
   @override
   Widget build(BuildContext context) {
-    final t = widget.session.strings;
+    final t = _s.strings;
     return Scaffold(
+      key: _scaffold,
+      drawer: _drawer(t),
       appBar: FlowTopBar(
-        leading: const FlowLogo(size: 36),
+        leading: RoundIconButton(icon: LucideIcons.menu, tooltip: t('menu'), onPressed: () => _scaffold.currentState?.openDrawer()),
         actions: [
-          LangPill(label: t('language'), onPressed: widget.session.onLanguage),
-          RoundIconButton(icon: LucideIcons.logOut, tooltip: t('signOut'), onPressed: () async { await widget.session.api.logout(); widget.session.onSignedOut(); }),
+          _Bell(count: _unread, tooltip: t('navNotifications'), onPressed: () => _open(_View.notifications)),
+          LangPill(label: t('language'), onPressed: _s.onLanguage),
         ],
       ),
-      body: FutureBuilder<List<dynamic>>(
-        future: _items,
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: _data,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return ListView(padding: const EdgeInsets.all(Tk.s4), children: [
@@ -188,25 +247,26 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             ]);
           }
           if (snap.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)), TextButton(onPressed: _reload, child: Text(t('retry')))]));
-          final items = snap.data!;
+          final items = (snap.data!['items'] as List<dynamic>?) ?? const [];
+          final isNotes = _current == _View.notifications;
           return RefreshIndicator(
             color: Tk.inverseBg,
-            onRefresh: () async { _reload(); await _items; },
+            onRefresh: () async { _reload(); await _data; },
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
               children: [
-                PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: Text(t('documents'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)))),
-                if (items.isEmpty) PageIn(child: FlowCard(child: Center(child: Text(t('empty'), style: flowText(Tk.tSm, color: Tk.muted))))),
+                PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: Text(_title(t), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)))),
+                if (isNotes && items.any((n) => (n as Map<String, dynamic>)['readAt'] == null))
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: _markAll, child: Text(t('notifMarkAll')))))),
+                if (items.isEmpty) PageIn(child: FlowCard(child: Center(child: Text(isNotes ? t('notifEmpty') : t('empty'), style: flowText(Tk.tSm, color: Tk.muted))))),
                 for (final raw in items)
                   PageIn(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: Tk.s3),
-                      child: _DocCard(
-                        doc: raw as Map<String, dynamic>,
-                        t: t,
-                        onTap: () => Navigator.of(context).push(flowRoute((_) => DocumentScreen(session: widget.session, id: raw['id'] as String))).then((_) => _reload()),
-                      ),
+                      child: isNotes
+                          ? _NoteCard(note: raw as Map<String, dynamic>, t: t, onTap: () => _openNote(raw))
+                          : _DocCard(doc: raw as Map<String, dynamic>, t: t, onTap: () => _openDoc(raw['id'] as String)),
                     ),
                   ),
               ],
@@ -214,6 +274,138 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           );
         },
       ),
+    );
+  }
+
+  void _openDoc(String id) => Navigator.of(context).push(flowRoute((_) => DocumentScreen(session: _s, id: id))).then((_) => _reload());
+
+  Future<void> _openNote(Map<String, dynamic> n) async {
+    if (n['readAt'] == null) {
+      try { await _s.api.post('/notifications/${n['id']}/read', {}); } catch (_) {}
+    }
+    final doc = n['documentId'];
+    if (doc is String) { _openDoc(doc); } else { _reload(); }
+  }
+
+  Future<void> _markAll() async {
+    try { await _s.api.post('/notifications/read-all', {}); } catch (_) {}
+    _reload();
+  }
+
+  Widget _drawer(Strings t) {
+    final name = '${_me?['fullName'] ?? ''}';
+    final roles = ((_me?['roles'] as List<dynamic>?) ?? const []).map((r) => t('role.$r')).join(' · ');
+    Widget item(IconData icon, String label, {int? badge, required bool active, required VoidCallback onTap}) => Padding(
+          padding: const EdgeInsets.only(bottom: Tk.s1),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () { Navigator.of(context).pop(); onTap(); },
+            child: Container(
+              height: Tk.control,
+              padding: const EdgeInsets.symmetric(horizontal: Tk.s3),
+              decoration: BoxDecoration(color: active ? Tk.surfaceHover : null, borderRadius: BorderRadius.circular(Tk.rMd)),
+              child: Row(children: [
+                Icon(icon, size: 18, color: active ? Tk.text : Tk.muted),
+                const SizedBox(width: Tk.s3),
+                Expanded(child: Text(label, style: flowText(Tk.tSm, w: active ? FontWeight.w600 : FontWeight.w500, color: active ? Tk.text : Tk.muted))),
+                if (badge != null && badge > 0) _CountBadge(badge),
+              ]),
+            ),
+          ),
+        );
+    Widget group(String label) => Padding(padding: const EdgeInsets.fromLTRB(Tk.s3, Tk.s4, Tk.s3, Tk.s2), child: Text(label, style: flowText(Tk.tXs, w: FontWeight.w600, color: Tk.subtle)));
+    return Drawer(
+      width: 288,
+      backgroundColor: Tk.surface,
+      shape: const RoundedRectangleBorder(),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(Tk.s4),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [const FlowLogo(size: 36), const SizedBox(width: Tk.s3), Text(t('appName'), style: flowText(Tk.tLg, w: FontWeight.w600))]),
+            Expanded(
+              child: ListView(padding: EdgeInsets.zero, children: [
+                group(t('navDesk')),
+                item(LucideIcons.fileText, t('navMine'), badge: _mineTotal, active: _current == _View.mine, onTap: () => _open(_View.mine)),
+                if (_approver) item(LucideIcons.squareCheck, t('navApprovals'), badge: _inboxTotal, active: _current == _View.approvals, onTap: () => _open(_View.approvals)),
+                if (_approver) item(LucideIcons.files, t('navAll'), active: _current == _View.all, onTap: () => _open(_View.all)),
+                group(t('navSupport')),
+                item(LucideIcons.bell, t('navNotifications'), badge: _unread, active: _current == _View.notifications, onTap: () => _open(_View.notifications)),
+              ]),
+            ),
+            const Divider(height: Tk.s6),
+            Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, w: FontWeight.w600)),
+                if (roles.isNotEmpty) Text(roles, maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tXs, color: Tk.muted)),
+              ])),
+              const SizedBox(width: Tk.s2),
+              RoundIconButton(icon: LucideIcons.logOut, tooltip: t('signOut'), onPressed: () async { await _s.api.logout(); _s.onSignedOut(); }),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _CountBadge extends StatelessWidget {
+  const _CountBadge(this.count);
+  final int count;
+  @override
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(minWidth: 20),
+        height: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: Tk.danger, borderRadius: BorderRadius.circular(999)),
+        child: Text(count > 99 ? '99+' : '$count', textDirection: TextDirection.ltr, style: flowText(11, w: FontWeight.w600, color: Colors.white)),
+      );
+}
+
+class _Bell extends StatelessWidget {
+  const _Bell({required this.count, required this.tooltip, required this.onPressed});
+  final int count;
+  final String tooltip;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => Stack(clipBehavior: Clip.none, children: [
+        RoundIconButton(icon: LucideIcons.bell, tooltip: tooltip, onPressed: onPressed),
+        if (count > 0) PositionedDirectional(top: -4, end: -4, child: _CountBadge(count)),
+      ]);
+}
+
+class _NoteCard extends StatelessWidget {
+  const _NoteCard({required this.note, required this.t, required this.onTap});
+  final Map<String, dynamic> note;
+  final Strings t;
+  final VoidCallback onTap;
+  String _text() {
+    final event = '${note['event']}';
+    final p = (note['payload'] as Map<String, dynamic>?) ?? const {};
+    final template = t('ev.$event');
+    if (template == 'ev.$event') return event;
+    final type = '${p['typeCode'] ?? ''}';
+    final types = ((p['typeCodes'] as List<dynamic>?) ?? const []).map((c) => t('type.$c')).join(', ');
+    return template
+        .replaceAll('{type}', type.isEmpty ? '' : t('type.$type'))
+        .replaceAll('{sender}', '${p['senderName'] ?? ''}')
+        .replaceAll('{excerpt}', '${p['excerpt'] ?? ''}')
+        .replaceAll('{hours}', '${p['hours'] ?? ''}')
+        .replaceAll('{step}', '${p['step'] ?? ''}')
+        .replaceAll('{types}', types)
+        .replaceAll('{endsAt}', '${p['endsAt'] ?? ''}'.split('T').first);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unread = note['readAt'] == null;
+    return FlowCard(
+      onTap: onTap,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsetsDirectional.only(top: 6, end: Tk.s3), child: Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: unread ? Tk.info : Colors.transparent))),
+        Expanded(child: Text(_text(), style: flowText(Tk.tSm, w: unread ? FontWeight.w600 : FontWeight.w400, color: unread ? Tk.text : Tk.muted, height: 1.5))),
+      ]),
     );
   }
 }
