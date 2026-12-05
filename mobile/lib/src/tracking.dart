@@ -48,7 +48,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
           if (snap.connectionState != ConnectionState.done) return const FlowCard(child: Skeleton());
           if (snap.hasError) return FlowCard(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)));
           final items = snap.data!;
-          if (items.isEmpty) return FlowCard(child: Center(child: Text(empty, style: flowText(Tk.tSm, color: Tk.muted))));
+          if (items.isEmpty) return FlowEmpty(empty);
           return Column(children: [for (final r in items) Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: row(r))]);
         },
       );

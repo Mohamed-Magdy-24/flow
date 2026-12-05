@@ -383,7 +383,7 @@ class _AuditScreenState extends State<AuditScreen> {
         FlowField(label: t('audit.docFilter'), controller: _doc, onSubmitted: (_) => _more(reset: true)),
         const SizedBox(height: Tk.s4),
         if (_error != null) FlowCard(child: Text(failureText(t, _error!), style: flowText(Tk.tSm, color: Tk.muted))),
-        if (!_loading && _error == null && _rows.isEmpty) FlowCard(child: Center(child: Text(t('audit.empty'), style: flowText(Tk.tSm, color: Tk.muted)))),
+        if (!_loading && _error == null && _rows.isEmpty) FlowEmpty(t('audit.empty')),
         for (final r in _rows)
           Padding(
             padding: const EdgeInsets.only(bottom: Tk.s3),
