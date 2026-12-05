@@ -252,39 +252,57 @@ Tone statusTone(String status) => switch (status) {
     };
 
 /// .field: label above, 44px control, 12px radius, strong border.
-class FlowField extends StatelessWidget {
-  const FlowField({super.key, required this.label, required this.controller, this.hint, this.obscure = false, this.keyboard, this.onSubmitted, this.onChanged, this.rtlAware = false});
+/// For password fields (obscure), [showLabel] and [hideLabel] enable the show/hide icon at the end of the field.
+class FlowField extends StatefulWidget {
+  const FlowField({super.key, required this.label, required this.controller, this.hint, this.obscure = false, this.showLabel, this.hideLabel, this.keyboard, this.onSubmitted, this.onChanged, this.rtlAware = false});
   final ValueChanged<String>? onChanged;
   final bool rtlAware;
   final String label;
   final TextEditingController controller;
   final String? hint;
   final bool obscure;
+  final String? showLabel;
+  final String? hideLabel;
   final TextInputType? keyboard;
   final ValueChanged<String>? onSubmitted;
   @override
+  State<FlowField> createState() => _FlowFieldState();
+}
+
+class _FlowFieldState extends State<FlowField> {
+  bool _visible = false;
+  @override
   Widget build(BuildContext context) {
+    final f = widget;
+    final canReveal = f.obscure && f.showLabel != null && f.hideLabel != null;
     OutlineInputBorder b(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(Tk.rMd), borderSide: BorderSide(color: c, width: w));
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+      Text(f.label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
       const SizedBox(height: Tk.s2),
       TextField(
-        controller: controller,
-        obscureText: obscure,
-        keyboardType: keyboard,
-        onSubmitted: onSubmitted,
-        onChanged: onChanged,
-        textDirection: rtlAware ? null : TextDirection.ltr,
+        controller: f.controller,
+        obscureText: f.obscure && !_visible,
+        keyboardType: f.keyboard,
+        onSubmitted: f.onSubmitted,
+        onChanged: f.onChanged,
+        textDirection: f.rtlAware ? null : TextDirection.ltr,
         style: flowText(Tk.tSm),
         cursorColor: Tk.focus,
         decoration: InputDecoration(
-          hintText: hint,
+          hintText: f.hint,
           hintStyle: flowText(Tk.tSm, color: Tk.subtle),
           isDense: true,
           filled: true,
           fillColor: Tk.surface,
           constraints: const BoxConstraints(minHeight: Tk.control),
           contentPadding: const EdgeInsets.symmetric(horizontal: Tk.s3, vertical: 13),
+          suffixIcon: canReveal
+              ? IconButton(
+                  tooltip: _visible ? f.hideLabel : f.showLabel,
+                  icon: Icon(_visible ? LucideIcons.eyeOff : LucideIcons.eye, size: 18, color: Tk.muted),
+                  onPressed: () => setState(() => _visible = !_visible),
+                )
+              : null,
           border: b(Tk.borderStrong),
           enabledBorder: b(Tk.borderStrong),
           focusedBorder: b(Tk.focus, 1.5),
