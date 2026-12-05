@@ -17,8 +17,8 @@ export function DelegationsPage() {
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const canManageOthers = can('manageDelegations');
-  const delegations = useQuery({ queryKey: ['delegations'], queryFn: queries.delegations });
-  const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: queries.dmContacts });
+  const delegations = useQuery({ queryKey: ['delegations'], queryFn: queries.delegations, enabled: canManageOthers });
+  const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: queries.dmContacts, enabled: canManageOthers });
   const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: canManageOthers });
   const [creating, setCreating] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -90,12 +90,12 @@ export function DelegationsPage() {
         actions={
           <span style={{ display: 'flex', gap: 'var(--space-2)' }}>
             {can('delegations.selfRequest') && !canManageOthers && <Button variant="secondary" onClick={() => setAsking(true)}>{t('granular.requestDelegation')}</Button>}
-            <Button onClick={() => setCreating(true)}>{t('delegation.new')}</Button>
+            {canManageOthers && <Button onClick={() => setCreating(true)}>{t('delegation.new')}</Button>}
           </span>
         }
       />
       <Card>
-        <Table columns={columns} rows={delegations.data!.items} rowKey={(d) => d.id} />
+        <Table columns={columns} rows={delegations.data?.items ?? []} rowKey={(d) => d.id} />
       </Card>
 
       {asking && (
