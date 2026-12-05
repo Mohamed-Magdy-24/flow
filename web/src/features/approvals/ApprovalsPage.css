@@ -221,3 +221,11 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
+
+.kanban {
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.kanban-col {
+  scroll-snap-align: start;
+}
