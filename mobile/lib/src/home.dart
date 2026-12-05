@@ -8,12 +8,14 @@ import 'theme.dart';
 /// Home, as on the web: greeting, the dashboard numbers the account may see, the stage mix, your counts and your recent documents.
 /// Every number comes from the same endpoints the web home uses, so the server decides what each account sees.
 class HomeView extends StatefulWidget {
-  const HomeView({super.key, required this.session, required this.me, required this.approver, required this.onOpenDoc, required this.onGo});
+  const HomeView({super.key, required this.session, required this.me, required this.approver, required this.onOpenDoc, required this.onGo, this.sites = const [], this.onSite});
   final Session session;
   final Map<String, dynamic>? me;
   final bool approver;
   final void Function(String id) onOpenDoc;
   final void Function(String target) onGo;
+  final List<Map<String, dynamic>> sites;
+  final VoidCallback? onSite;
   @override
   State<HomeView> createState() => _HomeViewState();
 }
@@ -70,6 +72,16 @@ class _HomeViewState extends State<HomeView> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
             children: [
+              if (widget.sites.length > 1) ...[
+                DropdownButton<String?>(
+                  isExpanded: true,
+                  value: widget.session.api.activeSite,
+                  hint: Text(t('factory')),
+                  items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in widget.sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
+                  onChanged: (v) { widget.session.api.activeSite = v; widget.onSite?.call(); },
+                ),
+                const SizedBox(height: Tk.s3),
+              ],
               PageIn(child: Text('$greeting${t.isAr ? '، ' : ', '}${Strings.iso(first)}', style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.2))),
               const SizedBox(height: Tk.s2),
               PageIn(child: Text(t('home.subtitle').replaceAll('{awaiting}', '${d?.awaiting ?? 0}').replaceAll('{mine}', '${(d?.review ?? 0) + (d?.returned ?? 0)}'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5))),

@@ -275,10 +275,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       ),
       body: _current == _View.home
           ? HomeView(
-              key: ValueKey(_me != null),
+              key: ValueKey('${_me != null}-${_s.api.activeSite}'),
               session: _s,
               me: _me,
               approver: _approver,
+              sites: _sites,
+              onSite: () => setState(() {}),
               onOpenDoc: _openDoc,
               onGo: (v) => _open(switch (v) { 'approvals' => _View.approvals, _ => _View.mine }),
             )
@@ -301,6 +303,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
               children: [
                 PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: Text(_title(t), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)))),
+                if (_sites.length > 1 && (_current == _View.mine || _current == _View.all || _current == _View.approvals))
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: DropdownButton<String?>(
+                    isExpanded: true,
+                    value: _s.api.activeSite,
+                    hint: Text(t('factory')),
+                    items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in _sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
+                    onChanged: (v) { _s.api.activeSite = v; _reload(); },
+                  ))),
                 if (_current == _View.mine || _current == _View.all)
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: FlowField(label: t('search'), controller: _search, rtlAware: true, onSubmitted: (v) { _q = v.trim(); _reload(); }))),
                 if (isNotes && _me?['effective']?['communication.announce'] == true)
