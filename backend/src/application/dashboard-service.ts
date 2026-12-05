@@ -1,3 +1,4 @@
+import { NO_MATCH_ID } from '../shared/constants.js';
 import type pg from 'pg';
 import { forbidden } from '../shared/errors.js';
 import { hasAnyRole, hasRole, visibleSiteIds, type Principal } from '../domain/authorization.js';
@@ -61,7 +62,7 @@ export class DashboardService {
     const params: unknown[] = [];
     if (f.siteId) { params.push(f.siteId); where.push(`d.site_id = $${params.length}`); }
     else if (siteIds) { params.push(siteIds); where.push(`d.site_id = ANY($${params.length})`); }
-    if (deptIds) { params.push(deptIds.length ? deptIds : ['00000000-0000-0000-0000-000000000000']); where.push(`d.department_id = ANY($${params.length})`); }
+    if (deptIds) { params.push(deptIds.length ? deptIds : [NO_MATCH_ID]); where.push(`d.department_id = ANY($${params.length})`); }
     const cond = where.join(' AND ');
 
     const [byDepartment, pendingByStage, byTypeMonth, byMonth, returned, avgByStage] = await Promise.all([
