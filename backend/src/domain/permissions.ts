@@ -30,7 +30,5 @@ export const ACTION_ROLES = {
   allSites: [ROLE.CFO, ROLE.GM],
 } as const satisfies Record<string, readonly RoleCode[]>;
 
-export type ActionName = keyof typeof ACTION_ROLES;
-
 /** Roles that must never also record payment, so approval and payment stay separate. */
 export const PAYMENT_BLOCKED_ROLES: readonly RoleCode[] = [ROLE.TREASURY_MANAGER];

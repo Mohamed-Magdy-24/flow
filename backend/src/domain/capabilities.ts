@@ -1,6 +1,6 @@
 import { ACTION_ROLES } from './permissions.js';
 import { ROLE, type RoleCode } from './roles.js';
-import type { CapabilityOverride, Principal } from './authorization.js';
+import type { Principal } from './authorization.js';
 
 /**
  * The capability catalog: one entry per thing the system lets a person do.
@@ -128,11 +128,6 @@ export function can(p: Principal, key: CapabilityKey, siteId?: string): boolean 
   if (effect === 'deny') return false;
   if (effect === 'allow') return true;
   return capabilityMap.get(key)?.everyone === true || defaultRolesOf(key).some((r) => p.roles.includes(r));
-}
-
-/** The effect an override sets for a capability in one factory or globally, for the admin surface. */
-export function overrideEffect(overrides: readonly CapabilityOverride[], key: string, siteId: string | null): 'allow' | 'deny' | undefined {
-  return overrides.find((o) => o.key === key && o.siteId === siteId)?.effect;
 }
 
 /** The UI's action names mapped to the capability that decides them. */
