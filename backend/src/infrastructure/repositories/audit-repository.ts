@@ -7,7 +7,24 @@ const AUDIT_LOCK_KEY = 727_002;
 export interface AuditListFilters {
   user?: string;
   document?: string;
+  /** Factories the reader may see; 'all' for readers who see every factory. Entries with no factory need 'all'. */
+  siteIds: readonly string[] | 'all';
 }
+
+/** The factory an audit entry belongs to, worked out from what it is about. NULL when the entity has no factory. */
+const SITE_OF_ENTITY = `CASE $2::text
+  WHEN 'document' THEN (SELECT site_id FROM documents WHERE id = $3)
+  WHEN 'chat_message' THEN (SELECT d.site_id FROM chat_messages m JOIN documents d ON d.id = m.document_id WHERE m.id = $3)
+  WHEN 'attachment' THEN (SELECT d.site_id FROM attachments t JOIN documents d ON d.id = t.document_id WHERE t.id = $3)
+  WHEN 'archive_item' THEN (SELECT site_id FROM archive_items WHERE id = $3)
+  WHEN 'site' THEN (SELECT id FROM sites WHERE id = $3)
+  WHEN 'delegation' THEN (SELECT dp.site_id FROM delegations g JOIN users u ON u.id = g.delegator_id JOIN departments dp ON dp.id = u.department_id WHERE g.id = $3)
+  WHEN 'user' THEN (SELECT dp.site_id FROM users u JOIN departments dp ON dp.id = u.department_id WHERE u.id = $3)
+  WHEN 'user_access' THEN (SELECT dp.site_id FROM users u JOIN departments dp ON dp.id = u.department_id WHERE u.id = $3)
+  WHEN 'user_roles' THEN (SELECT dp.site_id FROM users u JOIN departments dp ON dp.id = u.department_id WHERE u.id = $3)
+  WHEN 'user_sites' THEN (SELECT dp.site_id FROM users u JOIN departments dp ON dp.id = u.department_id WHERE u.id = $3)
+  WHEN 'user_capabilities' THEN (SELECT dp.site_id FROM users u JOIN departments dp ON dp.id = u.department_id WHERE u.id = $3)
+  ELSE NULL END`;
 
 export interface AuditListItem {
   seq: number;
@@ -30,8 +47,8 @@ export class AuditRepository {
     const prev = last.rows[0]?.hash ?? GENESIS_HASH;
     const at = new Date().toISOString();
     await tx.query(
-      `INSERT INTO audit_log (actor_id, entity, entity_id, action, before, after, at, prev_hash, hash)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      `INSERT INTO audit_log (actor_id, entity, entity_id, action, before, after, at, prev_hash, hash, site_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, COALESCE($10::uuid, ${SITE_OF_ENTITY}))`,
       [
         entry.actorId,
         entry.entity,
@@ -42,6 +59,7 @@ export class AuditRepository {
         at,
         prev,
         chainHash(prev, entry, at),
+        entry.siteId ?? null,
       ],
     );
   }
@@ -62,6 +80,7 @@ export class AuditRepository {
        LEFT JOIN documents d ON a.entity = 'document' AND d.id = a.entity_id
        WHERE ($1::text IS NULL OR u.full_name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%')
          AND ($2::text IS NULL OR d.number ILIKE '%' || $2 || '%' OR a.entity_id::text = $2)
+         AND ($5::boolean OR a.site_id = ANY($6::uuid[]))
        ORDER BY a.seq DESC
        LIMIT $3 OFFSET $4`,
       [
@@ -69,6 +88,8 @@ export class AuditRepository {
         filters.document ? filters.document.replace(/[\\%_]/g, '\\$&') : null,
         page.limit,
         page.offset,
+        filters.siteIds === 'all',
+        filters.siteIds === 'all' ? [] : [...filters.siteIds],
       ],
     );
     const items = res.rows.map((r) => ({

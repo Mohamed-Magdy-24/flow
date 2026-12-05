@@ -35,6 +35,9 @@ export class DelegationService {
       const delegator = await this.users.loadPrincipal(tx, delegatorId);
       const delegate = await this.users.loadPrincipal(tx, input.delegateId);
       if (!delegator || !delegate) throw notFound('User not found');
+      // Authority never crosses a factory: both people must belong to at least one common factory.
+      const shared = delegator.siteIds.filter((id) => delegate.siteIds.includes(id));
+      if (shared.length === 0) throw forbidden('The delegator and the delegate must belong to the same factory');
       const row = await this.delegations.create(tx, {
         delegatorId,
         delegateId: input.delegateId,
@@ -44,7 +47,7 @@ export class DelegationService {
         createdBy: p.id,
       });
       await this.notifications.insertMany(tx, [{ userId: input.delegateId, documentId: null, event: 'delegation_started', payload: { endsAt: input.endsAt.toISOString() } }]);
-      await this.audit.append(tx, { actorId: p.id, entity: 'delegation', entityId: row.id, action: 'create', before: null, after: row });
+      await this.audit.append(tx, { actorId: p.id, entity: 'delegation', entityId: row.id, action: 'create', before: null, after: row, siteId: shared[0] ?? null });
       return row;
     });
   }
@@ -54,8 +57,9 @@ export class DelegationService {
       const row = await this.delegations.findById(tx, id);
       if (!row) throw notFound('Delegation not found');
       if (row.delegatorId !== p.id && !can(p, 'admin.delegations')) throw forbidden('Not your delegation');
+      const delegator = await this.users.loadPrincipal(tx, row.delegatorId);
       await this.delegations.remove(tx, id);
-      await this.audit.append(tx, { actorId: p.id, entity: 'delegation', entityId: id, action: 'delete', before: row, after: null });
+      await this.audit.append(tx, { actorId: p.id, entity: 'delegation', entityId: id, action: 'delete', before: row, after: null, siteId: delegator?.siteIds[0] ?? null });
     });
   }
 }
