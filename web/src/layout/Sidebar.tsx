@@ -28,7 +28,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   const probe = new URLSearchParams({ page: '1', page_size: '1' });
   const inbox = useQuery({ queryKey: ['inbox-count', activeSite], queryFn: () => queries.inbox(probe, activeSite), enabled: approver });
   const notes = useQuery({ queryKey: ['notif-count'], queryFn: () => queries.notifications(probe) });
-  const dms = useQuery({ queryKey: ['dm-count'], queryFn: () => queries.dmList() });
+  const dms = useQuery({ queryKey: ['dm-count'], queryFn: () => queries.dmList(), enabled: can('communication.dm') });
   const accessReqs = useQuery({ queryKey: ['access-requests'], queryFn: queries.accessRequests, enabled: can('manageAccess') || can('manageUserRoles') });
   const mine = useQuery({
     queryKey: ['mine-count', activeSite],
@@ -37,7 +37,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
 
   const desk: NavEntry[] = [
     { to: '/', label: t('nav.home'), icon: <Home size={ICON} /> },
-    ...(approver && !pending ? [{ to: '/approvals', label: t('nav.approvals'), icon: <CheckSquare size={ICON} />, badge: inbox.data?.total }] : []),
+    ...(approver && !pending && can('visibility.pipeline') ? [{ to: '/approvals', label: t('nav.approvals'), icon: <CheckSquare size={ICON} />, badge: inbox.data?.total }] : []),
     ...(pending ? [] : [{ to: '/documents', label: t('nav.myDocuments'), icon: <FileText size={ICON} />, badge: mine.data?.total }]),
     ...(approver && !pending ? [{ to: '/documents/all', label: t('nav.allDocuments'), icon: <Files size={ICON} /> }] : []),
     ...(can('dashboards') && can('reports.view.summary')
@@ -47,7 +47,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     ...(can('archive') ? [{ to: '/archive', label: t('nav.archive'), icon: <Archive size={ICON} /> }] : []),
   ];
   const support: NavEntry[] = [
-    { to: '/inbox', label: t('nav.inbox'), icon: <Mail size={ICON} />, badge: dms.data?.unreadTotal },
+    ...(can('communication.dm') ? [{ to: '/inbox', label: t('nav.inbox'), icon: <Mail size={ICON} />, badge: dms.data?.unreadTotal }] : []),
     { to: '/notifications', label: t('nav.notifications'), icon: <Bell size={ICON} />, badge: notes.data?.unread },
     { to: '/settings/notifications', label: t('nav.notificationPrefs'), icon: <Bell size={ICON} /> },
     { to: '/settings/account', label: t('nav.account'), icon: <UserCog size={ICON} /> },
