@@ -111,7 +111,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
             ])),
             if (snap.connectionState != ConnectionState.done) const FlowCard(child: Skeleton())
             else if (snap.hasError) FlowCard(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)))
-            else if (items.isEmpty) FlowCard(child: Center(child: Text(_q.text.trim().isEmpty ? t('archive.empty') : t('archive.noResults'), style: flowText(Tk.tSm, color: Tk.muted))))
+            else if (items.isEmpty) FlowEmpty(_q.text.trim().isEmpty ? t('archive.empty') : t('archive.noResults'))
             else
               for (final r in items)
                 Padding(

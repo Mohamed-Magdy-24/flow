@@ -53,7 +53,7 @@ class _AccessScreenState extends State<AccessScreen> {
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             _pageTitle(t, t('access.title'), t('access.subtitle')),
             const SizedBox(height: Tk.s4),
-            if (users.isEmpty) FlowCard(child: Center(child: Text(t('access.noUsers'), style: flowText(Tk.tSm, color: Tk.muted)))),
+            if (users.isEmpty) FlowEmpty(t('access.noUsers')),
             for (final u in users)
               Padding(
                 padding: const EdgeInsets.only(bottom: Tk.s3),
