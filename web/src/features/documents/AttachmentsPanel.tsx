@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Paperclip, Upload } from 'lucide-react';
 import { Button, Card, EmptyState, SkeletonRows, useToast } from '../../design-system/components';
+import { useAuth } from '../../shared/auth/AuthContext';
 import { downloadFile, uploadFile } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { AttachmentItem } from '../../shared/api/types';
@@ -18,6 +19,7 @@ const formatSize = (bytes: number): string => {
 
 export function AttachmentsPanel({ documentId, lang }: { documentId: string; lang: string }) {
   const { t } = useTranslation();
+  const { can } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
@@ -45,9 +47,18 @@ export function AttachmentsPanel({ documentId, lang }: { documentId: string; lan
     <Card>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
         <h3 className="card__title" style={{ margin: 0 }}>{t('detail.tabs.attachments')}</h3>
-        <Button variant="secondary" size="sm" loading={upload.isPending} onClick={() => inputRef.current?.click()}>
-          <Upload size={16} /> {t('attachments.upload')}
-        </Button>
+        <span style={{ display: 'flex', gap: 'var(--space-2)' }}>
+          {can('files.downloadBulk') && can('files.download') && items.length > 0 && (
+            <Button variant="secondary" size="sm" onClick={() => void downloadFile(`/documents/${documentId}/attachments.zip`, `${documentId}.zip`).catch((e) => toast('error', apiError(e)))}>
+              <Download size={16} /> {t('granular.downloadAll')}
+            </Button>
+          )}
+          {can('files.upload') && (
+            <Button variant="secondary" size="sm" loading={upload.isPending} onClick={() => inputRef.current?.click()}>
+              <Upload size={16} /> {t('attachments.upload')}
+            </Button>
+          )}
+        </span>
         <input
           ref={inputRef}
           type="file"
@@ -70,9 +81,11 @@ export function AttachmentsPanel({ documentId, lang }: { documentId: string; lan
               <span className="attachment-list__meta">
                 {formatSize(a.byteSize)} · {a.uploadedByName} · {formatDateTime(a.createdAt, lang)}
               </span>
-              <Button variant="ghost" size="sm" aria-label={t('attachments.download')} loading={download.isPending && download.variables?.id === a.id} onClick={() => download.mutate(a)}>
-                <Download size={16} />
-              </Button>
+              {can('files.download') && (
+                <Button variant="ghost" size="sm" aria-label={t('attachments.download')} loading={download.isPending && download.variables?.id === a.id} onClick={() => download.mutate(a)}>
+                  <Download size={16} />
+                </Button>
+              )}
             </li>
           ))}
         </ul>
