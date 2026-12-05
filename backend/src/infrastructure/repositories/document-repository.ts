@@ -402,6 +402,7 @@ export class DocumentRepository {
        LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step
        LEFT JOIN departments dep ON dep.id = d.department_id
        WHERE d.creator_id <> $1
+           AND d.status IN ('IN_REVIEW', 'RETURNED_TO_ADMIN')
            AND ($6::uuid IS NULL OR d.site_id = $6)
            AND (
              (d.status = 'IN_REVIEW' AND ws.role_code = ANY($2::text[])
