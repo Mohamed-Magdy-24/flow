@@ -345,7 +345,7 @@ export class DocumentRepository {
     return `(${parts.join(' OR ')}) AND (d.status <> 'DRAFT' OR d.creator_id = $${params.length})`;
   }
 
-  async list(db: Db, p: Principal, f: ListFilters, limit: number, offset: number, mineOnly: boolean): Promise<{ items: ListItem[]; total: number }> {
+  async list(db: Db, p: Principal, f: ListFilters, page: { limit: number; offset: number; totalCap: number }, mineOnly: boolean): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
     const params: unknown[] = [];
     const where: string[] = [];
     if (mineOnly) {
@@ -370,12 +370,26 @@ export class DocumentRepository {
       params.push(`%${f.q.replace(/[\\%_]/g, '\\$&')}%`);
       where.push(`(d.number ILIKE $${params.length} OR d.summary ILIKE $${params.length})`);
     }
-    params.push(limit, offset);
+    const filtered = `FROM documents d JOIN document_types t ON t.id = d.doc_type_id WHERE ${where.join(' AND ')}`;
+    if (f.sort === 'waiting') {
+      // Ordered by a per-row lookup, so this path still reads every match.
+      const r = await db.query(
+        `${LIST_SELECT} WHERE ${where.join(' AND ')} ORDER BY step_assigned_at ASC NULLS LAST, d.updated_at ASC, d.id LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+        [...params, page.limit, page.offset],
+      );
+      return { items: r.rows.map(mapItem), total: r.rows[0]?.total ?? 0, totalCapped: false };
+    }
+    // Find the page on the documents table alone, then load the display columns for those few rows. A total
+    // taken with count(*) OVER () would force the joins and per-row lookups for every match first.
+    const counted = await db.query(`SELECT count(*)::int AS n FROM (SELECT 1 ${filtered} LIMIT $${params.length + 1}) c`, [...params, page.totalCap]);
+    const total: number = counted.rows[0].n;
+    if (page.offset >= total) return { items: [], total, totalCapped: total >= page.totalCap };
+    const ids = await db.query(`SELECT d.id ${filtered} ORDER BY d.updated_at DESC, d.id LIMIT $${params.length + 1} OFFSET $${params.length + 2}`, [...params, page.limit, page.offset]);
     const r = await db.query(
-      `${LIST_SELECT} WHERE ${where.join(' AND ')} ${f.sort === 'waiting' ? 'ORDER BY step_assigned_at ASC NULLS LAST, d.updated_at ASC, d.id' : 'ORDER BY d.updated_at DESC, d.id'} LIMIT $${params.length - 1} OFFSET $${params.length}`,
-      params,
+      `${LIST_SELECT.replace(', count(*) OVER ()::int AS total', '')} WHERE d.id = ANY($1::uuid[]) ORDER BY d.updated_at DESC, d.id`,
+      [ids.rows.map((x) => x.id)],
     );
-    return { items: r.rows.map(mapItem), total: r.rows[0]?.total ?? 0 };
+    return { items: r.rows.map(mapItem), total, totalCapped: total >= page.totalCap };
   }
 
   /** Documents waiting on this user at their step, plus returns waiting for Accounts Admin to relay (spec 4.4, 6). */
