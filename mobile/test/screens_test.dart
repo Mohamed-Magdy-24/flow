@@ -36,6 +36,12 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/documents') body = {'items': [_doc(privileged: privileged)]};
     if (p == '/documents/d1') body = _doc(privileged: privileged);
     if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'effective': {'tracking': privileged}};
+    if (p == '/dm/conversations' && req.method == 'GET') body = {'items': [{'id': 'c1', 'peer_name': 'Adel Accounts Admin', 'last_body': 'Please relay the paper', 'document_number': 'CDV-F1-2026-00002', 'unread': 2}], 'unreadTotal': 2};
+    if (p == '/dm/conversations/c1/messages' && req.method == 'GET') body = {'items': [{'id': 'm1', 'sender_id': 'other', 'body': 'Please relay the paper'}]};
+    if (p == '/dm/conversations/c1/messages' && req.method == 'POST') return http.Response(jsonEncode({'id': 'm2', 'body': 'On it'}), 201);
+    if (p == '/dm/conversations/c1/read') return http.Response('', 204);
+    if (p == '/dm/contacts') body = {'items': [{'id': 'u9', 'full_name': 'Sami Supervisor', 'roles': ['accounts_supervisor']}]};
+    if (p == '/dm/conversations' && req.method == 'POST') return http.Response(jsonEncode({'id': 'c1', 'reused': true}), 201);
     if (p == '/inbox') body = {'items': [_doc(privileged: privileged)], 'total': 1};
     if (p == '/notifications') body = {'items': [{'id': 'n1', 'event': 'approved', 'payload': {'typeCode': 'CDV'}, 'documentId': 'd1', 'readAt': null}], 'total': 1, 'unread': 1};
     if (p == '/notifications/n1/read' || p == '/notifications/read-all') return http.Response('', 204);
@@ -160,6 +166,44 @@ void main() {
       await tester.pumpAndSettle();
       expect(calls, contains('POST /api/v1/notifications/n1/read'));
     }
+  });
+
+  testWidgets('inbox: conversations list, open one, send a message, start a new one from contacts', (tester) async {
+    final (api, calls) = await _client(privileged: true);
+    const s = Strings('en');
+    await tester.pumpWidget(_app(DocumentsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(s('menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('inboxTitle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Adel Accounts Admin'), findsOneWidget);
+    await tester.tap(find.text('Adel Accounts Admin'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please relay the paper'), findsOneWidget);
+    expect(calls, contains('POST /api/v1/dm/conversations/c1/read'));
+    await tester.enterText(find.byType(TextField).last, 'On it');
+    await tester.tap(find.byTooltip(s('send')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('POST /api/v1/dm/conversations/c1/messages'));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('newConv')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sami Supervisor'));
+    await tester.pumpAndSettle();
+    expect(calls, contains('POST /api/v1/dm/conversations'));
+  });
+
+  testWidgets('search sends the typed text to the documents list', (tester) async {
+    final (api, calls) = await _client(privileged: false);
+    const s = Strings('en');
+    await tester.pumpWidget(_app(DocumentsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'workshop');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('CDV-F1-2026-00002'), findsOneWidget);
   });
 
   // Layout across phone sizes: a layout overflow throws and fails the test.
