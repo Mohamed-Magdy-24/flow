@@ -9,6 +9,7 @@ import { api, uploadFile } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { SecurityCard } from './SecurityCard';
+import { RequestAccessCard } from '../settings/RequestAccessCard';
 import './AccountPage.css';
 
 export function AccountPage() {
@@ -115,6 +116,7 @@ export function AccountPage() {
               <span className="account__hint">{t('account.accessNote')}</span>
             </div>
           </Card>
+          <RequestAccessCard />
           <Card>
             <h3 className="card__title">{t('account.mobile')}</h3>
             <p className="account__hint">{t('account.mobileText')}</p>

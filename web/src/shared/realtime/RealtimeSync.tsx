@@ -4,7 +4,7 @@ import { env } from '../../config/env';
 import { tokenStore } from '../auth/token-store';
 import { api } from '../api/client';
 
-const INVALIDATE_KEYS = ['inbox-count', 'notif-count', 'notifications', 'dm-count', 'dm-list', 'mine-count'];
+const INVALIDATE_KEYS = ['inbox-count', 'notif-count', 'notifications', 'dm-count', 'dm-list', 'mine-count', 'me', 'access-requests', 'access-requests-mine'];
 const wsBase = () => env.apiUrl.replace(/^http/, 'ws');
 
 /**
