@@ -41,6 +41,15 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
     if (ok == true) { final f = _fetch(); setState(() { _data = f; }); }
   }
 
+  Future<void> _bulk() async {
+    final ok = await showModalBottomSheet<String>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _BulkSheet(session: widget.session, sites: widget.sites));
+    if (ok != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok)));
+      final f = _fetch();
+      setState(() { _data = f; });
+    }
+  }
+
   Future<void> _policy() async {
     final t = widget.session.strings;
     int days;
@@ -97,6 +106,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
             const SizedBox(height: Tk.s4),
             if (widget.canUpload || widget.canManage) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: Wrap(spacing: Tk.s2, children: [
               if (widget.canUpload) FilledButton(onPressed: _addItem, child: Text(t('archive.add'))),
+              if (widget.canUpload) OutlinedButton(onPressed: _bulk, child: Text(t('archive.bulk'))),
               if (widget.canManage) OutlinedButton(onPressed: _policy, child: Text(t('archive.ruleButton'))),
             ])),
             if (snap.connectionState != ConnectionState.done) const FlowCard(child: Skeleton())
@@ -372,6 +382,86 @@ class _AddSheetState extends State<_AddSheet> {
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
             const Spacer(),
             FilledButton(onPressed: _valid && !_busy ? _save : null, child: Text(t('archive.add'))),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Bulk import: one archive (zip) of legacy files with the factory, type code and date the web form asks for.
+class _BulkSheet extends StatefulWidget {
+  const _BulkSheet({required this.session, required this.sites});
+  final Session session;
+  final List<Map<String, dynamic>> sites;
+  @override
+  State<_BulkSheet> createState() => _BulkSheetState();
+}
+
+class _BulkSheetState extends State<_BulkSheet> {
+  final _type = TextEditingController();
+  String? _site;
+  DateTime? _date;
+  fp.PlatformFile? _file;
+  bool _busy = false;
+  Strings get t => widget.session.strings;
+
+  bool get _valid => (_site != null || widget.sites.isEmpty) && _type.text.trim().isNotEmpty && _date != null && _file != null;
+
+  Future<void> _pick() async {
+    try {
+      final f = await fp.FilePicker.pickFile();
+      if (f != null && mounted) setState(() => _file = f);
+    } catch (_) {}
+  }
+
+  Future<void> _run() async {
+    setState(() => _busy = true);
+    String two(int n) => n.toString().padLeft(2, '0');
+    try {
+      final r = await widget.session.api.uploadMap('/archive/import', _file!.name, await _file!.readAsBytes(), fields: {
+        'siteId': _site ?? '${widget.sites.first['id']}',
+        'typeCode': _type.text.trim(),
+        'docDate': '${_date!.year}-${two(_date!.month)}-${two(_date!.day)}',
+      });
+      if (mounted) {
+        Navigator.of(context).pop(t('archive.importSummary').replaceAll('{created}', '${r['created'] ?? 0}').replaceAll('{duplicates}', '${r['duplicates'] ?? 0}').replaceAll('{failed}', '${r['failed'] ?? 0}'));
+      }
+    } catch (e) {
+      if (mounted) { setState(() => _busy = false); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(t, e)))); }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(Tk.s4, Tk.s4, Tk.s4, MediaQuery.of(context).viewInsets.bottom + Tk.s4),
+      child: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(t('archive.bulk'), style: flowText(Tk.tLg, w: FontWeight.w600)),
+          const SizedBox(height: Tk.s2),
+          Text(t('archive.bulkHint'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5)),
+          const SizedBox(height: Tk.s3),
+          if (widget.sites.isNotEmpty) ...[
+            DropdownButton<String>(
+              isExpanded: true,
+              value: _site,
+              hint: Text(t('factory')),
+              items: [for (final si in widget.sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
+              onChanged: (v) => setState(() => _site = v),
+            ),
+            const SizedBox(height: Tk.s3),
+          ],
+          FlowField(label: t('type'), controller: _type, onChanged: (_) => setState(() {})),
+          const SizedBox(height: Tk.s3),
+          OutlinedButton(onPressed: () async { final d = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime(1900), lastDate: DateTime(2100)); if (d != null) setState(() => _date = d); }, child: Text('${t('archive.docDate')}: ${_date == null ? '-' : '${_date!.year}-${_date!.month.toString().padLeft(2, '0')}-${_date!.day.toString().padLeft(2, '0')}'}')),
+          const SizedBox(height: Tk.s3),
+          OutlinedButton(onPressed: _pick, child: Text(_file == null ? t('archive.bulk') : _file!.name)),
+          const SizedBox(height: Tk.s4),
+          Row(children: [
+            TextButton(onPressed: () => Navigator.of(context).pop(null), child: Text(t('cancel'))),
+            const Spacer(),
+            FilledButton(onPressed: _valid && !_busy ? _run : null, child: Text(t('archive.bulk'))),
           ]),
         ]),
       ),
