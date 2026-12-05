@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../../src/config/env.js';
 import { GENESIS_HASH, chainHash } from '../../src/infrastructure/security/audit-hash.js';
-import { hashPassword, verifyPassword } from '../../src/infrastructure/security/password.js';
+import { hashPassword, passwordHasher } from '../../src/infrastructure/security/password.js';
 import { TokenService, hashToken } from '../../src/infrastructure/security/tokens.js';
 
 const env = {
@@ -85,9 +85,9 @@ describe('security primitives', () => {
   it('hashes passwords with argon2id and verifies them', async () => {
     const h = await hashPassword('s3cret-value');
     expect(h.startsWith('$argon2id$')).toBe(true);
-    expect(await verifyPassword(h, 's3cret-value')).toBe(true);
-    expect(await verifyPassword(h, 'other')).toBe(false);
-    expect(await verifyPassword('garbage', 'x')).toBe(false);
+    expect(await passwordHasher.verify(h, 's3cret-value')).toBe(true);
+    expect(await passwordHasher.verify(h, 'other')).toBe(false);
+    expect(await passwordHasher.verify('garbage', 'x')).toBe(false);
   });
 
   it('signs and verifies access tokens and rejects tampering or other keys', async () => {
