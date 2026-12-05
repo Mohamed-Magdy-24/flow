@@ -102,7 +102,7 @@ export interface DocumentDetail {
   version: number;
   revision: number;
   returnedComment: string | null;
-  actions: { approve: boolean; receive: boolean; return: boolean; relay: boolean; edit: boolean; submit: boolean; withdraw: boolean; purchase: boolean; pay: boolean; cancel: boolean; delete?: boolean; forward?: boolean; reassign?: boolean };
+  actions: { approve: boolean; receive: boolean; return: boolean; relay: boolean; edit: boolean; submit: boolean; withdraw: boolean; purchase: boolean; pay: boolean; cancel: boolean; delete?: boolean; forward?: boolean; reassign?: boolean; exportPdf?: boolean; chat?: boolean };
   payment: { reference: string; note: string | null; paidBy: string; paidByName: string; paidAt: string } | null;
   onBehalfOfName: string | null;
   pendingHolders: { id: string; name: string; onBehalfOfName?: string }[];

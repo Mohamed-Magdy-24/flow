@@ -137,7 +137,7 @@ export function DocumentDetailPage() {
             {can('archiveManage') && (doc.status === 'APPROVED' || doc.status === 'PAID') && (
               <Button variant="secondary" loading={archiveNow.isPending} onClick={() => archiveNow.mutate()}>{t('archive.fileNow')}</Button>
             )}
-            <Button variant="secondary" onClick={() => void downloadFile(`/documents/${id}/pdf?lang=${i18n.language === 'ar' ? 'ar' : 'en'}`, `${doc.number ?? id}.pdf`).catch((e) => toast('error', apiError(e)))}>{t('actions.exportPdf')}</Button>
+            {doc.actions.exportPdf !== false && <Button variant="secondary" onClick={() => void downloadFile(`/documents/${id}/pdf?lang=${i18n.language === 'ar' ? 'ar' : 'en'}`, `${doc.number ?? id}.pdf`).catch((e) => toast('error', apiError(e)))}>{t('actions.exportPdf')}</Button>}
           </div>
         }
       />
@@ -162,7 +162,7 @@ export function DocumentDetailPage() {
         items={[
           { id: 'details', label: t('detail.tabs.details') },
           { id: 'attachments', label: t('detail.tabs.attachments') },
-          { id: 'chat', label: t('detail.tabs.chat') },
+          ...(doc.actions.chat === false ? [] : [{ id: 'chat', label: t('detail.tabs.chat') }]),
           { id: 'timeline', label: t('detail.tabs.timeline') },
           { id: 'handover', label: t('detail.tabs.handover') },
         ]}
@@ -174,7 +174,7 @@ export function DocumentDetailPage() {
       {tab === 'details' && can('archive') && <ArchiveLinks documentId={doc.id} lang={i18n.language} />}
       {doc.actions.submit && (doc.minAttachments ?? 0) > 0 && <div className="field__hint" style={{ marginBlock: 'var(--space-2)' }}>{t('docadmin.attachmentsNeeded', { count: doc.minAttachments })}</div>}
       {tab === 'attachments' && <AttachmentsPanel documentId={id} lang={i18n.language} />}
-      {tab === 'chat' && <ChatPanel documentId={id} lang={i18n.language} />}
+      {tab === 'chat' && doc.actions.chat !== false && <ChatPanel documentId={id} lang={i18n.language} />}
       {tab === 'timeline' && <Timeline doc={doc} lang={i18n.language} />}
       {tab === 'handover' && <Handover doc={doc} lang={i18n.language} />}
 

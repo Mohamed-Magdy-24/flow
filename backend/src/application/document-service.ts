@@ -399,6 +399,8 @@ export class DocumentService {
         }
       }
     }
+    // The step is theirs to act on only while the approval switch is on for this factory; seeing the document does not depend on it.
+    const mayAct = actionable && can(p, 'documents.approve', doc.siteId);
     const relayable = doc.status === 'RETURNED_TO_ADMIN' && canRelay(p, doc.siteId);
     const shared = !bypassView && !canView(p, doc) && !actionable && !relayable ? (await this.pool.query('SELECT 1 FROM document_shares WHERE document_id = $1 AND user_id = $2', [id, p.id])).rows.length > 0 : false;
     if (!bypassView && !canView(p, doc) && !actionable && !relayable && !shared) throw notFound('Document not found');
@@ -424,9 +426,9 @@ export class DocumentService {
       minAttachments: docType.minAttachments,
       onBehalfOfName,
       actions: {
-        approve: actionable,
-        receive: actionable && step !== null && step.actionKind === 'receive_and_approve' && !(await this.docs.currentStepReceived(this.pool, id, step.stepNo, doc.revision)),
-        return: actionable,
+        approve: mayAct,
+        receive: mayAct && step !== null && step.actionKind === 'receive_and_approve' && !(await this.docs.currentStepReceived(this.pool, id, step.stepNo, doc.revision)),
+        return: mayAct,
         relay: relayable,
         edit: state.canEdit(toState(doc), p.id) || (doc.status === 'IN_REVIEW' && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId)),
         delete: doc.status === 'DRAFT' && doc.creatorId === p.id && can(p, 'documents.deleteDraft', doc.siteId),
@@ -436,6 +438,8 @@ export class DocumentService {
         withdraw: state.canEdit(toState(doc), p.id),
         cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel') && hasSiteAccess(p, doc.siteId),
         purchase: doc.status === 'AT_PURCHASING' && can(p, 'documents.purchase') && hasSiteAccess(p, doc.siteId),
+        exportPdf: can(p, 'documents.exportPdf', doc.siteId),
+        chat: can(p, 'communication.chat', doc.siteId),
         pay:
           doc.status === 'APPROVED' &&
           ['CDV', 'PCV'].includes(docType.code) &&
