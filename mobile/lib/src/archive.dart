@@ -9,16 +9,18 @@ String _size(int b) => b < 1024 ? '$b B' : b < 1024 * 1024 ? '${(b / 1024).toStr
 
 /// The archive, read side: search the legacy records the account may see and open one. The server scopes every call to the account's factories.
 class ArchiveScreen extends StatefulWidget {
-  const ArchiveScreen({super.key, required this.session, required this.crossSearch, required this.onOpenDoc});
+  const ArchiveScreen({super.key, required this.session, required this.crossSearch, required this.onOpenDoc, this.sites = const []});
   final Session session;
   final bool crossSearch;
   final void Function(String id) onOpenDoc;
+  final List<Map<String, dynamic>> sites;
   @override
   State<ArchiveScreen> createState() => _ArchiveScreenState();
 }
 
 class _ArchiveScreenState extends State<ArchiveScreen> {
   final _q = TextEditingController();
+  String? _site;
   late Future<Map<String, dynamic>> _data;
   Strings get t => widget.session.strings;
 
@@ -28,7 +30,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
     _data = _fetch();
   }
 
-  Future<Map<String, dynamic>> _fetch() => widget.session.api.getMap('/archive/items?page=1${_q.text.trim().isEmpty ? '' : '&q=${Uri.encodeQueryComponent(_q.text.trim())}'}');
+  Future<Map<String, dynamic>> _fetch() => widget.session.api.getMap('/archive/items?page=1${_q.text.trim().isEmpty ? '' : '&q=${Uri.encodeQueryComponent(_q.text.trim())}'}${_site == null ? '' : '&site_id=${Uri.encodeQueryComponent(_site!)}'}');
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +46,13 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
             Text(t('archive.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
             FlowField(label: t('searchPlain'), controller: _q, rtlAware: true, hint: t(widget.crossSearch ? 'archive.searchPlaceholderCross' : 'archive.searchPlaceholder'), onSubmitted: (_) { final f = _fetch(); setState(() { _data = f; }); }),
+            if (widget.sites.length > 1) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: DropdownButton<String?>(
+              isExpanded: true,
+              value: _site,
+              hint: Text(t('factory')),
+              items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in widget.sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
+              onChanged: (v) { _site = v; final f = _fetch(); setState(() { _data = f; }); },
+            )),
             const SizedBox(height: Tk.s4),
             if (snap.connectionState != ConnectionState.done) const FlowCard(child: Skeleton())
             else if (snap.hasError) FlowCard(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)))
