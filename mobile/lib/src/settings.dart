@@ -1,0 +1,252 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'screens.dart';
+import 'strings.dart';
+import 'theme.dart';
+
+PreferredSizeWidget _backBar(Strings t, BuildContext context) => FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop()));
+
+void _toast(BuildContext c, String m) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
+
+/// Account settings, same sections as the web page: profile, what you can do, password and signed-in devices.
+class AccountScreen extends StatefulWidget {
+  const AccountScreen({super.key, required this.session});
+  final Session session;
+  @override
+  State<AccountScreen> createState() => _AccountScreenState();
+}
+
+class _AccountScreenState extends State<AccountScreen> {
+  final _name = TextEditingController(), _job = TextEditingController(), _phone = TextEditingController();
+  final _cur = TextEditingController(), _new = TextEditingController(), _conf = TextEditingController();
+  Map<String, dynamic>? _me;
+  List<Map<String, dynamic>> _sessions = const [];
+  Object? _error;
+  bool _saving = false, _changing = false;
+
+  Strings get t => widget.session.strings;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final me = await widget.session.api.getMap('/me');
+      if (!mounted) return;
+      setState(() {
+        _me = me;
+        _name.text = '${me['fullName'] ?? ''}';
+        _job.text = '${me['jobTitle'] ?? ''}';
+        _phone.text = '${me['phone'] ?? ''}';
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
+    }
+    _loadSessions();
+  }
+
+  Future<void> _loadSessions() async {
+    try {
+      final r = ((await widget.session.api.getMap('/me/sessions'))['items'] as List<dynamic>).cast<Map<String, dynamic>>();
+      if (mounted) setState(() => _sessions = r);
+    } catch (_) {}
+  }
+
+  bool get _dirty => _me != null && (_name.text.trim() != '${_me!['fullName'] ?? ''}' || _job.text.trim() != '${_me!['jobTitle'] ?? ''}' || _phone.text.trim() != '${_me!['phone'] ?? ''}');
+  bool get _validName => _name.text.trim().length >= 2;
+  bool get _canChange => _cur.text.isNotEmpty && _new.text.length >= 8 && _conf.text == _new.text;
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      await widget.session.api.patch('/me', {'fullName': _name.text.trim(), 'jobTitle': _job.text.trim().isEmpty ? null : _job.text.trim(), 'phone': _phone.text.trim().isEmpty ? null : _phone.text.trim()});
+      if (mounted) _toast(context, t('saved'));
+      await _load();
+    } catch (e) {
+      if (mounted) _toast(context, failureText(t, e));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _changePassword() async {
+    setState(() => _changing = true);
+    try {
+      await widget.session.api.changePassword(_cur.text, _new.text);
+      _cur.clear(); _new.clear(); _conf.clear();
+      if (mounted) _toast(context, t('account.passwordChanged'));
+      await _loadSessions();
+    } catch (e) {
+      if (mounted) _toast(context, failureText(t, e));
+    } finally {
+      if (mounted) setState(() => _changing = false);
+    }
+  }
+
+  Future<void> _end(String? id) async {
+    try {
+      if (id == null) { await widget.session.api.post('/me/sessions/revoke-others', {}); } else { await widget.session.api.delete('/me/sessions/$id'); }
+      if (mounted) _toast(context, t('saved'));
+      await _loadSessions();
+    } catch (e) {
+      if (mounted) _toast(context, failureText(t, e));
+    }
+  }
+
+  String _when(String? iso) {
+    final d = DateTime.tryParse(iso ?? '')?.toLocal();
+    if (d == null) return '-';
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)} ${two(d.hour)}:${two(d.minute)}';
+  }
+
+  Widget _chips(List<dynamic> items, String empty) => items.isEmpty
+      ? Text(empty, style: flowText(Tk.tXs, color: Tk.muted))
+      : Wrap(spacing: Tk.s2, runSpacing: Tk.s2, children: [for (final i in items) FlowBadge('$i', tone: Tone.neutral)]);
+
+  Widget _label(String s) => Padding(padding: const EdgeInsets.only(top: Tk.s3, bottom: Tk.s2), child: Text(s, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)));
+
+  @override
+  Widget build(BuildContext context) {
+    final me = _me;
+    return Scaffold(
+      appBar: _backBar(t, context),
+      body: me == null
+          ? Center(child: _error == null ? const CircularProgressIndicator() : Text(failureText(t, _error!), style: flowText(Tk.tSm, color: Tk.muted)))
+          : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
+              Text(t('account.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
+              const SizedBox(height: Tk.s4),
+              FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t('account.profile'), style: flowText(Tk.tMd, w: FontWeight.w600)),
+                _label(t('account.flowId')),
+                Text('${me['publicId'] ?? ''}', textDirection: TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600)),
+                Text(t('account.flowIdHint'), style: flowText(Tk.tXs, color: Tk.muted)),
+                const SizedBox(height: Tk.s3),
+                FlowField(label: t('account.fullName'), controller: _name, rtlAware: true, onChanged: (_) => setState(() {})),
+                const SizedBox(height: Tk.s3),
+                _label(t('account.email')),
+                Text('${me['email'] ?? ''}', textDirection: TextDirection.ltr, style: flowText(Tk.tSm)),
+                const SizedBox(height: Tk.s3),
+                FlowField(label: t('account.jobTitle'), controller: _job, rtlAware: true, onChanged: (_) => setState(() {})),
+                const SizedBox(height: Tk.s3),
+                FlowField(label: t('account.phone'), controller: _phone, keyboard: TextInputType.phone, onChanged: (_) => setState(() {})),
+                const SizedBox(height: Tk.s4),
+                Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: _validName && _dirty && !_saving ? _save : null, child: Text(t('account.saveProfile')))),
+              ])),
+              const SizedBox(height: Tk.s3),
+              FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t('account.myAccess'), style: flowText(Tk.tMd, w: FontWeight.w600)),
+                _label(t('account.roles')),
+                _chips(((me['roles'] as List<dynamic>?) ?? const []).map((r) => t('role.$r')).toList(), t('account.noRoles')),
+                _label(t('account.types')),
+                _chips((me['typeCodes'] as List<dynamic>?) ?? const [], t('account.noTypes')),
+                _label(t('account.sites')),
+                _chips(((me['sites'] as List<dynamic>?) ?? const []).map((s) => (s as Map<String, dynamic>)['code'] ?? s['nameEn']).toList(), t('account.noSites')),
+                const SizedBox(height: Tk.s3),
+                Text(t('account.accessNote'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5)),
+              ])),
+              const SizedBox(height: Tk.s3),
+              FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t('account.security'), style: flowText(Tk.tMd, w: FontWeight.w600)),
+                const SizedBox(height: Tk.s1),
+                Text(t('account.securityHint'), style: flowText(Tk.tXs, color: Tk.muted)),
+                const SizedBox(height: Tk.s3),
+                FlowField(label: t('account.currentPassword'), controller: _cur, obscure: true, onChanged: (_) => setState(() {})),
+                const SizedBox(height: Tk.s3),
+                FlowField(label: t('account.newPassword'), controller: _new, obscure: true, hint: t('account.passwordHint'), onChanged: (_) => setState(() {})),
+                const SizedBox(height: Tk.s3),
+                FlowField(label: t('account.confirmPassword'), controller: _conf, obscure: true, onChanged: (_) => setState(() {})),
+                if (_conf.text.isNotEmpty && _conf.text != _new.text) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('account.passwordMismatch'), style: flowText(Tk.tXs, color: Tk.danger))),
+                const SizedBox(height: Tk.s4),
+                Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: _canChange && !_changing ? _changePassword : null, child: Text(t('account.changePassword')))),
+                _label(t('account.sessions')),
+                Text(t('account.sessionsHint'), style: flowText(Tk.tXs, color: Tk.muted)),
+                const SizedBox(height: Tk.s2),
+                for (final s in _sessions)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Tk.s2),
+                    child: Row(children: [
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(s['current'] == true ? t('account.thisDevice') : t('account.sessions'), style: flowText(Tk.tSm, w: FontWeight.w500)),
+                        Text('${t('account.startedAt')}: ${_when(s['startedAt'] as String?)}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                        Text('${t('account.lastActive')}: ${_when(s['lastActiveAt'] as String?)}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                      ])),
+                      if (s['current'] != true) TextButton(onPressed: () => _end('${s['id']}'), child: Text(t('account.endSession'))),
+                    ]),
+                  ),
+                if (_sessions.where((s) => s['current'] != true).isEmpty) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('account.noOtherSessions'), style: flowText(Tk.tXs, color: Tk.muted)))
+                else Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: () => _end(null), child: Text(t('account.endOthers')))),
+              ])),
+            ]),
+    );
+  }
+}
+
+const _events = ['awaiting_action', 'approved', 'at_purchasing', 'returned', 'return_to_relay', 'paid', 'purchased', 'cancelled', 'chat_message', 'dm_message', 'delegation_started', 'access_granted', 'step_reminder', 'step_escalated'];
+
+/// Which events land in the notifications list. Same fourteen events as the web page, saved one tap at a time.
+class NotificationPrefsScreen extends StatefulWidget {
+  const NotificationPrefsScreen({super.key, required this.session});
+  final Session session;
+  @override
+  State<NotificationPrefsScreen> createState() => _NotificationPrefsScreenState();
+}
+
+class _NotificationPrefsScreenState extends State<NotificationPrefsScreen> {
+  Set<String>? _muted;
+  Object? _error;
+  Strings get t => widget.session.strings;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.session.api.getMap('/notification-prefs').then((m) {
+      if (mounted) setState(() => _muted = ((m['muted'] as List<dynamic>?) ?? const []).cast<String>().toSet());
+    }).catchError((Object e) {
+      if (mounted) setState(() => _error = e);
+    });
+  }
+
+  Future<void> _toggle(String event, bool muted) async {
+    final before = {..._muted!};
+    setState(() => muted ? _muted!.add(event) : _muted!.remove(event));
+    try {
+      await widget.session.api.put('/notification-prefs', {'event': event, 'muted': muted});
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _muted = before);
+      _toast(context, failureText(t, e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = _muted;
+    return Scaffold(
+      appBar: _backBar(t, context),
+      body: muted == null
+          ? Center(child: _error == null ? const CircularProgressIndicator() : Text(failureText(t, _error!), style: flowText(Tk.tSm, color: Tk.muted)))
+          : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
+              Text(t('notifprefs.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
+              const SizedBox(height: Tk.s2),
+              Text(t('notifprefs.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+              const SizedBox(height: Tk.s4),
+              FlowCard(
+                padding: const EdgeInsets.symmetric(horizontal: Tk.s4, vertical: Tk.s2),
+                child: Column(children: [
+                  for (final e in _events)
+                    Row(children: [
+                      Expanded(child: Text(t('notifprefs.event.$e'), style: flowText(Tk.tSm))),
+                      Text(muted.contains(e) ? t('notifprefs.off') : t('notifprefs.on'), style: flowText(Tk.tXs, color: Tk.muted)),
+                      Switch(value: !muted.contains(e), onChanged: (on) => _toggle(e, !on)),
+                    ]),
+                ]),
+              ),
+            ]),
+    );
+  }
+}
