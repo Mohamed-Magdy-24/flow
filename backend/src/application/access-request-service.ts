@@ -3,7 +3,7 @@ import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { GLOBAL_SITE } from '../shared/constants.js';
 import { can, CAPABILITIES } from '../domain/capabilities.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
-import { ALL_ROLES, ROLE, type RoleCode } from '../domain/roles.js';
+import { ALL_ROLES, ROLE } from '../domain/roles.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
