@@ -36,7 +36,7 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/auth/login') return http.Response(jsonEncode({'accessToken': 't', 'expiresIn': 900}), 200, headers: {'set-cookie': 'flow_rt=r1; Path=/'});
     if (p == '/documents') body = {'items': [_doc(privileged: privileged)]};
     if (p == '/documents/d1') body = _doc(privileged: privileged);
-    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged, 'archive': privileged, 'viewAudit': privileged}};
+    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged, 'archive': privileged, 'viewAudit': privileged, 'manageDelegations': privileged}};
     if (p == '/dm/conversations' && req.method == 'GET') body = {'items': [{'id': 'c1', 'peer_name': 'Adel Accounts Admin', 'last_body': 'Please relay the paper', 'document_number': 'CDV-F1-2026-00002', 'unread': 2}], 'unreadTotal': 2};
     if (p == '/dm/conversations/c1/messages' && req.method == 'GET') body = {'items': [{'id': 'm1', 'sender_id': 'other', 'body': 'Please relay the paper'}]};
     if (p == '/dm/conversations/c1/messages' && req.method == 'POST') return http.Response(jsonEncode({'id': 'm2', 'body': 'On it'}), 201);
@@ -57,6 +57,8 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/archive/items') body = privileged ? {'items': [{'id': 'a1', 'title': 'Legacy contract 2019', 'typeCode': 'CONTRACT', 'docDate': '2019-05-01', 'siteCode': 'F1', 'referenceNo': 'REF-7', 'fileCount': 2}]} : null;
     if (p == '/archive/items/a1') body = {'item': {'id': 'a1', 'title': 'Legacy contract 2019', 'typeCode': 'CONTRACT', 'docDate': '2019-05-01', 'siteCode': 'F1', 'referenceNo': 'REF-7', 'notes': 'Signed copy'}, 'files': [{'id': 'f1', 'fileName': 'contract.pdf', 'byteSize': 2048}], 'links': [{'documentId': 'd1', 'number': 'CDV-F1-2026-00002', 'summary': 'Linked voucher'}]};
     if (p == '/audit-log') body = privileged ? {'items': [{'seq': 1, 'actorName': 'Audit Anna', 'entity': 'document', 'action': 'approve', 'at': '2026-12-01T10:00:00Z', 'documentNumber': 'CDV-F1-2026-00002'}], 'total': 1, 'page': 1, 'pageSize': 25} : null;
+    if (p == '/delegations' && req.method == 'GET') body = {'items': [{'id': 'g1', 'delegatorId': 'me1', 'delegatorName': 'Test User', 'delegateId': 'u9', 'delegateName': 'Sami Supervisor', 'startsAt': '2026-12-01T10:00:00Z', 'endsAt': '2099-01-01T10:00:00Z'}]};
+    if (p == '/delegations/g1' && req.method == 'DELETE') return http.Response('', 204);
     if (p == '/tracking/stuck') return privileged ? http.Response(jsonEncode({'items': [{'id': 'd1', 'number': 'CDV-F1-2026-00002', 'typeCode': 'CDV', 'summary': 'Stuck voucher', 'siteCode': 'F1', 'step': 2, 'roleCode': 'dept_manager', 'hours': 50}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/workload') return privileged ? http.Response(jsonEncode({'holders': [{'userId': 'u1', 'name': 'Holder Hana', 'count': 3, 'oldestHours': 30, 'oldestDocumentId': 'd1', 'oldestNumber': 'CDV-F1-2026-00002'}]}), 200) : http.Response('{}', 403);
     if (p == '/tracking/documents/d1/paper') return privileged ? http.Response(jsonEncode({'holder': 'Accounts manager', 'location': 'Cabinet 2'}), 200) : http.Response('{}', 403);
@@ -288,6 +290,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Audit Anna'), findsOneWidget);
     expect(find.text('CDV-F1-2026-00002'), findsOneWidget);
+  });
+
+  testWidgets('delegations: lists, and deletes one', (tester) async {
+    const s = Strings('en');
+    final (api, calls) = await _client(privileged: true);
+    await tester.pumpWidget(_app(DelegationsScreen(session: Session(api, s, () {}, () {}), myId: 'me1'), s));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Sami Supervisor'), findsOneWidget);
+    expect(find.text(s('active')), findsOneWidget);
+    await tester.tap(find.text(s('delete')));
+    await tester.pumpAndSettle();
+    expect(calls, contains('DELETE /api/v1/delegations/g1'));
   });
 
   testWidgets('inbox: conversations list, open one, send a message, start a new one from contacts', (tester) async {
