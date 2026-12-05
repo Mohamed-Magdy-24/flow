@@ -398,6 +398,24 @@ export class DocumentRepository {
     const allSites = vis === 'all';
     const isAdmin = p.roles.includes(ROLE.ACCOUNTS_ADMIN);
     const base: unknown[] = [p.id, p.roles, allSites ? [] : vis, allSites, isAdmin, activeSiteId ?? null, ALL_SITE_ROLES];
+    // Delegations are rare: when this user is nobody's active delegate, run without the delegation
+    // branch. The OR-ed EXISTS has to be evaluated for every pending row, which roughly tripled the
+    // inbox cost in load tests. The pre-check is one indexed lookup and keeps the results identical.
+    const hasDelegation = await db.query('SELECT EXISTS (SELECT 1 FROM delegations WHERE delegate_id = $1 AND starts_at <= now() AND ends_at > now()) AS has', [p.id]);
+    const delegationBranch = hasDelegation.rows[0].has
+      ? ` OR (d.status = 'IN_REVIEW' AND EXISTS (
+               SELECT 1 FROM delegations del
+               WHERE del.delegate_id = $1 AND del.starts_at <= now() AND del.ends_at > now()
+                 AND (del.doc_type_ids IS NULL OR d.doc_type_id = ANY(del.doc_type_ids))
+                 AND ws.role_code IN (SELECT ro.code FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = del.delegator_id)
+                 AND (CASE WHEN ws.resolver = 'creator_department_manager' THEN dep.manager_user_id = del.delegator_id
+                           ELSE (d.site_id IN (SELECT us2.site_id FROM user_sites us2 WHERE us2.user_id = del.delegator_id)
+                                 OR EXISTS (SELECT 1 FROM user_roles ur3 JOIN roles ro3 ON ro3.id = ur3.role_id
+                                            WHERE ur3.user_id = del.delegator_id AND ro3.code = ANY($7::text[]))) END)
+                 AND NOT EXISTS (
+                   SELECT 1 FROM step_instances si2
+                   WHERE si2.document_id = d.id AND si2.revision = d.revision AND si2.decision = 'approved' AND si2.assignee_id = $1)))`
+      : '';
     const filtered = `FROM documents d
        LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step
        LEFT JOIN departments dep ON dep.id = d.department_id
@@ -411,24 +429,16 @@ export class DocumentRepository {
                AND NOT EXISTS (
                  SELECT 1 FROM step_instances si
                  WHERE si.document_id = d.id AND si.revision = d.revision AND si.decision = 'approved' AND si.assignee_id = $1))
-             OR (d.status = 'RETURNED_TO_ADMIN' AND $5::boolean AND ($4::boolean OR d.site_id = ANY($3::uuid[])))
-             OR (d.status = 'IN_REVIEW' AND EXISTS (
-               SELECT 1 FROM delegations del
-               WHERE del.delegate_id = $1 AND del.starts_at <= now() AND del.ends_at > now()
-                 AND (del.doc_type_ids IS NULL OR d.doc_type_id = ANY(del.doc_type_ids))
-                 AND ws.role_code IN (SELECT ro.code FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = del.delegator_id)
-                 AND (CASE WHEN ws.resolver = 'creator_department_manager' THEN dep.manager_user_id = del.delegator_id
-                           ELSE (d.site_id IN (SELECT us2.site_id FROM user_sites us2 WHERE us2.user_id = del.delegator_id)
-                                 OR EXISTS (SELECT 1 FROM user_roles ur3 JOIN roles ro3 ON ro3.id = ur3.role_id
-                                            WHERE ur3.user_id = del.delegator_id AND ro3.code = ANY($7::text[]))) END)
-                 AND NOT EXISTS (
-                   SELECT 1 FROM step_instances si2
-                   WHERE si2.document_id = d.id AND si2.revision = d.revision AND si2.decision = 'approved' AND si2.assignee_id = $1)))
+             OR (d.status = 'RETURNED_TO_ADMIN' AND $5::boolean AND ($4::boolean OR d.site_id = ANY($3::uuid[])))${delegationBranch}
            )`;
-    const counted = await db.query(`SELECT count(*)::int AS n FROM (SELECT 1 ${filtered} LIMIT $8) c`, [...base, page.totalCap]);
+    // The delegation branch is the only user of $7 (ALL_SITE_ROLES), and PostgreSQL rejects bind
+    // parameters the query text never references, so without the branch the tail shifts down one.
+    const tailBase = hasDelegation.rows[0].has ? base : base.slice(0, 6);
+    const limIdx = hasDelegation.rows[0].has ? 8 : 7;
+    const counted = await db.query(`SELECT count(*)::int AS n FROM (SELECT 1 ${filtered} LIMIT $${limIdx}) c`, [...tailBase, page.totalCap]);
     const total: number = counted.rows[0].n;
     if (page.offset >= total) return { items: [], total, totalCapped: total >= page.totalCap };
-    const ids = await db.query(`SELECT d.id ${filtered} ORDER BY d.updated_at ASC, d.id LIMIT $8 OFFSET $9`, [...base, page.limit, page.offset]);
+    const ids = await db.query(`SELECT d.id ${filtered} ORDER BY d.updated_at ASC, d.id LIMIT $${limIdx} OFFSET $${limIdx + 1}`, [...tailBase, page.limit, page.offset]);
     const r = await db.query(
       `${LIST_SELECT.replace(', count(*) OVER ()::int AS total', '').replace(
         'SELECT d.id,',
