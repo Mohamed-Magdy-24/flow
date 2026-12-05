@@ -25,8 +25,11 @@ const baseSchema = z.object({
   CORS_ORIGINS: z.string().min(1),
   /** Failures for one (email, address) pair before that pair is locked. */
   LOGIN_MAX_FAILURES: z.coerce.number().int().positive(),
-  /** Failures for one account from any address before the account is locked. Higher than the pair limit so one address cannot lock a user out on its own. */
-  LOGIN_ACCOUNT_MAX_FAILURES: z.coerce.number().int().positive().default(20),
+  /**
+   * Backstop: failures for one account from any mix of addresses before the whole account is locked. It must be above the pair limit,
+   * so one address cannot lock a user out by itself. It only stops attacks spread across many addresses.
+   */
+  LOGIN_ACCOUNT_MAX_FAILURES: z.coerce.number().int().positive().default(100),
   /** Failures from one client address across any accounts before that address is locked. */
   LOGIN_IP_MAX_FAILURES: z.coerce.number().int().positive().default(50),
   LOGIN_LOCK_MINUTES: z.coerce.number().int().positive(),
@@ -68,6 +71,9 @@ const schema = baseSchema.superRefine((env, ctx) => {
   }
   if (env.REFRESH_ABSOLUTE_TTL_DAYS < env.REFRESH_TTL_DAYS) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['REFRESH_ABSOLUTE_TTL_DAYS'], message: 'must be at least REFRESH_TTL_DAYS' });
+  }
+  if (env.LOGIN_ACCOUNT_MAX_FAILURES <= env.LOGIN_MAX_FAILURES) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['LOGIN_ACCOUNT_MAX_FAILURES'], message: 'must be above LOGIN_MAX_FAILURES' });
   }
 });
 

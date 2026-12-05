@@ -106,8 +106,8 @@ export class AuthService {
   }
 
   /**
-   * Signs in by email and password. Three counters run side by side: one per (email, address) pair, one per
-   * account, and one per address. Any locked counter gives the same answer as a wrong password. One password
+   * Signs in by email and password. Three counters run side by side: one per (email, address) pair (the normal lock),
+   * one per account (a higher backstop that applies across addresses), and one per address. Any locked counter gives the same answer as a wrong password. One password
    * check always runs, locked or not, so the response time does not reveal an unknown email or a lock.
    */
   async login(email: string, password: string, clientAddress: string): Promise<TokenPair> {
