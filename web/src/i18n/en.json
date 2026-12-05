@@ -778,7 +778,10 @@
       "archive.manage": "Set the archive rule and archive documents now",
       "tracking.view": "See where documents are and who holds them",
       "archive.crossSearch": "Find archive records by linked document number or supplier",
-      "tracking.paper": "Record who holds the paper original and where it is"
+      "tracking.paper": "Record who holds the paper original and where it is",
+      "documents.create": "Create documents",
+      "documents.approve": "Act on approval steps",
+      "visibility.pipeline": "See the approval pipeline"
     }
   },
   "archive": {
