@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'api.dart';
 import 'messages.dart';
+import 'new_document.dart';
 import 'strings.dart';
 import 'theme.dart';
 
@@ -172,6 +173,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   _View? _view;
   Map<String, dynamic>? _me;
   int _unread = 0, _inboxTotal = 0, _mineTotal = 0, _dmUnread = 0;
+  List<Map<String, dynamic>> _types = const [];
   String _q = '';
   final _search = TextEditingController();
   late Future<Map<String, dynamic>> _data;
@@ -194,7 +196,20 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       if (!mounted) return;
       setState(() { _me = me; if (_view == null) _data = _fetch(_current); });
     } catch (_) {}
+    try {
+      final ty = ((await _s.api.getMap('/document-types'))['items'] as List<dynamic>).cast<Map<String, dynamic>>();
+      if (mounted) setState(() => _types = ty);
+    } catch (_) {}
     _loadCounts();
+  }
+
+  List<Map<String, dynamic>> get _sites => ((_me?['sites'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>();
+
+  Future<void> _newDocument() async {
+    final id = await Navigator.of(context).push<String>(flowRoute((_) => NewDocumentScreen(session: _s, types: _types, sites: _sites)));
+    if (id == null || !mounted) return;
+    _reload();
+    _openDoc(id);
   }
 
   Future<void> _loadCounts() async {
@@ -243,8 +258,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       appBar: FlowTopBar(
         leading: RoundIconButton(icon: LucideIcons.menu, tooltip: t('menu'), onPressed: () => _scaffold.currentState?.openDrawer()),
         actions: [
+          if (_types.isNotEmpty && _sites.isNotEmpty) NewButton(tooltip: t('newBtn'), onPressed: _newDocument),
           _Bell(count: _unread, tooltip: t('navNotifications'), onPressed: () => _open(_View.notifications)),
-          LangPill(label: t('language'), onPressed: _s.onLanguage),
         ],
       ),
       body: FutureBuilder<Map<String, dynamic>>(
@@ -350,6 +365,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               ]),
             ),
             const Divider(height: Tk.s6),
+            Align(alignment: AlignmentDirectional.centerStart, child: LangPill(label: t('language'), onPressed: () { Navigator.of(context).pop(); _s.onLanguage(); })),
+            const SizedBox(height: Tk.s3),
             Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, w: FontWeight.w600)),
@@ -363,6 +380,21 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       ),
     );
   }
+}
+
+/// Filled round "+" for creating a document, shown only to accounts the server lets create one.
+class NewButton extends StatelessWidget {
+  const NewButton({super.key, required this.tooltip, required this.onPressed});
+  final String tooltip;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: tooltip,
+        child: GestureDetector(
+          onTap: onPressed,
+          child: Container(width: Tk.control, height: Tk.control, decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.inverseBg), child: const Icon(LucideIcons.plus, size: 20, color: Tk.inverseText)),
+        ),
+      );
 }
 
 class _CountBadge extends StatelessWidget {

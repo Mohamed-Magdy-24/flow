@@ -35,13 +35,16 @@ Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
     if (p == '/auth/login') return http.Response(jsonEncode({'accessToken': 't', 'expiresIn': 900}), 200, headers: {'set-cookie': 'flow_rt=r1; Path=/'});
     if (p == '/documents') body = {'items': [_doc(privileged: privileged)]};
     if (p == '/documents/d1') body = _doc(privileged: privileged);
-    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'effective': {'tracking': privileged}};
+    if (p == '/me') body = {'fullName': 'Test User', 'roles': privileged ? ['standard_user', 'dept_manager'] : ['standard_user'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'tracking': privileged}};
     if (p == '/dm/conversations' && req.method == 'GET') body = {'items': [{'id': 'c1', 'peer_name': 'Adel Accounts Admin', 'last_body': 'Please relay the paper', 'document_number': 'CDV-F1-2026-00002', 'unread': 2}], 'unreadTotal': 2};
     if (p == '/dm/conversations/c1/messages' && req.method == 'GET') body = {'items': [{'id': 'm1', 'sender_id': 'other', 'body': 'Please relay the paper'}]};
     if (p == '/dm/conversations/c1/messages' && req.method == 'POST') return http.Response(jsonEncode({'id': 'm2', 'body': 'On it'}), 201);
     if (p == '/dm/conversations/c1/read') return http.Response('', 204);
     if (p == '/dm/contacts') body = {'items': [{'id': 'u9', 'full_name': 'Sami Supervisor', 'roles': ['accounts_supervisor']}]};
     if (p == '/dm/conversations' && req.method == 'POST') return http.Response(jsonEncode({'id': 'c1', 'reused': true}), 201);
+    if (p == '/document-types') body = privileged ? {'items': [{'id': 't1', 'code': 'PCV', 'nameEn': 'Petty Cash Voucher', 'nameAr': 'PCV', 'formSchema': {'amountRequired': true, 'fields': [{'key': 'payee', 'type': 'text', 'required': true, 'labelKey': 'forms.pcv.payee', 'labelEn': 'Payee', 'labelAr': 'Payee'}]}}]} : {'items': []};
+    if (p == '/documents' && req.method == 'POST') return http.Response(jsonEncode({'id': 'd9', 'version': 1}), 201);
+    if (p == '/documents/d9/submit') return http.Response('', 204);
     if (p == '/inbox') body = {'items': [_doc(privileged: privileged)], 'total': 1};
     if (p == '/notifications') body = {'items': [{'id': 'n1', 'event': 'approved', 'payload': {'typeCode': 'CDV'}, 'documentId': 'd1', 'readAt': null}], 'total': 1, 'unread': 1};
     if (p == '/notifications/n1/read' || p == '/notifications/read-all') return http.Response('', 204);
@@ -204,6 +207,29 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(find.text('CDV-F1-2026-00002'), findsOneWidget);
+  });
+
+  testWidgets('new document: the + button only exists when the server offers types; the form posts and submits', (tester) async {
+    final (noApi, _) = await _client(privileged: false);
+    const s = Strings('en');
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(noApi, s, () {}, () {})), s)));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip(s('newBtn')), findsNothing);
+    final (api, calls) = await _client(privileged: true);
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(api, s, () {}, () {})), s)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(s('newBtn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Payee'), findsOneWidget, reason: 'the only type the server offers is preselected, so its fields show');
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'Printer paper');
+    await tester.enterText(fields.at(1), '250');
+    await tester.enterText(fields.at(3), 'Office Depot');
+    await tester.ensureVisible(find.text(s('saveAndSubmit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s('saveAndSubmit')));
+    await tester.pumpAndSettle();
+    expect(calls, containsAll(['POST /api/v1/documents', 'POST /api/v1/documents/d9/submit']));
   });
 
   // Layout across phone sizes: a layout overflow throws and fails the test.
