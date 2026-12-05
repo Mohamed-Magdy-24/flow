@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'api.dart';
+import 'access_requests.dart';
 import 'admin.dart';
 import 'archive.dart';
 import 'home.dart';
@@ -177,7 +178,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   final _scaffold = GlobalKey<ScaffoldState>();
   _View? _view;
   Map<String, dynamic>? _me;
-  int _unread = 0, _inboxTotal = 0, _mineTotal = 0, _dmUnread = 0;
+  int _unread = 0, _inboxTotal = 0, _mineTotal = 0, _dmUnread = 0, _reqPending = 0;
   List<Map<String, dynamic>> _types = const [];
   String _q = '';
   final _search = TextEditingController();
@@ -225,7 +226,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     final i = _approver ? await total('/inbox?page=1&page_size=1', 'total') : 0;
     final m = await total('/documents?scope=mine&page=1&page_size=1', 'total');
     final d = await total('/dm/conversations', 'unreadTotal');
-    if (mounted) setState(() { _unread = n; _inboxTotal = i; _mineTotal = m; _dmUnread = d; });
+    var rq = 0;
+    if (_me?['effective']?['manageAccess'] == true || _me?['effective']?['manageUserRoles'] == true) rq = await total('/access-requests', 'pending');
+    if (mounted) setState(() { _unread = n; _inboxTotal = i; _mineTotal = m; _dmUnread = d; _reqPending = rq; });
   }
 
   Future<Map<String, dynamic>> _fetch(_View v) => v == _View.home ? Future.value(const <String, dynamic>{}) : _s.api.getMap(switch (v) {
@@ -329,6 +332,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     if (n['readAt'] == null) {
       try { await _s.api.post('/notifications/${n['id']}/read', {}); } catch (_) {}
     }
+    final event = '${n['event']}';
+    if (event.startsWith('access_')) _loadMe();
     final doc = n['documentId'];
     if (doc is String) { _openDoc(doc); } else { _reload(); }
   }
@@ -381,6 +386,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 if (_me?['effective']?['viewAudit'] == true) item(LucideIcons.scrollText, t('navAudit'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AuditScreen(session: _s)))),
                 if (_me?['effective']?['manageDelegations'] == true) item(LucideIcons.userCheck, t('navDelegations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DelegationsScreen(session: _s, myId: _me?['id'] as String?, myName: '${_me?['fullName'] ?? ''}')))),
                 if (_me?['effective']?['manageAccess'] == true) item(LucideIcons.shieldCheck, t('navAccess'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AccessScreen(session: _s)))),
+                if (_me?['effective']?['manageAccess'] == true || _me?['effective']?['manageUserRoles'] == true) item(LucideIcons.userPlus, t('navAccessRequests'), badge: _reqPending, active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AccessRequestsScreen(session: _s)))),
                 if (_me?['effective']?['manageUserRoles'] == true) item(LucideIcons.users, t('navUsers'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => UsersScreen(session: _s, roleCatalog: (((_me?['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? const ['standard_user', 'dept_manager', 'factory_manager', 'accounts_admin', 'accountant', 'accounts_supervisor', 'accounts_manager', 'treasury_officer', 'finance_manager', 'treasury_manager', 'purchasing_manager', 'purchasing_officer', 'system_admin']).cast<String>())))),
                 if (_me?['effective']?['manageSites'] == true) item(LucideIcons.factory, t('navFactories'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => FactoriesScreen(session: _s)))),
                 if (_me?['effective']?['manageDocuments'] == true) item(LucideIcons.fileCog, t('navDocTypes'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DocTypesScreen(session: _s)))),
@@ -470,6 +476,7 @@ class _NoteCard extends StatelessWidget {
         .replaceAll('{hours}', '${p['hours'] ?? ''}')
         .replaceAll('{step}', '${p['step'] ?? ''}')
         .replaceAll('{types}', types)
+        .replaceAll('{note}', '${p['note'] ?? ''}')
         .replaceAll('{endsAt}', '${p['endsAt'] ?? ''}'.split('T').first);
   }
 
