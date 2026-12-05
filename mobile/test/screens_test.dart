@@ -675,5 +675,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls.any((c) => c == 'POST /api/v1/access-requests/r1/approve'), isTrue);
   });
-}
 
+  testWidgets('capability denies hide the New button, Approvals and Messages from the shell', (tester) async {
+    final mock = MockClient((req) async {
+      final p = req.url.path.replaceFirst('/api/v1', '');
+      if (p == '/auth/login') return http.Response(jsonEncode({'accessToken': 't', 'expiresIn': 900}), 200, headers: {'set-cookie': 'flow_rt=r1; Path=/'});
+      Object? body;
+      if (p == '/me') body = {'fullName': 'Test User', 'roles': ['standard_user', 'dept_manager'], 'sites': [{'id': 's1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'isDefault': true}], 'effective': {'documents.create': false, 'visibility.pipeline': false, 'communication.dm': false}};
+      if (p == '/document-types') body = {'items': [{'id': 't1', 'code': 'PCV', 'nameEn': 'Petty Cash Voucher', 'nameAr': 'PCV', 'formSchema': {'amountRequired': true, 'fields': []}}]};
+      if (p == '/documents' || p == '/inbox' || p == '/notifications' || p == '/dm/conversations') body = {'items': [], 'total': 0, 'unread': 0, 'unreadTotal': 0};
+      return body == null ? http.Response('{}', 404) : http.Response(jsonEncode(body), 200);
+    });
+    final api = ApiClient(client: mock, storage: MemoryStore());
+    api.baseUrl = 'https://flow.test';
+    await api.login('https://flow.test', 'a@b.c', 'x');
+    const s = Strings('en');
+    await tester.pumpWidget(_app(DocumentsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip(s('newBtn')), findsNothing);
+    await tester.tap(find.byTooltip(s('menu')));
+    await tester.pumpAndSettle();
+    expect(find.text(s('navMine')), findsOneWidget, reason: 'the drawer is open');
+    expect(find.text(s('navApprovals')), findsNothing);
+    expect(find.text(s('inboxTitle')), findsNothing);
+  });
+}

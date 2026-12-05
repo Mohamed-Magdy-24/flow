@@ -13,7 +13,6 @@ import 'theme.dart';
 
 PreferredSizeWidget _backBar(Strings t, BuildContext context) => FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop()));
 
-void _toast(BuildContext c, String m) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
 
 /// Account settings, same sections as the web page: profile, what you can do, password and signed-in devices.
 class AccountScreen extends StatefulWidget {
@@ -81,10 +80,10 @@ class _AccountScreenState extends State<AccountScreen> {
     setState(() => _photoBusy = true);
     try {
       await widget.session.api.uploadMap('/me/avatar', f.name, bytes);
-      if (mounted) _toast(context, t('account.photoSaved'));
+      if (mounted) gToast(context, t('account.photoSaved'));
       await _load();
     } catch (e) {
-      if (mounted) _toast(context, e is ApiException && e.status == 400 ? t('account.photoTooBig') : failureText(t, e));
+      if (mounted) gToast(context, e is ApiException && e.status == 400 ? t('account.photoTooBig') : failureText(t, e));
     } finally {
       if (mounted) setState(() => _photoBusy = false);
     }
@@ -94,10 +93,10 @@ class _AccountScreenState extends State<AccountScreen> {
     setState(() => _photoBusy = true);
     try {
       await widget.session.api.delete('/me/avatar');
-      if (mounted) _toast(context, t('account.photoRemoved'));
+      if (mounted) gToast(context, t('account.photoRemoved'));
       await _load();
     } catch (e) {
-      if (mounted) _toast(context, failureText(t, e));
+      if (mounted) gToast(context, failureText(t, e));
     } finally {
       if (mounted) setState(() => _photoBusy = false);
     }
@@ -118,10 +117,10 @@ class _AccountScreenState extends State<AccountScreen> {
     setState(() => _saving = true);
     try {
       await widget.session.api.patch('/me', {'fullName': _name.text.trim(), 'jobTitle': _job.text.trim().isEmpty ? null : _job.text.trim(), 'phone': _phone.text.trim().isEmpty ? null : _phone.text.trim()});
-      if (mounted) _toast(context, t('saved'));
+      if (mounted) gToast(context, t('saved'));
       await _load();
     } catch (e) {
-      if (mounted) _toast(context, failureText(t, e));
+      if (mounted) gToast(context, failureText(t, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -132,10 +131,10 @@ class _AccountScreenState extends State<AccountScreen> {
     try {
       await widget.session.api.changePassword(_cur.text, _new.text);
       _cur.clear(); _new.clear(); _conf.clear();
-      if (mounted) _toast(context, t('account.passwordChanged'));
+      if (mounted) gToast(context, t('account.passwordChanged'));
       await _loadSessions();
     } catch (e) {
-      if (mounted) _toast(context, failureText(t, e));
+      if (mounted) gToast(context, failureText(t, e));
     } finally {
       if (mounted) setState(() => _changing = false);
     }
@@ -144,10 +143,10 @@ class _AccountScreenState extends State<AccountScreen> {
   Future<void> _end(String? id) async {
     try {
       if (id == null) { await widget.session.api.post('/me/sessions/revoke-others', {}); } else { await widget.session.api.delete('/me/sessions/$id'); }
-      if (mounted) _toast(context, t('saved'));
+      if (mounted) gToast(context, t('saved'));
       await _loadSessions();
     } catch (e) {
-      if (mounted) _toast(context, failureText(t, e));
+      if (mounted) gToast(context, failureText(t, e));
     }
   }
 
@@ -287,7 +286,7 @@ class _NotificationPrefsScreenState extends State<NotificationPrefsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _muted = before);
-      _toast(context, failureText(t, e));
+      gToast(context, failureText(t, e));
     }
   }
 
@@ -442,10 +441,10 @@ class _DelegationsScreenState extends State<DelegationsScreen> {
   Future<void> _delete(String id) async {
     try {
       await widget.session.api.delete('/delegations/$id');
-      if (mounted) _toast(context, t('saved'));
+      if (mounted) gToast(context, t('saved'));
       _reload();
     } catch (e) {
-      if (mounted) _toast(context, failureText(t, e));
+      if (mounted) gToast(context, failureText(t, e));
     }
   }
 
@@ -454,7 +453,7 @@ class _DelegationsScreenState extends State<DelegationsScreen> {
     try {
       contacts = ((await widget.session.api.getMap('/dm/contacts'))['items'] as List<dynamic>).cast<Map<String, dynamic>>();
     } catch (e) {
-      if (mounted) _toast(context, failureText(t, e));
+      if (mounted) gToast(context, failureText(t, e));
       return;
     }
     if (!mounted) return;
@@ -560,7 +559,7 @@ class _DelegationSheetState extends State<_DelegationSheet> {
       await widget.session.api.post('/delegations', {'delegateId': _delegate, if (_delegator != null) 'delegatorId': _delegator, 'startsAt': _start!.toUtc().toIso8601String(), 'endsAt': _end!.toUtc().toIso8601String()});
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
-      if (mounted) { setState(() => _busy = false); _toast(context, failureText(t, e)); }
+      if (mounted) { setState(() => _busy = false); gToast(context, failureText(t, e)); }
     }
   }
 

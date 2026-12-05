@@ -15,7 +15,6 @@ Widget _pageTitle(Strings t, String title, String subtitle) => Column(crossAxisA
       Text(subtitle, style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
     ]);
 
-void _toast(BuildContext c, String m) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
 
 /// Account access: give each account the document types, factories and department it needs. admin.access only.
 class AccessScreen extends StatefulWidget {
@@ -105,9 +104,9 @@ class _AccessSheetState extends State<_AccessSheet> {
     setState(() => _busy = true);
     try {
       await widget.session.api.put('/access/users/${widget.user['id']}', {'typeCodes': _types.toList(), 'siteIds': _sites.toList(), 'departmentId': _dept});
-      if (!mounted) return; _toast(context, t('access.saved')); Navigator.of(context).pop(true);
+      if (!mounted) return; gToast(context, t('access.saved')); Navigator.of(context).pop(true);
     } catch (e) {
-      if (!mounted) return; setState(() => _busy = false); _toast(context, failureText(t, e));
+      if (!mounted) return; setState(() => _busy = false); gToast(context, failureText(t, e));
     }
   }
 
@@ -217,10 +216,10 @@ class _UsersScreenState extends State<UsersScreen> {
           actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(t('g.done')))],
         ));
       } else {
-        _toast(context, t('settings.saved'));
+        gToast(context, t('settings.saved'));
       }
     } catch (e) {
-      if (mounted) _toast(context, failureText(t, e));
+      if (mounted) gToast(context, failureText(t, e));
     }
   }
 
@@ -320,10 +319,10 @@ class _RolesSheetState extends State<_RolesSheet> {
                   try {
                     await widget.session.api.put('/users/${widget.user['id']}/roles', {'roleCodes': _sel.toList()});
 // ignore: use_build_context_synchronously
-                    if (!mounted) return; _toast(context, t('settings.saved')); Navigator.of(context).pop(true);
+                    if (!mounted) return; gToast(context, t('settings.saved')); Navigator.of(context).pop(true);
                   } catch (e) {
 // ignore: use_build_context_synchronously
-                    if (!mounted) return; setState(() => _busy = false); _toast(context, failureText(t, e));
+                    if (!mounted) return; setState(() => _busy = false); gToast(context, failureText(t, e));
                   }
                 },
                 child: Text(t('save')),
@@ -366,10 +365,10 @@ class _UserSitesSheetState extends State<_UserSitesSheet> {
                   try {
                     await widget.session.api.put('/users/${widget.user['id']}/sites', {'siteIds': _sel.toList()});
 // ignore: use_build_context_synchronously
-                    if (!mounted) return; _toast(context, t('settings.saved')); Navigator.of(context).pop(true);
+                    if (!mounted) return; gToast(context, t('settings.saved')); Navigator.of(context).pop(true);
                   } catch (e) {
 // ignore: use_build_context_synchronously
-                    if (!mounted) return; setState(() => _busy = false); _toast(context, failureText(t, e));
+                    if (!mounted) return; setState(() => _busy = false); gToast(context, failureText(t, e));
                   }
                 },
                 child: Text(t('save')),
@@ -447,10 +446,10 @@ class _UserCreateSheetState extends State<_UserCreateSheet> {
                       if (_sites.isNotEmpty) 'siteIds': _sites.toList(),
                     });
 // ignore: use_build_context_synchronously
-                    if (!mounted) return; _toast(context, t('settings.saved')); Navigator.of(context).pop(true);
+                    if (!mounted) return; gToast(context, t('settings.saved')); Navigator.of(context).pop(true);
                   } catch (e) {
 // ignore: use_build_context_synchronously
-                    if (!mounted) return; setState(() => _busy = false); _toast(context, failureText(t, e));
+                    if (!mounted) return; setState(() => _busy = false); gToast(context, failureText(t, e));
                   }
                 },
                 child: Text(t('settings.createUser')),
@@ -581,10 +580,10 @@ class _FactorySheetState extends State<_FactorySheet> {
                       await widget.session.api.patch('/sites/${widget.site!['id']}', {'nameEn': _en.text.trim(), 'nameAr': _ar.text.trim(), 'address': _address.text.trim(), 'active': _active});
                     }
 // ignore: use_build_context_synchronously
-                    if (!mounted) return; _toast(context, t('settings.saved')); Navigator.of(context).pop(true);
+                    if (!mounted) return; gToast(context, t('settings.saved')); Navigator.of(context).pop(true);
                   } catch (e) {
 // ignore: use_build_context_synchronously
-                    if (!mounted) return; setState(() => _busy = false); _toast(context, failureText(t, e));
+                    if (!mounted) return; setState(() => _busy = false); gToast(context, failureText(t, e));
                   }
                 },
                 child: Text(t('save')),
@@ -730,21 +729,21 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
     try {
       await widget.session.api.put('/access/users/${widget.user['id']}/capabilities', {'overrides': overrides});
       if (!mounted) return;
-      _toast(context, t('settings.saved'));
+      gToast(context, t('settings.saved'));
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      _toast(context, failureText(t, e));
+      gToast(context, failureText(t, e));
     }
   }
 
   Future<void> _readOnly(bool on) async {
     try {
       await widget.session.api.put('/access/users/${widget.user['id']}/read-only', {'readOnly': on});
-      if (mounted) _toast(context, t('settings.saved'));
+      if (mounted) gToast(context, t('settings.saved'));
     } catch (e) {
-      if (mounted) _toast(context, failureText(t, e));
+      if (mounted) gToast(context, failureText(t, e));
     }
   }
 

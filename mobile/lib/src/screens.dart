@@ -269,7 +269,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       appBar: FlowTopBar(
         leading: RoundIconButton(icon: LucideIcons.menu, tooltip: t('menu'), onPressed: () => _scaffold.currentState?.openDrawer()),
         actions: [
-          if (_types.isNotEmpty && _sites.isNotEmpty) NewButton(tooltip: t('newBtn'), onPressed: _newDocument),
+          if (_types.isNotEmpty && _sites.isNotEmpty && _me?['effective']?['documents.create'] != false) NewButton(tooltip: t('newBtn'), onPressed: _newDocument),
           _Bell(count: _unread, tooltip: t('navNotifications'), onPressed: () => _open(_View.notifications)),
         ],
       ),
@@ -392,7 +392,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 group(t('navDesk')),
                 item(LucideIcons.house, t('navHome'), active: _current == _View.home, onTap: () => _open(_View.home)),
                 item(LucideIcons.fileText, t('navMine'), badge: _mineTotal, active: _current == _View.mine, onTap: () => _open(_View.mine)),
-                if (_approver) item(LucideIcons.squareCheck, t('navApprovals'), badge: _inboxTotal, active: _current == _View.approvals, onTap: () => _open(_View.approvals)),
+                if (_approver && _me?['effective']?['visibility.pipeline'] != false) item(LucideIcons.squareCheck, t('navApprovals'), badge: _inboxTotal, active: _current == _View.approvals, onTap: () => _open(_View.approvals)),
                 if (_approver) item(LucideIcons.files, t('navAll'), active: _current == _View.all, onTap: () => _open(_View.all)),
                 if (_me?['effective']?['tracking'] == true) item(LucideIcons.route, t('navTracking'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => TrackingScreen(session: _s, onOpenDoc: _openDoc, sites: _sites)))),
                 if (_me?['effective']?['archive'] == true) item(LucideIcons.archive, t('navArchive'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => ArchiveScreen(session: _s, crossSearch: _me?['effective']?['archiveCrossSearch'] == true, onOpenDoc: _openDoc, sites: _sites, canUpload: _me?['effective']?['archiveUpload'] == true, canManage: _me?['effective']?['archiveManage'] == true, canDelete: _me?['effective']?['archiveDelete'] == true)))),
@@ -405,7 +405,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 if (_me?['effective']?['manageSites'] == true) item(LucideIcons.factory, t('navFactories'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => FactoriesScreen(session: _s)))),
                 if (_me?['effective']?['manageDocuments'] == true) item(LucideIcons.fileCog, t('navDocTypes'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DocTypesScreen(session: _s)))),
                 group(t('navSupport')),
-                item(LucideIcons.mail, t('inboxTitle'), badge: _dmUnread, active: _current == _View.messages, onTap: () => _open(_View.messages)),
+                if (_me?['effective']?['communication.dm'] != false) item(LucideIcons.mail, t('inboxTitle'), badge: _dmUnread, active: _current == _View.messages, onTap: () => _open(_View.messages)),
                 item(LucideIcons.bell, t('navNotifications'), badge: _unread, active: _current == _View.notifications, onTap: () => _open(_View.notifications)),
                 group(t('navSettings')),
                 item(LucideIcons.userCog, t('navAccount'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AccountScreen(session: _s)))),
