@@ -72,6 +72,8 @@ export class DocumentService {
     const type = await this.requireType(input.typeCode);
     if (!(await this.creatable(p, type, await this.docs.grantedTypeIds(this.pool, p.id)))) throw forbidden('Your account cannot create this document type');
     if (!p.siteIds.includes(input.siteId)) throw forbidden('No access to this factory');
+    // Per-account switch on top of type and factory grants; default allows exactly what the grants allow.
+    if (!can(p, 'documents.create', input.siteId)) throw forbidden('Creating documents is disabled for this account');
     const payload = this.validatePayload(type, input.payload);
     return withTransaction(this.pool, async (tx) => {
       const doc = await this.docs.insertDraft(tx, {
@@ -281,6 +283,8 @@ export class DocumentService {
   }
 
   inbox(p: Principal, activeSiteId: string | undefined, page: Page): Promise<{ items: ListItem[]; total: number }> {
+    // Per-account switch for the approval queue; default shows exactly what the roles show.
+    if (!can(p, 'visibility.pipeline')) throw forbidden('The approval pipeline is disabled for this account');
     if (activeSiteId && !hasSiteAccess(p, activeSiteId)) throw forbidden('No access to this factory');
     return this.docs.inbox(this.pool, p, activeSiteId, page.limit, page.offset);
   }
@@ -402,6 +406,8 @@ export class DocumentService {
 
   /** Direct step authority, or a delegator whose active delegation covers this document (spec 4.6). */
   private async stepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep): Promise<string | null> {
+    // Per-account switch on top of the step role; default allows exactly what the role allows.
+    if (!can(p, 'documents.approve', doc.siteId)) throw forbidden('Acting on approval steps is disabled for this account');
     const ctx = await this.stepContext(tx, doc);
     if (canActOnStep(p, step, ctx)) return null;
     const delegatorIds = await this.delegations.activeDelegatorIds(tx, p.id, doc.docTypeId);
