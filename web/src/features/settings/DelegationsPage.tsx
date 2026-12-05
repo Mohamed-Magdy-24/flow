@@ -95,7 +95,7 @@ export function DelegationsPage() {
         }
       />
       <Card>
-        <Table columns={columns} rows={delegations.data?.items ?? []} rowKey={(d) => d.id} />
+        {(delegations.data?.items ?? []).length === 0 ? <EmptyState title={t('delegation.empty')} /> : <Table columns={columns} rows={delegations.data?.items ?? []} rowKey={(d) => d.id} />}
       </Card>
 
       {asking && (

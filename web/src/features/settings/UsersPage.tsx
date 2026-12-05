@@ -117,7 +117,7 @@ export function UsersPage() {
       key: 'act',
       header: '',
       render: (u) => (
-        <span style={{ display: 'flex', gap: 'var(--space-2)' }}>
+        <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
           {admin && (
             <Button size="sm" variant="secondary" onClick={() => { setEditing(u); setEditRoles(u.roleCodes); }}>
               {t('settings.editRoles')}

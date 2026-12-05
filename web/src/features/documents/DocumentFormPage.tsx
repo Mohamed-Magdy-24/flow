@@ -141,7 +141,7 @@ export function DocumentFormPage() {
           {!editing && (
             <>
               <Select label={t('documents.chooseType')} value={typeCode} onChange={(e) => { setTypeCode(e.target.value); setValues({}); }} required>
-                <option value="" disabled />
+                <option value="" disabled>{t('common.choose')}</option>
                 {types.data!.items.map((x) => (
                   <option key={x.id} value={x.code}>
                     {typeName(x.code, i18n.language === 'ar' ? x.nameAr : x.nameEn)}

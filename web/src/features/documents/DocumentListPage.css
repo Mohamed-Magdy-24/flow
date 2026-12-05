@@ -39,3 +39,18 @@
   align-items: flex-end;
   padding-bottom: var(--space-1);
 }
+
+/* Phones: every filter is a full-width control so the row stops looking ragged. */
+@media (max-width: 640px) {
+  .docfilters {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .docfilters select.field__control,
+  .docfilters .field {
+    width: 100%;
+  }
+  .docfilters__actions {
+    padding-bottom: 0;
+  }
+}
