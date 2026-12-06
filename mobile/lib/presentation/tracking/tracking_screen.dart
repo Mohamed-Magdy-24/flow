@@ -5,8 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/json.dart';
 import '../../domain/repositories/tracking_repository.dart';
-import '../../src/strings.dart';
-import '../../src/theme.dart';
+import '../../core/l10n/strings.dart';
+import '../../core/theme/theme.dart';
 import '../app/locale_cubit.dart';
 import '../common/resource_cubit.dart';
 import 'tracking_cubit.dart';
