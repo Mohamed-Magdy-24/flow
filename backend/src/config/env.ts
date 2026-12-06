@@ -19,6 +19,8 @@ export const ARGON2_DEFAULTS = { memoryKib: 19_456, timeCost: 2, parallelism: 1 
 const baseSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive(),
+  /** Interface the API listens on. 0.0.0.0 suits containers; set 127.0.0.1 to keep it on the host only. */
+  HOST: z.string().min(1).default('0.0.0.0'),
   DATABASE_URL: z.string().url(),
   DB_POOL_MAX: z.coerce.number().int().positive().default(POOL_DEFAULTS.max),
   DB_IDLE_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.idleTimeoutMs),
@@ -61,6 +63,9 @@ const baseSchema = z.object({
   SLA_ESCALATE_HOURS: z.coerce.number().positive().default(48),
   SLA_SWEEP_MINUTES: z.coerce.number().positive().default(15),
   AUTO_ARCHIVE_COMPLETED: z.enum(['true', 'false']).default('true'),
+  /** How often the auto-archive job runs, and how many completed documents one run files. */
+  ARCHIVE_SWEEP_MINUTES: z.coerce.number().positive().default(15),
+  AUTO_ARCHIVE_BATCH_SIZE: z.coerce.number().int().positive().default(50),
   ARCHIVE_ZIP_MAX_BYTES: z.coerce.number().int().positive().default(104857600),
   ARCHIVE_ZIP_MAX_ENTRIES: z.coerce.number().int().positive().default(500),
   ARCHIVE_ZIP_MAX_TOTAL_BYTES: z.coerce.number().int().positive().default(419430400),
@@ -95,6 +100,7 @@ const schema = baseSchema.superRefine((env, ctx) => {
 export type AppConfig = Readonly<{
   nodeEnv: 'development' | 'test' | 'production';
   port: number;
+  host: string;
   databaseUrl: string;
   db: { poolMax: number; idleTimeoutMs: number; statementTimeoutMs: number };
   jwtAccessSecret: string;
@@ -133,6 +139,8 @@ export type AppConfig = Readonly<{
   slaEscalateHours: number;
   slaSweepMinutes: number;
   autoArchiveCompleted: boolean;
+  archiveSweepMinutes: number;
+  autoArchiveBatchSize: number;
 }>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -145,6 +153,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   return {
     nodeEnv: e.NODE_ENV,
     port: e.PORT,
+    host: e.HOST,
     databaseUrl: e.DATABASE_URL,
     db: { poolMax: e.DB_POOL_MAX, idleTimeoutMs: e.DB_IDLE_TIMEOUT_MS, statementTimeoutMs: e.DB_STATEMENT_TIMEOUT_MS },
     jwtAccessSecret: e.JWT_ACCESS_SECRET,
@@ -183,5 +192,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     slaEscalateHours: e.SLA_ESCALATE_HOURS,
     slaSweepMinutes: e.SLA_SWEEP_MINUTES,
     autoArchiveCompleted: e.AUTO_ARCHIVE_COMPLETED === 'true',
+    archiveSweepMinutes: e.ARCHIVE_SWEEP_MINUTES,
+    autoArchiveBatchSize: e.AUTO_ARCHIVE_BATCH_SIZE,
   };
 }
