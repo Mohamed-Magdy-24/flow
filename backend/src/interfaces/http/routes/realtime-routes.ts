@@ -25,7 +25,10 @@ export function realtimeRoutes(app: FastifyInstance, s: Services): void {
       socket.close(4401, 'unauthorized');
       return;
     }
-    s.hub.add(userId, socket);
+    if (!s.hub.add(userId, socket)) {
+      socket.close(4429, 'too many open connections');
+      return;
+    }
     socket.on('close', () => s.hub.remove(userId, socket));
     socket.on('error', () => s.hub.remove(userId, socket));
   });

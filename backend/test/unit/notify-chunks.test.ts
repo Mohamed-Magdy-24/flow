@@ -1,20 +1,65 @@
+import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { chunks, NOTIFY_IDS_PER_CHUNK } from '../../src/infrastructure/repositories/notification-repository.js';
+import { chunks, NOTIFY_IDS_PER_CHUNK, NotificationRepository } from '../../src/infrastructure/repositories/notification-repository.js';
+import { REALTIME_CHANNEL } from '../../src/shared/constants.js';
+import type { Db } from '../../src/infrastructure/db/pool.js';
 
-describe('notification fan-out chunks', () => {
-  it('splits recipient lists so every pg_notify payload stays far under 8000 bytes', () => {
-    const ids = Array.from({ length: 250 }, (_, i) => `${i}`);
-    const out = chunks(ids, NOTIFY_IDS_PER_CHUNK);
-    expect(out.length).toBe(3);
-    expect(out[0]!.length).toBe(100);
-    expect(out[2]!.length).toBe(50);
-    // A uuid is 36 chars; a chunk of them as JSON stays well below the NOTIFY byte limit.
-    const uuids = Array.from({ length: NOTIFY_IDS_PER_CHUNK }, () => 'a'.repeat(36));
-    expect(JSON.stringify({ userIds: uuids }).length).toBeLessThan(8000);
+type Call = { sql: string; params: unknown[] };
+
+/** A fake database: each notification INSERT "lands" for its user, and every other statement is recorded. */
+function fakeDb(): { db: Db; calls: Call[] } {
+  const calls: Call[] = [];
+  const db = {
+    query: async (sql: string, params: unknown[] = []) => {
+      calls.push({ sql, params });
+      if (sql.includes('INSERT INTO notifications')) return { rows: [{ user_id: params[0] }] };
+      return { rows: [] };
+    },
+  } as unknown as Db;
+  return { db, calls };
+}
+
+describe('notification fan-out', () => {
+  it('sends one pg_notify per chunk, with real uuid payloads each under the 8000-byte limit', async () => {
+    const userIds = Array.from({ length: 250 }, () => randomUUID());
+    const { db, calls } = fakeDb();
+    await new NotificationRepository().insertMany(
+      db,
+      userIds.map((userId) => ({ userId, documentId: null, event: 'chat', payload: {} })),
+    );
+
+    const notifies = calls.filter((c) => c.sql.includes('pg_notify'));
+    expect(notifies.length).toBe(3);
+    expect(notifies.map((c) => c.params[0])).toEqual([REALTIME_CHANNEL, REALTIME_CHANNEL, REALTIME_CHANNEL]);
+
+    const sizes = notifies.map((c) => Buffer.byteLength(String(c.params[1]), 'utf8'));
+    for (const size of sizes) expect(size).toBeLessThan(8000);
+
+    const sent = notifies.flatMap((c) => (JSON.parse(String(c.params[1])) as { userIds: string[] }).userIds);
+    expect(sent.length).toBe(250);
+    expect(new Set(sent)).toEqual(new Set(userIds));
+    expect(notifies.map((c) => (JSON.parse(String(c.params[1])) as { userIds: string[] }).userIds.length)).toEqual([
+      NOTIFY_IDS_PER_CHUNK,
+      NOTIFY_IDS_PER_CHUNK,
+      50,
+    ]);
   });
 
-  it('handles empty and exact-boundary lists', () => {
+  it('sends no pg_notify when no notification landed', async () => {
+    const calls: Call[] = [];
+    const db = {
+      query: async (sql: string, params: unknown[] = []) => {
+        calls.push({ sql, params });
+        return { rows: [] };
+      },
+    } as unknown as Db;
+    await new NotificationRepository().insertMany(db, [{ userId: randomUUID(), documentId: null, event: 'chat', payload: {} }]);
+    expect(calls.some((c) => c.sql.includes('pg_notify'))).toBe(false);
+  });
+
+  it('splits recipient lists into the expected chunk sizes', () => {
     expect(chunks([], 100)).toEqual([]);
     expect(chunks([1, 2], 2)).toEqual([[1, 2]]);
+    expect(chunks(Array.from({ length: 250 }, (_, i) => i), NOTIFY_IDS_PER_CHUNK).map((c) => c.length)).toEqual([100, 100, 50]);
   });
 });
