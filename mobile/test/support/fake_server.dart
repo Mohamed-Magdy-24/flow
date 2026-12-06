@@ -67,6 +67,11 @@ Future<(ApiClient, List<String>)> fakeServerClient({required bool privileged}) a
     if (p == '/users' && req.method == 'GET') body = {'items': [{'id': 'u5', 'fullName': 'New Nadia', 'email': 'nadia@example.com', 'siteIds': [], 'roleCodes': ['standard_user'], 'departmentId': null}]};
     if (p == '/users' && req.method == 'POST') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'id': 'u6'}), 201); }
     if (p == '/users/u5/roles' && req.method == 'PUT') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
+    if (p == '/users/u5/sites' && req.method == 'PUT') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
+    if (p == '/access/users/u5/status' && req.method == 'PATCH') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
+    if (p == '/access/users/u5/password-reset' && req.method == 'POST') return http.Response(jsonEncode({'temporaryPassword': 'Tmp-12345'}), 200);
+    if (p == '/access/users/u5/sessions' && req.method == 'DELETE') return http.Response('', 204);
+    if (p == '/access/users/u5/read-only' && req.method == 'PUT') { calls.add('BODY ${req.body}'); return http.Response('', 204); }
     if (p == '/sites') body = {'items': [{'id': 's1', 'code': 'F1', 'nameEn': 'Factory 1', 'nameAr': 'F1', 'address': 'Industrial zone', 'active': true}]};
     if (p == '/sites' && req.method == 'POST') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'id': 's2'}), 201); }
     if (p == '/sites/s1' && req.method == 'PATCH') { calls.add('BODY ${req.body}'); return http.Response(jsonEncode({'id': 's1'}), 200); }
