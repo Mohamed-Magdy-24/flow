@@ -57,4 +57,10 @@ class DocumentRepositoryImpl implements DocumentRepository {
 
   @override
   Future<List<int>> attachmentsZip(String id) => _api.download(ApiPaths.attachmentsZip(id));
+
+  @override
+  Future<JsonMap> create(JsonMap draft) => _api.postMap(ApiPaths.documents, draft);
+
+  @override
+  Future<void> submit(String id, Object? version) => _api.post(ApiPaths.documentSubmit(id), {'version': version});
 }
