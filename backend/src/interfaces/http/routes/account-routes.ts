@@ -5,6 +5,7 @@ import { requirePrincipal } from '../context.js';
 import { authenticate, authenticateWith } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 import { invalid, notFound } from '../../../shared/errors.js';
+import { RATE_LIMIT_WINDOW } from '../../../shared/constants.js';
 
 const idParam = z.object({ id: z.string().uuid() });
 const patchMe = z
@@ -93,14 +94,14 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
     await s.accounts.deleteUser(requirePrincipal(req), parse(idParam, req.params).id);
     return reply.status(204).send();
   });
-  app.post('/access/users/:id/password-reset', { ...guard, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req) =>
+  app.post('/access/users/:id/password-reset', { ...guard, config: { rateLimit: { max: 10, timeWindow: RATE_LIMIT_WINDOW } } }, async (req) =>
     s.auth.adminResetPassword(requirePrincipal(req), parse(idParam, req.params).id),
   );
   app.delete('/access/users/:id/sessions', guard, async (req, reply) => {
     await s.auth.adminEndSessions(requirePrincipal(req), parse(idParam, req.params).id);
     return reply.status(204).send();
   });
-  app.post('/announce', { ...guard, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req) =>
+  app.post('/announce', { ...guard, config: { rateLimit: { max: 10, timeWindow: RATE_LIMIT_WINDOW } } }, async (req) =>
     s.accounts.announce(requirePrincipal(req), parse(z.object({ siteId: z.string().uuid().optional(), title: z.string().trim().min(2).max(120), body: z.string().trim().min(2).max(2000) }).strict(), req.body)),
   );
   app.post('/delegations/request', guard, async (req) =>
