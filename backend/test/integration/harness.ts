@@ -57,6 +57,8 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
     JWT_ACCESS_SECRET: 'test-secret-test-secret-test-secret-123',
     JWT_ACCESS_TTL_SECONDS: '900',
     REFRESH_TTL_DAYS: '30',
+    // Strict reuse detection for the suite; the grace window itself is covered by unit tests.
+    REFRESH_REUSE_GRACE_SECONDS: '0',
     CORS_ORIGINS: TEST_CORS_ORIGINS.join(','),
     LOGIN_MAX_FAILURES: '5',
     LOGIN_LOCK_MINUTES: '15',
