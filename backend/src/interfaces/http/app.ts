@@ -26,8 +26,8 @@ import { accountRoutes } from './routes/account-routes.js';
 import { accessRequestRoutes } from './routes/access-request-routes.js';
 import { documentAdminRoutes } from './routes/document-admin-routes.js';
 import { realtimeRoutes } from './routes/realtime-routes.js';
+import { API_PREFIX } from '../../shared/constants.js';
 
-const API_PREFIX = '/api/v1';
 const BODY_LIMIT_BYTES = 1_048_576;
 
 export async function buildApp(s: Services, logger: boolean): Promise<FastifyInstance> {
