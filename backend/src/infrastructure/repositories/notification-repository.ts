@@ -18,6 +18,15 @@ export const canSeeDocumentSql = (userRef: string, docRef: string): string => `(
   EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${userRef} AND r.code IN ('cfo', 'gm'))
   OR EXISTS (SELECT 1 FROM user_sites us JOIN documents d ON d.site_id = us.site_id WHERE us.user_id = ${userRef} AND d.id = ${docRef}))`;
 
+/** Ids per pg_notify message: 100 uuids stay far under the 8000-byte payload limit. */
+export const NOTIFY_IDS_PER_CHUNK = 100;
+
+export function chunks<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
 export class NotificationRepository {
   /**
    * Stores notifications only for recipients who may see the document they point at, so a chat message,
@@ -41,7 +50,12 @@ export class NotificationRepository {
     }
     if (notified.size > 0) {
       // Delivered on COMMIT, so clients are only pinged for notifications that truly landed.
-      await db.query(`SELECT pg_notify('flow_realtime', $1)`, [JSON.stringify({ userIds: [...notified] })]);
+      // NOTIFY payloads cap at 8000 bytes; beyond that the write itself would fail, so the
+      // recipients go out in fixed-size chunks (about 100 ids fit comfortably).
+      const ids = [...notified];
+      for (const chunk of chunks(ids, NOTIFY_IDS_PER_CHUNK)) {
+        await db.query(`SELECT pg_notify('flow_realtime', $1)`, [JSON.stringify({ userIds: chunk })]);
+      }
     }
   }
 

@@ -71,11 +71,11 @@ describe('authentication', () => {
 
     const sessionOnly = await h.call('POST', '/auth/login', { body: { ...creds('employee'), rememberMe: false } });
     expect(sessionOnly.status).toBe(200);
-    expect(String(sessionOnly.headers?.['set-cookie'])).not.toContain('Max-Age');
+    expect(String(sessionOnly.headers?.['set-cookie'])).not.toMatch(/flow_rt=[^;]+;[^,]*Max-Age=[1-9]/);
 
     // Absent means off too. The token inside still refreshes while the browser keeps it.
     const implicit = await h.call('POST', '/auth/login', { body: creds('employee') });
-    expect(String(implicit.headers?.['set-cookie'])).not.toContain('Max-Age');
+    expect(String(implicit.headers?.['set-cookie'])).not.toMatch(/flow_rt=[^;]+;[^,]*Max-Age=[1-9]/);
     expect((await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie: cookieFrom(implicit) }, body: {} })).status).toBe(200);
   });
 
@@ -83,7 +83,7 @@ describe('authentication', () => {
     const off = await h.call('POST', '/auth/login', { body: { ...creds('employee'), rememberMe: false } });
     const offRotated = await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie: cookieFrom(off) }, body: {} });
     expect(offRotated.status).toBe(200);
-    expect(String(offRotated.headers?.['set-cookie'])).not.toContain('Max-Age=');
+    expect(String(offRotated.headers?.['set-cookie'])).not.toMatch(/flow_rt=[^;]+;[^,]*Max-Age=[1-9]/);
 
     const on = await h.call('POST', '/auth/login', { body: { ...creds('employee2'), rememberMe: true } });
     const onCookie = String(on.headers?.['set-cookie']);
@@ -92,6 +92,31 @@ describe('authentication', () => {
     const onRotated = await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie: both }, body: {} });
     expect(onRotated.status).toBe(200);
     expect(String(onRotated.headers?.['set-cookie'])).toMatch(/flow_rt=[^;]+;[^,]*Max-Age=\d+/);
+  });
+
+  it('a session-only sign-in clears the remember flag left by an earlier remembered sign-in', async () => {
+    const remembered = await h.call('POST', '/auth/login', { body: { ...creds('employee'), rememberMe: true } });
+    expect(String(remembered.headers?.['set-cookie'])).toContain('flow_rt_keep=1');
+    const fresh = await h.call('POST', '/auth/login', { body: { ...creds('employee'), rememberMe: false } });
+    expect(String(fresh.headers?.['set-cookie'])).toMatch(/flow_rt_keep=;[^,]*Max-Age=0/);
+  });
+
+  it('a password change keeps the session-only lifetime instead of becoming long-lived', async () => {
+    const login = await h.call('POST', '/auth/login', { body: { ...creds('employee'), rememberMe: false } });
+    const changed = await h.call('POST', '/me/password', {
+      token: login.body.accessToken,
+      headers: { ...CSRF, cookie: cookieFrom(login) },
+      body: { currentPassword: TEST_PASSWORD, newPassword: `${TEST_PASSWORD}-new` },
+    });
+    expect(changed.status).toBe(200);
+    expect(String(changed.headers?.['set-cookie'])).not.toContain('flow_rt_keep=1');
+    expect(String(changed.headers?.['set-cookie'])).toMatch(/flow_rt=[^;]+;[^,]*Path=\/api\/v1\/auth;[^,]*HttpOnly(?!.*Max-Age=[1-9])/);
+    const back = await h.call('POST', '/me/password', {
+      token: changed.body.accessToken,
+      headers: { ...CSRF, cookie: cookieFrom(changed) },
+      body: { currentPassword: `${TEST_PASSWORD}-new`, newPassword: TEST_PASSWORD },
+    });
+    expect(back.status).toBe(200);
   });
 
   it('refuses refresh and logout without the CSRF header even with a valid cookie', async () => {

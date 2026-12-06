@@ -27,7 +27,11 @@ export function refreshCookieSet(token: string, ttlSeconds: number | null, secur
 }
 
 export function rememberCookieSet(secure: boolean): string {
-  return [`${REMEMBER_COOKIE}=1`, `Path=${REFRESH_COOKIE_PATH}`, 'SameSite=Strict', 'Max-Age=31536000', ...(secure ? ['Secure'] : [])].join('; ');
+  return [`${REMEMBER_COOKIE}=1`, `Path=${REFRESH_COOKIE_PATH}`, 'SameSite=Strict', `Max-Age=${365 * 86400}`, ...(secure ? ['Secure'] : [])].join('; ');
+}
+
+export function rememberCookieClear(secure: boolean): string {
+  return [`${REMEMBER_COOKIE}=`, `Path=${REFRESH_COOKIE_PATH}`, 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; ');
 }
 
 export function refreshCookieClear(secure: boolean): string[] {

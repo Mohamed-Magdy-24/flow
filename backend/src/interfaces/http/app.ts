@@ -71,27 +71,55 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
     },
     { prefix: API_PREFIX },
   );
-  // Realtime fan-out: notifications INSERTs emit pg_notify on commit; this dedicated
+  // Realtime fan-out: notifications INSERTs emit pg_notify on commit; a dedicated
   // connection forwards them to the in-process hub so each recipient's sockets get a ping.
-  const listener = new pg.Client({ connectionString: s.config.databaseUrl });
-  listener.on('notification', (msg) => {
-    try {
-      const { userIds } = JSON.parse(msg.payload ?? '{}') as { userIds?: string[] };
-      if (Array.isArray(userIds)) s.hub.publish(userIds, { type: 'invalidate', at: new Date().toISOString() });
-    } catch {
-      app.log.warn({ payload: msg.payload }, 'ignoring malformed realtime notification');
-    }
-  });
-  listener.on('error', (err) => app.log.warn({ err }, 'realtime listener error'));
-  try {
-    await listener.connect();
-    await listener.query('LISTEN flow_realtime');
-    app.addHook('onClose', async () => {
-      await listener.end().catch(() => undefined);
+  // If that connection drops (database restart, network blip) it is re-established with a
+  // short backoff instead of leaving live updates silently off until a restart.
+  let listener: pg.Client | null = null;
+  let listenerClosed = false;
+  let listenerRetry: NodeJS.Timeout | null = null;
+  const openListener = async (): Promise<void> => {
+    if (listenerClosed) return;
+    const client = new pg.Client({ connectionString: s.config.databaseUrl });
+    client.on('notification', (msg) => {
+      try {
+        const { userIds } = JSON.parse(msg.payload ?? '{}') as { userIds?: string[] };
+        if (Array.isArray(userIds)) s.hub.publish(userIds, { type: 'invalidate', at: new Date().toISOString() });
+      } catch {
+        app.log.warn({ payload: msg.payload }, 'ignoring malformed realtime notification');
+      }
     });
-  } catch (err) {
-    app.log.warn({ err }, 'realtime listener unavailable; live updates disabled');
-  }
+    client.on('error', (err) => {
+      app.log.warn({ err }, 'realtime listener error; reconnecting');
+      if (listener === client) listener = null;
+      client.end().catch(() => undefined);
+      scheduleListenerRetry();
+    });
+    try {
+      await client.connect();
+      await client.query('LISTEN flow_realtime');
+      listener = client;
+      app.log.info('realtime listener connected');
+    } catch (err) {
+      app.log.warn({ err }, 'realtime listener unavailable; retrying');
+      client.end().catch(() => undefined);
+      scheduleListenerRetry();
+    }
+  };
+  const scheduleListenerRetry = (): void => {
+    if (listenerClosed || listenerRetry) return;
+    listenerRetry = setTimeout(() => {
+      listenerRetry = null;
+      void openListener();
+    }, 5_000);
+    listenerRetry.unref();
+  };
+  app.addHook('onClose', async () => {
+    listenerClosed = true;
+    if (listenerRetry) clearTimeout(listenerRetry);
+    await listener?.end().catch(() => undefined);
+  });
+  await openListener();
 
   return app;
 }
