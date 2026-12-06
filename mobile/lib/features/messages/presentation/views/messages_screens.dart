@@ -10,6 +10,7 @@ import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
+import 'package:flow_mobile/features/messages/presentation/cubit/contacts_cubit.dart';
 import 'package:flow_mobile/features/messages/presentation/cubit/thread_cubit.dart';
 
 /// One conversation row, as the web inbox shows it: the other person, the last message, an unread count.
@@ -43,30 +44,34 @@ class ConversationCard extends StatelessWidget {
 /// Picks someone from the people the server lets this account message, then opens the conversation.
 Future<void> startConversation(BuildContext context, {VoidCallback? onDone}) async {
   final t = context.read<LocaleCubit>().state;
-  final repo = context.read<MessagingRepository>();
   final notice = context.read<NoticeCubit>();
-  List<Map<String, dynamic>> contacts;
+  final contacts = ContactsCubit(context.read<MessagingRepository>());
   try {
-    contacts = await repo.contacts();
-  } catch (e) {
-    notice.fail(e);
-    return;
-  }
-  if (!context.mounted) return;
-  final picked = await showModalBottomSheet<Map<String, dynamic>>(
-    context: context,
-    backgroundColor: Tk.surface,
-    isScrollControlled: true,
-    builder: (_) => _ContactSheet(contacts: contacts, t: t),
-  );
-  if (picked == null || !context.mounted) return;
-  try {
-    final id = await repo.open('${picked['id']}');
+    final List<Map<String, dynamic>> people;
+    try {
+      people = (await contacts.load()).cast<Map<String, dynamic>>();
+    } catch (e) {
+      notice.fail(e);
+      return;
+    }
     if (!context.mounted) return;
-    await Navigator.of(context).push(flowRoute((_) => ThreadScreen(id: id, peer: '${picked['full_name']}')));
-    onDone?.call();
-  } catch (e) {
-    notice.fail(e);
+    final picked = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      backgroundColor: Tk.surface,
+      isScrollControlled: true,
+      builder: (_) => _ContactSheet(contacts: people, t: t),
+    );
+    if (picked == null || !context.mounted) return;
+    try {
+      final id = await contacts.open('${picked['id']}');
+      if (!context.mounted) return;
+      await Navigator.of(context).push(flowRoute((_) => ThreadScreen(id: id, peer: '${picked['full_name']}')));
+      onDone?.call();
+    } catch (e) {
+      notice.fail(e);
+    }
+  } finally {
+    await contacts.close();
   }
 }
 
