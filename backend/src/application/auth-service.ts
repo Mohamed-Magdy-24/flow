@@ -197,14 +197,18 @@ export class AuthService {
 
   private async issue(userId: string, familyId: string, db: pg.Pool | pg.PoolClient = this.pool): Promise<TokenPair> {
     const refreshToken = this.refreshCodec.generate();
+    const access = await this.tokens.signAccess(userId);
+    // The row keeps the access token's id and expiry, so ending the family also cuts this access token.
     await this.refreshTokens.insert(db, {
       userId,
       familyId,
       tokenHash: this.refreshCodec.digest(refreshToken),
       ttlDays: this.config.refreshTtlDays,
+      accessJti: access.jti,
+      accessExpiresAt: access.expiresAt,
     });
     return {
-      accessToken: await this.tokens.signAccess(userId),
+      accessToken: access.token,
       refreshToken,
       expiresIn: this.config.jwtAccessTtlSeconds,
     };

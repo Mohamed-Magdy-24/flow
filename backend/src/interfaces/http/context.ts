@@ -20,6 +20,7 @@ import type { SavedFilterService } from '../../application/saved-filter-service.
 import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
 import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';
 import type { RealtimeHub } from '../../infrastructure/realtime/hub.js';
+import type { AccessRevocationRepository } from '../../infrastructure/repositories/access-revocation-repository.js';
 import type { WsTicketStore } from '../../infrastructure/realtime/tickets.js';
 import type { UserRepository } from '../../infrastructure/repositories/user-repository.js';
 import type { RoleClaimRepository, SetupCodeRepository } from '../../infrastructure/repositories/role-claim-repository.js';
@@ -30,6 +31,7 @@ export interface Services {
   config: AppConfig;
   pool: pg.Pool;
   tokens: TokenService;
+  accessRevocations: AccessRevocationRepository;
   auth: AuthService;
   documents: DocumentService;
   sites: SiteService;

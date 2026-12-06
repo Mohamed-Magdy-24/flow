@@ -28,7 +28,7 @@ function build(record: Record, locked: string[] = []) {
   // The digest is readable so the tests can name each counter.
   const codec = { generate: () => 'x', digest: (v: string) => v };
   const config = { loginMaxFailures: 5, loginAccountMaxFailures: 20, loginIpMaxFailures: 50, loginLockMinutes: 15, jwtAccessTtlSeconds: 900, refreshTtlDays: 7 };
-  const tokens = { signAccess: async (id: string) => `access:${id}` };
+  const tokens = { signAccess: async (id: string) => ({ token: `access:${id}`, jti: `jti-${id}`, expiresAt: new Date(Date.now() + 900_000) }) };
   const refreshTokens = { insert: async () => undefined };
   const svc = new AuthService({} as never, config as never, tokens as never, users as never, refreshTokens as never, {} as never, hasher, codec);
   return { svc, verified, failures, cleared };

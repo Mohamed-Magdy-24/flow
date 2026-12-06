@@ -8,7 +8,8 @@ import type { Principal } from '../../src/domain/authorization.js';
 function servicesFor(principal: Principal): Services {
   return {
     pool: {} as never,
-    tokens: { verifyAccess: async () => ({ userId: principal.id }) },
+    tokens: { verifyAccess: async () => ({ userId: principal.id, jti: 'jti-test' }) },
+    accessRevocations: { isRevoked: async () => false },
     users: { loadPrincipal: async () => principal },
   } as unknown as Services;
 }

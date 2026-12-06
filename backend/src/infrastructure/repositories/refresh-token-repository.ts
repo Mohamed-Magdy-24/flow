@@ -8,12 +8,22 @@ export interface StoredRefresh {
   revokedAt: Date | null;
 }
 
+/**
+ * Every revoke below also records the access tokens of the rows it ends (the ones still unexpired) on the
+ * revocation list, in the same statement. A rotated row's access token stays live until it expires, so it is
+ * included whether or not the row itself is revoked.
+ */
+const RECORD_ACCESS_REVOKED = `
+  INSERT INTO revoked_access_tokens (jti, expires_at)
+  SELECT access_jti, access_expires_at FROM refresh_tokens
+   WHERE access_jti IS NOT NULL AND access_expires_at > now()`;
+
 export class RefreshTokenRepository {
-  async insert(db: Db, p: { userId: string; familyId: string; tokenHash: string; ttlDays: number }): Promise<void> {
+  async insert(db: Db, p: { userId: string; familyId: string; tokenHash: string; ttlDays: number; accessJti: string; accessExpiresAt: Date }): Promise<void> {
     await db.query(
-      `INSERT INTO refresh_tokens (user_id, family_id, token_hash, expires_at)
-       VALUES ($1, $2, $3, now() + make_interval(days => $4))`,
-      [p.userId, p.familyId, p.tokenHash, p.ttlDays],
+      `INSERT INTO refresh_tokens (user_id, family_id, token_hash, expires_at, access_jti, access_expires_at)
+       VALUES ($1, $2, $3, now() + make_interval(days => $4), $5, $6)`,
+      [p.userId, p.familyId, p.tokenHash, p.ttlDays, p.accessJti, p.accessExpiresAt],
     );
   }
 
@@ -40,12 +50,22 @@ export class RefreshTokenRepository {
 
   async revokeAllForUser(db: Db, userId: string, exceptFamilyId: string | null): Promise<void> {
     await db.query(
+      `${RECORD_ACCESS_REVOKED} AND user_id = $1 AND ($2::uuid IS NULL OR family_id <> $2)
+       ON CONFLICT (jti) DO NOTHING`,
+      [userId, exceptFamilyId],
+    );
+    await db.query(
       'UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL AND ($2::uuid IS NULL OR family_id <> $2)',
       [userId, exceptFamilyId],
     );
   }
 
   async revokeUserFamily(db: Db, userId: string, familyId: string): Promise<number> {
+    await db.query(
+      `${RECORD_ACCESS_REVOKED} AND user_id = $1 AND family_id = $2
+       ON CONFLICT (jti) DO NOTHING`,
+      [userId, familyId],
+    );
     const r = await db.query(
       'UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND family_id = $2 AND revoked_at IS NULL',
       [userId, familyId],
@@ -90,6 +110,11 @@ export class RefreshTokenRepository {
   }
 
   async revokeFamily(db: Db, familyId: string): Promise<void> {
+    await db.query(
+      `${RECORD_ACCESS_REVOKED} AND family_id = $1
+       ON CONFLICT (jti) DO NOTHING`,
+      [familyId],
+    );
     await db.query('UPDATE refresh_tokens SET revoked_at = now() WHERE family_id = $1 AND revoked_at IS NULL', [familyId]);
   }
 }

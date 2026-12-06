@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RetentionService } from '../../src/application/retention-service.js';
 import type { RefreshTokenRepository } from '../../src/infrastructure/repositories/refresh-token-repository.js';
 import type { UserRepository } from '../../src/infrastructure/repositories/user-repository.js';
+import type { AccessRevocationRepository } from '../../src/infrastructure/repositories/access-revocation-repository.js';
 
 function queue(values: number[]) {
   const calls: number[] = [];
@@ -13,14 +14,15 @@ function queue(values: number[]) {
 }
 
 const policy = { refreshDays: 30, loginAttemptHours: 24, batchSize: 2 };
+const noRevocations = { purgeExpired: async () => 0 } as unknown as AccessRevocationRepository;
 
 describe('RetentionService', () => {
   it('deletes in batches until a short batch shows nothing is left', async () => {
     const tokens = queue([2, 2, 1]);
     const attempts = queue([0]);
-    const svc = new RetentionService({} as never, { purgeOld: tokens.fn } as unknown as RefreshTokenRepository, { purgeStaleLoginAttempts: attempts.fn } as unknown as UserRepository, policy);
+    const svc = new RetentionService({} as never, { purgeOld: tokens.fn } as unknown as RefreshTokenRepository, { purgeStaleLoginAttempts: attempts.fn } as unknown as UserRepository, noRevocations, policy);
     const result = await svc.purgeOnce();
-    expect(result).toEqual({ refreshTokens: 5, loginAttempts: 0 });
+    expect(result).toEqual({ refreshTokens: 5, loginAttempts: 0, revokedAccessTokens: 0 });
     expect(tokens.calls).toEqual([2, 2, 2]);
     expect(attempts.calls).toEqual([2]);
   });
@@ -28,7 +30,7 @@ describe('RetentionService', () => {
   it('reports nothing to do when no rows are old enough', async () => {
     const tokens = queue([0]);
     const attempts = queue([0]);
-    const svc = new RetentionService({} as never, { purgeOld: tokens.fn } as unknown as RefreshTokenRepository, { purgeStaleLoginAttempts: attempts.fn } as unknown as UserRepository, policy);
-    expect(await svc.purgeOnce()).toEqual({ refreshTokens: 0, loginAttempts: 0 });
+    const svc = new RetentionService({} as never, { purgeOld: tokens.fn } as unknown as RefreshTokenRepository, { purgeStaleLoginAttempts: attempts.fn } as unknown as UserRepository, noRevocations, policy);
+    expect(await svc.purgeOnce()).toEqual({ refreshTokens: 0, loginAttempts: 0, revokedAccessTokens: 0 });
   });
 });
