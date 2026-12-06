@@ -1,0 +1,1078 @@
+{
+  "@@locale": "ar",
+  "appName": "Flow",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "title": "تسجيل الدخول إلى Flow",
+  "tagline": "كل مستند، من الطلب إلى الاعتماد",
+  "newHere": "مستخدم جديد؟ أنشئ حسابًا",
+  "haveAccount": "لديك حساب؟ سجّل الدخول",
+  "regTitle": "أنشئ حسابك في Flow",
+  "regNote": "الحساب الجديد بلا صلاحيات. المدير المالي التنفيذي يمنحك الصلاحيات بعد ذلك.",
+  "regSubmit": "إنشاء الحساب",
+  "fullName": "الاسم الكامل",
+  "factory": "المصنع",
+  "factoryPick": "اختر مصنعك",
+  "department": "القسم",
+  "departmentPick": "اختر قسمك",
+  "position": "المنصب",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "weak": "استخدم 8 أحرف على الأقل.",
+  "mismatch": "كلمتا المرور غير متطابقتين.",
+  "exists": "يوجد حساب بهذا البريد بالفعل.",
+  "fieldsRequired": "املأ كل الحقول.",
+  "signIn": "دخول",
+  "email": "البريد الإلكتروني",
+  "password": "كلمة المرور",
+  "server": "عنوان الخادم",
+  "serverHint": "https://flow.example.com",
+  "signOut": "تسجيل الخروج",
+  "invalidLogin": "البريد أو كلمة المرور غير صحيحة.",
+  "rememberMe": "تذكرني على هذا الجهاز",
+  "network": "تعذر الوصول إلى الخادم.",
+  "rateLimited": "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.",
+  "sessionEnded": "انتهت جلستك. سجّل الدخول مرة أخرى.",
+  "serverProblem": "الخادم يواجه مشكلة. حاول لاحقًا.",
+  "failed": "حدث خطأ. حاول مرة أخرى.",
+  "documents": "المستندات",
+  "empty": "لا توجد مستندات بعد.",
+  "retry": "حاول مرة أخرى",
+  "language": "English",
+  "amount": "المبلغ",
+  "status": "الحالة",
+  "creator": "أنشأه",
+  "stage": "المرحلة",
+  "whereNow": "مكانه الآن",
+  "heldBy": "لدى",
+  "noHolder": "لا يوجد من يملك الإجراء",
+  "onBehalf": "نيابة عن",
+  "paperTitle": "الأصل الورقي",
+  "paperHolder": "لدى",
+  "paperLocation": "مكان الحفظ",
+  "paperNone": "لم يُسجَّل بعد.",
+  "trail": "مسار التسليم",
+  "approve": "اعتماد",
+  "approveTitle": "اعتماد هذا المستند؟",
+  "approveBody": "سينتقل إلى المرحلة التالية ولا يمكنك التراجع.",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "approved": "تم الاعتماد",
+  "changed": "تغيّر هذا المستند. تم تحميل أحدث نسخة.",
+  "statusDraft": "مسودة",
+  "statusInReview": "قيد المراجعة",
+  "statusAtPurchasing": "لدى المشتريات",
+  "statusReturnedToAdmin": "مُرتجع إلى أدمن الحسابات",
+  "statusReturned": "مُرتجع",
+  "statusApproved": "معتمد",
+  "statusPaid": "مدفوع",
+  "statusCancelled": "ملغي",
+  "kindArrived": "وصل إلى المرحلة",
+  "kindReceived": "استلام الورقة",
+  "kindApproved": "اعتماد",
+  "kindReturned": "إرجاع",
+  "kindSubmit": "تقديم",
+  "kindRelay": "إعادة توجيه",
+  "kindWithdraw": "سحب",
+  "stageN": "المرحلة",
+  "navDesk": "المكتب",
+  "navSupport": "الدعم",
+  "navMine": "مستنداتي",
+  "navApprovals": "الموافقات",
+  "navAll": "كل المستندات",
+  "navNotifications": "الإشعارات",
+  "menu": "القائمة",
+  "notifEmpty": "لا توجد إشعارات جديدة.",
+  "notifMarkAll": "تحديد الكل كمقروء",
+  "evAwaitingAction": "{type} في انتظار إجرائك",
+  "@evAwaitingAction": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evReturned": "تم إرجاع {type} الخاص بك",
+  "@evReturned": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evApproved": "تم اعتماد {type} الخاص بك",
+  "@evApproved": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evAtPurchasing": "وصل {type} الخاص بك إلى المشتريات",
+  "@evAtPurchasing": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evReturnToRelay": "{type} مُرتجع يحتاج تحويلك",
+  "@evReturnToRelay": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDmMessage": "{sender}: {excerpt}",
+  "@evDmMessage": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "excerpt": {
+        "type": "String"
+      }
+    }
+  },
+  "evPurchased": "تم شراء {type} الخاص بك",
+  "@evPurchased": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evPaid": "تم صرف {type} الخاص بك",
+  "@evPaid": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDelegationStarted": "فُوِّضت إليك صلاحية الاعتماد حتى {endsAt}",
+  "@evDelegationStarted": {
+    "placeholders": {
+      "endsAt": {
+        "type": "String"
+      }
+    }
+  },
+  "evCancelled": "تم إلغاء {type} الخاص بك",
+  "@evCancelled": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evAccessGranted": "تم تحديث صلاحيات حسابك. يمكنك إنشاء: {types}",
+  "@evAccessGranted": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "evStepReminder": "{type} في انتظارك منذ {hours} ساعة",
+  "@evStepReminder": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "evStepEscalated": "{type} متوقف عند المرحلة {step} منذ {hours} ساعة",
+  "@evStepEscalated": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "evChatMessage": "رسالة جديدة على {type}",
+  "@evChatMessage": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "roleStandardUser": "مستخدم",
+  "roleDeptManager": "مدير القسم",
+  "roleFactoryManager": "مدير المصنع",
+  "roleAccountsAdmin": "أدمن الحسابات",
+  "roleAccountant": "محاسب",
+  "roleAccountsSupervisor": "مشرف الحسابات",
+  "roleAccountsManager": "مدير الحسابات",
+  "roleTreasuryOfficer": "مسؤول الخزينة",
+  "roleFinanceManager": "المدير المالي",
+  "roleTreasuryManager": "مدير الخزينة",
+  "roleCfo": "المدير المالي التنفيذي",
+  "roleGm": "المدير العام",
+  "roleAuditor": "مراجع حسابات",
+  "rolePurchasingManager": "مدير المشتريات",
+  "rolePurchasingOfficer": "مسؤول مشتريات",
+  "roleSystemAdmin": "مسؤول النظام",
+  "typePr": "طلب شراء",
+  "typeCdv": "إذن صرف نقدية",
+  "typePcv": "إذن صرف عهدة",
+  "search": "بحث بالرقم أو الملخص",
+  "back": "رجوع",
+  "inboxTitle": "الرسائل",
+  "inboxEmpty": "لا توجد محادثات بعد",
+  "inboxHint": "تبدأ المحادثة عندما يراسلك مدير أو مسؤول، أو عندما تراسل مديرك بخصوص مستند مُرجَع.",
+  "noMessages": "لا توجد رسائل بعد",
+  "composer": "اكتب رسالة",
+  "send": "إرسال",
+  "newConv": "محادثة جديدة",
+  "searchPeople": "ابحث في الأشخاص",
+  "unreadN": "{count} غير مقروءة",
+  "@unreadN": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noMatches": "لا نتائج.",
+  "newTitle": "مستند جديد",
+  "chooseType": "نوع المستند",
+  "chooseFactory": "المصنع",
+  "saveDraft": "حفظ كمسودة",
+  "saveAndSubmit": "حفظ وإرسال",
+  "optional": "اختياري",
+  "currencyLabel": "العملة",
+  "newBtn": "جديد",
+  "needsAttach": "هذا النوع يحتاج {count} مرفقات. احفظ المسودة وأرفق الملفات من صفحة المستند ثم أرسله.",
+  "@needsAttach": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noTypes": "صلاحياتك لا تسمح بإنشاء مستندات.",
+  "summaryLabel": "الملخص",
+  "optCash": "نقدًا",
+  "optCheque": "شيك",
+  "optTransfer": "تحويل بنكي",
+  "saved": "تم الحفظ",
+  "homeSubtitle": "{awaiting} في انتظار إجرائك. لديك {mine} مستند مفتوح.",
+  "@homeSubtitle": {
+    "placeholders": {
+      "awaiting": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAwaiting": "في انتظارك",
+  "homeInReview": "مستنداتك قيد المراجعة",
+  "homeReturned": "مُرتجعة إليك",
+  "homeRecent": "آخر مستنداتك",
+  "homeRecentEmpty": "لم تنشئ أي مستند بعد.",
+  "homeMorning": "صباح الخير",
+  "homeAfternoon": "مساء الخير",
+  "homeEvening": "مساء الخير",
+  "homeQueue": "طابور الموافقات",
+  "homeThroughput": "المقدَّم هذا الشهر",
+  "homeThisMonth": "هذا الشهر",
+  "homeVsLastMonth": "مقارنة بالشهر الماضي",
+  "homePendingNow": "معلَّق الآن",
+  "homeReturnedRate": "المرتجع",
+  "homeApprovedMonth": "اعتُمد هذا الشهر",
+  "homeStageMix": "التوزيع على المراحل",
+  "homeStageMixSub": "{total} مستند في المسار",
+  "@homeStageMixSub": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStage": "المرحلة {n}",
+  "@homeStage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoPending": "لا يوجد شيء معلَّق في المسار.",
+  "homeCleanRate": "{pct}٪ من المستندات المقدَّمة لم تُرجَع أبدًا.",
+  "@homeCleanRate": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "homeViewAll": "عرض الكل",
+  "homeChartApproved": "المعتمدة",
+  "navHome": "الرئيسية",
+  "trackingTitle": "تتبع الورق",
+  "trackingSubtitle": "أين يوجد كل مستند الآن، ومن يحمله، وما الذي توقف عن الحركة.",
+  "trackingStuckTitle": "المستندات المتوقفة",
+  "trackingLoadTitle": "من يحمل كم مستندًا",
+  "trackingWaitingAtLeast": "مدة الانتظار لا تقل عن",
+  "trackingOldest": "الأقدم",
+  "trackingNoneStuck": "لا يوجد مستند متوقف لهذه المدة",
+  "trackingNoneHeld": "لا يوجد مستند بانتظار أحد",
+  "trackingDaysOnly": "{days} يوم",
+  "@trackingDaysOnly": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingDaysHours": "{days} يوم و{hours} ساعة",
+  "@trackingDaysHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingHoursOnly": "{hours} ساعة",
+  "@trackingHoursOnly": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingStepN": "المرحلة {step}",
+  "@trackingStepN": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "navTracking": "تتبع الورق",
+  "accountFullName": "الاسم الكامل",
+  "accountJobTitle": "المسمى الوظيفي",
+  "accountPhone": "الهاتف",
+  "accountEmail": "البريد الإلكتروني",
+  "accountSaveProfile": "حفظ البيانات",
+  "accountMyAccess": "صلاحياتك",
+  "accountNoRoles": "لا توجد أدوار اعتماد",
+  "accountNoTypes": "لا توجد أنواع مستندات",
+  "accountNoSites": "لا توجد مصانع",
+  "accountAccessNote": "المدير المالي أو المدير المالي التنفيذي أو المدير العام يمنحك الصلاحيات. تستطيع رؤية وإنشاء ما مُنح لحسابك فقط.",
+  "accountRoles": "أدوار الاعتماد",
+  "accountTypes": "يمكنك إنشاء",
+  "accountSites": "المصانع",
+  "accountSecurity": "الأمان",
+  "accountSecurityHint": "غيّر كلمة المرور أو سجّل الخروج من الأجهزة الأخرى.",
+  "accountCurrentPassword": "كلمة المرور الحالية",
+  "accountNewPassword": "كلمة المرور الجديدة",
+  "accountConfirmPassword": "تأكيد كلمة المرور الجديدة",
+  "accountPasswordHint": "8 حروف على الأقل.",
+  "accountPasswordMismatch": "كلمتا المرور الجديدتان غير متطابقتين.",
+  "accountChangePassword": "تغيير كلمة المرور",
+  "accountPasswordChanged": "تم تغيير كلمة المرور، وتم تسجيل خروج الأجهزة الأخرى.",
+  "accountSessions": "الأجهزة المسجّل فيها الدخول",
+  "accountSessionsHint": "كل صف مكان مسجّل فيه دخول هذا الحساب.",
+  "accountThisDevice": "هذا الجهاز",
+  "accountStartedAt": "تم الدخول",
+  "accountLastActive": "آخر نشاط",
+  "accountEndSession": "تسجيل الخروج",
+  "accountEndOthers": "تسجيل الخروج من الأجهزة الأخرى",
+  "accountNoOtherSessions": "لا توجد أجهزة أخرى مسجّل فيها الدخول.",
+  "accountFlowId": "رقم Flow",
+  "accountFlowIdHint": "رقمك الفريد. يظهر للمستخدمين الآخرين مع اسمك.",
+  "accountProfile": "البيانات الشخصية",
+  "accountTitle": "إعدادات الحساب",
+  "accountSubtitle": "بياناتك وصورتك وتفضيلاتك. نفس الحساب يُستخدم لتسجيل الدخول في تطبيق الموبايل.",
+  "notifprefsTitle": "تفضيلات الإشعارات",
+  "notifprefsSubtitle": "اختر الأحداث التي تصل إلى إشعاراتك. تسري التغييرات على الإشعارات الجديدة فقط.",
+  "notifprefsOn": "مفعّل",
+  "notifprefsOff": "مكتوم",
+  "notifprefsEventAwaitingAction": "بانتظار إجرائي",
+  "notifprefsEventApproved": "تم الاعتماد",
+  "notifprefsEventAtPurchasing": "وصل إلى المشتريات",
+  "notifprefsEventReturned": "أُرجع إليّ",
+  "notifprefsEventReturnToRelay": "مرتجع يحتاج تحويلي",
+  "notifprefsEventPaid": "تم الصرف",
+  "notifprefsEventPurchased": "تم الشراء",
+  "notifprefsEventCancelled": "تم الإلغاء",
+  "notifprefsEventChatMessage": "رسائل محادثة المستندات",
+  "notifprefsEventDmMessage": "الرسائل المباشرة",
+  "notifprefsEventDelegationStarted": "تفويض جديد لي",
+  "notifprefsEventAccessGranted": "منح الصلاحيات لحسابي",
+  "notifprefsEventStepReminder": "تذكير: انتظار طويل",
+  "notifprefsEventStepEscalated": "تصعيد: مستند متوقف",
+  "navAccount": "إعدادات الحساب",
+  "navNotifPrefs": "تفضيلات الإشعارات",
+  "navSettings": "الإعدادات",
+  "archiveTitle": "الأرشيف",
+  "archiveSubtitle": "الملفات القديمة محفوظة للرجوع إليها، مع بحث بالنوع والتاريخ.",
+  "archiveSearchPlaceholder": "العنوان أو المرجع أو الملاحظات أو اسم الملف أو محتواه",
+  "archiveSearchPlaceholderCross": "العنوان أو المرجع أو محتوى الملفات أو رقم المستند المرتبط أو مورده",
+  "archiveFiles": "الملفات",
+  "archiveDate": "التاريخ",
+  "archiveReference": "رقم المرجع",
+  "archiveNotes": "ملاحظات",
+  "archiveLinkedDocs": "المستندات المرتبطة",
+  "archiveNoLinks": "لا توجد مستندات مرتبطة بعد.",
+  "archiveEmpty": "لا يوجد شيء في الأرشيف بعد",
+  "archiveNoResults": "لا توجد سجلات مطابقة للفلاتر.",
+  "navArchive": "الأرشيف",
+  "type": "النوع",
+  "searchPlain": "بحث",
+  "auditTitle": "سجل التدقيق",
+  "auditSubtitle": "كل إجراء في النظام، مترابط بالتجزئة ومقاوم للعبث.",
+  "auditDocFilter": "تصفية حسب رقم المستند",
+  "auditEmpty": "لا توجد سجلات مطابقة لهذه التصفية.",
+  "auditSystem": "النظام",
+  "auditActionApprove": "اعتمد",
+  "auditActionCancel": "ألغى",
+  "auditActionChangePassword": "غيّر كلمة المرور",
+  "auditActionCreate": "أنشأ",
+  "auditActionCreateDraft": "أنشأ مسودة",
+  "auditActionDelete": "حذف",
+  "auditActionEdit": "عدّل",
+  "auditActionEndOtherSessions": "أنهى الجلسات الأخرى",
+  "auditActionEndSession": "أنهى الجلسة",
+  "auditActionHide": "أخفى",
+  "auditActionPay": "سجّل الدفع",
+  "auditActionPost": "نشر",
+  "auditActionPurchase": "سجّل الشراء",
+  "auditActionRegister": "سجّل حسابًا",
+  "auditActionRelay": "أحال",
+  "auditActionReplace": "استبدل",
+  "auditActionReturn": "أرجع",
+  "auditActionSubmit": "قدّم",
+  "auditActionUpdate": "حدّث",
+  "auditActionUpdateContent": "عدّل المحتوى",
+  "auditActionUpdateProfile": "حدّث الملف الشخصي",
+  "auditActionUpload": "رفع ملفًا",
+  "auditActionWithdraw": "سحب",
+  "auditActionReceive": "سجّل الاستلام",
+  "auditActionRemind": "أرسل تذكيرًا",
+  "auditActionEscalate": "صعّد",
+  "auditActionLink": "ربط مستندًا",
+  "auditActionUnlink": "أزال الربط",
+  "auditActionAutoArchive": "أرشف تلقائيًا",
+  "auditActionPaper": "سجّل الأصل الورقي",
+  "auditEntityArchiveItem": "سجل أرشيف",
+  "auditEntityAttachment": "مرفق",
+  "auditEntityChatMessage": "رسالة محادثة",
+  "auditEntityDelegation": "تفويض",
+  "auditEntityDocument": "مستند",
+  "auditEntityDocumentType": "نوع مستند",
+  "auditEntitySavedFilter": "تصفية محفوظة",
+  "auditEntitySession": "جلسة",
+  "auditEntitySite": "مصنع",
+  "auditEntityUser": "حساب",
+  "auditEntityUserAccess": "صلاحيات الحساب",
+  "auditEntityUserCapabilities": "الصلاحيات",
+  "auditEntityUserRoles": "الأدوار",
+  "auditEntityUserSites": "المصانع",
+  "navAudit": "سجل التدقيق",
+  "auditMore": "عرض المزيد",
+  "delegationTitle": "التفويضات",
+  "delegationSubtitle": "تغطية للمدير الغائب: يعتمد المفوَّض نيابة عن المدير لفترة محددة.",
+  "delegationNew": "تفويض جديد",
+  "delegationCreate": "إنشاء التفويض",
+  "delegationDelegate": "المفوَّض",
+  "delegationChooseDelegate": "اختر شخصًا",
+  "delegationStartsAt": "يبدأ في",
+  "delegationEndsAt": "ينتهي في",
+  "delegationInactive": "منتهٍ",
+  "navDelegations": "التفويضات",
+  "active": "نشط",
+  "delete": "حذف",
+  "archiveAdd": "إضافة سجل",
+  "archiveAddTitle": "إضافة سجل للأرشيف",
+  "archiveDeleteConfirm": "حذف سجل الأرشيف؟ لن تكون ملفاته متاحة بعد ذلك.",
+  "archiveDeleted": "تم حذف السجل",
+  "archiveDocDate": "تاريخ المستند",
+  "archiveFieldTitle": "العنوان",
+  "archiveFileAdded": "تمت إضافة الملف",
+  "archiveLink": "ربط",
+  "archiveLinkExists": "مرتبط بالفعل.",
+  "archiveLinkNotFound": "لا يوجد مستند بهذا الرقم، أو لا تملك صلاحية رؤيته.",
+  "archiveLinkPlaceholder": "رقم المستند المراد ربطه",
+  "archiveLinked": "تم ربط المستند",
+  "archiveRuleButton": "قاعدة الأرشيف",
+  "archiveRuleHint": "تُنقل المستندات المعتمدة والمدفوعة إلى الأرشيف تلقائيا بعد هذا العدد من الأيام. القيمة 0 تعني عند الفحص التلقائي التالي.",
+  "archiveRuleLabel": "عدد الأيام بعد إغلاق المستند",
+  "archiveRuleSaved": "تم حفظ قاعدة الأرشيف",
+  "archiveRuleTitle": "الأرشفة التلقائية",
+  "archiveUnlink": "إزالة الربط",
+  "archiveUploadMore": "إضافة ملفات",
+  "accountPhoto": "الصورة الشخصية",
+  "accountPhotoHint": "PNG أو JPEG أو WebP حتى 2 ميجابايت. تظهر للآخرين بجانب اسمك.",
+  "accountPhotoRemoved": "تم حذف الصورة",
+  "accountPhotoSaved": "تم تحديث الصورة",
+  "accountPhotoTooBig": "يجب أن تكون الصورة PNG أو JPEG أو WebP حتى 2 ميجابايت.",
+  "accountRemovePhoto": "حذف الصورة",
+  "accountUpload": "رفع صورة",
+  "allFactories": "كل المصانع",
+  "delegationDelegator": "المفوِّض",
+  "delegationMyself": "أنا ({name})",
+  "@delegationMyself": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paperEdit": "تعديل",
+  "paperRecord": "تسجيل",
+  "paperSaved": "تم حفظ بيانات الأصل الورقي",
+  "download": "تنزيل",
+  "accessTitle": "صلاحيات الحسابات",
+  "accessSubtitle": "امنح الحسابات الجديدة أنواع المستندات والمصانع التي تحتاجها. المدير المالي والمدير المالي التنفيذي والمدير العام.",
+  "accessCanCreate": "يمكنه إنشاء",
+  "accessEditFor": "صلاحيات {name}",
+  "@accessEditFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accessTypes": "أنواع المستندات التي يمكن لهذا الحساب إنشاءها",
+  "accessSites": "المصانع",
+  "accessSaved": "تم حفظ الصلاحيات",
+  "accessNoUsers": "لا توجد حسابات بعد.",
+  "accessDepartmentHint": "مطلوب حتى يصل المستند إلى أول موافقة (مدير القسم).",
+  "accessPending": "بلا صلاحيات",
+  "accessActive": "نشط",
+  "accessNone": "لا شيء",
+  "settingsFactoriesTitle": "المصانع",
+  "settingsFactoriesSubtitle": "أنشئ المصانع واربط الأشخاص بها. للمدير المالي التنفيذي فقط.",
+  "settingsNewFactory": "مصنع جديد",
+  "settingsNameEn": "الاسم (إنجليزي)",
+  "settingsNameAr": "الاسم (عربي)",
+  "settingsCodeHint": "حروف وأرقام حتى 8. يُستخدم في أرقام المستندات.",
+  "settingsUsersPageTitle": "المستخدمون",
+  "settingsUsersPageSubtitle": "أنشئ المستخدمين وعيّن الأدوار والمصانع.",
+  "settingsNewUser": "مستخدم جديد",
+  "settingsCreateUser": "إنشاء المستخدم",
+  "settingsEditRoles": "تعديل الأدوار",
+  "settingsEditRolesFor": "أدوار {name}",
+  "@settingsEditRolesFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPassword": "كلمة المرور",
+  "settingsPasswordHint": "٨ أحرف على الأقل",
+  "settingsRoles": "الأدوار",
+  "settingsSites": "المصانع",
+  "settingsDepartment": "القسم",
+  "settingsSaved": "تم الحفظ",
+  "docadminTitle": "أنواع المستندات ودورات الاعتماد",
+  "docadminSubtitle": "حدد كل مستند ومن يستطيع إنشاءه وحقوله ومرفقاته ودورة اعتماده. للمدير المالي العام والمدير العام فقط.",
+  "docadminEnabled": "مفعّل",
+  "docadminDisabled": "معطّل",
+  "docadminSteps": "المراحل",
+  "docadminFields": "الحقول",
+  "docadminInFlight": "قيد التنفيذ",
+  "navAccess": "صلاحيات الحسابات",
+  "navUsers": "المستخدمون",
+  "navFactories": "المصانع",
+  "navDocTypes": "أنواع المستندات",
+  "inactive": "غير نشط",
+  "address": "العنوان",
+  "docadminNew": "نوع مستند جديد",
+  "docadminCode": "الرمز",
+  "docadminCodeHint": "من 2 إلى 6 أحرف كبيرة. يُستخدم في ترقيم المستندات ولا يمكن تغييره لاحقًا.",
+  "docadminNameEn": "الاسم (إنجليزي)",
+  "docadminNameAr": "الاسم (عربي)",
+  "docadminCreators": "الأدوار التي يمكنها إنشاؤه",
+  "docadminCreatorsHint": "يمكن أيضًا منح هذا النوع لحسابات بعينها من شاشة الصلاحيات.",
+  "docadminAmountRequired": "المبلغ مطلوب",
+  "docadminMinAttachments": "المرفقات المطلوبة",
+  "docadminMinAttachmentsHint": "لا يمكن إرسال المستند بأقل من هذا العدد من الملفات.",
+  "docadminTerminal": "عند انتهاء الدورة",
+  "docadminTerminalApproved": "يُعتمد المستند",
+  "docadminTerminalPurchasing": "يذهب إلى المشتريات",
+  "docadminStage": "المرحلة {n}",
+  "@docadminStage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminRole": "الدور في هذه المرحلة",
+  "docadminAction": "الإجراء",
+  "docadminApprove": "اعتماد",
+  "docadminReceiveApprove": "استلام ثم اعتماد",
+  "docadminAddStage": "إضافة مرحلة",
+  "docadminAddField": "إضافة حقل",
+  "docadminFieldKey": "المفتاح",
+  "docadminLabelEn": "العنوان (إنجليزي)",
+  "docadminLabelAr": "العنوان (عربي)",
+  "docadminFieldType": "النوع",
+  "docadminRequired": "مطلوب",
+  "docadminOptions": "الخيارات مفصولة بفاصلة",
+  "docadminTypeText": "نص قصير",
+  "docadminTypeLongtext": "نص طويل",
+  "docadminTypeNumber": "رقم",
+  "docadminTypeDate": "تاريخ",
+  "docadminTypeSelect": "اختيار",
+  "docadminUp": "أعلى",
+  "docadminDown": "أسفل",
+  "docadminRemove": "حذف",
+  "docadminSave": "حفظ التغييرات",
+  "docadminCreate": "إنشاء نوع المستند",
+  "docadminBack": "العودة إلى أنواع المستندات",
+  "docadminSaved": "تم حفظ نوع المستند",
+  "docadminCreated": "تم إنشاء نوع المستند",
+  "docadminNewCycleNote": "تغيير دورة الاعتماد يسري على المستندات الجديدة. {count} مستندات قيد المراجعة تبقى على دورتها الحالية.",
+  "@docadminNewCycleNote": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminNoFields": "لا توجد حقول إضافية. كل مستند يحتوي دائمًا على ملخص ومبلغ.",
+  "docadminAt": "{count} على الأقل",
+  "@docadminAt": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminAttachmentsNeeded": "أرفق {count} ملف على الأقل قبل الإرسال.",
+  "@docadminAttachmentsNeeded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminNeedsAttachments": "هذا النوع يحتاج {count} مرفقات. احفظ المسودة وأرفق الملفات من صفحة المستند ثم أرسله.",
+  "@docadminNeedsAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminEdit": "تعديل",
+  "docadminStepsCountZero": "{count} مراحل",
+  "@docadminStepsCountZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountOne": "مرحلة واحدة",
+  "@docadminStepsCountOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountTwo": "مرحلتان",
+  "@docadminStepsCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountFew": "{count} مراحل",
+  "@docadminStepsCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountMany": "{count} مرحلة",
+  "@docadminStepsCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountOther": "{count} مرحلة",
+  "@docadminStepsCountOther": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesButton": "الصلاحيات",
+  "capabilitiesTitle": "صلاحيات {name}",
+  "@capabilitiesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesNote": "غيّر ما تسمح به أدوار المنصب لهذا الشخص. الافتراضي يتبع الأدوار. معروضة فقط الصلاحيات التي يطبّقها الخادم.",
+  "capabilitiesScope": "تطبيق على",
+  "capabilitiesDefault": "الافتراضي ({state})",
+  "@capabilitiesDefault": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesHas": "مسموح",
+  "capabilitiesHasNot": "غير مسموح",
+  "capabilitiesAllow": "السماح دائمًا",
+  "capabilitiesDeny": "المنع دائمًا",
+  "capabilitiesAreaDocuments": "العمل على المستندات",
+  "capabilitiesAreaFiles": "الملفات",
+  "capabilitiesAreaVisibility": "الرؤية",
+  "capabilitiesAreaReports": "التقارير",
+  "capabilitiesAreaCommunication": "التواصل",
+  "capabilitiesAreaAdmin": "الإدارة",
+  "capabilitiesAreaArchive": "الأرشيف",
+  "capabilitiesAreaTracking": "تتبع الورق",
+  "capabilitiesAreaApprovals": "الاعتمادات",
+  "capabilitiesAreaUsers": "الحسابات",
+  "capabilitiesAreaSecurity": "الأمان",
+  "capabilitiesAreaDelegations": "التفويضات",
+  "capabilitiesNameDocumentsPay": "تسجيل الدفع",
+  "capabilitiesNameDocumentsPurchase": "إغلاق طلبات الشراء",
+  "capabilitiesNameDocumentsCancel": "إلغاء مستند قيد المراجعة",
+  "capabilitiesNameDocumentsExportPdf": "تنزيل ملف PDF للمستند",
+  "capabilitiesNameFilesUpload": "إرفاق الملفات",
+  "capabilitiesNameFilesDownload": "فتح وتنزيل الملفات",
+  "capabilitiesNameReportsDashboards": "فتح لوحات المتابعة",
+  "capabilitiesNameReportsExport": "تصدير البيانات (CSV)",
+  "capabilitiesNameVisibilityOtherFactories": "رؤية المصانع الأخرى",
+  "capabilitiesNameCommunicationModerate": "إخفاء رسائل المحادثة",
+  "capabilitiesNameCommunicationChat": "الكتابة في محادثات المستندات",
+  "capabilitiesNameCommunicationDm": "إرسال رسائل مباشرة",
+  "capabilitiesNameCommunicationDmAnyone": "مراسلة أي شخص ضمن النطاق وليس المديرين فقط",
+  "capabilitiesNameCommunicationDmCrossSite": "مراسلة أشخاص في مصانع أخرى",
+  "capabilitiesNameAdminAccess": "منح أنواع المستندات والمصانع",
+  "capabilitiesNameAdminUserRoles": "إدارة الحسابات والأدوار",
+  "capabilitiesNameAdminFactories": "إدارة المصانع",
+  "capabilitiesNameAdminDocumentTypes": "إدارة أنواع المستندات",
+  "capabilitiesNameAdminDelegations": "إعداد التفويض للآخرين",
+  "capabilitiesNameAdminAudit": "قراءة سجل التدقيق",
+  "capabilitiesNameArchiveView": "فتح الأرشيف",
+  "capabilitiesNameArchiveUpload": "الرفع إلى الأرشيف",
+  "capabilitiesNameArchiveDelete": "حذف سجلات الأرشيف",
+  "capabilitiesNameArchiveManage": "ضبط قاعدة الأرشيف وأرشفة المستندات الآن",
+  "capabilitiesNameTrackingView": "رؤية مكان المستندات ومن يحملها",
+  "capabilitiesNameArchiveCrossSearch": "البحث في الأرشيف برقم المستند المرتبط أو مورده",
+  "capabilitiesNameTrackingPaper": "تسجيل من يحمل الأصل الورقي ومكانه",
+  "archiveBulk": "إنشاء سجل لكل ملف",
+  "archiveBulkHint": "كل ملف يصبح سجلًا مستقلًا بعنوان اسم الملف.",
+  "archiveImportDone": "تم استيراد {count} سجل",
+  "@archiveImportDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveImportSummary": "تم استيراد {created}، وتخطي {duplicates} مكرر، وفشل {failed}",
+  "@archiveImportSummary": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "duplicates": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveImportDuplicate": "مؤرشف بالفعل",
+  "save": "حفظ",
+  "reqTitle": "طلبات الصلاحيات",
+  "reqSubtitle": "أشخاص يطلبون أدوارًا أو مصانع أو أنواع مستندات أو صلاحيات.",
+  "reqRequest": "اطلب صلاحيات",
+  "reqRequestTitle": "طلب صلاحيات",
+  "reqReason": "لماذا تحتاجها؟",
+  "reqReasonHint": "ملاحظة قصيرة لمن سيرد على الطلب.",
+  "reqRoles": "أدوار الاعتماد",
+  "reqTypes": "أنواع المستندات",
+  "reqSites": "المصانع",
+  "reqCaps": "الصلاحيات",
+  "reqSend": "إرسال الطلب",
+  "reqSent": "تم إرسال الطلب",
+  "reqPending": "في انتظار الرد",
+  "reqCancel": "سحب الطلب",
+  "reqCancelled": "تم سحب الطلب",
+  "reqApprove": "اعتماد كما طُلب",
+  "reqEdit": "تعديل ثم اعتماد",
+  "reqReject": "رفض",
+  "reqRejectTitle": "رفض الطلب",
+  "reqNote": "ملاحظة لمقدم الطلب (اختياري)",
+  "reqApproved": "تمت الموافقة",
+  "reqRejected": "مرفوض",
+  "reqWithdrawn": "مسحوب",
+  "reqEmpty": "لا توجد طلبات بعد.",
+  "reqHistory": "طلبات سابقة",
+  "reqAskedFor": "المطلوب",
+  "reqCurrent": "الحالي",
+  "reqNeedsTop": "هذا الطلب يتضمن أدوارًا أو صلاحيات. المدير المالي التنفيذي أو المدير العام فقط يمكنه منحها.",
+  "reqDecidedBy": "أجاب {name}",
+  "@reqDecidedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reqNothingChosen": "اختر دورًا أو مصنعًا أو نوع مستند أو صلاحية واحدة على الأقل",
+  "reqYourPending": "طلبك في انتظار الرد",
+  "navAccessRequests": "طلبات الصلاحيات",
+  "evAccessRequestSubmitted": "{sender} يطلب صلاحية وصول",
+  "@evAccessRequestSubmitted": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "evAccessRequestApproved": "تمت الموافقة على طلب الصلاحيات الخاص بك. {note}",
+  "@evAccessRequestApproved": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "evAccessRequestRejected": "تم رفض طلب الصلاحيات الخاص بك. {note}",
+  "@evAccessRequestRejected": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesNameDocumentsCreate": "إنشاء مستندات",
+  "capabilitiesNameDocumentsApprove": "التعامل مع خطوات الاعتماد",
+  "capabilitiesNameVisibilityPipeline": "رؤية خط الانتظار",
+  "capabilitiesNameDepartmentsViewOwn": "رؤية مستندات قسمي",
+  "capabilitiesNameDepartmentsViewSpecific": "رؤية أقسام أخرى محددة",
+  "capabilitiesNameDepartmentsViewAll": "رؤية كل الأقسام في مصانعي",
+  "capabilitiesNameReportsViewSummary": "فتح تقرير الملخص",
+  "capabilitiesNameReportsDownloadSummary": "تنزيل تقرير الملخص",
+  "capabilitiesNameDocumentsViewCreator": "رؤية من أنشأ المستند",
+  "capabilitiesNameDocumentsViewHandlers": "رؤية من تعامل مع كل خطوة",
+  "capabilitiesNameDocumentsEditAfterSubmit": "تعديل المستند أثناء المراجعة",
+  "capabilitiesNameDocumentsDeleteDraft": "حذف مسوداتي",
+  "capabilitiesNameDocumentsCreateOnBehalf": "إنشاء مستند نيابة عن شخص",
+  "capabilitiesNameDocumentsForward": "مشاركة مستند مع زميل",
+  "capabilitiesNameFilesDownloadBulk": "تنزيل كل ملفات المستند دفعة واحدة",
+  "capabilitiesNameApprovalsReassign": "تحويل خطوة إلى زميل",
+  "capabilitiesNameApprovalsBulkApprove": "اعتماد عدة مستندات معًا",
+  "capabilitiesNameArchiveDownload": "تنزيل ملفات الأرشيف",
+  "capabilitiesNameTrackingTransfer": "تسليم الأصل الورقي",
+  "capabilitiesNameTrackingCrossSite": "تتبع الورق في مصانع أخرى",
+  "capabilitiesNameTrackingReminders": "إرسال تذكيرات لحاملي المستند",
+  "capabilitiesNameUsersViewDirectory": "رؤية دليل الموظفين",
+  "capabilitiesNameSitesViewDirectory": "رؤية قائمة المصانع",
+  "capabilitiesNameUsersSuspend": "إيقاف الحسابات أو إعادة تفعيلها",
+  "capabilitiesNameUsersResetPassword": "إعادة تعيين كلمة مرور شخص",
+  "capabilitiesNameSecuritySessions": "إنهاء جلسات شخص",
+  "capabilitiesNameSecurityOwnAudit": "قراءة سجل نشاطي",
+  "capabilitiesNameSecurityBreakGlass": "وصول طارئ لمستند واحد (السبب إلزامي ويُسجَّل)",
+  "capabilitiesNameCommunicationAnnounce": "إرسال إعلانات",
+  "capabilitiesNameDelegationsSelfRequest": "طلب تفويض",
+  "gChoose": "اختر شخصًا",
+  "gPerson": "الشخص",
+  "gSend": "إرسال",
+  "gNote": "الرسالة",
+  "gDone": "تم",
+  "gForward": "مشاركة",
+  "gForwardTitle": "مشاركة هذا المستند",
+  "gForwardBody": "يستطيع الشخص فتح المستند وقراءته ويصله إشعار. لا يتغير شيء آخر.",
+  "gForwarded": "تمت المشاركة",
+  "gReassign": "تحويل إلى زميل",
+  "gReassignTitle": "تحويل هذه الخطوة إلى زميل",
+  "gReassignBody": "اختر شخصًا يستطيع العمل على هذه الخطوة. يصله إشعار ويُسجَّل التحويل.",
+  "gReassigned": "تم التحويل",
+  "gDeleteDraft": "حذف المسودة",
+  "gDeleteTitle": "حذف هذه المسودة؟",
+  "gDeleteBody": "تُحذف المسودة نهائيًا.",
+  "gDeleted": "تم حذف المسودة",
+  "gOnBehalf": "إنشاء نيابة عن (اختياري)",
+  "gGlassTitle": "وصول طارئ",
+  "gGlassBody": "افتح هذا المستند خارج نطاقك المعتاد. السبب إلزامي ويُسجَّل، ويصل إشعار فوري للرئيس المالي والمدير العام.",
+  "gReason": "السبب",
+  "gReasonHint": "10 أحرف على الأقل",
+  "gGlassOpen": "فتح بوصول طارئ",
+  "gGlassOpened": "سُجّل الوصول الطارئ",
+  "gTransfer": "تسليم الورق",
+  "gTransferTitle": "تسليم الأصل الورقي",
+  "gTransferBody": "يصبح الشخص حامل الأصل المسجّل ويصله إشعار.",
+  "gTransferred": "تم تسليم الورق",
+  "gRemind": "تذكير الحاملين",
+  "gReminded": "أُرسل التذكير إلى {count} أشخاص",
+  "@gReminded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gAnnounce": "إعلان",
+  "gAnnounceTitle": "إرسال إعلان",
+  "gAudience": "الجمهور",
+  "gAllCompany": "الشركة كلها",
+  "gAnnounceSubject": "الموضوع",
+  "gAnnounced": "أُرسل إلى {count} أشخاص",
+  "@gAnnounced": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gRequestDelegation": "طلب تفويض",
+  "gRequestDelegationBody": "يصل إشعار لمن يستطيع إعداد التفويض. لا يُنشأ شيء حتى ينفذه أحدهم.",
+  "gRequested": "أُرسل الطلب",
+  "gSuspend": "إيقاف",
+  "gReactivate": "إعادة تفعيل",
+  "gResetPassword": "إعادة تعيين كلمة المرور",
+  "gEndSessions": "إنهاء الجلسات",
+  "gSuspended": "موقوف",
+  "gActive": "نشط",
+  "gConfirmSuspend": "إيقاف {name}؟",
+  "@gConfirmSuspend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmReactivate": "إعادة تفعيل {name}؟",
+  "@gConfirmReactivate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmReset": "إعادة تعيين كلمة مرور {name}؟",
+  "@gConfirmReset": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmSessions": "إنهاء كل جلسات {name}؟",
+  "@gConfirmSessions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmBodySuspend": "لن يستطيع الدخول حتى تعيد تفعيل الحساب. تنتهي جلساته الآن.",
+  "gConfirmBodyReactivate": "يستطيع الدخول مرة أخرى.",
+  "gConfirmBodyReset": "تظهر كلمة مرور مؤقتة مرة واحدة. تنتهي جلساته الآن.",
+  "gConfirmBodySessions": "يُسجَّل خروجه من كل مكان ويجب أن يدخل من جديد.",
+  "gDownloadAll": "تنزيل الكل (zip)",
+  "gActivityTitle": "نشاطي",
+  "gActivitySubtitle": "ما فعلته في النظام. أفعالك أنت فقط.",
+  "gTempPasswordTitle": "كلمة مرور مؤقتة",
+  "gTempPasswordNote": "أعطها للشخص الآن. تظهر مرة واحدة فقط.",
+  "gNavActivity": "نشاطي",
+  "gBulkApprove": "اعتماد المحدد",
+  "gCapDept": "القسم",
+  "gCapDuration": "المدة",
+  "gDurNone": "بلا تاريخ انتهاء",
+  "gDurDay": "يوم",
+  "gDurWeek": "أسبوع",
+  "gDurMonth": "30 يومًا",
+  "gAllDepts": "كل الأقسام",
+  "gNavUsersAdmin": "الحسابات",
+  "gDeptPick": "القسم (اختياري)",
+  "evDraftCreatedForYou": "أُنشئت لك مسودة {type}",
+  "@evDraftCreatedForYou": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDocumentForwarded": "شُورك معك مستند {type}",
+  "@evDocumentForwarded": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDocumentReassigned": "حُوّلت إليك خطوة في {type}",
+  "@evDocumentReassigned": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evBreakGlass": "وصول طارئ إلى مستند: {reason}",
+  "@evBreakGlass": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "evAnnouncement": "{title}",
+  "@evAnnouncement": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "evDelegationRequested": "{from} طلب تفويضًا: {note}",
+  "@evDelegationRequested": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "evPaperTransferred": "أصبحت تحمل أصلًا ورقيًا",
+  "capabilitiesExpiry": "مدة المنح",
+  "capabilitiesDepartments": "الأقسام التي يمكن لهذا الشخص رؤيتها",
+  "capabilitiesReadOnly": "وضع القراءة فقط",
+  "capabilitiesReadOnlyHint": "يوقف كل إجراءات الكتابة لهذا الحساب. تبقى القراءة كما هي.",
+  "capabilitiesReadOnlyOn": "تحويل إلى قراءة فقط",
+  "capabilitiesReadOnlyOff": "السماح بالكتابة مرة أخرى"
+}
