@@ -126,7 +126,7 @@ class _HomeBody extends StatelessWidget {
                               Text('${s['count']}', textDirection: TextDirection.ltr, style: flowText(Tk.tSm, w: FontWeight.w600)),
                             ]),
                             const SizedBox(height: 6),
-                            ClipRRect(borderRadius: BorderRadius.circular(99), child: LinearProgressIndicator(value: (s['count'] as num) / maxCount, minHeight: 6, backgroundColor: Tk.surfaceHover, color: Tk.inverseBg)),
+                            ClipRRect(borderRadius: BorderRadius.circular(Tk.rPill), child: LinearProgressIndicator(value: (s['count'] as num) / maxCount, minHeight: 6, backgroundColor: Tk.surfaceHover, color: Tk.inverseBg)),
                           ]),
                         ),
                       Text(t('home.cleanRate').replaceAll('{pct}', '${submitted > 0 ? 100 - returnedPct : 100}'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5)),
