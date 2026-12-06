@@ -1,6 +1,7 @@
 import { loadConfig } from './config/env.js';
 import { composeServices } from './composition.js';
 import { createPool } from './infrastructure/db/pool.js';
+import { JOB_LOCK, runExclusive } from './infrastructure/db/job-lock.js';
 import { buildApp } from './interfaces/http/app.js';
 import { randomInt } from 'node:crypto';
 import { ROLE } from './domain/roles.js';
@@ -56,7 +57,7 @@ process.on('SIGINT', () => void shutdown('SIGINT'));
 await app.listen({ port: config.port, host: config.host });
 
 /** Runs a periodic job; a run that is still going when the next tick comes is skipped, not doubled. */
-function every(intervalMs: number, job: () => Promise<void>): NodeJS.Timeout {
+function every(intervalMs: number, job: () => Promise<unknown>): NodeJS.Timeout {
   let running = false;
   const timer = setInterval(() => {
     if (running) return;
@@ -72,26 +73,32 @@ every(config.realtimeTicketSweepMs, async () => services.wsTickets.sweep());
 
 // Waiting-time reminders and escalations. Each step instance is alerted once, so the sweep is safe to repeat.
 every(config.slaSweepMinutes * 60_000, () =>
-  services.sla
-    .sweep({ remindAfterHours: config.slaRemindHours, escalateAfterHours: config.slaEscalateHours })
-    .then((r) => { if (r.reminded + r.escalated > 0) app.log.info(r, 'sla sweep'); })
-    .catch((err: unknown) => app.log.error({ err }, 'sla sweep failed')),
+  runExclusive(pool, JOB_LOCK.slaSweep, () =>
+    services.sla
+      .sweep({ remindAfterHours: config.slaRemindHours, escalateAfterHours: config.slaEscalateHours })
+      .then((r) => { if (r.reminded + r.escalated > 0) app.log.info(r, 'sla sweep'); })
+      .catch((err: unknown) => app.log.error({ err }, 'sla sweep failed')),
+  ),
 );
 
 // Expired sign-in sessions and idle login-attempt rows are deleted in batches; repeated runs are harmless.
 every(config.retention.sweepMinutes * 60_000, () =>
-  services.retention
-    .purgeOnce()
-    .then((r) => { if (r.refreshTokens + r.loginAttempts > 0) app.log.info(r, 'retention purge'); })
-    .catch((err: unknown) => app.log.error({ err }, 'retention purge failed')),
+  runExclusive(pool, JOB_LOCK.retentionPurge, () =>
+    services.retention
+      .purgeOnce()
+      .then((r) => { if (r.refreshTokens + r.loginAttempts > 0) app.log.info(r, 'retention purge'); })
+      .catch((err: unknown) => app.log.error({ err }, 'retention purge failed')),
+  ),
 );
 
 // Completed (approved) documents are filed into the archive with their attachments. Idempotent per document.
 if (config.autoArchiveCompleted) {
   every(config.archiveSweepMinutes * 60_000, () =>
-    services.archive
-      .autoFileCompleted(config.autoArchiveBatchSize)
-      .then((n) => { if (n > 0) app.log.info({ filed: n }, 'auto archive'); })
-      .catch((err: unknown) => app.log.error({ err }, 'auto archive failed')),
+    runExclusive(pool, JOB_LOCK.autoArchive, () =>
+      services.archive
+        .autoFileCompleted(config.autoArchiveBatchSize)
+        .then((n) => { if (n > 0) app.log.info({ filed: n }, 'auto archive'); })
+        .catch((err: unknown) => app.log.error({ err }, 'auto archive failed')),
+    ),
   );
 }
