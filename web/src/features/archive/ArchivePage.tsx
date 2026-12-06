@@ -342,7 +342,7 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
               ))}
           </p>
           {item.notes && <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>{item.notes}</p>}
-          {confirmDelete && <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-danger, #b3261e)' }}>{t('archive.deleteConfirm')}</p>}
+          {confirmDelete && <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-danger)' }}>{t('archive.deleteConfirm')}</p>}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <strong style={{ fontSize: 'var(--text-sm)' }}>{t('archive.files')}</strong>
             {can('archiveUpload') && (
