@@ -1,24 +1,40 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/failure.dart';
-import '../presentation/common/dialogs.dart';
-import 'screens.dart';
-import 'strings.dart';
-import 'theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/repositories/document_repository.dart';
+import '../../src/strings.dart';
+import '../../src/theme.dart';
+import '../app/locale_cubit.dart';
+import '../common/dialogs.dart';
+import '../common/notice_cubit.dart';
+import 'new_document_cubit.dart';
 
 /// New document form. The types, factories and fields all come from the server, so the same permissions and factory rules apply as on the web.
-class NewDocumentScreen extends StatefulWidget {
-  const NewDocumentScreen({super.key, required this.session, required this.types, required this.sites, this.canOnBehalf = false});
+class NewDocumentScreen extends StatelessWidget {
+  const NewDocumentScreen({super.key, required this.types, required this.sites, this.canOnBehalf = false});
   final bool canOnBehalf;
-  final Session session;
+  final List<Map<String, dynamic>> types;
+  final List<Map<String, dynamic>> sites;
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+        create: (context) => NewDocumentCubit(context.read<DocumentRepository>()),
+        child: _NewDocumentForm(types: types, sites: sites, canOnBehalf: canOnBehalf),
+      );
+}
+
+class _NewDocumentForm extends StatefulWidget {
+  const _NewDocumentForm({required this.types, required this.sites, required this.canOnBehalf});
+  final bool canOnBehalf;
   final List<Map<String, dynamic>> types;
   final List<Map<String, dynamic>> sites;
   @override
-  State<NewDocumentScreen> createState() => _NewDocumentScreenState();
+  State<_NewDocumentForm> createState() => _NewDocumentFormState();
 }
 
-class _NewDocumentScreenState extends State<NewDocumentScreen> {
+class _NewDocumentFormState extends State<_NewDocumentForm> {
   Map<String, dynamic>? _type;
   String? _siteId;
   String? _onBehalfId;
@@ -26,10 +42,8 @@ class _NewDocumentScreenState extends State<NewDocumentScreen> {
   final _amount = TextEditingController();
   final _currency = TextEditingController(text: 'EGP');
   final _values = <String, TextEditingController>{};
-  bool _busy = false;
-  String? _error;
 
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
 
   @override
   void initState() {
@@ -45,7 +59,7 @@ class _NewDocumentScreenState extends State<NewDocumentScreen> {
 
   Future<void> _save(bool submit) async {
     final type = _type;
-    if (type == null || _siteId == null || _busy) return;
+    if (type == null || _siteId == null) return;
     final payload = <String, dynamic>{};
     for (final f in _fields) {
       final raw = (_values[f['key']]?.text ?? '').trim();
@@ -53,28 +67,26 @@ class _NewDocumentScreenState extends State<NewDocumentScreen> {
       payload['${f['key']}'] = f['type'] == 'number' ? num.tryParse(raw) ?? raw : raw;
     }
     final amount = _amount.text.trim();
-    setState(() { _busy = true; _error = null; });
-    String? id;
-    try {
-      final created = await widget.session.api.postMap('/documents', {
-        'typeCode': type['code'], 'siteId': _siteId, if (_onBehalfId != null) 'onBehalfOfId': _onBehalfId, 'summary': _summary.text.trim(),
-        'amount': amount.isEmpty ? null : amount, 'currency': amount.isEmpty ? null : _currency.text.trim().toUpperCase(), 'payload': payload,
-      });
-      id = created['id'] as String;
-      if (submit) await widget.session.api.post('/documents/$id/submit', {'version': created['version']});
-      if (mounted) Navigator.of(context).pop(id);
-    } catch (e) {
-      if (id != null && mounted) {
-        // The draft exists; open it so nothing is created twice.
-        final needs = (type['minAttachments'] as num?)?.toInt() ?? 0;
-        if (needs > 0) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('needsAttach').replaceAll('{count}', '$needs'))));
-        Navigator.of(context).pop(id);
-        return;
-      }
-      if (mounted) setState(() => _error = e is ApiException && e.status == 422 ? t('fieldsRequired') : failureText(t, e));
-    } finally {
-      if (mounted) setState(() => _busy = false);
+    final notice = context.read<NoticeCubit>();
+    final outcome = await context.read<NewDocumentCubit>().save(
+          DocumentDraft(
+            typeCode: '${type['code']}',
+            siteId: _siteId!,
+            onBehalfOfId: _onBehalfId,
+            summary: _summary.text.trim(),
+            amount: amount.isEmpty ? null : amount,
+            currency: amount.isEmpty ? null : _currency.text.trim().toUpperCase(),
+            payload: payload,
+          ),
+          submit: submit,
+        );
+    if (outcome == null || !mounted) return;
+    if (outcome.submitFailed) {
+      // The draft exists; open it so nothing is created twice.
+      final needs = (type['minAttachments'] as num?)?.toInt() ?? 0;
+      if (needs > 0) notice.show('needsAttach', args: {'count': '$needs'});
     }
+    Navigator.of(context).pop(outcome.draftId);
   }
 
   Widget _dropdown<T>({required String label, required T? value, required List<DropdownMenuItem<T>> items, required ValueChanged<T?> onChanged}) =>
@@ -100,7 +112,10 @@ class _NewDocumentScreenState extends State<NewDocumentScreen> {
       ]);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => BlocBuilder<NewDocumentCubit, NewDocumentState>(builder: (context, state) => _page(context, state));
+
+  Widget _page(BuildContext context, NewDocumentState state) {
+    context.watch<LocaleCubit>(); // rebuild when the language changes
     final type = _type;
     final needs = (type?['minAttachments'] as num?)?.toInt() ?? 0;
     return Scaffold(
@@ -167,12 +182,12 @@ class _NewDocumentScreenState extends State<NewDocumentScreen> {
                   ),
               ],
               if (needs > 0) Padding(padding: const EdgeInsets.only(top: Tk.s4), child: Text(t('needsAttach').replaceAll('{count}', '$needs'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5))),
-              if (_error != null) Padding(padding: const EdgeInsets.only(top: Tk.s4), child: Text(_error!, style: flowText(Tk.tSm, color: Tk.danger))),
+              if (state.errorKey != null) Padding(padding: const EdgeInsets.only(top: Tk.s4), child: Text(t(state.errorKey!), style: flowText(Tk.tSm, color: Tk.danger))),
               const SizedBox(height: Tk.s5),
               Row(children: [
-                Expanded(child: OutlinedButton(onPressed: _busy ? null : () => _save(false), child: Text(t('saveDraft')))),
+                Expanded(child: OutlinedButton(onPressed: state.busy ? null : () => _save(false), child: Text(t('saveDraft')))),
                 const SizedBox(width: Tk.s3),
-                Expanded(child: FilledButton(onPressed: _busy ? null : () => _save(true), child: Text(t('saveAndSubmit')))),
+                Expanded(child: FilledButton(onPressed: state.busy ? null : () => _save(true), child: Text(t('saveAndSubmit')))),
               ]),
             ],
           ]),
