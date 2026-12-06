@@ -10,7 +10,7 @@ import type { AttachmentRepository, AttachmentRow } from '../infrastructure/repo
 import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { AttachmentStore } from '../infrastructure/storage/local-attachment-store.js';
-import { buildZip } from '../infrastructure/zip.js';
+import { streamZip, type ZipSource } from '../infrastructure/zip.js';
 import { canOpenDocument } from './document-visibility.js';
 
 /** Enough leading bytes to recognise a Windows, Linux or macOS program. */
@@ -84,7 +84,8 @@ export class AttachmentService {
   }
 
   /** All of a document's files in one zip. A separate capability from downloading one file at a time. */
-  async downloadAll(p: Principal, documentId: string): Promise<{ name: string; data: Buffer }> {
+  /** The zip is streamed entry by entry from storage, so it is never held in memory whole. */
+  async downloadAll(p: Principal, documentId: string): Promise<{ name: string; stream: AsyncIterable<Buffer> }> {
     const doc = await this.docs.detail(this.pool, documentId);
     if (!doc) throw notFound('Document not found');
     if (!can(p, 'files.downloadBulk', doc.siteId) || !can(p, 'files.download', doc.siteId)) throw forbidden('Downloading all files is not allowed for your account');
@@ -92,24 +93,20 @@ export class AttachmentService {
     // One row past the bulk limit is enough to refuse the download, so the query stays small.
     const rows = await this.attachments.listByDocument(this.pool, documentId, this.bulkZipLimits.maxEntries + 1);
     if (!rows.length) throw notFound('No files on this document');
-    // The zip is built in memory, so bulk download is capped; larger sets go file by file.
     if (rows.length > this.bulkZipLimits.maxEntries)
       throw invalid(`This document has ${rows.length} files; download-all allows at most ${this.bulkZipLimits.maxEntries}. Download them one by one instead.`);
     const totalBytes = rows.reduce((sum, r) => sum + r.byteSize, 0);
     if (totalBytes > this.bulkZipLimits.maxTotalBytes)
       throw invalid(`These files total ${Math.ceil(totalBytes / 1048576)} MB; download-all allows at most ${Math.ceil(this.bulkZipLimits.maxTotalBytes / 1048576)} MB. Download them one by one instead.`);
     const used = new Map<string, number>();
-    const files: { name: string; data: Buffer }[] = [];
-    for (const r of rows) {
-      const chunks: Buffer[] = [];
-      for await (const c of this.store.openStream(r.storageKey)) chunks.push(Buffer.from(c as Buffer));
+    const entries: ZipSource[] = rows.map((r) => {
       const n = (used.get(r.fileName) ?? 0) + 1;
       used.set(r.fileName, n);
       const dot = r.fileName.lastIndexOf('.');
       const name = n === 1 ? r.fileName : dot > 0 ? `${r.fileName.slice(0, dot)} (${n})${r.fileName.slice(dot)}` : `${r.fileName} (${n})`;
-      files.push({ name: name.replace(/[\\/]/g, '_'), data: Buffer.concat(chunks) });
-    }
+      return { name: name.replace(/[\\/]/g, '_'), open: () => this.store.openStream(r.storageKey) };
+    });
     await withTransaction(this.pool, (tx) => this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'download_all', before: null, after: { count: rows.length } }));
-    return { name: `${doc.number ?? documentId}.zip`, data: buildZip(files) };
+    return { name: `${doc.number ?? documentId}.zip`, stream: streamZip(entries) };
   }
 }
