@@ -37,14 +37,12 @@ export class AttachmentService {
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
     const { head, stream } = await peekHead(file.data, PROGRAM_SNIFF_BYTES);
     if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType, head })) throw invalid('This file type is not allowed');
-    // Staged first, so the content can be checked for an existing copy before anything is kept.
+    // Staged first, so a rejected or oversized upload never reaches the stored files.
     const staged = await this.store.stage(stream, this.maxBytes);
     try {
-      // Identical content already on record: the new row points at that stored copy and nothing is written again.
-      const existing = await this.attachments.findBySha(this.pool, staged.sha256);
-      const stored = existing
-        ? { storageKey: existing.storageKey, byteSize: staged.byteSize, sha256: staged.sha256 }
-        : await this.store.commit(staged, documentId, file.fileName);
+      // Every attachment keeps its own stored copy (storage keys are unique per row), so the same file
+      // can be attached to several documents.
+      const stored = await this.store.commit(staged, documentId, file.fileName);
       try {
         return await withTransaction(this.pool, async (tx) => {
           const row = await this.attachments.insert(tx, {
@@ -67,9 +65,8 @@ export class AttachmentService {
           return row;
         });
       } catch (err) {
-        // No database row points at a copy written by this request, so do not leave it on disk.
-        // A shared copy belongs to the earlier row and is kept.
-        if (!existing) await this.store.remove(stored.storageKey).catch(() => undefined);
+        // No database row points at the copy written by this request, so do not leave it on disk.
+        await this.store.remove(stored.storageKey).catch(() => undefined);
         throw err;
       }
     } finally {
