@@ -3,7 +3,7 @@ import 'package:flow_mobile/data/api_client.dart';
 import 'package:flow_mobile/presentation/auth/login_screen.dart';
 import 'support/fake_server.dart';
 import 'support/harness.dart';
-import 'package:flow_mobile/src/screens.dart';
+import 'package:flow_mobile/presentation/shell/shell_screen.dart';
 import 'package:flow_mobile/presentation/settings/settings_screens.dart';
 import 'package:flow_mobile/presentation/archive/archive_screens.dart';
 import 'package:flow_mobile/presentation/access_requests/access_request_screens.dart';
@@ -24,10 +24,9 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_$lang.png'));
   }
-  Session sess(ApiClient a, Strings s) => Session(a, s, () {}, () {});
   for (final lang in ['en', 'ar']) {
     testWidgets('golden login $lang', (t) => shot(t, 'login', (a, s) => const LoginScreen(), lang));
-    testWidgets('golden documents $lang', (t) => shot(t, 'documents', (a, s) => DocumentsScreen(session: sess(a, s)), lang));
+    testWidgets('golden documents $lang', (t) => shot(t, 'documents', (a, s) => const DocumentsScreen(), lang));
     testWidgets('golden document $lang', (t) => shot(t, 'document', (a, s) => DocumentScreen(id: 'd1'), lang));
     testWidgets('golden account $lang', (t) => shot(t, 'account', (a, s) => AccountScreen(), lang));
     testWidgets('golden archive $lang', (t) => shot(t, 'archive', (a, s) => ArchiveScreen(crossSearch: false, onOpenDoc: (_) {}, sites: const [{'id': 's1', 'code': 'F1'}], canUpload: true), lang));

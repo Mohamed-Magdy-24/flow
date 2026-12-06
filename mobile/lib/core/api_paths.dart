@@ -82,4 +82,15 @@ abstract final class ApiPaths {
   static String userSites(String id) => '/users/$id/sites';
   static const String sites = '/sites';
   static String site(String id) => '/sites/$id';
+  static const String documentTypes = '/document-types';
+  static const String notificationsUnread = '/notifications?page=1&page_size=1';
+  static const String notificationList = '/notifications';
+  static const String inbox = '/inbox';
+  static const String mineAnyCount = '/documents?scope=mine&page=1&page_size=1';
+  static const String conversations = '/dm/conversations';
+  static const String accessRequestsList = '/access-requests';
+  static String mineList(String q) => '/documents?scope=mine$q';
+  static String visibleList(String q) => '/documents?scope=visible$q';
+  static String notificationRead(String id) => '/notifications/$id/read';
+  static const String notificationsReadAll = '/notifications/read-all';
 }
