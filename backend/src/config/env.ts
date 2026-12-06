@@ -64,6 +64,9 @@ const baseSchema = z.object({
   ARCHIVE_ZIP_MAX_BYTES: z.coerce.number().int().positive().default(104857600),
   ARCHIVE_ZIP_MAX_ENTRIES: z.coerce.number().int().positive().default(500),
   ARCHIVE_ZIP_MAX_TOTAL_BYTES: z.coerce.number().int().positive().default(419430400),
+  /** "Download all files" zip: refused when a document has more files or more total bytes than these. */
+  BULK_ZIP_MAX_ENTRIES: z.coerce.number().int().positive().default(200),
+  BULK_ZIP_MAX_TOTAL_BYTES: z.coerce.number().int().positive().default(209715200),
   AVATAR_MAX_BYTES: z.coerce.number().int().positive().default(2097152),
   WEB_URL: z.string().min(1).default('http://localhost:5100'),
 });
@@ -109,6 +112,8 @@ export type AppConfig = Readonly<{
   archiveZipMaxBytes: number;
   archiveZipMaxEntries: number;
   archiveZipMaxTotalBytes: number;
+  bulkZipMaxEntries: number;
+  bulkZipMaxTotalBytes: number;
   avatarMaxBytes: number;
   chatEditMinutes: number;
   trustProxyHops: number;
@@ -154,6 +159,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     archiveZipMaxBytes: e.ARCHIVE_ZIP_MAX_BYTES,
     archiveZipMaxEntries: e.ARCHIVE_ZIP_MAX_ENTRIES,
     archiveZipMaxTotalBytes: e.ARCHIVE_ZIP_MAX_TOTAL_BYTES,
+    bulkZipMaxEntries: e.BULK_ZIP_MAX_ENTRIES,
+    bulkZipMaxTotalBytes: e.BULK_ZIP_MAX_TOTAL_BYTES,
     avatarMaxBytes: e.AVATAR_MAX_BYTES,
     chatEditMinutes: e.CHAT_EDIT_MINUTES,
     trustProxyHops: e.TRUST_PROXY_HOPS,

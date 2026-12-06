@@ -21,6 +21,7 @@ export class AttachmentService {
     private readonly audit: AuditRepository,
     private readonly store: AttachmentStore,
     private readonly maxBytes: number,
+    private readonly bulkZipLimits: { maxEntries: number; maxTotalBytes: number },
   ) {}
 
   async upload(p: Principal, documentId: string, file: { fileName: string; mimeType: string; data: Readable }): Promise<AttachmentRow> {
@@ -77,6 +78,12 @@ export class AttachmentService {
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
     const rows = await this.attachments.listByDocument(this.pool, documentId);
     if (!rows.length) throw notFound('No files on this document');
+    // The zip is built in memory, so bulk download is capped; larger sets go file by file.
+    if (rows.length > this.bulkZipLimits.maxEntries)
+      throw invalid(`This document has ${rows.length} files; download-all allows at most ${this.bulkZipLimits.maxEntries}. Download them one by one instead.`);
+    const totalBytes = rows.reduce((sum, r) => sum + r.byteSize, 0);
+    if (totalBytes > this.bulkZipLimits.maxTotalBytes)
+      throw invalid(`These files total ${Math.ceil(totalBytes / 1048576)} MB; download-all allows at most ${Math.ceil(this.bulkZipLimits.maxTotalBytes / 1048576)} MB. Download them one by one instead.`);
     const used = new Map<string, number>();
     const files: { name: string; data: Buffer }[] = [];
     for (const r of rows) {
