@@ -1,4 +1,5 @@
 import type { IncomingHttpHeaders } from 'node:http';
+import { API_PREFIX } from '../../shared/constants.js';
 
 // The refresh token lives only in an HttpOnly cookie scoped to the auth routes.
 // Refresh and logout also require a custom header: a cross-site form cannot set it,
@@ -10,7 +11,10 @@ export const REFRESH_COOKIE = 'flow_rt';
 export const REMEMBER_COOKIE = 'flow_rt_keep';
 export const CSRF_HEADER = 'x-requested-with';
 export const CSRF_VALUE = 'flow';
-export const REFRESH_COOKIE_PATH = '/api/v1/auth';
+/** The refresh token is sent only to the auth routes. */
+export const REFRESH_COOKIE_PATH = `${API_PREFIX}/auth`;
+/** The remember flag is sent to every API route, so a password change (under /me) sees the sign-in's choice too. */
+export const REMEMBER_COOKIE_PATH = API_PREFIX;
 
 // A null ttlSeconds writes a session cookie (no Max-Age): the browser drops it when it
 // closes, which is what an unchecked "remember me" means. The token itself still expires
@@ -26,18 +30,22 @@ export function refreshCookieSet(token: string, ttlSeconds: number | null, secur
   ].join('; ');
 }
 
-export function rememberCookieSet(secure: boolean): string {
-  return [`${REMEMBER_COOKIE}=1`, `Path=${REFRESH_COOKIE_PATH}`, 'SameSite=Strict', `Max-Age=${365 * 86400}`, ...(secure ? ['Secure'] : [])].join('; ');
+/** The flag lives as long as the longest sign-in can (the absolute lifetime), so it never expires before the session it describes. */
+export function rememberCookieSet(secure: boolean, maxAgeSeconds: number): string {
+  return [`${REMEMBER_COOKIE}=1`, `Path=${REMEMBER_COOKIE_PATH}`, 'SameSite=Strict', `Max-Age=${maxAgeSeconds}`, ...(secure ? ['Secure'] : [])].join('; ');
 }
 
-export function rememberCookieClear(secure: boolean): string {
-  return [`${REMEMBER_COOKIE}=`, `Path=${REFRESH_COOKIE_PATH}`, 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; ');
+/** Clears the remember flag at its current path and at the path older releases wrote it to, so no stale flag survives. */
+export function rememberCookieClear(secure: boolean): string[] {
+  return [REMEMBER_COOKIE_PATH, REFRESH_COOKIE_PATH].map((path) =>
+    [`${REMEMBER_COOKIE}=`, `Path=${path}`, 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; '),
+  );
 }
 
 export function refreshCookieClear(secure: boolean): string[] {
   return [
     [`${REFRESH_COOKIE}=`, `Path=${REFRESH_COOKIE_PATH}`, 'HttpOnly', 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; '),
-    [`${REMEMBER_COOKIE}=`, `Path=${REFRESH_COOKIE_PATH}`, 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; '),
+    ...rememberCookieClear(secure),
   ];
 }
 
