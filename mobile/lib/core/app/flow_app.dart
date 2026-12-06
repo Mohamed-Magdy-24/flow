@@ -29,6 +29,7 @@ import 'package:flow_mobile/features/shell/presentation/views/shell_screen.dart'
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/auth/presentation/views/login_screen.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
+import 'package:flow_mobile/core/l10n/app_localizations.dart';
 import 'package:flow_mobile/core/app/app_shell.dart';
 import 'package:flow_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
@@ -95,6 +96,9 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
     final auth = context.watch<AuthCubit>().state;
     return MaterialApp(
       title: strings('appName'),
+      locale: Locale(strings.code),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       debugShowCheckedModeBanner: false,
       theme: flowTheme(),
       builder: flowAppBuilder,
