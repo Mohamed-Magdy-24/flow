@@ -105,6 +105,7 @@ export class ArchiveService {
     private readonly zips: ZipReader,
     private readonly indexer: BoundedQueue,
     private readonly importSlots: ConcurrencySlots,
+    private readonly listCap: number,
   ) {}
 
   /**
@@ -399,8 +400,8 @@ export class ArchiveService {
     const r = await this.pool.query(
       `SELECT d.id, d.number, d.summary, d.status, d.site_id, t.code AS type_code
        FROM archive_item_documents l JOIN documents d ON d.id = l.document_id JOIN document_types t ON t.id = d.doc_type_id
-       WHERE l.archive_item_id = $1 ORDER BY l.created_at DESC`,
-      [itemId],
+       WHERE l.archive_item_id = $1 ORDER BY l.created_at DESC LIMIT $2`,
+      [itemId, this.listCap],
     );
     return r.rows
       .filter((x) => vis === 'all' || vis.includes(x.site_id as string))
