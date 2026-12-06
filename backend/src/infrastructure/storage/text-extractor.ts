@@ -5,10 +5,14 @@ import type { Extracted, TextExtractor } from '../../application/ports.js';
 export type { Extracted };
 
 const MAX_CHARS = 200_000;
+/** Longest one text tool may run, and the most output it may return. */
+const PDFTOTEXT_TIMEOUT_MS = 30_000;
+const OCR_TIMEOUT_MS = 60_000;
+const TOOL_MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 
 function run(cmd: string, args: string[], input: Buffer, timeoutMs: number): Promise<string | null> {
   return new Promise((resolve) => {
-    const child = execFile(cmd, args, { timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024, encoding: 'utf8' }, (err, stdout) => {
+    const child = execFile(cmd, args, { timeout: timeoutMs, maxBuffer: TOOL_MAX_OUTPUT_BYTES, encoding: 'utf8' }, (err, stdout) => {
       resolve(err ? null : stdout);
     });
     child.stdin?.on('error', () => undefined);
@@ -27,14 +31,14 @@ export async function extractText(mimeType: string, fileName: string, data: Buff
   if (mimeType.startsWith('text/') || /\.(txt|csv|md|log)$/.test(lower)) {
     out = { text: data.toString('utf8'), source: 'text' };
   } else if (mimeType === 'application/pdf' || lower.endsWith('.pdf')) {
-    const t = await run('pdftotext', ['-q', '-', '-'], data, 30_000);
+    const t = await run('pdftotext', ['-q', '-', '-'], data, PDFTOTEXT_TIMEOUT_MS);
     if (t && t.trim()) out = { text: t, source: 'pdf' };
     else {
       // scanned PDF without a text layer: render the first pages through tesseract when available
       out = null;
     }
   } else if (/^image\/(png|jpe?g|tiff?)$/.test(mimeType)) {
-    const t = (await run('tesseract', ['stdin', 'stdout', '-l', 'eng+ara'], data, 60_000)) ?? (await run('tesseract', ['stdin', 'stdout'], data, 60_000));
+    const t = (await run('tesseract', ['stdin', 'stdout', '-l', 'eng+ara'], data, OCR_TIMEOUT_MS)) ?? (await run('tesseract', ['stdin', 'stdout'], data, OCR_TIMEOUT_MS));
     if (t && t.trim()) out = { text: t, source: 'ocr' };
   }
   if (!out) return null;
