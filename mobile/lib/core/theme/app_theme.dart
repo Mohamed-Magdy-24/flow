@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'text_styles.dart';
-import 'tokens.dart';
+import 'package:flow_mobile/core/theme/text_styles.dart';
+import 'package:flow_mobile/core/theme/tokens.dart';
 
 ThemeData flowTheme() {
   final base = ColorScheme.fromSeed(seedColor: Tk.inverseBg, brightness: Brightness.light).copyWith(

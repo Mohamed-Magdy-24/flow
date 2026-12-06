@@ -1,7 +1,0 @@
-import '../json.dart';
-
-/// Paper tracking: documents that stopped moving and who holds how many. The server scopes both to the account's factories.
-abstract interface class TrackingRepository {
-  Future<List<JsonMap>> stuck({required int hours, String? siteId});
-  Future<List<JsonMap>> workload({String? siteId});
-}

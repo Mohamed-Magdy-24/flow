@@ -1,0 +1,241 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:flow_mobile/core/config/app_config.dart';
+import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/access_requests/presentation/views/access_request_screens.dart';
+import 'package:flow_mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/features/archive/presentation/views/archive_screens.dart';
+import 'package:flow_mobile/core/widgets/dialogs.dart';
+import 'package:flow_mobile/core/cubit/resource_cubit.dart';
+import 'package:flow_mobile/features/documents/presentation/views/document_screen.dart';
+import 'package:flow_mobile/features/documents/presentation/views/new_document_screen.dart';
+import 'package:flow_mobile/features/home/presentation/views/home_screen.dart';
+import 'package:flow_mobile/features/messages/presentation/views/messages_screens.dart';
+import 'package:flow_mobile/features/settings/presentation/views/admin_screens.dart';
+import 'package:flow_mobile/features/settings/presentation/views/settings_screens.dart';
+import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen.dart';
+import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
+import 'package:flow_mobile/features/shell/presentation/widgets/shell_widgets.dart';
+
+/// The app shell, same structure as the web phone shell: topbar with menu, bell and language, a drawer with the desk and support groups, a user box and sign-out.
+class DocumentsScreen extends StatelessWidget {
+  const DocumentsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+        create: (context) => ShellCubit(context.read<ShellRepository>(), context.read<ProfileRepository>()),
+        child: const _ShellView(),
+      );
+}
+
+class _ShellView extends StatefulWidget {
+  const _ShellView();
+  @override
+  State<_ShellView> createState() => _ShellViewState();
+}
+
+class _ShellViewState extends State<_ShellView> {
+  final _scaffold = GlobalKey<ScaffoldState>();
+  final _search = TextEditingController();
+
+  ShellCubit get _cubit => context.read<ShellCubit>();
+  ShellState get _st => _cubit.state;
+  Map<String, dynamic>? get _me => _st.me;
+  bool get _approver => _st.approver;
+  ShellView get _current => _st.view;
+  List<Map<String, dynamic>> get _sites => _st.sites;
+  List<Map<String, dynamic>> get _types => _st.types;
+
+  Future<void> _newDocument() async {
+    final id = await Navigator.of(context).push<String>(flowRoute((_) => NewDocumentScreen(types: _types, sites: _sites, canOnBehalf: _me?['effective']?['documents.createOnBehalf'] == true)));
+    if (id == null || !mounted) return;
+    _reload();
+    _openDoc(id);
+  }
+
+  void _open(ShellView v) {
+    if (v != _current) _search.clear();
+    _cubit.open(v);
+  }
+
+  void _reload() => _cubit.reload();
+
+  String _title(Strings t) => switch (_current) {
+        ShellView.home => t('navHome'),
+        ShellView.mine => t('navMine'),
+        ShellView.all => t('navAll'),
+        ShellView.approvals => t('navApprovals'),
+        ShellView.notifications => t('navNotifications'),
+        ShellView.messages => t('inboxTitle'),
+      };
+
+  @override
+  Widget build(BuildContext context) => BlocBuilder<ShellCubit, ShellState>(builder: (context, state) => _page(context, state));
+
+  Widget _page(BuildContext context, ShellState state) {
+    final t = context.watch<LocaleCubit>().state;
+    final counts = state.counts;
+    return Scaffold(
+      key: _scaffold,
+      drawer: _drawer(t, state),
+      appBar: FlowTopBar(
+        leading: RoundIconButton(icon: LucideIcons.menu, tooltip: t('menu'), onPressed: () => _scaffold.currentState?.openDrawer()),
+        actions: [
+          if (_types.isNotEmpty && _sites.isNotEmpty && _me?['effective']?['documents.create'] != false) NewButton(tooltip: t('newBtn'), onPressed: _newDocument),
+          ShellBell(count: counts.unread, tooltip: t('navNotifications'), onPressed: () => _open(ShellView.notifications)),
+        ],
+      ),
+      body: _current == ShellView.home
+          ? HomeView(
+              key: ValueKey('${_me != null}-${_cubit.activeSite}'),
+              me: _me,
+              approver: _approver,
+              sites: _sites,
+              onSite: () => setState(() {}),
+              onOpenDoc: _openDoc,
+              onGo: (v) => _open(switch (v) { 'approvals' => ShellView.approvals, _ => ShellView.mine }),
+            )
+          : Builder(
+        builder: (context) {
+          final listState = state.items;
+          if (listState is ResourceLoading<List<Map<String, dynamic>>>) {
+            return ListView(padding: const EdgeInsets.all(Tk.s4), children: [
+              for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: Tk.s3), child: FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 140), SizedBox(height: Tk.s3), Skeleton()]))),
+            ]);
+          }
+          if (listState is ResourceFailed<List<Map<String, dynamic>>>) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(t(listState.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)), TextButton(onPressed: _reload, child: Text(t('retry')))]));
+          final items = (listState as ResourceLoaded<List<Map<String, dynamic>>>).data;
+          final isNotes = _current == ShellView.notifications;
+          return RefreshIndicator(
+            color: Tk.inverseBg,
+            onRefresh: _cubit.reload,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
+              children: [
+                PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: Text(_title(t), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)))),
+                if (_sites.length > 1 && (_current == ShellView.mine || _current == ShellView.all || _current == ShellView.approvals))
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: DropdownButton<String?>(
+                    isExpanded: true,
+                    value: _cubit.activeSite,
+                    hint: Text(t('factory')),
+                    items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in _sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
+                    onChanged: (v) { _cubit.activeSite = v; _reload(); },
+                  ))),
+                if (_current == ShellView.mine || _current == ShellView.all)
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: FlowField(label: t('search'), controller: _search, rtlAware: true, onSubmitted: _cubit.search))),
+                if (isNotes && _me?['effective']?['communication.announce'] == true)
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton.icon(onPressed: () => announceSheet(context), icon: const Icon(LucideIcons.megaphone, size: 16), label: Text(t('g.announce')))))),
+                if (_current == ShellView.messages)
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: () => startConversation(context, onDone: _reload), child: Text(t('newConv')))))),
+                if (isNotes && items.any((n) => n['readAt'] == null))
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: _cubit.markAllRead, child: Text(t('notifMarkAll')))))),
+                if (items.isEmpty) PageIn(child: FlowEmpty(isNotes ? t('notifEmpty') : _current == ShellView.messages ? t('inboxEmpty') : t('empty'))),
+                for (final raw in items)
+                  PageIn(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Tk.s3),
+                      child: _current == ShellView.messages
+                          ? ConversationCard(conv: raw, t: t, onTap: () => Navigator.of(context).push(flowRoute((_) => ThreadScreen(id: raw['id'] as String, peer: '${raw['peer_name']}'))).then((_) => _reload()))
+                          : isNotes
+                          ? NoteCard(note: raw, t: t, onTap: () => _openNote(raw))
+                          : DocCard(doc: raw, t: t, onTap: () => _openDoc(raw['id'] as String)),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _openDoc(String id) => Navigator.of(context).push(flowRoute((_) => DocumentScreen(id: id))).then((_) => _reload());
+
+  Future<void> _openNote(Map<String, dynamic> n) async {
+    await _cubit.openNotification(n);
+    final doc = n['documentId'];
+    if (doc is String) { _openDoc(doc); } else { _reload(); }
+  }
+
+  Widget _drawer(Strings t, ShellState state) {
+    final counts = state.counts;
+    final name = '${_me?['fullName'] ?? ''}';
+    final roles = ((_me?['roles'] as List<dynamic>?) ?? const []).map((r) => t('role.$r')).join(' · ');
+    Widget item(IconData icon, String label, {int? badge, required bool active, required VoidCallback onTap}) => Padding(
+          padding: const EdgeInsets.only(bottom: Tk.s1),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () { Navigator.of(context).pop(); onTap(); },
+            child: Container(
+              height: Tk.control,
+              padding: const EdgeInsets.symmetric(horizontal: Tk.s3),
+              decoration: BoxDecoration(color: active ? Tk.surfaceHover : null, borderRadius: BorderRadius.circular(Tk.rMd)),
+              child: Row(children: [
+                Icon(icon, size: 18, color: active ? Tk.text : Tk.muted),
+                const SizedBox(width: Tk.s3),
+                Expanded(child: Text(label, style: flowText(Tk.tSm, w: active ? FontWeight.w600 : FontWeight.w500, color: active ? Tk.text : Tk.muted))),
+                if (badge != null && badge > 0) CountBadge(badge),
+              ]),
+            ),
+          ),
+        );
+    Widget group(String label) => Padding(padding: const EdgeInsets.fromLTRB(Tk.s3, Tk.s4, Tk.s3, Tk.s2), child: Text(label, style: flowText(Tk.tXs, w: FontWeight.w600, color: Tk.subtle)));
+    return Drawer(
+      width: 288,
+      backgroundColor: Tk.surface,
+      shape: const RoundedRectangleBorder(),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(Tk.s4),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [const FlowLogo(size: 36), const SizedBox(width: Tk.s3), Text(t('appName'), style: flowText(Tk.tLg, w: FontWeight.w600))]),
+            Expanded(
+              child: ListView(padding: EdgeInsets.zero, children: [
+                group(t('navDesk')),
+                item(LucideIcons.house, t('navHome'), active: _current == ShellView.home, onTap: () => _open(ShellView.home)),
+                item(LucideIcons.fileText, t('navMine'), badge: counts.mine, active: _current == ShellView.mine, onTap: () => _open(ShellView.mine)),
+                if (_approver && _me?['effective']?['visibility.pipeline'] != false) item(LucideIcons.squareCheck, t('navApprovals'), badge: counts.inbox, active: _current == ShellView.approvals, onTap: () => _open(ShellView.approvals)),
+                if (_approver) item(LucideIcons.files, t('navAll'), active: _current == ShellView.all, onTap: () => _open(ShellView.all)),
+                if (_me?['effective']?['tracking'] == true) item(LucideIcons.route, t('navTracking'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => TrackingScreen(onOpenDoc: _openDoc, sites: _sites)))),
+                if (_me?['effective']?['archive'] == true) item(LucideIcons.archive, t('navArchive'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => ArchiveScreen(crossSearch: _me?['effective']?['archiveCrossSearch'] == true, onOpenDoc: _openDoc, sites: _sites, canUpload: _me?['effective']?['archiveUpload'] == true, canManage: _me?['effective']?['archiveManage'] == true, canDelete: _me?['effective']?['archiveDelete'] == true)))),
+                if (_me?['effective']?['viewAudit'] == true) item(LucideIcons.scrollText, t('navAudit'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AuditScreen()))),
+                if (_me?['effective']?['manageDelegations'] == true || _me?['effective']?['delegations.selfRequest'] == true) item(LucideIcons.userCheck, t('navDelegations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DelegationsScreen(myId: _me?['id'] as String?, myName: '${_me?['fullName'] ?? ''}', canManage: _me?['effective']?['manageDelegations'] == true)))),
+                if (_me?['effective']?['security.ownAudit'] == true) item(LucideIcons.history, t('g.navActivity'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const MyActivityScreen()))),
+                if (_me?['effective']?['manageAccess'] == true) item(LucideIcons.shieldCheck, t('navAccess'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AccessScreen()))),
+                if (_me?['effective']?['manageAccess'] == true || _me?['effective']?['manageUserRoles'] == true) item(LucideIcons.userPlus, t('navAccessRequests'), badge: counts.requests, active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AccessRequestsScreen()))),
+                if (_me?['effective']?['manageUserRoles'] == true || _me?['effective']?['users.suspend'] == true || _me?['effective']?['users.resetPassword'] == true || _me?['effective']?['security.sessions'] == true) item(LucideIcons.users, t('navUsers'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => UsersScreen(myId: _me?['id'] as String?, eff: (_me?['effective'] as Map<String, dynamic>?) ?? const {}, roleCatalog: (((_me?['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? AppConfig.fallbackRoles).cast<String>())))),
+                if (_me?['effective']?['manageSites'] == true) item(LucideIcons.factory, t('navFactories'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const FactoriesScreen()))),
+                if (_me?['effective']?['manageDocuments'] == true) item(LucideIcons.fileCog, t('navDocTypes'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const DocTypesScreen()))),
+                group(t('navSupport')),
+                if (_me?['effective']?['communication.dm'] != false) item(LucideIcons.mail, t('inboxTitle'), badge: counts.messages, active: _current == ShellView.messages, onTap: () => _open(ShellView.messages)),
+                item(LucideIcons.bell, t('navNotifications'), badge: counts.unread, active: _current == ShellView.notifications, onTap: () => _open(ShellView.notifications)),
+                group(t('navSettings')),
+                item(LucideIcons.userCog, t('navAccount'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AccountScreen()))),
+                item(LucideIcons.bellRing, t('navNotifPrefs'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const NotificationPrefsScreen()))),
+              ]),
+            ),
+            const Divider(height: Tk.s6),
+            Align(alignment: AlignmentDirectional.centerStart, child: LangPill(label: t('language'), onPressed: () { Navigator.of(context).pop(); context.read<LocaleCubit>().toggle(); })),
+            const SizedBox(height: Tk.s3),
+            Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, w: FontWeight.w600)),
+                if (roles.isNotEmpty) Text(roles, maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tXs, color: Tk.muted)),
+              ])),
+              const SizedBox(width: Tk.s2),
+              RoundIconButton(icon: LucideIcons.logOut, tooltip: t('signOut'), onPressed: () async { final auth = context.read<AuthCubit>(); await _cubit.logout(); auth.signedOutExternally(); }),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
