@@ -45,3 +45,19 @@ describe('LocalAttachmentStore size limit', () => {
     expect(stored.byteSize).toBe(4096);
   });
 });
+
+describe('LocalAttachmentStore remove', () => {
+  it('deletes a stored file and ignores one that is already gone', async () => {
+    const store = new LocalAttachmentStore(root);
+    const stored = await store.put('doc-2', 'gone.txt', Readable.from([Buffer.from('hello')]));
+    expect(await filesUnder(root)).toHaveLength(1);
+    await store.remove(stored.storageKey);
+    expect(await filesUnder(root)).toHaveLength(0);
+    await expect(store.remove(stored.storageKey)).resolves.toBeUndefined();
+  });
+
+  it('refuses a key that points outside the storage root', async () => {
+    const store = new LocalAttachmentStore(root);
+    await expect(store.remove('../outside.txt')).rejects.toThrow('Invalid storage key');
+  });
+});

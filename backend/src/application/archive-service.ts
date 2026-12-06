@@ -150,7 +150,26 @@ export class ArchiveService {
     if (!item) throw notFound('Archive record not found');
     if (!can(p, 'archive.upload', item.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
     const stored = await this.store.put(`archive/${itemId}`, file.fileName, file.data, this.maxBytes);
-    const id = await withTransaction(this.pool, async (tx) => {
+    let id: string;
+    try {
+      id = await this.insertStoredFile(p, itemId, file, stored);
+    } catch (err) {
+      // No database row points at the file, so do not leave it on disk.
+      await this.store.remove(stored.storageKey).catch(() => undefined);
+      throw err;
+    }
+    // Content search is best effort: the upload returns now and extraction runs in the background.
+    this.indexText(id, stored.storageKey, file.mimeType, file.fileName);
+    return (await this.repo.filesOfItem(this.pool, itemId)).find((f) => f.id === id)!;
+  }
+
+  private insertStoredFile(
+    p: Principal,
+    itemId: string,
+    file: { fileName: string; mimeType: string },
+    stored: { storageKey: string; byteSize: number; sha256: string },
+  ): Promise<string> {
+    return withTransaction(this.pool, async (tx) => {
       const dupe = await this.repo.findBySha(tx, stored.sha256);
       if (dupe) throw conflict(`This exact file is already archived on record ${dupe.itemId}`);
       const fileId = await this.repo.insertFile(tx, {
@@ -172,9 +191,6 @@ export class ArchiveService {
       });
       return fileId;
     });
-    // Content search is best effort: the upload returns now and extraction runs in the background.
-    this.indexText(id, stored.storageKey, file.mimeType, file.fileName);
-    return (await this.repo.filesOfItem(this.pool, itemId)).find((f) => f.id === id)!;
   }
 
   async search(
@@ -246,6 +262,7 @@ export class ArchiveService {
     for (const e of files) {
       const name = base(e.name);
       const meta = manifest.get(e.name.toLowerCase()) ?? manifest.get(name.toLowerCase()) ?? {};
+      let createdItemId: string | null = null;
       try {
         const ext = name.includes('.') ? name.split('.').pop()!.toLowerCase() : '';
         const mime = MIME_BY_EXT[ext] ?? 'application/octet-stream';
@@ -267,10 +284,14 @@ export class ArchiveService {
           docDate: date,
           notes: meta.notes ? meta.notes.slice(0, ARCHIVE_NOTES_MAX) : null,
         });
+        createdItemId = item.id;
         await this.addFile(p, item.id, { fileName: name.slice(0, ARCHIVE_FILE_NAME_MAX), mimeType: mime, data: Readable.from(e.data) });
+        createdItemId = null;
         result.created += 1;
         result.rows.push({ file: e.name, status: 'created', itemId: item.id });
       } catch (err) {
+        // A record left without its file would be an empty entry in the archive, so remove it.
+        if (createdItemId) await this.repo.softDelete(this.pool, createdItemId, p.id).catch(() => undefined);
         result.failed += 1;
         result.rows.push({ file: e.name, status: 'failed', error: importFailureMessage(err) });
       }
