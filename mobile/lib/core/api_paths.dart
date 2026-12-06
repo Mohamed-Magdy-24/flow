@@ -18,4 +18,40 @@ abstract final class ApiPaths {
   static String archiveFileDownload(String fileId) => '/archive/files/$fileId/download';
   static String archiveSearch({String? query, String? siteId}) =>
       '/archive/items?page=1${query == null || query.isEmpty ? '' : '&q=${Uri.encodeQueryComponent(query)}'}${siteId == null ? '' : '&site_id=${Uri.encodeQueryComponent(siteId)}'}';
+
+  // Access requests
+  static const String accessRequests = '/access-requests';
+  static const String accessRequestOptions = '/access-requests/options';
+  static const String accessRequestsMine = '/access-requests/mine';
+  static String accessRequestAction(String id, String action) => '/access-requests/$id/$action';
+
+  // Profile, sessions, notification preferences
+  static const String me = '/me';
+  static const String myAvatar = '/me/avatar';
+  static const String mySessions = '/me/sessions';
+  static const String revokeOtherSessions = '/me/sessions/revoke-others';
+  static String mySession(String id) => '/me/sessions/$id';
+  static String userAvatar(String id, int version) => '/users/$id/avatar?v=$version';
+  static const String notificationPrefs = '/notification-prefs';
+
+  // Audit log, delegations, contacts
+  static String auditLog({required int page, String? document}) =>
+      '/audit-log?page=$page${document == null || document.isEmpty ? '' : '&document=${Uri.encodeQueryComponent(document)}'}';
+  static const String delegations = '/delegations';
+  static String delegation(String id) => '/delegations/$id';
+  static const String delegationRequest = '/delegations/request';
+  static const String contacts = '/dm/contacts';
+  static const String users = '/users';
+  static const String directory = '/directory';
+  static const String announce = '/announce';
+  static const String myAudit = '/me/audit';
+  static String attachmentsZip(String documentId) => '/documents/$documentId/attachments.zip';
+
+  // Documents and custody tracking
+  static String document(String id) => '/documents/$id';
+  static String documentAction(String id, String action) => '/documents/$id/$action';
+  static String documentDelete(String id, Object? version) => '/documents/$id?version=$version';
+  static String trackingPaper(String id) => '/tracking/documents/$id/paper';
+  static String trackingTrail(String id) => '/tracking/documents/$id/trail';
+  static String trackingAction(String id, String action) => '/tracking/documents/$id/$action';
 }
