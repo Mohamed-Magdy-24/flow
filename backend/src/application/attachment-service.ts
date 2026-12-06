@@ -31,26 +31,32 @@ export class AttachmentService {
     if (!can(p, 'files.upload', doc.siteId)) throw forbidden('Uploading files is not allowed for your account');
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
     const stored = await this.store.put(documentId, file.fileName, file.data, this.maxBytes);
-    return withTransaction(this.pool, async (tx) => {
-      const row = await this.attachments.insert(tx, {
-        documentId,
-        fileName: file.fileName,
-        mimeType: file.mimeType,
-        byteSize: stored.byteSize,
-        storageKey: stored.storageKey,
-        sha256: stored.sha256,
-        uploadedBy: p.id,
+    try {
+      return await withTransaction(this.pool, async (tx) => {
+        const row = await this.attachments.insert(tx, {
+          documentId,
+          fileName: file.fileName,
+          mimeType: file.mimeType,
+          byteSize: stored.byteSize,
+          storageKey: stored.storageKey,
+          sha256: stored.sha256,
+          uploadedBy: p.id,
+        });
+        await this.audit.append(tx, {
+          actorId: p.id,
+          entity: 'attachment',
+          entityId: row.id,
+          action: 'upload',
+          before: null,
+          after: { documentId, fileName: file.fileName, byteSize: stored.byteSize, sha256: stored.sha256 },
+        });
+        return row;
       });
-      await this.audit.append(tx, {
-        actorId: p.id,
-        entity: 'attachment',
-        entityId: row.id,
-        action: 'upload',
-        before: null,
-        after: { documentId, fileName: file.fileName, byteSize: stored.byteSize, sha256: stored.sha256 },
-      });
-      return row;
-    });
+    } catch (err) {
+      // No database row points at the file, so do not leave it on disk.
+      await this.store.remove(stored.storageKey).catch(() => undefined);
+      throw err;
+    }
   }
 
   async list(p: Principal, documentId: string): Promise<AttachmentRow[]> {
