@@ -2,11 +2,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/api_client.dart';
+import '../../data/repositories/archive_repository_impl.dart';
 import '../../data/repositories/auth_repository_impl.dart';
+import '../../domain/repositories/archive_repository.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../src/screens.dart';
 import '../../src/theme.dart';
 import '../auth/login_screen.dart';
+import '../common/notice_cubit.dart';
+import 'app_shell.dart';
 import 'auth_cubit.dart';
 import 'locale_cubit.dart';
 
@@ -22,10 +26,12 @@ class AppProviders extends StatelessWidget {
         providers: [
           RepositoryProvider<ApiClient>.value(value: api),
           RepositoryProvider<AuthRepository>(create: (_) => AuthRepositoryImpl(api)),
+          RepositoryProvider<ArchiveRepository>(create: (_) => ArchiveRepositoryImpl(api)),
         ],
         child: MultiBlocProvider(
           providers: [
             BlocProvider(create: (_) => LocaleCubit(deviceLanguage ?? WidgetsBinding.instance.platformDispatcher.locale.languageCode)),
+            BlocProvider(create: (_) => NoticeCubit()),
             BlocProvider(create: (context) => AuthCubit(context.read<AuthRepository>())),
           ],
           child: child,
@@ -64,7 +70,7 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
       title: strings('appName'),
       debugShowCheckedModeBanner: false,
       theme: flowTheme(),
-      builder: (context, child) => Directionality(textDirection: strings.isAr ? TextDirection.rtl : TextDirection.ltr, child: child!),
+      builder: flowAppBuilder,
       home: switch (auth) {
         AuthStatus.unknown => const Scaffold(body: Center(child: CircularProgressIndicator())),
         AuthStatus.signedIn => DocumentsScreen(session: Session(api, strings, locale.toggle, () => context.read<AuthCubit>().signedOutExternally())),

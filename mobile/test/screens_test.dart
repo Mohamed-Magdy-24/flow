@@ -6,7 +6,7 @@ import 'package:flow_mobile/src/screens.dart';
 import 'support/fake_server.dart';
 import 'support/harness.dart';
 import 'package:flow_mobile/src/settings.dart';
-import 'package:flow_mobile/src/archive.dart';
+import 'package:flow_mobile/presentation/archive/archive_screens.dart';
 import 'package:flow_mobile/src/access_requests.dart';
 import 'package:flow_mobile/src/admin.dart';
 import 'package:flow_mobile/src/doctype_editor.dart';
@@ -17,9 +17,14 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<(ApiClient, List<String>)> _client({required bool privileged}) => fakeServerClient(privileged: privileged);
+ApiClient? _api;
+Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
+  final r = await fakeServerClient(privileged: privileged);
+  _api = r.$1;
+  return r;
+}
 
-Widget _app(Widget child, Strings s) => MaterialApp(builder: (c, w) => Directionality(textDirection: s.isAr ? TextDirection.rtl : TextDirection.ltr, child: w!), home: child);
+Widget _app(Widget child, Strings s) => flowTestApp(_api!, s, child);
 
 void main() {
   for (final lang in ['en', 'ar']) {
@@ -273,8 +278,7 @@ void main() {
     addTearDown(tester.view.reset);
     const s = Strings('en');
     final (api, calls) = await _client(privileged: true);
-    final session = Session(api, s, () {}, () {});
-    await tester.pumpWidget(_app(ArchiveScreen(session: session, crossSearch: false, onOpenDoc: (_) {}, sites: const [
+    await tester.pumpWidget(_app(ArchiveScreen(crossSearch: false, onOpenDoc: (_) {}, sites: const [
       {'id': 's1', 'code': 'F1'},
     ], canUpload: true, canManage: true), s));
     await tester.pumpAndSettle();
@@ -306,7 +310,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls.any((c) => c.startsWith('BODY') && c.contains('New legacy record') && c.contains('CONTRACT')), isTrue);
     // Detail: link, unlink.
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(ArchiveItemScreen(session: session, id: 'a1', onOpenDoc: (_) {}, canUpload: true), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(ArchiveItemScreen(id: 'a1', onOpenDoc: (_) {}, canUpload: true), s)));
     await tester.pumpAndSettle();
     await tester.tap(find.text(s('archive.link')));
     await tester.pumpAndSettle();
@@ -314,7 +318,7 @@ void main() {
     await tester.tap(find.text(s('archive.link')).last);
     await tester.pumpAndSettle();
     expect(calls.any((c) => c.startsWith('BODY') && c.contains('CDV-F1-2026-00003')), isTrue);
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(ArchiveItemScreen(session: session, id: 'a1', onOpenDoc: (_) {}, canUpload: true), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(ArchiveItemScreen(id: 'a1', onOpenDoc: (_) {}, canUpload: true), s)));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byTooltip(s('archive.unlink')));
     await tester.tap(find.byTooltip(s('archive.unlink')));
@@ -517,9 +521,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     const s = Strings('en');
-    final (api, _) = await _client(privileged: true);
-    final session = Session(api, s, () {}, () {});
-    await tester.pumpWidget(_app(ArchiveScreen(session: session, crossSearch: false, onOpenDoc: (_) {}, sites: const [{'id': 's1', 'code': 'F1'}], canUpload: true), s));
+    await _client(privileged: true);
+    await tester.pumpWidget(_app(ArchiveScreen(crossSearch: false, onOpenDoc: (_) {}, sites: const [{'id': 's1', 'code': 'F1'}], canUpload: true), s));
     await tester.pumpAndSettle();
     await tester.tap(find.text(s('archive.bulk')));
     await tester.pumpAndSettle();
