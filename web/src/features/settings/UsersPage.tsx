@@ -206,7 +206,7 @@ export function UsersPage() {
       {tempPw && (
         <Dialog title={t('granular.tempPasswordTitle')} onClose={() => setTempPw(null)} actions={<Button onClick={() => setTempPw(null)}>{t('common.close', { defaultValue: 'Close' })}</Button>}>
           <p>{t('granular.tempPasswordNote')}</p>
-          <code dir="ltr" style={{ display: 'block', padding: 'var(--space-3)', background: 'var(--color-surface-muted, #f3f4f6)', borderRadius: 'var(--radius-md)', fontSize: 'var(--text-lg)', userSelect: 'all' }}>{tempPw}</code>
+          <code dir="ltr" style={{ display: 'block', padding: 'var(--space-3)', background: 'var(--color-surface-muted)', borderRadius: 'var(--radius-md)', fontSize: 'var(--text-lg)', userSelect: 'all' }}>{tempPw}</code>
         </Dialog>
       )}
       {capsFor && <CapabilitiesDialog user={capsFor} sites={sites.data?.items ?? []} onClose={() => setCapsFor(null)} />}
