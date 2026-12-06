@@ -13,3 +13,39 @@
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
+
+/* ---- Responsive: flow #29 ---- */
+/* The table has 10 columns (11 with the selection checkbox) and its
+   headers use white-space: nowrap, so it is far wider than a phone
+   viewport. The shared Table component already wraps it in
+   .table-wrap { overflow-x: auto }, so it scrolls inside its container
+   instead of breaking the page — verified against
+   web/src/design-system/components/Table/Table.css and the app shell
+   (.shell uses minmax(0, 1fr), .main has min-width: 0, so the wrapper
+   can actually shrink). These rules only narrow the scroll area and
+   keep the pager inside the viewport; all columns stay visible and
+   desktop appearance is unchanged. (Note: .table/.pager are shared
+   classes — these overrides apply on pages that import this file,
+   i.e. the documents pages.) */
+
+@media (max-width: 768px) {
+  /* Tighter cell padding on tablets and phones narrows the table. */
+  .table th,
+  .table td {
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+@media (max-width: 480px) {
+  .table th,
+  .table td {
+    padding: var(--space-2);
+  }
+
+  /* Stack the page summary above the pager buttons instead of letting
+     the single-row pager overflow a ~360px viewport. */
+  .pager {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+}
