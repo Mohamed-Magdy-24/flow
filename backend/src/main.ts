@@ -24,33 +24,52 @@ if (!(await services.roleClaims.isClaimed(pool, ROLE.ADMINISTRATOR))) {
   }
 }
 
+// A second signal (for example Ctrl+C during a slow shutdown) is ignored: the first one is already closing everything.
+let stopping = false;
 const shutdown = async (signal: string): Promise<void> => {
+  if (stopping) return;
+  stopping = true;
   app.log.info({ signal }, 'shutting down');
-  await app.close();
-  await pool.end();
-  process.exit(0);
+  try {
+    await app.close();
+    await pool.end();
+  } catch (err) {
+    app.log.error({ err }, 'error during shutdown');
+    process.exitCode = 1;
+  }
+  process.exit(process.exitCode ?? 0);
 };
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
 process.on('SIGINT', () => void shutdown('SIGINT'));
 
-await app.listen({ port: config.port, host: '0.0.0.0' });
+await app.listen({ port: config.port, host: config.host });
+
+/** Runs a periodic job; a run that is still going when the next tick comes is skipped, not doubled. */
+function every(minutes: number, job: () => Promise<void>): NodeJS.Timeout {
+  let running = false;
+  const timer = setInterval(() => {
+    if (running) return;
+    running = true;
+    job().finally(() => { running = false; });
+  }, minutes * 60_000);
+  timer.unref();
+  return timer;
+}
 
 // Waiting-time reminders and escalations. Each step instance is alerted once, so the sweep is safe to repeat.
-const sweepTimer = setInterval(() => {
+every(config.slaSweepMinutes, () =>
   services.sla
     .sweep({ remindAfterHours: config.slaRemindHours, escalateAfterHours: config.slaEscalateHours })
     .then((r) => { if (r.reminded + r.escalated > 0) app.log.info(r, 'sla sweep'); })
-    .catch((err: unknown) => app.log.error({ err }, 'sla sweep failed'));
-}, config.slaSweepMinutes * 60_000);
-sweepTimer.unref();
+    .catch((err: unknown) => app.log.error({ err }, 'sla sweep failed')),
+);
 
 // Completed (approved) documents are filed into the archive with their attachments. Idempotent per document.
 if (config.autoArchiveCompleted) {
-  const archiveTimer = setInterval(() => {
+  every(config.archiveSweepMinutes, () =>
     services.archive
-      .autoFileCompleted(50)
+      .autoFileCompleted(config.autoArchiveBatchSize)
       .then((n) => { if (n > 0) app.log.info({ filed: n }, 'auto archive'); })
-      .catch((err: unknown) => app.log.error({ err }, 'auto archive failed'));
-  }, config.slaSweepMinutes * 60_000);
-  archiveTimer.unref();
+      .catch((err: unknown) => app.log.error({ err }, 'auto archive failed')),
+  );
 }
