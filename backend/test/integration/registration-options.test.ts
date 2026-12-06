@@ -17,19 +17,23 @@ afterAll(async () => {
 });
 
 describe('registration options', () => {
-  it('returns only department ids, names and factory codes, with no counts or user data', async () => {
+  it('returns the signup form data - departments, factories, free roles - with no user data', async () => {
     const r = await h.call('GET', '/auth/registration-options');
     expect(r.status).toBe(200);
-    expect(Object.keys(r.body as object)).toEqual(['departments']);
+    expect(Object.keys(r.body as object).sort()).toEqual(['administratorNeedsCode', 'departments', 'roles', 'sites', 'takenDepartmentIds', 'takenSiteIds']);
     const rows = (r.body as { departments: Record<string, unknown>[] }).departments;
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
-      expect(Object.keys(row).sort()).toEqual(['id', 'nameAr', 'nameEn', 'siteCode']);
+      expect(Object.keys(row).sort()).toEqual(['id', 'nameAr', 'nameEn', 'siteCode', 'siteId']);
       expect(typeof row.nameEn).toBe('string');
       expect(['F1', 'F2']).toContain(row.siteCode);
     }
+    const roles = (r.body as { roles: { code: string }[] }).roles.map((x) => x.code);
+    expect(roles).toContain('standard_user');
+    expect(roles).not.toContain('cfo');
+    expect(roles).not.toContain('gm');
     const text = JSON.stringify(r.body);
-    expect(text).not.toMatch(/@flow\.test|employee|manager|total|count|users/i);
+    expect(text).not.toMatch(/@flow\.test|password|token|employee/i);
   });
 
   it('is not limited by the sign-in budget (many sign-up screens on one address keep working)', async () => {

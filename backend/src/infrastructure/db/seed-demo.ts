@@ -1,6 +1,9 @@
 import type pg from 'pg';
 import { hashPassword } from '../security/password.js';
 import { withTransaction } from './pool.js';
+import { DEPARTMENT_CLAIMED_ROLE, FACTORY_CLAIMED_ROLE, GLOBAL_CLAIMED_ROLES } from '../../domain/role-claims.js';
+
+const CLAIMED_ROLE_CODES: readonly string[] = [...GLOBAL_CLAIMED_ROLES, FACTORY_CLAIMED_ROLE, DEPARTMENT_CLAIMED_ROLE];
 
 export interface DemoUser {
   key: string;
@@ -66,6 +69,28 @@ export async function seedDemo(pool: pg.Pool, password: string, emailDomain: str
         [id, u.site],
       );
       if (u.managesDepartment) await tx.query('UPDATE departments SET manager_user_id = $1 WHERE id = $2', [id, dep[u.managesDepartment]]);
+    }
+    // Demo accounts stand in for accounts an approver already set up: every creation right is an
+    // explicit type grant, since the normal-user role alone creates nothing.
+    for (const key of Object.keys(ids)) {
+      await tx.query(
+        `INSERT INTO user_type_grants (user_id, doc_type_id, granted_by)
+         SELECT $1, t.id, $2 FROM document_types t ON CONFLICT DO NOTHING`,
+        [ids[key], ids['cfo']],
+      );
+    }
+    // Demo accounts hold their role claims exactly like accounts created through the app.
+    for (const u of DEMO_USERS) {
+      await tx.query(
+        `INSERT INTO role_claims (role_code, user_id, site_id, department_id)
+         SELECT code, $1,
+                CASE WHEN code = 'factory_manager' THEN (SELECT us.site_id FROM user_sites us WHERE us.user_id = $1 AND us.is_default) END,
+                CASE WHEN code = 'dept_manager' THEN (SELECT department_id FROM users WHERE id = $1) END
+         FROM unnest($2::text[]) AS code
+         WHERE code = ANY($3::text[])
+         ON CONFLICT DO NOTHING`,
+        [ids[u.key], u.roles, CLAIMED_ROLE_CODES],
+      );
     }
   });
   return ids;

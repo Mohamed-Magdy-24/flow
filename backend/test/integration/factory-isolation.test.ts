@@ -179,7 +179,7 @@ describe('public and cross-cutting endpoints', () => {
     const text = JSON.stringify(r.body);
     expect(text).not.toContain(MARK);
     expect(text).not.toContain('Omar Employee');
-    expect(Object.keys(r.body.departments[0]).sort()).toEqual(['id', 'nameAr', 'nameEn', 'siteCode']);
+    expect(Object.keys(r.body.departments[0]).sort()).toEqual(['id', 'nameAr', 'nameEn', 'siteCode', 'siteId']);
   });
   it('a newly registered account has no factory access and sees no documents from either factory', async () => {
     const dep = (await h.call('GET', '/auth/registration-options')).body.departments.find((d: { siteCode: string }) => d.siteCode === 'F2');

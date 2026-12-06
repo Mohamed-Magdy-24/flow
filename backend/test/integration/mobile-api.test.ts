@@ -135,6 +135,6 @@ describe('mobile app paths: every seeded role', () => {
     expect(r.status).toBe(200);
     const deps = (r.body as { departments: Record<string, unknown>[] }).departments;
     expect(deps.length).toBeGreaterThan(0);
-    for (const d of deps) expect(Object.keys(d).sort()).toEqual(['id', 'nameAr', 'nameEn', 'siteCode'].sort());
+    for (const d of deps) expect(Object.keys(d).sort()).toEqual(['id', 'nameAr', 'nameEn', 'siteCode', 'siteId'].sort());
   });
 });
