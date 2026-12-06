@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.3.0
+
+Quality overhaul release: a full clean-code, architecture, testing and launch-readiness pass over the backend, the web app and the mobile app, with no change to the product's visual identity. Version is the same across the backend, the web app and the mobile app (mobile build 7).
+
+### Architecture and clean code
+- The mobile admin screens no longer run repository writes in widget state; admin work goes through Cubits like the rest of the app.
+- The mobile messages and contacts screens read and write through a ContactsCubit instead of reaching the repository directly.
+- The backend document service (601 lines) is split into four focused modules behind the same public surface; the archive service (541 lines) is split the same way.
+- The backend account service is split by concern (core, registration, profile, access, capability, lifecycle, communication) behind a thin facade, with no behaviour change.
+- Mobile files that held several Cubits are split to one Cubit per file; all 31 Cubit files now hold exactly one Cubit each.
+- Mobile strings are migrated from the hand-maintained strings.dart to ARB localization: 642 keys per locale with identical English and Arabic key sets, and every value verified unchanged through the new facade, so no call site changed.
+
+### Security
+- The Content Security Policy no longer allows inline styles (`style-src 'self'` in the web nginx config), closing the item deferred in 1.1.0. An exhaustive search confirmed no runtime style injection and no CSS-in-JS dependency.
+- A full security re-audit closed the release: all 18 backend routes verified authenticated and input-validated (only /health and /ready are public, by design), web tokens held in memory only with the refresh token in an HttpOnly cookie, mobile refresh tokens in secure storage for remember-me sessions only, and attachment storage verified against path traversal and Zip-Slip.
+- Dependency check across all three lockfiles (696 locked packages) found no disclosed vulnerabilities.
+
+### Responsive and UI consistency
+- The web document table and dashboards pages gain responsive behaviour through CSS-only additions; the desktop layout is unchanged.
+
+### Tests and coverage
+- The web test suite grows from 4 files and 12 tests to 9 files and 53 tests, with new tests inside the documents, auth and dashboards feature folders.
+- Coverage is measured and enforced for the backend and the web app (backend line coverage 93.5 percent, with floors set just under the measured values) and measured for mobile through mobile/tool/coverage.sh; the floors and the method are documented in docs/COVERAGE.md.
+- The home-screen golden test no longer depends on the wall clock; the greeting takes an injected clock and the suite is green at 99 of 99.
+
+### Load and endurance
+- The load test asserts its SLO budgets and fails on a breach; the budgets are documented in docs/LOAD_SLO.md.
+- A new soak test runs the hot flows for 15 minutes with latency, memory-growth and connection-pool gates. The baseline run passed with 67,797 operations, no unexpected statuses and no sustained memory growth; CI runs the same test as a five-minute gate on every change.
+
+### Build, CI and release
+- A release pipeline for the web app and the backend (release-web-backend.yml) verifies the tagged tree with the compose smoke test, builds versioned flow-api and flow-web images, and publishes the GitHub Release from the matching section of this file. The deployment model is documented in docs/DEPLOYMENT.md.
+
 ## 1.2.0
 
 Hardening release from a full security, reliability and design review. Version is the same across the backend, the web app and the mobile app (mobile build 6).
