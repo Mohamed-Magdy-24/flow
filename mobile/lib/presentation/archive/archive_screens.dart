@@ -1,65 +1,68 @@
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart' as fp;
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'screens.dart';
-import 'strings.dart';
-import 'theme.dart';
-
-String _size(int b) => b < 1024 ? '$b B' : b < 1024 * 1024 ? '${(b / 1024).toStringAsFixed(1)} KB' : '${(b / (1024 * 1024)).toStringAsFixed(1)} MB';
+import '../../core/format.dart';
+import '../../domain/json.dart';
+import '../../domain/repositories/archive_repository.dart';
+import '../../src/theme.dart';
+import '../app/locale_cubit.dart';
+import '../common/notice_cubit.dart';
+import '../common/resource_cubit.dart';
+import 'archive_cubits.dart';
 
 /// The archive, read side: search the legacy records the account may see and open one. The server scopes every call to the account's factories.
-class ArchiveScreen extends StatefulWidget {
-  const ArchiveScreen({super.key, required this.session, required this.crossSearch, required this.onOpenDoc, this.sites = const [], this.canUpload = false, this.canManage = false, this.canDelete = false});
-  final Session session;
+class ArchiveScreen extends StatelessWidget {
+  const ArchiveScreen({super.key, required this.crossSearch, required this.onOpenDoc, this.sites = const [], this.canUpload = false, this.canManage = false, this.canDelete = false});
   final bool crossSearch;
   final void Function(String id) onOpenDoc;
   final List<Map<String, dynamic>> sites;
   final bool canUpload;
   final bool canManage;
   final bool canDelete;
+
   @override
-  State<ArchiveScreen> createState() => _ArchiveScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+        create: (context) => ArchiveListCubit(context.read<ArchiveRepository>(), context.read<NoticeCubit>()),
+        child: _ArchiveListView(screen: this),
+      );
 }
 
-class _ArchiveScreenState extends State<ArchiveScreen> {
+class _ArchiveListView extends StatefulWidget {
+  const _ArchiveListView({required this.screen});
+  final ArchiveScreen screen;
+  @override
+  State<_ArchiveListView> createState() => _ArchiveListViewState();
+}
+
+class _ArchiveListViewState extends State<_ArchiveListView> {
   final _q = TextEditingController();
   String? _site;
-  late Future<Map<String, dynamic>> _data;
-  Strings get t => widget.session.strings;
+  ArchiveScreen get w => widget.screen;
 
-  @override
-  void initState() {
-    super.initState();
-    _data = _fetch();
-  }
+  void _search() => context.read<ArchiveListCubit>().search(ArchiveQuery(text: _q.text, siteId: _site));
 
   Future<void> _addItem() async {
-    final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _AddSheet(session: widget.session, sites: widget.sites));
-    if (ok == true) { final f = _fetch(); setState(() { _data = f; }); }
+    final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _AddSheet(sites: w.sites));
+    if (ok == true && mounted) context.read<ArchiveListCubit>().refresh();
   }
 
   Future<void> _bulk() async {
-    final ok = await showModalBottomSheet<String>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _BulkSheet(session: widget.session, sites: widget.sites));
+    final ok = await showModalBottomSheet<String>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _BulkSheet(sites: w.sites));
     if (ok != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok)));
-      final f = _fetch();
-      setState(() { _data = f; });
+      context.read<ArchiveListCubit>().refresh();
     }
   }
 
   Future<void> _policy() async {
-    final t = widget.session.strings;
-    int days;
-    try {
-      days = ((await widget.session.api.getMap('/archive/policy'))['autoArchiveDays'] as num).toInt();
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(t, e))));
-      return;
-    }
-    if (!mounted) return;
+    final t = context.read<LocaleCubit>().state;
+    final cubit = context.read<ArchiveListCubit>();
+    final days = await cubit.readPolicy();
+    if (days == null || !mounted) return;
     final ctl = TextEditingController(text: '$days');
     final ok = await showDialog<bool>(
       context: context,
@@ -70,54 +73,45 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
       ),
     );
     if (ok != true) return;
-    final v = int.tryParse(ctl.text.trim());
-    if (v == null || v < 0 || v > 3650) return;
-    try {
-      await widget.session.api.put('/archive/policy', {'autoArchiveDays': v});
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('archive.ruleSaved'))));
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(t, e))));
-    }
+    await cubit.savePolicy(ctl.text);
   }
-
-  Future<Map<String, dynamic>> _fetch() => widget.session.api.getMap('/archive/items?page=1${_q.text.trim().isEmpty ? '' : '&q=${Uri.encodeQueryComponent(_q.text.trim())}'}${_site == null ? '' : '&site_id=${Uri.encodeQueryComponent(_site!)}'}');
 
   @override
   Widget build(BuildContext context) {
+    final t = context.watch<LocaleCubit>().state;
     return Scaffold(
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
-      body: FutureBuilder<Map<String, dynamic>>(
-        future: _data,
-        builder: (context, snap) {
-          final items = ((snap.data?['items'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>();
+      body: BlocBuilder<ArchiveListCubit, ResourceState<JsonMap>>(
+        builder: (context, state) {
+          final items = state is ResourceLoaded<JsonMap> ? state.data.list('items') : const <JsonMap>[];
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             Text(t('archive.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
             const SizedBox(height: Tk.s2),
             Text(t('archive.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
-            FlowField(label: t('searchPlain'), controller: _q, rtlAware: true, hint: t(widget.crossSearch ? 'archive.searchPlaceholderCross' : 'archive.searchPlaceholder'), onSubmitted: (_) { final f = _fetch(); setState(() { _data = f; }); }),
-            if (widget.sites.length > 1) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: DropdownButton<String?>(
+            FlowField(label: t('searchPlain'), controller: _q, rtlAware: true, hint: t(w.crossSearch ? 'archive.searchPlaceholderCross' : 'archive.searchPlaceholder'), onSubmitted: (_) => _search()),
+            if (w.sites.length > 1) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: DropdownButton<String?>(
               isExpanded: true,
               value: _site,
               hint: Text(t('factory')),
-              items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in widget.sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
-              onChanged: (v) { _site = v; final f = _fetch(); setState(() { _data = f; }); },
+              items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in w.sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
+              onChanged: (v) { _site = v; _search(); },
             )),
             const SizedBox(height: Tk.s4),
-            if (widget.canUpload || widget.canManage) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: Wrap(spacing: Tk.s2, children: [
-              if (widget.canUpload) FilledButton(onPressed: _addItem, child: Text(t('archive.add'))),
-              if (widget.canUpload) OutlinedButton(onPressed: _bulk, child: Text(t('archive.bulk'))),
-              if (widget.canManage) OutlinedButton(onPressed: _policy, child: Text(t('archive.ruleButton'))),
+            if (w.canUpload || w.canManage) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: Wrap(spacing: Tk.s2, children: [
+              if (w.canUpload) FilledButton(onPressed: _addItem, child: Text(t('archive.add'))),
+              if (w.canUpload) OutlinedButton(onPressed: _bulk, child: Text(t('archive.bulk'))),
+              if (w.canManage) OutlinedButton(onPressed: _policy, child: Text(t('archive.ruleButton'))),
             ])),
-            if (snap.connectionState != ConnectionState.done) const FlowCard(child: Skeleton())
-            else if (snap.hasError) FlowCard(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)))
+            if (state is ResourceLoading<JsonMap>) const FlowCard(child: Skeleton())
+            else if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)))
             else if (items.isEmpty) FlowEmpty(_q.text.trim().isEmpty ? t('archive.empty') : t('archive.noResults'))
             else
               for (final r in items)
                 Padding(
                   padding: const EdgeInsets.only(bottom: Tk.s3),
                   child: FlowCard(
-                    onTap: () => Navigator.of(context).push(flowRoute((_) => ArchiveItemScreen(session: widget.session, id: '${r['id']}', onOpenDoc: widget.onOpenDoc, canUpload: widget.canUpload, canDelete: widget.canDelete))),
+                    onTap: () => Navigator.of(context).push(flowRoute((_) => ArchiveItemScreen(id: '${r['id']}', onOpenDoc: w.onOpenDoc, canUpload: w.canUpload, canDelete: w.canDelete))),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Expanded(child: Text('${r['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tMd, w: FontWeight.w600))),
@@ -138,35 +132,27 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
 }
 
 /// One archive record: details, its files and the live documents linked to it. Upload/download/link/delete appear only with the matching capability; the server enforces all of them.
-class ArchiveItemScreen extends StatefulWidget {
-  const ArchiveItemScreen({super.key, required this.session, required this.id, required this.onOpenDoc, this.canUpload = false, this.canDelete = false});
-  final Session session;
+class ArchiveItemScreen extends StatelessWidget {
+  const ArchiveItemScreen({super.key, required this.id, required this.onOpenDoc, this.canUpload = false, this.canDelete = false});
   final String id;
   final void Function(String id) onOpenDoc;
   final bool canUpload;
   final bool canDelete;
+
   @override
-  State<ArchiveItemScreen> createState() => _ArchiveItemScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+        create: (context) => ArchiveItemCubit(context.read<ArchiveRepository>(), context.read<NoticeCubit>(), id),
+        child: _ArchiveItemView(screen: this),
+      );
 }
 
-class _ArchiveItemScreenState extends State<ArchiveItemScreen> {
-  late Future<Map<String, dynamic>> _data;
-  Strings get t => widget.session.strings;
+class _ArchiveItemView extends StatelessWidget {
+  const _ArchiveItemView({required this.screen});
+  final ArchiveItemScreen screen;
+  ArchiveItemScreen get w => screen;
 
-  @override
-  void initState() {
-    super.initState();
-    _data = widget.session.api.getMap('/archive/items/${widget.id}');
-  }
-
-  void _reload() {
-    final f = widget.session.api.getMap('/archive/items/${widget.id}');
-    setState(() { _data = f; });
-  }
-
-  void _toast(Object e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e is String ? e : failureText(t, e))));
-
-  Future<void> _upload() async {
+  Future<void> _upload(BuildContext context) async {
+    final cubit = context.read<ArchiveItemCubit>();
     fp.PlatformFile? f;
     try {
       f = await fp.FilePicker.pickFile();
@@ -174,29 +160,22 @@ class _ArchiveItemScreenState extends State<ArchiveItemScreen> {
       return;
     }
     if (f == null) return;
+    await cubit.upload(f.name, await f.readAsBytes());
+  }
+
+  Future<void> _download(BuildContext context, JsonMap f) async {
+    final bytes = await context.read<ArchiveItemCubit>().download('${f['id']}');
+    if (bytes == null) return;
     try {
-      await widget.session.api.uploadMap('/archive/items/${widget.id}/files', f.name, await f.readAsBytes());
-      if (mounted) _toast(t('archive.fileAdded'));
-      _reload();
-    } catch (e) {
-      if (mounted) _toast(e);
+      await fp.FilePicker.saveFile(fileName: '${f['fileName']}', bytes: Uint8List.fromList(bytes));
+    } catch (_) {
+      // No save dialog on this platform; the bytes were still fetched.
     }
   }
 
-  Future<void> _download(Map<String, dynamic> f) async {
-    try {
-      final bytes = await widget.session.api.download('/archive/files/${f['id']}/download');
-      try {
-        await fp.FilePicker.saveFile(fileName: '${f['fileName']}', bytes: Uint8List.fromList(bytes));
-      } catch (_) {
-        // No save dialog on this platform; the bytes were still fetched.
-      }
-    } catch (e) {
-      if (mounted) _toast(e);
-    }
-  }
-
-  Future<void> _link() async {
+  Future<void> _link(BuildContext context) async {
+    final t = context.read<LocaleCubit>().state;
+    final cubit = context.read<ArchiveItemCubit>();
     final ctl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
@@ -207,25 +186,12 @@ class _ArchiveItemScreenState extends State<ArchiveItemScreen> {
       ),
     );
     if (ok != true || ctl.text.trim().isEmpty) return;
-    try {
-      await widget.session.api.postMap('/archive/items/${widget.id}/links', {'documentNumber': ctl.text.trim()});
-      if (mounted) _toast(t('archive.linked'));
-      _reload();
-    } catch (e) {
-      if (mounted) _toast(e);
-    }
+    await cubit.link(ctl.text.trim());
   }
 
-  Future<void> _unlink(String documentId) async {
-    try {
-      await widget.session.api.delete('/archive/items/${widget.id}/links/$documentId');
-      _reload();
-    } catch (e) {
-      if (mounted) _toast(e);
-    }
-  }
-
-  Future<void> _delete() async {
+  Future<void> _delete(BuildContext context) async {
+    final t = context.read<LocaleCubit>().state;
+    final cubit = context.read<ArchiveItemCubit>();
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -235,28 +201,25 @@ class _ArchiveItemScreenState extends State<ArchiveItemScreen> {
       ),
     );
     if (ok != true) return;
-    try {
-      await widget.session.api.delete('/archive/items/${widget.id}');
-      if (mounted) { _toast(t('archive.deleted')); Navigator.of(context).pop(); }
-    } catch (e) {
-      if (mounted) _toast(e);
-    }
+    if (await cubit.delete() && context.mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.watch<LocaleCubit>().state;
+    final cubit = context.read<ArchiveItemCubit>();
     return Scaffold(
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop()), actions: [
-        if (widget.canDelete) RoundIconButton(icon: LucideIcons.trash2, tooltip: t('delete'), onPressed: _delete),
+        if (w.canDelete) RoundIconButton(icon: LucideIcons.trash2, tooltip: t('delete'), onPressed: () => _delete(context)),
       ]),
-      body: FutureBuilder<Map<String, dynamic>>(
-        future: _data,
-        builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(Tk.s4), child: FlowCard(child: Skeleton()));
-          if (snap.hasError) return Center(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)));
-          final item = snap.data!['item'] as Map<String, dynamic>;
-          final files = ((snap.data!['files'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>();
-          final links = ((snap.data!['links'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>();
+      body: BlocBuilder<ArchiveItemCubit, ResourceState<JsonMap>>(
+        builder: (context, state) {
+          if (state is ResourceLoading<JsonMap>) return const Padding(padding: EdgeInsets.all(Tk.s4), child: FlowCard(child: Skeleton()));
+          if (state is ResourceFailed<JsonMap>) return Center(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)));
+          final data = (state as ResourceLoaded<JsonMap>).data;
+          final item = data['item'] as JsonMap;
+          final files = data.list('files');
+          final links = data.list('links');
           Widget row(String k, String v) => Padding(padding: const EdgeInsets.only(bottom: Tk.s2), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 SizedBox(width: 110, child: Text(k, style: flowText(Tk.tXs, color: Tk.muted))),
                 Expanded(child: Text(v, style: flowText(Tk.tSm))),
@@ -275,7 +238,7 @@ class _ArchiveItemScreenState extends State<ArchiveItemScreen> {
             FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(t('archive.files'), style: flowText(Tk.tMd, w: FontWeight.w600))),
-                if (widget.canUpload) TextButton(onPressed: _upload, child: Text(t('archive.uploadMore'))),
+                if (w.canUpload) TextButton(onPressed: () => _upload(context), child: Text(t('archive.uploadMore'))),
               ]),
               const SizedBox(height: Tk.s2),
               if (files.isEmpty) Text('-', style: flowText(Tk.tSm, color: Tk.muted)),
@@ -283,28 +246,28 @@ class _ArchiveItemScreenState extends State<ArchiveItemScreen> {
                 const Icon(LucideIcons.paperclip, size: 16, color: Tk.muted),
                 const SizedBox(width: Tk.s2),
                 Expanded(child: Text('${f['fileName']}', maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.ltr, style: flowText(Tk.tSm))),
-                Text(_size((f['byteSize'] as num?)?.toInt() ?? 0), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
-                IconButton(icon: const Icon(LucideIcons.download, size: 18), tooltip: t('download'), onPressed: () => _download(f)),
+                Text(fileSize((f['byteSize'] as num?)?.toInt() ?? 0), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                IconButton(icon: const Icon(LucideIcons.download, size: 18), tooltip: t('download'), onPressed: () => _download(context, f)),
               ])),
             ])),
             const SizedBox(height: Tk.s3),
             FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(t('archive.linkedDocs'), style: flowText(Tk.tMd, w: FontWeight.w600))),
-                if (widget.canUpload) TextButton(onPressed: _link, child: Text(t('archive.link'))),
+                if (w.canUpload) TextButton(onPressed: () => _link(context), child: Text(t('archive.link'))),
               ]),
               const SizedBox(height: Tk.s2),
               if (links.isEmpty) Text(t('archive.noLinks'), style: flowText(Tk.tSm, color: Tk.muted)),
               for (final l in links) Row(children: [
                 Expanded(child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => widget.onOpenDoc('${l['documentId']}'),
+                  onTap: () => w.onOpenDoc('${l['documentId']}'),
                   child: Padding(padding: const EdgeInsets.symmetric(vertical: Tk.s2), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${l['number'] ?? '-'}', textDirection: TextDirection.ltr, style: flowText(Tk.tSm, w: FontWeight.w600)),
                     Text('${l['summary'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tXs, color: Tk.muted)),
                   ])),
                 )),
-                if (widget.canUpload) IconButton(icon: const Icon(LucideIcons.unlink, size: 18), tooltip: t('archive.unlink'), onPressed: () => _unlink('${l['documentId']}')),
+                if (w.canUpload) IconButton(icon: const Icon(LucideIcons.unlink, size: 18), tooltip: t('archive.unlink'), onPressed: () => cubit.unlink('${l['documentId']}')),
               ]),
             ])),
           ]);
@@ -314,44 +277,41 @@ class _ArchiveItemScreenState extends State<ArchiveItemScreen> {
   }
 }
 
+
+/// Calendar day picker shared by both sheets.
+Future<DateTime?> _pickDay(BuildContext context) => showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime(1900), lastDate: DateTime(2100));
+
 /// New archive record: factory, type code, title, optional reference and date, notes.
-class _AddSheet extends StatefulWidget {
-  const _AddSheet({required this.session, required this.sites});
-  final Session session;
+class _AddSheet extends StatelessWidget {
+  const _AddSheet({required this.sites});
   final List<Map<String, dynamic>> sites;
   @override
-  State<_AddSheet> createState() => _AddSheetState();
+  Widget build(BuildContext context) => BlocProvider(create: (context) => AddArchiveCubit(context.read<ArchiveRepository>(), context.read<NoticeCubit>()), child: _AddForm(sites: sites));
 }
 
-class _AddSheetState extends State<_AddSheet> {
+class _AddForm extends StatefulWidget {
+  const _AddForm({required this.sites});
+  final List<Map<String, dynamic>> sites;
+  @override
+  State<_AddForm> createState() => _AddFormState();
+}
+
+class _AddFormState extends State<_AddForm> {
   final _type = TextEditingController(), _title = TextEditingController(), _ref = TextEditingController(), _notes = TextEditingController();
   String? _site;
   DateTime? _date;
-  bool _busy = false;
-  Strings get t => widget.session.strings;
 
   bool get _valid => (_site != null || widget.sites.isEmpty) && _type.text.trim().isNotEmpty && _title.text.trim().isNotEmpty && _date != null;
 
   Future<void> _save() async {
-    setState(() => _busy = true);
-    String two(int n) => n.toString().padLeft(2, '0');
-    try {
-      await widget.session.api.postMap('/archive/items', {
-        'siteId': _site ?? '${widget.sites.first['id']}',
-        'typeCode': _type.text.trim(),
-        'title': _title.text.trim(),
-        if (_ref.text.trim().isNotEmpty) 'referenceNo': _ref.text.trim(),
-        'docDate': '${_date!.year}-${two(_date!.month)}-${two(_date!.day)}',
-        if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
-      });
-      if (mounted) Navigator.of(context).pop(true);
-    } catch (e) {
-      if (mounted) { setState(() => _busy = false); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(t, e)))); }
-    }
+    final ok = await context.read<AddArchiveCubit>().save(siteId: _site ?? '${widget.sites.first['id']}', typeCode: _type.text, title: _title.text, reference: _ref.text, date: _date!, notes: _notes.text);
+    if (ok && mounted) Navigator.of(context).pop(true);
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.watch<LocaleCubit>().state;
+    final busy = context.watch<AddArchiveCubit>().state.busy;
     return Padding(
       padding: EdgeInsets.fromLTRB(Tk.s4, Tk.s4, Tk.s4, MediaQuery.of(context).viewInsets.bottom + Tk.s4),
       child: SingleChildScrollView(
@@ -374,14 +334,14 @@ class _AddSheetState extends State<_AddSheet> {
           const SizedBox(height: Tk.s3),
           FlowField(label: t('archive.reference'), controller: _ref, onChanged: (_) => setState(() {})),
           const SizedBox(height: Tk.s3),
-          OutlinedButton(onPressed: () async { final d = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime(1900), lastDate: DateTime(2100)); if (d != null) setState(() => _date = d); }, child: Text('${t('archive.docDate')}: ${_date == null ? '-' : '${_date!.year}-${_date!.month.toString().padLeft(2, '0')}-${_date!.day.toString().padLeft(2, '0')}'}')),
+          OutlinedButton(onPressed: () async { final d = await _pickDay(context); if (d != null) setState(() => _date = d); }, child: Text('${t('archive.docDate')}: ${_date == null ? '-' : isoDate(_date!)}')),
           const SizedBox(height: Tk.s3),
           FlowField(label: t('archive.notes'), controller: _notes, rtlAware: true),
           const SizedBox(height: Tk.s4),
           Row(children: [
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
             const Spacer(),
-            FilledButton(onPressed: _valid && !_busy ? _save : null, child: Text(t('archive.add'))),
+            FilledButton(onPressed: _valid && !busy ? _save : null, child: Text(t('archive.add'))),
           ]),
         ]),
       ),
@@ -390,21 +350,25 @@ class _AddSheetState extends State<_AddSheet> {
 }
 
 /// Bulk import: one archive (zip) of legacy files with the factory, type code and date the web form asks for.
-class _BulkSheet extends StatefulWidget {
-  const _BulkSheet({required this.session, required this.sites});
-  final Session session;
+class _BulkSheet extends StatelessWidget {
+  const _BulkSheet({required this.sites});
   final List<Map<String, dynamic>> sites;
   @override
-  State<_BulkSheet> createState() => _BulkSheetState();
+  Widget build(BuildContext context) => BlocProvider(create: (context) => BulkArchiveCubit(context.read<ArchiveRepository>(), context.read<NoticeCubit>()), child: _BulkForm(sites: sites));
 }
 
-class _BulkSheetState extends State<_BulkSheet> {
+class _BulkForm extends StatefulWidget {
+  const _BulkForm({required this.sites});
+  final List<Map<String, dynamic>> sites;
+  @override
+  State<_BulkForm> createState() => _BulkFormState();
+}
+
+class _BulkFormState extends State<_BulkForm> {
   final _type = TextEditingController();
   String? _site;
   DateTime? _date;
   fp.PlatformFile? _file;
-  bool _busy = false;
-  Strings get t => widget.session.strings;
 
   bool get _valid => (_site != null || widget.sites.isEmpty) && _type.text.trim().isNotEmpty && _date != null && _file != null;
 
@@ -416,24 +380,17 @@ class _BulkSheetState extends State<_BulkSheet> {
   }
 
   Future<void> _run() async {
-    setState(() => _busy = true);
-    String two(int n) => n.toString().padLeft(2, '0');
-    try {
-      final r = await widget.session.api.uploadMap('/archive/import', _file!.name, await _file!.readAsBytes(), fields: {
-        'siteId': _site ?? '${widget.sites.first['id']}',
-        'typeCode': _type.text.trim(),
-        'docDate': '${_date!.year}-${two(_date!.month)}-${two(_date!.day)}',
-      });
-      if (mounted) {
-        Navigator.of(context).pop(t('archive.importSummary').replaceAll('{created}', '${r['created'] ?? 0}').replaceAll('{duplicates}', '${r['duplicates'] ?? 0}').replaceAll('{failed}', '${r['failed'] ?? 0}'));
-      }
-    } catch (e) {
-      if (mounted) { setState(() => _busy = false); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(t, e)))); }
+    final t = context.read<LocaleCubit>().state;
+    final r = await context.read<BulkArchiveCubit>().run(siteId: _site ?? '${widget.sites.first['id']}', typeCode: _type.text, date: _date!, filename: _file!.name, bytes: await _file!.readAsBytes());
+    if (r != null && mounted) {
+      Navigator.of(context).pop(t('archive.importSummary').replaceAll('{created}', '${r['created'] ?? 0}').replaceAll('{duplicates}', '${r['duplicates'] ?? 0}').replaceAll('{failed}', '${r['failed'] ?? 0}'));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.watch<LocaleCubit>().state;
+    final busy = context.watch<BulkArchiveCubit>().state.busy;
     return Padding(
       padding: EdgeInsets.fromLTRB(Tk.s4, Tk.s4, Tk.s4, MediaQuery.of(context).viewInsets.bottom + Tk.s4),
       child: SingleChildScrollView(
@@ -454,14 +411,14 @@ class _BulkSheetState extends State<_BulkSheet> {
           ],
           FlowField(label: t('type'), controller: _type, onChanged: (_) => setState(() {})),
           const SizedBox(height: Tk.s3),
-          OutlinedButton(onPressed: () async { final d = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime(1900), lastDate: DateTime(2100)); if (d != null) setState(() => _date = d); }, child: Text('${t('archive.docDate')}: ${_date == null ? '-' : '${_date!.year}-${_date!.month.toString().padLeft(2, '0')}-${_date!.day.toString().padLeft(2, '0')}'}')),
+          OutlinedButton(onPressed: () async { final d = await _pickDay(context); if (d != null) setState(() => _date = d); }, child: Text('${t('archive.docDate')}: ${_date == null ? '-' : isoDate(_date!)}')),
           const SizedBox(height: Tk.s3),
           OutlinedButton(onPressed: _pick, child: Text(_file == null ? t('archive.bulk') : _file!.name)),
           const SizedBox(height: Tk.s4),
           Row(children: [
             TextButton(onPressed: () => Navigator.of(context).pop(null), child: Text(t('cancel'))),
             const Spacer(),
-            FilledButton(onPressed: _valid && !_busy ? _run : null, child: Text(t('archive.bulk'))),
+            FilledButton(onPressed: _valid && !busy ? _run : null, child: Text(t('archive.bulk'))),
           ]),
         ]),
       ),

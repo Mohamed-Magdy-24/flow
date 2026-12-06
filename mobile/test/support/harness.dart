@@ -1,5 +1,6 @@
 import 'package:flow_mobile/data/api_client.dart';
 import 'package:flow_mobile/presentation/app/auth_cubit.dart';
+import 'package:flow_mobile/presentation/app/app_shell.dart';
 import 'package:flow_mobile/presentation/app/flow_app.dart';
 import 'package:flow_mobile/src/strings.dart';
 import 'package:flow_mobile/src/theme.dart';
@@ -14,6 +15,6 @@ Widget flowTestApp(ApiClient api, Strings s, Widget home, {void Function()? onSi
         listener: (_, state) {
           if (state == AuthStatus.signedIn) onSignedIn?.call();
         },
-        child: MaterialApp(theme: themed ? flowTheme() : null, debugShowCheckedModeBanner: debugBanner, builder: (c, w) => Directionality(textDirection: s.isAr ? TextDirection.rtl : TextDirection.ltr, child: w!), home: home),
+        child: MaterialApp(theme: themed ? flowTheme() : null, debugShowCheckedModeBanner: debugBanner, builder: flowAppBuilder, home: home),
       ),
     );
