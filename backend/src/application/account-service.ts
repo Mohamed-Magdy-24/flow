@@ -3,7 +3,7 @@ import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can, CAPABILITIES } from '../domain/capabilities.js';
-import { ALL_ROLES, ROLE, ROLE_NAMES, type RoleCode } from '../domain/roles.js';
+import { ALL_ROLES, ROLE, ROLE_NAMES, TOP_APPROVER_SQL, type RoleCode } from '../domain/roles.js';
 import { claimScopeFor, isClaimedRole, SETUP_CODE_ROLE, SIGNUP_ROLES, GLOBAL_CLAIMED_ROLES } from '../domain/role-claims.js';
 import type { RoleClaimRepository, SetupCodeRepository } from '../infrastructure/repositories/role-claim-repository.js';
 import type { PasswordHasher } from './ports.js';
@@ -261,7 +261,7 @@ export class AccountService {
       assertSitesInScope(p, input.siteIds);
       if (input.roleCodes) {
         // Replacing roles drops every role not listed, so CFO and GM holders cannot be touched here (this also keeps the last one in place).
-        const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN ('cfo','gm')`, [userId]);
+        const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})`, [userId]);
         if (top.rows.length) throw forbidden('Top approval roles cannot be changed here; the last active holder must stay in place');
       }
       if (!can(p, 'admin.userRoles')) {
@@ -356,7 +356,7 @@ export class AccountService {
     if (!u.rows.length) throw notFound('User not found');
     await assertUserInScope(tx, p, userId);
     assertSitesInScope(p, overrides.map((o) => o.siteId).filter((x): x is string => Boolean(x)));
-    const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN ('cfo','gm')`, [userId]);
+    const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})`, [userId]);
     if (top.rows.length) throw forbidden('Top approver capabilities cannot be changed');
     const siteIds = [...new Set(overrides.map((o) => o.siteId).filter((s): s is string => Boolean(s)))];
     if (siteIds.length) {
@@ -393,7 +393,7 @@ export class AccountService {
       const u = await tx.query('SELECT status FROM users WHERE id = $1', [userId]);
       if (!u.rows.length) throw notFound('User not found');
       await assertUserInScope(tx, p, userId);
-      const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN ('cfo','gm')`, [userId]);
+      const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})`, [userId]);
       if (top.rows.length) throw forbidden('Top approver accounts cannot be suspended');
       await tx.query('UPDATE users SET status = $2 WHERE id = $1', [userId, status]);
       if (status === 'disabled') await tx.query('UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
@@ -462,7 +462,7 @@ export class AccountService {
       const r = await tx.query(
         `SELECT DISTINCT u.id FROM users u JOIN user_roles ur ON ur.user_id = u.id JOIN roles ro ON ro.id = ur.role_id
          WHERE u.status = 'active' AND u.id <> $2 AND ro.code = ANY($1)
-           AND (ro.code IN ('cfo','gm') OR EXISTS (SELECT 1 FROM user_sites a JOIN user_sites b ON b.site_id = a.site_id WHERE a.user_id = u.id AND b.user_id = $2))`,
+           AND (ro.code IN (${TOP_APPROVER_SQL}) OR EXISTS (SELECT 1 FROM user_sites a JOIN user_sites b ON b.site_id = a.site_id WHERE a.user_id = u.id AND b.user_id = $2))`,
         [roles, p.id],
       );
       await this.notifications.insertMany(tx, r.rows.map((x) => ({ userId: x.id as string, documentId: null, event: 'delegation_requested', payload: { from: me, requesterId: p.id, delegateId: input.delegateId ?? null, note: input.note } })));

@@ -1,7 +1,9 @@
 x-api-env: &api-env
   NODE_ENV: production
   PORT: 3000
-  DATABASE_URL: postgres://flow:${POSTGRES_PASSWORD}@db:5432/flow
+  DATABASE_URL: postgres://flow@db:5432/flow
+  DB_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+  SETUP_CODE_FILE: ${SETUP_CODE_FILE:-/tmp/flow-setup-code}
   JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set in .env}
   JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:?set in .env}
   REFRESH_TTL_DAYS: ${REFRESH_TTL_DAYS:?set in .env}

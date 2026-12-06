@@ -1,3 +1,4 @@
+import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import type pg from 'pg';
 import type { AppConfig } from '../config/env.js';
 import { forbidden, invalid, unauthorized } from '../shared/errors.js';
@@ -56,7 +57,7 @@ export class AuthService {
     if (!can(p, 'users.resetPassword')) throw forbidden('Resetting passwords is not allowed for this account');
     if (userId === p.id) throw forbidden('Use the change-password flow for your own account');
     await assertUserInScope(this.pool, p, userId);
-    const top = await this.pool.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN ('cfo','gm')`, [userId]);
+    const top = await this.pool.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})`, [userId]);
     if (top.rows.length) throw forbidden('Top approver passwords cannot be reset here');
     const temp = randomBytes(9).toString('base64url');
     const hash = await this.hasher.hash(temp);

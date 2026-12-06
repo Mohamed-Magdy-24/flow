@@ -16,7 +16,7 @@ import { canOpenDocument } from './document-visibility.js';
 import * as state from '../domain/document-state.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type { WorkflowDefinition, WorkflowStep } from '../domain/workflow.js';
-import { ROLE } from '../domain/roles.js';
+import { ROLE, TOP_APPROVER_SQL } from '../domain/roles.js';
 import { PAYMENT_BLOCKED_ROLES } from '../domain/permissions.js';
 import { can } from '../domain/capabilities.js';
 import type {
@@ -354,7 +354,7 @@ export class DocumentService {
     if (!doc) throw notFound('Document not found');
     await withTransaction(this.pool, async (tx) => {
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'break_glass', before: null, after: { reason: reason.trim() } });
-      const top = await tx.query(`SELECT DISTINCT ur.user_id FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.code IN ('cfo','gm')`);
+      const top = await tx.query(`SELECT DISTINCT ur.user_id FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.code IN (${TOP_APPROVER_SQL})`);
       await this.notifications.insertMany(tx, top.rows.map((x) => ({ userId: x.user_id as string, documentId: id, event: 'break_glass', payload: { by: p.id, reason: reason.trim() } })));
     });
     return this.detail(p, id, true);
