@@ -1,3 +1,4 @@
+import 'package:flow_mobile/presentation/documents/document_screen.dart';
 import 'package:flow_mobile/data/api_client.dart';
 import 'package:flow_mobile/presentation/auth/login_screen.dart';
 import 'support/fake_server.dart';
@@ -27,7 +28,7 @@ void main() {
   for (final lang in ['en', 'ar']) {
     testWidgets('golden login $lang', (t) => shot(t, 'login', (a, s) => const LoginScreen(), lang));
     testWidgets('golden documents $lang', (t) => shot(t, 'documents', (a, s) => DocumentsScreen(session: sess(a, s)), lang));
-    testWidgets('golden document $lang', (t) => shot(t, 'document', (a, s) => DocumentScreen(session: sess(a, s), id: 'd1'), lang));
+    testWidgets('golden document $lang', (t) => shot(t, 'document', (a, s) => DocumentScreen(id: 'd1'), lang));
     testWidgets('golden account $lang', (t) => shot(t, 'account', (a, s) => AccountScreen(), lang));
     testWidgets('golden archive $lang', (t) => shot(t, 'archive', (a, s) => ArchiveScreen(crossSearch: false, onOpenDoc: (_) {}, sites: const [{'id': 's1', 'code': 'F1'}], canUpload: true), lang));
     testWidgets('golden archive item $lang', (t) => shot(t, 'archive_item', (a, s) => ArchiveItemScreen(id: 'a1', onOpenDoc: (_) {}, canUpload: true), lang));

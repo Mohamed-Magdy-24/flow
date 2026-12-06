@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flow_mobile/data/api_client.dart';
 import 'package:flow_mobile/presentation/auth/login_screen.dart';
+import 'package:flow_mobile/presentation/documents/document_screen.dart';
 import 'package:flow_mobile/src/screens.dart';
 import 'support/fake_server.dart';
 import 'support/harness.dart';
@@ -31,7 +32,7 @@ void main() {
     testWidgets('$lang: account without tracking sees no custody cards and no approve button', (tester) async {
       final (api, calls) = await _client(privileged: false);
       final s = Strings(lang);
-      await tester.pumpWidget(_app(DocumentScreen(session: Session(api, s, () {}, () {}), id: 'd1'), s));
+      await tester.pumpWidget(_app(DocumentScreen(id: 'd1'), s));
       await tester.pumpAndSettle();
       expect(find.text('CDV-F1-2026-00002'), findsOneWidget);
       expect(find.text(s('whereNow')), findsNothing);
@@ -42,12 +43,12 @@ void main() {
     });
 
     testWidgets('$lang: account with tracking and approve sees every card and the approve button', (tester) async {
-      final (api, _) = await _client(privileged: true);
+      final (_, _) = await _client(privileged: true);
       final s = Strings(lang);
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(800, 2400);
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(_app(DocumentScreen(session: Session(api, s, () {}, () {}), id: 'd1'), s));
+      await tester.pumpWidget(_app(DocumentScreen(id: 'd1'), s));
       await tester.pumpAndSettle();
       expect(find.text(s('whereNow')), findsOneWidget);
       expect(find.text(s('paperTitle')), findsOneWidget);
@@ -58,12 +59,12 @@ void main() {
 
   for (final lang in ['en', 'ar']) {
     testWidgets('$lang: stage fraction and amount read left to right and are laid out the same in both languages', (tester) async {
-      final (api, _) = await _client(privileged: true);
+      final (_, _) = await _client(privileged: true);
       final s = Strings(lang);
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(800, 2400);
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(_app(DocumentScreen(session: Session(api, s, () {}, () {}), id: 'd1'), s));
+      await tester.pumpWidget(_app(DocumentScreen(id: 'd1'), s));
       await tester.pumpAndSettle();
       expect(find.text('\u20663 / 3\u2069'), findsOneWidget);
       expect(find.text('\u206612500.00 EGP\u2069'), findsOneWidget);
@@ -260,7 +261,7 @@ void main() {
   testWidgets('paper: an account with tracking.paper records who holds the original', (tester) async {
     final (api, calls) = await _client(privileged: true);
     const s = Strings('en');
-    await tester.pumpWidget(_app(DocumentScreen(session: Session(api, s, () {}, () {}), id: 'd1'), s));
+    await tester.pumpWidget(_app(DocumentScreen(id: 'd1'), s));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text(s('paperEdit')), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text(s('paperEdit')));
@@ -545,7 +546,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.pumpWidget(_app(DocumentsScreen(session: session), s));
         await tester.pumpAndSettle();
-        await tester.pumpWidget(_app(DocumentScreen(session: session, id: 'd1'), s));
+        await tester.pumpWidget(_app(DocumentScreen(id: 'd1'), s));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });
