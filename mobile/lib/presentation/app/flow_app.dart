@@ -14,6 +14,8 @@ import '../../data/repositories/messaging_repository_impl.dart';
 import '../../domain/repositories/messaging_repository.dart';
 import '../../data/repositories/tracking_repository_impl.dart';
 import '../../domain/repositories/tracking_repository.dart';
+import '../../data/repositories/home_repository_impl.dart';
+import '../../domain/repositories/home_repository.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../common/collaboration_cubit.dart';
 import '../../data/repositories/auth_repository_impl.dart';
@@ -45,6 +47,7 @@ class AppProviders extends StatelessWidget {
           RepositoryProvider<CollaborationRepository>(create: (_) => CollaborationRepositoryImpl(api)),
           RepositoryProvider<MessagingRepository>(create: (_) => MessagingRepositoryImpl(api)),
           RepositoryProvider<TrackingRepository>(create: (_) => TrackingRepositoryImpl(api)),
+          RepositoryProvider<HomeRepository>(create: (_) => HomeRepositoryImpl(api)),
           RepositoryProvider<DocumentRepository>(create: (_) => DocumentRepositoryImpl(api)),
         ],
         child: MultiBlocProvider(
