@@ -29,7 +29,7 @@ void main() {
   }
   for (final lang in ['en', 'ar']) {
     testWidgets('golden login $lang', (t) => shot(t, 'login', (a, s) => const LoginScreen(), lang));
-    testWidgets('golden documents $lang', (t) => shot(t, 'documents', (a, s) => const DocumentsScreen(), lang));
+    testWidgets('golden documents $lang', (t) => shot(t, 'documents', (a, s) => DocumentsScreen(now: () => DateTime(2026, 1, 1, 9)), lang));
     testWidgets('golden document $lang', (t) => shot(t, 'document', (a, s) => DocumentScreen(id: 'd1'), lang));
     testWidgets('golden account $lang', (t) => shot(t, 'account', (a, s) => AccountScreen(), lang));
     testWidgets('golden archive $lang', (t) => shot(t, 'archive', (a, s) => ArchiveScreen(crossSearch: false, onOpenDoc: (_) {}, sites: const [{'id': 's1', 'code': 'F1'}], canUpload: true), lang));
