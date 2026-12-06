@@ -15,6 +15,8 @@ export function isWeakSecret(value: string): boolean {
 /** Argon2id cost settings. These defaults meet the OWASP minimum for interactive sign-in and are the only place they are written. */
 export const POOL_DEFAULTS = { max: 20, idleTimeoutMs: 30_000, statementTimeoutMs: 30_000 } as const;
 export const ARGON2_DEFAULTS = { memoryKib: 19_456, timeCost: 2, parallelism: 1 } as const;
+/** Sign-in lockout and request limits. Used when the matching variable is not set; the example env file sets the same values. */
+export const LIMIT_DEFAULTS = { loginMaxFailures: 5, loginLockMinutes: 15, rateLimitPerMinute: 300, loginRateLimitPerMinute: 10 } as const;
 
 const baseSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -35,7 +37,7 @@ const baseSchema = z.object({
   REFRESH_TTL_DAYS: z.coerce.number().int().positive(),
   CORS_ORIGINS: z.string().min(1),
   /** Failures for one (email, address) pair before that pair is locked. */
-  LOGIN_MAX_FAILURES: z.coerce.number().int().positive(),
+  LOGIN_MAX_FAILURES: z.coerce.number().int().positive().default(LIMIT_DEFAULTS.loginMaxFailures),
   /**
    * Backstop: failures for one account from any mix of addresses before the whole account is locked. It must be above the pair limit,
    * so one address cannot lock a user out by itself. It only stops attacks spread across many addresses.
@@ -43,7 +45,7 @@ const baseSchema = z.object({
   LOGIN_ACCOUNT_MAX_FAILURES: z.coerce.number().int().positive().default(100),
   /** Failures from one client address across any accounts before that address is locked. */
   LOGIN_IP_MAX_FAILURES: z.coerce.number().int().positive().default(50),
-  LOGIN_LOCK_MINUTES: z.coerce.number().int().positive(),
+  LOGIN_LOCK_MINUTES: z.coerce.number().int().positive().default(LIMIT_DEFAULTS.loginLockMinutes),
   ARGON2_MEMORY_KIB: z.coerce.number().int().positive().default(ARGON2_DEFAULTS.memoryKib),
   ARGON2_TIME_COST: z.coerce.number().int().positive().default(ARGON2_DEFAULTS.timeCost),
   ARGON2_PARALLELISM: z.coerce.number().int().positive().default(ARGON2_DEFAULTS.parallelism),
@@ -54,8 +56,10 @@ const baseSchema = z.object({
    * can send the same token at the same moment; without this window the second one would end the whole sign-in. 0 turns it off.
    */
   REFRESH_REUSE_GRACE_SECONDS: z.coerce.number().int().min(0).default(30),
-  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive(),
-  LOGIN_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive(),
+  /** Requests per minute per client address, across all routes. The counters live in this process (see the deployment note in .env.example). */
+  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(LIMIT_DEFAULTS.rateLimitPerMinute),
+  /** Sign-in, sign-up and password-change attempts per minute per client address. Also in-process. */
+  LOGIN_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(LIMIT_DEFAULTS.loginRateLimitPerMinute),
   PAGE_SIZE_DEFAULT: z.coerce.number().int().positive(),
   PAGE_SIZE_MAX: z.coerce.number().int().positive(),
   /** Lists count matches only up to this many rows, so one list request stays fast however large the table grows. */
