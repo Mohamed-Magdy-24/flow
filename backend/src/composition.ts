@@ -12,7 +12,9 @@ import { SlaService } from './application/sla-service.js';
 import { RetentionService } from './application/retention-service.js';
 import { TrackingService } from './application/tracking-service.js';
 import { DashboardService } from './application/dashboard-service.js';
-import { DocumentService } from './application/document-service.js';
+import { DocumentLifecycleService } from './application/document-lifecycle-service.js';
+import { DocumentActionsService } from './application/document-actions-service.js';
+import { DocumentReadService } from './application/document-read-service.js';
 import { DelegationService } from './application/delegation-service.js';
 import { SavedFilterService } from './application/saved-filter-service.js';
 import { SiteService } from './application/site-service.js';
@@ -54,7 +56,9 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const delegationRepo = new DelegationRepository();
   const attachmentRepo = new AttachmentRepository();
   const archiveStore = new LocalAttachmentStore(config.attachmentsDir);
-  const documents = new DocumentService(pool, documentsRepo, users, audit, notifications, delegationRepo);
+  const documentLifecycle = new DocumentLifecycleService(pool, documentsRepo, users, audit, notifications, delegationRepo);
+  const documentActions = new DocumentActionsService(pool, documentsRepo, users, audit, notifications, delegationRepo);
+  const documentReads = new DocumentReadService(pool, documentsRepo, users, audit, notifications, delegationRepo);
   const passwordHasher = createPasswordHasher(config.argon2);
   const uploads = uploadPolicy(config.uploads.blockedMimeTypes, config.uploads.blockedExtensions);
   const accountsSvc = new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications, roleClaims, setupCodes);
@@ -71,8 +75,10 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     hub: new RealtimeHub({ socketsPerUser: config.realtime.socketsPerUser }),
     wsTickets: new WsTicketStore(config.realtimeTicket),
     auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec),
-    documents,
-    sla: new SlaService(pool, documents, users, notifications, audit),
+    documentLifecycle,
+    documentActions,
+    documentReads,
+    sla: new SlaService(pool, documentReads, users, notifications, audit),
     retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, config.retention),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
@@ -85,6 +91,6 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
     dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),
     dashboards: new DashboardService(pool),
-    tracking: new TrackingService(pool, documents, users, audit),
+    tracking: new TrackingService(pool, documentReads, users, audit),
   };
 }
