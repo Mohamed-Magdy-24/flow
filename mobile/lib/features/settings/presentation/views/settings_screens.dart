@@ -16,7 +16,11 @@ import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/widgets/dialogs.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/features/settings/presentation/cubit/settings_cubits.dart';
+import 'package:flow_mobile/features/settings/presentation/cubit/account_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/cubit/audit_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/cubit/delegation_form_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/cubit/delegations_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/cubit/notification_prefs_cubit.dart';
 
 PreferredSizeWidget _backBar(Strings t, BuildContext context) => FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop()));
 

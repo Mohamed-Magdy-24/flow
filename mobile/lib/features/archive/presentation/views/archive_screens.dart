@@ -12,7 +12,10 @@ import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/features/archive/presentation/cubit/archive_cubits.dart';
+import 'package:flow_mobile/features/archive/presentation/cubit/add_archive_cubit.dart';
+import 'package:flow_mobile/features/archive/presentation/cubit/archive_item_cubit.dart';
+import 'package:flow_mobile/features/archive/presentation/cubit/archive_list_cubit.dart';
+import 'package:flow_mobile/features/archive/presentation/cubit/bulk_archive_cubit.dart';
 
 /// The archive, read side: search the legacy records the account may see and open one. The server scopes every call to the account's factories.
 class ArchiveScreen extends StatelessWidget {
