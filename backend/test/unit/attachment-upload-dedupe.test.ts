@@ -70,19 +70,17 @@ function buildService(attachments: ReturnType<typeof fakeAttachments>, store: Lo
 const upload = (service: AttachmentService, fileName: string, body: string) =>
   service.upload(principal, 'd1', { fileName, mimeType: 'application/pdf', data: Readable.from([Buffer.from(body)]) });
 
-describe('attachment upload does not write a second copy of the same content', () => {
-  it('a duplicate gets a row that points at the stored copy, with no second file written', async () => {
+describe('attachment upload keeps its own stored copy per row', () => {
+  it('the same content attached twice gets two rows with distinct storage keys (storage keys are unique)', async () => {
     const store = new LocalAttachmentStore(root);
     const attachments = fakeAttachments();
     const service = buildService(attachments, store);
 
     const first = await upload(service, 'invoice.pdf', 'same bytes');
-    expect(await filesUnder(root)).toHaveLength(1);
-
     const second = await upload(service, 'copy.pdf', 'same bytes');
-    expect(await filesUnder(root)).toHaveLength(1);
-    expect(second.storageKey).toBe(first.storageKey);
+    expect(second.storageKey).not.toBe(first.storageKey);
     expect(second.id).not.toBe(first.id);
+    expect(await filesUnder(root)).toHaveLength(2);
     expect(attachments.rows).toHaveLength(2);
   });
 
@@ -104,23 +102,5 @@ describe('attachment upload does not write a second copy of the same content', (
 
     await expect(upload(service, 'a.pdf', 'fresh')).rejects.toThrow('insert failed');
     expect(await filesUnder(root)).toEqual([]);
-  });
-
-  it('keeps the shared copy when a duplicate row cannot be saved', async () => {
-    const store = new LocalAttachmentStore(root);
-    const attachments = fakeAttachments();
-    const service = buildService(attachments, store);
-    const first = await upload(service, 'a.pdf', 'shared');
-
-    attachments.insert = (async (_db: unknown, _row: unknown) => {
-      throw new Error('insert failed');
-    }) as typeof attachments.insert;
-    await expect(upload(service, 'copy.pdf', 'shared')).rejects.toThrow('insert failed');
-    expect(await filesUnder(root)).toHaveLength(1);
-    const kept = await new Promise<string>((resolve, reject) => {
-      let text = '';
-      store.openStream(first.storageKey).on('data', (c) => (text += c)).on('end', () => resolve(text)).on('error', reject);
-    });
-    expect(kept).toBe('shared');
   });
 });
