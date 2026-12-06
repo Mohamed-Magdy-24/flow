@@ -265,7 +265,7 @@ export class ArchiveService {
     }
     try {
       // The upload is streamed to a temp file with the size limit enforced while it arrives; the file is always removed afterwards.
-      const staged = await this.store.stage(input.zip, input.zipMaxBytes, `The zip exceeds the ${Math.round(input.zipMaxBytes / 1048576)} MB limit`);
+      const staged = await this.store.stage(input.zip, input.zipMaxBytes, `The zip exceeds the ${Math.round(input.zipMaxBytes / (1024 * 1024))} MB limit`);
       try {
         const archive = await this.openArchive(staged.path);
         return await this.runImport(p, input, archive);
