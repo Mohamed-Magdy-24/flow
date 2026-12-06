@@ -28,7 +28,7 @@ describe('WsTicketStore', () => {
 
   it('issues unguessable, distinct tickets', () => {
     const store = new WsTicketStore();
-    const seen = new Set(Array.from({ length: 50 }, () => store.issue('u').ticket));
+    const seen = new Set(Array.from({ length: 50 }, (_, i) => store.issue(`u${i}`).ticket));
     expect(seen.size).toBe(50);
     for (const t of seen) expect(t.length).toBeGreaterThanOrEqual(43);
   });
@@ -45,5 +45,12 @@ describe('WsTicketStore', () => {
     now = 60_000;
     store.issue('c');
     expect(store.pendingCount).toBe(1);
+  });
+
+  it('caps pending tickets per user so one user cannot starve the rest', () => {
+    const store = new WsTicketStore();
+    for (let i = 0; i < 5; i += 1) store.issue('greedy');
+    expect(() => store.issue('greedy')).toThrowError(/Too many open realtime tickets/);
+    expect(() => store.issue('other')).not.toThrow();
   });
 });
