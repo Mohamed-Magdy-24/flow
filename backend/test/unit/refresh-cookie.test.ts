@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet, rememberCookieClear, rememberCookieSet } from '../../src/interfaces/http/refresh-cookie.js';
+import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet, rememberCookieClear, rememberCookieSet, sessionCookies } from '../../src/interfaces/http/refresh-cookie.js';
 
 describe('refresh cookie helpers', () => {
   it('sets HttpOnly, SameSite=Strict, auth-path scope and the TTL', () => {
@@ -40,6 +40,23 @@ describe('refresh cookie helpers', () => {
     expect(rememberCookieClear(false)).toEqual([
       'flow_rt_keep=; Path=/api/v1; SameSite=Strict; Max-Age=0',
       'flow_rt_keep=; Path=/api/v1/auth; SameSite=Strict; Max-Age=0',
+    ]);
+  });
+
+  it('a session without remember me has no lifetime and clears the flag (sign-up default)', () => {
+    const o = { secure: false, refreshTtlSeconds: 2592000, rememberFlagSeconds: 2592000 };
+    expect(sessionCookies('tok', false, o)).toEqual([
+      'flow_rt=tok; Path=/api/v1/auth; HttpOnly; SameSite=Strict',
+      'flow_rt_keep=; Path=/api/v1; SameSite=Strict; Max-Age=0',
+      'flow_rt_keep=; Path=/api/v1/auth; SameSite=Strict; Max-Age=0',
+    ]);
+  });
+
+  it('remember me gives the refresh cookie its lifetime and sets the flag', () => {
+    const o = { secure: true, refreshTtlSeconds: 3600, rememberFlagSeconds: 7200 };
+    expect(sessionCookies('tok', true, o)).toEqual([
+      'flow_rt=tok; Path=/api/v1/auth; HttpOnly; SameSite=Strict; Max-Age=3600; Secure',
+      'flow_rt_keep=1; Path=/api/v1; SameSite=Strict; Max-Age=7200; Secure',
     ]);
   });
 
