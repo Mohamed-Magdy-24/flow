@@ -55,6 +55,8 @@ export interface ArchiveSearch {
   day?: number;
   limit: number;
   offset: number;
+  /** Matches are counted only up to this many rows, so one search stays fast however large the archive grows. */
+  totalCap: number;
 }
 
 export class ArchiveRepository {
@@ -119,7 +121,7 @@ export class ArchiveRepository {
     return r.rows[0] ?? null;
   }
 
-  async search(db: pg.Pool | pg.PoolClient, s: ArchiveSearch): Promise<{ items: ArchiveItemRow[]; total: number }> {
+  async search(db: pg.Pool | pg.PoolClient, s: ArchiveSearch): Promise<{ items: ArchiveItemRow[]; total: number; totalCapped: boolean }> {
     const where: string[] = ['i.deleted_at IS NULL', 'i.site_id = ANY($1)'];
     const params: unknown[] = [[...s.siteIds]];
     if (s.q) {
@@ -139,10 +141,10 @@ export class ArchiveRepository {
     if (s.month) { params.push(s.month); where.push(`EXTRACT(MONTH FROM i.doc_date) = $${params.length}`); }
     if (s.day) { params.push(s.day); where.push(`EXTRACT(DAY FROM i.doc_date) = $${params.length}`); }
     const cond = where.join(' AND ');
-    const total = (await db.query(`SELECT count(*)::int AS c FROM archive_items i WHERE ${cond}`, params)).rows[0].c as number;
+    const total = (await db.query(`SELECT count(*)::int AS c FROM (SELECT 1 FROM archive_items i WHERE ${cond} LIMIT $${params.length + 1}) capped`, [...params, s.totalCap])).rows[0].c as number;
     params.push(s.limit, s.offset);
     const r = await db.query(`${ITEM_SELECT} WHERE ${cond} ORDER BY i.doc_date DESC, i.created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`, params);
-    return { items: r.rows, total };
+    return { items: r.rows, total, totalCapped: total >= s.totalCap };
   }
 
   async softDelete(db: pg.Pool | pg.PoolClient, id: string, by: string): Promise<void> {
