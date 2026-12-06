@@ -28,17 +28,22 @@ import 'package:flow_mobile/features/shell/presentation/widgets/shell_widgets.da
 
 /// The app shell, same structure as the web phone shell: topbar with menu, bell and language, a drawer with the desk and support groups, a user box and sign-out.
 class DocumentsScreen extends StatelessWidget {
-  const DocumentsScreen({super.key});
+  const DocumentsScreen({super.key, this.now});
+
+  /// Clock for the home greeting; tests inject a fixed time. Defaults to the real clock.
+  final DateTime Function()? now;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
         create: (context) => ShellCubit(context.read<ShellRepository>(), context.read<ProfileRepository>()),
-        child: const _ShellView(),
+        child: _ShellView(now: now),
       );
 }
 
 class _ShellView extends StatefulWidget {
-  const _ShellView();
+  const _ShellView({this.now});
+
+  final DateTime Function()? now;
   @override
   State<_ShellView> createState() => _ShellViewState();
 }
@@ -97,6 +102,7 @@ class _ShellViewState extends State<_ShellView> {
       body: _current == ShellView.home
           ? HomeView(
               key: ValueKey('${_me != null}-${_cubit.activeSite}'),
+              now: widget.now,
               me: _me,
               approver: _approver,
               sites: _sites,
