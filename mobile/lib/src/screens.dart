@@ -9,7 +9,7 @@ import '../presentation/documents/document_screen.dart';
 import 'admin.dart';
 import '../presentation/archive/archive_screens.dart';
 import '../presentation/common/dialogs.dart';
-import 'home.dart';
+import '../presentation/home/home_screen.dart';
 import '../presentation/messages/messages_screens.dart';
 import '../presentation/documents/new_document_screen.dart';
 import '../presentation/settings/settings_screens.dart';
@@ -139,7 +139,6 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       body: _current == _View.home
           ? HomeView(
               key: ValueKey('${_me != null}-${_s.api.activeSite}'),
-              session: _s,
               me: _me,
               approver: _approver,
               sites: _sites,
