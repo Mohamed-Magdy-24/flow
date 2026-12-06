@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flow_mobile/src/strings.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
 
 void main() {
   test('English and Arabic share the same keys', () {

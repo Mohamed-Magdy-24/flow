@@ -9,8 +9,8 @@ import '../../domain/json.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../../domain/repositories/profile_repository.dart';
 import '../common/failure_text.dart';
-import '../../src/strings.dart';
-import '../../src/theme.dart';
+import '../../core/l10n/strings.dart';
+import '../../core/theme/theme.dart';
 import '../app/locale_cubit.dart';
 
 PreferredSizeWidget _bar(Strings t, BuildContext context) => FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop()));
@@ -771,7 +771,7 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: Tk.s2),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: on ? tone : Colors.transparent, borderRadius: BorderRadius.circular(Tk.rMd)),
+            decoration: BoxDecoration(color: on ? tone : Tk.transparent, borderRadius: BorderRadius.circular(Tk.rMd)),
             child: Text(label, style: flowText(Tk.tXs, w: FontWeight.w600, color: on ? Tk.inverseText : Tk.muted)),
           ),
         ),

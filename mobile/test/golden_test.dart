@@ -8,7 +8,7 @@ import 'package:flow_mobile/presentation/settings/settings_screens.dart';
 import 'package:flow_mobile/presentation/archive/archive_screens.dart';
 import 'package:flow_mobile/presentation/access_requests/access_request_screens.dart';
 import 'package:flow_mobile/presentation/settings/admin_screens.dart';
-import 'package:flow_mobile/src/strings.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
