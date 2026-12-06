@@ -1,8 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'text_styles.dart';
-import 'tokens.dart';
+import 'package:flow_mobile/core/theme/text_styles.dart';
+import 'package:flow_mobile/core/theme/tokens.dart';
 
 /// .field: label above, 44px control, 12px radius, strong border.
 /// For password fields (obscure), [showLabel] and [hideLabel] enable the show/hide icon at the end of the field.

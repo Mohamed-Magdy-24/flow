@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:flow_mobile/data/api_client.dart';
-import 'package:flow_mobile/presentation/auth/login_screen.dart';
+import 'package:flow_mobile/core/network/api_client.dart';
+import 'package:flow_mobile/features/auth/presentation/views/login_screen.dart';
 import 'support/harness.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
