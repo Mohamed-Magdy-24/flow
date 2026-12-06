@@ -1,7 +1,8 @@
 import 'dart:convert';
 
-import 'package:flow_mobile/src/api.dart';
-import 'package:flow_mobile/src/screens.dart';
+import 'package:flow_mobile/data/api_client.dart';
+import 'package:flow_mobile/presentation/auth/login_screen.dart';
+import 'support/harness.dart';
 import 'package:flow_mobile/src/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -44,7 +45,7 @@ void main() {
       final api = ApiClient(client: mock, storage: _Store());
       final s = Strings(lang);
       var signedIn = false;
-      await tester.pumpWidget(MaterialApp(builder: (c, w) => Directionality(textDirection: s.isAr ? TextDirection.rtl : TextDirection.ltr, child: w!), home: LoginScreen(api: api, strings: s, onLanguage: () {}, onSignedIn: () => signedIn = true)));
+      await tester.pumpWidget(flowTestApp(api, s, const LoginScreen(), onSignedIn: () => signedIn = true));
       await tester.pumpAndSettle();
       await tester.tap(find.text(s('newHere')));
       await tester.pumpAndSettle();
@@ -83,7 +84,7 @@ void main() {
       return http.Response.bytes(utf8.encode(jsonEncode({'departments': [{'id': 'd1', 'siteCode': 'F1', 'nameEn': 'Finance', 'nameAr': 'المالية'}]})), 200);
     });
     const s = Strings('en');
-    await tester.pumpWidget(MaterialApp(home: LoginScreen(api: ApiClient(client: mock, storage: _Store()), strings: s, onLanguage: () {}, onSignedIn: () {})));
+    await tester.pumpWidget(flowTestApp(ApiClient(client: mock, storage: _Store()), s, const LoginScreen()));
     await tester.pumpAndSettle();
     await tester.tap(find.text(s('newHere')));
     await tester.pumpAndSettle();

@@ -1,0 +1,30 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/repositories/auth_repository.dart';
+
+/// Whether somebody is signed in. [unknown] only lasts while the saved session is being tried.
+enum AuthStatus { unknown, signedOut, signedIn }
+
+class AuthCubit extends Cubit<AuthStatus> {
+  AuthCubit(this._auth) : super(AuthStatus.unknown);
+  final AuthRepository _auth;
+
+  /// Tries the saved session. Any failure leaves the user at the sign-in screen.
+  Future<void> restore() async {
+    try {
+      emit(await _auth.restore() ? AuthStatus.signedIn : AuthStatus.signedOut);
+    } catch (_) {
+      emit(AuthStatus.signedOut);
+    }
+  }
+
+  void signedIn() => emit(AuthStatus.signedIn);
+
+  /// The screen already signed out on the server; only the state changes.
+  void signedOutExternally() => emit(AuthStatus.signedOut);
+
+  Future<void> signOut() async {
+    await _auth.signOut();
+    emit(AuthStatus.signedOut);
+  }
+}
