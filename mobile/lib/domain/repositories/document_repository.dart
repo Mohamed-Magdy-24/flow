@@ -19,4 +19,8 @@ abstract interface class DocumentRepository {
   Future<int> remind(String id);
   Future<void> savePaper(String id, {String? holder, String? location});
   Future<List<int>> attachmentsZip(String id);
+
+  /// Creates a draft and returns it (id and version).
+  Future<JsonMap> create(JsonMap draft);
+  Future<void> submit(String id, Object? version);
 }
