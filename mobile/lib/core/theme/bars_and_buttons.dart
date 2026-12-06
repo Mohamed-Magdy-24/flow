@@ -71,7 +71,7 @@ class LangPill extends StatelessWidget {
           height: Tk.control,
           padding: const EdgeInsets.symmetric(horizontal: Tk.s4),
           alignment: Alignment.center,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: Tk.border)),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.rPill), border: Border.all(color: Tk.border)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(LucideIcons.languages, size: 16, color: Tk.muted),
             const SizedBox(width: Tk.s2),
