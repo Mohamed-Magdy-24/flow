@@ -93,6 +93,22 @@ describe('role claims at sign-up', () => {
     expect((await signup({ ...base, email: 'pm4@flow.test', roleCode: 'purchasing_manager' })).status).toBe(201);
   });
 
+  it('deleted accounts disappear from the user lists, even with includeDisabled', async () => {
+    const users = await h.call('GET', '/users?includeDisabled=1', { token: tokens.administrator! });
+    const emails = (users.body.items as { email: string }[]).map((u) => u.email);
+    expect(emails).not.toContain('pm1@flow.test');
+    expect(emails).toContain('pm4@flow.test');
+  });
+
+  it('nobody can hand out users.delete as a capability override, not even the CFO', async () => {
+    const employeeId = (await h.call('GET', '/me', { token: tokens.employee! })).body.id as string;
+    const r = await h.call('PUT', `/access/users/${employeeId}/capabilities`, { token: tokens.cfo!, body: { overrides: [{ key: 'users.delete', effect: 'allow' }] } });
+    expect(r.status).toBe(422);
+    // And a direct delete attempt by that account still fails.
+    const victim = (await h.call('GET', '/me', { token: tokens.employee! })).body.id as string;
+    expect((await h.call('DELETE', `/access/users/${victim}`, { token: tokens.employee! })).status).toBe(403);
+  });
+
   it('the administrator cannot delete their own account', async () => {
     const me = await h.call('GET', '/me', { token: tokens.administrator! });
     expect((await h.call('DELETE', `/access/users/${me.body.id}`, { token: tokens.administrator! })).status).toBe(403);
