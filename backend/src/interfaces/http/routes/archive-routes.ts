@@ -69,8 +69,9 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
       day: q.day,
       limit: page.limit,
       offset: page.offset,
+      totalCap: page.totalCap,
     });
-    return { items: res.items, total: res.total, page: page.page, pageSize: page.pageSize };
+    return { items: res.items, total: res.total, totalCapped: res.totalCapped, page: page.page, pageSize: page.pageSize };
   });
 
   app.get('/archive/items/:id', guard, async (req) => {

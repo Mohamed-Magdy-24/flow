@@ -10,6 +10,10 @@ const pool = createPool(config.databaseUrl, { max: config.db.poolMax, idleTimeou
 const services = composeServices(pool, config);
 const app = await buildApp(services, true);
 
+if (config.nodeEnv === 'production' && !config.cookieSecure) {
+  app.log.warn('=== COOKIE_SECURE is false while NODE_ENV=production: the sign-in cookie is not marked Secure. Set COOKIE_SECURE=true as soon as the site is served over HTTPS; false is for plain-HTTP local use only ===');
+}
+
 // First run: the setup code the Administrator sign-up asks for. Rotated and printed on every
 // boot while the role is unclaimed, so the current code is always in the latest api logs;
 // only its hash is stored. Once the Administrator registers, no code is ever printed again.

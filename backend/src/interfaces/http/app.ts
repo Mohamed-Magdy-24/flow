@@ -40,6 +40,8 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
 
   await app.register(helmet);
   await app.register(cors, { origin: s.config.corsOrigins, credentials: true, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['authorization', 'content-type', 'x-active-site', 'x-requested-with'] });
+  // In-memory per process: correct for the single-container compose deployment. A multi-replica
+  // deployment would need a shared (database/Redis) store here to make the limit global.
   await app.register(rateLimit, { max: s.config.rateLimitPerMinute, timeWindow: '1 minute' });
   await app.register(multipart);
   await app.register(websocket, { options: { maxPayload: 1024 } });

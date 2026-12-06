@@ -171,11 +171,11 @@ export class ArchiveService {
 
   async search(
     p: Principal,
-    f: { q?: string; typeCode?: string; siteId?: string; year?: number; month?: number; day?: number; limit: number; offset: number },
-  ): Promise<{ items: ArchiveItemRow[]; total: number }> {
+    f: { q?: string; typeCode?: string; siteId?: string; year?: number; month?: number; day?: number; limit: number; offset: number; totalCap: number },
+  ): Promise<{ items: ArchiveItemRow[]; total: number; totalCapped: boolean }> {
     const siteIds = await this.readableSiteIds(p);
-    if (siteIds.length === 0) return { items: [], total: 0 };
-    if (f.siteId && !siteIds.includes(f.siteId)) return { items: [], total: 0 };
+    if (siteIds.length === 0) return { items: [], total: 0, totalCapped: false };
+    if (f.siteId && !siteIds.includes(f.siteId)) return { items: [], total: 0, totalCapped: false };
     let linkedSiteIds: string[] | undefined;
     if (f.q && can(p, 'archive.crossSearch')) {
       const vis = visibleSiteIds(p);
