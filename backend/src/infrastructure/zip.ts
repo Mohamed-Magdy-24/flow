@@ -9,50 +9,67 @@ const TABLE = (() => {
   return t;
 })();
 
-function crc32(buf: Buffer): number {
-  let c = 0xffffffff;
-  for (const b of buf) c = TABLE[(c ^ b) & 0xff]! ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
+/** One file for the streaming writer: its name, and a way to read its content in order. */
+export type ZipSource = { name: string; open: () => AsyncIterable<Buffer> };
 
-export function buildZip(files: { name: string; data: Buffer }[]): Buffer {
-  const parts: Buffer[] = [];
+/**
+ * Streams a "store" zip without holding the files in memory. Each entry's size and checksum follow its data in a
+ * data descriptor (flag bit 3), so the local headers can be written before the content is read.
+ */
+export async function* streamZip(entries: ZipSource[]): AsyncGenerator<Buffer> {
   const central: Buffer[] = [];
   let offset = 0;
-  for (const f of files) {
-    const name = Buffer.from(f.name, 'utf8');
-    const crc = crc32(f.data);
+  for (const entry of entries) {
+    const name = Buffer.from(entry.name, 'utf8');
+    const entryOffset = offset;
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50, 0);
     local.writeUInt16LE(20, 4);
-    local.writeUInt16LE(0x0800, 6); // UTF-8 names
-    local.writeUInt16LE(0, 8);
+    local.writeUInt16LE(0x0808, 6); // data descriptor follows the content; UTF-8 names
     local.writeUInt32LE(0x21, 10); // fixed dos date (1980-01-01)
-    local.writeUInt32LE(crc, 14);
-    local.writeUInt32LE(f.data.length, 18);
-    local.writeUInt32LE(f.data.length, 22);
     local.writeUInt16LE(name.length, 26);
-    parts.push(local, name, f.data);
+    yield local;
+    yield name;
+    offset += 30 + name.length;
+    let state = 0xffffffff;
+    let size = 0;
+    for await (const chunk of entry.open()) {
+      for (const b of chunk) state = TABLE[(state ^ b) & 0xff]! ^ (state >>> 8);
+      size += chunk.length;
+      offset += chunk.length;
+      yield chunk;
+    }
+    const crc = (state ^ 0xffffffff) >>> 0;
+    const descriptor = Buffer.alloc(16);
+    descriptor.writeUInt32LE(0x08074b50, 0);
+    descriptor.writeUInt32LE(crc, 4);
+    descriptor.writeUInt32LE(size, 8);
+    descriptor.writeUInt32LE(size, 12);
+    yield descriptor;
+    offset += 16;
     const c = Buffer.alloc(46);
     c.writeUInt32LE(0x02014b50, 0);
     c.writeUInt16LE(20, 4);
     c.writeUInt16LE(20, 6);
-    c.writeUInt16LE(0x0800, 8);
+    c.writeUInt16LE(0x0808, 8);
     c.writeUInt32LE(0x21, 12);
     c.writeUInt32LE(crc, 16);
-    c.writeUInt32LE(f.data.length, 20);
-    c.writeUInt32LE(f.data.length, 24);
+    c.writeUInt32LE(size, 20);
+    c.writeUInt32LE(size, 24);
     c.writeUInt16LE(name.length, 28);
-    c.writeUInt32LE(offset, 42);
+    c.writeUInt32LE(entryOffset, 42);
     central.push(c, name);
-    offset += 30 + name.length + f.data.length;
   }
-  const cd = Buffer.concat(central);
+  let centralSize = 0;
+  for (const part of central) {
+    yield part;
+    centralSize += part.length;
+  }
   const end = Buffer.alloc(22);
   end.writeUInt32LE(0x06054b50, 0);
-  end.writeUInt16LE(files.length, 8);
-  end.writeUInt16LE(files.length, 10);
-  end.writeUInt32LE(cd.length, 12);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(centralSize, 12);
   end.writeUInt32LE(offset, 16);
-  return Buffer.concat([...parts, cd, end]);
+  yield end;
 }
