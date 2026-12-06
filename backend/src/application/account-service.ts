@@ -343,7 +343,9 @@ export class AccountService {
   async applyCapabilityOverrides(tx: pg.PoolClient, p: Principal, userId: string, overrides: CapabilityOverrideInput[]): Promise<void> {
     if (!can(p, 'admin.userRoles')) throw forbidden('Only a top approver can manage capabilities');
     if (userId === p.id) throw forbidden('You cannot change your own capabilities');
-    const enforced = new Set(CAPABILITIES.filter((c) => c.enforced).map((c) => c.key as string));
+    // users.delete belongs to the Administrator alone: it can never be handed out as an override.
+    const NEVER_OVERRIDABLE = new Set(['users.delete']);
+    const enforced = new Set(CAPABILITIES.filter((c) => c.enforced && !NEVER_OVERRIDABLE.has(c.key)).map((c) => c.key as string));
     const pairs = overrides.map((o) => `${o.key}:${o.siteId ?? ''}:${o.departmentId ?? ''}`);
     if (new Set(pairs).size !== pairs.length || !overrides.every((o) => enforced.has(o.key))) throw invalid('Unknown or not yet enforced capability', { overrides: 'unknown' });
     for (const o of overrides) {
