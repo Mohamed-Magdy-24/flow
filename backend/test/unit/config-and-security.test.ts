@@ -135,3 +135,11 @@ describe('security primitives', () => {
     expect(chainHash(GENESIS_HASH, { ...entry, action: 'return' }, '2026-12-03T00:00:00.000Z')).not.toBe(a);
   });
 });
+
+describe('realtime origin setting', () => {
+  it('does not require an Origin header unless the deployment asks for it', () => {
+    expect(loadConfig(env).realtime.requireOrigin).toBe(false);
+    expect(loadConfig({ ...env, REALTIME_REQUIRE_ORIGIN: 'true' }).realtime.requireOrigin).toBe(true);
+    expect(() => loadConfig({ ...env, REALTIME_REQUIRE_ORIGIN: 'yes' })).toThrow('REALTIME_REQUIRE_ORIGIN');
+  });
+});

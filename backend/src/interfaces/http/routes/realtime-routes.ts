@@ -2,11 +2,12 @@ import type { FastifyInstance } from 'fastify';
 import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { authenticate } from '../auth-hooks.js';
+import { originAllowed } from '../realtime-origin.js';
 
 /**
  * Realtime channel. The browser first asks for a single-use ticket with its normal Bearer token,
  * then opens the socket with only that ticket in the URL. The access token never appears in a URL.
- * The handshake must also come from an allowed web origin when the browser sends one.
+ * The handshake must come from an allowed web origin when the browser sends one (and, if REALTIME_REQUIRE_ORIGIN is set, must send one).
  */
 export function realtimeRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
@@ -15,7 +16,7 @@ export function realtimeRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/ws', { websocket: true }, (socket, req) => {
     const origin = req.headers.origin;
-    if (origin && !s.config.corsOrigins.includes(origin)) {
+    if (!originAllowed(origin, s.config.corsOrigins, s.config.realtime.requireOrigin)) {
       socket.close(4403, 'forbidden origin');
       return;
     }
