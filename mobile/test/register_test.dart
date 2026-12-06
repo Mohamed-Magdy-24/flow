@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flow_mobile/data/api_client.dart';
 import 'package:flow_mobile/presentation/auth/login_screen.dart';
 import 'support/harness.dart';
-import 'package:flow_mobile/src/strings.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
