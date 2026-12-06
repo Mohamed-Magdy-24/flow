@@ -8,13 +8,16 @@ export const CSRF_HEADER = 'x-requested-with';
 export const CSRF_VALUE = 'flow';
 export const REFRESH_COOKIE_PATH = '/api/v1/auth';
 
-export function refreshCookieSet(token: string, ttlSeconds: number, secure: boolean): string {
+// A null ttlSeconds writes a session cookie (no Max-Age): the browser drops it when it
+// closes, which is what an unchecked "remember me" means. The token itself still expires
+// server-side; nothing about the session outlives its normal lifetime.
+export function refreshCookieSet(token: string, ttlSeconds: number | null, secure: boolean): string {
   return [
     `${REFRESH_COOKIE}=${token}`,
     `Path=${REFRESH_COOKIE_PATH}`,
     'HttpOnly',
     'SameSite=Strict',
-    `Max-Age=${ttlSeconds}`,
+    ...(ttlSeconds === null ? [] : [`Max-Age=${ttlSeconds}`]),
     ...(secure ? ['Secure'] : []),
   ].join('; ');
 }

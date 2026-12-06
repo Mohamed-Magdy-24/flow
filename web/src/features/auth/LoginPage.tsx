@@ -26,6 +26,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [rememberMe, setRememberMe] = useState(true);
   const [busy, setBusy] = useState(false);
   const [roleCode, setRoleCode] = useState('standard_user');
   const [departmentId, setDepartmentId] = useState('');
@@ -64,7 +65,7 @@ export function LoginPage() {
           activationCode: roleCode === 'administrator' ? activationCode.trim() : undefined,
         });
       } else {
-        await signIn(email.trim(), password);
+        await signIn(email.trim(), password, rememberMe);
       }
     } catch (err) {
       if (mode === 'register') {
@@ -89,6 +90,12 @@ export function LoginPage() {
           {mode === 'register' && <Input label={t('account.fullName')} autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} required minLength={2} maxLength={120} />}
           <Input label={t('auth.email')} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} />
           <PasswordInput label={t('auth.password')} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} required error={mode === 'register' && confirm ? undefined : (error ?? undefined)} />
+          {mode === 'login' && (
+            <label className="login__remember">
+              <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+              <span>{t('auth.rememberMe')}</span>
+            </label>
+          )}
           {mode === 'register' && <PasswordInput label={t('register.confirm')} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required error={error ?? undefined} />}
           {mode === 'register' && (
             <Select label={t('register.role')} value={roleCode} onChange={(e) => { setRoleCode(e.target.value); setDepartmentId(''); setSiteId(''); }}>

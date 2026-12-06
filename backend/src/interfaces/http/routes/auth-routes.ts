@@ -21,7 +21,7 @@ const decoyPair = (accessTtlSeconds: number): TokenPair => {
   return { accessToken: `${part(24)}.${part(72)}.${part(32)}`, refreshToken: part(32), expiresIn: accessTtlSeconds };
 };
 
-const loginBody = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(256) });
+const loginBody = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(256), rememberMe: z.boolean().optional() });
 const registerBody = z
   .object({
     fullName: z.string().trim().min(2).max(120),
@@ -47,8 +47,10 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   const loginLimit = { config: { rateLimit: { max: s.config.loginRateLimitPerMinute, timeWindow: '1 minute' } } };
   const secure = s.config.cookieSecure;
 
-  const sendSession = (reply: import('fastify').FastifyReply, pair: TokenPair) => {
-    reply.header('Set-Cookie', refreshCookieSet(pair.refreshToken, s.config.refreshTtlDays * 86400, secure));
+  // rememberMe=false (or absent) sets a session cookie, so the browser forgets the sign-in
+  // when it closes. Sign-up keeps the long-lived cookie: a brand-new account asked to sign in once.
+  const sendSession = (reply: import('fastify').FastifyReply, pair: TokenPair, rememberMe = true) => {
+    reply.header('Set-Cookie', refreshCookieSet(pair.refreshToken, rememberMe ? s.config.refreshTtlDays * 86400 : null, secure));
     reply.header('Cache-Control', 'no-store');
     return { accessToken: pair.accessToken, expiresIn: pair.expiresIn };
   };
@@ -56,7 +58,7 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   app.post('/auth/login', loginLimit, async (req, reply) => {
     requireJson(req.headers);
     const body = parse(loginBody, req.body);
-    return sendSession(reply, await s.auth.login(body.email, body.password, req.ip));
+    return sendSession(reply, await s.auth.login(body.email, body.password, req.ip), body.rememberMe === true);
   });
 
   app.post('/auth/register', loginLimit, async (req, reply) => {
