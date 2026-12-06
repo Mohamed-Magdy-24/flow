@@ -33,6 +33,13 @@ describe('docker-compose hardening', () => {
   }
 });
 
+describe('cookie defaults', () => {
+  it('the shipped compose file and env example mark the sign-in cookie Secure by default', () => {
+    expect(read('docker-compose.yml')).toMatch(/COOKIE_SECURE: \$\{COOKIE_SECURE:-true\}/);
+    expect(read('.env.example')).toMatch(/^COOKIE_SECURE=true$/m);
+  });
+});
+
 describe('images carry no secrets and ignore env files', () => {
   for (const ctx of ['backend', 'web']) {
     it(`${ctx}/.dockerignore keeps .env files out of the build context`, () => {
