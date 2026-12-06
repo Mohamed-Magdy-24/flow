@@ -79,6 +79,21 @@ describe('authentication', () => {
     expect((await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie: cookieFrom(implicit) }, body: {} })).status).toBe(200);
   });
 
+  it('refresh keeps the lifetime choice: a session-only sign-in never becomes persistent', async () => {
+    const off = await h.call('POST', '/auth/login', { body: { ...creds('employee'), rememberMe: false } });
+    const offRotated = await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie: cookieFrom(off) }, body: {} });
+    expect(offRotated.status).toBe(200);
+    expect(String(offRotated.headers?.['set-cookie'])).not.toContain('Max-Age=');
+
+    const on = await h.call('POST', '/auth/login', { body: { ...creds('employee2'), rememberMe: true } });
+    const onCookie = String(on.headers?.['set-cookie']);
+    expect(onCookie).toContain('flow_rt_keep=1');
+    const both = `${cookieFrom(on)}; flow_rt_keep=1`;
+    const onRotated = await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie: both }, body: {} });
+    expect(onRotated.status).toBe(200);
+    expect(String(onRotated.headers?.['set-cookie'])).toMatch(/flow_rt=[^;]+;[^,]*Max-Age=\d+/);
+  });
+
   it('refuses refresh and logout without the CSRF header even with a valid cookie', async () => {
     const login = await h.call('POST', '/auth/login', { body: creds('gm') });
     const cookie = cookieFrom(login);
