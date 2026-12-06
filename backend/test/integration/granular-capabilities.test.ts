@@ -86,6 +86,13 @@ describe('new capabilities: defaults and switches', () => {
     expect((await h.call('POST', `/access/users/${h.ids.employee2}/password-reset`, { token: tokens.employee! })).status).toBe(403);
     expect((await h.call('DELETE', `/access/users/${h.ids.employee2}/sessions`, { token: tokens.cfo! })).status).toBe(204);
     expect((await h.call('DELETE', `/access/users/${h.ids.employee2}/sessions`, { token: tokens.employee! })).status).toBe(403);
+    // The reset and the ended sessions revoked this account's access token (by design). Take the temporary
+    // password through the forced change back to the suite password so later tests can sign in again.
+    const temp = await h.call('POST', '/auth/login', { body: { email, password: reset.body.temporaryPassword } });
+    expect(temp.status).toBe(200);
+    const back = await h.call('POST', '/me/password', { token: temp.body.accessToken, headers: { 'x-requested-with': 'flow' }, body: { currentPassword: reset.body.temporaryPassword, newPassword: TEST_PASSWORD } });
+    expect(back.status).toBe(200);
+    tokens.employee2 = back.body.accessToken as string;
   });
 
   it('security.ownAudit lists only your own actions and can be denied', async () => {
