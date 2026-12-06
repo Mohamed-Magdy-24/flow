@@ -110,11 +110,34 @@ describe('authentication', () => {
     });
     expect(changed.status).toBe(200);
     expect(String(changed.headers?.['set-cookie'])).not.toContain('flow_rt_keep=1');
-    expect(String(changed.headers?.['set-cookie'])).toMatch(/flow_rt=[^;]+;[^,]*Path=\/api\/v1\/auth;[^,]*HttpOnly(?!.*Max-Age=[1-9])/);
+    expect(String(changed.headers?.['set-cookie'])).toMatch(/flow_rt=[^;]+;[^,]*Path=\/api\/v1;[^,]*HttpOnly(?!.*Max-Age=[1-9])/);
     const back = await h.call('POST', '/me/password', {
       token: changed.body.accessToken,
       headers: { ...CSRF, cookie: cookieFrom(changed) },
       body: { currentPassword: `${TEST_PASSWORD}-new`, newPassword: TEST_PASSWORD },
+    });
+    expect(back.status).toBe(200);
+  });
+
+  it('a password change after a remember-me sign-in stays remembered, and the cookies reach /me routes', async () => {
+    const login = await h.call('POST', '/auth/login', { body: { ...creds('employee'), rememberMe: true } });
+    const all = String(login.headers?.['set-cookie']);
+    // Scoped to the whole API so a browser sends them to /me/password and /me/sessions as well.
+    expect(all).toMatch(/flow_rt=[^;]+; Path=\/api\/v1;/);
+    expect(all).toMatch(/flow_rt_keep=1; Path=\/api\/v1;/);
+    const cookie = `${cookieFrom(login)}; flow_rt_keep=1`;
+    const changed = await h.call('POST', '/me/password', {
+      token: login.body.accessToken,
+      headers: { ...CSRF, cookie },
+      body: { currentPassword: TEST_PASSWORD, newPassword: `${TEST_PASSWORD}-keep` },
+    });
+    expect(changed.status).toBe(200);
+    expect(String(changed.headers?.['set-cookie'])).toContain('flow_rt_keep=1');
+    expect(String(changed.headers?.['set-cookie'])).toMatch(/flow_rt=[^;]+;[^,]*Max-Age=[1-9]/);
+    const back = await h.call('POST', '/me/password', {
+      token: changed.body.accessToken,
+      headers: { ...CSRF, cookie: cookieFrom(changed) },
+      body: { currentPassword: `${TEST_PASSWORD}-keep`, newPassword: TEST_PASSWORD },
     });
     expect(back.status).toBe(200);
   });
