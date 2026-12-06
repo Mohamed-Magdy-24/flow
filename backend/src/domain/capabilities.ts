@@ -94,6 +94,7 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'users.viewDirectory', area: 'users', roles: [], description: 'See the staff directory (name, Flow ID, photo).', enforced: true, everyone: true },
   { key: 'sites.viewDirectory', area: 'visibility', roles: [], description: 'See the list of factories the account can access.', enforced: true, everyone: true },
   { key: 'users.suspend', area: 'users', roles: [ROLE.CFO, ROLE.GM], description: 'Suspend or reactivate an account.', enforced: true },
+  { key: 'users.delete', area: 'users', roles: ACTION_ROLES.deleteUsers, description: 'Delete an account, end its sessions and free its role claims.', enforced: true },
   { key: 'users.resetPassword', area: 'users', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Reset another person\u2019s password (ends their sessions).', enforced: true },
   { key: 'security.sessions', area: 'security', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'End another person\u2019s signed-in sessions.', enforced: true },
   { key: 'security.ownAudit', area: 'security', roles: [], description: 'Read the audit entries for the account\u2019s own actions.', enforced: true, everyone: true },

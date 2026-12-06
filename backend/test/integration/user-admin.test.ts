@@ -35,11 +35,11 @@ describe('user admin', () => {
     expect(created.siteIds).toEqual([h.sites.F1]);
     expect(created.departmentId).toBe(dept.id);
 
-    const replace = await h.call('PUT', `/users/${id}/roles`, { token: tokens.cfo!, body: { roleCodes: ['standard_user', 'treasury_manager'] } });
+    const replace = await h.call('PUT', `/users/${id}/roles`, { token: tokens.cfo!, body: { roleCodes: ['standard_user', 'purchasing_manager'] } });
     expect(replace.status).toBe(204);
     const after = await h.call('GET', '/users', { token: tokens.cfo! });
     const updated = (after.body as { items: { id: string; roleCodes: string[] }[] }).items.find((u) => u.id === id)!;
-    expect(updated.roleCodes.sort()).toEqual(['standard_user', 'treasury_manager']);
+    expect(updated.roleCodes.sort()).toEqual(['purchasing_manager', 'standard_user']);
   });
 
   it('rejects non-CFO callers, duplicate emails and unknown roles', async () => {
