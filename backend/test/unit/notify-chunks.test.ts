@@ -6,13 +6,15 @@ import type { Db } from '../../src/infrastructure/db/pool.js';
 
 type Call = { sql: string; params: unknown[] };
 
-/** A fake database: each notification INSERT "lands" for its user, and every other statement is recorded. */
+/** A fake database: the batched INSERT "lands" for every user id in its first parameter; other statements are recorded. */
 function fakeDb(): { db: Db; calls: Call[] } {
   const calls: Call[] = [];
   const db = {
     query: async (sql: string, params: unknown[] = []) => {
       calls.push({ sql, params });
-      if (sql.includes('INSERT INTO notifications')) return { rows: [{ user_id: params[0] }] };
+      if (sql.includes('INSERT INTO notifications')) {
+        return { rows: (params[0] as string[]).map((user_id) => ({ user_id })) };
+      }
       return { rows: [] };
     },
   } as unknown as Db;
@@ -43,6 +45,23 @@ describe('notification fan-out', () => {
       NOTIFY_IDS_PER_CHUNK,
       50,
     ]);
+  });
+
+  it('writes the whole fan-out in one INSERT with parallel arrays', async () => {
+    const userIds = Array.from({ length: 250 }, () => randomUUID());
+    const { db, calls } = fakeDb();
+    await new NotificationRepository().insertMany(
+      db,
+      userIds.map((userId, i) => ({ userId, documentId: i % 2 === 0 ? null : randomUUID(), event: 'approval', payload: { i } })),
+    );
+
+    const inserts = calls.filter((c) => c.sql.includes('INSERT INTO notifications'));
+    expect(inserts.length).toBe(1);
+    const [ids, docs, events, payloads] = inserts[0]!.params as unknown[][];
+    expect(ids).toEqual(userIds);
+    expect(docs?.length).toBe(250);
+    expect(events?.every((e) => e === 'approval')).toBe(true);
+    expect(JSON.parse(String(payloads?.[3]))).toEqual({ i: 3 });
   });
 
   it('sends no pg_notify when no notification landed', async () => {

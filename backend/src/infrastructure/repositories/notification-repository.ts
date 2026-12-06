@@ -38,18 +38,23 @@ export class NotificationRepository {
     db: Db,
     items: { userId: string; documentId: string | null; event: string; payload: Record<string, unknown> }[],
   ): Promise<void> {
-    const notified = new Set<string>();
-    for (const n of items) {
-      const r = await db.query<{ user_id: string }>(
-        `INSERT INTO notifications (user_id, document_id, event, payload)
-         SELECT $1::uuid, $2::uuid, $3, $4
-         WHERE NOT EXISTS (SELECT 1 FROM notification_mutes WHERE user_id = $1::uuid AND event = $3)
-           AND ($2::uuid IS NULL OR ${canSeeDocumentSql('$1::uuid', '$2::uuid')})
-         RETURNING user_id`,
-        [n.userId, n.documentId, n.event, JSON.stringify(n.payload)],
-      );
-      for (const row of r.rows) notified.add(row.user_id);
-    }
+    if (items.length === 0) return;
+    // One statement for the whole fan-out: the rows travel as parallel arrays and unnest into the insert.
+    const r = await db.query<{ user_id: string }>(
+      `INSERT INTO notifications (user_id, document_id, event, payload)
+       SELECT n.user_id, n.document_id, n.event, n.payload::jsonb
+         FROM unnest($1::uuid[], $2::uuid[], $3::text[], $4::text[]) AS n(user_id, document_id, event, payload)
+        WHERE NOT EXISTS (SELECT 1 FROM notification_mutes m WHERE m.user_id = n.user_id AND m.event = n.event)
+          AND (n.document_id IS NULL OR ${canSeeDocumentSql('n.user_id', 'n.document_id')})
+       RETURNING user_id`,
+      [
+        items.map((n) => n.userId),
+        items.map((n) => n.documentId),
+        items.map((n) => n.event),
+        items.map((n) => JSON.stringify(n.payload)),
+      ],
+    );
+    const notified = new Set<string>(r.rows.map((row) => row.user_id));
     if (notified.size > 0) {
       // Delivered on COMMIT, so clients are only pinged for notifications that truly landed.
       // NOTIFY payloads cap at 8000 bytes; beyond that the write itself would fail, so the
