@@ -39,7 +39,7 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'files.upload', area: 'files', roles: [], description: 'Attach files to a document the account can edit.', enforced: true, everyone: true },
   { key: 'files.download', area: 'files', roles: [], description: 'Download attachments from documents the account can see.', enforced: true, everyone: true },
   // Visibility
-  { key: 'visibility.otherFactories', area: 'visibility', roles: [ROLE.CFO, ROLE.GM], description: 'See documents and dashboards across factories the account is not assigned to.', enforced: true },
+  { key: 'visibility.otherFactories', area: 'visibility', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM], description: 'See documents and dashboards across factories the account is not assigned to.', enforced: true },
   { key: 'visibility.pipeline', area: 'visibility', roles: [], description: 'See the pipeline of documents waiting for the account\u2019s approval roles.', enforced: true, everyone: true },
   // Reports
   { key: 'reports.dashboards', area: 'reports', roles: ACTION_ROLES.dashboards, description: 'Open the dashboards.', enforced: true },
@@ -47,9 +47,9 @@ export const CAPABILITIES: readonly Capability[] = [
   // Communication
   { key: 'communication.chat', area: 'communication', roles: [], description: 'Chat on documents the account can see.', enforced: true, everyone: true },
   { key: 'communication.dm', area: 'communication', roles: [], description: 'Direct-message managers and admins.', enforced: true, everyone: true },
-  { key: 'communication.dmAnyone', area: 'communication', roles: [ROLE.SYSTEM_ADMIN, ROLE.CFO, ROLE.GM, ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.DEPT_MANAGER, ROLE.FACTORY_MANAGER, ROLE.PURCHASING_MANAGER], description: 'Start a direct conversation with anyone in scope, not only managers and admins.', enforced: true },
-  { key: 'communication.dmCrossSite', area: 'communication', roles: [ROLE.SYSTEM_ADMIN, ROLE.CFO, ROLE.GM], description: 'Direct-message people in factories the account is not assigned to.', enforced: true },
-  { key: 'communication.moderate', area: 'communication', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.CFO, ROLE.GM], description: 'Hide chat messages.', enforced: true },
+  { key: 'communication.dmAnyone', area: 'communication', roles: [ROLE.SYSTEM_ADMIN, ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.DEPT_MANAGER, ROLE.FACTORY_MANAGER, ROLE.PURCHASING_MANAGER], description: 'Start a direct conversation with anyone in scope, not only managers and admins.', enforced: true },
+  { key: 'communication.dmCrossSite', area: 'communication', roles: [ROLE.SYSTEM_ADMIN, ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM], description: 'Direct-message people in factories the account is not assigned to.', enforced: true },
+  { key: 'communication.moderate', area: 'communication', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM], description: 'Hide chat messages.', enforced: true },
   // Admin
   { key: 'admin.access', area: 'admin', roles: ACTION_ROLES.manageAccess, description: 'Grant document types, factories and department to accounts.', enforced: true },
   { key: 'admin.userRoles', area: 'admin', roles: ACTION_ROLES.manageUserRoles, description: 'Create accounts and assign position roles (never CFO or GM).', enforced: true },
@@ -58,14 +58,14 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'admin.delegations', area: 'admin', roles: ACTION_ROLES.manageDelegations, description: 'Set up delegations for other people.', enforced: true },
   { key: 'admin.audit', area: 'admin', roles: ACTION_ROLES.viewAudit, description: 'Read the audit log.', enforced: true },
   // Paper tracking: where each document is, who holds it, who is holding too many
-  { key: 'tracking.view', area: 'tracking', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN, ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER], description: 'See where a document is now and who holds it, the stuck-documents list and the per-person paper load, for the factories you can see.', enforced: true },
-  { key: 'tracking.paper', area: 'tracking', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN, ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER], description: 'Record who holds the paper original of a document and where it is kept (needs tracking.view to see it).', enforced: true },
+  { key: 'tracking.view', area: 'tracking', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN, ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER], description: 'See where a document is now and who holds it, the stuck-documents list and the per-person paper load, for the factories you can see.', enforced: true },
+  { key: 'tracking.paper', area: 'tracking', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN, ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER], description: 'Record who holds the paper original of a document and where it is kept (needs tracking.view to see it).', enforced: true },
   // Archive
-  { key: 'archive.view', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTANT, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER, ROLE.TREASURY_MANAGER, ROLE.TREASURY_OFFICER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Search and open archived legacy files, per factory.', enforced: true },
-  { key: 'archive.upload', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Upload legacy files into the archive, per factory.', enforced: true },
-  { key: 'archive.crossSearch', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Find archive records by the number, supplier or summary of the live documents linked to them (only documents in factories you can see).', enforced: true },
-  { key: 'archive.delete', area: 'archive', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Remove an archive record (soft delete).', enforced: true },
-  { key: 'archive.manage', area: 'archive', roles: [ROLE.CFO, ROLE.GM], description: 'Set after how many days approved documents are archived, and archive a document now.', enforced: true },
+  { key: 'archive.view', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTANT, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER, ROLE.TREASURY_MANAGER, ROLE.TREASURY_OFFICER, ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Search and open archived legacy files, per factory.', enforced: true },
+  { key: 'archive.upload', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Upload legacy files into the archive, per factory.', enforced: true },
+  { key: 'archive.crossSearch', area: 'archive', roles: [ROLE.ACCOUNTS_ADMIN, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Find archive records by the number, supplier or summary of the live documents linked to them (only documents in factories you can see).', enforced: true },
+  { key: 'archive.delete', area: 'archive', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Remove an archive record (soft delete).', enforced: true },
+  { key: 'archive.manage', area: 'archive', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM], description: 'Set after how many days approved documents are archived, and archive a document now.', enforced: true },
 { key: 'departments.viewOwn', area: 'visibility', roles: [], description: 'See the documents of the department the account manages.', enforced: true, everyone: true },
   { key: 'departments.viewSpecific', area: 'visibility', roles: [], description: 'See the documents of specific other departments in the account\u2019s factories (granted department by department).', enforced: true },
   { key: 'departments.viewAll', area: 'visibility', roles: [], description: 'See every department\u2019s documents in the account\u2019s factories.', enforced: true },
@@ -85,22 +85,22 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'approvals.reassign', area: 'approvals', roles: [], description: 'Assign the current step of a document to another person who holds the step\u2019s role.', enforced: true },
   { key: 'approvals.bulkApprove', area: 'approvals', everyone: true, roles: [], description: 'Approve several documents in one action (every document still checks the account\u2019s own rights).', enforced: true },
   // Archive
-  { key: 'archive.download', area: 'archive', everyone: true, roles: [ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTANT, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER, ROLE.TREASURY_MANAGER, ROLE.TREASURY_OFFICER, ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Download archive files (separate from viewing them).', enforced: true },
+  { key: 'archive.download', area: 'archive', everyone: true, roles: [ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTANT, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER, ROLE.TREASURY_MANAGER, ROLE.TREASURY_OFFICER, ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Download archive files (separate from viewing them).', enforced: true },
   // Paper tracking
   { key: 'tracking.transfer', area: 'tracking', roles: [], description: 'Hand the paper original of a document to another person, recorded in the trail.', enforced: true },
-  { key: 'tracking.crossSite', area: 'tracking', roles: [ROLE.CFO, ROLE.GM], description: 'Track paper in factories the account is not assigned to.', enforced: true },
-  { key: 'tracking.reminders', area: 'tracking', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN, ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER], description: 'Send a reminder to the current holders of a document.', enforced: true },
+  { key: 'tracking.crossSite', area: 'tracking', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM], description: 'Track paper in factories the account is not assigned to.', enforced: true },
+  { key: 'tracking.reminders', area: 'tracking', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN, ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER], description: 'Send a reminder to the current holders of a document.', enforced: true },
   // Users and security
   { key: 'users.viewDirectory', area: 'users', roles: [], description: 'See the staff directory (name, Flow ID, photo).', enforced: true, everyone: true },
   { key: 'sites.viewDirectory', area: 'visibility', roles: [], description: 'See the list of factories the account can access.', enforced: true, everyone: true },
-  { key: 'users.suspend', area: 'users', roles: [ROLE.CFO, ROLE.GM], description: 'Suspend or reactivate an account.', enforced: true },
+  { key: 'users.suspend', area: 'users', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM], description: 'Suspend or reactivate an account.', enforced: true },
   { key: 'users.delete', area: 'users', roles: ACTION_ROLES.deleteUsers, description: 'Delete an account, end its sessions and free its role claims.', enforced: true },
-  { key: 'users.resetPassword', area: 'users', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Reset another person\u2019s password (ends their sessions).', enforced: true },
-  { key: 'security.sessions', area: 'security', roles: [ROLE.CFO, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'End another person\u2019s signed-in sessions.', enforced: true },
+  { key: 'users.resetPassword', area: 'users', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Reset another person\u2019s password (ends their sessions).', enforced: true },
+  { key: 'security.sessions', area: 'security', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'End another person\u2019s signed-in sessions.', enforced: true },
   { key: 'security.ownAudit', area: 'security', roles: [], description: 'Read the audit entries for the account\u2019s own actions.', enforced: true, everyone: true },
-  { key: 'security.breakGlass', area: 'security', roles: [ROLE.CFO], description: 'Emergency access to one document outside the account\u2019s scope, with a mandatory reason, a prominent audit entry and an instant notice to the CFO and GM.', enforced: true },
+  { key: 'security.breakGlass', area: 'security', roles: [ROLE.CFO, ROLE.ADMINISTRATOR], description: 'Emergency access to one document outside the account\u2019s scope, with a mandatory reason, a prominent audit entry and an instant notice to the CFO and GM.', enforced: true },
   // Communication and delegations
-  { key: 'communication.announce', area: 'communication', roles: [ROLE.CFO, ROLE.GM], description: 'Send an announcement to a whole factory or the whole company.', enforced: true },
+  { key: 'communication.announce', area: 'communication', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM], description: 'Send an announcement to a whole factory or the whole company.', enforced: true },
   { key: 'delegations.selfRequest', area: 'delegations', roles: [], description: 'Ask for a delegation to be set up (an approver still creates it).', enforced: true, everyone: true },
 ] as const;
 
