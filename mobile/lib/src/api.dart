@@ -100,7 +100,9 @@ class ApiClient {
   Future<void> register(String server, {required String fullName, required String email, required String password, required String departmentId, required String jobTitle, String? locale}) async {
     await useServer(server);
     final res = await _http.post(_uri('/auth/register'), headers: {'content-type': 'application/json'}, body: jsonEncode({'fullName': fullName, 'email': email, 'password': password, 'departmentId': departmentId, 'jobTitle': jobTitle.trim(), 'locale': ?locale}));
-    await _takeSession(res);
+    // Sign-up is session-only: the refresh token is held for this run and not written to the keystore.
+    // Keeping the sign-in past a restart is an explicit "remember me" choice at sign-in.
+    await _takeSession(res, persist: false);
   }
 
   /// Public list the registration form offers: departments of active factories.
@@ -134,7 +136,8 @@ class ApiClient {
     final cookie = RegExp('$_refreshCookie=([^;]+)').firstMatch(res.headers['set-cookie'] ?? '');
     // "Remember me" off: the refresh token lives only in memory, so closing the app signs out.
     if (cookie != null) {
-      if (persist) { await _storage.write(_refreshCookie, cookie.group(1)!); }
+      // A session-only sign-in also drops a token an earlier "remember me" sign-in left in the keystore.
+      if (persist) { await _storage.write(_refreshCookie, cookie.group(1)!); } else { await _storage.delete(_refreshCookie); }
       _sessionRefresh = persist ? null : cookie.group(1);
     }
   }
