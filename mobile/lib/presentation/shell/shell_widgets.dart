@@ -1,0 +1,113 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../src/strings.dart';
+import '../../src/theme.dart';
+
+/// Filled round "+" for creating a document, shown only to accounts the server lets create one.
+class NewButton extends StatelessWidget {
+  const NewButton({super.key, required this.tooltip, required this.onPressed});
+  final String tooltip;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: tooltip,
+        child: GestureDetector(
+          onTap: onPressed,
+          child: Container(width: Tk.control, height: Tk.control, decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.inverseBg), child: const Icon(LucideIcons.plus, size: 20, color: Tk.inverseText)),
+        ),
+      );
+}
+
+class CountBadge extends StatelessWidget {
+  const CountBadge(this.count, {super.key});
+  final int count;
+  @override
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(minWidth: 20),
+        height: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: Tk.danger, borderRadius: BorderRadius.circular(999)),
+        child: Text(count > 99 ? '99+' : '$count', textDirection: TextDirection.ltr, style: flowText(11, w: FontWeight.w600, color: Tk.white)),
+      );
+}
+
+class ShellBell extends StatelessWidget {
+  const ShellBell({super.key, required this.count, required this.tooltip, required this.onPressed});
+  final int count;
+  final String tooltip;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => Stack(clipBehavior: Clip.none, children: [
+        RoundIconButton(icon: LucideIcons.bell, tooltip: tooltip, onPressed: onPressed),
+        if (count > 0) PositionedDirectional(top: -4, end: -4, child: CountBadge(count)),
+      ]);
+}
+
+class NoteCard extends StatelessWidget {
+  const NoteCard({super.key, required this.note, required this.t, required this.onTap});
+  final Map<String, dynamic> note;
+  final Strings t;
+  final VoidCallback onTap;
+  String _text() {
+    final event = '${note['event']}';
+    final p = (note['payload'] as Map<String, dynamic>?) ?? const {};
+    final template = t('ev.$event');
+    if (template == 'ev.$event') return event;
+    final type = '${p['typeCode'] ?? ''}';
+    final types = ((p['typeCodes'] as List<dynamic>?) ?? const []).map((c) => t('type.$c')).join(', ');
+    return template
+        .replaceAll('{type}', type.isEmpty ? '' : t('type.$type'))
+        .replaceAll('{sender}', '${p['senderName'] ?? ''}')
+        .replaceAll('{excerpt}', '${p['excerpt'] ?? ''}')
+        .replaceAll('{hours}', '${p['hours'] ?? ''}')
+        .replaceAll('{step}', '${p['step'] ?? ''}')
+        .replaceAll('{types}', types)
+        .replaceAll('{note}', '${p['note'] ?? ''}')
+        .replaceAll('{title}', '${p['title'] ?? ''}')
+        .replaceAll('{from}', '${p['from'] ?? ''}')
+        .replaceAll('{reason}', '${p['reason'] ?? ''}')
+        .replaceAll('{endsAt}', '${p['endsAt'] ?? ''}'.split('T').first);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unread = note['readAt'] == null;
+    return FlowCard(
+      onTap: onTap,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsetsDirectional.only(top: 6, end: Tk.s3), child: Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: unread ? Tk.info : Tk.transparent))),
+        Expanded(child: Text(_text(), style: flowText(Tk.tSm, w: unread ? FontWeight.w600 : FontWeight.w400, color: unread ? Tk.text : Tk.muted, height: 1.5))),
+      ]),
+    );
+  }
+}
+
+class DocCard extends StatelessWidget {
+  const DocCard({super.key, required this.doc, required this.t, required this.onTap});
+  final Map<String, dynamic> doc;
+  final Strings t;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final status = doc['status'] as String;
+    return FlowCard(
+      onTap: onTap,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(doc['number'] as String, textDirection: TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600)),
+            const SizedBox(height: Tk.s1),
+            Text('${doc['summary']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            const SizedBox(height: Tk.s3),
+            FlowBadge(t(status), tone: statusTone(status)),
+          ]),
+        ),
+        const SizedBox(width: Tk.s3),
+        Padding(padding: const EdgeInsets.only(top: 2), child: Icon(t.isAr ? LucideIcons.chevronLeft : LucideIcons.chevronRight, size: 18, color: Tk.subtle)),
+      ]),
+    );
+  }
+}
+
