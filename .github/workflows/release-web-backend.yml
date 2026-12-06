@@ -1,0 +1,107 @@
+# Release pipeline for the web app and the backend API.
+#
+# The mobile app has its own pipeline (mobile-release.yml, tags mobile-v*).
+# This one covers the product version tags (v*) that CHANGELOG.md tracks:
+# pushing a tag like v1.3.0 verifies the exact tagged tree end to end,
+# builds the two production images with that version, and publishes the
+# GitHub Release with the matching CHANGELOG section as its notes.
+#
+# It never deploys anywhere: hosting is a docker compose stack on the
+# target machine (see docs/DEPLOYMENT.md). The release produced here is
+# the verified, versioned tree that a deploy then checks out.
+#
+# Manual runs (workflow_dispatch) are dry runs: verify + build only,
+# no release is published.
+name: release-web-backend
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to verify and build (e.g. 1.3.0). Dry run: no release is published.'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-web-backend-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify tagged tree (compose smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Prepare env
+        run: |
+          cp .env.example .env
+          sed -i "s|^JWT_ACCESS_SECRET=.*|JWT_ACCESS_SECRET=$(openssl rand -hex 32)|" .env
+      - name: Build and start the stack
+        run: docker compose up -d --build --wait --wait-timeout 240
+      - name: Health through nginx
+        run: |
+          curl -fsS http://localhost:8080/api/v1/health
+          echo
+          curl -fsS -o /dev/null -w "web index: %{http_code}\n" http://localhost:8080/
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose ps -a && docker compose logs --no-color --tail=120
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
+
+  build:
+    name: Build versioned images
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Resolve version
+        id: v
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then V="${GITHUB_REF_NAME#v}"; else V="$INPUT_VERSION"; fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Version: $V"
+      - name: Build backend image
+        run: docker build -t "flow-api:${{ steps.v.outputs.version }}" -t flow-api:latest backend
+      - name: Build web image
+        run: docker build -t "flow-web:${{ steps.v.outputs.version }}" -t flow-web:latest web
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Extract CHANGELOG section
+        run: |
+          awk -v ver="$VERSION" '
+            index($0, "## " ver) == 1 { capture=1; print; next }
+            /^## / && capture { exit }
+            capture { print }
+          ' CHANGELOG.md > release-notes.md
+          if [[ ! -s release-notes.md ]]; then
+            echo "::error::CHANGELOG.md has no '## $VERSION' section - add it before tagging."
+            exit 1
+          fi
+          cat release-notes.md
+      - name: Create the release
+        run: gh release create "v$VERSION" --title "$VERSION" --notes-file release-notes.md
