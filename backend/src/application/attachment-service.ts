@@ -22,6 +22,7 @@ export class AttachmentService {
     private readonly store: AttachmentStore,
     private readonly maxBytes: number,
     private readonly bulkZipLimits: { maxEntries: number; maxTotalBytes: number },
+    private readonly listCap: number,
   ) {}
 
   async upload(p: Principal, documentId: string, file: { fileName: string; mimeType: string; data: Readable }): Promise<AttachmentRow> {
@@ -63,7 +64,7 @@ export class AttachmentService {
     const doc = await this.docs.detail(this.pool, documentId);
     if (!doc) throw notFound('Document not found');
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
-    return this.attachments.listByDocument(this.pool, documentId);
+    return this.attachments.listByDocument(this.pool, documentId, this.listCap);
   }
 
   async openDownload(p: Principal, attachmentId: string): Promise<{ row: AttachmentRow; stream: Readable }> {
@@ -82,7 +83,8 @@ export class AttachmentService {
     if (!doc) throw notFound('Document not found');
     if (!can(p, 'files.downloadBulk', doc.siteId) || !can(p, 'files.download', doc.siteId)) throw forbidden('Downloading all files is not allowed for your account');
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
-    const rows = await this.attachments.listByDocument(this.pool, documentId);
+    // One row past the bulk limit is enough to refuse the download, so the query stays small.
+    const rows = await this.attachments.listByDocument(this.pool, documentId, this.bulkZipLimits.maxEntries + 1);
     if (!rows.length) throw notFound('No files on this document');
     // The zip is built in memory, so bulk download is capped; larger sets go file by file.
     if (rows.length > this.bulkZipLimits.maxEntries)

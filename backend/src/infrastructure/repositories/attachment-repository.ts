@@ -33,8 +33,9 @@ export class AttachmentRepository {
     return { ...row, id: r.rows[0].id, createdAt: r.rows[0].createdAt, uploadedByName: '' };
   }
 
-  async listByDocument(db: pg.Pool | pg.PoolClient, documentId: string): Promise<AttachmentRow[]> {
-    const r = await db.query(`${SELECT} WHERE a.document_id = $1 ORDER BY a.created_at`, [documentId]);
+  /** Attachments of a document, oldest first, at most `limit` rows. */
+  async listByDocument(db: pg.Pool | pg.PoolClient, documentId: string, limit: number): Promise<AttachmentRow[]> {
+    const r = await db.query(`${SELECT} WHERE a.document_id = $1 ORDER BY a.created_at LIMIT $2`, [documentId, limit]);
     return r.rows;
   }
 
