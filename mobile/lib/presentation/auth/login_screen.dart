@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_config.dart';
 import '../../domain/repositories/auth_repository.dart';
-import '../../src/strings.dart';
-import '../../src/theme.dart';
+import '../../core/l10n/strings.dart';
+import '../../core/theme/theme.dart';
 import '../app/auth_cubit.dart';
 import '../app/locale_cubit.dart';
 import 'login_cubit.dart';

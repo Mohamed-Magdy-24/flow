@@ -1,4 +1,4 @@
-import 'package:flow_mobile/src/theme.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
