@@ -10,14 +10,13 @@ const pool = createPool(config.databaseUrl, { max: config.db.poolMax, idleTimeou
 const services = composeServices(pool, config);
 const app = await buildApp(services, true);
 
-// First run: the one-time setup code that the Administrator sign-up asks for. Generated once,
-// printed once; only its hash is stored. Later boots only say whether one is still unclaimed.
+// First run: the setup code the Administrator sign-up asks for. Rotated and printed on every
+// boot while the role is unclaimed, so the current code is always in the latest api logs;
+// only its hash is stored. Once the Administrator registers, no code is ever printed again.
 if (!(await services.roleClaims.isClaimed(pool, ROLE.ADMINISTRATOR))) {
   const setup = await services.setupCodes.ensure(pool, randomInt);
   if (setup.generated) {
-    app.log.info(`=== FLOW SETUP CODE: ${setup.generated} === needed once, to register the Administrator account; it is stored hashed and never printed again`);
-  } else if (setup.pending) {
-    app.log.info('an Administrator setup code was already issued (see the first-boot log line); the role is still unclaimed');
+    app.log.info(`=== FLOW SETUP CODE: ${setup.generated} === needed once, to register the Administrator account on the sign-up page`);
   }
 }
 
