@@ -6,7 +6,7 @@ import { requirePrincipal } from '../context.js';
 import { authenticate } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 import { AppError, forbidden, notFound, unauthorized } from '../../../shared/errors.js';
-import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet, rememberCookieSet, REMEMBER_COOKIE, REFRESH_COOKIE } from '../refresh-cookie.js';
+import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet, rememberCookieClear, rememberCookieSet, REMEMBER_COOKIE, REFRESH_COOKIE } from '../refresh-cookie.js';
 import type { TokenPair } from '../../../application/auth-service.js';
 import { ACTION_ROLES } from '../../../domain/permissions.js';
 import { ALL_ROLES } from '../../../domain/roles.js';
@@ -50,7 +50,9 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   // rememberMe=false (or absent) sets a session cookie, so the browser forgets the sign-in
   // when it closes. Sign-up keeps the long-lived cookie: a brand-new account asked to sign in once.
   const sendSession = (reply: import('fastify').FastifyReply, pair: TokenPair, rememberMe = true) => {
-    reply.header('Set-Cookie', [refreshCookieSet(pair.refreshToken, rememberMe ? s.config.refreshTtlDays * 86400 : null, secure), ...(rememberMe ? [rememberCookieSet(secure)] : [])]);
+    // A session-only sign-in also clears a stale remember flag from an earlier "remember me" sign-in
+    // on the same browser, or the next refresh would quietly make this session long-lived again.
+    reply.header('Set-Cookie', [refreshCookieSet(pair.refreshToken, rememberMe ? s.config.refreshTtlDays * 86400 : null, secure), rememberMe ? rememberCookieSet(secure) : rememberCookieClear(secure)]);
     reply.header('Cache-Control', 'no-store');
     return { accessToken: pair.accessToken, expiresIn: pair.expiresIn };
   };
@@ -119,7 +121,8 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   // Rate limited like sign-in: the current password is checked here, and a stolen session must not be able to guess it.
   app.post('/me/password', { preHandler: guard, ...loginLimit }, async (req, reply) => {
     const body = parse(changePasswordBody, req.body);
-    return sendSession(reply, await s.auth.changePassword(requirePrincipal(req).id, body.currentPassword, body.newPassword));
+    // A password change keeps the sign-in's lifetime choice instead of turning into a long session.
+    return sendSession(reply, await s.auth.changePassword(requirePrincipal(req).id, body.currentPassword, body.newPassword), readCookie(req.headers.cookie, REMEMBER_COOKIE) === '1');
   });
 
   app.get('/me/sessions', { preHandler: guard }, async (req) => {
