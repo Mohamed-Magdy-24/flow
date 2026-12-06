@@ -63,6 +63,8 @@ class ApiClient {
   final http.Client _http;
   final TokenStore _storage;
   String? _access;
+  /// Refresh token of a "remember me off" session: held for this run only, never written to the keystore.
+  String? _sessionRefresh;
   String baseUrl = compiledApiUrl;
 
   Uri _uri(String path) => Uri.parse('${baseUrl.replaceAll(RegExp(r'/+$'), '')}/api/v1$path');
@@ -107,42 +109,51 @@ class ApiClient {
     return (await getMap('/auth/registration-options'))['departments'] as List<dynamic>;
   }
 
-  Future<void> login(String server, String email, String password) async {
+  Future<void> login(String server, String email, String password, {bool rememberMe = true}) async {
     await useServer(server);
-    final res = await _http.post(_uri('/auth/login'), headers: {'content-type': 'application/json'}, body: jsonEncode({'email': email, 'password': password}));
-    await _takeSession(res);
+    final res = await _http.post(_uri('/auth/login'), headers: {'content-type': 'application/json'}, body: jsonEncode({'email': email, 'password': password, 'rememberMe': rememberMe}));
+    await _takeSession(res, persist: rememberMe);
   }
 
   Future<void> logout() async {
-    final token = await _storage.read(_refreshCookie);
+    final token = await _readRefresh();
     if (token != null && baseUrl.isNotEmpty) {
       try {
         await _http.post(_uri('/auth/logout'), headers: {_csrfHeader: _csrfValue, 'cookie': '$_refreshCookie=$token'});
       } catch (_) {/* signing out locally is enough */}
     }
     await _storage.delete(_refreshCookie);
+    _sessionRefresh = null;
     _access = null;
   }
 
-  Future<void> _takeSession(http.Response res) async {
+  Future<void> _takeSession(http.Response res, {bool persist = true}) async {
     if (res.statusCode != 200 && res.statusCode != 201) throw ApiException(res.statusCode, _decode(res));
     // A null token (registration for an email that already has an account) signs nothing in.
     _access = (jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>)['accessToken'] as String?;
     final cookie = RegExp('$_refreshCookie=([^;]+)').firstMatch(res.headers['set-cookie'] ?? '');
-    if (cookie != null) await _storage.write(_refreshCookie, cookie.group(1)!);
+    // "Remember me" off: the refresh token lives only in memory, so closing the app signs out.
+    if (cookie != null) {
+      if (persist) { await _storage.write(_refreshCookie, cookie.group(1)!); }
+      _sessionRefresh = persist ? null : cookie.group(1);
+    }
   }
 
+  /// The refresh token of the current session, remembered in the keystore or held for this run only.
+  Future<String?> _readRefresh() async => _sessionRefresh ?? await _storage.read(_refreshCookie);
+
   Future<bool> _refresh() async {
-    final token = await _storage.read(_refreshCookie);
+    final token = await _readRefresh();
     if (token == null) return false;
     final res = await _http.post(_uri('/auth/refresh'), headers: {_csrfHeader: _csrfValue, 'cookie': '$_refreshCookie=$token'});
     if (res.statusCode != 200) {
       // Only a refusal ends the session. A rate limit or server error keeps the saved token and reports its cause.
-      if (res.statusCode == 401 || res.statusCode == 403) await _storage.delete(_refreshCookie);
+      if (res.statusCode == 401 || res.statusCode == 403) { await _storage.delete(_refreshCookie); _sessionRefresh = null; }
       if (res.statusCode == 429 || res.statusCode >= 500) throw ApiException(res.statusCode, _decode(res));
       return false;
     }
-    await _takeSession(res);
+    // A session-only ("remember me" off) login keeps its rotated token in memory too.
+    await _takeSession(res, persist: _sessionRefresh == null);
     return true;
   }
 
@@ -162,7 +173,7 @@ class ApiClient {
     if (activeSite != null && (path.startsWith('/documents?') || path.startsWith('/inbox') || path.startsWith('/dashboards/'))) req.headers['x-active-site'] = activeSite!;
     // The server tells this device's session apart from the others by the refresh cookie, so the session calls carry it.
     if (path.startsWith('/me/sessions') || path == '/me/password') {
-      final token = await _storage.read(_refreshCookie);
+      final token = await _readRefresh();
       if (token != null) { req.headers['cookie'] = '$_refreshCookie=$token'; req.headers[_csrfHeader] = _csrfValue; }
     }
     if (body != null) {
@@ -206,7 +217,7 @@ class ApiClient {
 
   /// Changes the password. The server signs out every other device and answers with this device's new session.
   Future<void> changePassword(String current, String next) async {
-    final token = await _storage.read(_refreshCookie);
+    final token = await _readRefresh();
     final res = await _http.post(_uri('/me/password'), headers: {'content-type': 'application/json', 'authorization': 'Bearer ${_access ?? ''}', _csrfHeader: _csrfValue, if (token != null) 'cookie': '$_refreshCookie=$token'}, body: jsonEncode({'currentPassword': current, 'newPassword': next}));
     await _takeSession(res);
   }
