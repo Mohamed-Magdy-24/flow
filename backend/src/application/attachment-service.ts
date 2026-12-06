@@ -37,32 +37,43 @@ export class AttachmentService {
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
     const { head, stream } = await peekHead(file.data, PROGRAM_SNIFF_BYTES);
     if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType, head })) throw invalid('This file type is not allowed');
-    const stored = await this.store.put(documentId, file.fileName, stream, this.maxBytes);
+    // Staged first, so the content can be checked for an existing copy before anything is kept.
+    const staged = await this.store.stage(stream, this.maxBytes);
     try {
-      return await withTransaction(this.pool, async (tx) => {
-        const row = await this.attachments.insert(tx, {
-          documentId,
-          fileName: file.fileName,
-          mimeType: file.mimeType,
-          byteSize: stored.byteSize,
-          storageKey: stored.storageKey,
-          sha256: stored.sha256,
-          uploadedBy: p.id,
+      // Identical content already on record: the new row points at that stored copy and nothing is written again.
+      const existing = await this.attachments.findBySha(this.pool, staged.sha256);
+      const stored = existing
+        ? { storageKey: existing.storageKey, byteSize: staged.byteSize, sha256: staged.sha256 }
+        : await this.store.commit(staged, documentId, file.fileName);
+      try {
+        return await withTransaction(this.pool, async (tx) => {
+          const row = await this.attachments.insert(tx, {
+            documentId,
+            fileName: file.fileName,
+            mimeType: file.mimeType,
+            byteSize: stored.byteSize,
+            storageKey: stored.storageKey,
+            sha256: stored.sha256,
+            uploadedBy: p.id,
+          });
+          await this.audit.append(tx, {
+            actorId: p.id,
+            entity: 'attachment',
+            entityId: row.id,
+            action: 'upload',
+            before: null,
+            after: { documentId, fileName: file.fileName, byteSize: stored.byteSize, sha256: stored.sha256 },
+          });
+          return row;
         });
-        await this.audit.append(tx, {
-          actorId: p.id,
-          entity: 'attachment',
-          entityId: row.id,
-          action: 'upload',
-          before: null,
-          after: { documentId, fileName: file.fileName, byteSize: stored.byteSize, sha256: stored.sha256 },
-        });
-        return row;
-      });
-    } catch (err) {
-      // No database row points at the file, so do not leave it on disk.
-      await this.store.remove(stored.storageKey).catch(() => undefined);
-      throw err;
+      } catch (err) {
+        // No database row points at a copy written by this request, so do not leave it on disk.
+        // A shared copy belongs to the earlier row and is kept.
+        if (!existing) await this.store.remove(stored.storageKey).catch(() => undefined);
+        throw err;
+      }
+    } finally {
+      await this.store.discard(staged);
     }
   }
 
