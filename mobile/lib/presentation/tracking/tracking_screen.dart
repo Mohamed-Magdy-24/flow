@@ -1,9 +1,15 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'screens.dart';
-import 'strings.dart';
-import 'theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/json.dart';
+import '../../domain/repositories/tracking_repository.dart';
+import '../../src/strings.dart';
+import '../../src/theme.dart';
+import '../app/locale_cubit.dart';
+import '../common/resource_cubit.dart';
+import 'tracking_cubit.dart';
 
 /// Formats a waiting time as days and hours, the same way the web does.
 String waitedText(Strings t, int hours) {
@@ -15,47 +21,35 @@ String waitedText(Strings t, int hours) {
 }
 
 /// Paper tracking: documents that stopped moving, and who holds how many. The server scopes both lists to the factories this account may see.
-class TrackingScreen extends StatefulWidget {
-  const TrackingScreen({super.key, required this.session, required this.onOpenDoc, this.sites = const []});
-  final Session session;
+class TrackingScreen extends StatelessWidget {
+  const TrackingScreen({super.key, required this.onOpenDoc, this.sites = const []});
   final void Function(String id) onOpenDoc;
   final List<Map<String, dynamic>> sites;
+
   @override
-  State<TrackingScreen> createState() => _TrackingScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+        create: (context) => TrackingCubit(context.read<TrackingRepository>()),
+        child: _TrackingView(onOpenDoc: onOpenDoc, sites: sites),
+      );
 }
 
-class _TrackingScreenState extends State<TrackingScreen> {
-  int _hours = 24;
-  String? _site;
-  late Future<List<Map<String, dynamic>>> _stuck;
-  late Future<List<Map<String, dynamic>>> _load;
+class _TrackingView extends StatelessWidget {
+  const _TrackingView({required this.onOpenDoc, required this.sites});
+  final void Function(String id) onOpenDoc;
+  final List<Map<String, dynamic>> sites;
+
+  Widget _section(Strings t, ResourceState<List<JsonMap>> state, String empty, Widget Function(JsonMap) row) => switch (state) {
+        ResourceLoading<List<JsonMap>>() => const FlowCard(child: Skeleton()),
+        ResourceFailed<List<JsonMap>>(:final failure) => FlowCard(child: Text(t(failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted))),
+        ResourceLoaded<List<JsonMap>>(:final data) => data.isEmpty ? FlowEmpty(empty) : Column(children: [for (final r in data) Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: row(r))]),
+      };
 
   @override
-  void initState() {
-    super.initState();
-    _refresh();
-  }
+  Widget build(BuildContext context) => BlocBuilder<TrackingCubit, TrackingState>(builder: (context, state) => _page(context, state));
 
-  void _refresh() {
-    final api = widget.session.api;
-    _stuck = api.getMap('/tracking/stuck?hours=$_hours${_site == null ? '' : '&siteId=${Uri.encodeQueryComponent(_site!)}'}').then((m) => ((m['items'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>());
-    _load = api.getMap('/tracking/workload${_site == null ? '' : '?siteId=${Uri.encodeQueryComponent(_site!)}'}').then((m) => ((m['holders'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>());
-  }
-
-  Widget _section<T>(Strings t, Future<List<Map<String, dynamic>>> f, String empty, Widget Function(Map<String, dynamic>) row) => FutureBuilder<List<Map<String, dynamic>>>(
-        future: f,
-        builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const FlowCard(child: Skeleton());
-          if (snap.hasError) return FlowCard(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)));
-          final items = snap.data!;
-          if (items.isEmpty) return FlowEmpty(empty);
-          return Column(children: [for (final r in items) Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: row(r))]);
-        },
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final t = widget.session.strings;
+  Widget _page(BuildContext context, TrackingState state) {
+    final t = context.watch<LocaleCubit>().state;
+    final cubit = context.read<TrackingCubit>();
     return Scaffold(
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
       body: ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
@@ -63,30 +57,30 @@ class _TrackingScreenState extends State<TrackingScreen> {
         const SizedBox(height: Tk.s2),
         Text(t('tracking.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
         const SizedBox(height: Tk.s5),
-        if (widget.sites.length > 1) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: DropdownButton<String?>(
+        if (sites.length > 1) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: DropdownButton<String?>(
           isExpanded: true,
-          value: _site,
+          value: state.siteId,
           hint: Text(t('factory')),
-          items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in widget.sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
-          onChanged: (v) => setState(() { _site = v; _refresh(); }),
+          items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
+          onChanged: cubit.setSite,
         )),
         Text(t('tracking.stuckTitle'), style: flowText(Tk.tMd, w: FontWeight.w600)),
         const SizedBox(height: Tk.s3),
         Text(t('tracking.waitingAtLeast'), style: flowText(Tk.tXs, color: Tk.muted)),
         const SizedBox(height: Tk.s2),
         Wrap(spacing: Tk.s2, runSpacing: Tk.s2, children: [
-          for (final h in const [4, 24, 48, 72, 168])
+          for (final h in TrackingCubit.hourChoices)
             ChoiceChip(
               label: Text(waitedText(t, h)),
-              selected: _hours == h,
-              onSelected: (_) => setState(() { _hours = h; _refresh(); }),
+              selected: state.hours == h,
+              onSelected: (_) => cubit.setHours(h),
             ),
         ]),
         const SizedBox(height: Tk.s3),
-        _section(t, _stuck, t('tracking.noneStuck'), (r) {
+        _section(t, state.stuck, t('tracking.noneStuck'), (r) {
           final role = '${r['roleCode'] ?? ''}';
           return FlowCard(
-            onTap: () => widget.onOpenDoc('${r['id']}'),
+            onTap: () => onOpenDoc('${r['id']}'),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text('${r['number'] ?? '-'}', textDirection: TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600))),
@@ -102,8 +96,8 @@ class _TrackingScreenState extends State<TrackingScreen> {
         const SizedBox(height: Tk.s5),
         Text(t('tracking.loadTitle'), style: flowText(Tk.tMd, w: FontWeight.w600)),
         const SizedBox(height: Tk.s3),
-        _section(t, _load, t('tracking.noneHeld'), (r) => FlowCard(
-              onTap: r['oldestDocumentId'] == null ? null : () => widget.onOpenDoc('${r['oldestDocumentId']}'),
+        _section(t, state.workload, t('tracking.noneHeld'), (r) => FlowCard(
+              onTap: r['oldestDocumentId'] == null ? null : () => onOpenDoc('${r['oldestDocumentId']}'),
               child: Row(children: [
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${r['name']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
