@@ -1,9 +1,16 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'screens.dart';
-import 'strings.dart';
-import 'theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/repositories/messaging_repository.dart';
+import '../../domain/repositories/profile_repository.dart';
+import '../../src/strings.dart';
+import '../../src/theme.dart';
+import '../app/locale_cubit.dart';
+import '../common/notice_cubit.dart';
+import '../common/resource_cubit.dart';
+import 'thread_cubit.dart';
 
 /// One conversation row, as the web inbox shows it: the other person, the last message, an unread count.
 class ConversationCard extends StatelessWidget {
@@ -34,13 +41,15 @@ class ConversationCard extends StatelessWidget {
 }
 
 /// Picks someone from the people the server lets this account message, then opens the conversation.
-Future<void> startConversation(BuildContext context, Session session, {VoidCallback? onDone}) async {
-  final t = session.strings;
-  List<dynamic> contacts;
+Future<void> startConversation(BuildContext context, {VoidCallback? onDone}) async {
+  final t = context.read<LocaleCubit>().state;
+  final repo = context.read<MessagingRepository>();
+  final notice = context.read<NoticeCubit>();
+  List<Map<String, dynamic>> contacts;
   try {
-    contacts = (await session.api.getMap('/dm/contacts'))['items'] as List<dynamic>;
+    contacts = await repo.contacts();
   } catch (e) {
-    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(t, e))));
+    notice.fail(e);
     return;
   }
   if (!context.mounted) return;
@@ -48,16 +57,16 @@ Future<void> startConversation(BuildContext context, Session session, {VoidCallb
     context: context,
     backgroundColor: Tk.surface,
     isScrollControlled: true,
-    builder: (_) => _ContactSheet(contacts: contacts.cast<Map<String, dynamic>>(), t: t),
+    builder: (_) => _ContactSheet(contacts: contacts, t: t),
   );
   if (picked == null || !context.mounted) return;
   try {
-    final c = await session.api.postMap('/dm/conversations', {'userId': picked['id']});
+    final id = await repo.open('${picked['id']}');
     if (!context.mounted) return;
-    await Navigator.of(context).push(flowRoute((_) => ThreadScreen(session: session, id: c['id'] as String, peer: '${picked['full_name']}')));
+    await Navigator.of(context).push(flowRoute((_) => ThreadScreen(id: id, peer: '${picked['full_name']}')));
     onDone?.call();
   } catch (e) {
-    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(t, e))));
+    notice.fail(e);
   }
 }
 
@@ -102,47 +111,39 @@ class _ContactSheetState extends State<_ContactSheet> {
 }
 
 /// A direct-message conversation: messages oldest first, a composer, marked read on open.
-class ThreadScreen extends StatefulWidget {
-  const ThreadScreen({super.key, required this.session, required this.id, required this.peer});
-  final Session session;
+class ThreadScreen extends StatelessWidget {
+  const ThreadScreen({super.key, required this.id, required this.peer});
   final String id;
   final String peer;
+
   @override
-  State<ThreadScreen> createState() => _ThreadScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+        create: (context) => ThreadCubit(context.read<MessagingRepository>(), context.read<ProfileRepository>(), id),
+        child: _ThreadView(peer: peer),
+      );
 }
 
-class _ThreadScreenState extends State<ThreadScreen> {
-  final _text = TextEditingController();
-  late Future<Map<String, dynamic>> _msgs = _load();
-  String? _me;
-  bool _sending = false;
-  String? _error;
+class _ThreadView extends StatefulWidget {
+  const _ThreadView({required this.peer});
+  final String peer;
+  @override
+  State<_ThreadView> createState() => _ThreadViewState();
+}
 
-  Future<Map<String, dynamic>> _load() async {
-    try { _me = (await widget.session.api.getMap('/me'))['id'] as String?; } catch (_) {}
-    final m = await widget.session.api.getMap('/dm/conversations/${widget.id}/messages');
-    try { await widget.session.api.post('/dm/conversations/${widget.id}/read', {}); } catch (_) {}
-    return m;
-  }
+class _ThreadViewState extends State<_ThreadView> {
+  final _text = TextEditingController();
 
   Future<void> _send() async {
-    final body = _text.text.trim();
-    if (body.isEmpty || _sending) return;
-    setState(() { _sending = true; _error = null; });
-    try {
-      await widget.session.api.postMap('/dm/conversations/${widget.id}/messages', {'body': body});
-      _text.clear();
-      setState(() => _msgs = _load());
-    } catch (e) {
-      setState(() => _error = failureText(widget.session.strings, e));
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
+    if (await context.read<ThreadCubit>().send(_text.text)) _text.clear();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final t = widget.session.strings;
+  Widget build(BuildContext context) => BlocBuilder<ThreadCubit, ThreadState>(builder: (context, state) => _page(context, state));
+
+  Widget _page(BuildContext context, ThreadState state) {
+    final t = context.watch<LocaleCubit>().state;
+    final data = state.data;
+    final me = data is ResourceLoaded<ThreadData> ? data.data.myId : null;
     return Scaffold(
       appBar: FlowTopBar(
         leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop()),
@@ -150,30 +151,29 @@ class _ThreadScreenState extends State<ThreadScreen> {
       ),
       body: Column(children: [
         Expanded(
-          child: FutureBuilder<Map<String, dynamic>>(
-            future: _msgs,
-            builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-              if (snap.hasError) return Center(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)));
-              final items = (snap.data!['items'] as List<dynamic>).cast<Map<String, dynamic>>();
+          child: Builder(
+            builder: (context) {
+              if (data is ResourceLoading<ThreadData>) return const Center(child: CircularProgressIndicator());
+              if (data is ResourceFailed<ThreadData>) return Center(child: Text(t(data.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)));
+              final items = (data as ResourceLoaded<ThreadData>).data.messages;
               if (items.isEmpty) return Center(child: Text(t('noMessages'), style: flowText(Tk.tSm, color: Tk.muted)));
               return ListView(padding: const EdgeInsets.all(Tk.s4), children: [
                 for (final m in items)
                   Align(
-                    alignment: m['sender_id'] == _me ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+                    alignment: m['sender_id'] == me ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
                     child: Container(
                       margin: const EdgeInsets.only(bottom: Tk.s2),
                       padding: const EdgeInsets.symmetric(horizontal: Tk.s3, vertical: Tk.s2),
                       constraints: const BoxConstraints(maxWidth: 300),
-                      decoration: BoxDecoration(color: m['sender_id'] == _me ? Tk.inverseBg : Tk.surface, borderRadius: BorderRadius.circular(Tk.rMd), border: Border.all(color: Tk.border)),
-                      child: Text('${m['body']}', style: flowText(Tk.tSm, color: m['sender_id'] == _me ? Tk.inverseText : Tk.text, height: 1.5)),
+                      decoration: BoxDecoration(color: m['sender_id'] == me ? Tk.inverseBg : Tk.surface, borderRadius: BorderRadius.circular(Tk.rMd), border: Border.all(color: Tk.border)),
+                      child: Text('${m['body']}', style: flowText(Tk.tSm, color: m['sender_id'] == me ? Tk.inverseText : Tk.text, height: 1.5)),
                     ),
                   ),
               ]);
             },
           ),
         ),
-        if (_error != null) Padding(padding: const EdgeInsets.symmetric(horizontal: Tk.s4), child: Text(_error!, style: flowText(Tk.tSm, color: Tk.danger))),
+        if (state.failure != null) Padding(padding: const EdgeInsets.symmetric(horizontal: Tk.s4), child: Text(t(state.failure!.messageKey), style: flowText(Tk.tSm, color: Tk.danger))),
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(Tk.s3),
