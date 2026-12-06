@@ -32,6 +32,7 @@ import { DocumentRepository } from './infrastructure/repositories/document-repos
 import { DmRepository } from './infrastructure/repositories/dm-repository.js';
 import { NotificationRepository } from './infrastructure/repositories/notification-repository.js';
 import { RefreshTokenRepository } from './infrastructure/repositories/refresh-token-repository.js';
+import { AccessRevocationRepository } from './infrastructure/repositories/access-revocation-repository.js';
 import { RoleClaimRepository, SetupCodeRepository } from './infrastructure/repositories/role-claim-repository.js';
 import { SiteRepository } from './infrastructure/repositories/site-repository.js';
 import { UserRepository } from './infrastructure/repositories/user-repository.js';
@@ -48,6 +49,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const audit = new AuditRepository();
   const notifications = new NotificationRepository();
   const tokens = new TokenService(config.jwtAccessSecret, config.jwtAccessTtlSeconds);
+  const accessRevocations = new AccessRevocationRepository();
   const documentsRepo = new DocumentRepository();
   const delegationRepo = new DelegationRepository();
   const attachmentRepo = new AttachmentRepository();
@@ -60,6 +62,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     config,
     pool,
     tokens,
+    accessRevocations,
     users,
     roleClaims,
     setupCodes,
@@ -70,7 +73,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec),
     documents,
     sla: new SlaService(pool, documents, users, notifications, audit),
-    retention: new RetentionService(pool, new RefreshTokenRepository(), users, config.retention),
+    retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, config.retention),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit),

@@ -8,13 +8,15 @@ export function authenticate(services: Services) {
   return async (req: FastifyRequest, _reply: FastifyReply): Promise<void> => {
     const header = req.headers.authorization;
     if (!header?.startsWith('Bearer ')) throw unauthorized();
-    let userId: string;
+    let claims: { userId: string; jti: string };
     try {
-      userId = (await services.tokens.verifyAccess(header.slice(7))).userId;
+      claims = await services.tokens.verifyAccess(header.slice(7));
     } catch {
       throw unauthorized('Invalid or expired token');
     }
-    const principal = await services.users.loadPrincipal(services.pool, userId);
+    // A token ended by sign-out, a session end or a password change is refused even before its expiry.
+    if (await services.accessRevocations.isRevoked(services.pool, claims.jti, new Date())) throw unauthorized('Invalid or expired token');
+    const principal = await services.users.loadPrincipal(services.pool, claims.userId);
     if (!principal) throw unauthorized('Account unavailable');
     // After an administrator's reset only the routes that let the account pick a new password (and read its profile) are open.
     if (principal.mustChangePassword && req.routeOptions.config?.allowWhilePasswordChangeRequired !== true) throw passwordChangeRequired();
