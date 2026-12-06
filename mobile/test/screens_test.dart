@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flow_mobile/data/api_client.dart';
 import 'package:flow_mobile/presentation/auth/login_screen.dart';
 import 'package:flow_mobile/presentation/documents/document_screen.dart';
-import 'package:flow_mobile/src/screens.dart';
+import 'package:flow_mobile/presentation/shell/shell_screen.dart';
 import 'support/fake_server.dart';
 import 'support/harness.dart';
 import 'package:flow_mobile/presentation/settings/settings_screens.dart';
@@ -72,9 +72,9 @@ void main() {
   }
 
   testWidgets('documents list shows the document and its status label', (tester) async {
-    final (api, _) = await _client(privileged: true);
+    final (_, _) = await _client(privileged: true);
     const s = Strings('ar');
-    await tester.pumpWidget(_app(DocumentsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpWidget(_app(const DocumentsScreen(), s));
     await tester.pumpAndSettle();
     expect(find.text('CDV-F1-2026-00002'), findsOneWidget);
     expect(find.text(s('IN_REVIEW')), findsOneWidget);
@@ -120,7 +120,7 @@ void main() {
     for (final privileged in [true, false]) {
       final (api, calls) = await _client(privileged: privileged);
       const s = Strings('en');
-      await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(api, s, () {}, () {})), s)));
+      await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(const DocumentsScreen(), s)));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip(s('menu')));
       await tester.pumpAndSettle();
@@ -141,14 +141,14 @@ void main() {
   testWidgets('tracking: only accounts with tracking see the drawer item; stuck and workload lists load', (tester) async {
     const s = Strings('en');
     final (noApi, noCalls) = await _client(privileged: false);
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(noApi, s, () {}, () {})), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(const DocumentsScreen(), s)));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(s('menu')));
     await tester.pumpAndSettle();
     expect(find.text(s('navTracking')), findsNothing);
     expect(noCalls.any((c) => c.contains('/tracking/')), isFalse);
     final (api, calls) = await _client(privileged: true);
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(api, s, () {}, () {})), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(const DocumentsScreen(), s)));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(s('menu')));
     await tester.pumpAndSettle();
@@ -204,14 +204,14 @@ void main() {
   testWidgets('archive: hidden without the capability; list, search and a record open for those who have it', (tester) async {
     const s = Strings('en');
     final (noApi, noCalls) = await _client(privileged: false);
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(noApi, s, () {}, () {})), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(const DocumentsScreen(), s)));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(s('menu')));
     await tester.pumpAndSettle();
     expect(find.text(s('navArchive')), findsNothing);
     expect(noCalls.any((c) => c.contains('/archive/')), isFalse);
     final (api, calls) = await _client(privileged: true);
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(api, s, () {}, () {})), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(const DocumentsScreen(), s)));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(s('menu')));
     await tester.pumpAndSettle();
@@ -233,7 +233,7 @@ void main() {
   testWidgets('audit: only accounts with the audit capability see it, and it reads the log', (tester) async {
     const s = Strings('en');
     final (noApi, noCalls) = await _client(privileged: false);
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(noApi, s, () {}, () {})), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(const DocumentsScreen(), s)));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(s('menu')));
     await tester.pumpAndSettle();
@@ -399,7 +399,7 @@ void main() {
   testWidgets('inbox: conversations list, open one, send a message, start a new one from contacts', (tester) async {
     final (api, calls) = await _client(privileged: true);
     const s = Strings('en');
-    await tester.pumpWidget(_app(DocumentsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpWidget(_app(const DocumentsScreen(), s));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(s('menu')));
     await tester.pumpAndSettle();
@@ -426,9 +426,9 @@ void main() {
   });
 
   testWidgets('search sends the typed text to the documents list', (tester) async {
-    final (api, calls) = await _client(privileged: false);
+    final (_, _) = await _client(privileged: false);
     const s = Strings('en');
-    await tester.pumpWidget(_app(DocumentsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpWidget(_app(const DocumentsScreen(), s));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(s('menu')));
     await tester.pumpAndSettle();
@@ -441,13 +441,13 @@ void main() {
   });
 
   testWidgets('new document: the + button only exists when the server offers types; the form posts and submits', (tester) async {
-    final (noApi, _) = await _client(privileged: false);
+    final (_, _) = await _client(privileged: false);
     const s = Strings('en');
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(noApi, s, () {}, () {})), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(const DocumentsScreen(), s)));
     await tester.pumpAndSettle();
     expect(find.byTooltip(s('newBtn')), findsNothing);
     final (api, calls) = await _client(privileged: true);
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocumentsScreen(session: Session(api, s, () {}, () {})), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(const DocumentsScreen(), s)));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(s('newBtn')));
     await tester.pumpAndSettle();
@@ -538,10 +538,9 @@ void main() {
         addTearDown(tester.view.reset);
         final (api, _) = await _client(privileged: true);
         final s = Strings(lang);
-        final session = Session(api, s, () {}, () {});
         await tester.pumpWidget(flowTestApp(api, s, const LoginScreen()));
         await tester.pumpAndSettle();
-        await tester.pumpWidget(_app(DocumentsScreen(session: session), s));
+        await tester.pumpWidget(_app(const DocumentsScreen(), s));
         await tester.pumpAndSettle();
         await tester.pumpWidget(_app(DocumentScreen(id: 'd1'), s));
         await tester.pumpAndSettle();
@@ -606,8 +605,9 @@ void main() {
     final api = ApiClient(client: mock, storage: MemoryStore());
     api.baseUrl = 'https://flow.test';
     await api.login('https://flow.test', 'a@b.c', 'x');
+    _api = api;
     const s = Strings('en');
-    await tester.pumpWidget(_app(DocumentsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpWidget(_app(const DocumentsScreen(), s));
     await tester.pumpAndSettle();
     expect(find.byTooltip(s('newBtn')), findsNothing);
     await tester.tap(find.byTooltip(s('menu')));
