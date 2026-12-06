@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/format.dart';
 import '../../domain/json.dart';
 import '../../domain/repositories/archive_repository.dart';
-import '../../src/theme.dart';
+import '../../core/theme/theme.dart';
 import '../app/locale_cubit.dart';
 import '../common/notice_cubit.dart';
 import '../common/resource_cubit.dart';
