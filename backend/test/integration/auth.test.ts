@@ -64,6 +64,21 @@ describe('authentication', () => {
     expect(login.body.refreshToken).toBeUndefined();
   });
 
+  it('remember me controls the cookie lifetime: a long Max-Age when on, a session cookie when off', async () => {
+    const remembered = await h.call('POST', '/auth/login', { body: { ...creds('employee'), rememberMe: true } });
+    expect(remembered.status).toBe(200);
+    expect(String(remembered.headers?.['set-cookie'])).toMatch(/Max-Age=\d+/);
+
+    const sessionOnly = await h.call('POST', '/auth/login', { body: { ...creds('employee'), rememberMe: false } });
+    expect(sessionOnly.status).toBe(200);
+    expect(String(sessionOnly.headers?.['set-cookie'])).not.toContain('Max-Age');
+
+    // Absent means off too. The token inside still refreshes while the browser keeps it.
+    const implicit = await h.call('POST', '/auth/login', { body: creds('employee') });
+    expect(String(implicit.headers?.['set-cookie'])).not.toContain('Max-Age');
+    expect((await h.call('POST', '/auth/refresh', { headers: { ...CSRF, cookie: cookieFrom(implicit) }, body: {} })).status).toBe(200);
+  });
+
   it('refuses refresh and logout without the CSRF header even with a valid cookie', async () => {
     const login = await h.call('POST', '/auth/login', { body: creds('gm') });
     const cookie = cookieFrom(login);

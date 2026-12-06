@@ -4,6 +4,8 @@
 .login__title { font-size: var(--text-xl); font-weight: var(--weight-semibold); }
 .login__tagline { color: var(--color-text-muted); font-size: var(--text-sm); margin-block-end: var(--space-3); }
 .login__form { width: 100%; display: grid; gap: var(--space-4); }
+.login__remember { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); cursor: pointer; user-select: none; }
+.login__remember input { width: 16px; height: 16px; accent-color: var(--color-primary); cursor: pointer; }
 @media (max-width: 900px) {
   .login__card { min-width: 0; max-width: 100%; }
   .login__form > * { min-width: 0; }
