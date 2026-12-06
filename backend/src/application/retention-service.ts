@@ -1,5 +1,6 @@
 import type pg from 'pg';
 import type { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
+import type { AccessRevocationRepository } from '../infrastructure/repositories/access-revocation-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 
 export type RetentionPolicy = {
@@ -11,7 +12,7 @@ export type RetentionPolicy = {
   batchSize: number;
 };
 
-export type PurgeResult = { refreshTokens: number; loginAttempts: number };
+export type PurgeResult = { refreshTokens: number; loginAttempts: number; revokedAccessTokens: number };
 
 /** Removes rows that can no longer be used so the auth tables do not grow without limit. Safe to repeat. */
 export class RetentionService {
@@ -19,6 +20,7 @@ export class RetentionService {
     private readonly pool: pg.Pool,
     private readonly refreshTokens: RefreshTokenRepository,
     private readonly users: UserRepository,
+    private readonly accessRevocations: AccessRevocationRepository,
     private readonly policy: RetentionPolicy,
   ) {}
 
@@ -26,6 +28,12 @@ export class RetentionService {
     const { batchSize } = this.policy;
     let refreshTokens = 0;
     let loginAttempts = 0;
+    let revokedAccessTokens = 0;
+    for (;;) {
+      const n = await this.accessRevocations.purgeExpired(this.pool, batchSize, new Date());
+      revokedAccessTokens += n;
+      if (n < batchSize) break;
+    }
     for (;;) {
       const n = await this.refreshTokens.purgeOld(this.pool, this.policy.refreshDays, batchSize);
       refreshTokens += n;
@@ -36,6 +44,6 @@ export class RetentionService {
       loginAttempts += n;
       if (n < batchSize) break;
     }
-    return { refreshTokens, loginAttempts };
+    return { refreshTokens, loginAttempts, revokedAccessTokens };
   }
 }
