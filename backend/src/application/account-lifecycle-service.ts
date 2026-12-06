@@ -1,0 +1,53 @@
+import { conflict, forbidden, notFound } from '../shared/errors.js';
+import type { Principal } from '../domain/authorization.js';
+import { assertUserInScope } from './user-scope.js';
+import { can } from '../domain/capabilities.js';
+import { TOP_APPROVER_SQL } from '../domain/roles.js';
+import { withTransaction } from '../infrastructure/db/pool.js';
+import { AccountCore } from './account-core.js';
+
+/** Account lifecycle: suspension, deletion (sessions end with both), and your own audit trail. */
+export class AccountLifecycleService extends AccountCore {
+  /** Suspend or reactivate an account. Not yourself, not CFO/GM. */
+  async setStatus(p: Principal, userId: string, status: 'active' | 'disabled'): Promise<void> {
+    if (!can(p, 'users.suspend')) throw forbidden('Not allowed to suspend accounts');
+    if (userId === p.id) throw forbidden('You cannot change your own status');
+    await withTransaction(this.pool, async (tx) => {
+      const u = await tx.query('SELECT status FROM users WHERE id = $1', [userId]);
+      if (!u.rows.length) throw notFound('User not found');
+      await assertUserInScope(tx, p, userId);
+      const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})`, [userId]);
+      if (top.rows.length) throw forbidden('Top approver accounts cannot be suspended');
+      await tx.query('UPDATE users SET status = $2 WHERE id = $1', [userId, status]);
+      if (status === 'disabled') await this.refreshTokens.revokeAllForUser(tx, userId, null);
+      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: status === 'disabled' ? 'suspend' : 'reactivate', before: { status: u.rows[0].status }, after: { status } });
+    });
+  }
+
+  /** Delete an account: the Administrator only. Frees its role claims, ends its sessions and hides it
+      from every list; the row itself stays so documents and audit entries keep their author. */
+  async deleteUser(p: Principal, userId: string): Promise<void> {
+    if (!can(p, 'users.delete')) throw forbidden('Only the Administrator can delete accounts');
+    if (userId === p.id) throw forbidden('You cannot delete your own account');
+    await withTransaction(this.pool, async (tx) => {
+      const u = await tx.query('SELECT status FROM users WHERE id = $1 FOR UPDATE', [userId]);
+      if (!u.rows.length) throw notFound('User not found');
+      if (u.rows[0].status === 'deleted') throw conflict('The account is already deleted');
+      await this.roleClaims.release(tx, userId);
+      await tx.query('DELETE FROM user_roles WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM user_sites WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM user_capabilities WHERE user_id = $1', [userId]);
+      await tx.query('UPDATE departments SET manager_user_id = NULL WHERE manager_user_id = $1', [userId]);
+      await this.refreshTokens.revokeAllForUser(tx, userId, null);
+      await tx.query(`UPDATE users SET status = 'deleted', updated_at = now() WHERE id = $1`, [userId]);
+      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: 'delete', before: { status: u.rows[0].status }, after: { status: 'deleted' } });
+    });
+  }
+
+  /** Your own audit trail. */
+  async ownAudit(p: Principal, limit = 50): Promise<{ id: string; action: string; entity: string; entityId: string | null; at: string }[]> {
+    if (!can(p, 'security.ownAudit')) throw forbidden('Not allowed');
+    const r = await this.pool.query('SELECT seq AS id, action, entity, entity_id, at FROM audit_log WHERE actor_id = $1 ORDER BY at DESC LIMIT $2', [p.id, Math.min(limit, 200)]);
+    return r.rows.map((x) => ({ id: String(x.id), action: x.action, entity: x.entity, entityId: x.entity_id ?? null, at: (x.at as Date).toISOString() }));
+  }
+}
