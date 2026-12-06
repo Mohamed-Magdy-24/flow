@@ -33,6 +33,15 @@ export class AttachmentRepository {
     return { ...row, id: r.rows[0].id, createdAt: r.rows[0].createdAt, uploadedByName: '' };
   }
 
+  /** A stored copy with this exact content, if one is already on record. */
+  async findBySha(db: pg.Pool | pg.PoolClient, sha256: string): Promise<{ storageKey: string; byteSize: number } | null> {
+    const r = await db.query(
+      `SELECT a.storage_key AS "storageKey", a.byte_size AS "byteSize" FROM attachments a WHERE a.sha256 = $1 LIMIT 1`,
+      [sha256],
+    );
+    return r.rows[0] ?? null;
+  }
+
   /** Attachments of a document, oldest first, at most `limit` rows. */
   async listByDocument(db: pg.Pool | pg.PoolClient, documentId: string, limit: number): Promise<AttachmentRow[]> {
     const r = await db.query(`${SELECT} WHERE a.document_id = $1 ORDER BY a.created_at LIMIT $2`, [documentId, limit]);
