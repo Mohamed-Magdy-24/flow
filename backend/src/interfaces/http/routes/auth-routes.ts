@@ -23,7 +23,17 @@ const decoyPair = (accessTtlSeconds: number): TokenPair => {
 
 const loginBody = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(256) });
 const registerBody = z
-  .object({ fullName: z.string().trim().min(2).max(120), email: z.string().email().max(254), password: z.string().min(8).max(128), departmentId: z.string().uuid(), jobTitle: z.string().trim().min(2).max(80), locale: z.enum(['en', 'ar']).optional() })
+  .object({
+    fullName: z.string().trim().min(2).max(120),
+    email: z.string().email().max(254),
+    password: z.string().min(8).max(128),
+    departmentId: z.string().uuid().optional(),
+    jobTitle: z.string().trim().min(2).max(80),
+    locale: z.enum(['en', 'ar']).optional(),
+    roleCode: z.string().max(40).optional(),
+    siteId: z.string().uuid().optional(),
+    activationCode: z.string().trim().max(40).optional(),
+  })
   .strict();
 
 /** Sign-in and sign-up take JSON only. A form posted from another site cannot reach them with this content type. */
@@ -64,7 +74,7 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   // Public: the registration form offers the departments a new account can join.
   // Not in the sign-in limit either: every sign-up screen opening on the same address (an office or an emulator)
   // shared that small budget and got 429, which the app shows as "could not reach the server". It keeps the global limit.
-  app.get('/auth/registration-options', async () => ({ departments: await s.accounts.registrationOptions() }));
+  app.get('/auth/registration-options', async () => s.accounts.registrationOptions());
 
   // Refresh is not in the login-class limit: the apps refresh on every expired access token, and sharing that
   // small per-address budget with sign-in and registration made ordinary use fail with 429. It keeps the global limit.

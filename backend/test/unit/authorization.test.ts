@@ -62,8 +62,9 @@ describe('visibility and creation', () => {
     expect(viewScopes(principal({ roles: ['system_admin'] }))).toEqual([{ kind: 'own' }]);
   });
 
-  it('creation follows the type creator roles', () => {
-    expect(canCreateType(principal({ roles: ['standard_user'] }), ['standard_user'])).toBe(true);
+  it('creation follows the type creator roles, and the normal-user role never creates on its own', () => {
+    expect(canCreateType(principal({ roles: ['standard_user'] }), ['standard_user'])).toBe(false);
+    expect(canCreateType(principal({ roles: ['standard_user', 'accountant'] }), ['accountant'])).toBe(true);
     expect(canCreateType(principal({ roles: ['cfo'] }), ['standard_user'])).toBe(false);
   });
 

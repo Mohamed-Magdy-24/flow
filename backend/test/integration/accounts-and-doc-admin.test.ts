@@ -25,10 +25,10 @@ async function register(email: string) {
 }
 
 describe('registration and access grants', () => {
-  it('a new registration has no roles, sites or creatable types', async () => {
+  it('a new registration has only the normal user role, no sites or creatable types', async () => {
     const t = await register('rana@test.flow.demo');
     const me = await h.call('GET', '/me', { token: t });
-    expect(me.body.roles).toEqual([]);
+    expect(me.body.roles).toEqual(['standard_user']);
     expect(me.body.sites).toEqual([]);
     expect(me.body.publicId).toMatch(/^FL-\d+$/);
     const types = await h.call('GET', '/document-types', { token: t });
@@ -106,7 +106,7 @@ describe('registration and access grants', () => {
     const list = await h.call('GET', '/access/users', { token: tokens.finance! });
     expect(list.status).toBe(200);
     const sara = list.body.items.find((u: { id: string }) => u.id === me.body.id);
-    expect(sara.roleCodes).toEqual([]);
+    expect(sara.roleCodes).toEqual(['standard_user']);
     const put = await h.call('PUT', `/access/users/${me.body.id}`, { token: tokens.finance!, body: { typeCodes: ['CDV'], siteIds: [h.sites.F1] } });
     expect(put.status).toBe(204);
     const types = await h.call('GET', '/document-types', { token: t });
@@ -192,6 +192,9 @@ describe('document type admin', () => {
   it('a new type runs through the cycle the CFO defined, and needs its required attachment', async () => {
     const c = await h.call('POST', '/admin/document-types', { token: tokens.cfo!, body: { ...base, code: 'TRV' } });
     expect(c.status).toBe(201);
+    // Zero access by default: the employee needs an explicit grant for the new type first.
+    const empId = (await h.call('GET', '/me', { token: tokens.employee! })).body.id;
+    expect((await h.call('PUT', `/access/users/${empId}`, { token: tokens.cfo!, body: { typeCodes: ['CDV', 'PCV', 'PR', 'TRV'], siteIds: [h.sites.F1] } })).status).toBe(204);
     const types = await h.call('GET', '/document-types', { token: tokens.employee! });
     expect(types.body.items.map((x: { code: string }) => x.code)).toContain('TRV');
     const d = await h.call('POST', '/documents', { token: tokens.employee!, body: draftBody('TRV', { destination: 'Cairo' }) });

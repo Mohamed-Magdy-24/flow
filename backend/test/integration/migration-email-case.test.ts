@@ -14,7 +14,7 @@ const FIRST_EMAIL_MIGRATION = '031_users_email_case_insensitive.sql';
 function migrationsBefore(): string {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'flow-mig-email-'));
   cpSync(MIGRATIONS, dir, { recursive: true });
-  for (const f of ['031_users_email_case_insensitive.sql', '032_role_code_checks.sql', '033_capability_scope_no_sentinel_default.sql']) {
+  for (const f of ['031_users_email_case_insensitive.sql', '032_role_code_checks.sql', '033_capability_scope_no_sentinel_default.sql', '035_role_claims_administrator_setup.sql']) {
     rmSync(path.join(dir, f));
   }
   return dir;
@@ -48,7 +48,7 @@ it('keeps existing accounts, then rejects a new account whose email differs only
       await insertUser(pool, 'other.person@flow.test');
 
       const applied = await runMigrations(pool, MIGRATIONS);
-      expect(applied).toEqual(['031_users_email_case_insensitive.sql', '032_role_code_checks.sql', '033_capability_scope_no_sentinel_default.sql']);
+      expect(applied).toEqual(['031_users_email_case_insensitive.sql', '032_role_code_checks.sql', '033_capability_scope_no_sentinel_default.sql', '035_role_claims_administrator_setup.sql']);
 
       const rows = (await pool.query<{ email: string }>('SELECT email FROM users ORDER BY email')).rows.map((r) => r.email);
       expect(rows).toEqual(['Carol.Lee@Flow.test', 'mohamed.magdy@flow.test', 'other.person@flow.test']);

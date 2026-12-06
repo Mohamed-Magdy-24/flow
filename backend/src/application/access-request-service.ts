@@ -4,7 +4,8 @@ import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { GLOBAL_SITE } from '../shared/constants.js';
 import { can, CAPABILITIES } from '../domain/capabilities.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
-import { ALL_ROLES, ROLE } from '../domain/roles.js';
+import { ALL_ROLES } from '../domain/roles.js';
+import { isClaimedRole } from '../domain/role-claims.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
@@ -35,8 +36,9 @@ export interface AccessRequestView {
   decidedByName?: string | null;
 }
 
-/** Roles nobody can ever ask for or grant through a request, same limit the grant screens already have. */
-const UNGRANTABLE: readonly string[] = [ROLE.CFO, ROLE.GM];
+/** Roles nobody can ever ask for or grant through a request: every claimed (single-instance) role.
+    Those are claimed at sign-up, or assigned by a top approver who can see the claim is free. */
+const UNGRANTABLE: readonly string[] = ALL_ROLES.filter((r) => isClaimedRole(r));
 const REQUESTABLE_ROLES: readonly string[] = ALL_ROLES.filter((r) => !UNGRANTABLE.includes(r));
 const ENFORCED_CAPABILITIES = new Set(CAPABILITIES.filter((c) => c.enforced).map((c) => c.key as string));
 

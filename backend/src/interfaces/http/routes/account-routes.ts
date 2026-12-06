@@ -89,6 +89,10 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
     await s.accounts.setReadOnly(requirePrincipal(req), parse(idParam, req.params).id, parse(readOnlyBody, req.body).readOnly);
     return reply.status(204).send();
   });
+  app.delete('/access/users/:id', { preHandler: authenticateWith(s, 'users.delete') }, async (req, reply) => {
+    await s.accounts.deleteUser(requirePrincipal(req), parse(idParam, req.params).id);
+    return reply.status(204).send();
+  });
   app.post('/access/users/:id/password-reset', { ...guard, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req) =>
     s.auth.adminResetPassword(requirePrincipal(req), parse(idParam, req.params).id),
   );

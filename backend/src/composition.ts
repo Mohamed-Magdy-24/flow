@@ -28,6 +28,7 @@ import { DocumentRepository } from './infrastructure/repositories/document-repos
 import { DmRepository } from './infrastructure/repositories/dm-repository.js';
 import { NotificationRepository } from './infrastructure/repositories/notification-repository.js';
 import { RefreshTokenRepository } from './infrastructure/repositories/refresh-token-repository.js';
+import { RoleClaimRepository, SetupCodeRepository } from './infrastructure/repositories/role-claim-repository.js';
 import { SiteRepository } from './infrastructure/repositories/site-repository.js';
 import { UserRepository } from './infrastructure/repositories/user-repository.js';
 import { TokenService, refreshTokenCodec } from './infrastructure/security/tokens.js';
@@ -38,6 +39,8 @@ import { zipReader } from './infrastructure/storage/zip-reader.js';
 /** Composition root: the only place that wires concrete classes together. */
 export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const users = new UserRepository();
+  const roleClaims = new RoleClaimRepository();
+  const setupCodes = new SetupCodeRepository();
   const audit = new AuditRepository();
   const notifications = new NotificationRepository();
   const tokens = new TokenService(config.jwtAccessSecret, config.jwtAccessTtlSeconds);
@@ -47,12 +50,14 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const archiveStore = new LocalAttachmentStore(config.attachmentsDir);
   const documents = new DocumentService(pool, documentsRepo, users, audit, notifications, delegationRepo);
   const passwordHasher = createPasswordHasher(config.argon2);
-  const accountsSvc = new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications);
+  const accountsSvc = new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications, roleClaims, setupCodes);
   return {
     config,
     pool,
     tokens,
     users,
+    roleClaims,
+    setupCodes,
     notifications,
     audit,
     hub: new RealtimeHub(),
@@ -65,7 +70,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     documentAdmin: new DocumentAdminService(pool, audit),
     accounts: accountsSvc,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
-    sites: new SiteService(pool, new SiteRepository(), audit, passwordHasher),
+    sites: new SiteService(pool, new SiteRepository(), audit, passwordHasher, roleClaims),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes),
     archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader),
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
