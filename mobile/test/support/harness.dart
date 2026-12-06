@@ -2,8 +2,8 @@ import 'package:flow_mobile/data/api_client.dart';
 import 'package:flow_mobile/presentation/app/auth_cubit.dart';
 import 'package:flow_mobile/presentation/app/app_shell.dart';
 import 'package:flow_mobile/presentation/app/flow_app.dart';
-import 'package:flow_mobile/src/strings.dart';
-import 'package:flow_mobile/src/theme.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 

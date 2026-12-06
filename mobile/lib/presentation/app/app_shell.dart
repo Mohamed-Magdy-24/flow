@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../src/strings.dart';
+import '../../core/l10n/strings.dart';
 import '../common/notice_cubit.dart';
 import 'locale_cubit.dart';
 
