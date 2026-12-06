@@ -1,7 +1,9 @@
 import 'dart:convert';
 
-import 'package:flow_mobile/src/api.dart';
-import 'package:flow_mobile/src/screens.dart';
+import 'package:flow_mobile/data/api_client.dart';
+import 'package:flow_mobile/core/failure.dart';
+import 'package:flow_mobile/presentation/auth/login_screen.dart';
+import 'support/harness.dart';
 import 'package:flow_mobile/src/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -31,10 +33,7 @@ ApiClient _expiredClient(_MemoryStore store, http.Response Function() refresh) {
 
 Future<void> _signInWith(WidgetTester tester, Strings s, Future<http.Response> Function(http.Request) respond) async {
   final mock = MockClient(respond);
-  await tester.pumpWidget(MaterialApp(
-    builder: (c, w) => Directionality(textDirection: s.isAr ? TextDirection.rtl : TextDirection.ltr, child: w!),
-    home: LoginScreen(api: ApiClient(client: mock, storage: _MemoryStore()), strings: s, onLanguage: () {}, onSignedIn: () {}),
-  ));
+  await tester.pumpWidget(flowTestApp(ApiClient(client: mock, storage: _MemoryStore()), s, const LoginScreen()));
   await tester.pumpAndSettle();
   final fields = find.byType(TextField);
   await tester.enterText(fields.at(0), 'https://flow.test');
@@ -47,15 +46,15 @@ Future<void> _signInWith(WidgetTester tester, Strings s, Future<http.Response> F
 void main() {
   group('failure kinds', () {
     test('a 429 is rate limited, a 401 is a session that ended, a 5xx is a server problem', () {
-      expect(failureKind(ApiException(429)), FailureKind.rateLimited);
-      expect(failureKind(ApiException(401)), FailureKind.sessionEnded);
-      expect(failureKind(ApiException(500)), FailureKind.serverProblem);
-      expect(failureKind(ApiException(503)), FailureKind.serverProblem);
-      expect(failureKind(ApiException(422)), FailureKind.other);
+      expect(Failure.from(ApiException(429)), isA<RateLimitedFailure>());
+      expect(Failure.from(ApiException(401)), isA<SessionEndedFailure>());
+      expect(Failure.from(ApiException(500)), isA<ServerFailure>());
+      expect(Failure.from(ApiException(503)), isA<ServerFailure>());
+      expect(Failure.from(ApiException(422)), isA<RejectedFailure>());
     });
 
     test('anything the server did not answer is a network failure', () {
-      expect(failureKind(http.ClientException('no route to host')), FailureKind.network);
+      expect(Failure.from(http.ClientException('no route to host')), isA<NetworkFailure>());
     });
   });
 
@@ -63,21 +62,21 @@ void main() {
     test('a server problem while refreshing keeps the saved token and reports the server problem', () async {
       final store = _MemoryStore()..m['flow_rt'] = 'abc';
       final api = _expiredClient(store, () => _json({'error': {'code': 'internal'}}, 503));
-      await expectLater(api.getMap('/documents'), throwsA(isA<ApiException>().having(failureKind, 'kind', FailureKind.serverProblem)));
+      await expectLater(api.getMap('/documents'), throwsA(isA<ApiException>().having(Failure.from, 'failure', isA<ServerFailure>())));
       expect(store.m['flow_rt'], 'abc');
     });
 
     test('a rate-limited refresh during a request reports too many attempts and keeps the token', () async {
       final store = _MemoryStore()..m['flow_rt'] = 'abc';
       final api = _expiredClient(store, () => _json({'error': {'code': 'rate_limited'}}, 429));
-      await expectLater(api.getMap('/documents'), throwsA(isA<ApiException>().having(failureKind, 'kind', FailureKind.rateLimited)));
+      await expectLater(api.getMap('/documents'), throwsA(isA<ApiException>().having(Failure.from, 'failure', isA<RateLimitedFailure>())));
       expect(store.m['flow_rt'], 'abc');
     });
 
     test('a refused refresh during a request reports that the session ended and drops the token', () async {
       final store = _MemoryStore()..m['flow_rt'] = 'abc';
       final api = _expiredClient(store, () => _json({'error': {'code': 'unauthorized'}}, 401));
-      await expectLater(api.getMap('/documents'), throwsA(isA<ApiException>().having(failureKind, 'kind', FailureKind.sessionEnded)));
+      await expectLater(api.getMap('/documents'), throwsA(isA<ApiException>().having(Failure.from, 'failure', isA<SessionEndedFailure>())));
       expect(store.m.containsKey('flow_rt'), isFalse);
     });
 
