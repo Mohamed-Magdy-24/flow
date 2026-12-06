@@ -98,6 +98,11 @@ describe('sign-in lockout limits', () => {
   it('refuses an account backstop that is not above the pair limit', () => {
     expect(() => loadConfig({ ...env, LOGIN_ACCOUNT_MAX_FAILURES: '5' })).toThrow('LOGIN_ACCOUNT_MAX_FAILURES');
   });
+
+  it('refuses a refresh retention shorter than the absolute sign-in limit', () => {
+    expect(() => loadConfig({ ...env, REFRESH_ABSOLUTE_TTL_DAYS: '60', RETENTION_REFRESH_DAYS: '30' })).toThrow('RETENTION_REFRESH_DAYS');
+    expect(() => loadConfig({ ...env, REFRESH_ABSOLUTE_TTL_DAYS: '30', RETENTION_REFRESH_DAYS: '30' })).not.toThrow();
+  });
 });
 
 describe('security primitives', () => {
