@@ -59,3 +59,23 @@ describe('038 archive search index migration', () => {
     expect(names(sql)).toEqual(names(older));
   });
 });
+
+describe('039 access token revocation migration', () => {
+  const sql = readFileSync(path.resolve('migrations/039_access_token_revocations.sql'), 'utf8');
+  const statements = splitStatements(sql).map((s) => s.split('\n').filter((line) => !line.trim().startsWith('--')).join('\n').trim());
+
+  it('runs inside a transaction (no marker) and every statement is safe to repeat', () => {
+    expect(isNoTransactionMigration(sql)).toBe(false);
+    expect(statements).toHaveLength(4);
+    for (const s of statements) {
+      expect(s).toMatch(/IF NOT EXISTS/);
+    }
+  });
+
+  it('adds the token id columns to refresh_tokens and creates the revocation table', () => {
+    expect(statements[0]).toMatch(/^ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS access_jti text$/);
+    expect(statements[1]).toMatch(/^ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS access_expires_at timestamptz$/);
+    expect(statements[2]).toMatch(/^CREATE TABLE IF NOT EXISTS revoked_access_tokens \(/);
+    expect(statements[3]).toMatch(/^CREATE INDEX IF NOT EXISTS revoked_access_tokens_expires_idx ON revoked_access_tokens \(expires_at\)$/);
+  });
+});
