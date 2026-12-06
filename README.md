@@ -31,8 +31,9 @@ cp .env.example .env   # set secrets
 docker compose up --build
 ```
 
-First run: the api container logs print a one-time setup code exactly once while the
-Administrator role is unclaimed (`docker compose logs api | grep "setup code"`). Open the
+First run: the api container logs print a one-time setup code while the Administrator role
+is unclaimed (`docker compose logs api | grep "SETUP CODE"`); the code rotates on every boot
+until it is used, so the latest logs always hold a working code. Open the
 sign-up page, choose Administrator and register with that code; every other account and all
 factories are created from inside the app. Nothing is seeded: no default factories, no accounts.
 
