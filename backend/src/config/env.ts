@@ -49,6 +49,11 @@ const baseSchema = z.object({
   ARGON2_PARALLELISM: z.coerce.number().int().positive().default(ARGON2_DEFAULTS.parallelism),
   /** Longest a sign-in can stay alive, counted from its first sign-in, however often it refreshes. */
   REFRESH_ABSOLUTE_TTL_DAYS: z.coerce.number().int().positive().default(30),
+  /**
+   * Seconds after a refresh token is rotated during which the old token still gets a new session. Two tabs or the mobile app
+   * can send the same token at the same moment; without this window the second one would end the whole sign-in. 0 turns it off.
+   */
+  REFRESH_REUSE_GRACE_SECONDS: z.coerce.number().int().min(0).default(30),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive(),
   LOGIN_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive(),
   PAGE_SIZE_DEFAULT: z.coerce.number().int().positive(),
@@ -146,6 +151,7 @@ export type AppConfig = Readonly<{
   loginLockMinutes: number;
   argon2: { memoryKib: number; timeCost: number; parallelism: number };
   refreshAbsoluteTtlDays: number;
+  refreshReuseGraceSeconds: number;
   rateLimitPerMinute: number;
   loginRateLimitPerMinute: number;
   pageSizeDefault: number;
@@ -207,6 +213,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     loginLockMinutes: e.LOGIN_LOCK_MINUTES,
     argon2: { memoryKib: e.ARGON2_MEMORY_KIB, timeCost: e.ARGON2_TIME_COST, parallelism: e.ARGON2_PARALLELISM },
     refreshAbsoluteTtlDays: e.REFRESH_ABSOLUTE_TTL_DAYS,
+    refreshReuseGraceSeconds: e.REFRESH_REUSE_GRACE_SECONDS,
     rateLimitPerMinute: e.RATE_LIMIT_PER_MINUTE,
     loginRateLimitPerMinute: e.LOGIN_RATE_LIMIT_PER_MINUTE,
     pageSizeDefault: e.PAGE_SIZE_DEFAULT,
