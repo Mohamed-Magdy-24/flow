@@ -13,6 +13,9 @@ analyzer:
   exclude:
     - build/**
     - android/**
+    # Generated localization output (flutter gen-l10n + tool/gen_strings_lookup.py).
+    - lib/core/l10n/app_localizations*.dart
+    - lib/core/l10n/strings_lookup.g.dart
 
 linter:
   # The lint rules applied to this project can be customized in the
