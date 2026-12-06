@@ -67,14 +67,15 @@ export class SetupCodeRepository {
     return out;
   }
 
-  /** Returns the plaintext code only when one had to be generated now; null when one already exists. */
+  /** The code is rotated on every boot while the Administrator role is unclaimed, so the latest
+      api logs always hold a working code; older codes die with each rotation. Once consumed
+      (Administrator registered) no code is ever issued again. Only the hash is stored. */
   async ensure(db: Db, randomInt: (max: number) => number): Promise<{ generated: string | null; pending: boolean }> {
-    const existing = await db.query('SELECT code_hash, consumed_at FROM setup_code WHERE id = true');
-    if (existing.rows.length > 0) return { generated: null, pending: existing.rows[0].consumed_at === null };
+    const existing = await db.query('SELECT consumed_at FROM setup_code WHERE id = true');
+    if (existing.rows.length > 0 && existing.rows[0].consumed_at !== null) return { generated: null, pending: false };
     const code = this.newCode(randomInt);
-    await db.query('INSERT INTO setup_code (id, code_hash) VALUES (true, $1) ON CONFLICT (id) DO NOTHING', [this.hash(code)]);
-    const check = await db.query('SELECT code_hash FROM setup_code WHERE id = true');
-    return { generated: check.rows[0].code_hash === this.hash(code) ? code : null, pending: true };
+    await db.query('INSERT INTO setup_code (id, code_hash) VALUES (true, $1) ON CONFLICT (id) DO UPDATE SET code_hash = $1, consumed_at = NULL', [this.hash(code)]);
+    return { generated: code, pending: true };
   }
 
   /** Checks a candidate code; consumes it only through consume(). */
