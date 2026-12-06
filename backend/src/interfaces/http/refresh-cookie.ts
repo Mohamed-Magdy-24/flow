@@ -10,7 +10,18 @@ export const REFRESH_COOKIE = 'flow_rt';
 export const REMEMBER_COOKIE = 'flow_rt_keep';
 export const CSRF_HEADER = 'x-requested-with';
 export const CSRF_VALUE = 'flow';
-export const REFRESH_COOKIE_PATH = '/api/v1/auth';
+// The cookies must reach /me/password and /me/sessions too (they read the session's family and its
+// remember choice), so they are scoped to the whole API, not only /auth. They were scoped to /auth
+// before; every response also expires that old copy so a browser never sends two different tokens.
+export const REFRESH_COOKIE_PATH = '/api/v1';
+const LEGACY_COOKIE_PATH = '/api/v1/auth';
+
+export function legacyCookieClears(secure: boolean): string[] {
+  return [
+    [`${REFRESH_COOKIE}=`, `Path=${LEGACY_COOKIE_PATH}`, 'HttpOnly', 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; '),
+    [`${REMEMBER_COOKIE}=`, `Path=${LEGACY_COOKIE_PATH}`, 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; '),
+  ];
+}
 
 // A null ttlSeconds writes a session cookie (no Max-Age): the browser drops it when it
 // closes, which is what an unchecked "remember me" means. The token itself still expires
@@ -36,6 +47,7 @@ export function rememberCookieClear(secure: boolean): string {
 
 export function refreshCookieClear(secure: boolean): string[] {
   return [
+    ...legacyCookieClears(secure),
     [`${REFRESH_COOKIE}=`, `Path=${REFRESH_COOKIE_PATH}`, 'HttpOnly', 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; '),
     [`${REMEMBER_COOKIE}=`, `Path=${REFRESH_COOKIE_PATH}`, 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; '),
   ];
