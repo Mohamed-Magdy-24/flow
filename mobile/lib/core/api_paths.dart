@@ -69,4 +69,17 @@ abstract final class ApiPaths {
   static String mineCount(String status) => '/documents?status=$status&scope=mine&page=1&page_size=1';
   static const String adminDocumentTypes = '/admin/document-types';
   static String adminDocumentType(String id) => '/admin/document-types/$id';
+  static const String accessUsers = '/access/users';
+  static const String accessOptions = '/access/options';
+  static String accessUser(String id) => '/access/users/$id';
+  static String accessUserStatus(String id) => '/access/users/$id/status';
+  static String accessUserPasswordReset(String id) => '/access/users/$id/password-reset';
+  static String accessUserSessions(String id) => '/access/users/$id/sessions';
+  static String accessUserCapabilities(String id) => '/access/users/$id/capabilities';
+  static String accessUserReadOnly(String id) => '/access/users/$id/read-only';
+  static String userList({bool includeDisabled = false}) => includeDisabled ? '/users?includeDisabled=1' : '/users';
+  static String userRoles(String id) => '/users/$id/roles';
+  static String userSites(String id) => '/users/$id/sites';
+  static const String sites = '/sites';
+  static String site(String id) => '/sites/$id';
 }
