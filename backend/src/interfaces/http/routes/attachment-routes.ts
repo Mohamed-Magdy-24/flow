@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { safeDownloadStem, setDownloadHeaders } from '../download-headers.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -32,7 +33,7 @@ export function attachmentRoutes(app: FastifyInstance, s: Services): void {
   app.get('/documents/:id/attachments.zip', guard, async (req, reply) => {
     const { id } = parse(idParam, req.params);
     const z2 = await s.attachments.downloadAll(requirePrincipal(req), id);
-    return reply.header('content-disposition', `attachment; filename="${safeDownloadStem(z2.name)}"`).type('application/zip').send(z2.data);
+    return reply.header('content-disposition', `attachment; filename="${safeDownloadStem(z2.name)}"`).type('application/zip').send(Readable.from(z2.stream));
   });
 
   app.get('/attachments/:id/download', guard, async (req, reply) => {
