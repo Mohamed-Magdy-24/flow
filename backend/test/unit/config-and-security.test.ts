@@ -116,7 +116,7 @@ describe('security primitives', () => {
 
   it('signs and verifies access tokens and rejects tampering or other keys', async () => {
     const svc = new TokenService('k'.repeat(32), 60);
-    const token = await svc.signAccess('user-1');
+    const { token } = await svc.signAccess('user-1');
     expect((await svc.verifyAccess(token)).userId).toBe('user-1');
     await expect(svc.verifyAccess(token + 'x')).rejects.toThrow();
     await expect(new TokenService('z'.repeat(32), 60).verifyAccess(token)).rejects.toThrow();
