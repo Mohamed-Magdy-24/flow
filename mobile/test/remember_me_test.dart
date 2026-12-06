@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flow_mobile/src/api.dart';
+import 'package:flow_mobile/data/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

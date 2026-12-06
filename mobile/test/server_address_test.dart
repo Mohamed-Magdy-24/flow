@@ -1,4 +1,6 @@
-import 'package:flow_mobile/src/api.dart';
+import 'package:flow_mobile/core/failure.dart';
+import 'package:flow_mobile/data/api_client.dart';
+import 'package:flow_mobile/core/app_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -16,25 +18,25 @@ class _MemoryStore implements TokenStore {
 void main() {
   group('server address rule', () {
     test('https is always accepted', () {
-      expect(isAllowedServer('https://flow.example.com', emulator: false), isTrue);
-      expect(isAllowedServer('  https://flow.example.com/  ', emulator: false), isTrue);
+      expect(AppConfig.isAllowedServer('https://flow.example.com', emulator: false), isTrue);
+      expect(AppConfig.isAllowedServer('  https://flow.example.com/  ', emulator: false), isTrue);
     });
 
     test('plain http is refused outside the emulator build', () {
-      expect(isAllowedServer('http://flow.example.com', emulator: false), isFalse);
-      expect(isAllowedServer('http://10.0.2.2:3000', emulator: false), isFalse);
-      expect(isAllowedServer('http://localhost:3000', emulator: false), isFalse);
+      expect(AppConfig.isAllowedServer('http://flow.example.com', emulator: false), isFalse);
+      expect(AppConfig.isAllowedServer('http://10.0.2.2:3000', emulator: false), isFalse);
+      expect(AppConfig.isAllowedServer('http://localhost:3000', emulator: false), isFalse);
     });
 
     test('plain http is allowed only to the emulator loopback hosts in the emulator build', () {
-      expect(isAllowedServer('http://10.0.2.2:3000', emulator: true), isTrue);
-      expect(isAllowedServer('http://localhost:3000', emulator: true), isTrue);
-      expect(isAllowedServer('http://flow.example.com', emulator: true), isFalse);
+      expect(AppConfig.isAllowedServer('http://10.0.2.2:3000', emulator: true), isTrue);
+      expect(AppConfig.isAllowedServer('http://localhost:3000', emulator: true), isTrue);
+      expect(AppConfig.isAllowedServer('http://flow.example.com', emulator: true), isFalse);
     });
 
     test('other schemes, empty and malformed addresses are refused', () {
       for (final bad in ['', '   ', 'ftp://flow.example.com', 'flow.example.com', 'https://', 'not a url']) {
-        expect(isAllowedServer(bad, emulator: true), isFalse, reason: bad);
+        expect(AppConfig.isAllowedServer(bad, emulator: true), isFalse, reason: bad);
       }
     });
   });
