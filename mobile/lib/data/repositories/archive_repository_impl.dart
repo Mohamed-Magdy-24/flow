@@ -1,0 +1,56 @@
+import '../../core/api_paths.dart';
+import '../../domain/json.dart';
+import '../../domain/repositories/archive_repository.dart';
+import '../api_client.dart';
+
+class ArchiveRepositoryImpl implements ArchiveRepository {
+  const ArchiveRepositoryImpl(this._api);
+  final ApiClient _api;
+
+  @override
+  Future<JsonMap> search({String? query, String? siteId}) => _api.getMap(ApiPaths.archiveSearch(query: query, siteId: siteId));
+
+  @override
+  Future<JsonMap> item(String id) => _api.getMap(ApiPaths.archiveItem(id));
+
+  @override
+  Future<int> autoArchiveDays() async => ((await _api.getMap(ApiPaths.archivePolicy))['autoArchiveDays'] as num).toInt();
+
+  @override
+  Future<void> setAutoArchiveDays(int days) => _api.put(ApiPaths.archivePolicy, {'autoArchiveDays': days});
+
+  @override
+  Future<void> create({required String siteId, required String typeCode, required String title, String? referenceNo, required String docDate, String? notes}) async {
+    await _api.postMap(ApiPaths.archiveItems, {
+      'siteId': siteId,
+      'typeCode': typeCode,
+      'title': title,
+      'referenceNo': ?referenceNo,
+      'docDate': docDate,
+      'notes': ?notes,
+    });
+  }
+
+  @override
+  Future<JsonMap> importZip({required String siteId, required String typeCode, required String docDate, required String filename, required List<int> bytes}) =>
+      _api.uploadMap(ApiPaths.archiveImport, filename, bytes, fields: {'siteId': siteId, 'typeCode': typeCode, 'docDate': docDate});
+
+  @override
+  Future<void> addFile(String id, String filename, List<int> bytes) async {
+    await _api.uploadMap(ApiPaths.archiveItemFiles(id), filename, bytes);
+  }
+
+  @override
+  Future<List<int>> download(String fileId) => _api.download(ApiPaths.archiveFileDownload(fileId));
+
+  @override
+  Future<void> link(String id, String documentNumber) async {
+    await _api.postMap(ApiPaths.archiveItemLinks(id), {'documentNumber': documentNumber});
+  }
+
+  @override
+  Future<void> unlink(String id, String documentId) => _api.delete(ApiPaths.archiveItemLink(id, documentId));
+
+  @override
+  Future<void> delete(String id) => _api.delete(ApiPaths.archiveItem(id));
+}
