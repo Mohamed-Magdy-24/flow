@@ -81,7 +81,7 @@ export class AuthService {
 
   async listSessions(userId: string, currentRefreshToken: string | null) {
     const currentFamily = await this.familyOf(currentRefreshToken);
-    const rows = await this.refreshTokens.activeSessions(this.pool, userId);
+    const rows = await this.refreshTokens.activeSessions(this.pool, userId, this.config.sessionListLimit);
     return rows.map((r) => ({ id: r.familyId, startedAt: r.startedAt, lastActiveAt: r.lastActiveAt, current: r.familyId === currentFamily }));
   }
 

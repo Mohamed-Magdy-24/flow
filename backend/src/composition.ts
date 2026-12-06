@@ -8,6 +8,7 @@ import { AttachmentService } from './application/attachment-service.js';
 import { ChatService } from './application/chat-service.js';
 import { DmService } from './application/dm-service.js';
 import { SlaService } from './application/sla-service.js';
+import { RetentionService } from './application/retention-service.js';
 import { TrackingService } from './application/tracking-service.js';
 import { DashboardService } from './application/dashboard-service.js';
 import { DocumentService } from './application/document-service.js';
@@ -67,6 +68,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec),
     documents,
     sla: new SlaService(pool, documents, users, notifications, audit),
+    retention: new RetentionService(pool, new RefreshTokenRepository(), users, config.retention),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit),
