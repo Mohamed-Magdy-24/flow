@@ -11,7 +11,9 @@ import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/features/access_requests/presentation/cubit/access_request_cubits.dart';
+import 'package:flow_mobile/features/access_requests/presentation/cubit/access_requests_cubit.dart';
+import 'package:flow_mobile/features/access_requests/presentation/cubit/ask_access_cubit.dart';
+import 'package:flow_mobile/features/access_requests/presentation/cubit/request_access_cubit.dart';
 
 /// Access requests, mobile twin of the web feature: anyone asks for roles, factories, document
 /// types or capabilities from the account screen; approvers (finance manager, CFO, GM) answer
