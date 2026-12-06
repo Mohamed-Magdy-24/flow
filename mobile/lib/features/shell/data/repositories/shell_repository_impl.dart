@@ -1,0 +1,58 @@
+import 'package:flow_mobile/core/network/api_paths.dart';
+import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
+import 'package:flow_mobile/core/network/api_client.dart';
+
+class ShellRepositoryImpl implements ShellRepository {
+  ShellRepositoryImpl(this._api);
+  final ApiClient _api;
+
+  @override
+  String? get activeSite => _api.activeSite;
+
+  @override
+  set activeSite(String? siteId) => _api.activeSite = siteId;
+
+  @override
+  Future<List<JsonMap>> documentTypes() async => (await _api.getMap(ApiPaths.documentTypes)).list('items');
+
+  Future<int> _count(String path, String key) async {
+    try {
+      return ((await _api.getMap(path))[key] as num?)?.toInt() ?? 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  @override
+  Future<ShellCounts> counts({required bool approver, required bool manageRequests}) async => ShellCounts(
+        unread: await _count(ApiPaths.notificationsUnread, 'unread'),
+        inbox: approver ? await _count(ApiPaths.inboxCount, 'total') : 0,
+        mine: await _count(ApiPaths.mineAnyCount, 'total'),
+        messages: await _count(ApiPaths.conversations, 'unreadTotal'),
+        requests: manageRequests ? await _count(ApiPaths.accessRequestsList, 'pending') : 0,
+      );
+
+  @override
+  Future<List<JsonMap>> list(ShellView view, {String query = ''}) async {
+    final q = query.isEmpty ? '' : '&q=${Uri.encodeQueryComponent(query)}';
+    final path = switch (view) {
+      ShellView.home => ApiPaths.mineList(''),
+      ShellView.mine => ApiPaths.mineList(q),
+      ShellView.all => ApiPaths.visibleList(q),
+      ShellView.approvals => ApiPaths.inbox,
+      ShellView.notifications => ApiPaths.notificationList,
+      ShellView.messages => ApiPaths.conversations,
+    };
+    return (await _api.getMap(path)).list('items');
+  }
+
+  @override
+  Future<void> markNotificationRead(String id) => _api.post(ApiPaths.notificationRead(id), {});
+
+  @override
+  Future<void> markAllNotificationsRead() => _api.post(ApiPaths.notificationsReadAll, {});
+
+  @override
+  Future<void> logout() => _api.logout();
+}

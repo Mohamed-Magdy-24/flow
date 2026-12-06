@@ -1,0 +1,108 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:flow_mobile/core/network/api_client.dart';
+import 'package:flow_mobile/features/access_requests/data/repositories/access_request_repository_impl.dart';
+import 'package:flow_mobile/features/archive/data/repositories/archive_repository_impl.dart';
+import 'package:flow_mobile/features/settings/data/repositories/profile_repository_impl.dart';
+import 'package:flow_mobile/features/access_requests/domain/repositories/access_request_repository.dart';
+import 'package:flow_mobile/features/settings/data/repositories/collaboration_repository_impl.dart';
+import 'package:flow_mobile/features/documents/data/repositories/document_repository_impl.dart';
+import 'package:flow_mobile/features/settings/domain/repositories/collaboration_repository.dart';
+import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
+import 'package:flow_mobile/features/messages/data/repositories/messaging_repository_impl.dart';
+import 'package:flow_mobile/features/messages/domain/repositories/messaging_repository.dart';
+import 'package:flow_mobile/features/tracking/data/repositories/tracking_repository_impl.dart';
+import 'package:flow_mobile/features/tracking/domain/repositories/tracking_repository.dart';
+import 'package:flow_mobile/features/home/data/repositories/home_repository_impl.dart';
+import 'package:flow_mobile/features/shell/data/repositories/shell_repository_impl.dart';
+import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
+import 'package:flow_mobile/features/home/domain/repositories/home_repository.dart';
+import 'package:flow_mobile/features/settings/data/repositories/admin_repository_impl.dart';
+import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
+import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+import 'package:flow_mobile/features/settings/presentation/cubit/collaboration_cubit.dart';
+import 'package:flow_mobile/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:flow_mobile/features/archive/domain/repositories/archive_repository.dart';
+import 'package:flow_mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:flow_mobile/features/shell/presentation/views/shell_screen.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/auth/presentation/views/login_screen.dart';
+import 'package:flow_mobile/core/cubit/notice_cubit.dart';
+import 'package:flow_mobile/core/app/app_shell.dart';
+import 'package:flow_mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:flow_mobile/core/app/locale_cubit.dart';
+
+/// Builds the repositories and the app-wide cubits once. Everything below reads them with context.read.
+class AppProviders extends StatelessWidget {
+  const AppProviders({super.key, required this.api, required this.child, this.deviceLanguage});
+  final ApiClient api;
+  final Widget child;
+  final String? deviceLanguage;
+
+  @override
+  Widget build(BuildContext context) => MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<ApiClient>.value(value: api),
+          RepositoryProvider<AuthRepository>(create: (_) => AuthRepositoryImpl(api)),
+          RepositoryProvider<ArchiveRepository>(create: (_) => ArchiveRepositoryImpl(api)),
+          RepositoryProvider<AccessRequestRepository>(create: (_) => AccessRequestRepositoryImpl(api)),
+          RepositoryProvider<ProfileRepository>(create: (_) => ProfileRepositoryImpl(api)),
+          RepositoryProvider<CollaborationRepository>(create: (_) => CollaborationRepositoryImpl(api)),
+          RepositoryProvider<MessagingRepository>(create: (_) => MessagingRepositoryImpl(api)),
+          RepositoryProvider<TrackingRepository>(create: (_) => TrackingRepositoryImpl(api)),
+          RepositoryProvider<ShellRepository>(create: (_) => ShellRepositoryImpl(api)),
+          RepositoryProvider<HomeRepository>(create: (_) => HomeRepositoryImpl(api)),
+          RepositoryProvider<AdminRepository>(create: (_) => AdminRepositoryImpl(api)),
+          RepositoryProvider<DocumentRepository>(create: (_) => DocumentRepositoryImpl(api)),
+        ],
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => LocaleCubit(deviceLanguage ?? WidgetsBinding.instance.platformDispatcher.locale.languageCode)),
+            BlocProvider(create: (_) => NoticeCubit()),
+            BlocProvider(create: (context) => CollaborationCubit(context.read<CollaborationRepository>(), context.read<NoticeCubit>())),
+            BlocProvider(create: (context) => AuthCubit(context.read<AuthRepository>())),
+          ],
+          child: child,
+        ),
+      );
+}
+
+class FlowApp extends StatelessWidget {
+  const FlowApp({super.key, required this.api});
+  final ApiClient api;
+
+  @override
+  Widget build(BuildContext context) => AppProviders(api: api, child: const _FlowMaterialApp());
+}
+
+class _FlowMaterialApp extends StatefulWidget {
+  const _FlowMaterialApp();
+  @override
+  State<_FlowMaterialApp> createState() => _FlowMaterialAppState();
+}
+
+class _FlowMaterialAppState extends State<_FlowMaterialApp> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<AuthCubit>().restore();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.watch<LocaleCubit>().state;
+    final auth = context.watch<AuthCubit>().state;
+    return MaterialApp(
+      title: strings('appName'),
+      debugShowCheckedModeBanner: false,
+      theme: flowTheme(),
+      builder: flowAppBuilder,
+      home: switch (auth) {
+        AuthStatus.unknown => const Scaffold(body: Center(child: CircularProgressIndicator())),
+        AuthStatus.signedIn => const DocumentsScreen(),
+        AuthStatus.signedOut => const LoginScreen(),
+      },
+    );
+  }
+}
