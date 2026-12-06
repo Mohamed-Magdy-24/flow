@@ -1,11 +1,17 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../presentation/settings/doc_type_editor_screen.dart';
-import '../presentation/common/dialogs.dart';
-import 'screens.dart';
-import 'strings.dart';
-import 'theme.dart';
+import '../common/dialogs.dart';
+import 'doc_type_editor_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/json.dart';
+import '../../domain/repositories/admin_repository.dart';
+import '../../domain/repositories/profile_repository.dart';
+import '../../src/screens.dart';
+import '../../src/strings.dart';
+import '../../src/theme.dart';
+import '../app/locale_cubit.dart';
 
 PreferredSizeWidget _bar(Strings t, BuildContext context) => FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop()));
 
@@ -18,24 +24,23 @@ Widget _pageTitle(Strings t, String title, String subtitle) => Column(crossAxisA
 
 /// Account access: give each account the document types, factories and department it needs. admin.access only.
 class AccessScreen extends StatefulWidget {
-  const AccessScreen({super.key, required this.session});
-  final Session session;
+  const AccessScreen({super.key});
   @override
   State<AccessScreen> createState() => _AccessScreenState();
 }
 
 class _AccessScreenState extends State<AccessScreen> {
   late Future<List<dynamic>> _data;
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
 
   @override
   void initState() {
     super.initState();
-    _data = Future.wait([widget.session.api.getMap('/access/users'), widget.session.api.getMap('/access/options')]).then((r) => r);
+    _data = Future.wait([context.read<AdminRepository>().accessUsers(), context.read<AdminRepository>().accessOptions()]).then((r) => r);
   }
 
   void _reload() {
-    final f = Future.wait([widget.session.api.getMap('/access/users'), widget.session.api.getMap('/access/options')]).then((r) => r);
+    final f = Future.wait([context.read<AdminRepository>().accessUsers(), context.read<AdminRepository>().accessOptions()]).then((r) => r);
     setState(() { _data = f; });
   }
 
@@ -58,7 +63,7 @@ class _AccessScreenState extends State<AccessScreen> {
                 padding: const EdgeInsets.only(bottom: Tk.s3),
                 child: FlowCard(
                   onTap: () async {
-                    final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _AccessSheet(session: widget.session, user: u, options: snap.data![1] as Map<String, dynamic>));
+                    final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _AccessSheet(user: u, options: snap.data![1] as Map<String, dynamic>));
                     if (ok == true) _reload();
                   },
                   child: Row(children: [
@@ -79,8 +84,7 @@ class _AccessScreenState extends State<AccessScreen> {
 }
 
 class _AccessSheet extends StatefulWidget {
-  const _AccessSheet({required this.session, required this.user, required this.options});
-  final Session session;
+  const _AccessSheet({required this.user, required this.options});
   final Map<String, dynamic> user;
   final Map<String, dynamic> options;
   @override
@@ -92,7 +96,7 @@ class _AccessSheetState extends State<_AccessSheet> {
   late final Set<String> _sites = {...(widget.user['siteIds'] as List? ?? const []).cast<String>()};
   String? _dept;
   bool _busy = false;
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
 
   @override
   void initState() {
@@ -103,7 +107,7 @@ class _AccessSheetState extends State<_AccessSheet> {
   Future<void> _save() async {
     setState(() => _busy = true);
     try {
-      await widget.session.api.put('/access/users/${widget.user['id']}', {'typeCodes': _types.toList(), 'siteIds': _sites.toList(), 'departmentId': _dept});
+      await context.read<AdminRepository>().saveAccess('${widget.user['id']}', {'typeCodes': _types.toList(), 'siteIds': _sites.toList(), 'departmentId': _dept});
       if (!mounted) return; gToast(context, t('access.saved')); Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return; setState(() => _busy = false); gToast(context, failureText(t, e));
@@ -159,10 +163,9 @@ class _AccessSheetState extends State<_AccessSheet> {
 
 /// Users: create people, edit their roles and factories. admin.userRoles only. CFO and GM roles are never offered, same as the web.
 class UsersScreen extends StatefulWidget {
-  const UsersScreen({super.key, required this.session, required this.roleCatalog, this.eff = const {}, this.myId});
+  const UsersScreen({super.key, required this.roleCatalog, this.eff = const {}, this.myId});
   final Map<String, dynamic> eff;
   final String? myId;
-  final Session session;
   final List<String> roleCatalog;
   @override
   State<UsersScreen> createState() => _UsersScreenState();
@@ -172,17 +175,17 @@ class _UsersScreenState extends State<UsersScreen> {
   late Future<List<Map<String, dynamic>>> _users;
   late Future<List<Map<String, dynamic>>> _sites;
   late Future<List<Map<String, dynamic>>> _depts;
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
 
   @override
   void initState() {
     super.initState();
     _users = _fetch();
-    _sites = widget.session.api.getMap('/sites').then((m) => ((m['items'] as List?) ?? const []).cast<Map<String, dynamic>>()).catchError((_) => <Map<String, dynamic>>[]);
-    _depts = widget.session.api.getMap('/access/options').then((m) => ((m['departments'] as List?) ?? const []).cast<Map<String, dynamic>>()).catchError((_) => <Map<String, dynamic>>[]);
+    _sites = context.read<AdminRepository>().sites().catchError((_) => <Map<String, dynamic>>[]);
+    _depts = context.read<AdminRepository>().accessOptions().then((m) => m.list('departments')).catchError((_) => <Map<String, dynamic>>[]);
   }
 
-  Future<List<Map<String, dynamic>>> _fetch() async => ((await widget.session.api.getMap(widget.eff['users.suspend'] == true ? '/users?includeDisabled=1' : '/users'))['items'] as List).cast<Map<String, dynamic>>();
+  Future<List<Map<String, dynamic>>> _fetch() async => context.read<AdminRepository>().users(includeDisabled: widget.eff['users.suspend'] == true);
 
   void _reload() {
     final f = _fetch();
@@ -192,16 +195,16 @@ class _UsersScreenState extends State<UsersScreen> {
   Future<void> _account(Map<String, dynamic> u, String kind) async {
     final name = Strings.iso('${u['fullName']}');
     final icon = switch (kind) { 'suspend' => LucideIcons.userX, 'reactivate' => LucideIcons.userCheck, 'reset' => LucideIcons.keyRound, _ => LucideIcons.logOut };
+    final admin = context.read<AdminRepository>();
     if (!await confirmDialog(context, t, icon: icon, title: t('g.confirm.$kind').replaceAll('{name}', name), body: t('g.confirmBody.$kind'), danger: kind != 'reactivate')) return;
     try {
-      final api = widget.session.api;
       String? temp;
       if (kind == 'suspend' || kind == 'reactivate') {
-        await api.patch('/access/users/${u['id']}/status', {'status': kind == 'suspend' ? 'disabled' : 'active'});
+        await admin.setUserStatus('${u['id']}', active: kind != 'suspend');
       } else if (kind == 'reset') {
-        temp = (await api.postMap('/access/users/${u['id']}/password-reset', {}))['temporaryPassword'] as String?;
+        temp = await admin.resetPassword('${u['id']}');
       } else {
-        await api.delete('/access/users/${u['id']}/sessions');
+        await admin.endUserSessions('${u['id']}');
       }
       if (!mounted) return;
       _reload();
@@ -245,7 +248,7 @@ class _UsersScreenState extends State<UsersScreen> {
                 onPressed: () async {
                   final sites = await _sites, depts = await _depts;
                   if (!context.mounted) return;
-                  _open(_UserCreateSheet(session: widget.session, roles: roles, sites: sites, depts: depts));
+                  _open(_UserCreateSheet(roles: roles, sites: sites, depts: depts));
                 },
                 child: Text(t('settings.newUser')),
               )),
@@ -267,9 +270,9 @@ class _UsersScreenState extends State<UsersScreen> {
                     Wrap(spacing: Tk.s1, runSpacing: Tk.s1, children: [for (final r in (u['roleCodes'] as List? ?? const [])) FlowBadge(t('role.$r'), tone: Tone.neutral)]),
                     if (widget.eff['manageUserRoles'] == true)
                       Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                        TextButton(onPressed: () => Navigator.of(context).push(flowRoute((_) => CapabilitiesScreen(session: widget.session, user: u))), child: Text(t('capabilities.button'))),
-                        TextButton(onPressed: () => _open(_RolesSheet(session: widget.session, user: u, roles: roles)), child: Text(t('settings.editRoles'))),
-                        TextButton(onPressed: () async { final sites = await _sites; if (!context.mounted) return; _open(_UserSitesSheet(session: widget.session, user: u, sites: sites)); }, child: Text(t('settings.sites'))),
+                        TextButton(onPressed: () => Navigator.of(context).push(flowRoute((_) => CapabilitiesScreen(user: u))), child: Text(t('capabilities.button'))),
+                        TextButton(onPressed: () => _open(_RolesSheet(user: u, roles: roles)), child: Text(t('settings.editRoles'))),
+                        TextButton(onPressed: () async { final sites = await _sites; if (!context.mounted) return; _open(_UserSitesSheet(user: u, sites: sites)); }, child: Text(t('settings.sites'))),
                       ]),
                     if (u['id'] != widget.myId)
                       Wrap(spacing: Tk.s2, runSpacing: Tk.s1, children: [
@@ -288,8 +291,7 @@ class _UsersScreenState extends State<UsersScreen> {
 }
 
 class _RolesSheet extends StatefulWidget {
-  const _RolesSheet({required this.session, required this.user, required this.roles});
-  final Session session;
+  const _RolesSheet({required this.user, required this.roles});
   final Map<String, dynamic> user;
   final List<String> roles;
   @override
@@ -299,7 +301,7 @@ class _RolesSheet extends StatefulWidget {
 class _RolesSheetState extends State<_RolesSheet> {
   late final Set<String> _sel = {...(widget.user['roleCodes'] as List? ?? const []).cast<String>()};
   bool _busy = false;
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -317,7 +319,7 @@ class _RolesSheetState extends State<_RolesSheet> {
                 onPressed: _sel.isEmpty || _busy ? null : () async {
                   setState(() => _busy = true);
                   try {
-                    await widget.session.api.put('/users/${widget.user['id']}/roles', {'roleCodes': _sel.toList()});
+                    await context.read<AdminRepository>().setUserRoles('${widget.user['id']}', _sel.toList());
 // ignore: use_build_context_synchronously
                     if (!mounted) return; gToast(context, t('settings.saved')); Navigator.of(context).pop(true);
                   } catch (e) {
@@ -334,8 +336,7 @@ class _RolesSheetState extends State<_RolesSheet> {
 }
 
 class _UserSitesSheet extends StatefulWidget {
-  const _UserSitesSheet({required this.session, required this.user, required this.sites});
-  final Session session;
+  const _UserSitesSheet({required this.user, required this.sites});
   final Map<String, dynamic> user;
   final List<Map<String, dynamic>> sites;
   @override
@@ -345,7 +346,7 @@ class _UserSitesSheet extends StatefulWidget {
 class _UserSitesSheetState extends State<_UserSitesSheet> {
   late final Set<String> _sel = {...(widget.user['siteIds'] as List? ?? const []).cast<String>()};
   bool _busy = false;
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -363,7 +364,7 @@ class _UserSitesSheetState extends State<_UserSitesSheet> {
                 onPressed: _busy ? null : () async {
                   setState(() => _busy = true);
                   try {
-                    await widget.session.api.put('/users/${widget.user['id']}/sites', {'siteIds': _sel.toList()});
+                    await context.read<AdminRepository>().setUserSites('${widget.user['id']}', _sel.toList());
 // ignore: use_build_context_synchronously
                     if (!mounted) return; gToast(context, t('settings.saved')); Navigator.of(context).pop(true);
                   } catch (e) {
@@ -380,8 +381,7 @@ class _UserSitesSheetState extends State<_UserSitesSheet> {
 }
 
 class _UserCreateSheet extends StatefulWidget {
-  const _UserCreateSheet({required this.session, required this.roles, required this.sites, required this.depts});
-  final Session session;
+  const _UserCreateSheet({required this.roles, required this.sites, required this.depts});
   final List<String> roles;
   final List<Map<String, dynamic>> sites;
   final List<Map<String, dynamic>> depts;
@@ -395,7 +395,7 @@ class _UserCreateSheetState extends State<_UserCreateSheet> {
   final Set<String> _sites = {};
   String? _dept;
   bool _busy = false;
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
 
   bool get _valid => _name.text.trim().length >= 2 && _email.text.trim().contains('@') && _password.text.length >= 8 && _roles.isNotEmpty;
 
@@ -437,7 +437,7 @@ class _UserCreateSheetState extends State<_UserCreateSheet> {
                 onPressed: !_valid || _busy ? null : () async {
                   setState(() => _busy = true);
                   try {
-                    await widget.session.api.postMap('/users', {
+                    await context.read<AdminRepository>().createUser({
                       'email': _email.text.trim(),
                       'fullName': _name.text.trim(),
                       'password': _password.text,
@@ -462,15 +462,14 @@ class _UserCreateSheetState extends State<_UserCreateSheet> {
 
 /// Factories: create and edit them, activate and deactivate. admin.factories only.
 class FactoriesScreen extends StatefulWidget {
-  const FactoriesScreen({super.key, required this.session});
-  final Session session;
+  const FactoriesScreen({super.key});
   @override
   State<FactoriesScreen> createState() => _FactoriesScreenState();
 }
 
 class _FactoriesScreenState extends State<FactoriesScreen> {
   late Future<List<Map<String, dynamic>>> _items;
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
 
   @override
   void initState() {
@@ -478,7 +477,7 @@ class _FactoriesScreenState extends State<FactoriesScreen> {
     _items = _fetch();
   }
 
-  Future<List<Map<String, dynamic>>> _fetch() async => ((await widget.session.api.getMap('/sites'))['items'] as List).cast<Map<String, dynamic>>();
+  Future<List<Map<String, dynamic>>> _fetch() async => context.read<AdminRepository>().sites();
 
   void _reload() {
     final f = _fetch();
@@ -498,7 +497,7 @@ class _FactoriesScreenState extends State<FactoriesScreen> {
             const SizedBox(height: Tk.s4),
             Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(
               onPressed: () async {
-                final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _FactorySheet(session: widget.session));
+                final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _FactorySheet());
                 if (ok == true) _reload();
               },
               child: Text(t('settings.newFactory')),
@@ -511,7 +510,7 @@ class _FactoriesScreenState extends State<FactoriesScreen> {
                 padding: const EdgeInsets.only(bottom: Tk.s3),
                 child: FlowCard(
                   onTap: () async {
-                    final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _FactorySheet(session: widget.session, site: si));
+                    final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _FactorySheet(site: si));
                     if (ok == true) _reload();
                   },
                   child: Row(children: [
@@ -531,8 +530,7 @@ class _FactoriesScreenState extends State<FactoriesScreen> {
 }
 
 class _FactorySheet extends StatefulWidget {
-  const _FactorySheet({required this.session, this.site});
-  final Session session;
+  const _FactorySheet({this.site});
   final Map<String, dynamic>? site;
   @override
   State<_FactorySheet> createState() => _FactorySheetState();
@@ -545,7 +543,7 @@ class _FactorySheetState extends State<_FactorySheet> {
   late final _address = TextEditingController(text: '${widget.site?['address'] ?? ''}');
   late bool _active = widget.site?['active'] != false;
   bool _busy = false;
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
 
   bool get _valid => (widget.site != null || RegExp(r'^[A-Z0-9]{1,8}$').hasMatch(_code.text.trim())) && _en.text.trim().isNotEmpty && _ar.text.trim().isNotEmpty;
 
@@ -575,9 +573,9 @@ class _FactorySheetState extends State<_FactorySheet> {
                   setState(() => _busy = true);
                   try {
                     if (widget.site == null) {
-                      await widget.session.api.postMap('/sites', {'code': _code.text.trim(), 'nameEn': _en.text.trim(), 'nameAr': _ar.text.trim(), if (_address.text.trim().isNotEmpty) 'address': _address.text.trim()});
+                      await context.read<AdminRepository>().createSite({'code': _code.text.trim(), 'nameEn': _en.text.trim(), 'nameAr': _ar.text.trim(), if (_address.text.trim().isNotEmpty) 'address': _address.text.trim()});
                     } else {
-                      await widget.session.api.patch('/sites/${widget.site!['id']}', {'nameEn': _en.text.trim(), 'nameAr': _ar.text.trim(), 'address': _address.text.trim(), 'active': _active});
+                      await context.read<AdminRepository>().updateSite('${widget.site!['id']}', {'nameEn': _en.text.trim(), 'nameAr': _ar.text.trim(), 'address': _address.text.trim(), 'active': _active});
                     }
 // ignore: use_build_context_synchronously
                     if (!mounted) return; gToast(context, t('settings.saved')); Navigator.of(context).pop(true);
@@ -596,21 +594,20 @@ class _FactorySheetState extends State<_FactorySheet> {
 
 /// Document types and their approval cycles. The list opens the same full editor the web has.
 class DocTypesScreen extends StatelessWidget {
-  const DocTypesScreen({super.key, required this.session});
-  final Session session;
+  const DocTypesScreen({super.key});
 
   Future<void> _openEditor(BuildContext context, {String? id}) async {
     final ok = await Navigator.of(context).push<bool>(flowRoute((_) => DocTypeEditorScreen(typeId: id)));
-    if (ok == true && context.mounted) Navigator.of(context).pushReplacement(flowRoute((_) => DocTypesScreen(session: session)));
+    if (ok == true && context.mounted) Navigator.of(context).pushReplacement(flowRoute((_) => DocTypesScreen()));
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = session.strings;
+    final t = context.watch<LocaleCubit>().state;
     return Scaffold(
       appBar: _bar(t, context),
       body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: session.api.getMap('/admin/document-types').then((m) => ((m['items'] as List?) ?? const []).cast<Map<String, dynamic>>()),
+        future: context.read<AdminRepository>().documentTypes(),
         builder: (context, snap) {
           final items = snap.data ?? const <Map<String, dynamic>>[];
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
@@ -643,8 +640,7 @@ class DocTypesScreen extends StatelessWidget {
 
 /// Per-user allow/deny on top of position roles, global or limited to one factory. Same model as the web dialog: default follows the roles, then the global override.
 class CapabilitiesScreen extends StatefulWidget {
-  const CapabilitiesScreen({super.key, required this.session, required this.user});
-  final Session session;
+  const CapabilitiesScreen({super.key, required this.user});
   final Map<String, dynamic> user;
   @override
   State<CapabilitiesScreen> createState() => _CapabilitiesScreenState();
@@ -666,7 +662,7 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
   // key|site|department -> what is stored now, so an unchanged grant keeps its own end date.
   final Map<String, Map<String, dynamic>> _orig = {};
   bool _saving = false;
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
 
   @override
   void initState() {
@@ -675,16 +671,18 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
   }
 
   Future<void> _load() async {
+    final admin = context.read<AdminRepository>();
+    final profile = context.read<ProfileRepository>();
     try {
-      final me = await widget.session.api.getMap('/me');
+      final me = await profile.me();
       _caps = ((((me['catalog'] as Map<String, dynamic>?)?['capabilities'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>()).where((c) => c['enforced'] == true).toList();
       try {
-        _sites = ((await widget.session.api.getMap('/sites'))['items'] as List).cast<Map<String, dynamic>>();
+        _sites = await admin.sites();
       } catch (_) {}
       try {
-        _deptList = ((await widget.session.api.getMap('/access/options'))['departments'] as List).cast<Map<String, dynamic>>();
+        _deptList = (await admin.accessOptions()).list('departments');
       } catch (_) {}
-      final cur = await widget.session.api.getMap('/access/users/${widget.user['id']}/capabilities');
+      final cur = await admin.capabilities('${widget.user['id']}');
       for (final o in ((cur['overrides'] as List?) ?? const []).cast<Map<String, dynamic>>()) {
         final dept = '${o['departmentId'] ?? ''}';
         final scope = '${o['siteId'] ?? ''}';
@@ -727,7 +725,7 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
       for (final d in _depts) {'key': _specific, 'effect': 'allow', 'departmentId': d, ..._expiry('$_specific||$d', 'allow')},
     ];
     try {
-      await widget.session.api.put('/access/users/${widget.user['id']}/capabilities', {'overrides': overrides});
+      await context.read<AdminRepository>().saveCapabilities('${widget.user['id']}', overrides);
       if (!mounted) return;
       gToast(context, t('settings.saved'));
       Navigator.of(context).pop(true);
@@ -740,7 +738,7 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
 
   Future<void> _readOnly(bool on) async {
     try {
-      await widget.session.api.put('/access/users/${widget.user['id']}/read-only', {'readOnly': on});
+      await context.read<AdminRepository>().setReadOnly('${widget.user['id']}', on);
       if (mounted) gToast(context, t('settings.saved'));
     } catch (e) {
       if (mounted) gToast(context, failureText(t, e));
