@@ -1,3 +1,4 @@
+import { TOP_APPROVER_SQL } from '../../domain/roles.js';
 import type { Db } from '../db/pool.js';
 import type { Principal } from '../../domain/authorization.js';
 import type { RoleCode } from '../../domain/roles.js';
@@ -157,7 +158,7 @@ export class UserRepository {
        JOIN user_roles ur ON ur.user_id = u.id
        JOIN roles r ON r.id = ur.role_id AND r.code = $1
        WHERE u.status = 'active'
-         AND (r.code IN ('cfo', 'gm') OR EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = u.id AND us.site_id = $2))`,
+         AND (r.code IN (${TOP_APPROVER_SQL}) OR EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = u.id AND us.site_id = $2))`,
       [roleCode, siteId],
     );
     return r.rows.map((x) => x.id);

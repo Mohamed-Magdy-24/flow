@@ -4,7 +4,7 @@ import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { GLOBAL_SITE } from '../shared/constants.js';
 import { can, CAPABILITIES } from '../domain/capabilities.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
-import { ALL_ROLES } from '../domain/roles.js';
+import { ALL_ROLES, TOP_APPROVER_SQL } from '../domain/roles.js';
 import { isClaimedRole } from '../domain/role-claims.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -136,7 +136,7 @@ export class AccessRequestService {
                       WHERE ur.user_id = u.id AND ro.code = ANY('{finance_manager,cfo,gm}'))
               OR EXISTS (SELECT 1 FROM user_capabilities uc WHERE uc.user_id = u.id AND uc.effect = 'allow' AND uc.capability IN ('admin.access', 'admin.userRoles')))
          AND ($1::bool OR cardinality($2::uuid[]) = 0
-              OR EXISTS (SELECT 1 FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = u.id AND ro.code IN ('cfo','gm'))
+              OR EXISTS (SELECT 1 FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = u.id AND ro.code IN (${TOP_APPROVER_SQL}))
               OR EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = u.id AND us.site_id = ANY($2::uuid[]))
               OR EXISTS (SELECT 1 FROM user_capabilities uc WHERE uc.user_id = u.id AND uc.effect = 'allow' AND uc.capability = 'visibility.otherFactories'))`,
       [siteIds.length === 0, siteIds],
