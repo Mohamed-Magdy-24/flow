@@ -14,6 +14,8 @@ class Tk {
   static const subtle = Color(0xFF8A8A93);
   static const inverseBg = Color(0xFF0F0F11);
   static const inverseText = Color(0xFFFAFAFA);
+  /// Pure white, for lines drawn on the dark inverse surface (the home chart).
+  static const onInverseChart = Color(0xFFFFFFFF);
   static const focus = Color(0xFF18181B);
   static const success = Color(0xFF15803D);
   static const warning = Color(0xFFB45309);
