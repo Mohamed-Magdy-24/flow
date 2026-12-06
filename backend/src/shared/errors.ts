@@ -5,7 +5,8 @@ export type ErrorCode =
   | 'not_found'
   | 'conflict'
   | 'validation_failed'
-  | 'locked';
+  | 'locked'
+  | 'too_busy';
 
 const STATUS: Record<ErrorCode, number> = {
   bad_request: 400,
@@ -15,6 +16,7 @@ const STATUS: Record<ErrorCode, number> = {
   conflict: 409,
   validation_failed: 422,
   locked: 423,
+  too_busy: 429,
 };
 
 export class AppError extends Error {
@@ -36,3 +38,4 @@ export const notFound = (message = 'Not found') => new AppError('not_found', mes
 export const conflict = (message: string) => new AppError('conflict', message);
 export const invalid = (message: string, fields?: Record<string, string>) =>
   new AppError('validation_failed', message, fields);
+export const tooBusy = (message: string) => new AppError('too_busy', message);

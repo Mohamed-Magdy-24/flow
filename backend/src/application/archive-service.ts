@@ -4,13 +4,14 @@ import type pg from 'pg';
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { ZipError, type TextExtractor, type ZipReader } from './ports.js';
-import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import { conflict, forbidden, invalid, notFound, tooBusy } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import type { ArchiveRepository, ArchiveItemRow, ArchiveFileRow } from '../infrastructure/repositories/archive-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { AttachmentStore } from '../infrastructure/storage/local-attachment-store.js';
 import type { BoundedQueue } from '../infrastructure/jobs/bounded-queue.js';
+import type { ConcurrencySlots } from '../infrastructure/jobs/concurrency-slots.js';
 
 const BLOCKED_TYPES = new Set(['application/x-msdownload', 'application/x-executable', 'application/x-dosexec']);
 
@@ -103,6 +104,7 @@ export class ArchiveService {
     private readonly extractor: TextExtractor,
     private readonly zips: ZipReader,
     private readonly indexer: BoundedQueue,
+    private readonly importSlots: ConcurrencySlots,
   ) {}
 
   /**
@@ -209,6 +211,17 @@ export class ArchiveService {
     if (!can(p, 'archive.upload', input.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
     const site = await this.pool.query('SELECT id FROM sites WHERE id = $1', [input.siteId]);
     if (!site.rows[0]) throw notFound('Factory not found');
+    // Each import holds its unpacked files in memory, so only a few may run at once per server.
+    const release = this.importSlots.tryAcquire();
+    if (!release) throw tooBusy('Other imports are running. Try again in a few minutes.');
+    try {
+      return await this.runImport(p, input);
+    } finally {
+      release();
+    }
+  }
+
+  private async runImport(p: Principal, input: { siteId: string; typeCode: string; docDate: string; zip: Buffer }): Promise<ImportResult> {
     let entries;
     try {
       entries = this.zips.read(input.zip, { maxEntries: this.zipLimits.maxEntries, maxEntryBytes: this.maxBytes, maxTotalBytes: this.zipLimits.maxTotalBytes });
