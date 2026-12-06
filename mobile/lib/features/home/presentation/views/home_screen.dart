@@ -14,13 +14,15 @@ import 'package:flow_mobile/features/home/presentation/cubit/home_cubit.dart';
 /// Home, as on the web: greeting, the dashboard numbers the account may see, the stage mix, your counts and your recent documents.
 /// Every number comes from the same endpoints the web home uses, so the server decides what each account sees.
 class HomeView extends StatelessWidget {
-  const HomeView({super.key, required this.me, required this.approver, required this.onOpenDoc, required this.onGo, this.sites = const [], this.onSite});
+  const HomeView({super.key, required this.me, required this.approver, required this.onOpenDoc, required this.onGo, this.sites = const [], this.onSite, this.now});
   final Map<String, dynamic>? me;
   final bool approver;
   final void Function(String id) onOpenDoc;
   final void Function(String target) onGo;
   final List<Map<String, dynamic>> sites;
   final VoidCallback? onSite;
+  /// Clock for the greeting; tests inject a fixed time. Defaults to the real clock.
+  final DateTime Function()? now;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -44,7 +46,7 @@ class _HomeBody extends StatelessWidget {
   Widget _page(BuildContext context, ResourceState<HomeSummary> state) {
     final t = context.watch<LocaleCubit>().state;
     final cubit = context.read<HomeCubit>();
-    final hour = DateTime.now().hour;
+    final hour = (screen.now ?? DateTime.now)().hour;
     final greeting = hour < 12 ? t('home.morning') : hour < 18 ? t('home.afternoon') : t('home.evening');
     final first = '${me?['fullName'] ?? ''}'.split(' ').first;
     final d = state is ResourceLoaded<HomeSummary> ? state.data : null;
