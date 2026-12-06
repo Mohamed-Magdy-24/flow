@@ -98,6 +98,8 @@ const baseSchema = z.object({
   /** Database listener reconnect: first wait and the longest wait (the wait doubles, with jitter, between these). */
   REALTIME_LISTENER_RETRY_MIN_MS: z.coerce.number().int().positive().default(1000),
   REALTIME_LISTENER_RETRY_MAX_MS: z.coerce.number().int().positive().default(30000),
+  /** When true, a live-update socket handshake without an Origin header is refused. Browsers always send one; the mobile app does not. */
+  REALTIME_REQUIRE_ORIGIN: z.enum(['true', 'false']).default('false'),
   UPLOAD_BLOCKED_MIME_TYPES: z.string().default('application/x-msdownload,application/x-executable,application/x-dosexec,application/x-msdos-program'),
   UPLOAD_BLOCKED_EXTENSIONS: z.string().default('exe,dll,bat,cmd,com,msi,scr,sh,js,vbs,ps1'),
   RETENTION_REFRESH_DAYS: z.coerce.number().int().positive().default(30),
@@ -164,7 +166,7 @@ export type AppConfig = Readonly<{
   listTotalCap: number;
   realtimeTicket: { ttlMs: number; maxPending: number; maxPerUser: number };
   realtimeTicketSweepMs: number;
-  realtime: { socketsPerUser: number; heartbeatMs: number; listenerRetryMinMs: number; listenerRetryMaxMs: number };
+  realtime: { socketsPerUser: number; heartbeatMs: number; listenerRetryMinMs: number; listenerRetryMaxMs: number; requireOrigin: boolean };
   attachmentsDir: string;
   attachmentMaxBytes: number;
   archiveZipMaxBytes: number;
@@ -231,6 +233,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       heartbeatMs: e.REALTIME_HEARTBEAT_SECONDS * 1000,
       listenerRetryMinMs: e.REALTIME_LISTENER_RETRY_MIN_MS,
       listenerRetryMaxMs: e.REALTIME_LISTENER_RETRY_MAX_MS,
+      requireOrigin: e.REALTIME_REQUIRE_ORIGIN === 'true',
     },
     attachmentsDir: e.ATTACHMENTS_DIR,
     attachmentMaxBytes: e.ATTACHMENT_MAX_BYTES,
