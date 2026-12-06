@@ -9,7 +9,7 @@ import { withTransaction } from '../infrastructure/db/pool.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import type { ArchiveRepository, ArchiveItemRow, ArchiveFileRow } from '../infrastructure/repositories/archive-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-import type { AttachmentStore } from '../infrastructure/storage/local-attachment-store.js';
+import type { AttachmentStore, StoredFile } from '../infrastructure/storage/local-attachment-store.js';
 
 const BLOCKED_TYPES = new Set(['application/x-msdownload', 'application/x-executable', 'application/x-dosexec']);
 
@@ -135,6 +135,16 @@ export class ArchiveService {
     if (!item) throw notFound('Archive record not found');
     if (!can(p, 'archive.upload', item.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
     const stored = await this.store.put(`archive/${itemId}`, file.fileName, file.data, this.maxBytes);
+    try {
+      return await this.commitFile(p, itemId, file, stored);
+    } catch (err) {
+      // The record was never committed: remove the just-written file so failures leave nothing behind.
+      await this.store.remove(stored.storageKey).catch(() => {});
+      throw err;
+    }
+  }
+
+  private async commitFile(p: Principal, itemId: string, file: { fileName: string; mimeType: string }, stored: StoredFile): Promise<ArchiveFileRow> {
     return withTransaction(this.pool, async (tx) => {
       const dupe = await this.repo.findBySha(tx, stored.sha256);
       if (dupe) throw conflict(`This exact file is already archived on record ${dupe.itemId}`);
@@ -169,6 +179,8 @@ export class ArchiveService {
     });
   }
 
+  private importsRunning = 0;
+
   async search(
     p: Principal,
     f: { q?: string; typeCode?: string; siteId?: string; year?: number; month?: number; day?: number; limit: number; offset: number; totalCap: number },
@@ -201,6 +213,17 @@ export class ArchiveService {
    */
   async importZip(p: Principal, input: { siteId: string; typeCode: string; docDate: string; zip: Buffer }): Promise<ImportResult> {
     if (!can(p, 'archive.upload', input.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
+    // One import at a time: each holds the zip and its extracted entries in memory.
+    if (this.importsRunning > 0) throw conflict('Another archive import is already running; try again when it finishes');
+    this.importsRunning += 1;
+    try {
+      return await this.runImport(p, input);
+    } finally {
+      this.importsRunning -= 1;
+    }
+  }
+
+  private async runImport(p: Principal, input: { siteId: string; typeCode: string; docDate: string; zip: Buffer }): Promise<ImportResult> {
     const site = await this.pool.query('SELECT id FROM sites WHERE id = $1', [input.siteId]);
     if (!site.rows[0]) throw notFound('Factory not found');
     let entries;
@@ -227,6 +250,7 @@ export class ArchiveService {
     for (const e of files) {
       const name = base(e.name);
       const meta = manifest.get(e.name.toLowerCase()) ?? manifest.get(name.toLowerCase()) ?? {};
+      let createdItemId: string | null = null;
       try {
         const ext = name.includes('.') ? name.split('.').pop()!.toLowerCase() : '';
         const mime = MIME_BY_EXT[ext] ?? 'application/octet-stream';
@@ -248,10 +272,13 @@ export class ArchiveService {
           docDate: date,
           notes: meta.notes ? meta.notes.slice(0, ARCHIVE_NOTES_MAX) : null,
         });
+        createdItemId = item.id;
         await this.addFile(p, item.id, { fileName: name.slice(0, ARCHIVE_FILE_NAME_MAX), mimeType: mime, data: Readable.from(e.data) });
         result.created += 1;
         result.rows.push({ file: e.name, status: 'created', itemId: item.id });
       } catch (err) {
+        // A file that failed after its record was created must not leave an empty record behind.
+        if (createdItemId) await this.repo.softDelete(this.pool, createdItemId, p.id).catch(() => {});
         result.failed += 1;
         result.rows.push({ file: e.name, status: 'failed', error: importFailureMessage(err) });
       }
