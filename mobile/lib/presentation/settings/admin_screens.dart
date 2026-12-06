@@ -8,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/json.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../../domain/repositories/profile_repository.dart';
-import '../../src/screens.dart';
+import '../common/failure_text.dart';
 import '../../src/strings.dart';
 import '../../src/theme.dart';
 import '../app/locale_cubit.dart';
