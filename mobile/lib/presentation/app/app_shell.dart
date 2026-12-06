@@ -1,0 +1,19 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../src/strings.dart';
+import '../common/notice_cubit.dart';
+import 'locale_cubit.dart';
+
+/// Wraps every route: reading direction follows the language, and every [Notice] from a cubit becomes a snack bar.
+Widget flowAppBuilder(BuildContext context, Widget? child) => BlocBuilder<LocaleCubit, Strings>(
+      builder: (context, strings) => Directionality(
+        textDirection: strings.isAr ? TextDirection.rtl : TextDirection.ltr,
+        child: BlocListener<NoticeCubit, Notice?>(
+          listener: (context, notice) {
+            if (notice != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings(notice.messageKey))));
+          },
+          child: child!,
+        ),
+      ),
+    );
