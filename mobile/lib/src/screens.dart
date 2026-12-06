@@ -14,7 +14,7 @@ import '../presentation/messages/messages_screens.dart';
 import 'new_document.dart';
 import '../presentation/settings/settings_screens.dart';
 import 'strings.dart';
-import 'tracking.dart';
+import '../presentation/tracking/tracking_screen.dart';
 import 'theme.dart';
 
 class Session {
@@ -257,7 +257,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 item(LucideIcons.fileText, t('navMine'), badge: _mineTotal, active: _current == _View.mine, onTap: () => _open(_View.mine)),
                 if (_approver && _me?['effective']?['visibility.pipeline'] != false) item(LucideIcons.squareCheck, t('navApprovals'), badge: _inboxTotal, active: _current == _View.approvals, onTap: () => _open(_View.approvals)),
                 if (_approver) item(LucideIcons.files, t('navAll'), active: _current == _View.all, onTap: () => _open(_View.all)),
-                if (_me?['effective']?['tracking'] == true) item(LucideIcons.route, t('navTracking'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => TrackingScreen(session: _s, onOpenDoc: _openDoc, sites: _sites)))),
+                if (_me?['effective']?['tracking'] == true) item(LucideIcons.route, t('navTracking'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => TrackingScreen(onOpenDoc: _openDoc, sites: _sites)))),
                 if (_me?['effective']?['archive'] == true) item(LucideIcons.archive, t('navArchive'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => ArchiveScreen(crossSearch: _me?['effective']?['archiveCrossSearch'] == true, onOpenDoc: _openDoc, sites: _sites, canUpload: _me?['effective']?['archiveUpload'] == true, canManage: _me?['effective']?['archiveManage'] == true, canDelete: _me?['effective']?['archiveDelete'] == true)))),
                 if (_me?['effective']?['viewAudit'] == true) item(LucideIcons.scrollText, t('navAudit'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AuditScreen()))),
                 if (_me?['effective']?['manageDelegations'] == true || _me?['effective']?['delegations.selfRequest'] == true) item(LucideIcons.userCheck, t('navDelegations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DelegationsScreen(myId: _me?['id'] as String?, myName: '${_me?['fullName'] ?? ''}', canManage: _me?['effective']?['manageDelegations'] == true)))),
