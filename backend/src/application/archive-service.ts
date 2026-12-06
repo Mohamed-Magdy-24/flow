@@ -12,8 +12,8 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { AttachmentStore } from '../infrastructure/storage/local-attachment-store.js';
 import type { BoundedQueue } from '../infrastructure/jobs/bounded-queue.js';
 import type { ConcurrencySlots } from '../infrastructure/jobs/concurrency-slots.js';
-
-const BLOCKED_TYPES = new Set(['application/x-msdownload', 'application/x-executable', 'application/x-dosexec']);
+import { extensionOf, uploadRefused, type UploadPolicy } from '../domain/upload-policy.js';
+import { peekHead } from '../shared/peek-stream.js';
 
 /** Column length limits mirrored from the archive schema (migration 018); inputs are clipped, never rejected. */
 const ARCHIVE_TITLE_MAX = 200;
@@ -93,6 +93,9 @@ export interface NewArchiveItem {
  */
 type ClosedDocRow = { id: string; number: string; summary: string; siteId: string; creatorId: string; doneAt: Date; typeCode: string };
 
+/** Enough leading bytes to recognise a Windows, Linux or macOS program. */
+const PROGRAM_SNIFF_BYTES = 4;
+
 export class ArchiveService {
   constructor(
     private readonly pool: pg.Pool,
@@ -106,6 +109,7 @@ export class ArchiveService {
     private readonly indexer: BoundedQueue,
     private readonly importSlots: ConcurrencySlots,
     private readonly listCap: number,
+    private readonly uploads: UploadPolicy,
   ) {}
 
   /**
@@ -146,11 +150,13 @@ export class ArchiveService {
   }
 
   async addFile(p: Principal, itemId: string, file: { fileName: string; mimeType: string; data: Readable }): Promise<ArchiveFileRow> {
-    if (BLOCKED_TYPES.has(file.mimeType)) throw invalid('This file type is not allowed');
+    if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType })) throw invalid('This file type is not allowed');
     const item = await this.repo.findItem(this.pool, itemId);
     if (!item) throw notFound('Archive record not found');
     if (!can(p, 'archive.upload', item.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
-    const stored = await this.store.put(`archive/${itemId}`, file.fileName, file.data, this.maxBytes);
+    const { head, stream } = await peekHead(file.data, PROGRAM_SNIFF_BYTES);
+    if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType, head })) throw invalid('This file type is not allowed');
+    const stored = await this.store.put(`archive/${itemId}`, file.fileName, stream, this.maxBytes);
     let id: string;
     try {
       id = await this.insertStoredFile(p, itemId, file, stored);
@@ -265,9 +271,9 @@ export class ArchiveService {
       const meta = manifest.get(e.name.toLowerCase()) ?? manifest.get(name.toLowerCase()) ?? {};
       let createdItemId: string | null = null;
       try {
-        const ext = name.includes('.') ? name.split('.').pop()!.toLowerCase() : '';
+        const ext = extensionOf(name);
         const mime = MIME_BY_EXT[ext] ?? 'application/octet-stream';
-        if (BLOCKED_TYPES.has(mime) || ['exe', 'dll', 'bat', 'sh', 'js'].includes(ext)) throw invalid('This file type is not allowed');
+        if (uploadRefused(this.uploads, { fileName: name, mimeType: mime, head: e.data.subarray(0, PROGRAM_SNIFF_BYTES) })) throw invalid('This file type is not allowed');
         const sha = createHash('sha256').update(e.data).digest('hex');
         if (await this.repo.findBySha(this.pool, sha)) {
           result.duplicates += 1;

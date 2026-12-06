@@ -2,6 +2,8 @@ import { can } from '../domain/capabilities.js';
 import type pg from 'pg';
 import type { Readable } from 'node:stream';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { uploadRefused, type UploadPolicy } from '../domain/upload-policy.js';
+import { peekHead } from '../shared/peek-stream.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { Principal } from '../domain/authorization.js';
 import type { AttachmentRepository, AttachmentRow } from '../infrastructure/repositories/attachment-repository.js';
@@ -11,7 +13,8 @@ import type { AttachmentStore } from '../infrastructure/storage/local-attachment
 import { buildZip } from '../infrastructure/zip.js';
 import { canOpenDocument } from './document-visibility.js';
 
-const BLOCKED_TYPES = new Set(['application/x-msdownload', 'application/x-executable', 'application/x-dosexec']);
+/** Enough leading bytes to recognise a Windows, Linux or macOS program. */
+const PROGRAM_SNIFF_BYTES = 4;
 
 export class AttachmentService {
   constructor(
@@ -23,15 +26,18 @@ export class AttachmentService {
     private readonly maxBytes: number,
     private readonly bulkZipLimits: { maxEntries: number; maxTotalBytes: number },
     private readonly listCap: number,
+    private readonly uploads: UploadPolicy,
   ) {}
 
   async upload(p: Principal, documentId: string, file: { fileName: string; mimeType: string; data: Readable }): Promise<AttachmentRow> {
-    if (BLOCKED_TYPES.has(file.mimeType)) throw invalid('This file type is not allowed');
+    if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType })) throw invalid('This file type is not allowed');
     const doc = await this.docs.detail(this.pool, documentId);
     if (!doc) throw notFound('Document not found');
     if (!can(p, 'files.upload', doc.siteId)) throw forbidden('Uploading files is not allowed for your account');
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
-    const stored = await this.store.put(documentId, file.fileName, file.data, this.maxBytes);
+    const { head, stream } = await peekHead(file.data, PROGRAM_SNIFF_BYTES);
+    if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType, head })) throw invalid('This file type is not allowed');
+    const stored = await this.store.put(documentId, file.fileName, stream, this.maxBytes);
     try {
       return await withTransaction(this.pool, async (tx) => {
         const row = await this.attachments.insert(tx, {

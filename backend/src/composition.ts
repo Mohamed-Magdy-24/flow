@@ -1,3 +1,4 @@
+import { uploadPolicy } from './domain/upload-policy.js';
 import { BoundedQueue } from './infrastructure/jobs/bounded-queue.js';
 import { ConcurrencySlots } from './infrastructure/jobs/concurrency-slots.js';
 import type pg from 'pg';
@@ -53,6 +54,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const archiveStore = new LocalAttachmentStore(config.attachmentsDir);
   const documents = new DocumentService(pool, documentsRepo, users, audit, notifications, delegationRepo);
   const passwordHasher = createPasswordHasher(config.argon2);
+  const uploads = uploadPolicy(config.uploads.blockedMimeTypes, config.uploads.blockedExtensions);
   const accountsSvc = new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications, roleClaims, setupCodes);
   return {
     config,
@@ -75,8 +77,8 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     accounts: accountsSvc,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
     sites: new SiteService(pool, new SiteRepository(), audit, passwordHasher, roleClaims),
-    attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap),
-    archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader, new BoundedQueue(config.extractionConcurrency, config.extractionMaxPending), new ConcurrencySlots(config.archiveImportConcurrency), config.listTotalCap),
+    attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads),
+    archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader, new BoundedQueue(config.extractionConcurrency, config.extractionMaxPending), new ConcurrencySlots(config.archiveImportConcurrency), config.listTotalCap, uploads),
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
     dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),
     dashboards: new DashboardService(pool),
