@@ -9,7 +9,7 @@ import 'support/harness.dart';
 import 'package:flow_mobile/presentation/settings/settings_screens.dart';
 import 'package:flow_mobile/presentation/archive/archive_screens.dart';
 import 'package:flow_mobile/presentation/access_requests/access_request_screens.dart';
-import 'package:flow_mobile/src/admin.dart';
+import 'package:flow_mobile/presentation/settings/admin_screens.dart';
 import 'package:flow_mobile/presentation/settings/doc_type_editor_screen.dart';
 import 'package:flow_mobile/src/strings.dart';
 import 'package:flow_mobile/src/theme.dart';
@@ -337,9 +337,8 @@ void main() {
     addTearDown(tester.view.reset);
     const s = Strings('en');
     final (api, calls) = await _client(privileged: true);
-    final session = Session(api, s, () {}, () {});
     // Access
-    await tester.pumpWidget(_app(AccessScreen(session: session), s));
+    await tester.pumpWidget(_app(AccessScreen(), s));
     await tester.pumpAndSettle();
     expect(find.text('New Nadia'), findsOneWidget);
     expect(find.text(s('access.pending')), findsOneWidget);
@@ -354,7 +353,7 @@ void main() {
     expect(calls, contains('PUT /api/v1/access/users/u5'));
     expect(calls.any((c) => c.startsWith('BODY') && c.contains('CDV') && c.contains('s1')), isTrue);
     // Users: create
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(UsersScreen(session: session, eff: const {'manageUserRoles': true}, roleCatalog: const ['standard_user', 'dept_manager']), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(UsersScreen(eff: const {'manageUserRoles': true}, roleCatalog: const ['standard_user', 'dept_manager']), s)));
     await tester.pumpAndSettle();
     await tester.tap(find.text(s('settings.newUser')));
     await tester.pumpAndSettle();
@@ -378,7 +377,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls, contains('PUT /api/v1/users/u5/roles'));
     // Factories: create
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(FactoriesScreen(session: session), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(FactoriesScreen(), s)));
     await tester.pumpAndSettle();
     await tester.tap(find.text(s('settings.newFactory')));
     await tester.pumpAndSettle();
@@ -391,7 +390,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls.any((c) => c.startsWith('BODY') && c.contains('"code":"F2"')), isTrue);
     // Doc types: read-only list
-    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocTypesScreen(session: session), s)));
+    await tester.pumpWidget(KeyedSubtree(key: UniqueKey(), child: _app(DocTypesScreen(), s)));
     await tester.pumpAndSettle();
     expect(find.textContaining('CDV'), findsWidgets);
     expect(find.textContaining('${s('docadmin.inFlight')}: 3'), findsOneWidget);
@@ -499,8 +498,7 @@ void main() {
     addTearDown(tester.view.reset);
     const s = Strings('en');
     final (api, calls) = await _client(privileged: true);
-    final session = Session(api, s, () {}, () {});
-    await tester.pumpWidget(_app(CapabilitiesScreen(session: session, user: const {'id': 'u5', 'fullName': 'New Nadia', 'roleCodes': ['standard_user']}), s));
+    await tester.pumpWidget(_app(CapabilitiesScreen(user: const {'id': 'u5', 'fullName': 'New Nadia', 'roleCodes': ['standard_user']}), s));
     await tester.pumpAndSettle();
     expect(find.text(s('capabilities.name.archive.upload')), findsOneWidget);
     expect(find.text(s('capabilities.name.reports.export')), findsNothing, reason: 'only enforced capabilities are listed');
