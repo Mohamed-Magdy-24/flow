@@ -46,13 +46,15 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   const guard = authenticate(s);
   const loginLimit = { config: { rateLimit: { max: s.config.loginRateLimitPerMinute, timeWindow: '1 minute' } } };
   const secure = s.config.cookieSecure;
+  // The remember flag lives as long as the longest possible sign-in (absolute lifetime), so it cannot expire first.
+  const rememberFlagSeconds = s.config.refreshAbsoluteTtlDays * 86400;
 
   // rememberMe=false (or absent) sets a session cookie, so the browser forgets the sign-in
   // when it closes. Sign-up keeps the long-lived cookie: a brand-new account asked to sign in once.
   const sendSession = (reply: import('fastify').FastifyReply, pair: TokenPair, rememberMe = true) => {
     // A session-only sign-in also clears a stale remember flag from an earlier "remember me" sign-in
     // on the same browser, or the next refresh would quietly make this session long-lived again.
-    reply.header('Set-Cookie', [refreshCookieSet(pair.refreshToken, rememberMe ? s.config.refreshTtlDays * 86400 : null, secure), rememberMe ? rememberCookieSet(secure) : rememberCookieClear(secure)]);
+    reply.header('Set-Cookie', [refreshCookieSet(pair.refreshToken, rememberMe ? s.config.refreshTtlDays * 86400 : null, secure), ...(rememberMe ? [rememberCookieSet(secure, rememberFlagSeconds)] : rememberCookieClear(secure))]);
     reply.header('Cache-Control', 'no-store');
     return { accessToken: pair.accessToken, expiresIn: pair.expiresIn };
   };
