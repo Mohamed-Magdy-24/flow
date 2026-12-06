@@ -61,3 +61,38 @@ describe('LocalAttachmentStore remove', () => {
     await expect(store.remove('../outside.txt')).rejects.toThrow('Invalid storage key');
   });
 });
+
+describe('LocalAttachmentStore staging', () => {
+  it('leaves no staged file behind when an upload is over the limit', async () => {
+    const store = new LocalAttachmentStore(root);
+    const chunks = Array.from({ length: 8 }, () => Buffer.alloc(1024, 3));
+    await expect(store.stage(Readable.from(chunks), 2048, 'too big')).rejects.toMatchObject({ httpStatus: 422, message: 'too big' });
+    expect(await filesUnder(root)).toEqual([]);
+  });
+
+  it('reports size and hash for a staged file, then drops it on discard', async () => {
+    const store = new LocalAttachmentStore(root);
+    const staged = await store.stage(Readable.from([Buffer.from('abc')]));
+    expect(staged.byteSize).toBe(3);
+    expect(staged.sha256).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    expect(await filesUnder(root)).toHaveLength(1);
+    await store.discard(staged);
+    expect(await filesUnder(root)).toEqual([]);
+  });
+
+  it('moves a staged file to its permanent key on commit', async () => {
+    const store = new LocalAttachmentStore(root);
+    const staged = await store.stage(Readable.from([Buffer.from('keep me')]));
+    const stored = await store.commit(staged, 'doc-3', 'keep.txt');
+    expect(stored.byteSize).toBe(7);
+    expect(stored.storageKey.startsWith('doc-3/')).toBe(true);
+    expect(await filesUnder(root)).toHaveLength(1);
+    await store.discard(staged);
+    expect(await filesUnder(root)).toHaveLength(1);
+    const back = await new Promise<string>((resolve, reject) => {
+      let s = '';
+      store.openStream(stored.storageKey).on('data', (c) => (s += c)).on('end', () => resolve(s)).on('error', reject);
+    });
+    expect(back).toBe('keep me');
+  });
+});
