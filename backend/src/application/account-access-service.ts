@@ -1,0 +1,136 @@
+import type pg from 'pg';
+import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { visibleSiteIds, type Principal } from '../domain/authorization.js';
+import { assertSitesInScope, assertUserInScope } from './user-scope.js';
+import { can } from '../domain/capabilities.js';
+import { ALL_ROLES, ROLE, TOP_APPROVER_SQL, type RoleCode } from '../domain/roles.js';
+import { claimScopeFor, isClaimedRole } from '../domain/role-claims.js';
+import { withTransaction } from '../infrastructure/db/pool.js';
+import { AccountCore, type AccessUser } from './account-core.js';
+
+/** The access grants: which document types, factories, department and roles an account holds. */
+export class AccountAccessService extends AccountCore {
+  private requireAccess(p: Principal): void {
+    if (!can(p, 'admin.access')) throw forbidden('Only the finance manager or a top approver can grant access');
+  }
+
+  /** The choices the access screen offers: enabled document types and active factories. */
+  async accessOptions(p: Principal): Promise<{ types: { code: string; nameEn: string; nameAr: string }[]; sites: { id: string; code: string; nameEn: string; nameAr: string }[]; departments: { id: string; siteId: string; nameEn: string; nameAr: string }[] }> {
+    this.requireAccess(p);
+    const t = await this.pool.query('SELECT code, name_en, name_ar FROM document_types WHERE enabled ORDER BY code');
+    const s = await this.pool.query('SELECT id, code, name_en, name_ar FROM sites WHERE active ORDER BY code');
+    const d = await this.pool.query('SELECT id, site_id, name_en, name_ar FROM departments ORDER BY site_id, name_en');
+    return {
+      departments: d.rows.map((x) => ({ id: x.id, siteId: x.site_id, nameEn: x.name_en, nameAr: x.name_ar })),
+      types: t.rows.map((x) => ({ code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),
+      sites: s.rows.map((x) => ({ id: x.id, code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),
+    };
+  }
+
+  async listAccess(p: Principal): Promise<AccessUser[]> {
+    this.requireAccess(p);
+    const vis = visibleSiteIds(p);
+    const r = await this.pool.query(
+      `SELECT u.id, u.public_id, u.full_name, u.email, u.created_at, u.avatar IS NOT NULL AS has_avatar, u.department_id,
+         COALESCE((SELECT array_agg(ro.code) FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS role_codes,
+         COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids,
+         COALESCE((SELECT array_agg(t.code) FROM user_type_grants g JOIN document_types t ON t.id = g.doc_type_id WHERE g.user_id = u.id), '{}') AS type_codes
+       FROM users u WHERE u.status = 'active'
+         AND ($1::boolean OR u.id = $3 OR EXISTS (SELECT 1 FROM user_sites v WHERE v.user_id = u.id AND v.site_id = ANY($2::uuid[])) OR u.department_id IN (SELECT id FROM departments WHERE site_id = ANY($2::uuid[])))
+       ORDER BY (SELECT count(*) FROM user_roles x WHERE x.user_id = u.id) , u.created_at DESC`,
+      [vis === 'all', vis === 'all' ? [] : [...vis], p.id],
+    );
+    return r.rows.map((x) => ({
+      id: x.id, publicId: x.public_id, fullName: x.full_name, email: x.email, roleCodes: x.role_codes, siteIds: x.site_ids,
+      typeCodes: x.type_codes, createdAt: x.created_at.toISOString(), hasAvatar: x.has_avatar, departmentId: x.department_id,
+    }));
+  }
+
+  /**
+   * Finance manager, CFO and GM can set which document types an account may create and which factories it works in.
+   * Changing role codes stays with the CFO and GM, because roles carry approval authority.
+   */
+  async setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined }): Promise<void> {
+    this.requireAccess(p);
+    await withTransaction(this.pool, (tx) => this.applyAccess(tx, p, userId, input));
+  }
+
+  /** The grant itself, inside the caller's transaction, so an access-request decision and its grant commit together. */
+  async applyAccess(tx: pg.PoolClient, p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined }): Promise<void> {
+    this.requireAccess(p);
+    if (input.roleCodes && !can(p, 'admin.userRoles')) throw forbidden('Only a top approver can change approval roles');
+    if (input.roleCodes && !input.roleCodes.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
+    if (input.roleCodes?.some((r) => r === ROLE.CFO || r === ROLE.GM || r === ROLE.ADMINISTRATOR)) throw invalid('Top approval roles cannot be granted', { roleCodes: 'forbidden' });
+    {
+      const u = await tx.query(`SELECT department_id FROM users WHERE id = $1 AND status = 'active'`, [userId]);
+      if (!u.rows.length) throw notFound('User not found');
+      const currentDepartmentId = u.rows[0].department_id as string | null;
+      await assertUserInScope(tx, p, userId);
+      assertSitesInScope(p, input.siteIds);
+      if (input.roleCodes) {
+        // Replacing roles drops every role not listed, so CFO and GM holders cannot be touched here (this also keeps the last one in place).
+        const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})`, [userId]);
+        if (top.rows.length) throw forbidden('Top approval roles cannot be changed here; the last active holder must stay in place');
+      }
+      if (!can(p, 'admin.userRoles')) {
+        // The finance manager sets up ordinary accounts only; people who already approve are managed by the CFO or GM.
+        const held = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code <> 'standard_user'`, [userId]);
+        if (held.rows.length) throw forbidden('Only a top approver can change accounts that hold approval roles');
+      }
+      const types = await tx.query('SELECT id, code FROM document_types WHERE code = ANY($1) AND enabled', [input.typeCodes]);
+      if (types.rows.length !== new Set(input.typeCodes).size) throw invalid('Unknown document type', { typeCodes: 'unknown' });
+      const siteIds = [...new Set(input.siteIds)];
+      const ok = await tx.query('SELECT count(*)::int AS n FROM sites WHERE id = ANY($1) AND active', [siteIds]);
+      if (ok.rows[0].n !== siteIds.length) throw invalid('Unknown or inactive site', { siteIds: 'unknown' });
+      const before = await tx.query(
+        `SELECT COALESCE((SELECT array_agg(t.code) FROM user_type_grants g JOIN document_types t ON t.id = g.doc_type_id WHERE g.user_id = $1), '{}') AS types,
+                COALESCE((SELECT array_agg(site_id) FROM user_sites WHERE user_id = $1), '{}') AS sites`,
+        [userId],
+      );
+      await tx.query('DELETE FROM user_type_grants WHERE user_id = $1', [userId]);
+      for (const t of types.rows) await tx.query('INSERT INTO user_type_grants (user_id, doc_type_id, granted_by) VALUES ($1,$2,$3)', [userId, t.id, p.id]);
+      const prevSites = new Set<string>(before.rows[0].sites);
+      await tx.query('DELETE FROM user_sites WHERE user_id = $1', [userId]);
+      for (const [i, s] of siteIds.entries()) {
+        await tx.query('INSERT INTO user_sites (user_id, site_id, is_default, assigned_by) VALUES ($1,$2,$3,$4)', [userId, s, i === 0, p.id]);
+      }
+      if (input.departmentId !== undefined) {
+        if (input.departmentId) {
+          const d = await tx.query('SELECT 1 FROM departments WHERE id = $1 AND site_id = ANY($2)', [input.departmentId, siteIds]);
+          if (!d.rows.length) throw invalid('The department must belong to one of the granted factories', { departmentId: 'unknown' });
+        }
+        await tx.query('UPDATE users SET department_id = $2, updated_at = now() WHERE id = $1', [userId, input.departmentId]);
+      }
+      if (input.roleCodes) {
+        // Replacing roles drops every role not listed, so claimed roles are released and re-claimed
+        // in the same transaction; the unique indexes decide any race for a just-freed claim.
+        const beforeRoles = ((await tx.query('SELECT r.code AS code FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1', [userId])).rows as { code: string }[]).map((x) => x.code);
+        const freed = beforeRoles.filter((r) => isClaimedRole(r) && !input.roleCodes!.includes(r));
+        if (freed.length > 0) await this.roleClaims.release(tx, userId, freed);
+        const effectiveDepartment = input.departmentId !== undefined ? input.departmentId : currentDepartmentId;
+        for (const code of new Set(input.roleCodes)) {
+          if (isClaimedRole(code) && !beforeRoles.includes(code)) {
+            const scope =
+              code === ROLE.FACTORY_MANAGER
+                ? claimScopeFor(code, { siteId: siteIds.length === 1 ? siteIds[0] : undefined })
+                : code === ROLE.DEPT_MANAGER
+                  ? claimScopeFor(code, { departmentId: effectiveDepartment ?? undefined })
+                  : claimScopeFor(code as RoleCode, {});
+            await this.roleClaims.claim(tx, { roleCode: code, userId, scope: scope ?? {} });
+          }
+        }
+        await tx.query('DELETE FROM user_roles WHERE user_id = $1', [userId]);
+        for (const code of new Set(input.roleCodes)) await tx.query('INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = $2', [userId, code]);
+      }
+      const gained = input.typeCodes.filter((c) => !(before.rows[0].types as string[]).includes(c));
+      if (gained.length > 0 || siteIds.some((x) => !prevSites.has(x))) {
+        await this.notifications.insertMany(tx, [{ userId, documentId: null, event: 'access_granted', payload: { typeCodes: input.typeCodes } }]);
+      }
+      await this.audit.append(tx, {
+        actorId: p.id, entity: 'user_access', entityId: userId, action: 'replace',
+        before: { typeCodes: before.rows[0].types, siteIds: [...prevSites] },
+        after: { typeCodes: input.typeCodes, siteIds, ...(input.roleCodes ? { roleCodes: input.roleCodes } : {}) },
+      });
+    }
+  }
+}
