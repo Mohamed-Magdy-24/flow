@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { readdir } from 'node:fs/promises';
+import path from 'node:path';
 import { startHarness, type Harness } from './harness.js';
 
 let h: Harness;
@@ -122,5 +124,16 @@ describe('archive', () => {
     expect(actions).toContain('create');
     expect(actions).toContain('upload');
     expect(actions).toContain('delete');
+  });
+
+  it('a rejected duplicate upload leaves no file on disk', async () => {
+    const r = await create(tokens.accountsadmin!, h.sites.F1, 'Duplicate upload cleanup check');
+    expect(r.status).toBe(201);
+    const first = await uploadTo(r.body.id, tokens.accountsadmin!, 'dupe-check.txt', 'unique dupe-check body 4b8e');
+    expect(first.status).toBe(201);
+    const second = await uploadTo(r.body.id, tokens.accountsadmin!, 'dupe-check-copy.txt', 'unique dupe-check body 4b8e');
+    expect(second.status).toBe(409);
+    const dir = path.join(process.env.FLOW_TEST_ATTACHMENTS_DIR ?? '/tmp/flow-test-attachments', 'archive', r.body.id);
+    expect(await readdir(dir)).toHaveLength(1);
   });
 });
