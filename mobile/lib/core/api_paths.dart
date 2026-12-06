@@ -67,4 +67,6 @@ abstract final class ApiPaths {
   static const String dashboardSummary = '/dashboards/summary?months=12';
   static const String recentMine = '/documents?scope=mine&page=1&page_size=5';
   static String mineCount(String status) => '/documents?status=$status&scope=mine&page=1&page_size=1';
+  static const String adminDocumentTypes = '/admin/document-types';
+  static String adminDocumentType(String id) => '/admin/document-types/$id';
 }

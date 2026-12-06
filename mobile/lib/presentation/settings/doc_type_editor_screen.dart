@@ -1,10 +1,16 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/failure.dart';
-import 'screens.dart';
-import 'strings.dart';
-import 'theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/repositories/admin_repository.dart';
+import '../../domain/repositories/profile_repository.dart';
+import '../../src/strings.dart';
+import '../../src/theme.dart';
+import '../app/locale_cubit.dart';
+import '../common/notice_cubit.dart';
+import '../common/resource_cubit.dart';
+import 'doc_type_editor_cubit.dart';
 
 /// One editable form field row.
 class _F {
@@ -26,19 +32,27 @@ class _F {
 
 /// The full document-type editor, same rules as the web page: identity, who creates it, the approval cycle and the form fields.
 /// Saving an existing type sends the whole definition; the server keeps the running cycle for documents already in review (workflow versioning).
-class DocTypeEditorScreen extends StatefulWidget {
-  const DocTypeEditorScreen({super.key, required this.session, this.typeId});
-  final Session session;
+class DocTypeEditorScreen extends StatelessWidget {
+  const DocTypeEditorScreen({super.key, this.typeId});
   final String? typeId;
+
   @override
-  State<DocTypeEditorScreen> createState() => _DocTypeEditorScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+        create: (context) => DocTypeEditorCubit(context.read<AdminRepository>(), context.read<ProfileRepository>(), context.read<NoticeCubit>(), typeId),
+        child: _DocTypeEditorForm(typeId: typeId),
+      );
 }
 
-class _DocTypeEditorScreenState extends State<DocTypeEditorScreen> {
+class _DocTypeEditorForm extends StatefulWidget {
+  const _DocTypeEditorForm({required this.typeId});
+  final String? typeId;
+  @override
+  State<_DocTypeEditorForm> createState() => _DocTypeEditorFormState();
+}
+
+class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
   static const _fieldTypes = ['text', 'longtext', 'number', 'date', 'select'];
 
-  bool _loading = true;
-  Object? _error;
   int _inFlight = 0;
   List<String> _roles = const [];
 
@@ -55,41 +69,27 @@ class _DocTypeEditorScreenState extends State<DocTypeEditorScreen> {
   List<_F> _fields = [];
   bool _saving = false;
 
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
   bool get _creating => widget.typeId == null;
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    try {
-      final me = await widget.session.api.getMap('/me');
-      _roles = (((me['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? const []).cast<String>();
-      if (_roles.isEmpty) _roles = const ['standard_user', 'dept_manager', 'factory_manager', 'accounts_admin', 'accountant', 'accounts_supervisor', 'accounts_manager', 'treasury_officer', 'finance_manager', 'treasury_manager', 'purchasing_manager', 'purchasing_officer', 'system_admin'];
-      if (!_creating) {
-        final items = ((await widget.session.api.getMap('/admin/document-types'))['items'] as List<dynamic>).cast<Map<String, dynamic>>();
-        final d = items.firstWhere((x) => x['id'] == widget.typeId, orElse: () => throw ApiException(404));
-        _code.text = '${d['code']}';
-        _nameEn.text = '${d['nameEn']}';
-        _nameAr.text = '${d['nameAr']}';
-        _enabled = d['enabled'] != false;
-        _amountRequired = (d['formSchema'] as Map<String, dynamic>?)?['amountRequired'] == true;
-        _minAttachments = (d['minAttachments'] as num?)?.toInt() ?? 0;
-        _terminal = '${d['terminalState'] ?? 'APPROVED'}';
-        _creatorRoles
-          ..clear()
-          ..addAll(((d['creatorRoles'] as List?) ?? const []).cast<String>());
-        _steps = [for (final s in (d['steps'] as List? ?? const [])) {'roleCode': '${(s as Map)['roleCode']}', 'actionKind': '${s['actionKind']}'}];
-        _fields = [for (final f in (((d['formSchema'] as Map?)?['fields'] as List?) ?? const [])) _F((f as Map).cast<String, dynamic>())];
-        _inFlight = (d['inFlight'] as num?)?.toInt() ?? 0;
-      }
-      if (mounted) setState(() => _loading = false);
-    } catch (e) {
-      if (mounted) setState(() { _error = e; _loading = false; });
-    }
+  /// Fills the form from the definition the cubit loaded (once).
+  void _apply(DocTypeEditorData data) {
+    _roles = data.roles;
+    final d = data.definition;
+    if (d == null) return;
+    _code.text = '${d['code']}';
+    _nameEn.text = '${d['nameEn']}';
+    _nameAr.text = '${d['nameAr']}';
+    _enabled = d['enabled'] != false;
+    _amountRequired = (d['formSchema'] as Map<String, dynamic>?)?['amountRequired'] == true;
+    _minAttachments = (d['minAttachments'] as num?)?.toInt() ?? 0;
+    _terminal = '${d['terminalState'] ?? 'APPROVED'}';
+    _creatorRoles
+      ..clear()
+      ..addAll(((d['creatorRoles'] as List?) ?? const []).cast<String>());
+    _steps = [for (final s in (d['steps'] as List? ?? const [])) {'roleCode': '${(s as Map)['roleCode']}', 'actionKind': '${s['actionKind']}'}];
+    _fields = [for (final f in (((d['formSchema'] as Map?)?['fields'] as List?) ?? const [])) _F((f as Map).cast<String, dynamic>())];
+    _inFlight = (d['inFlight'] as num?)?.toInt() ?? 0;
   }
 
   static String _resolver(String role) => role == 'dept_manager' ? 'creator_department_manager' : role == 'factory_manager' ? 'creator_factory_manager' : 'fixed_role';
@@ -132,15 +132,12 @@ class _DocTypeEditorScreenState extends State<DocTypeEditorScreen> {
       ],
       'steps': [for (final s in _steps) {'roleCode': s['roleCode'], 'resolver': _resolver(s['roleCode']!), 'actionKind': s['actionKind']}],
     };
-    try {
-      if (_creating) {
-        await widget.session.api.postMap('/admin/document-types', {...body, 'code': _code.text.trim()});
-      } else {
-        await widget.session.api.put('/admin/document-types/${widget.typeId}', body);
-      }
-      if (mounted) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t(_creating ? 'docadmin.created' : 'docadmin.saved')))); Navigator.of(context).pop(true); }
-    } catch (e) {
-      if (mounted) { setState(() => _saving = false); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(t, e)))); }
+    final ok = await context.read<DocTypeEditorCubit>().save(body, code: _code.text.trim());
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() => _saving = false);
     }
   }
 
@@ -165,11 +162,18 @@ class _DocTypeEditorScreenState extends State<DocTypeEditorScreen> {
       ]);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => BlocConsumer<DocTypeEditorCubit, ResourceState<DocTypeEditorData>>(
+        listenWhen: (a, b) => b is ResourceLoaded<DocTypeEditorData> && a is! ResourceLoaded<DocTypeEditorData>,
+        listener: (context, state) => setState(() => _apply((state as ResourceLoaded<DocTypeEditorData>).data)),
+        builder: (context, state) => _page(context, state),
+      );
+
+  Widget _page(BuildContext context, ResourceState<DocTypeEditorData> state) {
+    context.watch<LocaleCubit>();
     return Scaffold(
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
-      body: _loading
-          ? Center(child: _error == null ? const CircularProgressIndicator() : Text(failureText(t, _error!), style: flowText(Tk.tSm, color: Tk.muted)))
+      body: state is! ResourceLoaded<DocTypeEditorData>
+          ? Center(child: state is! ResourceFailed<DocTypeEditorData> ? const CircularProgressIndicator() : Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)))
           : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
               Text(_creating ? t('docadmin.new') : '${_code.text} · ${_nameEn.text}', style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
               const SizedBox(height: Tk.s4),
