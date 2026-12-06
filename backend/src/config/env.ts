@@ -127,6 +127,11 @@ const schema = baseSchema.superRefine((env, ctx) => {
   if (env.REFRESH_ABSOLUTE_TTL_DAYS < env.REFRESH_TTL_DAYS) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['REFRESH_ABSOLUTE_TTL_DAYS'], message: 'must be at least REFRESH_TTL_DAYS' });
   }
+  if (env.RETENTION_REFRESH_DAYS < env.REFRESH_ABSOLUTE_TTL_DAYS) {
+    // The purge removes revoked tokens older than this. If it were shorter than the absolute limit, the sign-in's
+    // oldest surviving token would move forward and the absolute limit would never fire for an active session.
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['RETENTION_REFRESH_DAYS'], message: 'must be at least REFRESH_ABSOLUTE_TTL_DAYS' });
+  }
   if (env.LOGIN_ACCOUNT_MAX_FAILURES <= env.LOGIN_MAX_FAILURES) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['LOGIN_ACCOUNT_MAX_FAILURES'], message: 'must be above LOGIN_MAX_FAILURES' });
   }
