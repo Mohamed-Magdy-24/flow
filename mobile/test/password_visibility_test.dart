@@ -1,6 +1,6 @@
 // NOT RUN: Flutter is not installed where this change was written, so this test has not been executed.
-import 'package:flow_mobile/src/strings.dart';
-import 'package:flow_mobile/src/theme.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

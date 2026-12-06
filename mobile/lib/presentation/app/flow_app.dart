@@ -26,7 +26,7 @@ import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/repositories/archive_repository.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../shell/shell_screen.dart';
-import '../../src/theme.dart';
+import '../../core/theme/theme.dart';
 import '../auth/login_screen.dart';
 import '../common/notice_cubit.dart';
 import 'app_shell.dart';

@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/repositories/document_repository.dart';
-import '../../src/strings.dart';
-import '../../src/theme.dart';
+import '../../core/l10n/strings.dart';
+import '../../core/theme/theme.dart';
 import '../app/locale_cubit.dart';
 import '../common/dialogs.dart';
 import '../common/notice_cubit.dart';

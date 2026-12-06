@@ -5,8 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/repositories/admin_repository.dart';
 import '../../domain/repositories/profile_repository.dart';
-import '../../src/strings.dart';
-import '../../src/theme.dart';
+import '../../core/l10n/strings.dart';
+import '../../core/theme/theme.dart';
 import '../app/locale_cubit.dart';
 import '../common/notice_cubit.dart';
 import '../common/resource_cubit.dart';
