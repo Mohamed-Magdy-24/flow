@@ -41,13 +41,13 @@ const listQuery = z.object({
 export function documentRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
 
-  app.get('/document-types', guard, async (req) => ({ items: await s.documents.listTypes(requirePrincipal(req)) }));
+  app.get('/document-types', guard, async (req) => ({ items: await s.documentReads.listTypes(requirePrincipal(req)) }));
 
   app.get('/documents', guard, async (req) => {
     const q = parse(listQuery, req.query);
     if ((req.query as Record<string, unknown>).export === '1' && !can(requirePrincipal(req), 'reports.export', activeSite(req) ?? undefined)) throw forbidden('Exporting is not allowed for your account');
     const page = pageParams(s.config, req.query as Record<string, unknown>);
-    const res = await s.documents.list(
+    const res = await s.documentReads.list(
       requirePrincipal(req),
       { status: q.status, typeCode: q.type, q: q.q, activeSiteId: activeSite(req), sort: q.sort },
       page,
@@ -58,40 +58,40 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/inbox', guard, async (req) => {
     const page = pageParams(s.config, req.query as Record<string, unknown>);
-    const res = await s.documents.inbox(requirePrincipal(req), activeSite(req), page);
+    const res = await s.documentReads.inbox(requirePrincipal(req), activeSite(req), page);
     return { items: res.items, total: res.total, totalCapped: res.totalCapped, page: page.page, pageSize: page.pageSize };
   });
 
   app.post('/documents', guard, async (req, reply) =>
-    reply.status(201).send(await s.documents.createDraft(requirePrincipal(req), parse(createBody, req.body))),
+    reply.status(201).send(await s.documentLifecycle.createDraft(requirePrincipal(req), parse(createBody, req.body))),
   );
 
-  app.post('/documents/bulk-approve', guard, async (req) => ({ results: await s.documents.bulkApprove(requirePrincipal(req), parse(bulkBody, req.body).items) }));
+  app.post('/documents/bulk-approve', guard, async (req) => ({ results: await s.documentLifecycle.bulkApprove(requirePrincipal(req), parse(bulkBody, req.body).items) }));
 
   app.post('/documents/:id/forward', guard, async (req, reply) => {
-    await s.documents.forward(requirePrincipal(req), parse(idParam, req.params).id, parse(forwardBody, req.body).userId);
+    await s.documentActions.forward(requirePrincipal(req), parse(idParam, req.params).id, parse(forwardBody, req.body).userId);
     return reply.status(204).send();
   });
 
   app.post('/documents/:id/reassign', guard, async (req, reply) => {
     const b = parse(reassignBody, req.body);
-    await s.documents.reassign(requirePrincipal(req), parse(idParam, req.params).id, b.version, b.userId);
+    await s.documentActions.reassign(requirePrincipal(req), parse(idParam, req.params).id, b.version, b.userId);
     return reply.status(204).send();
   });
 
-  app.post('/documents/:id/break-glass', { ...guard, config: { rateLimit: { max: 10, timeWindow: RATE_LIMIT_WINDOW } } }, async (req) => s.documents.breakGlass(requirePrincipal(req), parse(idParam, req.params).id, parse(glassBody, req.body).reason));
+  app.post('/documents/:id/break-glass', { ...guard, config: { rateLimit: { max: 10, timeWindow: RATE_LIMIT_WINDOW } } }, async (req) => s.documentReads.breakGlass(requirePrincipal(req), parse(idParam, req.params).id, parse(glassBody, req.body).reason));
 
   app.delete('/documents/:id', guard, async (req, reply) => {
     const { version } = parse(z.object({ version: z.coerce.number().int().positive() }), req.query);
-    await s.documents.deleteDraft(requirePrincipal(req), parse(idParam, req.params).id, version);
+    await s.documentLifecycle.deleteDraft(requirePrincipal(req), parse(idParam, req.params).id, version);
     return reply.status(204).send();
   });
 
-  app.get('/documents/:id', guard, async (req) => s.documents.detail(requirePrincipal(req), parse(idParam, req.params).id));
+  app.get('/documents/:id', guard, async (req) => s.documentReads.detail(requirePrincipal(req), parse(idParam, req.params).id));
 
   app.patch('/documents/:id', guard, async (req, reply) => {
     const b = parse(updateBody, req.body);
-    await s.documents.updateDraft(requirePrincipal(req), parse(idParam, req.params).id, b.version, b);
+    await s.documentLifecycle.updateDraft(requirePrincipal(req), parse(idParam, req.params).id, b.version, b);
     return reply.status(204).send();
   });
 
@@ -101,19 +101,19 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
       return reply.status(204).send();
     });
 
-  action('submit', (p, id, b) => s.documents.submit(p, id, b.version), versionBody);
-  action('receive', (p, id, b) => s.documents.receive(p, id, b.version), versionBody);
-  action('approve', (p, id, b) => s.documents.approve(p, id, b.version), versionBody);
-  action('return', (p, id, b) => s.documents.returnDocument(p, id, b.version, b.comment), returnBody);
-  action('relay', (p, id, b) => s.documents.relay(p, id, b.version, b.note), relayBody);
-  action('purchase', (p, id, b) => s.documents.purchase(p, id, b.version, b.note), relayBody);
-  action('pay', (p, id, b) => s.documents.pay(p, id, b.version, b.reference, b.note), payBody);
-  action('cancel', (p, id, b) => s.documents.cancel(p, id, b.version, b.reason), cancelBody);
+  action('submit', (p, id, b) => s.documentLifecycle.submit(p, id, b.version), versionBody);
+  action('receive', (p, id, b) => s.documentLifecycle.receive(p, id, b.version), versionBody);
+  action('approve', (p, id, b) => s.documentLifecycle.approve(p, id, b.version), versionBody);
+  action('return', (p, id, b) => s.documentLifecycle.returnDocument(p, id, b.version, b.comment), returnBody);
+  action('relay', (p, id, b) => s.documentActions.relay(p, id, b.version, b.note), relayBody);
+  action('purchase', (p, id, b) => s.documentActions.purchase(p, id, b.version, b.note), relayBody);
+  action('pay', (p, id, b) => s.documentActions.pay(p, id, b.version, b.reference, b.note), payBody);
+  action('cancel', (p, id, b) => s.documentActions.cancel(p, id, b.version, b.reason), cancelBody);
 
   app.get('/documents/:id/pdf', guard, async (req, reply) => {
     const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
     const { lang } = parse(z.object({ lang: z.enum(['en', 'ar']).default('en') }), req.query ?? {});
-    const { detail, typeNameEn, typeNameAr } = await s.documents.voucher(requirePrincipal(req), id);
+    const { detail, typeNameEn, typeNameAr } = await s.documentReads.voucher(requirePrincipal(req), id);
     const link = `${s.config.webUrl}/documents/${id}`;
     const html = renderVoucherHtml(
       {
@@ -142,5 +142,5 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
       .type('application/pdf')
       .send(pdf);
   });
-  action('withdraw', (p, id, b) => s.documents.withdraw(p, id, b.version), versionBody);
+  action('withdraw', (p, id, b) => s.documentLifecycle.withdraw(p, id, b.version), versionBody);
 }

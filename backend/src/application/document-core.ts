@@ -1,0 +1,174 @@
+import type pg from 'pg';
+import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import {
+  canActOnBehalf,
+  canActOnStep,
+  canCreateType,
+  type Principal,
+  type StepContext,
+} from '../domain/authorization.js';
+import * as state from '../domain/document-state.js';
+import { buildPayloadValidator } from '../domain/form-schema.js';
+import type { WorkflowDefinition, WorkflowStep } from '../domain/workflow.js';
+import { can } from '../domain/capabilities.js';
+import type {
+  DocumentRepository,
+  DocumentRow,
+  DocumentTypeRow,
+} from '../infrastructure/repositories/document-repository.js';
+import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
+import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import type { DelegationRepository } from '../infrastructure/repositories/delegation-repository.js';
+import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
+
+export interface DraftInput {
+  typeCode: string;
+  siteId: string;
+  summary: string;
+  amount?: string | null | undefined;
+  currency?: string | null | undefined;
+  payload: Record<string, unknown>;
+  onBehalfOfId?: string | undefined;
+}
+
+export interface Page {
+  limit: number;
+  offset: number;
+  /** Matches are counted only up to this many rows. */
+  totalCap: number;
+}
+
+type Tx = pg.PoolClient;
+
+export function toState(doc: DocumentRow): state.DocumentState {
+  return { status: doc.status, currentStep: doc.currentStep, creatorId: doc.creatorId, revision: doc.revision };
+}
+
+/**
+ * Shared repositories and internals for the document services. Every document
+ * service extends this; it owns no endpoints of its own.
+ */
+export abstract class DocumentCore {
+  constructor(
+    protected readonly pool: pg.Pool,
+    protected readonly docs: DocumentRepository,
+    protected readonly users: UserRepository,
+    protected readonly audit: AuditRepository,
+    protected readonly notifications: NotificationRepository,
+    protected readonly delegations: DelegationRepository,
+  ) {}
+
+  /** A type is creatable through its creator roles or through an explicit grant on the account. */
+  protected async creatable(p: Principal, t: DocumentTypeRow, granted: string[]): Promise<boolean> {
+    return (canCreateType(p, t.creatorRoles) || granted.includes(t.id));
+  }
+
+  protected validatePayload(type: DocumentTypeRow, payload: Record<string, unknown>): Record<string, unknown> {
+    const result = buildPayloadValidator(type.formSchema).safeParse(payload);
+    if (!result.success) {
+      const fields: Record<string, string> = {};
+      for (const issue of result.error.issues) fields[String(issue.path[0] ?? '_')] = issue.code;
+      throw invalid('Payload does not match the document form', fields);
+    }
+    return result.data as Record<string, unknown>;
+  }
+
+  protected async requireType(code: string): Promise<DocumentTypeRow> {
+    const type = await this.docs.findTypeByCode(this.pool, code);
+    if (!type) throw notFound('Unknown document type');
+    return type;
+  }
+
+  protected async typeById(db: pg.Pool | Tx, id: string): Promise<DocumentTypeRow> {
+    const found = await this.docs.findTypeById(db, id);
+    if (!found) throw notFound('Unknown document type');
+    return found;
+  }
+
+  protected async lockOwned(tx: Tx, id: string, version: number): Promise<DocumentRow> {
+    const doc = await this.docs.lock(tx, id);
+    if (!doc) throw notFound('Document not found');
+    if (doc.version !== version) throw conflict('Document changed, reload and retry');
+    return doc;
+  }
+
+  protected async lockInReview(tx: Tx, id: string, version: number) {
+    const doc = await this.lockOwned(tx, id, version);
+    if (doc.status !== 'IN_REVIEW') throw conflict('Document is not in review');
+    const wf = await this.docs.loadWorkflow(tx, doc.workflowId);
+    const step = state.stepFor(wf, doc.currentStep);
+    return { doc, wf, step };
+  }
+
+  protected async stepContext(db: pg.Pool | Tx, doc: DocumentRow): Promise<StepContext> {
+    return {
+      creatorId: doc.creatorId,
+      siteId: doc.siteId,
+      departmentManagerId: await this.docs.departmentManagerId(db, doc.departmentId),
+      priorApproverIds: await this.docs.priorApproverIds(db, doc.id, doc.revision),
+    };
+  }
+
+  /** Direct step authority, or a delegator whose active delegation covers this document (spec 4.6). */
+  protected async stepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep): Promise<string | null> {
+    // Per-account switch on top of the step role; default allows exactly what the role allows.
+    if (!can(p, 'documents.approve', doc.siteId)) throw forbidden('Acting on approval steps is disabled for this account');
+    const ctx = await this.stepContext(tx, doc);
+    if (canActOnStep(p, step, ctx)) return null;
+    const delegatorIds = await this.delegations.activeDelegatorIds(tx, p.id, doc.docTypeId);
+    if (delegatorIds.length === 0) throw forbidden('You cannot act on this step');
+    const delegators: Principal[] = [];
+    for (const id of delegatorIds) {
+      const dp = await this.users.loadPrincipal(tx, id);
+      if (dp) delegators.push(dp);
+    }
+    const onBehalfOf = canActOnBehalf(p, delegators, step, ctx);
+    if (!onBehalfOf) throw forbidden('You cannot act on this step');
+    return onBehalfOf;
+  }
+
+  protected async requireStepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep): Promise<void> {
+    await this.stepAuthority(tx, p, doc, step);
+  }
+
+  /** People who can act on the document's current step now, for reminders and escalation. */
+  async currentStepHolderIds(db: pg.Pool | Tx, documentId: string): Promise<{ doc: DocumentRow; typeCode: string; holderIds: string[] } | null> {
+    const doc = await this.docs.detail(db, documentId);
+    if (!doc || doc.status !== 'IN_REVIEW' || doc.currentStep === null) return null;
+    const wf = await this.docs.loadWorkflow(db, doc.workflowId);
+    const step = wf.steps.find((s) => s.stepNo === doc.currentStep);
+    if (!step) return null;
+    const ctx = await this.stepContext(db, doc);
+    const holders =
+      step.resolver === 'creator_department_manager'
+        ? ctx.departmentManagerId ? [ctx.departmentManagerId] : []
+        : await this.users.listByRoleAtSite(db, step.roleCode, doc.siteId);
+    return { doc, typeCode: doc.typeCode, holderIds: holders.filter((id) => id !== doc.creatorId && !ctx.priorApproverIds.includes(id)) };
+  }
+
+  protected async notifyStepHolders(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string): Promise<void> {
+    const step = wf.steps.find((s) => s.stepNo === stepNo);
+    if (!step) return;
+    const ctx = await this.stepContext(tx, doc);
+    let holders: string[];
+    if (step.resolver === 'creator_department_manager') {
+      holders = ctx.departmentManagerId ? [ctx.departmentManagerId] : [];
+    } else {
+      holders = await this.users.listByRoleAtSite(tx, step.roleCode, doc.siteId);
+    }
+    const eligible = holders.filter((id) => id !== doc.creatorId && !ctx.priorApproverIds.includes(id));
+    await this.notifications.insertMany(
+      tx,
+      eligible.map((userId) => ({ userId, documentId: doc.id, event: 'awaiting_action', payload: { typeCode, step: stepNo } })),
+    );
+  }
+
+  protected notifyCreator(tx: Tx, doc: DocumentRow, event: string, typeCode: string): Promise<void> {
+    return this.notifications.insertMany(tx, [{ userId: doc.creatorId, documentId: doc.id, event, payload: { typeCode } }]);
+  }
+
+  protected async notifyRole(tx: Tx, doc: DocumentRow, role: string, event: string, typeCode: string): Promise<void> {
+    const ids = await this.users.listByRoleAtSite(tx, role, doc.siteId);
+    await this.notifications.insertMany(tx, ids.map((userId) => ({ userId, documentId: doc.id, event, payload: { typeCode } })));
+  }
+}
