@@ -8,3 +8,6 @@ export const NO_MATCH_ID = '00000000-0000-0000-0000-000000000000';
 export const MY_ACCESS_REQUESTS_LIMIT = 50;
 export const ACCESS_REQUESTS_REVIEW_LIMIT = 100;
 export const STUCK_DOCUMENTS_LIMIT = 200;
+
+/** Path prefix of every API route. Cookie paths are derived from it so they cannot drift from the routes. */
+export const API_PREFIX = '/api/v1';

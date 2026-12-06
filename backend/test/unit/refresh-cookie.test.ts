@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet } from '../../src/interfaces/http/refresh-cookie.js';
+import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet, rememberCookieClear, rememberCookieSet } from '../../src/interfaces/http/refresh-cookie.js';
 
 describe('refresh cookie helpers', () => {
   it('sets HttpOnly, SameSite=Strict, auth-path scope and the TTL', () => {
@@ -15,12 +15,32 @@ describe('refresh cookie helpers', () => {
   it('clears both the refresh and the remember cookies with Max-Age=0', () => {
     expect(refreshCookieClear(false)).toEqual([
       'flow_rt=; Path=/api/v1/auth; HttpOnly; SameSite=Strict; Max-Age=0',
+      'flow_rt_keep=; Path=/api/v1; SameSite=Strict; Max-Age=0',
       'flow_rt_keep=; Path=/api/v1/auth; SameSite=Strict; Max-Age=0',
     ]);
   });
 
   it('omits Max-Age for a session cookie (remember me off)', () => {
     expect(refreshCookieSet('abc', null, false)).toBe('flow_rt=abc; Path=/api/v1/auth; HttpOnly; SameSite=Strict');
+  });
+
+  it('sets the remember flag on the whole API path with the lifetime it is given', () => {
+    expect(rememberCookieSet(false, 3600)).toBe('flow_rt_keep=1; Path=/api/v1; SameSite=Strict; Max-Age=3600');
+    expect(rememberCookieSet(true, 60)).toContain('; Secure');
+  });
+
+  it('the remember flag path covers the password route, which the refresh cookie path does not', () => {
+    const flagPath = rememberCookieSet(false, 60).match(/Path=([^;]+)/)![1]!;
+    const passwordRoute = '/api/v1/me/password';
+    expect(passwordRoute.startsWith(flagPath)).toBe(true);
+    expect(passwordRoute.startsWith(refreshCookieSet('x', 1, false).match(/Path=([^;]+)/)![1]!)).toBe(false);
+  });
+
+  it('a session-only sign-in clears the remember flag at the current path and the older one', () => {
+    expect(rememberCookieClear(false)).toEqual([
+      'flow_rt_keep=; Path=/api/v1; SameSite=Strict; Max-Age=0',
+      'flow_rt_keep=; Path=/api/v1/auth; SameSite=Strict; Max-Age=0',
+    ]);
   });
 
   it('reads a named cookie out of a Cookie header', () => {
