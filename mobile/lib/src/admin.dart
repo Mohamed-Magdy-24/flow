@@ -2,7 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'doctype_editor.dart';
-import 'granular.dart';
+import '../presentation/common/dialogs.dart';
 import 'screens.dart';
 import 'strings.dart';
 import 'theme.dart';

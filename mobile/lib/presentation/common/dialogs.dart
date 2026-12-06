@@ -1,43 +1,51 @@
-import 'dart:typed_data';
-
-import 'package:file_picker/file_picker.dart' as fp;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'screens.dart';
-import 'strings.dart';
-import 'theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart' as fp;
+
+import '../../domain/json.dart';
+import '../../domain/repositories/collaboration_repository.dart';
+import '../../domain/repositories/document_repository.dart';
+import '../../src/strings.dart';
+import '../../src/theme.dart';
+import '../app/locale_cubit.dart';
+import 'collaboration_cubit.dart';
+import 'notice_cubit.dart';
+import 'resource_cubit.dart';
 
 /// Capability-gated actions. Every widget here is only built when the account holds the capability
 /// (`/me` effective map); the server enforces each one again.
 
-void gToast(BuildContext c, String m) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
-
 /// Bottom sheet that lists the staff directory and returns the chosen user id.
-Future<String?> pickPerson(BuildContext context, Session s, {String? title}) {
-  final t = s.strings;
+Future<String?> pickPerson(BuildContext context, {String? title}) {
+  final t = context.read<LocaleCubit>().state;
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Tk.surface,
-    builder: (_) => _PersonSheet(session: s, title: title ?? t('g.choose')),
+    builder: (_) => BlocProvider(
+      create: (context) => ResourceCubit<List<JsonMap>>(context.read<CollaborationRepository>().directory),
+      child: _PersonSheet(title: title ?? t('g.choose')),
+    ),
   );
 }
 
 class _PersonSheet extends StatefulWidget {
-  const _PersonSheet({required this.session, required this.title});
-  final Session session;
+  const _PersonSheet({required this.title});
   final String title;
   @override
   State<_PersonSheet> createState() => _PersonSheetState();
 }
 
 class _PersonSheetState extends State<_PersonSheet> {
-  late final Future<List<Map<String, dynamic>>> _dir = widget.session.api.getMap('/directory').then((m) => ((m['items'] as List?) ?? const []).cast<Map<String, dynamic>>());
   final _q = TextEditingController();
   @override
   Widget build(BuildContext context) {
-    final t = widget.session.strings;
+    final t = context.watch<LocaleCubit>().state;
     return Padding(
       padding: EdgeInsets.fromLTRB(Tk.s4, Tk.s4, Tk.s4, MediaQuery.of(context).viewInsets.bottom + Tk.s4),
       child: SizedBox(
@@ -52,13 +60,12 @@ class _PersonSheetState extends State<_PersonSheet> {
           FlowField(label: t('search'), controller: _q, rtlAware: true, onChanged: (_) => setState(() {})),
           const SizedBox(height: Tk.s3),
           Expanded(
-            child: FutureBuilder<List<Map<String, dynamic>>>(
-              future: _dir,
-              builder: (context, snap) {
-                if (snap.connectionState != ConnectionState.done) return const FlowCard(child: Skeleton());
-                if (snap.hasError) return Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted));
+            child: BlocBuilder<ResourceCubit<List<JsonMap>>, ResourceState<List<JsonMap>>>(
+              builder: (context, state) {
+                if (state is ResourceLoading<List<JsonMap>>) return const FlowCard(child: Skeleton());
+                if (state is ResourceFailed<List<JsonMap>>) return Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted));
                 final q = _q.text.trim().toLowerCase();
-                final rows = snap.data!.where((u) => q.isEmpty || '${u['fullName']}'.toLowerCase().contains(q)).toList();
+                final rows = (state as ResourceLoaded<List<JsonMap>>).data.where((u) => q.isEmpty || '${u['fullName']}'.toLowerCase().contains(q)).toList();
                 return ListView(children: [
                   for (final u in rows)
                     Padding(
@@ -142,64 +149,68 @@ class ActionTile extends StatelessWidget {
 }
 
 /// Zip of all attachments, shown with files.downloadBulk.
-Future<void> downloadZip(BuildContext context, Session s, String docId, String number) async {
-  final t = s.strings;
+Future<void> downloadZip(BuildContext context, String docId, String number) async {
+  final docs = context.read<DocumentRepository>();
+  final notice = context.read<NoticeCubit>();
   try {
-    final bytes = await s.api.download('/documents/$docId/attachments.zip');
+    final bytes = await docs.attachmentsZip(docId);
     try {
       await fp.FilePicker.saveFile(fileName: '$number.zip', bytes: Uint8List.fromList(bytes));
     } catch (_) {}
   } catch (e) {
-    if (context.mounted) gToast(context, failureText(t, e));
+    notice.fail(e);
   }
 }
 
+/// Transitional: shows an already localized message. Screens still on the old structure use it until they move to NoticeCubit.
+void gToast(BuildContext c, String m) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
+
 /// Announcement (communication.announce).
-Future<void> announceSheet(BuildContext context, Session s) async {
-  final t = s.strings;
+Future<void> announceSheet(BuildContext context) async {
+  final t = context.read<LocaleCubit>().state;
+  final collab = context.read<CollaborationCubit>();
   final r = await askFields(context, t, icon: LucideIcons.megaphone, title: t('g.announceTitle'), labels: [t('g.announceSubject'), t('g.note')]);
-  if (r == null || !context.mounted) return;
-  try {
-    final res = await s.api.postMap('/announce', {'title': r[0], 'body': r[1].isEmpty ? r[0] : r[1]});
-    if (context.mounted) gToast(context, t('g.announced').replaceAll('{count}', '${res['sent'] ?? 0}'));
-  } catch (e) {
-    if (context.mounted) gToast(context, failureText(t, e));
-  }
+  if (r == null) return;
+  await collab.announce(r[0], r[1]);
 }
 
 /// Ask a delegation manager for a delegation (delegations.selfRequest).
-Future<void> delegationRequest(BuildContext context, Session s) async {
-  final t = s.strings;
+Future<void> delegationRequest(BuildContext context) async {
+  final t = context.read<LocaleCubit>().state;
+  final collab = context.read<CollaborationCubit>();
   final r = await askFields(context, t, icon: LucideIcons.userCheck, title: t('g.requestDelegation'), body: t('g.requestDelegationBody'), labels: [t('g.note')]);
-  if (r == null || !context.mounted) return;
-  try {
-    await s.api.post('/delegations/request', {'note': r[0]});
-    if (context.mounted) gToast(context, t('g.requested'));
-  } catch (e) {
-    if (context.mounted) gToast(context, failureText(t, e));
-  }
+  if (r == null) return;
+  await collab.requestDelegation(r[0]);
 }
 
 /// The account's own audit trail (security.ownAudit).
 class MyActivityScreen extends StatelessWidget {
-  const MyActivityScreen({super.key, required this.session});
-  final Session session;
+  const MyActivityScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+        create: (context) => ResourceCubit<List<JsonMap>>(context.read<CollaborationRepository>().myActivity),
+        child: const _MyActivityView(),
+      );
+}
+
+class _MyActivityView extends StatelessWidget {
+  const _MyActivityView();
   @override
   Widget build(BuildContext context) {
-    final t = session.strings;
+    final t = context.watch<LocaleCubit>().state;
     return Scaffold(
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
-      body: FutureBuilder<Map<String, dynamic>>(
-        future: session.api.getMap('/me/audit'),
-        builder: (context, snap) {
-          final rows = ((snap.data?['items'] as List?) ?? const []).cast<Map<String, dynamic>>();
+      body: BlocBuilder<ResourceCubit<List<JsonMap>>, ResourceState<List<JsonMap>>>(
+        builder: (context, state) {
+          final rows = state is ResourceLoaded<List<JsonMap>> ? state.data : const <JsonMap>[];
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             Text(t('g.activityTitle'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
             const SizedBox(height: Tk.s2),
             Text(t('g.activitySubtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
-            if (snap.connectionState != ConnectionState.done) const FlowCard(child: Skeleton())
-            else if (snap.hasError) FlowCard(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted))),
+            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
+            else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted))),
             for (final r in rows)
               Padding(
                 padding: const EdgeInsets.only(bottom: Tk.s2),
