@@ -11,7 +11,7 @@ import '../presentation/archive/archive_screens.dart';
 import '../presentation/common/dialogs.dart';
 import 'home.dart';
 import '../presentation/messages/messages_screens.dart';
-import 'new_document.dart';
+import '../presentation/documents/new_document_screen.dart';
 import '../presentation/settings/settings_screens.dart';
 import 'strings.dart';
 import '../presentation/tracking/tracking_screen.dart';
@@ -76,7 +76,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   List<Map<String, dynamic>> get _sites => ((_me?['sites'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>();
 
   Future<void> _newDocument() async {
-    final id = await Navigator.of(context).push<String>(flowRoute((_) => NewDocumentScreen(session: _s, types: _types, sites: _sites, canOnBehalf: _me?['effective']?['documents.createOnBehalf'] == true)));
+    final id = await Navigator.of(context).push<String>(flowRoute((_) => NewDocumentScreen(types: _types, sites: _sites, canOnBehalf: _me?['effective']?['documents.createOnBehalf'] == true)));
     if (id == null || !mounted) return;
     _reload();
     _openDoc(id);
