@@ -51,6 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _confirm = TextEditingController();
   bool _busy = false;
   bool _register = false;
+  bool _rememberMe = true;
   String? _error;
   List<dynamic> _departments = const [];
   String? _factory;
@@ -91,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (_register) {
         await widget.api.register(_server.text, fullName: _name.text.trim(), email: _email.text.trim(), password: _password.text, departmentId: _departmentId!, jobTitle: _position.text, locale: widget.strings.code);
       } else {
-        await widget.api.login(_server.text, _email.text.trim(), _password.text);
+        await widget.api.login(_server.text, _email.text.trim(), _password.text, rememberMe: _rememberMe);
       }
       widget.onSignedIn();
     } catch (e) {
@@ -144,6 +145,21 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (_register) ...[
                       const SizedBox(height: Tk.s4),
                       FlowField(label: t('confirmPassword'), controller: _confirm, obscure: true, showLabel: t('showPassword'), hideLabel: t('hidePassword'), onSubmitted: (_) => _submit()),
+                    ],
+                    if (!_register) ...[
+                      const SizedBox(height: Tk.s3),
+                      InkWell(
+                        onTap: () => setState(() => _rememberMe = !_rememberMe),
+                        borderRadius: BorderRadius.circular(Tk.rSm),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: Tk.s1),
+                          child: Row(children: [
+                            SizedBox(height: 24, width: 24, child: Checkbox(value: _rememberMe, onChanged: (v) => setState(() => _rememberMe = v ?? true))),
+                            const SizedBox(width: Tk.s2),
+                            Flexible(child: Text(t('rememberMe'), style: flowText(Tk.tSm, color: Tk.muted))),
+                          ]),
+                        ),
+                      ),
                     ],
                     if (_error != null) Padding(padding: const EdgeInsets.only(top: Tk.s3), child: Text(_error!, style: flowText(Tk.tXs, color: Tk.danger))),
                     const SizedBox(height: Tk.s4),

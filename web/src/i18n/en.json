@@ -47,7 +47,8 @@
     "submit": "Sign in",
     "invalid": "Email or password is incorrect.",
     "locked": "Too many attempts. Try again later.",
-    "accessPending": "Access pending. Ask the CFO to assign you to a factory."
+    "accessPending": "Access pending. Ask the CFO to assign you to a factory.",
+    "rememberMe": "Remember me on this device"
   },
   "common": {
     "choose": "Choose…",

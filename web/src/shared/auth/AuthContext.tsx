@@ -13,7 +13,7 @@ interface AuthValue {
   loading: boolean;
   /** True while a page load tries to restore the session from the refresh cookie. */
   restoring: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string, rememberMe: boolean) => Promise<void>;
   register: (fullName: string, email: string, password: string, departmentId: string, jobTitle: string, locale: 'en' | 'ar', extras?: { roleCode?: string; siteId?: string; activationCode?: string }) => Promise<void>;
   signOut: () => Promise<void>;
   hasRole: (role: string) => boolean;
@@ -76,8 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signIn = useCallback(
-    async (email: string, password: string) => {
-      const session = await api<{ accessToken: string }>('/auth/login', { method: 'POST', body: { email, password }, anonymous: true, withCookies: true });
+    async (email: string, password: string, rememberMe: boolean) => {
+      const session = await api<{ accessToken: string }>('/auth/login', { method: 'POST', body: { email, password, rememberMe }, anonymous: true, withCookies: true });
       tokenStore.set(session.accessToken);
       await queryClient.invalidateQueries({ queryKey: ['me'] });
     },
