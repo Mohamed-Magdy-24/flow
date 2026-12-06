@@ -80,6 +80,11 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
   });
 
   app.post('/archive/import', guard, async (req) => {
+    // Refuse obviously oversized uploads before any buffering; the stream limit below stays the real enforcement.
+    const declared = Number(req.headers['content-length'] ?? 0);
+    if (declared > s.config.archiveZipMaxBytes + 1048576) {
+      throw invalid(`The zip exceeds the ${Math.round(s.config.archiveZipMaxBytes / 1048576)} MB limit`);
+    }
     const file = await req.file({ limits: { fileSize: s.config.archiveZipMaxBytes, files: 1 } });
     if (!file) throw invalid('A zip file is required');
     const field = (name: string): string => {

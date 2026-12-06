@@ -17,6 +17,8 @@ export interface StoredFile {
 export interface AttachmentStore {
   put(documentId: string, fileName: string, source: Readable, maxBytes?: number): Promise<StoredFile>;
   openStream(storageKey: string): Readable;
+  /** Deletes a stored object. Used to clean up a file whose database record was never committed. */
+  remove(storageKey: string): Promise<void>;
 }
 
 /** Writes files under a configured local directory, namespaced per document, with sanitized names. */
@@ -59,5 +61,11 @@ export class LocalAttachmentStore implements AttachmentStore {
     const target = path.resolve(this.rootDir, storageKey);
     if (!target.startsWith(path.resolve(this.rootDir) + path.sep)) throw new Error('Invalid storage key');
     return createReadStream(target);
+  }
+
+  async remove(storageKey: string): Promise<void> {
+    const target = path.resolve(this.rootDir, storageKey);
+    if (!target.startsWith(path.resolve(this.rootDir) + path.sep)) throw new Error('Invalid storage key');
+    await rm(target, { force: true });
   }
 }
