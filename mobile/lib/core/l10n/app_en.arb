@@ -1,0 +1,1078 @@
+{
+  "@@locale": "en",
+  "appName": "Flow",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "title": "Sign in to Flow",
+  "tagline": "Every document, from request to approval",
+  "newHere": "New here? Create an account",
+  "haveAccount": "Already have an account? Sign in",
+  "regTitle": "Create your Flow account",
+  "regNote": "A new account has no permissions. The finance manager gives you access afterwards.",
+  "regSubmit": "Create account",
+  "fullName": "Full name",
+  "factory": "Factory",
+  "factoryPick": "Pick your factory",
+  "department": "Department",
+  "departmentPick": "Pick your department",
+  "position": "Position",
+  "confirmPassword": "Confirm password",
+  "weak": "Use at least 8 characters.",
+  "mismatch": "Passwords do not match.",
+  "exists": "An account with this email already exists.",
+  "fieldsRequired": "Fill in every field.",
+  "signIn": "Sign in",
+  "email": "Email",
+  "password": "Password",
+  "server": "Server address",
+  "serverHint": "https://flow.example.com",
+  "signOut": "Sign out",
+  "invalidLogin": "Wrong email or password.",
+  "rememberMe": "Remember me on this device",
+  "network": "Could not reach the server.",
+  "rateLimited": "Too many attempts. Wait a few minutes, then try again.",
+  "sessionEnded": "Your session ended. Sign in again.",
+  "serverProblem": "The server has a problem. Try again later.",
+  "failed": "Something went wrong. Try again.",
+  "documents": "Documents",
+  "empty": "No documents yet.",
+  "retry": "Try again",
+  "language": "العربية",
+  "amount": "Amount",
+  "status": "Status",
+  "creator": "Created by",
+  "stage": "Stage",
+  "whereNow": "Where it is now",
+  "heldBy": "Held by",
+  "noHolder": "Nobody holds it",
+  "onBehalf": "on behalf of",
+  "paperTitle": "Paper original",
+  "paperHolder": "Held by",
+  "paperLocation": "Kept at",
+  "paperNone": "Not recorded yet.",
+  "trail": "Custody trail",
+  "approve": "Approve",
+  "approveTitle": "Approve this document?",
+  "approveBody": "It moves to the next stage and cannot be undone by you.",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "approved": "Approved",
+  "changed": "This document changed. Reloaded the latest version.",
+  "statusDraft": "Draft",
+  "statusInReview": "In review",
+  "statusAtPurchasing": "At purchasing",
+  "statusReturnedToAdmin": "Returned to accounts admin",
+  "statusReturned": "Returned",
+  "statusApproved": "Approved",
+  "statusPaid": "Paid",
+  "statusCancelled": "Cancelled",
+  "kindArrived": "Reached the stage",
+  "kindReceived": "Paper received",
+  "kindApproved": "Approved",
+  "kindReturned": "Returned",
+  "kindSubmit": "Submitted",
+  "kindRelay": "Relayed",
+  "kindWithdraw": "Withdrawn",
+  "stageN": "Stage",
+  "navDesk": "Desk",
+  "navSupport": "Support",
+  "navMine": "My Documents",
+  "navApprovals": "Approvals",
+  "navAll": "All Documents",
+  "navNotifications": "Notifications",
+  "menu": "Menu",
+  "notifEmpty": "You are all caught up.",
+  "notifMarkAll": "Mark all as read",
+  "evAwaitingAction": "{type} is waiting for your action",
+  "@evAwaitingAction": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evReturned": "Your {type} was returned",
+  "@evReturned": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evApproved": "Your {type} was approved",
+  "@evApproved": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evAtPurchasing": "Your {type} reached Purchasing",
+  "@evAtPurchasing": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evReturnToRelay": "A returned {type} needs your relay",
+  "@evReturnToRelay": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDmMessage": "{sender}: {excerpt}",
+  "@evDmMessage": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "excerpt": {
+        "type": "String"
+      }
+    }
+  },
+  "evPurchased": "Your {type} was purchased",
+  "@evPurchased": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evPaid": "Your {type} was paid",
+  "@evPaid": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDelegationStarted": "You were delegated approval authority until {endsAt}",
+  "@evDelegationStarted": {
+    "placeholders": {
+      "endsAt": {
+        "type": "String"
+      }
+    }
+  },
+  "evCancelled": "Your {type} was cancelled",
+  "@evCancelled": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evAccessGranted": "Your account access was updated. You can create: {types}",
+  "@evAccessGranted": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "evStepReminder": "{type} has been waiting for you for {hours} hours",
+  "@evStepReminder": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "evStepEscalated": "{type} has been stuck at stage {step} for {hours} hours",
+  "@evStepEscalated": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "evChatMessage": "New message on {type}",
+  "@evChatMessage": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "roleStandardUser": "Standard User",
+  "roleDeptManager": "Department Manager",
+  "roleFactoryManager": "Factory Manager",
+  "roleAccountsAdmin": "Accounts Admin",
+  "roleAccountant": "Accountant",
+  "roleAccountsSupervisor": "Accounts Supervisor",
+  "roleAccountsManager": "Accounts Manager",
+  "roleTreasuryOfficer": "Treasury Officer",
+  "roleFinanceManager": "Finance Manager",
+  "roleTreasuryManager": "Treasury Manager",
+  "roleCfo": "CFO",
+  "roleGm": "General Manager",
+  "roleAuditor": "Auditor",
+  "rolePurchasingManager": "Purchasing Manager",
+  "rolePurchasingOfficer": "Purchasing Officer",
+  "roleSystemAdmin": "System Admin",
+  "typePr": "Purchase Requisition",
+  "typeCdv": "Cash Disbursement Voucher",
+  "typePcv": "Petty Cash Voucher",
+  "search": "Search by number or summary",
+  "back": "Back",
+  "inboxTitle": "Inbox",
+  "inboxEmpty": "No conversations yet",
+  "inboxHint": "A conversation starts when a manager or admin messages you, or when you message your manager about a returned paper.",
+  "noMessages": "No messages yet",
+  "composer": "Write a message",
+  "send": "Send",
+  "newConv": "New conversation",
+  "searchPeople": "Search people",
+  "unreadN": "{count} unread",
+  "@unreadN": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noMatches": "No results.",
+  "newTitle": "New Document",
+  "chooseType": "Document type",
+  "chooseFactory": "Factory",
+  "saveDraft": "Save draft",
+  "saveAndSubmit": "Save and submit",
+  "optional": "Optional",
+  "currencyLabel": "Currency",
+  "newBtn": "New",
+  "needsAttach": "This type needs {count} attachment(s). Save the draft, attach the files on the document page, then submit.",
+  "@needsAttach": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noTypes": "Your roles cannot create documents.",
+  "summaryLabel": "Summary",
+  "optCash": "Cash",
+  "optCheque": "Cheque",
+  "optTransfer": "Bank transfer",
+  "saved": "Saved",
+  "homeSubtitle": "{awaiting} waiting for your action. {mine} documents of yours are open.",
+  "@homeSubtitle": {
+    "placeholders": {
+      "awaiting": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAwaiting": "Waiting for you",
+  "homeInReview": "Your documents in review",
+  "homeReturned": "Returned to you",
+  "homeRecent": "Your recent documents",
+  "homeRecentEmpty": "You have not created any documents yet.",
+  "homeMorning": "Good morning",
+  "homeAfternoon": "Good afternoon",
+  "homeEvening": "Good evening",
+  "homeQueue": "Approval queue",
+  "homeThroughput": "Submitted this month",
+  "homeThisMonth": "this month",
+  "homeVsLastMonth": "vs last month",
+  "homePendingNow": "Pending now",
+  "homeReturnedRate": "Returned",
+  "homeApprovedMonth": "Approved this month",
+  "homeStageMix": "Stage mix",
+  "homeStageMixSub": "{total} documents in the pipeline",
+  "@homeStageMixSub": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStage": "Stage {n}",
+  "@homeStage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoPending": "Nothing is waiting in the pipeline.",
+  "homeCleanRate": "{pct}% of submitted documents were never returned.",
+  "@homeCleanRate": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "homeViewAll": "View all",
+  "homeChartApproved": "Approved",
+  "navHome": "Home",
+  "trackingTitle": "Paper tracking",
+  "trackingSubtitle": "Where each document is now, who holds it, and what has stopped moving.",
+  "trackingStuckTitle": "Stuck documents",
+  "trackingLoadTitle": "Who holds how many",
+  "trackingWaitingAtLeast": "Waiting at least",
+  "trackingOldest": "Oldest",
+  "trackingNoneStuck": "Nothing is stuck for this long",
+  "trackingNoneHeld": "No document is waiting on anyone",
+  "trackingDaysOnly": "{days}d",
+  "@trackingDaysOnly": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingDaysHours": "{days}d {hours}h",
+  "@trackingDaysHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingHoursOnly": "{hours}h",
+  "@trackingHoursOnly": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingStepN": "Stage {step}",
+  "@trackingStepN": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "navTracking": "Paper tracking",
+  "accountFullName": "Full name",
+  "accountJobTitle": "Job title",
+  "accountPhone": "Phone",
+  "accountEmail": "Email",
+  "accountSaveProfile": "Save profile",
+  "accountMyAccess": "What you can do",
+  "accountNoRoles": "No approval roles",
+  "accountNoTypes": "No document types",
+  "accountNoSites": "No factories",
+  "accountAccessNote": "The finance manager, CFO or GM gives you access. You can see and create only what your account has been granted.",
+  "accountRoles": "Approval roles",
+  "accountTypes": "Can create",
+  "accountSites": "Factories",
+  "accountSecurity": "Security",
+  "accountSecurityHint": "Change your password or sign out of other devices.",
+  "accountCurrentPassword": "Current password",
+  "accountNewPassword": "New password",
+  "accountConfirmPassword": "Confirm new password",
+  "accountPasswordHint": "At least 8 characters.",
+  "accountPasswordMismatch": "The new passwords do not match.",
+  "accountChangePassword": "Change password",
+  "accountPasswordChanged": "Password changed. Other devices were signed out.",
+  "accountSessions": "Signed-in devices",
+  "accountSessionsHint": "Each row is a place where this account is signed in.",
+  "accountThisDevice": "This device",
+  "accountStartedAt": "Signed in",
+  "accountLastActive": "Last active",
+  "accountEndSession": "Sign out",
+  "accountEndOthers": "Sign out other devices",
+  "accountNoOtherSessions": "No other devices are signed in.",
+  "accountFlowId": "Flow ID",
+  "accountFlowIdHint": "Your unique ID. Other users see it with your name.",
+  "accountProfile": "Profile",
+  "accountTitle": "Account settings",
+  "accountSubtitle": "Your profile, photo and preferences. The same account signs in to the mobile app.",
+  "notifprefsTitle": "Notification preferences",
+  "notifprefsSubtitle": "Choose which events land in your notifications. Changes apply to new notifications only.",
+  "notifprefsOn": "On",
+  "notifprefsOff": "Muted",
+  "notifprefsEventAwaitingAction": "Waiting for my action",
+  "notifprefsEventApproved": "Approved",
+  "notifprefsEventAtPurchasing": "Sent to purchasing",
+  "notifprefsEventReturned": "Returned to me",
+  "notifprefsEventReturnToRelay": "Return to relay",
+  "notifprefsEventPaid": "Paid",
+  "notifprefsEventPurchased": "Purchased",
+  "notifprefsEventCancelled": "Cancelled",
+  "notifprefsEventChatMessage": "Document chat messages",
+  "notifprefsEventDmMessage": "Direct messages",
+  "notifprefsEventDelegationStarted": "Delegation assigned to me",
+  "notifprefsEventAccessGranted": "Access granted to my account",
+  "notifprefsEventStepReminder": "Reminder: waiting too long",
+  "notifprefsEventStepEscalated": "Escalation: stuck document",
+  "navAccount": "Account settings",
+  "navNotifPrefs": "Notification preferences",
+  "navSettings": "Settings",
+  "archiveTitle": "Archive",
+  "archiveSubtitle": "Legacy files kept for reference, searchable by type and date.",
+  "archiveSearchPlaceholder": "Title, reference, notes, file name or file contents",
+  "archiveSearchPlaceholderCross": "Title, reference, file contents, or the number or supplier of a linked document",
+  "archiveFiles": "Files",
+  "archiveDate": "Date",
+  "archiveReference": "Reference no",
+  "archiveNotes": "Notes",
+  "archiveLinkedDocs": "Linked documents",
+  "archiveNoLinks": "No documents linked yet.",
+  "archiveEmpty": "Nothing in the archive yet",
+  "archiveNoResults": "No records match the filters.",
+  "navArchive": "Archive",
+  "type": "Type",
+  "searchPlain": "Search",
+  "auditTitle": "Audit log",
+  "auditSubtitle": "Every action in the system, hash-chained and tamper-evident.",
+  "auditDocFilter": "Filter by document number",
+  "auditEmpty": "No audit entries match these filters.",
+  "auditSystem": "System",
+  "auditActionApprove": "Approved",
+  "auditActionCancel": "Cancelled",
+  "auditActionChangePassword": "Changed password",
+  "auditActionCreate": "Created",
+  "auditActionCreateDraft": "Created draft",
+  "auditActionDelete": "Deleted",
+  "auditActionEdit": "Edited",
+  "auditActionEndOtherSessions": "Signed out other sessions",
+  "auditActionEndSession": "Ended session",
+  "auditActionHide": "Hid",
+  "auditActionPay": "Marked paid",
+  "auditActionPost": "Posted",
+  "auditActionPurchase": "Marked purchased",
+  "auditActionRegister": "Registered",
+  "auditActionRelay": "Relayed",
+  "auditActionReplace": "Replaced",
+  "auditActionReturn": "Returned",
+  "auditActionSubmit": "Submitted",
+  "auditActionUpdate": "Updated",
+  "auditActionUpdateContent": "Edited content",
+  "auditActionUpdateProfile": "Updated profile",
+  "auditActionUpload": "Uploaded file",
+  "auditActionWithdraw": "Withdrew",
+  "auditActionReceive": "Marked received",
+  "auditActionRemind": "Sent reminder",
+  "auditActionEscalate": "Escalated",
+  "auditActionLink": "Linked document",
+  "auditActionUnlink": "Removed link",
+  "auditActionAutoArchive": "Filed automatically",
+  "auditActionPaper": "Recorded the paper original",
+  "auditEntityArchiveItem": "Archive record",
+  "auditEntityAttachment": "Attachment",
+  "auditEntityChatMessage": "Chat message",
+  "auditEntityDelegation": "Delegation",
+  "auditEntityDocument": "Document",
+  "auditEntityDocumentType": "Document type",
+  "auditEntitySavedFilter": "Saved filter",
+  "auditEntitySession": "Session",
+  "auditEntitySite": "Factory",
+  "auditEntityUser": "Account",
+  "auditEntityUserAccess": "Account access",
+  "auditEntityUserCapabilities": "Capabilities",
+  "auditEntityUserRoles": "Roles",
+  "auditEntityUserSites": "Factories",
+  "navAudit": "Audit log",
+  "auditMore": "Load more",
+  "delegationTitle": "Delegations",
+  "delegationSubtitle": "Cover for absent managers: a delegate approves on behalf of the manager for a period.",
+  "delegationNew": "New delegation",
+  "delegationCreate": "Create delegation",
+  "delegationDelegate": "Delegate",
+  "delegationChooseDelegate": "Choose a person",
+  "delegationStartsAt": "Starts at",
+  "delegationEndsAt": "Ends at",
+  "delegationInactive": "Ended",
+  "navDelegations": "Delegations",
+  "active": "Active",
+  "delete": "Delete",
+  "paperRecord": "Record",
+  "paperEdit": "Edit",
+  "paperSaved": "Paper original saved",
+  "allFactories": "All factories",
+  "delegationDelegator": "Delegator",
+  "delegationMyself": "Myself ({name})",
+  "@delegationMyself": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveAdd": "Add record",
+  "archiveAddTitle": "Add an archive record",
+  "archiveFieldTitle": "Title",
+  "archiveDocDate": "Document date",
+  "archiveUploadMore": "Add files",
+  "archiveFileAdded": "File added",
+  "archiveLinkPlaceholder": "Document number to link",
+  "archiveLink": "Link",
+  "archiveUnlink": "Remove link",
+  "archiveLinked": "Document linked",
+  "archiveLinkNotFound": "No document with that number, or you cannot see it.",
+  "archiveLinkExists": "Already linked.",
+  "archiveRuleButton": "Archive rule",
+  "archiveRuleTitle": "Automatic archiving",
+  "archiveRuleLabel": "Days after a document closes",
+  "archiveRuleHint": "Approved and paid documents are filed into the archive automatically after this many days. 0 means at the next automatic check.",
+  "archiveRuleSaved": "Archive rule saved",
+  "archiveDeleteConfirm": "Delete this archive record? Its files will no longer be available.",
+  "archiveDeleted": "Record deleted",
+  "accountPhoto": "Profile photo",
+  "accountUpload": "Upload photo",
+  "accountRemovePhoto": "Remove photo",
+  "accountPhotoHint": "PNG, JPEG or WebP, up to 2 MB. Other people see it next to your name.",
+  "accountPhotoSaved": "Photo updated",
+  "accountPhotoRemoved": "Photo removed",
+  "accountPhotoTooBig": "The photo must be a PNG, JPEG or WebP image up to 2 MB.",
+  "download": "Download",
+  "accessTitle": "Account access",
+  "accessSubtitle": "Give new accounts the document types and factories they need. Finance manager, CFO and GM.",
+  "accessCanCreate": "Can create",
+  "accessEditFor": "Access for {name}",
+  "@accessEditFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accessTypes": "Document types this account can create",
+  "accessSites": "Factories",
+  "accessSaved": "Access saved",
+  "accessNoUsers": "No accounts yet.",
+  "accessDepartmentHint": "Needed so the first approval (the department manager) can find the document.",
+  "accessPending": "No permissions",
+  "accessActive": "Active",
+  "accessNone": "None",
+  "settingsFactoriesTitle": "Factories",
+  "settingsFactoriesSubtitle": "Create factories and assign people to them. CFO only.",
+  "settingsNewFactory": "New factory",
+  "settingsNameEn": "Name (English)",
+  "settingsNameAr": "Name (Arabic)",
+  "settingsCodeHint": "Letters and digits, up to 8. Used in document numbers.",
+  "settingsUsersPageTitle": "Users",
+  "settingsUsersPageSubtitle": "Create people, assign roles and factories.",
+  "settingsNewUser": "New user",
+  "settingsCreateUser": "Create user",
+  "settingsEditRoles": "Edit roles",
+  "settingsEditRolesFor": "Roles for {name}",
+  "@settingsEditRolesFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPassword": "Password",
+  "settingsPasswordHint": "At least 8 characters",
+  "settingsRoles": "Roles",
+  "settingsSites": "Factories",
+  "settingsDepartment": "Department",
+  "settingsSaved": "Saved",
+  "docadminTitle": "Document types and approval cycles",
+  "docadminSubtitle": "Define each document, who may create it, its fields, attachments and the approval cycle. CFO and GM only.",
+  "docadminEnabled": "Enabled",
+  "docadminDisabled": "Disabled",
+  "docadminSteps": "Steps",
+  "docadminFields": "Fields",
+  "docadminInFlight": "In flight",
+  "navAccess": "Account access",
+  "navUsers": "Users",
+  "navFactories": "Factories",
+  "navDocTypes": "Document types",
+  "inactive": "Inactive",
+  "address": "Address",
+  "docadminNew": "New document type",
+  "docadminCode": "Code",
+  "docadminCodeHint": "2 to 6 capital letters. Used in document numbers. Cannot change later.",
+  "docadminNameEn": "Name (English)",
+  "docadminNameAr": "Name (Arabic)",
+  "docadminCreators": "Roles that can create it",
+  "docadminCreatorsHint": "Accounts can also be granted this type one by one on the access screen.",
+  "docadminAmountRequired": "Amount is required",
+  "docadminMinAttachments": "Required attachments",
+  "docadminMinAttachmentsHint": "Documents cannot be submitted without at least this many files.",
+  "docadminTerminal": "When the cycle ends",
+  "docadminTerminalApproved": "Document is approved",
+  "docadminTerminalPurchasing": "Goes to purchasing",
+  "docadminStage": "Stage {n}",
+  "@docadminStage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminRole": "Role at this stage",
+  "docadminAction": "Action",
+  "docadminApprove": "Approve",
+  "docadminReceiveApprove": "Receive, then approve",
+  "docadminAddStage": "Add stage",
+  "docadminAddField": "Add field",
+  "docadminFieldKey": "Key",
+  "docadminLabelEn": "Label (English)",
+  "docadminLabelAr": "Label (Arabic)",
+  "docadminFieldType": "Type",
+  "docadminRequired": "Required",
+  "docadminOptions": "Options, comma separated",
+  "docadminTypeText": "Short text",
+  "docadminTypeLongtext": "Long text",
+  "docadminTypeNumber": "Number",
+  "docadminTypeDate": "Date",
+  "docadminTypeSelect": "Choice",
+  "docadminUp": "Move up",
+  "docadminDown": "Move down",
+  "docadminRemove": "Remove",
+  "docadminSave": "Save changes",
+  "docadminCreate": "Create document type",
+  "docadminBack": "Back to document types",
+  "docadminSaved": "Document type saved",
+  "docadminCreated": "Document type created",
+  "docadminNewCycleNote": "Changing the approval cycle applies to new documents. {count} documents already in review keep the cycle they started with.",
+  "@docadminNewCycleNote": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminNoFields": "No extra fields. Every document still has a summary and amount.",
+  "docadminAt": "at least {count}",
+  "@docadminAt": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminAttachmentsNeeded": "Attach at least {count} file(s) before you submit.",
+  "@docadminAttachmentsNeeded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminNeedsAttachments": "This type needs {count} attachment(s). Save the draft, attach the files on the document page, then submit.",
+  "@docadminNeedsAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminEdit": "Edit",
+  "docadminStepsCountZero": "{count} stages",
+  "@docadminStepsCountZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountOne": "{count} stage",
+  "@docadminStepsCountOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountTwo": "{count} stages",
+  "@docadminStepsCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountFew": "{count} stages",
+  "@docadminStepsCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountMany": "{count} stages",
+  "@docadminStepsCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountOther": "{count} stages",
+  "@docadminStepsCountOther": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesButton": "Capabilities",
+  "capabilitiesTitle": "Capabilities for {name}",
+  "@capabilitiesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesNote": "Override what this person's position roles allow. Default follows the roles. Only capabilities the server enforces are listed.",
+  "capabilitiesScope": "Apply to",
+  "capabilitiesDefault": "Default ({state})",
+  "@capabilitiesDefault": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesHas": "allowed",
+  "capabilitiesHasNot": "not allowed",
+  "capabilitiesAllow": "Always allow",
+  "capabilitiesDeny": "Always deny",
+  "capabilitiesAreaDocuments": "Document work",
+  "capabilitiesAreaFiles": "Files",
+  "capabilitiesAreaVisibility": "Visibility",
+  "capabilitiesAreaReports": "Reports",
+  "capabilitiesAreaCommunication": "Communication",
+  "capabilitiesAreaAdmin": "Administration",
+  "capabilitiesAreaArchive": "Archive",
+  "capabilitiesAreaTracking": "Paper tracking",
+  "capabilitiesAreaApprovals": "Approvals",
+  "capabilitiesAreaUsers": "Accounts",
+  "capabilitiesAreaSecurity": "Security",
+  "capabilitiesAreaDelegations": "Delegations",
+  "capabilitiesNameDocumentsPay": "Record payment",
+  "capabilitiesNameDocumentsPurchase": "Close purchase requisitions",
+  "capabilitiesNameDocumentsCancel": "Cancel documents in review",
+  "capabilitiesNameDocumentsExportPdf": "Download document PDF",
+  "capabilitiesNameFilesUpload": "Attach files",
+  "capabilitiesNameFilesDownload": "Open and download files",
+  "capabilitiesNameReportsDashboards": "Open dashboards",
+  "capabilitiesNameReportsExport": "Export data (CSV)",
+  "capabilitiesNameVisibilityOtherFactories": "See other factories",
+  "capabilitiesNameCommunicationModerate": "Hide chat messages",
+  "capabilitiesNameCommunicationChat": "Write in document chats",
+  "capabilitiesNameCommunicationDm": "Send direct messages",
+  "capabilitiesNameCommunicationDmAnyone": "Message anyone in scope, not only managers",
+  "capabilitiesNameCommunicationDmCrossSite": "Message people in other factories",
+  "capabilitiesNameAdminAccess": "Grant document types and factories",
+  "capabilitiesNameAdminUserRoles": "Manage accounts and roles",
+  "capabilitiesNameAdminFactories": "Manage factories",
+  "capabilitiesNameAdminDocumentTypes": "Manage document types",
+  "capabilitiesNameAdminDelegations": "Set up delegations for others",
+  "capabilitiesNameAdminAudit": "Read the audit log",
+  "capabilitiesNameArchiveView": "Open the archive",
+  "capabilitiesNameArchiveUpload": "Upload to the archive",
+  "capabilitiesNameArchiveDelete": "Delete archive records",
+  "capabilitiesNameArchiveManage": "Set the archive rule and archive documents now",
+  "capabilitiesNameTrackingView": "See where documents are and who holds them",
+  "capabilitiesNameArchiveCrossSearch": "Find archive records by linked document number or supplier",
+  "capabilitiesNameTrackingPaper": "Record who holds the paper original and where it is",
+  "archiveBulk": "Create one record per file",
+  "archiveBulkHint": "Each file becomes its own record, titled with the file name.",
+  "archiveImportDone": "{count} records imported",
+  "@archiveImportDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveImportSummary": "Imported {created}, duplicates skipped {duplicates}, failed {failed}",
+  "@archiveImportSummary": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "duplicates": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveImportDuplicate": "Already archived",
+  "save": "Save",
+  "reqTitle": "Access requests",
+  "reqSubtitle": "People asking for roles, factories, document types or capabilities.",
+  "reqRequest": "Request access",
+  "reqRequestTitle": "Ask for access",
+  "reqReason": "Why do you need it?",
+  "reqReasonHint": "A short note for whoever answers.",
+  "reqRoles": "Approval roles",
+  "reqTypes": "Document types",
+  "reqSites": "Factories",
+  "reqCaps": "Capabilities",
+  "reqSend": "Send request",
+  "reqSent": "Request sent",
+  "reqPending": "Waiting for an answer",
+  "reqCancel": "Withdraw request",
+  "reqCancelled": "Request withdrawn",
+  "reqApprove": "Approve as asked",
+  "reqEdit": "Edit and approve",
+  "reqReject": "Reject",
+  "reqRejectTitle": "Reject the request",
+  "reqNote": "Note to the requester (optional)",
+  "reqApproved": "Approved",
+  "reqRejected": "Rejected",
+  "reqWithdrawn": "Withdrawn",
+  "reqEmpty": "No requests yet.",
+  "reqHistory": "Earlier requests",
+  "reqAskedFor": "Asked for",
+  "reqCurrent": "Has today",
+  "reqNeedsTop": "This request includes roles or capabilities. Only the CFO or GM can grant those.",
+  "reqDecidedBy": "Answered by {name}",
+  "@reqDecidedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reqNothingChosen": "Choose at least one role, factory, document type or capability",
+  "reqYourPending": "Your request is waiting for an answer",
+  "navAccessRequests": "Access requests",
+  "evAccessRequestSubmitted": "{sender} asked for access",
+  "@evAccessRequestSubmitted": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "evAccessRequestApproved": "Your access request was approved. {note}",
+  "@evAccessRequestApproved": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "evAccessRequestRejected": "Your access request was rejected. {note}",
+  "@evAccessRequestRejected": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesNameDocumentsCreate": "Create documents",
+  "capabilitiesNameDocumentsApprove": "Act on approval steps",
+  "capabilitiesNameVisibilityPipeline": "See the approval pipeline",
+  "capabilitiesNameDepartmentsViewOwn": "See my own department's documents",
+  "capabilitiesNameDepartmentsViewSpecific": "See chosen other departments",
+  "capabilitiesNameDepartmentsViewAll": "See all departments in my factories",
+  "capabilitiesNameReportsViewSummary": "Open the summary report",
+  "capabilitiesNameReportsDownloadSummary": "Download the summary report",
+  "capabilitiesNameDocumentsViewCreator": "See who created a document",
+  "capabilitiesNameDocumentsViewHandlers": "See who handled each step",
+  "capabilitiesNameDocumentsEditAfterSubmit": "Edit a document while in review",
+  "capabilitiesNameDocumentsDeleteDraft": "Delete my draft documents",
+  "capabilitiesNameDocumentsCreateOnBehalf": "Create a document on someone's behalf",
+  "capabilitiesNameDocumentsForward": "Share a document with a colleague",
+  "capabilitiesNameFilesDownloadBulk": "Download all files of a document at once",
+  "capabilitiesNameApprovalsReassign": "Hand a step to a colleague",
+  "capabilitiesNameApprovalsBulkApprove": "Approve several documents at once",
+  "capabilitiesNameArchiveDownload": "Download archive files",
+  "capabilitiesNameTrackingTransfer": "Hand over the paper original",
+  "capabilitiesNameTrackingCrossSite": "Track paper in other factories",
+  "capabilitiesNameTrackingReminders": "Send reminders to document holders",
+  "capabilitiesNameUsersViewDirectory": "See the staff directory",
+  "capabilitiesNameSitesViewDirectory": "See the factory list",
+  "capabilitiesNameUsersSuspend": "Suspend or reactivate accounts",
+  "capabilitiesNameUsersResetPassword": "Reset someone's password",
+  "capabilitiesNameSecuritySessions": "End someone's sessions",
+  "capabilitiesNameSecurityOwnAudit": "Read my own audit trail",
+  "capabilitiesNameSecurityBreakGlass": "Emergency access to one document (reason required, logged)",
+  "capabilitiesNameCommunicationAnnounce": "Send announcements",
+  "capabilitiesNameDelegationsSelfRequest": "Ask for a delegation",
+  "gChoose": "Choose a person",
+  "gPerson": "Person",
+  "gSend": "Send",
+  "gNote": "Message",
+  "gDone": "Done",
+  "gForward": "Share",
+  "gForwardTitle": "Share this document",
+  "gForwardBody": "The person can open and read this document. They get a notice. Nothing else changes.",
+  "gForwarded": "Shared",
+  "gReassign": "Hand to colleague",
+  "gReassignTitle": "Hand this step to a colleague",
+  "gReassignBody": "Choose someone who can act on this step. They get a notice and the move is recorded.",
+  "gReassigned": "Handed over",
+  "gDeleteDraft": "Delete draft",
+  "gDeleteTitle": "Delete this draft?",
+  "gDeleteBody": "The draft is removed for good.",
+  "gDeleted": "Draft deleted",
+  "gOnBehalf": "Create on behalf of (optional)",
+  "gGlassTitle": "Emergency access",
+  "gGlassBody": "Open this document outside your normal scope. The reason is required, it is logged, and the CFO and GM are told at once.",
+  "gReason": "Reason",
+  "gReasonHint": "At least 10 characters",
+  "gGlassOpen": "Open with emergency access",
+  "gGlassOpened": "Emergency access logged",
+  "gTransfer": "Hand over paper",
+  "gTransferTitle": "Hand over the paper original",
+  "gTransferBody": "The person becomes the recorded holder and gets a notice.",
+  "gTransferred": "Paper handed over",
+  "gRemind": "Remind holders",
+  "gReminded": "Reminder sent to {count} people",
+  "@gReminded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gAnnounce": "Announce",
+  "gAnnounceTitle": "Send an announcement",
+  "gAudience": "Audience",
+  "gAllCompany": "Whole company",
+  "gAnnounceSubject": "Subject",
+  "gAnnounced": "Sent to {count} people",
+  "@gAnnounced": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gRequestDelegation": "Ask for a delegation",
+  "gRequestDelegationBody": "The people who can set up delegations are told. Nothing is created until one of them does it.",
+  "gRequested": "Request sent",
+  "gSuspend": "Suspend",
+  "gReactivate": "Reactivate",
+  "gResetPassword": "Reset password",
+  "gEndSessions": "End sessions",
+  "gSuspended": "Suspended",
+  "gActive": "Active",
+  "gConfirmSuspend": "Suspend {name}?",
+  "@gConfirmSuspend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmReactivate": "Reactivate {name}?",
+  "@gConfirmReactivate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmReset": "Reset password for {name}?",
+  "@gConfirmReset": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmSessions": "End all sessions for {name}?",
+  "@gConfirmSessions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmBodySuspend": "They cannot sign in until you reactivate the account. Their sessions end now.",
+  "gConfirmBodyReactivate": "They can sign in again.",
+  "gConfirmBodyReset": "A temporary password is shown once. Their sessions end now.",
+  "gConfirmBodySessions": "They are signed out everywhere and must sign in again.",
+  "gDownloadAll": "Download all (zip)",
+  "gActivityTitle": "My activity",
+  "gActivitySubtitle": "What you did in the system. Only your own actions.",
+  "gTempPasswordTitle": "Temporary password",
+  "gTempPasswordNote": "Give this to the person now. It is shown only once.",
+  "gNavActivity": "My activity",
+  "gBulkApprove": "Approve selected",
+  "gCapDept": "Department",
+  "gCapDuration": "Duration",
+  "gDurNone": "No end date",
+  "gDurDay": "1 day",
+  "gDurWeek": "1 week",
+  "gDurMonth": "30 days",
+  "gAllDepts": "All departments",
+  "gNavUsersAdmin": "Accounts",
+  "gDeptPick": "Department (optional)",
+  "evDraftCreatedForYou": "A {type} draft was created for you",
+  "@evDraftCreatedForYou": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDocumentForwarded": "A {type} was shared with you",
+  "@evDocumentForwarded": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDocumentReassigned": "A {type} step was handed to you",
+  "@evDocumentReassigned": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evBreakGlass": "Emergency access to a document: {reason}",
+  "@evBreakGlass": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "evAnnouncement": "{title}",
+  "@evAnnouncement": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "evDelegationRequested": "{from} asked for a delegation: {note}",
+  "@evDelegationRequested": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "evPaperTransferred": "You now hold a paper original",
+  "capabilitiesExpiry": "Grant lasts",
+  "capabilitiesDepartments": "Departments this person can see",
+  "capabilitiesReadOnly": "Read-only mode",
+  "capabilitiesReadOnlyHint": "Turns every write action off for this account. Reading stays as it is.",
+  "capabilitiesReadOnlyOn": "Make read-only",
+  "capabilitiesReadOnlyOff": "Allow writing again"
+}
