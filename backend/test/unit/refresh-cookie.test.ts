@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet } from '../../src/interfaces/http/refresh-cookie.js';
 
 describe('refresh cookie helpers', () => {
-  it('sets HttpOnly, SameSite=Strict, auth-path scope and the TTL', () => {
+  it('sets HttpOnly, SameSite=Strict, API-wide scope and the TTL', () => {
     const c = refreshCookieSet('abc', 3600, false);
-    expect(c).toBe('flow_rt=abc; Path=/api/v1/auth; HttpOnly; SameSite=Strict; Max-Age=3600');
+    expect(c).toBe('flow_rt=abc; Path=/api/v1; HttpOnly; SameSite=Strict; Max-Age=3600');
   });
 
   it('adds Secure in production', () => {
@@ -13,14 +13,16 @@ describe('refresh cookie helpers', () => {
   });
 
   it('clears both the refresh and the remember cookies with Max-Age=0', () => {
-    expect(refreshCookieClear(false)).toEqual([
-      'flow_rt=; Path=/api/v1/auth; HttpOnly; SameSite=Strict; Max-Age=0',
-      'flow_rt_keep=; Path=/api/v1/auth; SameSite=Strict; Max-Age=0',
-    ]);
+    const cleared = refreshCookieClear(false);
+    expect(cleared).toContain('flow_rt=; Path=/api/v1; HttpOnly; SameSite=Strict; Max-Age=0');
+    expect(cleared).toContain('flow_rt_keep=; Path=/api/v1; SameSite=Strict; Max-Age=0');
+    // The pre-1.1.3 copies scoped to /auth are expired too.
+    expect(cleared).toContain('flow_rt=; Path=/api/v1/auth; HttpOnly; SameSite=Strict; Max-Age=0');
+    expect(cleared).toContain('flow_rt_keep=; Path=/api/v1/auth; SameSite=Strict; Max-Age=0');
   });
 
   it('omits Max-Age for a session cookie (remember me off)', () => {
-    expect(refreshCookieSet('abc', null, false)).toBe('flow_rt=abc; Path=/api/v1/auth; HttpOnly; SameSite=Strict');
+    expect(refreshCookieSet('abc', null, false)).toBe('flow_rt=abc; Path=/api/v1; HttpOnly; SameSite=Strict');
   });
 
   it('reads a named cookie out of a Cookie header', () => {
