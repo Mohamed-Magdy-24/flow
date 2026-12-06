@@ -6,7 +6,7 @@ import { requirePrincipal } from '../context.js';
 import { authenticate } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 import { AppError, forbidden, notFound, unauthorized } from '../../../shared/errors.js';
-import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet, rememberCookieClear, rememberCookieSet, REMEMBER_COOKIE, REFRESH_COOKIE } from '../refresh-cookie.js';
+import { hasCsrfHeader, readCookie, refreshCookieClear, sessionCookies, REMEMBER_COOKIE, REFRESH_COOKIE } from '../refresh-cookie.js';
 import type { TokenPair } from '../../../application/auth-service.js';
 import { ACTION_ROLES } from '../../../domain/permissions.js';
 import { ALL_ROLES } from '../../../domain/roles.js';
@@ -33,6 +33,8 @@ const registerBody = z
     roleCode: z.string().max(40).optional(),
     siteId: z.string().uuid().optional(),
     activationCode: z.string().trim().max(40).optional(),
+    /** Sign-up is session-only unless the client asks for "remember me" explicitly. */
+    rememberMe: z.boolean().optional(),
   })
   .strict();
 
@@ -49,12 +51,12 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   // The remember flag lives as long as the longest possible sign-in (absolute lifetime), so it cannot expire first.
   const rememberFlagSeconds = s.config.refreshAbsoluteTtlDays * 86400;
 
-  // rememberMe=false (or absent) sets a session cookie, so the browser forgets the sign-in
-  // when it closes. Sign-up keeps the long-lived cookie: a brand-new account asked to sign in once.
-  const sendSession = (reply: import('fastify').FastifyReply, pair: TokenPair, rememberMe = true) => {
-    // A session-only sign-in also clears a stale remember flag from an earlier "remember me" sign-in
-    // on the same browser, or the next refresh would quietly make this session long-lived again.
-    reply.header('Set-Cookie', [refreshCookieSet(pair.refreshToken, rememberMe ? s.config.refreshTtlDays * 86400 : null, secure), ...(rememberMe ? [rememberCookieSet(secure, rememberFlagSeconds)] : rememberCookieClear(secure))]);
+  // rememberMe=false sets a session cookie, so the browser forgets the sign-in when it closes. Every sign-in
+  // and sign-up passes its choice explicitly; the default for sign-up is off (session-only) unless the client opts in.
+  // A session-only sign-in also clears a stale remember flag from an earlier "remember me" sign-in
+  // on the same browser, or the next refresh would quietly make this session long-lived again.
+  const sendSession = (reply: import('fastify').FastifyReply, pair: TokenPair, rememberMe: boolean) => {
+    reply.header('Set-Cookie', sessionCookies(pair.refreshToken, rememberMe, { secure, refreshTtlSeconds: s.config.refreshTtlDays * 86400, rememberFlagSeconds }));
     reply.header('Cache-Control', 'no-store');
     return { accessToken: pair.accessToken, expiresIn: pair.expiresIn };
   };
@@ -68,13 +70,15 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   app.post('/auth/register', loginLimit, async (req, reply) => {
     requireJson(req.headers);
     const body = parse(registerBody, req.body);
-    const created = await s.accounts.register(body);
+    const rememberMe = body.rememberMe === true;
+    const { rememberMe: _choice, ...account } = body;
+    const created = await s.accounts.register(account);
     if (!created) {
       // Same status, shape and cookie as a new account, but no real session: the owner of that email is told through the audit trail.
       await s.auth.burnPasswordCheck(body.password);
-      return reply.status(201).send(sendSession(reply, decoyPair(s.config.jwtAccessTtlSeconds)));
+      return reply.status(201).send(sendSession(reply, decoyPair(s.config.jwtAccessTtlSeconds), rememberMe));
     }
-    return reply.status(201).send(sendSession(reply, await s.auth.login(body.email, body.password, req.ip)));
+    return reply.status(201).send(sendSession(reply, await s.auth.login(body.email, body.password, req.ip), rememberMe));
   });
 
   // Public: the registration form offers the departments a new account can join.

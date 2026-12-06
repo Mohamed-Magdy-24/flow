@@ -30,6 +30,17 @@ export function refreshCookieSet(token: string, ttlSeconds: number | null, secur
   ].join('; ');
 }
 
+/**
+ * The Set-Cookie lines for a new session. rememberMe=true gives the refresh cookie a lifetime and sets the flag;
+ * false gives a session cookie and clears any stale flag. Every sign-in path goes through here so they cannot drift apart.
+ */
+export function sessionCookies(refreshToken: string, rememberMe: boolean, o: { secure: boolean; refreshTtlSeconds: number; rememberFlagSeconds: number }): string[] {
+  return [
+    refreshCookieSet(refreshToken, rememberMe ? o.refreshTtlSeconds : null, o.secure),
+    ...(rememberMe ? [rememberCookieSet(o.secure, o.rememberFlagSeconds)] : rememberCookieClear(o.secure)),
+  ];
+}
+
 /** The flag lives as long as the longest sign-in can (the absolute lifetime), so it never expires before the session it describes. */
 export function rememberCookieSet(secure: boolean, maxAgeSeconds: number): string {
   return [`${REMEMBER_COOKIE}=1`, `Path=${REMEMBER_COOKIE_PATH}`, 'SameSite=Strict', `Max-Age=${maxAgeSeconds}`, ...(secure ? ['Secure'] : [])].join('; ');
