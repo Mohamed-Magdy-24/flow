@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'dart:typed_data';
 
 import 'access_requests.dart';
-import 'api.dart';
+import '../core/failure.dart';
 import 'granular.dart';
 import 'screens.dart';
 import 'strings.dart';
