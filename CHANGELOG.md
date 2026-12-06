@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.2.0
+
+Hardening release from a full security, reliability and design review. Version is the same across the backend, the web app and the mobile app (mobile build 6).
+
+### Security
+- Sign-up keeps the session for the current run only unless the client asks to remember it (remember-me is opt-in).
+- Sign-in and request limits have safe defaults and are configurable; the in-process counters are documented as per-process.
+- Access tokens are rejected after sign-out (revocation list, migration `039_access_token_revocations.sql`).
+- Passwords set by an administrator reset must be changed on the next sign-in.
+- Secure cookies are the default in compose and the env example.
+- Realtime tickets are limited per user and in total; busy answers return 429.
+- Request logs no longer include query strings; the setup code is kept out of production logs.
+- LIKE wildcards are escaped in archive and document search.
+
+### Reliability and scale
+- Zip import streams the upload to a temp file with limits enforced while reading; concurrent imports are capped (one at a time by default).
+- Download-all streams each entry instead of building the zip in memory.
+- Text extraction runs on a bounded background queue.
+- Attachment uploads check for an existing copy by hash before writing; failed uploads leave no stored files or empty records.
+- Realtime reconnects with backoff, resyncs after reconnect, caps sockets and sends heartbeats.
+- Scheduled sweeps run on one replica at a time (Postgres advisory lock); expired sessions and idle login attempts are purged.
+- Notification fan-out writes in one insert per batch.
+- Archive search indexes are built without blocking writes (`038_archive_search_indexes_concurrent.sql`, no-transaction migration marker).
+- Shutdown and background jobs are guarded; `/ready` reports listener state.
+
+### Clean code
+- Timing, payload and output-size limits are named constants or config instead of bare numbers; one upload policy covers attachments, archive files and imports.
+
+### Upgrade notes
+- Run migrations 038 and 039 at a quiet time; 038 builds indexes concurrently.
+- Set `TRUST_PROXY_HOPS` to match your proxy setup and check the real `.env` secrets before deploying.
+
 ## 1.1.0
 
 Security hardening release. Version is the same across the backend, the web app and the mobile app (mobile build 3).
