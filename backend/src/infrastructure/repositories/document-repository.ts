@@ -5,6 +5,7 @@ import { ALL_SITE_ROLES, ROLE } from '../../domain/roles.js';
 import type { DocumentStatus, Transition } from '../../domain/document-state.js';
 import type { FormSchema } from '../../domain/form-schema.js';
 import type { WorkflowDefinition } from '../../domain/workflow.js';
+import { containsPattern } from '../db/like.js';
 
 export interface DocumentTypeRow {
   id: string;
@@ -367,7 +368,7 @@ export class DocumentRepository {
       where.push(`d.site_id = $${params.length}`);
     }
     if (f.q) {
-      params.push(`%${f.q.replace(/[\\%_]/g, '\\$&')}%`);
+      params.push(containsPattern(f.q));
       where.push(`(d.number ILIKE $${params.length} OR d.summary ILIKE $${params.length})`);
     }
     const filtered = `FROM documents d JOIN document_types t ON t.id = d.doc_type_id WHERE ${where.join(' AND ')}`;
