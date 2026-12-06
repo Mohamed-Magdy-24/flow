@@ -6,7 +6,7 @@ import { requirePrincipal } from '../context.js';
 import { authenticate } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 import { AppError, forbidden, notFound, unauthorized } from '../../../shared/errors.js';
-import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet, rememberCookieClear, rememberCookieSet, REMEMBER_COOKIE, REFRESH_COOKIE } from '../refresh-cookie.js';
+import { hasCsrfHeader, legacyCookieClears, readCookie, refreshCookieClear, refreshCookieSet, rememberCookieClear, rememberCookieSet, REMEMBER_COOKIE, REFRESH_COOKIE } from '../refresh-cookie.js';
 import type { TokenPair } from '../../../application/auth-service.js';
 import { ACTION_ROLES } from '../../../domain/permissions.js';
 import { ALL_ROLES } from '../../../domain/roles.js';
@@ -52,7 +52,7 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   const sendSession = (reply: import('fastify').FastifyReply, pair: TokenPair, rememberMe = true) => {
     // A session-only sign-in also clears a stale remember flag from an earlier "remember me" sign-in
     // on the same browser, or the next refresh would quietly make this session long-lived again.
-    reply.header('Set-Cookie', [refreshCookieSet(pair.refreshToken, rememberMe ? s.config.refreshTtlDays * 86400 : null, secure), rememberMe ? rememberCookieSet(secure) : rememberCookieClear(secure)]);
+    reply.header('Set-Cookie', [refreshCookieSet(pair.refreshToken, rememberMe ? s.config.refreshTtlDays * 86400 : null, secure), rememberMe ? rememberCookieSet(secure) : rememberCookieClear(secure), ...legacyCookieClears(secure)]);
     reply.header('Cache-Control', 'no-store');
     return { accessToken: pair.accessToken, expiresIn: pair.expiresIn };
   };
