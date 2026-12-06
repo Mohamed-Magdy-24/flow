@@ -10,7 +10,7 @@ import 'admin.dart';
 import '../presentation/archive/archive_screens.dart';
 import '../presentation/common/dialogs.dart';
 import 'home.dart';
-import 'messages.dart';
+import '../presentation/messages/messages_screens.dart';
 import 'new_document.dart';
 import '../presentation/settings/settings_screens.dart';
 import 'strings.dart';
@@ -179,7 +179,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 if (isNotes && _me?['effective']?['communication.announce'] == true)
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton.icon(onPressed: () => announceSheet(context), icon: const Icon(LucideIcons.megaphone, size: 16), label: Text(t('g.announce')))))),
                 if (_current == _View.messages)
-                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: () => startConversation(context, _s, onDone: _reload), child: Text(t('newConv')))))),
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: () => startConversation(context, onDone: _reload), child: Text(t('newConv')))))),
                 if (isNotes && items.any((n) => (n as Map<String, dynamic>)['readAt'] == null))
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: _markAll, child: Text(t('notifMarkAll')))))),
                 if (items.isEmpty) PageIn(child: FlowEmpty(isNotes ? t('notifEmpty') : _current == _View.messages ? t('inboxEmpty') : t('empty'))),
@@ -188,7 +188,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: Tk.s3),
                       child: _current == _View.messages
-                          ? ConversationCard(conv: raw as Map<String, dynamic>, t: t, onTap: () => Navigator.of(context).push(flowRoute((_) => ThreadScreen(session: _s, id: raw['id'] as String, peer: '${raw['peer_name']}'))).then((_) => _reload()))
+                          ? ConversationCard(conv: raw as Map<String, dynamic>, t: t, onTap: () => Navigator.of(context).push(flowRoute((_) => ThreadScreen(id: raw['id'] as String, peer: '${raw['peer_name']}'))).then((_) => _reload()))
                           : isNotes
                           ? _NoteCard(note: raw as Map<String, dynamic>, t: t, onTap: () => _openNote(raw))
                           : _DocCard(doc: raw as Map<String, dynamic>, t: t, onTap: () => _openDoc(raw['id'] as String)),

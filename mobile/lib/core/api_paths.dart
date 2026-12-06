@@ -54,4 +54,9 @@ abstract final class ApiPaths {
   static String trackingPaper(String id) => '/tracking/documents/$id/paper';
   static String trackingTrail(String id) => '/tracking/documents/$id/trail';
   static String trackingAction(String id, String action) => '/tracking/documents/$id/$action';
+
+  static const String dmContacts = '/dm/contacts';
+  static const String dmConversations = '/dm/conversations';
+  static String dmMessages(String conversationId) => '/dm/conversations/$conversationId/messages';
+  static String dmRead(String conversationId) => '/dm/conversations/$conversationId/read';
 }
