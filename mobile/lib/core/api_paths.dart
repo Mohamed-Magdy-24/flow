@@ -59,4 +59,6 @@ abstract final class ApiPaths {
   static const String dmConversations = '/dm/conversations';
   static String dmMessages(String conversationId) => '/dm/conversations/$conversationId/messages';
   static String dmRead(String conversationId) => '/dm/conversations/$conversationId/read';
+  static String trackingStuck(int hours, String? siteId) => '/tracking/stuck?hours=$hours${siteId == null ? '' : '&siteId=${Uri.encodeQueryComponent(siteId)}'}';
+  static String trackingWorkload(String? siteId) => '/tracking/workload${siteId == null ? '' : '?siteId=${Uri.encodeQueryComponent(siteId)}'}';
 }
