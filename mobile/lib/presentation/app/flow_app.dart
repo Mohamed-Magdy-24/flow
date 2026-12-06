@@ -15,6 +15,8 @@ import '../../domain/repositories/messaging_repository.dart';
 import '../../data/repositories/tracking_repository_impl.dart';
 import '../../domain/repositories/tracking_repository.dart';
 import '../../data/repositories/home_repository_impl.dart';
+import '../../data/repositories/shell_repository_impl.dart';
+import '../../domain/repositories/shell_repository.dart';
 import '../../domain/repositories/home_repository.dart';
 import '../../data/repositories/admin_repository_impl.dart';
 import '../../domain/repositories/admin_repository.dart';
@@ -23,7 +25,7 @@ import '../common/collaboration_cubit.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/repositories/archive_repository.dart';
 import '../../domain/repositories/auth_repository.dart';
-import '../../src/screens.dart';
+import '../shell/shell_screen.dart';
 import '../../src/theme.dart';
 import '../auth/login_screen.dart';
 import '../common/notice_cubit.dart';
@@ -49,6 +51,7 @@ class AppProviders extends StatelessWidget {
           RepositoryProvider<CollaborationRepository>(create: (_) => CollaborationRepositoryImpl(api)),
           RepositoryProvider<MessagingRepository>(create: (_) => MessagingRepositoryImpl(api)),
           RepositoryProvider<TrackingRepository>(create: (_) => TrackingRepositoryImpl(api)),
+          RepositoryProvider<ShellRepository>(create: (_) => ShellRepositoryImpl(api)),
           RepositoryProvider<HomeRepository>(create: (_) => HomeRepositoryImpl(api)),
           RepositoryProvider<AdminRepository>(create: (_) => AdminRepositoryImpl(api)),
           RepositoryProvider<DocumentRepository>(create: (_) => DocumentRepositoryImpl(api)),
@@ -90,8 +93,6 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
   Widget build(BuildContext context) {
     final strings = context.watch<LocaleCubit>().state;
     final auth = context.watch<AuthCubit>().state;
-    final api = context.read<ApiClient>();
-    final locale = context.read<LocaleCubit>();
     return MaterialApp(
       title: strings('appName'),
       debugShowCheckedModeBanner: false,
@@ -99,7 +100,7 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
       builder: flowAppBuilder,
       home: switch (auth) {
         AuthStatus.unknown => const Scaffold(body: Center(child: CircularProgressIndicator())),
-        AuthStatus.signedIn => DocumentsScreen(session: Session(api, strings, locale.toggle, () => context.read<AuthCubit>().signedOutExternally())),
+        AuthStatus.signedIn => const DocumentsScreen(),
         AuthStatus.signedOut => const LoginScreen(),
       },
     );
