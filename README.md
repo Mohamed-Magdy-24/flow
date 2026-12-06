@@ -29,8 +29,15 @@ Current build: login and roles (access token kept in memory, refresh token in an
 ```
 cp .env.example .env   # set secrets
 docker compose up --build
-docker compose exec api node dist/infrastructure/db/seed-cli.js   # demo data, if built
 ```
+
+First run: the api container logs print a one-time setup code exactly once while the
+Administrator role is unclaimed (`docker compose logs api | grep "setup code"`). Open the
+sign-up page, choose Administrator and register with that code; every other account and all
+factories are created from inside the app. Nothing is seeded: no default factories, no accounts.
+
+Demo data for local development and tests (placeholder factories F1/F2 and one account per
+role): `SEED_DEMO=true SEED_DEMO_PASSWORD=<password> SEED_EMAIL_DOMAIN=flow.local docker compose exec api node dist/infrastructure/db/seed-cli.js`.
 
 Web: http://localhost:8080. Local dev: `cd backend && npm run migrate && npm run dev`, `cd web && npm run dev`.
 
