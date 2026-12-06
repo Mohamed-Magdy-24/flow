@@ -156,8 +156,8 @@ export class AuthService {
     const outcome = await withTransaction(this.pool, async (tx): Promise<TokenPair | 'reuse' | 'invalid'> => {
       const stored = await this.refreshTokens.findForUpdate(tx, this.refreshCodec.digest(refreshToken));
       if (!stored) return 'invalid';
-      if (stored.revokedAt) {
-        // A rotated token was presented again: treat as theft and end the whole session family.
+      if (stored.revokedAt && !(await this.inReuseGrace(tx, stored.revokedAt, stored.familyId))) {
+        // A rotated token was presented again after the grace window: treat as theft and end the whole session family.
         // Returned (not thrown) so the revocation commits.
         await this.refreshTokens.revokeFamily(tx, stored.familyId);
         return 'reuse';
@@ -176,6 +176,16 @@ export class AuthService {
     });
     if (outcome === 'reuse' || outcome === 'invalid') throw unauthorized('Invalid refresh token');
     return outcome;
+  }
+
+  /**
+   * A token rotated a moment ago may be presented again by another tab or app that refreshed at the same time. That is
+   * allowed inside the grace window, but only while the sign-in still has a live token: a logout or a reuse ends the family.
+   */
+  private async inReuseGrace(tx: pg.PoolClient, revokedAt: Date, familyId: string): Promise<boolean> {
+    const graceMs = this.config.refreshReuseGraceSeconds * 1000;
+    if (graceMs <= 0 || Date.now() - revokedAt.getTime() > graceMs) return false;
+    return this.refreshTokens.familyHasLiveToken(tx, familyId);
   }
 
   async logout(refreshToken: string): Promise<void> {
