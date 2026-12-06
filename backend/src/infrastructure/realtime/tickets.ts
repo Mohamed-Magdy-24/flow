@@ -1,7 +1,9 @@
 import { randomBytes } from 'node:crypto';
+import { conflict } from '../../shared/errors.js';
 
 const TICKET_TTL_MS = 30_000;
 const MAX_PENDING = 10_000;
+const MAX_PENDING_PER_USER = 5;
 
 /**
  * Short-lived, single-use tickets for opening the realtime socket. The browser exchanges its
@@ -16,7 +18,10 @@ export class WsTicketStore {
 
   issue(userId: string): { ticket: string; expiresInSeconds: number } {
     this.sweep();
-    if (this.tickets.size >= MAX_PENDING) throw new Error('too many pending realtime tickets');
+    if (this.tickets.size >= MAX_PENDING) throw conflict('Too many pending realtime tickets');
+    let mine = 0;
+    for (const entry of this.tickets.values()) if (entry.userId === userId) mine += 1;
+    if (mine >= MAX_PENDING_PER_USER) throw conflict('Too many open realtime tickets; wait a few seconds and reconnect');
     const ticket = randomBytes(32).toString('base64url');
     this.tickets.set(ticket, { userId, expiresAt: this.now() + TICKET_TTL_MS });
     return { ticket, expiresInSeconds: TICKET_TTL_MS / 1000 };
