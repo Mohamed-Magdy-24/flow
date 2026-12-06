@@ -1,0 +1,121 @@
+import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import { withTransaction } from '../infrastructure/db/pool.js';
+import {
+  canRelay,
+  hasAnyRole,
+  hasSiteAccess,
+  type Principal,
+} from '../domain/authorization.js';
+import { canOpenDocument } from './document-visibility.js';
+import * as state from '../domain/document-state.js';
+import { PAYMENT_BLOCKED_ROLES } from '../domain/permissions.js';
+import { can } from '../domain/capabilities.js';
+import { DocumentCore, toState } from './document-core.js';
+
+/**
+ * Actor actions on a document outside the approval state machine: treasury and
+ * purchasing close-out, cancellation, relaying returns, and colleague sharing.
+ */
+export class DocumentActionsService extends DocumentCore {
+  /** Treasury marks an approved monetary voucher (CDV/PCV) as paid with a reference. */
+  async pay(p: Principal, id: string, version: number, reference: string, note: string | undefined): Promise<void> {
+    const ref = reference.trim();
+    if (ref.length < 2 || ref.length > 120) throw invalid('Payment reference length is out of range', { reference: 'length' });
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.docs.lock(tx, id);
+      if (!doc) throw notFound('Document not found');
+      if (doc.version !== version) throw conflict('Document changed, reload and retry');
+      const t = state.pay(toState(doc));
+      const type = await this.typeById(tx, doc.docTypeId);
+      if (!['CDV', 'PCV'].includes(type.code)) throw invalid('Only monetary vouchers can be marked paid');
+      if (!can(p, 'documents.pay') || hasAnyRole(p, PAYMENT_BLOCKED_ROLES)) throw forbidden('Only the treasury officer can mark paid');
+      if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
+      if (!(await this.docs.recordPayment(tx, id, ref, note?.trim() ? note.trim() : null, p.id))) throw conflict('Document is already marked paid');
+      await this.docs.applyTransition(tx, id, t);
+      await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'pay', actorId: p.id, reason: ref });
+      await this.notifyCreator(tx, doc, 'paid', type.code);
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'pay', before: { status: doc.status }, after: { status: t.status, reference: ref } });
+    });
+  }
+
+  /** Purchasing manager closes an approved requisition: AT_PURCHASING -> APPROVED. */
+  async purchase(p: Principal, id: string, version: number, note: string | undefined): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.docs.lock(tx, id);
+      if (!doc) throw notFound('Document not found');
+      if (doc.version !== version) throw conflict('Document changed, reload and retry');
+      if (!can(p, 'documents.purchase')) throw forbidden('Only purchasing can mark purchased');
+      if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
+      const t = state.purchase(toState(doc));
+      await this.docs.applyTransition(tx, id, t);
+      await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'purchase', actorId: p.id, reason: note?.trim() ? note.trim() : undefined });
+      const type = await this.typeById(tx, doc.docTypeId);
+      await this.notifyCreator(tx, doc, 'purchased', type.code);
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'purchase', before: { status: doc.status }, after: { status: t.status } });
+    });
+  }
+
+  /** CFO/GM cancels an in-review document with a mandatory reason; the creator is notified. */
+  async cancel(p: Principal, id: string, version: number, reason: string): Promise<void> {
+    const clean = state.validateReturnComment(reason);
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.docs.lock(tx, id);
+      if (!doc) throw notFound('Document not found');
+      if (doc.version !== version) throw conflict('Document changed, reload and retry');
+      if (!can(p, 'documents.cancel')) throw forbidden('Only finance leadership can cancel a document in review');
+      if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
+      const t = state.cancel(toState(doc));
+      await this.docs.applyTransition(tx, id, t, { returnedComment: clean });
+      await this.docs.logHandover(tx, { documentId: id, stepNo: doc.currentStep, kind: 'cancel', actorId: p.id, reason: clean });
+      const type = await this.typeById(tx, doc.docTypeId);
+      await this.notifyCreator(tx, doc, 'cancelled', type.code);
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'cancel', before: { status: doc.status, step: doc.currentStep }, after: { status: t.status } });
+    });
+  }
+
+  async relay(p: Principal, id: string, version: number, note: string | undefined): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.docs.lock(tx, id);
+      if (!doc) throw notFound('Document not found');
+      if (doc.version !== version) throw conflict('Document changed, reload and retry');
+      if (!canRelay(p, doc.siteId)) throw forbidden('Only Accounts Admin can relay returns');
+      const t = state.relay(toState(doc));
+      const merged = note?.trim() ? `${doc.returnedComment ?? ''}\n\n${note.trim()}`.trim() : doc.returnedComment;
+      await this.docs.applyTransition(tx, id, t, { returnedComment: merged });
+      await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'relay', actorId: p.id, reason: note?.trim() || undefined });
+      const type = await this.typeById(tx, doc.docTypeId);
+      await this.notifyCreator(tx, doc, 'returned', type.code);
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'relay', before: { status: doc.status }, after: { status: t.status } });
+    });
+  }
+
+  /** Share a document you can open with one more colleague (read access only). */
+  async forward(p: Principal, id: string, toUserId: string): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const doc = await this.docs.detail(tx, id);
+      if (!doc) throw notFound('Document not found');
+      if (!can(p, 'documents.forward', doc.siteId)) throw forbidden('Forwarding documents is not allowed for your account');
+      if (doc.status === 'DRAFT') throw forbidden('Drafts cannot be forwarded');
+      if (!(await canOpenDocument(tx, this.docs, p, doc))) throw notFound('Document not found');
+      const target = await this.users.loadPrincipal(tx, toUserId);
+      if (!target || toUserId === p.id) throw invalid('Choose another colleague', { userId: 'unknown' });
+      if (!target.siteIds.includes(doc.siteId) && !can(p, 'visibility.otherFactories')) throw forbidden('That colleague is outside this factory');
+      await tx.query('INSERT INTO document_shares (document_id, user_id, granted_by) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [id, toUserId, p.id]);
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'forward', before: null, after: { toUserId } });
+      await this.notifications.insertMany(tx, [{ userId: toUserId, documentId: id, event: 'document_forwarded', payload: { typeCode: doc.typeCode } }]);
+    });
+  }
+
+  /** Hands the current step to a named colleague who holds the same step role: they are told, the move is audited. Nobody gains authority they did not already have. */
+  async reassign(p: Principal, id: string, version: number, toUserId: string): Promise<void> {
+    await withTransaction(this.pool, async (tx) => {
+      const { doc, step } = await this.lockInReview(tx, id, version);
+      if (!can(p, 'approvals.reassign', doc.siteId)) throw forbidden('Reassigning is not allowed for your account');
+      await this.requireStepAuthority(tx, p, doc, step);
+      const holders = await this.currentStepHolderIds(tx, id);
+      if (!holders || toUserId === p.id || !holders.holderIds.includes(toUserId)) throw invalid('That colleague cannot act on this step', { userId: 'ineligible' });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'reassign', before: { step: step.stepNo }, after: { toUserId } });
+      await this.notifications.insertMany(tx, [{ userId: toUserId, documentId: id, event: 'document_reassigned', payload: { typeCode: holders.typeCode } }]);
+    });
+  }
+}
