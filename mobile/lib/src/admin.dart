@@ -1,7 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'doctype_editor.dart';
+import '../presentation/settings/doc_type_editor_screen.dart';
 import '../presentation/common/dialogs.dart';
 import 'screens.dart';
 import 'strings.dart';
@@ -600,7 +600,7 @@ class DocTypesScreen extends StatelessWidget {
   final Session session;
 
   Future<void> _openEditor(BuildContext context, {String? id}) async {
-    final ok = await Navigator.of(context).push<bool>(flowRoute((_) => DocTypeEditorScreen(session: session, typeId: id)));
+    final ok = await Navigator.of(context).push<bool>(flowRoute((_) => DocTypeEditorScreen(typeId: id)));
     if (ok == true && context.mounted) Navigator.of(context).pushReplacement(flowRoute((_) => DocTypesScreen(session: session)));
   }
 
