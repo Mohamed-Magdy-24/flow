@@ -1,4 +1,5 @@
 name: ci
+env: { CHROME_PATH: google-chrome-stable }
 on:
   pull_request:
   push:
@@ -22,10 +23,8 @@ jobs:
       - run: npm run lint
       # CI runners have a working Chrome sandbox, so the PDF export test runs here (it skips locally when the sandbox is unavailable).
       - run: npm test
-      env: { CHROME_PATH: google-chrome-stable }
       - name: Coverage (thresholds enforced)
         run: npm run test:coverage
-        env: { CHROME_PATH: google-chrome-stable }
       - name: Coverage summary
         if: always()
         run:  |
