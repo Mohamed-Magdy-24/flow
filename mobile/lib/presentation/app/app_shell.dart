@@ -11,7 +11,7 @@ Widget flowAppBuilder(BuildContext context, Widget? child) => BlocBuilder<Locale
         textDirection: strings.isAr ? TextDirection.rtl : TextDirection.ltr,
         child: BlocListener<NoticeCubit, Notice?>(
           listener: (context, notice) {
-            if (notice != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings(notice.messageKey))));
+            if (notice != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(notice.args.entries.fold(strings(notice.messageKey), (text, e) => text.replaceAll('{${e.key}}', e.value)))));
           },
           child: child!,
         ),
