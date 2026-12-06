@@ -6,7 +6,7 @@ import { requirePrincipal } from '../context.js';
 import { authenticate } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 import { AppError, forbidden, notFound, unauthorized } from '../../../shared/errors.js';
-import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet, REFRESH_COOKIE } from '../refresh-cookie.js';
+import { hasCsrfHeader, readCookie, refreshCookieClear, refreshCookieSet, rememberCookieSet, REMEMBER_COOKIE, REFRESH_COOKIE } from '../refresh-cookie.js';
 import type { TokenPair } from '../../../application/auth-service.js';
 import { ACTION_ROLES } from '../../../domain/permissions.js';
 import { ALL_ROLES } from '../../../domain/roles.js';
@@ -50,7 +50,7 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   // rememberMe=false (or absent) sets a session cookie, so the browser forgets the sign-in
   // when it closes. Sign-up keeps the long-lived cookie: a brand-new account asked to sign in once.
   const sendSession = (reply: import('fastify').FastifyReply, pair: TokenPair, rememberMe = true) => {
-    reply.header('Set-Cookie', refreshCookieSet(pair.refreshToken, rememberMe ? s.config.refreshTtlDays * 86400 : null, secure));
+    reply.header('Set-Cookie', [refreshCookieSet(pair.refreshToken, rememberMe ? s.config.refreshTtlDays * 86400 : null, secure), ...(rememberMe ? [rememberCookieSet(secure)] : [])]);
     reply.header('Cache-Control', 'no-store');
     return { accessToken: pair.accessToken, expiresIn: pair.expiresIn };
   };
@@ -84,7 +84,7 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
     if (!hasCsrfHeader(req.headers)) throw forbidden('Missing request header');
     const token = readCookie(req.headers.cookie, REFRESH_COOKIE);
     if (!token) throw unauthorized('Invalid refresh token');
-    return sendSession(reply, await s.auth.refresh(token));
+    return sendSession(reply, await s.auth.refresh(token), readCookie(req.headers.cookie, REMEMBER_COOKIE) === '1');
   });
 
   app.post('/auth/logout', async (req, reply) => {

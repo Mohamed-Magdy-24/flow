@@ -9,11 +9,18 @@ describe('refresh cookie helpers', () => {
 
   it('adds Secure in production', () => {
     expect(refreshCookieSet('abc', 60, true)).toContain('; Secure');
-    expect(refreshCookieClear(true)).toContain('; Secure');
+    expect(refreshCookieClear(true).every((c) => c.includes('; Secure'))).toBe(true);
   });
 
-  it('clears with Max-Age=0', () => {
-    expect(refreshCookieClear(false)).toBe('flow_rt=; Path=/api/v1/auth; HttpOnly; SameSite=Strict; Max-Age=0');
+  it('clears both the refresh and the remember cookies with Max-Age=0', () => {
+    expect(refreshCookieClear(false)).toEqual([
+      'flow_rt=; Path=/api/v1/auth; HttpOnly; SameSite=Strict; Max-Age=0',
+      'flow_rt_keep=; Path=/api/v1/auth; SameSite=Strict; Max-Age=0',
+    ]);
+  });
+
+  it('omits Max-Age for a session cookie (remember me off)', () => {
+    expect(refreshCookieSet('abc', null, false)).toBe('flow_rt=abc; Path=/api/v1/auth; HttpOnly; SameSite=Strict');
   });
 
   it('reads a named cookie out of a Cookie header', () => {
