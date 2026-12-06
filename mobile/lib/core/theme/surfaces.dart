@@ -55,7 +55,7 @@ class FlowBadge extends StatelessWidget {
     return Container(
       height: 24,
       padding: const EdgeInsets.symmetric(horizontal: Tk.s3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Tk.rPill)),
       child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
         Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: flowText(Tk.tXs, w: FontWeight.w500, color: fg, height: 1.1))),
       ]),
