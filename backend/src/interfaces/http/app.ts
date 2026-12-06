@@ -8,6 +8,7 @@ import pg from 'pg';
 import type { Services } from './context.js';
 import { registerErrorHandler } from './error-handler.js';
 import { rejectNulBytes } from './reject-nul-bytes.js';
+import { requestLogView } from './request-log.js';
 import { systemRoutes } from './routes/system-routes.js';
 import { authRoutes } from './routes/auth-routes.js';
 import { siteRoutes } from './routes/site-routes.js';
@@ -34,7 +35,11 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   const hops = s.config.trustProxyHops;
   // Trust X-Forwarded-For only for the first `hops` proxies; hop 0 is the direct peer.
   const trustProxy = trustProxyOption(hops);
-  const fastifyOptions: FastifyServerOptions = { logger, bodyLimit: BODY_LIMIT_BYTES, trustProxy };
+  // Request logs keep the path only: query strings can carry one-time tickets and other secrets.
+  const loggerOptions = logger
+    ? { serializers: { req: requestLogView } }
+    : false;
+  const fastifyOptions: FastifyServerOptions = { logger: loggerOptions, bodyLimit: BODY_LIMIT_BYTES, trustProxy };
   const app = Fastify(fastifyOptions);
   app.decorateRequest('principal', null);
 
