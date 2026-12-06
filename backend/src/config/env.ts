@@ -82,6 +82,13 @@ const baseSchema = z.object({
   REALTIME_TICKET_TTL_SECONDS: z.coerce.number().int().positive().default(30),
   REALTIME_TICKETS_MAX_PENDING: z.coerce.number().int().positive().default(10000),
   REALTIME_TICKETS_PER_USER: z.coerce.number().int().positive().default(5),
+  REALTIME_TICKET_SWEEP_SECONDS: z.coerce.number().int().positive().default(60),
+  /** Open realtime sockets allowed per user, and how often each socket is pinged to find dead ones. */
+  REALTIME_SOCKETS_PER_USER: z.coerce.number().int().positive().default(10),
+  REALTIME_HEARTBEAT_SECONDS: z.coerce.number().int().positive().default(30),
+  /** Database listener reconnect: first wait and the longest wait (the wait doubles, with jitter, between these). */
+  REALTIME_LISTENER_RETRY_MIN_MS: z.coerce.number().int().positive().default(1000),
+  REALTIME_LISTENER_RETRY_MAX_MS: z.coerce.number().int().positive().default(30000),
   WEB_URL: z.string().min(1).default('http://localhost:5100'),
 });
 
@@ -98,6 +105,9 @@ const schema = baseSchema.superRefine((env, ctx) => {
   }
   if (env.LOGIN_ACCOUNT_MAX_FAILURES <= env.LOGIN_MAX_FAILURES) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['LOGIN_ACCOUNT_MAX_FAILURES'], message: 'must be above LOGIN_MAX_FAILURES' });
+  }
+  if (env.REALTIME_LISTENER_RETRY_MAX_MS < env.REALTIME_LISTENER_RETRY_MIN_MS) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['REALTIME_LISTENER_RETRY_MAX_MS'], message: 'must be at least REALTIME_LISTENER_RETRY_MIN_MS' });
   }
 });
 
@@ -123,6 +133,8 @@ export type AppConfig = Readonly<{
   pageSizeMax: number;
   listTotalCap: number;
   realtimeTicket: { ttlMs: number; maxPending: number; maxPerUser: number };
+  realtimeTicketSweepMs: number;
+  realtime: { socketsPerUser: number; heartbeatMs: number; listenerRetryMinMs: number; listenerRetryMaxMs: number };
   attachmentsDir: string;
   attachmentMaxBytes: number;
   archiveZipMaxBytes: number;
@@ -177,6 +189,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     pageSizeMax: e.PAGE_SIZE_MAX,
     listTotalCap: e.LIST_TOTAL_CAP,
     realtimeTicket: { ttlMs: e.REALTIME_TICKET_TTL_SECONDS * 1000, maxPending: e.REALTIME_TICKETS_MAX_PENDING, maxPerUser: e.REALTIME_TICKETS_PER_USER },
+    realtimeTicketSweepMs: e.REALTIME_TICKET_SWEEP_SECONDS * 1000,
+    realtime: {
+      socketsPerUser: e.REALTIME_SOCKETS_PER_USER,
+      heartbeatMs: e.REALTIME_HEARTBEAT_SECONDS * 1000,
+      listenerRetryMinMs: e.REALTIME_LISTENER_RETRY_MIN_MS,
+      listenerRetryMaxMs: e.REALTIME_LISTENER_RETRY_MAX_MS,
+    },
     attachmentsDir: e.ATTACHMENTS_DIR,
     attachmentMaxBytes: e.ATTACHMENT_MAX_BYTES,
     archiveZipMaxBytes: e.ARCHIVE_ZIP_MAX_BYTES,
