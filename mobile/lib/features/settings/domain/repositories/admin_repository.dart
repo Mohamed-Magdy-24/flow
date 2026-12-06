@@ -1,0 +1,30 @@
+import 'package:flow_mobile/core/utils/json.dart';
+
+/// Administration: document types today; users, factories and access follow.
+abstract interface class AdminRepository {
+  Future<List<JsonMap>> documentTypes();
+  Future<void> createDocumentType(JsonMap definition);
+  Future<void> updateDocumentType(String id, JsonMap definition);
+
+  /// Raw access pages: the server decides who appears. Options carry the departments, types and factories to offer.
+  Future<JsonMap> accessUsers();
+  Future<JsonMap> accessOptions();
+  Future<void> saveAccess(String userId, JsonMap access);
+  Future<JsonMap> capabilities(String userId);
+  Future<void> saveCapabilities(String userId, List<JsonMap> overrides);
+  Future<void> setReadOnly(String userId, bool readOnly);
+
+  Future<List<JsonMap>> users({bool includeDisabled = false});
+  Future<void> createUser(JsonMap user);
+  Future<void> setUserRoles(String userId, List<String> roleCodes);
+  Future<void> setUserSites(String userId, List<String> siteIds);
+  Future<void> setUserStatus(String userId, {required bool active});
+
+  /// Returns the one-time temporary password.
+  Future<String?> resetPassword(String userId);
+  Future<void> endUserSessions(String userId);
+
+  Future<List<JsonMap>> sites();
+  Future<void> createSite(JsonMap site);
+  Future<void> updateSite(String id, JsonMap site);
+}
