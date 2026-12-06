@@ -27,6 +27,9 @@ class Tk {
   static final overlay = const Color(0xFF0F0F11).withValues(alpha: 0.4);
   // radius.css
   static const rSm = 8.0, rMd = 12.0, rLg = 20.0;
+
+  /// Fully rounded ends for pills, badges and progress bars.
+  static const rPill = 999.0;
   // spacing.css
   static const s1 = 4.0, s2 = 8.0, s3 = 12.0, s4 = 16.0, s5 = 20.0, s6 = 24.0, s8 = 32.0;
   static const control = 44.0; // phone touch target

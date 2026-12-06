@@ -28,7 +28,7 @@ class CountBadge extends StatelessWidget {
         height: 20,
         padding: const EdgeInsets.symmetric(horizontal: 6),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: Tk.danger, borderRadius: BorderRadius.circular(999)),
+        decoration: BoxDecoration(color: Tk.danger, borderRadius: BorderRadius.circular(Tk.rPill)),
         child: Text(count > 99 ? '99+' : '$count', textDirection: TextDirection.ltr, style: flowText(11, w: FontWeight.w600, color: Tk.white)),
       );
 }
