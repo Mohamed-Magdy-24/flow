@@ -1,3 +1,5 @@
+import type { Readable } from 'node:stream';
+
 /**
  * Ports: what the application layer needs from the outside world, defined here so
  * services depend on these interfaces and infrastructure implements them
@@ -38,7 +40,6 @@ export interface TextExtractor {
 
 export interface ZipEntry {
   name: string;
-  data: Buffer;
 }
 
 export interface ZipLimits {
@@ -49,6 +50,15 @@ export interface ZipLimits {
 
 export class ZipError extends Error {}
 
+/** An open zip file on disk: its entries are read one at a time, never the whole archive in memory. */
+export interface ZipArchive {
+  readonly entries: readonly ZipEntry[];
+  /** Unpacks every entry once, counting real sizes, so an archive over a limit is refused before anything is imported. */
+  verify(): Promise<void>;
+  /** The unpacked bytes of one entry, streamed from disk. */
+  open(entry: ZipEntry): Promise<Readable>;
+}
+
 export interface ZipReader {
-  read(buf: Buffer, limits: ZipLimits): ZipEntry[];
+  open(file: string, limits: ZipLimits): Promise<ZipArchive>;
 }
