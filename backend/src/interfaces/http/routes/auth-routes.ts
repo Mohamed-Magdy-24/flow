@@ -12,6 +12,7 @@ import { ACTION_ROLES } from '../../../domain/permissions.js';
 import { ALL_ROLES } from '../../../domain/roles.js';
 import { FULL_9 } from '../../../domain/workflow.js';
 import { ACTION_CAPABILITY, CAPABILITIES, can } from '../../../domain/capabilities.js';
+import { RATE_LIMIT_WINDOW, SECONDS_PER_DAY } from '../../../shared/constants.js';
 
 // A stand-in session for a sign-up whose email already has an account. It has the same shape as a real one
 // (JWT-looking access token, refresh cookie), so the answer does not show which emails exist. It is never stored and
@@ -46,17 +47,17 @@ const requireJson = (headers: Record<string, unknown>): void => {
 
 export function authRoutes(app: FastifyInstance, s: Services): void {
   const guard = authenticate(s);
-  const loginLimit = { config: { rateLimit: { max: s.config.loginRateLimitPerMinute, timeWindow: '1 minute' } } };
+  const loginLimit = { config: { rateLimit: { max: s.config.loginRateLimitPerMinute, timeWindow: RATE_LIMIT_WINDOW } } };
   const secure = s.config.cookieSecure;
   // The remember flag lives as long as the longest possible sign-in (absolute lifetime), so it cannot expire first.
-  const rememberFlagSeconds = s.config.refreshAbsoluteTtlDays * 86400;
+  const rememberFlagSeconds = s.config.refreshAbsoluteTtlDays * SECONDS_PER_DAY;
 
   // rememberMe=false sets a session cookie, so the browser forgets the sign-in when it closes. Every sign-in
   // and sign-up passes its choice explicitly; the default for sign-up is off (session-only) unless the client opts in.
   // A session-only sign-in also clears a stale remember flag from an earlier "remember me" sign-in
   // on the same browser, or the next refresh would quietly make this session long-lived again.
   const sendSession = (reply: import('fastify').FastifyReply, pair: TokenPair, rememberMe: boolean) => {
-    reply.header('Set-Cookie', sessionCookies(pair.refreshToken, rememberMe, { secure, refreshTtlSeconds: s.config.refreshTtlDays * 86400, rememberFlagSeconds }));
+    reply.header('Set-Cookie', sessionCookies(pair.refreshToken, rememberMe, { secure, refreshTtlSeconds: s.config.refreshTtlDays * SECONDS_PER_DAY, rememberFlagSeconds }));
     reply.header('Cache-Control', 'no-store');
     return { accessToken: pair.accessToken, expiresIn: pair.expiresIn };
   };

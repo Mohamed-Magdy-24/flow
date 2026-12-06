@@ -27,7 +27,7 @@ import { accountRoutes } from './routes/account-routes.js';
 import { accessRequestRoutes } from './routes/access-request-routes.js';
 import { documentAdminRoutes } from './routes/document-admin-routes.js';
 import { realtimeRoutes } from './routes/realtime-routes.js';
-import { API_PREFIX, REALTIME_CHANNEL } from '../../shared/constants.js';
+import { API_PREFIX, RATE_LIMIT_WINDOW, REALTIME_CHANNEL, REALTIME_MAX_CLIENT_PAYLOAD_BYTES } from '../../shared/constants.js';
 import { DbListener } from '../../infrastructure/realtime/db-listener.js';
 
 const BODY_LIMIT_BYTES = 1_048_576;
@@ -49,9 +49,9 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   // In-memory per process: correct for the single-container compose deployment. A multi-replica
   // deployment needs a shared (database/Redis) store here to make the limit global; this is a deployment follow-up.
   // The limits themselves come from RATE_LIMIT_PER_MINUTE and LOGIN_RATE_LIMIT_PER_MINUTE (see .env.example).
-  await app.register(rateLimit, { max: s.config.rateLimitPerMinute, timeWindow: '1 minute' });
+  await app.register(rateLimit, { max: s.config.rateLimitPerMinute, timeWindow: RATE_LIMIT_WINDOW });
   await app.register(multipart);
-  await app.register(websocket, { options: { maxPayload: 1024 } });
+  await app.register(websocket, { options: { maxPayload: REALTIME_MAX_CLIENT_PAYLOAD_BYTES } });
   registerErrorHandler(app);
   rejectNulBytes(app);
 

@@ -6,6 +6,7 @@ import { buildApp } from './interfaces/http/app.js';
 import { randomInt } from 'node:crypto';
 import { ROLE } from './domain/roles.js';
 import { removeSetupCodeFile, writeSetupCodeFile } from './infrastructure/security/setup-code-file.js';
+import { MS_PER_MINUTE } from './shared/constants.js';
 
 const config = loadConfig();
 const pool = createPool(config.databaseUrl, { max: config.db.poolMax, idleTimeoutMs: config.db.idleTimeoutMs, statementTimeoutMs: config.db.statementTimeoutMs });
@@ -72,7 +73,7 @@ function every(intervalMs: number, job: () => Promise<unknown>): NodeJS.Timeout 
 every(config.realtimeTicketSweepMs, async () => services.wsTickets.sweep());
 
 // Waiting-time reminders and escalations. Each step instance is alerted once, so the sweep is safe to repeat.
-every(config.slaSweepMinutes * 60_000, () =>
+every(config.slaSweepMinutes * MS_PER_MINUTE, () =>
   runExclusive(pool, JOB_LOCK.slaSweep, () =>
     services.sla
       .sweep({ remindAfterHours: config.slaRemindHours, escalateAfterHours: config.slaEscalateHours })
@@ -82,7 +83,7 @@ every(config.slaSweepMinutes * 60_000, () =>
 );
 
 // Expired sign-in sessions and idle login-attempt rows are deleted in batches; repeated runs are harmless.
-every(config.retention.sweepMinutes * 60_000, () =>
+every(config.retention.sweepMinutes * MS_PER_MINUTE, () =>
   runExclusive(pool, JOB_LOCK.retentionPurge, () =>
     services.retention
       .purgeOnce()
@@ -93,7 +94,7 @@ every(config.retention.sweepMinutes * 60_000, () =>
 
 // Completed (approved) documents are filed into the archive with their attachments. Idempotent per document.
 if (config.autoArchiveCompleted) {
-  every(config.archiveSweepMinutes * 60_000, () =>
+  every(config.archiveSweepMinutes * MS_PER_MINUTE, () =>
     runExclusive(pool, JOB_LOCK.autoArchive, () =>
       services.archive
         .autoFileCompleted(config.autoArchiveBatchSize)
