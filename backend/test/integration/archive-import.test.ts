@@ -104,6 +104,13 @@ describe('bulk archive import', () => {
     expect(longItem).toBeDefined();
     expect(longItem!.title.length).toBeLessThanOrEqual(200);
   });
+
+  it('runs one import at a time', async () => {
+    const zipA = makeZip([{ name: 'concur-a.txt', data: 'concurrent A unique 7d21' }]);
+    const zipB = makeZip([{ name: 'concur-b.txt', data: 'concurrent B unique 7d21' }]);
+    const [ra, rb] = await Promise.all([importZip(tokens.accountsadmin!, h.sites.F1, zipA), importZip(tokens.accountsadmin!, h.sites.F1, zipB)]);
+    expect([ra.status, rb.status].sort()).toEqual([200, 429]);
+  });
 });
 
 describe('archive content search', () => {

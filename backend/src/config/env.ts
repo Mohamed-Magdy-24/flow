@@ -86,7 +86,7 @@ const baseSchema = z.object({
   EXTRACTION_CONCURRENCY: z.coerce.number().int().positive().default(2),
   EXTRACTION_MAX_PENDING: z.coerce.number().int().min(0).default(500),
   /** Zip imports allowed to run at once on one server process; further imports are refused with a busy error. */
-  ARCHIVE_IMPORT_CONCURRENCY: z.coerce.number().int().positive().default(2),
+  ARCHIVE_IMPORT_CONCURRENCY: z.coerce.number().int().positive().default(1),
   /** "Download all files" zip: refused when a document has more files or more total bytes than these. */
   BULK_ZIP_MAX_ENTRIES: z.coerce.number().int().positive().default(200),
   BULK_ZIP_MAX_TOTAL_BYTES: z.coerce.number().int().positive().default(209715200),

@@ -1,7 +1,7 @@
 import type { IncomingHttpHeaders } from 'node:http';
 import { API_PREFIX } from '../../shared/constants.js';
 
-// The refresh token lives only in an HttpOnly cookie scoped to the auth routes.
+// The refresh token lives only in an HttpOnly cookie, never in a response body or script-readable storage.
 // Refresh and logout also require a custom header: a cross-site form cannot set it,
 // and a cross-origin fetch needs a CORS preflight that only allowed origins pass.
 export const REFRESH_COOKIE = 'flow_rt';
@@ -11,10 +11,21 @@ export const REFRESH_COOKIE = 'flow_rt';
 export const REMEMBER_COOKIE = 'flow_rt_keep';
 export const CSRF_HEADER = 'x-requested-with';
 export const CSRF_VALUE = 'flow';
-/** The refresh token is sent only to the auth routes. */
-export const REFRESH_COOKIE_PATH = `${API_PREFIX}/auth`;
-/** The remember flag is sent to every API route, so a password change (under /me) sees the sign-in's choice too. */
+
+// Both cookies are scoped to the whole API, not only /auth: the password change (under /me) and the sessions
+// list (under /me/sessions) read the session's family and its remember choice, so the browser must send them there.
+export const REFRESH_COOKIE_PATH = API_PREFIX;
 export const REMEMBER_COOKIE_PATH = API_PREFIX;
+// Older releases scoped both cookies to the auth routes. Every sign-in and sign-out also expires those copies,
+// so a browser never keeps two different refresh tokens side by side.
+const LEGACY_COOKIE_PATH = `${API_PREFIX}/auth`;
+
+export function legacyCookieClears(secure: boolean): string[] {
+  return [
+    [`${REFRESH_COOKIE}=`, `Path=${LEGACY_COOKIE_PATH}`, 'HttpOnly', 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; '),
+    [`${REMEMBER_COOKIE}=`, `Path=${LEGACY_COOKIE_PATH}`, 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; '),
+  ];
+}
 
 // A null ttlSeconds writes a session cookie (no Max-Age): the browser drops it when it
 // closes, which is what an unchecked "remember me" means. The token itself still expires
@@ -32,12 +43,14 @@ export function refreshCookieSet(token: string, ttlSeconds: number | null, secur
 
 /**
  * The Set-Cookie lines for a new session. rememberMe=true gives the refresh cookie a lifetime and sets the flag;
- * false gives a session cookie and clears any stale flag. Every sign-in path goes through here so they cannot drift apart.
+ * false gives a session cookie and clears any stale flag. Legacy copies are expired in every case.
+ * Every sign-in path goes through here so they cannot drift apart.
  */
 export function sessionCookies(refreshToken: string, rememberMe: boolean, o: { secure: boolean; refreshTtlSeconds: number; rememberFlagSeconds: number }): string[] {
   return [
     refreshCookieSet(refreshToken, rememberMe ? o.refreshTtlSeconds : null, o.secure),
-    ...(rememberMe ? [rememberCookieSet(o.secure, o.rememberFlagSeconds)] : rememberCookieClear(o.secure)),
+    rememberMe ? rememberCookieSet(o.secure, o.rememberFlagSeconds) : rememberCookieClear(o.secure),
+    ...legacyCookieClears(o.secure),
   ];
 }
 
@@ -46,17 +59,17 @@ export function rememberCookieSet(secure: boolean, maxAgeSeconds: number): strin
   return [`${REMEMBER_COOKIE}=1`, `Path=${REMEMBER_COOKIE_PATH}`, 'SameSite=Strict', `Max-Age=${maxAgeSeconds}`, ...(secure ? ['Secure'] : [])].join('; ');
 }
 
-/** Clears the remember flag at its current path and at the path older releases wrote it to, so no stale flag survives. */
-export function rememberCookieClear(secure: boolean): string[] {
-  return [REMEMBER_COOKIE_PATH, REFRESH_COOKIE_PATH].map((path) =>
-    [`${REMEMBER_COOKIE}=`, `Path=${path}`, 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; '),
-  );
+/** Expires the remember flag at its current path. Legacy copies are expired by legacyCookieClears. */
+export function rememberCookieClear(secure: boolean): string {
+  return [`${REMEMBER_COOKIE}=`, `Path=${REMEMBER_COOKIE_PATH}`, 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; ');
 }
 
+/** Expires the refresh cookie and the remember flag at every path they have ever been written to. */
 export function refreshCookieClear(secure: boolean): string[] {
   return [
     [`${REFRESH_COOKIE}=`, `Path=${REFRESH_COOKIE_PATH}`, 'HttpOnly', 'SameSite=Strict', 'Max-Age=0', ...(secure ? ['Secure'] : [])].join('; '),
-    ...rememberCookieClear(secure),
+    rememberCookieClear(secure),
+    ...legacyCookieClears(secure),
   ];
 }
 

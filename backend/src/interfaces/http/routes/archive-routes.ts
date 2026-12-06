@@ -8,6 +8,8 @@ import { pageParams, parse } from '../validation.js';
 import { invalid } from '../../../shared/errors.js';
 
 const idParam = z.object({ id: z.string().uuid() });
+const BYTES_PER_MB = 1024 * 1024;
+const MULTIPART_ALLOWANCE_BYTES = BYTES_PER_MB;
 
 const createBody = z.object({
   siteId: z.string().uuid(),
@@ -80,6 +82,12 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
   });
 
   app.post('/archive/import', guard, async (req) => {
+    // Refuse obviously oversized uploads before any buffering; the stream limit below stays the real enforcement.
+    // The allowance covers multipart fields and boundaries around the zip itself.
+    const declared = Number(req.headers['content-length'] ?? 0);
+    if (declared > s.config.archiveZipMaxBytes + MULTIPART_ALLOWANCE_BYTES) {
+      throw invalid(`The zip exceeds the ${Math.round(s.config.archiveZipMaxBytes / BYTES_PER_MB)} MB limit`);
+    }
     // One byte past the limit, so the service can tell an oversized upload from one that fits exactly.
     const file = await req.file({ limits: { fileSize: s.config.archiveZipMaxBytes + 1, files: 1 } });
     if (!file) throw invalid('A zip file is required');
