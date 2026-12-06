@@ -115,7 +115,8 @@
     "gm": "المدير العام",
     "purchasing_manager": "مدير المشتريات",
     "purchasing_officer": "مسؤول مشتريات",
-    "system_admin": "مسؤول النظام"
+    "system_admin": "مسؤول النظام",
+    "administrator": "المشرف العام"
   },
   "docTypes": {
     "PR": "طلب شراء",
@@ -659,7 +660,14 @@
     "departmentPlaceholder": "اختر قسمك",
     "position": "المنصب",
     "positionRequired": "أدخل منصبك",
-    "departmentRequired": "اختر قسمك"
+    "departmentRequired": "اختر قسمك",
+    "role": "الدور",
+    "factory": "المصنع",
+    "factoryPlaceholder": "اختر المصنع",
+    "activationCode": "كود التفعيل",
+    "activationCodeHint": "يظهر مرة واحدة في سجلات api عند أول تشغيل.",
+    "roleTaken": "هذا الدور محجوز للتو. اختر دورًا آخر.",
+    "codeWrong": "كود التفعيل مفقود أو غير صحيح."
   },
   "access": {
     "title": "صلاحيات الحسابات",
@@ -794,19 +802,22 @@
       "suspend": "إيقاف {{name}}؟",
       "reactivate": "إعادة تفعيل {{name}}؟",
       "reset": "إعادة تعيين كلمة مرور {{name}}؟",
-      "sessions": "إنهاء كل جلسات {{name}}؟"
+      "sessions": "إنهاء كل جلسات {{name}}؟",
+      "delete": "حذف {{name}}؟"
     },
     "confirmBody": {
       "suspend": "لن يستطيع الدخول حتى تعيد تفعيل الحساب. تنتهي جلساته الآن.",
       "reactivate": "يستطيع الدخول مرة أخرى.",
       "reset": "تظهر كلمة مرور مؤقتة مرة واحدة. تنتهي جلساته الآن.",
-      "sessions": "يُسجَّل خروجه من كل مكان ويجب أن يدخل من جديد."
+      "sessions": "يُسجَّل خروجه من كل مكان ويجب أن يدخل من جديد.",
+      "delete": "يُحذف الحساب نهائيًا وتنتهي جلساته فورًا ويتحرر أي دور محجوز. لا يمكن التراجع."
     },
     "downloadAll": "تنزيل الكل (zip)",
     "activityTitle": "نشاطي",
     "activitySubtitle": "ما فعلته في النظام. أفعالك أنت فقط.",
     "tempPasswordTitle": "كلمة مرور مؤقتة",
-    "tempPasswordNote": "أعطها للشخص الآن. تظهر مرة واحدة فقط."
+    "tempPasswordNote": "أعطها للشخص الآن. تظهر مرة واحدة فقط.",
+    "deleteAccount": "حذف الحساب"
   },
   "capabilities": {
     "button": "الصلاحيات",

@@ -12,9 +12,10 @@ import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 
 function RoleChecks({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) {
   const { t } = useTranslation();
-  const { profile } = useAuth();
-  // The CFO and GM roles are never granted through the app, so the picker does not offer them.
-  const ROLE_CODES = (profile?.catalog?.roles ?? []).filter((r) => r !== 'cfo' && r !== 'gm');
+  const { profile, can } = useAuth();
+  // Top roles (CFO, GM, Administrator) are claimed at sign-up; only the Administrator can assign them.
+  const TOP = ['cfo', 'gm', 'administrator'];
+  const ROLE_CODES = (profile?.catalog?.roles ?? []).filter((r) => can('users.delete') || !TOP.includes(r));
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-2)' }}>
       {ROLE_CODES.map((code) => (
@@ -39,12 +40,13 @@ export function UsersPage() {
   const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
   const users = useQuery({ queryKey: ['users-admin'], queryFn: () => api<{ items: UserWithSites[] }>('/users?includeDisabled=1'), enabled: can('manageUserRoles') || can('users.suspend') || can('users.resetPassword') || can('security.sessions') });
-  const [confirm, setConfirm] = useState<null | { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions'; user: UserWithSites }>(null);
+  const [confirm, setConfirm] = useState<null | { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions' | 'delete'; user: UserWithSites }>(null);
   const [tempPw, setTempPw] = useState<string | null>(null);
   const accountAction = useMutation({
-    mutationFn: async (c: { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions'; user: UserWithSites }) => {
+    mutationFn: async (c: { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions' | 'delete'; user: UserWithSites }) => {
       if (c.kind === 'suspend' || c.kind === 'reactivate') return api(`/access/users/${c.user.id}/status`, { method: 'PATCH', body: { status: c.kind === 'suspend' ? 'disabled' : 'active' } });
       if (c.kind === 'reset') return api<{ temporaryPassword: string }>(`/access/users/${c.user.id}/password-reset`, { method: 'POST' });
+      if (c.kind === 'delete') return api(`/access/users/${c.user.id}`, { method: 'DELETE' });
       return api(`/access/users/${c.user.id}/sessions`, { method: 'DELETE' });
     },
     onSuccess: async (r, c) => {
@@ -131,6 +133,7 @@ export function UsersPage() {
               {can('users.suspend') && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: u.status === 'disabled' ? 'reactivate' : 'suspend', user: u })}>{t(u.status === 'disabled' ? 'granular.reactivate' : 'granular.suspend')}</Button>}
               {can('users.resetPassword') && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: 'reset', user: u })}>{t('granular.resetPassword')}</Button>}
               {can('security.sessions') && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: 'sessions', user: u })}>{t('granular.endSessions')}</Button>}
+              {can('users.delete') && u.id !== profile?.id && <Button size="sm" variant="danger" onClick={() => setConfirm({ kind: 'delete', user: u })}>{t('granular.deleteAccount')}</Button>}
             </>
           )}
         </span>

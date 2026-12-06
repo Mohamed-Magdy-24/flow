@@ -115,7 +115,8 @@
     "gm": "General Manager",
     "purchasing_manager": "Purchasing Manager",
     "purchasing_officer": "Purchasing Officer",
-    "system_admin": "System Admin"
+    "system_admin": "System Admin",
+    "administrator": "Administrator"
   },
   "docTypes": {
     "PR": "Purchase Requisition",
@@ -659,7 +660,14 @@
     "departmentPlaceholder": "Pick your department",
     "position": "Position",
     "positionRequired": "Enter your position",
-    "departmentRequired": "Pick your department"
+    "departmentRequired": "Pick your department",
+    "role": "Role",
+    "factory": "Factory",
+    "factoryPlaceholder": "Pick the factory",
+    "activationCode": "Setup code",
+    "activationCodeHint": "Shown once in the api logs on first run.",
+    "roleTaken": "This role was just claimed. Pick another one.",
+    "codeWrong": "The setup code is missing or wrong."
   },
   "access": {
     "title": "Account access",
@@ -794,19 +802,22 @@
       "suspend": "Suspend {{name}}?",
       "reactivate": "Reactivate {{name}}?",
       "reset": "Reset password for {{name}}?",
-      "sessions": "End all sessions for {{name}}?"
+      "sessions": "End all sessions for {{name}}?",
+      "delete": "Delete {{name}}?"
     },
     "confirmBody": {
       "suspend": "They cannot sign in until you reactivate the account. Their sessions end now.",
       "reactivate": "They can sign in again.",
       "reset": "A temporary password is shown once. Their sessions end now.",
-      "sessions": "They are signed out everywhere and must sign in again."
+      "sessions": "They are signed out everywhere and must sign in again.",
+      "delete": "The account is removed for good, its sessions end now, and any claimed role is freed. This cannot be undone."
     },
     "downloadAll": "Download all (zip)",
     "activityTitle": "My activity",
     "activitySubtitle": "What you did in the system. Only your own actions.",
     "tempPasswordTitle": "Temporary password",
-    "tempPasswordNote": "Give this to the person now. It is shown only once."
+    "tempPasswordNote": "Give this to the person now. It is shown only once.",
+    "deleteAccount": "Delete account"
   },
   "capabilities": {
     "button": "Capabilities",
