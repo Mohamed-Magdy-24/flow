@@ -93,6 +93,11 @@ const baseSchema = z.object({
   /** Database listener reconnect: first wait and the longest wait (the wait doubles, with jitter, between these). */
   REALTIME_LISTENER_RETRY_MIN_MS: z.coerce.number().int().positive().default(1000),
   REALTIME_LISTENER_RETRY_MAX_MS: z.coerce.number().int().positive().default(30000),
+  RETENTION_REFRESH_DAYS: z.coerce.number().int().positive().default(30),
+  RETENTION_LOGIN_ATTEMPT_HOURS: z.coerce.number().int().positive().default(24),
+  RETENTION_SWEEP_MINUTES: z.coerce.number().positive().default(60),
+  RETENTION_BATCH_SIZE: z.coerce.number().int().positive().default(1000),
+  SESSION_LIST_LIMIT: z.coerce.number().int().positive().default(50),
   WEB_URL: z.string().min(1).default('http://localhost:5100'),
 });
 
@@ -171,6 +176,8 @@ export type AppConfig = Readonly<{
   archiveSweepMinutes: number;
   autoArchiveBatchSize: number;
   setupCodeFile: string | null;
+  retention: { refreshDays: number; loginAttemptHours: number; sweepMinutes: number; batchSize: number };
+  sessionListLimit: number;
 }>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -233,5 +240,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     autoArchiveCompleted: e.AUTO_ARCHIVE_COMPLETED === 'true',
     archiveSweepMinutes: e.ARCHIVE_SWEEP_MINUTES,
     autoArchiveBatchSize: e.AUTO_ARCHIVE_BATCH_SIZE,
+    retention: {
+      refreshDays: e.RETENTION_REFRESH_DAYS,
+      loginAttemptHours: e.RETENTION_LOGIN_ATTEMPT_HOURS,
+      sweepMinutes: e.RETENTION_SWEEP_MINUTES,
+      batchSize: e.RETENTION_BATCH_SIZE,
+    },
+    sessionListLimit: e.SESSION_LIST_LIMIT,
   };
 }

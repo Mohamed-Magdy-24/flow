@@ -84,6 +84,19 @@ export class UserRepository {
     );
   }
 
+  /** Deletes up to `limit` attempt rows that are idle for `hours` and not locked any more. Returns the count. */
+  async purgeStaleLoginAttempts(db: Db, hours: number, limit: number): Promise<number> {
+    const r = await db.query(
+      `DELETE FROM login_attempts WHERE attempt_key IN (
+         SELECT attempt_key FROM login_attempts
+          WHERE updated_at < now() - make_interval(hours => $1)
+            AND (locked_until IS NULL OR locked_until < now())
+          LIMIT $2)`,
+      [hours, limit],
+    );
+    return r.rowCount ?? 0;
+  }
+
   async clearFailures(db: Db, attemptKey: string): Promise<void> {
     await db.query('DELETE FROM login_attempts WHERE attempt_key = $1', [attemptKey]);
   }

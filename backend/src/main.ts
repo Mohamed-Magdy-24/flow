@@ -78,6 +78,14 @@ every(config.slaSweepMinutes * 60_000, () =>
     .catch((err: unknown) => app.log.error({ err }, 'sla sweep failed')),
 );
 
+// Expired sign-in sessions and idle login-attempt rows are deleted in batches; repeated runs are harmless.
+every(config.retention.sweepMinutes * 60_000, () =>
+  services.retention
+    .purgeOnce()
+    .then((r) => { if (r.refreshTokens + r.loginAttempts > 0) app.log.info(r, 'retention purge'); })
+    .catch((err: unknown) => app.log.error({ err }, 'retention purge failed')),
+);
+
 // Completed (approved) documents are filed into the archive with their attachments. Idempotent per document.
 if (config.autoArchiveCompleted) {
   every(config.archiveSweepMinutes * 60_000, () =>

@@ -54,16 +54,33 @@ export class RefreshTokenRepository {
   }
 
   /** Sessions that can still refresh: one row per sign-in (family), newest activity first. */
-  async activeSessions(db: Db, userId: string): Promise<{ familyId: string; startedAt: Date; lastActiveAt: Date }[]> {
+  async activeSessions(db: Db, userId: string, limit: number): Promise<{ familyId: string; startedAt: Date; lastActiveAt: Date }[]> {
     const r = await db.query(
       `SELECT family_id, min(created_at) AS started_at, max(created_at) AS last_active_at
          FROM refresh_tokens WHERE user_id = $1
         GROUP BY family_id
        HAVING bool_or(revoked_at IS NULL AND expires_at > now())
-        ORDER BY max(created_at) DESC`,
-      [userId],
+        ORDER BY max(created_at) DESC
+        LIMIT $2`,
+      [userId, limit],
     );
     return r.rows.map((row) => ({ familyId: row.family_id, startedAt: row.started_at, lastActiveAt: row.last_active_at }));
+  }
+
+  /**
+   * Deletes up to `limit` refresh tokens that expired, or were revoked, more than `days` ago. Such rows can no
+   * longer be used, so the table does not grow forever. Returns how many rows were deleted.
+   */
+  async purgeOld(db: Db, days: number, limit: number): Promise<number> {
+    const r = await db.query(
+      `DELETE FROM refresh_tokens WHERE id IN (
+         SELECT id FROM refresh_tokens
+          WHERE expires_at < now() - make_interval(days => $1)
+             OR (revoked_at IS NOT NULL AND revoked_at < now() - make_interval(days => $1))
+          LIMIT $2)`,
+      [days, limit],
+    );
+    return r.rowCount ?? 0;
   }
 
   async revokeFamily(db: Db, familyId: string): Promise<void> {

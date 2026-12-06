@@ -10,6 +10,7 @@ import type { ChatService } from '../../application/chat-service.js';
 import type { DelegationService } from '../../application/delegation-service.js';
 import type { DmService } from '../../application/dm-service.js';
 import type { SlaService } from '../../application/sla-service.js';
+import type { RetentionService } from '../../application/retention-service.js';
 import type { TrackingService } from '../../application/tracking-service.js';
 import type { DashboardService } from '../../application/dashboard-service.js';
 import type { AccountService } from '../../application/account-service.js';
@@ -40,6 +41,7 @@ export interface Services {
   dashboards: DashboardService;
   tracking: TrackingService;
   sla: SlaService;
+  retention: RetentionService;
   savedFilters: SavedFilterService;
   documentAdmin: DocumentAdminService;
   accounts: AccountService;
