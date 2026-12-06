@@ -45,22 +45,22 @@ process.on('SIGINT', () => void shutdown('SIGINT'));
 await app.listen({ port: config.port, host: config.host });
 
 /** Runs a periodic job; a run that is still going when the next tick comes is skipped, not doubled. */
-function every(minutes: number, job: () => Promise<void>): NodeJS.Timeout {
+function every(intervalMs: number, job: () => Promise<void>): NodeJS.Timeout {
   let running = false;
   const timer = setInterval(() => {
     if (running) return;
     running = true;
     job().finally(() => { running = false; });
-  }, minutes * 60_000);
+  }, intervalMs);
   timer.unref();
   return timer;
 }
 
-// Waiting-time reminders and escalations. Each step instance is alerted once, so the sweep is safe to repeat.
 // Expired realtime tickets are dropped even when nobody connects, so the store stays small.
-every(1, async () => services.wsTickets.sweep());
+every(config.realtimeTicketSweepMs, async () => services.wsTickets.sweep());
 
-every(config.slaSweepMinutes, () =>
+// Waiting-time reminders and escalations. Each step instance is alerted once, so the sweep is safe to repeat.
+every(config.slaSweepMinutes * 60_000, () =>
   services.sla
     .sweep({ remindAfterHours: config.slaRemindHours, escalateAfterHours: config.slaEscalateHours })
     .then((r) => { if (r.reminded + r.escalated > 0) app.log.info(r, 'sla sweep'); })
@@ -69,7 +69,7 @@ every(config.slaSweepMinutes, () =>
 
 // Completed (approved) documents are filed into the archive with their attachments. Idempotent per document.
 if (config.autoArchiveCompleted) {
-  every(config.archiveSweepMinutes, () =>
+  every(config.archiveSweepMinutes * 60_000, () =>
     services.archive
       .autoFileCompleted(config.autoArchiveBatchSize)
       .then((n) => { if (n > 0) app.log.info({ filed: n }, 'auto archive'); })

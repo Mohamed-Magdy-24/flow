@@ -27,7 +27,8 @@ import { accountRoutes } from './routes/account-routes.js';
 import { accessRequestRoutes } from './routes/access-request-routes.js';
 import { documentAdminRoutes } from './routes/document-admin-routes.js';
 import { realtimeRoutes } from './routes/realtime-routes.js';
-import { API_PREFIX } from '../../shared/constants.js';
+import { API_PREFIX, REALTIME_CHANNEL } from '../../shared/constants.js';
+import { DbListener } from '../../infrastructure/realtime/db-listener.js';
 
 const BODY_LIMIT_BYTES = 1_048_576;
 
@@ -80,51 +81,40 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   // connection forwards them to the in-process hub so each recipient's sockets get a ping.
   // If that connection drops (database restart, network blip) it is re-established with a
   // short backoff instead of leaving live updates silently off until a restart.
-  let listener: pg.Client | null = null;
-  let listenerClosed = false;
-  let listenerRetry: NodeJS.Timeout | null = null;
-  const openListener = async (): Promise<void> => {
-    if (listenerClosed) return;
-    const client = new pg.Client({ connectionString: s.config.databaseUrl });
-    client.on('notification', (msg) => {
+  // Notifications are not replayed by Postgres, so after a reconnect every open socket is told to
+  // refetch: anything sent while the listener was down is picked up on the next read.
+  const listener = new DbListener({
+    createClient: () => new pg.Client({ connectionString: s.config.databaseUrl }),
+    channel: REALTIME_CHANNEL,
+    retryMinMs: s.config.realtime.listenerRetryMinMs,
+    retryMaxMs: s.config.realtime.listenerRetryMaxMs,
+    onNotification: (payload) => {
       try {
-        const { userIds } = JSON.parse(msg.payload ?? '{}') as { userIds?: string[] };
+        const { userIds } = JSON.parse(payload ?? '{}') as { userIds?: string[] };
         if (Array.isArray(userIds)) s.hub.publish(userIds, { type: 'invalidate', at: new Date().toISOString() });
       } catch {
-        app.log.warn({ payload: msg.payload }, 'ignoring malformed realtime notification');
+        app.log.warn('ignoring malformed realtime notification');
       }
-    });
-    client.on('error', (err) => {
-      app.log.warn({ err }, 'realtime listener error; reconnecting');
-      if (listener === client) listener = null;
-      client.end().catch(() => undefined);
-      scheduleListenerRetry();
-    });
-    try {
-      await client.connect();
-      await client.query('LISTEN flow_realtime');
-      listener = client;
-      app.log.info('realtime listener connected');
-    } catch (err) {
-      app.log.warn({ err }, 'realtime listener unavailable; retrying');
-      client.end().catch(() => undefined);
-      scheduleListenerRetry();
-    }
-  };
-  const scheduleListenerRetry = (): void => {
-    if (listenerClosed || listenerRetry) return;
-    listenerRetry = setTimeout(() => {
-      listenerRetry = null;
-      void openListener();
-    }, 5_000);
-    listenerRetry.unref();
-  };
-  app.addHook('onClose', async () => {
-    listenerClosed = true;
-    if (listenerRetry) clearTimeout(listenerRetry);
-    await listener?.end().catch(() => undefined);
+    },
+    onReconnected: () => {
+      s.hub.publishAll({ type: 'invalidate', at: new Date().toISOString(), resync: true });
+    },
+    onStateChange: (connected) => {
+      s.hub.listenerConnected = connected;
+    },
+    log: {
+      info: (msg) => app.log.info(msg),
+      warn: (detail, msg) => app.log.warn(detail, msg),
+    },
   });
-  await openListener();
+  // Pings every open socket so dead connections (no close event) are dropped.
+  const heartbeat = setInterval(() => s.hub.heartbeat(), s.config.realtime.heartbeatMs);
+  heartbeat.unref();
+  app.addHook('onClose', async () => {
+    clearInterval(heartbeat);
+    await listener.stop();
+  });
+  await listener.start();
 
   return app;
 }

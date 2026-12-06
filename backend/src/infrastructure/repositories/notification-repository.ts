@@ -1,4 +1,5 @@
 import type { Db } from '../db/pool.js';
+import { REALTIME_CHANNEL } from '../../shared/constants.js';
 
 export interface NotificationRow {
   id: string;
@@ -54,7 +55,7 @@ export class NotificationRepository {
       // recipients go out in fixed-size chunks (about 100 ids fit comfortably).
       const ids = [...notified];
       for (const chunk of chunks(ids, NOTIFY_IDS_PER_CHUNK)) {
-        await db.query(`SELECT pg_notify('flow_realtime', $1)`, [JSON.stringify({ userIds: chunk })]);
+        await db.query(`SELECT pg_notify($1, $2)`, [REALTIME_CHANNEL, JSON.stringify({ userIds: chunk })]);
       }
     }
   }
