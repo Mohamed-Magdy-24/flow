@@ -4,14 +4,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/failure.dart';
 import '../data/api_client.dart';
-import 'access_requests.dart';
+import '../presentation/access_requests/access_request_screens.dart';
 import 'admin.dart';
 import '../presentation/archive/archive_screens.dart';
-import 'granular.dart';
+import '../presentation/common/dialogs.dart';
 import 'home.dart';
 import 'messages.dart';
 import 'new_document.dart';
-import 'settings.dart';
+import '../presentation/settings/settings_screens.dart';
 import 'strings.dart';
 import 'tracking.dart';
 import 'theme.dart';
@@ -176,7 +176,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 if (_current == _View.mine || _current == _View.all)
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: FlowField(label: t('search'), controller: _search, rtlAware: true, onSubmitted: (v) { _q = v.trim(); _reload(); }))),
                 if (isNotes && _me?['effective']?['communication.announce'] == true)
-                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton.icon(onPressed: () => announceSheet(context, _s), icon: const Icon(LucideIcons.megaphone, size: 16), label: Text(t('g.announce')))))),
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton.icon(onPressed: () => announceSheet(context), icon: const Icon(LucideIcons.megaphone, size: 16), label: Text(t('g.announce')))))),
                 if (_current == _View.messages)
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: () => startConversation(context, _s, onDone: _reload), child: Text(t('newConv')))))),
                 if (isNotes && items.any((n) => (n as Map<String, dynamic>)['readAt'] == null))
@@ -258,11 +258,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 if (_approver) item(LucideIcons.files, t('navAll'), active: _current == _View.all, onTap: () => _open(_View.all)),
                 if (_me?['effective']?['tracking'] == true) item(LucideIcons.route, t('navTracking'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => TrackingScreen(session: _s, onOpenDoc: _openDoc, sites: _sites)))),
                 if (_me?['effective']?['archive'] == true) item(LucideIcons.archive, t('navArchive'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => ArchiveScreen(crossSearch: _me?['effective']?['archiveCrossSearch'] == true, onOpenDoc: _openDoc, sites: _sites, canUpload: _me?['effective']?['archiveUpload'] == true, canManage: _me?['effective']?['archiveManage'] == true, canDelete: _me?['effective']?['archiveDelete'] == true)))),
-                if (_me?['effective']?['viewAudit'] == true) item(LucideIcons.scrollText, t('navAudit'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AuditScreen(session: _s)))),
-                if (_me?['effective']?['manageDelegations'] == true || _me?['effective']?['delegations.selfRequest'] == true) item(LucideIcons.userCheck, t('navDelegations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DelegationsScreen(session: _s, myId: _me?['id'] as String?, myName: '${_me?['fullName'] ?? ''}', canManage: _me?['effective']?['manageDelegations'] == true)))),
-                if (_me?['effective']?['security.ownAudit'] == true) item(LucideIcons.history, t('g.navActivity'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => MyActivityScreen(session: _s)))),
+                if (_me?['effective']?['viewAudit'] == true) item(LucideIcons.scrollText, t('navAudit'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AuditScreen()))),
+                if (_me?['effective']?['manageDelegations'] == true || _me?['effective']?['delegations.selfRequest'] == true) item(LucideIcons.userCheck, t('navDelegations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DelegationsScreen(myId: _me?['id'] as String?, myName: '${_me?['fullName'] ?? ''}', canManage: _me?['effective']?['manageDelegations'] == true)))),
+                if (_me?['effective']?['security.ownAudit'] == true) item(LucideIcons.history, t('g.navActivity'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const MyActivityScreen()))),
                 if (_me?['effective']?['manageAccess'] == true) item(LucideIcons.shieldCheck, t('navAccess'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AccessScreen(session: _s)))),
-                if (_me?['effective']?['manageAccess'] == true || _me?['effective']?['manageUserRoles'] == true) item(LucideIcons.userPlus, t('navAccessRequests'), badge: _reqPending, active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AccessRequestsScreen(session: _s)))),
+                if (_me?['effective']?['manageAccess'] == true || _me?['effective']?['manageUserRoles'] == true) item(LucideIcons.userPlus, t('navAccessRequests'), badge: _reqPending, active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AccessRequestsScreen()))),
                 if (_me?['effective']?['manageUserRoles'] == true || _me?['effective']?['users.suspend'] == true || _me?['effective']?['users.resetPassword'] == true || _me?['effective']?['security.sessions'] == true) item(LucideIcons.users, t('navUsers'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => UsersScreen(session: _s, myId: _me?['id'] as String?, eff: (_me?['effective'] as Map<String, dynamic>?) ?? const {}, roleCatalog: (((_me?['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? const ['standard_user', 'dept_manager', 'factory_manager', 'accounts_admin', 'accountant', 'accounts_supervisor', 'accounts_manager', 'treasury_officer', 'finance_manager', 'treasury_manager', 'purchasing_manager', 'purchasing_officer', 'system_admin']).cast<String>())))),
                 if (_me?['effective']?['manageSites'] == true) item(LucideIcons.factory, t('navFactories'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => FactoriesScreen(session: _s)))),
                 if (_me?['effective']?['manageDocuments'] == true) item(LucideIcons.fileCog, t('navDocTypes'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DocTypesScreen(session: _s)))),
@@ -270,8 +270,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 if (_me?['effective']?['communication.dm'] != false) item(LucideIcons.mail, t('inboxTitle'), badge: _dmUnread, active: _current == _View.messages, onTap: () => _open(_View.messages)),
                 item(LucideIcons.bell, t('navNotifications'), badge: _unread, active: _current == _View.notifications, onTap: () => _open(_View.notifications)),
                 group(t('navSettings')),
-                item(LucideIcons.userCog, t('navAccount'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => AccountScreen(session: _s)))),
-                item(LucideIcons.bellRing, t('navNotifPrefs'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => NotificationPrefsScreen(session: _s)))),
+                item(LucideIcons.userCog, t('navAccount'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AccountScreen()))),
+                item(LucideIcons.bellRing, t('navNotifPrefs'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const NotificationPrefsScreen()))),
               ]),
             ),
             const Divider(height: Tk.s6),
@@ -456,14 +456,14 @@ class _DocumentScreenState extends State<DocumentScreen> {
 
   Future<void> _forward() async {
     final t = widget.session.strings;
-    final id = await pickPerson(context, widget.session, title: t('g.forwardTitle'));
+    final id = await pickPerson(context, title: t('g.forwardTitle'));
     if (id == null) return;
     await _run(() => widget.session.api.post('/documents/${widget.id}/forward', {'userId': id}), 'g.forwarded');
   }
 
   Future<void> _reassign(Map<String, dynamic> doc) async {
     final t = widget.session.strings;
-    final id = await pickPerson(context, widget.session, title: t('g.reassignTitle'));
+    final id = await pickPerson(context, title: t('g.reassignTitle'));
     if (id == null) return;
     await _run(() => widget.session.api.post('/documents/${widget.id}/reassign', {'version': doc['version'], 'userId': id}), 'g.reassigned');
   }
@@ -483,7 +483,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
 
   Future<void> _transfer() async {
     final t = widget.session.strings;
-    final id = await pickPerson(context, widget.session, title: t('g.transferTitle'));
+    final id = await pickPerson(context, title: t('g.transferTitle'));
     if (id == null) return;
     await _run(() => widget.session.api.post('/tracking/documents/${widget.id}/transfer', {'userId': id}), 'g.transferred');
   }
@@ -600,7 +600,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
               FlowCard(child: Column(children: [
                 if (actions['forward'] == true) ActionTile(icon: LucideIcons.share2, label: t('g.forward'), onTap: _forward),
                 if (actions['reassign'] == true) ActionTile(icon: LucideIcons.arrowLeftRight, label: t('g.reassign'), onTap: () => _reassign(doc)),
-                if (d.eff['files.downloadBulk'] == true && d.eff['files.download'] == true) ActionTile(icon: LucideIcons.download, label: t('g.downloadAll'), onTap: () => downloadZip(context, widget.session, widget.id, '${doc['number']}')),
+                if (d.eff['files.downloadBulk'] == true && d.eff['files.download'] == true) ActionTile(icon: LucideIcons.download, label: t('g.downloadAll'), onTap: () => downloadZip(context, widget.id, '${doc['number']}')),
                 if (d.paper != null && d.eff['tracking.transfer'] == true) ActionTile(icon: LucideIcons.handshake, label: t('g.transfer'), onTap: _transfer),
                 if (d.paper != null && d.eff['tracking.reminders'] == true) ActionTile(icon: LucideIcons.bell, label: t('g.remind'), onTap: _remind),
                 if (actions['delete'] == true) ActionTile(icon: LucideIcons.trash2, label: t('g.deleteDraft'), danger: true, onTap: () => _deleteDraft(doc)),
