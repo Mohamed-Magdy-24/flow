@@ -58,3 +58,8 @@ export const ROLE_NAMES: Record<RoleCode, { en: string; ar: string }> = {
   system_admin: { en: 'System Admin', ar: 'مسؤول النظام' },
   administrator: { en: 'Administrator', ar: 'المشرف العام' },
 };
+
+/** Roles that can approve at the top of any site's chain: the same set in every check that asks for a top approver. */
+export const TOP_APPROVER_ROLES: readonly RoleCode[] = [ROLE.CFO, ROLE.GM];
+/** The same list as SQL text. Built only from the role constants above, never from input. */
+export const TOP_APPROVER_SQL = TOP_APPROVER_ROLES.map((r) => `'${r}'`).join(', ');

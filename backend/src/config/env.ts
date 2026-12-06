@@ -22,6 +22,10 @@ const baseSchema = z.object({
   /** Interface the API listens on. 0.0.0.0 suits containers; set 127.0.0.1 to keep it on the host only. */
   HOST: z.string().min(1).default('0.0.0.0'),
   DATABASE_URL: z.string().url(),
+  /** Optional: the database password on its own, so it does not have to be URL-encoded in DATABASE_URL. */
+  DB_PASSWORD: z.string().min(1).optional(),
+  /** Optional: where the first-run setup code is written (mode 0600). Required in production, where the code is never logged. */
+  SETUP_CODE_FILE: z.string().min(1).optional(),
   DB_POOL_MAX: z.coerce.number().int().positive().default(POOL_DEFAULTS.max),
   DB_IDLE_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.idleTimeoutMs),
   /** Longest one database statement may run for the API server. */
@@ -92,6 +96,14 @@ const baseSchema = z.object({
   WEB_URL: z.string().min(1).default('http://localhost:5100'),
 });
 
+/** Puts the password into the URL with percent-encoding, so characters such as @ : / # in it cannot change the host. */
+export function withDbPassword(url: string, password: string | undefined): string {
+  if (!password) return url;
+  const parsed = new URL(url);
+  parsed.password = encodeURIComponent(password);
+  return parsed.toString();
+}
+
 const schema = baseSchema.superRefine((env, ctx) => {
   if (env.NODE_ENV === 'production' && isWeakSecret(env.JWT_ACCESS_SECRET)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['JWT_ACCESS_SECRET'], message: 'weak or placeholder secret' });
@@ -158,6 +170,7 @@ export type AppConfig = Readonly<{
   autoArchiveCompleted: boolean;
   archiveSweepMinutes: number;
   autoArchiveBatchSize: number;
+  setupCodeFile: string | null;
 }>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -171,7 +184,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     nodeEnv: e.NODE_ENV,
     port: e.PORT,
     host: e.HOST,
-    databaseUrl: e.DATABASE_URL,
+    databaseUrl: withDbPassword(e.DATABASE_URL, e.DB_PASSWORD),
+    setupCodeFile: e.SETUP_CODE_FILE ?? null,
     db: { poolMax: e.DB_POOL_MAX, idleTimeoutMs: e.DB_IDLE_TIMEOUT_MS, statementTimeoutMs: e.DB_STATEMENT_TIMEOUT_MS },
     jwtAccessSecret: e.JWT_ACCESS_SECRET,
     jwtAccessTtlSeconds: e.JWT_ACCESS_TTL_SECONDS,

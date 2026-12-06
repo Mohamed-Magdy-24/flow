@@ -4,6 +4,7 @@ import { createPool } from './infrastructure/db/pool.js';
 import { buildApp } from './interfaces/http/app.js';
 import { randomInt } from 'node:crypto';
 import { ROLE } from './domain/roles.js';
+import { removeSetupCodeFile, writeSetupCodeFile } from './infrastructure/security/setup-code-file.js';
 
 const config = loadConfig();
 const pool = createPool(config.databaseUrl, { max: config.db.poolMax, idleTimeoutMs: config.db.idleTimeoutMs, statementTimeoutMs: config.db.statementTimeoutMs });
@@ -14,14 +15,24 @@ if (config.nodeEnv === 'production' && !config.cookieSecure) {
   app.log.warn('=== COOKIE_SECURE is false while NODE_ENV=production: the sign-in cookie is not marked Secure. Set COOKIE_SECURE=true as soon as the site is served over HTTPS; false is for plain-HTTP local use only ===');
 }
 
-// First run: the setup code the Administrator sign-up asks for. Rotated and printed on every
-// boot while the role is unclaimed, so the current code is always in the latest api logs;
-// only its hash is stored. Once the Administrator registers, no code is ever printed again.
+// First run: the setup code the Administrator sign-up asks for. Rotated on every boot while the role is
+// unclaimed; only its hash is stored. The code goes to the setup code file when one is configured (never to the
+// logs in production); in development it is also printed, for convenience. Once the Administrator registers,
+// no code is printed again and the file is removed.
 if (!(await services.roleClaims.isClaimed(pool, ROLE.ADMINISTRATOR))) {
   const setup = await services.setupCodes.ensure(pool, randomInt);
   if (setup.generated) {
-    app.log.info(`=== FLOW SETUP CODE: ${setup.generated} === needed once, to register the Administrator account on the sign-up page`);
+    if (config.setupCodeFile) {
+      await writeSetupCodeFile(config.setupCodeFile, setup.generated);
+      app.log.info('=== FLOW SETUP CODE written to the setup code file; it is needed once to register the Administrator account ===');
+    } else if (config.nodeEnv !== 'production') {
+      app.log.info(`=== FLOW SETUP CODE: ${setup.generated} === needed once, to register the Administrator account on the sign-up page`);
+    } else {
+      app.log.warn('=== FLOW SETUP CODE not shown: SETUP_CODE_FILE is not set, so the first Administrator cannot be registered ===');
+    }
   }
+} else if (config.setupCodeFile) {
+  await removeSetupCodeFile(config.setupCodeFile);
 }
 
 // A second signal (for example Ctrl+C during a slow shutdown) is ignored: the first one is already closing everything.
