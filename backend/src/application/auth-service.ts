@@ -44,7 +44,7 @@ export class AuthService {
       const problems = passwordProblems(newPassword, ctx ?? {});
       if (problems.length) throw invalid('The new password is not strong enough', { newPassword: problems[0] ?? 'weak' });
       const newHash = await this.hasher.hash(newPassword);
-      await this.users.setPasswordHash(tx, userId, newHash);
+      await this.users.setPasswordHash(tx, userId, newHash, false);
       await this.refreshTokens.revokeAllForUser(tx, userId, null);
       await this.audit.append(tx, { actorId: userId, entity: 'user', entityId: userId, action: 'change_password', before: null, after: { sessionsEnded: 'all_others' } });
       return this.issue(userId, randomUUID(), tx);
@@ -61,7 +61,7 @@ export class AuthService {
     const temp = randomBytes(9).toString('base64url');
     const hash = await this.hasher.hash(temp);
     await withTransaction(this.pool, async (tx) => {
-      await this.users.setPasswordHash(tx, userId, hash);
+      await this.users.setPasswordHash(tx, userId, hash, true);
       await this.refreshTokens.revokeAllForUser(tx, userId, null);
       await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: 'admin_reset_password', before: null, after: { sessionsEnded: 'all' } });
     });
