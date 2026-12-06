@@ -78,6 +78,10 @@ const baseSchema = z.object({
   BULK_ZIP_MAX_ENTRIES: z.coerce.number().int().positive().default(200),
   BULK_ZIP_MAX_TOTAL_BYTES: z.coerce.number().int().positive().default(209715200),
   AVATAR_MAX_BYTES: z.coerce.number().int().positive().default(2097152),
+  /** Realtime connection tickets: how long each lives, and how many may be open at once (in total and per user). */
+  REALTIME_TICKET_TTL_SECONDS: z.coerce.number().int().positive().default(30),
+  REALTIME_TICKETS_MAX_PENDING: z.coerce.number().int().positive().default(10000),
+  REALTIME_TICKETS_PER_USER: z.coerce.number().int().positive().default(5),
   WEB_URL: z.string().min(1).default('http://localhost:5100'),
 });
 
@@ -118,6 +122,7 @@ export type AppConfig = Readonly<{
   pageSizeDefault: number;
   pageSizeMax: number;
   listTotalCap: number;
+  realtimeTicket: { ttlMs: number; maxPending: number; maxPerUser: number };
   attachmentsDir: string;
   attachmentMaxBytes: number;
   archiveZipMaxBytes: number;
@@ -171,6 +176,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     pageSizeDefault: e.PAGE_SIZE_DEFAULT,
     pageSizeMax: e.PAGE_SIZE_MAX,
     listTotalCap: e.LIST_TOTAL_CAP,
+    realtimeTicket: { ttlMs: e.REALTIME_TICKET_TTL_SECONDS * 1000, maxPending: e.REALTIME_TICKETS_MAX_PENDING, maxPerUser: e.REALTIME_TICKETS_PER_USER },
     attachmentsDir: e.ATTACHMENTS_DIR,
     attachmentMaxBytes: e.ATTACHMENT_MAX_BYTES,
     archiveZipMaxBytes: e.ARCHIVE_ZIP_MAX_BYTES,

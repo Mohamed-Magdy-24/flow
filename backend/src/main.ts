@@ -57,6 +57,9 @@ function every(minutes: number, job: () => Promise<void>): NodeJS.Timeout {
 }
 
 // Waiting-time reminders and escalations. Each step instance is alerted once, so the sweep is safe to repeat.
+// Expired realtime tickets are dropped even when nobody connects, so the store stays small.
+every(1, async () => services.wsTickets.sweep());
+
 every(config.slaSweepMinutes, () =>
   services.sla
     .sweep({ remindAfterHours: config.slaRemindHours, escalateAfterHours: config.slaEscalateHours })

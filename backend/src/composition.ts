@@ -63,7 +63,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     notifications,
     audit,
     hub: new RealtimeHub(),
-    wsTickets: new WsTicketStore(),
+    wsTickets: new WsTicketStore(config.realtimeTicket),
     auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec),
     documents,
     sla: new SlaService(pool, documents, users, notifications, audit),
