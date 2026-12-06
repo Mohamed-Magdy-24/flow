@@ -7,7 +7,7 @@ import 'package:flow_mobile/src/screens.dart';
 import 'package:flow_mobile/presentation/settings/settings_screens.dart';
 import 'package:flow_mobile/presentation/archive/archive_screens.dart';
 import 'package:flow_mobile/presentation/access_requests/access_request_screens.dart';
-import 'package:flow_mobile/src/admin.dart';
+import 'package:flow_mobile/presentation/settings/admin_screens.dart';
 import 'package:flow_mobile/src/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,10 +32,10 @@ void main() {
     testWidgets('golden account $lang', (t) => shot(t, 'account', (a, s) => AccountScreen(), lang));
     testWidgets('golden archive $lang', (t) => shot(t, 'archive', (a, s) => ArchiveScreen(crossSearch: false, onOpenDoc: (_) {}, sites: const [{'id': 's1', 'code': 'F1'}], canUpload: true), lang));
     testWidgets('golden archive item $lang', (t) => shot(t, 'archive_item', (a, s) => ArchiveItemScreen(id: 'a1', onOpenDoc: (_) {}, canUpload: true), lang));
-    testWidgets('golden access $lang', (t) => shot(t, 'access', (a, s) => AccessScreen(session: sess(a, s)), lang));
-    testWidgets('golden users $lang', (t) => shot(t, 'users', (a, s) => UsersScreen(session: sess(a, s), eff: const {'manageUserRoles': true}, roleCatalog: const ['standard_user', 'dept_manager']), lang));
-    testWidgets('golden factories $lang', (t) => shot(t, 'factories', (a, s) => FactoriesScreen(session: sess(a, s)), lang));
-    testWidgets('golden doctypes $lang', (t) => shot(t, 'doctypes', (a, s) => DocTypesScreen(session: sess(a, s)), lang));
+    testWidgets('golden access $lang', (t) => shot(t, 'access', (a, s) => AccessScreen(), lang));
+    testWidgets('golden users $lang', (t) => shot(t, 'users', (a, s) => UsersScreen(eff: const {'manageUserRoles': true}, roleCatalog: const ['standard_user', 'dept_manager']), lang));
+    testWidgets('golden factories $lang', (t) => shot(t, 'factories', (a, s) => FactoriesScreen(), lang));
+    testWidgets('golden doctypes $lang', (t) => shot(t, 'doctypes', (a, s) => DocTypesScreen(), lang));
     testWidgets('golden access requests $lang', (t) => shot(t, 'access_requests', (a, s) => AccessRequestsScreen(), lang));
   }
 }
