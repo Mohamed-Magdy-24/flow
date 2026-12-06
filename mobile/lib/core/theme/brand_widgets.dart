@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'tokens.dart';
+import 'package:flow_mobile/core/theme/tokens.dart';
 
 /// The Flow logo from web/public/favicon.svg, drawn natively (white tile, chat bubble, star).
 class FlowLogo extends StatelessWidget {

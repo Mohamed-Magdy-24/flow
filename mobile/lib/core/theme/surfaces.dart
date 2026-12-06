@@ -1,8 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'text_styles.dart';
-import 'tokens.dart';
+import 'package:flow_mobile/core/theme/text_styles.dart';
+import 'package:flow_mobile/core/theme/tokens.dart';
 
 /// .card
 class FlowCard extends StatelessWidget {

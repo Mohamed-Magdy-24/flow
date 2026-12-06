@@ -1,0 +1,17 @@
+import 'package:flow_mobile/features/auth/domain/entities/department.dart';
+
+/// Signing in and out. Implementations throw [ApiException] or a transport error; cubits turn those into a Failure.
+abstract interface class AuthRepository {
+  /// Signs back in from the saved session. False means the user must sign in again.
+  Future<bool> restore();
+
+  Future<void> signIn({required String server, required String email, required String password, required bool rememberMe});
+
+  Future<void> register({required String server, required String fullName, required String email, required String password, required String departmentId, required String jobTitle, required String locale});
+
+  Future<List<Department>> departments(String server);
+
+  Future<void> signOut();
+
+  Future<void> changePassword({required String current, required String next});
+}
