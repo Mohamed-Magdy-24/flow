@@ -25,3 +25,13 @@ to prove the gate fails), `LOAD_SLO_MAX_ERROR_RATE`, `LOAD_SLO_MAX_BATCH_ERROR_R
 `LOAD_SLO_MIN_CREATE_RPS`, `LOAD_SLO_MIN_LIST_RPS`. Scale knobs: `LOAD_USERS`,
 `LOAD_DOCS`, `LOAD_ROUNDS`. Canonical definitions live in
 `backend/test/load/load.perf.ts`.
+
+## Endurance / soak
+
+The soak test (`npm run test:soak`, `backend/test/load/soak.perf.ts`) sustains
+the same budgets over a 15-minute run (default) across the hot flows — hot reads,
+document create/list, approvals, attachments — while sampling heap/RSS and the
+DB pool. It fails on an SLO breach, on sustained memory growth, or on pool
+pressure. CI runs a 5-minute gate of the same test on every PR and push to main
+(job `soak` in `.github/workflows/ci.yml`). Recorded baseline:
+`docs/SOAK_BASELINE.md`.
