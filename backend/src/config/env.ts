@@ -67,6 +67,8 @@ const baseSchema = z.object({
   /** Background text extraction (OCR, pdftotext): jobs running at once and jobs waiting. */
   EXTRACTION_CONCURRENCY: z.coerce.number().int().positive().default(2),
   EXTRACTION_MAX_PENDING: z.coerce.number().int().min(0).default(500),
+  /** Zip imports allowed to run at once on one server process; further imports are refused with a busy error. */
+  ARCHIVE_IMPORT_CONCURRENCY: z.coerce.number().int().positive().default(2),
   /** "Download all files" zip: refused when a document has more files or more total bytes than these. */
   BULK_ZIP_MAX_ENTRIES: z.coerce.number().int().positive().default(200),
   BULK_ZIP_MAX_TOTAL_BYTES: z.coerce.number().int().positive().default(209715200),
@@ -117,6 +119,7 @@ export type AppConfig = Readonly<{
   archiveZipMaxTotalBytes: number;
   extractionConcurrency: number;
   extractionMaxPending: number;
+  archiveImportConcurrency: number;
   bulkZipMaxEntries: number;
   bulkZipMaxTotalBytes: number;
   avatarMaxBytes: number;
@@ -166,6 +169,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     archiveZipMaxTotalBytes: e.ARCHIVE_ZIP_MAX_TOTAL_BYTES,
     extractionConcurrency: e.EXTRACTION_CONCURRENCY,
     extractionMaxPending: e.EXTRACTION_MAX_PENDING,
+    archiveImportConcurrency: e.ARCHIVE_IMPORT_CONCURRENCY,
     bulkZipMaxEntries: e.BULK_ZIP_MAX_ENTRIES,
     bulkZipMaxTotalBytes: e.BULK_ZIP_MAX_TOTAL_BYTES,
     avatarMaxBytes: e.AVATAR_MAX_BYTES,
