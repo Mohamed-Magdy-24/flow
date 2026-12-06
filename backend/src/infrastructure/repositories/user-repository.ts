@@ -38,8 +38,9 @@ export class UserRepository {
     return r.rows[0]?.password_hash ?? null;
   }
 
-  async setPasswordHash(db: Db, userId: string, hash: string): Promise<void> {
-    await db.query('UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1', [userId, hash]);
+  /** Stores a new hash. mustChange is true after an administrator's reset (a temporary password) and false after the account picks its own. */
+  async setPasswordHash(db: Db, userId: string, hash: string, mustChange: boolean): Promise<void> {
+    await db.query('UPDATE users SET password_hash = $2, must_change_password = $3, updated_at = now() WHERE id = $1', [userId, hash, mustChange]);
   }
 
   async findAuthByEmail(db: Db, email: string): Promise<AuthRecord | null> {
@@ -93,7 +94,7 @@ export class UserRepository {
 
   async loadPrincipal(db: Db, userId: string): Promise<Principal | null> {
     const r = await db.query(
-      `SELECT u.id, u.department_id, u.status,
+      `SELECT u.id, u.department_id, u.status, u.must_change_password,
          COALESCE((SELECT array_agg(r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS roles,
          COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids,
          COALESCE((SELECT array_agg(d.id) FROM departments d WHERE d.manager_user_id = u.id), '{}') AS managed
@@ -110,6 +111,7 @@ export class UserRepository {
       siteIds: row.site_ids,
       departmentId: row.department_id,
       managedDepartmentIds: row.managed,
+      mustChangePassword: row.must_change_password === true,
     };
   }
 

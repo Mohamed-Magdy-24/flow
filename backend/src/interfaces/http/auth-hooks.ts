@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { forbidden, unauthorized } from '../../shared/errors.js';
+import { forbidden, passwordChangeRequired, unauthorized } from '../../shared/errors.js';
 import { hasSiteAccess } from '../../domain/authorization.js';
 import { can, type CapabilityKey } from '../../domain/capabilities.js';
 import type { Services } from './context.js';
@@ -16,8 +16,17 @@ export function authenticate(services: Services) {
     }
     const principal = await services.users.loadPrincipal(services.pool, userId);
     if (!principal) throw unauthorized('Account unavailable');
+    // After an administrator's reset only the routes that let the account pick a new password (and read its profile) are open.
+    if (principal.mustChangePassword && req.routeOptions.config?.allowWhilePasswordChangeRequired !== true) throw passwordChangeRequired();
     req.principal = principal;
   };
+}
+
+declare module 'fastify' {
+  interface FastifyContextConfig {
+    /** Route config flag: the few routes an account may use before it changes a temporary password. */
+    allowWhilePasswordChangeRequired?: boolean;
+  }
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

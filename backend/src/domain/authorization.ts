@@ -18,6 +18,8 @@ export interface Principal {
   readonly managedDepartmentIds: readonly string[];
   /** Per-user allow/deny on top of position roles (see capabilities.ts). */
   readonly capabilityOverrides?: readonly CapabilityOverride[];
+  /** True after an administrator's reset: only the profile and the password change are allowed until it is cleared. */
+  readonly mustChangePassword?: boolean;
 }
 
 export interface StepContext {

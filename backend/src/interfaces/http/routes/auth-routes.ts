@@ -99,7 +99,7 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(204).send();
   });
 
-  app.get('/me', { preHandler: guard }, async (req) => {
+  app.get('/me', { preHandler: guard, config: { allowWhilePasswordChangeRequired: true } }, async (req) => {
     const profile = await s.users.loadProfile(s.pool, requirePrincipal(req).id);
     if (!profile) throw notFound('User not found');
     // The web app reads the role-to-action map so button visibility follows the same rules as the server.
@@ -109,6 +109,8 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
     const actions = Object.fromEntries(Object.entries(ACTION_ROLES).map(([a, roles]) => [a, (roles as readonly string[]).filter((r) => mine.has(r))]));
     return {
       ...profile,
+      // The web app shows the password form first while this is true.
+      mustChangePassword: principal.mustChangePassword === true,
       actions,
       // What this account may do after per-user overrides, keyed by the same action names the UI asks about.
       effective: { ...Object.fromEntries(Object.entries(ACTION_CAPABILITY).map(([a, k]) => [a, can(principal, k)])), ...Object.fromEntries(CAPABILITIES.filter((c) => c.enforced).map((c) => [c.key, can(principal, c.key)])) },
@@ -121,7 +123,7 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   const sessionParams = z.object({ id: z.string().uuid() });
 
   // Rate limited like sign-in: the current password is checked here, and a stolen session must not be able to guess it.
-  app.post('/me/password', { preHandler: guard, ...loginLimit }, async (req, reply) => {
+  app.post('/me/password', { preHandler: guard, ...loginLimit, config: { ...loginLimit.config, allowWhilePasswordChangeRequired: true } }, async (req, reply) => {
     const body = parse(changePasswordBody, req.body);
     // A password change keeps the sign-in's lifetime choice instead of turning into a long session.
     return sendSession(reply, await s.auth.changePassword(requirePrincipal(req).id, body.currentPassword, body.newPassword), readCookie(req.headers.cookie, REMEMBER_COOKIE) === '1');

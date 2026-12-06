@@ -6,7 +6,8 @@ export type ErrorCode =
   | 'conflict'
   | 'validation_failed'
   | 'locked'
-  | 'too_busy';
+  | 'too_busy'
+  | 'password_change_required';
 
 const STATUS: Record<ErrorCode, number> = {
   bad_request: 400,
@@ -17,6 +18,7 @@ const STATUS: Record<ErrorCode, number> = {
   validation_failed: 422,
   locked: 423,
   too_busy: 429,
+  password_change_required: 403,
 };
 
 export class AppError extends Error {
@@ -34,6 +36,8 @@ export class AppError extends Error {
 
 export const unauthorized = (message = 'Authentication required') => new AppError('unauthorized', message);
 export const forbidden = (message = 'Not allowed') => new AppError('forbidden', message);
+export const passwordChangeRequired = () =>
+  new AppError('password_change_required', 'Change your password before you continue');
 export const notFound = (message = 'Not found') => new AppError('not_found', message);
 export const conflict = (message: string) => new AppError('conflict', message);
 export const invalid = (message: string, fields?: Record<string, string>) =>
