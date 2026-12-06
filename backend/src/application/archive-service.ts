@@ -10,6 +10,7 @@ import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import type { ArchiveRepository, ArchiveItemRow, ArchiveFileRow } from '../infrastructure/repositories/archive-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { AttachmentStore } from '../infrastructure/storage/local-attachment-store.js';
+import type { BoundedQueue } from '../infrastructure/jobs/bounded-queue.js';
 
 const BLOCKED_TYPES = new Set(['application/x-msdownload', 'application/x-executable', 'application/x-dosexec']);
 
@@ -101,7 +102,19 @@ export class ArchiveService {
     private readonly zipLimits: { maxEntries: number; maxTotalBytes: number },
     private readonly extractor: TextExtractor,
     private readonly zips: ZipReader,
+    private readonly indexer: BoundedQueue,
   ) {}
+
+  /**
+   * Schedules text extraction for a stored file on the bounded background queue, so the
+   * request never waits for OCR. When the backlog is full the file stays searchable by name only.
+   */
+  private indexText(fileId: string, storageKey: string, mimeType: string, fileName: string): void {
+    this.indexer.enqueue(async () => {
+      const ex = await this.extractor.extract(mimeType, fileName, await streamToBuffer(this.store.openStream(storageKey)));
+      if (ex) await this.repo.setFileText(this.pool, fileId, ex.text, ex.source);
+    });
+  }
 
   /** Factories whose archive the account may read: visible factories that also pass archive.view. */
   private async readableSiteIds(p: Principal): Promise<string[]> {
@@ -135,10 +148,10 @@ export class ArchiveService {
     if (!item) throw notFound('Archive record not found');
     if (!can(p, 'archive.upload', item.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
     const stored = await this.store.put(`archive/${itemId}`, file.fileName, file.data, this.maxBytes);
-    return withTransaction(this.pool, async (tx) => {
+    const id = await withTransaction(this.pool, async (tx) => {
       const dupe = await this.repo.findBySha(tx, stored.sha256);
       if (dupe) throw conflict(`This exact file is already archived on record ${dupe.itemId}`);
-      const id = await this.repo.insertFile(tx, {
+      const fileId = await this.repo.insertFile(tx, {
         itemId,
         fileName: file.fileName,
         mimeType: file.mimeType,
@@ -153,20 +166,13 @@ export class ArchiveService {
         entityId: itemId,
         action: 'upload',
         before: null,
-        after: { fileId: id, fileName: file.fileName, byteSize: stored.byteSize, sha256: stored.sha256 },
+        after: { fileId, fileName: file.fileName, byteSize: stored.byteSize, sha256: stored.sha256 },
       });
-      return { id, stored };
-    }).then(async ({ id, stored: st }) => {
-      // Content search is best effort and never blocks or fails the upload.
-      try {
-        const buf = await streamToBuffer(this.store.openStream(st.storageKey));
-        const ex = await this.extractor.extract(file.mimeType, file.fileName, buf);
-        if (ex) await this.repo.setFileText(this.pool, id, ex.text, ex.source);
-      } catch {
-        /* name-only search remains */
-      }
-      return (await this.repo.filesOfItem(this.pool, itemId)).find((f) => f.id === id)!;
+      return fileId;
     });
+    // Content search is best effort: the upload returns now and extraction runs in the background.
+    this.indexText(id, stored.storageKey, file.mimeType, file.fileName);
+    return (await this.repo.filesOfItem(this.pool, itemId)).find((f) => f.id === id)!;
   }
 
   async search(
@@ -345,8 +351,7 @@ export class ArchiveService {
       try {
         const stored = await this.store.put(`archive/${itemId}`, a.file_name, this.store.openStream(a.storage_key));
         const fileId = await this.repo.insertFile(this.pool, { itemId, fileName: a.file_name.slice(0, ARCHIVE_FILE_NAME_MAX), mimeType: a.mime_type, byteSize: stored.byteSize, storageKey: stored.storageKey, sha256: stored.sha256, uploadedBy: a.uploaded_by });
-        const ex = await this.extractor.extract(a.mime_type, a.file_name, await streamToBuffer(this.store.openStream(stored.storageKey))).catch(() => null);
-        if (ex) await this.repo.setFileText(this.pool, fileId, ex.text, ex.source);
+        this.indexText(fileId, stored.storageKey, a.mime_type, a.file_name);
       } catch {
         /* a missing source file must not stop the record; it stays filed without that file */
       }
