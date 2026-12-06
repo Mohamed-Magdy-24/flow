@@ -5,9 +5,9 @@ import 'package:flow_mobile/presentation/auth/login_screen.dart';
 import 'package:flow_mobile/src/screens.dart';
 import 'support/fake_server.dart';
 import 'support/harness.dart';
-import 'package:flow_mobile/src/settings.dart';
+import 'package:flow_mobile/presentation/settings/settings_screens.dart';
 import 'package:flow_mobile/presentation/archive/archive_screens.dart';
-import 'package:flow_mobile/src/access_requests.dart';
+import 'package:flow_mobile/presentation/access_requests/access_request_screens.dart';
 import 'package:flow_mobile/src/admin.dart';
 import 'package:flow_mobile/src/doctype_editor.dart';
 import 'package:flow_mobile/src/strings.dart';
@@ -164,7 +164,7 @@ void main() {
   testWidgets('settings: notification preferences save one event at a time and roll back on failure state', (tester) async {
     final (api, calls) = await _client(privileged: false);
     const s = Strings('en');
-    await tester.pumpWidget(_app(NotificationPrefsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpWidget(_app(NotificationPrefsScreen(), s));
     await tester.pumpAndSettle();
     expect(find.text(s('notifprefs.off')), findsOneWidget, reason: 'only paid is muted on the server');
     await tester.tap(find.byType(Switch).first);
@@ -177,7 +177,7 @@ void main() {
   testWidgets('settings: account saves the profile and ends another device', (tester) async {
     final (api, calls) = await _client(privileged: false);
     const s = Strings('en');
-    await tester.pumpWidget(_app(AccountScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpWidget(_app(AccountScreen(), s));
     await tester.pumpAndSettle();
     expect(find.text('Test User'), findsWidgets);
     await tester.enterText(find.byType(TextField).first, 'Test User Two');
@@ -238,8 +238,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(s('navAudit')), findsNothing);
     expect(noCalls.any((c) => c.contains('/audit-log')), isFalse);
-    final (api, _) = await _client(privileged: true);
-    await tester.pumpWidget(_app(AuditScreen(session: Session(api, s, () {}, () {})), s));
+    final (_, _) = await _client(privileged: true);
+    await tester.pumpWidget(_app(AuditScreen(), s));
     await tester.pumpAndSettle();
     expect(find.text('Audit Anna'), findsOneWidget);
     expect(find.text('CDV-F1-2026-00002'), findsOneWidget);
@@ -248,7 +248,7 @@ void main() {
   testWidgets('delegations: lists, and deletes one', (tester) async {
     const s = Strings('en');
     final (api, calls) = await _client(privileged: true);
-    await tester.pumpWidget(_app(DelegationsScreen(session: Session(api, s, () {}, () {}), myId: 'me1'), s));
+    await tester.pumpWidget(_app(DelegationsScreen(myId: 'me1'), s));
     await tester.pumpAndSettle();
     expect(find.textContaining('Sami Supervisor'), findsOneWidget);
     expect(find.text(s('active')), findsOneWidget);
@@ -558,7 +558,7 @@ void main() {
     addTearDown(tester.view.reset);
     final (api, calls) = await _client(privileged: false);
     final s = Strings('en');
-    await tester.pumpWidget(_app(Scaffold(body: RequestAccessCard(session: Session(api, s, () {}, () {}), me: {'roles': ['standard_user'], 'typeCodes': ['CDV'], 'sites': [{'id': 's1', 'code': 'F1'}]})), s));
+    await tester.pumpWidget(_app(Scaffold(body: RequestAccessCard(me: {'roles': ['standard_user'], 'typeCodes': ['CDV'], 'sites': [{'id': 's1', 'code': 'F1'}]})), s));
     await tester.pumpAndSettle();
     expect(find.text('Request access'), findsOneWidget);
     await tester.tap(find.text('Request access'));
@@ -580,7 +580,7 @@ void main() {
     addTearDown(tester.view.reset);
     final (api, calls) = await _client(privileged: true);
     final s = Strings('en');
-    await tester.pumpWidget(_app(AccessRequestsScreen(session: Session(api, s, () {}, () {})), s));
+    await tester.pumpWidget(_app(AccessRequestsScreen(), s));
     await tester.pumpAndSettle();
     expect(find.text('Hana Employee · FLOW-0001'), findsOneWidget);
     expect(find.textContaining('Accountant'), findsOneWidget);
