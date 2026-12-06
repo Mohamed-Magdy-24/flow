@@ -19,7 +19,7 @@ describe('new account journey (the one the mobile app walks)', () => {
     const userId = me0.body.id ?? me0.body.user?.id;
     const l0 = await h.call('GET', '/documents', { token: t });
     expect(l0.body.items).toHaveLength(0);
-    expect(me0.body.roles).toEqual([]);
+    expect(me0.body.roles).toEqual(['standard_user']);
     expect(me0.body.sites).toEqual([]);
     // an admin grants factory 1 and the voucher type; the account may now file its own document
     expect((await h.call('PUT', `/access/users/${userId}`, { token: cfo, body: { typeCodes: ['CDV'], siteIds: [h.sites.F1] } })).status).toBe(204);

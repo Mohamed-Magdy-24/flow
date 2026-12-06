@@ -36,7 +36,9 @@ export function hasSiteAccess(p: Principal, siteId: string): boolean {
 }
 
 export function canCreateType(p: Principal, creatorRoles: readonly string[]): boolean {
-  return p.roles.some((r) => creatorRoles.includes(r));
+  // The normal-user role never creates on its own: a new account starts with zero access and
+  // every creation right comes from an approver's explicit type grant (or a higher role).
+  return p.roles.some((r) => r !== ROLE.STANDARD_USER && creatorRoles.includes(r));
 }
 
 /**

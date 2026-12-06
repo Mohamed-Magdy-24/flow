@@ -1,7 +1,9 @@
 import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { ALL_ROLES, ROLE } from '../domain/roles.js';
+import { ALL_ROLES, ROLE, type RoleCode } from '../domain/roles.js';
+import { claimScopeFor, isClaimedRole } from '../domain/role-claims.js';
+import type { RoleClaimRepository } from '../infrastructure/repositories/role-claim-repository.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
@@ -15,6 +17,7 @@ export class SiteService {
     private readonly sites: SiteRepository,
     private readonly audit: AuditRepository,
     private readonly hasher: PasswordHasher,
+    private readonly roleClaims: RoleClaimRepository,
   ) {}
 
   async list(p: Principal): Promise<SiteRow[]> {
@@ -74,7 +77,7 @@ export class SiteService {
     this.requireUserAdmin(p);
     const roles = [...new Set(input.roleCodes)];
     if (!roles.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
-    assertNoTopRoles(roles);
+    assertNoTopRoles(roles, p);
     assertSitesInScope(p, input.siteIds ?? []);
     const email = input.email.trim().toLowerCase();
     const result = await withTransaction(this.pool, async (tx) => {
@@ -87,6 +90,7 @@ export class SiteService {
       const siteIds = [...new Set(input.siteIds ?? [])];
       if (siteIds.length > 0 && (await this.sites.countExisting(tx, siteIds)) !== siteIds.length) throw invalid('Unknown or inactive site', { siteIds: 'unknown' });
       const user = await this.sites.createUser(tx, { email, fullName: input.fullName.trim(), passwordHash: await this.hasher.hash(input.password), departmentId });
+      await this.claimNewRoles(tx, user.id, [], roles, { siteIds, departmentId });
       await this.sites.replaceUserRoles(tx, user.id, roles.length > 0 ? roles : ['standard_user']);
       if (siteIds.length > 0) await this.sites.replaceUserSites(tx, user.id, siteIds, p.id);
       await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: user.id, action: 'create', before: null, after: { email, roleCodes: roles } });
@@ -99,16 +103,45 @@ export class SiteService {
     this.requireUserAdmin(p);
     const roles = [...new Set(roleCodes)];
     if (!roles.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
-    assertNoTopRoles(roles);
+    assertNoTopRoles(roles, p);
     if (roles.length === 0) throw invalid('A user needs at least one role', { roleCodes: 'required' });
     if (userId === p.id) throw forbidden('You cannot change your own roles');
     await withTransaction(this.pool, async (tx) => {
       await assertUserInScope(tx, p, userId);
       const before = await this.sites.roleCodesOf(tx, userId);
-      if (before.includes(ROLE.CFO) || before.includes(ROLE.GM)) throw forbidden('Top approver accounts cannot be changed here');
+      if (!can(p, 'users.delete') && (before.includes(ROLE.CFO) || before.includes(ROLE.GM) || before.includes(ROLE.ADMINISTRATOR))) {
+        throw forbidden('Top approver accounts cannot be changed here');
+      }
+      const siteIds = await this.sites.siteIdsOf(tx, userId);
+      const departmentId = (await tx.query('SELECT department_id FROM users WHERE id = $1', [userId])).rows[0]?.department_id as string | null;
+      await this.claimNewRoles(tx, userId, before, roles, { siteIds, departmentId });
+      const freed = before.filter((r) => isClaimedRole(r) && !roles.includes(r));
+      if (freed.length > 0) await this.roleClaims.release(tx, userId, freed);
       await this.sites.replaceUserRoles(tx, userId, roles);
       await this.audit.append(tx, { actorId: p.id, entity: 'user_roles', entityId: userId, action: 'replace', before: { roleCodes: before }, after: { roleCodes: roles } });
     });
+  }
+
+  /** Claims every critical role the account gains. Factory Manager claims the account's factory
+      (exactly one must be assigned), Department Manager claims the account's department; global
+      critical roles claim company-wide. The unique indexes decide any race. */
+  private async claimNewRoles(
+    tx: Parameters<Parameters<typeof withTransaction>[1]>[0],
+    userId: string,
+    before: readonly string[],
+    after: readonly string[],
+    ctx: { siteIds: readonly string[]; departmentId: string | null },
+  ): Promise<void> {
+    for (const role of after) {
+      if (!isClaimedRole(role) || before.includes(role)) continue;
+      const scope =
+        role === ROLE.FACTORY_MANAGER
+          ? claimScopeFor(role, { siteId: ctx.siteIds.length === 1 ? ctx.siteIds[0] : undefined })
+          : role === ROLE.DEPT_MANAGER
+            ? claimScopeFor(role, { departmentId: ctx.departmentId ?? undefined })
+            : claimScopeFor(role as RoleCode, {});
+      await this.roleClaims.claim(tx, { roleCode: role, userId, scope: scope ?? {} });
+    }
   }
 
   async assignUserSites(p: Principal, userId: string, siteIds: string[]): Promise<void> {
@@ -135,7 +168,8 @@ export class SiteService {
   }
 }
 
-/** The CFO and GM decide every other position, but neither can create another CFO or GM. */
-function assertNoTopRoles(roles: string[]): void {
-  if (roles.includes(ROLE.CFO) || roles.includes(ROLE.GM)) throw invalid('Top approval roles cannot be granted', { roleCodes: 'forbidden' });
+/** The CFO, GM and Administrator roles are claimed at sign-up or granted by the Administrator, never by a lower admin. */
+function assertNoTopRoles(roles: string[], p: Principal): void {
+  if (can(p, 'users.delete')) return;
+  if (roles.includes(ROLE.CFO) || roles.includes(ROLE.GM) || roles.includes(ROLE.ADMINISTRATOR)) throw invalid('Top approval roles cannot be granted', { roleCodes: 'forbidden' });
 }

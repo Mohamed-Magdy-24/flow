@@ -30,16 +30,16 @@ describe('access requests', () => {
     expect((await ask(tokens.employee!, { reason: 'I want top roles', roleCodes: ['cfo'] })).status).toBe(422);
     expect((await ask(tokens.employee!, { reason: 'Nope', capabilityKeys: ['nope'] })).status).toBe(422);
 
-    const created = await ask(tokens.employee!, { reason: 'I approve workshop vouchers', roleCodes: ['dept_manager'], typeCodes: ['CDV'], capabilityKeys: ['reports.dashboards'] });
+    const created = await ask(tokens.employee!, { reason: 'I approve workshop vouchers', roleCodes: ['treasury_officer'], typeCodes: ['CDV'], capabilityKeys: ['reports.dashboards'] });
     expect(created.status).toBe(201);
     expect((await ask(tokens.employee!, { reason: 'Again please', typeCodes: ['PR'] })).status).toBe(409);
 
     const m = await mine(tokens.employee!);
     expect(m.body.items[0].status).toBe('pending');
-    expect(m.body.items[0].roleCodes).toEqual(['dept_manager']);
+    expect(m.body.items[0].roleCodes).toEqual(['treasury_officer']);
     expect((await h.call('POST', `/access-requests/${created.body.id}/cancel`, { token: tokens.employee! })).status).toBe(204);
     expect((await mine(tokens.employee!)).body.items[0].status).toBe('cancelled');
-    expect((await ask(tokens.employee!, { reason: 'I approve workshop vouchers', roleCodes: ['dept_manager'], typeCodes: ['CDV'], capabilityKeys: ['reports.dashboards'] })).status).toBe(201);
+    expect((await ask(tokens.employee!, { reason: 'I approve workshop vouchers', roleCodes: ['treasury_officer'], typeCodes: ['CDV'], capabilityKeys: ['reports.dashboards'] })).status).toBe(201);
   });
 
   it('approvers are notified and see the request with the requester profile; ordinary users cannot open the inbox', async () => {
@@ -78,7 +78,7 @@ describe('access requests', () => {
     // Editing the grant to keep the current roles and drop capabilities works: types and factories only.
     expect((await h.call('POST', `/access-requests/${pending.id}/approve`, { token: tokens.finance!, body: { roleCodes: ['standard_user'], capabilityKeys: [], note: 'Types only for now' } })).status).toBe(204);
     const me = await h.call('GET', '/me', { token: tokens.employee! });
-    expect(me.body.roles).not.toContain('dept_manager');
+    expect(me.body.roles).not.toContain('treasury_officer');
     expect(me.body.typeCodes).toContain('CDV');
     expect((await h.call('GET', '/dashboards/summary', { token: tokens.employee! })).status).toBe(403);
     const m = await mine(tokens.employee!);
@@ -86,17 +86,17 @@ describe('access requests', () => {
   });
 
   it('approve as asked grants everything at once and it works immediately', async () => {
-    const created = await ask(tokens.employee!, { reason: 'Still need the approval role', roleCodes: ['dept_manager'], capabilityKeys: ['reports.dashboards'] });
+    const created = await ask(tokens.employee!, { reason: 'Still need the approval role', roleCodes: ['treasury_officer'], capabilityKeys: ['reports.dashboards'] });
     expect(created.status).toBe(201);
     expect((await h.call('GET', '/dashboards/summary', { token: tokens.employee! })).status).toBe(403);
     expect((await h.call('POST', `/access-requests/${created.body.id}/approve`, { token: tokens.cfo!, body: {} })).status).toBe(204);
     // Same token, no re-login: the grant is live.
     expect((await h.call('GET', '/dashboards/summary', { token: tokens.employee! })).status).toBe(200);
     const me = await h.call('GET', '/me', { token: tokens.employee! });
-    expect(me.body.roles).toContain('dept_manager');
+    expect(me.body.roles).toContain('treasury_officer');
     const m = await mine(tokens.employee!);
     expect(m.body.items[0].status).toBe('approved');
-    expect(m.body.items[0].granted.roleCodes).toContain('dept_manager');
+    expect(m.body.items[0].granted.roleCodes).toContain('treasury_officer');
     const notes = await h.call('GET', '/notifications', { token: tokens.employee! });
     expect(notes.body.items.some((n: { event: string }) => n.event === 'access_request_approved')).toBe(true);
     // Decided requests cannot be answered twice.
@@ -105,13 +105,13 @@ describe('access requests', () => {
   });
 
   it('an approver can grant part of a new request and reject another with a note', async () => {
-    const created = await ask(tokens.employee!, { reason: 'Round two', roleCodes: ['accounts_manager'], typeCodes: ['PR'], siteIds: [h.sites.F2] });
+    const created = await ask(tokens.employee!, { reason: 'Round two', roleCodes: ['accountant'], typeCodes: ['PR'], siteIds: [h.sites.F2] });
     expect(created.status).toBe(201);
     // An edit may not exceed the rules: no cfo, no factory outside the approver's reach.
     expect((await h.call('POST', `/access-requests/${created.body.id}/approve`, { token: tokens.cfo!, body: { roleCodes: ['cfo'] } })).status).toBe(422);
     expect((await h.call('POST', `/access-requests/${created.body.id}/approve`, { token: tokens.gm!, body: { roleCodes: ['standard_user'], typeCodes: ['PR'], siteIds: [h.sites.F1], capabilityKeys: [] } })).status).toBe(204);
     let me = await h.call('GET', '/me', { token: tokens.employee! });
-    expect(me.body.roles).not.toContain('accounts_manager');
+    expect(me.body.roles).not.toContain('accountant');
     expect((me.body.sites as { id: string }[]).map((s) => s.id)).toContain(h.sites.F1);
     expect((me.body.sites as { id: string }[]).map((s) => s.id)).not.toContain(h.sites.F2);
 

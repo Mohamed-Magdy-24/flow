@@ -1,9 +1,11 @@
 import type pg from 'pg';
-import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can, CAPABILITIES } from '../domain/capabilities.js';
-import { ALL_ROLES, ROLE } from '../domain/roles.js';
+import { ALL_ROLES, ROLE, ROLE_NAMES, type RoleCode } from '../domain/roles.js';
+import { claimScopeFor, isClaimedRole, SETUP_CODE_ROLE, SIGNUP_ROLES, GLOBAL_CLAIMED_ROLES } from '../domain/role-claims.js';
+import type { RoleClaimRepository, SetupCodeRepository } from '../infrastructure/repositories/role-claim-repository.js';
 import type { PasswordHasher } from './ports.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
@@ -58,13 +60,21 @@ export class AccountService {
     private readonly avatarMaxBytes: number,
     private readonly hasher: PasswordHasher,
     private readonly notifications: NotificationRepository,
+    private readonly roleClaims: RoleClaimRepository,
+    private readonly setupCodes: SetupCodeRepository,
   ) {}
 
-  /** A new registration has no roles, no factories and no document grants: it can sign in and edit its profile, nothing else.
-      It carries the department chosen at signup, so the first approval step (the department manager) can find its documents. */
+  /** A new standard registration has no roles, no factories and no document grants: it can sign in and edit its profile, nothing else.
+      It carries the department chosen at signup, so the first approval step (the department manager) can find its documents.
+      A critical-role registration claims the role in the same transaction (migration 035's unique indexes decide races);
+      the Administrator role also consumes the one-time setup code. */
   /** Returns null when the email already has an account. The caller answers the same way either way, so the response does not reveal which emails exist. */
-  async register(input: { fullName: string; email: string; password: string; departmentId: string; jobTitle: string; locale?: 'en' | 'ar' | undefined }): Promise<{ id: string; publicId: string } | null> {
+  async register(input: { fullName: string; email: string; password: string; departmentId?: string | undefined; jobTitle: string; locale?: 'en' | 'ar' | undefined; roleCode?: string | undefined; siteId?: string | undefined; activationCode?: string | undefined }): Promise<{ id: string; publicId: string } | null> {
     const email = input.email.trim().toLowerCase();
+    const role = (input.roleCode ?? ROLE.STANDARD_USER) as RoleCode;
+    if (!SIGNUP_ROLES.includes(role)) throw invalid('This role cannot be claimed at sign-up', { roleCode: 'forbidden' });
+    const scope = claimScopeFor(role, { siteId: input.siteId, departmentId: input.departmentId });
+    if (role === ROLE.STANDARD_USER && !input.departmentId) throw invalid('Pick a department', { departmentId: 'required' });
     const problems = passwordProblems(input.password, { email, fullName: input.fullName });
     if (problems.length) throw invalid('The password is not strong enough', { password: problems[0] ?? 'weak' });
     const hash = await this.hasher.hash(input.password);
@@ -76,11 +86,27 @@ export class AccountService {
           await this.audit.append(tx, { actorId: existingId, entity: 'user', entityId: existingId, action: 'register_duplicate', before: null, after: null });
           return null;
         }
-        const dep = await tx.query('SELECT 1 FROM departments d JOIN sites s ON s.id = d.site_id WHERE d.id = $1 AND s.active', [input.departmentId]);
-        if (!dep.rows.length) throw invalid('Unknown department', { departmentId: 'unknown' });
-        const r = await tx.query('INSERT INTO users (email, full_name, password_hash, department_id, job_title, locale) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, public_id', [email, input.fullName.trim(), hash, input.departmentId, input.jobTitle.trim(), input.locale ?? 'en']);
-        await this.audit.append(tx, { actorId: r.rows[0].id, entity: 'user', entityId: r.rows[0].id, action: 'register', before: null, after: { email, departmentId: input.departmentId, jobTitle: input.jobTitle.trim() } });
-        return { id: r.rows[0].id, publicId: r.rows[0].public_id };
+        if (input.departmentId) {
+          const dep = await tx.query('SELECT 1 FROM departments d JOIN sites s ON s.id = d.site_id WHERE d.id = $1 AND s.active', [input.departmentId]);
+          if (!dep.rows.length) throw invalid('Unknown department', { departmentId: 'unknown' });
+        }
+        if (scope?.siteId) {
+          const site = await tx.query('SELECT 1 FROM sites WHERE id = $1 AND active', [scope.siteId]);
+          if (!site.rows.length) throw invalid('Unknown factory', { siteId: 'unknown' });
+        }
+        if (role === SETUP_CODE_ROLE) {
+          if (!input.activationCode || !(await this.setupCodes.matches(tx, input.activationCode))) {
+            throw forbidden('The setup code is missing or wrong');
+          }
+        }
+        const r = await tx.query('INSERT INTO users (email, full_name, password_hash, department_id, job_title, locale) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, public_id', [email, input.fullName.trim(), hash, input.departmentId ?? null, input.jobTitle.trim(), input.locale ?? 'en']);
+        const userId = r.rows[0].id as string;
+        if (scope) await this.roleClaims.claim(tx, { roleCode: role, userId, scope });
+        await tx.query('INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = $2', [userId, role]);
+        if (scope?.siteId) await tx.query('INSERT INTO user_sites (user_id, site_id, is_default) VALUES ($1, $2, true)', [userId, scope.siteId]);
+        if (role === SETUP_CODE_ROLE) await this.setupCodes.consume(tx);
+        await this.audit.append(tx, { actorId: userId, entity: 'user', entityId: userId, action: 'register', before: null, after: { email, departmentId: input.departmentId ?? null, jobTitle: input.jobTitle.trim(), roleCode: role, siteId: scope?.siteId ?? null } });
+        return { id: userId, publicId: r.rows[0].public_id };
       });
     } catch (err) {
       // Two sign-ups with the same email at the same moment: the unique email index rejects the second one.
@@ -90,12 +116,37 @@ export class AccountService {
     }
   }
 
-  /** The departments a registration form can offer: every department of an active factory. */
-  async registrationOptions(): Promise<{ id: string; siteCode: string; nameEn: string; nameAr: string }[]> {
-    const r = await this.pool.query(
-      `SELECT d.id, s.code AS site_code, d.name_en, d.name_ar FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.active ORDER BY s.code, d.name_en`,
-    );
-    return r.rows.map((x) => ({ id: x.id, siteCode: x.site_code, nameEn: x.name_en, nameAr: x.name_ar }));
+  /** What the sign-up form offers: departments and factories of active factories, and the roles whose
+      claim is still free. Taken scopes are returned so the form can disable them without another call. */
+  async registrationOptions(): Promise<{
+    departments: { id: string; siteId: string; siteCode: string; nameEn: string; nameAr: string }[];
+    sites: { id: string; code: string; nameEn: string; nameAr: string }[];
+    roles: { code: string; nameEn: string; nameAr: string }[];
+    takenSiteIds: string[];
+    takenDepartmentIds: string[];
+    administratorNeedsCode: boolean;
+  }> {
+    const [dep, sites, claims] = await Promise.all([
+      this.pool.query(`SELECT d.id, d.site_id, s.code AS site_code, d.name_en, d.name_ar FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.active ORDER BY s.code, d.name_en`),
+      this.pool.query('SELECT id, code, name_en, name_ar FROM sites WHERE active ORDER BY code'),
+      this.roleClaims.availability(this.pool),
+    ]);
+    const freeSite = (sites.rows as { id: string }[]).some((x) => !claims.takenSiteIds.includes(x.id));
+    const freeDepartment = (dep.rows as { id: string }[]).some((x) => !claims.takenDepartmentIds.includes(x.id));
+    const roles = SIGNUP_ROLES.filter((code) => {
+      if (code === ROLE.STANDARD_USER) return true;
+      if ((GLOBAL_CLAIMED_ROLES as readonly string[]).includes(code)) return !claims.takenGlobal.includes(code);
+      if (code === ROLE.FACTORY_MANAGER) return freeSite;
+      return freeDepartment;
+    }).map((code) => ({ code, nameEn: ROLE_NAMES[code].en, nameAr: ROLE_NAMES[code].ar }));
+    return {
+      departments: dep.rows.map((x) => ({ id: x.id, siteId: x.site_id, siteCode: x.site_code, nameEn: x.name_en, nameAr: x.name_ar })),
+      sites: sites.rows.map((x) => ({ id: x.id, code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),
+      roles,
+      takenSiteIds: claims.takenSiteIds,
+      takenDepartmentIds: claims.takenDepartmentIds,
+      administratorNeedsCode: roles.some((x) => x.code === SETUP_CODE_ROLE),
+    };
   }
 
   async updateProfile(p: Principal, input: { fullName?: string | undefined; locale?: 'en' | 'ar' | undefined; jobTitle?: string | null | undefined; phone?: string | null | undefined }): Promise<void> {
@@ -201,10 +252,11 @@ export class AccountService {
     this.requireAccess(p);
     if (input.roleCodes && !can(p, 'admin.userRoles')) throw forbidden('Only a top approver can change approval roles');
     if (input.roleCodes && !input.roleCodes.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
-    if (input.roleCodes?.some((r) => r === ROLE.CFO || r === ROLE.GM)) throw invalid('Top approval roles cannot be granted', { roleCodes: 'forbidden' });
+    if (input.roleCodes?.some((r) => r === ROLE.CFO || r === ROLE.GM || r === ROLE.ADMINISTRATOR)) throw invalid('Top approval roles cannot be granted', { roleCodes: 'forbidden' });
     {
-      const u = await tx.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [userId]);
+      const u = await tx.query(`SELECT department_id FROM users WHERE id = $1 AND status = 'active'`, [userId]);
       if (!u.rows.length) throw notFound('User not found');
+      const currentDepartmentId = u.rows[0].department_id as string | null;
       await assertUserInScope(tx, p, userId);
       assertSitesInScope(p, input.siteIds);
       if (input.roleCodes) {
@@ -242,6 +294,23 @@ export class AccountService {
         await tx.query('UPDATE users SET department_id = $2, updated_at = now() WHERE id = $1', [userId, input.departmentId]);
       }
       if (input.roleCodes) {
+        // Replacing roles drops every role not listed, so claimed roles are released and re-claimed
+        // in the same transaction; the unique indexes decide any race for a just-freed claim.
+        const beforeRoles = ((await tx.query('SELECT r.code AS code FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1', [userId])).rows as { code: string }[]).map((x) => x.code);
+        const freed = beforeRoles.filter((r) => isClaimedRole(r) && !input.roleCodes!.includes(r));
+        if (freed.length > 0) await this.roleClaims.release(tx, userId, freed);
+        const effectiveDepartment = input.departmentId !== undefined ? input.departmentId : currentDepartmentId;
+        for (const code of new Set(input.roleCodes)) {
+          if (isClaimedRole(code) && !beforeRoles.includes(code)) {
+            const scope =
+              code === ROLE.FACTORY_MANAGER
+                ? claimScopeFor(code, { siteId: siteIds.length === 1 ? siteIds[0] : undefined })
+                : code === ROLE.DEPT_MANAGER
+                  ? claimScopeFor(code, { departmentId: effectiveDepartment ?? undefined })
+                  : claimScopeFor(code as RoleCode, {});
+            await this.roleClaims.claim(tx, { roleCode: code, userId, scope: scope ?? {} });
+          }
+        }
         await tx.query('DELETE FROM user_roles WHERE user_id = $1', [userId]);
         for (const code of new Set(input.roleCodes)) await tx.query('INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = $2', [userId, code]);
       }
@@ -327,6 +396,26 @@ export class AccountService {
       await tx.query('UPDATE users SET status = $2 WHERE id = $1', [userId, status]);
       if (status === 'disabled') await tx.query('UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
       await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: status === 'disabled' ? 'suspend' : 'reactivate', before: { status: u.rows[0].status }, after: { status } });
+    });
+  }
+
+  /** Delete an account: the Administrator only. Frees its role claims, ends its sessions and hides it
+      from every list; the row itself stays so documents and audit entries keep their author. */
+  async deleteUser(p: Principal, userId: string): Promise<void> {
+    if (!can(p, 'users.delete')) throw forbidden('Only the Administrator can delete accounts');
+    if (userId === p.id) throw forbidden('You cannot delete your own account');
+    await withTransaction(this.pool, async (tx) => {
+      const u = await tx.query('SELECT status FROM users WHERE id = $1 FOR UPDATE', [userId]);
+      if (!u.rows.length) throw notFound('User not found');
+      if (u.rows[0].status === 'deleted') throw conflict('The account is already deleted');
+      await this.roleClaims.release(tx, userId);
+      await tx.query('DELETE FROM user_roles WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM user_sites WHERE user_id = $1', [userId]);
+      await tx.query('DELETE FROM user_capabilities WHERE user_id = $1', [userId]);
+      await tx.query('UPDATE departments SET manager_user_id = NULL WHERE manager_user_id = $1', [userId]);
+      await tx.query('UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
+      await tx.query(`UPDATE users SET status = 'deleted', updated_at = now() WHERE id = $1`, [userId]);
+      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: 'delete', before: { status: u.rows[0].status }, after: { status: 'deleted' } });
     });
   }
 
