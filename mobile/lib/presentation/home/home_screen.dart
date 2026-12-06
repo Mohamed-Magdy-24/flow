@@ -1,84 +1,77 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'screens.dart';
-import 'strings.dart';
-import 'theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/entities/home_summary.dart';
+import '../../domain/repositories/home_repository.dart';
+import '../../src/strings.dart';
+import '../../src/theme.dart';
+import '../app/locale_cubit.dart';
+import '../common/resource_cubit.dart';
+import 'home_cubit.dart';
 
 /// Home, as on the web: greeting, the dashboard numbers the account may see, the stage mix, your counts and your recent documents.
 /// Every number comes from the same endpoints the web home uses, so the server decides what each account sees.
-class HomeView extends StatefulWidget {
-  const HomeView({super.key, required this.session, required this.me, required this.approver, required this.onOpenDoc, required this.onGo, this.sites = const [], this.onSite});
-  final Session session;
+class HomeView extends StatelessWidget {
+  const HomeView({super.key, required this.me, required this.approver, required this.onOpenDoc, required this.onGo, this.sites = const [], this.onSite});
   final Map<String, dynamic>? me;
   final bool approver;
   final void Function(String id) onOpenDoc;
   final void Function(String target) onGo;
   final List<Map<String, dynamic>> sites;
   final VoidCallback? onSite;
+
   @override
-  State<HomeView> createState() => _HomeViewState();
+  Widget build(BuildContext context) => BlocProvider(
+        create: (context) => HomeCubit(context.read<HomeRepository>(), approver: approver, dashboards: ((me?['effective'] as Map<String, dynamic>?) ?? const {})['dashboards'] == true),
+        child: _HomeBody(screen: this),
+      );
 }
 
-class _HomeViewState extends State<HomeView> {
-  late Future<_HomeData> _data = _load();
-
-  Future<_HomeData> _load() async {
-    final api = widget.session.api;
-    Future<int> total(String path) async {
-      try { return ((await api.getMap(path))['total'] as num?)?.toInt() ?? 0; } catch (_) { return 0; }
-    }
-    final eff = (widget.me?['effective'] as Map<String, dynamic>?) ?? const {};
-    Map<String, dynamic>? dash;
-    if (eff['dashboards'] == true) {
-      try { dash = await api.getMap('/dashboards/summary?months=12'); } catch (_) {}
-    }
-    List<dynamic> recent = const [];
-    try { recent = (await api.getMap('/documents?scope=mine&page=1&page_size=5'))['items'] as List<dynamic>; } catch (_) {}
-    return _HomeData(
-      awaiting: widget.approver ? await total('/inbox?page=1&page_size=1') : 0,
-      review: await total('/documents?status=IN_REVIEW&scope=mine&page=1&page_size=1'),
-      returned: await total('/documents?status=RETURNED&scope=mine&page=1&page_size=1'),
-      dash: dash,
-      recent: recent,
-    );
-  }
+class _HomeBody extends StatelessWidget {
+  const _HomeBody({required this.screen});
+  final HomeView screen;
+  Map<String, dynamic>? get me => screen.me;
+  bool get approver => screen.approver;
+  List<Map<String, dynamic>> get sites => screen.sites;
+  void Function(String) get onOpenDoc => screen.onOpenDoc;
+  void Function(String) get onGo => screen.onGo;
 
   @override
-  Widget build(BuildContext context) {
-    final t = widget.session.strings;
+  Widget build(BuildContext context) => BlocBuilder<HomeCubit, ResourceState<HomeSummary>>(builder: (context, state) => _page(context, state));
+
+  Widget _page(BuildContext context, ResourceState<HomeSummary> state) {
+    final t = context.watch<LocaleCubit>().state;
+    final cubit = context.read<HomeCubit>();
     final hour = DateTime.now().hour;
     final greeting = hour < 12 ? t('home.morning') : hour < 18 ? t('home.afternoon') : t('home.evening');
-    final first = '${widget.me?['fullName'] ?? ''}'.split(' ').first;
-    return FutureBuilder<_HomeData>(
-      future: _data,
-      builder: (context, snap) {
-        final d = snap.data;
-        final dash = d?.dash;
-        final byMonth = ((dash?['byMonth'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>();
-        final pending = ((dash?['pendingByStage'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>();
-        final rate = dash?['returnedRate'] as Map<String, dynamic>?;
-        final submitted = (rate?['submitted'] as num?)?.toInt() ?? 0;
-        final returnedPct = submitted > 0 ? ((rate!['returned'] as num) / submitted * 100).round() : 0;
-        final thisMonth = byMonth.isEmpty ? null : byMonth.last;
-        final lastMonth = byMonth.length < 2 ? null : byMonth[byMonth.length - 2];
-        final delta = (thisMonth != null && lastMonth != null && (lastMonth['submitted'] as num) > 0) ? (((thisMonth['submitted'] as num) - (lastMonth['submitted'] as num)) / (lastMonth['submitted'] as num) * 100).round() : null;
-        final pendingTotal = pending.fold<int>(0, (a, s) => a + (s['count'] as num).toInt());
-        final maxCount = pending.fold<int>(1, (a, s) => (s['count'] as num).toInt() > a ? (s['count'] as num).toInt() : a);
+    final first = '${me?['fullName'] ?? ''}'.split(' ').first;
+    final d = state is ResourceLoaded<HomeSummary> ? state.data : null;
+    final dash = d?.dashboard;
+    final byMonth = d?.byMonth ?? const <Map<String, dynamic>>[];
+    final pending = d?.pendingByStage ?? const <Map<String, dynamic>>[];
+    final submitted = d?.submitted ?? 0;
+    final returnedPct = d?.returnedPercent ?? 0;
+    final thisMonth = d?.thisMonth;
+    final delta = d?.monthDelta;
+    final pendingTotal = d?.pendingTotal ?? 0;
+    final maxCount = d?.maxPending ?? 1;
+    {
         return RefreshIndicator(
           color: Tk.inverseBg,
-          onRefresh: () async { setState(() { _data = _load(); }); await _data; },
+          onRefresh: cubit.reload,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
             children: [
-              if (widget.sites.length > 1) ...[
+              if (sites.length > 1) ...[
                 DropdownButton<String?>(
                   isExpanded: true,
-                  value: widget.session.api.activeSite,
+                  value: cubit.activeSite,
                   hint: Text(t('factory')),
-                  items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in widget.sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
-                  onChanged: (v) { widget.session.api.activeSite = v; widget.onSite?.call(); },
+                  items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
+                  onChanged: (v) { cubit.activeSite = v; screen.onSite?.call(); },
                 ),
                 const SizedBox(height: Tk.s3),
               ],
@@ -86,8 +79,8 @@ class _HomeViewState extends State<HomeView> {
               const SizedBox(height: Tk.s2),
               PageIn(child: Text(t('home.subtitle').replaceAll('{awaiting}', '${d?.awaiting ?? 0}').replaceAll('{mine}', '${(d?.review ?? 0) + (d?.returned ?? 0)}'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5))),
               const SizedBox(height: Tk.s4),
-              if (widget.approver)
-                PageIn(child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: () => widget.onGo('approvals'), child: Text('${t('home.queue')}  ${d?.awaiting ?? 0}')))),
+              if (approver)
+                PageIn(child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: () => onGo('approvals'), child: Text('${t('home.queue')}  ${d?.awaiting ?? 0}')))),
               if (dash != null) ...[
                 const SizedBox(height: Tk.s4),
                 PageIn(
@@ -144,11 +137,11 @@ class _HomeViewState extends State<HomeView> {
               const SizedBox(height: Tk.s4),
               PageIn(
                 child: Row(children: [
-                  if (widget.approver) Expanded(child: _Tile(label: t('home.awaiting'), value: d?.awaiting, highlight: true, onTap: () => widget.onGo('approvals'))),
-                  if (widget.approver) const SizedBox(width: Tk.s3),
-                  Expanded(child: _Tile(label: t('home.returned'), value: d?.returned, onTap: () => widget.onGo('mine'))),
+                  if (approver) Expanded(child: _Tile(label: t('home.awaiting'), value: d?.awaiting, highlight: true, onTap: () => onGo('approvals'))),
+                  if (approver) const SizedBox(width: Tk.s3),
+                  Expanded(child: _Tile(label: t('home.returned'), value: d?.returned, onTap: () => onGo('mine'))),
                   const SizedBox(width: Tk.s3),
-                  Expanded(child: _Tile(label: t('home.inReview'), value: d?.review, onTap: () => widget.onGo('mine'))),
+                  Expanded(child: _Tile(label: t('home.inReview'), value: d?.review, onTap: () => onGo('mine'))),
                 ]),
               ),
               const SizedBox(height: Tk.s4),
@@ -157,15 +150,15 @@ class _HomeViewState extends State<HomeView> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Expanded(child: Text(t('home.recent'), style: flowText(Tk.tMd, w: FontWeight.w600))),
-                      GestureDetector(onTap: () => widget.onGo('mine'), child: Text(t('home.viewAll'), style: flowText(Tk.tSm, color: Tk.muted))),
+                      GestureDetector(onTap: () => onGo('mine'), child: Text(t('home.viewAll'), style: flowText(Tk.tSm, color: Tk.muted))),
                     ]),
                     const SizedBox(height: Tk.s3),
-                    if (snap.connectionState != ConnectionState.done) const Skeleton(),
+                    if (state is ResourceLoading<HomeSummary>) const Skeleton(),
                     if (d != null && d.recent.isEmpty) Text(t('home.recentEmpty'), style: flowText(Tk.tSm, color: Tk.muted)),
                     for (final raw in d?.recent ?? const [])
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => widget.onOpenDoc((raw as Map<String, dynamic>)['id'] as String),
+                        onTap: () => onOpenDoc((raw as Map<String, dynamic>)['id'] as String),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: Tk.s2),
                           child: Row(children: [
@@ -186,17 +179,10 @@ class _HomeViewState extends State<HomeView> {
             ],
           ),
         );
-      },
-    );
+    }
   }
 }
 
-class _HomeData {
-  _HomeData({required this.awaiting, required this.review, required this.returned, required this.dash, required this.recent});
-  final int awaiting, review, returned;
-  final Map<String, dynamic>? dash;
-  final List<dynamic> recent;
-}
 
 class _Kpi extends StatelessWidget {
   const _Kpi(this.value, this.label);
@@ -246,8 +232,8 @@ class _LinePainter extends CustomPainter {
       }
       return p;
     }
-    canvas.drawPath(line(b), Paint()..color = Colors.white.withValues(alpha: 0.45)..style = PaintingStyle.stroke..strokeWidth = 2);
-    canvas.drawPath(line(a), Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2.5);
+    canvas.drawPath(line(b), Paint()..color = Tk.onInverseChart.withValues(alpha: 0.45)..style = PaintingStyle.stroke..strokeWidth = 2);
+    canvas.drawPath(line(a), Paint()..color = Tk.onInverseChart..style = PaintingStyle.stroke..strokeWidth = 2.5);
   }
 
   @override
