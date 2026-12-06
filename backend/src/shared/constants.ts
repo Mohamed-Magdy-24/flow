@@ -11,3 +11,5 @@ export const STUCK_DOCUMENTS_LIMIT = 200;
 
 /** Path prefix of every API route. Cookie paths are derived from it so they cannot drift from the routes. */
 export const API_PREFIX = '/api/v1';
+/** Postgres LISTEN/NOTIFY channel for live updates. A fixed identifier, never user input. */
+export const REALTIME_CHANNEL = 'flow_realtime';

@@ -20,6 +20,12 @@ export function RealtimeSync() {
     let stopped = false;
     let attempts = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    // Pings sent while the socket was down are lost, so after any reopen every live list is refetched.
+    let openedBefore = false;
+
+    const invalidateAll = () => {
+      for (const key of INVALIDATE_KEYS) void queryClient.invalidateQueries({ queryKey: [key] });
+    };
 
     const scheduleRetry = () => {
       if (stopped) return;
@@ -43,13 +49,13 @@ export function RealtimeSync() {
       socket = new WebSocket(`${wsBase()}/ws?ticket=${encodeURIComponent(ticket)}`);
       socket.onopen = () => {
         attempts = 0;
+        if (openedBefore) invalidateAll();
+        openedBefore = true;
       };
       socket.onmessage = (event) => {
         try {
           const msg = JSON.parse(String(event.data)) as { type?: string };
-          if (msg.type === 'invalidate') {
-            for (const key of INVALIDATE_KEYS) void queryClient.invalidateQueries({ queryKey: [key] });
-          }
+          if (msg.type === 'invalidate') invalidateAll();
         } catch {
           // ignore malformed payloads
         }
