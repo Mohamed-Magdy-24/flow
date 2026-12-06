@@ -12,6 +12,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { can } from '../domain/capabilities.js';
 import { assertUserInScope } from './user-scope.js';
 import { passwordProblems } from '../domain/password-policy.js';
+import { MS_PER_DAY, MS_PER_SECOND } from '../shared/constants.js';
 
 export interface TokenPair {
   accessToken: string;
@@ -165,7 +166,7 @@ export class AuthService {
       if (stored.expiresAt < new Date()) return 'invalid';
       // A session has an absolute end, counted from its sign-in, so rotation alone never keeps it alive forever.
       const started = await this.refreshTokens.familyStartedAt(tx, stored.familyId);
-      if (!started || started.getTime() < Date.now() - this.config.refreshAbsoluteTtlDays * 86_400_000) {
+      if (!started || started.getTime() < Date.now() - this.config.refreshAbsoluteTtlDays * MS_PER_DAY) {
         await this.refreshTokens.revokeFamily(tx, stored.familyId);
         return 'invalid';
       }
@@ -183,7 +184,7 @@ export class AuthService {
    * allowed inside the grace window, but only while the sign-in still has a live token: a logout or a reuse ends the family.
    */
   private async inReuseGrace(tx: pg.PoolClient, revokedAt: Date, familyId: string): Promise<boolean> {
-    const graceMs = this.config.refreshReuseGraceSeconds * 1000;
+    const graceMs = this.config.refreshReuseGraceSeconds * MS_PER_SECOND;
     if (graceMs <= 0 || Date.now() - revokedAt.getTime() > graceMs) return false;
     return this.refreshTokens.familyHasLiveToken(tx, familyId);
   }

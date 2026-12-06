@@ -13,3 +13,13 @@ export const STUCK_DOCUMENTS_LIMIT = 200;
 export const API_PREFIX = '/api/v1';
 /** Postgres LISTEN/NOTIFY channel for live updates. A fixed identifier, never user input. */
 export const REALTIME_CHANNEL = 'flow_realtime';
+
+/** Time units. Timing arithmetic names its unit with these instead of bare numbers. */
+export const MS_PER_SECOND = 1_000;
+export const MS_PER_MINUTE = 60_000;
+export const MS_PER_DAY = 86_400_000;
+export const SECONDS_PER_DAY = 86_400;
+/** The window of every per-address request limit (see RATE_LIMIT_PER_MINUTE and LOGIN_RATE_LIMIT_PER_MINUTE). */
+export const RATE_LIMIT_WINDOW = '1 minute';
+/** Largest message a live-update socket client may send. The server only listens, so this is small. */
+export const REALTIME_MAX_CLIENT_PAYLOAD_BYTES = 1024;

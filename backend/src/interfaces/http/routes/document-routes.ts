@@ -8,6 +8,7 @@ import { requirePrincipal } from '../context.js';
 import { activeSite, authenticate } from '../auth-hooks.js';
 import { pageParams, parse } from '../validation.js';
 import { htmlToPdf, renderVoucherHtml } from '../../../infrastructure/pdf/voucher-pdf.js';
+import { RATE_LIMIT_WINDOW } from '../../../shared/constants.js';
 
 const idParam = z.object({ id: z.string().uuid() });
 const amount = z.string().regex(/^\d{1,16}(\.\d{1,2})?$/);
@@ -78,7 +79,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(204).send();
   });
 
-  app.post('/documents/:id/break-glass', { ...guard, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req) => s.documents.breakGlass(requirePrincipal(req), parse(idParam, req.params).id, parse(glassBody, req.body).reason));
+  app.post('/documents/:id/break-glass', { ...guard, config: { rateLimit: { max: 10, timeWindow: RATE_LIMIT_WINDOW } } }, async (req) => s.documents.breakGlass(requirePrincipal(req), parse(idParam, req.params).id, parse(glassBody, req.body).reason));
 
   app.delete('/documents/:id', guard, async (req, reply) => {
     const { version } = parse(z.object({ version: z.coerce.number().int().positive() }), req.query);
