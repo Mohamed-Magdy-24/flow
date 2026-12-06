@@ -1,12 +1,91 @@
-import { afterAll, beforeAll, describe, it } from 'vitest';
+/**
+ * Load measurements + SLO gate. Run with `npm run test:load`; never part of the normal suite.
+ *
+ * This file used to only LOG timings, so `test:load` could never fail. It now also ASSERTS
+ * service-level objectives (SLOs): the final test ("meets the SLO budgets") fails the run —
+ * and therefore exits non-zero — when any budget is breached, and passes (exit 0) otherwise.
+ *
+ * Budgets (starting values, derived from what this harness measures: in-process requests
+ * against embedded Postgres seeded at production-like scale — 20k users / 200k documents by
+ * default — on CI-class hardware; tighten them once a recorded baseline exists):
+ *
+ *   p95 latency, per hot read operation (sequential rounds, see `time`):
+ *     GET /notifications            ≤ 500 ms
+ *     GET /documents, GET /inbox    ≤ 750 ms
+ *     GET /dashboards/summary       ≤ 1000 ms  (aggregation over the full document set)
+ *     any other measured read       ≤ 1000 ms  (default)
+ *     POST /auth/login              ≤ 1500 ms  (argon2id verification dominates by design)
+ *   Error rate: fraction of responses whose status differs from the expected one
+ *     (200 for reads, 401 for the wrong-password login probe, 201/200 for the batch phases)
+ *     must be 0 for the timed rounds and ≤ 1% for the concurrent batch phases.
+ *   Throughput floors, at the highest concurrency phase (50):
+ *     create document               ≥ 5 req/s
+ *     list documents                ≥ 20 req/s
+ *
+ * Overrides (environment): LOAD_SLO_MAX_P95_MS caps every p95 budget (set it to 1 to prove
+ * the gate fails), LOAD_SLO_MAX_ERROR_RATE, LOAD_SLO_MAX_BATCH_ERROR_RATE,
+ * LOAD_SLO_MIN_CREATE_RPS, LOAD_SLO_MIN_LIST_RPS. Scale: LOAD_USERS, LOAD_DOCS, LOAD_ROUNDS.
+ * The same budgets are summarised in docs/LOAD_SLO.md.
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from '../integration/harness.js';
 
 const USERS = Number(process.env.LOAD_USERS ?? 20_000);
 const DOCS = Number(process.env.LOAD_DOCS ?? 200_000);
 const ROUNDS = Number(process.env.LOAD_ROUNDS ?? 20);
 
+const envNum = (v: string | undefined, def: number): number => {
+  const n = Number(v);
+  return v !== undefined && Number.isFinite(n) && n >= 0 ? n : def;
+};
+
+/** When set, caps every per-operation p95 budget (deliberate-breach proof: set to 1). */
+const P95_CAP = process.env.LOAD_SLO_MAX_P95_MS === undefined ? undefined : envNum(process.env.LOAD_SLO_MAX_P95_MS, 0);
+/** Max fraction of unexpected statuses tolerated in the timed rounds. Default: none. */
+const MAX_ERROR_RATE = envNum(process.env.LOAD_SLO_MAX_ERROR_RATE, 0);
+/** Max fraction of failed requests tolerated in the concurrent batch phases. Default: 1%. */
+const MAX_BATCH_ERROR_RATE = envNum(process.env.LOAD_SLO_MAX_BATCH_ERROR_RATE, 0.01);
+/** Throughput floors (req/s) for the highest-concurrency batch phase. */
+const MIN_CREATE_RPS = envNum(process.env.LOAD_SLO_MIN_CREATE_RPS, 5);
+const MIN_LIST_RPS = envNum(process.env.LOAD_SLO_MIN_LIST_RPS, 20);
+
+const P95_BUDGETS: ReadonlyArray<{ match: RegExp; p95Ms: number }> = [
+  { match: /^POST \/auth\/login/, p95Ms: 1500 },
+  { match: /^GET \/dashboards\//, p95Ms: 1000 },
+  { match: /^GET \/notifications/, p95Ms: 500 },
+  { match: /^GET \//, p95Ms: 750 },
+];
+const P95_DEFAULT_MS = 1000;
+
+const p95BudgetFor = (label: string): number => {
+  const base = P95_BUDGETS.find((b) => b.match.test(label))?.p95Ms ?? P95_DEFAULT_MS;
+  return P95_CAP === undefined ? base : Math.min(base, P95_CAP);
+};
+
 let h: Harness;
 const rows: string[] = [];
+const sloRows: string[] = [];
+const violations: string[] = [];
+
+function checkP95(label: string, p95Ms: number): void {
+  const budget = p95BudgetFor(label);
+  const ok = p95Ms <= budget;
+  sloRows.push(`${label.padEnd(44)} p95=${p95Ms.toFixed(1)}ms budget=${budget}ms ${ok ? 'OK' : 'BREACH'}`);
+  if (!ok) violations.push(`${label}: p95 ${p95Ms.toFixed(1)}ms exceeds budget ${budget}ms`);
+}
+
+function checkErrorRate(label: string, unexpected: number, total: number, ceiling: number): void {
+  const rate = total === 0 ? 0 : unexpected / total;
+  const ok = rate <= ceiling;
+  sloRows.push(`${label.padEnd(44)} error-rate=${(rate * 100).toFixed(1)}% ceiling=${(ceiling * 100).toFixed(1)}% ${ok ? 'OK' : 'BREACH'}`);
+  if (!ok) violations.push(`${label}: error rate ${(rate * 100).toFixed(1)}% exceeds ceiling ${(ceiling * 100).toFixed(1)}% (${unexpected}/${total} unexpected statuses)`);
+}
+
+function checkThroughput(label: string, reqPerSec: number, floor: number): void {
+  const ok = reqPerSec >= floor;
+  sloRows.push(`${label.padEnd(44)} throughput=${reqPerSec.toFixed(0)} req/s floor=${floor} req/s ${ok ? 'OK' : 'BREACH'}`);
+  if (!ok) violations.push(`${label}: throughput ${reqPerSec.toFixed(0)} req/s below floor ${floor} req/s`);
+}
 
 async function seed(): Promise<void> {
   const p = h.pool;
@@ -44,17 +123,21 @@ async function seed(): Promise<void> {
   rows.push(`seeded ${USERS} users, ${DOCS} documents in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 }
 
-async function time(label: string, fn: () => Promise<{ status: number }>): Promise<void> {
+async function time(label: string, fn: () => Promise<{ status: number }>, expectStatus = 200): Promise<void> {
   const ms: number[] = [];
   let status = 0;
+  let unexpected = 0;
   for (let i = 0; i < ROUNDS; i++) {
     const t = performance.now();
     status = (await fn()).status;
     ms.push(performance.now() - t);
+    if (status !== expectStatus) unexpected++;
   }
   ms.sort((a, b) => a - b);
-  const pct = (q: number) => ms[Math.min(ms.length - 1, Math.floor(q * ms.length))]!.toFixed(1);
-  rows.push(`${label.padEnd(44)} status=${status} p50=${pct(0.5)}ms p95=${pct(0.95)}ms max=${ms[ms.length - 1]!.toFixed(1)}ms`);
+  const pct = (q: number) => ms[Math.min(ms.length - 1, Math.floor(q * ms.length))]!;
+  rows.push(`${label.padEnd(44)} status=${status} p50=${pct(0.5).toFixed(1)}ms p95=${pct(0.95).toFixed(1)}ms max=${ms[ms.length - 1]!.toFixed(1)}ms`);
+  checkP95(label, pct(0.95));
+  checkErrorRate(label, unexpected, ROUNDS, MAX_ERROR_RATE);
 }
 
 describe('load', () => {
@@ -80,7 +163,8 @@ describe('load', () => {
     await time('GET /inbox (accounts admin)', () => h.call('GET', '/inbox', { token: admin }));
     await time('GET /dashboards/summary (cfo)', () => h.call('GET', '/dashboards/summary', { token: cfo }));
     await time('GET /notifications (employee)', () => h.call('GET', '/notifications', { token: emp }));
-    await time('POST /auth/login', () => h.call('POST', '/auth/login', { body: { email: 'load5@load.test', password: 'wrong-password-123' } }));
+    // Wrong-password login is expected to be rejected: 401 is the success signal here.
+    await time('POST /auth/login', () => h.call('POST', '/auth/login', { body: { email: 'load5@load.test', password: 'wrong-password-123' } }), 401);
   });
 
   it('measures concurrent writes and reads', async () => {
@@ -100,7 +184,10 @@ describe('load', () => {
         ok += batch.filter((r) => r.status === 201).length;
       }
       const s = (performance.now() - t) / 1000;
-      rows.push(`create document, concurrency ${String(concurrency).padEnd(3)} ${ok}/${total} ok, ${(total / s).toFixed(0)} req/s`);
+      const rps = total / s;
+      rows.push(`create document, concurrency ${String(concurrency).padEnd(3)} ${ok}/${total} ok, ${rps.toFixed(0)} req/s`);
+      checkErrorRate(`create document, concurrency ${concurrency}`, total - ok, total, MAX_BATCH_ERROR_RATE);
+      if (concurrency === 50) checkThroughput('create document, concurrency 50', rps, MIN_CREATE_RPS);
     }
     for (const concurrency of [10, 50]) {
       const total = 200;
@@ -110,7 +197,16 @@ describe('load', () => {
         const batch = await Promise.all(Array.from({ length: Math.min(concurrency, total - done) }, () => h.call('GET', '/documents?scope=visible', { token: cfo })));
         ok += batch.filter((r) => r.status === 200).length;
       }
-      rows.push(`list documents, concurrency ${String(concurrency).padEnd(3)} ${ok}/${total} ok, ${(total / ((performance.now() - t) / 1000)).toFixed(0)} req/s`);
+      const s = (performance.now() - t) / 1000;
+      const rps = total / s;
+      rows.push(`list documents, concurrency ${String(concurrency).padEnd(3)} ${ok}/${total} ok, ${rps.toFixed(0)} req/s`);
+      checkErrorRate(`list documents, concurrency ${concurrency}`, total - ok, total, MAX_BATCH_ERROR_RATE);
+      if (concurrency === 50) checkThroughput('list documents, concurrency 50', rps, MIN_LIST_RPS);
     }
+  });
+
+  it('meets the SLO budgets (gate)', () => {
+    console.log('\nSLO summary:\n' + sloRows.join('\n'));
+    expect(violations, `SLO budget breaches:\n${violations.join('\n')}`).toEqual([]);
   });
 });
