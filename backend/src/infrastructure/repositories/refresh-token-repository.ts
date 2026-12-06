@@ -83,6 +83,12 @@ export class RefreshTokenRepository {
     return r.rowCount ?? 0;
   }
 
+  /** True while the sign-in still has a token that can refresh. A logged-out or reused family has none. */
+  async familyHasLiveToken(db: Db, familyId: string): Promise<boolean> {
+    const r = await db.query('SELECT 1 FROM refresh_tokens WHERE family_id = $1 AND revoked_at IS NULL AND expires_at > now() LIMIT 1', [familyId]);
+    return (r.rowCount ?? 0) > 0;
+  }
+
   async revokeFamily(db: Db, familyId: string): Promise<void> {
     await db.query('UPDATE refresh_tokens SET revoked_at = now() WHERE family_id = $1 AND revoked_at IS NULL', [familyId]);
   }
