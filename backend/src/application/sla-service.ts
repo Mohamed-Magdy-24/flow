@@ -4,7 +4,7 @@ import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
-import type { DocumentService } from './document-service.js';
+import type { DocumentReadService } from './document-read-service.js';
 
 export interface SlaThresholds {
   remindAfterHours: number;
@@ -25,7 +25,7 @@ export interface SlaResult {
 export class SlaService {
   constructor(
     private readonly pool: pg.Pool,
-    private readonly documents: DocumentService,
+    private readonly documents: DocumentReadService,
     private readonly users: UserRepository,
     private readonly notifications: NotificationRepository,
     private readonly audit: AuditRepository,

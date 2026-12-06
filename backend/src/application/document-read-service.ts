@@ -1,0 +1,182 @@
+import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { withTransaction } from '../infrastructure/db/pool.js';
+import {
+  canActOnBehalf,
+  canActOnStep,
+  canRelay,
+  canView,
+  hasAnyRole,
+  hasSiteAccess,
+  type Principal,
+} from '../domain/authorization.js';
+import * as state from '../domain/document-state.js';
+import { TOP_APPROVER_SQL } from '../domain/roles.js';
+import { PAYMENT_BLOCKED_ROLES } from '../domain/permissions.js';
+import { can } from '../domain/capabilities.js';
+import type {
+  DocumentRow,
+  DocumentTypeRow,
+  ListFilters,
+  ListItem,
+} from '../infrastructure/repositories/document-repository.js';
+import { DocumentCore, toState, type Page } from './document-core.js';
+
+/**
+ * Document read models: type catalog, list/inbox views, the detail view with
+ * its per-account actions, the printable voucher, and break-glass emergency
+ * read. Also exposes currentStepHolderIds for reminders and escalation.
+ */
+export class DocumentReadService extends DocumentCore {
+  async listTypes(p: Principal): Promise<DocumentTypeRow[]> {
+    const [all, granted] = await Promise.all([this.docs.listTypes(this.pool), this.docs.grantedTypeIds(this.pool, p.id)]);
+    const out: DocumentTypeRow[] = [];
+    for (const t of all) if (await this.creatable(p, t, granted)) out.push(t);
+    return out;
+  }
+
+  /** Hides the creator's and the handlers' names unless the account holds the matching capability (own documents stay named). */
+  private maskNames<T extends { creatorUserId?: string; creatorName?: string; creatorPublicId?: string; creatorHasAvatar?: boolean }>(p: Principal, item: T): T {
+    if (can(p, 'documents.viewCreator') || item.creatorUserId === p.id) return item;
+    return { ...item, creatorName: '', creatorPublicId: '', creatorHasAvatar: false };
+  }
+
+  list(p: Principal, f: ListFilters, page: Page, mineOnly: boolean): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
+    if (f.activeSiteId && !hasSiteAccess(p, f.activeSiteId)) throw forbidden('No access to this factory');
+    return this.docs.list(this.pool, p, f, page, mineOnly).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
+  }
+
+  inbox(p: Principal, activeSiteId: string | undefined, page: Page): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
+    // Per-account switch for the approval queue; default shows exactly what the roles show.
+    if (!can(p, 'visibility.pipeline')) throw forbidden('The approval pipeline is disabled for this account');
+    if (activeSiteId && !hasSiteAccess(p, activeSiteId)) throw forbidden('No access to this factory');
+    return this.docs.inbox(this.pool, p, activeSiteId, page).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
+  }
+
+  async detail(p: Principal, id: string, bypassView = false) {
+    const doc = await this.docs.detail(this.pool, id);
+    if (!doc) throw notFound('Document not found');
+    const wf = await this.docs.loadWorkflow(this.pool, doc.workflowId);
+    const step = wf.steps.find((s) => s.stepNo === doc.currentStep) ?? null;
+    let actionable = false;
+    let onBehalfOfName: string | null = null;
+    if (step && doc.status === 'IN_REVIEW') {
+      actionable = canActOnStep(p, step, await this.stepContext(this.pool, doc));
+      if (!actionable) {
+        const delegatorIds = await this.delegations.activeDelegatorIds(this.pool, p.id, doc.docTypeId);
+        const delegators: Principal[] = [];
+        for (const delegatorId of delegatorIds) {
+          const dp = await this.users.loadPrincipal(this.pool, delegatorId);
+          if (dp) delegators.push(dp);
+        }
+        const onBehalfOf = delegators.length > 0 ? canActOnBehalf(p, delegators, step, await this.stepContext(this.pool, doc)) : null;
+        if (onBehalfOf) {
+          actionable = true;
+          onBehalfOfName = await this.users.fullName(this.pool, onBehalfOf);
+        }
+      }
+    }
+    // The step is theirs to act on only while the approval switch is on for this factory; seeing the document does not depend on it.
+    const mayAct = actionable && can(p, 'documents.approve', doc.siteId);
+    const relayable = doc.status === 'RETURNED_TO_ADMIN' && canRelay(p, doc.siteId);
+    const shared = !bypassView && !canView(p, doc) && !actionable && !relayable ? (await this.pool.query('SELECT 1 FROM document_shares WHERE document_id = $1 AND user_id = $2', [id, p.id])).rows.length > 0 : false;
+    if (!bypassView && !canView(p, doc) && !actionable && !relayable && !shared) throw notFound('Document not found');
+    const timeline = await this.docs.timeline(this.pool, id);
+    const payment = await this.docs.payment(this.pool, id);
+    const docType = await this.typeById(this.pool, doc.docTypeId);
+    const pendingHolders = step && doc.status === 'IN_REVIEW' ? await this.pendingHolderNames(doc, step) : [];
+    // "Where is it now": only for accounts holding the tracking capability.
+    let where: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null = null;
+    if (can(p, 'tracking.view') && step && doc.status === 'IN_REVIEW') {
+      const cur = timeline.steps.find((x) => x.step_no === step.stepNo && x.revision === doc.revision && x.decided_at === null) as { assigned_at?: Date } | undefined;
+      const since = cur?.assigned_at ?? doc.createdAt;
+      if (since) where = { step: step.stepNo, roleCode: step.roleCode, since: new Date(since).toISOString(), hours: Math.max(0, Math.floor((Date.now() - new Date(since).getTime()) / 3_600_000)), holders: pendingHolders };
+    }
+    const names = can(p, 'documents.viewHandlers');
+    const hide = (v: string | null | undefined) => (names ? v ?? null : null);
+    const masked = this.maskNames(p, { ...doc, creatorUserId: doc.creatorId });
+    return {
+      ...masked,
+      pendingHolders: names ? pendingHolders : pendingHolders.map((h) => ({ id: h.id, name: '' })),
+      where: where && !names ? { ...where, holders: where.holders.map((h) => ({ id: h.id, name: '' })) } : where,
+      payment,
+      minAttachments: docType.minAttachments,
+      onBehalfOfName,
+      actions: {
+        approve: mayAct,
+        receive: mayAct && step !== null && step.actionKind === 'receive_and_approve' && !(await this.docs.currentStepReceived(this.pool, id, step.stepNo, doc.revision)),
+        return: mayAct,
+        relay: relayable,
+        edit: state.canEdit(toState(doc), p.id) || (doc.status === 'IN_REVIEW' && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId)),
+        delete: doc.status === 'DRAFT' && doc.creatorId === p.id && can(p, 'documents.deleteDraft', doc.siteId),
+        forward: doc.status !== 'DRAFT' && can(p, 'documents.forward', doc.siteId),
+        reassign: actionable && can(p, 'approvals.reassign', doc.siteId),
+        submit: state.canEdit(toState(doc), p.id),
+        withdraw: state.canEdit(toState(doc), p.id),
+        cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel') && hasSiteAccess(p, doc.siteId),
+        purchase: doc.status === 'AT_PURCHASING' && can(p, 'documents.purchase') && hasSiteAccess(p, doc.siteId),
+        exportPdf: can(p, 'documents.exportPdf', doc.siteId),
+        chat: can(p, 'communication.chat', doc.siteId),
+        pay:
+          doc.status === 'APPROVED' &&
+          ['CDV', 'PCV'].includes(docType.code) &&
+          !payment &&
+          can(p, 'documents.pay') &&
+          !hasAnyRole(p, PAYMENT_BLOCKED_ROLES) &&
+          hasSiteAccess(p, doc.siteId),
+      },
+      steps: names ? timeline.steps : timeline.steps.map((x) => ({ ...x, assignee_name: hide(x.assignee_name as string | null), on_behalf_name: hide(x.on_behalf_name as string | null) })),
+      handover: names ? timeline.handover : timeline.handover.map((x) => ({ ...x, actor_name: '', reason: null })),
+      workflowSteps: wf.steps,
+    };
+  }
+
+  /** Data for the printable voucher / PDF export (spec 8.4). */
+  async voucher(p: Principal, id: string) {
+    const detail = await this.detail(p, id);
+    if (!can(p, 'documents.exportPdf', detail.siteId)) throw forbidden('PDF export is not allowed for your account');
+    const type = await this.typeById(this.pool, detail.docTypeId);
+    return { detail, typeNameEn: type.nameEn, typeNameAr: type.nameAr };
+  }
+
+  /** Emergency read of any document: CFO only, reason required, logged and announced to the CFO and GM. */
+  async breakGlass(p: Principal, id: string, reason: string) {
+    if (!can(p, 'security.breakGlass')) throw forbidden('Break-glass access is not allowed for your account');
+    if (reason.trim().length < 10) throw invalid('Give a reason of at least 10 characters', { reason: 'short' });
+    const doc = await this.docs.detail(this.pool, id);
+    if (!doc) throw notFound('Document not found');
+    await withTransaction(this.pool, async (tx) => {
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'break_glass', before: null, after: { reason: reason.trim() } });
+      const top = await tx.query(`SELECT DISTINCT ur.user_id FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.code IN (${TOP_APPROVER_SQL})`);
+      await this.notifications.insertMany(tx, top.rows.map((x) => ({ userId: x.user_id as string, documentId: id, event: 'break_glass', payload: { by: p.id, reason: reason.trim() } })));
+    });
+    return this.detail(p, id, true);
+  }
+
+  /** Names of the people who can act on the current step now (same rules as canActOnStep). */
+  private async pendingHolderNames(doc: DocumentRow, step: { roleCode: string; resolver: string }): Promise<{ id: string; name: string; onBehalfOfName?: string }[]> {
+    const ctx = await this.stepContext(this.pool, doc);
+    const holders =
+      step.resolver === 'creator_department_manager'
+        ? ctx.departmentManagerId ? [ctx.departmentManagerId] : []
+        : await this.users.listByRoleAtSite(this.pool, step.roleCode, doc.siteId);
+    const out: { id: string; name: string; onBehalfOfName?: string }[] = [];
+    const eligible: string[] = [];
+    for (const id of holders) {
+      if (id === doc.creatorId || ctx.priorApproverIds.includes(id)) continue;
+      const name = await this.users.fullName(this.pool, id);
+      if (name) {
+        out.push({ id, name });
+        eligible.push(id);
+      }
+    }
+    // Active delegates of those holders can act too (same exclusions as canActOnBehalf).
+    const delegates = await this.delegations.activeDelegatesOf(this.pool, eligible, doc.docTypeId);
+    for (const d of delegates) {
+      if (d.delegateId === doc.creatorId || ctx.priorApproverIds.includes(d.delegateId) || out.some((o) => o.id === d.delegateId)) continue;
+      const name = await this.users.fullName(this.pool, d.delegateId);
+      const via = await this.users.fullName(this.pool, d.delegatorId);
+      if (name) out.push({ id: d.delegateId, name, ...(via ? { onBehalfOfName: via } : {}) });
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+  }
+}
