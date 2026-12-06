@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { containsPattern } from '../db/like.js';
 
 export interface ArchiveItemRow {
   id: string;
@@ -125,7 +126,7 @@ export class ArchiveRepository {
     const where: string[] = ['i.deleted_at IS NULL', 'i.site_id = ANY($1)'];
     const params: unknown[] = [[...s.siteIds]];
     if (s.q) {
-      params.push(`%${s.q}%`);
+      params.push(containsPattern(s.q));
       where.push(`(i.title ILIKE $${params.length} OR i.reference_no ILIKE $${params.length} OR i.notes ILIKE $${params.length}
         OR EXISTS (SELECT 1 FROM archive_files af WHERE af.item_id = i.id AND (af.file_name ILIKE $${params.length} OR af.content_text ILIKE $${params.length}))`
         + (s.linkedSiteIds
