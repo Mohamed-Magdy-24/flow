@@ -21,6 +21,7 @@ import type { AuditRepository } from '../../infrastructure/repositories/audit-re
 import type { RealtimeHub } from '../../infrastructure/realtime/hub.js';
 import type { WsTicketStore } from '../../infrastructure/realtime/tickets.js';
 import type { UserRepository } from '../../infrastructure/repositories/user-repository.js';
+import type { RoleClaimRepository, SetupCodeRepository } from '../../infrastructure/repositories/role-claim-repository.js';
 import type { TokenService } from '../../infrastructure/security/tokens.js';
 import type pg from 'pg';
 
@@ -44,6 +45,8 @@ export interface Services {
   accounts: AccountService;
   accessRequests: AccessRequestService;
   users: UserRepository;
+  roleClaims: RoleClaimRepository;
+  setupCodes: SetupCodeRepository;
   notifications: NotificationRepository;
   audit: AuditRepository;
   hub: RealtimeHub;

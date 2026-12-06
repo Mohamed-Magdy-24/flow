@@ -14,6 +14,7 @@ export const ROLE = {
   PURCHASING_MANAGER: 'purchasing_manager',
   PURCHASING_OFFICER: 'purchasing_officer',
   SYSTEM_ADMIN: 'system_admin',
+  ADMINISTRATOR: 'administrator',
 } as const;
 
 export type RoleCode = (typeof ROLE)[keyof typeof ROLE];
@@ -21,7 +22,7 @@ export type RoleCode = (typeof ROLE)[keyof typeof ROLE];
 export const ALL_ROLES: readonly RoleCode[] = Object.values(ROLE);
 
 /** Roles that always have access to every factory (spec 2.3). */
-export const ALL_SITE_ROLES: readonly RoleCode[] = [ROLE.CFO, ROLE.GM];
+export const ALL_SITE_ROLES: readonly RoleCode[] = [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR];
 
 /** Roles allowed to see every document of the factories they can access (spec 2.3). */
 export const SITE_WIDE_VIEW_ROLES: readonly RoleCode[] = [
@@ -36,6 +37,7 @@ export const SITE_WIDE_VIEW_ROLES: readonly RoleCode[] = [
   ROLE.GM,
   ROLE.PURCHASING_MANAGER,
   ROLE.PURCHASING_OFFICER,
+  ROLE.ADMINISTRATOR,
 ];
 
 export const ROLE_NAMES: Record<RoleCode, { en: string; ar: string }> = {
@@ -54,4 +56,5 @@ export const ROLE_NAMES: Record<RoleCode, { en: string; ar: string }> = {
   purchasing_manager: { en: 'Purchasing Manager', ar: 'مدير المشتريات' },
   purchasing_officer: { en: 'Purchasing Officer', ar: 'مسؤول مشتريات' },
   system_admin: { en: 'System Admin', ar: 'مسؤول النظام' },
+  administrator: { en: 'Administrator', ar: 'المشرف العام' },
 };
