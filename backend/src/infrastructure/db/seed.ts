@@ -2,7 +2,6 @@ import type pg from 'pg';
 import { ALL_ROLES, ROLE, ROLE_NAMES } from '../../domain/roles.js';
 import { DEFAULT_WORKFLOWS } from '../../domain/workflow.js';
 import type { FormSchema } from '../../domain/form-schema.js';
-import { hashPassword } from '../security/password.js';
 import { withTransaction } from './pool.js';
 
 interface TypeSeed {
@@ -93,37 +92,5 @@ export async function seedReference(pool: pg.Pool): Promise<void> {
         [t.code, t.nameEn, t.nameAr, t.workflow, t.creatorRoles, JSON.stringify(t.schema)],
       );
     }
-  });
-}
-
-export interface BootstrapInput {
-  email: string;
-  password: string;
-  fullName: string;
-}
-
-/** Placeholder factories and the CFO bootstrap account (spec 12.4). Safe to run repeatedly. */
-export async function seedBootstrap(pool: pg.Pool, input: BootstrapInput): Promise<void> {
-  const passwordHash = await hashPassword(input.password);
-  await withTransaction(pool, async (tx) => {
-    await tx.query(
-      `INSERT INTO sites (code, name_en, name_ar) VALUES ('F1', 'Factory 1', 'المصنع الأول'), ('F2', 'Factory 2', 'المصنع الثاني')
-       ON CONFLICT (code) DO NOTHING`,
-    );
-    await tx.query(
-      `INSERT INTO users (email, full_name, password_hash) VALUES ($1, $2, $3) ON CONFLICT ((lower(email))) DO NOTHING`,
-      [input.email, input.fullName, passwordHash],
-    );
-    await tx.query(
-      `INSERT INTO user_roles (user_id, role_id)
-       SELECT u.id, r.id FROM users u, roles r WHERE u.email = $1 AND r.code IN ('cfo', 'standard_user')
-       ON CONFLICT DO NOTHING`,
-      [input.email],
-    );
-    await tx.query(
-      `INSERT INTO user_sites (user_id, site_id, is_default)
-       SELECT u.id, s.id, s.code = 'F1' FROM users u, sites s WHERE u.email = $1 ON CONFLICT DO NOTHING`,
-      [input.email],
-    );
   });
 }
