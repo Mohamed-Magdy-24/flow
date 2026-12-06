@@ -75,3 +75,30 @@
   font-size: var(--text-xs);
   color: var(--color-text-subtle);
 }
+
+/* ---- Responsive: flow #29 ---- */
+/* The grids already collapse on small screens — the cards grid uses
+   minmax(min(22rem, 100%), 1fr) so it is a single column on a phone,
+   the KPI grid uses min(10rem, 100%) so it is two columns at 360px,
+   the card head already wraps, and the pie chart wraps at <=900px in
+   the shared Chart.css. So no grid changes are needed; these rules only
+   tighten the few remaining fixed sizes on phones. Desktop appearance
+   is unchanged. */
+
+@media (max-width: 480px) {
+  .dash-kpi {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .dashboards-rate {
+    font-size: var(--text-2xl);
+  }
+
+  /* Bar-chart labels are a fixed 8rem in the shared Chart.css; on a
+     ~360px phone that leaves almost no room for the bar itself. This
+     override applies on pages that import this file, i.e. the
+     dashboards page. */
+  .chart-bars__label {
+    inline-size: 5.5rem;
+  }
+}
