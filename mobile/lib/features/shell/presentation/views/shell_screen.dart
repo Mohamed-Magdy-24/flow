@@ -17,7 +17,10 @@ import 'package:flow_mobile/features/documents/presentation/views/document_scree
 import 'package:flow_mobile/features/documents/presentation/views/new_document_screen.dart';
 import 'package:flow_mobile/features/home/presentation/views/home_screen.dart';
 import 'package:flow_mobile/features/messages/presentation/views/messages_screens.dart';
-import 'package:flow_mobile/features/settings/presentation/views/admin_screens.dart';
+import 'package:flow_mobile/features/settings/presentation/views/access_screen.dart';
+import 'package:flow_mobile/features/settings/presentation/views/doc_types_screen.dart';
+import 'package:flow_mobile/features/settings/presentation/views/factories_screen.dart';
+import 'package:flow_mobile/features/settings/presentation/views/users_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens.dart';
 import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';

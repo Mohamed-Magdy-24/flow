@@ -7,7 +7,10 @@ import 'package:flow_mobile/features/shell/presentation/views/shell_screen.dart'
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens.dart';
 import 'package:flow_mobile/features/archive/presentation/views/archive_screens.dart';
 import 'package:flow_mobile/features/access_requests/presentation/views/access_request_screens.dart';
-import 'package:flow_mobile/features/settings/presentation/views/admin_screens.dart';
+import 'package:flow_mobile/features/settings/presentation/views/access_screen.dart';
+import 'package:flow_mobile/features/settings/presentation/views/doc_types_screen.dart';
+import 'package:flow_mobile/features/settings/presentation/views/factories_screen.dart';
+import 'package:flow_mobile/features/settings/presentation/views/users_screen.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
