@@ -1,15 +1,14 @@
 import { AppError } from '../shared/errors.js';
 import { can } from '../domain/capabilities.js';
 import type pg from 'pg';
-import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
-import { ZipError, type TextExtractor, type ZipReader } from './ports.js';
+import { ZipError, type TextExtractor, type ZipArchive, type ZipReader } from './ports.js';
 import { conflict, forbidden, invalid, notFound, tooBusy } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import type { ArchiveRepository, ArchiveItemRow, ArchiveFileRow } from '../infrastructure/repositories/archive-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-import type { AttachmentStore } from '../infrastructure/storage/local-attachment-store.js';
+import type { AttachmentStore, StagedFile } from '../infrastructure/storage/local-attachment-store.js';
 import type { BoundedQueue } from '../infrastructure/jobs/bounded-queue.js';
 import type { ConcurrencySlots } from '../infrastructure/jobs/concurrency-slots.js';
 import { extensionOf, uploadRefused, type UploadPolicy } from '../domain/upload-policy.js';
@@ -156,7 +155,24 @@ export class ArchiveService {
     if (!can(p, 'archive.upload', item.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
     const { head, stream } = await peekHead(file.data, PROGRAM_SNIFF_BYTES);
     if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType, head })) throw invalid('This file type is not allowed');
-    const stored = await this.store.put(`archive/${itemId}`, file.fileName, stream, this.maxBytes);
+    // Staged first so the content can be checked for an existing copy before anything is kept.
+    const staged = await this.store.stage(stream, this.maxBytes);
+    try {
+      const id = await this.storeStaged(p, itemId, file, staged);
+      return (await this.repo.filesOfItem(this.pool, itemId)).find((f) => f.id === id)!;
+    } finally {
+      await this.store.discard(staged);
+    }
+  }
+
+  /**
+   * Keeps a staged file as a new archive file, unless identical content is already archived, in which case
+   * nothing is written and the conflict is raised. Returns the new file's id.
+   */
+  private async storeStaged(p: Principal, itemId: string, file: { fileName: string; mimeType: string }, staged: StagedFile): Promise<string> {
+    const dupe = await this.repo.findBySha(this.pool, staged.sha256);
+    if (dupe) throw conflict(`This exact file is already archived on record ${dupe.itemId}`);
+    const stored = await this.store.commit(staged, `archive/${itemId}`, file.fileName);
     let id: string;
     try {
       id = await this.insertStoredFile(p, itemId, file, stored);
@@ -167,7 +183,7 @@ export class ArchiveService {
     }
     // Content search is best effort: the upload returns now and extraction runs in the background.
     this.indexText(id, stored.storageKey, file.mimeType, file.fileName);
-    return (await this.repo.filesOfItem(this.pool, itemId)).find((f) => f.id === id)!;
+    return id;
   }
 
   private insertStoredFile(
@@ -230,34 +246,56 @@ export class ArchiveService {
    * without it the file name is the title and the given date and type apply. Identical
    * content already archived is skipped as a duplicate, never imported twice.
    */
-  async importZip(p: Principal, input: { siteId: string; typeCode: string; docDate: string; zip: Buffer }): Promise<ImportResult> {
-    if (!can(p, 'archive.upload', input.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
+  async importZip(p: Principal, input: { siteId: string; typeCode: string; docDate: string; zip: Readable; zipMaxBytes: number }): Promise<ImportResult> {
+    // Refused requests drain the upload, so the connection is not left waiting on an unread body.
+    if (!can(p, 'archive.upload', input.siteId)) {
+      input.zip.resume();
+      throw forbidden('Uploading to the archive is not allowed for your account');
+    }
     const site = await this.pool.query('SELECT id FROM sites WHERE id = $1', [input.siteId]);
-    if (!site.rows[0]) throw notFound('Factory not found');
-    // Each import holds its unpacked files in memory, so only a few may run at once per server.
+    if (!site.rows[0]) {
+      input.zip.resume();
+      throw notFound('Factory not found');
+    }
+    // Each import works on a copy of the zip on disk, so only a few may run at once per server.
     const release = this.importSlots.tryAcquire();
-    if (!release) throw tooBusy('Other imports are running. Try again in a few minutes.');
+    if (!release) {
+      input.zip.resume();
+      throw tooBusy('Other imports are running. Try again in a few minutes.');
+    }
     try {
-      return await this.runImport(p, input);
+      // The upload is streamed to a temp file with the size limit enforced while it arrives; the file is always removed afterwards.
+      const staged = await this.store.stage(input.zip, input.zipMaxBytes, `The zip exceeds the ${Math.round(input.zipMaxBytes / 1048576)} MB limit`);
+      try {
+        const archive = await this.openArchive(staged.path);
+        return await this.runImport(p, input, archive);
+      } finally {
+        await this.store.discard(staged);
+      }
     } finally {
       release();
     }
   }
 
-  private async runImport(p: Principal, input: { siteId: string; typeCode: string; docDate: string; zip: Buffer }): Promise<ImportResult> {
-    let entries;
+  /** Opens the zip on disk and checks every entry against the limits before anything is imported. */
+  private async openArchive(file: string): Promise<ZipArchive> {
     try {
-      entries = this.zips.read(input.zip, { maxEntries: this.zipLimits.maxEntries, maxEntryBytes: this.maxBytes, maxTotalBytes: this.zipLimits.maxTotalBytes });
+      const archive = await this.zips.open(file, { maxEntries: this.zipLimits.maxEntries, maxEntryBytes: this.maxBytes, maxTotalBytes: this.zipLimits.maxTotalBytes });
+      await archive.verify();
+      return archive;
     } catch (e) {
       if (e instanceof ZipError) throw invalid(e.message);
       throw e;
     }
+  }
+
+  private async runImport(p: Principal, input: { siteId: string; typeCode: string; docDate: string }, archive: ZipArchive): Promise<ImportResult> {
     const base = (n: string) => n.split('/').pop() ?? n;
-    const files = entries.filter((e) => !e.name.startsWith('__MACOSX/') && !base(e.name).startsWith('.') && base(e.name).toLowerCase() !== 'manifest.csv');
-    const manifestEntry = entries.find((e) => base(e.name).toLowerCase() === 'manifest.csv');
+    const files = archive.entries.filter((e) => !e.name.startsWith('__MACOSX/') && !base(e.name).startsWith('.') && base(e.name).toLowerCase() !== 'manifest.csv');
+    const manifestEntry = archive.entries.find((e) => base(e.name).toLowerCase() === 'manifest.csv');
     const manifest = new Map<string, Record<string, string>>();
     if (manifestEntry) {
-      const rows = parseCsv(manifestEntry.data.toString('utf8').replace(/^\uFEFF/, ''));
+      const rows = parseCsv((await streamToBuffer(await archive.open(manifestEntry))).toString('utf8').replace(/^\uFEFF/, ''));
       const head = (rows[0] ?? []).map((h) => h.trim().toLowerCase());
       for (const r of rows.slice(1)) {
         const rec: Record<string, string> = {};
@@ -270,12 +308,16 @@ export class ArchiveService {
       const name = base(e.name);
       const meta = manifest.get(e.name.toLowerCase()) ?? manifest.get(name.toLowerCase()) ?? {};
       let createdItemId: string | null = null;
+      let source: Readable | null = null;
+      let staged: StagedFile | null = null;
       try {
         const ext = extensionOf(name);
         const mime = MIME_BY_EXT[ext] ?? 'application/octet-stream';
-        if (uploadRefused(this.uploads, { fileName: name, mimeType: mime, head: e.data.subarray(0, PROGRAM_SNIFF_BYTES) })) throw invalid('This file type is not allowed');
-        const sha = createHash('sha256').update(e.data).digest('hex');
-        if (await this.repo.findBySha(this.pool, sha)) {
+        source = await archive.open(e);
+        const peeked = await peekHead(source, PROGRAM_SNIFF_BYTES);
+        if (uploadRefused(this.uploads, { fileName: name, mimeType: mime, head: peeked.head })) throw invalid('This file type is not allowed');
+        staged = await this.store.stage(peeked.stream, this.maxBytes);
+        if (await this.repo.findBySha(this.pool, staged.sha256)) {
           result.duplicates += 1;
           result.rows.push({ file: e.name, status: 'duplicate' });
           continue;
@@ -292,7 +334,7 @@ export class ArchiveService {
           notes: meta.notes ? meta.notes.slice(0, ARCHIVE_NOTES_MAX) : null,
         });
         createdItemId = item.id;
-        await this.addFile(p, item.id, { fileName: name.slice(0, ARCHIVE_FILE_NAME_MAX), mimeType: mime, data: Readable.from(e.data) });
+        await this.storeStaged(p, item.id, { fileName: name.slice(0, ARCHIVE_FILE_NAME_MAX), mimeType: mime }, staged);
         createdItemId = null;
         result.created += 1;
         result.rows.push({ file: e.name, status: 'created', itemId: item.id });
@@ -301,6 +343,9 @@ export class ArchiveService {
         if (createdItemId) await this.repo.softDelete(this.pool, createdItemId, p.id).catch(() => undefined);
         result.failed += 1;
         result.rows.push({ file: e.name, status: 'failed', error: importFailureMessage(err) });
+      } finally {
+        if (staged) await this.store.discard(staged);
+        source?.destroy();
       }
     }
     return result;
