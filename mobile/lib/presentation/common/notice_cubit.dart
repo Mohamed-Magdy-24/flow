@@ -4,9 +4,12 @@ import '../../core/failure.dart';
 
 /// A short message for the person: a key of the string table. [serial] makes two equal messages in a row distinct events.
 class Notice {
-  const Notice(this.messageKey, this.serial);
+  const Notice(this.messageKey, this.serial, [this.args = const {}]);
   final String messageKey;
   final int serial;
+
+  /// Values for {placeholders} in the sentence, such as the number of people reached.
+  final Map<String, String> args;
 }
 
 /// The one place errors and confirmations leave the cubits. The app shell listens and shows each as a snack bar.
@@ -14,7 +17,7 @@ class NoticeCubit extends Cubit<Notice?> {
   NoticeCubit() : super(null);
   int _serial = 0;
 
-  void show(String messageKey) => emit(Notice(messageKey, ++_serial));
+  void show(String messageKey, {Map<String, String> args = const {}}) => emit(Notice(messageKey, ++_serial, args));
 
   /// Turns any error into its own sentence: network, rate limit, server problem or refusal.
   void fail(Object error) => show(Failure.from(error).messageKey);

@@ -1,45 +1,34 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/api_client.dart';
-import 'screens.dart';
-import 'strings.dart';
-import 'theme.dart';
+import '../../domain/entities/access_options.dart';
+import '../../domain/json.dart';
+import '../../domain/repositories/access_request_repository.dart';
+import '../../domain/repositories/profile_repository.dart';
+import '../../src/strings.dart';
+import '../../src/theme.dart';
+import '../app/locale_cubit.dart';
+import '../common/notice_cubit.dart';
+import '../common/resource_cubit.dart';
+import 'access_request_cubits.dart';
 
 /// Access requests, mobile twin of the web feature: anyone asks for roles, factories, document
 /// types or capabilities from the account screen; approvers (finance manager, CFO, GM) answer
 /// from their inbox with approve-as-asked, edit-and-approve, or reject with a note.
 
-class _Opts {
-  _Opts(this.roles, this.types, this.sites, this.capabilities);
-  final List<String> roles;
-  final List<Map<String, dynamic>> types;
-  final List<Map<String, dynamic>> sites;
-  final List<Map<String, dynamic>> capabilities;
-}
-
-Future<_Opts> _loadOpts(ApiClient api) async {
-  final m = await api.getMap('/access-requests/options');
-  return _Opts(
-    ((m['roles'] as List<dynamic>?) ?? const []).cast<String>(),
-    ((m['types'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>(),
-    ((m['sites'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>(),
-    ((m['capabilities'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>(),
-  );
-}
-
-String _typeLabel(Strings t, _Opts? o, String code) {
+String _typeLabel(Strings t, AccessOptions? o, String code) {
   final d = o?.types.firstWhere((x) => x['code'] == code, orElse: () => const {});
   return t('type.$code') != 'type.$code' ? t('type.$code') : '${d?[t.isAr ? 'nameAr' : 'nameEn'] ?? code}';
 }
 
-String _siteLabel(_Opts? o, String id) => '${o?.sites.firstWhere((s) => s['id'] == id, orElse: () => const {'code': '?'})['code'] ?? '?'}';
+String _siteLabel(AccessOptions? o, String id) => '${o?.sites.firstWhere((s) => s['id'] == id, orElse: () => const {'code': '?'})['code'] ?? '?'}';
 
 Widget _badges(Strings t, List<String> labels) => labels.isEmpty
     ? Text('-', style: flowText(Tk.tXs, color: Tk.muted))
     : Wrap(spacing: Tk.s1, runSpacing: Tk.s1, children: [for (final l in labels) FlowBadge(l)]);
 
-List<String> _askedLabels(Strings t, _Opts? o, Map<String, dynamic> r) => [
+List<String> _askedLabels(Strings t, AccessOptions? o, Map<String, dynamic> r) => [
       for (final x in (r['roleCodes'] as List? ?? const [])) t('role.$x'),
       for (final x in (r['typeCodes'] as List? ?? const [])) _typeLabel(t, o, '$x'),
       for (final x in (r['siteIds'] as List? ?? const [])) _siteLabel(o, '$x'),
@@ -47,50 +36,36 @@ List<String> _askedLabels(Strings t, _Opts? o, Map<String, dynamic> r) => [
     ];
 
 /// The account-screen card: send a request, watch the pending one, withdraw it, read the answer.
-class RequestAccessCard extends StatefulWidget {
-  const RequestAccessCard({super.key, required this.session, required this.me});
-  final Session session;
-  final Map<String, dynamic> me;
+class RequestAccessCard extends StatelessWidget {
+  const RequestAccessCard({super.key, required this.me});
+  final JsonMap me;
+
   @override
-  State<RequestAccessCard> createState() => _RequestAccessCardState();
+  Widget build(BuildContext context) => BlocProvider(
+        create: (context) => RequestAccessCubit(context.read<AccessRequestRepository>(), context.read<NoticeCubit>()),
+        child: _RequestAccessView(me: me),
+      );
 }
 
-class _RequestAccessCardState extends State<RequestAccessCard> {
-  late Future<(List<Map<String, dynamic>>, _Opts)> _data = _load();
-  Strings get t => widget.session.strings;
+class _RequestAccessView extends StatelessWidget {
+  const _RequestAccessView({required this.me});
+  final JsonMap me;
 
-  Future<(List<Map<String, dynamic>>, _Opts)> _load() async {
-    final items = ((await widget.session.api.getMap('/access-requests/mine'))['items'] as List<dynamic>?) ?? const [];
-    final opts = await _loadOpts(widget.session.api);
-    return (items.cast<Map<String, dynamic>>(), opts);
-  }
-
-  Future<void> _reload() async {
-    final d = _load();
-    setState(() { _data = d; });
-  }
-
-  Future<void> _cancel(String id) async {
-    try {
-      await widget.session.api.post('/access-requests/$id/cancel', {});
-      if (mounted) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('req.cancelled')))); _reload(); }
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(t, e))));
-    }
-  }
-
-  Future<void> _ask(_Opts opts) async {
-    final sent = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _AskSheet(session: widget.session, opts: opts, me: widget.me));
-    if (sent == true && mounted) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('req.sent')))); _reload(); }
+  Future<void> _ask(BuildContext context, AccessOptions opts) async {
+    final cubit = context.read<RequestAccessCubit>();
+    final sent = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _AskSheet(opts: opts, me: me));
+    if (sent == true) cubit.sent();
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<(List<Map<String, dynamic>>, _Opts)>(
-      future: _data,
-      builder: (context, snap) {
-        final items = snap.data?.$1 ?? const <Map<String, dynamic>>[];
-        final opts = snap.data?.$2;
+    final t = context.watch<LocaleCubit>().state;
+    final cubit = context.read<RequestAccessCubit>();
+    return BlocBuilder<RequestAccessCubit, ResourceState<MyRequests>>(
+      builder: (context, state) {
+        final data = state is ResourceLoaded<MyRequests> ? state.data : null;
+        final items = data?.items ?? const <JsonMap>[];
+        final opts = data?.options;
         final pend = items.where((x) => x['status'] == 'pending').firstOrNull;
         final hist = items.where((x) => x['status'] != 'pending').take(5);
         return FlowCard(
@@ -105,10 +80,10 @@ class _RequestAccessCardState extends State<RequestAccessCard> {
               Row(children: [
                 FlowBadge(t('req.pending'), tone: Tone.warning),
                 const Spacer(),
-                TextButton(onPressed: () => _cancel('${pend['id']}'), child: Text(t('req.cancel'))),
+                TextButton(onPressed: () => cubit.cancel('${pend['id']}'), child: Text(t('req.cancel'))),
               ]),
             ] else
-              Align(alignment: AlignmentDirectional.centerStart, child: OutlinedButton(onPressed: opts == null ? null : () => _ask(opts), child: Text(t('req.request')))),
+              Align(alignment: AlignmentDirectional.centerStart, child: OutlinedButton(onPressed: opts == null ? null : () => _ask(context, opts), child: Text(t('req.request')))),
             if (hist.isNotEmpty) ...[
               const SizedBox(height: Tk.s3),
               Text(t('req.history'), style: flowText(Tk.tXs, color: Tk.muted)),
@@ -146,32 +121,33 @@ class _StatusBadge extends StatelessWidget {
 }
 
 /// The request form: reason plus roles, factories, document types and capabilities, limited to what the grant model offers.
-class _AskSheet extends StatefulWidget {
-  const _AskSheet({required this.session, required this.opts, required this.me});
-  final Session session;
-  final _Opts opts;
-  final Map<String, dynamic> me;
+class _AskSheet extends StatelessWidget {
+  const _AskSheet({required this.opts, required this.me});
+  final AccessOptions opts;
+  final JsonMap me;
   @override
-  State<_AskSheet> createState() => _AskSheetState();
+  Widget build(BuildContext context) => BlocProvider(create: (context) => AskAccessCubit(context.read<AccessRequestRepository>(), context.read<NoticeCubit>()), child: _AskForm(opts: opts, me: me));
 }
 
-class _AskSheetState extends State<_AskSheet> {
+class _AskForm extends StatefulWidget {
+  const _AskForm({required this.opts, required this.me});
+  final AccessOptions opts;
+  final JsonMap me;
+  @override
+  State<_AskForm> createState() => _AskFormState();
+}
+
+class _AskFormState extends State<_AskForm> {
   final _reason = TextEditingController();
   final Set<String> _roles = {}, _types = {}, _sites = {}, _caps = {};
-  bool _busy = false;
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
 
   int get _chosen => _roles.length + _types.length + _sites.length + _caps.length;
   bool get _valid => _reason.text.trim().length >= 3 && _chosen > 0;
 
   Future<void> _send() async {
-    setState(() => _busy = true);
-    try {
-      await widget.session.api.postMap('/access-requests', {'reason': _reason.text.trim(), 'roleCodes': _roles.toList(), 'typeCodes': _types.toList(), 'siteIds': _sites.toList(), 'capabilityKeys': _caps.toList()});
-      if (mounted) Navigator.of(context).pop(true);
-    } catch (e) {
-      if (mounted) { setState(() => _busy = false); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(t, e)))); }
-    }
+    final ok = await context.read<AskAccessCubit>().send(reason: _reason.text, roles: _roles, types: _types, sites: _sites, capabilities: _caps);
+    if (ok && mounted) Navigator.of(context).pop(true);
   }
 
   Widget _pickGroup(String label, List<(String, String)> items, Set<String> picked) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -204,7 +180,7 @@ class _AskSheetState extends State<_AskSheet> {
           Row(children: [
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
             const Spacer(),
-            FilledButton(onPressed: _valid && !_busy ? _send : null, child: Text(t('req.send'))),
+            FilledButton(onPressed: _valid && !context.watch<AskAccessCubit>().state ? _send : null, child: Text(t('req.send'))),
           ]),
         ]),
       ),
@@ -213,42 +189,25 @@ class _AskSheetState extends State<_AskSheet> {
 }
 
 /// The approver inbox: pending requests with the requester's profile, then the answered ones.
-class AccessRequestsScreen extends StatefulWidget {
-  const AccessRequestsScreen({super.key, required this.session});
-  final Session session;
+class AccessRequestsScreen extends StatelessWidget {
+  const AccessRequestsScreen({super.key});
+
   @override
-  State<AccessRequestsScreen> createState() => _AccessRequestsScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+        create: (context) => AccessRequestsCubit(context.read<AccessRequestRepository>(), context.read<ProfileRepository>(), context.read<NoticeCubit>()),
+        child: const _AccessRequestsView(),
+      );
 }
 
-class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
-  late Future<(List<Map<String, dynamic>>, _Opts)> _data = _load();
+class _AccessRequestsView extends StatefulWidget {
+  const _AccessRequestsView();
+  @override
+  State<_AccessRequestsView> createState() => _AccessRequestsViewState();
+}
+
+class _AccessRequestsViewState extends State<_AccessRequestsView> {
+  Strings get t => context.read<LocaleCubit>().state;
   bool _canRoles = false;
-  Strings get t => widget.session.strings;
-
-  Future<(List<Map<String, dynamic>>, _Opts)> _load() async {
-    final m = await widget.session.api.getMap('/access-requests');
-    final items = ((m['items'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>();
-    final opts = await _loadOpts(widget.session.api);
-    try {
-      final me = await widget.session.api.getMap('/me');
-      _canRoles = (me['effective'] as Map?)?['manageUserRoles'] == true;
-    } catch (_) {}
-    return (items, opts);
-  }
-
-  Future<void> _reload() async {
-    final d = _load();
-    setState(() { _data = d; });
-  }
-
-  Future<void> _act(String id, String action, Map<String, dynamic> body, String okText) async {
-    try {
-      await widget.session.api.post('/access-requests/$id/$action', body);
-      if (mounted) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(okText))); _reload(); }
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureText(t, e))));
-    }
-  }
 
   Future<void> _reject(Map<String, dynamic> r) async {
     final note = TextEditingController();
@@ -264,24 +223,26 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
         ],
       ),
     );
-    if (ok == true) _act('${r['id']}', 'reject', note.text.trim().isEmpty ? {} : {'note': note.text.trim()}, t('settings.saved'));
+    if (ok == true && mounted) context.read<AccessRequestsCubit>().decide('${r['id']}', 'reject', note.text.trim().isEmpty ? {} : {'note': note.text.trim()}, 'settings.saved');
   }
 
-  Future<void> _edit(Map<String, dynamic> r, _Opts opts) async {
-    final ok = await showModalBottomSheet<Map<String, dynamic>>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _EditGrantSheet(session: widget.session, request: r, opts: opts, canRoles: _canRoles));
-    if (ok != null && mounted) _act('${r['id']}', 'approve', ok, t('settings.saved'));
+  Future<void> _edit(Map<String, dynamic> r, AccessOptions opts) async {
+    final cubit = context.read<AccessRequestsCubit>();
+    final ok = await showModalBottomSheet<Map<String, dynamic>>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _EditGrantSheet(request: r, opts: opts, canRoles: _canRoles));
+    if (ok != null) cubit.decide('${r['id']}', 'approve', ok, 'settings.saved');
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
-      body: FutureBuilder<(List<Map<String, dynamic>>, _Opts)>(
-        future: _data,
-        builder: (context, snap) {
-          if (snap.hasError) return Center(child: Text(failureText(t, snap.error!), style: flowText(Tk.tSm, color: Tk.muted)));
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-          final (items, opts) = snap.data!;
+      body: BlocBuilder<AccessRequestsCubit, ResourceState<ApprovalInbox>>(
+        builder: (context, state) {
+          if (state is ResourceFailed<ApprovalInbox>) return Center(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)));
+          if (state is! ResourceLoaded<ApprovalInbox>) return const Center(child: CircularProgressIndicator());
+          final items = state.data.items;
+          final opts = state.data.options;
+          _canRoles = state.data.canGrantRoles;
           if (items.isEmpty) return Center(child: Text(t('req.empty'), style: flowText(Tk.tSm, color: Tk.muted)));
           final pend = items.where((x) => x['status'] == 'pending').toList();
           final hist = items.where((x) => x['status'] != 'pending').toList();
@@ -312,7 +273,7 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
     );
   }
 
-  Widget _pendingCard(Map<String, dynamic> r, _Opts opts) {
+  Widget _pendingCard(Map<String, dynamic> r, AccessOptions opts) {
     final u = ((r['requester'] as Map?) ?? const {}).cast<String, dynamic>();
     final hasTopAsk = ((r['roleCodes'] as List?) ?? const []).isNotEmpty || ((r['capabilityKeys'] as List?) ?? const []).isNotEmpty;
     final needsTop = hasTopAsk && !_canRoles;
@@ -345,7 +306,7 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
         Wrap(alignment: WrapAlignment.end, spacing: Tk.s1, runSpacing: Tk.s1, children: [
           TextButton(onPressed: () => _reject(r), child: Text(t('req.reject'))),
           TextButton(onPressed: () => _edit(r, opts), child: Text(t('req.edit'))),
-          FilledButton(onPressed: needsTop ? null : () => _act('${r['id']}', 'approve', {}, t('settings.saved')), child: Text(t('req.approve'))),
+          FilledButton(onPressed: needsTop ? null : () => context.read<AccessRequestsCubit>().decide('${r['id']}', 'approve', {}, 'settings.saved'), child: Text(t('req.approve'))),
         ]),
       ]),
     );
@@ -354,10 +315,9 @@ class _AccessRequestsScreenState extends State<AccessRequestsScreen> {
 
 /// Edit-and-approve: the full final grant, prefilled with the current access plus what was asked.
 class _EditGrantSheet extends StatefulWidget {
-  const _EditGrantSheet({required this.session, required this.request, required this.opts, required this.canRoles});
-  final Session session;
+  const _EditGrantSheet({required this.request, required this.opts, required this.canRoles});
   final Map<String, dynamic> request;
-  final _Opts opts;
+  final AccessOptions opts;
   final bool canRoles;
   @override
   State<_EditGrantSheet> createState() => _EditGrantSheetState();
@@ -366,7 +326,7 @@ class _EditGrantSheet extends StatefulWidget {
 class _EditGrantSheetState extends State<_EditGrantSheet> {
   late final Set<String> _roles, _types, _sites, _caps;
   final _note = TextEditingController();
-  Strings get t => widget.session.strings;
+  Strings get t => context.read<LocaleCubit>().state;
 
   @override
   void initState() {

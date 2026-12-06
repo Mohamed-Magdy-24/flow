@@ -2,7 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/failure.dart';
-import 'granular.dart';
+import '../presentation/common/dialogs.dart';
 import 'screens.dart';
 import 'strings.dart';
 import 'theme.dart';
@@ -133,7 +133,7 @@ class _NewDocumentScreenState extends State<NewDocumentScreen> {
                     icon: LucideIcons.userPlus,
                     label: _onBehalfId == null ? t('g.onBehalf') : '${t('g.onBehalf')} ✓',
                     onTap: () async {
-                      final id = await pickPerson(context, widget.session, title: t('g.onBehalf'));
+                      final id = await pickPerson(context, title: t('g.onBehalf'));
                       if (id != null && mounted) setState(() => _onBehalfId = id);
                     },
                   ),
