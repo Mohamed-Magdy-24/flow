@@ -3,6 +3,23 @@ import path from 'node:path';
 import type pg from 'pg';
 
 const LOCK_KEY = 727_001;
+const NO_TRANSACTION_MARKER = '-- flow:no-transaction';
+
+/** A migration whose first line is the marker runs outside a transaction, which CREATE INDEX CONCURRENTLY needs. */
+export function isNoTransactionMigration(sql: string): boolean {
+  return (sql.split('\n', 1)[0] ?? '').trim() === NO_TRANSACTION_MARKER;
+}
+
+/**
+ * Splits a migration at the semicolon that ends a line. Each statement runs on its own, so none is
+ * wrapped in an implicit transaction. Comment-only pieces are dropped.
+ */
+export function splitStatements(sql: string): string[] {
+  return sql
+    .split(/;[ \t\r]*$/m)
+    .map((part) => part.trim())
+    .filter((part) => part.split('\n').some((line) => line.trim() !== '' && !line.trim().startsWith('--')));
+}
 
 export async function runMigrations(pool: pg.Pool, dir: string): Promise<string[]> {
   const client = await pool.connect();
@@ -17,6 +34,14 @@ export async function runMigrations(pool: pg.Pool, dir: string): Promise<string[
     for (const file of files) {
       if (done.has(file)) continue;
       const sql = await readFile(path.join(dir, file), 'utf8');
+      if (isNoTransactionMigration(sql)) {
+        // Not wrapped in BEGIN and COMMIT. A failed run stops here with no row recorded, so the
+        // file runs again on the next start and must therefore use IF NOT EXISTS style statements.
+        for (const statement of splitStatements(sql)) await client.query(statement);
+        await client.query('INSERT INTO schema_migrations (name) VALUES ($1)', [file]);
+        applied.push(file);
+        continue;
+      }
       await client.query('BEGIN');
       try {
         await client.query(sql);
