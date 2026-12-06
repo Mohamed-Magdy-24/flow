@@ -31,4 +31,7 @@ abstract final class AppConfig {
     if (uri.scheme == 'https') return true;
     return emulator && uri.scheme == 'http' && emulatorHosts.contains(uri.host);
   }
+
+  /// The roles to offer when the server does not send its catalog. Same list the server seeds.
+  static const List<String> fallbackRoles = ['standard_user', 'dept_manager', 'factory_manager', 'accounts_admin', 'accountant', 'accounts_supervisor', 'accounts_manager', 'treasury_officer', 'finance_manager', 'treasury_manager', 'purchasing_manager', 'purchasing_officer', 'system_admin'];
 }
