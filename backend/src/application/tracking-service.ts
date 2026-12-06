@@ -7,7 +7,7 @@ import { STUCK_DOCUMENTS_LIMIT } from '../shared/constants.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
-import type { DocumentService } from './document-service.js';
+import type { DocumentReadService } from './document-read-service.js';
 
 export interface StuckRow {
   id: string;
@@ -54,7 +54,7 @@ export interface TrailEvent {
 export class TrackingService {
   constructor(
     private readonly pool: pg.Pool,
-    private readonly documents: DocumentService,
+    private readonly documents: DocumentReadService,
     private readonly users: UserRepository,
     private readonly audit: AuditRepository,
   ) {}
