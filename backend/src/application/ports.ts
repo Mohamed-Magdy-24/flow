@@ -9,8 +9,15 @@ export interface PasswordHasher {
   verify(hashed: string, plain: string): Promise<boolean>;
 }
 
+/** A freshly signed access token, with the id and expiry the revocation list needs. */
+export interface AccessTokenIssue {
+  token: string;
+  jti: string;
+  expiresAt: Date;
+}
+
 export interface AccessTokenSigner {
-  signAccess(userId: string): Promise<string>;
+  signAccess(userId: string): Promise<AccessTokenIssue>;
 }
 
 export interface RefreshTokenCodec {

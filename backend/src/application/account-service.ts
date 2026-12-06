@@ -12,6 +12,7 @@ import type { NotificationRepository } from '../infrastructure/repositories/noti
 import { GLOBAL_SITE } from '../shared/constants.js';
 import { passwordProblems } from '../domain/password-policy.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
 
 
 /** Returns the image type from magic bytes; never trusts the client's content type. */
@@ -62,6 +63,7 @@ export class AccountService {
     private readonly notifications: NotificationRepository,
     private readonly roleClaims: RoleClaimRepository,
     private readonly setupCodes: SetupCodeRepository,
+    private readonly refreshTokens: RefreshTokenRepository = new RefreshTokenRepository(),
   ) {}
 
   /** A new standard registration has no roles, no factories and no document grants: it can sign in and edit its profile, nothing else.
@@ -396,7 +398,7 @@ export class AccountService {
       const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})`, [userId]);
       if (top.rows.length) throw forbidden('Top approver accounts cannot be suspended');
       await tx.query('UPDATE users SET status = $2 WHERE id = $1', [userId, status]);
-      if (status === 'disabled') await tx.query('UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
+      if (status === 'disabled') await this.refreshTokens.revokeAllForUser(tx, userId, null);
       await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: status === 'disabled' ? 'suspend' : 'reactivate', before: { status: u.rows[0].status }, after: { status } });
     });
   }
@@ -415,7 +417,7 @@ export class AccountService {
       await tx.query('DELETE FROM user_sites WHERE user_id = $1', [userId]);
       await tx.query('DELETE FROM user_capabilities WHERE user_id = $1', [userId]);
       await tx.query('UPDATE departments SET manager_user_id = NULL WHERE manager_user_id = $1', [userId]);
-      await tx.query('UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
+      await this.refreshTokens.revokeAllForUser(tx, userId, null);
       await tx.query(`UPDATE users SET status = 'deleted', updated_at = now() WHERE id = $1`, [userId]);
       await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: 'delete', before: { status: u.rows[0].status }, after: { status: 'deleted' } });
     });
