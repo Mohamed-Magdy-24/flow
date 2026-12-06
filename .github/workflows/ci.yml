@@ -33,6 +33,22 @@ jobs:
         with: { name: backend-coverage, path: backend/coverage, retention-days: 14 }
       # Fails the build on any known high or critical advisory in the dependency tree.
       - run: npm audit --audit-level=high
+  # Endurance gate (issue #47): a 5-minute soak of the same code path as the
+  # canonical 15-minute local soak (`npm run test:soak`, baseline in
+  # docs/SOAK_BASELINE.md). Short on purpose — the full soak is a local/on-demand
+  # run — but it proves the harness, the flows and the SLO/memory/pool gates in CI.
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: npm ci
+      - run: npm run test:soak
+        env: { SOAK_MINUTES: '5' }
   web:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: web } }
