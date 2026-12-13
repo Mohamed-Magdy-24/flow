@@ -72,6 +72,54 @@ describe('a return that is sent to the accounts admin', () => {
   });
 });
 
+describe('a document type created in the UI', () => {
+  it('gets a cycle board with a card per stage, so the two canvases agree', async () => {
+    const created = await h.call('POST', '/admin/document-types', {
+      token: tokens.cfo!,
+      body: {
+        code: 'TST',
+        nameEn: 'Test voucher',
+        nameAr: 'سند اختبار',
+        amountRequired: true,
+        minAttachments: 0,
+        enabled: true,
+        creatorRoles: ['standard_user'],
+        fields: [{ key: 'purpose', type: 'text', required: true, labelEn: 'Purpose', labelAr: 'الغرض' }],
+        terminalState: 'APPROVED',
+        steps: [
+          { roleCode: 'dept_manager', resolver: 'creator_department_manager', actionKind: 'approve', returnTo: 'creator', requiresSignature: false },
+          { roleCode: 'factory_manager', resolver: 'creator_factory_manager', actionKind: 'approve', returnTo: 'creator', requiresSignature: false },
+        ],
+        statuses: [],
+      },
+    });
+    expect(created.status).toBe(201);
+    const cycles = await h.call('GET', '/admin/cycles', { token: tokens.cfo! });
+    const cycle = cycles.body.items.find((c: { code: string }) => c.code === 'TST_1');
+    expect(cycle).toBeTruthy();
+    expect(cycle.stepCount).toBe(2);
+    const cards = (cycle.nodes as { kind: string }[]).filter((n) => n.kind === 'approval');
+    expect(cards.length).toBe(2);
+    expect((cycle.edges as unknown[]).length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('an older cycle in the list', () => {
+  it('reads in Arabic from the type it belongs to, even when no type points at it any more', async () => {
+    const types = await h.call('GET', '/admin/document-types', { token: tokens.cfo! });
+    const cdv = types.body.items.find((x: { code: string }) => x.code === 'CDV');
+    await h.call('PATCH', `/admin/document-types/${cdv.id}`, {
+      token: tokens.cfo!,
+      body: { steps: [{ roleCode: 'dept_manager', resolver: 'creator_department_manager', actionKind: 'approve', returnTo: 'creator', requiresSignature: false }] },
+    });
+    const cycles = await h.call('GET', '/admin/cycles', { token: tokens.cfo! });
+    const older = cycles.body.items.find((c: { code: string }) => c.code === 'CDV_1') ?? cycles.body.items.find((c: { nameEn: string }) => c.nameEn.includes('Cash'));
+    expect(older).toBeTruthy();
+    expect(older.nameAr).toBeTruthy();
+    expect(older.nameAr).not.toBe(older.nameEn);
+  });
+});
+
 describe('the form the requester fills', () => {
   it('carries the type code the requester is filling, so the paper can be matched to its form', async () => {
     const types = await h.call('GET', '/document-types', { token: tokens.employee! });
