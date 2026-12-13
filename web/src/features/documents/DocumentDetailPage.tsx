@@ -8,9 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Card, Dialog, EmptyState, SkeletonRows, Table, Tabs, Textarea, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
-import { api, ApiError, downloadFile } from '../../shared/api/client';
+import { api, ApiError, downloadFile, fetchBlobUrl } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
-import type { DocumentDetail } from '../../shared/api/types';
+import type { DocumentDetail, DocumentStatusEntry } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { formatAmount, formatDateTime } from '../../shared/format';
 import { Badge } from '../../design-system/components';
@@ -20,6 +20,7 @@ import './DocumentDetailPage.css';
 import { AttachmentsPanel } from './AttachmentsPanel';
 import { ChatPanel } from './ChatPanel';
 import { PersonSelect } from './PersonSelect';
+import { SignaturePad, type SignatureValue } from './SignaturePad';
 
 type Dialogs = null | 'approve' | 'return' | 'relay' | 'purchase' | 'pay' | 'withdraw' | 'cancel' | 'forward' | 'reassign' | 'delete';
 const COMMENT_MIN = 10;
@@ -39,6 +40,7 @@ export function DocumentDetailPage() {
   const [dialog, setDialog] = useState<Dialogs>(null);
   const [text, setText] = useState('');
   const [refText, setRefText] = useState('');
+  const [signature, setSignature] = useState<SignatureValue | null>(null);
 
   const query = useQuery({ queryKey: ['document', id], queryFn: () => queries.detail(id) });
   const doc = query.data;
@@ -50,6 +52,7 @@ export function DocumentDetailPage() {
       setDialog(null);
       setText('');
       setRefText('');
+      setSignature(null);
       toast('success', t('actions.done'));
       await queryClient.invalidateQueries();
     },
@@ -111,7 +114,14 @@ export function DocumentDetailPage() {
   }
 
   const commentOk = text.trim().length >= COMMENT_MIN && text.trim().length <= COMMENT_MAX;
-  const close = () => { setDialog(null); setText(''); setRefText(''); };
+  const close = () => { setDialog(null); setText(''); setRefText(''); setSignature(null); };
+  /** The words come from the type's own status list; the state machine only decides the tone. */
+  const statusLabel = (entry: DocumentStatusEntry | null): string | undefined => {
+    if (!entry) return undefined;
+    const preferred = i18n.language === 'ar' ? entry.nameAr ?? entry.nameEn : entry.nameEn ?? entry.nameAr;
+    if (preferred) return preferred;
+    return entry.kind === 'stage' && entry.stepNo !== null ? t('docadmin.stage', { n: entry.stepNo }) : t(`status.${entry.code}`, { defaultValue: entry.code });
+  };
 
   return (
     <>
@@ -142,7 +152,7 @@ export function DocumentDetailPage() {
         }
       />
       <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap' }}>
-        <StatusBadge status={doc.status} />
+        <StatusBadge status={doc.status} label={statusLabel(doc.currentStatus)} />
         {doc.stepRole && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.inStage', { step: doc.currentStep, role: t(`roles.${doc.stepRole}`) })}</span>}
         {doc.stepRole && doc.where && doc.where.holders.length > 0 && (
           <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.withPeople', { names: doc.where.holders.map((h) => (h.onBehalfOfName ? `${iso(h.name)} (${t('detail.onBehalfOf', { name: iso(h.onBehalfOfName) })})` : iso(h.name))).join(t('detail.nameSep')) })}</span>
@@ -196,8 +206,24 @@ export function DocumentDetailPage() {
         </Dialog>
       )}
       {dialog === 'approve' && (
-        <Dialog title={t('actions.approveTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button loading={run.isPending} onClick={() => run.mutate({ action: 'approve' })}>{t('actions.approve')}</Button></>}>
-          <p>{t('actions.approveBody')}</p>
+        <Dialog
+          title={t('actions.approveTitle')}
+          onClose={close}
+          actions={
+            <>
+              <Button variant="ghost" onClick={close}>{t('common.cancel')}</Button>
+              <Button
+                disabled={doc.signatureRequired && !signature}
+                loading={run.isPending}
+                onClick={() => run.mutate({ action: 'approve', ...(signature ? { signature } : {}) })}
+              >
+                {t('actions.approve')}
+              </Button>
+            </>
+          }
+        >
+          <p>{doc.signatureRequired ? t('actions.approveNeedsSignature') : t('actions.approveBody')}</p>
+          {doc.signatureRequired && <SignaturePad value={signature} onChange={setSignature} />}
         </Dialog>
       )}
       {dialog === 'withdraw' && (
@@ -254,8 +280,13 @@ function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
       : []),
     ...Object.entries(doc.payload).map(([k, v]): [string, string] => [t(`forms.${doc.typeCode.toLowerCase()}.${k}`, { defaultValue: k }), typeof v === 'string' && doc.payload[k] !== undefined ? t(`forms.options.${v}`, { defaultValue: v }) : String(v)]),
   ];
+  const labelOf = (entry: DocumentStatusEntry): string => {
+    const preferred = lang === 'ar' ? entry.nameAr ?? entry.nameEn : entry.nameEn ?? entry.nameAr;
+    if (preferred) return preferred;
+    return entry.kind === 'stage' && entry.stepNo !== null ? t('docadmin.stage', { n: entry.stepNo }) : t(`status.${entry.code}`, { defaultValue: entry.code });
+  };
   const meta: [string, ReactNode][] = [
-    [t('common.status'), <StatusBadge key="s" status={doc.status} />],
+    [t('common.status'), <StatusBadge key="s" status={doc.status} label={doc.currentStatus ? labelOf(doc.currentStatus) : undefined} />],
     ...(doc.stepRole ? [([t('detail.stage'), `${doc.currentStep ?? '-'} / ${doc.workflowSteps.length} · ${t(`roles.${doc.stepRole}`)}`] as [string, ReactNode])] : []),
     [t('common.type'), t(`docTypes.${doc.typeCode}`, { defaultValue: doc.typeCode })],
     [t('common.factory'), doc.siteCode],
@@ -273,6 +304,15 @@ function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
             </div>
           ))}
         </dl>
+      </Card>
+      <Card title={t('detail.statusList')}>
+        <ol className="status-flow">
+          {doc.statuses.map((entry) => (
+            <li key={entry.code} className={entry.code === doc.currentStatus?.code ? 'status-flow__item status-flow__item--current' : 'status-flow__item'}>
+              {labelOf(entry)}
+            </li>
+          ))}
+        </ol>
       </Card>
       <Card title={t('detail.overview')}>
         <div className="detail-author">
@@ -371,8 +411,23 @@ function Timeline({ doc, lang }: { doc: DocumentDetail; lang: string }) {
     { key: 'by', header: t('detail.columns.by'), render: (r) => (!r.decision ? (r.assignee_name ? t('detail.waitingFor', { names: r.assignee_name }) : t('detail.noHolder')) : r.on_behalf_name ? `${iso(r.assignee_name ?? '')} (${t('detail.onBehalfOf', { name: iso(r.on_behalf_name) })})` : r.assignee_name ? iso(r.assignee_name) : '') },
     { key: 'when', header: t('detail.columns.when'), render: (r) => (r.decided_at ? formatDateTime(r.decided_at, lang) : '') },
     { key: 'comment', header: t('detail.columns.comment'), render: (r) => r.comment ?? '' },
+    {
+      key: 'signature',
+      header: t('detail.columns.signature'),
+      render: (r) => (r.signed ? <SignatureMark documentId={doc.id} stepNo={r.step_no} revision={r.revision} /> : <span className="detail-signature__none">{t('detail.notSigned')}</span>),
+    },
   ];
   return <Card flush>{rows.length ? <Table columns={columns} rows={rows} rowKey={(r) => `${r.revision}-${r.step_no}-${r.decision ?? 'pending'}`} /> : <EmptyState title={t('detail.timelineEmpty')} />}</Card>;
+}
+
+function SignatureMark({ documentId, stepNo, revision }: { documentId: string; stepNo: number; revision: number }) {
+  const { t } = useTranslation();
+  const image = useQuery({
+    queryKey: ['signature', documentId, stepNo, revision],
+    queryFn: () => fetchBlobUrl(`/documents/${documentId}/signatures/${stepNo}?revision=${revision}`),
+    staleTime: 5 * 60_000,
+  });
+  return image.data ? <img className="detail-signature" src={image.data} alt={t('detail.signature')} /> : null;
 }
 
 function Handover({ doc, lang }: { doc: DocumentDetail; lang: string }) {

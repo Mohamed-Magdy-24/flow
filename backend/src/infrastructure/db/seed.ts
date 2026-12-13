@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import { ALL_ROLES, ROLE, ROLE_NAMES } from '../../domain/roles.js';
 import { DEFAULT_WORKFLOWS } from '../../domain/workflow.js';
+import { defaultStatuses, labelStatuses } from '../../domain/document-statuses.js';
 import type { FormSchema } from '../../domain/form-schema.js';
 import { withTransaction } from './pool.js';
 
@@ -78,9 +79,9 @@ export async function seedReference(pool: pg.Pool): Promise<void> {
       const wfId = r.rows[0].id;
       for (const s of wf.steps) {
         await tx.query(
-          `INSERT INTO workflow_steps (workflow_id, step_no, role_code, resolver, action_kind) VALUES ($1, $2, $3, $4, $5)
-           ON CONFLICT (workflow_id, step_no) DO UPDATE SET role_code = $3, resolver = $4, action_kind = $5`,
-          [wfId, s.stepNo, s.roleCode, s.resolver, s.actionKind],
+          `INSERT INTO workflow_steps (workflow_id, step_no, role_code, resolver, action_kind, return_to, requires_signature) VALUES ($1, $2, $3, $4, $5, $6, $7)
+           ON CONFLICT (workflow_id, step_no) DO UPDATE SET role_code = $3, resolver = $4, action_kind = $5, return_to = $6, requires_signature = $7`,
+          [wfId, s.stepNo, s.roleCode, s.resolver, s.actionKind, s.returnTo, s.requiresSignature],
         );
       }
     }
@@ -91,6 +92,25 @@ export async function seedReference(pool: pg.Pool): Promise<void> {
          ON CONFLICT (code) DO NOTHING`,
         [t.code, t.nameEn, t.nameAr, t.workflow, t.creatorRoles, JSON.stringify(t.schema)],
       );
+    }
+    // Every type shows a status list from the first run; the CFO or GM renames and reorders it later.
+    const types = await tx.query(
+      `SELECT t.id, array_agg(ws.step_no ORDER BY ws.step_no) AS step_nos
+       FROM document_types t JOIN workflow_steps ws ON ws.workflow_id = t.workflow_id
+       GROUP BY t.id`,
+    );
+    for (const row of types.rows) {
+      const have = await tx.query('SELECT 1 FROM document_type_statuses WHERE doc_type_id = $1 LIMIT 1', [row.id]);
+      if (have.rows.length > 0) continue;
+      for (const entry of labelStatuses(defaultStatuses((row.step_nos as number[]).map((stepNo) => ({ stepNo }))), [])) {
+        await tx.query('INSERT INTO document_type_statuses (doc_type_id, code, kind, step_no, seq) VALUES ($1, $2, $3, $4, $5)', [
+          row.id,
+          entry.code,
+          entry.kind,
+          entry.stepNo,
+          entry.seq,
+        ]);
+      }
     }
   });
 }
