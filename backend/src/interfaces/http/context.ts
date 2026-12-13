@@ -19,6 +19,7 @@ import type { AccountService } from '../../application/account-service.js';
 import type { AccessRequestService } from '../../application/access-request-service.js';
 import type { DocumentAdminService } from '../../application/document-admin-service.js';
 import type { BudgetService } from '../../application/budget-service.js';
+import type { CanvasService } from '../../application/canvas-service.js';
 import type { SavedFilterService } from '../../application/saved-filter-service.js';
 import type { SignatureService } from '../../application/signature-service.js';
 import type { DocumentReceiptService } from '../../application/document-receipt-service.js';
@@ -56,6 +57,7 @@ export interface Services {
   savedFilters: SavedFilterService;
   documentAdmin: DocumentAdminService;
   budgets: BudgetService;
+  canvases: CanvasService;
   accounts: AccountService;
   accessRequests: AccessRequestService;
   users: UserRepository;
