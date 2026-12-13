@@ -1,3 +1,4 @@
+import { loadDotEnv } from './config/load-dotenv.js';
 import { loadConfig } from './config/env.js';
 import { composeServices } from './composition.js';
 import { createPool } from './infrastructure/db/pool.js';
@@ -7,6 +8,9 @@ import { randomInt } from 'node:crypto';
 import { ROLE } from './domain/roles.js';
 import { removeSetupCodeFile, writeSetupCodeFile } from './infrastructure/security/setup-code-file.js';
 import { MS_PER_MINUTE } from './shared/constants.js';
+
+// The command line tools read the same .env the server does, so a documented local run works as written.
+loadDotEnv();
 
 const config = loadConfig();
 const pool = createPool(config.databaseUrl, { max: config.db.poolMax, idleTimeoutMs: config.db.idleTimeoutMs, statementTimeoutMs: config.db.statementTimeoutMs });
