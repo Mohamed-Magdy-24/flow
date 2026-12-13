@@ -9,7 +9,7 @@ import { STUCK_DOCUMENTS_LIMIT } from '../shared/constants.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
-import type { DocumentMovementRepository, MovementRow } from '../infrastructure/repositories/document-movement-repository.js';
+import type { DocumentMovementRepository, MovementRow, PaperPlace } from '../infrastructure/repositories/document-movement-repository.js';
 import type { DocumentReadService } from './document-read-service.js';
 
 export interface StuckRow {
@@ -27,8 +27,18 @@ export interface StuckRow {
 export interface PaperState {
   holder: string | null;
   location: string | null;
+  /** The factory the paper original is in now, from the movement log. */
+  currentSiteId: string;
+  currentSiteCode: string;
   updatedByName: string | null;
   updatedAt: string | null;
+}
+
+/** A factory the paper can be sent on to from where it is now, and where it is now. */
+export interface MovementTargets {
+  currentSiteId: string;
+  currentSiteCode: string;
+  items: { id: string; code: string; nameEn: string; nameAr: string }[];
 }
 
 export interface HolderLoad {
@@ -80,34 +90,70 @@ export class TrackingService {
     return siteId;
   }
 
+  /**
+   * Where the paper original is now, refusing a document the account cannot track. A paper that has
+   * travelled is tracked through the factory it is in, not only the one that raised it.
+   */
+  private async paperPlace(p: Principal, documentId: string): Promise<PaperPlace> {
+    const sites = this.scope(p);
+    const place = await this.movementRepo.place(this.pool, documentId);
+    if (!place) throw notFound('Document not found');
+    const visible = (siteId: string) => sites === null || sites.includes(siteId);
+    if (!visible(place.creationSiteId) && !visible(place.currentSiteId)) throw notFound('Document not found');
+    return place;
+  }
+
   /** The paper original's movements between factories, oldest first. */
   async movements(p: Principal, documentId: string): Promise<MovementRow[]> {
-    await this.documentSite(p, documentId);
+    await this.paperPlace(p, documentId);
     return this.movementRepo.list(this.pool, documentId);
   }
 
   /**
-   * Sends the paper original to another factory. The movement stays open, so the paper counts as
-   * not delivered until someone at that factory confirms receipt.
+   * The factories the paper can be sent on to from where it is now: one entry per send route the
+   * account holds from that factory, so the dialog offers exactly what the API would accept.
+   */
+  async movementTargets(p: Principal, documentId: string): Promise<MovementTargets> {
+    const place = await this.paperPlace(p, documentId);
+    const reachable = (p.paperPermissions ?? [])
+      .filter((g) => g.permission === PAPER_PERMISSION.send && g.siteId === place.currentSiteId && g.counterpartSiteId !== null)
+      .map((g) => g.counterpartSiteId as string)
+      .filter((siteId) => hasSiteAccess(p, siteId));
+    const ids = [...new Set(reachable)];
+    if (ids.length === 0) return { currentSiteId: place.currentSiteId, currentSiteCode: place.currentSiteCode, items: [] };
+    const r = await this.pool.query('SELECT id, code, name_en, name_ar FROM sites WHERE active AND id = ANY($1::uuid[]) ORDER BY code', [ids]);
+    return {
+      currentSiteId: place.currentSiteId,
+      currentSiteCode: place.currentSiteCode,
+      items: r.rows.map((x) => ({ id: x.id as string, code: x.code as string, nameEn: x.name_en as string, nameAr: x.name_ar as string })),
+    };
+  }
+
+  /**
+   * Sends the paper original to another factory, from the factory it is in now. The movement stays
+   * open, so the paper counts as not delivered until someone at that factory confirms receipt.
    */
   async sendToFactory(p: Principal, documentId: string, toSiteId: string, note: string | null | undefined): Promise<{ id: string }> {
-    const siteId = await this.documentSite(p, documentId);
+    const place = await this.paperPlace(p, documentId);
     if (!hasSiteAccess(p, toSiteId)) throw forbidden('That factory is outside your access');
     const target = await this.pool.query('SELECT 1 FROM sites WHERE id = $1 AND active', [toSiteId]);
     if (target.rows.length === 0) throw notFound('Unknown factory');
-    assertCanSend(await this.movementRepo.open(this.pool, documentId), siteId, toSiteId);
-    // Who may send a paper from this factory to that one is a per-person route right, not a role.
-    if (!holdsPaperRight(p, PAPER_PERMISSION.send, siteId, toSiteId)) throw forbidden('Sending the paper from this factory to that one is not allowed for your account');
+    assertCanSend(await this.movementRepo.open(this.pool, documentId), place.currentSiteId, toSiteId);
+    // Who may send a paper from this factory to that one is a per-person route right, not a role,
+    // and the factory it is sent from is the one the paper is in.
+    if (!holdsPaperRight(p, PAPER_PERMISSION.send, place.currentSiteId, toSiteId)) {
+      throw forbidden(`Sending the paper from ${place.currentSiteCode} to that factory is not allowed for your account`);
+    }
     return withTransaction(this.pool, async (tx) => {
-      const id = await this.movementRepo.record(tx, { documentId, fromSiteId: siteId, toSiteId, sentBy: p.id, note: cleanMovementNote(note) });
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'paper_sent', before: null, after: { toSiteId } });
+      const id = await this.movementRepo.record(tx, { documentId, fromSiteId: place.currentSiteId, toSiteId, sentBy: p.id, note: cleanMovementNote(note) });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'paper_sent', before: null, after: { fromSiteId: place.currentSiteId, toSiteId } });
       return { id };
     });
   }
 
   /** The receiving factory confirms it has the paper: the movement closes and "where is it now" follows it. */
   async receiveFromFactory(p: Principal, documentId: string, movementId: string): Promise<void> {
-    await this.documentSite(p, documentId);
+    await this.paperPlace(p, documentId);
     const open = await this.movementRepo.open(this.pool, documentId);
     assertCanReceive(open, movementId);
     const toSiteId = (open as { toSiteId: string }).toSiteId;
@@ -216,14 +262,17 @@ export class TrackingService {
 
   /** Where the paper original is now (empty fields when nobody recorded it). */
   async paper(p: Principal, documentId: string): Promise<PaperState> {
-    await this.visibleDocSite(p, documentId);
+    const place = await this.paperPlace(p, documentId);
     const r = await this.pool.query(
       `SELECT dp.holder, dp.location, u.full_name AS "updatedByName", dp.updated_at AS "updatedAt"
        FROM document_paper dp LEFT JOIN users u ON u.id = dp.updated_by WHERE dp.document_id = $1`,
       [documentId],
     );
     const row = r.rows[0];
-    return row ? { holder: row.holder, location: row.location, updatedByName: row.updatedByName, updatedAt: new Date(row.updatedAt).toISOString() } : { holder: null, location: null, updatedByName: null, updatedAt: null };
+    const tracked = { currentSiteId: place.currentSiteId, currentSiteCode: place.currentSiteCode };
+    return row
+      ? { ...tracked, holder: row.holder, location: row.location, updatedByName: row.updatedByName, updatedAt: new Date(row.updatedAt).toISOString() }
+      : { ...tracked, holder: null, location: null, updatedByName: null, updatedAt: null };
   }
 
   /** Hand the paper original to a named colleague: recorded as the holder, they are told, the trail shows it. */
