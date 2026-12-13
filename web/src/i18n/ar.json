@@ -209,6 +209,10 @@
       "flow": "الحركة"
     },
     "returnedBanner": "تم الإرجاع مع هذا التعليق",
+    "returnDueAt": "عدّله وأرسله مرة أخرى قبل {{date}}.",
+    "returnOverdue": "كان يجب إرجاع هذا المستند منذ {{hours}} ساعة وما زال معك.",
+    "stageDueAt": "الموعد النهائي {{date}}",
+    "stageOverdue": "تجاوز موعده بـ {{hours}} ساعة",
     "createdBy": "أنشأه {{name}}",
     "inStage": "في المرحلة {{step}}: {{role}}",
     "withPeople": "عند: {{names}}",
@@ -317,6 +321,8 @@
     "viewApproved": "عرض المعتمد",
     "waiting": "ينتظر منذ {{age}}",
     "overdue": "متأخر · {{age}}",
+    "dueIn": "متبقي {{age}}",
+    "pastDue": "متأخر بـ {{age}}",
     "onBehalf": "نيابة عن مدير",
     "selectAll": "تحديد الكل في هذه الصفحة",
     "selectRow": "تحديد المستند",
@@ -375,7 +381,11 @@
       "break_glass": "وصول طارئ إلى مستند: {{reason}}",
       "announcement": "{{title}}",
       "delegation_requested": "{{from}} طلب تفويضًا: {{note}}",
-      "paper_transferred": "أصبحت تحمل أصلًا ورقيًا"
+      "paper_transferred": "أصبحت تحمل أصلًا ورقيًا",
+      "document_created": "مستند جديد {{number}} بدأ مساره",
+      "cycle_created": "تمت إضافة دورة الاعتماد {{name}}",
+      "resubmit_due_soon": "مستندك المرتجع {{type}} يجب إرجاعه قبل {{due}}",
+      "resubmit_overdue": "مستندك المرتجع {{type}} كان يجب إرجاعه قبل {{due}} وما زال معك"
     }
   },
   "settings": {
@@ -610,7 +620,11 @@
       "step_escalated": "تصعيد: مستند متوقف",
       "access_request_submitted": "طلبات صلاحيات للرد عليها",
       "access_request_approved": "الموافقة على طلب الصلاحيات",
-      "access_request_rejected": "رفض طلب الصلاحيات"
+      "access_request_rejected": "رفض طلب الصلاحيات",
+      "document_created": "مستندات جديدة على مساري",
+      "cycle_created": "دورات اعتماد جديدة",
+      "resubmit_due_soon": "تذكير: موعد إرجاع مستندي المرتجع",
+      "resubmit_overdue": "مستندي المرتجع تجاوز موعده"
     }
   },
   "account": {
@@ -1262,7 +1276,8 @@
     "cycleLabel": "دورة الاعتماد",
     "zoomIn": "تكبير",
     "zoomOut": "تصغير",
-    "fit": "ملاءمة"
+    "fit": "ملاءمة",
+    "tidy": "ترتيب"
   },
   "workflows": {
     "FULL_9": "اعتماد كامل من تسع مراحل",
