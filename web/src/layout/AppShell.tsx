@@ -10,7 +10,11 @@ export function AppShell() {
   const [open, setOpen] = useState(false);
   const { signOut } = useAuth();
   const { pathname } = useLocation();
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    // A screen opens at its own top; keeping the old scroll offset leaves its title under the bar.
+    window.scrollTo({ top: 0, left: 0 });
+  }, [pathname]);
   return (
     <div className="shell">
       <Sidebar open={open} onNavigate={() => setOpen(false)} onSignOut={() => void signOut()} />
