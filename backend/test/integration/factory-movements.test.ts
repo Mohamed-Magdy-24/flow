@@ -65,7 +65,7 @@ describe('serial numbers', () => {
     const year = new Date().getUTCFullYear();
     const rows = await h.pool.query(`SELECT d.number FROM documents d JOIN document_types t ON t.id = d.doc_type_id WHERE t.code = 'SER' ORDER BY d.number`);
     const numbers = rows.rows.map((r) => r.number as string);
-    expect(numbers).toEqual([1, 2, 3, 4, 5, 6].map((n) => `SER-F1-${year}-${String(n).padStart(5, '0')}`));
+    expect(numbers).toEqual([1, 2, 3, 4, 5, 6].map((n) => `SER-BNF-${year}-${String(n).padStart(5, '0')}`));
   });
 });
 
@@ -80,7 +80,7 @@ describe('the paper original moving between factories', () => {
 
     const inTransit = (await h.call('GET', `/tracking/documents/${id}/movements`, { token: tokens.cfo! })).body.items;
     expect(inTransit).toHaveLength(1);
-    expect(inTransit[0]).toMatchObject({ fromSiteCode: 'F1', toSiteCode: 'F2', note: 'With the signed invoice', receivedAt: null, receivedByName: null });
+    expect(inTransit[0]).toMatchObject({ fromSiteCode: 'BNF', toSiteCode: 'RNF', note: 'With the signed invoice', receivedAt: null, receivedByName: null });
 
     expect((await h.call('POST', `/tracking/documents/${id}/movements`, { token: tokens.cfo!, body: { toSiteId: h.sites.F2 } })).status).toBe(409);
 
@@ -90,7 +90,7 @@ describe('the paper original moving between factories', () => {
     expect(received[0].receivedByName).toBe('Adel Accounts Admin');
 
     const paper = await h.call('GET', `/tracking/documents/${id}/paper`, { token: tokens.cfo! });
-    expect(paper.body).toMatchObject({ holder: 'Adel Accounts Admin', location: 'F2' });
+    expect(paper.body).toMatchObject({ holder: 'Adel Accounts Admin', location: 'RNF' });
 
     expect((await h.call('POST', `/tracking/documents/${id}/movements/${movementId}/receive`, { token: tokens.accountsadmin! })).status).toBe(409);
   });
