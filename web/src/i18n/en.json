@@ -416,7 +416,15 @@
     "passwordHint": "At least 8 characters",
     "usersPageTitle": "Users",
     "usersPageSubtitle": "Create people, assign roles and factories.",
-    "noAccessUsers": "Only the CFO and GM can manage users and their roles."
+    "noAccessUsers": "Only the CFO and GM can manage users and their roles.",
+    "departmentsTitle": "Departments",
+    "departmentsSubtitle": "Each department has a manager, and that is who a stage of its papers reaches.",
+    "newDepartment": "New department",
+    "factory": "Factory",
+    "chooseFactory": "Choose a factory",
+    "departmentManager": "Department manager",
+    "noManagerYet": "No manager yet",
+    "noDepartments": "No departments yet"
   },
   "errors": {
     "unauthorized": "Your session ended. Sign in again.",
@@ -433,6 +441,10 @@
       "required": "This field is required.",
       "invalid": "This value is not valid.",
       "length": "The length is out of range."
+    },
+    "detail": {
+      "no_approval": "A cycle needs at least one approval stage.",
+      "no_holder": "Nobody would receive this stage. Set the department manager, or who holds the position at the factory, then send it again."
     }
   },
   "attachments": {
