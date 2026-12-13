@@ -83,6 +83,8 @@ export interface AdminType {
   steps: AdminStep[];
   statuses: StatusEntry[];
   inFlight: number;
+  /** Demonstration content: a made-up stand-in, never one of the factory's own papers. */
+  isDemo: boolean;
 }
 
 /** CFO/GM administration of document types and their approval cycles. */
@@ -132,6 +134,7 @@ export class DocumentAdminService {
       steps: x.steps,
       statuses: byType.get(x.id as string) ?? [],
       inFlight: x.in_flight,
+      isDemo: x.is_demo === true,
     }));
   }
 
