@@ -1499,6 +1499,11 @@
       "delivered": "Delivered",
       "failed": "Failed, will retry",
       "dead": "Gave up"
-    }
+    },
+    "node": "Stage that fires it",
+    "nodeHint": "Leave empty to be told about every stage.",
+    "nodeAny": "Every stage",
+    "oneNode": "One stage",
+    "stage": "Stage {{n}}"
   }
 }
