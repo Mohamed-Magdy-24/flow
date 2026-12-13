@@ -3,13 +3,33 @@ import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
+import { DEFAULT_SITE_RIGHTS, normaliseGrants, type PaperGrantInput } from '../domain/paper-permissions.js';
 import { ALL_ROLES, ROLE, TOP_APPROVER_SQL, type RoleCode } from '../domain/roles.js';
 import { claimScopeFor, isClaimedRole } from '../domain/role-claims.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
+import type { PasswordHasher } from './ports.js';
+import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
+import type { RoleClaimRepository, SetupCodeRepository } from '../infrastructure/repositories/role-claim-repository.js';
+import { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
+import { PaperPermissionRepository } from '../infrastructure/repositories/paper-permission-repository.js';
 import { AccountCore, type AccessUser } from './account-core.js';
 
 /** The access grants: which document types, factories, department and roles an account holds. */
 export class AccountAccessService extends AccountCore {
+  constructor(
+    pool: pg.Pool,
+    audit: AuditRepository,
+    avatarMaxBytes: number,
+    hasher: PasswordHasher,
+    notifications: NotificationRepository,
+    roleClaims: RoleClaimRepository,
+    setupCodes: SetupCodeRepository,
+    refreshTokens: RefreshTokenRepository = new RefreshTokenRepository(),
+    private readonly paperGrants: PaperPermissionRepository = new PaperPermissionRepository(),
+  ) {
+    super(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
+  }
   private requireAccess(p: Principal): void {
     if (!can(p, 'admin.access')) throw forbidden('Only the finance manager or a top approver can grant access');
   }
@@ -50,13 +70,13 @@ export class AccountAccessService extends AccountCore {
    * Finance manager, CFO and GM can set which document types an account may create and which factories it works in.
    * Changing role codes stays with the CFO and GM, because roles carry approval authority.
    */
-  async setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined }): Promise<void> {
+  async setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined; paperPermissions?: PaperGrantInput[] | undefined }): Promise<void> {
     this.requireAccess(p);
     await withTransaction(this.pool, (tx) => this.applyAccess(tx, p, userId, input));
   }
 
   /** The grant itself, inside the caller's transaction, so an access-request decision and its grant commit together. */
-  async applyAccess(tx: pg.PoolClient, p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined }): Promise<void> {
+  async applyAccess(tx: pg.PoolClient, p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined; paperPermissions?: PaperGrantInput[] | undefined }): Promise<void> {
     this.requireAccess(p);
     if (input.roleCodes && !can(p, 'admin.userRoles')) throw forbidden('Only a top approver can change approval roles');
     if (input.roleCodes && !input.roleCodes.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
@@ -93,6 +113,20 @@ export class AccountAccessService extends AccountCore {
       await tx.query('DELETE FROM user_sites WHERE user_id = $1', [userId]);
       for (const [i, s] of siteIds.entries()) {
         await tx.query('INSERT INTO user_sites (user_id, site_id, is_default, assigned_by) VALUES ($1,$2,$3,$4)', [userId, s, i === 0, p.id]);
+      }
+      // Paper rights follow the factories: a factory taken away takes its rights with it, a factory
+      // just granted starts with the rights the access screen shows as defaults, and a caller that
+      // names the rights gets exactly those.
+      if (input.paperPermissions !== undefined) {
+        const grants = normaliseGrants(input.paperPermissions);
+        const ends = grants.flatMap((g) => [g.siteId, ...(g.counterpartSiteId ? [g.counterpartSiteId] : [])]);
+        assertSitesInScope(p, ends);
+        const known = await tx.query('SELECT count(*)::int AS n FROM sites WHERE id = ANY($1) AND active', [[...new Set(ends)]]);
+        if (known.rows[0].n !== new Set(ends).size) throw invalid('Unknown or inactive site', { paperPermissions: 'unknown' });
+        await this.paperGrants.replace(tx, userId, grants, p.id);
+      } else {
+        await this.paperGrants.keepOnlySites(tx, userId, siteIds);
+        await this.paperGrants.insert(tx, userId, siteIds.flatMap((siteId) => DEFAULT_SITE_RIGHTS.map((permission) => ({ permission, siteId, counterpartSiteId: null }))), p.id);
       }
       if (input.departmentId !== undefined) {
         if (input.departmentId) {

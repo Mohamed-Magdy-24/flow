@@ -24,6 +24,11 @@ const accessBody = z
     siteIds: z.array(z.string().uuid()).max(50),
     roleCodes: z.array(z.string().min(1).max(60)).max(20).optional(),
     departmentId: z.string().uuid().nullable().optional(),
+    /** The paper rights to set with the access grant; omitted means the defaults for the granted factories. */
+    paperPermissions: z
+      .array(z.object({ permission: z.string().min(1).max(60), siteId: z.string().uuid(), counterpartSiteId: z.string().uuid().nullish() }).strict())
+      .max(500)
+      .optional(),
   })
   .strict();
 
