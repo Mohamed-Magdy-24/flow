@@ -22,6 +22,7 @@ import type { DelegationRepository } from '../infrastructure/repositories/delega
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import type { DocumentStatusRepository } from '../infrastructure/repositories/document-status-repository.js';
 import type { DocumentSignatureRepository } from '../infrastructure/repositories/document-signature-repository.js';
+import type { UserSignatureRepository } from '../infrastructure/repositories/user-signature-repository.js';
 
 export interface DraftInput {
   typeCode: string;
@@ -55,6 +56,7 @@ export interface DocumentCoreDeps {
   readonly delegations: DelegationRepository;
   readonly statuses: DocumentStatusRepository;
   readonly signatures: DocumentSignatureRepository;
+  readonly userSignatures: UserSignatureRepository;
   readonly limits: { signatureMaxBytes: number };
 }
 
@@ -71,6 +73,7 @@ export abstract class DocumentCore {
   protected readonly delegations: DelegationRepository;
   protected readonly statuses: DocumentStatusRepository;
   protected readonly signatures: DocumentSignatureRepository;
+  protected readonly userSignatures: UserSignatureRepository;
   protected readonly limits: { signatureMaxBytes: number };
 
   constructor(deps: DocumentCoreDeps) {
@@ -82,6 +85,7 @@ export abstract class DocumentCore {
     this.delegations = deps.delegations;
     this.statuses = deps.statuses;
     this.signatures = deps.signatures;
+    this.userSignatures = deps.userSignatures;
     this.limits = deps.limits;
   }
 
