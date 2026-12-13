@@ -88,12 +88,19 @@ const LIST_SELECT = `SELECT d.id, d.number, t.code AS type_code, d.summary, d.am
       WHERE si.document_id = d.id AND si.revision = d.revision AND si.step_no = d.current_step
       ORDER BY si.assigned_at DESC LIMIT 1) AS step_assigned_at,
     (SELECT max(ws2.step_no) FROM workflow_steps ws2 WHERE ws2.workflow_id = d.workflow_id) AS step_total,
+    dl.due_at AS deadline_due_at,
     count(*) OVER ()::int AS total
   FROM documents d
   JOIN document_types t ON t.id = d.doc_type_id
   JOIN sites s ON s.id = d.site_id
   JOIN users u ON u.id = d.creator_id
-  LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step`;
+  LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step
+  LEFT JOIN LATERAL (
+    SELECT dd.due_at FROM document_deadlines dd
+    WHERE dd.document_id = d.id AND dd.closed_at IS NULL AND dd.revision = d.revision
+    ORDER BY CASE dd.kind WHEN 'resubmit' THEN 0 ELSE 1 END
+    LIMIT 1
+  ) dl ON true`;
 
 export interface ListItem {
   id: string;
@@ -109,6 +116,8 @@ export interface ListItem {
   stepTotal: number | null;
   stepSlaHours: number | null;
   stepAssignedAt: Date | null;
+  /** The deadline the paper stands under now, when it has one. */
+  deadlineDueAt: Date | null;
   version: number;
   updatedAt: Date;
   siteCode: string;
@@ -132,6 +141,7 @@ const mapItem = (r: pg.QueryResultRow): ListItem => ({
   stepTotal: r.step_total ?? null,
   stepSlaHours: r.step_sla_hours ?? null,
   stepAssignedAt: r.step_assigned_at ?? null,
+  deadlineDueAt: r.deadline_due_at ?? null,
   version: r.version,
   updatedAt: r.updated_at,
   siteCode: r.site_code,
