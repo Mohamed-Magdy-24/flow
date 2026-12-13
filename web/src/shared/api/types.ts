@@ -420,3 +420,37 @@ export interface BudgetLine {
   consumed: number;
   remaining: number;
 }
+
+/** A node on a canvas: a card with a kind, a label, a position and an owner. */
+export interface CanvasNode {
+  id: string;
+  kind: string;
+  label: string;
+  icon: string;
+  posX: number;
+  posY: number;
+  ownerKind: 'account' | 'role' | 'none';
+  ownerUserId: string | null;
+  ownerRole: string | null;
+  stepNo: number | null;
+  config: Record<string, unknown>;
+}
+
+export interface CanvasEdge {
+  from: string;
+  to: string;
+}
+
+export interface Canvas {
+  id: string;
+  nodes: CanvasNode[];
+  edges: CanvasEdge[];
+}
+
+/** A cycle with its canvas: the paper's route through people. */
+export interface CycleCanvas extends Canvas {
+  code: string;
+  name: string;
+  terminalState: string;
+  stepCount: number;
+}
