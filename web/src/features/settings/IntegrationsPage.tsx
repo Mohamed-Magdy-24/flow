@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, EmptyState, Input, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
-import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { Integration, IntegrationCall, IntegrationDetail } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
