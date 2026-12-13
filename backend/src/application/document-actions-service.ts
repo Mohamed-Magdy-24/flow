@@ -64,6 +64,7 @@ export class DocumentActionsService extends DocumentCore {
       if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
       const t = state.cancel(toState(doc));
       await this.docs.applyTransition(tx, id, t, { returnedComment: clean });
+      await this.deadlines.closeAllOpen(tx, id, 'superseded');
       await this.docs.logHandover(tx, { documentId: id, stepNo: doc.currentStep, kind: 'cancel', actorId: p.id, reason: clean });
       const type = await this.typeById(tx, doc.docTypeId);
       await this.notifyCreator(tx, doc, 'cancelled', type.code);
