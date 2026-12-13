@@ -90,7 +90,16 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(204).send();
   });
 
-  app.get('/documents/:id', guard, async (req) => s.documentReads.detail(requirePrincipal(req), parse(idParam, req.params).id));
+  app.get('/documents/:id', guard, async (req) => {
+    const p = requirePrincipal(req);
+    const id = parse(idParam, req.params).id;
+    const detail = await s.documentReads.detail(p, id);
+    // Opening the paper leaves a receipt for the GM, the CFO and the finance team.
+    await s.receipts.recordOpen(p, id);
+    return detail;
+  });
+
+  app.get('/documents/:id/opens', guard, async (req) => s.receipts.list(requirePrincipal(req), parse(idParam, req.params).id));
 
   app.patch('/documents/:id', guard, async (req, reply) => {
     const b = parse(updateBody, req.body);

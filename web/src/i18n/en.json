@@ -295,7 +295,9 @@
     "signatureHint": "Draw with the mouse or a finger, or upload a PNG or JPEG picture.",
     "signatureType": "A signature has to be a PNG or JPEG picture.",
     "signatureTooLarge": "That picture is too large. Use one under 500 KB.",
-    "approveNeedsSignature": "This stage needs your signature before it can be approved."
+    "approveNeedsSignature": "This stage needs your signature before it can be approved.",
+    "signatureOnFile": "Your signature on file, {{name}} ({{id}}), is applied to this approval.",
+    "signatureSaveFirst": "Draw it once here: it is saved to your account and signs every approval after this one."
   },
   "approvals": {
     "title": "Approvals",
@@ -660,7 +662,15 @@
     "lastActive": "Last active",
     "endSession": "Sign out",
     "endOthers": "Sign out other devices",
-    "noOtherSessions": "No other devices are signed in."
+    "noOtherSessions": "No other devices are signed in.",
+    "signatureTitle": "My signature",
+    "signatureBody": "Draw or upload it once. Every approval you give carries it, stamped with your name and Flow ID, and it belongs to this account alone.",
+    "signatureNone": "No signature on your account yet.",
+    "signatureOnFile": "This is the signature your approvals carry.",
+    "signatureSave": "Save my signature",
+    "signatureSaved": "Signature saved",
+    "signatureRemove": "Remove my signature",
+    "signatureRemoved": "Signature removed"
   },
   "register": {
     "title": "Create your Flow account",
@@ -1149,5 +1159,13 @@
     "saved": "Budget saved",
     "setAllocated": "Allocated amount for {{type}}",
     "notSet": "Not set"
+  },
+  "receipts": {
+    "title": "Opened by",
+    "body": "Who opened this paper and when. The GM, the CFO and the finance team see each other’s receipts.",
+    "empty": "No one in the leadership group has opened this paper yet.",
+    "first": "First opened {{at}}",
+    "last": "Last opened {{at}}",
+    "opens": "Opened {{count}} time(s)"
   }
 }

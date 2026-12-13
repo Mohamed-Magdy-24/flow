@@ -103,18 +103,35 @@ export class DocumentLifecycleService extends DocumentCore {
     });
   }
 
-  /** Approves the current stage, with the approver's signature when the stage or the type asks for one. */
+  /**
+   * Approves the current stage. When the stage or the type asks for a signature, the approver's own
+   * signature is applied: the picture they set once on their account, or the one drawn in this
+   * request. The mark is stamped with their name, Flow ID and position at that moment.
+   */
   async approve(p: Principal, id: string, version: number, signature?: SignaturePayload | null): Promise<void> {
-    const image = decodeSignature(signature, this.limits.signatureMaxBytes);
+    const drawn = decodeSignature(signature, this.limits.signatureMaxBytes);
     await withTransaction(this.pool, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
       const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
       const type = await this.typeById(tx, doc.docTypeId);
-      if (this.signatureRequired(type, step) && !image) throw invalid('This stage needs the approver\u2019s signature', { signature: 'required' });
+      const mark = drawn ?? (await this.userSignatures.get(tx, p.id));
+      if (this.signatureRequired(type, step) && !mark) throw invalid('This stage needs the approver\u2019s signature; set yours on your account first', { signature: 'required' });
       const t = state.approve(toState(doc), wf);
       await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'approved', onBehalfOf });
-      if (image) {
-        await this.signatures.record(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, signerId: p.id, onBehalfOf, mime: image.mime, bytes: image.bytes });
+      if (mark) {
+        const signer = await this.users.identity(tx, p.id);
+        await this.signatures.record(tx, {
+          documentId: id,
+          stepNo: step.stepNo,
+          revision: doc.revision,
+          signerId: p.id,
+          onBehalfOf,
+          mime: mark.mime,
+          bytes: mark.bytes,
+          signerName: signer?.fullName ?? '',
+          signerPublicId: signer?.publicId ?? '',
+          signerRoleCode: step.roleCode,
+        });
       }
       await this.docs.applyTransition(tx, id, t);
       const behalfer = onBehalfOf ? await this.users.fullName(tx, onBehalfOf) : null;
@@ -125,7 +142,7 @@ export class DocumentLifecycleService extends DocumentCore {
       } else {
         await this.notifyCreator(tx, doc, t.status === 'APPROVED' ? 'approved' : 'at_purchasing', type.code);
       }
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'approve', before: { step: step.stepNo }, after: { status: t.status, step: t.currentStep, signed: Boolean(image) } });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'approve', before: { step: step.stepNo }, after: { status: t.status, step: t.currentStep, signed: Boolean(mark), signedFrom: drawn ? 'request' : mark ? 'account' : null } });
     });
   }
 

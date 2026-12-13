@@ -72,3 +72,20 @@
   font-weight: var(--weight-semibold);
   background: var(--color-surface-muted);
 }
+
+.detail-signature__mark {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.detail-signature__who {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.detail-signature__hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin: var(--space-2) 0 0;
+}

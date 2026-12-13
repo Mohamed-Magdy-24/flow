@@ -488,7 +488,9 @@ export class DocumentRepository {
     const steps = await db.query(
       `SELECT si.step_no, si.revision, si.decision, si.comment, si.assigned_at, si.received_at, si.decided_at, u.full_name AS assignee_name,
               ou.full_name AS on_behalf_name,
-              (sig.document_id IS NOT NULL) AS signed, sig.signed_at
+              (sig.document_id IS NOT NULL) AS signed, sig.signed_at,
+              COALESCE(sig.signer_name, u.full_name) AS signer_name, COALESCE(sig.signer_public_id, u.public_id) AS signer_public_id,
+              sig.signer_role_code
        FROM step_instances si
        LEFT JOIN users u ON u.id = si.assignee_id
        LEFT JOIN users ou ON ou.id = si.on_behalf_of
