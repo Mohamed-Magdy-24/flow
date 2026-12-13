@@ -1036,7 +1036,21 @@
     "paperNone": "لم يسجّل أحد مكان الأصل الورقي.",
     "paperSaved": "تم حفظ بيانات الأصل الورقي",
     "paperEdit": "تعديل",
-    "daysOnly": "{{days}} يوم"
+    "daysOnly": "{{days}} يوم",
+    "movements": "الورقة بين المصانع",
+    "sendPaper": "ابعت الورقة",
+    "sendPaperTitle": "ابعت الورقة لمصنع تاني",
+    "sendPaperBody": "الورقة بتفضل في الطريق لحد ما حد في المصنع التاني يستلمها ويأكد.",
+    "toFactory": "المصنع",
+    "chooseFactory": "اختار مصنع",
+    "movementNote": "ملاحظة مع الورقة",
+    "noMovements": "الورقة لسه ما خرجتش من مصنعها.",
+    "inTransit": "في الطريق، لسه ما اتستلمتش",
+    "sentBy": "اتبعتت من {{name}} · {{at}}",
+    "receivedBy": "اتستلمت من {{name}} · {{at}}",
+    "movementSent": "الورقة في الطريق",
+    "movementReceived": "اتسجل الاستلام",
+    "confirmReceipt": "تأكيد الاستلام"
   },
   "req": {
     "title": "طلبات الصلاحيات",
