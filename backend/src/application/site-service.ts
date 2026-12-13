@@ -70,6 +70,58 @@ export class SiteService {
     return this.sites.listDepartments(this.pool);
   }
 
+  /**
+   * Departments are the unit a paper is routed by: the department manager of the creator's
+   * department is the person a stage resolves to. So the GM/CFO create them here and name the
+   * manager, which is what makes a stage resolvable at all.
+   */
+  async createDepartment(
+    p: Principal,
+    input: { siteId: string; nameEn: string; nameAr: string; managerUserId?: string | null | undefined },
+  ): Promise<{ id: string }> {
+    this.requireUserAdmin(p);
+    if (!(await this.sites.siteExists(this.pool, input.siteId))) throw invalid('Unknown factory', { siteId: 'unknown' });
+    if (input.managerUserId) await this.assertManagerExists(input.managerUserId);
+    return withTransaction(this.pool, async (tx) => {
+      const dept = await this.sites.createDepartment(tx, {
+        siteId: input.siteId,
+        nameEn: input.nameEn.trim(),
+        nameAr: input.nameAr.trim(),
+        managerUserId: input.managerUserId ?? null,
+      });
+      await this.audit.append(tx, { actorId: p.id, entity: 'department', entityId: dept.id, action: 'create', before: null, after: { nameEn: dept.nameEn, siteId: dept.siteId, managerUserId: dept.managerUserId } });
+      return { id: dept.id };
+    });
+  }
+
+  async updateDepartment(
+    p: Principal,
+    id: string,
+    input: { nameEn?: string | undefined; nameAr?: string | undefined; siteId?: string | undefined; managerUserId?: string | null | undefined },
+  ): Promise<void> {
+    this.requireUserAdmin(p);
+    if (input.managerUserId) await this.assertManagerExists(input.managerUserId);
+    if (input.siteId && !(await this.sites.siteExists(this.pool, input.siteId))) throw invalid('Unknown factory', { siteId: 'unknown' });
+    await withTransaction(this.pool, async (tx) => {
+      const prev = await this.sites.findDepartment(tx, id);
+      if (!prev) throw notFound('Department not found');
+      const next = await this.sites.updateDepartment(tx, id, input);
+      if (!next) throw notFound('Department not found');
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'department',
+        entityId: id,
+        action: 'update',
+        before: { nameEn: prev.nameEn, nameAr: prev.nameAr, siteId: prev.siteId, managerUserId: prev.managerUserId },
+        after: { nameEn: next.nameEn, nameAr: next.nameAr, siteId: next.siteId, managerUserId: next.managerUserId },
+      });
+    });
+  }
+
+  private async assertManagerExists(userId: string): Promise<void> {
+    if (!(await this.sites.userExists(this.pool, userId))) throw invalid('Unknown manager account', { managerUserId: 'unknown' });
+  }
+
   async createUser(
     p: Principal,
     input: { email: string; fullName: string; password: string; roleCodes: string[]; departmentId?: string | undefined; siteIds?: string[] | undefined },

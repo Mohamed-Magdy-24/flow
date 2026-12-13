@@ -5,6 +5,7 @@ import { can } from '../domain/capabilities.js';
 import type { Principal } from '../domain/authorization.js';
 import { CONFIG_FORMAT, CONFIG_VERSION, type ConfigAccount, type ConfigBudget, type ConfigCapability, type ConfigCycle, type ConfigDocumentType, type ConfigurationFile, type ConfigStatus } from '../domain/configuration-file.js';
 import type { StatusEntry } from '../domain/document-statuses.js';
+import { formSchemaDef } from '../domain/form-schema.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { DocumentStatusRepository } from '../infrastructure/repositories/document-status-repository.js';
 import type { ConfigTransferRepository } from '../infrastructure/repositories/config-transfer-repository.js';
@@ -136,7 +137,9 @@ export class ConfigurationExportService {
         minAttachments: x.min_attachments as number,
         requiresSignature: x.requires_signature as boolean,
         allowSelfPayment: x.allow_self_payment as boolean,
-        formSchema: x.form_schema as ConfigDocumentType['formSchema'],
+        // Normalised on the way out, so every field carries its canonical label key and the file
+        // imports back into the same installation or a fresh one unchanged.
+        formSchema: formSchemaDef.parse(x.form_schema),
         statuses: (statusesByType.get(x.id as string) ?? []).map(
           (s: StatusEntry): ConfigStatus => ({ code: s.code, kind: s.kind, stepNo: s.stepNo, nameEn: s.nameEn, nameAr: s.nameAr, seq: s.seq }),
         ),
