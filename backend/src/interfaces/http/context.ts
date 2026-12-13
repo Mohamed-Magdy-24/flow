@@ -24,6 +24,7 @@ import type { PaperPermissionService } from '../../application/paper-permission-
 import type { PrintService } from '../../application/print-service.js';
 import type { DocumentLinkService } from '../../application/document-link-service.js';
 import type { CanvasService } from '../../application/canvas-service.js';
+import type { IntegrationService } from '../../application/integration-service.js';
 import type { SavedFilterService } from '../../application/saved-filter-service.js';
 import type { SignatureService } from '../../application/signature-service.js';
 import type { DocumentReceiptService } from '../../application/document-receipt-service.js';
@@ -69,6 +70,7 @@ export interface Services {
   paperPermissions: PaperPermissionService;
   prints: PrintService;
   canvases: CanvasService;
+  integrations: IntegrationService;
   documentLinks: DocumentLinkService;
   monitoring: MonitoringService;
   configExport: ConfigurationExportService;
