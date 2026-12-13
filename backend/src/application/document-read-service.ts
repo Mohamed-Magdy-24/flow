@@ -5,13 +5,12 @@ import {
   canActOnStep,
   canRelay,
   canView,
-  hasAnyRole,
   hasSiteAccess,
   type Principal,
 } from '../domain/authorization.js';
 import * as state from '../domain/document-state.js';
 import { TOP_APPROVER_SQL } from '../domain/roles.js';
-import { PAYMENT_BLOCKED_ROLES } from '../domain/permissions.js';
+import { statusCodeOf } from '../domain/document-statuses.js';
 import { can } from '../domain/capabilities.js';
 import type {
   DocumentRow,
@@ -83,6 +82,7 @@ export class DocumentReadService extends DocumentCore {
     const timeline = await this.docs.timeline(this.pool, id);
     const payment = await this.docs.payment(this.pool, id);
     const docType = await this.typeById(this.pool, doc.docTypeId);
+    const statuses = await this.statuses.forType(this.pool, doc.docTypeId);
     const pendingHolders = step && doc.status === 'IN_REVIEW' ? await this.pendingHolderNames(doc, step) : [];
     // "Where is it now": only for accounts holding the tracking capability.
     let where: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null = null;
@@ -120,22 +120,39 @@ export class DocumentReadService extends DocumentCore {
           doc.status === 'APPROVED' &&
           ['CDV', 'PCV'].includes(docType.code) &&
           !payment &&
-          can(p, 'documents.pay') &&
-          !hasAnyRole(p, PAYMENT_BLOCKED_ROLES) &&
+          can(p, 'documents.pay', doc.siteId) &&
           hasSiteAccess(p, doc.siteId),
       },
       steps: names ? timeline.steps : timeline.steps.map((x) => ({ ...x, assignee_name: hide(x.assignee_name as string | null), on_behalf_name: hide(x.on_behalf_name as string | null) })),
       handover: names ? timeline.handover : timeline.handover.map((x) => ({ ...x, actor_name: '', reason: null })),
       workflowSteps: wf.steps,
+      statuses,
+      currentStatus: statuses.find((x) => x.code === statusCodeOf(doc)) ?? null,
+      signatureRequired: step ? this.signatureRequired(docType, step) : false,
     };
   }
 
-  /** Data for the printable voucher / PDF export (spec 8.4). */
+  /** The signature image an approver gave at one stage, for accounts that can open the document. */
+  async signatureImage(p: Principal, id: string, stepNo: number, revision: number | null): Promise<{ mime: string; bytes: Buffer }> {
+    const doc = await this.docs.detail(this.pool, id);
+    if (!doc) throw notFound('Document not found');
+    if (!canView(p, doc) && doc.creatorId !== p.id) throw notFound('Document not found');
+    const image = await this.signatures.image(this.pool, id, stepNo, revision ?? doc.revision);
+    if (!image) throw notFound('No signature at that stage');
+    return image;
+  }
+
+  /** Data for the printable voucher / PDF export (spec 8.4), with every signature given so far. */
   async voucher(p: Principal, id: string) {
     const detail = await this.detail(p, id);
     if (!can(p, 'documents.exportPdf', detail.siteId)) throw forbidden('PDF export is not allowed for your account');
     const type = await this.typeById(this.pool, detail.docTypeId);
-    return { detail, typeNameEn: type.nameEn, typeNameAr: type.nameAr };
+    const signatures: { stepNo: number; revision: number; dataUrl: string }[] = [];
+    for (const mark of await this.signatures.marks(this.pool, id)) {
+      const image = await this.signatures.image(this.pool, id, mark.stepNo, mark.revision);
+      if (image) signatures.push({ stepNo: mark.stepNo, revision: mark.revision, dataUrl: `data:${image.mime};base64,${image.bytes.toString('base64')}` });
+    }
+    return { detail, typeNameEn: type.nameEn, typeNameAr: type.nameAr, signatures };
   }
 
   /** Emergency read of any document: CFO only, reason required, logged and announced to the CFO and GM. */
