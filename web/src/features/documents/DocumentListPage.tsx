@@ -8,16 +8,15 @@ import { PageHeader } from '../../layout/PageHeader';
 import './DocumentListPage.css';
 import { queries } from '../../shared/api/queries';
 import { useApiError } from '../../shared/hooks/useApiError';
-import type { SavedFilter } from '../../shared/api/types';
+import type { DocumentType, SavedFilter } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { DocumentTable } from './DocumentTable';
 
 const STATUSES = ['DRAFT', 'IN_REVIEW', 'AT_PURCHASING', 'RETURNED_TO_ADMIN', 'RETURNED', 'APPROVED', 'PAID', 'CANCELLED'] as const;
-const TYPES = ['PR', 'CDV', 'PCV'] as const;
 
 /** Filters live in the URL so lists can be shared and survive reloads (spec 7.9). */
 export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { can, activeSite } = useAuth();
   const [params, setParams] = useSearchParams();
 
@@ -29,6 +28,9 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const savedFilters = useQuery({ queryKey: ['saved-filters'], queryFn: queries.savedFilters });
+  // The filter offers the types the installation actually has, never a fixed list.
+  const types = useQuery({ queryKey: ['document-types'], queryFn: queries.documentTypes });
+  const typeName = (t: DocumentType) => (i18n.language === 'ar' ? t.nameAr : t.nameEn) || t.code;
   const [saveOpen, setSaveOpen] = useState(false);
   const [filterName, setFilterName] = useState('');
   const [exporting, setExporting] = useState(false);
@@ -116,9 +118,9 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
         </div>
         <Select label={t('common.type')} value={params.get('type') ?? ''} onChange={(e) => update('type', e.target.value)}>
           <option value="">{t('common.all')} · {t('common.type')}</option>
-          {TYPES.map((c) => (
-            <option key={c} value={c}>
-              {t(`docTypes.${c}`)}
+          {(types.data?.items ?? []).map((ty) => (
+            <option key={ty.code} value={ty.code}>
+              {typeName(ty)}
             </option>
           ))}
         </Select>
