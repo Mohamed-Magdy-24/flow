@@ -1,0 +1,54 @@
+/*
+ * Themes. Each one remaps the same token names, so every screen follows without touching a
+ * component. "light" is the studio look the app shipped with; "reference" is the cream, ink and
+ * teal palette taken from the reference site the owner sent.
+ */
+:root {
+  --font-display: inherit;
+  --ref-teal: #18181b;
+  --ref-brick: #b3432d;
+  --ref-hairline: #e4e4e7;
+}
+
+:root[data-theme='reference'] {
+  --color-bg: #f4ece2;
+  --color-sidebar-bg: #f8f2ec;
+  --color-surface: #fdf9f4;
+  --color-surface-raised: #fffdf9;
+  --color-surface-hover: #efe5d9;
+  --color-surface-muted: #f0e7dc;
+  --color-border: #e4dad0;
+  --color-border-strong: #d3c4b6;
+  --color-text: #141414;
+  --color-text-muted: #6f6a63;
+  --color-text-subtle: #8b837a;
+  --color-inverse-bg: #0e4a50;
+  --color-inverse-text: #f8f2ec;
+  --color-focus: #0e4a50;
+  --color-accent-start: #0e4a50;
+  --color-accent-end: #0e4a50;
+  --color-active-text: #f8f2ec;
+  --color-success: #0e4a50;
+  --color-success-bg: rgba(14, 74, 80, 0.1);
+  --color-on-success: #f8f2ec;
+  --color-warning: #b3432d;
+  --color-warning-bg: rgba(179, 67, 45, 0.1);
+  --color-danger: #a4341f;
+  --color-danger-bg: rgba(164, 52, 31, 0.1);
+  --color-info: #0e4a50;
+  --color-info-bg: rgba(14, 74, 80, 0.08);
+  --color-overlay: rgba(20, 20, 20, 0.35);
+  --color-hero-bg: #0b2226;
+  --color-hero-text: #f8f2ec;
+  --color-hero-muted: #a9b6b6;
+  --color-hero-border: #1d3c40;
+  --color-metal-start: rgba(11, 34, 38, 0.9);
+  --color-metal-end: rgba(11, 34, 38, 0.5);
+  --color-tile-highlight: linear-gradient(135deg, #fffdf9 0%, #efe5d9 70%);
+  --color-chip-bg: rgba(14, 74, 80, 0.92);
+  --color-chip-text: #f8f2ec;
+  --ref-teal: #0e4a50;
+  --ref-brick: #b3432d;
+  --ref-hairline: #e4dad0;
+  --font-display: Georgia, 'Times New Roman', 'Amiri', 'Noto Naskh Arabic', serif;
+}
