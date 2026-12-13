@@ -93,6 +93,48 @@ export async function seedReference(pool: pg.Pool): Promise<void> {
         [t.code, t.nameEn, t.nameAr, t.workflow, t.creatorRoles, JSON.stringify(t.schema)],
       );
     }
+    // Every cycle and type starts with its canvas: the same picture the migration gives existing
+    // deployments, so a fresh install and an upgraded one look identical.
+    const cyclesWithoutCanvas = await tx.query(
+      `SELECT w.id FROM workflows w WHERE NOT EXISTS (SELECT 1 FROM cycle_nodes n WHERE n.workflow_id = w.id)`,
+    );
+    for (const row of cyclesWithoutCanvas.rows) {
+      const wfId = row.id as string;
+      const trigger = await tx.query(
+        `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind) VALUES ($1, 'trigger', 'canvas.triggerLabel', 'send', 60, 160, 'none') RETURNING id`,
+        [wfId],
+      );
+      const steps = await tx.query('SELECT step_no, role_code FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no', [wfId]);
+      let previous = trigger.rows[0].id as string;
+      for (const step of steps.rows) {
+        const node = await tx.query(
+          `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_role, step_no)
+           VALUES ($1, 'approval', $2, 'check', $3, 160, 'role', $2, $4) RETURNING id`,
+          [wfId, step.role_code, 60 + (step.step_no as number) * 280, step.step_no],
+        );
+        await tx.query('INSERT INTO cycle_edges (workflow_id, from_node, to_node) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [wfId, previous, node.rows[0].id]);
+        previous = node.rows[0].id as string;
+      }
+    }
+    const typesWithoutCanvas = await tx.query(
+      `SELECT t.id, t.form_schema, t.workflow_id, t.min_attachments FROM document_types t WHERE NOT EXISTS (SELECT 1 FROM type_nodes n WHERE n.doc_type_id = t.id)`,
+    );
+    for (const row of typesWithoutCanvas.rows) {
+      const typeId = row.id as string;
+      const group = await tx.query(
+        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'field_group', 'canvas.fieldsLabel', 'list', 60, 140, $2) RETURNING id`,
+        [typeId, JSON.stringify({ formSchema: row.form_schema })],
+      );
+      const attach = await tx.query(
+        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'attachment', 'canvas.attachmentsLabel', 'paperclip', 320, 140, $2) RETURNING id`,
+        [typeId, JSON.stringify({ minAttachments: row.min_attachments })],
+      );
+      const link = await tx.query(
+        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'cycle_link', 'canvas.cycleLabel', 'git-branch', 580, 140, $2) RETURNING id`,
+        [typeId, JSON.stringify({ workflowId: row.workflow_id })],
+      );
+      await tx.query('INSERT INTO type_edges (doc_type_id, from_node, to_node) VALUES ($1,$2,$3), ($1,$4,$5) ON CONFLICT DO NOTHING', [typeId, group.rows[0].id, attach.rows[0].id, attach.rows[0].id, link.rows[0].id]);
+    }
     // Every type shows a status list from the first run; the CFO or GM renames and reorders it later.
     const types = await tx.query(
       `SELECT t.id, array_agg(ws.step_no ORDER BY ws.step_no) AS step_nos
