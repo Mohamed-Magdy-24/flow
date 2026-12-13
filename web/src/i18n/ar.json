@@ -1300,7 +1300,11 @@
     "spawnType": "نوع المستند",
     "spawnNone": "بلا",
     "spawnRequired": "مطلوبة قبل إغلاق هذه الورقة",
-    "addSpawn": "إضافة ورقة"
+    "addSpawn": "إضافة ورقة",
+    "branch": {
+      "true": "صحيح",
+      "false": "غير صحيح"
+    }
   },
   "workflows": {
     "FULL_9": "اعتماد كامل من تسع مراحل",
