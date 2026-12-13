@@ -36,7 +36,8 @@
     "budgets": "Budgets",
     "cycles": "Approval cycles",
     "monitoring": "Per-person monitoring",
-    "configTransfer": "Configuration file"
+    "configTransfer": "Configuration file",
+    "automation": "Automation"
   },
   "topbar": {
     "factory": "Factory",
@@ -1404,5 +1405,13 @@
     "required": "Required",
     "informational": "Informational",
     "noNumber": "No number yet"
+  },
+  "automation": {
+    "title": "Automation",
+    "subtitle": "Everything you built: every document type, every cycle, and every link between them. Open any card to work on it.",
+    "empty": "Nothing is configured yet. Create a document type and a cycle, and they appear here.",
+    "cycle": "Cycle",
+    "type": "Document type",
+    "count": "{{types}} document types, {{cycles}} cycles, {{links}} papers raised by a stage"
   }
 }
