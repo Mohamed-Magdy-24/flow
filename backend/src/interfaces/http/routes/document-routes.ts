@@ -101,6 +101,10 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/documents/:id/opens', guard, async (req) => s.receipts.list(requirePrincipal(req), parse(idParam, req.params).id));
 
+  // The paper's place in the tree: the papers it came from and the papers it produced, each with its
+  // state, so a child always shows why it is or is not moving.
+  app.get('/documents/:id/links', guard, async (req) => s.documentLinks.tree(parse(idParam, req.params).id));
+
   app.patch('/documents/:id', guard, async (req, reply) => {
     const b = parse(updateBody, req.body);
     await s.documentLifecycle.updateDraft(requirePrincipal(req), parse(idParam, req.params).id, b.version, b);
