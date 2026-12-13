@@ -1036,7 +1036,21 @@
     "paperNone": "Nobody has recorded where the paper original is.",
     "paperSaved": "Paper original saved",
     "paperEdit": "Edit",
-    "daysOnly": "{{days}}d"
+    "daysOnly": "{{days}}d",
+    "movements": "The paper between factories",
+    "sendPaper": "Send the paper",
+    "sendPaperTitle": "Send the paper to another factory",
+    "sendPaperBody": "The paper counts as on its way until someone at the other factory signs for it.",
+    "toFactory": "Factory",
+    "chooseFactory": "Choose a factory",
+    "movementNote": "Note with the paper",
+    "noMovements": "The paper has not left its factory yet.",
+    "inTransit": "On its way, not signed for yet",
+    "sentBy": "Sent by {{name}} · {{at}}",
+    "receivedBy": "Received by {{name}} · {{at}}",
+    "movementSent": "The paper is on its way",
+    "movementReceived": "Receipt recorded",
+    "confirmReceipt": "Confirm receipt"
   },
   "req": {
     "title": "Access requests",
