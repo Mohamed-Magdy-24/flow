@@ -29,7 +29,7 @@ import type { DocumentReceiptService } from '../../application/document-receipt-
 import type { MonitoringService } from '../../application/monitoring-service.js';
 import type { ConfigurationExportService } from '../../application/configuration-export-service.js';
 import type { ConfigurationImportService } from '../../application/configuration-import-service.js';
-import type { ConfigurationHistoryService } from '../../application/configuration-history-service.js';import type { SavedFilterService } from '../../application/saved-filter-service.js';
+import type { ConfigurationHistoryService } from '../../application/configuration-history-service.js';
 import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
 import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';
 import type { RealtimeHub } from '../../infrastructure/realtime/hub.js';
