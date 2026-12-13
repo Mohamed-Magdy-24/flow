@@ -44,17 +44,12 @@ export interface Harness {
   services: ReturnType<typeof composeServices>;
 }
 
-export async function startHarness(overrides: Record<string, string> = {}): Promise<Harness> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'flow-pg-'));
-  const port = await freePort();
-  const pg = new EmbeddedPostgres({ databaseDir: path.join(dir, 'data'), user: 'flow', password: 'flow-test', port, persistent: false, onLog: () => {}, onError: () => {} });
-  await pg.initialise();
-  await pg.start();
-  const url = `postgres://flow:flow-test@localhost:${port}/postgres`;
-  const config = loadConfig({
+/** The environment any test installation boots with. Only the database URL differs between installations. */
+export function testEnv(databaseUrl: string, overrides: Record<string, string> = {}): Record<string, string> {
+  return {
     NODE_ENV: 'test',
     PORT: '4000',
-    DATABASE_URL: url,
+    DATABASE_URL: databaseUrl,
     JWT_ACCESS_SECRET: 'test-secret-test-secret-test-secret-123',
     JWT_ACCESS_TTL_SECONDS: '900',
     REFRESH_TTL_DAYS: '30',
@@ -73,7 +68,17 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
     CHROME_PATH,
     CHROME_NO_SANDBOX: 'false',
     ...overrides,
-  });
+  };
+}
+
+export async function startHarness(overrides: Record<string, string> = {}): Promise<Harness> {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'flow-pg-'));
+  const port = await freePort();
+  const pg = new EmbeddedPostgres({ databaseDir: path.join(dir, 'data'), user: 'flow', password: 'flow-test', port, persistent: false, onLog: () => {}, onError: () => {} });
+  await pg.initialise();
+  await pg.start();
+  const url = `postgres://flow:flow-test@localhost:${port}/postgres`;
+  const config = loadConfig(testEnv(url, overrides));
   const pool = createPool(url);
   await runMigrations(pool, MIGRATIONS);
   await seedReference(pool);
