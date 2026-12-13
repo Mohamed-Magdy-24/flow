@@ -63,6 +63,9 @@ export interface DocumentType {
 }
 
 export interface DocumentListItem {
+  /** The type's own name in both languages, so a list never shows a bare code. */
+  typeNameEn?: string;
+  typeNameAr?: string;
   id: string;
   onBehalf?: boolean;
   number: string | null;
