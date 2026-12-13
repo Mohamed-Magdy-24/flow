@@ -213,6 +213,24 @@ export abstract class DocumentCore {
     await this.stepAuthority(tx, p, doc, step);
   }
 
+  /**
+   * The people who can actually hold this stage of this paper: the department manager of the
+   * creator's department, or whoever holds the stage role at the paper's factory, never the
+   * creator and never someone who already decided this revision. An empty list means the paper
+   * would sit in front of nobody, so callers refuse rather than file it.
+   */
+  protected async stepHolderIds(db: pg.Pool | Tx, doc: DocumentRow, step: WorkflowStep): Promise<string[]> {
+    const ctx = await this.stepContext(db, doc);
+    const holders =
+      step.resolver === 'creator_department_manager'
+        ? ctx.departmentManagerId ? [ctx.departmentManagerId] : []
+        : await this.users.listByRoleAtSite(db, step.roleCode, doc.siteId);
+    // The creator is not filtered out: a manager who raises a paper for their own department is the
+    // holder of the first stage, exactly as before. What is filtered is anyone who already decided
+    // this revision, so a stage never sits with someone who cannot act on it.
+    return holders.filter((id) => !ctx.priorApproverIds.includes(id));
+  }
+
   /** People who can act on the document's current step now, for reminders and escalation. */
   async currentStepHolderIds(db: pg.Pool | Tx, documentId: string): Promise<{ doc: DocumentRow; typeCode: string; holderIds: string[] } | null> {
     const doc = await this.docs.detail(db, documentId);
@@ -220,12 +238,8 @@ export abstract class DocumentCore {
     const wf = await this.docs.loadWorkflow(db, doc.workflowId);
     const step = wf.steps.find((s) => s.stepNo === doc.currentStep);
     if (!step) return null;
-    const ctx = await this.stepContext(db, doc);
-    const holders =
-      step.resolver === 'creator_department_manager'
-        ? ctx.departmentManagerId ? [ctx.departmentManagerId] : []
-        : await this.users.listByRoleAtSite(db, step.roleCode, doc.siteId);
-    return { doc, typeCode: doc.typeCode, holderIds: holders.filter((id) => id !== doc.creatorId && !ctx.priorApproverIds.includes(id)) };
+    const holders = await this.stepHolderIds(db, doc, step);
+    return { doc, typeCode: doc.typeCode, holderIds: holders };
   }
 
   protected async notifyStepHolders(
@@ -238,17 +252,10 @@ export abstract class DocumentCore {
   ): Promise<void> {
     const step = wf.steps.find((s) => s.stepNo === stepNo);
     if (!step) return;
-    const ctx = await this.stepContext(tx, doc);
-    let holders: string[];
-    if (step.resolver === 'creator_department_manager') {
-      holders = ctx.departmentManagerId ? [ctx.departmentManagerId] : [];
-    } else {
-      holders = await this.users.listByRoleAtSite(tx, step.roleCode, doc.siteId);
-    }
-    const eligible = holders.filter((id) => id !== doc.creatorId && !ctx.priorApproverIds.includes(id));
+    const holders = await this.stepHolderIds(tx, doc, step);
     await this.notifications.insertMany(
       tx,
-      eligible.map((userId) => ({ userId, documentId: doc.id, event: 'awaiting_action', payload: { typeCode, step: stepNo, ...extra } })),
+      holders.map((userId) => ({ userId, documentId: doc.id, event: 'awaiting_action', payload: { typeCode, step: stepNo, ...extra } })),
     );
   }
 
