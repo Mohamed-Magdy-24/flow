@@ -19,6 +19,8 @@ export interface Profile {
   phone: string | null;
   typeCodes: string[];
   locale: 'en' | 'ar';
+  /** The look this account picked in settings; the app applies it to every page. */
+  theme: 'light' | 'reference';
   roles: string[];
   sites: { id: string; code: string; nameEn: string; nameAr: string; isDefault: boolean }[];
   /** Role codes allowed per action, from the server (single source of truth for button and link visibility). */

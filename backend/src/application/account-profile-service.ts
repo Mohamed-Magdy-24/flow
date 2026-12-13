@@ -6,7 +6,10 @@ import { AccountCore, sniffImage } from './account-core.js';
 
 /** Your own account: profile fields, photo, and the staff directory. */
 export class AccountProfileService extends AccountCore {
-  async updateProfile(p: Principal, input: { fullName?: string | undefined; locale?: 'en' | 'ar' | undefined; jobTitle?: string | null | undefined; phone?: string | null | undefined }): Promise<void> {
+  async updateProfile(
+    p: Principal,
+    input: { fullName?: string | undefined; locale?: 'en' | 'ar' | undefined; theme?: 'light' | 'reference' | undefined; jobTitle?: string | null | undefined; phone?: string | null | undefined },
+  ): Promise<void> {
     await withTransaction(this.pool, async (tx) => {
       const sets: string[] = [];
       const vals: unknown[] = [p.id];
@@ -16,6 +19,7 @@ export class AccountProfileService extends AccountCore {
       };
       if (input.fullName !== undefined) add('full_name', input.fullName.trim());
       if (input.locale !== undefined) add('locale', input.locale);
+      if (input.theme !== undefined) add('theme', input.theme);
       if (input.jobTitle !== undefined) add('job_title', input.jobTitle?.trim() || null);
       if (input.phone !== undefined) add('phone', input.phone?.trim() || null);
       if (!sets.length) return;
