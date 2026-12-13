@@ -7,40 +7,20 @@
   background: var(--color-surface);
 }
 .flow__dots {
-  position: absolute;
-  inset-block-start: var(--space-5);
-  inset-inline-end: var(--space-6);
-  width: 13rem;
-  height: 9rem;
-  opacity: 0.75;
+  inline-size: 15rem;
+  max-inline-size: 40%;
+  align-self: flex-start;
   pointer-events: none;
 }
-.flow__dot {
-  fill: var(--ref-teal);
-  opacity: 0.55;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: flow-dot-in 800ms ease-out both;
-}
-.flow__dot--brick {
-  fill: var(--ref-brick);
-  opacity: 0.7;
-}
-@keyframes flow-dot-in {
-  from {
-    transform: translate3d(0, 14px, 0) scale(0.2);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-  }
+.flow__intro {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
 }
 .flow__head {
   position: relative;
-  padding-inline-end: 14rem;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-6);
+  gap: var(--space-5);
   align-items: flex-start;
   justify-content: space-between;
   border-block-end: 1px solid var(--color-border);
@@ -232,4 +212,27 @@
   .flow__card {
     transition: none;
   }
+}
+
+.flow__stats {
+  padding-block: var(--space-6);
+  border-block-end: 1px solid var(--color-border);
+}
+.flow__boards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-6);
+  padding-block: var(--space-6);
+  border-block-end: 1px solid var(--color-border);
+}
+.flow__board {
+  margin: 0;
+  min-inline-size: 0;
+}
+.flow__board-title {
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  margin-block-end: var(--space-3);
 }
