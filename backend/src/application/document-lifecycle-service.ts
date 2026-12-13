@@ -82,16 +82,23 @@ export class DocumentLifecycleService extends DocumentCore {
         if (have < type.minAttachments) throw invalid(`This document type needs at least ${type.minAttachments} attachment(s)`, { attachments: 'required' });
       }
       const t = state.submit(toState(doc), wf, p.id);
-      if (!doc.number) {
+      const firstSubmit = doc.number === null;
+      let number = doc.number;
+      if (!number) {
         const siteCode = await this.docs.siteCode(tx, doc.siteId);
-        const number = await this.docs.issueNumber(tx, type, doc.siteId, siteCode, new Date().getUTCFullYear());
+        number = await this.docs.issueNumber(tx, type, doc.siteId, siteCode, new Date().getUTCFullYear());
         await this.docs.setNumber(tx, id, number);
       }
       await this.docs.applyTransition(tx, id, t, { submittedAt: true });
       await this.docs.openStepInstance(tx, id, t.currentStep!, t.revision);
+      // Sending a returned paper back ends the clock that return started; the new cycle opens its own.
+      if (doc.status === 'RETURNED') await this.deadlines.closeReturn(tx, { documentId: id, revision: doc.revision, outcome: 'met' });
+      const stepDueAt = await this.openStepDeadline(tx, { documentId: id, revision: t.revision, workflowId: doc.workflowId }, t.currentStep!);
       await this.docs.logHandover(tx, { documentId: id, stepNo: t.currentStep, kind: 'submit', actorId: p.id });
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'submit', before: { status: doc.status }, after: { status: t.status, step: t.currentStep } });
-      await this.notifyStepHolders(tx, { ...doc, revision: t.revision }, wf, t.currentStep!, type.code);
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'submit', before: { status: doc.status }, after: { status: t.status, step: t.currentStep, dueAt: stepDueAt?.toISOString() ?? null } });
+      await this.notifyStepHolders(tx, { ...doc, revision: t.revision }, wf, t.currentStep!, type.code, stepDueAt ? { dueAt: stepDueAt.toISOString() } : {});
+      // A paper enters the world once, when it first leaves the writer's hands.
+      if (firstSubmit) await this.notices.paperCreated(tx, { doc: { ...doc, number }, wf, typeCode: type.code, firstStepNo: t.currentStep! });
     });
   }
 
@@ -120,11 +127,13 @@ export class DocumentLifecycleService extends DocumentCore {
         await this.signatures.record(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, signerId: p.id, onBehalfOf, mime: image.mime, bytes: image.bytes });
       }
       await this.docs.applyTransition(tx, id, t);
+      await this.deadlines.closeStep(tx, { documentId: id, revision: doc.revision, stepNo: step.stepNo, outcome: 'met' });
       const behalfer = onBehalfOf ? await this.users.fullName(tx, onBehalfOf) : null;
       await this.docs.logHandover(tx, { documentId: id, stepNo: step.stepNo, kind: 'approve', actorId: p.id, ...(behalfer ? { reason: `on behalf of ${behalfer}` } : {}) });
       if (t.currentStep !== null) {
         await this.docs.openStepInstance(tx, id, t.currentStep, doc.revision);
-        await this.notifyStepHolders(tx, doc, wf, t.currentStep, type.code);
+        const stepDueAt = await this.openStepDeadline(tx, { documentId: id, revision: doc.revision, workflowId: doc.workflowId }, t.currentStep);
+        await this.notifyStepHolders(tx, doc, wf, t.currentStep, type.code, stepDueAt ? { dueAt: stepDueAt.toISOString() } : {});
       } else {
         await this.notifyCreator(tx, doc, t.status === 'APPROVED' ? 'approved' : 'at_purchasing', type.code);
       }
@@ -140,12 +149,16 @@ export class DocumentLifecycleService extends DocumentCore {
       const t = state.returnDocument(toState(doc), wf);
       await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'returned', comment: clean, onBehalfOf });
       await this.docs.applyTransition(tx, id, t, { returnedComment: clean });
+      await this.deadlines.closeStep(tx, { documentId: id, revision: doc.revision, stepNo: step.stepNo, outcome: 'met' });
       await this.docs.logHandover(tx, { documentId: id, stepNo: step.stepNo, kind: 'return', actorId: p.id, reason: clean });
       const type = await this.typeById(tx, doc.docTypeId);
+      // The paper goes back with a date on it: whoever has to fix it knows by when, and the notice says the same.
+      const dueAt = await this.openReturnDeadline(tx, { documentId: id, revision: doc.revision });
+      const due = { dueAt: dueAt.toISOString() };
       if (t.status === 'RETURNED') {
-        await this.notifyCreator(tx, doc, 'returned', type.code);
+        await this.notifyCreator(tx, doc, 'returned', type.code, due);
       } else {
-        await this.notifyRole(tx, doc, ROLE.ACCOUNTS_ADMIN, 'return_to_relay', type.code);
+        await this.notifyRole(tx, doc, ROLE.ACCOUNTS_ADMIN, 'return_to_relay', type.code, due);
       }
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'return', before: { step: step.stepNo }, after: { status: t.status } });
     });
@@ -156,6 +169,7 @@ export class DocumentLifecycleService extends DocumentCore {
       const doc = await this.lockOwned(tx, id, version);
       const t = state.withdraw(toState(doc), p.id);
       await this.docs.applyTransition(tx, id, t);
+      await this.deadlines.closeAllOpen(tx, id, 'superseded');
       await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'withdraw', actorId: p.id });
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'withdraw', before: { status: doc.status }, after: { status: t.status } });
     });
