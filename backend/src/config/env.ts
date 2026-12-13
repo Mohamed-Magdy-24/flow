@@ -74,6 +74,12 @@ const baseSchema = z.object({
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   CHROME_PATH: z.string().min(1).default('chromium'),
   CHROME_NO_SANDBOX: z.enum(['true', 'false']).default('false'),
+  /** Hours a returned paper's writer has to fix it and send it back. Counted from the return itself. */
+  RETURN_RESUBMIT_HOURS: z.coerce.number().int().positive().default(72),
+  /** How long before that date the writer is reminded. 0 turns the reminder off. */
+  RETURN_REMIND_HOURS: z.coerce.number().int().min(0).default(12),
+  /** How often the return-deadline sweep runs. */
+  DEADLINE_SWEEP_MINUTES: z.coerce.number().positive().default(15),
   SLA_REMIND_HOURS: z.coerce.number().positive().default(24),
   SLA_ESCALATE_HOURS: z.coerce.number().positive().default(48),
   SLA_SWEEP_MINUTES: z.coerce.number().positive().default(15),
@@ -143,6 +149,10 @@ const schema = baseSchema.superRefine((env, ctx) => {
   if (env.LOGIN_ACCOUNT_MAX_FAILURES <= env.LOGIN_MAX_FAILURES) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['LOGIN_ACCOUNT_MAX_FAILURES'], message: 'must be above LOGIN_MAX_FAILURES' });
   }
+  if (env.RETURN_REMIND_HOURS >= env.RETURN_RESUBMIT_HOURS) {
+    // A reminder that fires when the deadline is already due would only ever repeat the overdue notice.
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['RETURN_REMIND_HOURS'], message: 'must be below RETURN_RESUBMIT_HOURS' });
+  }
   if (env.REALTIME_LISTENER_RETRY_MAX_MS < env.REALTIME_LISTENER_RETRY_MIN_MS) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['REALTIME_LISTENER_RETRY_MAX_MS'], message: 'must be at least REALTIME_LISTENER_RETRY_MIN_MS' });
   }
@@ -191,6 +201,8 @@ export type AppConfig = Readonly<{
   chromePath: string;
   chromeNoSandbox: boolean;
   webUrl: string;
+  deadlineWindow: { resubmitHours: number; remindHours: number };
+  deadlineSweepMinutes: number;
   slaRemindHours: number;
   slaEscalateHours: number;
   slaSweepMinutes: number;
@@ -260,6 +272,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     chromePath: e.CHROME_PATH,
     chromeNoSandbox: e.CHROME_NO_SANDBOX === 'true',
     webUrl: e.WEB_URL,
+    deadlineWindow: { resubmitHours: e.RETURN_RESUBMIT_HOURS, remindHours: e.RETURN_REMIND_HOURS },
+    deadlineSweepMinutes: e.DEADLINE_SWEEP_MINUTES,
     slaRemindHours: e.SLA_REMIND_HOURS,
     slaEscalateHours: e.SLA_ESCALATE_HOURS,
     slaSweepMinutes: e.SLA_SWEEP_MINUTES,
