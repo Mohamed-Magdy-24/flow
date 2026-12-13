@@ -451,7 +451,13 @@
     },
     "detail": {
       "no_approval": "A cycle needs at least one approval stage.",
-      "no_holder": "Nobody would receive this stage. Set the department manager, or who holds the position at the factory, then send it again."
+      "no_holder": "Nobody would receive this stage. Set the department manager, or who holds the position at the factory, then send it again.",
+      "not_open": "This stage is no longer open on the paper, so nothing was recorded. Reload the paper and try again.",
+      "no_type": "A stage is set to raise a paper but names no document type. A GM or CFO can fix the cycle, then the stage moves.",
+      "unknown_type": "A stage is set to raise a paper of a type that does not exist. A GM or CFO can fix the cycle, then the stage moves.",
+      "has_parent": "This paper was raised by another paper and already carries its number. Withdraw it instead of deleting it.",
+      "bulk_nothing": "None of the selected papers could be approved.",
+      "not_yours": "This stage is not yours to decide: it belongs to another position on the cycle."
     }
   },
   "attachments": {
