@@ -277,6 +277,8 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
             if (e.target === surface.current) {
               setSelectedId(null);
               setSelectedEdge(null);
+              // Pressing empty board cancels a link that is being drawn.
+              setPendingFrom(null);
             }
           }}
         >
@@ -340,6 +342,8 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                 }}
                 onPointerUp={() => {
                   drag.current = null;
+                  // A link dragged out of a card's port lands on the card it is released over.
+                  if (pendingFrom && pendingFrom !== node.id) connect(node.id);
                 }}
                 onClick={() => {
                   if (pendingFrom && pendingFrom !== node.id) {
@@ -376,9 +380,15 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                       className="cboard__port cboard__port--out"
                       aria-label={t('canvas.connect')}
                       title={t('canvas.connect')}
+                      // Pressing the port arms the link, so a drag that ends on another card connects the
+                      // two, and a click here followed by a click there does the same.
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        setPendingFrom(node.id);
+                      }}
                       onClick={(e) => {
                         e.stopPropagation();
-                        setPendingFrom(node.id === pendingFrom ? null : node.id);
+                        setPendingFrom((current) => (current === node.id ? current : node.id));
                       }}
                     />
                     <button
