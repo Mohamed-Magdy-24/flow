@@ -1,3 +1,4 @@
+import { loadDotEnv } from './config/load-dotenv.js';
 import { loadConfig } from './config/env.js';
 import { composeServices } from './composition.js';
 import { createPool } from './infrastructure/db/pool.js';
@@ -7,6 +8,9 @@ import { randomInt } from 'node:crypto';
 import { ROLE } from './domain/roles.js';
 import { removeSetupCodeFile, writeSetupCodeFile } from './infrastructure/security/setup-code-file.js';
 import { MS_PER_MINUTE } from './shared/constants.js';
+
+// The command line tools read the same .env the server does, so a documented local run works as written.
+loadDotEnv();
 
 const config = loadConfig();
 const pool = createPool(config.databaseUrl, { max: config.db.poolMax, idleTimeoutMs: config.db.idleTimeoutMs, statementTimeoutMs: config.db.statementTimeoutMs });
@@ -90,6 +94,17 @@ every(config.deadlineSweepMinutes * MS_PER_MINUTE, () =>
       .sweep()
       .then((r) => { if (r.reminded + r.overdue > 0) app.log.info(r, 'deadline sweep'); })
       .catch((err: unknown) => app.log.error({ err }, 'deadline sweep failed')),
+  ),
+);
+
+// Outbound integration calls that are due: one attempt per call per pass, with backoff and a dead letter
+// after the last attempt. The lock keeps two replicas from sending the same call twice.
+every(60_000, () =>
+  runExclusive(pool, JOB_LOCK.integrationDispatch, () =>
+    services.integrations
+      .dispatchDue()
+      .then((r) => { if (r.sent + r.failed + r.dead > 0) app.log.info(r, 'integration dispatch'); })
+      .catch((err: unknown) => app.log.error({ err }, 'integration dispatch failed')),
   ),
 );
 

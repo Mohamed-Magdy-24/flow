@@ -30,6 +30,8 @@ import { BudgetService } from './application/budget-service.js';
 import { PaperPermissionService } from './application/paper-permission-service.js';
 import { PrintService } from './application/print-service.js';
 import { CanvasService } from './application/canvas-service.js';
+import { IntegrationService } from './application/integration-service.js';
+import { IntegrationSecret, secretKeyFrom } from './infrastructure/security/integration-secret.js';
 import { MonitoringService } from './application/monitoring-service.js';
 import { ConfigurationExportService } from './application/configuration-export-service.js';
 import { ConfigurationImportService } from './application/configuration-import-service.js';
@@ -81,6 +83,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const deadlineRepo = new DeadlineRepository();
   const documentLinks = new DocumentLinkService(pool);
   const notices = new CreationNoticeService(documentsRepo, users, notifications);
+  const integrations = new IntegrationService(pool, audit, new IntegrationSecret(secretKeyFrom(config.integrationSecretKey)));
   const documentDeps = {
     pool,
     docs: documentsRepo,
@@ -96,6 +99,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     notices,
     limits: { signatureMaxBytes: config.signatureMaxBytes },
     deadlineWindow: config.deadlineWindow,
+    integrations,
   };
   const documentLifecycle = new DocumentLifecycleService(documentDeps);
   const documentActions = new DocumentActionsService(documentDeps);
@@ -137,7 +141,8 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     monitoring: new MonitoringService(pool),
     configExport: new ConfigurationExportService(pool, audit, statusRepo, configTransfers),
     configImport: new ConfigurationImportService(pool, audit, statusRepo, roleClaims, passwordHasher, configTransfers),
-    configHistory: new ConfigurationHistoryService(pool, configTransfers),    accounts: accountsSvc,
+    configHistory: new ConfigurationHistoryService(pool, configTransfers),
+    integrations,    accounts: accountsSvc,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
     sites: new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads),
