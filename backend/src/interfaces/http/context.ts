@@ -21,6 +21,7 @@ import type { DocumentAdminService } from '../../application/document-admin-serv
 import type { BudgetService } from '../../application/budget-service.js';
 import type { PaperPermissionService } from '../../application/paper-permission-service.js';
 import type { PrintService } from '../../application/print-service.js';
+import type { CanvasService } from '../../application/canvas-service.js';
 import type { SavedFilterService } from '../../application/saved-filter-service.js';
 import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
 import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';
@@ -56,6 +57,7 @@ export interface Services {
   budgets: BudgetService;
   paperPermissions: PaperPermissionService;
   prints: PrintService;
+  canvases: CanvasService;
   accounts: AccountService;
   accessRequests: AccessRequestService;
   users: UserRepository;
