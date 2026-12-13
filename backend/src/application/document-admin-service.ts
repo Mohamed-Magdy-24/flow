@@ -10,6 +10,7 @@ import { RETURN_TARGETS } from '../domain/workflow.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { DocumentStatusRepository } from '../infrastructure/repositories/document-status-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
+import type { CreationNoticeService } from './creation-notice-service.js';
 
 const roleCode = z.string().refine((r) => (ALL_ROLES as string[]).includes(r), 'unknown role');
 const statusName = z.string().trim().max(80).nullable().optional();
@@ -90,6 +91,7 @@ export class DocumentAdminService {
     private readonly pool: pg.Pool,
     private readonly audit: AuditRepository,
     private readonly statuses: DocumentStatusRepository,
+    private readonly notices: CreationNoticeService,
   ) {}
 
   private require(p: Principal): void {
@@ -166,6 +168,8 @@ export class DocumentAdminService {
         [input.code, input.nameEn, input.nameAr, wfId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments, input.requiresSignature, input.allowSelfPayment],
       );
       await this.statuses.replace(tx, r.rows[0].id, statusList);
+      // The people whose work the new cycle describes hear about it once, when it is added.
+      await this.notices.cycleCreated(tx, { code: input.code, name: input.nameEn, steps: input.steps });
       await this.audit.append(tx, { actorId: p.id, entity: 'document_type', entityId: r.rows[0].id, action: 'create', before: null, after: { code: input.code, steps: input.steps.length, statuses: statusList.length } });
       return { id: r.rows[0].id };
     });
@@ -200,6 +204,7 @@ export class DocumentAdminService {
         [id, input.nameEn, input.nameAr, workflowId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments, input.requiresSignature, input.allowSelfPayment],
       );
       await this.statuses.replace(tx, id, statusList);
+      if (!same) await this.notices.cycleCreated(tx, { code: current.code, name: input.nameEn, steps: input.steps });
       await this.audit.append(tx, {
         actorId: p.id,
         entity: 'document_type',

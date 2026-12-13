@@ -22,6 +22,9 @@ import type { DelegationRepository } from '../infrastructure/repositories/delega
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import type { DocumentStatusRepository } from '../infrastructure/repositories/document-status-repository.js';
 import type { DocumentSignatureRepository } from '../infrastructure/repositories/document-signature-repository.js';
+import type { DeadlineRepository } from '../infrastructure/repositories/deadline-repository.js';
+import { dueAt, type DeadlineWindow } from '../domain/deadline.js';
+import type { CreationNoticeService } from './creation-notice-service.js';
 
 export interface DraftInput {
   typeCode: string;
@@ -55,7 +58,10 @@ export interface DocumentCoreDeps {
   readonly delegations: DelegationRepository;
   readonly statuses: DocumentStatusRepository;
   readonly signatures: DocumentSignatureRepository;
+  readonly deadlines: DeadlineRepository;
+  readonly notices: CreationNoticeService;
   readonly limits: { signatureMaxBytes: number };
+  readonly deadlineWindow: DeadlineWindow;
 }
 
 /**
@@ -71,7 +77,10 @@ export abstract class DocumentCore {
   protected readonly delegations: DelegationRepository;
   protected readonly statuses: DocumentStatusRepository;
   protected readonly signatures: DocumentSignatureRepository;
+  protected readonly deadlines: DeadlineRepository;
+  protected readonly notices: CreationNoticeService;
   protected readonly limits: { signatureMaxBytes: number };
+  protected readonly deadlineWindow: DeadlineWindow;
 
   constructor(deps: DocumentCoreDeps) {
     this.pool = deps.pool;
@@ -82,7 +91,40 @@ export abstract class DocumentCore {
     this.delegations = deps.delegations;
     this.statuses = deps.statuses;
     this.signatures = deps.signatures;
+    this.deadlines = deps.deadlines;
+    this.notices = deps.notices;
     this.limits = deps.limits;
+    this.deadlineWindow = deps.deadlineWindow;
+  }
+
+  /**
+   * The deadline a returned paper comes back with. It is set for the revision that was returned and
+   * counted from now, so two papers returned at different moments carry different dates, and a
+   * resubmission starts a new clock instead of inheriting the old one.
+   */
+  protected async openReturnDeadline(tx: Tx, p: { documentId: string; revision: number }): Promise<Date> {
+    const row = await this.deadlines.open(tx, {
+      documentId: p.documentId,
+      revision: p.revision,
+      kind: 'resubmit',
+      stepNo: null,
+      dueAt: dueAt(new Date(), this.deadlineWindow.resubmitHours),
+    });
+    return row.dueAt;
+  }
+
+  /** The deadline a stage opens with, counted from that stage's own waiting allowance. */
+  protected async openStepDeadline(tx: Tx, p: { documentId: string; revision: number; workflowId: string }, stepNo: number): Promise<Date | null> {
+    const hours = await this.deadlines.stepAllowanceHours(tx, p.workflowId, stepNo);
+    if (!hours) return null;
+    const row = await this.deadlines.open(tx, {
+      documentId: p.documentId,
+      revision: p.revision,
+      kind: 'step',
+      stepNo,
+      dueAt: dueAt(new Date(), hours),
+    });
+    return row.dueAt;
   }
 
   /** A stage needs a signature when the stage itself says so, or when the whole type does. */
@@ -178,7 +220,14 @@ export abstract class DocumentCore {
     return { doc, typeCode: doc.typeCode, holderIds: holders.filter((id) => id !== doc.creatorId && !ctx.priorApproverIds.includes(id)) };
   }
 
-  protected async notifyStepHolders(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string): Promise<void> {
+  protected async notifyStepHolders(
+    tx: Tx,
+    doc: DocumentRow,
+    wf: WorkflowDefinition,
+    stepNo: number,
+    typeCode: string,
+    extra: Record<string, unknown> = {},
+  ): Promise<void> {
     const step = wf.steps.find((s) => s.stepNo === stepNo);
     if (!step) return;
     const ctx = await this.stepContext(tx, doc);
@@ -191,16 +240,23 @@ export abstract class DocumentCore {
     const eligible = holders.filter((id) => id !== doc.creatorId && !ctx.priorApproverIds.includes(id));
     await this.notifications.insertMany(
       tx,
-      eligible.map((userId) => ({ userId, documentId: doc.id, event: 'awaiting_action', payload: { typeCode, step: stepNo } })),
+      eligible.map((userId) => ({ userId, documentId: doc.id, event: 'awaiting_action', payload: { typeCode, step: stepNo, ...extra } })),
     );
   }
 
-  protected notifyCreator(tx: Tx, doc: DocumentRow, event: string, typeCode: string): Promise<void> {
-    return this.notifications.insertMany(tx, [{ userId: doc.creatorId, documentId: doc.id, event, payload: { typeCode } }]);
+  protected notifyCreator(tx: Tx, doc: DocumentRow, event: string, typeCode: string, extra: Record<string, unknown> = {}): Promise<void> {
+    return this.notifications.insertMany(tx, [{ userId: doc.creatorId, documentId: doc.id, event, payload: { typeCode, ...extra } }]);
   }
 
-  protected async notifyRole(tx: Tx, doc: DocumentRow, role: string, event: string, typeCode: string): Promise<void> {
+  protected async notifyRole(
+    tx: Tx,
+    doc: DocumentRow,
+    role: string,
+    event: string,
+    typeCode: string,
+    extra: Record<string, unknown> = {},
+  ): Promise<void> {
     const ids = await this.users.listByRoleAtSite(tx, role, doc.siteId);
-    await this.notifications.insertMany(tx, ids.map((userId) => ({ userId, documentId: doc.id, event, payload: { typeCode } })));
+    await this.notifications.insertMany(tx, ids.map((userId) => ({ userId, documentId: doc.id, event, payload: { typeCode, ...extra } })));
   }
 }
