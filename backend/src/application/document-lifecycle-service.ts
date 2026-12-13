@@ -4,6 +4,7 @@ import { type Principal } from '../domain/authorization.js';
 import * as state from '../domain/document-state.js';
 import { ROLE } from '../domain/roles.js';
 import { can } from '../domain/capabilities.js';
+import { holdsPaperRight, PAPER_PERMISSION } from '../domain/paper-permissions.js';
 import type { DocumentRow } from '../infrastructure/repositories/document-repository.js';
 import { decodeSignature, type SignaturePayload } from '../domain/signature.js';
 import { DocumentCore, toState, type DraftInput } from './document-core.js';
@@ -19,6 +20,8 @@ export class DocumentLifecycleService extends DocumentCore {
     if (!p.siteIds.includes(input.siteId)) throw forbidden('No access to this factory');
     // Per-account switch on top of type and factory grants; default allows exactly what the grants allow.
     if (!can(p, 'documents.create', input.siteId)) throw forbidden('Creating documents is disabled for this account');
+    // Who may create a paper in a factory is a paper right, set per person on the access screen.
+    if (!holdsPaperRight(p, PAPER_PERMISSION.create, input.siteId)) throw forbidden('Creating papers in this factory is not allowed for your account');
     const payload = this.validatePayload(type, input.payload);
     let owner: Principal = p;
     if (input.onBehalfOfId && input.onBehalfOfId !== p.id) {

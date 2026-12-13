@@ -12,6 +12,7 @@ import * as state from '../domain/document-state.js';
 import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { statusCodeOf } from '../domain/document-statuses.js';
 import { can } from '../domain/capabilities.js';
+import { holdsPaperRight, PAPER_PERMISSION } from '../domain/paper-permissions.js';
 import type {
   DocumentRow,
   DocumentTypeRow,
@@ -115,6 +116,7 @@ export class DocumentReadService extends DocumentCore {
         cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel') && hasSiteAccess(p, doc.siteId),
         purchase: doc.status === 'AT_PURCHASING' && can(p, 'documents.purchase') && hasSiteAccess(p, doc.siteId),
         exportPdf: can(p, 'documents.exportPdf', doc.siteId),
+        print: holdsPaperRight(p, PAPER_PERMISSION.print, doc.siteId),
         chat: can(p, 'communication.chat', doc.siteId),
         pay:
           doc.status === 'APPROVED' &&
@@ -145,8 +147,24 @@ export class DocumentReadService extends DocumentCore {
 
   /** Data for the printable voucher / PDF export (spec 8.4), with every signature given so far. */
   async voucher(p: Principal, id: string) {
+    const data = await this.voucherData(p, id);
+    if (!can(p, 'documents.exportPdf', data.detail.siteId)) throw forbidden('PDF export is not allowed for your account');
+    return data;
+  }
+
+  /**
+   * The clean printable sheet (soft copy on screen, then a hard copy from the browser).
+   * Allowed by the per-person papers.print right for the factory the paper belongs to.
+   */
+  async printSheet(p: Principal, id: string) {
+    const data = await this.voucherData(p, id);
+    if (!holdsPaperRight(p, PAPER_PERMISSION.print, data.detail.siteId)) throw forbidden('Printing is not allowed for your account in this factory');
+    return data;
+  }
+
+  /** The paper as it reads on one sheet: the document, its type name and every signature given so far. */
+  private async voucherData(p: Principal, id: string) {
     const detail = await this.detail(p, id);
-    if (!can(p, 'documents.exportPdf', detail.siteId)) throw forbidden('PDF export is not allowed for your account');
     const type = await this.typeById(this.pool, detail.docTypeId);
     const signatures: { stepNo: number; revision: number; dataUrl: string }[] = [];
     for (const mark of await this.signatures.marks(this.pool, id)) {
