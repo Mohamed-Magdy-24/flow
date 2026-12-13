@@ -28,7 +28,7 @@
 }
 .flow__eyebrow {
   margin: 0 0 var(--space-1);
-  color: var(--ref-brick);
+  color: var(--motion-accent);
   font-size: var(--text-sm);
 }
 .flow__number {
@@ -120,16 +120,16 @@
   transition: transform 400ms ease-out, border-color 300ms ease, background-color 300ms ease;
 }
 .flow__stage--current .flow__card {
-  border-color: var(--ref-teal);
+  border-color: var(--color-inverse-bg);
   background: var(--color-surface-muted);
   transform: translateY(-4px);
   box-shadow: 0 10px 24px rgba(14, 74, 80, 0.12);
 }
 .flow__stage--done .flow__card {
-  border-color: var(--ref-teal);
+  border-color: var(--color-inverse-bg);
 }
 .flow__stage--returned .flow__card {
-  border-color: var(--ref-brick);
+  border-color: var(--motion-accent);
 }
 .flow__stage-no {
   font-size: var(--text-xs);
@@ -156,11 +156,11 @@
   line-height: 1.25;
 }
 .flow__who--current {
-  color: var(--ref-teal);
+  color: var(--color-inverse-bg);
   font-weight: var(--weight-semibold);
 }
 .flow__who--returned {
-  color: var(--ref-brick);
+  color: var(--motion-accent);
 }
 .flow__when {
   color: var(--color-text-subtle);
@@ -186,7 +186,7 @@
   color: var(--color-text-muted);
 }
 .flow__check {
-  color: var(--ref-teal);
+  color: var(--color-inverse-bg);
   margin-inline-start: auto;
 }
 .flow__arrow {
@@ -217,7 +217,7 @@
   text-overflow: ellipsis;
   padding: 2px 8px;
   border-radius: var(--radius-sm);
-  background: var(--ref-teal);
+  background: var(--color-inverse-bg);
   color: var(--color-active-text);
   font-size: 10px;
   letter-spacing: 0.06em;
@@ -225,7 +225,7 @@
   animation: flow-paper-in 600ms ease-out both;
 }
 .flow__paper--done {
-  background: var(--ref-brick);
+  background: var(--motion-accent);
 }
 @keyframes flow-paper-in {
   from {
