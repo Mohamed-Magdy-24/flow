@@ -10,9 +10,13 @@ export interface OpenMovement {
   readonly toSiteId: string;
 }
 
+/**
+ * The open movement is asked first: the tracked location already follows a send, so a paper on its
+ * way to a factory would otherwise read as already sitting there.
+ */
 export function assertCanSend(open: OpenMovement | null, fromSiteId: string, toSiteId: string): void {
+  if (open) throw conflict('The paper is already on its way');
   if (fromSiteId === toSiteId) throw invalid('The paper is already at that factory', { toSiteId: 'same' });
-  if (open) throw conflict('The paper is already on its way to another factory');
 }
 
 export function assertCanReceive(open: OpenMovement | null, movementId: string): void {
