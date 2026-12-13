@@ -55,6 +55,7 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'admin.userRoles', area: 'admin', roles: ACTION_ROLES.manageUserRoles, description: 'Create accounts and assign position roles (never CFO or GM).', enforced: true },
   { key: 'admin.factories', area: 'admin', roles: ACTION_ROLES.manageSites, description: 'Create and edit factories.', enforced: true },
   { key: 'admin.documentTypes', area: 'admin', roles: ACTION_ROLES.manageDocuments, description: 'Define document types, fields, attachment rules and approval cycles.', enforced: true },
+  { key: 'admin.budgets', area: 'admin', roles: ACTION_ROLES.budgets, description: 'Set the amount each department may spend per document type in a fiscal year.', enforced: true },
   { key: 'admin.delegations', area: 'admin', roles: ACTION_ROLES.manageDelegations, description: 'Set up delegations for other people.', enforced: true },
   { key: 'admin.audit', area: 'admin', roles: ACTION_ROLES.viewAudit, description: 'Read the audit log.', enforced: true },
   // Paper tracking: where each document is, who holds it, who is holding too many
@@ -135,6 +136,6 @@ export function can(p: Principal, key: CapabilityKey, siteId?: string): boolean 
 export const ACTION_CAPABILITY: Readonly<Record<string, CapabilityKey>> = {
   pay: 'documents.pay', purchase: 'documents.purchase', cancel: 'documents.cancel', viewAudit: 'admin.audit',
   dashboards: 'reports.dashboards', manageSites: 'admin.factories', manageUserRoles: 'admin.userRoles',
-  manageDocuments: 'admin.documentTypes', manageAccess: 'admin.access', manageDelegations: 'admin.delegations',
+  manageDocuments: 'admin.documentTypes', manageAccess: 'admin.access', manageDelegations: 'admin.delegations', budgets: 'admin.budgets',
   tracking: 'tracking.view', trackingPaper: 'tracking.paper', archive: 'archive.view', archiveUpload: 'archive.upload', archiveDelete: 'archive.delete', archiveCrossSearch: 'archive.crossSearch', archiveManage: 'archive.manage',
 };
