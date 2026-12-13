@@ -32,6 +32,23 @@ const createUserBody = z
     siteIds: z.array(z.string().uuid()).max(50).optional(),
   })
   .strict();
+const departmentBody = z
+  .object({
+    siteId: z.string().uuid(),
+    nameEn: z.string().trim().min(1).max(120),
+    nameAr: z.string().trim().min(1).max(120),
+    managerUserId: z.string().uuid().nullable().optional(),
+  })
+  .strict();
+const departmentUpdateBody = z
+  .object({
+    siteId: z.string().uuid(),
+    nameEn: z.string().trim().min(1).max(120),
+    nameAr: z.string().trim().min(1).max(120),
+    managerUserId: z.string().uuid().nullable(),
+  })
+  .partial()
+  .strict();
 const rolesBody = z.object({ roleCodes: z.array(z.string().min(1).max(60)).min(1).max(20) });
 
 export function siteRoutes(app: FastifyInstance, s: Services): void {
@@ -51,6 +68,13 @@ export function siteRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(204).send();
   });
   app.get('/departments', guard, async (req) => ({ items: await s.sites.listDepartments(requirePrincipal(req)) }));
+  app.post('/departments', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) =>
+    reply.status(201).send(await s.sites.createDepartment(requirePrincipal(req), parse(departmentBody, req.body))),
+  );
+  app.patch('/departments/:id', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => {
+    await s.sites.updateDepartment(requirePrincipal(req), parse(id, req.params).id, parse(departmentUpdateBody, req.body));
+    return reply.status(204).send();
+  });
   app.put('/users/:id/sites', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => {
     await s.sites.assignUserSites(requirePrincipal(req), parse(id, req.params).id, parse(assignBody, req.body).siteIds);
     return reply.status(204).send();
