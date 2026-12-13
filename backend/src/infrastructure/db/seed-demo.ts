@@ -79,6 +79,31 @@ export async function seedDemo(pool: pg.Pool, password: string, emailDomain: str
         [ids[key], ids['cfo']],
       );
     }
+    // Paper rights, exactly as the access screen sets them: creating and printing in the account's
+    // own factories, receiving there for the accounts that record the paper original, and a send
+    // route from each of their factories to the other one.
+    const paperHolders = ['cfo', 'gm', 'accountsadmin', 'accountsmanager', 'finance'];
+    for (const key of Object.keys(ids)) {
+      const holdsPaper = paperHolders.includes(key);
+      await tx.query(
+        `INSERT INTO paper_permissions (user_id, permission, direction, site_id, granted_by)
+         SELECT $1, k.permission, 'site', us.site_id, $2
+         FROM user_sites us
+         CROSS JOIN (VALUES ('papers.create'), ('papers.print'), ('papers.receive')) AS k(permission)
+         WHERE us.user_id = $1 AND ($3::boolean OR k.permission <> 'papers.receive')
+         ON CONFLICT DO NOTHING`,
+        [ids[key], ids['cfo'], holdsPaper],
+      );
+      if (!holdsPaper) continue;
+      await tx.query(
+        `INSERT INTO paper_permissions (user_id, permission, direction, site_id, counterpart_site_id, granted_by)
+         SELECT a.user_id, 'papers.send', 'route', a.site_id, b.site_id, $2
+         FROM user_sites a JOIN user_sites b ON b.user_id = a.user_id AND b.site_id <> a.site_id
+         WHERE a.user_id = $1
+         ON CONFLICT DO NOTHING`,
+        [ids[key], ids['cfo']],
+      );
+    }
     // Demo accounts hold their role claims exactly like accounts created through the app.
     for (const u of DEMO_USERS) {
       await tx.query(
