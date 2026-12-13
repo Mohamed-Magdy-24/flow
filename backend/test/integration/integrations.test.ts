@@ -158,6 +158,28 @@ describe('a stage that completes', () => {
   });
 });
 
+describe('an endpoint that belongs to one node', () => {
+  it('hears only its own stage, and an endpoint with no node hears every stage', async () => {
+    const cycles = await h.call('GET', '/admin/cycles', { token: tokens.cfo! });
+    const cycle = cycles.body.items.find((c: { code: string }) => c.code.startsWith('FULL')) ?? cycles.body.items[0];
+    const firstNode = (cycle.nodes as { id: string; stepNo: number | null; kind: string }[]).find((n) => n.kind === 'approval' && n.stepNo === 1);
+    const otherNode = (cycle.nodes as { id: string; stepNo: number | null; kind: string }[]).find((n) => n.kind === 'approval' && n.stepNo === 2);
+    expect(firstNode).toBeTruthy();
+    expect(otherNode).toBeTruthy();
+
+    const scoped = await h.call('POST', `/integrations/${integrationId}/endpoints`, {
+      token: tokens.cfo!,
+      body: { direction: 'outbound', url: 'https://nav.example.invalid/stage-one', method: 'POST', headers: {}, timeoutMs: 1000, cycleNodeId: firstNode!.id },
+    });
+    expect(scoped.status).toBe(201);
+    const wrongStage = await h.services.integrations.enqueue('stage.approved', integrationId, null, { step: 2 }, otherNode!.id);
+    const rightStage = await h.services.integrations.enqueue('stage.approved', integrationId, null, { step: 1 }, firstNode!.id);
+    // Two endpoints exist: one unscoped (hears everything) and the one on stage 1.
+    expect(wrongStage).toBe(1);
+    expect(rightStage).toBe(2);
+  });
+});
+
 describe('who may configure integrations', () => {
   it('refuses an account without the capability, with a reason', async () => {
     const refused = await h.call('POST', '/integrations', { token: tokens.employee!, body: { code: 'NOPE', nameEn: 'No', nameAr: 'لا', enabled: true } });

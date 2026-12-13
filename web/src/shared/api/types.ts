@@ -650,6 +650,7 @@ export interface IntegrationEndpoint {
   bodyTemplate: string | null;
   timeoutMs: number;
   hasSecret: boolean;
+  cycleNodeId: string | null;
 }
 
 export interface IntegrationDetail {
