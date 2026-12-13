@@ -2,6 +2,7 @@ import { iso } from '../../shared/bidi';
 import { PaperCard } from '../tracking/PaperCard';
 import { MovementsCard } from '../tracking/MovementsCard';
 import { FlowView } from './FlowView';
+import { LinkedPapersCard } from './LinkedPapersCard';
 import { useWaited } from '../tracking/TrackingPage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
@@ -220,6 +221,7 @@ export function DocumentDetailPage() {
       />
       {tab === 'flow' && <FlowView doc={doc} lang={i18n.language} />}
       {tab === 'details' && <Details doc={doc} lang={i18n.language} fields={fields} />}
+      {tab === 'details' && <LinkedPapersCard documentId={doc.id} />}
       {tab === 'details' && doc.where && <WhereNow where={doc.where} />}
       {tab === 'details' && can('documents.openReceipts') && <OpenReceiptsCard documentId={doc.id} lang={i18n.language} />}
       {tab === 'details' && can('tracking') && <PaperCard documentId={doc.id} lang={i18n.language} />}
