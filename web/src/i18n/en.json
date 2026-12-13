@@ -850,8 +850,6 @@
     "newCycleNote": "Changing the approval cycle applies to new documents. {{count}} documents already in review keep the cycle they started with.",
     "noFields": "No extra fields. Every document still has a summary and amount.",
     "at": "at least {{count}}",
-    "attachmentsNeeded": "Attach at least {{count}} file(s) before you submit.",
-    "needsAttachments": "This type needs {{count}} attachment(s). Save the draft, attach the files on the document page, then submit.",
     "edit": "Edit",
     "stepsCount_zero": "{{count}} stages",
     "stepsCount_one": "{{count}} stage",
@@ -870,7 +868,11 @@
     "statusOrder": "Order",
     "allowSelfPayment": "May the approver also pay?",
     "allowSelfPaymentHint": "When off, someone who approved a stage cannot record the payment of the same document. The CFO sets this per document type.",
-    "demo": "Demo, not a real form"
+    "demo": "Demo, not a real form",
+    "attachmentsNeeded_one": "Attach at least {{count}} file before you submit.",
+    "attachmentsNeeded_other": "Attach at least {{count}} files before you submit.",
+    "needsAttachments_one": "This type needs {{count}} attachment. Save the draft, attach the file on the document page, then submit.",
+    "needsAttachments_other": "This type needs {{count}} attachments. Save the draft, attach the files on the document page, then submit."
   },
   "granular": {
     "choose": "Choose a person",
@@ -1445,6 +1447,7 @@
     "empty": "Nothing is configured yet. Create a document type and a cycle, and they appear here.",
     "cycle": "Cycle",
     "type": "Document type",
-    "count": "{{types}} document types, {{cycles}} cycles, {{links}} papers raised by a stage"
+    "count_one": "{{types}} document types, {{cycles}} cycles, {{links}} paper raised by a stage",
+    "count_other": "{{types}} document types, {{cycles}} cycles, {{links}} papers raised by a stage"
   }
 }
