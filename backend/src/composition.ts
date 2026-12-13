@@ -27,7 +27,10 @@ import { BudgetService } from './application/budget-service.js';
 import { PaperPermissionService } from './application/paper-permission-service.js';
 import { PrintService } from './application/print-service.js';
 import { CanvasService } from './application/canvas-service.js';
-import { RealtimeHub } from './infrastructure/realtime/hub.js';
+import { MonitoringService } from './application/monitoring-service.js';
+import { ConfigurationExportService } from './application/configuration-export-service.js';
+import { ConfigurationImportService } from './application/configuration-import-service.js';
+import { ConfigurationHistoryService } from './application/configuration-history-service.js';import { RealtimeHub } from './infrastructure/realtime/hub.js';
 import { WsTicketStore } from './infrastructure/realtime/tickets.js';
 import { ArchiveRepository } from './infrastructure/repositories/archive-repository.js';
 import { AttachmentRepository } from './infrastructure/repositories/attachment-repository.js';
@@ -44,6 +47,7 @@ import { RefreshTokenRepository } from './infrastructure/repositories/refresh-to
 import { AccessRevocationRepository } from './infrastructure/repositories/access-revocation-repository.js';
 import { RoleClaimRepository, SetupCodeRepository } from './infrastructure/repositories/role-claim-repository.js';
 import { SiteRepository } from './infrastructure/repositories/site-repository.js';
+import { ConfigTransferRepository } from './infrastructure/repositories/config-transfer-repository.js';
 import { UserRepository } from './infrastructure/repositories/user-repository.js';
 import { TokenService, refreshTokenCodec } from './infrastructure/security/tokens.js';
 import { createPasswordHasher } from './infrastructure/security/password.js';
@@ -80,6 +84,8 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const documentActions = new DocumentActionsService(documentDeps);
   const documentReads = new DocumentReadService(documentDeps);
   const passwordHasher = createPasswordHasher(config.argon2);
+  const siteRepo = new SiteRepository();
+  const configTransfers = new ConfigTransferRepository();
   const uploads = uploadPolicy(config.uploads.blockedMimeTypes, config.uploads.blockedExtensions);
   const accountsSvc = new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications, roleClaims, setupCodes);
   return {
@@ -107,9 +113,12 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     paperPermissions: new PaperPermissionService(pool, audit),
     prints: new PrintService(pool, documentReads, audit),
     canvases: new CanvasService(pool),
-    accounts: accountsSvc,
+    monitoring: new MonitoringService(pool),
+    configExport: new ConfigurationExportService(pool, audit, statusRepo, configTransfers),
+    configImport: new ConfigurationImportService(pool, audit, statusRepo, roleClaims, passwordHasher, configTransfers),
+    configHistory: new ConfigurationHistoryService(pool, configTransfers),    accounts: accountsSvc,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
-    sites: new SiteService(pool, new SiteRepository(), audit, passwordHasher, roleClaims),
+    sites: new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads),
     archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader, new BoundedQueue(config.extractionConcurrency, config.extractionMaxPending), new ConcurrencySlots(config.archiveImportConcurrency), config.listTotalCap, uploads),
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),

@@ -103,6 +103,9 @@ export const CAPABILITIES: readonly Capability[] = [
   // Communication and delegations
   { key: 'communication.announce', area: 'communication', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM], description: 'Send an announcement to a whole factory or the whole company.', enforced: true },
   { key: 'delegations.selfRequest', area: 'delegations', roles: [], description: 'Ask for a delegation to be set up (an approver still creates it).', enforced: true, everyone: true },
+  // Per-person monitoring and moving the whole configuration between installations
+  { key: 'reports.monitoring', area: 'reports', roles: [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'See what each person raised, withdrew, spent and bought, read from the documents themselves.', enforced: true },
+  { key: 'admin.configTransfer', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Export the whole configuration as a file and import one back (types, cycles, accounts and their grants, factories, budgets).', enforced: true },
 ] as const;
 
 export type CapabilityKey = (typeof CAPABILITIES)[number]['key'];
@@ -137,5 +140,5 @@ export const ACTION_CAPABILITY: Readonly<Record<string, CapabilityKey>> = {
   pay: 'documents.pay', purchase: 'documents.purchase', cancel: 'documents.cancel', viewAudit: 'admin.audit',
   dashboards: 'reports.dashboards', manageSites: 'admin.factories', manageUserRoles: 'admin.userRoles',
   manageDocuments: 'admin.documentTypes', manageAccess: 'admin.access', manageDelegations: 'admin.delegations', budgets: 'admin.budgets',
-  tracking: 'tracking.view', trackingPaper: 'tracking.paper', archive: 'archive.view', archiveUpload: 'archive.upload', archiveDelete: 'archive.delete', archiveCrossSearch: 'archive.crossSearch', archiveManage: 'archive.manage',
+  monitoring: 'reports.monitoring', configTransfer: 'admin.configTransfer', tracking: 'tracking.view', trackingPaper: 'tracking.paper', archive: 'archive.view', archiveUpload: 'archive.upload', archiveDelete: 'archive.delete', archiveCrossSearch: 'archive.crossSearch', archiveManage: 'archive.manage',
 };
