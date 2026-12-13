@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import './design-system/tokens/index.css';
+import './design-system/tokens/themes.css';
 import './i18n';
 import { applyLanguage, storedLanguage } from './i18n';
 import { App } from './App';
