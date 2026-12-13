@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Archive, ArrowLeftRight, Bell, Workflow, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Radar, Search, ShieldCheck, UserCog, FileCog } from 'lucide-react';
-import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Radar, Search, ShieldCheck, UserCog, FileCog, Users } from 'lucide-react';import { useState, type FormEvent, type ReactNode } from 'react';
+import { Archive, ArrowLeftRight, Bell, Workflow, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Radar, Search, ShieldCheck, UserCog, FileCog, Users } from 'lucide-react';import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Avatar } from '../design-system/components';
