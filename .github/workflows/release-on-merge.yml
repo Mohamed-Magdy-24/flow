@@ -111,7 +111,18 @@ jobs:
           tar xf "$RUNNER_TEMP/flutter.tar.xz" -C "$HOME"
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get
-      - run: flutter build apk --release
+      - name: Build the release apk
+        run: |
+          set +e
+          flutter build apk --release > /tmp/apk.log 2>&1
+          code=$?
+          if [[ $code -ne 0 ]]; then
+            # Surface the reason as an annotation: it is readable without admin rights on the repo.
+            tail -n 30 /tmp/apk.log | while IFS= read -r line; do echo "::error::${line}"; done
+            tail -n 60 /tmp/apk.log
+            exit $code
+          fi
+          tail -n 5 /tmp/apk.log
       - name: Name the apk
         working-directory: .
         run: cp "mobile/build/app/outputs/flutter-apk/app-release.apk" "flow-${GITHUB_RUN_NUMBER}.apk" && ls -lh "flow-${GITHUB_RUN_NUMBER}.apk"
