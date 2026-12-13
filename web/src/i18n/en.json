@@ -1391,5 +1391,13 @@
       "access": "Grants and permissions",
       "budget": "Budgets"
     }
+  },
+  "links": {
+    "title": "Linked papers",
+    "from": "This paper came from",
+    "produced": "Papers raised from this one",
+    "required": "Required",
+    "informational": "Informational",
+    "noNumber": "No number yet"
   }
 }
