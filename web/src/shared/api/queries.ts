@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { DocumentMovement, PaperState, TrailEvent, StuckDocument, HolderLoad, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, AccessRequestItem, AccessRequestOptions, NotificationItem, Paged, Site, UserWithSites } from './types';
+import type { DocumentMovement, PaperState, TrailEvent, StuckDocument, HolderLoad, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, AccessRequestItem, AccessRequestOptions, NotificationItem, OpenReceipt, Paged, Site, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -14,6 +14,9 @@ export const queries = {
     api<Paged<DocumentListItem>>(`/documents?${params.toString()}`, { siteId: siteOf(activeSite) }),
   inbox: (params: URLSearchParams, activeSite: string) => api<Paged<DocumentListItem>>(`/inbox?${params.toString()}`, { siteId: siteOf(activeSite) }),
   detail: (id: string) => api<DocumentDetail>(`/documents/${id}`),
+  documentOpens: (id: string) => api<{ items: OpenReceipt[] }>(`/documents/${id}/opens`),
+  setMySignature: (body: { mime: 'image/png' | 'image/jpeg'; data: string }) => api<void>('/me/signature', { method: 'PUT', body }),
+  removeMySignature: () => api<void>('/me/signature', { method: 'DELETE' }),
   attachments: (id: string) => api<{ items: AttachmentItem[] }>(`/documents/${id}/attachments`),
   messages: (id: string) => api<{ items: ChatMessage[] }>(`/documents/${id}/messages`),
   dashboard: (params: URLSearchParams, activeSite: string) => api<DashboardSummary>(`/dashboards/summary?${params.toString()}`, { siteId: siteOf(activeSite) }),
