@@ -24,7 +24,7 @@ it('ends old cross-factory delegations and backfills audit factories without tou
     await runMigrations(pool, pre);
     await seedReference(pool);
     const ids = await seedDemo(pool, 'Correct-Horse-Battery-9', 'flow.test');
-    const F1 = (await pool.query(`SELECT id FROM sites WHERE code = 'F1'`)).rows[0].id;
+    const F1 = (await pool.query(`SELECT id FROM sites WHERE code = 'BNF'`)).rows[0].id;
     const mk = async (a: string, b: string) =>
       (await pool.query(`INSERT INTO delegations (delegator_id, delegate_id, starts_at, ends_at, created_by) VALUES ($1,$2,now()-interval '1 hour',now()+interval '1 day',$1) RETURNING id`, [a, b])).rows[0].id as string;
     const cross = await mk(ids.deptmanager!, ids.employee2!);

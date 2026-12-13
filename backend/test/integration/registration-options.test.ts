@@ -26,7 +26,7 @@ describe('registration options', () => {
     for (const row of rows) {
       expect(Object.keys(row).sort()).toEqual(['id', 'nameAr', 'nameEn', 'siteCode', 'siteId']);
       expect(typeof row.nameEn).toBe('string');
-      expect(['F1', 'F2']).toContain(row.siteCode);
+      expect(['BNF', 'RNF']).toContain(row.siteCode);
     }
     const roles = (r.body as { roles: { code: string }[] }).roles.map((x) => x.code);
     expect(roles).toContain('standard_user');

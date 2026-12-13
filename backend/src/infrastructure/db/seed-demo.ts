@@ -9,18 +9,18 @@ export interface DemoUser {
   key: string;
   fullName: string;
   roles: string[];
-  site: 'F1' | 'F2' | 'BOTH';
+  site: 'BNF' | 'RNF' | 'BOTH';
   department?: 'D1' | 'D2';
   managesDepartment?: 'D1' | 'D2';
 }
 
 export const DEMO_USERS: DemoUser[] = [
-  { key: 'employee', fullName: 'Hana Employee', roles: ['standard_user'], site: 'F1', department: 'D1' },
-  { key: 'employee2', fullName: 'Omar Employee', roles: ['standard_user'], site: 'F2', department: 'D2' },
-  { key: 'deptmanager', fullName: 'Dina Department Manager', roles: ['standard_user', 'dept_manager'], site: 'F1', department: 'D1', managesDepartment: 'D1' },
-  { key: 'deptmanager2', fullName: 'Mona Department Manager', roles: ['standard_user', 'dept_manager'], site: 'F2', department: 'D2', managesDepartment: 'D2' },
-  { key: 'factorymanager', fullName: 'Fadi Factory Manager', roles: ['standard_user', 'factory_manager'], site: 'F1' },
-  { key: 'factorymanager2', fullName: 'Farah Factory Manager', roles: ['standard_user', 'factory_manager'], site: 'F2' },
+  { key: 'employee', fullName: 'Hana Employee', roles: ['standard_user'], site: 'BNF', department: 'D1' },
+  { key: 'employee2', fullName: 'Omar Employee', roles: ['standard_user'], site: 'RNF', department: 'D2' },
+  { key: 'deptmanager', fullName: 'Dina Department Manager', roles: ['standard_user', 'dept_manager'], site: 'BNF', department: 'D1', managesDepartment: 'D1' },
+  { key: 'deptmanager2', fullName: 'Mona Department Manager', roles: ['standard_user', 'dept_manager'], site: 'RNF', department: 'D2', managesDepartment: 'D2' },
+  { key: 'factorymanager', fullName: 'Fadi Factory Manager', roles: ['standard_user', 'factory_manager'], site: 'BNF' },
+  { key: 'factorymanager2', fullName: 'Farah Factory Manager', roles: ['standard_user', 'factory_manager'], site: 'RNF' },
   { key: 'accountsadmin', fullName: 'Adel Accounts Admin', roles: ['standard_user', 'accounts_admin'], site: 'BOTH' },
   { key: 'accountant', fullName: 'Amal Accountant', roles: ['standard_user', 'accountant'], site: 'BOTH' },
   { key: 'supervisor', fullName: 'Sami Supervisor', roles: ['standard_user', 'accounts_supervisor'], site: 'BOTH' },
@@ -38,13 +38,13 @@ export async function seedDemo(pool: pg.Pool, password: string, emailDomain: str
   const ids: Record<string, string> = {};
   await withTransaction(pool, async (tx) => {
     await tx.query(
-      `INSERT INTO sites (code, name_en, name_ar) VALUES ('F1', 'Factory 1', 'المصنع الأول'), ('F2', 'Factory 2', 'المصنع الثاني')
+      `INSERT INTO sites (code, name_en, name_ar) VALUES ('BNF', 'BNF', 'BNF'), ('RNF', 'RNF', 'RNF')
        ON CONFLICT (code) DO NOTHING`,
     );
     const dep: Record<string, string> = {};
     for (const [key, site, en, ar] of [
-      ['D1', 'F1', 'Production', 'الإنتاج'],
-      ['D2', 'F2', 'Maintenance', 'الصيانة'],
+      ['D1', 'BNF', 'Production', 'الإنتاج'],
+      ['D2', 'RNF', 'Maintenance', 'الصيانة'],
     ] as const) {
       const found = await tx.query('SELECT d.id FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.code = $1 AND d.name_en = $2', [site, en]);
       dep[key] =
@@ -65,7 +65,7 @@ export async function seedDemo(pool: pg.Pool, password: string, emailDomain: str
       await tx.query('DELETE FROM user_sites WHERE user_id = $1', [id]);
       await tx.query(
         `INSERT INTO user_sites (user_id, site_id, is_default)
-         SELECT $1, s.id, row_number() OVER (ORDER BY s.code) = 1 FROM sites s WHERE ($2 = 'BOTH' AND s.code IN ('F1', 'F2')) OR s.code = $2`,
+         SELECT $1, s.id, row_number() OVER (ORDER BY s.code) = 1 FROM sites s WHERE ($2 = 'BOTH' AND s.code IN ('BNF', 'RNF')) OR s.code = $2`,
         [id, u.site],
       );
       if (u.managesDepartment) await tx.query('UPDATE departments SET manager_user_id = $1 WHERE id = $2', [id, dep[u.managesDepartment]]);

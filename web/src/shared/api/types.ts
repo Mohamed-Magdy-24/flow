@@ -403,3 +403,20 @@ export interface AccessRequestItem {
     departmentNameAr: string | null;
   };
 }
+
+/** One department's budget for one document type in one fiscal year. */
+export interface BudgetLine {
+  departmentId: string;
+  departmentNameEn: string;
+  departmentNameAr: string;
+  docTypeId: string;
+  typeCode: string;
+  typeNameEn: string;
+  typeNameAr: string;
+  fiscalYear: number;
+  currency: string;
+  allocated: number;
+  spent: number;
+  consumed: number;
+  remaining: number;
+}
