@@ -18,11 +18,13 @@ export interface BoardNode {
   ownerRole: string | null;
   stepNo: number | null;
   config: Record<string, unknown>;
+  condition: Record<string, unknown> | null;
 }
 
 export interface BoardEdge {
   from: string;
   to: string;
+  branch?: 'true' | 'false' | null;
 }
 
 export interface Board {
@@ -70,6 +72,7 @@ export const emptyNode = (kind: string, label: string, posX: number, posY: numbe
   ownerRole: null,
   stepNo: null,
   config: {},
+  condition: null,
 });
 
 const initials = (value: string): string =>
@@ -170,7 +173,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
 
   const addNode = (kind: string) => {
     const lowest = board.nodes.reduce((max, n) => Math.max(max, n.posY), 0);
-    const node = emptyNode(kind, kindLabel(kind), 40, board.nodes.length === 0 ? 40 : lowest + 130);
+    const node = emptyNode(kind, `canvas.kind.${kind}`, 40, board.nodes.length === 0 ? 40 : lowest + 130);
     onChange({ ...board, nodes: [...board.nodes, node] });
     setSelectedId(node.id);
   };
@@ -274,6 +277,8 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
             if (e.target === surface.current) {
               setSelectedId(null);
               setSelectedEdge(null);
+              // Pressing empty board cancels a link that is being drawn.
+              setPendingFrom(null);
             }
           }}
         >
@@ -293,15 +298,29 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
               const y2 = to.posY + PORT_Y;
               const bend = Math.max(40, Math.abs(x2 - x1) / 2);
               const d = `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
+              // The two sides of a branch are drawn as two sides: one labelled for each outcome, so the
+              // person wiring the cycle can see which way a paper goes without opening anything.
+              const branch = edge.branch ?? null;
               return (
-                <path
-                  key={`${edge.from}-${edge.to}-${index}`}
-                  d={d}
-                  pathLength={1}
-                  className={`cboard__edge${selectedEdge === index ? ' cboard__edge--active' : ''}`}
-                  markerEnd="url(#cboard-arrow)"
-                  onClick={() => setSelectedEdge(index)}
-                />
+                <g key={`${edge.from}-${edge.to}-${index}`}>
+                  <path
+                    d={d}
+                    pathLength={1}
+                    className={`cboard__edge${branch ? ` cboard__edge--${branch}` : ''}${selectedEdge === index ? ' cboard__edge--active' : ''}`}
+                    markerEnd="url(#cboard-arrow)"
+                    onClick={() => setSelectedEdge(index)}
+                  />
+                  {branch && (
+                    <text
+                      className={`cboard__branch cboard__branch--${branch}`}
+                      x={(x1 + x2) / 2}
+                      y={(y1 + y2) / 2 - 6}
+                      textAnchor="middle"
+                    >
+                      {t(`canvas.branch.${branch}`)}
+                    </text>
+                  )}
+                </g>
               );
             })}
           </svg>
@@ -322,6 +341,8 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                 aria-label={label}
                 onPointerDown={(e) => {
                   if (readOnly) return;
+                  // A press on the port or the delete button is that control's, not a drag of the card.
+                  if ((e.target as HTMLElement).closest('button')) return;
                   e.currentTarget.setPointerCapture?.(e.pointerId);
                   drag.current = { id: node.id, startX: e.clientX, startY: e.clientY, originX: node.posX, originY: node.posY };
                 }}
@@ -335,6 +356,8 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                 }}
                 onPointerUp={() => {
                   drag.current = null;
+                  // A link dragged out of a card's port lands on the card it is released over.
+                  if (pendingFrom && pendingFrom !== node.id) connect(node.id);
                 }}
                 onClick={() => {
                   if (pendingFrom && pendingFrom !== node.id) {
@@ -371,9 +394,15 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                       className="cboard__port cboard__port--out"
                       aria-label={t('canvas.connect')}
                       title={t('canvas.connect')}
+                      // Pressing the port arms the link, so a drag that ends on another card connects the
+                      // two, and a click here followed by a click there does the same.
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        setPendingFrom(node.id);
+                      }}
                       onClick={(e) => {
                         e.stopPropagation();
-                        setPendingFrom(node.id === pendingFrom ? null : node.id);
+                        setPendingFrom((current) => (current === node.id ? current : node.id));
                       }}
                     />
                     <button
