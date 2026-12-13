@@ -11,6 +11,7 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { DocumentStatusRepository } from '../infrastructure/repositories/document-status-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { CreationNoticeService } from './creation-notice-service.js';
+import type { CanvasService } from './canvas-service.js';
 
 const roleCode = z.string().refine((r) => (ALL_ROLES as string[]).includes(r), 'unknown role');
 const statusName = z.string().trim().max(80).nullable().optional();
@@ -47,7 +48,7 @@ export const typeInput = z
     requiresSignature: z.boolean().default(false),
     /** May someone who approved a stage also record the payment? Off by default. */
     allowSelfPayment: z.boolean().default(false),
-    fields: z.array(fieldSchema.strict()).max(30),
+    fields: z.array(fieldSchema).max(30),
     terminalState: z.enum(['APPROVED', 'AT_PURCHASING']),
     steps: z.array(stepInput).min(1).max(15),
     /** The status list shown to everyone, in the order it is shown. Omit it to keep the labels already set. */
@@ -94,6 +95,8 @@ export class DocumentAdminService {
     private readonly audit: AuditRepository,
     private readonly statuses: DocumentStatusRepository,
     private readonly notices: CreationNoticeService,
+    /** Present in the running app: a new type gets its canvas here, not only in the backfill. */
+    private readonly canvases?: CanvasService,
   ) {}
 
   private require(p: Principal): void {
@@ -161,7 +164,7 @@ export class DocumentAdminService {
     this.require(p);
     this.checkContent(input);
     const statusList = this.statusList(input);
-    return withTransaction(this.pool, async (tx) => {
+    const made = await withTransaction(this.pool, async (tx) => {
       const exists = await tx.query('SELECT 1 FROM document_types WHERE code = $1', [input.code]);
       if (exists.rows.length) throw conflict('A document type with this code already exists');
       const wfId = await this.insertWorkflow(tx, `${input.code}_1`, input.nameEn, input);
@@ -176,6 +179,8 @@ export class DocumentAdminService {
       await this.audit.append(tx, { actorId: p.id, entity: 'document_type', entityId: r.rows[0].id, action: 'create', before: null, after: { code: input.code, steps: input.steps.length, statuses: statusList.length } });
       return { id: r.rows[0].id };
     });
+    await this.canvases?.ensureTypeCanvas(made.id);
+    return made;
   }
 
   /** Changing the cycle makes a new workflow version; documents already in review keep the cycle they started with. */

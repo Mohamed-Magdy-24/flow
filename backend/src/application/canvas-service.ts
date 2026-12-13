@@ -18,11 +18,15 @@ export interface CanvasNode {
   ownerRole: string | null;
   stepNo: number | null;
   config: Record<string, unknown>;
+  /** A true/false condition on the node, evaluated on the paper. */
+  condition: Record<string, unknown> | null;
 }
 
 export interface CanvasEdge {
   from: string;
   to: string;
+  /** Which side of a true/false node this edge carries. */
+  branch: 'true' | 'false' | null;
 }
 
 export interface Canvas {
@@ -46,10 +50,13 @@ const nodeInput = z
     ownerRole: z.string().trim().max(40).nullable().optional(),
     stepNo: z.number().int().min(0).max(99).nullable().optional(),
     config: z.record(z.string(), z.unknown()).default({}),
+    condition: z.record(z.string(), z.unknown()).nullable().optional(),
   })
   .strict();
 
-const edgeInput = z.object({ from: z.string().min(1).max(64), to: z.string().min(1).max(64) }).strict();
+const edgeInput = z
+  .object({ from: z.string().min(1).max(64), to: z.string().min(1).max(64), branch: z.enum(['true', 'false']).nullable().optional() })
+  .strict();
 
 export const canvasInput = z
   .object({
@@ -96,12 +103,50 @@ export class CanvasService {
   async saveCycle(p: Principal, workflowId: string, input: CanvasInput): Promise<Canvas> {
     this.requireManager(p);
     this.checkKinds(input, CYCLE_KINDS);
+    // A cycle with no approval stage would leave every paper of its type unable to move, so it is
+    // refused here rather than discovered at submit.
+    if (input.nodes.filter((n) => n.kind === 'approval').length === 0) {
+      throw invalid('A cycle needs at least one approval stage', { nodes: 'no_approval' });
+    }
     return withTransaction(this.pool, async (tx) => {
       const wf = await tx.query('SELECT id FROM workflows WHERE id = $1', [workflowId]);
       if (wf.rowCount === 0) throw notFound('Cycle not found');
       await this.writeCanvas(tx, 'cycle', workflowId, input);
       await this.deriveSteps(tx, workflowId);
       return this.loadCycle(tx, workflowId);
+    });
+  }
+
+  /**
+   * Gives a document type its canvas if it has none. Called when a type is created, so a type made
+   * after the canvas existed is never a blank board while its editor shows stages.
+   */
+  async ensureTypeCanvas(docTypeId: string): Promise<void> {
+    const have = await this.pool.query('SELECT 1 FROM type_nodes WHERE doc_type_id = $1 LIMIT 1', [docTypeId]);
+    if ((have.rowCount ?? 0) > 0) return;
+    const t = await this.pool.query('SELECT form_schema, min_attachments, workflow_id FROM document_types WHERE id = $1', [docTypeId]);
+    const row = t.rows[0];
+    if (!row) return;
+    await withTransaction(this.pool, async (tx) => {
+      const group = await tx.query(
+        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'field_group', 'canvas.fieldsLabel', 'list', 60, 140, $2) RETURNING id`,
+        [docTypeId, JSON.stringify({ formSchema: row.form_schema })],
+      );
+      const attach = await tx.query(
+        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'attachment', 'canvas.attachmentsLabel', 'paperclip', 380, 140, $2) RETURNING id`,
+        [docTypeId, JSON.stringify({ minAttachments: row.min_attachments })],
+      );
+      const link = await tx.query(
+        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'cycle_link', 'canvas.cycleLabel', 'git-branch', 700, 140, $2) RETURNING id`,
+        [docTypeId, JSON.stringify({ workflowId: row.workflow_id })],
+      );
+      await tx.query('INSERT INTO type_edges (doc_type_id, from_node, to_node) VALUES ($1,$2,$3), ($1,$4,$5) ON CONFLICT DO NOTHING', [
+        docTypeId,
+        group.rows[0].id,
+        attach.rows[0].id,
+        attach.rows[0].id,
+        link.rows[0].id,
+      ]);
     });
   }
 
@@ -145,9 +190,9 @@ export class CanvasService {
     for (const [index, node] of input.nodes.entries()) {
       if (which === 'cycle') {
         const r = await tx.query(
-          `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_user_id, owner_role, step_no, config)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
-          [ownerId, node.kind, node.label, node.icon, node.posX, node.posY, node.ownerKind, node.ownerUserId ?? null, node.ownerRole ?? null, node.stepNo ?? null, JSON.stringify(node.config)],
+          `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_user_id, owner_role, step_no, config, condition)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+          [ownerId, node.kind, node.label, node.icon, node.posX, node.posY, node.ownerKind, node.ownerUserId ?? null, node.ownerRole ?? null, node.stepNo ?? null, JSON.stringify(node.config), node.condition ? JSON.stringify(node.condition) : null],
         );
         idByIndex.set(index, r.rows[0].id as string);
       } else {
@@ -169,7 +214,11 @@ export class CanvasService {
       const from = indexOf(edge.from);
       const to = indexOf(edge.to);
       if (from < 0 || to < 0) continue;
-      await tx.query(`INSERT INTO ${edgeTable} (${ownerColumn}, from_node, to_node) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, [ownerId, idByIndex.get(from), idByIndex.get(to)]);
+      if (which === 'cycle') {
+        await tx.query('INSERT INTO cycle_edges (workflow_id, from_node, to_node, branch) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [ownerId, idByIndex.get(from), idByIndex.get(to), edge.branch ?? null]);
+      } else {
+        await tx.query('INSERT INTO type_edges (doc_type_id, from_node, to_node) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [ownerId, idByIndex.get(from), idByIndex.get(to)]);
+      }
     }
   }
 
@@ -235,7 +284,7 @@ export class CanvasService {
 
   private async loadCycle(db: pg.Pool | pg.PoolClient, workflowId: string): Promise<Canvas> {
     const nodes = await db.query('SELECT * FROM cycle_nodes WHERE workflow_id = $1 ORDER BY pos_x, pos_y', [workflowId]);
-    const edges = await db.query('SELECT from_node, to_node FROM cycle_edges WHERE workflow_id = $1', [workflowId]);
+    const edges = await db.query('SELECT from_node, to_node, branch FROM cycle_edges WHERE workflow_id = $1', [workflowId]);
     return {
       id: workflowId,
       nodes: nodes.rows.map((n) => ({
@@ -250,14 +299,15 @@ export class CanvasService {
         ownerRole: (n.owner_role as string | null) ?? null,
         stepNo: (n.step_no as number | null) ?? null,
         config: (n.config ?? {}) as Record<string, unknown>,
+        condition: (n.condition ?? null) as Record<string, unknown> | null,
       })),
-      edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string })),
+      edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string, branch: (e.branch as 'true' | 'false' | null) ?? null })),
     };
   }
 
   private async loadType(db: pg.Pool | pg.PoolClient, docTypeId: string): Promise<Canvas> {
     const nodes = await db.query('SELECT * FROM type_nodes WHERE doc_type_id = $1 ORDER BY pos_x, pos_y', [docTypeId]);
-    const edges = await db.query('SELECT from_node, to_node FROM type_edges WHERE doc_type_id = $1', [docTypeId]);
+    const edges = await db.query('SELECT from_node, to_node, NULL::text AS branch FROM type_edges WHERE doc_type_id = $1', [docTypeId]);
     return {
       id: docTypeId,
       nodes: nodes.rows.map((n) => ({
@@ -272,8 +322,9 @@ export class CanvasService {
         ownerRole: null,
         stepNo: null,
         config: (n.config ?? {}) as Record<string, unknown>,
+        condition: null,
       })),
-      edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string })),
+      edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string, branch: null })),
     };
   }
 }
