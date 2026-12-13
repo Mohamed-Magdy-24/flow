@@ -20,6 +20,7 @@ const doc = (over: Partial<DocumentListItem> = {}): DocumentListItem => ({
   stepTotal: 3,
   stepSlaHours: 24,
   stepAssignedAt: '2026-12-01T09:00:00Z',
+  deadlineDueAt: null,
   version: 1,
   updatedAt: '2026-12-05T10:30:00Z',
   siteCode: 'FAC1',

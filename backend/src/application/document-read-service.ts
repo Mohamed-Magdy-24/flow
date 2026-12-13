@@ -13,6 +13,7 @@ import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { statusCodeOf } from '../domain/document-statuses.js';
 import { can } from '../domain/capabilities.js';
 import { holdsPaperRight, PAPER_PERMISSION } from '../domain/paper-permissions.js';
+import { hoursLeft, isOverdue } from '../domain/deadline.js';
 import type {
   DocumentRow,
   DocumentTypeRow,
@@ -85,6 +86,18 @@ export class DocumentReadService extends DocumentCore {
     const docType = await this.typeById(this.pool, doc.docTypeId);
     const statuses = await this.statuses.forType(this.pool, doc.docTypeId);
     const pendingHolders = step && doc.status === 'IN_REVIEW' ? await this.pendingHolderNames(doc, step) : [];
+    // The date the paper stands under: the return deadline while it is back with its writer, the stage deadline while it waits.
+    const deadlineRow = await this.deadlines.current(this.pool, id);
+    const now = new Date();
+    const deadline = deadlineRow
+      ? {
+          kind: deadlineRow.kind,
+          stepNo: deadlineRow.stepNo,
+          dueAt: deadlineRow.dueAt.toISOString(),
+          hoursLeft: hoursLeft(deadlineRow.dueAt, now),
+          overdue: isOverdue(deadlineRow.dueAt, now),
+        }
+      : null;
     // "Where is it now": only for accounts holding the tracking capability.
     let where: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null = null;
     if (can(p, 'tracking.view') && step && doc.status === 'IN_REVIEW') {
@@ -100,6 +113,7 @@ export class DocumentReadService extends DocumentCore {
       pendingHolders: names ? pendingHolders : pendingHolders.map((h) => ({ id: h.id, name: '' })),
       where: where && !names ? { ...where, holders: where.holders.map((h) => ({ id: h.id, name: '' })) } : where,
       payment,
+      deadline,
       minAttachments: docType.minAttachments,
       onBehalfOfName,
       actions: {
