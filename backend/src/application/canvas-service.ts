@@ -93,9 +93,15 @@ export class CanvasService {
     if (!can(p, 'admin.documentTypes')) throw forbidden('Only the CFO or GM can edit a cycle');
   }
 
-  async listCycles(p: Principal): Promise<Array<Canvas & { code: string; name: string; terminalState: string; stepCount: number }>> {
+  async listCycles(p: Principal): Promise<Array<Canvas & { code: string; name: string; nameEn: string; nameAr: string; terminalState: string; stepCount: number; docTypeCode: string | null }>> {
     this.requireManager(p);
-    const cycles = await this.pool.query('SELECT id, code, name, terminal_state FROM workflows ORDER BY code');
+    // The cycle's name comes from the document type it runs, in both languages, so an Arabic board
+    // never shows an English cycle name.
+    const cycles = await this.pool.query(
+      `SELECT w.id, w.code, w.name, w.terminal_state, t.code AS doc_type_code, t.name_en, t.name_ar
+       FROM workflows w LEFT JOIN document_types t ON t.workflow_id = w.id
+       ORDER BY w.code`,
+    );
     const out = [];
     for (const row of cycles.rows) {
       const canvas = await this.loadCycle(this.pool, row.id as string);
@@ -103,6 +109,9 @@ export class CanvasService {
         ...canvas,
         code: row.code as string,
         name: row.name as string,
+        nameEn: (row.name_en as string | null) ?? (row.name as string),
+        nameAr: (row.name_ar as string | null) ?? (row.name as string),
+        docTypeCode: (row.doc_type_code as string | null) ?? null,
         terminalState: row.terminal_state as string,
         stepCount: canvas.nodes.filter((n) => n.kind === 'approval').length,
       });
