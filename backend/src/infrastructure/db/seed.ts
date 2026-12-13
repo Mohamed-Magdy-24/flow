@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { ALL_ROLES, ROLE, ROLE_NAMES } from '../../domain/roles.js';
+import { ALL_ROLES, ROLE_NAMES } from '../../domain/roles.js';
 import { withTransaction } from './pool.js';
 
 /**
