@@ -101,9 +101,42 @@ export class SiteRepository {
     return r.rows.map((x) => ({ id: x.id, fullName: x.full_name, email: x.email, siteIds: x.site_ids, roleCodes: x.role_codes, departmentId: x.department_id, status: x.status }));
   }
 
-  async listDepartments(db: Db): Promise<{ id: string; siteId: string; nameEn: string; nameAr: string }[]> {
-    const r = await db.query(`SELECT id, site_id, name_en, name_ar FROM departments ORDER BY site_id, name_en`);
-    return r.rows.map((x) => ({ id: x.id, siteId: x.site_id, nameEn: x.name_en, nameAr: x.name_ar }));
+  async listDepartments(db: Db): Promise<DepartmentRow[]> {
+    const r = await db.query(`SELECT id, site_id, name_en, name_ar, manager_user_id FROM departments ORDER BY site_id, name_en`);
+    return r.rows.map(toDepartment);
+  }
+
+  async findDepartment(db: Db, id: string): Promise<DepartmentRow | null> {
+    const r = await db.query(`SELECT id, site_id, name_en, name_ar, manager_user_id FROM departments WHERE id = $1`, [id]);
+    return r.rows[0] ? toDepartment(r.rows[0]) : null;
+  }
+
+  async createDepartment(db: Db, input: { siteId: string; nameEn: string; nameAr: string; managerUserId: string | null }): Promise<DepartmentRow> {
+    const r = await db.query(
+      `INSERT INTO departments (site_id, name_en, name_ar, manager_user_id) VALUES ($1,$2,$3,$4)
+       RETURNING id, site_id, name_en, name_ar, manager_user_id`,
+      [input.siteId, input.nameEn, input.nameAr, input.managerUserId],
+    );
+    return toDepartment(r.rows[0]);
+  }
+
+  async updateDepartment(
+    db: Db,
+    id: string,
+    input: { nameEn?: string | undefined; nameAr?: string | undefined; siteId?: string | undefined; managerUserId?: string | null | undefined },
+  ): Promise<DepartmentRow | null> {
+    const r = await db.query(
+      `UPDATE departments SET
+         name_en = COALESCE($2, name_en),
+         name_ar = COALESCE($3, name_ar),
+         site_id = COALESCE($4, site_id),
+         manager_user_id = CASE WHEN $5 THEN $6 ELSE manager_user_id END,
+         updated_at = now()
+       WHERE id = $1
+       RETURNING id, site_id, name_en, name_ar, manager_user_id`,
+      [id, input.nameEn ?? null, input.nameAr ?? null, input.siteId ?? null, input.managerUserId !== undefined, input.managerUserId ?? null],
+    );
+    return r.rows[0] ? toDepartment(r.rows[0]) : null;
   }
 
   async createUser(db: Db, input: { email: string; fullName: string; passwordHash: string; departmentId: string | null }): Promise<{ id: string }> {
@@ -128,8 +161,36 @@ export class SiteRepository {
     }
   }
 
+  async siteExists(db: Db, id: string): Promise<boolean> {
+    const r = await db.query(`SELECT 1 FROM sites WHERE id = $1 AND active`, [id]);
+    return r.rowCount === 1;
+  }
+
+  async userExists(db: Db, id: string): Promise<boolean> {
+    const r = await db.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [id]);
+    return r.rowCount === 1;
+  }
+
   async departmentExists(db: Db, id: string): Promise<boolean> {
     const r = await db.query(`SELECT 1 FROM departments WHERE id = $1`, [id]);
     return r.rowCount === 1;
   }
+}
+
+export interface DepartmentRow {
+  id: string;
+  siteId: string;
+  nameEn: string;
+  nameAr: string;
+  managerUserId: string | null;
+}
+
+function toDepartment(x: Record<string, unknown>): DepartmentRow {
+  return {
+    id: x.id as string,
+    siteId: x.site_id as string,
+    nameEn: x.name_en as string,
+    nameAr: x.name_ar as string,
+    managerUserId: (x.manager_user_id as string | null) ?? null,
+  };
 }
