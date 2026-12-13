@@ -34,6 +34,10 @@ import { DelegationRepository } from './infrastructure/repositories/delegation-r
 import { DocumentRepository } from './infrastructure/repositories/document-repository.js';
 import { DocumentSignatureRepository } from './infrastructure/repositories/document-signature-repository.js';
 import { DocumentStatusRepository } from './infrastructure/repositories/document-status-repository.js';
+import { UserSignatureRepository } from './infrastructure/repositories/user-signature-repository.js';
+import { DocumentOpenRepository } from './infrastructure/repositories/document-open-repository.js';
+import { SignatureService } from './application/signature-service.js';
+import { DocumentReceiptService } from './application/document-receipt-service.js';
 import { DocumentMovementRepository } from './infrastructure/repositories/document-movement-repository.js';
 import { DmRepository } from './infrastructure/repositories/dm-repository.js';
 import { NotificationRepository } from './infrastructure/repositories/notification-repository.js';
@@ -62,6 +66,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const archiveStore = new LocalAttachmentStore(config.attachmentsDir);
   const statusRepo = new DocumentStatusRepository();
   const signatureRepo = new DocumentSignatureRepository();
+  const userSignatureRepo = new UserSignatureRepository();
   const documentDeps = {
     pool,
     docs: documentsRepo,
@@ -71,6 +76,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     delegations: delegationRepo,
     statuses: statusRepo,
     signatures: signatureRepo,
+    userSignatures: userSignatureRepo,
     limits: { signatureMaxBytes: config.signatureMaxBytes },
   };
   const documentLifecycle = new DocumentLifecycleService(documentDeps);
@@ -95,6 +101,8 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     documentLifecycle,
     documentActions,
     documentReads,
+    signatures: new SignatureService(pool, userSignatureRepo, audit, { signatureMaxBytes: config.signatureMaxBytes }),
+    receipts: new DocumentReceiptService(pool, documentsRepo, new DocumentOpenRepository()),
     sla: new SlaService(pool, documentReads, users, notifications, audit),
     retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, config.retention),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),

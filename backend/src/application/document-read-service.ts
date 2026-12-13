@@ -130,6 +130,8 @@ export class DocumentReadService extends DocumentCore {
       statuses,
       currentStatus: statuses.find((x) => x.code === statusCodeOf(doc)) ?? null,
       signatureRequired: step ? this.signatureRequired(docType, step) : false,
+      /** True when the account has its own signature on file, which an approval applies automatically. */
+      signatureOnFile: step && doc.status === 'IN_REVIEW' ? await this.userSignatures.has(this.pool, p.id) : false,
     };
   }
 
@@ -148,10 +150,19 @@ export class DocumentReadService extends DocumentCore {
     const detail = await this.detail(p, id);
     if (!can(p, 'documents.exportPdf', detail.siteId)) throw forbidden('PDF export is not allowed for your account');
     const type = await this.typeById(this.pool, detail.docTypeId);
-    const signatures: { stepNo: number; revision: number; dataUrl: string }[] = [];
+    const signatures: { stepNo: number; revision: number; signerName: string; signerPublicId: string; signerRoleCode: string | null; dataUrl: string }[] = [];
     for (const mark of await this.signatures.marks(this.pool, id)) {
       const image = await this.signatures.image(this.pool, id, mark.stepNo, mark.revision);
-      if (image) signatures.push({ stepNo: mark.stepNo, revision: mark.revision, dataUrl: `data:${image.mime};base64,${image.bytes.toString('base64')}` });
+      if (image) {
+        signatures.push({
+          stepNo: mark.stepNo,
+          revision: mark.revision,
+          signerName: mark.signerName,
+          signerPublicId: mark.signerPublicId,
+          signerRoleCode: mark.signerRoleCode,
+          dataUrl: `data:${image.mime};base64,${image.bytes.toString('base64')}`,
+        });
+      }
     }
     return { detail, typeNameEn: type.nameEn, typeNameAr: type.nameAr, signatures };
   }
