@@ -1,0 +1,88 @@
+.budgets__year {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-5);
+}
+.budgets__year-value {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+.budgets__list {
+  display: grid;
+  gap: var(--space-5);
+}
+.budgets__totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-4);
+  padding-block-end: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+.budgets__totals span {
+  display: grid;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+.budgets__totals em {
+  font-style: normal;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+.budgets__over {
+  color: var(--color-danger);
+}
+.budgets__lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+}
+.budgets__line {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1.2fr) minmax(6rem, 2fr) 3rem minmax(9rem, auto) auto;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+.budgets__type {
+  font-weight: var(--weight-medium);
+}
+.budgets__bar {
+  display: block;
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+.budgets__bar-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: 999px;
+  background: var(--color-inverse-bg);
+}
+.budgets__used,
+.budgets__numbers {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+.budgets__edit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.budgets__edit input {
+  inline-size: 7rem;
+}
+@media (max-width: 900px) {
+  .budgets__line {
+    grid-template-columns: 1fr 1fr;
+    row-gap: var(--space-2);
+  }
+}
