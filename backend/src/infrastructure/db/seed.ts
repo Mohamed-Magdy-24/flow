@@ -61,6 +61,17 @@ const TYPES: TypeSeed[] = [
   },
 ];
 
+/**
+ * Where a card sits on a freshly seeded canvas: three per row, the rows alternating direction, the
+ * trigger counting as the first card. A long cycle then reads as a snake instead of one long line.
+ */
+const serpentine = (index: number): { x: number; y: number } => {
+  const row = Math.floor(index / 3);
+  const column = index % 3;
+  const slot = row % 2 === 0 ? column : 2 - column;
+  return { x: 40 + slot * 340, y: 40 + row * 200 };
+};
+
 /** Idempotent reference data: roles, default workflows, document types (spec 12.4). */
 export async function seedReference(pool: pg.Pool): Promise<void> {
   await withTransaction(pool, async (tx) => {
@@ -101,7 +112,7 @@ export async function seedReference(pool: pg.Pool): Promise<void> {
     for (const row of cyclesWithoutCanvas.rows) {
       const wfId = row.id as string;
       const trigger = await tx.query(
-        `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind) VALUES ($1, 'trigger', 'canvas.triggerLabel', 'send', 60, 160, 'none') RETURNING id`,
+        `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind) VALUES ($1, 'trigger', 'canvas.triggerLabel', 'send', 40, 40, 'none') RETURNING id`,
         [wfId],
       );
       const steps = await tx.query('SELECT step_no, role_code FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no', [wfId]);
@@ -109,8 +120,8 @@ export async function seedReference(pool: pg.Pool): Promise<void> {
       for (const step of steps.rows) {
         const node = await tx.query(
           `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_role, step_no)
-           VALUES ($1, 'approval', $2, 'check', $3, 160, 'role', $2, $4) RETURNING id`,
-          [wfId, step.role_code, 60 + (step.step_no as number) * 340, step.step_no],
+           VALUES ($1, 'approval', $2, 'check', $3, $4, 'role', $2, $5) RETURNING id`,
+          [wfId, step.role_code, serpentine(step.step_no as number).x, serpentine(step.step_no as number).y, step.step_no],
         );
         await tx.query('INSERT INTO cycle_edges (workflow_id, from_node, to_node) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [wfId, previous, node.rows[0].id]);
         previous = node.rows[0].id as string;

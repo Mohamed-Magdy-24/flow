@@ -12,7 +12,7 @@ import { Button, Card, Dialog, EmptyState, SkeletonRows, Table, Tabs, Textarea, 
 import { PageHeader } from '../../layout/PageHeader';
 import { api, ApiError, downloadFile, fetchBlobUrl } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
-import type { DocumentDetail, DocumentStatusEntry } from '../../shared/api/types';
+import type { DocumentDetail, DocumentStatusEntry, FormField } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { formatAmount, formatDateTime } from '../../shared/format';
 import { Badge } from '../../design-system/components';
@@ -47,6 +47,9 @@ export function DocumentDetailPage() {
 
   const query = useQuery({ queryKey: ['document', id], queryFn: () => queries.detail(id) });
   const doc = query.data;
+  // The type's own field list, so the Details tab labels each value with the field's name.
+  const types = useQuery({ queryKey: ['types'], queryFn: queries.types });
+  const fields = types.data?.items.find((x) => x.code === doc?.typeCode)?.formSchema.fields ?? [];
 
   const run = useMutation({
     mutationFn: ({ action, body }: { action: string; body?: Record<string, unknown> }) =>
@@ -181,12 +184,26 @@ export function DocumentDetailPage() {
           <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.withPeople', { names: doc.where.holders.map((h) => (h.onBehalfOfName ? `${iso(h.name)} (${t('detail.onBehalfOf', { name: iso(h.onBehalfOfName) })})` : iso(h.name))).join(t('detail.nameSep')) })}</span>
         )}
         {doc.status === 'RETURNED_TO_ADMIN' && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.waitingRelay')}</span>}
+        {doc.deadline && doc.status === 'IN_REVIEW' && (
+          <span style={{ color: doc.deadline.overdue ? 'var(--color-danger)' : 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
+            {doc.deadline.overdue
+              ? t('detail.stageOverdue', { hours: Math.abs(doc.deadline.hoursLeft) })
+              : t('detail.stageDueAt', { date: formatDateTime(doc.deadline.dueAt, i18n.language) })}
+          </span>
+        )}
         {doc.onBehalfOfName && <Badge tone="warning">{t('detail.actingOnBehalf', { name: doc.onBehalfOfName })}</Badge>}
       </div>
       {doc.returnedComment && (doc.status === 'RETURNED' || doc.status === 'RETURNED_TO_ADMIN' || doc.status === 'CANCELLED') && (
         <Card role="note" style={{ borderColor: 'var(--color-warning)' }}>
           <h3 className="card__title">{doc.status === 'CANCELLED' ? t('actions.cancelReason') : t('detail.returnedBanner')}</h3>
           <p style={{ whiteSpace: 'pre-wrap' }}>{doc.returnedComment}</p>
+          {doc.deadline?.kind === 'resubmit' && (
+            <p style={{ color: doc.deadline.overdue ? 'var(--color-danger)' : 'var(--color-text-muted)' }}>
+              {doc.deadline.overdue
+                ? t('detail.returnOverdue', { hours: Math.abs(doc.deadline.hoursLeft) })
+                : t('detail.returnDueAt', { date: formatDateTime(doc.deadline.dueAt, i18n.language) })}
+            </p>
+          )}
         </Card>
       )}
       <Tabs
@@ -202,7 +219,7 @@ export function DocumentDetailPage() {
         ]}
       />
       {tab === 'flow' && <FlowView doc={doc} lang={i18n.language} />}
-      {tab === 'details' && <Details doc={doc} lang={i18n.language} />}
+      {tab === 'details' && <Details doc={doc} lang={i18n.language} fields={fields} />}
       {tab === 'details' && doc.where && <WhereNow where={doc.where} />}
       {tab === 'details' && can('documents.openReceipts') && <OpenReceiptsCard documentId={doc.id} lang={i18n.language} />}
       {tab === 'details' && can('tracking') && <PaperCard documentId={doc.id} lang={i18n.language} />}
@@ -298,8 +315,16 @@ export function DocumentDetailPage() {
   );
 }
 
-function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
+function Details({ doc, lang, fields }: { doc: DocumentDetail; lang: string; fields: FormField[] }) {
   const { t } = useTranslation();
+  // A field label comes from the document type's own field, in the reader's language. The i18n key is
+  // only a fallback for the seeded fields; a key nobody translated never reaches the screen.
+  const fieldLabel = (key: string): string => {
+    const field = fields.find((f) => f.key === key);
+    const own = field ? (lang === 'ar' ? field.labelAr ?? field.labelEn : field.labelEn ?? field.labelAr) : undefined;
+    if (own) return own;
+    return t(field?.labelKey ?? `forms.${doc.typeCode.toLowerCase()}.${key}`, { defaultValue: field?.labelKey && !field.labelKey.startsWith('forms.') ? field.labelKey.replace(/([A-Z])/g, ' $1') : key });
+  };
   const rows: [string, string][] = [
     [t('common.summary'), doc.summary],
     [t('common.amount'), formatAmount(doc.amount, doc.currency, lang)],
@@ -312,7 +337,7 @@ function Details({ doc, lang }: { doc: DocumentDetail; lang: string }) {
           ...(doc.payment.note ? [[t('actions.payNote'), doc.payment.note] as [string, string]] : []),
         ]
       : []),
-    ...Object.entries(doc.payload).map(([k, v]): [string, string] => [t(`forms.${doc.typeCode.toLowerCase()}.${k}`, { defaultValue: k }), typeof v === 'string' && doc.payload[k] !== undefined ? t(`forms.options.${v}`, { defaultValue: v }) : String(v)]),
+    ...Object.entries(doc.payload).map(([k, v]): [string, string] => [fieldLabel(k), typeof v === 'string' && doc.payload[k] !== undefined ? t(`forms.options.${v}`, { defaultValue: v }) : String(v)]),
   ];
   const labelOf = (entry: DocumentStatusEntry): string => {
     const preferred = lang === 'ar' ? entry.nameAr ?? entry.nameEn : entry.nameEn ?? entry.nameAr;
