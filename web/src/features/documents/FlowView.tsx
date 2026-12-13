@@ -27,33 +27,53 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
   const finished = doc.status === 'APPROVED' || doc.status === 'PAID';
   const at = finished ? lastStep + 1 : doc.status === 'IN_REVIEW' && doc.currentStep !== null ? doc.currentStep : 0;
   const createdAt = new Date(doc.createdAt);
+  const arabic = lang === 'ar';
+  const factoryName = (arabic ? doc.siteNameAr : doc.siteNameEn) || doc.siteCode;
+  const departmentName = (arabic ? doc.departmentNameAr : doc.departmentNameEn) ?? null;
+  const typedSection = typeof doc.payload.section === 'string' && doc.payload.section.trim() ? doc.payload.section.trim() : null;
+  const sectionName = typedSection ?? departmentName ?? t('flow.noSection');
   const fields: [string, string][] = [
     [t('flow.month'), new Intl.DateTimeFormat(lang, { month: 'long' }).format(createdAt)],
     [t('flow.year'), new Intl.DateTimeFormat(lang, { year: 'numeric' }).format(createdAt)],
     [t('flow.date'), new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(createdAt)],
     [t('flow.type'), t(`docTypes.${doc.typeCode}`, { defaultValue: doc.typeCode })],
     [t('flow.number'), doc.number ?? t('common.draftNumber')],
-    [t('flow.section'), typeof doc.payload.section === 'string' && doc.payload.section ? doc.payload.section : t('flow.noSection')],
+    [t('flow.section'), sectionName],
   ];
-  const dotCount = Math.max(24, doc.workflowSteps.length * 14);
+  const dots = useMemo(() => {
+    // A sail: a tall left edge sloping down to the right, the shape the reference assembles from dots.
+    const cols = 22;
+    const rows = 15;
+    const points: { x: number; y: number; brick: boolean }[] = [];
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        if (col > (1 - row / rows) * cols) continue;
+        points.push({ x: 6 + col * 9, y: 6 + row * 9, brick: (row * cols + col) % 9 === 0 });
+      }
+    }
+    return points;
+  }, []);
 
   return (
     <section className="flow" aria-label={t('flow.title')}>
-      <div className="flow__dots" aria-hidden="true">
-        {Array.from({ length: dotCount }, (_, i) => (
-          <span
-            key={i}
-            className={i % 7 === 0 ? 'flow__dot flow__dot--brick' : 'flow__dot'}
-            style={{ ['--i' as string]: String(i), animationDelay: `${(i % 24) * 24}ms` }}
+      <svg className="flow__dots" viewBox="0 0 210 145" role="presentation" aria-hidden="true">
+        {dots.map((dot, i) => (
+          <circle
+            key={`${dot.x}-${dot.y}`}
+            cx={dot.x}
+            cy={dot.y}
+            r={2.1}
+            className={dot.brick ? 'flow__dot flow__dot--brick' : 'flow__dot'}
+            style={{ animationDelay: `${i * 5}ms` }}
           />
         ))}
-      </div>
+      </svg>
       <header className="flow__head">
         <div>
           <p className="flow__eyebrow">{t('flow.eyebrow')}</p>
           <h2 className="flow__number">{doc.number ?? t('common.draftNumber')}</h2>
           <p className="flow__sub">
-            <span className="flow__factory">{doc.siteCode.toUpperCase()}</span>
+            <span className="flow__factory">{factoryName.toUpperCase()}</span>
             <span>·</span>
             <span>{t(`docTypes.${doc.typeCode}`, { defaultValue: doc.typeCode })}</span>
             <span>·</span>
