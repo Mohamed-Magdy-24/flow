@@ -83,6 +83,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const deadlineRepo = new DeadlineRepository();
   const documentLinks = new DocumentLinkService(pool);
   const notices = new CreationNoticeService(documentsRepo, users, notifications);
+  const integrations = new IntegrationService(pool, audit, new IntegrationSecret(secretKeyFrom(config.integrationSecretKey)));
   const documentDeps = {
     pool,
     docs: documentsRepo,
@@ -98,6 +99,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     notices,
     limits: { signatureMaxBytes: config.signatureMaxBytes },
     deadlineWindow: config.deadlineWindow,
+    integrations,
   };
   const documentLifecycle = new DocumentLifecycleService(documentDeps);
   const documentActions = new DocumentActionsService(documentDeps);
@@ -140,7 +142,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     configExport: new ConfigurationExportService(pool, audit, statusRepo, configTransfers),
     configImport: new ConfigurationImportService(pool, audit, statusRepo, roleClaims, passwordHasher, configTransfers),
     configHistory: new ConfigurationHistoryService(pool, configTransfers),
-    integrations: new IntegrationService(pool, audit, new IntegrationSecret(secretKeyFrom(config.integrationSecretKey))),    accounts: accountsSvc,
+    integrations,    accounts: accountsSvc,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
     sites: new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads),

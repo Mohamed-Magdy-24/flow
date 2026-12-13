@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { renderHook } from '@testing-library/react';
+import { I18nextProvider } from 'react-i18next';
+import i18n from '../../i18n';
+import { ApiError } from '../api/client';
+import { useApiError } from './useApiError';
+
+/**
+ * Every refusal a person meets has to be something they can act on, in their own language: the
+ * server names a reason code and the screen says what to do about it. A bare code is never shown.
+ */
+const wrap = () =>
+  function Wrapper({ children }: { children: React.ReactNode }) {
+    return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
+  };
+
+describe('a refusal reads as something a person can act on', () => {
+  it('shows the reason the server named, in English', async () => {
+    await i18n.changeLanguage('en');
+    const { result } = renderHook(() => useApiError(), { wrapper: wrap() });
+    const message = result.current(new ApiError(422, 'validation_failed', { step: 'no_holder' }));
+    expect(message).toBe(i18n.t('errors.detail.no_holder'));
+    expect(message.toLowerCase()).toContain('department manager');
+    expect(message).not.toContain('no_holder');
+  });
+
+  it('shows the same reason in Arabic', async () => {
+    await i18n.changeLanguage('ar');
+    const { result } = renderHook(() => useApiError(), { wrapper: wrap() });
+    const message = result.current(new ApiError(422, 'validation_failed', { nodes: 'no_approval' }));
+    expect(message).toBe(i18n.t('errors.detail.no_approval'));
+    expect(message).not.toContain('no_approval');
+    expect(/[\u0600-\u06FF]/.test(message)).toBe(true);
+  });
+
+  it('falls back to a sentence, never a code, when the reason has no text of its own', async () => {
+    await i18n.changeLanguage('en');
+    const { result } = renderHook(() => useApiError(), { wrapper: wrap() });
+    expect(result.current(new ApiError(403, 'forbidden'))).toBe(i18n.t('errors.forbidden'));
+    expect(result.current(new Error('boom'))).toBe(i18n.t('errors.unknown'));
+  });
+});
