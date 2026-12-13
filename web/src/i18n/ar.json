@@ -1165,7 +1165,9 @@
     "hoursWaited_one": "ساعة واحدة",
     "hoursWaited_other": "{{count}} ساعات",
     "daysWaited_one": "يوم واحد",
-    "daysWaited_other": "{{count}} أيام"
+    "daysWaited_other": "{{count}} أيام",
+    "fromFactory": "من {{code}}",
+    "paperFactory": "المصنع الموجود فيه"
   },
   "req": {
     "title": "طلبات الصلاحيات",
