@@ -136,7 +136,7 @@ export interface DocumentDetail {
   version: number;
   revision: number;
   returnedComment: string | null;
-  actions: { approve: boolean; receive: boolean; return: boolean; relay: boolean; edit: boolean; submit: boolean; withdraw: boolean; purchase: boolean; pay: boolean; cancel: boolean; delete?: boolean; forward?: boolean; reassign?: boolean; exportPdf?: boolean; chat?: boolean };
+  actions: { approve: boolean; receive: boolean; return: boolean; relay: boolean; edit: boolean; submit: boolean; withdraw: boolean; purchase: boolean; pay: boolean; cancel: boolean; delete?: boolean; forward?: boolean; reassign?: boolean; exportPdf?: boolean; print?: boolean; chat?: boolean };
   payment: { reference: string; note: string | null; paidBy: string; paidByName: string; paidAt: string } | null;
   onBehalfOfName: string | null;
   pendingHolders: { id: string; name: string; onBehalfOfName?: string }[];
@@ -342,6 +342,58 @@ export interface AccessOptions {
   types: { code: string; nameEn: string; nameAr: string }[];
   sites: { id: string; code: string; nameEn: string; nameAr: string }[];
   departments: { id: string; siteId: string; nameEn: string; nameAr: string }[];
+}
+
+/** A paper right is held at one factory, or on the route from one factory to another. */
+export interface PaperPermissionKind {
+  code: string;
+  direction: 'site' | 'route';
+  position: number;
+}
+
+export interface PaperGrant {
+  permission: string;
+  siteId: string;
+  counterpartSiteId: string | null;
+}
+
+export interface PaperGrantRow extends PaperGrant {
+  siteCode: string;
+  counterpartSiteCode: string | null;
+  grantedByName: string | null;
+  createdAt: string;
+}
+
+export interface PaperPermissionPerson {
+  id: string;
+  publicId: string;
+  fullName: string;
+  roleCodes: string[];
+  siteIds: string[];
+  grants: PaperGrantRow[];
+}
+
+export interface PaperPermissionOverview {
+  kinds: PaperPermissionKind[];
+  sites: { id: string; code: string; nameEn: string; nameAr: string }[];
+  users: PaperPermissionPerson[];
+}
+
+/** One copy of a paper taken out of the system: a soft copy on screen, or a hard copy from the browser. */
+export interface PrintRecord {
+  id: string;
+  userId: string;
+  userName: string;
+  siteCode: string;
+  copy: 'soft' | 'hard';
+  printedAt: string;
+}
+
+export interface PrintSheet {
+  detail: DocumentDetail;
+  typeNameEn: string;
+  typeNameAr: string;
+  signatures: { stepNo: number; revision: number; dataUrl: string }[];
 }
 
 export interface ArchiveItem {
