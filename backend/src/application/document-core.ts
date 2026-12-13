@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import { AppError, conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import {
   canActOnBehalf,
   canActOnStep,
@@ -11,6 +11,7 @@ import * as state from '../domain/document-state.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type { WorkflowDefinition, WorkflowStep } from '../domain/workflow.js';
 import { can } from '../domain/capabilities.js';
+import { chooseBranch, type BranchChoice } from './cycle-branch.js';
 import type {
   DocumentRepository,
   DocumentRow,
@@ -203,19 +204,94 @@ export abstract class DocumentCore {
     const ctx = await this.stepContext(tx, doc);
     if (canActOnStep(p, step, ctx)) return null;
     const delegatorIds = await this.delegations.activeDelegatorIds(tx, p.id, doc.docTypeId);
-    if (delegatorIds.length === 0) throw forbidden('You cannot act on this step');
+    if (delegatorIds.length === 0) throw new AppError('forbidden', 'You cannot act on this step', { step: 'not_yours' });
     const delegators: Principal[] = [];
     for (const id of delegatorIds) {
       const dp = await this.users.loadPrincipal(tx, id);
       if (dp) delegators.push(dp);
     }
     const onBehalfOf = canActOnBehalf(p, delegators, step, ctx);
-    if (!onBehalfOf) throw forbidden('You cannot act on this step');
+    if (!onBehalfOf) throw new AppError('forbidden', 'You cannot act on this step', { step: 'not_yours' });
     return onBehalfOf;
   }
 
   protected async requireStepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep): Promise<void> {
     await this.stepAuthority(tx, p, doc, step);
+  }
+
+  /**
+   * The stage a paper goes to when this one decides. A node whose condition chooses a side sends the
+   * paper down that side, which may skip stages; with no condition the paper takes the stage after
+   * this one. null means the cycle ends here. The answer is read from the cycle, never from a stage
+   * number written in the source.
+   */
+  protected async nextStage(
+    tx: Tx,
+    doc: DocumentRow,
+    wf: WorkflowDefinition,
+    stepNo: number,
+  ): Promise<{ next: WorkflowStep | null; branch: BranchChoice | null }> {
+    const branch = await chooseBranch(tx, {
+      workflowId: doc.workflowId,
+      stepNo,
+      paper: { amount: doc.amount, payload: doc.payload },
+    });
+    if (branch) {
+      return { next: branch.nextStep === null ? null : (wf.steps.find((s) => s.stepNo === branch.nextStep) ?? null), branch };
+    }
+    const current = wf.steps.find((s) => s.stepNo === stepNo);
+    return { next: current ? (wf.steps.find((s) => s.stepNo === current.stepNo + 1) ?? null) : null, branch: null };
+  }
+
+  /** Why a stage reaches nobody, in words the person holding the paper can act on. */
+  private emptyStageMessage(step: WorkflowStep): string {
+    const reason =
+      step.resolver === 'creator_department_manager'
+        ? 'the department manager of the creator\u2019s department is not set'
+        : step.resolver === 'creator_factory_manager'
+          ? 'no factory manager is assigned to this factory'
+          : `no active account at this factory holds the ${step.roleCode} position`;
+    return `Stage ${step.stepNo} would reach nobody: ${reason}.`;
+  }
+
+  /**
+   * Refuses a paper that would enter a stage nobody can hold. The reason travels as a code the
+   * screens translate, and the message names the stage so the server log says the same thing.
+   */
+  protected async assertStageHasHolder(
+    tx: Tx,
+    doc: DocumentRow,
+    wf: WorkflowDefinition,
+    status: string,
+    stepNo: number | null,
+  ): Promise<void> {
+    if (status !== 'IN_REVIEW' || stepNo === null) return;
+    const step = wf.steps.find((s) => s.stepNo === stepNo);
+    if (!step) return;
+    if ((await this.stepHolderIds(tx, doc, step)).length > 0) return;
+    throw invalid(`${this.emptyStageMessage(step)} A GM or CFO can fix it, then the paper moves.`, {
+      step: 'no_holder',
+      stage: String(step.stepNo),
+    });
+  }
+
+  /**
+   * The whole route this paper will take, from the stage it enters to the end of its cycle, following
+   * the side its own condition chooses at every branch. A paper is accepted into that route only when
+   * every stage on it has someone to hold it: a stage that reaches nobody can never be decided, so
+   * finding it at the moment of a decision would throw that decision away and leave the paper where
+   * nobody can move it.
+   */
+  protected async assertRouteCanBeHeld(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, fromStepNo: number): Promise<void> {
+    const seen = new Set<number>();
+    let stepNo: number | null = fromStepNo;
+    while (stepNo !== null && !seen.has(stepNo)) {
+      seen.add(stepNo);
+      await this.assertStageHasHolder(tx, doc, wf, 'IN_REVIEW', stepNo);
+      const step = wf.steps.find((s) => s.stepNo === stepNo);
+      if (!step) return;
+      stepNo = (await this.nextStage(tx, doc, wf, step.stepNo)).next?.stepNo ?? null;
+    }
   }
 
   /**
