@@ -23,6 +23,7 @@ import { AttachmentsPanel } from './AttachmentsPanel';
 import { ChatPanel } from './ChatPanel';
 import { PersonSelect } from './PersonSelect';
 import { SignaturePad, type SignatureValue } from './SignaturePad';
+import { OpenReceiptsCard } from './OpenReceiptsCard';
 
 type Dialogs = null | 'approve' | 'return' | 'relay' | 'purchase' | 'pay' | 'withdraw' | 'cancel' | 'forward' | 'reassign' | 'delete';
 const COMMENT_MIN = 10;
@@ -54,6 +55,25 @@ export function DocumentDetailPage() {
       setDialog(null);
       setText('');
       setRefText('');
+      setSignature(null);
+      toast('success', t('actions.done'));
+      await queryClient.invalidateQueries();
+    },
+    onError: async (err) => {
+      toast('error', apiError(err));
+      if (err instanceof ApiError && err.code === 'conflict') await queryClient.invalidateQueries({ queryKey: ['document', id] });
+    },
+  });
+
+  // Approving with the account's own signature: a picture drawn here is saved to the account first,
+  // so the same signature signs every approval after this one without being redrawn.
+  const approve = useMutation({
+    mutationFn: async () => {
+      if (signature && !doc!.signatureOnFile) await queries.setMySignature(signature);
+      return api(`/documents/${id}/approve`, { method: 'POST', body: { version: doc!.version } });
+    },
+    onSuccess: async () => {
+      setDialog(null);
       setSignature(null);
       toast('success', t('actions.done'));
       await queryClient.invalidateQueries();
@@ -183,6 +203,7 @@ export function DocumentDetailPage() {
       {tab === 'flow' && <FlowView doc={doc} lang={i18n.language} />}
       {tab === 'details' && <Details doc={doc} lang={i18n.language} />}
       {tab === 'details' && doc.where && <WhereNow where={doc.where} />}
+      {tab === 'details' && can('documents.openReceipts') && <OpenReceiptsCard documentId={doc.id} lang={i18n.language} />}
       {tab === 'details' && can('tracking') && <PaperCard documentId={doc.id} lang={i18n.language} />}
       {tab === 'details' && can('tracking') && <MovementsCard documentId={doc.id} lang={i18n.language} siteId={doc.siteId} />}
       {tab === 'details' && can('tracking') && <TrailCard documentId={doc.id} lang={i18n.language} />}
@@ -218,17 +239,24 @@ export function DocumentDetailPage() {
             <>
               <Button variant="ghost" onClick={close}>{t('common.cancel')}</Button>
               <Button
-                disabled={doc.signatureRequired && !signature}
-                loading={run.isPending}
-                onClick={() => run.mutate({ action: 'approve', body: signature ? { signature } : {} })}
+                disabled={doc.signatureRequired && !doc.signatureOnFile && !signature}
+                loading={approve.isPending}
+                onClick={() => approve.mutate()}
               >
                 {t('actions.approve')}
               </Button>
             </>
           }
         >
-          <p>{doc.signatureRequired ? t('actions.approveNeedsSignature') : t('actions.approveBody')}</p>
-          {doc.signatureRequired && <SignaturePad value={signature} onChange={setSignature} />}
+          <p>{doc.signatureRequired && !doc.signatureOnFile ? t('actions.approveNeedsSignature') : t('actions.approveBody')}</p>
+          {doc.signatureOnFile ? (
+            <SavedSignature />
+          ) : (
+            <>
+              <SignaturePad value={signature} onChange={setSignature} />
+              <p className="detail-signature__hint">{t('actions.signatureSaveFirst')}</p>
+            </>
+          )}
         </Dialog>
       )}
       {dialog === 'withdraw' && (
@@ -419,20 +447,40 @@ function Timeline({ doc, lang }: { doc: DocumentDetail; lang: string }) {
     {
       key: 'signature',
       header: t('detail.columns.signature'),
-      render: (r) => (r.signed ? <SignatureMark documentId={doc.id} stepNo={r.step_no} revision={r.revision} /> : <span className="detail-signature__none">{t('detail.notSigned')}</span>),
+      render: (r) => (r.signed ? <SignatureMark documentId={doc.id} stepNo={r.step_no} revision={r.revision} who={[r.signer_name || r.assignee_name, r.signer_public_id].filter(Boolean).join(' · ')} /> : <span className="detail-signature__none">{t('detail.notSigned')}</span>),
     },
   ];
   return <Card flush>{rows.length ? <Table columns={columns} rows={rows} rowKey={(r) => `${r.revision}-${r.step_no}-${r.decision ?? 'pending'}`} /> : <EmptyState title={t('detail.timelineEmpty')} />}</Card>;
 }
 
-function SignatureMark({ documentId, stepNo, revision }: { documentId: string; stepNo: number; revision: number }) {
+function SignatureMark({ documentId, stepNo, revision, who }: { documentId: string; stepNo: number; revision: number; who: string }) {
   const { t } = useTranslation();
   const image = useQuery({
     queryKey: ['signature', documentId, stepNo, revision],
     queryFn: () => fetchBlobUrl(`/documents/${documentId}/signatures/${stepNo}?revision=${revision}`),
     staleTime: 5 * 60_000,
   });
-  return image.data ? <img className="detail-signature" src={image.data} alt={t('detail.signature')} /> : null;
+  // The mark carries whose signature it is: name, Flow ID and position, printed under the picture.
+  if (!image.data) return null;
+  return (
+    <figure className="detail-signature__mark">
+      <img className="detail-signature" src={image.data} alt={who || t('detail.signature')} />
+      {who ? <figcaption className="detail-signature__who">{iso(who)}</figcaption> : null}
+    </figure>
+  );
+}
+
+/** The signature already on this account, shown in the approve dialog instead of a blank pad. */
+function SavedSignature() {
+  const { t } = useTranslation();
+  const { profile } = useAuth();
+  const image = useQuery({ queryKey: ['my-signature'], queryFn: () => fetchBlobUrl('/me/signature'), staleTime: 60_000 });
+  return (
+    <figure className="detail-signature__mark">
+      {image.data ? <img className="detail-signature" src={image.data} alt={t('actions.signature')} /> : null}
+      <figcaption className="detail-signature__who">{t('actions.signatureOnFile', { name: profile?.fullName ?? '', id: profile?.publicId ?? '' })}</figcaption>
+    </figure>
+  );
 }
 
 function Handover({ doc, lang }: { doc: DocumentDetail; lang: string }) {

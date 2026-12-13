@@ -10,6 +10,7 @@ import { api, uploadFile } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { SecurityCard } from './SecurityCard';
+import { SignatureCard } from './SignatureCard';
 import { RequestAccessCard } from '../settings/RequestAccessCard';
 import './AccountPage.css';
 
@@ -89,6 +90,8 @@ export function AccountPage() {
             <div><Button type="submit" disabled={!valid || !dirty} loading={save.isPending}>{t('account.saveProfile')}</Button></div>
           </form>
         </Card>
+
+        <SignatureCard />
 
         <div className="account__side">
           <Card>

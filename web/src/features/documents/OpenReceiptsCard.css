@@ -1,0 +1,49 @@
+.receipts__body {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin: 0 0 var(--space-3);
+}
+
+.receipts__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.receipts__item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+}
+
+.receipts__who {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  min-width: 12rem;
+}
+
+.receipts__id {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  direction: ltr;
+}
+
+.receipts__when {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.receipts__count {
+  color: var(--color-text);
+}

@@ -43,10 +43,10 @@ export interface VoucherData {
   revision: number;
   payload: Record<string, unknown>;
   payment: { reference: string; note: string | null; paidByName: string; paidAt: Date | string } | null;
-  steps: readonly { step_no: number; revision: number; decision: string | null; assignee_name: string | null; decided_at: string | null; signed?: boolean }[];
+  steps: readonly { step_no: number; revision: number; decision: string | null; assignee_name: string | null; decided_at: string | null; signed?: boolean; signer_name?: string | null; signer_public_id?: string | null }[];
   workflowSteps: readonly { stepNo: number; roleCode: string }[];
-  /** The signature given at each decided stage, as image data, in the order the stages were decided. */
-  signatures: readonly { stepNo: number; revision: number; dataUrl: string }[];
+  /** The signature given at each decided stage, as image data, with the identity it was signed under. */
+  signatures: readonly { stepNo: number; revision: number; signerName: string; signerPublicId: string; signerRoleCode: string | null; dataUrl: string }[];
 }
 
 export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: string): string {
@@ -61,11 +61,16 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
   const rows = Object.entries(d.payload)
     .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`)
     .join('');
-  const signatureOf = (stepNo: number, revision: number) => d.signatures.find((s) => s.stepNo === stepNo && s.revision === revision)?.dataUrl ?? null;
+  const signatureOf = (stepNo: number, revision: number) => d.signatures.find((s) => s.stepNo === stepNo && s.revision === revision) ?? null;
   const stamps = decided
     .map((s) => {
-      const image = signatureOf(s.step_no, s.revision);
-      const mark = image ? `<img class="sig" src="${esc(image)}" alt="${esc(s.assignee_name ?? '')}">` : '';
+      const signature = signatureOf(s.step_no, s.revision);
+      // The mark carries whose signature it is: name, Flow ID, printed under the picture.
+      const firstOf = (...values: (string | null | undefined)[]) => values.find((v) => typeof v === 'string' && v.trim() !== '') ?? '';
+      const who = [firstOf(signature?.signerName, s.signer_name, s.assignee_name), firstOf(signature?.signerPublicId, s.signer_public_id)].filter(Boolean).join(' · ');
+      const mark = signature
+        ? `<figure class="sigbox"><img class="sig" src="${esc(signature.dataUrl)}" alt="${esc(who)}"><figcaption>${esc(who)}</figcaption></figure>`
+        : '';
       return `<tr><td>${s.step_no}</td><td>${esc(roleOf(s.step_no))}</td><td>${esc(s.assignee_name ?? '')}</td><td>${esc(s.decision)}</td><td>${s.decided_at ? esc(new Date(s.decided_at).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB')) : ''}</td><td>${mark}</td></tr>`;
     })
     .join('');
@@ -91,6 +96,8 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
   h2 { font-size: 14px; margin: 18px 0 0; }
   .foot { margin-top: 24px; color: #666; font-size: 10px; display: flex; justify-content: space-between; }
   .sig { max-width: 120px; max-height: 48px; }
+  .sigbox { margin: 0; }
+  .sigbox figcaption { font-size: 9px; color: #333; margin-top: 2px; }
 </style>
 </head>
 <body>
