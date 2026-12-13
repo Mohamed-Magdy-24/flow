@@ -24,32 +24,33 @@ const callsQuery = z.object({
  */
 export function integrationRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
-  const manage = { preHandler: authenticateWith(s, 'admin.integrations') };
+  // Named so the route-guard test sees the guard on every management route it covers.
+  const guardManage = { preHandler: authenticateWith(s, 'admin.integrations') };
 
   app.get('/integrations', guard, async (req) => ({ items: await s.integrations.list(requirePrincipal(req)) }));
-  app.post('/integrations', manage, async (req, reply) => reply.status(201).send(await s.integrations.create(requirePrincipal(req), parse(integrationInput, req.body))));
+  app.post('/integrations', guardManage, async (req, reply) => reply.status(201).send(await s.integrations.create(requirePrincipal(req), parse(integrationInput, req.body))));
   app.get('/integrations/:id', guard, async (req) => s.integrations.detail(requirePrincipal(req), parse(id, req.params).id));
-  app.patch('/integrations/:id', manage, async (req, reply) => {
+  app.patch('/integrations/:id', guardManage, async (req, reply) => {
     await s.integrations.update(requirePrincipal(req), parse(id, req.params).id, parse(integrationInput.partial(), req.body));
     return reply.status(204).send();
   });
-  app.post('/integrations/:id/endpoints', manage, async (req, reply) =>
+  app.post('/integrations/:id/endpoints', guardManage, async (req, reply) =>
     reply.status(201).send(await s.integrations.addEndpoint(requirePrincipal(req), parse(id, req.params).id, parse(endpointInput, req.body))),
   );
-  app.post('/integrations/:id/tokens', manage, async (req, reply) =>
+  app.post('/integrations/:id/tokens', guardManage, async (req, reply) =>
     reply.status(201).send(await s.integrations.issueToken(requirePrincipal(req), parse(id, req.params).id, parse(tokenBody, req.body).label)),
   );
-  app.delete('/integrations/:id/tokens/:tokenId', manage, async (req, reply) => {
+  app.delete('/integrations/:id/tokens/:tokenId', guardManage, async (req, reply) => {
     const p = parse(twoIds, req.params);
     await s.integrations.revokeToken(requirePrincipal(req), p.id, p.tokenId);
     return reply.status(204).send();
   });
-  app.post('/integrations/:id/mappings', manage, async (req, reply) =>
+  app.post('/integrations/:id/mappings', guardManage, async (req, reply) =>
     reply.status(201).send(await s.integrations.addMapping(requirePrincipal(req), parse(id, req.params).id, parse(mappingInput, req.body))),
   );
 
   app.get('/integrations/calls', guard, async (req) => ({ items: await s.integrations.calls(requirePrincipal(req), parse(callsQuery, req.query)) }));
-  app.post('/integrations/calls/:id/replay', manage, async (req, reply) => {
+  app.post('/integrations/calls/:id/replay', guardManage, async (req, reply) => {
     await s.integrations.replay(requirePrincipal(req), parse(id, req.params).id);
     return reply.status(204).send();
   });
