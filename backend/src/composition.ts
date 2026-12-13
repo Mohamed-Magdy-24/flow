@@ -33,6 +33,7 @@ import { DelegationRepository } from './infrastructure/repositories/delegation-r
 import { DocumentRepository } from './infrastructure/repositories/document-repository.js';
 import { DocumentSignatureRepository } from './infrastructure/repositories/document-signature-repository.js';
 import { DocumentStatusRepository } from './infrastructure/repositories/document-status-repository.js';
+import { DocumentMovementRepository } from './infrastructure/repositories/document-movement-repository.js';
 import { DmRepository } from './infrastructure/repositories/dm-repository.js';
 import { NotificationRepository } from './infrastructure/repositories/notification-repository.js';
 import { RefreshTokenRepository } from './infrastructure/repositories/refresh-token-repository.js';
@@ -106,6 +107,6 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
     dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),
     dashboards: new DashboardService(pool),
-    tracking: new TrackingService(pool, documentReads, users, audit),
+    tracking: new TrackingService(pool, documentReads, users, audit, new DocumentMovementRepository()),
   };
 }
