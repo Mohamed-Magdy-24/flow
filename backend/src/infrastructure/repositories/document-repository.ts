@@ -19,6 +19,8 @@ export interface DocumentTypeRow {
   minAttachments: number;
   /** Every approval of this type needs a signature, whatever the stage says. */
   requiresSignature: boolean;
+  /** Whether someone who approved a stage may also record the payment of this type. */
+  allowSelfPayment: boolean;
 }
 
 export interface DocumentRow {
@@ -138,6 +140,21 @@ const mapItem = (r: pg.QueryResultRow): ListItem => ({
   creatorUserId: r.creator_user_id,
   creatorHasAvatar: r.creator_has_avatar,
 });
+
+/** The names a document view needs, so a screen never has to invent a factory or a section. */
+export interface DetailNames {
+  typeCode: string;
+  siteCode: string;
+  siteNameEn: string;
+  siteNameAr: string;
+  departmentNameEn: string | null;
+  departmentNameAr: string | null;
+  creatorName: string;
+  creatorPublicId: string;
+  creatorHasAvatar: boolean;
+  stepRole: string | null;
+  createdAt: Date;
+}
 
 export class DocumentRepository {
   async listTypes(db: Db): Promise<DocumentTypeRow[]> {
@@ -488,19 +505,37 @@ export class DocumentRepository {
     return { steps: steps.rows, handover: handover.rows };
   }
 
-  async detail(db: Db, id: string): Promise<(DocumentRow & { typeCode: string; siteCode: string; creatorName: string; creatorPublicId: string; creatorHasAvatar: boolean; stepRole: string | null; createdAt: Date }) | null> {
+  async detail(db: Db, id: string): Promise<(DocumentRow & DetailNames) | null> {
     const r = await db.query(
-      `SELECT ${DOC_COLUMNS}, d.created_at, t.code AS type_code, s.code AS site_code, u.full_name AS creator_name, u.public_id AS creator_public_id, (u.avatar IS NOT NULL) AS creator_has_avatar, ws.role_code AS step_role
+      `SELECT ${DOC_COLUMNS}, d.created_at, t.code AS type_code, s.code AS site_code, s.name_en AS site_name_en, s.name_ar AS site_name_ar,
+              dep.name_en AS department_name_en, dep.name_ar AS department_name_ar,
+              u.full_name AS creator_name, u.public_id AS creator_public_id, (u.avatar IS NOT NULL) AS creator_has_avatar, ws.role_code AS step_role
        FROM documents d
        JOIN document_types t ON t.id = d.doc_type_id
        JOIN sites s ON s.id = d.site_id
+       LEFT JOIN departments dep ON dep.id = d.department_id
        JOIN users u ON u.id = d.creator_id
        LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step
        WHERE d.id = $1`,
       [id],
     );
     const row = r.rows[0];
-    return row ? { ...mapDoc(row), typeCode: row.type_code, siteCode: row.site_code, creatorName: row.creator_name, creatorPublicId: row.creator_public_id, creatorHasAvatar: row.creator_has_avatar, stepRole: row.step_role, createdAt: row.created_at } : null;
+    return row
+      ? {
+          ...mapDoc(row),
+          typeCode: row.type_code,
+          siteCode: row.site_code,
+          siteNameEn: row.site_name_en,
+          siteNameAr: row.site_name_ar,
+          departmentNameEn: row.department_name_en ?? null,
+          departmentNameAr: row.department_name_ar ?? null,
+          creatorName: row.creator_name,
+          creatorPublicId: row.creator_public_id,
+          creatorHasAvatar: row.creator_has_avatar,
+          stepRole: row.step_role,
+          createdAt: row.created_at,
+        }
+      : null;
   }
 }
 
@@ -516,5 +551,6 @@ function mapType(r: pg.QueryResultRow): DocumentTypeRow {
     formSchema: r.form_schema,
     minAttachments: r.min_attachments ?? 0,
     requiresSignature: r.requires_signature ?? false,
+    allowSelfPayment: r.allow_self_payment ?? false,
   };
 }
