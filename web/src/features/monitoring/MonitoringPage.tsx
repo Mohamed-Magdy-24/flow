@@ -109,12 +109,18 @@ export function MonitoringPage() {
           </span>
         </span>
       ),
-      render: (row) =>
-        row.avgDecisionHours === null ? (
-          <span className="monitoring__none">{t('monitoring.noDecision')}</span>
-        ) : (
-          <span className="monitoring__count">{row.avgDecisionHours < 0.1 ? t('monitoring.lessThanHour') : t('monitoring.hours', { value: row.avgDecisionHours })}</span>
-        ),
+      render: (row) => {
+        if (row.avgDecisionHours === null) return <span className="monitoring__none">{t('monitoring.noDecision')}</span>;
+        // Minutes under the hour, so a decision that took four minutes does not read as "0.1 h", and hours
+        // above it, with the number written in the reader's own digits.
+        if (row.avgDecisionHours < 1 / 60) return <span className="monitoring__count">{t('monitoring.lessThanMinute')}</span>;
+        if (row.avgDecisionHours < 1) {
+          const minutes = Math.max(1, Math.round(row.avgDecisionHours * 60));
+          return <span className="monitoring__count">{t('monitoring.decisionMinutes', { count: minutes })}</span>;
+        }
+        const value = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(row.avgDecisionHours);
+        return <span className="monitoring__count">{t('monitoring.decisionHours', { value })}</span>;
+      },
     },
   ];
 
