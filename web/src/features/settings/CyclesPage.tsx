@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, EmptyState, Input, Select, SkeletonRows, useToast } from '../../design-system/components';
+import { Button, Card, EmptyState, IconButton, Input, Select, SkeletonRows, useToast } from '../../design-system/components';
+import { Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
+import { queries } from '../../shared/api/queries';
 import type { Canvas, CanvasNode, CycleCanvas } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
@@ -17,18 +19,25 @@ const resolverFor = (role: string): string =>
 
 const toBoard = (canvas: Canvas): Board => ({ nodes: canvas.nodes, edges: canvas.edges });
 
+/** The papers a node produces, as configured on the node by the GM and CFO. */
+const spawnsOf = (node: CanvasNode): { typeCode: string; required: boolean }[] => {
+  const raw = (node.config.spawns as { typeCode?: string; required?: boolean }[] | undefined) ?? [];
+  return raw.map((s) => ({ typeCode: s.typeCode ?? '', required: s.required !== false }));
+};
+
 /**
  * The approval cycles as pictures. Each cycle is the paper's route through people: a trigger, the
  * approval nodes the edges walk in order, and any action after them. Saving writes the canvas and the
  * engine's steps together, so what the CFO sees is what the paper does.
  */
 export function CyclesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { profile } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const list = useQuery({ queryKey: ['cycles'], queryFn: () => api<{ items: CycleCanvas[] }>('/admin/cycles') });
+  const types = useQuery({ queryKey: ['types'], queryFn: queries.types });
   const [activeId, setActiveId] = useState<string | null>(null);
   const [board, setBoard] = useState<Board | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -163,6 +172,35 @@ export function CyclesPage() {
                       <option value="creator">{t('docadmin.returnCreator')}</option>
                       <option value="accounts_admin">{t('docadmin.returnAccountsAdmin')}</option>
                     </Select>
+                    <div className="cycles__spawns">
+                      <p className="cycles__spawnsHead">{t('canvas.spawns')}</p>
+                      {spawnsOf(node).map((spawn, i) => {
+                        const all = spawnsOf(node);
+                        const setSpawn = (patch: { typeCode?: string; required?: boolean }) =>
+                          nodeUpdate(node.id, { config: { ...node.config, spawns: all.map((x, k) => (k === i ? { ...x, ...patch } : x)) } });
+                        return (
+                          <div key={i} className="cycles__spawnRow">
+                            <Select label={t('canvas.spawnType')} value={spawn.typeCode} onChange={(e) => setSpawn({ typeCode: e.target.value })}>
+                              <option value="">{t('canvas.spawnNone')}</option>
+                              {(types.data?.items ?? []).map((ty) => (
+                                <option key={ty.id} value={ty.code}>{i18n.language === 'ar' ? ty.nameAr : ty.nameEn}</option>
+                              ))}
+                            </Select>
+                            <label className="cycles__check">
+                              <input type="checkbox" checked={spawn.required} onChange={(e) => setSpawn({ required: e.target.checked })} />
+                              {t('canvas.spawnRequired')}
+                            </label>
+                            <IconButton label={t('canvas.delete')} onClick={() => nodeUpdate(node.id, { config: { ...node.config, spawns: all.filter((_, k) => k !== i) } })}>
+                              <Trash2 size={13} />
+                            </IconButton>
+                          </div>
+                        );
+                      })}
+                      <Button variant="secondary" size="sm" onClick={() => nodeUpdate(node.id, { config: { ...node.config, spawns: [...spawnsOf(node), { typeCode: '', required: true }] } })}>
+                        <Plus size={14} />
+                        {t('canvas.addSpawn')}
+                      </Button>
+                    </div>
                     <label className="cycles__check">
                       <input
                         type="checkbox"
