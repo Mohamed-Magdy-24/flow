@@ -4,8 +4,8 @@ import './Motion.css';
 export interface DotCell {
   x: number;
   y: number;
-  /** Ink is the shape itself; accent marks the live point in it. */
-  tone?: 'ink' | 'accent';
+  /** Ink is the shape; faint is the part of it still ahead; accent marks the live point. */
+  tone?: 'ink' | 'accent' | 'faint';
 }
 
 interface Props {
@@ -47,7 +47,7 @@ export function DotMatrix({ rows, cols, cells, label, signature = '', gap = 9, r
         {cells.map((cell, i) => (
           <circle
             key={`s-${cell.x}-${cell.y}`}
-            className={cell.tone === 'accent' ? 'dm__dot dm__dot--accent' : 'dm__dot dm__dot--ink'}
+            className={cell.tone === 'accent' ? 'dm__dot dm__dot--accent' : cell.tone === 'faint' ? 'dm__dot dm__dot--faint' : 'dm__dot dm__dot--ink'}
             cx={cell.x * gap}
             cy={cell.y * gap}
             r={radius + (cell.tone === 'accent' ? 1.1 : 0.5)}

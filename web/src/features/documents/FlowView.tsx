@@ -65,12 +65,10 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
     for (let x = 0; x < cols; x++) {
       const share = cols > 1 ? x / (cols - 1) : 1;
       const stageAt = total > 1 ? Math.round(share * (total - 1)) : 0;
-      if (stageAt > reachedIndex) continue;
-      const top = Math.round(share * (rows - 1));
-      for (let depth = 0; depth < 3; depth++) {
-        const y = rows - 1 - top + depth;
-        if (y < 0 || y >= rows) continue;
-        cells.push({ x, y, tone: stageAt === currentIndex ? 'accent' : 'ink' });
+      const top = rows - 1 - Math.round(share * (rows - 1));
+      for (let y = top; y < rows; y++) {
+        const tone = stageAt === currentIndex ? 'accent' : stageAt <= reachedIndex ? 'ink' : 'faint';
+        cells.push({ x, y, tone });
       }
     }
     return cells;
@@ -113,7 +111,8 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
       key: 'stages',
       label: t('flow.stagesApproved'),
       value: approved,
-      format: (v: number) => `${Math.round(v)} / ${total}`,
+      // Kept left-to-right inside an Arabic sentence: a ratio reads the same way in both directions.
+      format: (v: number) => `\u200E${Math.round(v)} / ${total}\u200E`,
       barPercent: total > 0 ? (approved / total) * 100 : 0,
       caption: t('flow.ofTotal', { done: approved, total }),
     },
