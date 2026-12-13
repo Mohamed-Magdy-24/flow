@@ -204,12 +204,12 @@ export class DocumentLifecycleService extends DocumentCore {
     });
   }
 
-  async returnDocument(p: Principal, id: string, version: number, comment: string): Promise<void> {
+  async returnDocument(p: Principal, id: string, version: number, comment: string, to?: 'creator' | 'accounts_admin'): Promise<void> {
     const clean = state.validateReturnComment(comment);
     await withTransaction(this.pool, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
       const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
-      const t = state.returnDocument(toState(doc), wf);
+      const t = state.returnDocument(toState(doc), wf, to);
       await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'returned', comment: clean, onBehalfOf });
       await this.docs.applyTransition(tx, id, t, { returnedComment: clean });
       await this.deadlines.closeStep(tx, { documentId: id, revision: doc.revision, stepNo: step.stepNo, outcome: 'met' });
