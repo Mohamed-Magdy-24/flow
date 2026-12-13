@@ -39,7 +39,7 @@ export const forbidden = (message = 'Not allowed') => new AppError('forbidden', 
 export const passwordChangeRequired = () =>
   new AppError('password_change_required', 'Change your password before you continue');
 export const notFound = (message = 'Not found') => new AppError('not_found', message);
-export const conflict = (message: string) => new AppError('conflict', message);
+export const conflict = (message: string, fields?: Record<string, string>) => new AppError('conflict', message, fields);
 export const invalid = (message: string, fields?: Record<string, string>) =>
   new AppError('validation_failed', message, fields);
 export const tooBusy = (message: string) => new AppError('too_busy', message);

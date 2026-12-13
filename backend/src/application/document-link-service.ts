@@ -18,6 +18,12 @@ export class DocumentLinkService {
     return this.treeWith(this.pool, documentId);
   }
 
+  /** Whether another paper raised this one, which is what gives it its own number at birth. */
+  async hasParent(tx: pg.PoolClient, documentId: string): Promise<boolean> {
+    const r = await tx.query('SELECT 1 FROM document_links WHERE child_document_id = $1 LIMIT 1', [documentId]);
+    return (r.rowCount ?? 0) > 0;
+  }
+
   /** Called inside the submit transaction: a required parent that is not approved stops the paper. */
   async assertParentsAllowSubmit(tx: pg.PoolClient, documentId: string): Promise<void> {
     const { parents } = await this.treeWith(tx, documentId);
