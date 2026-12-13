@@ -31,7 +31,8 @@
     "docTypes": "Document types",
     "archive": "Archive",
     "tracking": "Paper tracking",
-    "accessRequests": "Access requests"
+    "accessRequests": "Access requests",
+    "budgets": "Budgets"
   },
   "topbar": {
     "factory": "Factory",
@@ -1133,5 +1134,20 @@
       "light": "The clean grey look the app started with.",
       "reference": "Cream, ink and teal, with serif headings."
     }
+  },
+  "budgets": {
+    "title": "Department budgets",
+    "subtitle": "What each department may spend per document type, and what it has used.",
+    "allocated": "Allocated",
+    "spent": "Paid out",
+    "consumed": "Committed",
+    "remaining": "Remaining",
+    "empty": "No budget lines for this year yet",
+    "emptyHint": "Set an amount on a department and type to start tracking it.",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "saved": "Budget saved",
+    "setAllocated": "Allocated amount for {{type}}",
+    "notSet": "Not set"
   }
 }
