@@ -127,7 +127,7 @@ for (const who of A_USERS) {
       refused((await call('GET', `/archive/files/${archFileB}/download`, undefined, true)).status);
       const bd = await call('GET', `/archive/by-document/${docB}`);
       if (bd.status === 200) { noLeak(bd); expect(bd.body.items ?? bd.body.links ?? []).toHaveLength(0); } else refused(bd.status);
-      refused((await call('POST', `/archive/items/${archB}/links`, { documentNumber: 'CDV-F2-2026-00001' })).status);
+      refused((await call('POST', `/archive/items/${archB}/links`, { documentNumber: 'CDV-RNF-2026-00001' })).status);
       refused((await call('DELETE', `/archive/items/${archB}`)).status);
       refused((await upload(`/archive/items/${archB}/files`, t(), 'x.txt', 'x')).status);
       refused((await call('POST', '/archive/items', { siteId: h.sites.F2, typeCode: 'CDV', title: 'x', docDate: '2019-01-01' })).status);
@@ -182,7 +182,7 @@ describe('public and cross-cutting endpoints', () => {
     expect(Object.keys(r.body.departments[0]).sort()).toEqual(['id', 'nameAr', 'nameEn', 'siteCode', 'siteId']);
   });
   it('a newly registered account has no factory access and sees no documents from either factory', async () => {
-    const dep = (await h.call('GET', '/auth/registration-options')).body.departments.find((d: { siteCode: string }) => d.siteCode === 'F2');
+    const dep = (await h.call('GET', '/auth/registration-options')).body.departments.find((d: { siteCode: string }) => d.siteCode === 'RNF');
     const reg = await h.call('POST', '/auth/register', { body: { fullName: 'New Person', email: 'new.person@flow.test', password: 'Correct-Horse-9', departmentId: dep.id, jobTitle: 'Clerk' } });
     expect(reg.status).toBe(201);
     const token = reg.body.accessToken as string;
