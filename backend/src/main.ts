@@ -93,6 +93,17 @@ every(config.deadlineSweepMinutes * MS_PER_MINUTE, () =>
   ),
 );
 
+// Outbound integration calls that are due: one attempt per call per pass, with backoff and a dead letter
+// after the last attempt. The lock keeps two replicas from sending the same call twice.
+every(60_000, () =>
+  runExclusive(pool, JOB_LOCK.integrationDispatch, () =>
+    services.integrations
+      .dispatchDue()
+      .then((r) => { if (r.sent + r.failed + r.dead > 0) app.log.info(r, 'integration dispatch'); })
+      .catch((err: unknown) => app.log.error({ err }, 'integration dispatch failed')),
+  ),
+);
+
 // Expired sign-in sessions and idle login-attempt rows are deleted in batches; repeated runs are harmless.
 every(config.retention.sweepMinutes * MS_PER_MINUTE, () =>
   runExclusive(pool, JOB_LOCK.retentionPurge, () =>
