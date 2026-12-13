@@ -25,6 +25,7 @@ const auth = vi.hoisted(() => ({
 
 const queriesMock = vi.hoisted(() => ({
   documents: vi.fn(),
+  documentTypes: vi.fn(),
   savedFilters: vi.fn(),
   savedFilterCreate: vi.fn(),
   savedFilterRemove: vi.fn(),
@@ -70,6 +71,13 @@ function renderPage(scope: 'mine' | 'visible' = 'mine') {
 beforeEach(() => {
   vi.clearAllMocks();
   queriesMock.savedFilters.mockResolvedValue({ items: [] });
+  // The filter offers the installation's own types, so the test supplies them the way the API does.
+  queriesMock.documentTypes.mockResolvedValue({
+    items: [
+      { id: 't1', code: 'PR', nameEn: 'Purchase Request', nameAr: 'طلب شراء', formSchema: { amountRequired: true, fields: [] } },
+      { id: 't2', code: 'CDV', nameEn: 'Cash Disbursement', nameAr: 'صرف نقدية', formSchema: { amountRequired: true, fields: [] } },
+    ],
+  });
 });
 
 describe('DocumentListPage', () => {
