@@ -36,6 +36,14 @@
 .budgets__over {
   color: var(--color-danger);
 }
+.budgets__unset {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text-subtle);
+}
+.budgets__bar-fill--over {
+  background: var(--color-danger);
+}
 .budgets__lines {
   list-style: none;
   margin: 0;
