@@ -11,6 +11,9 @@ import './ConfigurationTransferPage.css';
 
 const ENTITIES = ['factory', 'department', 'cycle', 'document_type', 'account', 'access', 'budget'] as const;
 
+/** How many transfers the history shows before the reader asks for the rest. */
+const HISTORY_PAGE_SIZE = 5;
+
 /**
  * Moving the whole configuration in and out as one file. The import is checked first: the server runs
  * the whole import and rolls it back, so the preview the administrator reads is the change set that
@@ -25,6 +28,7 @@ export function ConfigurationTransferPage() {
   const allowed = can('configTransfer');
   const [file, setFile] = useState<{ name: string; text: string } | null>(null);
   const [preview, setPreview] = useState<ConfigTransferReport | null>(null);
+  const [showAllTransfers, setShowAllTransfers] = useState(false);
 
   const history = useQuery({
     queryKey: ['config-transfers'],
@@ -101,6 +105,9 @@ export function ConfigurationTransferPage() {
     { key: 'skipped', header: t('configTransfer.skipped'), render: (row) => row.skipped },
   ];
   const reportRows = preview ? ENTITIES.map((entity) => ({ entity, ...preview.counts[entity] })) : [];
+
+  const transfers = history.data?.items ?? [];
+  const visibleTransfers = showAllTransfers ? transfers : transfers.slice(0, HISTORY_PAGE_SIZE);
 
   const historyColumns: Column<ConfigTransferRow>[] = [
     { key: 'at', header: t('configTransfer.when'), render: (row) => new Date(row.at).toLocaleString(i18n.language) },
@@ -180,7 +187,14 @@ export function ConfigurationTransferPage() {
         {(history.data?.items.length ?? 0) === 0 ? (
           <EmptyState title={t('configTransfer.historyEmpty')} />
         ) : (
-          <Table columns={historyColumns} rows={history.data?.items ?? []} rowKey={(row) => row.id} />
+          <>
+            <Table columns={historyColumns} rows={visibleTransfers} rowKey={(row) => row.id} />
+            {transfers.length > HISTORY_PAGE_SIZE ? (
+              <Button size="sm" variant="secondary" onClick={() => setShowAllTransfers((open) => !open)}>
+                {showAllTransfers ? t('configTransfer.showLess') : t('configTransfer.showAll', { count: transfers.length })}
+              </Button>
+            ) : null}
+          </>
         )}
       </Card>
     </>
