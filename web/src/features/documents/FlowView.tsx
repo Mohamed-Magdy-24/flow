@@ -4,16 +4,19 @@ import { Check } from 'lucide-react';
 import type { DocumentDetail } from '../../shared/api/types';
 import { iso } from '../../shared/bidi';
 import { formatDateTime } from '../../shared/format';
+import { DotMatrix, NetworkGraph, StatCards, StepTimeline, type DotCell, type GraphNode, type TimelineStep } from '../../design-system/components';
 import './FlowView.css';
 
 /**
- * The paper moving through its own cycle, drawn from the document's real workflow: one card per
- * stage, the paper sitting at the stage it is at now, an arrow to the next stage, and a dot field
- * behind it that assembles into an arrow as the view appears. Every number and name here comes from
- * the document; nothing is mocked.
+ * The paper moving through its own cycle, drawn from the document's real workflow: a dot field that
+ * assembles into the path the paper has covered, the stages as a network, the run itself with a
+ * scrubber, and the numbers behind it counting up. Every number and name here comes from the
+ * document; nothing is mocked.
  */
 export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
   const { t } = useTranslation();
+  const stages = doc.workflowSteps;
+  const total = stages.length;
   const decisions = useMemo(() => {
     const map = new Map<number, { decision: string | null; name: string | null; at: string | null; signed: boolean }>();
     for (const step of doc.steps) {
@@ -23,7 +26,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
     return map;
   }, [doc.steps]);
 
-  const lastStep = doc.workflowSteps.reduce((max, s) => Math.max(max, s.stepNo), 0);
+  const lastStep = stages.reduce((max, s) => Math.max(max, s.stepNo), 0);
   const finished = doc.status === 'APPROVED' || doc.status === 'PAID';
   const at = finished ? lastStep + 1 : doc.status === 'IN_REVIEW' && doc.currentStep !== null ? doc.currentStep : 0;
   const createdAt = new Date(doc.createdAt);
@@ -40,36 +43,94 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
     [t('flow.number'), doc.number ?? t('common.draftNumber')],
     [t('flow.section'), sectionName],
   ];
+
+  const roleName = (roleCode: string) => t(`roles.${roleCode}`, { defaultValue: roleCode });
+  const stageState = (index: number): 'done' | 'current' | 'todo' => {
+    const decision = decisions.get(stages[index]!.stepNo);
+    if (decision?.decision === 'approved') return 'done';
+    const isCurrent = !finished && doc.status === 'IN_REVIEW' && doc.currentStep === stages[index]!.stepNo;
+    return isCurrent ? 'current' : 'todo';
+  };
+  const states = stages.map((_, i) => stageState(i));
+  const approved = states.filter((s) => s === 'done').length;
+  const currentIndex = states.indexOf('current');
+  const reachedIndex = currentIndex >= 0 ? currentIndex - 1 : finished ? total - 1 : approved - 1;
+
+  // The dot field draws the path the paper has covered: a rising run of dots, lit up to the stage
+  // the paper has reached, with the stage waiting now in the accent colour.
   const dots = useMemo(() => {
-    // A sail: a tall left edge sloping down to the right, the shape the reference assembles from dots.
-    const cols = 22;
-    const rows = 15;
-    const points: { x: number; y: number; brick: boolean }[] = [];
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        if (col > (1 - row / rows) * cols) continue;
-        points.push({ x: 6 + col * 9, y: 6 + row * 9, brick: (row * cols + col) % 9 === 0 });
+    const cells: DotCell[] = [];
+    const cols = 26;
+    const rows = 13;
+    for (let x = 0; x < cols; x++) {
+      const share = cols > 1 ? x / (cols - 1) : 1;
+      const stageAt = total > 1 ? Math.round(share * (total - 1)) : 0;
+      if (stageAt > reachedIndex) continue;
+      const top = Math.round(share * (rows - 1));
+      for (let depth = 0; depth < 3; depth++) {
+        const y = rows - 1 - top + depth;
+        if (y < 0 || y >= rows) continue;
+        cells.push({ x, y, tone: stageAt === currentIndex ? 'accent' : 'ink' });
       }
     }
-    return points;
-  }, []);
+    return cells;
+  }, [total, reachedIndex, currentIndex]);
+  const dotSignature = `${total}:${reachedIndex}:${currentIndex}:${doc.revision}`;
+
+  const graphNodes: GraphNode[] = stages.map((stage, i) => ({
+    id: String(stage.stepNo),
+    label: t('flow.stage', { n: stage.stepNo }),
+    state: states[i]!,
+  }));
+  const graphEdges = stages.slice(0, -1).map((stage, i) => ({ from: String(stage.stepNo), to: String(stages[i + 1]!.stepNo) }));
+
+  const timelineSteps: TimelineStep[] = stages.map((stage, i) => {
+    const decision = decisions.get(stage.stepNo);
+    const caption =
+      decision?.decision === 'approved'
+        ? [decision.name ? t('flow.approvedBy', { name: iso(decision.name) }) : null, decision.at ? formatDateTime(decision.at, lang) : null].filter(Boolean).join(' · ')
+        : decision?.decision === 'returned'
+          ? t('flow.returned')
+          : states[i] === 'current'
+            ? t('flow.waiting')
+            : t('flow.notReached');
+    return {
+      id: String(stage.stepNo),
+      label: `${t('flow.stage', { n: stage.stepNo })} · ${roleName(stage.roleCode)}`,
+      percent: Math.round(((i + 1) / Math.max(1, total)) * 100),
+      state: states[i]!,
+      caption,
+    };
+  });
+
+  const endOfCycle = doc.payment?.paidAt ? new Date(doc.payment.paidAt) : new Date();
+  const daysInCycle = Math.max(0, Math.round((endOfCycle.getTime() - createdAt.getTime()) / 86_400_000));
+  const amount = doc.amount === null ? null : Number(doc.amount);
+  const money = (value: number) =>
+    new Intl.NumberFormat(lang, { style: 'currency', currency: doc.currency ?? 'EGP', maximumFractionDigits: 0 }).format(value);
+  const stats = [
+    {
+      key: 'stages',
+      label: t('flow.stagesApproved'),
+      value: approved,
+      format: (v: number) => `${Math.round(v)} / ${total}`,
+      barPercent: total > 0 ? (approved / total) * 100 : 0,
+      caption: t('flow.ofTotal', { done: approved, total }),
+    },
+    { key: 'days', label: t('flow.daysInCycle'), value: daysInCycle, format: (v: number) => String(Math.round(v)) },
+    ...(amount !== null && Number.isFinite(amount) ? [{ key: 'amount', label: t('flow.amount'), value: amount, format: money }] : []),
+    ...(doc.where
+      ? [{ key: 'atStage', label: t('flow.daysAtStage'), value: Math.round((doc.where.hours / 24) * 10) / 10, format: (v: number) => String(Math.round(v * 10) / 10) }]
+      : []),
+  ];
+  const approvers = doc.steps
+    .filter((s) => s.decision === 'approved' && s.assignee_name)
+    .map((s) => ({ name: iso(s.assignee_name as string), hint: t('flow.stage', { n: s.step_no }) }));
 
   return (
     <section className="flow" aria-label={t('flow.title')}>
-      <svg className="flow__dots" viewBox="0 0 210 145" role="presentation" aria-hidden="true">
-        {dots.map((dot, i) => (
-          <circle
-            key={`${dot.x}-${dot.y}`}
-            cx={dot.x}
-            cy={dot.y}
-            r={2.1}
-            className={dot.brick ? 'flow__dot flow__dot--brick' : 'flow__dot'}
-            style={{ animationDelay: `${i * 5}ms` }}
-          />
-        ))}
-      </svg>
       <header className="flow__head">
-        <div>
+        <div className="flow__intro">
           <p className="flow__eyebrow">{t('flow.eyebrow')}</p>
           <h2 className="flow__number">{doc.number ?? t('common.draftNumber')}</h2>
           <p className="flow__sub">
@@ -80,6 +141,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
             <span>{doc.creatorName ? iso(doc.creatorName) : ''}</span>
           </p>
         </div>
+        <DotMatrix className="flow__dots" rows={13} cols={26} cells={dots} label={t('flow.dotsLabel')} signature={dotSignature} />
         <dl className="flow__fields">
           {fields.map(([label, value]) => (
             <div key={label} className="flow__field">
@@ -90,8 +152,30 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
         </dl>
       </header>
 
+      <div className="flow__stats">
+        <StatCards stats={stats} avatars={approvers} avatarLabel={t('flow.approvers')} />
+      </div>
+
+      <div className="flow__boards">
+        <figure className="flow__board">
+          <figcaption className="flow__board-title">{t('flow.graphLabel')}</figcaption>
+          <NetworkGraph nodes={graphNodes} edges={graphEdges} label={t('flow.graphLabel')} rtl={arabic} />
+        </figure>
+        <figure className="flow__board">
+          <figcaption className="flow__board-title">{t('flow.timelineLabel')}</figcaption>
+          <StepTimeline
+            steps={timelineSteps}
+            label={t('flow.timelineLabel')}
+            projectionLabel={t('flow.projected')}
+            playLabel={t('flow.play')}
+            pauseLabel={t('flow.pause')}
+            scrubLabel={t('flow.scrub')}
+          />
+        </figure>
+      </div>
+
       <ol className="flow__rail">
-        {doc.workflowSteps.map((stage, index) => {
+        {stages.map((stage, index) => {
           const decision = decisions.get(stage.stepNo);
           const done = decision?.decision === 'approved';
           const current = !finished && doc.status === 'IN_REVIEW' && doc.currentStep === stage.stepNo;
@@ -101,7 +185,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
             <li key={stage.stepNo} className={`flow__stage flow__stage--${state}`}>
               <div className="flow__card">
                 <span className="flow__stage-no">{t('flow.stage', { n: stage.stepNo })}</span>
-                <strong className="flow__role">{t(`roles.${stage.roleCode}`, { defaultValue: stage.roleCode })}</strong>
+                <strong className="flow__role">{roleName(stage.roleCode)}</strong>
                 {done && decision?.name ? (
                   <span className="flow__who">
                     {t('flow.approvedBy', { name: iso(decision.name) })}
@@ -120,7 +204,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
                   {done ? <Check size={14} className="flow__check" aria-hidden="true" /> : null}
                 </span>
               </div>
-              {index < doc.workflowSteps.length - 1 ? <span className="flow__arrow" aria-hidden="true" /> : null}
+              {index < stages.length - 1 ? <span className="flow__arrow" aria-hidden="true" /> : null}
               {at === stage.stepNo ? (
                 <span className="flow__paper" aria-hidden="true">
                   {doc.number ?? t('flow.paper')}
