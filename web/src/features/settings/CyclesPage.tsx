@@ -130,6 +130,7 @@ export function CyclesPage() {
                 >
                   <span className="cycles__name">{cycleName(c)}</span>
                   <span className="cycles__chip">{c.code}</span>
+                  {(c as { inUse?: boolean }).inUse === false && <span className="cycles__chip cycles__chip--old">{t('canvas.superseded')}</span>}
                   <span className="cycles__count">{t('canvas.stageCount', { count: c.stepCount })}</span>
                 </button>
               </li>
