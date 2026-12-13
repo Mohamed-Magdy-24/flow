@@ -208,6 +208,10 @@
       "flow": "Flow"
     },
     "returnedBanner": "Returned with this comment",
+    "returnDueAt": "Fix it and send it back by {{date}}.",
+    "returnOverdue": "This paper was due back {{hours}} hours ago and is still with you.",
+    "stageDueAt": "Due {{date}}",
+    "stageOverdue": "Past its date by {{hours}} hours",
     "createdBy": "Created by {{name}}",
     "inStage": "At stage {{step}}: {{role}}",
     "withPeople": "With: {{names}}",
@@ -314,6 +318,8 @@
     "viewApproved": "View approved",
     "waiting": "Waiting {{age}}",
     "overdue": "Overdue · {{age}}",
+    "dueIn": "Due in {{age}}",
+    "pastDue": "Past due by {{age}}",
     "onBehalf": "On behalf of",
     "selectAll": "Select all on this page",
     "selectRow": "Select document",
@@ -372,7 +378,15 @@
       "break_glass": "Emergency access to a document: {{reason}}",
       "announcement": "{{title}}",
       "delegation_requested": "{{from}} asked for a delegation: {{note}}",
-      "paper_transferred": "You now hold a paper original"
+      "paper_transferred": "You now hold a paper original",
+      "document_created": "New paper {{number}} started its route",
+      "cycle_created": "The approval cycle {{name}} was added",
+      "resubmit_due_soon": "Your returned {{type}} is due back on {{due}}",
+      "resubmit_overdue": "Your returned {{type}} was due back on {{due}} and is still with you",
+      "document_created": "New {{type}} {{number}} started its route",
+      "cycle_created": "The approval cycle {{name}} was added",
+      "resubmit_due_soon": "Your returned {{type}} is due back on {{due}}",
+      "resubmit_overdue": "Your returned {{type}} was due back on {{due}} and is still with you"
     }
   },
   "settings": {
@@ -607,7 +621,11 @@
       "step_escalated": "Escalation: stuck document",
       "access_request_submitted": "Access requests to answer",
       "access_request_approved": "My access request approved",
-      "access_request_rejected": "My access request rejected"
+      "access_request_rejected": "My access request rejected",
+      "document_created": "New papers on my route",
+      "cycle_created": "New approval cycles",
+      "resubmit_due_soon": "Reminder: my returned paper is due back",
+      "resubmit_overdue": "My returned paper is past its date"
     }
   },
   "account": {
