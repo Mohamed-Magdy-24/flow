@@ -29,8 +29,10 @@ describe('audit log is append-only in the database', () => {
   it('exposes the action-to-role map on /me', async () => {
     const token = await h.login('cfo');
     const me = await h.call('GET', '/me', { token });
-    // /me lists only the caller's own roles per action: a CFO does not hold treasury_officer, so pay is empty.
-    expect(me.body.actions.pay).toEqual([]);
+    // /me lists only the caller's own roles per action: the CFO records payment (FEATURES 39), the accountant does not.
+    expect(me.body.actions.pay).toEqual(['cfo']);
+    const accountant = await h.call('GET', '/me', { token: await h.login('accountant') });
+    expect(accountant.body.actions.pay).toEqual([]);
     expect(me.body.actions.dashboards).toEqual(expect.arrayContaining(['cfo']));
     expect(me.body.actions.dashboards).not.toContain('treasury_officer');
   });

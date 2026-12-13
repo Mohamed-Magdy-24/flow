@@ -236,7 +236,8 @@
       "action": "Action",
       "reason": "Reason",
       "decision": "Decision",
-      "comment": "Comment"
+      "comment": "Comment",
+      "signature": "Signature"
     },
     "waitingRelay": "Waiting for Accounts Admin to relay this return to the creator.",
     "paidBy": "Paid by",
@@ -246,7 +247,11 @@
     "overview": "Overview",
     "createdAt": "Created",
     "stage": "Stage",
-    "waiting": "Waiting"
+    "waiting": "Waiting",
+    "signature": "Signature",
+    "notSigned": "No signature",
+    "statusList": "Where this paper stands",
+    "statusNow": "Status now"
   },
   "actions": {
     "submit": "Submit",
@@ -280,7 +285,15 @@
     "cancel": "Cancel document",
     "cancelTitle": "Cancel this document?",
     "cancelBody": "It stops moving through the pipeline and closes as cancelled. The creator is notified with your reason.",
-    "cancelReason": "Reason shown to the creator"
+    "cancelReason": "Reason shown to the creator",
+    "signature": "Your signature",
+    "signatureDraw": "Draw",
+    "signatureUpload": "Upload a picture",
+    "signatureClear": "Clear",
+    "signatureHint": "Draw with the mouse or a finger, or upload a PNG or JPEG picture.",
+    "signatureType": "A signature has to be a PNG or JPEG picture.",
+    "signatureTooLarge": "That picture is too large. Use one under 500 KB.",
+    "approveNeedsSignature": "This stage needs your signature before it can be approved."
   },
   "approvals": {
     "title": "Approvals",
@@ -751,7 +764,16 @@
     "stepsCount_two": "{{count}} stages",
     "stepsCount_few": "{{count}} stages",
     "stepsCount_many": "{{count}} stages",
-    "stepsCount_other": "{{count}} stages"
+    "stepsCount_other": "{{count}} stages",
+    "requiresSignature": "Every approval needs a signature",
+    "requiresSignatureHint": "When on, every stage of the cycle asks its approver for a signature.",
+    "stageSignature": "Signature needed",
+    "returnTo": "A return goes to",
+    "returnCreator": "The person who wrote it",
+    "returnAccountsAdmin": "Accounts Admin, then the writer",
+    "statuses": "Status list everyone sees",
+    "statusesHint": "Rename the statuses and put them in the order people read them. Every status stays in the list.",
+    "statusOrder": "Order"
   },
   "granular": {
     "choose": "Choose a person",

@@ -12,3 +12,8 @@
 .docedit__foot { display: flex; gap: var(--space-4); align-items: end; margin-block-start: var(--space-4); }
 .docedit__save { display: flex; justify-content: flex-end; }
 @media (max-width: 900px) { .docedit__grid, .docedit__row, .docedit__row--field { grid-template-columns: 1fr; } .docedit__checks { grid-template-columns: 1fr 1fr; } }
+.docedit__row--stage { grid-template-columns: 5.5rem 1.1fr 1fr 1.2fr auto auto; }
+.docedit__row--status { grid-template-columns: 2.5rem 1fr 1fr 1fr auto; }
+.docedit__check--stage { white-space: nowrap; }
+.docedit__status { font-size: var(--text-sm); color: var(--color-text-muted); align-self: center; }
+@media (max-width: 900px) { .docedit__row--stage, .docedit__row--status { grid-template-columns: 1fr; } }

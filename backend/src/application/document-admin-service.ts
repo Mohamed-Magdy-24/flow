@@ -5,14 +5,32 @@ import { type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import { ALL_ROLES } from '../domain/roles.js';
 import { fieldSchema, type FormSchema } from '../domain/form-schema.js';
+import { defaultStatuses, labelStatuses, type StatusEntry } from '../domain/document-statuses.js';
+import { RETURN_TARGETS } from '../domain/workflow.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import type { DocumentStatusRepository } from '../infrastructure/repositories/document-status-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
+
+const roleCode = z.string().refine((r) => (ALL_ROLES as string[]).includes(r), 'unknown role');
+const statusName = z.string().trim().max(80).nullable().optional();
 
 export const stepInput = z
   .object({
-    roleCode: z.string().refine((r) => (ALL_ROLES as string[]).includes(r), 'unknown role'),
+    roleCode,
     resolver: z.enum(['creator_department_manager', 'creator_factory_manager', 'fixed_role']),
     actionKind: z.enum(['approve', 'receive_and_approve']),
+    /** Where a return taken at this stage sends the paper. */
+    returnTo: z.enum(RETURN_TARGETS as [string, ...string[]]).default('creator'),
+    /** This stage needs the approver's signature. */
+    requiresSignature: z.boolean().default(false),
+  })
+  .strict();
+
+export const statusInput = z
+  .object({
+    code: z.string().regex(/^[A-Z0-9_]{1,24}$/),
+    nameEn: statusName,
+    nameAr: statusName,
   })
   .strict();
 
@@ -20,13 +38,17 @@ export const typeInput = z
   .object({
     nameEn: z.string().trim().min(2).max(80),
     nameAr: z.string().trim().min(2).max(80),
-    creatorRoles: z.array(z.string().refine((r) => (ALL_ROLES as string[]).includes(r), 'unknown role')).min(1),
+    creatorRoles: z.array(roleCode).min(1),
     amountRequired: z.boolean(),
     minAttachments: z.number().int().min(0).max(20),
     enabled: z.boolean(),
+    /** Every approval of this type needs a signature, whatever each stage says. */
+    requiresSignature: z.boolean().default(false),
     fields: z.array(fieldSchema.strict()).max(30),
     terminalState: z.enum(['APPROVED', 'AT_PURCHASING']),
     steps: z.array(stepInput).min(1).max(15),
+    /** The status list shown to everyone, in the order it is shown. Omit it to keep the labels already set. */
+    statuses: z.array(statusInput).max(40).default([]),
   })
   .strict();
 
@@ -38,6 +60,8 @@ export interface AdminStep {
   roleCode: string;
   resolver: string;
   actionKind: string;
+  returnTo: string;
+  requiresSignature: boolean;
 }
 
 export interface AdminType {
@@ -48,10 +72,12 @@ export interface AdminType {
   creatorRoles: string[];
   enabled: boolean;
   minAttachments: number;
+  requiresSignature: boolean;
   formSchema: FormSchema;
   workflowId: string;
   terminalState: string;
   steps: AdminStep[];
+  statuses: StatusEntry[];
   inFlight: number;
 }
 
@@ -60,6 +86,7 @@ export class DocumentAdminService {
   constructor(
     private readonly pool: pg.Pool,
     private readonly audit: AuditRepository,
+    private readonly statuses: DocumentStatusRepository,
   ) {}
 
   private require(p: Principal): void {
@@ -75,13 +102,15 @@ export class DocumentAdminService {
     const r = await db.query(
       `SELECT t.*, w.terminal_state,
               (SELECT count(*)::int FROM documents d WHERE d.doc_type_id = t.id AND d.status IN ('IN_REVIEW','RETURNED','RETURNED_TO_ADMIN','AT_PURCHASING')) AS in_flight,
-              COALESCE((SELECT json_agg(json_build_object('stepNo', ws.step_no, 'roleCode', ws.role_code, 'resolver', ws.resolver, 'actionKind', ws.action_kind) ORDER BY ws.step_no)
+              COALESCE((SELECT json_agg(json_build_object('stepNo', ws.step_no, 'roleCode', ws.role_code, 'resolver', ws.resolver, 'actionKind', ws.action_kind,
+                                                          'returnTo', ws.return_to, 'requiresSignature', ws.requires_signature) ORDER BY ws.step_no)
                         FROM workflow_steps ws WHERE ws.workflow_id = t.workflow_id), '[]'::json) AS steps
        FROM document_types t JOIN workflows w ON w.id = t.workflow_id
        WHERE ($1::uuid IS NULL OR t.id = $1)
        ORDER BY t.code`,
       [onlyId ?? null],
     );
+    const byType = await this.statuses.all(db);
     return r.rows.map((x) => ({
       id: x.id,
       code: x.code,
@@ -90,10 +119,12 @@ export class DocumentAdminService {
       creatorRoles: x.creator_roles,
       enabled: x.enabled,
       minAttachments: x.min_attachments,
+      requiresSignature: x.requires_signature,
       formSchema: x.form_schema,
       workflowId: x.workflow_id,
       terminalState: x.terminal_state,
       steps: x.steps,
+      statuses: byType.get(x.id as string) ?? [],
       inFlight: x.in_flight,
     }));
   }
@@ -111,19 +142,27 @@ export class DocumentAdminService {
     });
   }
 
+  /** The status list for a cycle: one per stage plus the states a document can end in, with the labels the caller sent. */
+  private statusList(input: TypeInput, existing: readonly StatusEntry[] = []): StatusEntry[] {
+    const defaults = defaultStatuses(input.steps.map((_, i) => ({ stepNo: i + 1 })));
+    return labelStatuses(defaults, input.statuses, existing);
+  }
+
   async create(p: Principal, input: z.infer<typeof createTypeInput>): Promise<{ id: string }> {
     this.require(p);
     this.checkContent(input);
+    const statusList = this.statusList(input);
     return withTransaction(this.pool, async (tx) => {
       const exists = await tx.query('SELECT 1 FROM document_types WHERE code = $1', [input.code]);
       if (exists.rows.length) throw conflict('A document type with this code already exists');
       const wfId = await this.insertWorkflow(tx, `${input.code}_1`, input.nameEn, input);
       const r = await tx.query(
-        `INSERT INTO document_types (code, name_en, name_ar, numbering_prefix, workflow_id, creator_roles, form_schema, enabled, min_attachments)
-         VALUES ($1,$2,$3,$1,$4,$5,$6,$7,$8) RETURNING id`,
-        [input.code, input.nameEn, input.nameAr, wfId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments],
+        `INSERT INTO document_types (code, name_en, name_ar, numbering_prefix, workflow_id, creator_roles, form_schema, enabled, min_attachments, requires_signature)
+         VALUES ($1,$2,$3,$1,$4,$5,$6,$7,$8,$9) RETURNING id`,
+        [input.code, input.nameEn, input.nameAr, wfId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments, input.requiresSignature],
       );
-      await this.audit.append(tx, { actorId: p.id, entity: 'document_type', entityId: r.rows[0].id, action: 'create', before: null, after: { code: input.code, steps: input.steps.length } });
+      await this.statuses.replace(tx, r.rows[0].id, statusList);
+      await this.audit.append(tx, { actorId: p.id, entity: 'document_type', entityId: r.rows[0].id, action: 'create', before: null, after: { code: input.code, steps: input.steps.length, statuses: statusList.length } });
       return { id: r.rows[0].id };
     });
   }
@@ -138,23 +177,32 @@ export class DocumentAdminService {
       const same =
         current.terminalState === input.terminalState &&
         current.steps.length === input.steps.length &&
-        current.steps.every((s, i) => s.roleCode === input.steps[i]!.roleCode && s.resolver === input.steps[i]!.resolver && s.actionKind === input.steps[i]!.actionKind);
+        current.steps.every(
+          (s, i) =>
+            s.roleCode === input.steps[i]!.roleCode &&
+            s.resolver === input.steps[i]!.resolver &&
+            s.actionKind === input.steps[i]!.actionKind &&
+            s.returnTo === input.steps[i]!.returnTo &&
+            s.requiresSignature === input.steps[i]!.requiresSignature,
+        );
+      const statusList = this.statusList(input, current.statuses);
       let workflowId = current.workflowId;
       if (!same) {
         const n = Number((await tx.query('SELECT count(*) AS n FROM workflows WHERE code LIKE $1', [`${current.code}\\_%`])).rows[0].n);
         workflowId = await this.insertWorkflow(tx, `${current.code}_${n + 1}_${Date.now().toString(36)}`, input.nameEn, input);
       }
       await tx.query(
-        `UPDATE document_types SET name_en=$2, name_ar=$3, workflow_id=$4, creator_roles=$5, form_schema=$6, enabled=$7, min_attachments=$8 WHERE id=$1`,
-        [id, input.nameEn, input.nameAr, workflowId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments],
+        `UPDATE document_types SET name_en=$2, name_ar=$3, workflow_id=$4, creator_roles=$5, form_schema=$6, enabled=$7, min_attachments=$8, requires_signature=$9 WHERE id=$1`,
+        [id, input.nameEn, input.nameAr, workflowId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments, input.requiresSignature],
       );
+      await this.statuses.replace(tx, id, statusList);
       await this.audit.append(tx, {
         actorId: p.id,
         entity: 'document_type',
         entityId: id,
         action: 'update',
-        before: { steps: current.steps.map((s) => s.roleCode), enabled: current.enabled, creatorRoles: current.creatorRoles, minAttachments: current.minAttachments },
-        after: { steps: input.steps.map((s) => s.roleCode), enabled: input.enabled, creatorRoles: input.creatorRoles, minAttachments: input.minAttachments },
+        before: { steps: current.steps.map((s) => s.roleCode), enabled: current.enabled, creatorRoles: current.creatorRoles, minAttachments: current.minAttachments, requiresSignature: current.requiresSignature },
+        after: { steps: input.steps.map((s) => s.roleCode), enabled: input.enabled, creatorRoles: input.creatorRoles, minAttachments: input.minAttachments, requiresSignature: input.requiresSignature },
       });
       return { newWorkflowVersion: !same };
     });
@@ -164,7 +212,10 @@ export class DocumentAdminService {
     const w = await tx.query('INSERT INTO workflows (code, name, terminal_state) VALUES ($1,$2,$3) RETURNING id', [code, name, input.terminalState]);
     const wfId = w.rows[0].id as string;
     for (const [i, s] of input.steps.entries()) {
-      await tx.query('INSERT INTO workflow_steps (workflow_id, step_no, role_code, resolver, action_kind) VALUES ($1,$2,$3,$4,$5)', [wfId, i + 1, s.roleCode, s.resolver, s.actionKind]);
+      await tx.query(
+        'INSERT INTO workflow_steps (workflow_id, step_no, role_code, resolver, action_kind, return_to, requires_signature) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+        [wfId, i + 1, s.roleCode, s.resolver, s.actionKind, s.returnTo, s.requiresSignature],
+      );
     }
     return wfId;
   }

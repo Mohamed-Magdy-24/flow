@@ -1,14 +1,8 @@
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import {
-  canRelay,
-  hasAnyRole,
-  hasSiteAccess,
-  type Principal,
-} from '../domain/authorization.js';
+import { canRelay, hasSiteAccess, type Principal } from '../domain/authorization.js';
 import { canOpenDocument } from './document-visibility.js';
 import * as state from '../domain/document-state.js';
-import { PAYMENT_BLOCKED_ROLES } from '../domain/permissions.js';
 import { can } from '../domain/capabilities.js';
 import { DocumentCore, toState } from './document-core.js';
 
@@ -28,7 +22,7 @@ export class DocumentActionsService extends DocumentCore {
       const t = state.pay(toState(doc));
       const type = await this.typeById(tx, doc.docTypeId);
       if (!['CDV', 'PCV'].includes(type.code)) throw invalid('Only monetary vouchers can be marked paid');
-      if (!can(p, 'documents.pay') || hasAnyRole(p, PAYMENT_BLOCKED_ROLES)) throw forbidden('Only the treasury officer can mark paid');
+      if (!can(p, 'documents.pay', doc.siteId)) throw forbidden('Recording payment is not allowed for your account');
       if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
       if (!(await this.docs.recordPayment(tx, id, ref, note?.trim() ? note.trim() : null, p.id))) throw conflict('Document is already marked paid');
       await this.docs.applyTransition(tx, id, t);
