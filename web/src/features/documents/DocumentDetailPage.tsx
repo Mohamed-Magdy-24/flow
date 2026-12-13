@@ -215,7 +215,7 @@ export function DocumentDetailPage() {
               <Button
                 disabled={doc.signatureRequired && !signature}
                 loading={run.isPending}
-                onClick={() => run.mutate({ action: 'approve', ...(signature ? { signature } : {}) })}
+                onClick={() => run.mutate({ action: 'approve', body: signature ? { signature } : {} })}
               >
                 {t('actions.approve')}
               </Button>
