@@ -11,6 +11,7 @@ import {
 import * as state from '../domain/document-state.js';
 import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { statusCodeOf } from '../domain/document-statuses.js';
+import { labelKeyOf } from '../domain/form-schema.js';
 import { can } from '../domain/capabilities.js';
 import { holdsPaperRight, PAPER_PERMISSION } from '../domain/paper-permissions.js';
 import { hoursLeft, isOverdue } from '../domain/deadline.js';
@@ -110,6 +111,15 @@ export class DocumentReadService extends DocumentCore {
     const masked = this.maskNames(p, { ...doc, creatorUserId: doc.creatorId });
     return {
       ...masked,
+      // The paper's own field labels travel with it, so a screen never has to guess a translation key.
+      fields: (docType.formSchema.fields ?? []).map((f) => ({
+        key: f.key,
+        labelKey: labelKeyOf(f),
+        labelEn: f.labelEn ?? null,
+        labelAr: f.labelAr ?? null,
+        type: f.type,
+        options: f.options ?? [],
+      })),
       pendingHolders: names ? pendingHolders : pendingHolders.map((h) => ({ id: h.id, name: '' })),
       where: where && !names ? { ...where, holders: where.holders.map((h) => ({ id: h.id, name: '' })) } : where,
       payment,
@@ -196,7 +206,16 @@ export class DocumentReadService extends DocumentCore {
         });
       }
     }
-    return { detail, typeNameEn: type.nameEn, typeNameAr: type.nameAr, signatures };
+    // The sheet prints the field labels the type was built with, never the stored keys.
+    const fields = (type.formSchema.fields ?? []).map((f) => ({
+      key: f.key,
+      labelKey: labelKeyOf(f),
+      labelEn: f.labelEn ?? null,
+      labelAr: f.labelAr ?? null,
+      type: f.type,
+      options: f.options ?? [],
+    }));
+    return { detail, typeNameEn: type.nameEn, typeNameAr: type.nameAr, fields, signatures };
   }
 
   /** Emergency read of any document: CFO only, reason required, logged and announced to the CFO and GM. */

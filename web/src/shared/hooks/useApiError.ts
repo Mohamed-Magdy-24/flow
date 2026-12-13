@@ -3,9 +3,12 @@ import { ApiError } from '../api/client';
 
 /** Maps API error codes to translated text. The server never sends user-facing strings. */
 export function useApiError() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (err: unknown): string => {
     if (err instanceof ApiError) {
+      // A refusal that names its reason shows the reason; the code-level message is the fallback.
+      const reason = Object.values(err.fields ?? {}).find((code) => i18n.exists(`errors.detail.${code}`));
+      if (reason) return t(`errors.detail.${reason}`);
       const key = `errors.${err.code}`;
       return t(key, { defaultValue: t('errors.unknown') });
     }

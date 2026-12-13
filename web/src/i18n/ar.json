@@ -416,7 +416,15 @@
     "passwordHint": "٨ أحرف على الأقل",
     "usersPageTitle": "المستخدمون",
     "usersPageSubtitle": "أنشئ المستخدمين وعيّن الأدوار والمصانع.",
-    "noAccessUsers": "إدارة المستخدمين وأدوارهم للمدير المالي التنفيذي والمدير العام فقط."
+    "noAccessUsers": "إدارة المستخدمين وأدوارهم للمدير المالي التنفيذي والمدير العام فقط.",
+    "departmentsTitle": "الأقسام",
+    "departmentsSubtitle": "لكل قسم مدير، وهو من تصل إليه ورقة القسم في مرحلتها.",
+    "newDepartment": "قسم جديد",
+    "factory": "المصنع",
+    "chooseFactory": "اختر المصنع",
+    "departmentManager": "مدير القسم",
+    "noManagerYet": "بدون مدير بعد",
+    "noDepartments": "لا توجد أقسام بعد"
   },
   "errors": {
     "unauthorized": "انتهت الجلسة. سجّل الدخول مرة أخرى.",
@@ -433,6 +441,10 @@
       "required": "هذا الحقل مطلوب.",
       "invalid": "هذه القيمة غير صحيحة.",
       "length": "الطول خارج النطاق."
+    },
+    "detail": {
+      "no_approval": "لا يمكن حفظ دورة بلا مرحلة اعتماد واحدة على الأقل.",
+      "no_holder": "لا يوجد من يستلم هذه المرحلة. عيّن مدير القسم أو من يحمل الدور في المصنع ثم أعد الإرسال."
     }
   },
   "attachments": {
@@ -1288,7 +1300,28 @@
     "spawnType": "نوع المستند",
     "spawnNone": "بلا",
     "spawnRequired": "مطلوبة قبل إغلاق هذه الورقة",
-    "addSpawn": "إضافة ورقة"
+    "addSpawn": "إضافة ورقة",
+    "branch": {
+      "true": "صحيح",
+      "false": "غير صحيح"
+    },
+    "condition": "تفرّع حسب الورقة",
+    "conditionField": "الحقل",
+    "conditionFieldHint": "amount، أو مفتاح أحد حقول النوع",
+    "conditionOp": "المقارنة",
+    "conditionValue": "القيمة",
+    "branchNone": "لا مكان",
+    "conditionAdd": "إضافة تفرّع",
+    "conditionRemove": "إزالة التفرّع",
+    "op": {
+      "gt": "أكبر من",
+      "gte": "لا يقل عن",
+      "lt": "أقل من",
+      "lte": "لا يزيد عن",
+      "eq": "يساوي",
+      "neq": "لا يساوي",
+      "contains": "يحتوي"
+    }
   },
   "workflows": {
     "FULL_9": "اعتماد كامل من تسع مراحل",
