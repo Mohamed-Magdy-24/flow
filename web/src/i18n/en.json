@@ -1106,7 +1106,20 @@
     "needsSignature": "Signature",
     "viaAccounts": "Returns via Accounts",
     "done": "Done",
-    "paper": "Paper"
+    "paper": "Paper",
+    "dotsLabel": "The path the paper has covered, stage by stage",
+    "graphLabel": "The stages as a network",
+    "timelineLabel": "The paper walking its stages",
+    "play": "Play the run",
+    "pause": "Stop",
+    "scrub": "Move along the run",
+    "projected": "Still to come",
+    "stagesApproved": "Stages approved",
+    "ofTotal": "{{done}} of {{total}} stages",
+    "daysInCycle": "Days in the cycle",
+    "amount": "Amount",
+    "daysAtStage": "Days at this stage",
+    "approvers": "Who has approved"
   },
   "theme": {
     "title": "Theme",
