@@ -20,6 +20,8 @@ import type { AccessRequestService } from '../../application/access-request-serv
 import type { DocumentAdminService } from '../../application/document-admin-service.js';
 import type { BudgetService } from '../../application/budget-service.js';
 import type { SavedFilterService } from '../../application/saved-filter-service.js';
+import type { SignatureService } from '../../application/signature-service.js';
+import type { DocumentReceiptService } from '../../application/document-receipt-service.js';
 import type { NotificationRepository } from '../../infrastructure/repositories/notification-repository.js';
 import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';
 import type { RealtimeHub } from '../../infrastructure/realtime/hub.js';
@@ -39,6 +41,8 @@ export interface Services {
   documentLifecycle: DocumentLifecycleService;
   documentActions: DocumentActionsService;
   documentReads: DocumentReadService;
+  signatures: SignatureService;
+  receipts: DocumentReceiptService;
   sites: SiteService;
   attachments: AttachmentService;
   archive: ArchiveService;
