@@ -8,6 +8,7 @@ import { ROLE } from './roles.js';
 export const ACTION_ROLES = {
   /** Recording the disbursement of an approved voucher: the treasury officer, the treasury manager or the CFO (FEATURES 39). */
   pay: [ROLE.TREASURY_OFFICER, ROLE.TREASURY_MANAGER, ROLE.CFO],
+  budgets: [ROLE.CFO, ROLE.GM],
   /** Purchasing closes a PR that is at purchasing. */
   purchase: [ROLE.PURCHASING_MANAGER, ROLE.CFO, ROLE.GM],
   /** Only CFO and GM may cancel a document that is in review. */
