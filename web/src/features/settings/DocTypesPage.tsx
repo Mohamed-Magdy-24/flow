@@ -20,7 +20,15 @@ export function DocTypesPage() {
 
   const columns: Column<AdminDocType>[] = [
     { key: 'code', header: t('docadmin.code'), render: (d) => <strong>{d.code}</strong> },
-    { key: 'name', header: t('common.name'), render: (d) => (ar ? d.nameAr : d.nameEn) },
+    {
+      key: 'name', header: t('common.name'),
+      render: (d) => (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          {ar ? d.nameAr : d.nameEn}
+          {d.isDemo && <Badge tone="warning">{t('docadmin.demo')}</Badge>}
+        </span>
+      ),
+    },
     {
       key: 'steps', header: t('docadmin.steps'),
       render: (d) => (
