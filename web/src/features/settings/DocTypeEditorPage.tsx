@@ -149,7 +149,12 @@ export function DocTypeEditorPage() {
       <PageHeader
         title={creating ? t('docadmin.new') : `${state.code} · ${state.nameEn}`}
         subtitle={t('docadmin.subtitle')}
-        actions={<Link to="/settings/document-types" className="btn btn--ghost btn--sm">{t('docadmin.back')}</Link>}
+        actions={
+          <>
+            {!creating && <Link to={`/settings/document-types/${id}/canvas`} className="btn btn--secondary btn--sm">{t('canvas.open')}</Link>}
+            <Link to="/settings/document-types" className="btn btn--ghost btn--sm">{t('docadmin.back')}</Link>
+          </>
+        }
       />
       <div className="docedit">
         <Card>
