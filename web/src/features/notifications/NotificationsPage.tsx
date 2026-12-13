@@ -73,6 +73,7 @@ export function NotificationsPage() {
                     onClick={() => {
                       if (!n.readAt) readOne.mutate(n.id);
                       if (n.event === 'dm_message' && n.payload.conversationId) navigate(`/inbox?c=${String(n.payload.conversationId)}`);
+                      else if (n.event === 'cycle_created') navigate('/settings/document-types');
                       else if (n.documentId) navigate(`/documents/${n.documentId}`);
                     }}
                   >
@@ -88,6 +89,11 @@ export function NotificationsPage() {
                         title: String(n.payload.title ?? ''),
                         from: String(n.payload.from ?? ''),
                         reason: String(n.payload.reason ?? ''),
+                        due: n.payload.dueAt ? formatDateTime(String(n.payload.dueAt), i18n.language) : '',
+                        name: String(n.payload.name ?? ''),
+                        code: String(n.payload.code ?? ''),
+                        number: String(n.payload.number ?? ''),
+                        steps: String(n.payload.steps ?? ''),
                       })}
                       <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}>{formatDateTime(n.createdAt, i18n.language)}</span>
                     </span>

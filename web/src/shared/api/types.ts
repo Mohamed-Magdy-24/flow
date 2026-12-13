@@ -65,6 +65,8 @@ export interface DocumentListItem {
   stepTotal: number | null;
   stepSlaHours: number | null;
   stepAssignedAt: string | null;
+  /** The date the paper stands under now, when it has one. */
+  deadlineDueAt: string | null;
   version: number;
   updatedAt: string;
   siteCode: string;
@@ -139,6 +141,8 @@ export interface DocumentDetail {
   actions: { approve: boolean; receive: boolean; return: boolean; relay: boolean; edit: boolean; submit: boolean; withdraw: boolean; purchase: boolean; pay: boolean; cancel: boolean; delete?: boolean; forward?: boolean; reassign?: boolean; exportPdf?: boolean; print?: boolean; chat?: boolean };
   payment: { reference: string; note: string | null; paidBy: string; paidByName: string; paidAt: string } | null;
   onBehalfOfName: string | null;
+  /** The date the paper stands under: a return deadline while it is back with its writer, a stage deadline while it waits. */
+  deadline: { kind: 'resubmit' | 'step'; stepNo: number | null; dueAt: string; hoursLeft: number; overdue: boolean } | null;
   pendingHolders: { id: string; name: string; onBehalfOfName?: string }[];
   /** Only present for accounts holding paper tracking. */
   where?: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null;
@@ -158,7 +162,9 @@ export interface NotificationItem {
   documentId: string | null;
   event: string;
   payload: { typeCode?: string; conversationId?: string; senderName?: string;
-    typeCodes?: string[]; excerpt?: string; hours?: number;  step?: number; note?: string; title?: string; from?: string; reason?: string };
+    typeCodes?: string[]; excerpt?: string; hours?: number;  step?: number; note?: string; title?: string; from?: string; reason?: string;
+    /** A deadline a notice points at, and the cycle a creation notice describes. */
+    dueAt?: string; kind?: string; code?: string; name?: string; number?: string; steps?: number };
   readAt: string | null;
   createdAt: string;
 }
