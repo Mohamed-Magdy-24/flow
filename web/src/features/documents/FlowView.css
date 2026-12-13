@@ -7,40 +7,20 @@
   background: var(--color-surface);
 }
 .flow__dots {
-  position: absolute;
-  inset-block-start: var(--space-5);
-  inset-inline-end: var(--space-6);
-  width: 13rem;
-  height: 9rem;
-  opacity: 0.75;
+  inline-size: min(30rem, 46%);
+  max-inline-size: 46%;
+  align-self: flex-start;
   pointer-events: none;
 }
-.flow__dot {
-  fill: var(--ref-teal);
-  opacity: 0.55;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: flow-dot-in 800ms ease-out both;
-}
-.flow__dot--brick {
-  fill: var(--ref-brick);
-  opacity: 0.7;
-}
-@keyframes flow-dot-in {
-  from {
-    transform: translate3d(0, 14px, 0) scale(0.2);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-  }
+.flow__intro {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
 }
 .flow__head {
   position: relative;
-  padding-inline-end: 14rem;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-6);
+  gap: var(--space-5);
   align-items: flex-start;
   justify-content: space-between;
   border-block-end: 1px solid var(--color-border);
@@ -48,7 +28,7 @@
 }
 .flow__eyebrow {
   margin: 0 0 var(--space-1);
-  color: var(--ref-brick);
+  color: var(--motion-accent);
   font-size: var(--text-sm);
 }
 .flow__number {
@@ -89,16 +69,33 @@
   font-family: var(--font-display);
   font-size: var(--text-lg);
 }
+.flow__rail-wrap {
+  position: relative;
+}
+/* The rail scrolls rather than squeezing: nine readable cards beat nine crushed ones. */
+.flow__rail-wrap::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 3.5rem;
+  background: linear-gradient(to right, transparent, var(--color-surface));
+  pointer-events: none;
+}
+[dir='rtl'] .flow__rail-wrap::after {
+  background: linear-gradient(to left, transparent, var(--color-surface));
+}
 .flow__rail {
   position: relative;
   list-style: none;
   margin: var(--space-6) 0 0;
-  padding: 1.7rem 0 0;
+  padding: 2.1rem var(--space-2) var(--space-2);
   display: flex;
   align-items: stretch;
   gap: 0;
   overflow-x: auto;
   scrollbar-width: thin;
+  scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
 }
 .flow__stage {
@@ -106,8 +103,9 @@
   display: flex;
   align-items: stretch;
   gap: 0;
-  flex: 1 1 0;
-  min-width: 6.2rem;
+  flex: 0 0 auto;
+  inline-size: 11.5rem;
+  scroll-snap-align: start;
 }
 .flow__card {
   display: grid;
@@ -122,16 +120,16 @@
   transition: transform 400ms ease-out, border-color 300ms ease, background-color 300ms ease;
 }
 .flow__stage--current .flow__card {
-  border-color: var(--ref-teal);
+  border-color: var(--color-inverse-bg);
   background: var(--color-surface-muted);
   transform: translateY(-4px);
   box-shadow: 0 10px 24px rgba(14, 74, 80, 0.12);
 }
 .flow__stage--done .flow__card {
-  border-color: var(--ref-teal);
+  border-color: var(--color-inverse-bg);
 }
 .flow__stage--returned .flow__card {
-  border-color: var(--ref-brick);
+  border-color: var(--motion-accent);
 }
 .flow__stage-no {
   font-size: var(--text-xs);
@@ -142,23 +140,34 @@
 .flow__role {
   font-size: var(--text-sm);
   font-family: var(--font-display);
-  overflow-wrap: anywhere;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .flow__who {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-  display: grid;
-  gap: 1px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.25;
 }
 .flow__who--current {
-  color: var(--ref-teal);
+  color: var(--color-inverse-bg);
   font-weight: var(--weight-semibold);
 }
 .flow__who--returned {
-  color: var(--ref-brick);
+  color: var(--motion-accent);
 }
 .flow__when {
   color: var(--color-text-subtle);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .flow__marks {
   display: flex;
@@ -177,7 +186,7 @@
   color: var(--color-text-muted);
 }
 .flow__check {
-  color: var(--ref-teal);
+  color: var(--color-inverse-bg);
   margin-inline-start: auto;
 }
 .flow__arrow {
@@ -200,11 +209,15 @@
 }
 .flow__paper {
   position: absolute;
-  inset-block-start: -1.6rem;
-  inset-inline-start: var(--space-3);
+  z-index: 2;
+  inset-block-start: -1.7rem;
+  inset-inline-start: var(--space-2);
+  max-inline-size: calc(100% - var(--space-4));
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 2px 8px;
   border-radius: var(--radius-sm);
-  background: var(--ref-teal);
+  background: var(--color-inverse-bg);
   color: var(--color-active-text);
   font-size: 10px;
   letter-spacing: 0.06em;
@@ -212,7 +225,7 @@
   animation: flow-paper-in 600ms ease-out both;
 }
 .flow__paper--done {
-  background: var(--ref-brick);
+  background: var(--motion-accent);
 }
 @keyframes flow-paper-in {
   from {
@@ -232,4 +245,27 @@
   .flow__card {
     transition: none;
   }
+}
+
+.flow__stats {
+  padding-block: var(--space-6);
+  border-block-end: 1px solid var(--color-border);
+}
+.flow__boards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-6);
+  padding-block: var(--space-6);
+  border-block-end: 1px solid var(--color-border);
+}
+.flow__board {
+  margin: 0;
+  min-inline-size: 0;
+}
+.flow__board-title {
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  margin-block-end: var(--space-3);
 }
