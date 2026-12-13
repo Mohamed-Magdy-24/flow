@@ -1,3 +1,4 @@
+import type pg from 'pg';
 import { conflict, forbidden, invalid } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { type Principal } from '../domain/authorization.js';
@@ -6,6 +7,8 @@ import { ROLE } from '../domain/roles.js';
 import { can } from '../domain/capabilities.js';
 import { holdsPaperRight, PAPER_PERMISSION } from '../domain/paper-permissions.js';
 import type { DocumentRow } from '../infrastructure/repositories/document-repository.js';
+
+type Tx = pg.PoolClient;
 import { decodeSignature, type SignaturePayload } from '../domain/signature.js';
 import { DocumentCore, toState, type DraftInput } from './document-core.js';
 
@@ -129,6 +132,9 @@ export class DocumentLifecycleService extends DocumentCore {
       const type = await this.typeById(tx, doc.docTypeId);
       const mark = drawn ?? (await this.userSignatures.get(tx, p.id));
       if (this.signatureRequired(type, step) && !mark) throw invalid('This stage needs the approver\u2019s signature; set yours on your account first', { signature: 'required' });
+      // A node can be configured to produce other papers. Those are raised here, in the same
+      // transaction as the approval, and linked to this one, so the tree is never half-written.
+      await this.spawnFromNode(tx, { doc, stepNo: step.stepNo, approverId: p.id });
       const t = state.approve(toState(doc), wf);
       await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'approved', onBehalfOf });
       if (mark) {
@@ -218,5 +224,45 @@ export class DocumentLifecycleService extends DocumentCore {
       }
     }
     return out;
+  }
+
+  /**
+   * Raises the papers this node is configured to produce. The configuration is data set by the GM and
+   * CFO on the node, so nothing here names a document type. The child belongs to the same person and
+   * factory as the parent, starts as a draft, and carries the link with its required flag.
+   */
+  private async spawnFromNode(tx: Tx, input: { doc: DocumentRow; stepNo: number; approverId: string }): Promise<void> {
+    const node = await tx.query('SELECT id, spawns FROM cycle_nodes WHERE workflow_id = $1 AND step_no = $2', [input.doc.workflowId, input.stepNo]);
+    const spawns = (node.rows[0]?.spawns ?? []) as { typeCode?: string; required?: boolean }[];
+    if (spawns.length === 0) return;
+    for (const spawn of spawns) {
+      if (!spawn.typeCode) continue;
+      const type = await this.docs.findTypeByCode(tx, spawn.typeCode);
+      if (!type) continue;
+      const already = await tx.query(
+        'SELECT 1 FROM document_links WHERE parent_document_id = $1 AND node_id = $2 AND child_document_id IN (SELECT id FROM documents WHERE doc_type_id = $3)',
+        [input.doc.id, node.rows[0].id, type.id],
+      );
+      if ((already.rowCount ?? 0) > 0) continue;
+      const child = await this.docs.insertDraft(tx, {
+        type,
+        siteId: input.doc.siteId,
+        departmentId: input.doc.departmentId,
+        creatorId: input.doc.creatorId,
+        amount: null,
+        currency: null,
+        summary: `${type.code} · ${input.doc.summary}`,
+        payload: {},
+      });
+      await tx.query('INSERT INTO document_links (parent_document_id, child_document_id, node_id, required, created_by) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING', [
+        input.doc.id,
+        child.id,
+        node.rows[0].id,
+        spawn.required !== false,
+        input.approverId,
+      ]);
+      await this.notifications.insertMany(tx, [{ userId: input.doc.creatorId, documentId: child.id, event: 'paper_spawned', payload: { typeCode: type.code, parentNumber: input.doc.number } }]);
+      await this.audit.append(tx, { actorId: input.approverId, entity: 'document', entityId: child.id, action: 'spawned_from_parent', before: null, after: { parentId: input.doc.id, required: spawn.required !== false } });
+    }
   }
 }
