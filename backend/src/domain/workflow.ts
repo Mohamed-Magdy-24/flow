@@ -4,12 +4,18 @@ import { ROLE } from './roles.js';
 export type Resolver = 'creator_department_manager' | 'creator_factory_manager' | 'fixed_role';
 export type ActionKind = 'approve' | 'receive_and_approve';
 export type TerminalState = 'APPROVED' | 'AT_PURCHASING';
+/** Where a return taken at this stage sends the paper. Chosen per stage by whoever defines the cycle. */
+export type ReturnTarget = 'creator' | 'accounts_admin';
+
+export const RETURN_TARGETS: readonly ReturnTarget[] = ['creator', 'accounts_admin'];
 
 export interface WorkflowStep {
   readonly stepNo: number;
   readonly roleCode: RoleCode;
   readonly resolver: Resolver;
   readonly actionKind: ActionKind;
+  readonly returnTo: ReturnTarget;
+  readonly requiresSignature: boolean;
 }
 
 export interface WorkflowDefinition {
@@ -19,11 +25,22 @@ export interface WorkflowDefinition {
   readonly steps: readonly WorkflowStep[];
 }
 
-const step = (stepNo: number, roleCode: RoleCode, resolver: Resolver, actionKind: ActionKind = 'approve'): WorkflowStep => ({
+interface StepInput {
+  stepNo: number;
+  roleCode: RoleCode;
+  resolver: Resolver;
+  actionKind?: ActionKind;
+  returnTo?: ReturnTarget;
+  requiresSignature?: boolean;
+}
+
+const step = ({ stepNo, roleCode, resolver, actionKind = 'approve', returnTo = 'creator', requiresSignature = false }: StepInput): WorkflowStep => ({
   stepNo,
   roleCode,
   resolver,
   actionKind,
+  returnTo,
+  requiresSignature,
 });
 
 /** Default workflows from spec section 4.2. Seeded into the database; the engine only reads definitions passed to it. */
@@ -32,15 +49,15 @@ export const FULL_9: WorkflowDefinition = {
   name: 'Full nine-stage approval',
   terminalState: 'APPROVED',
   steps: [
-    step(1, ROLE.DEPT_MANAGER, 'creator_department_manager'),
-    step(2, ROLE.FACTORY_MANAGER, 'creator_factory_manager'),
-    step(3, ROLE.ACCOUNTS_ADMIN, 'fixed_role', 'receive_and_approve'),
-    step(4, ROLE.ACCOUNTANT, 'fixed_role'),
-    step(5, ROLE.ACCOUNTS_SUPERVISOR, 'fixed_role'),
-    step(6, ROLE.ACCOUNTS_MANAGER, 'fixed_role'),
-    step(7, ROLE.TREASURY_MANAGER, 'fixed_role'),
-    step(8, ROLE.CFO, 'fixed_role'),
-    step(9, ROLE.GM, 'fixed_role'),
+    step({ stepNo: 1, roleCode: ROLE.DEPT_MANAGER, resolver: 'creator_department_manager' }),
+    step({ stepNo: 2, roleCode: ROLE.FACTORY_MANAGER, resolver: 'creator_factory_manager' }),
+    step({ stepNo: 3, roleCode: ROLE.ACCOUNTS_ADMIN, resolver: 'fixed_role', actionKind: 'receive_and_approve' }),
+    step({ stepNo: 4, roleCode: ROLE.ACCOUNTANT, resolver: 'fixed_role', returnTo: 'accounts_admin' }),
+    step({ stepNo: 5, roleCode: ROLE.ACCOUNTS_SUPERVISOR, resolver: 'fixed_role', returnTo: 'accounts_admin' }),
+    step({ stepNo: 6, roleCode: ROLE.ACCOUNTS_MANAGER, resolver: 'fixed_role', returnTo: 'accounts_admin' }),
+    step({ stepNo: 7, roleCode: ROLE.TREASURY_MANAGER, resolver: 'fixed_role', returnTo: 'accounts_admin' }),
+    step({ stepNo: 8, roleCode: ROLE.CFO, resolver: 'fixed_role', returnTo: 'accounts_admin' }),
+    step({ stepNo: 9, roleCode: ROLE.GM, resolver: 'fixed_role', returnTo: 'accounts_admin' }),
   ],
 };
 
@@ -49,12 +66,9 @@ export const PR_2: WorkflowDefinition = {
   name: 'Purchase requisition, two stages then purchasing',
   terminalState: 'AT_PURCHASING',
   steps: [
-    step(1, ROLE.DEPT_MANAGER, 'creator_department_manager'),
-    step(2, ROLE.FACTORY_MANAGER, 'creator_factory_manager'),
+    step({ stepNo: 1, roleCode: ROLE.DEPT_MANAGER, resolver: 'creator_department_manager' }),
+    step({ stepNo: 2, roleCode: ROLE.FACTORY_MANAGER, resolver: 'creator_factory_manager' }),
   ],
 };
 
 export const DEFAULT_WORKFLOWS: readonly WorkflowDefinition[] = [FULL_9, PR_2];
-
-/** Stages 1 to 3 return straight to the creator; stages 4 and up go through Accounts Admin (spec 4.4). */
-export const DIRECT_RETURN_MAX_STEP = 3;

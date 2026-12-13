@@ -31,6 +31,8 @@ import { ChatRepository } from './infrastructure/repositories/chat-repository.js
 import { LocalAttachmentStore } from './infrastructure/storage/local-attachment-store.js';
 import { DelegationRepository } from './infrastructure/repositories/delegation-repository.js';
 import { DocumentRepository } from './infrastructure/repositories/document-repository.js';
+import { DocumentSignatureRepository } from './infrastructure/repositories/document-signature-repository.js';
+import { DocumentStatusRepository } from './infrastructure/repositories/document-status-repository.js';
 import { DmRepository } from './infrastructure/repositories/dm-repository.js';
 import { NotificationRepository } from './infrastructure/repositories/notification-repository.js';
 import { RefreshTokenRepository } from './infrastructure/repositories/refresh-token-repository.js';
@@ -56,9 +58,22 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const delegationRepo = new DelegationRepository();
   const attachmentRepo = new AttachmentRepository();
   const archiveStore = new LocalAttachmentStore(config.attachmentsDir);
-  const documentLifecycle = new DocumentLifecycleService(pool, documentsRepo, users, audit, notifications, delegationRepo);
-  const documentActions = new DocumentActionsService(pool, documentsRepo, users, audit, notifications, delegationRepo);
-  const documentReads = new DocumentReadService(pool, documentsRepo, users, audit, notifications, delegationRepo);
+  const statusRepo = new DocumentStatusRepository();
+  const signatureRepo = new DocumentSignatureRepository();
+  const documentDeps = {
+    pool,
+    docs: documentsRepo,
+    users,
+    audit,
+    notifications,
+    delegations: delegationRepo,
+    statuses: statusRepo,
+    signatures: signatureRepo,
+    limits: { signatureMaxBytes: config.signatureMaxBytes },
+  };
+  const documentLifecycle = new DocumentLifecycleService(documentDeps);
+  const documentActions = new DocumentActionsService(documentDeps);
+  const documentReads = new DocumentReadService(documentDeps);
   const passwordHasher = createPasswordHasher(config.argon2);
   const uploads = uploadPolicy(config.uploads.blockedMimeTypes, config.uploads.blockedExtensions);
   const accountsSvc = new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications, roleClaims, setupCodes);
@@ -82,7 +97,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, config.retention),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
-    documentAdmin: new DocumentAdminService(pool, audit),
+    documentAdmin: new DocumentAdminService(pool, audit, statusRepo),
     accounts: accountsSvc,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
     sites: new SiteService(pool, new SiteRepository(), audit, passwordHasher, roleClaims),

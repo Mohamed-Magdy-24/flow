@@ -79,6 +79,16 @@ export interface Paged<T> {
   pageSize: number;
 }
 
+/** One entry in a document type's status list, as the CFO or GM defined it. */
+export interface DocumentStatusEntry {
+  code: string;
+  kind: 'draft' | 'stage' | 'returned' | 'returned_to_admin' | 'at_purchasing' | 'approved' | 'paid' | 'cancelled';
+  stepNo: number | null;
+  nameEn: string | null;
+  nameAr: string | null;
+  seq: number;
+}
+
 export interface DocumentDetail {
   id: string;
   number: string | null;
@@ -108,9 +118,15 @@ export interface DocumentDetail {
   pendingHolders: { id: string; name: string; onBehalfOfName?: string }[];
   /** Only present for accounts holding paper tracking. */
   where?: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null;
-  steps: { step_no: number; revision: number; decision: string | null; comment: string | null; decided_at: string | null; assignee_name: string | null; on_behalf_name: string | null }[];
+  steps: { step_no: number; revision: number; decision: string | null; comment: string | null; decided_at: string | null; assignee_name: string | null; on_behalf_name: string | null; signed?: boolean; signed_at?: string | null }[];
   handover: { step_no: number | null; kind: string; handed_over_at: string; reason: string | null; actor_name: string }[];
-  workflowSteps: { stepNo: number; roleCode: string }[];
+  workflowSteps: { stepNo: number; roleCode: string; returnTo?: 'creator' | 'accounts_admin'; requiresSignature?: boolean }[];
+  /** The type's status list, in the order everyone reads it. */
+  statuses: DocumentStatusEntry[];
+  /** The entry from that list the document stands at now. */
+  currentStatus: DocumentStatusEntry | null;
+  /** The stage the document waits on needs the approver's signature. */
+  signatureRequired: boolean;
 }
 
 export interface NotificationItem {
@@ -247,6 +263,10 @@ export interface AdminStep {
   roleCode: string;
   resolver: 'creator_department_manager' | 'creator_factory_manager' | 'fixed_role';
   actionKind: 'approve' | 'receive_and_approve';
+  /** Where a return taken at this stage sends the paper. */
+  returnTo: 'creator' | 'accounts_admin';
+  /** This stage needs the approver's signature. */
+  requiresSignature: boolean;
 }
 
 export interface AdminDocType {
@@ -260,6 +280,10 @@ export interface AdminDocType {
   formSchema: { amountRequired: boolean; fields: FormField[] };
   terminalState: 'APPROVED' | 'AT_PURCHASING';
   steps: AdminStep[];
+  /** Every approval of this type needs a signature, whatever each stage says. */
+  requiresSignature: boolean;
+  /** The status list shown to everyone, in the order it is shown. */
+  statuses: DocumentStatusEntry[];
   inFlight: number;
 }
 

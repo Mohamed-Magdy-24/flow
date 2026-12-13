@@ -73,13 +73,20 @@ describe('treasury payment', () => {
     expect(again.status).toBe(409);
   });
 
-  it('denies payment to the treasury manager who approved stage 7, the CFO and the system admin role', async () => {
-    const { id, version } = await approvedCdv();
-    expect((await h.call('POST', `/documents/${id}/pay`, { token: tokens.treasury!, body: { version, reference: 'TRX-SOD-1' } })).status).toBe(403);
-    expect((await h.call('POST', `/documents/${id}/pay`, { token: tokens.cfo!, body: { version, reference: 'TRX-SOD-2' } })).status).toBe(403);
-    const after = await h.call('GET', `/documents/${id}`, { token: tokens.treasury! });
-    expect((after.body as { actions: { pay: boolean } }).actions.pay).toBe(false);
-    const officer = await h.call('GET', `/documents/${id}`, { token: tokens.treasuryofficer! });
+  it('lets the treasury manager and the CFO record payment, and refuses roles without the capability', async () => {
+    // FEATURES 39: the treasury manager or the CFO may mark an approved voucher paid.
+    const byManager = await approvedCdv();
+    expect((await h.call('POST', `/documents/${byManager.id}/pay`, { token: tokens.treasury!, body: { version: byManager.version, reference: 'TRX-TM-1' } })).status).toBe(204);
+    expect(((await h.call('GET', `/documents/${byManager.id}`, { token: tokens.treasury! })).body as { status: string }).status).toBe('PAID');
+
+    const byCfo = await approvedCdv();
+    expect((await h.call('POST', `/documents/${byCfo.id}/pay`, { token: tokens.cfo!, body: { version: byCfo.version, reference: 'TRX-CFO-1' } })).status).toBe(204);
+
+    const refused = await approvedCdv();
+    expect((await h.call('POST', `/documents/${refused.id}/pay`, { token: tokens.accountant!, body: { version: refused.version, reference: 'TRX-AC-1' } })).status).toBe(403);
+    const acct = await h.call('GET', `/documents/${refused.id}`, { token: tokens.accountant! });
+    expect((acct.body as { actions: { pay: boolean } }).actions.pay).toBe(false);
+    const officer = await h.call('GET', `/documents/${refused.id}`, { token: tokens.treasuryofficer! });
     expect((officer.body as { actions: { pay: boolean } }).actions.pay).toBe(true);
   });
 });
