@@ -382,10 +382,6 @@
       "announcement": "{{title}}",
       "delegation_requested": "{{from}} asked for a delegation: {{note}}",
       "paper_transferred": "You now hold a paper original",
-      "document_created": "New paper {{number}} started its route",
-      "cycle_created": "The approval cycle {{name}} was added",
-      "resubmit_due_soon": "Your returned {{type}} is due back on {{due}}",
-      "resubmit_overdue": "Your returned {{type}} was due back on {{due}} and is still with you",
       "document_created": "New {{type}} {{number}} started its route",
       "cycle_created": "The approval cycle {{name}} was added",
       "resubmit_due_soon": "Your returned {{type}} is due back on {{due}}",
@@ -856,7 +852,8 @@
     "statusesHint": "Rename the statuses and put them in the order people read them. Every status stays in the list.",
     "statusOrder": "Order",
     "allowSelfPayment": "May the approver also pay?",
-    "allowSelfPaymentHint": "When off, someone who approved a stage cannot record the payment of the same document. The CFO sets this per document type."
+    "allowSelfPaymentHint": "When off, someone who approved a stage cannot record the payment of the same document. The CFO sets this per document type.",
+    "demo": "Demo, not a real form"
   },
   "granular": {
     "choose": "Choose a person",
