@@ -10,6 +10,7 @@ import { composeServices } from '../../src/composition.js';
 import { createPool } from '../../src/infrastructure/db/pool.js';
 import { runMigrations } from '../../src/infrastructure/db/migrate.js';
 import { seedReference } from '../../src/infrastructure/db/seed.js';
+import { seedDemoConfiguration } from '../fixtures/demo-configuration.js';
 import { seedDemo } from '../../src/infrastructure/db/seed-demo.js';
 import { buildApp } from '../../src/interfaces/http/app.js';
 
@@ -76,6 +77,7 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
   const pool = createPool(url);
   await runMigrations(pool, MIGRATIONS);
   await seedReference(pool);
+  await seedDemoConfiguration(pool);
   const ids = await seedDemo(pool, TEST_PASSWORD, DOMAIN);
   const siteRows = (await pool.query('SELECT id, code FROM sites')).rows;
   // The seeded factories are BNF and RNF; the short keys stay so the suite reads the same.

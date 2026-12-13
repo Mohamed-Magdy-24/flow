@@ -7,6 +7,7 @@ import { expect, it } from 'vitest';
 import { createPool } from '../../src/infrastructure/db/pool.js';
 import { runMigrations } from '../../src/infrastructure/db/migrate.js';
 import { seedReference } from '../../src/infrastructure/db/seed.js';
+import { seedDemoConfiguration } from '../fixtures/demo-configuration.js';
 import { seedDemo } from '../../src/infrastructure/db/seed-demo.js';
 
 /** Upgrade path: old data in the database before migrations 026 and 027 run. */
@@ -23,6 +24,7 @@ it('ends old cross-factory delegations and backfills audit factories without tou
   try {
     await runMigrations(pool, pre);
     await seedReference(pool);
+    await seedDemoConfiguration(pool);
     const ids = await seedDemo(pool, 'Correct-Horse-Battery-9', 'flow.test');
     const F1 = (await pool.query(`SELECT id FROM sites WHERE code = 'BNF'`)).rows[0].id;
     const mk = async (a: string, b: string) =>

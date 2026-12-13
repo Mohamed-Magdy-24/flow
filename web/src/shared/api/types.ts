@@ -329,6 +329,8 @@ export interface AdminDocType {
   /** The status list shown to everyone, in the order it is shown. */
   statuses: DocumentStatusEntry[];
   inFlight: number;
+  /** Demonstration content: a stand-in for trying the app, never one of the factory's own papers. */
+  isDemo: boolean;
 }
 
 export interface AccessUser {
