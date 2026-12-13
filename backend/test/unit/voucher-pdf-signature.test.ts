@@ -11,6 +11,7 @@ function voucher(overrides: Partial<VoucherData> = {}): VoucherData {
     typeName: 'Cash disbursement voucher',
     siteCode: 'BNF',
     status: 'APPROVED',
+    statusName: 'Approved',
     summary: 'Spare parts',
     amount: '1500.50',
     currency: 'EGP',
@@ -32,7 +33,10 @@ describe('the printed voucher carries whose signature each mark is', () => {
     const html = renderVoucherHtml(voucher(), 'en', 'https://flow.example/documents/1');
     expect(html).toContain(`src="${PNG_DATA_URL}"`);
     expect(html).toContain('<figcaption>Dina Department Manager · FL-7</figcaption>');
-    expect(html).toContain('dept_manager');
+    expect(html).toContain('Department Manager</td>');
+    // A bare code never reaches the paper.
+    expect(html).not.toContain('dept_manager');
+    expect(html).toContain('Approved</td>');
   });
 
   it('falls back to the step’s own name for a paper signed before identities were stamped', () => {
@@ -46,6 +50,7 @@ describe('the printed voucher carries whose signature each mark is', () => {
     );
     expect(html).toContain('<figcaption>Dina Department Manager</figcaption>');
     expect(html).toContain('dir="rtl"');
+    expect(html).toContain('مدير القسم');
   });
 
   it('leaves the cell empty for a stage decided without a signature', () => {
