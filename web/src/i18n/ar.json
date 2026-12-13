@@ -236,7 +236,8 @@
       "action": "الإجراء",
       "reason": "السبب",
       "decision": "القرار",
-      "comment": "التعليق"
+      "comment": "التعليق",
+      "signature": "التوقيع"
     },
     "waitingRelay": "في انتظار أدمن الحسابات لتحويل هذا المرتجع إلى المنشئ.",
     "paidBy": "صُرف بواسطة",
@@ -246,7 +247,11 @@
     "overview": "نظرة عامة",
     "createdAt": "تاريخ الإنشاء",
     "stage": "المرحلة",
-    "waiting": "مدة الانتظار"
+    "waiting": "مدة الانتظار",
+    "signature": "التوقيع",
+    "notSigned": "مفيش توقيع",
+    "statusList": "الورقة واقفة فين",
+    "statusNow": "الحالة دلوقتي"
   },
   "actions": {
     "submit": "إرسال",
@@ -280,7 +285,15 @@
     "cancel": "إلغاء المستند",
     "cancelTitle": "إلغاء هذا المستند؟",
     "cancelBody": "سيتوقف عن الحركة في المسار ويُغلق كملغي. سيتم إخطار المنشئ بالسبب.",
-    "cancelReason": "السبب الذي سيظهر للمنشئ"
+    "cancelReason": "السبب الذي سيظهر للمنشئ",
+    "signature": "توقيعك",
+    "signatureDraw": "ارسم",
+    "signatureUpload": "ارفع صورة",
+    "signatureClear": "امسح",
+    "signatureHint": "ارسم بالماوس أو بإصبعك، أو ارفع صورة PNG أو JPEG.",
+    "signatureType": "التوقيع لازم يكون صورة PNG أو JPEG.",
+    "signatureTooLarge": "الصورة كبيرة. خليها أقل من 500 كيلوبايت.",
+    "approveNeedsSignature": "المرحلة دي محتاجة توقيعك قبل الاعتماد."
   },
   "approvals": {
     "title": "الموافقات",
@@ -751,7 +764,16 @@
     "stepsCount_two": "مرحلتان",
     "stepsCount_few": "{{count}} مراحل",
     "stepsCount_many": "{{count}} مرحلة",
-    "stepsCount_other": "{{count}} مرحلة"
+    "stepsCount_other": "{{count}} مرحلة",
+    "requiresSignature": "كل اعتماد محتاج توقيع",
+    "requiresSignatureHint": "لو مفعّل، كل مرحلة في السايكل بتطلب توقيع اللي بيعتمدها.",
+    "stageSignature": "توقيع مطلوب",
+    "returnTo": "الرجوع يروح لمين",
+    "returnCreator": "اللي كتب الورقة",
+    "returnAccountsAdmin": "الحسابات الأول، وبعدها اللي كتبها",
+    "statuses": "حالات الورقة اللي الكل بيشوفها",
+    "statusesHint": "سمّي الحالات ورتّبها بالترتيب اللي الناس بتقرا بيه. كل حالة بتفضل في الليستة.",
+    "statusOrder": "الترتيب"
   },
   "granular": {
     "choose": "اختر شخصًا",
