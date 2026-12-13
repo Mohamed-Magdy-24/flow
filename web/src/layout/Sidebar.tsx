@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Radar, Search, ShieldCheck, UserCog, FileCog } from 'lucide-react';
+import { Archive, ArrowLeftRight, Bell, Workflow, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Radar, Search, ShieldCheck, UserCog, FileCog } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
@@ -56,6 +56,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     ...(can('manageAccess') ? [{ to: '/settings/paper-permissions', label: t('nav.paperPermissions'), icon: <ShieldCheck size={ICON} /> }] : []),
     ...(can('manageAccess') || can('manageUserRoles') ? [{ to: '/settings/access-requests', label: t('nav.accessRequests'), icon: <ShieldCheck size={ICON} />, badge: accessReqs.data?.pending }] : []),
     ...(can('manageDocuments') ? [{ to: '/settings/document-types', label: t('nav.docTypes'), icon: <FileCog size={ICON} /> }] : []),
+    ...(can('manageDocuments') ? [{ to: '/settings/cycles', label: t('nav.cycles'), icon: <Workflow size={ICON} /> }] : []),
     ...(can('manageSites') ? [{ to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> }] : []),
     ...(can('manageUserRoles') || can('users.suspend') || can('users.resetPassword') || can('security.sessions') ? [{ to: '/settings/users', label: t('nav.users'), icon: <Factory size={ICON} /> }] : []),
     ...(can('manageDelegations') || can('delegations.selfRequest') ? [{ to: '/settings/delegations', label: t('nav.delegations'), icon: <Factory size={ICON} /> }] : []),
