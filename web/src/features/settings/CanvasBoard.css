@@ -398,3 +398,26 @@
   font-size: 12px;
   font-weight: 600;
 }
+
+/* A branch side reads as its own way through the cycle: the true side solid, the false side dashed. */
+.cboard__edge--false {
+  stroke-dasharray: 6 5;
+}
+.cboard__edge--true {
+  stroke-width: 2.5;
+}
+.cboard__branch {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--color-text-muted);
+  paint-order: stroke;
+  stroke: var(--color-bg);
+  stroke-width: 4px;
+  pointer-events: none;
+}
+.cboard__branch--true {
+  fill: var(--color-success, #2e7d32);
+}
+.cboard__branch--false {
+  fill: var(--color-warning, #b26a00);
+}
