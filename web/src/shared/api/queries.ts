@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { PaperState, TrailEvent, StuckDocument, HolderLoad, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, AccessRequestItem, AccessRequestOptions, NotificationItem, Paged, Site, UserWithSites } from './types';
+import type { DocumentMovement, PaperState, TrailEvent, StuckDocument, HolderLoad, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, AccessRequestItem, AccessRequestOptions, NotificationItem, Paged, Site, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -41,6 +41,9 @@ export const queries = {
   trackingTrail: (documentId: string) => api<{ events: TrailEvent[] }>(`/tracking/documents/${documentId}/trail`),
   trackingPaper: (documentId: string) => api<PaperState>(`/tracking/documents/${documentId}/paper`),
   trackingSetPaper: (documentId: string, body: { holder: string | null; location: string | null }) => api<PaperState>(`/tracking/documents/${documentId}/paper`, { method: 'PUT', body }),
+  trackingMovements: (documentId: string) => api<{ items: DocumentMovement[] }>(`/tracking/documents/${documentId}/movements`),
+  trackingSendMovement: (documentId: string, body: { toSiteId: string; note?: string }) => api<{ id: string }>(`/tracking/documents/${documentId}/movements`, { method: 'POST', body }),
+  trackingReceiveMovement: (documentId: string, movementId: string) => api<null>(`/tracking/documents/${documentId}/movements/${movementId}/receive`, { method: 'POST' }),
   archiveItems: (params: URLSearchParams) => api<Paged<ArchiveItem>>(`/archive/items?${params.toString()}`),
   archiveItem: (id: string) => api<{ item: ArchiveItem; files: ArchiveFile[]; links: ArchiveLink[] }>(`/archive/items/${id}`),
   archiveLink: (id: string, documentNumber: string) => api<{ links: ArchiveLink[] }>(`/archive/items/${id}/links`, { method: 'POST', body: { documentNumber } }),
