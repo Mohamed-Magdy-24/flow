@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Archive, ArrowLeftRight, Bell, Workflow, Network, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Radar, Search, ShieldCheck, UserCog, FileCog, Users } from 'lucide-react';import { useState, type FormEvent, type ReactNode } from 'react';
+import { Archive, ArrowLeftRight, Bell, Workflow, Network, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Radar, Search, ShieldCheck, UserCog, FileCog, Users, Plug } from 'lucide-react';import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Avatar } from '../design-system/components';
@@ -54,6 +54,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     { to: '/settings/account', label: t('nav.account'), icon: <UserCog size={ICON} /> },
     ...(can('manageAccess') ? [{ to: '/settings/access', label: t('nav.access'), icon: <ShieldCheck size={ICON} /> }] : []),
     ...(can('manageAccess') ? [{ to: '/settings/paper-permissions', label: t('nav.paperPermissions'), icon: <ShieldCheck size={ICON} /> }] : []),
+    ...(can('configTransfer') ? [{ to: '/settings/integrations', label: t('nav.integrations'), icon: <Plug size={ICON} /> }] : []),
     ...(can('manageAccess') || can('manageUserRoles') ? [{ to: '/settings/access-requests', label: t('nav.accessRequests'), icon: <ShieldCheck size={ICON} />, badge: accessReqs.data?.pending }] : []),
     ...(can('manageDocuments') ? [{ to: '/settings/document-types', label: t('nav.docTypes'), icon: <FileCog size={ICON} /> }] : []),
     ...(can('manageDocuments') ? [{ to: '/settings/cycles', label: t('nav.cycles'), icon: <Workflow size={ICON} /> }] : []),
