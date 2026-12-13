@@ -64,9 +64,17 @@ function fmtAge(hours: number): string {
   return `${Math.floor(hours / 24)}d`;
 }
 
-/** Waiting-time chip on kanban cards; turns red once the step's SLA is exceeded. */
+/** Waiting-time chip on kanban cards; turns red once the step's SLA is exceeded. A stage that carries its own deadline counts to that date. */
 function StepAge({ item }: { item: DocumentListItem }) {
   const { t } = useTranslation();
+  if (item.deadlineDueAt) {
+    const leftH = (new Date(item.deadlineDueAt).getTime() - Date.now()) / 3_600_000;
+    return (
+      <div className={`kanban-card__age${leftH < 0 ? ' kanban-card__age--over' : ''}`}>
+        {leftH < 0 ? t('approvals.pastDue', { age: fmtAge(-leftH) }) : t('approvals.dueIn', { age: fmtAge(leftH) })}
+      </div>
+    );
+  }
   if (!item.stepAssignedAt || item.stepSlaHours === null) return null;
   const ageH = (Date.now() - new Date(item.stepAssignedAt).getTime()) / 3_600_000;
   const overdue = ageH > item.stepSlaHours;
