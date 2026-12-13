@@ -138,9 +138,10 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
   );
 
   /**
-   * Lays the path out in rows that alternate direction, so a long cycle stays readable instead of
-   * running off the canvas. The order follows the links from the trigger; anything not on that path
-   * keeps its place at the end.
+   * Lays the path out the way a page of text wraps: the stage the paper reaches first sits first,
+   * every row continues in the same direction, and the only long edge is the one that carries the
+   * paper to the start of the next row. The order follows the links from the trigger; anything not
+   * on that path keeps its place at the end.
    */
   const tidy = useCallback(
     (rows = 0) => {
@@ -159,12 +160,13 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
         cursor = next.get(cursor) ?? '';
       }
       for (const node of [...nodes].sort((a, b) => a.posX - b.posX)) if (!seen.has(node.id)) ordered.push(node);
-      const perRow = rows > 0 ? rows : ordered.length > 6 ? 3 : 4;
+      // Rows of at most four, balanced, so a nine-stage cycle is three rows of three rather than 4/4/1.
+      const perRow = rows > 0 ? rows : Math.ceil(ordered.length / Math.max(1, Math.ceil(ordered.length / 4)));
       const placed = ordered.map((node, index) => {
         const row = Math.floor(index / perRow);
         const column = index % perRow;
-        const slot = row % 2 === 0 ? column : perRow - 1 - column;
-        return { ...node, posX: ORIGIN_X + slot * COL_STEP, posY: ORIGIN_Y + row * ROW_STEP };
+        // Reading order, always: the paper never travels right to left across a row.
+        return { ...node, posX: ORIGIN_X + column * COL_STEP, posY: ORIGIN_Y + row * ROW_STEP };
       });
       onChange({ nodes: placed, edges });
     },
