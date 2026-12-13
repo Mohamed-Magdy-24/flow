@@ -159,8 +159,10 @@ describe('configuration export and import', () => {
     const history = await h.call('GET', '/configuration/transfers', { token: tokens.cfo! });
     const items = (history.body as { items: { kind: string; status: string; checksum: string }[] }).items;
     expect(items.some((x) => x.kind === 'export')).toBe(true);
-    expect(items.some((x) => x.kind === 'import' && x.status === 'preview')).toBe(true);
     expect(items.some((x) => x.kind === 'import' && x.status === 'applied')).toBe(true);
+    // A dry run that would change nothing leaves no row behind: it is not a transfer.
+    expect(items.some((x) => x.status === 'preview')).toBe(false);
+    expect(preview.body.transferId).toBeNull();
     expect(items.every((x) => /^[0-9a-f]{64}$/.test(x.checksum))).toBe(true);
   });
 
@@ -215,6 +217,8 @@ describe('configuration export and import', () => {
     expect(preview.body.counts.account!.created).toBe(1);
     expect(preview.body.counts.budget!.created).toBe(1);
     expect(preview.body.accountsNeedingPassword).toEqual(['new.user@flow.local']);
+    // A dry run that would change something is worth remembering, so the history can show it later.
+    expect(preview.body.transferId).toEqual(expect.any(String));
     // A dry run writes nothing at all.
     expect(await totals()).toEqual(before);
 
