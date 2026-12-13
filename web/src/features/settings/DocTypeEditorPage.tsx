@@ -77,8 +77,8 @@ function fromType(d: AdminDocType): State {
     // Built-in fields only carry a translation key, so their labels are filled in from the translations and become editable.
     fields: d.formSchema.fields.map((f) => ({
       ...f,
-      labelEn: f.labelEn ?? i18next.t(f.labelKey, { lng: 'en', defaultValue: f.key }),
-      labelAr: f.labelAr ?? i18next.t(f.labelKey, { lng: 'ar', defaultValue: f.key }),
+      labelEn: f.labelEn ?? i18next.t(f.labelKey ?? `custom.${f.key}`, { lng: 'en', defaultValue: f.key }),
+      labelAr: f.labelAr ?? i18next.t(f.labelKey ?? `custom.${f.key}`, { lng: 'ar', defaultValue: f.key }),
     })),
     statuses: d.statuses.map((s) => ({ code: s.code, nameEn: s.nameEn, nameAr: s.nameAr })),
   };
@@ -259,7 +259,7 @@ export function DocTypeEditorPage() {
           <ol className="docedit__list">
             {state.fields.map((f, i) => (
               <li key={i} className="docedit__row docedit__row--field">
-                <Input label={t('docadmin.fieldKey')} value={f.key} disabled={Boolean(f.labelKey && !f.labelKey.startsWith('custom.') && !creating && existing?.formSchema.fields.some((x) => x.key === f.key))} onChange={(e) => setField(i, { key: e.target.value, ...(f.labelKey.startsWith('custom.') || !f.labelKey ? { labelKey: `custom.${e.target.value}` } : {}) })} maxLength={40} />
+                <Input label={t('docadmin.fieldKey')} value={f.key} disabled={Boolean(f.labelKey && !f.labelKey.startsWith('custom.') && !creating && existing?.formSchema.fields.some((x) => x.key === f.key))} onChange={(e) => setField(i, { key: e.target.value, ...((f.labelKey ?? '').startsWith('custom.') || !f.labelKey ? { labelKey: `custom.${e.target.value}` } : {}) })} maxLength={40} />
                 <Input label={t('docadmin.labelEn')} value={f.labelEn ?? ''} onChange={(e) => setField(i, { labelEn: e.target.value })} maxLength={80} />
                 <Input label={t('docadmin.labelAr')} value={f.labelAr ?? ''} dir="rtl" onChange={(e) => setField(i, { labelAr: e.target.value })} maxLength={80} />
                 <Select label={t('docadmin.fieldType')} value={f.type} onChange={(e) => setField(i, { type: e.target.value as FormField['type'] })}>

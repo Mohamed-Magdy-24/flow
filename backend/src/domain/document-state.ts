@@ -55,10 +55,11 @@ export function submit(state: DocumentState, workflow: WorkflowDefinition, userI
   };
 }
 
-export function approve(state: DocumentState, workflow: WorkflowDefinition): Transition {
+export function approve(state: DocumentState, workflow: WorkflowDefinition, nextStepOverride?: number | null): Transition {
   if (state.status !== 'IN_REVIEW') throw conflict('Document is not in review');
   const current = stepFor(workflow, state.currentStep);
-  const next = workflow.steps.find((s) => s.stepNo === current.stepNo + 1);
+  // A node with a branch sends the paper to the stage the condition chose, which may skip stages.
+  const next = nextStepOverride === undefined ? workflow.steps.find((s) => s.stepNo === current.stepNo + 1) : workflow.steps.find((s) => s.stepNo === nextStepOverride);
   if (next) {
     return { status: 'IN_REVIEW', currentStep: next.stepNo, revision: state.revision, handoverKind: 'approve', fromStep: current.stepNo };
   }

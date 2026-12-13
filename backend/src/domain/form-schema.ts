@@ -4,17 +4,27 @@ export const fieldSchema = z.object({
   key: z.string().regex(/^[a-z][a-zA-Z0-9]*$/),
   type: z.enum(['text', 'longtext', 'number', 'date', 'select']),
   required: z.boolean(),
-  labelKey: z.string().min(1),
+  /**
+   * The translation key of a seeded field. A field the GM/CFO adds on the type canvas has no
+   * translation key of its own, so its labels live in labelEn/labelAr and the key is derived from
+   * the field key. One canonical key per field is what makes a configuration file round-trip.
+   */
+  labelKey: z.string().min(1).optional(),
   /** Labels for fields added by an admin (no translation key exists for them). */
   labelEn: z.string().min(1).max(80).optional(),
   labelAr: z.string().min(1).max(80).optional(),
   options: z.array(z.string()).optional(),
   maxLength: z.number().int().positive().optional(),
-});
+}).transform((f) => ({ ...f, labelKey: f.labelKey ?? `custom.${f.key}` }));
 
 export const formSchemaDef = z.object({ amountRequired: z.boolean(), fields: z.array(fieldSchema) });
 
 export type FormField = z.infer<typeof fieldSchema>;
+
+/** The canonical label key of a field, including one stored before the key was derived. */
+export function labelKeyOf(f: { key: string; labelKey?: string | undefined }): string {
+  return f.labelKey ?? `custom.${f.key}`;
+}
 export type FormSchema = z.infer<typeof formSchemaDef>;
 
 function validatorFor(field: FormField): z.ZodTypeAny {
