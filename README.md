@@ -30,6 +30,7 @@ Current build: login and roles (access token kept in memory, refresh token in an
 
 ```
 cp .env.example .env   # set POSTGRES_PASSWORD, JWT_ACCESS_SECRET, CORS_ORIGINS
+                       # and COOKIE_SECURE=false for a local run over http://localhost
 docker compose up --build
 ```
 
