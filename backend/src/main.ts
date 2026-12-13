@@ -82,6 +82,17 @@ every(config.slaSweepMinutes * MS_PER_MINUTE, () =>
   ),
 );
 
+// Return deadlines: one reminder as the date approaches, one notice once it passes. Each is claimed in
+// deadline_alerts, so repeated runs never repeat a notice.
+every(config.deadlineSweepMinutes * MS_PER_MINUTE, () =>
+  runExclusive(pool, JOB_LOCK.deadlineSweep, () =>
+    services.deadlines
+      .sweep()
+      .then((r) => { if (r.reminded + r.overdue > 0) app.log.info(r, 'deadline sweep'); })
+      .catch((err: unknown) => app.log.error({ err }, 'deadline sweep failed')),
+  ),
+);
+
 // Expired sign-in sessions and idle login-attempt rows are deleted in batches; repeated runs are harmless.
 every(config.retention.sweepMinutes * MS_PER_MINUTE, () =>
   runExclusive(pool, JOB_LOCK.retentionPurge, () =>
