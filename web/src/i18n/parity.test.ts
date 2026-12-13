@@ -7,9 +7,15 @@ const keys = (obj: Record<string, unknown>, prefix = ''): string[] =>
     v && typeof v === 'object' ? keys(v as Record<string, unknown>, `${prefix}${k}.`) : [`${prefix}${k}`],
   );
 
+/**
+ * A counted label carries one key per plural form, and Arabic has more forms than English (zero,
+ * two, few, many), so parity is compared on the label a screen asks for, not on each form.
+ */
+const base = (key: string): string => key.replace(/_(zero|one|two|few|many|other)$/, '');
+
 describe('translations', () => {
   it('English and Arabic have exactly the same keys', () => {
-    expect(keys(ar).sort()).toEqual(keys(en).sort());
+    expect([...new Set(keys(ar).map(base))].sort()).toEqual([...new Set(keys(en).map(base))].sort());
   });
 
   it('no translation is empty', () => {
