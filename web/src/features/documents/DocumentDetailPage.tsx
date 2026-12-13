@@ -379,7 +379,7 @@ function WhereNow({ where }: { where: NonNullable<DocumentDetail['where']> }) {
       <div style={{ display: 'grid', gap: 'var(--space-1)' }}>
         <strong>{t('tracking.atStage', { step: where.step, role: t(`roles.${where.roleCode}`) })}</strong>
         <span>{where.holders.length > 0 ? t('tracking.heldBy', { names }) : t('tracking.nobody')}</span>
-        <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('tracking.sinceFor', { waited: waited(where.hours) })}</span>
+        <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{where.hours < 1 ? t('tracking.justNow') : t('tracking.sinceFor', { waited: waited(where.hours) })}</span>
       </div>
     </Card>
   );
