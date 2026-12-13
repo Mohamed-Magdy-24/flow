@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PrintRecord, PrintSheet, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites } from './types';
+import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, Integration, IntegrationCall, IntegrationDetail, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PrintRecord, PrintSheet, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -9,6 +9,17 @@ export const queries = {
   sites: () => api<{ items: Site[] }>('/sites'),
   users: () => api<{ items: UserWithSites[] }>('/users'),
   departments: () => api<{ items: Department[] }>('/departments'),
+  integrations: () => api<{ items: Integration[] }>('/integrations'),
+  integration: (id: string) => api<IntegrationDetail>(`/integrations/${id}`),
+  createIntegration: (body: { code: string; nameEn: string; nameAr: string; enabled: boolean }) => api<{ id: string }>('/integrations', { method: 'POST', body }),
+  addIntegrationEndpoint: (id: string, body: { direction: 'inbound' | 'outbound'; url: string | null; method: 'POST'; headers: Record<string, string>; bodyTemplate: string | null; timeoutMs: number; secret: string | null }) =>
+    api<{ id: string }>(`/integrations/${id}/endpoints`, { method: 'POST', body }),
+  issueIntegrationToken: (id: string, body: { label: string }) => api<{ token: string }>(`/integrations/${id}/tokens`, { method: 'POST', body }),
+  integrationCalls: (filter: { direction?: string; state?: string; documentId?: string }) => {
+    const q = new URLSearchParams(Object.entries(filter).filter(([, v]) => Boolean(v)) as [string, string][]).toString();
+    return api<{ items: IntegrationCall[] }>(`/integrations/calls${q ? `?${q}` : ''}`);
+  },
+  replayIntegrationCall: (id: string) => api<void>(`/integrations/calls/${id}/replay`, { method: 'POST' }),
   createDepartment: (body: { siteId: string; nameEn: string; nameAr: string; managerUserId: string | null }) =>
     api<{ id: string }>('/departments', { method: 'POST', body }),
   updateDepartment: (id: string, body: { nameEn?: string; nameAr?: string; siteId?: string; managerUserId?: string | null }) =>

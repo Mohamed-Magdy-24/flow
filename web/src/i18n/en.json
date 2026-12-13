@@ -37,7 +37,8 @@
     "cycles": "Approval cycles",
     "monitoring": "Per-person monitoring",
     "configTransfer": "Configuration file",
-    "automation": "Automation"
+    "automation": "Automation",
+    "integrations": "Integrations"
   },
   "topbar": {
     "factory": "Factory",
@@ -96,7 +97,8 @@
     "no": "No",
     "noAccessPage": "You do not have access to this page.",
     "backHome": "Back to home",
-    "error": "Something went wrong. Try again."
+    "error": "Something went wrong. Try again.",
+    "add": "Add"
   },
   "status": {
     "DRAFT": "Draft",
@@ -1454,5 +1456,48 @@
     "type": "Document type",
     "count_one": "{{types}} document types, {{cycles}} cycles, {{links}} paper raised by a stage",
     "count_other": "{{types}} document types, {{cycles}} cycles, {{links}} papers raised by a stage"
+  },
+  "integrations": {
+    "title": "Integrations",
+    "subtitle": "Connect Flow to the systems around it. Each one is configuration: an endpoint, a token, and what its payload becomes.",
+    "new": "New integration",
+    "list": "Integrations",
+    "none": "No integrations yet.",
+    "counts": "{{endpoints}} endpoints, {{tokens}} tokens, {{mappings}} mappings",
+    "outbound": "Outbound calls",
+    "url": "URL",
+    "method": "Method",
+    "timeout": "Timeout (ms)",
+    "secret": "Secret",
+    "secretHint": "Stored sealed, never shown again.",
+    "body": "Body template",
+    "hasSecret": "Secret set",
+    "inbound": "Inbound webhook",
+    "tokenHint": "The token is the credential in the webhook URL. It is shown once.",
+    "issueToken": "Issue a token",
+    "tokenOnce": "Copy it now: it cannot be shown again.",
+    "revoked": "Revoked",
+    "log": "Integration log",
+    "logSubtitle": "Every call in both directions, with the real error. A dead call can be replayed.",
+    "when": "When",
+    "direction": "Direction",
+    "event": "Event",
+    "endpoint": "Endpoint",
+    "attempt": "Attempt",
+    "latency": "Latency",
+    "error": "Error",
+    "replay": "Replay",
+    "replayed": "Queued again",
+    "noCalls": "No calls yet.",
+    "directionKind": {
+      "inbound": "Inbound",
+      "outbound": "Outbound"
+    },
+    "stateKind": {
+      "pending": "Pending",
+      "delivered": "Delivered",
+      "failed": "Failed, will retry",
+      "dead": "Gave up"
+    }
   }
 }
