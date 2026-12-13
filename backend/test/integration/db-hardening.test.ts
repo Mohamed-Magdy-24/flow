@@ -7,6 +7,7 @@ import { ALL_ROLES } from '../../src/domain/roles.js';
 import { createPool } from '../../src/infrastructure/db/pool.js';
 import { runMigrations } from '../../src/infrastructure/db/migrate.js';
 import { seedReference } from '../../src/infrastructure/db/seed.js';
+import { seedDemoConfiguration } from '../fixtures/demo-configuration.js';
 
 const MIGRATIONS = path.resolve('migrations');
 let pg: EmbeddedPostgres;
@@ -21,6 +22,7 @@ beforeAll(async () => {
   pool = createPool(`postgres://flow:flow-test@localhost:${port}/postgres`);
   await runMigrations(pool, MIGRATIONS);
   await seedReference(pool);
+  await seedDemoConfiguration(pool);
 }, 180_000);
 
 afterAll(async () => {
