@@ -1106,7 +1106,20 @@
     "needsSignature": "توقيع",
     "viaAccounts": "الرجوع عن طريق الحسابات",
     "done": "خلصت",
-    "paper": "الورقة"
+    "paper": "الورقة",
+    "dotsLabel": "المسار اللي قطعته الورقة، مرحلة بمرحلة",
+    "graphLabel": "المراحل كشبكة",
+    "timelineLabel": "الورقة ماشية في مراحلها",
+    "play": "شغّل المسار",
+    "pause": "وقّف",
+    "scrub": "اتحرك على المسار",
+    "projected": "الباقي",
+    "stagesApproved": "مراحل معتمدة",
+    "ofTotal": "{{done}} من {{total}} مرحلة",
+    "daysInCycle": "أيام في الدورة",
+    "amount": "المبلغ",
+    "daysAtStage": "أيام في المرحلة دي",
+    "approvers": "مين اعتمد"
   },
   "theme": {
     "title": "الثيم",

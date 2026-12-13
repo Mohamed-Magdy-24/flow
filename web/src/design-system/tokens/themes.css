@@ -5,6 +5,8 @@
  */
 :root {
   --font-display: inherit;
+  /* The accent the motion components use: each theme's own, never another theme's. */
+  --motion-accent: var(--color-info);
   --ref-teal: #18181b;
   --ref-brick: #b3432d;
   --ref-hairline: #e4e4e7;
@@ -51,4 +53,5 @@
   --ref-brick: #b3432d;
   --ref-hairline: #e4dad0;
   --font-display: Georgia, 'Times New Roman', 'Amiri', 'Noto Naskh Arabic', serif;
+  --motion-accent: var(--ref-brick);
 }

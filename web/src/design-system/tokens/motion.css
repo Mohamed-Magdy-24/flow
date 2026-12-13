@@ -3,6 +3,11 @@
   --duration-base: 200ms;
   --duration-slow: 320ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* Ease-out for anything that arrives: fast at the start, settling at the end. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-reveal: 620ms;
+  --duration-draw: 900ms;
+  --stagger: 40ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -10,5 +15,8 @@
     --duration-fast: 0ms;
     --duration-base: 0ms;
     --duration-slow: 0ms;
+    --duration-reveal: 0ms;
+    --duration-draw: 0ms;
+    --stagger: 0ms;
   }
 }
