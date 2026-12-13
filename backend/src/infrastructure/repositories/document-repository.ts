@@ -17,6 +17,8 @@ export interface DocumentTypeRow {
   creatorRoles: string[];
   formSchema: FormSchema;
   minAttachments: number;
+  /** Every approval of this type needs a signature, whatever the stage says. */
+  requiresSignature: boolean;
 }
 
 export interface DocumentRow {
@@ -161,14 +163,21 @@ export class DocumentRepository {
   async loadWorkflow(db: Db, workflowId: string): Promise<WorkflowDefinition> {
     const w = await db.query('SELECT code, name, terminal_state FROM workflows WHERE id = $1', [workflowId]);
     const steps = await db.query(
-      'SELECT step_no, role_code, resolver, action_kind FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
+      'SELECT step_no, role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
       [workflowId],
     );
     return {
       code: w.rows[0].code,
       name: w.rows[0].name,
       terminalState: w.rows[0].terminal_state,
-      steps: steps.rows.map((s) => ({ stepNo: s.step_no, roleCode: s.role_code, resolver: s.resolver, actionKind: s.action_kind })),
+      steps: steps.rows.map((s) => ({
+        stepNo: s.step_no,
+        roleCode: s.role_code,
+        resolver: s.resolver,
+        actionKind: s.action_kind,
+        returnTo: s.return_to,
+        requiresSignature: s.requires_signature,
+      })),
     };
   }
 
@@ -461,8 +470,12 @@ export class DocumentRepository {
   }> {
     const steps = await db.query(
       `SELECT si.step_no, si.revision, si.decision, si.comment, si.assigned_at, si.received_at, si.decided_at, u.full_name AS assignee_name,
-              ou.full_name AS on_behalf_name
-       FROM step_instances si LEFT JOIN users u ON u.id = si.assignee_id LEFT JOIN users ou ON ou.id = si.on_behalf_of
+              ou.full_name AS on_behalf_name,
+              (sig.document_id IS NOT NULL) AS signed, sig.signed_at
+       FROM step_instances si
+       LEFT JOIN users u ON u.id = si.assignee_id
+       LEFT JOIN users ou ON ou.id = si.on_behalf_of
+       LEFT JOIN document_signatures sig ON sig.document_id = si.document_id AND sig.revision = si.revision AND sig.step_no = si.step_no
        WHERE si.document_id = $1 ORDER BY si.revision, si.step_no`,
       [documentId],
     );
@@ -502,5 +515,6 @@ function mapType(r: pg.QueryResultRow): DocumentTypeRow {
     creatorRoles: r.creator_roles,
     formSchema: r.form_schema,
     minAttachments: r.min_attachments ?? 0,
+    requiresSignature: r.requires_signature ?? false,
   };
 }
