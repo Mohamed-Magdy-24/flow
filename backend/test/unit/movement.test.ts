@@ -16,6 +16,10 @@ describe('paper movement between factories', () => {
     expect(() => assertCanSend(open, 'site-1', 'site-3')).toThrow(/already on its way/);
   });
 
+  it('calls a paper on its way "on its way", not already at the factory it is heading for', () => {
+    expect(() => assertCanSend(open, 'site-1', 'site-2')).toThrow(/already on its way/);
+  });
+
   it('only the open movement can be received, and only once', () => {
     expect(() => assertCanReceive(null, 'm1')).toThrow(/No paper is on its way/);
     expect(() => assertCanReceive(open, 'm2')).toThrow(/already closed/);
