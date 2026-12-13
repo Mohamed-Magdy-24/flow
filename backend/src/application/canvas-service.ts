@@ -93,7 +93,7 @@ export class CanvasService {
     if (!can(p, 'admin.documentTypes')) throw forbidden('Only the CFO or GM can edit a cycle');
   }
 
-  async listCycles(p: Principal): Promise<Array<Canvas & { code: string; name: string; nameEn: string; nameAr: string; terminalState: string; stepCount: number; docTypeCode: string | null }>> {
+  async listCycles(p: Principal): Promise<Array<Canvas & { code: string; name: string; nameEn: string; nameAr: string; terminalState: string; stepCount: number; docTypeCode: string | null; inUse: boolean }>> {
     this.requireManager(p);
     // The cycle's name comes from the document type it runs, in both languages, so an Arabic board
     // never shows an English cycle name.
@@ -112,6 +112,9 @@ export class CanvasService {
         nameEn: (row.name_en as string | null) ?? (row.name as string),
         nameAr: (row.name_ar as string | null) ?? (row.name as string),
         docTypeCode: (row.doc_type_code as string | null) ?? null,
+        // A cycle no document type points at any more is a previous version kept for the papers
+        // that started on it. The list says so instead of showing it as a live, empty board.
+        inUse: (row.doc_type_code as string | null) !== null,
         terminalState: row.terminal_state as string,
         stepCount: canvas.nodes.filter((n) => n.kind === 'approval').length,
       });
