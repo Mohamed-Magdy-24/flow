@@ -255,6 +255,17 @@ export function ApprovalsPage() {
           }
         >
           <p>{t('approvals.bulkBody', { count: selected.size })}</p>
+          <p className="bulkbar__sign">{t('approvals.bulkSignature', { count: selected.size })}</p>
+          <ul className="bulkbar__list">
+            {(inbox.data?.items ?? [])
+              .filter((d) => selected.has(d.id))
+              .map((d) => (
+                <li key={d.id}>
+                  <span className="bulkbar__num">{d.number ?? t('approvals.noNumberYet')}</span>
+                  <span className="bulkbar__summary">{d.summary}</span>
+                </li>
+              ))}
+          </ul>
         </Dialog>
       )}
     </>

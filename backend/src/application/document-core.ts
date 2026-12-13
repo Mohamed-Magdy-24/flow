@@ -24,6 +24,7 @@ import type { DocumentStatusRepository } from '../infrastructure/repositories/do
 import type { DocumentSignatureRepository } from '../infrastructure/repositories/document-signature-repository.js';
 import type { UserSignatureRepository } from '../infrastructure/repositories/user-signature-repository.js';
 import type { DeadlineRepository } from '../infrastructure/repositories/deadline-repository.js';
+import type { DocumentLinkService } from './document-link-service.js';
 import { dueAt, type DeadlineWindow } from '../domain/deadline.js';
 import type { CreationNoticeService } from './creation-notice-service.js';
 
@@ -61,6 +62,7 @@ export interface DocumentCoreDeps {
   readonly signatures: DocumentSignatureRepository;
   readonly userSignatures: UserSignatureRepository;
   readonly deadlines: DeadlineRepository;
+  readonly links: DocumentLinkService;
   readonly notices: CreationNoticeService;
   readonly limits: { signatureMaxBytes: number };
   readonly deadlineWindow: DeadlineWindow;
@@ -81,6 +83,7 @@ export abstract class DocumentCore {
   protected readonly signatures: DocumentSignatureRepository;
   protected readonly userSignatures: UserSignatureRepository;
   protected readonly deadlines: DeadlineRepository;
+  protected readonly links: DocumentLinkService;
   protected readonly notices: CreationNoticeService;
   protected readonly limits: { signatureMaxBytes: number };
   protected readonly deadlineWindow: DeadlineWindow;
@@ -96,6 +99,7 @@ export abstract class DocumentCore {
     this.signatures = deps.signatures;
     this.userSignatures = deps.userSignatures;
     this.deadlines = deps.deadlines;
+    this.links = deps.links;
     this.notices = deps.notices;
     this.limits = deps.limits;
     this.deadlineWindow = deps.deadlineWindow;
