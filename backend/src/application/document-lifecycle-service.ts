@@ -1,18 +1,25 @@
 import type pg from 'pg';
-import { conflict, forbidden, invalid } from '../shared/errors.js';
+import { AppError, conflict, forbidden, invalid } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { type Principal } from '../domain/authorization.js';
 import * as state from '../domain/document-state.js';
 import { ROLE } from '../domain/roles.js';
 import { can } from '../domain/capabilities.js';
 import { holdsPaperRight, PAPER_PERMISSION } from '../domain/paper-permissions.js';
-import { chooseBranch } from './cycle-branch.js';
 import type { DocumentRow } from '../infrastructure/repositories/document-repository.js';
-import type { WorkflowDefinition } from '../domain/workflow.js';
 
 type Tx = pg.PoolClient;
 import { decodeSignature, type SignaturePayload } from '../domain/signature.js';
 import { DocumentCore, toState, type DraftInput } from './document-core.js';
+
+/** One item of a bulk approval: what happened to it, and the reason when it was refused. */
+export interface BulkApprovalResult {
+  id: string;
+  ok: boolean;
+  code?: string;
+  reason?: string;
+  message?: string;
+}
 
 /**
  * The document lifecycle: drafts, the approval state machine, and withdrawal.
@@ -65,6 +72,12 @@ export class DocumentLifecycleService extends DocumentCore {
       if (!state.canEdit(toState(doc), p.id) && !afterSubmit) throw forbidden('Document is not editable');
       const type = await this.typeById(tx, doc.docTypeId);
       const payload = this.validatePayload(type, input.payload);
+      // An edit can change the side of a branch the paper takes, so the route it is on is checked
+      // again against the values it now carries.
+      if (doc.status === 'IN_REVIEW' && doc.currentStep !== null) {
+        const wf = await this.docs.loadWorkflow(tx, doc.workflowId);
+        await this.assertRouteCanBeHeld(tx, { ...doc, amount: input.amount ?? null, payload }, wf, doc.currentStep);
+      }
       await this.docs.updateContent(tx, id, {
         amount: input.amount ?? null,
         currency: input.currency ?? null,
@@ -72,34 +85,6 @@ export class DocumentLifecycleService extends DocumentCore {
         payload,
       });
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: afterSubmit ? 'edit_after_submit' : 'update_content', before: { version: doc.version }, after: { version: doc.version + 1 } });
-    });
-  }
-
-  /**
-   * Refuses to file a paper into a stage nobody can hold. The stage is resolvable by data the GM or
-   * CFO set (the department manager, the role at the factory), so the message names the stage and
-   * the reason instead of letting the paper disappear into an empty desk.
-   */
-  private async assertStageHasHolder(
-    tx: Tx,
-    doc: DocumentRow,
-    wf: WorkflowDefinition,
-    status: string,
-    stepNo: number | null,
-  ): Promise<void> {
-    if (status !== 'IN_REVIEW' || stepNo === null) return;
-    const step = wf.steps.find((s) => s.stepNo === stepNo);
-    if (!step) return;
-    const holders = await this.stepHolderIds(tx, doc, step);
-    if (holders.length > 0) return;
-    const reason =
-      step.resolver === 'creator_department_manager'
-        ? 'the department manager of the creator\u2019s department is not set'
-        : step.resolver === 'creator_factory_manager'
-          ? 'no factory manager is assigned to this factory'
-          : `no active account at this factory holds the ${step.roleCode} position`;
-    throw invalid(`Stage ${stepNo} would reach nobody: ${reason}. A GM or CFO can fix it, then the paper moves.`, {
-      step: 'no_holder',
     });
   }
 
@@ -118,9 +103,11 @@ export class DocumentLifecycleService extends DocumentCore {
       // says it must be. The rule is data, set on the node, not a chain in the code.
       await this.links.assertParentsAllowSubmit(tx, id);
       const t = state.submit(toState(doc), wf, p.id);
-      // A paper filed into a stage that resolves to nobody can never be moved again by anyone, so
-      // it is refused here with the reason, not discovered later by the person who cannot act.
-      await this.assertStageHasHolder(tx, { ...doc, revision: t.revision }, wf, t.status, t.currentStep);
+      // The whole route the paper will take is checked here, branch by branch, against the values the
+      // paper carries now: a stage that reaches nobody can never be decided, so a paper is not
+      // accepted into a route it cannot finish. A resubmission is checked again, because an edit can
+      // change the side of a branch the paper takes.
+      await this.assertRouteCanBeHeld(tx, { ...doc, revision: t.revision }, wf, t.currentStep!);
       const firstSubmit = doc.number === null;
       let number = doc.number;
       if (!number) {
@@ -171,12 +158,16 @@ export class DocumentLifecycleService extends DocumentCore {
       // A node can be configured to produce other papers. Those are raised here, in the same
       // transaction as the approval, and linked to this one, so the tree is never half-written.
       await this.spawnFromNode(tx, { doc, stepNo: step.stepNo, approverId: p.id });
-      // A node can carry a true/false condition: the paper follows the side it satisfies, which may
-      // skip stages. With no condition the paper takes its normal next stage.
-      const branch = await chooseBranch(tx, { workflowId: doc.workflowId, stepNo: step.stepNo, paper: { amount: doc.amount, payload: doc.payload } });
-      const t = state.approve(toState(doc), wf, branch ? branch.nextStep : undefined);
+      // Where the paper goes next is resolved once: the side its condition chooses, or the stage after
+      // this one. The stage it lands in must have someone to hold it, or the decision would be thrown
+      // away and the paper would sit where nobody can move it.
+      const { next } = await this.nextStage(tx, doc, wf, step.stepNo);
+      const t = state.approve(toState(doc), wf, next ? next.stepNo : null);
       await this.assertStageHasHolder(tx, { ...doc, revision: t.revision }, wf, t.status, t.currentStep);
-      await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'approved', onBehalfOf });
+      // A decision that lands on no open step is a decision nobody can see, so it is refused here
+      // instead of being recorded on the paper alone.
+      const closed = await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'approved', onBehalfOf });
+      if (!closed) throw conflict('This stage is not open on the paper, so the approval was not recorded. Reload the paper and approve it again.', { step: 'not_open' });
       if (mark) {
         const signer = await this.users.identity(tx, p.id);
         await this.signatures.record(tx, {
@@ -225,7 +216,8 @@ export class DocumentLifecycleService extends DocumentCore {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
       const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
       const t = state.returnDocument(toState(doc), wf, to);
-      await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'returned', comment: clean, onBehalfOf });
+      const closed = await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'returned', comment: clean, onBehalfOf });
+      if (!closed) throw conflict('This stage is not open on the paper, so the return was not recorded. Reload the paper and return it again.', { step: 'not_open' });
       await this.docs.applyTransition(tx, id, t, { returnedComment: clean });
       await this.deadlines.closeStep(tx, { documentId: id, revision: doc.revision, stepNo: step.stepNo, outcome: 'met' });
       await this.docs.logHandover(tx, { documentId: id, stepNo: step.stepNo, kind: 'return', actorId: p.id, reason: clean });
@@ -258,21 +250,32 @@ export class DocumentLifecycleService extends DocumentCore {
       const doc = await this.lockOwned(tx, id, version);
       if (doc.creatorId !== p.id || doc.status !== 'DRAFT') throw forbidden('Only your own draft can be deleted');
       if (!can(p, 'documents.deleteDraft', doc.siteId)) throw forbidden('Deleting drafts is not allowed for your account');
+      // A paper raised by another paper already carries its own number; deleting it would leave a gap
+      // in the series, so it is withdrawn instead.
+      if (await this.links.hasParent(tx, id)) throw conflict('This paper was raised by another paper and already carries its number. Withdraw it instead of deleting it.', { document: 'has_parent' });
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'delete_draft', before: { summary: doc.summary }, after: null });
       await tx.query('DELETE FROM documents WHERE id = $1', [id]);
     });
   }
 
   /** Approves several documents in one go; each one is checked and decided on its own. */
-  async bulkApprove(p: Principal, items: { id: string; version: number }[]): Promise<{ id: string; ok: boolean; error?: string }[]> {
+  async bulkApprove(p: Principal, items: { id: string; version: number }[]): Promise<BulkApprovalResult[]> {
     if (!can(p, 'approvals.bulkApprove')) throw forbidden('Bulk approval is not allowed for your account');
-    const out: { id: string; ok: boolean; error?: string }[] = [];
+    const out: BulkApprovalResult[] = [];
     for (const it of items) {
       try {
         await this.approve(p, it.id, it.version);
         out.push({ id: it.id, ok: true });
       } catch (e) {
-        out.push({ id: it.id, ok: false, error: e instanceof Error ? e.message : 'failed' });
+        // A refusal keeps the reason it named, so the screen can say what to do and the log says why.
+        const fields = e instanceof AppError ? e.fields : undefined;
+        out.push({
+          id: it.id,
+          ok: false,
+          code: e instanceof AppError ? e.code : 'internal',
+          reason: fields ? Object.values(fields)[0] : undefined,
+          message: e instanceof Error ? e.message : 'failed',
+        });
       }
     }
     return out;
@@ -286,11 +289,18 @@ export class DocumentLifecycleService extends DocumentCore {
   private async spawnFromNode(tx: Tx, input: { doc: DocumentRow; stepNo: number; approverId: string }): Promise<void> {
     const node = await tx.query('SELECT id, spawns FROM cycle_nodes WHERE workflow_id = $1 AND step_no = $2', [input.doc.workflowId, input.stepNo]);
     const spawns = (node.rows[0]?.spawns ?? []) as { typeCode?: string; required?: boolean }[];
-    if (spawns.length === 0) return;
+    if (!node.rows[0] || spawns.length === 0) return;
     for (const spawn of spawns) {
-      if (!spawn.typeCode) continue;
-      const type = await this.docs.findTypeByCode(tx, spawn.typeCode);
-      if (!type) continue;
+      const typeCode = (spawn.typeCode ?? '').trim();
+      // A stage set to raise a paper it cannot raise must not pass silently: the decision and the
+      // child are written together, so the reason is named here instead of leaving a paper missing.
+      if (!typeCode) {
+        throw invalid(`Stage ${input.stepNo} is set to raise a paper but names no document type. A GM or CFO can fix the cycle, then the stage moves.`, { spawn: 'no_type' });
+      }
+      const type = await this.docs.findTypeByCode(tx, typeCode);
+      if (!type) {
+        throw invalid(`Stage ${input.stepNo} is set to raise a ${typeCode} paper, and no document type carries that code. A GM or CFO can fix the cycle, then the stage moves.`, { spawn: 'unknown_type' });
+      }
       const already = await tx.query(
         'SELECT 1 FROM document_links WHERE parent_document_id = $1 AND node_id = $2 AND child_document_id IN (SELECT id FROM documents WHERE doc_type_id = $3)',
         [input.doc.id, node.rows[0].id, type.id],
@@ -306,6 +316,11 @@ export class DocumentLifecycleService extends DocumentCore {
         summary: `${type.code} · ${input.doc.summary}`,
         payload: {},
       });
+      // The child is a paper the approver committed to, so it takes its own number from its type's
+      // series now, in this transaction, and can be followed from the moment it exists.
+      const siteCode = await this.docs.siteCode(tx, input.doc.siteId);
+      const number = await this.docs.issueNumber(tx, type, input.doc.siteId, siteCode, new Date().getUTCFullYear());
+      await this.docs.setNumber(tx, child.id, number);
       await tx.query('INSERT INTO document_links (parent_document_id, child_document_id, node_id, required, created_by) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING', [
         input.doc.id,
         child.id,
@@ -313,8 +328,8 @@ export class DocumentLifecycleService extends DocumentCore {
         spawn.required !== false,
         input.approverId,
       ]);
-      await this.notifications.insertMany(tx, [{ userId: input.doc.creatorId, documentId: child.id, event: 'paper_spawned', payload: { typeCode: type.code, parentNumber: input.doc.number } }]);
-      await this.audit.append(tx, { actorId: input.approverId, entity: 'document', entityId: child.id, action: 'spawned_from_parent', before: null, after: { parentId: input.doc.id, required: spawn.required !== false } });
+      await this.notifications.insertMany(tx, [{ userId: input.doc.creatorId, documentId: child.id, event: 'paper_spawned', payload: { typeCode: type.code, number, parentNumber: input.doc.number } }]);
+      await this.audit.append(tx, { actorId: input.approverId, entity: 'document', entityId: child.id, action: 'spawned_from_parent', before: null, after: { parentId: input.doc.id, number, required: spawn.required !== false } });
     }
   }
 }
