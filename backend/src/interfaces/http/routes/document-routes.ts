@@ -76,7 +76,24 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     reply.status(201).send(await s.documentLifecycle.createDraft(requirePrincipal(req), parse(createBody, req.body))),
   );
 
-  app.post('/documents/bulk-approve', guard, async (req) => ({ results: await s.documentLifecycle.bulkApprove(requirePrincipal(req), parse(bulkBody, req.body).items) }));
+  // Approving several papers at once answers per paper. When not one of them was decided the call is a
+  // refusal, not a success: a caller must never read "200" while nothing moved.
+  app.post('/documents/bulk-approve', guard, async (req, reply) => {
+    const results = await s.documentLifecycle.bulkApprove(requirePrincipal(req), parse(bulkBody, req.body).items);
+    const refused = results.filter((r) => !r.ok);
+    if (results.length > 0 && refused.length === results.length) {
+      const first = refused[0]!;
+      return reply.status(first.code === 'conflict' ? 409 : 422).send({
+        error: {
+          code: first.code === 'conflict' ? 'conflict' : 'validation_failed',
+          message: first.message ?? 'Nothing was approved',
+          fields: first.reason ? { step: first.reason } : undefined,
+        },
+        results,
+      });
+    }
+    return { results };
+  });
 
   app.post('/documents/:id/forward', guard, async (req, reply) => {
     await s.documentActions.forward(requirePrincipal(req), parse(idParam, req.params).id, parse(forwardBody, req.body).userId);
