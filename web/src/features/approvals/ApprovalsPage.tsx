@@ -8,6 +8,7 @@ import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
+import { useApiError } from '../../shared/hooks/useApiError';
 import type { DocumentListItem } from '../../shared/api/types';
 import { DocumentTable } from '../documents/DocumentTable';
 import './ApprovalsPage.css';
@@ -90,6 +91,7 @@ export function ApprovalsPage() {
   const { activeSite, profile, can } = useAuth();
   const STAGE_ROLES = profile?.catalog?.stageRoles ?? [];
   const toast = useToast();
+  const apiError = useApiError();
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState(false);
@@ -101,7 +103,9 @@ export function ApprovalsPage() {
       const ok = r.results.filter((x) => x.ok).length;
       return { ok, failed: r.results.length - ok };
     },
-    onError: (e) => toast('error', e instanceof Error ? e.message : t('errors.unknown')),
+    // A batch where nothing was decided comes back as a refusal: the screen says what to fix, in the
+    // reader's language, instead of reporting a count with no reason.
+    onError: (e) => toast('error', apiError(e)),
     onSuccess: async ({ ok, failed }) => {
       setSelected(new Set());
       if (ok > 0) toast('success', t('approvals.bulkDone', { count: ok }));
