@@ -56,9 +56,10 @@
 }
 
 .cboard__viewport {
-  flex: 0 0 auto;
+  /* The pane takes the height the page has, so a branch has room instead of a 330px window. */
+  flex: 1 1 auto;
   min-width: 0;
-  max-height: 620px;
+  height: clamp(420px, calc(100vh - 250px), 1200px);
   overflow: auto;
   border-radius: var(--radius-lg, 20px);
 }
