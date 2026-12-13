@@ -133,6 +133,9 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
     const { lang } = parse(z.object({ lang: z.enum(['en', 'ar']).default('en') }), req.query ?? {});
     const { detail, typeNameEn, typeNameAr, signatures } = await s.documentReads.voucher(requirePrincipal(req), id);
+    // The sheet prints the status in its own language, never the bare code.
+    const statusEntry = detail.currentStatus;
+    const statusName = (lang === 'ar' ? statusEntry?.nameAr ?? statusEntry?.nameEn : statusEntry?.nameEn ?? statusEntry?.nameAr) ?? detail.status;
     const link = `${s.config.webUrl}/documents/${id}`;
     const html = renderVoucherHtml(
       {
@@ -142,6 +145,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
         typeName: lang === 'ar' ? typeNameAr : typeNameEn,
         siteCode: detail.siteCode,
         status: detail.status,
+        statusName,
         summary: detail.summary,
         amount: detail.amount,
         currency: detail.currency,

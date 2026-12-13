@@ -11,7 +11,15 @@ import { ALL_SITES, useAuth } from '../../shared/auth/AuthContext';
 /** Formats a waiting time as days and hours. */
 export function useWaited() {
   const { t } = useTranslation();
-  return (hours: number) => (hours >= 24 ? (hours % 24 === 0 ? t('tracking.daysOnly', { days: hours / 24 }) : t('tracking.daysHours', { days: Math.floor(hours / 24), hours: hours % 24 })) : t('tracking.hoursOnly', { hours }));
+  // Plain words, not a stopwatch: "just now", "3 hours", "2 days 5 hours".
+  return (hours: number) => {
+    if (hours < 1) return t('tracking.justNow');
+    if (hours < 24) return t('tracking.hoursWaited', { count: hours });
+    const days = Math.floor(hours / 24);
+    const rest = hours % 24;
+    const dayPart = t('tracking.daysWaited', { count: days });
+    return rest === 0 ? dayPart : `${dayPart} ${t('tracking.hoursWaited', { count: rest })}`;
+  };
 }
 
 /** Paper tracking: documents that stopped moving, and who is holding how many. Gated by tracking.view. */
