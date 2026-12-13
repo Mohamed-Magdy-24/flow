@@ -36,6 +36,10 @@ const NODE_H = 92;
 const PORT_Y = 31;
 const MIN_ZOOM = 0.25;
 const READABLE_ZOOM = 0.6;
+const COL_STEP = 340;
+const ROW_STEP = 200;
+const ORIGIN_X = 40;
+const ORIGIN_Y = 40;
 const MAX_ZOOM = 1.6;
 const MIN_W = 880;
 const MIN_H = 480;
@@ -130,6 +134,40 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
     [board, onChange],
   );
 
+  /**
+   * Lays the path out in rows that alternate direction, so a long cycle stays readable instead of
+   * running off the canvas. The order follows the links from the trigger; anything not on that path
+   * keeps its place at the end.
+   */
+  const tidy = useCallback(
+    (rows = 0) => {
+      const { nodes, edges } = board;
+      if (nodes.length === 0) return;
+      const next = new Map<string, string>();
+      for (const edge of edges) next.set(edge.from, edge.to);
+      const incoming = new Set(edges.map((e) => e.to));
+      let cursor = (nodes.find((n) => n.kind === 'trigger') ?? nodes.find((n) => !incoming.has(n.id)))?.id ?? nodes[0]!.id;
+      const ordered: BoardNode[] = [];
+      const seen = new Set<string>();
+      while (cursor && !seen.has(cursor)) {
+        seen.add(cursor);
+        const node = nodes.find((n) => n.id === cursor);
+        if (node) ordered.push(node);
+        cursor = next.get(cursor) ?? '';
+      }
+      for (const node of [...nodes].sort((a, b) => a.posX - b.posX)) if (!seen.has(node.id)) ordered.push(node);
+      const perRow = rows > 0 ? rows : ordered.length > 6 ? 3 : 4;
+      const placed = ordered.map((node, index) => {
+        const row = Math.floor(index / perRow);
+        const column = index % perRow;
+        const slot = row % 2 === 0 ? column : perRow - 1 - column;
+        return { ...node, posX: ORIGIN_X + slot * COL_STEP, posY: ORIGIN_Y + row * ROW_STEP };
+      });
+      onChange({ nodes: placed, edges });
+    },
+    [board, onChange],
+  );
+
   const addNode = (kind: string) => {
     const lowest = board.nodes.reduce((max, n) => Math.max(max, n.posY), 0);
     const node = emptyNode(kind, kindLabel(kind), 40, board.nodes.length === 0 ? 40 : lowest + 130);
@@ -209,6 +247,9 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
             </button>
             <button type="button" className="cboard__fit" onClick={() => fit(true)}>
               {t('canvas.fit')}
+            </button>
+            <button type="button" className="cboard__fit" onClick={() => { tidy(); setZoom(1); }}>
+              {t('canvas.tidy')}
             </button>
           </span>
           {pendingFrom && (

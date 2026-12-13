@@ -24,4 +24,8 @@ export const NOTIFICATION_EVENTS = [
   'announcement',
   'delegation_requested',
   'paper_transferred',
+  'document_created',
+  'cycle_created',
+  'resubmit_due_soon',
+  'resubmit_overdue',
 ] as const;
