@@ -1,0 +1,28 @@
+.movements__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.movements { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+.movements__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.movements__route { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-semibold); min-width: 8rem; }
+.movements__arrow { width: 1.4rem; height: 1px; background: var(--color-border-strong); position: relative; }
+.movements__arrow::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: -2px;
+  width: 5px;
+  height: 5px;
+  border-inline-end: 1px solid var(--color-border-strong);
+  border-block-start: 1px solid var(--color-border-strong);
+  transform: rotate(45deg);
+}
+.movements__meta { display: grid; gap: 2px; font-size: var(--text-sm); color: var(--color-text-muted); flex: 1; min-width: 12rem; }
+.movements__delivered { color: var(--color-success); }
+.movements__transit { color: var(--color-warning); }
+.movements__note { color: var(--color-text-subtle); }
