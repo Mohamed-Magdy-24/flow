@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import '../../i18n';
 import { FlowView } from './FlowView';
@@ -44,11 +44,27 @@ const doc = {
 
 describe('the flow view', () => {
   it('draws one card per stage of the document cycle, from the document itself', () => {
-    render(<FlowView doc={doc} lang="en" />);
-    expect(screen.getAllByText(/Stage [123]/)).toHaveLength(3);
+    const { container } = render(<FlowView doc={doc} lang="en" />);
+    expect(container.querySelectorAll('.flow__stage')).toHaveLength(3);
     expect(screen.getAllByText('CDV-F1-2026-00007').length).toBeGreaterThan(0);
     expect(screen.getByText('F1')).toBeTruthy();
     expect(screen.getByText('Maintenance')).toBeTruthy();
+  });
+
+  it('drives the four motion mechanisms from the document itself', async () => {
+    const { container } = render(<FlowView doc={doc} lang="en" />);
+    // The dot field lights the part of the path the paper has covered, not a decorative picture.
+    expect(container.querySelectorAll('.dm__dot--ink').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('.ng__node')).toHaveLength(3);
+    expect(container.querySelectorAll('.ng__edge')).toHaveLength(2);
+    expect(container.querySelector('.ng__node--current')).toBeTruthy();
+    expect(container.querySelectorAll('.st__marker')).toHaveLength(3);
+    expect(screen.getByRole('slider', { name: 'Move along the run' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play the run' })).toBeTruthy();
+    expect(container.querySelectorAll('.sc__card').length).toBeGreaterThanOrEqual(2);
+    // The numeral counts up to the real number of approved stages.
+    await waitFor(() => expect(screen.getByText('1 / 3')).toBeTruthy(), { timeout: 3000 });
+    expect(container.querySelectorAll('.sc__chip')).toHaveLength(1);
   });
 
   it('marks the approved stage, the stage waiting now, and the signature the stage asks for', () => {
@@ -56,7 +72,7 @@ describe('the flow view', () => {
     expect(container.querySelectorAll('.flow__stage--done')).toHaveLength(1);
     expect(container.querySelectorAll('.flow__stage--current')).toHaveLength(1);
     expect(container.textContent).toContain('Approved by');
-    expect(screen.getByText('Waiting here now')).toBeTruthy();
+    expect(screen.getAllByText('Waiting here now').length).toBeGreaterThan(0);
     expect(container.querySelectorAll('.flow__mark')).toHaveLength(2);
   });
 });
