@@ -24,6 +24,10 @@ const EVENTS = [
   'access_request_rejected',
   'step_reminder',
   'step_escalated',
+  'document_created',
+  'cycle_created',
+  'resubmit_due_soon',
+  'resubmit_overdue',
 ];
 
 export function NotificationPrefsPage() {
