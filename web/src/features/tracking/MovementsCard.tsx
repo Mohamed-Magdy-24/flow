@@ -12,8 +12,11 @@ import './MovementsCard.css';
  * The paper original moving from factory to factory: who sent it, who signed for it and when.
  * A movement nobody has signed for yet is still on its way; once it is signed for, the
  * "where is it now" card follows the paper.
+ *
+ * The paper leaves from the factory it is in, not the one that raised it, so the dialog asks the
+ * server which factories this account may send it on to from there.
  */
-export function MovementsCard({ documentId, lang, siteId }: { documentId: string; lang: string; siteId: string }) {
+export function MovementsCard({ documentId, lang }: { documentId: string; lang: string }) {
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
@@ -22,10 +25,11 @@ export function MovementsCard({ documentId, lang, siteId }: { documentId: string
   const [target, setTarget] = useState('');
   const [note, setNote] = useState('');
   const list = useQuery({ queryKey: ['tracking-movements', documentId], queryFn: () => queries.trackingMovements(documentId) });
-  const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites, enabled: open });
+  const targets = useQuery({ queryKey: ['tracking-movement-targets', documentId], queryFn: () => queries.trackingMovementTargets(documentId) });
   const close = () => { setOpen(false); setTarget(''); setNote(''); };
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['tracking-movements', documentId] });
+    await queryClient.invalidateQueries({ queryKey: ['tracking-movement-targets', documentId] });
     await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] });
   };
   const send = useMutation({
@@ -39,13 +43,16 @@ export function MovementsCard({ documentId, lang, siteId }: { documentId: string
     onError: (e) => toast('error', apiError(e)),
   });
   const items = list.data?.items ?? [];
-  const otherSites = (sites.data?.items ?? []).filter((s) => s.id !== siteId);
+  const places = targets.data?.items ?? [];
+  const from = targets.data?.currentSiteCode ?? '';
 
   return (
     <Card>
       <div className="movements__head">
         <h3 className="card__title">{t('tracking.movements')}</h3>
-        <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>{t('tracking.sendPaper')}</Button>
+        {places.length > 0 && (
+          <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>{t('tracking.sendPaper')}</Button>
+        )}
       </div>
       {items.length === 0 ? (
         <EmptyState title={t('tracking.noMovements')} />
@@ -86,9 +93,10 @@ export function MovementsCard({ documentId, lang, siteId }: { documentId: string
           }
         >
           <p>{t('tracking.sendPaperBody')}</p>
+          <p>{t('tracking.fromFactory', { code: from })}</p>
           <Select label={t('tracking.toFactory')} value={target} onChange={(e) => setTarget(e.target.value)}>
             <option value="">{t('tracking.chooseFactory')}</option>
-            {otherSites.map((s) => <option key={s.id} value={s.id}>{s.code} · {lang === 'ar' ? s.nameAr : s.nameEn}</option>)}
+            {places.map((s) => <option key={s.id} value={s.id}>{s.code} · {lang === 'ar' ? s.nameAr : s.nameEn}</option>)}
           </Select>
           <Textarea label={t('tracking.movementNote')} hint={t('common.optional')} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
         </Dialog>
