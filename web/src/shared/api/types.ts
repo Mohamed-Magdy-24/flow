@@ -590,3 +590,15 @@ export interface ConfigTransferRow {
   error: string | null;
   actorName: string | null;
   at: string;}
+
+/** One paper linked to another, with the state that decides whether the child may move. */
+export interface DocumentLinkItem {
+  required: boolean;
+  nodeLabel: string | null;
+  branch: 'true' | 'false' | null;
+}
+
+export interface DocumentTree {
+  parents: (DocumentLinkItem & { parentId: string; parentNumber: string | null; parentStatus: DocumentStatus; parentSummary: string })[];
+  children: (DocumentLinkItem & { childId: string; childNumber: string | null; childStatus: DocumentStatus; childSummary: string })[];
+}
