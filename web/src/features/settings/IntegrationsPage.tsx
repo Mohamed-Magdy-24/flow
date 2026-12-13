@@ -29,7 +29,8 @@ export function IntegrationsPage() {
     enabled: Boolean(selectedId),
   });
   const [form, setForm] = useState({ code: '', nameEn: '', nameAr: '' });
-  const [endpoint, setEndpoint] = useState({ url: '', method: 'POST', bodyTemplate: '', timeoutMs: '10000', secret: '' });
+  const [endpoint, setEndpoint] = useState({ url: '', method: 'POST', bodyTemplate: '', timeoutMs: '10000', secret: '', cycleNodeId: '' });
+  const cycles = useQuery({ queryKey: ['cycles'], queryFn: queries.adminCycles, enabled: can('admin.integrations') });
   const [issuedToken, setIssuedToken] = useState<string | null>(null);
   const [filter, setFilter] = useState({ direction: '', state: '' });
   const log = useQuery({
@@ -53,8 +54,9 @@ export function IntegrationsPage() {
         bodyTemplate: endpoint.bodyTemplate || null,
         timeoutMs: Number(endpoint.timeoutMs) || 10_000,
         secret: endpoint.secret || null,
+        cycleNodeId: endpoint.cycleNodeId || null,
       }),
-    onSuccess: async () => { setEndpoint({ url: '', method: 'POST', bodyTemplate: '', timeoutMs: '10000', secret: '' }); toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['integration', selectedId] }); },
+    onSuccess: async () => { setEndpoint({ url: '', method: 'POST', bodyTemplate: '', timeoutMs: '10000', secret: '', cycleNodeId: '' }); toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['integration', selectedId] }); },
     onError: (e) => toast('error', apiError(e)),
   });
   const issueToken = useMutation({
@@ -140,6 +142,23 @@ export function IntegrationsPage() {
               <Input label={t('integrations.timeout')} value={endpoint.timeoutMs} onChange={(e) => setEndpoint({ ...endpoint, timeoutMs: e.target.value })} dir="ltr" />
               <Input label={t('integrations.secret')} hint={t('integrations.secretHint')} type="password" value={endpoint.secret} onChange={(e) => setEndpoint({ ...endpoint, secret: e.target.value })} dir="ltr" />
               <Input label={t('integrations.body')} value={endpoint.bodyTemplate} onChange={(e) => setEndpoint({ ...endpoint, bodyTemplate: e.target.value })} dir="ltr" />
+              <Select
+                label={t('integrations.node')}
+                hint={t('integrations.nodeHint')}
+                value={endpoint.cycleNodeId}
+                onChange={(e) => setEndpoint({ ...endpoint, cycleNodeId: e.target.value })}
+              >
+                <option value="">{t('integrations.nodeAny')}</option>
+                {(cycles.data?.items ?? []).flatMap((c) =>
+                  (c.nodes as { id: string; kind: string; stepNo: number | null; label: string }[])
+                    .filter((n) => n.kind === 'approval')
+                    .map((n) => (
+                      <option key={n.id} value={n.id}>
+                        {`${c.code} · ${t('integrations.stage', { n: n.stepNo ?? '' })}`}
+                      </option>
+                    )),
+                )}
+              </Select>
               <Button type="submit" loading={addEndpoint.isPending}>{t('common.add')}</Button>
             </form>
             <ul className="integrations__endpoints">
@@ -148,6 +167,7 @@ export function IntegrationsPage() {
                   <Badge tone="neutral">{e.method}</Badge> <span dir="ltr">{e.url ?? '—'}</span>
                   <span className="integrations__code">{e.timeoutMs} ms</span>
                   {e.hasSecret && <Badge tone="info">{t('integrations.hasSecret')}</Badge>}
+                  {e.cycleNodeId && <Badge tone="neutral">{t('integrations.oneNode')}</Badge>}
                 </li>
               ))}
             </ul>
