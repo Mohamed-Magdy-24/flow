@@ -89,6 +89,22 @@ export interface DocumentStatusEntry {
   seq: number;
 }
 
+/** The paper original going from one factory to another, and the receipt at the other end. */
+export interface DocumentMovement {
+  id: string;
+  fromSiteId: string | null;
+  fromSiteCode: string | null;
+  toSiteId: string;
+  toSiteCode: string;
+  sentBy: string;
+  sentByName: string;
+  sentAt: string;
+  receivedBy: string | null;
+  receivedByName: string | null;
+  receivedAt: string | null;
+  note: string | null;
+}
+
 export interface DocumentDetail {
   id: string;
   number: string | null;
