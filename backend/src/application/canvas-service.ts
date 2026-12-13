@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import type { Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
+import { defaultStatuses, statusesForCycle } from '../domain/document-statuses.js';
+import type { DocumentStatusRepository } from '../infrastructure/repositories/document-status-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 
 /** A node on either canvas: a soft card with an icon, a label, a position and an owner. */
@@ -87,7 +89,10 @@ const TYPE_KINDS = ['field_group', 'attachment', 'cycle_link'];
  * from the same source the canvas shows.
  */
 export class CanvasService {
-  constructor(private readonly pool: pg.Pool) {}
+  constructor(
+    private readonly pool: pg.Pool,
+    private readonly statuses: DocumentStatusRepository,
+  ) {}
 
   private requireManager(p: Principal): void {
     if (!can(p, 'admin.documentTypes')) throw forbidden('Only the CFO or GM can edit a cycle');
@@ -147,6 +152,7 @@ export class CanvasService {
       if (wf.rowCount === 0) throw notFound('Cycle not found');
       await this.writeCanvas(tx, 'cycle', workflowId, input);
       await this.deriveSteps(tx, workflowId);
+      await this.syncTypeStatuses(tx, workflowId);
       return this.loadCycle(tx, workflowId);
     });
   }
@@ -225,6 +231,9 @@ export class CanvasService {
       if (t.rowCount === 0) throw notFound('Document type not found');
       await this.writeCanvas(tx, 'type', docTypeId, input);
       await this.syncTypeFromCanvas(tx, docTypeId);
+      // The cycle a type points at can be changed from its own canvas, so the list follows it here too.
+      const linked = await tx.query('SELECT workflow_id FROM document_types WHERE id = $1', [docTypeId]);
+      if (linked.rows[0]?.workflow_id) await this.syncTypeStatuses(tx, linked.rows[0].workflow_id as string);
       return this.loadType(tx, docTypeId);
     });
   }
@@ -346,6 +355,23 @@ export class CanvasService {
         ],
       );
       await tx.query('UPDATE cycle_nodes SET step_no = $2, updated_at = now() WHERE id = $1', [node.id, index + 1]);
+    }
+  }
+
+  /**
+   * The status list of every type that runs this cycle, rebuilt from the stages the cycle has now. A
+   * paper's chips and its type's statuses are two readings of one list, so the list is derived here on
+   * every save instead of being left behind when the cycle grows or shrinks. The names and the order
+   * already set stay as they are; only the statuses the cycle gained or lost change.
+   */
+  private async syncTypeStatuses(tx: pg.PoolClient, workflowId: string): Promise<void> {
+    const steps = await tx.query('SELECT step_no FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no', [workflowId]);
+    const derived = defaultStatuses(steps.rows.map((row) => ({ stepNo: row.step_no as number })));
+    const types = await tx.query('SELECT id FROM document_types WHERE workflow_id = $1', [workflowId]);
+    for (const row of types.rows) {
+      const id = row.id as string;
+      const existing = await this.statuses.forType(tx, id);
+      await this.statuses.replace(tx, id, statusesForCycle(existing, derived));
     }
   }
 
