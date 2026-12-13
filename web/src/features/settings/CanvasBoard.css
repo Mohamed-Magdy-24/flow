@@ -56,10 +56,12 @@
 }
 
 .cboard__viewport {
-  /* The pane takes the height the page has, so a branch has room instead of a 330px window. */
+  /* The pane is as tall as the board needs, up to the height the page has: a wide, short route does
+     not leave a band of empty grey beneath it, and a tall one fills the page and scrolls. */
   flex: 1 1 auto;
   min-width: 0;
-  height: clamp(420px, calc(100vh - 250px), 1200px);
+  min-height: 320px;
+  max-height: calc(100vh - 240px);
   overflow: auto;
   border-radius: var(--radius-lg, 20px);
 }
