@@ -133,6 +133,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     paperPermissions: new PaperPermissionService(pool, audit),
     prints: new PrintService(pool, documentReads, audit),
     canvases: new CanvasService(pool),
+    documentLinks,
     monitoring: new MonitoringService(pool),
     configExport: new ConfigurationExportService(pool, audit, statusRepo, configTransfers),
     configImport: new ConfigurationImportService(pool, audit, statusRepo, roleClaims, passwordHasher, configTransfers),
