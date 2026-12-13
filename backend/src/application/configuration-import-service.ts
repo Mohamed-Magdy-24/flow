@@ -27,7 +27,8 @@ import { CONFIG_TRANSFER_REPORT_LIMIT, GLOBAL_SITE } from '../shared/constants.j
 import { checksumOf } from './configuration-export-service.js';
 
 export interface ImportReport {
-  transferId: string;
+  /** The history row for this transfer; null for a dry run that would change nothing. */
+  transferId: string | null;
   dryRun: boolean;
   checksum: string;
   counts: Record<TransferEntity, EntityCounts>;
@@ -118,14 +119,12 @@ export class ConfigurationImportService {
       } catch (err) {
         if (!(err instanceof PreviewFinished)) throw err;
       }
-      const transferId = await this.transfers.record(this.pool, {
-        kind: 'import',
-        formatVersion: file.version,
-        actorId: p.id,
-        status: 'preview',
-        checksum,
-        summary: report!.counts,
-      });
+      // A dry run that would change nothing is not worth a row in the history: the administrator looked
+      // and walked away, and a list of those would bury the transfers that did something.
+      const wouldChange = Object.values(report!.counts).some((c) => c.created > 0 || c.updated > 0);
+      const transferId = wouldChange
+        ? await this.transfers.record(this.pool, { kind: 'import', formatVersion: file.version, actorId: p.id, status: 'preview', checksum, summary: report!.counts })
+        : null;
       return { ...report!, transferId, dryRun: true, checksum };
     }
     const result = await withTransaction(this.pool, async (tx) => {
