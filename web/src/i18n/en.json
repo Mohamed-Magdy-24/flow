@@ -1282,7 +1282,12 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fit": "Fit",
-    "tidy": "Tidy"
+    "tidy": "Tidy",
+    "spawns": "Papers this node raises",
+    "spawnType": "Document type",
+    "spawnNone": "None",
+    "spawnRequired": "Required before this paper can close",
+    "addSpawn": "Add a paper"
   },
   "workflows": {
     "FULL_9": "Full nine-stage approval",
