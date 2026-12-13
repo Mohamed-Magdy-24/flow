@@ -7,8 +7,8 @@
   background: var(--color-surface);
 }
 .flow__dots {
-  inline-size: 20rem;
-  max-inline-size: 42%;
+  inline-size: min(30rem, 46%);
+  max-inline-size: 46%;
   align-self: flex-start;
   pointer-events: none;
 }
@@ -69,16 +69,33 @@
   font-family: var(--font-display);
   font-size: var(--text-lg);
 }
+.flow__rail-wrap {
+  position: relative;
+}
+/* The rail scrolls rather than squeezing: nine readable cards beat nine crushed ones. */
+.flow__rail-wrap::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 3.5rem;
+  background: linear-gradient(to right, transparent, var(--color-surface));
+  pointer-events: none;
+}
+[dir='rtl'] .flow__rail-wrap::after {
+  background: linear-gradient(to left, transparent, var(--color-surface));
+}
 .flow__rail {
   position: relative;
   list-style: none;
   margin: var(--space-6) 0 0;
-  padding: 1.7rem 0 0;
+  padding: 2.1rem var(--space-2) var(--space-2);
   display: flex;
   align-items: stretch;
   gap: 0;
   overflow-x: auto;
   scrollbar-width: thin;
+  scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
 }
 .flow__stage {
@@ -86,8 +103,9 @@
   display: flex;
   align-items: stretch;
   gap: 0;
-  flex: 1 1 0;
-  min-width: 6.2rem;
+  flex: 0 0 auto;
+  inline-size: 11.5rem;
+  scroll-snap-align: start;
 }
 .flow__card {
   display: grid;
@@ -122,13 +140,20 @@
 .flow__role {
   font-size: var(--text-sm);
   font-family: var(--font-display);
-  overflow-wrap: anywhere;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .flow__who {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-  display: grid;
-  gap: 1px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.25;
 }
 .flow__who--current {
   color: var(--ref-teal);
@@ -139,6 +164,10 @@
 }
 .flow__when {
   color: var(--color-text-subtle);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .flow__marks {
   display: flex;
@@ -180,8 +209,12 @@
 }
 .flow__paper {
   position: absolute;
-  inset-block-start: -1.6rem;
-  inset-inline-start: var(--space-3);
+  z-index: 2;
+  inset-block-start: -1.7rem;
+  inset-inline-start: var(--space-2);
+  max-inline-size: calc(100% - var(--space-4));
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   background: var(--ref-teal);
