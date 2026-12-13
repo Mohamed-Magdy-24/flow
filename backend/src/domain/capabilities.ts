@@ -35,6 +35,8 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'documents.purchase', area: 'documents', roles: ACTION_ROLES.purchase, description: 'Close a purchase requisition that is at purchasing.', enforced: true },
   { key: 'documents.cancel', area: 'documents', roles: ACTION_ROLES.cancel, description: 'Cancel a document that is in review.', enforced: true },
   { key: 'documents.exportPdf', area: 'documents', roles: [], description: 'Export a document the account can see as PDF.', enforced: true, everyone: true },
+  // Opened receipts: the GM, the CFO and the finance team leave a receipt when they open a paper
+  { key: 'documents.openReceipts', area: 'documents', roles: [ROLE.FINANCE_MANAGER, ROLE.ACCOUNTS_MANAGER, ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTANT, ROLE.CFO, ROLE.GM], description: 'Leave a receipt when opening a paper, and see who else opened it and when: the GM, the CFO and the finance team read each other\u2019s receipts.', enforced: true },
   // Files
   { key: 'files.upload', area: 'files', roles: [], description: 'Attach files to a document the account can edit.', enforced: true, everyone: true },
   { key: 'files.download', area: 'files', roles: [], description: 'Download attachments from documents the account can see.', enforced: true, everyone: true },
