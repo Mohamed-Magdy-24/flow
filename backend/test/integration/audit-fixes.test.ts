@@ -75,6 +75,30 @@ describe('a paper that would reach nobody', () => {
   });
 });
 
+describe('wiring a cycle canvas', () => {
+  it('saves a link drawn between two cards, and keeps it', async () => {
+    const listed = await h.call('GET', '/admin/cycles', { token: tokens.cfo! });
+    const cycle = listed.body.items.find((c: { code: string }) => c.code === 'CDV_1') ?? listed.body.items[0];
+    const nodes = cycle.nodes as { id: string }[];
+    const body = {
+      nodes: (cycle.nodes as Record<string, unknown>[]).map((n) => ({
+        id: n.id, kind: n.kind, label: n.label, icon: n.icon, posX: n.posX, posY: n.posY,
+        ownerKind: n.ownerKind, ownerUserId: n.ownerUserId, ownerRole: n.ownerRole,
+        stepNo: n.stepNo, config: n.config, condition: n.condition,
+      })),
+      edges: [{ from: nodes[0].id, to: nodes[2].id }],
+    };
+    const saved = await h.call('PUT', `/admin/cycles/${cycle.id}`, { token: tokens.cfo!, body });
+    expect(saved.status).toBe(200);
+    const stored = await h.pool.query('SELECT count(*)::int AS n FROM cycle_edges WHERE workflow_id = $1', [cycle.id]);
+    expect(stored.rows[0].n).toBe(1);
+    const again = await h.call('PUT', `/admin/cycles/${cycle.id}`, { token: tokens.cfo!, body });
+    expect(again.status).toBe(200);
+    const steps = await h.pool.query('SELECT step_no FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no', [cycle.id]);
+    expect(steps.rows.map((r) => r.step_no)).toEqual(steps.rows.map((_: unknown, i: number) => i + 1));
+  });
+});
+
 describe('departments the GM/CFO create', () => {
   it('creates one with a manager and lists it back', async () => {
     const created = await h.call('POST', '/departments', {

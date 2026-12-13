@@ -227,7 +227,7 @@ export class CanvasService {
    * trigger, falling back to their position on the canvas when the edges do not form a single line.
    */
   private async deriveSteps(tx: pg.PoolClient, workflowId: string): Promise<void> {
-    const nodes = (await tx.query('SELECT id, kind, owner_role, step_no, config FROM cycle_nodes WHERE workflow_id = $1', [workflowId])).rows;
+    const nodes = (await tx.query('SELECT id, kind, owner_role, step_no, config, pos_x, pos_y FROM cycle_nodes WHERE workflow_id = $1', [workflowId])).rows;
     const edges = (await tx.query('SELECT from_node, to_node FROM cycle_edges WHERE workflow_id = $1', [workflowId])).rows;
     const next = new Map<string, string>();
     for (const edge of edges) next.set(edge.from_node as string, edge.to_node as string);
@@ -244,9 +244,12 @@ export class CanvasService {
     }
     const leftovers = nodes
       .filter((n) => n.kind === 'approval' && !seen.has(n.id as string))
-      .sort((a, b) => ((a.step_no as number | null) ?? 0) - ((b.step_no as number | null) ?? 0));
+      .sort((a, b) => (a.pos_y as number) - (b.pos_y as number) || (a.pos_x as number) - (b.pos_x as number));
     order.push(...leftovers);
     await tx.query('DELETE FROM workflow_steps WHERE workflow_id = $1', [workflowId]);
+    // Stage numbers are unique per cycle, so they are cleared before the new order is written;
+    // otherwise renumbering a board collides with the number a stage still holds.
+    await tx.query('UPDATE cycle_nodes SET step_no = NULL WHERE workflow_id = $1', [workflowId]);
     for (const [index, node] of order.entries()) {
       const config = (node.config ?? {}) as { resolver?: string; actionKind?: string; returnTo?: string; requiresSignature?: boolean; roleCode?: string };
       const roleCode = (node.owner_role as string | null) ?? config.roleCode;
