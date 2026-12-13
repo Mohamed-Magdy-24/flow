@@ -25,6 +25,13 @@ const SELECT = `SELECT m.id, m.from_site_id, fs.code AS from_site_code, m.to_sit
   JOIN users su ON su.id = m.sent_by
   LEFT JOIN users ru ON ru.id = m.received_by`;
 
+/** Where a paper is now, and the factory that raised it: two different facts. */
+export interface PaperPlace {
+  creationSiteId: string;
+  currentSiteId: string;
+  currentSiteCode: string;
+}
+
 const map = (r: Record<string, unknown>): MovementRow => ({
   id: r.id as string,
   fromSiteId: (r.from_site_id as string | null) ?? null,
@@ -47,25 +54,55 @@ export class DocumentMovementRepository {
     return r.rows.map(map);
   }
 
+  /** The factory that raised the paper and the factory its paper original is in now. */
+  async place(db: Db, documentId: string): Promise<PaperPlace | null> {
+    const r = await db.query(
+      `SELECT d.site_id AS creation_site_id, d.paper_site_id AS current_site_id, s.code AS current_site_code
+         FROM documents d JOIN sites s ON s.id = d.paper_site_id
+        WHERE d.id = $1`,
+      [documentId],
+    );
+    const row = r.rows[0];
+    return row
+      ? { creationSiteId: row.creation_site_id as string, currentSiteId: row.current_site_id as string, currentSiteCode: row.current_site_code as string }
+      : null;
+  }
+
   async open(db: Db, documentId: string): Promise<OpenMovement | null> {
     const r = await db.query('SELECT id, to_site_id FROM document_movements WHERE document_id = $1 AND received_at IS NULL', [documentId]);
     const row = r.rows[0];
     return row ? { id: row.id, toSiteId: row.to_site_id } : null;
   }
 
+  /**
+   * Opens a movement and moves the tracked paper location with it in one statement, so the paper is
+   * never in one factory according to its movements and another according to its own row.
+   */
   async record(db: Db, p: { documentId: string; fromSiteId: string | null; toSiteId: string; sentBy: string; note: string | null }): Promise<string> {
     const r = await db.query(
-      `INSERT INTO document_movements (document_id, from_site_id, to_site_id, sent_by, note) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      `WITH sent AS (
+         INSERT INTO document_movements (document_id, from_site_id, to_site_id, sent_by, note)
+         VALUES ($1, $2, $3, $4, $5) RETURNING id, document_id, to_site_id
+       )
+       UPDATE documents d SET paper_site_id = sent.to_site_id FROM sent WHERE d.id = sent.document_id
+       RETURNING sent.id`,
       [p.documentId, p.fromSiteId, p.toSiteId, p.sentBy, p.note],
     );
     return r.rows[0].id as string;
   }
 
-  /** Closes the open movement. Returns null when it was already closed by someone else. */
+  /**
+   * Closes the open movement, and confirms the tracked location the send already set. Returns null
+   * when someone else closed it first.
+   */
   async receive(db: Db, p: { documentId: string; movementId: string; receivedBy: string }): Promise<MovementRow | null> {
     const r = await db.query(
-      `UPDATE document_movements SET received_by = $3, received_at = now()
-       WHERE id = $1 AND document_id = $2 AND received_at IS NULL`,
+      `WITH signed AS (
+         UPDATE document_movements SET received_by = $3, received_at = now()
+         WHERE id = $1 AND document_id = $2 AND received_at IS NULL
+         RETURNING id, document_id, to_site_id
+       )
+       UPDATE documents d SET paper_site_id = signed.to_site_id FROM signed WHERE d.id = signed.document_id`,
       [p.movementId, p.documentId, p.receivedBy],
     );
     if ((r.rowCount ?? 0) === 0) return null;

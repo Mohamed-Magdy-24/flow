@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, Integration, IntegrationCall, IntegrationDetail, CycleCanvas, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PrintRecord, PrintSheet, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites } from './types';
+import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, MovementTargets, Integration, IntegrationCall, IntegrationDetail, CycleCanvas, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PrintRecord, PrintSheet, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -67,6 +67,7 @@ export const queries = {
   trackingPaper: (documentId: string) => api<PaperState>(`/tracking/documents/${documentId}/paper`),
   trackingSetPaper: (documentId: string, body: { holder: string | null; location: string | null }) => api<PaperState>(`/tracking/documents/${documentId}/paper`, { method: 'PUT', body }),
   trackingMovements: (documentId: string) => api<{ items: DocumentMovement[] }>(`/tracking/documents/${documentId}/movements`),
+  trackingMovementTargets: (documentId: string) => api<MovementTargets>(`/tracking/documents/${documentId}/movement-targets`),
   trackingSendMovement: (documentId: string, body: { toSiteId: string; note?: string }) => api<{ id: string }>(`/tracking/documents/${documentId}/movements`, { method: 'POST', body }),
   trackingReceiveMovement: (documentId: string, movementId: string) => api<null>(`/tracking/documents/${documentId}/movements/${movementId}/receive`, { method: 'POST' }),
   archiveItems: (params: URLSearchParams) => api<Paged<ArchiveItem>>(`/archive/items?${params.toString()}`),
