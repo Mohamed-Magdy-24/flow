@@ -1,5 +1,5 @@
 import { forbidden, conflict, invalid } from '../shared/errors.js';
-import { DIRECT_RETURN_MAX_STEP, type WorkflowDefinition, type WorkflowStep } from './workflow.js';
+import type { WorkflowDefinition, WorkflowStep } from './workflow.js';
 
 export type DocumentStatus =
   | 'DRAFT'
@@ -79,12 +79,15 @@ export function validateReturnComment(comment: string): string {
   return trimmed;
 }
 
+/**
+ * A return goes where the stage says it goes: back to the writer, or to the accounts admin who
+ * relays it to the writer. The destination belongs to the cycle definition, not to a stage number.
+ */
 export function returnDocument(state: DocumentState, workflow: WorkflowDefinition): Transition {
   if (state.status !== 'IN_REVIEW') throw conflict('Document is not in review');
   const current = stepFor(workflow, state.currentStep);
-  const direct = current.stepNo <= DIRECT_RETURN_MAX_STEP;
   return {
-    status: direct ? 'RETURNED' : 'RETURNED_TO_ADMIN',
+    status: current.returnTo === 'creator' ? 'RETURNED' : 'RETURNED_TO_ADMIN',
     currentStep: null,
     revision: state.revision,
     handoverKind: 'return',

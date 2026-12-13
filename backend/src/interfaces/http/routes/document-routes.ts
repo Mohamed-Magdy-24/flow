@@ -26,6 +26,9 @@ const bulkBody = z.object({ items: z.array(z.object({ id: z.string().uuid(), ver
 const glassBody = z.object({ reason: z.string().min(10).max(1000) }).strict();
 const updateBody = z.object({ version: z.number().int().positive(), ...content }).strict();
 const versionBody = z.object({ version: z.number().int().positive() }).strict();
+/** The approver's signature, drawn in the browser or uploaded, as base64 image data. */
+const signatureBody = z.object({ mime: z.enum(['image/png', 'image/jpeg']), data: z.string().min(1).max(1_000_000) }).strict();
+const approveBody = z.object({ version: z.number().int().positive(), signature: signatureBody.optional() }).strict();
 const returnBody = z.object({ version: z.number().int().positive(), comment: z.string().max(5000) }).strict();
 const relayBody = z.object({ version: z.number().int().positive(), note: z.string().max(2000).optional() }).strict();
 const payBody = z.object({ version: z.number().int().positive(), reference: z.string().min(2).max(120), note: z.string().max(2000).optional() }).strict();
@@ -103,17 +106,24 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
 
   action('submit', (p, id, b) => s.documentLifecycle.submit(p, id, b.version), versionBody);
   action('receive', (p, id, b) => s.documentLifecycle.receive(p, id, b.version), versionBody);
-  action('approve', (p, id, b) => s.documentLifecycle.approve(p, id, b.version), versionBody);
+  action('approve', (p, id, b) => s.documentLifecycle.approve(p, id, b.version, b.signature ?? null), approveBody);
   action('return', (p, id, b) => s.documentLifecycle.returnDocument(p, id, b.version, b.comment), returnBody);
   action('relay', (p, id, b) => s.documentActions.relay(p, id, b.version, b.note), relayBody);
   action('purchase', (p, id, b) => s.documentActions.purchase(p, id, b.version, b.note), relayBody);
   action('pay', (p, id, b) => s.documentActions.pay(p, id, b.version, b.reference, b.note), payBody);
   action('cancel', (p, id, b) => s.documentActions.cancel(p, id, b.version, b.reason), cancelBody);
 
+  app.get('/documents/:id/signatures/:stepNo', guard, async (req, reply) => {
+    const { id, stepNo } = parse(z.object({ id: z.string().uuid(), stepNo: z.coerce.number().int().positive() }), req.params);
+    const { revision } = parse(z.object({ revision: z.coerce.number().int().positive().optional() }), req.query ?? {});
+    const image = await s.documentReads.signatureImage(requirePrincipal(req), id, stepNo, revision ?? null);
+    return reply.header('cache-control', 'private, max-age=300').type(image.mime).send(image.bytes);
+  });
+
   app.get('/documents/:id/pdf', guard, async (req, reply) => {
     const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
     const { lang } = parse(z.object({ lang: z.enum(['en', 'ar']).default('en') }), req.query ?? {});
-    const { detail, typeNameEn, typeNameAr } = await s.documentReads.voucher(requirePrincipal(req), id);
+    const { detail, typeNameEn, typeNameAr, signatures } = await s.documentReads.voucher(requirePrincipal(req), id);
     const link = `${s.config.webUrl}/documents/${id}`;
     const html = renderVoucherHtml(
       {
@@ -130,8 +140,9 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
         revision: detail.revision,
         payload: detail.payload,
         payment: detail.payment,
-        steps: detail.steps as { step_no: number; decision: string | null; assignee_name: string | null; decided_at: string | null }[],
+        steps: detail.steps as { step_no: number; revision: number; decision: string | null; assignee_name: string | null; decided_at: string | null; signed: boolean }[],
         workflowSteps: detail.workflowSteps,
+        signatures,
       },
       lang,
       link,

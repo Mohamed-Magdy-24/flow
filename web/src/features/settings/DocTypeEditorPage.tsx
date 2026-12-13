@@ -18,6 +18,17 @@ const resolverFor = (role: string): AdminStep['resolver'] =>
 
 const FIELD_TYPES: FormField['type'][] = ['text', 'longtext', 'number', 'date', 'select'];
 
+/** The states a document can end in, after the stages of its cycle. */
+const LIFECYCLE_CODES = ['RETURNED', 'RETURNED_TO_ADMIN', 'AT_PURCHASING', 'APPROVED', 'PAID', 'CANCELLED'];
+const stageCode = (stepNo: number) => `STAGE_${stepNo}`;
+const statusCodesFor = (stages: number) => ['DRAFT', ...Array.from({ length: stages }, (_, i) => stageCode(i + 1)), ...LIFECYCLE_CODES];
+
+interface StatusLabel {
+  code: string;
+  nameEn: string | null;
+  nameAr: string | null;
+}
+
 interface State {
   code: string;
   nameEn: string;
@@ -25,15 +36,21 @@ interface State {
   enabled: boolean;
   amountRequired: boolean;
   minAttachments: number;
+  requiresSignature: boolean;
   terminalState: 'APPROVED' | 'AT_PURCHASING';
   creatorRoles: string[];
   steps: AdminStep[];
   fields: FormField[];
+  statuses: StatusLabel[];
 }
 
+const EMPTY_STEP: AdminStep = { roleCode: 'dept_manager', resolver: 'creator_department_manager', actionKind: 'approve', returnTo: 'creator', requiresSignature: false };
+
+const defaultStatuses = (stages: number): StatusLabel[] => statusCodesFor(stages).map((code) => ({ code, nameEn: null, nameAr: null }));
+
 const EMPTY: State = {
-  code: '', nameEn: '', nameAr: '', enabled: true, amountRequired: false, minAttachments: 0, terminalState: 'APPROVED',
-  creatorRoles: ['standard_user'], steps: [{ roleCode: 'dept_manager', resolver: 'creator_department_manager', actionKind: 'approve' }], fields: [],
+  code: '', nameEn: '', nameAr: '', enabled: true, amountRequired: false, minAttachments: 0, requiresSignature: false, terminalState: 'APPROVED',
+  creatorRoles: ['standard_user'], steps: [EMPTY_STEP], fields: [], statuses: defaultStatuses(1),
 };
 
 const move = <T,>(arr: T[], i: number, d: number): T[] => {
@@ -44,17 +61,25 @@ const move = <T,>(arr: T[], i: number, d: number): T[] => {
   return next;
 };
 
+/** Keeps the labels already typed for the stages that survive, and rebuilds the list when the cycle changes length. */
+const reconcileStatuses = (current: StatusLabel[], stages: number): StatusLabel[] => {
+  if (current.length === stages + 1 + LIFECYCLE_CODES.length) return current;
+  const byCode = new Map(current.map((s) => [s.code, s]));
+  return statusCodesFor(stages).map((code) => byCode.get(code) ?? { code, nameEn: null, nameAr: null });
+};
+
 function fromType(d: AdminDocType): State {
   return {
     code: d.code, nameEn: d.nameEn, nameAr: d.nameAr, enabled: d.enabled, amountRequired: d.formSchema.amountRequired, minAttachments: d.minAttachments,
-    terminalState: d.terminalState, creatorRoles: d.creatorRoles,
-    steps: d.steps.map((s) => ({ roleCode: s.roleCode, resolver: s.resolver, actionKind: s.actionKind })),
+    requiresSignature: d.requiresSignature, terminalState: d.terminalState, creatorRoles: d.creatorRoles,
+    steps: d.steps.map((s) => ({ roleCode: s.roleCode, resolver: s.resolver, actionKind: s.actionKind, returnTo: s.returnTo, requiresSignature: s.requiresSignature })),
     // Built-in fields only carry a translation key, so their labels are filled in from the translations and become editable.
     fields: d.formSchema.fields.map((f) => ({
       ...f,
       labelEn: f.labelEn ?? i18next.t(f.labelKey, { lng: 'en', defaultValue: f.key }),
       labelAr: f.labelAr ?? i18next.t(f.labelKey, { lng: 'ar', defaultValue: f.key }),
     })),
+    statuses: d.statuses.map((s) => ({ code: s.code, nameEn: s.nameEn, nameAr: s.nameAr })),
   };
 }
 
@@ -77,18 +102,23 @@ export function DocTypeEditorPage() {
 
   const roles = profile?.catalog?.roles ?? [];
   const roleName = (r: string) => t(`roles.${r}`, { defaultValue: r });
+  const statusName = (code: string) => {
+    const stepNo = code.startsWith('STAGE_') ? Number(code.slice('STAGE_'.length)) : null;
+    return stepNo ? t('docadmin.stage', { n: stepNo }) : t(`status.${code}`, { defaultValue: code });
+  };
 
   const save = useMutation({
     mutationFn: () => {
       const s = state!;
       const body = {
         nameEn: s.nameEn.trim(), nameAr: s.nameAr.trim(), creatorRoles: s.creatorRoles, amountRequired: s.amountRequired, minAttachments: s.minAttachments,
-        enabled: s.enabled, terminalState: s.terminalState,
+        enabled: s.enabled, terminalState: s.terminalState, requiresSignature: s.requiresSignature,
         fields: s.fields.map((f) => ({
           key: f.key, type: f.type, required: f.required, labelKey: f.labelKey || `custom.${f.key}`, labelEn: f.labelEn?.trim(), labelAr: f.labelAr?.trim(),
           ...(f.type === 'select' ? { options: f.options ?? [] } : {}), ...(f.maxLength ? { maxLength: f.maxLength } : {}),
         })),
         steps: s.steps,
+        statuses: s.statuses.map((x) => ({ code: x.code, nameEn: x.nameEn?.trim() || null, nameAr: x.nameAr?.trim() || null })),
       };
       return creating ? api('/admin/document-types', { method: 'POST', body: { ...body, code: s.code } }) : api(`/admin/document-types/${id}`, { method: 'PUT', body });
     },
@@ -105,8 +135,10 @@ export function DocTypeEditorPage() {
   if (!state) return list.isError ? <EmptyState tone="error" title={t('errors.unknown')} /> : <SkeletonRows label={t('common.loading')} />;
 
   const set = (patch: Partial<State>) => setState({ ...state, ...patch });
+  const setSteps = (steps: AdminStep[]) => set({ steps, statuses: reconcileStatuses(state.statuses, steps.length) });
   const setStep = (i: number, patch: Partial<AdminStep>) => set({ steps: state.steps.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
   const setField = (i: number, patch: Partial<FormField>) => set({ fields: state.fields.map((f, k) => (k === i ? { ...f, ...patch } : f)) });
+  const setStatus = (i: number, patch: Partial<StatusLabel>) => set({ statuses: state.statuses.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
   const keys = state.fields.map((f) => f.key);
   const fieldsValid = state.fields.every((f) => /^[a-z][a-zA-Z0-9]*$/.test(f.key) && f.labelEn?.trim() && f.labelAr?.trim() && (f.type !== 'select' || (f.options?.length ?? 0) > 0)) && new Set(keys).size === keys.length;
   const valid = (!creating || /^[A-Z]{2,6}$/.test(state.code)) && state.nameEn.trim().length >= 2 && state.nameAr.trim().length >= 2 && state.steps.length > 0 && state.creatorRoles.length > 0 && fieldsValid;
@@ -133,7 +165,12 @@ export function DocTypeEditorPage() {
               <option value="1">{t('common.yes')}</option>
             </Select>
             <Input label={t('docadmin.minAttachments')} hint={t('docadmin.minAttachmentsHint')} type="number" min={0} max={20} value={state.minAttachments} onChange={(e) => set({ minAttachments: Math.max(0, Math.min(20, Number(e.target.value) || 0)) })} />
+            <Select label={t('docadmin.requiresSignature')} value={state.requiresSignature ? '1' : '0'} onChange={(e) => set({ requiresSignature: e.target.value === '1' })}>
+              <option value="0">{t('common.no')}</option>
+              <option value="1">{t('common.yes')}</option>
+            </Select>
           </div>
+          <p className="field__hint docedit__note">{t('docadmin.requiresSignatureHint')}</p>
           <div className="docedit__sub">
             <div className="field__label">{t('docadmin.creators')}</div>
             <div className="docedit__checks">
@@ -153,7 +190,7 @@ export function DocTypeEditorPage() {
           {!creating && existing && existing.inFlight > 0 && <p className="field__hint docedit__note">{t('docadmin.newCycleNote', { count: existing.inFlight })}</p>}
           <ol className="docedit__list">
             {state.steps.map((s, i) => (
-              <li key={i} className="docedit__row">
+              <li key={i} className="docedit__row docedit__row--stage">
                 <span className="docedit__num">{t('docadmin.stage', { n: i + 1 })}</span>
                 <Select label={t('docadmin.role')} value={s.roleCode} onChange={(e) => setStep(i, { roleCode: e.target.value, resolver: resolverFor(e.target.value) })}>
                   {roles.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
@@ -162,21 +199,48 @@ export function DocTypeEditorPage() {
                   <option value="approve">{t('docadmin.approve')}</option>
                   <option value="receive_and_approve">{t('docadmin.receiveApprove')}</option>
                 </Select>
+                <Select label={t('docadmin.returnTo')} value={s.returnTo} onChange={(e) => setStep(i, { returnTo: e.target.value as AdminStep['returnTo'] })}>
+                  <option value="creator">{t('docadmin.returnCreator')}</option>
+                  <option value="accounts_admin">{t('docadmin.returnAccountsAdmin')}</option>
+                </Select>
+                <label className="docedit__check docedit__check--stage">
+                  <input type="checkbox" checked={s.requiresSignature} onChange={(e) => setStep(i, { requiresSignature: e.target.checked })} />
+                  {t('docadmin.stageSignature')}
+                </label>
                 <span className="docedit__tools">
-                  <IconButton label={t('docadmin.up')} variant="ghost" onClick={() => set({ steps: move(state.steps, i, -1) })}><ArrowUp size={15} /></IconButton>
-                  <IconButton label={t('docadmin.down')} variant="ghost" onClick={() => set({ steps: move(state.steps, i, 1) })}><ArrowDown size={15} /></IconButton>
-                  <IconButton label={t('docadmin.remove')} variant="ghost" disabled={state.steps.length === 1} onClick={() => set({ steps: state.steps.filter((_, k) => k !== i) })}><Trash2 size={15} /></IconButton>
+                  <IconButton label={t('docadmin.up')} variant="ghost" onClick={() => setSteps(move(state.steps, i, -1))}><ArrowUp size={15} /></IconButton>
+                  <IconButton label={t('docadmin.down')} variant="ghost" onClick={() => setSteps(move(state.steps, i, 1))}><ArrowDown size={15} /></IconButton>
+                  <IconButton label={t('docadmin.remove')} variant="ghost" disabled={state.steps.length === 1} onClick={() => setSteps(state.steps.filter((_, k) => k !== i))}><Trash2 size={15} /></IconButton>
                 </span>
               </li>
             ))}
           </ol>
           <div className="docedit__foot">
-            <Button variant="secondary" size="sm" disabled={state.steps.length >= 15} onClick={() => set({ steps: [...state.steps, { roleCode: 'accounts_manager', resolver: 'fixed_role', actionKind: 'approve' }] })}>{t('docadmin.addStage')}</Button>
+            <Button variant="secondary" size="sm" disabled={state.steps.length >= 15} onClick={() => setSteps([...state.steps, { roleCode: 'accounts_manager', resolver: 'fixed_role', actionKind: 'approve', returnTo: 'creator', requiresSignature: false }])}>{t('docadmin.addStage')}</Button>
             <Select label={t('docadmin.terminal')} value={state.terminalState} onChange={(e) => set({ terminalState: e.target.value as State['terminalState'] })}>
               <option value="APPROVED">{t('docadmin.terminalApproved')}</option>
               <option value="AT_PURCHASING">{t('docadmin.terminalPurchasing')}</option>
             </Select>
           </div>
+        </Card>
+
+        <Card>
+          <h3 className="card__title">{t('docadmin.statuses')}</h3>
+          <p className="field__hint docedit__note">{t('docadmin.statusesHint')}</p>
+          <ol className="docedit__list">
+            {state.statuses.map((s, i) => (
+              <li key={s.code} className="docedit__row docedit__row--status">
+                <span className="docedit__num">{i + 1}</span>
+                <span className="docedit__status">{statusName(s.code)}</span>
+                <Input label={t('docadmin.labelEn')} value={s.nameEn ?? ''} onChange={(e) => setStatus(i, { nameEn: e.target.value })} maxLength={80} />
+                <Input label={t('docadmin.labelAr')} value={s.nameAr ?? ''} dir="rtl" onChange={(e) => setStatus(i, { nameAr: e.target.value })} maxLength={80} />
+                <span className="docedit__tools">
+                  <IconButton label={t('docadmin.up')} variant="ghost" onClick={() => set({ statuses: move(state.statuses, i, -1) })}><ArrowUp size={15} /></IconButton>
+                  <IconButton label={t('docadmin.down')} variant="ghost" onClick={() => set({ statuses: move(state.statuses, i, 1) })}><ArrowDown size={15} /></IconButton>
+                </span>
+              </li>
+            ))}
+          </ol>
         </Card>
 
         <Card>
