@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Avatar, Badge, Button, Card, Input, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
+import { ThemePicker } from '../settings/ThemePicker';
 import { applyLanguage, type Language } from '../../i18n';
 import { api, uploadFile } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthContext';
@@ -56,6 +57,7 @@ export function AccountPage() {
   return (
     <>
       <PageHeader title={t('account.title')} subtitle={t('account.subtitle')} />
+      <ThemePicker />
       <div className="account">
         <Card>
           <h3 className="card__title">{t('account.profile')}</h3>
