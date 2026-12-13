@@ -9,6 +9,10 @@ export const queries = {
   sites: () => api<{ items: Site[] }>('/sites'),
   users: () => api<{ items: UserWithSites[] }>('/users'),
   departments: () => api<{ items: Department[] }>('/departments'),
+  createDepartment: (body: { siteId: string; nameEn: string; nameAr: string; managerUserId: string | null }) =>
+    api<{ id: string }>('/departments', { method: 'POST', body }),
+  updateDepartment: (id: string, body: { nameEn?: string; nameAr?: string; siteId?: string; managerUserId?: string | null }) =>
+    api<void>(`/departments/${id}`, { method: 'PATCH', body }),
   delegations: () => api<{ items: Delegation[] }>('/delegations'),
   documents: (params: URLSearchParams, activeSite: string) =>
     api<Paged<DocumentListItem>>(`/documents?${params.toString()}`, { siteId: siteOf(activeSite) }),

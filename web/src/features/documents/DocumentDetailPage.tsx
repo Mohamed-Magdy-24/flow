@@ -13,7 +13,7 @@ import { Button, Card, Dialog, EmptyState, SkeletonRows, Table, Tabs, Textarea, 
 import { PageHeader } from '../../layout/PageHeader';
 import { api, ApiError, downloadFile, fetchBlobUrl } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
-import type { DocumentDetail, DocumentStatusEntry, FormField } from '../../shared/api/types';
+import type { DocumentDetail, DocumentStatusEntry, FieldDefinition } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { formatAmount, formatDateTime } from '../../shared/format';
 import { Badge } from '../../design-system/components';
@@ -50,7 +50,8 @@ export function DocumentDetailPage() {
   const doc = query.data;
   // The type's own field list, so the Details tab labels each value with the field's name.
   const types = useQuery({ queryKey: ['types'], queryFn: queries.types });
-  const fields = types.data?.items.find((x) => x.code === doc?.typeCode)?.formSchema.fields ?? [];
+  // The paper carries its own field definitions; the type list is only a fallback while it loads.
+  const fields: FieldDefinition[] = doc?.fields ?? (types.data?.items.find((x) => x.code === doc?.typeCode)?.formSchema.fields ?? []).map((f) => ({ ...f, labelKey: f.labelKey ?? `custom.${f.key}`, labelEn: f.labelEn ?? null, labelAr: f.labelAr ?? null, options: f.options ?? [] }));
 
   const run = useMutation({
     mutationFn: ({ action, body }: { action: string; body?: Record<string, unknown> }) =>
@@ -317,7 +318,7 @@ export function DocumentDetailPage() {
   );
 }
 
-function Details({ doc, lang, fields }: { doc: DocumentDetail; lang: string; fields: FormField[] }) {
+function Details({ doc, lang, fields }: { doc: DocumentDetail; lang: string; fields: FieldDefinition[] }) {
   const { t } = useTranslation();
   // A field label comes from the document type's own field, in the reader's language. The i18n key is
   // only a fallback for the seeded fields; a key nobody translated never reaches the screen.
