@@ -3,6 +3,7 @@ import type { Principal } from '../domain/authorization.js';
 import { hasSiteAccess, visibleSiteIds } from '../domain/authorization.js';
 import { assertCanReceive, assertCanSend, cleanMovementNote } from '../domain/movement.js';
 import { can } from '../domain/capabilities.js';
+import { holdsPaperRight, PAPER_PERMISSION } from '../domain/paper-permissions.js';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { STUCK_DOCUMENTS_LIMIT } from '../shared/constants.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -91,11 +92,12 @@ export class TrackingService {
    */
   async sendToFactory(p: Principal, documentId: string, toSiteId: string, note: string | null | undefined): Promise<{ id: string }> {
     const siteId = await this.documentSite(p, documentId);
-    if (!can(p, 'tracking.paper', siteId)) throw forbidden('Recording the paper original is not enabled for your account');
     if (!hasSiteAccess(p, toSiteId)) throw forbidden('That factory is outside your access');
     const target = await this.pool.query('SELECT 1 FROM sites WHERE id = $1 AND active', [toSiteId]);
     if (target.rows.length === 0) throw notFound('Unknown factory');
     assertCanSend(await this.movementRepo.open(this.pool, documentId), siteId, toSiteId);
+    // Who may send a paper from this factory to that one is a per-person route right, not a role.
+    if (!holdsPaperRight(p, PAPER_PERMISSION.send, siteId, toSiteId)) throw forbidden('Sending the paper from this factory to that one is not allowed for your account');
     return withTransaction(this.pool, async (tx) => {
       const id = await this.movementRepo.record(tx, { documentId, fromSiteId: siteId, toSiteId, sentBy: p.id, note: cleanMovementNote(note) });
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'paper_sent', before: null, after: { toSiteId } });
@@ -110,7 +112,7 @@ export class TrackingService {
     assertCanReceive(open, movementId);
     const toSiteId = (open as { toSiteId: string }).toSiteId;
     if (!hasSiteAccess(p, toSiteId)) throw forbidden('That paper is not at a factory you can see');
-    if (!can(p, 'tracking.paper', toSiteId)) throw forbidden('Recording the paper original is not enabled for your account');
+    if (!holdsPaperRight(p, PAPER_PERMISSION.receive, toSiteId)) throw forbidden('Receiving papers at that factory is not allowed for your account');
     const receiver = (await this.users.fullName(this.pool, p.id)) ?? '';
     const siteCode = (await this.pool.query('SELECT code FROM sites WHERE id = $1', [toSiteId])).rows[0].code as string;
     await withTransaction(this.pool, async (tx) => {

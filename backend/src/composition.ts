@@ -24,6 +24,8 @@ import { AccountService } from './application/account-service.js';
 import { AccessRequestService } from './application/access-request-service.js';
 import { DocumentAdminService } from './application/document-admin-service.js';
 import { BudgetService } from './application/budget-service.js';
+import { PaperPermissionService } from './application/paper-permission-service.js';
+import { PrintService } from './application/print-service.js';
 import { CanvasService } from './application/canvas-service.js';
 import { RealtimeHub } from './infrastructure/realtime/hub.js';
 import { WsTicketStore } from './infrastructure/realtime/tickets.js';
@@ -110,6 +112,8 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit, statusRepo),
     budgets: new BudgetService(pool, audit),
+    paperPermissions: new PaperPermissionService(pool, audit),
+    prints: new PrintService(pool, documentReads, audit),
     canvases: new CanvasService(pool),
     accounts: accountsSvc,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),

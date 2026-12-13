@@ -1,4 +1,5 @@
 import { can } from './capabilities.js';
+import type { PaperGrant } from './paper-permissions.js';
 import { ROLE, SITE_WIDE_VIEW_ROLES, type RoleCode } from './roles.js';
 
 export interface CapabilityOverride {
@@ -18,6 +19,8 @@ export interface Principal {
   readonly managedDepartmentIds: readonly string[];
   /** Per-user allow/deny on top of position roles (see capabilities.ts). */
   readonly capabilityOverrides?: readonly CapabilityOverride[];
+  /** The paper rights the account holds, per factory and per route between factories (see paper-permissions.ts). */
+  readonly paperPermissions?: readonly PaperGrant[];
   /** True after an administrator's reset: only the profile and the password change are allowed until it is cleared. */
   readonly mustChangePassword?: boolean;
 }

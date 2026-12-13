@@ -12,6 +12,7 @@ import { LoginPage } from './features/auth/LoginPage';
 import { DocumentDetailPage } from './features/documents/DocumentDetailPage';
 import { DocumentFormPage } from './features/documents/DocumentFormPage';
 import { DocumentListPage } from './features/documents/DocumentListPage';
+import { PrintSheetPage } from './features/documents/PrintSheetPage';
 import { HomePage } from './features/home/HomePage';
 import { NotificationsPage } from './features/notifications/NotificationsPage';
 import { FactoriesPage } from './features/settings/FactoriesPage';
@@ -22,6 +23,7 @@ import { AuditPage } from './features/settings/AuditPage';
 import { NotificationPrefsPage } from './features/settings/NotificationPrefsPage';
 import { AccountPage } from './features/account/AccountPage';
 import { AccessPage } from './features/settings/AccessPage';
+import { PaperPermissionsPage } from './features/settings/PaperPermissionsPage';
 import { AccessRequestsPage } from './features/settings/AccessRequestsPage';
 import { DocTypesPage } from './features/settings/DocTypesPage';
 import { DocTypeEditorPage } from './features/settings/DocTypeEditorPage';
@@ -44,6 +46,19 @@ function Protected() {
       <AppShell />
     </>
   );
+}
+
+/**
+ * The printable sheet is the one screen that stands on its own: it is printed from the browser,
+ * so it carries no sidebar, top bar or toast rail.
+ */
+function ProtectedSheet() {
+  const { t } = useTranslation();
+  const { profile, loading, restoring } = useAuth();
+  if (restoring) return <SkeletonRows label={t('common.loading')} />;
+  if (!tokenStore.getAccess()) return <Navigate to="/login" replace />;
+  if (loading || !profile) return <SkeletonRows label={t('common.loading')} />;
+  return <Outlet />;
 }
 
 /** An account with no factory has no permissions yet: it sees how to get access instead of an empty desk. */
@@ -87,6 +102,9 @@ export function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route element={<ProtectedSheet />}>
+        <Route path="documents/:id/print" element={<PrintSheetPage />} />
+      </Route>
       <Route element={<Protected />}>
         <Route index element={<Landing />} />
         <Route path="documents" element={<Outlet />}>
@@ -111,6 +129,7 @@ export function App() {
         <Route path="settings/notifications" element={<NotificationPrefsPage />} />
         <Route path="settings/account" element={<AccountPage />} />
         <Route path="settings/access" element={<Guard allowed={(a) => a.can('manageAccess')}><AccessPage /></Guard>} />
+        <Route path="settings/paper-permissions" element={<Guard allowed={(a) => a.can('manageAccess')}><PaperPermissionsPage /></Guard>} />
         <Route path="settings/access-requests" element={<Guard allowed={(a) => a.can('manageAccess') || a.can('manageUserRoles')}><AccessRequestsPage /></Guard>} />
         <Route path="settings/document-types" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypesPage /></Guard>} />
         <Route path="settings/document-types/:id" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypeEditorPage /></Guard>} />
