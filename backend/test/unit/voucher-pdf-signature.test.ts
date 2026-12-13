@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { renderVoucherHtml, type VoucherData } from '../../src/infrastructure/pdf/voucher-pdf.js';
+
+const PNG_DATA_URL = 'data:image/png;base64,iVBORw0KGgo=';
+
+function voucher(overrides: Partial<VoucherData> = {}): VoucherData {
+  return {
+    number: 'CDV-BNF-2026-00001',
+    id: '11111111-1111-1111-1111-111111111111',
+    typeCode: 'CDV',
+    typeName: 'Cash disbursement voucher',
+    siteCode: 'BNF',
+    status: 'APPROVED',
+    summary: 'Spare parts',
+    amount: '1500.50',
+    currency: 'EGP',
+    creatorName: 'Hana Employee',
+    revision: 1,
+    payload: { payee: 'Delta Supplies' },
+    payment: null,
+    steps: [
+      { step_no: 1, revision: 1, decision: 'approved', assignee_name: 'Dina Department Manager', decided_at: '2026-12-13T10:00:00.000Z', signed: true, signer_name: 'Dina Department Manager', signer_public_id: 'FL-7' },
+    ],
+    workflowSteps: [{ stepNo: 1, roleCode: 'dept_manager' }],
+    signatures: [{ stepNo: 1, revision: 1, signerName: 'Dina Department Manager', signerPublicId: 'FL-7', signerRoleCode: 'dept_manager', dataUrl: PNG_DATA_URL }],
+    ...overrides,
+  };
+}
+
+describe('the printed voucher carries whose signature each mark is', () => {
+  it('prints the signature picture with the signer name and Flow ID under it', () => {
+    const html = renderVoucherHtml(voucher(), 'en', 'https://flow.example/documents/1');
+    expect(html).toContain(`src="${PNG_DATA_URL}"`);
+    expect(html).toContain('<figcaption>Dina Department Manager · FL-7</figcaption>');
+    expect(html).toContain('dept_manager');
+  });
+
+  it('falls back to the step’s own name for a paper signed before identities were stamped', () => {
+    const html = renderVoucherHtml(
+      voucher({
+        signatures: [{ stepNo: 1, revision: 1, signerName: '', signerPublicId: '', signerRoleCode: null, dataUrl: PNG_DATA_URL }],
+        steps: [{ step_no: 1, revision: 1, decision: 'approved', assignee_name: 'Dina Department Manager', decided_at: '2026-12-13T10:00:00.000Z', signed: true }],
+      }),
+      'ar',
+      'https://flow.example/documents/1',
+    );
+    expect(html).toContain('<figcaption>Dina Department Manager</figcaption>');
+    expect(html).toContain('dir="rtl"');
+  });
+
+  it('leaves the cell empty for a stage decided without a signature', () => {
+    const html = renderVoucherHtml(voucher({ signatures: [] }), 'en', 'https://flow.example/documents/1');
+    expect(html).not.toContain('class="sig"');
+  });
+});
