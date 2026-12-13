@@ -505,6 +505,8 @@ export interface CycleCanvas extends Canvas {
   name: string;
   terminalState: string;
   stepCount: number;
+}
+
 /** One money figure per currency: adding currencies together would be a number nobody can spend. */
 export interface PersonMoney {
   currency: string;
