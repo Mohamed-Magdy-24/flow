@@ -200,7 +200,8 @@
     "saveFilterTitle": "Save current filters",
     "filterName": "Filter name",
     "filterSaved": "Filter saved",
-    "filterDeleted": "Filter deleted"
+    "filterDeleted": "Filter deleted",
+    "formCode": "Form {{code}}"
   },
   "detail": {
     "tabs": {
@@ -307,7 +308,10 @@
     "signatureTooLarge": "That picture is too large. Use one under 500 KB.",
     "approveNeedsSignature": "This stage needs your signature before it can be approved.",
     "signatureOnFile": "Your signature on file, {{name}} ({{id}}), is applied to this approval.",
-    "signatureSaveFirst": "Draw it once here: it is saved to your account and signs every approval after this one."
+    "signatureSaveFirst": "Draw it once here: it is saved to your account and signs every approval after this one.",
+    "returnToWriter": "Return to the writer",
+    "sendToAdmin": "Send to admin",
+    "returnBody": "Where should the paper go? Either way the reason is recorded and the person who receives it sees it."
   },
   "approvals": {
     "title": "Approvals",
@@ -1323,7 +1327,8 @@
       "eq": "equal to",
       "neq": "not equal to",
       "contains": "contains"
-    }
+    },
+    "superseded": "Older version"
   },
   "workflows": {
     "FULL_9": "Full nine-stage approval",
