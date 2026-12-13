@@ -1161,7 +1161,9 @@
     "hoursWaited_one": "{{count}} hour",
     "hoursWaited_other": "{{count}} hours",
     "daysWaited_one": "{{count}} day",
-    "daysWaited_other": "{{count}} days"
+    "daysWaited_other": "{{count}} days",
+    "fromFactory": "From {{code}}",
+    "paperFactory": "Factory it is at"
   },
   "req": {
     "title": "Access requests",
