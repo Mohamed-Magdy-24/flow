@@ -30,7 +30,8 @@ export const endpointInput = z
     timeoutMs: z.number().int().min(500).max(120_000).default(10_000),
     /** A secret is written once; the API never returns it. */
     secret: z.string().min(1).max(4000).nullable().optional(),
-    event: z.string().max(60).nullable().optional(),
+    /** The one node of a cycle this endpoint belongs to; empty means every stage event. */
+    cycleNodeId: z.string().uuid().nullable().optional(),
   })
   .strict();
 
@@ -148,7 +149,7 @@ export class IntegrationService {
     const i = await this.pool.query('SELECT * FROM integrations WHERE id = $1', [id]);
     if (i.rowCount === 0) throw notFound('Integration not found');
     const endpoints = await this.pool.query(
-      `SELECT id, direction, url, method, headers, body_template, timeout_ms, (secret_cipher IS NOT NULL) AS has_secret
+      `SELECT id, direction, url, method, headers, body_template, timeout_ms, (secret_cipher IS NOT NULL) AS has_secret, cycle_node_id
        FROM integration_endpoints WHERE integration_id = $1 ORDER BY direction, created_at`,
       [id],
     );
@@ -177,6 +178,7 @@ export class IntegrationService {
         bodyTemplate: (e.body_template as string | null) ?? null,
         timeoutMs: e.timeout_ms as number,
         hasSecret: e.has_secret as boolean,
+        cycleNodeId: (e.cycle_node_id as string | null) ?? null,
       })),
       mappings: mappings.rows.map((m) => ({
         id: m.id as string,
@@ -209,8 +211,8 @@ export class IntegrationService {
       const integration = await tx.query('SELECT id FROM integrations WHERE id = $1', [integrationId]);
       if (integration.rowCount === 0) throw notFound('Integration not found');
       const r = await tx.query(
-        `INSERT INTO integration_endpoints (integration_id, direction, url, method, headers, body_template, timeout_ms, secret_cipher)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+        `INSERT INTO integration_endpoints (integration_id, direction, url, method, headers, body_template, timeout_ms, secret_cipher, cycle_node_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
         [
           integrationId,
           input.direction,
@@ -220,6 +222,7 @@ export class IntegrationService {
           input.bodyTemplate ?? null,
           input.timeoutMs,
           input.secret ? this.secrets.seal(input.secret) : null,
+          input.cycleNodeId ?? null,
         ],
       );
       await this.audit.append(tx, {
@@ -391,12 +394,20 @@ export class IntegrationService {
    * and the node, so what is sent is configuration. A call is queued, never sent inline, so a slow or
    * dead endpoint never holds up an approval.
    */
-  async enqueue(event: string, integrationId: string | null, documentId: string | null, payload: Record<string, unknown>): Promise<number> {
+  async enqueue(
+    event: string,
+    integrationId: string | null,
+    documentId: string | null,
+    payload: Record<string, unknown>,
+    nodeId?: string | null,
+  ): Promise<number> {
+    // A node-scoped endpoint hears only its own node; an endpoint with no node hears every stage.
     const endpoints = await this.pool.query(
       `SELECT e.id, e.url, e.body_template, i.id AS integration_id
        FROM integration_endpoints e JOIN integrations i ON i.id = e.integration_id
-       WHERE e.direction = 'outbound' AND i.enabled AND ($1::uuid IS NULL OR i.id = $1)`,
-      [integrationId],
+       WHERE e.direction = 'outbound' AND i.enabled AND ($1::uuid IS NULL OR i.id = $1)
+         AND ($2::uuid IS NULL OR e.cycle_node_id IS NULL OR e.cycle_node_id = $2)`,
+      [integrationId, nodeId ?? null],
     );
     let queued = 0;
     for (const endpoint of endpoints.rows) {
