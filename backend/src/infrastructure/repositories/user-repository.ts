@@ -108,6 +108,13 @@ export class UserRepository {
     return r.rows[0]?.full_name ?? null;
   }
 
+  /** Name and Flow ID together: what a signature mark carries so the paper says whose mark it is. */
+  async identity(db: Db, userId: string): Promise<{ fullName: string; publicId: string } | null> {
+    const r = await db.query('SELECT full_name, public_id FROM users WHERE id = $1', [userId]);
+    const row = r.rows[0];
+    return row ? { fullName: row.full_name as string, publicId: row.public_id as string } : null;
+  }
+
   async loadPrincipal(db: Db, userId: string): Promise<Principal | null> {
     const r = await db.query(
       `SELECT u.id, u.department_id, u.status, u.must_change_password,

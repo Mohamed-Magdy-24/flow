@@ -142,7 +142,7 @@ export interface DocumentDetail {
   pendingHolders: { id: string; name: string; onBehalfOfName?: string }[];
   /** Only present for accounts holding paper tracking. */
   where?: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null;
-  steps: { step_no: number; revision: number; decision: string | null; comment: string | null; decided_at: string | null; assignee_name: string | null; on_behalf_name: string | null; signed?: boolean; signed_at?: string | null }[];
+  steps: { step_no: number; revision: number; decision: string | null; comment: string | null; decided_at: string | null; assignee_name: string | null; on_behalf_name: string | null; signed?: boolean; signed_at?: string | null; signer_name?: string | null; signer_public_id?: string | null; signer_role_code?: string | null }[];
   handover: { step_no: number | null; kind: string; handed_over_at: string; reason: string | null; actor_name: string }[];
   workflowSteps: { stepNo: number; roleCode: string; returnTo?: 'creator' | 'accounts_admin'; requiresSignature?: boolean }[];
   /** The type's status list, in the order everyone reads it. */
@@ -151,6 +151,18 @@ export interface DocumentDetail {
   currentStatus: DocumentStatusEntry | null;
   /** The stage the document waits on needs the approver's signature. */
   signatureRequired: boolean;
+  /** True when this account has its own signature on file; an approval applies it automatically. */
+  signatureOnFile: boolean;
+}
+
+/** One person's receipt for opening a paper: who, the first and last time, and how often. */
+export interface OpenReceipt {
+  userId: string;
+  name: string;
+  publicId: string;
+  firstOpenedAt: string;
+  lastOpenedAt: string;
+  openCount: number;
 }
 
 export interface NotificationItem {
