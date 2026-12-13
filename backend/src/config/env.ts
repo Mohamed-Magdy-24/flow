@@ -68,6 +68,8 @@ const baseSchema = z.object({
   ATTACHMENT_MAX_BYTES: z.coerce.number().int().positive(),
   /** Largest signature image an approver can store with an approval. */
   SIGNATURE_MAX_BYTES: z.coerce.number().int().positive().default(524_288),
+  /** Seals integration endpoint secrets. Without it, saving a secret is refused rather than stored in the clear. */
+  INTEGRATION_SECRET_KEY: z.string().min(16).optional(),
   CHAT_EDIT_MINUTES: z.coerce.number().int().positive(),
   COOKIE_SECURE: z.enum(['true', 'false']).default('true'),
   /** Number of reverse-proxy hops whose X-Forwarded-For is trusted. 0 means the socket address is used. */
@@ -186,6 +188,7 @@ export type AppConfig = Readonly<{
   attachmentsDir: string;
   attachmentMaxBytes: number;
   signatureMaxBytes: number;
+  integrationSecretKey: string | undefined;
   archiveZipMaxBytes: number;
   archiveZipMaxEntries: number;
   archiveZipMaxTotalBytes: number;
@@ -257,6 +260,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     attachmentsDir: e.ATTACHMENTS_DIR,
     attachmentMaxBytes: e.ATTACHMENT_MAX_BYTES,
     signatureMaxBytes: e.SIGNATURE_MAX_BYTES,
+    integrationSecretKey: e.INTEGRATION_SECRET_KEY,
     archiveZipMaxBytes: e.ARCHIVE_ZIP_MAX_BYTES,
     archiveZipMaxEntries: e.ARCHIVE_ZIP_MAX_ENTRIES,
     archiveZipMaxTotalBytes: e.ARCHIVE_ZIP_MAX_TOTAL_BYTES,

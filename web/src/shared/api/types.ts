@@ -627,3 +627,67 @@ export interface DocumentTree {
   parents: (DocumentLinkItem & { parentId: string; parentNumber: string | null; parentStatus: DocumentStatus; parentSummary: string })[];
   children: (DocumentLinkItem & { childId: string; childNumber: string | null; childStatus: DocumentStatus; childSummary: string })[];
 }
+
+/** An integration: the external system, its endpoints, its tokens and the mapping its payload uses. */
+export interface Integration {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  siteId: string | null;
+  enabled: boolean;
+  outboundEndpoints: number;
+  tokens: number;
+  mappings: number;
+}
+
+export interface IntegrationEndpoint {
+  id: string;
+  direction: 'inbound' | 'outbound';
+  url: string | null;
+  method: string;
+  headers: Record<string, string>;
+  bodyTemplate: string | null;
+  timeoutMs: number;
+  hasSecret: boolean;
+  cycleNodeId: string | null;
+}
+
+export interface IntegrationDetail {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  siteId: string | null;
+  enabled: boolean;
+  endpoints: IntegrationEndpoint[];
+  tokens: { id: string; label: string; createdAt: string; lastUsedAt: string | null; revokedAt: string | null }[];
+  mappings: {
+    id: string;
+    targetKind: 'create_document' | 'change_status';
+    typeCode: string | null;
+    siteId: string | null;
+    statusCode: string | null;
+    createdByUserId: string | null;
+    idempotencyField: string;
+    requiredFields: string[];
+    fieldMap: Record<string, string>;
+  }[];
+}
+
+export interface IntegrationCall {
+  id: string;
+  integrationId: string | null;
+  direction: 'inbound' | 'outbound';
+  event: string | null;
+  endpointUrl: string | null;
+  documentId: string | null;
+  idempotencyKey: string | null;
+  request: unknown;
+  responseStatus: number | null;
+  latencyMs: number | null;
+  attempt: number;
+  state: 'pending' | 'delivered' | 'failed' | 'dead';
+  error: string | null;
+  createdAt: string;
+}
