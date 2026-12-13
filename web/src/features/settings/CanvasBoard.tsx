@@ -298,15 +298,29 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
               const y2 = to.posY + PORT_Y;
               const bend = Math.max(40, Math.abs(x2 - x1) / 2);
               const d = `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
+              // The two sides of a branch are drawn as two sides: one labelled for each outcome, so the
+              // person wiring the cycle can see which way a paper goes without opening anything.
+              const branch = edge.branch ?? null;
               return (
-                <path
-                  key={`${edge.from}-${edge.to}-${index}`}
-                  d={d}
-                  pathLength={1}
-                  className={`cboard__edge${selectedEdge === index ? ' cboard__edge--active' : ''}`}
-                  markerEnd="url(#cboard-arrow)"
-                  onClick={() => setSelectedEdge(index)}
-                />
+                <g key={`${edge.from}-${edge.to}-${index}`}>
+                  <path
+                    d={d}
+                    pathLength={1}
+                    className={`cboard__edge${branch ? ` cboard__edge--${branch}` : ''}${selectedEdge === index ? ' cboard__edge--active' : ''}`}
+                    markerEnd="url(#cboard-arrow)"
+                    onClick={() => setSelectedEdge(index)}
+                  />
+                  {branch && (
+                    <text
+                      className={`cboard__branch cboard__branch--${branch}`}
+                      x={(x1 + x2) / 2}
+                      y={(y1 + y2) / 2 - 6}
+                      textAnchor="middle"
+                    >
+                      {t(`canvas.branch.${branch}`)}
+                    </text>
+                  )}
+                </g>
               );
             })}
           </svg>
