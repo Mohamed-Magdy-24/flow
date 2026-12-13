@@ -1,0 +1,88 @@
+import { invalid } from '../shared/errors.js';
+
+/**
+ * The status list a document type shows to everyone. It is built from the type's own cycle
+ * (a draft, one status per stage) plus the states a document can end in, and the CFO or GM
+ * renames and reorders it. A document's current status is read from this list, so nobody has
+ * to work out where a paper stands from the stage number.
+ */
+export type StatusKind = 'draft' | 'stage' | 'returned' | 'returned_to_admin' | 'at_purchasing' | 'approved' | 'paid' | 'cancelled';
+
+export interface StatusDefinition {
+  readonly code: string;
+  readonly kind: StatusKind;
+  readonly stepNo: number | null;
+}
+
+export interface StatusEntry extends StatusDefinition {
+  readonly nameEn: string | null;
+  readonly nameAr: string | null;
+  readonly seq: number;
+}
+
+/** States every document type has, in the order they are shown before anyone reorders them. */
+const LIFECYCLE: readonly { code: string; kind: StatusKind }[] = [
+  { code: 'RETURNED', kind: 'returned' },
+  { code: 'RETURNED_TO_ADMIN', kind: 'returned_to_admin' },
+  { code: 'AT_PURCHASING', kind: 'at_purchasing' },
+  { code: 'APPROVED', kind: 'approved' },
+  { code: 'PAID', kind: 'paid' },
+  { code: 'CANCELLED', kind: 'cancelled' },
+];
+
+export const stageStatusCode = (stepNo: number): string => `STAGE_${stepNo}`;
+
+/** The list a type starts with: the draft, one status per stage, then the states a document can end in. */
+export function defaultStatuses(steps: readonly { stepNo: number }[]): StatusDefinition[] {
+  const ordered = [...steps].sort((a, b) => a.stepNo - b.stepNo);
+  return [
+    { code: 'DRAFT', kind: 'draft', stepNo: null },
+    ...ordered.map((s) => ({ code: stageStatusCode(s.stepNo), kind: 'stage' as const, stepNo: s.stepNo })),
+    ...LIFECYCLE.map((l) => ({ ...l, stepNo: null })),
+  ];
+}
+
+/** The status code a document is in now, from its own type's list. */
+export function statusCodeOf(doc: { status: string; currentStep: number | null }): string {
+  return doc.status === 'IN_REVIEW' && doc.currentStep !== null ? stageStatusCode(doc.currentStep) : doc.status;
+}
+
+export interface StatusLabelInput {
+  readonly code: string;
+  readonly nameEn?: string | null;
+  readonly nameAr?: string | null;
+}
+
+const cleanLabel = (value: string | null | undefined): string | null => {
+  const trimmed = (value ?? '').trim();
+  return trimmed.length === 0 ? null : trimmed;
+};
+
+/**
+ * Applies the labels and the order the CFO or GM chose. Every code must be one this type has, and
+ * every code the type has must appear once, so a status can be renamed and moved but never lost.
+ */
+export function labelStatuses(
+  defaults: readonly StatusDefinition[],
+  labels: readonly StatusLabelInput[],
+  existing: readonly StatusEntry[] = [],
+): StatusEntry[] {
+  // A caller that does not send the list keeps the labels already in place for the statuses that survive.
+  if (labels.length === 0) {
+    const kept = new Map(existing.map((e) => [e.code, e]));
+    return defaults.map((d, i) => ({ ...d, nameEn: kept.get(d.code)?.nameEn ?? null, nameAr: kept.get(d.code)?.nameAr ?? null, seq: i + 1 }));
+  }
+  const byCode = new Map(defaults.map((d) => [d.code, d]));
+  const seen = new Set<string>();
+  const out: StatusEntry[] = [];
+  for (const [index, label] of labels.entries()) {
+    const base = byCode.get(label.code);
+    if (!base) throw invalid('That status does not belong to this document type', { statuses: label.code });
+    if (seen.has(label.code)) throw invalid('A status appears twice in the list', { statuses: label.code });
+    seen.add(label.code);
+    out.push({ ...base, nameEn: cleanLabel(label.nameEn), nameAr: cleanLabel(label.nameAr), seq: index + 1 });
+  }
+  const missing = defaults.filter((d) => !seen.has(d.code)).map((d) => d.code);
+  if (missing.length > 0) throw invalid('Every status of the type must appear in the list', { statuses: missing.join(',') });
+  return out;
+}
