@@ -354,7 +354,9 @@
     "bulkFailed_two": "{{count}} documents could not be approved (already actioned or changed)",
     "bulkFailed_few": "{{count}} documents could not be approved (already actioned or changed)",
     "bulkFailed_many": "{{count}} documents could not be approved (already actioned or changed)",
-    "bulkFailed_other": "{{count}} documents could not be approved (already actioned or changed)"
+    "bulkFailed_other": "{{count}} documents could not be approved (already actioned or changed)",
+    "bulkSignature": "Each paper listed here takes your account signature when you approve it.",
+    "noNumberYet": "No number yet"
   },
   "notifications": {
     "title": "Notifications",
