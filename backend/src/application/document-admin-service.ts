@@ -44,6 +44,8 @@ export const typeInput = z
     enabled: z.boolean(),
     /** Every approval of this type needs a signature, whatever each stage says. */
     requiresSignature: z.boolean().default(false),
+    /** May someone who approved a stage also record the payment? Off by default. */
+    allowSelfPayment: z.boolean().default(false),
     fields: z.array(fieldSchema.strict()).max(30),
     terminalState: z.enum(['APPROVED', 'AT_PURCHASING']),
     steps: z.array(stepInput).min(1).max(15),
@@ -73,6 +75,7 @@ export interface AdminType {
   enabled: boolean;
   minAttachments: number;
   requiresSignature: boolean;
+  allowSelfPayment: boolean;
   formSchema: FormSchema;
   workflowId: string;
   terminalState: string;
@@ -120,6 +123,7 @@ export class DocumentAdminService {
       enabled: x.enabled,
       minAttachments: x.min_attachments,
       requiresSignature: x.requires_signature,
+      allowSelfPayment: x.allow_self_payment,
       formSchema: x.form_schema,
       workflowId: x.workflow_id,
       terminalState: x.terminal_state,
@@ -157,9 +161,9 @@ export class DocumentAdminService {
       if (exists.rows.length) throw conflict('A document type with this code already exists');
       const wfId = await this.insertWorkflow(tx, `${input.code}_1`, input.nameEn, input);
       const r = await tx.query(
-        `INSERT INTO document_types (code, name_en, name_ar, numbering_prefix, workflow_id, creator_roles, form_schema, enabled, min_attachments, requires_signature)
-         VALUES ($1,$2,$3,$1,$4,$5,$6,$7,$8,$9) RETURNING id`,
-        [input.code, input.nameEn, input.nameAr, wfId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments, input.requiresSignature],
+        `INSERT INTO document_types (code, name_en, name_ar, numbering_prefix, workflow_id, creator_roles, form_schema, enabled, min_attachments, requires_signature, allow_self_payment)
+         VALUES ($1,$2,$3,$1,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
+        [input.code, input.nameEn, input.nameAr, wfId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments, input.requiresSignature, input.allowSelfPayment],
       );
       await this.statuses.replace(tx, r.rows[0].id, statusList);
       await this.audit.append(tx, { actorId: p.id, entity: 'document_type', entityId: r.rows[0].id, action: 'create', before: null, after: { code: input.code, steps: input.steps.length, statuses: statusList.length } });
@@ -192,8 +196,8 @@ export class DocumentAdminService {
         workflowId = await this.insertWorkflow(tx, `${current.code}_${n + 1}_${Date.now().toString(36)}`, input.nameEn, input);
       }
       await tx.query(
-        `UPDATE document_types SET name_en=$2, name_ar=$3, workflow_id=$4, creator_roles=$5, form_schema=$6, enabled=$7, min_attachments=$8, requires_signature=$9 WHERE id=$1`,
-        [id, input.nameEn, input.nameAr, workflowId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments, input.requiresSignature],
+        `UPDATE document_types SET name_en=$2, name_ar=$3, workflow_id=$4, creator_roles=$5, form_schema=$6, enabled=$7, min_attachments=$8, requires_signature=$9, allow_self_payment=$10 WHERE id=$1`,
+        [id, input.nameEn, input.nameAr, workflowId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments, input.requiresSignature, input.allowSelfPayment],
       );
       await this.statuses.replace(tx, id, statusList);
       await this.audit.append(tx, {
@@ -201,8 +205,8 @@ export class DocumentAdminService {
         entity: 'document_type',
         entityId: id,
         action: 'update',
-        before: { steps: current.steps.map((s) => s.roleCode), enabled: current.enabled, creatorRoles: current.creatorRoles, minAttachments: current.minAttachments, requiresSignature: current.requiresSignature },
-        after: { steps: input.steps.map((s) => s.roleCode), enabled: input.enabled, creatorRoles: input.creatorRoles, minAttachments: input.minAttachments, requiresSignature: input.requiresSignature },
+        before: { steps: current.steps.map((s) => s.roleCode), enabled: current.enabled, creatorRoles: current.creatorRoles, minAttachments: current.minAttachments, requiresSignature: current.requiresSignature, allowSelfPayment: current.allowSelfPayment },
+        after: { steps: input.steps.map((s) => s.roleCode), enabled: input.enabled, creatorRoles: input.creatorRoles, minAttachments: input.minAttachments, requiresSignature: input.requiresSignature, allowSelfPayment: input.allowSelfPayment },
       });
       return { newWorkflowVersion: !same };
     });

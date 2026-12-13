@@ -37,6 +37,7 @@ interface State {
   amountRequired: boolean;
   minAttachments: number;
   requiresSignature: boolean;
+  allowSelfPayment: boolean;
   terminalState: 'APPROVED' | 'AT_PURCHASING';
   creatorRoles: string[];
   steps: AdminStep[];
@@ -49,7 +50,7 @@ const EMPTY_STEP: AdminStep = { roleCode: 'dept_manager', resolver: 'creator_dep
 const defaultStatuses = (stages: number): StatusLabel[] => statusCodesFor(stages).map((code) => ({ code, nameEn: null, nameAr: null }));
 
 const EMPTY: State = {
-  code: '', nameEn: '', nameAr: '', enabled: true, amountRequired: false, minAttachments: 0, requiresSignature: false, terminalState: 'APPROVED',
+  code: '', nameEn: '', nameAr: '', enabled: true, amountRequired: false, minAttachments: 0, requiresSignature: false, allowSelfPayment: false, terminalState: 'APPROVED',
   creatorRoles: ['standard_user'], steps: [EMPTY_STEP], fields: [], statuses: defaultStatuses(1),
 };
 
@@ -71,7 +72,7 @@ const reconcileStatuses = (current: StatusLabel[], stages: number): StatusLabel[
 function fromType(d: AdminDocType): State {
   return {
     code: d.code, nameEn: d.nameEn, nameAr: d.nameAr, enabled: d.enabled, amountRequired: d.formSchema.amountRequired, minAttachments: d.minAttachments,
-    requiresSignature: d.requiresSignature, terminalState: d.terminalState, creatorRoles: d.creatorRoles,
+    requiresSignature: d.requiresSignature, allowSelfPayment: d.allowSelfPayment, terminalState: d.terminalState, creatorRoles: d.creatorRoles,
     steps: d.steps.map((s) => ({ roleCode: s.roleCode, resolver: s.resolver, actionKind: s.actionKind, returnTo: s.returnTo, requiresSignature: s.requiresSignature })),
     // Built-in fields only carry a translation key, so their labels are filled in from the translations and become editable.
     fields: d.formSchema.fields.map((f) => ({
@@ -112,7 +113,7 @@ export function DocTypeEditorPage() {
       const s = state!;
       const body = {
         nameEn: s.nameEn.trim(), nameAr: s.nameAr.trim(), creatorRoles: s.creatorRoles, amountRequired: s.amountRequired, minAttachments: s.minAttachments,
-        enabled: s.enabled, terminalState: s.terminalState, requiresSignature: s.requiresSignature,
+        enabled: s.enabled, terminalState: s.terminalState, requiresSignature: s.requiresSignature, allowSelfPayment: s.allowSelfPayment,
         fields: s.fields.map((f) => ({
           key: f.key, type: f.type, required: f.required, labelKey: f.labelKey || `custom.${f.key}`, labelEn: f.labelEn?.trim(), labelAr: f.labelAr?.trim(),
           ...(f.type === 'select' ? { options: f.options ?? [] } : {}), ...(f.maxLength ? { maxLength: f.maxLength } : {}),
@@ -166,6 +167,10 @@ export function DocTypeEditorPage() {
             </Select>
             <Input label={t('docadmin.minAttachments')} hint={t('docadmin.minAttachmentsHint')} type="number" min={0} max={20} value={state.minAttachments} onChange={(e) => set({ minAttachments: Math.max(0, Math.min(20, Number(e.target.value) || 0)) })} />
             <Select label={t('docadmin.requiresSignature')} value={state.requiresSignature ? '1' : '0'} onChange={(e) => set({ requiresSignature: e.target.value === '1' })}>
+              <option value="0">{t('common.no')}</option>
+              <option value="1">{t('common.yes')}</option>
+            </Select>
+            <Select label={t('docadmin.allowSelfPayment')} hint={t('docadmin.allowSelfPaymentHint')} value={state.allowSelfPayment ? '1' : '0'} onChange={(e) => set({ allowSelfPayment: e.target.value === '1' })}>
               <option value="0">{t('common.no')}</option>
               <option value="1">{t('common.yes')}</option>
             </Select>

@@ -1,6 +1,7 @@
 import { iso } from '../../shared/bidi';
 import { PaperCard } from '../tracking/PaperCard';
 import { MovementsCard } from '../tracking/MovementsCard';
+import { FlowView } from './FlowView';
 import { useWaited } from '../tracking/TrackingPage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
@@ -171,6 +172,7 @@ export function DocumentDetailPage() {
         active={tab}
         onChange={setTab}
         items={[
+          { id: 'flow', label: t('detail.tabs.flow') },
           { id: 'details', label: t('detail.tabs.details') },
           { id: 'attachments', label: t('detail.tabs.attachments') },
           ...(doc.actions.chat === false ? [] : [{ id: 'chat', label: t('detail.tabs.chat') }]),
@@ -178,6 +180,7 @@ export function DocumentDetailPage() {
           { id: 'handover', label: t('detail.tabs.handover') },
         ]}
       />
+      {tab === 'flow' && <FlowView doc={doc} lang={i18n.language} />}
       {tab === 'details' && <Details doc={doc} lang={i18n.language} />}
       {tab === 'details' && doc.where && <WhereNow where={doc.where} />}
       {tab === 'details' && can('tracking') && <PaperCard documentId={doc.id} lang={i18n.language} />}
