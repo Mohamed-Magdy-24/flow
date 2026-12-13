@@ -117,3 +117,28 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.cycles__spawns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: 12px;
+  border: 1px dashed var(--color-border-strong);
+}
+
+.cycles__spawnsHead {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.cycles__spawnRow {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 6px;
+  align-items: end;
+}
