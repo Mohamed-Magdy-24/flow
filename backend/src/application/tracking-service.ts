@@ -1,12 +1,14 @@
 import type pg from 'pg';
 import type { Principal } from '../domain/authorization.js';
-import { visibleSiteIds } from '../domain/authorization.js';
+import { hasSiteAccess, visibleSiteIds } from '../domain/authorization.js';
+import { assertCanReceive, assertCanSend, cleanMovementNote } from '../domain/movement.js';
 import { can } from '../domain/capabilities.js';
-import { forbidden, invalid, notFound } from '../shared/errors.js';
+import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { STUCK_DOCUMENTS_LIMIT } from '../shared/constants.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
+import type { DocumentMovementRepository, MovementRow } from '../infrastructure/repositories/document-movement-repository.js';
 import type { DocumentReadService } from './document-read-service.js';
 
 export interface StuckRow {
@@ -57,6 +59,7 @@ export class TrackingService {
     private readonly documents: DocumentReadService,
     private readonly users: UserRepository,
     private readonly audit: AuditRepository,
+    private readonly movementRepo: DocumentMovementRepository,
   ) {}
 
   private scope(p: Principal): string[] | null {
@@ -65,6 +68,61 @@ export class TrackingService {
     // Other factories need tracking.crossSite; without it the view stays on the account's own factories.
     if (!can(p, 'tracking.crossSite')) return vis === 'all' ? [...p.siteIds] : vis.filter((id) => p.siteIds.includes(id));
     return vis === 'all' ? null : [...vis];
+  }
+
+  /** The factory a document belongs to, refusing a document outside the account's tracking scope. */
+  private async documentSite(p: Principal, documentId: string): Promise<string> {
+    const sites = this.scope(p);
+    const doc = await this.pool.query('SELECT site_id FROM documents WHERE id = $1', [documentId]);
+    const siteId = doc.rows[0]?.site_id as string | undefined;
+    if (!siteId || (sites !== null && !sites.includes(siteId))) throw notFound('Document not found');
+    return siteId;
+  }
+
+  /** The paper original's movements between factories, oldest first. */
+  async movements(p: Principal, documentId: string): Promise<MovementRow[]> {
+    await this.documentSite(p, documentId);
+    return this.movementRepo.list(this.pool, documentId);
+  }
+
+  /**
+   * Sends the paper original to another factory. The movement stays open, so the paper counts as
+   * not delivered until someone at that factory confirms receipt.
+   */
+  async sendToFactory(p: Principal, documentId: string, toSiteId: string, note: string | null | undefined): Promise<{ id: string }> {
+    const siteId = await this.documentSite(p, documentId);
+    if (!can(p, 'tracking.paper', siteId)) throw forbidden('Recording the paper original is not enabled for your account');
+    if (!hasSiteAccess(p, toSiteId)) throw forbidden('That factory is outside your access');
+    const target = await this.pool.query('SELECT 1 FROM sites WHERE id = $1 AND active', [toSiteId]);
+    if (target.rows.length === 0) throw notFound('Unknown factory');
+    assertCanSend(await this.movementRepo.open(this.pool, documentId), siteId, toSiteId);
+    return withTransaction(this.pool, async (tx) => {
+      const id = await this.movementRepo.record(tx, { documentId, fromSiteId: siteId, toSiteId, sentBy: p.id, note: cleanMovementNote(note) });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'paper_sent', before: null, after: { toSiteId } });
+      return { id };
+    });
+  }
+
+  /** The receiving factory confirms it has the paper: the movement closes and "where is it now" follows it. */
+  async receiveFromFactory(p: Principal, documentId: string, movementId: string): Promise<void> {
+    await this.documentSite(p, documentId);
+    const open = await this.movementRepo.open(this.pool, documentId);
+    assertCanReceive(open, movementId);
+    const toSiteId = (open as { toSiteId: string }).toSiteId;
+    if (!hasSiteAccess(p, toSiteId)) throw forbidden('That paper is not at a factory you can see');
+    if (!can(p, 'tracking.paper', toSiteId)) throw forbidden('Recording the paper original is not enabled for your account');
+    const receiver = (await this.users.fullName(this.pool, p.id)) ?? '';
+    const siteCode = (await this.pool.query('SELECT code FROM sites WHERE id = $1', [toSiteId])).rows[0].code as string;
+    await withTransaction(this.pool, async (tx) => {
+      const row = await this.movementRepo.receive(tx, { documentId, movementId, receivedBy: p.id });
+      if (!row) throw conflict('That movement is already closed');
+      await tx.query(
+        `INSERT INTO document_paper (document_id, holder, location, updated_by, updated_at) VALUES ($1, $2, $3, $4, now())
+         ON CONFLICT (document_id) DO UPDATE SET holder = $2, location = $3, updated_by = $4, updated_at = now()`,
+        [documentId, receiver, siteCode, p.id],
+      );
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'paper_received', before: { toSiteId }, after: { movementId } });
+    });
   }
 
   /** In-review documents waiting at one step for at least `minHours`, oldest first. */
@@ -169,7 +227,7 @@ export class TrackingService {
   /** Hand the paper original to a named colleague: recorded as the holder, they are told, the trail shows it. */
   async transferPaper(p: Principal, documentId: string, toUserId: string): Promise<PaperState> {
     const siteId = await this.visibleDocSite(p, documentId);
-    if (!can(p, 'tracking.transfer', siteId)) throw forbidden('Handing over the paper original is not enabled for your account');
+    if (!can(p, 'tracking.paper', siteId)) throw forbidden('Recording the paper original is not enabled for your account');
     const to = await this.users.fullName(this.pool, toUserId);
     if (!to || toUserId === p.id) throw invalid('Choose another colleague', { userId: 'unknown' });
     await withTransaction(this.pool, async (tx) => {
