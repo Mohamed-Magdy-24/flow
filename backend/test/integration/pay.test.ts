@@ -35,6 +35,39 @@ async function approvedCdv(): Promise<{ id: string; version: number }> {
   return { id, version: body.version };
 }
 
+interface AdminTypeItem {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  creatorRoles: string[];
+  enabled: boolean;
+  minAttachments: number;
+  requiresSignature: boolean;
+  terminalState: string;
+  formSchema: { amountRequired: boolean; fields: unknown[] };
+  steps: { roleCode: string; resolver: string; actionKind: string; returnTo: string; requiresSignature: boolean }[];
+}
+
+/** The CFO turns the per-type "the approver may also pay" switch on or off. */
+async function setSelfPayment(allow: boolean): Promise<void> {
+  const list = await h.call('GET', '/admin/document-types', { token: tokens.cfo! });
+  const items = (list.body as { items: AdminTypeItem[] }).items;
+  const cdv = items.find((x) => x.code === 'CDV')!;
+  const r = await h.call('PUT', `/admin/document-types/${cdv.id}`, {
+    token: tokens.cfo!,
+    body: {
+      nameEn: cdv.nameEn, nameAr: cdv.nameAr, creatorRoles: cdv.creatorRoles,
+      amountRequired: cdv.formSchema.amountRequired, minAttachments: cdv.minAttachments,
+      enabled: cdv.enabled, requiresSignature: cdv.requiresSignature, allowSelfPayment: allow,
+      fields: cdv.formSchema.fields, terminalState: cdv.terminalState,
+      steps: cdv.steps.map((s) => ({ roleCode: s.roleCode, resolver: s.resolver, actionKind: s.actionKind, returnTo: s.returnTo, requiresSignature: s.requiresSignature })),
+      statuses: [],
+    },
+  });
+  expect(r.status).toBe(200);
+}
+
 describe('treasury payment', () => {
   it('marks an approved CDV as paid with a reference, records it, and notifies the creator', async () => {
     const { id, version } = await approvedCdv();
@@ -75,6 +108,8 @@ describe('treasury payment', () => {
 
   it('lets the treasury manager and the CFO record payment, and refuses roles without the capability', async () => {
     // FEATURES 39: the treasury manager or the CFO may mark an approved voucher paid.
+    // Both of them approved a stage of this document, so the type has to allow it (see the next test).
+    await setSelfPayment(true);
     const byManager = await approvedCdv();
     expect((await h.call('POST', `/documents/${byManager.id}/pay`, { token: tokens.treasury!, body: { version: byManager.version, reference: 'TRX-TM-1' } })).status).toBe(204);
     expect(((await h.call('GET', `/documents/${byManager.id}`, { token: tokens.treasury! })).body as { status: string }).status).toBe('PAID');
@@ -88,5 +123,27 @@ describe('treasury payment', () => {
     expect((acct.body as { actions: { pay: boolean } }).actions.pay).toBe(false);
     const officer = await h.call('GET', `/documents/${refused.id}`, { token: tokens.treasuryofficer! });
     expect((officer.body as { actions: { pay: boolean } }).actions.pay).toBe(true);
+    await setSelfPayment(false);
+  });
+
+  it('refuses payment from someone who approved a stage unless the type allows it', async () => {
+    // Default off: an approver cannot also record the payment of the same document.
+    await setSelfPayment(false);
+    const blocked = await approvedCdv();
+    const refused = await h.call('POST', `/documents/${blocked.id}/pay`, { token: tokens.treasury!, body: { version: blocked.version, reference: 'TRX-SELF-1' } });
+    expect(refused.status).toBe(403);
+    expect((refused.body as { error: { code: string } }).error.code).toBe('forbidden');
+    const same = await h.call('GET', `/documents/${blocked.id}`, { token: tokens.treasury! });
+    expect((same.body as { status: string }).status).toBe('APPROVED');
+    // The UI must not offer a payment the rule refuses.
+    expect((same.body as { actions: { pay: boolean } }).actions.pay).toBe(false);
+    // Someone who did not approve a stage still can.
+    expect((await h.call('POST', `/documents/${blocked.id}/pay`, { token: tokens.treasuryofficer!, body: { version: blocked.version, reference: 'TRX-SELF-2' } })).status).toBe(204);
+
+    // With the switch on for this type, the approver may pay.
+    await setSelfPayment(true);
+    const allowed = await approvedCdv();
+    expect((await h.call('POST', `/documents/${allowed.id}/pay`, { token: tokens.treasury!, body: { version: allowed.version, reference: 'TRX-SELF-3' } })).status).toBe(204);
+    await setSelfPayment(false);
   });
 });
