@@ -61,7 +61,14 @@ export function DocumentTable({ data, emptyTitle, emptyBody, onPage, selection }
           t('common.draftNumber')
         ),
     },
-    { key: 'type', header: t('common.type'), render: (d) => t(`docTypes.${d.typeCode}`, { defaultValue: d.typeCode }) },
+    // The type's own name in the reader's language, never the stored code.
+    {
+      key: 'type',
+      header: t('common.type'),
+      render: (d) =>
+        (i18n.language === 'ar' ? d.typeNameAr ?? d.typeNameEn : d.typeNameEn ?? d.typeNameAr) ||
+        t(`docTypes.${d.typeCode}`, { defaultValue: d.typeCode }),
+    },
     { key: 'summary', header: t('common.summary'), render: (d) => d.summary },
     { key: 'amount', header: t('common.amount'), render: (d) => formatAmount(d.amount, d.currency, i18n.language) },
     { key: 'status', header: t('common.status'), render: (d) => <StatusBadge status={d.status} /> },
