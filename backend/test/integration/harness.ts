@@ -78,7 +78,8 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
   await seedReference(pool);
   const ids = await seedDemo(pool, TEST_PASSWORD, DOMAIN);
   const siteRows = (await pool.query('SELECT id, code FROM sites')).rows;
-  const sites = { F1: siteRows.find((s) => s.code === 'F1').id, F2: siteRows.find((s) => s.code === 'F2').id };
+  // The seeded factories are BNF and RNF; the short keys stay so the suite reads the same.
+  const sites = { F1: siteRows.find((s) => s.code === 'BNF').id, F2: siteRows.find((s) => s.code === 'RNF').id };
   const services = composeServices(pool, config);
   const app = await buildApp(services, false);
   await app.ready();
