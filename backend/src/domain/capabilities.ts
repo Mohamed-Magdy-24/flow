@@ -107,6 +107,7 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'delegations.selfRequest', area: 'delegations', roles: [], description: 'Ask for a delegation to be set up (an approver still creates it).', enforced: true, everyone: true },
   // Per-person monitoring and moving the whole configuration between installations
   { key: 'reports.monitoring', area: 'reports', roles: [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'See what each person raised, withdrew, spent and bought, read from the documents themselves.', enforced: true },
+  { key: 'admin.integrations', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Configure integrations: endpoints, webhook tokens and mappings, and replay failed calls.', enforced: true },
   { key: 'admin.configTransfer', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Export the whole configuration as a file and import one back (types, cycles, accounts and their grants, factories, budgets).', enforced: true },
 ] as const;
 
