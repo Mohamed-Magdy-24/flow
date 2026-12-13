@@ -59,6 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [restoring]);
 
+  // The account theme follows it everywhere it signs in; every screen reads the same tokens.
+  useEffect(() => {
+    document.documentElement.dataset.theme = profile?.theme === 'reference' ? 'reference' : 'light';
+  }, [profile]);
+
   useEffect(() => {
     if (!profile) return;
     applyLanguage(profile.locale);
