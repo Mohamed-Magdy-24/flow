@@ -71,7 +71,7 @@ export function PrintSheetPage() {
         </header>
 
         <dl className="sheet__meta">
-          <div><dt>{t('detail.summary')}</dt><dd>{detail.summary}</dd></div>
+          <div><dt>{t('print.summary')}</dt><dd>{detail.summary}</dd></div>
           <div><dt>{t('print.createdBy')}</dt><dd>{detail.creatorName}</dd></div>
           <div><dt>{t('print.createdAt')}</dt><dd>{formatDateTime(detail.createdAt, i18n.language)}</dd></div>
           <div><dt>{t('print.amount')}</dt><dd>{detail.amount ? formatAmount(detail.amount, detail.currency, i18n.language) : '—'}</dd></div>
