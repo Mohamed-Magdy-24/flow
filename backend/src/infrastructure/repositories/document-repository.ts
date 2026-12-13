@@ -1,5 +1,6 @@
 import type pg from 'pg';
 import type { Db } from '../db/pool.js';
+import { conflict } from '../../shared/errors.js';
 import { viewScopes, visibleSiteIds, type Principal } from '../../domain/authorization.js';
 import { ALL_SITE_ROLES, ROLE } from '../../domain/roles.js';
 import type { DocumentStatus, Transition } from '../../domain/document-state.js';
@@ -324,19 +325,27 @@ export class DocumentRepository {
     return r.rows.map((x) => x.assignee_id);
   }
 
+  /** Opens the stage a paper just arrived at. A stage is open on a paper once (see migration 064). */
   async openStepInstance(db: Db, documentId: string, stepNo: number, revision: number): Promise<void> {
-    await db.query('INSERT INTO step_instances (document_id, step_no, revision) VALUES ($1, $2, $3)', [documentId, stepNo, revision]);
+    try {
+      await db.query('INSERT INTO step_instances (document_id, step_no, revision) VALUES ($1, $2, $3)', [documentId, stepNo, revision]);
+    } catch (err) {
+      if ((err as { code?: string }).code === '23505') throw conflict('This stage is already open on the paper');
+      throw err;
+    }
   }
 
+  /** Records the decision on the stage that is open now. False means no open stage took it. */
   async closeStepInstance(
     db: Db,
     p: { documentId: string; stepNo: number; revision: number; assigneeId: string; decision: 'approved' | 'returned'; comment?: string | undefined; onBehalfOf?: string | null | undefined },
-  ): Promise<void> {
-    await db.query(
+  ): Promise<boolean> {
+    const r = await db.query(
       `UPDATE step_instances SET assignee_id = $4, decision = $5, comment = $6, on_behalf_of = $7, received_at = COALESCE(received_at, now()), decided_at = now()
        WHERE document_id = $1 AND step_no = $2 AND revision = $3 AND decided_at IS NULL`,
       [p.documentId, p.stepNo, p.revision, p.assigneeId, p.decision, p.comment ?? null, p.onBehalfOf ?? null],
     );
+    return (r.rowCount ?? 0) > 0;
   }
 
   async currentStepReceived(db: Db, documentId: string, stepNo: number, revision: number): Promise<boolean> {
