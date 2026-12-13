@@ -9,6 +9,8 @@ import { AttachmentService } from './application/attachment-service.js';
 import { ChatService } from './application/chat-service.js';
 import { DmService } from './application/dm-service.js';
 import { SlaService } from './application/sla-service.js';
+import { DeadlineService } from './application/deadline-service.js';
+import { CreationNoticeService } from './application/creation-notice-service.js';
 import { RetentionService } from './application/retention-service.js';
 import { TrackingService } from './application/tracking-service.js';
 import { DashboardService } from './application/dashboard-service.js';
@@ -42,6 +44,7 @@ import { DocumentOpenRepository } from './infrastructure/repositories/document-o
 import { SignatureService } from './application/signature-service.js';
 import { DocumentReceiptService } from './application/document-receipt-service.js';
 import { DocumentMovementRepository } from './infrastructure/repositories/document-movement-repository.js';
+import { DeadlineRepository } from './infrastructure/repositories/deadline-repository.js';
 import { DmRepository } from './infrastructure/repositories/dm-repository.js';
 import { NotificationRepository } from './infrastructure/repositories/notification-repository.js';
 import { RefreshTokenRepository } from './infrastructure/repositories/refresh-token-repository.js';
@@ -70,6 +73,8 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const statusRepo = new DocumentStatusRepository();
   const signatureRepo = new DocumentSignatureRepository();
   const userSignatureRepo = new UserSignatureRepository();
+  const deadlineRepo = new DeadlineRepository();
+  const notices = new CreationNoticeService(documentsRepo, users, notifications);
   const documentDeps = {
     pool,
     docs: documentsRepo,
@@ -80,7 +85,10 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     statuses: statusRepo,
     signatures: signatureRepo,
     userSignatures: userSignatureRepo,
+    deadlines: deadlineRepo,
+    notices,
     limits: { signatureMaxBytes: config.signatureMaxBytes },
+    deadlineWindow: config.deadlineWindow,
   };
   const documentLifecycle = new DocumentLifecycleService(documentDeps);
   const documentActions = new DocumentActionsService(documentDeps);
@@ -107,10 +115,11 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     signatures: new SignatureService(pool, userSignatureRepo, audit, { signatureMaxBytes: config.signatureMaxBytes }),
     receipts: new DocumentReceiptService(pool, documentsRepo, new DocumentOpenRepository()),
     sla: new SlaService(pool, documentReads, users, notifications, audit),
+    deadlines: new DeadlineService(pool, deadlineRepo, users, notifications, audit, config.deadlineWindow),
     retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, config.retention),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
-    documentAdmin: new DocumentAdminService(pool, audit, statusRepo),
+    documentAdmin: new DocumentAdminService(pool, audit, statusRepo, notices),
     budgets: new BudgetService(pool, audit),
     paperPermissions: new PaperPermissionService(pool, audit),
     prints: new PrintService(pool, documentReads, audit),
