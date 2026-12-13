@@ -28,6 +28,8 @@ import { accountRoutes } from './routes/account-routes.js';
 import { accessRequestRoutes } from './routes/access-request-routes.js';
 import { documentAdminRoutes } from './routes/document-admin-routes.js';
 import { budgetRoutes } from './routes/budget-routes.js';
+import { paperPermissionRoutes } from './routes/paper-permission-routes.js';
+import { printRoutes } from './routes/print-routes.js';
 import { canvasRoutes } from './routes/canvas-routes.js';
 import { realtimeRoutes } from './routes/realtime-routes.js';
 import { API_PREFIX, RATE_LIMIT_WINDOW, REALTIME_CHANNEL, REALTIME_MAX_CLIENT_PAYLOAD_BYTES } from '../../shared/constants.js';
@@ -80,6 +82,8 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       canvasRoutes(api, s);
       accountRoutes(api, s);
       accessRequestRoutes(api, s);
+      paperPermissionRoutes(api, s);
+      printRoutes(api, s);
       realtimeRoutes(api, s);
     },
     { prefix: API_PREFIX },
