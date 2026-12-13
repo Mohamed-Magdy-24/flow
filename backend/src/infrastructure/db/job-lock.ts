@@ -35,4 +35,5 @@ export const JOB_LOCK = {
   retentionPurge: 7_102n,
   autoArchive: 7_103n,
   deadlineSweep: 7_104n,
+  integrationDispatch: 7_105n,
 } as const;

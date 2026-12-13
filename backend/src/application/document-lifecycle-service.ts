@@ -159,6 +159,9 @@ export class DocumentLifecycleService extends DocumentCore {
    */
   async approve(p: Principal, id: string, version: number, signature?: SignaturePayload | null): Promise<void> {
     const drawn = decodeSignature(signature, this.limits.signatureMaxBytes);
+    // What other systems are told once the approval has committed, so a queued call never describes a
+    // decision that rolled back.
+    const announcement: { value: { documentId: string; number: string | null; typeCode: string; stepNo: number; status: string; workflowId: string } | null } = { value: null };
     await withTransaction(this.pool, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
       const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
@@ -201,15 +204,27 @@ export class DocumentLifecycleService extends DocumentCore {
         await this.notifyCreator(tx, doc, t.status === 'APPROVED' ? 'approved' : 'at_purchasing', type.code);
       }
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'approve', before: { step: step.stepNo }, after: { status: t.status, step: t.currentStep, signed: Boolean(mark), signedFrom: drawn ? 'request' : mark ? 'account' : null } });
+      announcement.value = { documentId: id, number: doc.number, typeCode: type.code, stepNo: step.stepNo, status: t.status, workflowId: doc.workflowId };
     });
+    // A completed stage is an event another system can be told about; the queue is written after the
+    // approval is committed, so a rolled-back decision is never announced.
+    const announced = announcement.value;
+    if (announced) {
+      const node = await this.pool.query('SELECT id FROM cycle_nodes WHERE workflow_id = $1 AND step_no = $2', [announced.workflowId, announced.stepNo]);
+      await this.integrations?.enqueue('stage.approved', null, announced.documentId, {
+        document: { id: announced.documentId, number: announced.number, type: announced.typeCode, status: announced.status },
+        step: announced.stepNo,
+        approver: p.id,
+      }, (node.rows[0]?.id as string | undefined) ?? null);
+    }
   }
 
-  async returnDocument(p: Principal, id: string, version: number, comment: string): Promise<void> {
+  async returnDocument(p: Principal, id: string, version: number, comment: string, to?: 'creator' | 'accounts_admin'): Promise<void> {
     const clean = state.validateReturnComment(comment);
     await withTransaction(this.pool, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
       const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
-      const t = state.returnDocument(toState(doc), wf);
+      const t = state.returnDocument(toState(doc), wf, to);
       await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'returned', comment: clean, onBehalfOf });
       await this.docs.applyTransition(tx, id, t, { returnedComment: clean });
       await this.deadlines.closeStep(tx, { documentId: id, revision: doc.revision, stepNo: step.stepNo, outcome: 'met' });
