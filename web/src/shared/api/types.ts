@@ -525,4 +525,65 @@ export interface CycleCanvas extends Canvas {
   name: string;
   terminalState: string;
   stepCount: number;
+/** One money figure per currency: adding currencies together would be a number nobody can spend. */
+export interface PersonMoney {
+  currency: string;
+  raised: number;
+  withdrawn: number;
+  paid: number;
+  purchasing: number;
 }
+
+export interface PersonPaperCounts {
+  raised: number;
+  withdrawn: number;
+  paid: number;
+  purchasing: number;
+  withoutAmount: number;
+}
+
+/** What one person did with the papers they raised, as the monitoring screen shows it. */
+export interface PersonMonitoring {
+  userId: string;
+  publicId: string;
+  fullName: string;
+  departmentNameEn: string | null;
+  departmentNameAr: string | null;
+  siteCodes: string[];
+  counts: PersonPaperCounts;
+  money: PersonMoney[];
+  waitingOnThem: number;
+  avgDecisionHours: number | null;
+  byType: { docTypeId: string; code: string; nameEn: string; nameAr: string; counts: PersonPaperCounts; money: PersonMoney[] }[];
+}
+
+export interface ConfigTransferCounts {
+  created: number;
+  updated: number;
+  unchanged: number;
+  skipped: number;
+}
+
+export type ConfigTransferEntity = 'factory' | 'department' | 'cycle' | 'document_type' | 'account' | 'access' | 'budget';
+
+/** What one configuration import would change (dry run) or did change. */
+export interface ConfigTransferReport {
+  transferId: string;
+  dryRun: boolean;
+  checksum: string;
+  counts: Record<ConfigTransferEntity, ConfigTransferCounts>;
+  changes: { entity: ConfigTransferEntity; key: string; action: string; detail?: Record<string, unknown> }[];
+  warnings: string[];
+  accountsNeedingPassword: string[];
+}
+
+export interface ConfigTransferRow {
+  id: string;
+  kind: 'export' | 'import';
+  formatVersion: number;
+  status: 'applied' | 'preview' | 'failed';
+  checksum: string;
+  summary: unknown;
+  error: string | null;
+  actorName: string | null;
+  at: string;}
