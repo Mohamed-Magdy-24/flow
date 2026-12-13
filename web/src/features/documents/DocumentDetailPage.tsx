@@ -164,12 +164,26 @@ export function DocumentDetailPage() {
           <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.withPeople', { names: doc.where.holders.map((h) => (h.onBehalfOfName ? `${iso(h.name)} (${t('detail.onBehalfOf', { name: iso(h.onBehalfOfName) })})` : iso(h.name))).join(t('detail.nameSep')) })}</span>
         )}
         {doc.status === 'RETURNED_TO_ADMIN' && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('detail.waitingRelay')}</span>}
+        {doc.deadline && doc.status === 'IN_REVIEW' && (
+          <span style={{ color: doc.deadline.overdue ? 'var(--color-danger)' : 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
+            {doc.deadline.overdue
+              ? t('detail.stageOverdue', { hours: Math.abs(doc.deadline.hoursLeft) })
+              : t('detail.stageDueAt', { date: formatDateTime(doc.deadline.dueAt, i18n.language) })}
+          </span>
+        )}
         {doc.onBehalfOfName && <Badge tone="warning">{t('detail.actingOnBehalf', { name: doc.onBehalfOfName })}</Badge>}
       </div>
       {doc.returnedComment && (doc.status === 'RETURNED' || doc.status === 'RETURNED_TO_ADMIN' || doc.status === 'CANCELLED') && (
         <Card role="note" style={{ borderColor: 'var(--color-warning)' }}>
           <h3 className="card__title">{doc.status === 'CANCELLED' ? t('actions.cancelReason') : t('detail.returnedBanner')}</h3>
           <p style={{ whiteSpace: 'pre-wrap' }}>{doc.returnedComment}</p>
+          {doc.deadline?.kind === 'resubmit' && (
+            <p style={{ color: doc.deadline.overdue ? 'var(--color-danger)' : 'var(--color-text-muted)' }}>
+              {doc.deadline.overdue
+                ? t('detail.returnOverdue', { hours: Math.abs(doc.deadline.hoursLeft) })
+                : t('detail.returnDueAt', { date: formatDateTime(doc.deadline.dueAt, i18n.language) })}
+            </p>
+          )}
         </Card>
       )}
       <Tabs
