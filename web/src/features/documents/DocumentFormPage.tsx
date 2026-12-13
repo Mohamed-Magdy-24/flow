@@ -130,7 +130,12 @@ export function DocumentFormPage() {
     save.mutate(false);
   };
 
-  const label = (f: { labelKey: string; labelEn?: string; labelAr?: string }) => (i18n.language === 'ar' ? f.labelAr : f.labelEn) ?? t(f.labelKey, { defaultValue: f.labelEn ?? f.labelKey });
+  const label = (f: { key: string; labelKey?: string; labelEn?: string; labelAr?: string }) => {
+    const own = i18n.language === 'ar' ? f.labelAr ?? f.labelEn : f.labelEn ?? f.labelAr;
+    if (own) return own;
+    const key = f.labelKey ?? `custom.${f.key}`;
+    return t(key, { defaultValue: f.labelEn ?? f.labelAr ?? f.key });
+  };
   const typeName = (c: string, fallback: string) => t(`docTypes.${c}`, { defaultValue: fallback });
 
   return (
