@@ -1147,6 +1147,7 @@
     "previousYear": "السنة السابقة",
     "nextYear": "السنة التالية",
     "saved": "الموازنة اتحفظت",
-    "setAllocated": "المبلغ المخصص لـ {{type}}"
+    "setAllocated": "المبلغ المخصص لـ {{type}}",
+    "notSet": "غير محدد"
   }
 }
