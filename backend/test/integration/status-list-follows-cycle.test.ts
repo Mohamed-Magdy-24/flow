@@ -23,7 +23,7 @@ import { startHarness, testEnv, TEST_PASSWORD, type Harness } from './harness.js
  */
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MIGRATIONS = path.resolve(HERE, '../../migrations');
-const REPAIR = path.join(MIGRATIONS, '060_status_list_follows_cycle.sql');
+const REPAIR = path.join(MIGRATIONS, '062_status_list_follows_cycle.sql');
 const TYPE_CODE = 'TSL';
 const STAGE_ROLES = ['dept_manager', 'factory_manager', 'accounts_admin'] as const;
 const LIFECYCLE = ['RETURNED', 'RETURNED_TO_ADMIN', 'AT_PURCHASING', 'APPROVED', 'PAID', 'CANCELLED'];
