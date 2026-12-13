@@ -298,8 +298,16 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
               const y1 = from.posY + PORT_Y;
               const x2 = to.posX;
               const y2 = to.posY + PORT_Y;
+              // The wrap edge - the one that carries the paper from the end of a row to the start of the
+              // next - is routed like a wiring diagram: out to the right, down through the gap between the
+              // rows, back to the left, and into the target. Drawn as a curve it cut across the whole
+              // picture and pulled the eye off the route. In-row edges stay straight.
+              const wrap = to.posY > from.posY + NODE_H;
               const bend = Math.max(40, Math.abs(x2 - x1) / 2);
-              const d = `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
+              const gapY = (from.posY + NODE_H + to.posY) / 2;
+              const d = wrap
+                ? `M ${x1} ${y1} H ${x1 + 32} V ${gapY} H ${x2 - 40} V ${y2} H ${x2}`
+                : `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
               // The two sides of a branch are drawn as two sides: one labelled for each outcome, so the
               // person wiring the cycle can see which way a paper goes without opening anything.
               const branch = edge.branch ?? null;
@@ -316,7 +324,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                     <text
                       className={`cboard__branch cboard__branch--${branch}`}
                       x={(x1 + x2) / 2}
-                      y={(y1 + y2) / 2 - 6}
+                      y={wrap ? gapY - 8 : (y1 + y2) / 2 - 6}
                       textAnchor="middle"
                     >
                       {t(`canvas.branch.${branch}`)}
