@@ -12,6 +12,8 @@ const patchMe = z
   .object({
     fullName: z.string().trim().min(2).max(120).optional(),
     locale: z.enum(['en', 'ar']).optional(),
+    /** The look this account picked; the web app applies it and every page follows. */
+    theme: z.enum(['light', 'reference']).optional(),
     jobTitle: z.string().trim().max(80).nullable().optional(),
     phone: z.string().trim().max(30).nullable().optional(),
   })
