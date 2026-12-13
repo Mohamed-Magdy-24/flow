@@ -568,7 +568,8 @@ export type ConfigTransferEntity = 'factory' | 'department' | 'cycle' | 'documen
 
 /** What one configuration import would change (dry run) or did change. */
 export interface ConfigTransferReport {
-  transferId: string;
+  /** The history row for this transfer; null for a dry run that would change nothing. */
+  transferId: string | null;
   dryRun: boolean;
   checksum: string;
   counts: Record<ConfigTransferEntity, ConfigTransferCounts>;
