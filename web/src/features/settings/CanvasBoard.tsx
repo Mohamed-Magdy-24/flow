@@ -209,22 +209,22 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
   const height = Math.max(MIN_H, ...board.nodes.map((n) => n.posY + NODE_H + 120));
   const at = (id: string) => board.nodes.find((n) => n.id === id);
 
-  // The whole path visible at once: the first view of a board is fitted to its pane, then the zoom
-  // buttons take over.
-  // Opening a board shows it at a readable size; the Fit button then pulls the whole path into view,
-  // however small that makes it.
+  // A board opens on Fit: the whole path is visible without touching the zoom, in both directions,
+  // and the zoom buttons take over from there.
   const fit = useCallback(
     (whole = true) => {
       const pane = viewport.current;
       if (!pane) return;
-      const ratio = (pane.clientWidth - 8) / width;
+      const byWidth = (pane.clientWidth - 8) / width;
+      const byHeight = (pane.clientHeight - 8) / height;
+      const ratio = whole ? Math.min(byWidth, byHeight) : byWidth;
       const next = Math.min(1, Math.max(whole ? MIN_ZOOM : READABLE_ZOOM, ratio));
       setZoom(Number(next.toFixed(2)));
     },
-    [width],
+    [width, height],
   );
   useLayoutEffect(() => {
-    fit(false);
+    fit(true);
     // Only when a different board is opened, not on every drag.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [board.nodes.length === 0]);
