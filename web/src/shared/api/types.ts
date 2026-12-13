@@ -112,6 +112,12 @@ export interface DocumentDetail {
   number: string | null;
   typeCode: string;
   siteCode: string;
+  /** The factory's own name, so a screen never shows a bare code. */
+  siteNameEn: string;
+  siteNameAr: string;
+  /** The department the document belongs to, which is what the section field shows. */
+  departmentNameEn: string | null;
+  departmentNameAr: string | null;
   siteId: string;
   creatorName: string;
   creatorId?: string;
@@ -300,6 +306,8 @@ export interface AdminDocType {
   steps: AdminStep[];
   /** Every approval of this type needs a signature, whatever each stage says. */
   requiresSignature: boolean;
+  /** May someone who approved a stage also record the payment of this type? */
+  allowSelfPayment: boolean;
   /** The status list shown to everyone, in the order it is shown. */
   statuses: DocumentStatusEntry[];
   inFlight: number;
