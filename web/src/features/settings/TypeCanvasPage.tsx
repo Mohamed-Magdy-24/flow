@@ -33,7 +33,7 @@ const fieldsOf = (node: CanvasNode): FieldDraft[] => {
  * document type's own picture; saving folds it back into the form the requester fills.
  */
 export function TypeCanvasPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id = '' } = useParams();
   const toast = useToast();
   const apiError = useApiError();
@@ -86,7 +86,7 @@ export function TypeCanvasPage() {
   return (
     <>
       <PageHeader
-        title={docType ? `${docType.code} · ${docType.nameEn}` : t('canvas.typeTitle')}
+        title={docType ? `${docType.code} · ${i18n.language === 'ar' ? docType.nameAr : docType.nameEn}` : t('canvas.typeTitle')}
         subtitle={t('canvas.typeSubtitle')}
         actions={
           <>
