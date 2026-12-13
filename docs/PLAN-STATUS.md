@@ -51,5 +51,16 @@ Last updated: 2026-12-13, on branch `feat/flow-visualisation`.
 | --- | --- | --- |
 | Serials per type and factory, sequential and gapless | Done | Existing per-type, per-factory, per-year sequence; a new test submits six documents at once and asserts ...-00001 to ...-00006. Pull request 60. |
 | Paper movement factory to factory with receipt | API and tests done; the confirm click not verified in a browser | Pull request 60. |
-| Department budgets: allocated, spent, consumed, remaining | Not started | Next batch after this one. |
-| CI/CD: on merge, build the backend image, the web build and the Flutter apk, publish a tagged GitHub Release with the files attached and a short changelog | Not started | The repository already has `ci.yml`, `release-web-backend.yml` and `mobile-release.yml`; they need joining into one release job on merge to main. This needs his decision: publishing a release, and any registry push, needs a token or the repository's own `GITHUB_TOKEN` permissions set for releases. I will not guess at secrets. |
+| Department budgets: allocated, spent, consumed, remaining | Done | Budget screen and backend merged in pull request 65. An unset allocation reads "Not set" and an empty bar; the red overrun state appears only when an allocation exists and spending passes it. |
+| CI/CD: on merge, build the backend image, the web build and the Flutter apk, publish a tagged GitHub Release with the files attached and a short changelog | Done | `release-on-merge.yml` merged in pull request 66; the first release is published at build-1.2.0-2 with the api image, the web build and the apk attached, using the repository's own token. |
+
+## The node builder (his five-minute spec, phase 1 of 5)
+
+| Requirement | State | Evidence / gap |
+| --- | --- | --- |
+| One node model for both canvases | Done | `cycle_nodes` / `cycle_edges` and `type_nodes` / `type_edges` in migration 055, with every existing cycle and document type backfilled into a canvas. |
+| The cycle canvas is the paper's route through people | Done | Settings, Approval cycles. Cards for the trigger and each approval, curved links, drag, connect, rename, delete, add; saving rewrites the engine's `workflow_steps` from the order the links walk, so the picture and the engine cannot disagree. |
+| The document type canvas is what the paper carries | Done | Document types, edit, Canvas view. Field groups fold into the form schema, the attachment node into the minimum attachments, the cycle link into the cycle the type walks. |
+| Fields placed on the canvas | Partly done | A field group node edits its fields (key, English and Arabic labels, type, required). Stage-specific fields on an approval node are not built yet. |
+| Both themes and Arabic | Done | Screenshots 20 to 25: the two boards in Studio, in Paper and in Arabic. Seeded node names are translation keys, so no English shows in the Arabic board. |
+| Phases 2 to 5 | Not started | The form rendered to the requester with unlimited attachment slots, signatures and paper deadlines, notifications and per-factory permissions, print rights per node, and monitoring with import/export. |
