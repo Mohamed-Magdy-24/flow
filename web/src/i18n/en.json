@@ -1194,6 +1194,13 @@
     "triggerLabel": "Paper raised",
     "fieldsLabel": "Form fields",
     "attachmentsLabel": "Attachments",
-    "cycleLabel": "Approval cycle"
+    "cycleLabel": "Approval cycle",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit"
+  },
+  "workflows": {
+    "FULL_9": "Full nine-stage approval",
+    "PR_2": "Purchase requisition, two stages then purchasing"
   }
 }
