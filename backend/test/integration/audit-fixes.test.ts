@@ -78,7 +78,8 @@ describe('a paper that would reach nobody', () => {
 describe('wiring a cycle canvas', () => {
   it('saves a link drawn between two cards, and keeps it', async () => {
     const listed = await h.call('GET', '/admin/cycles', { token: tokens.cfo! });
-    const cycle = listed.body.items.find((c: { code: string }) => c.code === 'CDV_1') ?? listed.body.items[0];
+    // The purchase-requisition cycle, so the voucher cycle's approval chain stays as seeded.
+    const cycle = listed.body.items.find((c: { code: string }) => c.code.startsWith('PR')) ?? listed.body.items[1];
     const nodes = cycle.nodes as { id: string }[];
     const body = {
       nodes: (cycle.nodes as Record<string, unknown>[]).map((n) => ({
@@ -86,16 +87,54 @@ describe('wiring a cycle canvas', () => {
         ownerKind: n.ownerKind, ownerUserId: n.ownerUserId, ownerRole: n.ownerRole,
         stepNo: n.stepNo, config: n.config, condition: n.condition,
       })),
-      edges: [{ from: nodes[0].id, to: nodes[2].id }],
+      edges: [...(cycle.edges as { from: string; to: string }[]).map((e) => ({ from: e.from, to: e.to })), { from: nodes[0]!.id, to: nodes[2]!.id }],
     };
     const saved = await h.call('PUT', `/admin/cycles/${cycle.id}`, { token: tokens.cfo!, body });
     expect(saved.status).toBe(200);
     const stored = await h.pool.query('SELECT count(*)::int AS n FROM cycle_edges WHERE workflow_id = $1', [cycle.id]);
-    expect(stored.rows[0].n).toBe(1);
+    expect(stored.rows[0].n).toBe((cycle.edges as unknown[]).length + 1);
     const again = await h.call('PUT', `/admin/cycles/${cycle.id}`, { token: tokens.cfo!, body });
     expect(again.status).toBe(200);
     const steps = await h.pool.query('SELECT step_no FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no', [cycle.id]);
     expect(steps.rows.map((r) => r.step_no)).toEqual(steps.rows.map((_: unknown, i: number) => i + 1));
+  });
+});
+
+describe('a stage that raises another paper', () => {
+  it('writes the spawn the panel sets into the column the engine reads, and raises the paper', async () => {
+    const listed = await h.call('GET', '/admin/cycles', { token: tokens.cfo! });
+    const cycle = listed.body.items.find((c: { code: string }) => c.code === 'CDV_1') ?? listed.body.items[0];
+    const nodes = cycle.nodes as Record<string, unknown>[];
+    const first = nodes.find((n) => n.kind === 'approval' && n.stepNo === 1) as Record<string, unknown>;
+    const body = {
+      nodes: nodes.map((n) => ({
+        id: n.id, kind: n.kind, label: n.label, icon: n.icon, posX: n.posX, posY: n.posY,
+        ownerKind: n.ownerKind, ownerUserId: n.ownerUserId, ownerRole: n.ownerRole, stepNo: n.stepNo,
+        condition: n.condition,
+        config: n.id === first.id ? { ...(n.config as object), spawns: [{ typeCode: 'PR', required: true }] } : n.config,
+      })),
+      edges: (cycle.edges as { from: string; to: string }[]).map((e) => ({ from: e.from, to: e.to })),
+    };
+    const saved = await h.call('PUT', `/admin/cycles/${cycle.id}`, { token: tokens.cfo!, body });
+    expect(saved.status).toBe(200);
+    const column = await h.pool.query('SELECT spawns FROM cycle_nodes WHERE workflow_id = $1 AND step_no = 1', [cycle.id]);
+    expect(column.rows[0].spawns).toEqual([{ typeCode: 'PR', required: true }]);
+
+    const created = await h.call('POST', '/documents', {
+      token: tokens.employee!,
+      body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Spawn check', amount: '90.00', currency: 'EGP', payload: { payee: 'Delta Supplies', paymentMethod: 'transfer', purpose: 'Spare parts' } },
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.id as string;
+    const v = (await h.call('GET', `/documents/${id}`, { token: tokens.employee! })).body.version as number;
+    expect((await h.call('POST', `/documents/${id}/submit`, { token: tokens.employee!, body: { version: v } })).status).toBe(204);
+    const v2 = (await h.call('GET', `/documents/${id}`, { token: tokens.employee! })).body.version as number;
+    const approved = await h.call('POST', `/documents/${id}/approve`, { token: tokens.deptmanager!, body: { version: v2 } });
+    expect(approved.status).toBe(204);
+    const links = await h.pool.query('SELECT child_document_id FROM document_links WHERE parent_document_id = $1', [id]);
+    expect(links.rowCount).toBe(1);
+    const child = await h.pool.query('SELECT t.code FROM documents d JOIN document_types t ON t.id = d.doc_type_id WHERE d.id = $1', [links.rows[0].child_document_id]);
+    expect(child.rows[0].code).toBe('PR');
   });
 });
 
