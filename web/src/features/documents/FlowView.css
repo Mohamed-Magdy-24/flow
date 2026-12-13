@@ -7,8 +7,8 @@
   background: var(--color-surface);
 }
 .flow__dots {
-  inline-size: 15rem;
-  max-inline-size: 40%;
+  inline-size: 20rem;
+  max-inline-size: 42%;
   align-self: flex-start;
   pointer-events: none;
 }

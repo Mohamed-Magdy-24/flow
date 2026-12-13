@@ -23,6 +23,12 @@
   animation: dm-assemble var(--duration-reveal) var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * var(--stagger));
 }
+.dm__dot--faint {
+  fill: var(--color-inverse-bg);
+  opacity: 0.18;
+  animation: dm-assemble var(--duration-reveal) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
 .dm__dot--accent {
   fill: var(--color-warning);
   animation: dm-assemble var(--duration-reveal) var(--ease-out) both;
@@ -159,7 +165,7 @@
 }
 .st__track {
   position: relative;
-  block-size: 2px;
+  block-size: 4px;
   background: var(--color-border);
   border-radius: 999px;
   margin-block: var(--space-4);
@@ -183,9 +189,9 @@
 .st__marker {
   position: absolute;
   inset-block-start: 50%;
-  inline-size: 9px;
-  block-size: 9px;
-  margin-inline-start: -4.5px;
+  inline-size: 10px;
+  block-size: 10px;
+  margin-inline-start: -5px;
   border-radius: 999px;
   transform: translateY(-50%);
   background: var(--color-surface);
@@ -202,9 +208,9 @@
 .st__thumb {
   position: absolute;
   inset-block-start: 50%;
-  inline-size: 13px;
-  block-size: 13px;
-  margin-inline-start: -6.5px;
+  inline-size: 17px;
+  block-size: 17px;
+  margin-inline-start: -8.5px;
   border-radius: 999px;
   transform: translateY(-50%);
   background: var(--color-inverse-bg);
@@ -316,7 +322,8 @@
 }
 .sc__value {
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+  overflow-wrap: anywhere;
   font-weight: 600;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
@@ -421,6 +428,7 @@
 @media (prefers-reduced-motion: reduce) {
   .dm__dot--ink,
   .dm__dot--accent,
+  .dm__dot--faint,
   .ng__edge,
   .ng__node,
   .st__badge,
