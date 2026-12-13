@@ -101,21 +101,25 @@ export function BudgetsPage() {
                 <span><em>{t('budgets.allocated')}</em>{money(group.allocated, group.currency, lang)}</span>
                 <span><em>{t('budgets.spent')}</em>{money(group.spent, group.currency, lang)}</span>
                 <span><em>{t('budgets.consumed')}</em>{money(group.consumed, group.currency, lang)}</span>
-                <span className={group.remaining < 0 ? 'budgets__over' : undefined}><em>{t('budgets.remaining')}</em>{money(group.remaining, group.currency, lang)}</span>
+                <span className={group.allocated > 0 && group.remaining < 0 ? 'budgets__over' : undefined}>
+                  <em>{t('budgets.remaining')}</em>
+                  {group.allocated > 0 ? money(group.remaining, group.currency, lang) : <span className="budgets__unset">{t('budgets.notSet')}</span>}
+                </span>
               </div>
               <ul className="budgets__lines">
                 {group.lines.map((line) => {
                   const key = `${line.departmentId}:${line.docTypeId}`;
                   const used = line.allocated > 0 ? Math.min(100, Math.round(((line.spent + line.consumed) / line.allocated) * 100)) : 0;
+                  const over = line.allocated > 0 && line.spent + line.consumed > line.allocated;
                   return (
                     <li key={key} className="budgets__line">
                       <span className="budgets__type">{lang === 'ar' ? line.typeNameAr : line.typeNameEn}</span>
                       <span className="budgets__bar">
-                        <span className="budgets__bar-fill" style={{ inlineSize: `${used}%` }} />
+                        <span className={over ? 'budgets__bar-fill budgets__bar-fill--over' : 'budgets__bar-fill'} style={{ inlineSize: `${used}%` }} />
                       </span>
-                      <span className="budgets__used">{used}%</span>
+                      <span className="budgets__used">{line.allocated > 0 ? `${used}%` : t('budgets.notSet')}</span>
                       <span className="budgets__numbers">
-                        {money(line.spent, line.currency, lang)} / {money(line.allocated, line.currency, lang)}
+                        {line.allocated > 0 ? `${money(line.spent + line.consumed, line.currency, lang)} / ${money(line.allocated, line.currency, lang)}` : money(line.spent + line.consumed, line.currency, lang)}
                       </span>
                       {editable ? (
                         <span className="budgets__edit">
