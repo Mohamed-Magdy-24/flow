@@ -64,10 +64,15 @@ CREATE TABLE type_edges (
 -- becomes an approval node in the order it runs, and the steps are chained the way the runtime walks
 -- them, so nothing that works today changes behaviour.
 INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_role, step_no)
-SELECT w.id, 'trigger', 'canvas.triggerLabel', 'send', 60, 160, 'none', NULL, NULL FROM workflows w;
+SELECT w.id, 'trigger', 'canvas.triggerLabel', 'send', 40, 40, 'none', NULL, NULL FROM workflows w;
 
 INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_role, step_no)
-SELECT ws.workflow_id, 'approval', ws.role_code, 'check', 60 + ws.step_no * 340, 160, 'role', ws.role_code, ws.step_no
+-- The path is laid out in rows that alternate direction, so a nine-stage cycle stays readable
+-- instead of running off the canvas: three cards per row, the trigger counting as the first.
+SELECT ws.workflow_id, 'approval', ws.role_code, 'check',
+       40 + (CASE WHEN (ws.step_no / 3) % 2 = 0 THEN ws.step_no % 3 ELSE 2 - ws.step_no % 3 END) * 340,
+       40 + (ws.step_no / 3) * 200,
+       'role', ws.role_code, ws.step_no
 FROM workflow_steps ws
 ORDER BY ws.workflow_id, ws.step_no;
 
