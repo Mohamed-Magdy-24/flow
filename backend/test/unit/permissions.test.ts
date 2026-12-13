@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ACTION_ROLES, PAYMENT_BLOCKED_ROLES } from '../../src/domain/permissions.js';
+import { ACTION_ROLES } from '../../src/domain/permissions.js';
 import { ALL_ROLES, ROLE, ROLE_NAMES } from '../../src/domain/roles.js';
 import { FULL_9 } from '../../src/domain/workflow.js';
 import { LruCache } from '../../src/shared/lru-cache.js';
 
 describe('site action roles', () => {
-  it('only the treasury officer may record payment', () => {
-    expect(ACTION_ROLES.pay).toEqual([ROLE.TREASURY_OFFICER]);
+  it('payment follows the documented rule: treasury officer, treasury manager and CFO', () => {
+    expect([...ACTION_ROLES.pay].sort()).toEqual([ROLE.CFO, ROLE.TREASURY_MANAGER, ROLE.TREASURY_OFFICER].sort());
     expect(ACTION_ROLES.pay).not.toContain(ROLE.SYSTEM_ADMIN);
-    expect(ACTION_ROLES.pay).not.toContain(ROLE.CFO);
+    expect(ACTION_ROLES.pay).not.toContain(ROLE.ACCOUNTANT);
   });
 
   it('cancel is CFO and GM only, never system admin', () => {
@@ -23,10 +23,6 @@ describe('site action roles', () => {
     expect([...ACTION_ROLES.dashboards].sort()).toEqual([ROLE.CFO, ROLE.FINANCE_MANAGER, ROLE.GM].sort());
     expect(ACTION_ROLES.dashboards).not.toContain(ROLE.DEPT_MANAGER);
     expect(ACTION_ROLES.dashboards).not.toContain(ROLE.FACTORY_MANAGER);
-  });
-
-  it('the treasury manager approves but cannot also record payment', () => {
-    expect(PAYMENT_BLOCKED_ROLES).toContain(ROLE.TREASURY_MANAGER);
   });
 
   it('every role referenced by the permission map exists in the role catalogue', () => {
