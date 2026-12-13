@@ -1,8 +1,12 @@
+import { loadDotEnv } from '../../config/load-dotenv.js';
 import { loadConfig } from '../../config/env.js';
 import { createPool } from './pool.js';
 import { seedReference } from './seed.js';
 import { seedDemo } from './seed-demo.js';
 import { seedDemoConfiguration } from './demo-configuration.js';
+
+// The command line tools read the same .env the server does, so a documented local run works as written.
+loadDotEnv();
 
 const required = (name: string): string => {
   const v = process.env[name];
