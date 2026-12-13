@@ -25,6 +25,8 @@ import { AccessPage } from './features/settings/AccessPage';
 import { AccessRequestsPage } from './features/settings/AccessRequestsPage';
 import { DocTypesPage } from './features/settings/DocTypesPage';
 import { DocTypeEditorPage } from './features/settings/DocTypeEditorPage';
+import { CyclesPage } from './features/settings/CyclesPage';
+import { TypeCanvasPage } from './features/settings/TypeCanvasPage';
 import { AppShell } from './layout/AppShell';
 import { RealtimeSync } from './shared/realtime/RealtimeSync';
 import { useAuth } from './shared/auth/AuthContext';
@@ -112,6 +114,8 @@ export function App() {
         <Route path="settings/access-requests" element={<Guard allowed={(a) => a.can('manageAccess') || a.can('manageUserRoles')}><AccessRequestsPage /></Guard>} />
         <Route path="settings/document-types" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypesPage /></Guard>} />
         <Route path="settings/document-types/:id" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypeEditorPage /></Guard>} />
+        <Route path="settings/document-types/:id/canvas" element={<Guard allowed={(a) => a.can('manageDocuments')}><TypeCanvasPage /></Guard>} />
+        <Route path="settings/cycles" element={<Guard allowed={(a) => a.can('manageDocuments')}><CyclesPage /></Guard>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
