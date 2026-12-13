@@ -8,7 +8,7 @@ const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a
 
 beforeAll(async () => {
   h = await startHarness();
-  departmentId = (await h.pool.query(`SELECT d.id FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.code = 'F1' ORDER BY d.name_en LIMIT 1`)).rows[0].id;
+  departmentId = (await h.pool.query(`SELECT d.id FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.code = 'BNF' ORDER BY d.name_en LIMIT 1`)).rows[0].id;
   for (const key of ['cfo', 'gm', 'finance', 'employee', 'deptmanager', 'factorymanager']) tokens[key] = await h.login(key);
 }, 180_000);
 
@@ -76,7 +76,7 @@ describe('registration and access grants', () => {
     ).toBe(422);
     const options = await h.call('GET', '/auth/registration-options');
     expect(options.status).toBe(200);
-    expect((options.body.departments as { id: string; siteCode: string }[]).some((d) => d.id === departmentId && d.siteCode === 'F1')).toBe(true);
+    expect((options.body.departments as { id: string; siteCode: string }[]).some((d) => d.id === departmentId && d.siteCode === 'BNF')).toBe(true);
     const t = await register('dept@test.flow.demo');
     const me = await h.call('GET', '/me', { token: t });
     expect(me.body.departmentId).toBe(departmentId);
