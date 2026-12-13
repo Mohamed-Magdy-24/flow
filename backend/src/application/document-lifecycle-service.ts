@@ -6,7 +6,9 @@ import * as state from '../domain/document-state.js';
 import { ROLE } from '../domain/roles.js';
 import { can } from '../domain/capabilities.js';
 import { holdsPaperRight, PAPER_PERMISSION } from '../domain/paper-permissions.js';
+import { chooseBranch } from './cycle-branch.js';
 import type { DocumentRow } from '../infrastructure/repositories/document-repository.js';
+import type { WorkflowDefinition } from '../domain/workflow.js';
 
 type Tx = pg.PoolClient;
 import { decodeSignature, type SignaturePayload } from '../domain/signature.js';
@@ -73,6 +75,34 @@ export class DocumentLifecycleService extends DocumentCore {
     });
   }
 
+  /**
+   * Refuses to file a paper into a stage nobody can hold. The stage is resolvable by data the GM or
+   * CFO set (the department manager, the role at the factory), so the message names the stage and
+   * the reason instead of letting the paper disappear into an empty desk.
+   */
+  private async assertStageHasHolder(
+    tx: Tx,
+    doc: DocumentRow,
+    wf: WorkflowDefinition,
+    status: string,
+    stepNo: number | null,
+  ): Promise<void> {
+    if (status !== 'IN_REVIEW' || stepNo === null) return;
+    const step = wf.steps.find((s) => s.stepNo === stepNo);
+    if (!step) return;
+    const holders = await this.stepHolderIds(tx, doc, step);
+    if (holders.length > 0) return;
+    const reason =
+      step.resolver === 'creator_department_manager'
+        ? 'the department manager of the creator\u2019s department is not set'
+        : step.resolver === 'creator_factory_manager'
+          ? 'no factory manager is assigned to this factory'
+          : `no active account at this factory holds the ${step.roleCode} position`;
+    throw invalid(`Stage ${stepNo} would reach nobody: ${reason}. A GM or CFO can fix it, then the paper moves.`, {
+      step: 'no_holder',
+    });
+  }
+
   async submit(p: Principal, id: string, version: number): Promise<void> {
     await withTransaction(this.pool, async (tx) => {
       const doc = await this.lockOwned(tx, id, version);
@@ -88,6 +118,9 @@ export class DocumentLifecycleService extends DocumentCore {
       // says it must be. The rule is data, set on the node, not a chain in the code.
       await this.links.assertParentsAllowSubmit(tx, id);
       const t = state.submit(toState(doc), wf, p.id);
+      // A paper filed into a stage that resolves to nobody can never be moved again by anyone, so
+      // it is refused here with the reason, not discovered later by the person who cannot act.
+      await this.assertStageHasHolder(tx, { ...doc, revision: t.revision }, wf, t.status, t.currentStep);
       const firstSubmit = doc.number === null;
       let number = doc.number;
       if (!number) {
@@ -135,7 +168,11 @@ export class DocumentLifecycleService extends DocumentCore {
       // A node can be configured to produce other papers. Those are raised here, in the same
       // transaction as the approval, and linked to this one, so the tree is never half-written.
       await this.spawnFromNode(tx, { doc, stepNo: step.stepNo, approverId: p.id });
-      const t = state.approve(toState(doc), wf);
+      // A node can carry a true/false condition: the paper follows the side it satisfies, which may
+      // skip stages. With no condition the paper takes its normal next stage.
+      const branch = await chooseBranch(tx, { workflowId: doc.workflowId, stepNo: step.stepNo, paper: { amount: doc.amount, payload: doc.payload } });
+      const t = state.approve(toState(doc), wf, branch ? branch.nextStep : undefined);
+      await this.assertStageHasHolder(tx, { ...doc, revision: t.revision }, wf, t.status, t.currentStep);
       await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'approved', onBehalfOf });
       if (mark) {
         const signer = await this.users.identity(tx, p.id);
