@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { DocumentMovement, PaperState, TrailEvent, StuckDocument, HolderLoad, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, DmContact, SavedFilter, DmConversation, Delegation, Department, DmMessage, DocumentDetail, DocumentListItem, DocumentType, AdminDocType, AccessUser, AccessOptions, AccessRequestItem, AccessRequestOptions, NotificationItem, OpenReceipt, Paged, Site, UserWithSites } from './types';
+import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PrintRecord, PrintSheet, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -34,6 +34,12 @@ export const queries = {
   adminDocTypes: () => api<{ items: AdminDocType[] }>('/admin/document-types'),
   accessUsers: () => api<{ items: AccessUser[] }>('/access/users'),
   accessOptions: () => api<AccessOptions>('/access/options'),
+  paperPermissions: () => api<PaperPermissionOverview>('/access/paper-permissions'),
+  paperPermissionsOf: (userId: string) => api<{ grants: PaperGrantRow[] }>(`/access/users/${userId}/paper-permissions`),
+  setPaperPermissions: (userId: string, grants: PaperGrant[]) => api<{ grants: PaperGrantRow[] }>(`/access/users/${userId}/paper-permissions`, { method: 'PUT', body: { grants } }),
+  printSheet: (id: string) => api<PrintSheet>(`/documents/${id}/print-sheet`),
+  recordPrint: (id: string, copy: 'soft' | 'hard') => api<{ id: string }>(`/documents/${id}/prints`, { method: 'POST', body: { copy } }),
+  printHistory: (id: string) => api<{ items: PrintRecord[] }>(`/documents/${id}/prints`),
   accessRequestOptions: () => api<AccessRequestOptions>('/access-requests/options'),
   myAccessRequests: () => api<{ items: AccessRequestItem[] }>('/access-requests/mine'),
   accessRequests: () => api<{ items: AccessRequestItem[]; pending: number }>('/access-requests'),
