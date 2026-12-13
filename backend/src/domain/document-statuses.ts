@@ -42,6 +42,39 @@ export function defaultStatuses(steps: readonly { stepNo: number }[]): StatusDef
   ];
 }
 
+/**
+ * The list a type shows for a cycle it did not write by hand: every status the cycle produces now, none
+ * it no longer produces, keeping the names and the order the list already had. A cycle that grew gains
+ * the statuses of its new stages beside the stages it had; a cycle that shrank loses the ones it left.
+ * Used where the list follows from the cycle (a cycle save, a configuration file written before the
+ * cycle changed) rather than being asserted by hand.
+ */
+export function statusesForCycle(existing: readonly StatusEntry[], defaults: readonly StatusDefinition[]): StatusEntry[] {
+  const position = new Map(defaults.map((d, i) => [d.code, i]));
+  const kept = new Map<string, StatusEntry>();
+  for (const entry of existing) {
+    if (position.has(entry.code) && !kept.has(entry.code)) kept.set(entry.code, entry);
+  }
+  const out: StatusEntry[] = [...kept.values()].map((entry) => {
+    const base = defaults[position.get(entry.code)!]!;
+    return { ...base, nameEn: entry.nameEn, nameAr: entry.nameAr, seq: 0 };
+  });
+  // A status the list did not have lands right after the nearest status the cycle puts before it, so a
+  // stage the cycle gained sits between its neighbours instead of at the end of the list.
+  for (const [index, base] of defaults.entries()) {
+    if (kept.has(base.code)) continue;
+    let at = 0;
+    for (let i = out.length - 1; i >= 0; i -= 1) {
+      if (position.get(out[i]!.code)! < index) {
+        at = i + 1;
+        break;
+      }
+    }
+    out.splice(at, 0, { ...base, nameEn: null, nameAr: null, seq: 0 });
+  }
+  return out.map((entry, i) => ({ ...entry, seq: i + 1 }));
+}
+
 /** The status code a document is in now, from its own type's list. */
 export function statusCodeOf(doc: { status: string; currentStep: number | null }): string {
   return doc.status === 'IN_REVIEW' && doc.currentStep !== null ? stageStatusCode(doc.currentStep) : doc.status;
