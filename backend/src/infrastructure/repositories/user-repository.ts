@@ -127,8 +127,10 @@ export class UserRepository {
     const row = r.rows[0];
     if (!row || row.status !== 'active') return null;
     const ov = await db.query(`SELECT capability, effect, site_id, department_id FROM user_capabilities WHERE user_id = $1 AND (expires_at IS NULL OR expires_at > now())`, [userId]);
+    const paper = await db.query('SELECT permission, site_id, counterpart_site_id FROM paper_permissions WHERE user_id = $1', [userId]);
     return {
       capabilityOverrides: ov.rows.map((x) => ({ key: x.capability, effect: x.effect, siteId: x.site_id === GLOBAL_SITE ? null : x.site_id, departmentId: x.department_id === GLOBAL_SITE ? null : x.department_id })),
+      paperPermissions: paper.rows.map((x) => ({ permission: x.permission, siteId: x.site_id, counterpartSiteId: x.counterpart_site_id ?? null })),
       id: row.id,
       roles: row.roles,
       siteIds: row.site_ids,
