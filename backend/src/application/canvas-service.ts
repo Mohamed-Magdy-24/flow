@@ -93,13 +93,25 @@ export class CanvasService {
     if (!can(p, 'admin.documentTypes')) throw forbidden('Only the CFO or GM can edit a cycle');
   }
 
-  async listCycles(p: Principal): Promise<Array<Canvas & { code: string; name: string; nameEn: string; nameAr: string; terminalState: string; stepCount: number; docTypeCode: string | null }>> {
+  async listCycles(p: Principal): Promise<Array<Canvas & { code: string; name: string; nameEn: string; nameAr: string; terminalState: string; stepCount: number; docTypeCode: string | null; inUse: boolean }>> {
     this.requireManager(p);
     // The cycle's name comes from the document type it runs, in both languages, so an Arabic board
     // never shows an English cycle name.
     const cycles = await this.pool.query(
-      `SELECT w.id, w.code, w.name, w.terminal_state, t.code AS doc_type_code, t.name_en, t.name_ar
-       FROM workflows w LEFT JOIN document_types t ON t.workflow_id = w.id
+      `SELECT w.id, w.code, w.name, w.terminal_state,
+              COALESCE(t.code, fallback.code) AS doc_type_code,
+              COALESCE(t.name_en, fallback.name_en) AS name_en,
+              COALESCE(t.name_ar, fallback.name_ar) AS name_ar
+       FROM workflows w
+       LEFT JOIN document_types t ON t.workflow_id = w.id
+       -- A cycle an earlier version of the type left behind has no type pointing at it, so the name is
+       -- resolved from the type whose code the cycle is built on. Without this an Arabic list shows the
+       -- English name the cycle was stored with.
+       LEFT JOIN LATERAL (
+         SELECT dt.code, dt.name_en, dt.name_ar FROM document_types dt
+         WHERE dt.code = split_part(w.code, '_', 1) OR w.code LIKE dt.code || '\_%'
+         ORDER BY dt.code LIMIT 1
+       ) fallback ON true
        ORDER BY w.code`,
     );
     const out = [];
@@ -112,6 +124,9 @@ export class CanvasService {
         nameEn: (row.name_en as string | null) ?? (row.name as string),
         nameAr: (row.name_ar as string | null) ?? (row.name as string),
         docTypeCode: (row.doc_type_code as string | null) ?? null,
+        // A cycle no document type points at any more is a previous version kept for the papers
+        // that started on it. The list says so instead of showing it as a live, empty board.
+        inUse: (row.doc_type_code as string | null) !== null,
         terminalState: row.terminal_state as string,
         stepCount: canvas.nodes.filter((n) => n.kind === 'approval').length,
       });
@@ -166,6 +181,34 @@ export class CanvasService {
         attach.rows[0].id,
         link.rows[0].id,
       ]);
+    });
+  }
+
+  /**
+   * Gives a cycle its cards if it has none: a trigger and one approval card per stage, wired in order.
+   * A type created after the node model would otherwise have stages in its editor and an empty board.
+   */
+  async ensureCycleCanvas(workflowId: string): Promise<void> {
+    const have = await this.pool.query('SELECT 1 FROM cycle_nodes WHERE workflow_id = $1 LIMIT 1', [workflowId]);
+    if ((have.rowCount ?? 0) > 0) return;
+    const steps = await this.pool.query('SELECT step_no, role_code FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no', [workflowId]);
+    if (steps.rowCount === 0) return;
+    await withTransaction(this.pool, async (tx) => {
+      let previous = (
+        await tx.query(
+          `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind) VALUES ($1, 'trigger', 'canvas.triggerLabel', 'send', 40, 40, 'none') RETURNING id`,
+          [workflowId],
+        )
+      ).rows[0].id as string;
+      for (const [index, step] of steps.rows.entries()) {
+        const card = await tx.query(
+          `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_role, step_no)
+           VALUES ($1, 'approval', $2, 'check', $3, $4, 'role', $2, $5) RETURNING id`,
+          [workflowId, step.role_code as string, 340 + (index % 3) * 320, 40 + Math.floor(index / 3) * 160, step.step_no as number],
+        );
+        await tx.query('INSERT INTO cycle_edges (workflow_id, from_node, to_node) VALUES ($1,$2,$3)', [workflowId, previous, card.rows[0].id]);
+        previous = card.rows[0].id as string;
+      }
     });
   }
 
