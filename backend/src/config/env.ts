@@ -71,7 +71,9 @@ const baseSchema = z.object({
   /** Seals integration endpoint secrets. Without it, saving a secret is refused rather than stored in the clear. */
   INTEGRATION_SECRET_KEY: z.string().min(16).optional(),
   CHAT_EDIT_MINUTES: z.coerce.number().int().positive(),
-  COOKIE_SECURE: z.enum(['true', 'false']).default('true'),
+  // Secure cookies need https. A local install runs over plain http, so the safe default is off and
+  // a deployment behind TLS sets it to true.
+  COOKIE_SECURE: z.enum(['true', 'false']).default('false'),
   /** Number of reverse-proxy hops whose X-Forwarded-For is trusted. 0 means the socket address is used. */
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   CHROME_PATH: z.string().min(1).default('chromium'),
