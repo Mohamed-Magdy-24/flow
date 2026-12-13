@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import ar from './ar.json';
 import en from './en.json';
@@ -12,7 +10,13 @@ import en from './en.json';
  */
 const SCREENS = ['../features/settings/PaperPermissionsPage.tsx', '../features/documents/PrintSheetPage.tsx'];
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+/** The screens' own source, read by the bundler so the test needs no file system access. */
+const sources = import.meta.glob('../features/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const read = (rel: string): string => {
+  const source = sources[rel];
+  if (typeof source !== 'string') throw new Error(`The screen ${rel} was not found next to the test`);
+  return source;
+};
 const at = (dict: Record<string, unknown>, dotted: string): unknown =>
   dotted.split('.').reduce<unknown>((node, part) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined), dict);
 
@@ -22,9 +26,9 @@ const staticKeys = (source: string) => [...source.matchAll(/\bt\('([^']+)'/g)].m
 const groups = (source: string) => [...source.matchAll(/\bt\(`([A-Za-z.]+)\$\{/g)].map((m) => m[1]!.replace(/\.$/, ''));
 
 describe('the labels the paper rights and printing screens ask for', () => {
-  const sources = SCREENS.map(read);
-  const keys = [...new Set(sources.flatMap(staticKeys))].sort();
-  const groupKeys = [...new Set(sources.flatMap(groups))].sort();
+  const texts = SCREENS.map(read);
+  const keys = [...new Set(texts.flatMap(staticKeys))].sort();
+  const groupKeys = [...new Set(texts.flatMap(groups))].sort();
 
   it('are found in the screens themselves', () => {
     expect(keys.length).toBeGreaterThan(10);
