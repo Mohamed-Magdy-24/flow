@@ -29,7 +29,14 @@ const versionBody = z.object({ version: z.number().int().positive() }).strict();
 /** The approver's signature, drawn in the browser or uploaded, as base64 image data. */
 const signatureBody = z.object({ mime: z.enum(['image/png', 'image/jpeg']), data: z.string().min(1).max(1_000_000) }).strict();
 const approveBody = z.object({ version: z.number().int().positive(), signature: signatureBody.optional() }).strict();
-const returnBody = z.object({ version: z.number().int().positive(), comment: z.string().max(5000) }).strict();
+const returnBody = z
+  .object({
+    version: z.number().int().positive(),
+    comment: z.string().max(5000),
+    /** Where it goes: the stage's own target by default, or the accounts admin on purpose. */
+    to: z.enum(['creator', 'accounts_admin']).optional(),
+  })
+  .strict();
 const relayBody = z.object({ version: z.number().int().positive(), note: z.string().max(2000).optional() }).strict();
 const payBody = z.object({ version: z.number().int().positive(), reference: z.string().min(2).max(120), note: z.string().max(2000).optional() }).strict();
 const cancelBody = z.object({ version: z.number().int().positive(), reason: z.string().max(5000) }).strict();
@@ -120,7 +127,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
   action('submit', (p, id, b) => s.documentLifecycle.submit(p, id, b.version), versionBody);
   action('receive', (p, id, b) => s.documentLifecycle.receive(p, id, b.version), versionBody);
   action('approve', (p, id, b) => s.documentLifecycle.approve(p, id, b.version, b.signature ?? null), approveBody);
-  action('return', (p, id, b) => s.documentLifecycle.returnDocument(p, id, b.version, b.comment), returnBody);
+  action('return', (p, id, b) => s.documentLifecycle.returnDocument(p, id, b.version, b.comment, b.to), returnBody);
   action('relay', (p, id, b) => s.documentActions.relay(p, id, b.version, b.note), relayBody);
   action('purchase', (p, id, b) => s.documentActions.purchase(p, id, b.version, b.note), relayBody);
   action('pay', (p, id, b) => s.documentActions.pay(p, id, b.version, b.reference, b.note), payBody);
