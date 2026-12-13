@@ -29,6 +29,7 @@ import { documentAdminRoutes } from './routes/document-admin-routes.js';
 import { budgetRoutes } from './routes/budget-routes.js';
 import { paperPermissionRoutes } from './routes/paper-permission-routes.js';
 import { printRoutes } from './routes/print-routes.js';
+import { canvasRoutes } from './routes/canvas-routes.js';
 import { realtimeRoutes } from './routes/realtime-routes.js';
 import { API_PREFIX, RATE_LIMIT_WINDOW, REALTIME_CHANNEL, REALTIME_MAX_CLIENT_PAYLOAD_BYTES } from '../../shared/constants.js';
 import { DbListener } from '../../infrastructure/realtime/db-listener.js';
@@ -76,6 +77,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       auditRoutes(api, s);
       documentAdminRoutes(api, s);
       budgetRoutes(api, s);
+      canvasRoutes(api, s);
       accountRoutes(api, s);
       accessRequestRoutes(api, s);
       paperPermissionRoutes(api, s);

@@ -1,0 +1,183 @@
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { Button, Card, EmptyState, Input, Select, SkeletonRows, useToast } from '../../design-system/components';
+import { PageHeader } from '../../layout/PageHeader';
+import { api } from '../../shared/api/client';
+import type { Canvas, CanvasNode, CycleCanvas } from '../../shared/api/types';
+import { useAuth } from '../../shared/auth/AuthContext';
+import { useApiError } from '../../shared/hooks/useApiError';
+import { CanvasBoard, type Board } from './CanvasBoard';
+import './CyclesPage.css';
+
+const KINDS = ['trigger', 'approval', 'action'];
+
+const resolverFor = (role: string): string =>
+  role === 'dept_manager' ? 'creator_department_manager' : role === 'factory_manager' ? 'creator_factory_manager' : 'fixed_role';
+
+const toBoard = (canvas: Canvas): Board => ({ nodes: canvas.nodes, edges: canvas.edges });
+
+/**
+ * The approval cycles as pictures. Each cycle is the paper's route through people: a trigger, the
+ * approval nodes the edges walk in order, and any action after them. Saving writes the canvas and the
+ * engine's steps together, so what the CFO sees is what the paper does.
+ */
+export function CyclesPage() {
+  const { t } = useTranslation();
+  const { profile } = useAuth();
+  const toast = useToast();
+  const apiError = useApiError();
+  const queryClient = useQueryClient();
+  const list = useQuery({ queryKey: ['cycles'], queryFn: () => api<{ items: CycleCanvas[] }>('/admin/cycles') });
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [board, setBoard] = useState<Board | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+
+  const cycles = list.data?.items ?? [];
+  const active = cycles.find((c) => c.id === activeId) ?? cycles[0];
+
+  // The board is edited locally; it only reloads when another cycle is opened, so a background
+  // refetch never throws away unsaved drags.
+  useEffect(() => {
+    if (!active || active.id === loadedId) return;
+    setBoard(toBoard(active));
+    setDirty(false);
+    setLoadedId(active.id);
+  }, [active, loadedId]);
+
+  const roles = profile?.catalog?.roles ?? [];
+  const roleName = (r: string) => t(`roles.${r}`, { defaultValue: r });
+  const kindLabel = (kind: string) => t(`canvas.kind.${kind}`, { defaultValue: kind });
+  // A seeded cycle has a translated name; a cycle the CFO adds later shows the name they typed.
+  const cycleName = (c: { code: string; name: string }) => t(`workflows.${c.code}`, { defaultValue: c.name });
+  // A seeded node carries an i18n key as its label; a node the CFO named carries their own words.
+  const labelOf = (node: CanvasNode) =>
+    node.ownerRole && node.label === node.ownerRole ? roleName(node.ownerRole) : t(node.label, { defaultValue: node.label });
+
+  const save = useMutation({
+    mutationFn: () => api<Canvas>(`/admin/cycles/${active!.id}`, { method: 'PUT', body: { nodes: board!.nodes, edges: board!.edges } }),
+    onSuccess: async (saved) => {
+      toast('success', t('canvas.saved'));
+      setBoard(toBoard(saved));
+      setDirty(false);
+      await queryClient.invalidateQueries({ queryKey: ['cycles'] });
+      await queryClient.invalidateQueries({ queryKey: ['admin-doc-types'] });
+    },
+    onError: (e) => toast('error', apiError(e)),
+  });
+
+  if (list.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (list.isLoading || !board || !active) return <SkeletonRows label={t('common.loading')} rows={6} />;
+
+  const nodeUpdate = (id: string, patch: Partial<CanvasNode>) => {
+    setBoard((current) => (current ? { nodes: current.nodes.map((n) => (n.id === id ? { ...n, ...patch } : n)), edges: current.edges } : current));
+    setDirty(true);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title={active ? cycleName(active) : t('canvas.cyclesTitle')}
+        subtitle={t('canvas.cyclesSubtitle')}
+        actions={
+          <Button variant="primary" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>
+            {dirty ? t('canvas.save') : t('canvas.savedShort')}
+          </Button>
+        }
+      />
+      <div className="cycles">
+        <Card className="cycles__list">
+          <p className="cycles__listLabel">{t('canvas.cycles')}</p>
+          <ul>
+            {cycles.map((c) => (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  className={`cycles__item${c.id === active.id ? ' is-active' : ''}`}
+                  onClick={() => {
+                    if (dirty && !window.confirm(t('canvas.discard'))) return;
+                    setActiveId(c.id);
+                  }}
+                >
+                  <span className="cycles__name">{cycleName(c)}</span>
+                  <span className="cycles__chip">{c.code}</span>
+                  <span className="cycles__count">{t('canvas.stageCount', { count: c.stepCount })}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <div className="cycles__board">
+          <CanvasBoard
+            board={board}
+            kinds={KINDS}
+            kindLabel={kindLabel}
+            ownerLabel={(node) => (node.ownerRole ? roleName(node.ownerRole) : null)}
+            labelOf={labelOf}
+            nodeNote={(node) => (node.stepNo ? t('canvas.stageNo', { n: node.stepNo }) : null)}
+            onChange={(next) => {
+              setBoard(next);
+              setDirty(true);
+            }}
+            inspector={(node) => (
+              <div className="cboard__fields">
+                <Input label={t('canvas.label')} value={labelOf(node)} maxLength={80} onChange={(e) => nodeUpdate(node.id, { label: e.target.value })} />
+                {node.kind !== 'trigger' && (
+                  <Select
+                    label={t('canvas.ownerRole')}
+                    value={node.ownerRole ?? ''}
+                    onChange={(e) => {
+                      const role = e.target.value || null;
+                      nodeUpdate(node.id, {
+                        ownerRole: role,
+                        ownerKind: role ? 'role' : 'none',
+                        config: { ...node.config, ...(node.kind === 'approval' && role ? { resolver: resolverFor(role) } : {}) },
+                      });
+                    }}
+                  >
+                    <option value="">{t('canvas.noOwner')}</option>
+                    {roles.map((r) => (
+                      <option key={r} value={r}>
+                        {roleName(r)}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+                {node.kind === 'approval' && (
+                  <>
+                    <Select
+                      label={t('canvas.action')}
+                      value={(node.config.actionKind as string) ?? 'approve'}
+                      onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, actionKind: e.target.value } })}
+                    >
+                      <option value="approve">{t('docadmin.approve')}</option>
+                      <option value="receive_and_approve">{t('docadmin.receiveApprove')}</option>
+                    </Select>
+                    <Select
+                      label={t('canvas.returnTo')}
+                      value={(node.config.returnTo as string) ?? 'creator'}
+                      onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, returnTo: e.target.value } })}
+                    >
+                      <option value="creator">{t('docadmin.returnCreator')}</option>
+                      <option value="accounts_admin">{t('docadmin.returnAccountsAdmin')}</option>
+                    </Select>
+                    <label className="cycles__check">
+                      <input
+                        type="checkbox"
+                        checked={node.config.requiresSignature === true}
+                        onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, requiresSignature: e.target.checked } })}
+                      />
+                      {t('docadmin.stageSignature')}
+                    </label>
+                  </>
+                )}
+              </div>
+            )}
+          />
+        </div>
+      </div>
+    </>
+  );
+}
