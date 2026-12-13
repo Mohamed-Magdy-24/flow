@@ -5,7 +5,7 @@ import { Badge, Button, Card, EmptyState, Input, SkeletonRows, Table, useToast, 
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
-import type { Site, UserWithSites } from '../../shared/api/types';
+import type { Department, Site, UserWithSites } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 
@@ -18,7 +18,9 @@ export function FactoriesPage() {
   const queryClient = useQueryClient();
   const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites, enabled: can('manageSites') });
   const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: can('manageSites') });
+  const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments, enabled: can('manageSites') });
   const [form, setForm] = useState({ code: '', nameEn: '', nameAr: '' });
+  const [dept, setDept] = useState({ siteId: '', nameEn: '', nameAr: '', managerUserId: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const create = useMutation({
@@ -37,9 +39,26 @@ export function FactoriesPage() {
     onError: (e) => toast('error', apiError(e)),
   });
 
+  const createDept = useMutation({
+    mutationFn: () =>
+      queries.createDepartment({
+        siteId: dept.siteId,
+        nameEn: dept.nameEn,
+        nameAr: dept.nameAr,
+        managerUserId: dept.managerUserId || null,
+      }),
+    onSuccess: async () => { setDept({ siteId: '', nameEn: '', nameAr: '', managerUserId: '' }); toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['departments'] }); },
+    onError: (e) => toast('error', apiError(e)),
+  });
+  const setManager = useMutation({
+    mutationFn: ({ id, managerUserId }: { id: string; managerUserId: string | null }) => queries.updateDepartment(id, { managerUserId }),
+    onSuccess: async () => { toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['departments'] }); },
+    onError: (e) => toast('error', apiError(e)),
+  });
+
   if (!can('manageSites')) return <EmptyState title={t('settings.noAccess')} />;
-  if (sites.isLoading || users.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (sites.isError || users.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (sites.isLoading || users.isLoading || departments.isLoading) return <SkeletonRows label={t('common.loading')} />;
+  if (sites.isError || users.isError || departments.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
 
   const siteRows = sites.data!.items;
   const siteColumns: Column<Site>[] = [
@@ -62,6 +81,71 @@ export function FactoriesPage() {
         </form>
       </Card>
       <Card flush><Table columns={siteColumns} rows={siteRows} rowKey={(s) => s.id} /></Card>
+      <PageHeader title={t('settings.departmentsTitle')} subtitle={t('settings.departmentsSubtitle')} />
+      <Card title={t('settings.newDepartment')}>
+        <form
+          onSubmit={(e) => { e.preventDefault(); createDept.mutate(); }}
+          style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--space-4)', alignItems: 'end' }}
+        >
+          <label>
+            <span className="field__label">{t('settings.factory')}</span>
+            <select className="input" value={dept.siteId} onChange={(e) => setDept({ ...dept, siteId: e.target.value })} required aria-label={t('settings.factory')}>
+              <option value="">{t('settings.chooseFactory')}</option>
+              {siteRows.filter((s) => s.active).map((s) => (
+                <option key={s.id} value={s.id}>{i18n.language === 'ar' ? s.nameAr : s.nameEn}</option>
+              ))}
+            </select>
+          </label>
+          <Input label={t('settings.nameEn')} value={dept.nameEn} onChange={(e) => setDept({ ...dept, nameEn: e.target.value })} maxLength={120} required />
+          <Input label={t('settings.nameAr')} value={dept.nameAr} onChange={(e) => setDept({ ...dept, nameAr: e.target.value })} maxLength={120} required dir="rtl" />
+          <label>
+            <span className="field__label">{t('settings.departmentManager')}</span>
+            <select className="input" value={dept.managerUserId} onChange={(e) => setDept({ ...dept, managerUserId: e.target.value })} aria-label={t('settings.departmentManager')}>
+              <option value="">{t('settings.noManagerYet')}</option>
+              {users.data!.items.map((u) => (
+                <option key={u.id} value={u.id}>{u.fullName}</option>
+              ))}
+            </select>
+          </label>
+          <Button type="submit" loading={createDept.isPending}>{t('common.create')}</Button>
+        </form>
+      </Card>
+      <Card flush>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">{t('settings.factory')}</th>
+                <th scope="col">{t('common.name')}</th>
+                <th scope="col">{t('settings.departmentManager')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {departments.data!.items.map((d: Department) => (
+                <tr key={d.id}>
+                  <td>{siteRows.find((s) => s.id === d.siteId)?.code ?? '—'}</td>
+                  <td>{i18n.language === 'ar' ? d.nameAr : d.nameEn}</td>
+                  <td>
+                    <select
+                      className="input"
+                      aria-label={`${i18n.language === 'ar' ? d.nameAr : d.nameEn} ${t('settings.departmentManager')}`}
+                      value={d.managerUserId ?? ''}
+                      disabled={setManager.isPending}
+                      onChange={(e) => setManager.mutate({ id: d.id, managerUserId: e.target.value || null })}
+                    >
+                      <option value="">{t('settings.noManagerYet')}</option>
+                      {users.data!.items.map((u) => (
+                        <option key={u.id} value={u.id}>{u.fullName}</option>
+                      ))}
+                    </select>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {departments.data!.items.length === 0 && <EmptyState title={t('settings.noDepartments')} />}
+      </Card>
       <PageHeader title={t('settings.usersTitle')} subtitle={t('settings.usersSubtitle')} />
       <Card flush>
         <div className="table-wrap">
