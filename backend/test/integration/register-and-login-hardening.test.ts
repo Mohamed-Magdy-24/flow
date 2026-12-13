@@ -6,7 +6,7 @@ let departmentId = '';
 
 beforeAll(async () => {
   h = await startHarness();
-  departmentId = (await h.pool.query(`SELECT d.id FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.code = 'F1' ORDER BY d.name_en LIMIT 1`)).rows[0].id;
+  departmentId = (await h.pool.query(`SELECT d.id FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.code = 'BNF' ORDER BY d.name_en LIMIT 1`)).rows[0].id;
 }, 180_000);
 
 afterAll(async () => {

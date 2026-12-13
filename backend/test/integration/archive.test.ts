@@ -35,7 +35,7 @@ describe('archive', () => {
     const r1 = await create(tokens.accountsadmin!, h.sites.F1, 'March 2019 cash disbursement');
     expect(r1.status).toBe(201);
     itemF1 = r1.body.id;
-    expect(r1.body.siteCode).toBe('F1');
+    expect(r1.body.siteCode).toBe('BNF');
     const r2 = await create(tokens.accountsadmin!, h.sites.F2, 'February 2019 petty cash', { referenceNo: 'OLD-2', docDate: '2019-02-10', typeCode: 'PCV' });
     expect(r2.status).toBe(201);
     itemF2 = r2.body.id;
