@@ -25,16 +25,16 @@ function StepDots({ step, total }: { step: number | null; total: number }) {
   );
 }
 
-function DocCard({ doc, stageTotal }: { doc: DocumentListItem; stageTotal: number }) {
+function DocCard({ doc, stageTotal, typeName }: { doc: DocumentListItem; stageTotal: number; typeName: (code: string) => string }) {
   const { t } = useTranslation();
   return (
     <article className="kanban-card">
       <div className="kanban-card__head">
         <Avatar name={doc.creatorName} userId={doc.creatorUserId} hasPhoto={doc.creatorHasAvatar} />
         <div className="kanban-card__meta">
-          <div className="kanban-card__title">{doc.summary}</div>
+          <div className="kanban-card__title" title={doc.summary}>{doc.summary}</div>
           <div className="kanban-card__sub">
-            {t(`docTypes.${doc.typeCode}`)}
+            {typeName(doc.typeCode)}
             {doc.number ? (
               <>
                 {' · '}
@@ -78,7 +78,7 @@ function StepAge({ item }: { item: DocumentListItem }) {
 }
 
 export function ApprovalsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { activeSite, profile, can } = useAuth();
   const STAGE_ROLES = profile?.catalog?.stageRoles ?? [];
   const toast = useToast();
@@ -127,6 +127,13 @@ export function ApprovalsPage() {
     queryFn: () => queries.documents(new URLSearchParams({ status: 'APPROVED', scope: 'visible', page: '1', page_size: '1' }), activeSite),
     enabled: view === 'pipeline',
   });
+  // The card's type reads as the type's own name, never as an i18n key for a type nobody translated.
+  const types = useQuery({ queryKey: ['types'], queryFn: queries.types });
+  const typeName = (code: string) => {
+    const found = types.data?.items.find((x) => x.code === code);
+    const name = found ? (i18n.language === 'ar' ? found.nameAr : found.nameEn) : code;
+    return t(`docTypes.${code}`, { defaultValue: name });
+  };
 
   const setView = (v: string) => setParams(new URLSearchParams({ view: v }));
   const byStage = new Map<number, DocumentListItem[]>();
@@ -194,7 +201,7 @@ export function ApprovalsPage() {
                   ) : docs.length === 0 ? (
                     <div className="kanban-col__empty">{t('approvals.noDocs')}</div>
                   ) : (
-                    docs.map((d) => <DocCard key={d.id} doc={d} stageTotal={STAGE_ROLES.length} />)
+                    docs.map((d) => <DocCard key={d.id} doc={d} stageTotal={STAGE_ROLES.length} typeName={typeName} />)
                   )}
                 </div>
               </section>
