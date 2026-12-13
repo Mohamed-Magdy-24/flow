@@ -23,3 +23,10 @@ export const SECONDS_PER_DAY = 86_400;
 export const RATE_LIMIT_WINDOW = '1 minute';
 /** Largest message a live-update socket client may send. The server only listens, so this is small. */
 export const REALTIME_MAX_CLIENT_PAYLOAD_BYTES = 1024;
+
+/** Rows the per-person monitoring screen returns in one read. The screen has no paging, so this is its ceiling. */
+export const MONITORING_PEOPLE_LIMIT = 500;
+/** Changes one configuration import reports back; the rest are counted and kept in the database. */
+export const CONFIG_TRANSFER_REPORT_LIMIT = 500;
+/** Configuration transfers the settings screen lists. */
+export const CONFIG_TRANSFER_LIST_LIMIT = 20;
