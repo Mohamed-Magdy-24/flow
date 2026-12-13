@@ -180,6 +180,10 @@ export class DocumentAdminService {
       return { id: r.rows[0].id };
     });
     await this.canvases?.ensureTypeCanvas(made.id);
+    // The cycle the type was created with gets its cards too, so the cycles list and the editor agree.
+    const wf = await this.pool.query('SELECT workflow_id FROM document_types WHERE id = $1', [made.id]);
+    const workflowId = wf.rows[0]?.workflow_id as string | undefined;
+    if (workflowId) await this.canvases?.ensureCycleCanvas(workflowId);
     return made;
   }
 

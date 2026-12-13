@@ -40,7 +40,7 @@ factories are created from inside the app. Nothing is seeded: no default factori
 Demo data for local development and tests (placeholder factories F1/F2 and one account per
 role): `SEED_DEMO=true SEED_DEMO_PASSWORD=<password> SEED_EMAIL_DOMAIN=flow.local docker compose exec api node dist/infrastructure/db/seed-cli.js`.
 
-Web: http://localhost:8080. Local dev: `cd backend && npm run migrate && npm run dev`, `cd web && npm run dev`.
+Web: http://localhost:8080. Local dev: copy `backend/.env.example` to `backend/.env`, then `cd backend && npm run migrate && npm run dev` and `cd web && npm run dev`. Both commands read `backend/.env`, so the file is the only place the settings live.
 
 Tests: `npm test` in `backend` (needs embedded Postgres) and in `web`. Rules: docs/ENGINEERING_RULES.md.
 
