@@ -6,7 +6,7 @@ import { can, capabilityMap } from '../domain/capabilities.js';
 import { ROLE, type RoleCode } from '../domain/roles.js';
 import { claimScopeFor, isClaimedRole } from '../domain/role-claims.js';
 import type { Principal } from '../domain/authorization.js';
-import { defaultStatuses, labelStatuses, type StatusEntry } from '../domain/document-statuses.js';
+import { defaultStatuses, labelStatuses, statusesForCycle, type StatusEntry } from '../domain/document-statuses.js';
 import {
   configurationFile,
   cycleVersionCode,
@@ -424,8 +424,9 @@ export class ConfigurationImportService {
 
   /**
    * The status list for a type: the file's labels and order when they cover exactly the statuses the
-   * cycle produces. A hand-edited list that does not match is reported and the derived list is used,
-   * so a type never ends up showing a status its documents cannot reach.
+   * cycle produces. A list that does not match is reported and rebuilt from the cycle, keeping the names
+   * the file gave the statuses that survive, so a type never ends up showing a status its documents
+   * cannot reach and never loses one they can.
    */
   private statusListFor(type: ConfigDocumentType, steps: ConfigCycle['steps'], warnings: string[]): StatusEntry[] {
     const derived = defaultStatuses(steps.map((s) => ({ stepNo: s.stepNo })));
@@ -436,6 +437,9 @@ export class ConfigurationImportService {
     }
     if (usable.length !== derived.length) {
       warnings.push(`Document type ${type.code}: its status list does not match its cycle, so the list was rebuilt from the cycle`);
+      // A file written before its cycle grew lists fewer statuses than the cycle now produces. The cycle
+      // decides which statuses exist; the file only names the ones both agree on.
+      return statusesForCycle(usable, derived);
     }
     return labelStatuses(derived, usable, []);
   }
