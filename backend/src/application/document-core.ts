@@ -25,6 +25,7 @@ import type { DocumentSignatureRepository } from '../infrastructure/repositories
 import type { UserSignatureRepository } from '../infrastructure/repositories/user-signature-repository.js';
 import type { DeadlineRepository } from '../infrastructure/repositories/deadline-repository.js';
 import type { DocumentLinkService } from './document-link-service.js';
+import type { IntegrationService } from './integration-service.js';
 import { dueAt, type DeadlineWindow } from '../domain/deadline.js';
 import type { CreationNoticeService } from './creation-notice-service.js';
 
@@ -66,6 +67,8 @@ export interface DocumentCoreDeps {
   readonly notices: CreationNoticeService;
   readonly limits: { signatureMaxBytes: number };
   readonly deadlineWindow: DeadlineWindow;
+  /** Outbound integrations: a stage that completes is an event other systems can hear about. */
+  readonly integrations?: IntegrationService | undefined;
 }
 
 /**
@@ -87,6 +90,7 @@ export abstract class DocumentCore {
   protected readonly notices: CreationNoticeService;
   protected readonly limits: { signatureMaxBytes: number };
   protected readonly deadlineWindow: DeadlineWindow;
+  protected readonly integrations: IntegrationService | null;
 
   constructor(deps: DocumentCoreDeps) {
     this.pool = deps.pool;
@@ -103,6 +107,7 @@ export abstract class DocumentCore {
     this.notices = deps.notices;
     this.limits = deps.limits;
     this.deadlineWindow = deps.deadlineWindow;
+    this.integrations = deps.integrations ?? null;
   }
 
   /**

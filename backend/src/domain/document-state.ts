@@ -84,11 +84,13 @@ export function validateReturnComment(comment: string): string {
  * A return goes where the stage says it goes: back to the writer, or to the accounts admin who
  * relays it to the writer. The destination belongs to the cycle definition, not to a stage number.
  */
-export function returnDocument(state: DocumentState, workflow: WorkflowDefinition): Transition {
+export function returnDocument(state: DocumentState, workflow: WorkflowDefinition, to?: 'creator' | 'accounts_admin'): Transition {
   if (state.status !== 'IN_REVIEW') throw conflict('Document is not in review');
   const current = stepFor(workflow, state.currentStep);
   return {
-    status: current.returnTo === 'creator' ? 'RETURNED' : 'RETURNED_TO_ADMIN',
+    // The stage says where a return goes by default; an approver can also send it to the accounts
+    // admin on purpose, which is the "Send to admin" action.
+    status: (to ?? current.returnTo) === 'creator' ? 'RETURNED' : 'RETURNED_TO_ADMIN',
     currentStep: null,
     revision: state.revision,
     handoverKind: 'return',
