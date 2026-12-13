@@ -11,7 +11,7 @@ describe('new account journey (the one the mobile app walks)', () => {
     const employee = await h.login('employee');
     const doc = await h.call('POST', '/documents', { token: employee, body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Journey doc', amount: '10.00', currency: 'EGP', payload: { payee: 'x', paymentMethod: 'cash', purpose: 'x' } } });
     await h.call('POST', `/documents/${doc.body.id}/submit`, { token: employee, body: { version: doc.body.version } });
-    const dep = (await h.call('GET', '/auth/registration-options')).body.departments.find((d: { siteCode: string }) => d.siteCode === 'F1');
+    const dep = (await h.call('GET', '/auth/registration-options')).body.departments.find((d: { siteCode: string }) => d.siteCode === 'BNF');
     const reg = await h.call('POST', '/auth/register', { body: { fullName: 'Sara Newuser', email: 'sara@flow.test', password: 'Correct-Horse-9', departmentId: dep.id, jobTitle: 'Accountant' } });
     expect(reg.status).toBe(201);
     const t = reg.body.accessToken as string;

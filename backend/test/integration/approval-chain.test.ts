@@ -54,7 +54,7 @@ describe('FULL_9 approval chain', () => {
     }
     const done = await h.call('GET', `/documents/${id}`, { token: tokens.employee! });
     expect(done.body.status).toBe('APPROVED');
-    expect(done.body.number).toMatch(/^CDV-F1-\d{4}-\d{5}$/);
+    expect(done.body.number).toMatch(/^CDV-BNF-\d{4}-\d{5}$/);
     expect(done.body.handover.length).toBe(10);
   });
 
