@@ -7,6 +7,8 @@ import { ApprovalsPage } from './features/approvals/ApprovalsPage';
 import { TrackingPage } from './features/tracking/TrackingPage';
 import { ArchivePage } from './features/archive/ArchivePage';
 import { BudgetsPage } from './features/budgets/BudgetsPage';
+import { MonitoringPage } from './features/monitoring/MonitoringPage';
+import { ConfigurationTransferPage } from './features/settings/ConfigurationTransferPage';
 import { InboxPage } from './features/inbox/InboxPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { DocumentDetailPage } from './features/documents/DocumentDetailPage';
@@ -120,6 +122,7 @@ export function App() {
         <Route path="tracking" element={<Guard allowed={(a) => a.can('tracking')}><TrackingPage /></Guard>} />
         <Route path="archive" element={<Guard allowed={(a) => a.can('archive')}><ArchivePage /></Guard>} />
         <Route path="budgets" element={<Guard allowed={(a) => a.can('budgets') || a.can('dashboards')}><BudgetsPage /></Guard>} />
+        <Route path="monitoring" element={<Guard allowed={(a) => a.can('monitoring')}><MonitoringPage /></Guard>} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="settings/factories" element={<Guard allowed={(a) => a.can('manageSites')}><FactoriesPage /></Guard>} />
         <Route path="settings/users" element={<Guard allowed={(a) => a.can('manageUserRoles') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions')}><UsersPage /></Guard>} />
@@ -131,6 +134,7 @@ export function App() {
         <Route path="settings/access" element={<Guard allowed={(a) => a.can('manageAccess')}><AccessPage /></Guard>} />
         <Route path="settings/paper-permissions" element={<Guard allowed={(a) => a.can('manageAccess')}><PaperPermissionsPage /></Guard>} />
         <Route path="settings/access-requests" element={<Guard allowed={(a) => a.can('manageAccess') || a.can('manageUserRoles')}><AccessRequestsPage /></Guard>} />
+        <Route path="settings/configuration" element={<Guard allowed={(a) => a.can('configTransfer')}><ConfigurationTransferPage /></Guard>} />
         <Route path="settings/document-types" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypesPage /></Guard>} />
         <Route path="settings/document-types/:id" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypeEditorPage /></Guard>} />
         <Route path="settings/document-types/:id/canvas" element={<Guard allowed={(a) => a.can('manageDocuments')}><TypeCanvasPage /></Guard>} />
