@@ -67,7 +67,7 @@ INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kin
 SELECT w.id, 'trigger', 'canvas.triggerLabel', 'send', 60, 160, 'none', NULL, NULL FROM workflows w;
 
 INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_role, step_no)
-SELECT ws.workflow_id, 'approval', ws.role_code, 'check', 60 + ws.step_no * 280, 160, 'role', ws.role_code, ws.step_no
+SELECT ws.workflow_id, 'approval', ws.role_code, 'check', 60 + ws.step_no * 340, 160, 'role', ws.role_code, ws.step_no
 FROM workflow_steps ws
 ORDER BY ws.workflow_id, ws.step_no;
 
@@ -88,11 +88,11 @@ SELECT t.id, 'field_group', 'canvas.fieldsLabel', 'list', 60, 140, jsonb_build_o
 FROM document_types t;
 
 INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config)
-SELECT t.id, 'attachment', 'canvas.attachmentsLabel', 'paperclip', 320, 140, jsonb_build_object('minAttachments', t.min_attachments)
+SELECT t.id, 'attachment', 'canvas.attachmentsLabel', 'paperclip', 380, 140, jsonb_build_object('minAttachments', t.min_attachments)
 FROM document_types t;
 
 INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config)
-SELECT t.id, 'cycle_link', 'canvas.cycleLabel', 'git-branch', 580, 140, jsonb_build_object('workflowId', t.workflow_id)
+SELECT t.id, 'cycle_link', 'canvas.cycleLabel', 'git-branch', 700, 140, jsonb_build_object('workflowId', t.workflow_id)
 FROM document_types t;
 
 INSERT INTO type_edges (doc_type_id, from_node, to_node)
