@@ -49,6 +49,8 @@ export function CyclesPage() {
   const roles = profile?.catalog?.roles ?? [];
   const roleName = (r: string) => t(`roles.${r}`, { defaultValue: r });
   const kindLabel = (kind: string) => t(`canvas.kind.${kind}`, { defaultValue: kind });
+  // A seeded cycle has a translated name; a cycle the CFO adds later shows the name they typed.
+  const cycleName = (c: { code: string; name: string }) => t(`workflows.${c.code}`, { defaultValue: c.name });
   // A seeded node carries an i18n key as its label; a node the CFO named carries their own words.
   const labelOf = (node: CanvasNode) =>
     node.ownerRole && node.label === node.ownerRole ? roleName(node.ownerRole) : t(node.label, { defaultValue: node.label });
@@ -76,7 +78,7 @@ export function CyclesPage() {
   return (
     <>
       <PageHeader
-        title={t('canvas.cyclesTitle')}
+        title={active ? cycleName(active) : t('canvas.cyclesTitle')}
         subtitle={t('canvas.cyclesSubtitle')}
         actions={
           <Button variant="primary" loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>
@@ -98,8 +100,8 @@ export function CyclesPage() {
                     setActiveId(c.id);
                   }}
                 >
-                  <span className="cycles__code">{c.code}</span>
-                  <span className="cycles__name">{c.name}</span>
+                  <span className="cycles__name">{cycleName(c)}</span>
+                  <span className="cycles__chip">{c.code}</span>
                   <span className="cycles__count">{t('canvas.stageCount', { count: c.stepCount })}</span>
                 </button>
               </li>

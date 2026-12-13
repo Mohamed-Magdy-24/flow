@@ -110,7 +110,7 @@ export async function seedReference(pool: pg.Pool): Promise<void> {
         const node = await tx.query(
           `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_role, step_no)
            VALUES ($1, 'approval', $2, 'check', $3, 160, 'role', $2, $4) RETURNING id`,
-          [wfId, step.role_code, 60 + (step.step_no as number) * 280, step.step_no],
+          [wfId, step.role_code, 60 + (step.step_no as number) * 340, step.step_no],
         );
         await tx.query('INSERT INTO cycle_edges (workflow_id, from_node, to_node) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [wfId, previous, node.rows[0].id]);
         previous = node.rows[0].id as string;
@@ -126,11 +126,11 @@ export async function seedReference(pool: pg.Pool): Promise<void> {
         [typeId, JSON.stringify({ formSchema: row.form_schema })],
       );
       const attach = await tx.query(
-        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'attachment', 'canvas.attachmentsLabel', 'paperclip', 320, 140, $2) RETURNING id`,
+        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'attachment', 'canvas.attachmentsLabel', 'paperclip', 380, 140, $2) RETURNING id`,
         [typeId, JSON.stringify({ minAttachments: row.min_attachments })],
       );
       const link = await tx.query(
-        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'cycle_link', 'canvas.cycleLabel', 'git-branch', 580, 140, $2) RETURNING id`,
+        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'cycle_link', 'canvas.cycleLabel', 'git-branch', 700, 140, $2) RETURNING id`,
         [typeId, JSON.stringify({ workflowId: row.workflow_id })],
       );
       await tx.query('INSERT INTO type_edges (doc_type_id, from_node, to_node) VALUES ($1,$2,$3), ($1,$4,$5) ON CONFLICT DO NOTHING', [typeId, group.rows[0].id, attach.rows[0].id, attach.rows[0].id, link.rows[0].id]);

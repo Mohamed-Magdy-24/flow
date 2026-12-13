@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Circle, GitBranch, ListTree, Paperclip, Play, Plus, Trash2, UserCheck, Zap } from 'lucide-react';
@@ -30,8 +30,13 @@ export interface Board {
   edges: BoardEdge[];
 }
 
-export const NODE_W = 220;
+export const NODE_W = 288;
 const NODE_H = 92;
+/** Distance from a card's top to its port, so links meet the card whatever its height grows to. */
+const PORT_Y = 31;
+const MIN_ZOOM = 0.25;
+const READABLE_ZOOM = 0.6;
+const MAX_ZOOM = 1.6;
 const MIN_W = 880;
 const MIN_H = 480;
 
@@ -97,6 +102,8 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
   const [selectedEdge, setSelectedEdge] = useState<number | null>(null);
   const drag = useRef<{ id: string; startX: number; startY: number; originX: number; originY: number } | null>(null);
   const surface = useRef<HTMLDivElement | null>(null);
+  const viewport = useRef<HTMLDivElement | null>(null);
+  const [zoom, setZoom] = useState(1);
 
   const selected = board.nodes.find((n) => n.id === selectedId) ?? null;
 
@@ -161,6 +168,26 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
   const height = Math.max(MIN_H, ...board.nodes.map((n) => n.posY + NODE_H + 120));
   const at = (id: string) => board.nodes.find((n) => n.id === id);
 
+  // The whole path visible at once: the first view of a board is fitted to its pane, then the zoom
+  // buttons take over.
+  // Opening a board shows it at a readable size; the Fit button then pulls the whole path into view,
+  // however small that makes it.
+  const fit = useCallback(
+    (whole = true) => {
+      const pane = viewport.current;
+      if (!pane) return;
+      const ratio = (pane.clientWidth - 8) / width;
+      const next = Math.min(1, Math.max(whole ? MIN_ZOOM : READABLE_ZOOM, ratio));
+      setZoom(Number(next.toFixed(2)));
+    },
+    [width],
+  );
+  useLayoutEffect(() => {
+    fit(false);
+    // Only when a different board is opened, not on every drag.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [board.nodes.length === 0]);
+
   return (
     <div className="cboard">
       {!readOnly && (
@@ -172,6 +199,18 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
               {kindLabel(kind)}
             </Button>
           ))}
+          <span className="cboard__zoom">
+            <button type="button" aria-label={t('canvas.zoomOut')} title={t('canvas.zoomOut')} onClick={() => setZoom((z) => Math.max(MIN_ZOOM, Number((z - 0.1).toFixed(2))))}>
+              −
+            </button>
+            <span className="cboard__zoomValue">{Math.round(zoom * 100)}%</span>
+            <button type="button" aria-label={t('canvas.zoomIn')} title={t('canvas.zoomIn')} onClick={() => setZoom((z) => Math.min(MAX_ZOOM, Number((z + 0.1).toFixed(2))))}>
+              +
+            </button>
+            <button type="button" className="cboard__fit" onClick={() => fit(true)}>
+              {t('canvas.fit')}
+            </button>
+          </span>
           {pendingFrom && (
             <span className="cboard__pending">
               {t('canvas.connectHint')}
@@ -184,10 +223,12 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
       )}
 
       <div className="cboard__split">
+        <div className="cboard__viewport" ref={viewport}>
+        <div className="cboard__frame" style={{ width: width * zoom, height: height * zoom }}>
         <div
           className={`cboard__surface${pendingFrom ? ' cboard__surface--linking' : ''}`}
           ref={surface}
-          style={{ width, height }}
+          style={{ width, height, transform: `scale(${zoom})` }}
           onPointerDown={(e) => {
             if (e.target === surface.current) {
               setSelectedId(null);
@@ -206,9 +247,9 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
               const to = at(edge.to);
               if (!from || !to) return null;
               const x1 = from.posX + NODE_W;
-              const y1 = from.posY + NODE_H / 2;
+              const y1 = from.posY + PORT_Y;
               const x2 = to.posX;
-              const y2 = to.posY + NODE_H / 2;
+              const y2 = to.posY + PORT_Y;
               const bend = Math.max(40, Math.abs(x2 - x1) / 2);
               const d = `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
               return (
@@ -246,7 +287,10 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                 onPointerMove={(e) => {
                   const d = drag.current;
                   if (!d || d.id !== node.id) return;
-                  update(node.id, { posX: Math.round(d.originX + (e.clientX - d.startX)), posY: Math.round(d.originY + (e.clientY - d.startY)) });
+                  update(node.id, {
+                    posX: Math.round(d.originX + (e.clientX - d.startX) / zoom),
+                    posY: Math.round(d.originY + (e.clientY - d.startY) / zoom),
+                  });
                 }}
                 onPointerUp={() => {
                   drag.current = null;
@@ -310,6 +354,8 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
           })}
 
           {board.nodes.length === 0 && <p className="cboard__empty">{t('canvas.empty')}</p>}
+        </div>
+        </div>
         </div>
 
         {selected && (

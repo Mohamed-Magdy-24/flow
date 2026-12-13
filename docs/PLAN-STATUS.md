@@ -58,7 +58,7 @@ Last updated: 2026-12-13, on branch `feat/flow-visualisation`.
 
 | Requirement | State | Evidence / gap |
 | --- | --- | --- |
-| One node model for both canvases | Done | `cycle_nodes` / `cycle_edges` and `type_nodes` / `type_edges` in migration 045, with every existing cycle and document type backfilled into a canvas. |
+| One node model for both canvases | Done | `cycle_nodes` / `cycle_edges` and `type_nodes` / `type_edges` in migration 055, with every existing cycle and document type backfilled into a canvas. |
 | The cycle canvas is the paper's route through people | Done | Settings, Approval cycles. Cards for the trigger and each approval, curved links, drag, connect, rename, delete, add; saving rewrites the engine's `workflow_steps` from the order the links walk, so the picture and the engine cannot disagree. |
 | The document type canvas is what the paper carries | Done | Document types, edit, Canvas view. Field groups fold into the form schema, the attachment node into the minimum attachments, the cycle link into the cycle the type walks. |
 | Fields placed on the canvas | Partly done | A field group node edits its fields (key, English and Arabic labels, type, required). Stage-specific fields on an approval node are not built yet. |
