@@ -286,7 +286,18 @@ export function DocumentDetailPage() {
         </Dialog>
       )}
       {dialog === 'return' && (
-        <Dialog title={t('actions.returnTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button variant="danger" disabled={!commentOk} loading={run.isPending} onClick={() => run.mutate({ action: 'return', body: { comment: text.trim() } })}>{t('actions.return')}</Button></>}>
+        <Dialog
+          title={t('actions.returnTitle')}
+          onClose={close}
+          actions={
+            <>
+              <Button variant="ghost" onClick={close}>{t('common.cancel')}</Button>
+              <Button variant="secondary" disabled={!commentOk} loading={run.isPending} onClick={() => run.mutate({ action: 'return', body: { comment: text.trim(), to: 'creator' } })}>{t('actions.returnToWriter')}</Button>
+              <Button variant="danger" disabled={!commentOk} loading={run.isPending} onClick={() => run.mutate({ action: 'return', body: { comment: text.trim(), to: 'accounts_admin' } })}>{t('actions.sendToAdmin')}</Button>
+            </>
+          }
+        >
+          <p>{t('actions.returnBody')}</p>
           <Textarea label={t('actions.returnComment')} hint={t('actions.returnHint')} value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX} />
         </Dialog>
       )}

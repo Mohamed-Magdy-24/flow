@@ -4,7 +4,8 @@
     "tagline": "Every document, from request to approval",
     "copyright": "© Flow 2026",
     "note": "The approval desk for every factory and department.",
-    "deskTagline": "Approval desk · {{site}}"
+    "deskTagline": "Approval desk · {{site}}",
+    "deskTaglineAll": "Approval desk · All factories"
   },
   "nav": {
     "myActivity": "My activity",
@@ -37,7 +38,8 @@
     "cycles": "Approval cycles",
     "monitoring": "Per-person monitoring",
     "configTransfer": "Configuration file",
-    "automation": "Automation"
+    "automation": "Automation",
+    "integrations": "Integrations"
   },
   "topbar": {
     "factory": "Factory",
@@ -96,7 +98,8 @@
     "no": "No",
     "noAccessPage": "You do not have access to this page.",
     "backHome": "Back to home",
-    "error": "Something went wrong. Try again."
+    "error": "Something went wrong. Try again.",
+    "add": "Add"
   },
   "status": {
     "DRAFT": "Draft",
@@ -200,7 +203,8 @@
     "saveFilterTitle": "Save current filters",
     "filterName": "Filter name",
     "filterSaved": "Filter saved",
-    "filterDeleted": "Filter deleted"
+    "filterDeleted": "Filter deleted",
+    "formCode": "Form {{code}}"
   },
   "detail": {
     "tabs": {
@@ -307,7 +311,10 @@
     "signatureTooLarge": "That picture is too large. Use one under 500 KB.",
     "approveNeedsSignature": "This stage needs your signature before it can be approved.",
     "signatureOnFile": "Your signature on file, {{name}} ({{id}}), is applied to this approval.",
-    "signatureSaveFirst": "Draw it once here: it is saved to your account and signs every approval after this one."
+    "signatureSaveFirst": "Draw it once here: it is saved to your account and signs every approval after this one.",
+    "returnToWriter": "Return to the writer",
+    "sendToAdmin": "Send to admin",
+    "returnBody": "Where should the paper go? Either way the reason is recorded and the person who receives it sees it."
   },
   "approvals": {
     "title": "Approvals",
@@ -850,8 +857,6 @@
     "newCycleNote": "Changing the approval cycle applies to new documents. {{count}} documents already in review keep the cycle they started with.",
     "noFields": "No extra fields. Every document still has a summary and amount.",
     "at": "at least {{count}}",
-    "attachmentsNeeded": "Attach at least {{count}} file(s) before you submit.",
-    "needsAttachments": "This type needs {{count}} attachment(s). Save the draft, attach the files on the document page, then submit.",
     "edit": "Edit",
     "stepsCount_zero": "{{count}} stages",
     "stepsCount_one": "{{count}} stage",
@@ -870,7 +875,11 @@
     "statusOrder": "Order",
     "allowSelfPayment": "May the approver also pay?",
     "allowSelfPaymentHint": "When off, someone who approved a stage cannot record the payment of the same document. The CFO sets this per document type.",
-    "demo": "Demo, not a real form"
+    "demo": "Demo, not a real form",
+    "attachmentsNeeded_one": "Attach at least {{count}} file before you submit.",
+    "attachmentsNeeded_other": "Attach at least {{count}} files before you submit.",
+    "needsAttachments_one": "This type needs {{count}} attachment. Save the draft, attach the file on the document page, then submit.",
+    "needsAttachments_other": "This type needs {{count}} attachments. Save the draft, attach the files on the document page, then submit."
   },
   "granular": {
     "choose": "Choose a person",
@@ -1321,7 +1330,8 @@
       "eq": "equal to",
       "neq": "not equal to",
       "contains": "contains"
-    }
+    },
+    "superseded": "Older version"
   },
   "workflows": {
     "FULL_9": "Full nine-stage approval",
@@ -1445,6 +1455,55 @@
     "empty": "Nothing is configured yet. Create a document type and a cycle, and they appear here.",
     "cycle": "Cycle",
     "type": "Document type",
-    "count": "{{types}} document types, {{cycles}} cycles, {{links}} papers raised by a stage"
+    "count_one": "{{types}} document types, {{cycles}} cycles, {{links}} paper raised by a stage",
+    "count_other": "{{types}} document types, {{cycles}} cycles, {{links}} papers raised by a stage"
+  },
+  "integrations": {
+    "title": "Integrations",
+    "subtitle": "Connect Flow to the systems around it. Each one is configuration: an endpoint, a token, and what its payload becomes.",
+    "new": "New integration",
+    "list": "Integrations",
+    "none": "No integrations yet.",
+    "counts": "{{endpoints}} endpoints, {{tokens}} tokens, {{mappings}} mappings",
+    "outbound": "Outbound calls",
+    "url": "URL",
+    "method": "Method",
+    "timeout": "Timeout (ms)",
+    "secret": "Secret",
+    "secretHint": "Stored sealed, never shown again.",
+    "body": "Body template",
+    "hasSecret": "Secret set",
+    "inbound": "Inbound webhook",
+    "tokenHint": "The token is the credential in the webhook URL. It is shown once.",
+    "issueToken": "Issue a token",
+    "tokenOnce": "Copy it now: it cannot be shown again.",
+    "revoked": "Revoked",
+    "log": "Integration log",
+    "logSubtitle": "Every call in both directions, with the real error. A dead call can be replayed.",
+    "when": "When",
+    "direction": "Direction",
+    "event": "Event",
+    "endpoint": "Endpoint",
+    "attempt": "Attempt",
+    "latency": "Latency",
+    "error": "Error",
+    "replay": "Replay",
+    "replayed": "Queued again",
+    "noCalls": "No calls yet.",
+    "directionKind": {
+      "inbound": "Inbound",
+      "outbound": "Outbound"
+    },
+    "stateKind": {
+      "pending": "Pending",
+      "delivered": "Delivered",
+      "failed": "Failed, will retry",
+      "dead": "Gave up"
+    },
+    "node": "Stage that fires it",
+    "nodeHint": "Leave empty to be told about every stage.",
+    "nodeAny": "Every stage",
+    "oneNode": "One stage",
+    "stage": "Stage {{n}}"
   }
 }

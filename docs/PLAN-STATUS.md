@@ -5,7 +5,8 @@ One line per requirement, grouped by area. "Verified" means I saw it working in 
 covered by automated tests only, or not built yet. Nothing is marked done on the strength of code
 nobody has run.
 
-Last updated: 2026-12-13, on branch `feat/flow-visualisation`.
+Last updated: 2026-12-14, on branch `feat/audit-block-2` (main carries the branch walk and the first
+audit block at d5c1f6b).
 
 ## Themes and settings
 
@@ -17,6 +18,18 @@ Last updated: 2026-12-13, on branch `feat/flow-visualisation`.
 | Choice kept per account, not per browser | Done | `users.theme` (migration 042), returned by `GET /me`, saved through `PATCH /me`. |
 | Applied app-wide | Done | A theme effect sets `data-theme` on the document root, so every screen reads the same tokens. |
 | Works in Arabic and English | English verified in a browser; Arabic not yet seen | Every new label is translated in both files; the Arabic screenshot is the next thing to capture. |
+
+## Integrations (external systems as configuration)
+
+| Requirement | State | Evidence / gap |
+| --- | --- | --- |
+| An inbound webhook per integration, with a token | Done, tests only | `POST /integrations/webhook/:token`, no session, the token is the credential and is stored only as a hash. Not yet driven from a real external system. |
+| A payload schema and a mapping to a type or a status change | Done, tests only | Required fields per mapping, plus a field map; `create_document` raises a paper, `change_status` moves one. |
+| An idempotency key, so the same event never makes two papers | Done | Unique index on (integration, key) and a delivered check; a test posts the same event twice and finds one document. |
+| An outbound webhook and HTTP action on a node | Done for the stage event | Approving a stage queues a call to every enabled outbound endpoint with the paper on it; body templates use `{{document.id}}`-style placeholders. Per-node endpoint choice is not built yet. |
+| Retry with backoff, then a dead letter, replayable | Done | Backoff 30s to 1h over five attempts, then `state = dead` with the real error and the payload; replay puts it back in the queue. Tested against an unreachable host. |
+| An integration log screen | Built, not yet seen in a browser | Direction, endpoint, state, attempt, latency, related paper and error, filterable, with a replay button. Needs a browser pass and screenshots. |
+| Endpoint secrets stored like every other credential | Done | AES-256-GCM under `INTEGRATION_SECRET_KEY`; never returned by the API; saving a secret with no key configured is refused. |
 
 ## The flow visualisation
 

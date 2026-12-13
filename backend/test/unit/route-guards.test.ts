@@ -14,6 +14,8 @@ const PUBLIC = new Set([
   'get /health',
   'get /ready',
   'get /ws',
+  // The inbound webhook of a configured integration: the token in the path is the credential.
+  'post /integrations/webhook/:token',
 ]);
 
 describe('every route is behind the session guard unless it is on the public list', () => {
