@@ -62,8 +62,9 @@ describe('the flow view', () => {
     expect(screen.getByRole('slider', { name: 'Move along the run' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Play the run' })).toBeTruthy();
     expect(container.querySelectorAll('.sc__card').length).toBeGreaterThanOrEqual(2);
-    // The numeral counts up to the real number of approved stages.
-    await waitFor(() => expect(screen.getByText('1 / 3')).toBeTruthy(), { timeout: 3000 });
+    // The numeral counts up to the real number of approved stages (the ratio carries bidi marks).
+    const ratio = () => (container.querySelector('.sc__value')?.textContent ?? '').replace(/\u200E/g, '');
+    await waitFor(() => expect(ratio()).toBe('1 / 3'), { timeout: 3000 });
     expect(container.querySelectorAll('.sc__chip')).toHaveLength(1);
   });
 
