@@ -225,7 +225,10 @@ export abstract class DocumentCore {
       step.resolver === 'creator_department_manager'
         ? ctx.departmentManagerId ? [ctx.departmentManagerId] : []
         : await this.users.listByRoleAtSite(db, step.roleCode, doc.siteId);
-    return holders.filter((id) => id !== doc.creatorId && !ctx.priorApproverIds.includes(id));
+    // The creator is not filtered out: a manager who raises a paper for their own department is the
+    // holder of the first stage, exactly as before. What is filtered is anyone who already decided
+    // this revision, so a stage never sits with someone who cannot act on it.
+    return holders.filter((id) => !ctx.priorApproverIds.includes(id));
   }
 
   /** People who can act on the document's current step now, for reminders and escalation. */
