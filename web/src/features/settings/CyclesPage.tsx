@@ -61,7 +61,8 @@ export function CyclesPage() {
   const roleName = (r: string) => t(`roles.${r}`, { defaultValue: r });
   const kindLabel = (kind: string) => t(`canvas.kind.${kind}`, { defaultValue: kind });
   // A seeded cycle has a translated name; a cycle the CFO adds later shows the name they typed.
-  const cycleName = (c: { code: string; name: string }) => t(`workflows.${c.code}`, { defaultValue: c.name });
+  const cycleName = (c: { code: string; name: string; nameEn?: string; nameAr?: string }) =>
+    (i18n.language === 'ar' ? c.nameAr ?? c.nameEn : c.nameEn ?? c.nameAr) ?? t(`workflows.${c.code}`, { defaultValue: c.name });
   // A seeded node carries an i18n key as its label; a node the CFO named carries their own words.
   const labelOf = (node: { label: string; ownerRole: string | null }) =>
     node.ownerRole && node.label === node.ownerRole ? roleName(node.ownerRole) : t(node.label, { defaultValue: node.label });
@@ -80,6 +81,22 @@ export function CyclesPage() {
 
   if (list.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
   if (list.isLoading || !board || !active) return <SkeletonRows label={t('common.loading')} rows={6} />;
+
+  /** Points one side of a node's branch at a card, or removes that side when nothing is chosen. */
+  const setBranchTarget = (nodeId: string, branch: 'true' | 'false', to: string | null) => {
+    setBoard((current) => {
+      if (!current) return current;
+      const others = current.edges.filter((e) => !(e.from === nodeId && e.branch === branch));
+      const kept = others.filter((e) => !(to && e.from === nodeId && e.to === to));
+      return { nodes: current.nodes, edges: to ? [...kept, { from: nodeId, to, branch }] : kept };
+    });
+    setDirty(true);
+  };
+  const conditionOf = (node: CanvasNode): { field: string; op: string; value: string } | null => {
+    const c = node.condition as { field?: unknown; op?: unknown; value?: unknown } | null;
+    if (!c || typeof c.field !== 'string') return null;
+    return { field: c.field, op: typeof c.op === 'string' ? c.op : 'gt', value: typeof c.value === 'string' ? c.value : '' };
+  };
 
   const nodeUpdate = (id: string, patch: Partial<CanvasNode>) => {
     setBoard((current) => (current ? { nodes: current.nodes.map((n) => (n.id === id ? { ...n, ...patch } : n)), edges: current.edges } : current));
@@ -211,6 +228,51 @@ export function CyclesPage() {
                       />
                       {t('docadmin.stageSignature')}
                     </label>
+
+                    {/* A stage can ask a question about the paper and send it down one of two sides. */}
+                    <p className="cycles__spawnsHead">{t('canvas.condition')}</p>
+                    {(() => {
+                      const condition = conditionOf(node);
+                      const targetOf = (branch: 'true' | 'false') => board.edges.find((e) => e.from === node.id && e.branch === branch)?.to ?? '';
+                      const others = board.nodes.filter((n) => n.id !== node.id);
+                      return condition ? (
+                        <div className="cycles__condition">
+                          <Input
+                            label={t('canvas.conditionField')}
+                            hint={t('canvas.conditionFieldHint')}
+                            value={condition.field}
+                            maxLength={40}
+                            onChange={(e) => nodeUpdate(node.id, { condition: { ...condition, field: e.target.value } })}
+                          />
+                          <Select label={t('canvas.conditionOp')} value={condition.op} onChange={(e) => nodeUpdate(node.id, { condition: { ...condition, op: e.target.value } })}>
+                            {['gt', 'gte', 'lt', 'lte', 'eq', 'neq', 'contains'].map((op) => (
+                              <option key={op} value={op}>{t(`canvas.op.${op}`)}</option>
+                            ))}
+                          </Select>
+                          <Input label={t('canvas.conditionValue')} value={condition.value} maxLength={40} onChange={(e) => nodeUpdate(node.id, { condition: { ...condition, value: e.target.value } })} />
+                          {(['true', 'false'] as const).map((branch) => (
+                            <Select
+                              key={branch}
+                              label={t(`canvas.branch.${branch}`)}
+                              value={targetOf(branch)}
+                              onChange={(e) => setBranchTarget(node.id, branch, e.target.value || null)}
+                            >
+                              <option value="">{t('canvas.branchNone')}</option>
+                              {others.map((n) => (
+                                <option key={n.id} value={n.id}>{labelOf(n)}</option>
+                              ))}
+                            </Select>
+                          ))}
+                          <Button variant="secondary" size="sm" onClick={() => nodeUpdate(node.id, { condition: null })}>
+                            {t('canvas.conditionRemove')}
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button variant="secondary" size="sm" onClick={() => nodeUpdate(node.id, { condition: { field: 'amount', op: 'gt', value: '0' } })}>
+                          <Plus size={14} /> {t('canvas.conditionAdd')}
+                        </Button>
+                      );
+                    })()}
                   </>
                 )}
               </div>
