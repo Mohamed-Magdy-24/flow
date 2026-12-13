@@ -8,27 +8,23 @@
 }
 .flow__dots {
   position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 10px);
-  grid-auto-rows: 10px;
-  gap: 6px;
-  padding: var(--space-4);
-  opacity: 0.35;
+  inset-block-start: var(--space-5);
+  inset-inline-end: var(--space-6);
+  width: 13rem;
+  height: 9rem;
+  opacity: 0.75;
   pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
 }
 .flow__dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--ref-teal);
-  opacity: 0.35;
-  animation: flow-dot-in 900ms ease-out both;
+  fill: var(--ref-teal);
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flow-dot-in 800ms ease-out both;
 }
 .flow__dot--brick {
-  background: var(--ref-brick);
-  opacity: 0.6;
+  fill: var(--ref-brick);
+  opacity: 0.7;
 }
 @keyframes flow-dot-in {
   from {
@@ -41,6 +37,7 @@
 }
 .flow__head {
   position: relative;
+  padding-inline-end: 14rem;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-6);
@@ -96,29 +93,32 @@
   position: relative;
   list-style: none;
   margin: var(--space-6) 0 0;
-  padding: 0;
+  padding: 1.7rem 0 0;
   display: flex;
   align-items: stretch;
-  gap: var(--space-2);
+  gap: 0;
   overflow-x: auto;
   scrollbar-width: thin;
+  overscroll-behavior-x: contain;
 }
 .flow__stage {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex: 0 0 auto;
-  min-width: 11rem;
+  align-items: stretch;
+  gap: 0;
+  flex: 1 1 0;
+  min-width: 6.2rem;
 }
 .flow__card {
   display: grid;
+  align-content: start;
   gap: 2px;
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  flex: 1 1 auto;
+  min-width: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
-  min-width: 10rem;
   transition: transform 400ms ease-out, border-color 300ms ease, background-color 300ms ease;
 }
 .flow__stage--current .flow__card {
@@ -142,6 +142,7 @@
 .flow__role {
   font-size: var(--text-sm);
   font-family: var(--font-display);
+  overflow-wrap: anywhere;
 }
 .flow__who {
   font-size: var(--text-xs);
@@ -181,7 +182,7 @@
 }
 .flow__arrow {
   position: relative;
-  width: 2.2rem;
+  width: 1.1rem;
   height: 1px;
   background: var(--color-border-strong);
   flex: 0 0 auto;

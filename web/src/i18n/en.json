@@ -774,7 +774,9 @@
     "returnAccountsAdmin": "Accounts Admin, then the writer",
     "statuses": "Status list everyone sees",
     "statusesHint": "Rename the statuses and put them in the order people read them. Every status stays in the list.",
-    "statusOrder": "Order"
+    "statusOrder": "Order",
+    "allowSelfPayment": "May the approver also pay?",
+    "allowSelfPaymentHint": "When off, someone who approved a stage cannot record the payment of the same document. The CFO sets this per document type."
   },
   "granular": {
     "choose": "Choose a person",

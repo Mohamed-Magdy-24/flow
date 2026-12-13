@@ -120,6 +120,7 @@ export class DocumentReadService extends DocumentCore {
           doc.status === 'APPROVED' &&
           ['CDV', 'PCV'].includes(docType.code) &&
           !payment &&
+          (docType.allowSelfPayment || !(await this.docs.priorApproverIds(this.pool, id, doc.revision)).includes(p.id)) &&
           can(p, 'documents.pay', doc.siteId) &&
           hasSiteAccess(p, doc.siteId),
       },
