@@ -37,7 +37,9 @@ export function CyclesPage() {
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const list = useQuery({ queryKey: ['cycles'], queryFn: () => api<{ items: CycleCanvas[] }>('/admin/cycles') });
-  const types = useQuery({ queryKey: ['types'], queryFn: queries.types });
+  // The person who wires automation is not the person who raises the papers, so the spawn list is
+  // every document type in the company, never only the types this account may create.
+  const types = useQuery({ queryKey: ['admin-doc-types'], queryFn: queries.adminDocTypes });
   const [activeId, setActiveId] = useState<string | null>(null);
   const [board, setBoard] = useState<Board | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -182,7 +184,7 @@ export function CyclesPage() {
                           <div key={i} className="cycles__spawnRow">
                             <Select label={t('canvas.spawnType')} value={spawn.typeCode} onChange={(e) => setSpawn({ typeCode: e.target.value })}>
                               <option value="">{t('canvas.spawnNone')}</option>
-                              {(types.data?.items ?? []).map((ty) => (
+                              {(types.data?.items ?? []).filter((ty) => ty.enabled !== false).map((ty) => (
                                 <option key={ty.id} value={ty.code}>{i18n.language === 'ar' ? ty.nameAr : ty.nameEn}</option>
                               ))}
                             </Select>
