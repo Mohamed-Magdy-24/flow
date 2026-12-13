@@ -24,6 +24,7 @@ const SITE_OF_ENTITY = `CASE $2::text
   WHEN 'user_roles' THEN (SELECT dp.site_id FROM users u JOIN departments dp ON dp.id = u.department_id WHERE u.id = $3)
   WHEN 'user_sites' THEN (SELECT dp.site_id FROM users u JOIN departments dp ON dp.id = u.department_id WHERE u.id = $3)
   WHEN 'user_capabilities' THEN (SELECT dp.site_id FROM users u JOIN departments dp ON dp.id = u.department_id WHERE u.id = $3)
+  WHEN 'user_paper_permissions' THEN (SELECT dp.site_id FROM users u JOIN departments dp ON dp.id = u.department_id WHERE u.id = $3)
   ELSE NULL END`;
 
 export interface AuditListItem {
