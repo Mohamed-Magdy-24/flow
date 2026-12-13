@@ -30,7 +30,7 @@
   animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 .dm__dot--accent {
-  fill: var(--color-warning);
+  fill: var(--motion-accent);
   animation: dm-assemble var(--duration-reveal) var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * var(--stagger));
 }
@@ -95,7 +95,7 @@
 }
 .ng__halo {
   fill: none;
-  stroke: var(--color-warning);
+  stroke: var(--motion-accent);
   stroke-width: 1.2;
   opacity: 0.55;
   animation: ng-halo 2.4s var(--ease-out) infinite;
@@ -155,7 +155,7 @@
   color: var(--color-text);
 }
 .st__badge--focus {
-  color: var(--color-warning);
+  color: var(--motion-accent);
   font-weight: var(--weight-semibold);
 }
 @keyframes st-in {
@@ -202,8 +202,8 @@
   border-color: var(--color-text);
 }
 .st__marker--current {
-  background: var(--color-warning);
-  border-color: var(--color-warning);
+  background: var(--motion-accent);
+  border-color: var(--motion-accent);
 }
 .st__thumb {
   position: absolute;
