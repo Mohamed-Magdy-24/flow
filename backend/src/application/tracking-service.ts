@@ -227,7 +227,7 @@ export class TrackingService {
   /** Hand the paper original to a named colleague: recorded as the holder, they are told, the trail shows it. */
   async transferPaper(p: Principal, documentId: string, toUserId: string): Promise<PaperState> {
     const siteId = await this.visibleDocSite(p, documentId);
-    if (!can(p, 'tracking.paper', siteId)) throw forbidden('Recording the paper original is not enabled for your account');
+    if (!can(p, 'tracking.transfer', siteId)) throw forbidden('Handing over the paper original is not enabled for your account');
     const to = await this.users.fullName(this.pool, toUserId);
     if (!to || toUserId === p.id) throw invalid('Choose another colleague', { userId: 'unknown' });
     await withTransaction(this.pool, async (tx) => {
