@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultStatuses, labelStatuses, stageStatusCode, statusCodeOf } from '../../src/domain/document-statuses.js';
+import { defaultStatuses, labelStatuses, stageStatusCode, statusCodeOf, statusesForCycle } from '../../src/domain/document-statuses.js';
 
 const threeSteps = [{ stepNo: 1 }, { stepNo: 2 }, { stepNo: 3 }];
 
@@ -46,6 +46,46 @@ describe('document type statuses', () => {
     expect(() => labelStatuses(defaults, [{ code: 'STAGE_9' }, ...defaults.filter((d) => d.code !== 'STAGE_9').map((d) => ({ code: d.code }))])).toThrow(/does not belong/);
     expect(() => labelStatuses(defaults, defaults.map((d) => ({ code: d.code })).concat([{ code: 'DRAFT' }]))).toThrow(/twice/);
     expect(() => labelStatuses(defaults, defaults.filter((d) => d.code !== 'PAID').map((d) => ({ code: d.code })))).toThrow(/Every status/);
+  });
+
+  it('gives a list written for one stage the statuses of the stages the cycle has now', () => {
+    const oneStage = defaultStatuses([{ stepNo: 1 }]);
+    const before = labelStatuses(oneStage, [{ code: 'DRAFT' }, { code: 'STAGE_1', nameEn: 'With the head of department' }, ...oneStage.filter((d) => !['DRAFT', 'STAGE_1'].includes(d.code))]);
+    const list = statusesForCycle(before, defaultStatuses(threeSteps));
+    expect(list.map((s) => s.code)).toEqual(['DRAFT', 'STAGE_1', 'STAGE_2', 'STAGE_3', 'RETURNED', 'RETURNED_TO_ADMIN', 'AT_PURCHASING', 'APPROVED', 'PAID', 'CANCELLED']);
+    expect(list.map((s) => s.seq)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    // A stage the list already named keeps that name; the stages it gained have none yet.
+    expect(list.find((s) => s.code === 'STAGE_1')?.nameEn).toBe('With the head of department');
+    expect(list.find((s) => s.code === 'STAGE_2')).toMatchObject({ kind: 'stage', stepNo: 2, nameEn: null, seq: 3 });
+  });
+
+  it('drops the statuses of stages a cycle no longer has', () => {
+    const before = labelStatuses(defaultStatuses(threeSteps), defaultStatuses(threeSteps).map((d) => ({ code: d.code })));
+    const list = statusesForCycle(before, defaultStatuses([{ stepNo: 1 }, { stepNo: 2 }]));
+    expect(list.map((s) => s.code)).toEqual(['DRAFT', 'STAGE_1', 'STAGE_2', 'RETURNED', 'RETURNED_TO_ADMIN', 'AT_PURCHASING', 'APPROVED', 'PAID', 'CANCELLED']);
+    expect(list.some((s) => s.code === 'STAGE_3')).toBe(false);
+  });
+
+  it('keeps the order the list was given and puts a new stage between its neighbours', () => {
+    const defaults = defaultStatuses(threeSteps);
+    // The CFO moved the approved state to the top and the draft below it before the cycle grew.
+    const before = labelStatuses(defaultStatuses([{ stepNo: 1 }]), [
+      { code: 'APPROVED' },
+      { code: 'DRAFT' },
+      { code: 'STAGE_1' },
+      { code: 'RETURNED' },
+      { code: 'RETURNED_TO_ADMIN' },
+      { code: 'AT_PURCHASING' },
+      { code: 'PAID' },
+      { code: 'CANCELLED' },
+    ]);
+    const list = statusesForCycle(before, defaults);
+    expect(list.map((s) => s.code)).toEqual(['APPROVED', 'DRAFT', 'STAGE_1', 'STAGE_2', 'STAGE_3', 'RETURNED', 'RETURNED_TO_ADMIN', 'AT_PURCHASING', 'PAID', 'CANCELLED']);
+    expect(list.map((s) => s.seq)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  it('builds the whole list when the type has none', () => {
+    expect(statusesForCycle([], defaultStatuses(threeSteps)).map((s) => s.code)).toEqual(defaultStatuses(threeSteps).map((d) => d.code));
   });
 
   it('keeps the labels already in place when a caller does not send the list', () => {
