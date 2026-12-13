@@ -80,7 +80,7 @@ const mapDoc = (r: pg.QueryResultRow): DocumentRow => ({
   returnedComment: r.returned_comment,
 });
 
-const LIST_SELECT = `SELECT d.id, d.number, t.code AS type_code, d.summary, d.amount, d.currency, d.status, d.current_step,
+const LIST_SELECT = `SELECT d.id, d.number, t.code AS type_code, t.name_en AS type_name_en, t.name_ar AS type_name_ar, d.summary, d.amount, d.currency, d.status, d.current_step,
     d.version, d.updated_at, s.code AS site_code, u.full_name AS creator_name, u.public_id AS creator_public_id, u.id AS creator_user_id, (u.avatar IS NOT NULL) AS creator_has_avatar,
     ws.role_code AS step_role,
     ws.sla_hours AS step_sla_hours,
@@ -107,6 +107,8 @@ export interface ListItem {
   onBehalf?: boolean;
   number: string | null;
   typeCode: string;
+  typeNameEn: string;
+  typeNameAr: string;
   summary: string;
   amount: string | null;
   currency: string | null;
@@ -132,6 +134,8 @@ const mapItem = (r: pg.QueryResultRow): ListItem => ({
   onBehalf: r.on_behalf ?? false,
   number: r.number,
   typeCode: r.type_code,
+  typeNameEn: r.type_name_en,
+  typeNameAr: r.type_name_ar,
   summary: r.summary,
   amount: r.amount,
   currency: r.currency,

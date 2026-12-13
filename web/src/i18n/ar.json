@@ -1304,6 +1304,23 @@
     "branch": {
       "true": "صحيح",
       "false": "غير صحيح"
+    },
+    "condition": "تفرّع حسب الورقة",
+    "conditionField": "الحقل",
+    "conditionFieldHint": "amount، أو مفتاح أحد حقول النوع",
+    "conditionOp": "المقارنة",
+    "conditionValue": "القيمة",
+    "branchNone": "لا مكان",
+    "conditionAdd": "إضافة تفرّع",
+    "conditionRemove": "إزالة التفرّع",
+    "op": {
+      "gt": "أكبر من",
+      "gte": "لا يقل عن",
+      "lt": "أقل من",
+      "lte": "لا يزيد عن",
+      "eq": "يساوي",
+      "neq": "لا يساوي",
+      "contains": "يحتوي"
     }
   },
   "workflows": {
