@@ -18,11 +18,13 @@ export interface BoardNode {
   ownerRole: string | null;
   stepNo: number | null;
   config: Record<string, unknown>;
+  condition: Record<string, unknown> | null;
 }
 
 export interface BoardEdge {
   from: string;
   to: string;
+  branch?: 'true' | 'false' | null;
 }
 
 export interface Board {
@@ -70,6 +72,7 @@ export const emptyNode = (kind: string, label: string, posX: number, posY: numbe
   ownerRole: null,
   stepNo: null,
   config: {},
+  condition: null,
 });
 
 const initials = (value: string): string =>
@@ -170,7 +173,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
 
   const addNode = (kind: string) => {
     const lowest = board.nodes.reduce((max, n) => Math.max(max, n.posY), 0);
-    const node = emptyNode(kind, kindLabel(kind), 40, board.nodes.length === 0 ? 40 : lowest + 130);
+    const node = emptyNode(kind, `canvas.kind.${kind}`, 40, board.nodes.length === 0 ? 40 : lowest + 130);
     onChange({ ...board, nodes: [...board.nodes, node] });
     setSelectedId(node.id);
   };
@@ -322,6 +325,8 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                 aria-label={label}
                 onPointerDown={(e) => {
                   if (readOnly) return;
+                  // A press on the port or the delete button is that control's, not a drag of the card.
+                  if ((e.target as HTMLElement).closest('button')) return;
                   e.currentTarget.setPointerCapture?.(e.pointerId);
                   drag.current = { id: node.id, startX: e.clientX, startY: e.clientY, originX: node.posX, originY: node.posY };
                 }}

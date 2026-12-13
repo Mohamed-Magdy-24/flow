@@ -20,7 +20,7 @@ const resolverFor = (role: string): string =>
 const toBoard = (canvas: Canvas): Board => ({ nodes: canvas.nodes, edges: canvas.edges });
 
 /** The papers a node produces, as configured on the node by the GM and CFO. */
-const spawnsOf = (node: CanvasNode): { typeCode: string; required: boolean }[] => {
+const spawnsOf = (node: { config: Record<string, unknown> }): { typeCode: string; required: boolean }[] => {
   const raw = (node.config.spawns as { typeCode?: string; required?: boolean }[] | undefined) ?? [];
   return raw.map((s) => ({ typeCode: s.typeCode ?? '', required: s.required !== false }));
 };
@@ -61,7 +61,7 @@ export function CyclesPage() {
   // A seeded cycle has a translated name; a cycle the CFO adds later shows the name they typed.
   const cycleName = (c: { code: string; name: string }) => t(`workflows.${c.code}`, { defaultValue: c.name });
   // A seeded node carries an i18n key as its label; a node the CFO named carries their own words.
-  const labelOf = (node: CanvasNode) =>
+  const labelOf = (node: { label: string; ownerRole: string | null }) =>
     node.ownerRole && node.label === node.ownerRole ? roleName(node.ownerRole) : t(node.label, { defaultValue: node.label });
 
   const save = useMutation({

@@ -128,7 +128,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, config.retention),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
-    documentAdmin: new DocumentAdminService(pool, audit, statusRepo, notices),
+    documentAdmin: new DocumentAdminService(pool, audit, statusRepo, notices, new CanvasService(pool)),
     budgets: new BudgetService(pool, audit),
     paperPermissions: new PaperPermissionService(pool, audit),
     prints: new PrintService(pool, documentReads, audit),
