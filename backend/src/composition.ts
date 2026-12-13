@@ -10,6 +10,7 @@ import { ChatService } from './application/chat-service.js';
 import { DmService } from './application/dm-service.js';
 import { SlaService } from './application/sla-service.js';
 import { DeadlineService } from './application/deadline-service.js';
+import { DocumentLinkService } from './application/document-link-service.js';
 import { CreationNoticeService } from './application/creation-notice-service.js';
 import { RetentionService } from './application/retention-service.js';
 import { TrackingService } from './application/tracking-service.js';
@@ -78,6 +79,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const signatureRepo = new DocumentSignatureRepository();
   const userSignatureRepo = new UserSignatureRepository();
   const deadlineRepo = new DeadlineRepository();
+  const documentLinks = new DocumentLinkService(pool);
   const notices = new CreationNoticeService(documentsRepo, users, notifications);
   const documentDeps = {
     pool,
@@ -90,6 +92,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     signatures: signatureRepo,
     userSignatures: userSignatureRepo,
     deadlines: deadlineRepo,
+    links: documentLinks,
     notices,
     limits: { signatureMaxBytes: config.signatureMaxBytes },
     deadlineWindow: config.deadlineWindow,

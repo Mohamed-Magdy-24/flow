@@ -81,6 +81,9 @@ export class DocumentLifecycleService extends DocumentCore {
         const have = Number((await tx.query('SELECT count(*) AS n FROM attachments WHERE document_id = $1', [id])).rows[0].n);
         if (have < type.minAttachments) throw invalid(`This document type needs at least ${type.minAttachments} attachment(s)`, { attachments: 'required' });
       }
+      // A paper raised from another paper cannot move until that parent is approved, where the link
+      // says it must be. The rule is data, set on the node, not a chain in the code.
+      await this.links.assertParentsAllowSubmit(tx, id);
       const t = state.submit(toState(doc), wf, p.id);
       const firstSubmit = doc.number === null;
       let number = doc.number;
