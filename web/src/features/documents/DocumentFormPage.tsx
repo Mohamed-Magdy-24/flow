@@ -140,7 +140,10 @@ export function DocumentFormPage() {
 
   return (
     <>
-      <PageHeader title={editing ? t('actions.edit') : t('documents.newTitle')} />
+      <PageHeader
+        title={editing ? t('actions.edit') : t('documents.newTitle')}
+        subtitle={typeCode ? t('documents.formCode', { code: typeCode }) : undefined}
+      />
       <Card>
         <form onSubmit={onSubmit} style={{ display: 'grid', gap: 'var(--space-5)', maxWidth: '40rem' }}>
           {!editing && (
