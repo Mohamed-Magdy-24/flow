@@ -67,6 +67,16 @@ export const canvasInput = z
 
 export type CanvasInput = z.infer<typeof canvasInput>;
 
+/** The papers a node raises, normalised out of the node's config into the column the engine reads. */
+function spawnsOf(config: Record<string, unknown>): { typeCode: string; required: boolean }[] {
+  const raw = config.spawns;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((x): x is { typeCode?: unknown; required?: unknown } => typeof x === 'object' && x !== null)
+    .map((x) => ({ typeCode: typeof x.typeCode === 'string' ? x.typeCode : '', required: x.required === true }))
+    .filter((x) => x.typeCode.length > 0);
+}
+
 const CYCLE_KINDS = ['trigger', 'approval', 'action'];
 const TYPE_KINDS = ['field_group', 'attachment', 'cycle_link'];
 
@@ -190,9 +200,15 @@ export class CanvasService {
     for (const [index, node] of input.nodes.entries()) {
       if (which === 'cycle') {
         const r = await tx.query(
-          `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_user_id, owner_role, step_no, config, condition)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
-          [ownerId, node.kind, node.label, node.icon, node.posX, node.posY, node.ownerKind, node.ownerUserId ?? null, node.ownerRole ?? null, node.stepNo ?? null, JSON.stringify(node.config), node.condition ? JSON.stringify(node.condition) : null],
+          `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_user_id, owner_role, step_no, config, condition, spawns)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
+          [
+            ownerId, node.kind, node.label, node.icon, node.posX, node.posY, node.ownerKind, node.ownerUserId ?? null,
+            node.ownerRole ?? null, node.stepNo ?? null, JSON.stringify(node.config), node.condition ? JSON.stringify(node.condition) : null,
+            // The papers a stage raises live in their own column: that is the one the engine reads
+            // when the stage is approved, so the panel and the engine share one source of truth.
+            JSON.stringify(spawnsOf(node.config)),
+          ],
         );
         idByIndex.set(index, r.rows[0].id as string);
       } else {
@@ -244,8 +260,19 @@ export class CanvasService {
     }
     const leftovers = nodes
       .filter((n) => n.kind === 'approval' && !seen.has(n.id as string))
-      .sort((a, b) => (a.pos_y as number) - (b.pos_y as number) || (a.pos_x as number) - (b.pos_x as number));
+      // A card the edges do not reach keeps the stage it already had, so moving cards around the board
+      // never silently reshuffles the order a paper is approved in.
+      .sort(
+        (a, b) =>
+          ((a.step_no as number | null) ?? 999) - ((b.step_no as number | null) ?? 999) ||
+          (a.pos_y as number) - (b.pos_y as number) ||
+          (a.pos_x as number) - (b.pos_x as number),
+      );
     order.push(...leftovers);
+    // A stage keeps the routing it already had: the resolver lives with the runtime step, so a save
+    // that only moves cards must never quietly turn a routed stage into a fixed-role one.
+    const existing = (await tx.query('SELECT role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1', [workflowId])).rows;
+    const routing = new Map(existing.map((r) => [r.role_code as string, r]));
     await tx.query('DELETE FROM workflow_steps WHERE workflow_id = $1', [workflowId]);
     // Stage numbers are unique per cycle, so they are cleared before the new order is written;
     // otherwise renumbering a board collides with the number a stage still holds.
@@ -254,10 +281,17 @@ export class CanvasService {
       const config = (node.config ?? {}) as { resolver?: string; actionKind?: string; returnTo?: string; requiresSignature?: boolean; roleCode?: string };
       const roleCode = (node.owner_role as string | null) ?? config.roleCode;
       if (!roleCode) continue;
+      const kept = routing.get(roleCode);
       await tx.query(
         `INSERT INTO workflow_steps (workflow_id, step_no, role_code, resolver, action_kind, return_to, requires_signature)
          VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-        [workflowId, index + 1, roleCode, config.resolver ?? 'fixed_role', config.actionKind ?? 'approve', config.returnTo ?? 'creator', config.requiresSignature === true],
+        [
+          workflowId, index + 1, roleCode,
+          config.resolver ?? (kept?.resolver as string | undefined) ?? 'fixed_role',
+          config.actionKind ?? (kept?.action_kind as string | undefined) ?? 'approve',
+          config.returnTo ?? (kept?.return_to as string | undefined) ?? 'creator',
+          config.requiresSignature === true || kept?.requires_signature === true,
+        ],
       );
       await tx.query('UPDATE cycle_nodes SET step_no = $2, updated_at = now() WHERE id = $1', [node.id, index + 1]);
     }
@@ -301,7 +335,9 @@ export class CanvasService {
         ownerUserId: (n.owner_user_id as string | null) ?? null,
         ownerRole: (n.owner_role as string | null) ?? null,
         stepNo: (n.step_no as number | null) ?? null,
-        config: (n.config ?? {}) as Record<string, unknown>,
+        // The papers a stage raises come back from the column the engine reads, so the panel shows
+        // exactly what will run.
+        config: { ...((n.config ?? {}) as Record<string, unknown>), spawns: (n.spawns ?? []) as unknown[] },
         condition: (n.condition ?? null) as Record<string, unknown> | null,
       })),
       edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string, branch: (e.branch as 'true' | 'false' | null) ?? null })),
