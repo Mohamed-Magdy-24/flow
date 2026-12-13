@@ -4,6 +4,10 @@ import { Check } from 'lucide-react';
 import type { DocumentDetail } from '../../shared/api/types';
 import { iso } from '../../shared/bidi';
 import { formatDateTime } from '../../shared/format';
+
+/** One short line for a stage card: day, month, time. */
+const shortStamp = (isoDate: string, lang: string): string =>
+  new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(isoDate));
 import { DotMatrix, NetworkGraph, StatCards, StepTimeline, type DotCell, type GraphNode, type TimelineStep } from '../../design-system/components';
 import './FlowView.css';
 
@@ -60,8 +64,8 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
   // the paper has reached, with the stage waiting now in the accent colour.
   const dots = useMemo(() => {
     const cells: DotCell[] = [];
-    const cols = 26;
-    const rows = 13;
+    const cols = 40;
+    const rows = 20;
     for (let x = 0; x < cols; x++) {
       const share = cols > 1 ? x / (cols - 1) : 1;
       const stageAt = total > 1 ? Math.round(share * (total - 1)) : 0;
@@ -140,7 +144,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
             <span>{doc.creatorName ? iso(doc.creatorName) : ''}</span>
           </p>
         </div>
-        <DotMatrix className="flow__dots" rows={13} cols={26} cells={dots} label={t('flow.dotsLabel')} signature={dotSignature} />
+        <DotMatrix className="flow__dots" rows={20} cols={40} cells={dots} label={t('flow.dotsLabel')} signature={dotSignature} />
         <dl className="flow__fields">
           {fields.map(([label, value]) => (
             <div key={label} className="flow__field">
@@ -173,6 +177,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
         </figure>
       </div>
 
+      <div className="flow__rail-wrap">
       <ol className="flow__rail">
         {stages.map((stage, index) => {
           const decision = decisions.get(stage.stepNo);
@@ -188,7 +193,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
                 {done && decision?.name ? (
                   <span className="flow__who">
                     {t('flow.approvedBy', { name: iso(decision.name) })}
-                    {decision.at ? <bdi className="flow__when">{formatDateTime(decision.at, lang)}</bdi> : null}
+                    {decision.at ? <bdi className="flow__when">{shortStamp(decision.at, lang)}</bdi> : null}
                   </span>
                 ) : returned ? (
                   <span className="flow__who flow__who--returned">{t('flow.returned')}</span>
@@ -222,6 +227,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
           </li>
         ) : null}
       </ol>
+      </div>
     </section>
   );
 }
