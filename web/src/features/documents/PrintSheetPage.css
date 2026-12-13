@@ -1,0 +1,58 @@
+/* A printed sheet is ink on paper, so it keeps its own light surface in both themes:
+   the screen shows exactly what comes out of the printer. */
+.sheet-page {
+  min-height: 100vh;
+  background: #e9eaec;
+  padding: var(--space-5) var(--space-4) var(--space-8);
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+}
+.sheet-page__bar {
+  width: min(820px, 100%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.sheet-page__note { color: #4a4f57; font-size: var(--text-sm); flex: 1; }
+
+.sheet {
+  width: min(820px, 100%);
+  background: #fff;
+  color: #16181c;
+  padding: 40px 44px;
+  border-radius: 4px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 12%);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.sheet__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); border-bottom: 2px solid #16181c; padding-bottom: 12px; }
+.sheet__brand { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #6b7078; }
+.sheet__title { margin: 2px 0 0; font-size: 20px; font-weight: 700; }
+.sheet__sub { color: #4a4f57; }
+.sheet__stamp { text-align: end; }
+.sheet__number { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sheet__status { color: #4a4f57; }
+
+.sheet__meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; margin: 16px 0; }
+.sheet__meta div { display: grid; gap: 1px; }
+.sheet__meta dt { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7078; }
+.sheet__meta dd { margin: 0; font-weight: 600; }
+
+.sheet__h2 { margin: 18px 0 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7078; }
+.sheet__table { width: 100%; border-collapse: collapse; }
+.sheet__table th, .sheet__table td { border: 1px solid #d6d8dc; padding: 6px 8px; text-align: start; vertical-align: top; }
+.sheet__table th { background: #f4f5f6; font-weight: 600; }
+.sheet__table--steps td { font-size: 11px; }
+.sheet__sign { width: 120px; }
+.sheet__sign img { max-height: 34px; max-width: 110px; object-fit: contain; }
+
+.sheet__foot { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: 22px; padding-top: 8px; border-top: 1px solid #d6d8dc; color: #6b7078; font-size: 10px; }
+
+@media print {
+  .sheet-page { background: #fff; padding: 0; }
+  .sheet-page__bar { display: none; }
+  .sheet { box-shadow: none; border-radius: 0; width: 100%; padding: 0; }
+  @page { margin: 16mm; }
+}
