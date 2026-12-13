@@ -31,11 +31,22 @@ export interface Profile {
   effective?: Record<string, boolean>;
 }
 
+/** A field as the paper carries it: its own labels in both languages, never a bare key. */
+export interface FieldDefinition {
+  key: string;
+  labelKey: string;
+  labelEn: string | null;
+  labelAr: string | null;
+  type: 'text' | 'longtext' | 'number' | 'date' | 'select';
+  options: string[];
+}
+
 export interface FormField {
   key: string;
   type: 'text' | 'longtext' | 'number' | 'date' | 'select';
   required: boolean;
-  labelKey: string;
+  /** Present for seeded fields; a field added on the canvas carries its own labels instead. */
+  labelKey?: string;
   labelEn?: string;
   labelAr?: string;
   options?: string[];
@@ -52,6 +63,9 @@ export interface DocumentType {
 }
 
 export interface DocumentListItem {
+  /** The type's own name in both languages, so a list never shows a bare code. */
+  typeNameEn?: string;
+  typeNameAr?: string;
   id: string;
   onBehalf?: boolean;
   number: string | null;
@@ -113,6 +127,8 @@ export interface DocumentDetail {
   id: string;
   number: string | null;
   typeCode: string;
+  /** The type's field definitions travel with the paper, so labels never fall back to raw keys. */
+  fields: FieldDefinition[];
   siteCode: string;
   /** The factory's own name, so a screen never shows a bare code. */
   siteNameEn: string;
@@ -202,11 +218,13 @@ export interface Delegation {
   docTypeIds: string[] | null;
 }
 
+/** A department: the unit a paper is routed by, and the manager a stage resolves to. */
 export interface Department {
   id: string;
   siteId: string;
   nameEn: string;
   nameAr: string;
+  managerUserId: string | null;
 }
 
 export interface AttachmentItem {
@@ -350,7 +368,7 @@ export interface AccessUser {
 export interface AccessOptions {
   types: { code: string; nameEn: string; nameAr: string }[];
   sites: { id: string; code: string; nameEn: string; nameAr: string }[];
-  departments: { id: string; siteId: string; nameEn: string; nameAr: string }[];
+  departments: Department[];
 }
 
 /** A paper right is held at one factory, or on the route from one factory to another. */
@@ -402,6 +420,8 @@ export interface PrintSheet {
   detail: DocumentDetail;
   typeNameEn: string;
   typeNameAr: string;
+  /** The field definitions the type was built with, so the sheet prints labels, not keys. */
+  fields: FieldDefinition[];
   signatures: { stepNo: number; revision: number; dataUrl: string }[];
 }
 
@@ -507,11 +527,15 @@ export interface CanvasNode {
   ownerRole: string | null;
   stepNo: number | null;
   config: Record<string, unknown>;
+  /** A true/false condition on the node, evaluated on the paper. */
+  condition: Record<string, unknown> | null;
 }
 
 export interface CanvasEdge {
   from: string;
   to: string;
+  /** Which side of a true/false node this link carries. */
+  branch: 'true' | 'false' | null;
 }
 
 export interface Canvas {

@@ -16,6 +16,7 @@ const node = (id: string, kind: string, label: string, posX: number, posY: numbe
   ownerRole,
   stepNo: null,
   config: {},
+  condition: null,
 });
 
 const board = (): Board => ({
