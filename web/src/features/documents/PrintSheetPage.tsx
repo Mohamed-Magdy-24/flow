@@ -1,0 +1,127 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useParams } from 'react-router-dom';
+import { EmptyState, SkeletonRows, useToast } from '../../design-system/components';
+import { queries } from '../../shared/api/queries';
+import { formatAmount, formatDateTime } from '../../shared/format';
+import './PrintSheetPage.css';
+
+/**
+ * The clean printable page of one paper: everything the paper says, the approvals in order and
+ * the signature given at each one. Reading it is the soft copy; the browser's print dialog makes
+ * the hard copy. Both are recorded, and only an account holding the print right for the paper's
+ * factory can open it at all (the API refuses otherwise).
+ */
+export function PrintSheetPage() {
+  const { id = '' } = useParams();
+  const { t, i18n } = useTranslation();
+  const toast = useToast();
+  const ar = i18n.language === 'ar';
+  const sheet = useQuery({ queryKey: ['print-sheet', id], queryFn: () => queries.printSheet(id) });
+  const record = useMutation({ mutationFn: (copy: 'soft' | 'hard') => queries.recordPrint(id, copy) });
+  // One soft-copy record per visit, however many times the query re-renders.
+  const logged = useRef(false);
+  useEffect(() => {
+    if (!sheet.data || logged.current) return;
+    logged.current = true;
+    record.mutate('soft');
+    // The mutation is stable for the life of this screen; re-running on its identity would record twice.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheet.data]);
+
+  if (sheet.isLoading) return <SkeletonRows label={t('common.loading')} />;
+  if (sheet.isError) return <EmptyState tone="error" title={t('print.notAllowed')} />;
+
+  const { detail, typeNameEn, typeNameAr, signatures } = sheet.data!;
+  const typeName = ar ? typeNameAr : typeNameEn;
+  const siteName = ar ? detail.siteNameAr : detail.siteNameEn;
+  const roleOf = (stepNo: number) => detail.workflowSteps.find((w) => w.stepNo === stepNo)?.roleCode ?? '';
+  const decidedAt = (stepNo: number) => [...detail.steps].filter((s) => s.step_no === stepNo).sort((a, b) => b.revision - a.revision)[0];
+  const signatureOf = (stepNo: number) => signatures.find((s) => s.stepNo === stepNo)?.dataUrl ?? null;
+  const fields = Object.entries(detail.payload).map(([key, value]) => ({
+    label: t(`forms.${detail.typeCode.toLowerCase()}.${key}`, { defaultValue: key }),
+    value: typeof value === 'string' ? t(`forms.options.${value}`, { defaultValue: value }) : String(value ?? ''),
+  }));
+
+  const print = () => {
+    record.mutate('hard');
+    toast('success', t('print.hardDone'));
+    window.print();
+  };
+
+  return (
+    <div className="sheet-page" dir={ar ? 'rtl' : 'ltr'}>
+      <div className="sheet-page__bar">
+        <Link className="btn btn--ghost btn--sm" to={`/documents/${id}`}>{t('print.back')}</Link>
+        <span className="sheet-page__note">{t('print.recorded')}</span>
+        <button type="button" className="btn btn--sm" onClick={print}>{t('print.hard')}</button>
+      </div>
+      <article className="sheet">
+        <header className="sheet__head">
+          <div>
+            <div className="sheet__brand">{t('app.name')}</div>
+            <h1 className="sheet__title">{typeName}</h1>
+            <div className="sheet__sub">{siteName} · {detail.siteCode}</div>
+          </div>
+          <div className="sheet__stamp">
+            <div className="sheet__number">{detail.number ?? '—'}</div>
+            <div className="sheet__status">{(ar ? detail.currentStatus?.nameAr : detail.currentStatus?.nameEn) ?? t(`status.${detail.status}`, { defaultValue: detail.status })}</div>
+          </div>
+        </header>
+
+        <dl className="sheet__meta">
+          <div><dt>{t('detail.summary')}</dt><dd>{detail.summary}</dd></div>
+          <div><dt>{t('print.createdBy')}</dt><dd>{detail.creatorName}</dd></div>
+          <div><dt>{t('print.createdAt')}</dt><dd>{formatDateTime(detail.createdAt, i18n.language)}</dd></div>
+          <div><dt>{t('print.amount')}</dt><dd>{detail.amount ? formatAmount(detail.amount, detail.currency, i18n.language) : '—'}</dd></div>
+        </dl>
+
+        {fields.length > 0 && (
+          <table className="sheet__table">
+            <tbody>
+              {fields.map((f) => (
+                <tr key={f.label}><th scope="row">{f.label}</th><td>{f.value}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        <h2 className="sheet__h2">{t('print.approvals')}</h2>
+        <table className="sheet__table sheet__table--steps">
+          <thead>
+            <tr>
+              <th scope="col">{t('print.stage')}</th>
+              <th scope="col">{t('print.role')}</th>
+              <th scope="col">{t('print.decidedBy')}</th>
+              <th scope="col">{t('print.decision')}</th>
+              <th scope="col">{t('print.at')}</th>
+              <th scope="col">{t('print.signature')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {detail.workflowSteps.map((w) => {
+              const done = decidedAt(w.stepNo);
+              const image = signatureOf(w.stepNo);
+              return (
+                <tr key={w.stepNo}>
+                  <td>{w.stepNo}</td>
+                  <td>{t(`roles.${roleOf(w.stepNo)}`, { defaultValue: roleOf(w.stepNo) })}</td>
+                  <td>{done?.assignee_name ?? '—'}</td>
+                  <td>{done?.decision ? t(`print.decisionKind.${done.decision}`, { defaultValue: done.decision }) : t('print.pending')}</td>
+                  <td>{done?.decided_at ? formatDateTime(done.decided_at, i18n.language) : '—'}</td>
+                  <td className="sheet__sign">{image ? <img src={image} alt={t('print.signature')} /> : null}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+
+        <footer className="sheet__foot">
+          <span>{t('print.generated')}</span>
+          <span>{detail.number ?? detail.id}</span>
+        </footer>
+      </article>
+    </div>
+  );
+}
