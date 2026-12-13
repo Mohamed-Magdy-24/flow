@@ -18,11 +18,15 @@ export interface CanvasNode {
   ownerRole: string | null;
   stepNo: number | null;
   config: Record<string, unknown>;
+  /** A true/false condition on the node, evaluated on the paper. */
+  condition: Record<string, unknown> | null;
 }
 
 export interface CanvasEdge {
   from: string;
   to: string;
+  /** Which side of a true/false node this edge carries. */
+  branch: 'true' | 'false' | null;
 }
 
 export interface Canvas {
@@ -46,10 +50,13 @@ const nodeInput = z
     ownerRole: z.string().trim().max(40).nullable().optional(),
     stepNo: z.number().int().min(0).max(99).nullable().optional(),
     config: z.record(z.string(), z.unknown()).default({}),
+    condition: z.record(z.string(), z.unknown()).nullable().optional(),
   })
   .strict();
 
-const edgeInput = z.object({ from: z.string().min(1).max(64), to: z.string().min(1).max(64) }).strict();
+const edgeInput = z
+  .object({ from: z.string().min(1).max(64), to: z.string().min(1).max(64), branch: z.enum(['true', 'false']).nullable().optional() })
+  .strict();
 
 export const canvasInput = z
   .object({
@@ -59,6 +66,16 @@ export const canvasInput = z
   .strict();
 
 export type CanvasInput = z.infer<typeof canvasInput>;
+
+/** The papers a node raises, normalised out of the node's config into the column the engine reads. */
+function spawnsOf(config: Record<string, unknown>): { typeCode: string; required: boolean }[] {
+  const raw = config.spawns;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((x): x is { typeCode?: unknown; required?: unknown } => typeof x === 'object' && x !== null)
+    .map((x) => ({ typeCode: typeof x.typeCode === 'string' ? x.typeCode : '', required: x.required === true }))
+    .filter((x) => x.typeCode.length > 0);
+}
 
 const CYCLE_KINDS = ['trigger', 'approval', 'action'];
 const TYPE_KINDS = ['field_group', 'attachment', 'cycle_link'];
@@ -76,9 +93,15 @@ export class CanvasService {
     if (!can(p, 'admin.documentTypes')) throw forbidden('Only the CFO or GM can edit a cycle');
   }
 
-  async listCycles(p: Principal): Promise<Array<Canvas & { code: string; name: string; terminalState: string; stepCount: number }>> {
+  async listCycles(p: Principal): Promise<Array<Canvas & { code: string; name: string; nameEn: string; nameAr: string; terminalState: string; stepCount: number; docTypeCode: string | null }>> {
     this.requireManager(p);
-    const cycles = await this.pool.query('SELECT id, code, name, terminal_state FROM workflows ORDER BY code');
+    // The cycle's name comes from the document type it runs, in both languages, so an Arabic board
+    // never shows an English cycle name.
+    const cycles = await this.pool.query(
+      `SELECT w.id, w.code, w.name, w.terminal_state, t.code AS doc_type_code, t.name_en, t.name_ar
+       FROM workflows w LEFT JOIN document_types t ON t.workflow_id = w.id
+       ORDER BY w.code`,
+    );
     const out = [];
     for (const row of cycles.rows) {
       const canvas = await this.loadCycle(this.pool, row.id as string);
@@ -86,6 +109,9 @@ export class CanvasService {
         ...canvas,
         code: row.code as string,
         name: row.name as string,
+        nameEn: (row.name_en as string | null) ?? (row.name as string),
+        nameAr: (row.name_ar as string | null) ?? (row.name as string),
+        docTypeCode: (row.doc_type_code as string | null) ?? null,
         terminalState: row.terminal_state as string,
         stepCount: canvas.nodes.filter((n) => n.kind === 'approval').length,
       });
@@ -96,12 +122,50 @@ export class CanvasService {
   async saveCycle(p: Principal, workflowId: string, input: CanvasInput): Promise<Canvas> {
     this.requireManager(p);
     this.checkKinds(input, CYCLE_KINDS);
+    // A cycle with no approval stage would leave every paper of its type unable to move, so it is
+    // refused here rather than discovered at submit.
+    if (input.nodes.filter((n) => n.kind === 'approval').length === 0) {
+      throw invalid('A cycle needs at least one approval stage', { nodes: 'no_approval' });
+    }
     return withTransaction(this.pool, async (tx) => {
       const wf = await tx.query('SELECT id FROM workflows WHERE id = $1', [workflowId]);
       if (wf.rowCount === 0) throw notFound('Cycle not found');
       await this.writeCanvas(tx, 'cycle', workflowId, input);
       await this.deriveSteps(tx, workflowId);
       return this.loadCycle(tx, workflowId);
+    });
+  }
+
+  /**
+   * Gives a document type its canvas if it has none. Called when a type is created, so a type made
+   * after the canvas existed is never a blank board while its editor shows stages.
+   */
+  async ensureTypeCanvas(docTypeId: string): Promise<void> {
+    const have = await this.pool.query('SELECT 1 FROM type_nodes WHERE doc_type_id = $1 LIMIT 1', [docTypeId]);
+    if ((have.rowCount ?? 0) > 0) return;
+    const t = await this.pool.query('SELECT form_schema, min_attachments, workflow_id FROM document_types WHERE id = $1', [docTypeId]);
+    const row = t.rows[0];
+    if (!row) return;
+    await withTransaction(this.pool, async (tx) => {
+      const group = await tx.query(
+        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'field_group', 'canvas.fieldsLabel', 'list', 60, 140, $2) RETURNING id`,
+        [docTypeId, JSON.stringify({ formSchema: row.form_schema })],
+      );
+      const attach = await tx.query(
+        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'attachment', 'canvas.attachmentsLabel', 'paperclip', 380, 140, $2) RETURNING id`,
+        [docTypeId, JSON.stringify({ minAttachments: row.min_attachments })],
+      );
+      const link = await tx.query(
+        `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1, 'cycle_link', 'canvas.cycleLabel', 'git-branch', 700, 140, $2) RETURNING id`,
+        [docTypeId, JSON.stringify({ workflowId: row.workflow_id })],
+      );
+      await tx.query('INSERT INTO type_edges (doc_type_id, from_node, to_node) VALUES ($1,$2,$3), ($1,$4,$5) ON CONFLICT DO NOTHING', [
+        docTypeId,
+        group.rows[0].id,
+        attach.rows[0].id,
+        attach.rows[0].id,
+        link.rows[0].id,
+      ]);
     });
   }
 
@@ -145,9 +209,15 @@ export class CanvasService {
     for (const [index, node] of input.nodes.entries()) {
       if (which === 'cycle') {
         const r = await tx.query(
-          `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_user_id, owner_role, step_no, config)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
-          [ownerId, node.kind, node.label, node.icon, node.posX, node.posY, node.ownerKind, node.ownerUserId ?? null, node.ownerRole ?? null, node.stepNo ?? null, JSON.stringify(node.config)],
+          `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_user_id, owner_role, step_no, config, condition, spawns)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
+          [
+            ownerId, node.kind, node.label, node.icon, node.posX, node.posY, node.ownerKind, node.ownerUserId ?? null,
+            node.ownerRole ?? null, node.stepNo ?? null, JSON.stringify(node.config), node.condition ? JSON.stringify(node.condition) : null,
+            // The papers a stage raises live in their own column: that is the one the engine reads
+            // when the stage is approved, so the panel and the engine share one source of truth.
+            JSON.stringify(spawnsOf(node.config)),
+          ],
         );
         idByIndex.set(index, r.rows[0].id as string);
       } else {
@@ -169,7 +239,11 @@ export class CanvasService {
       const from = indexOf(edge.from);
       const to = indexOf(edge.to);
       if (from < 0 || to < 0) continue;
-      await tx.query(`INSERT INTO ${edgeTable} (${ownerColumn}, from_node, to_node) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, [ownerId, idByIndex.get(from), idByIndex.get(to)]);
+      if (which === 'cycle') {
+        await tx.query('INSERT INTO cycle_edges (workflow_id, from_node, to_node, branch) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [ownerId, idByIndex.get(from), idByIndex.get(to), edge.branch ?? null]);
+      } else {
+        await tx.query('INSERT INTO type_edges (doc_type_id, from_node, to_node) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [ownerId, idByIndex.get(from), idByIndex.get(to)]);
+      }
     }
   }
 
@@ -178,7 +252,7 @@ export class CanvasService {
    * trigger, falling back to their position on the canvas when the edges do not form a single line.
    */
   private async deriveSteps(tx: pg.PoolClient, workflowId: string): Promise<void> {
-    const nodes = (await tx.query('SELECT id, kind, owner_role, step_no, config FROM cycle_nodes WHERE workflow_id = $1', [workflowId])).rows;
+    const nodes = (await tx.query('SELECT id, kind, owner_role, step_no, config, pos_x, pos_y FROM cycle_nodes WHERE workflow_id = $1', [workflowId])).rows;
     const edges = (await tx.query('SELECT from_node, to_node FROM cycle_edges WHERE workflow_id = $1', [workflowId])).rows;
     const next = new Map<string, string>();
     for (const edge of edges) next.set(edge.from_node as string, edge.to_node as string);
@@ -195,17 +269,38 @@ export class CanvasService {
     }
     const leftovers = nodes
       .filter((n) => n.kind === 'approval' && !seen.has(n.id as string))
-      .sort((a, b) => ((a.step_no as number | null) ?? 0) - ((b.step_no as number | null) ?? 0));
+      // A card the edges do not reach keeps the stage it already had, so moving cards around the board
+      // never silently reshuffles the order a paper is approved in.
+      .sort(
+        (a, b) =>
+          ((a.step_no as number | null) ?? 999) - ((b.step_no as number | null) ?? 999) ||
+          (a.pos_y as number) - (b.pos_y as number) ||
+          (a.pos_x as number) - (b.pos_x as number),
+      );
     order.push(...leftovers);
+    // A stage keeps the routing it already had: the resolver lives with the runtime step, so a save
+    // that only moves cards must never quietly turn a routed stage into a fixed-role one.
+    const existing = (await tx.query('SELECT role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1', [workflowId])).rows;
+    const routing = new Map(existing.map((r) => [r.role_code as string, r]));
     await tx.query('DELETE FROM workflow_steps WHERE workflow_id = $1', [workflowId]);
+    // Stage numbers are unique per cycle, so they are cleared before the new order is written;
+    // otherwise renumbering a board collides with the number a stage still holds.
+    await tx.query('UPDATE cycle_nodes SET step_no = NULL WHERE workflow_id = $1', [workflowId]);
     for (const [index, node] of order.entries()) {
       const config = (node.config ?? {}) as { resolver?: string; actionKind?: string; returnTo?: string; requiresSignature?: boolean; roleCode?: string };
       const roleCode = (node.owner_role as string | null) ?? config.roleCode;
       if (!roleCode) continue;
+      const kept = routing.get(roleCode);
       await tx.query(
         `INSERT INTO workflow_steps (workflow_id, step_no, role_code, resolver, action_kind, return_to, requires_signature)
          VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-        [workflowId, index + 1, roleCode, config.resolver ?? 'fixed_role', config.actionKind ?? 'approve', config.returnTo ?? 'creator', config.requiresSignature === true],
+        [
+          workflowId, index + 1, roleCode,
+          config.resolver ?? (kept?.resolver as string | undefined) ?? 'fixed_role',
+          config.actionKind ?? (kept?.action_kind as string | undefined) ?? 'approve',
+          config.returnTo ?? (kept?.return_to as string | undefined) ?? 'creator',
+          config.requiresSignature === true || kept?.requires_signature === true,
+        ],
       );
       await tx.query('UPDATE cycle_nodes SET step_no = $2, updated_at = now() WHERE id = $1', [node.id, index + 1]);
     }
@@ -235,7 +330,7 @@ export class CanvasService {
 
   private async loadCycle(db: pg.Pool | pg.PoolClient, workflowId: string): Promise<Canvas> {
     const nodes = await db.query('SELECT * FROM cycle_nodes WHERE workflow_id = $1 ORDER BY pos_x, pos_y', [workflowId]);
-    const edges = await db.query('SELECT from_node, to_node FROM cycle_edges WHERE workflow_id = $1', [workflowId]);
+    const edges = await db.query('SELECT from_node, to_node, branch FROM cycle_edges WHERE workflow_id = $1', [workflowId]);
     return {
       id: workflowId,
       nodes: nodes.rows.map((n) => ({
@@ -249,15 +344,18 @@ export class CanvasService {
         ownerUserId: (n.owner_user_id as string | null) ?? null,
         ownerRole: (n.owner_role as string | null) ?? null,
         stepNo: (n.step_no as number | null) ?? null,
-        config: (n.config ?? {}) as Record<string, unknown>,
+        // The papers a stage raises come back from the column the engine reads, so the panel shows
+        // exactly what will run.
+        config: { ...((n.config ?? {}) as Record<string, unknown>), spawns: (n.spawns ?? []) as unknown[] },
+        condition: (n.condition ?? null) as Record<string, unknown> | null,
       })),
-      edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string })),
+      edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string, branch: (e.branch as 'true' | 'false' | null) ?? null })),
     };
   }
 
   private async loadType(db: pg.Pool | pg.PoolClient, docTypeId: string): Promise<Canvas> {
     const nodes = await db.query('SELECT * FROM type_nodes WHERE doc_type_id = $1 ORDER BY pos_x, pos_y', [docTypeId]);
-    const edges = await db.query('SELECT from_node, to_node FROM type_edges WHERE doc_type_id = $1', [docTypeId]);
+    const edges = await db.query('SELECT from_node, to_node, NULL::text AS branch FROM type_edges WHERE doc_type_id = $1', [docTypeId]);
     return {
       id: docTypeId,
       nodes: nodes.rows.map((n) => ({
@@ -272,8 +370,9 @@ export class CanvasService {
         ownerRole: null,
         stepNo: null,
         config: (n.config ?? {}) as Record<string, unknown>,
+        condition: null,
       })),
-      edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string })),
+      edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string, branch: null })),
     };
   }
 }
