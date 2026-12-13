@@ -12,7 +12,7 @@ let integrationId = '';
  */
 beforeAll(async () => {
   h = await startHarness({ INTEGRATION_SECRET_KEY: 'test-integration-key-0123456789' });
-  for (const key of ['cfo', 'employee', 'accountsadmin']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'employee', 'deptmanager', 'accountsadmin']) tokens[key] = await h.login(key);
   const created = await h.call('POST', '/integrations', {
     token: tokens.cfo!,
     body: { code: 'NAV', nameEn: 'NAV', nameAr: 'ناف', enabled: true },
@@ -131,6 +131,30 @@ describe('an outbound call', () => {
     expect(row.direction).toBe('outbound');
     expect(row.endpointUrl).toContain('nav.example.invalid');
     expect(typeof row.attempt).toBe('number');
+  });
+});
+
+describe('a stage that completes', () => {
+  it('queues the outbound call the node fires, with the paper on it', async () => {
+    const created = await h.call('POST', '/documents', {
+      token: tokens.employee!,
+      body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Outbound event check', amount: '75.00', currency: 'EGP', payload: { payee: 'Delta Supplies', paymentMethod: 'transfer', purpose: 'Spare parts' } },
+    });
+    expect(created.status).toBe(201);
+    const id = created.body.id as string;
+    const v = (await h.call('GET', `/documents/${id}`, { token: tokens.employee! })).body.version as number;
+    expect((await h.call('POST', `/documents/${id}/submit`, { token: tokens.employee!, body: { version: v } })).status).toBe(204);
+    const v2 = (await h.call('GET', `/documents/${id}`, { token: tokens.employee! })).body.version as number;
+    const approved = await h.call('POST', `/documents/${id}/approve`, { token: tokens.deptmanager!, body: { version: v2 } });
+    expect(approved.status).toBe(204);
+
+    const queued = await h.pool.query(
+      `SELECT event, document_id, request FROM integration_calls WHERE direction = 'outbound' AND document_id = $1`,
+      [id],
+    );
+    expect(queued.rowCount).toBeGreaterThan(0);
+    expect(queued.rows[0].event).toBe('stage.approved');
+    expect(JSON.stringify(queued.rows[0].request)).toContain(id);
   });
 });
 
