@@ -22,6 +22,10 @@ export class DocumentActionsService extends DocumentCore {
       const t = state.pay(toState(doc));
       const type = await this.typeById(tx, doc.docTypeId);
       if (!['CDV', 'PCV'].includes(type.code)) throw invalid('Only monetary vouchers can be marked paid');
+      // Per document type: may the person who approved a stage also record the payment?
+      if (!type.allowSelfPayment && (await this.docs.priorApproverIds(tx, id, doc.revision)).includes(p.id)) {
+        throw forbidden('You approved a stage of this document, so someone else has to record the payment');
+      }
       if (!can(p, 'documents.pay', doc.siteId)) throw forbidden('Recording payment is not allowed for your account');
       if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
       if (!(await this.docs.recordPayment(tx, id, ref, note?.trim() ? note.trim() : null, p.id))) throw conflict('Document is already marked paid');
