@@ -1,5 +1,4 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, SkeletonRows, useToast } from '../../design-system/components';
@@ -9,9 +8,8 @@ import './PrintSheetPage.css';
 
 /**
  * The clean printable page of one paper: everything the paper says, the approvals in order and
- * the signature given at each one. Reading it is the soft copy; the browser's print dialog makes
- * the hard copy. Both are recorded, and only an account holding the print right for the paper's
- * factory can open it at all (the API refuses otherwise).
+ * the signature given at each one. Opening the page records nothing; the record is written when
+ * someone actually prints, so a look is not logged as a copy taken out of the system.
  */
 export function PrintSheetPage() {
   const { id = '' } = useParams();
@@ -20,29 +18,26 @@ export function PrintSheetPage() {
   const ar = i18n.language === 'ar';
   const sheet = useQuery({ queryKey: ['print-sheet', id], queryFn: () => queries.printSheet(id) });
   const record = useMutation({ mutationFn: (copy: 'soft' | 'hard') => queries.recordPrint(id, copy) });
-  // One soft-copy record per visit, however many times the query re-renders.
-  const logged = useRef(false);
-  useEffect(() => {
-    if (!sheet.data || logged.current) return;
-    logged.current = true;
-    record.mutate('soft');
-    // The mutation is stable for the life of this screen; re-running on its identity would record twice.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheet.data]);
 
   if (sheet.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (sheet.isError) return <EmptyState tone="error" title={t('print.notAllowed')} />;
 
-  const { detail, typeNameEn, typeNameAr, signatures } = sheet.data!;
+  const { detail, typeNameEn, typeNameAr, fields: definitions, signatures } = sheet.data!;
   const typeName = ar ? typeNameAr : typeNameEn;
   const siteName = ar ? detail.siteNameAr : detail.siteNameEn;
   const roleOf = (stepNo: number) => detail.workflowSteps.find((w) => w.stepNo === stepNo)?.roleCode ?? '';
   const decidedAt = (stepNo: number) => [...detail.steps].filter((s) => s.step_no === stepNo).sort((a, b) => b.revision - a.revision)[0];
   const signatureOf = (stepNo: number) => signatures.find((s) => s.stepNo === stepNo)?.dataUrl ?? null;
-  const fields = Object.entries(detail.payload).map(([key, value]) => ({
-    label: t(`forms.${detail.typeCode.toLowerCase()}.${key}`, { defaultValue: key }),
-    value: typeof value === 'string' ? t(`forms.options.${value}`, { defaultValue: value }) : String(value ?? ''),
-  }));
+  // The label comes from the type's own field definition in the reader's language, so a sheet never
+  // prints a stored key.
+  const fields = Object.entries(detail.payload).map(([key, value]) => {
+    const definition = definitions.find((f) => f.key === key);
+    const label = definition
+      ? (ar ? definition.labelAr ?? definition.labelEn : definition.labelEn ?? definition.labelAr) ??
+        t(definition.labelKey, { defaultValue: definition.key })
+      : t(`forms.${detail.typeCode.toLowerCase()}.${key}`, { defaultValue: key });
+    return { key, label, value: typeof value === 'string' ? t(`forms.options.${value}`, { defaultValue: value }) : String(value ?? '') };
+  });
 
   const print = () => {
     record.mutate('hard');
@@ -81,7 +76,7 @@ export function PrintSheetPage() {
           <table className="sheet__table">
             <tbody>
               {fields.map((f) => (
-                <tr key={f.label}><th scope="row">{f.label}</th><td>{f.value}</td></tr>
+                <tr key={f.key}><th scope="row">{f.label}</th><td>{f.value}</td></tr>
               ))}
             </tbody>
           </table>
