@@ -201,7 +201,8 @@
       "timeline": "Timeline",
       "handover": "Handover",
       "attachments": "Attachments",
-      "chat": "Chat"
+      "chat": "Chat",
+      "flow": "Flow"
     },
     "returnedBanner": "Returned with this comment",
     "createdBy": "Created by {{name}}",
@@ -773,7 +774,9 @@
     "returnAccountsAdmin": "Accounts Admin, then the writer",
     "statuses": "Status list everyone sees",
     "statusesHint": "Rename the statuses and put them in the order people read them. Every status stays in the list.",
-    "statusOrder": "Order"
+    "statusOrder": "Order",
+    "allowSelfPayment": "May the approver also pay?",
+    "allowSelfPaymentHint": "When off, someone who approved a stage cannot record the payment of the same document. The CFO sets this per document type."
   },
   "granular": {
     "choose": "Choose a person",
@@ -1084,5 +1087,38 @@
     "decidedBy": "Answered by {{name}}",
     "nothingChosen": "Choose at least one role, factory, document type or capability",
     "yourPending": "Your request is waiting for an answer"
+  },
+  "flow": {
+    "title": "The flow",
+    "eyebrow": "Where this paper is",
+    "month": "Month",
+    "year": "Year",
+    "date": "Date",
+    "type": "Type",
+    "number": "Number",
+    "section": "Section",
+    "noSection": "No section",
+    "stage": "Stage {{n}}",
+    "approvedBy": "Approved by {{name}}",
+    "returned": "Returned",
+    "waiting": "Waiting here now",
+    "notReached": "Not reached yet",
+    "needsSignature": "Signature",
+    "viaAccounts": "Returns via Accounts",
+    "done": "Done",
+    "paper": "Paper"
+  },
+  "theme": {
+    "title": "Theme",
+    "hint": "The look you see on every screen. It follows your account.",
+    "saved": "Theme saved",
+    "name": {
+      "light": "Studio",
+      "reference": "Paper"
+    },
+    "note": {
+      "light": "The clean grey look the app started with.",
+      "reference": "Cream, ink and teal, with serif headings."
+    }
   }
 }
