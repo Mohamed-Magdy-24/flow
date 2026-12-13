@@ -1304,6 +1304,23 @@
     "branch": {
       "true": "True",
       "false": "False"
+    },
+    "condition": "Branch on the paper",
+    "conditionField": "Field",
+    "conditionFieldHint": "amount, or the key of one of the type’s fields",
+    "conditionOp": "Is",
+    "conditionValue": "Value",
+    "branchNone": "Nowhere",
+    "conditionAdd": "Add a branch",
+    "conditionRemove": "Remove the branch",
+    "op": {
+      "gt": "greater than",
+      "gte": "at least",
+      "lt": "less than",
+      "lte": "at most",
+      "eq": "equal to",
+      "neq": "not equal to",
+      "contains": "contains"
     }
   },
   "workflows": {
