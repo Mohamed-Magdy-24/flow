@@ -34,4 +34,5 @@ export const JOB_LOCK = {
   slaSweep: 7_101n,
   retentionPurge: 7_102n,
   autoArchive: 7_103n,
+  deadlineSweep: 7_104n,
 } as const;
