@@ -90,7 +90,8 @@
     "yes": "Yes",
     "no": "No",
     "noAccessPage": "You do not have access to this page.",
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "error": "Something went wrong. Try again."
   },
   "status": {
     "DRAFT": "Draft",
@@ -1023,8 +1024,6 @@
     "oldest": "Oldest",
     "noneStuck": "Nothing is stuck for this long",
     "noneHeld": "No document is waiting on anyone",
-    "daysHours": "{{days}}d {{hours}}h",
-    "hoursOnly": "{{hours}}h",
     "whereNow": "Where it is now",
     "atStage": "At stage {{step}}: {{role}}",
     "heldBy": "Held by {{names}}",
@@ -1050,7 +1049,6 @@
     "paperNone": "Nobody has recorded where the paper original is.",
     "paperSaved": "Paper original saved",
     "paperEdit": "Edit",
-    "daysOnly": "{{days}}d",
     "movements": "The paper between factories",
     "sendPaper": "Send the paper",
     "sendPaperTitle": "Send the paper to another factory",
@@ -1064,7 +1062,12 @@
     "receivedBy": "Received by {{name}} · {{at}}",
     "movementSent": "The paper is on its way",
     "movementReceived": "Receipt recorded",
-    "confirmReceipt": "Confirm receipt"
+    "confirmReceipt": "Confirm receipt",
+    "justNow": "Just now",
+    "hoursWaited_one": "{{count}} hour",
+    "hoursWaited_other": "{{count}} hours",
+    "daysWaited_one": "{{count}} day",
+    "daysWaited_other": "{{count}} days"
   },
   "req": {
     "title": "Access requests",
