@@ -57,7 +57,7 @@ export function TypeCanvasPage() {
   const labelOf = (node: CanvasNode) => t(node.label, { defaultValue: node.label });
   const cycleName = (wid: string) => {
     const found = cycleList.find((c) => c.id === wid);
-    return found ? `${found.code} · ${found.name}` : t('canvas.noCycle');
+    return found ? t(`workflows.${found.code}`, { defaultValue: found.name }) : t('canvas.noCycle');
   };
 
   const save = useMutation({
@@ -141,7 +141,7 @@ export function TypeCanvasPage() {
                 <option value="">{t('canvas.noCycle')}</option>
                 {cycleList.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.code} · {c.name}
+                    {t(`workflows.${c.code}`, { defaultValue: c.name })}
                   </option>
                 ))}
               </Select>
