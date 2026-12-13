@@ -1300,7 +1300,11 @@
     "spawnType": "Document type",
     "spawnNone": "None",
     "spawnRequired": "Required before this paper can close",
-    "addSpawn": "Add a paper"
+    "addSpawn": "Add a paper",
+    "branch": {
+      "true": "True",
+      "false": "False"
+    }
   },
   "workflows": {
     "FULL_9": "Full nine-stage approval",
