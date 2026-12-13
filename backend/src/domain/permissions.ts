@@ -6,8 +6,8 @@ import { ROLE } from './roles.js';
  * and exposed to the web app through /me so buttons and server checks cannot drift.
  */
 export const ACTION_ROLES = {
-  /** Treasury officer records payment at stage 11 (after the treasury manager approved at stage 7). */
-  pay: [ROLE.TREASURY_OFFICER],
+  /** Recording the disbursement of an approved voucher: the treasury officer, the treasury manager or the CFO (FEATURES 39). */
+  pay: [ROLE.TREASURY_OFFICER, ROLE.TREASURY_MANAGER, ROLE.CFO],
   /** Purchasing closes a PR that is at purchasing. */
   purchase: [ROLE.PURCHASING_MANAGER, ROLE.CFO, ROLE.GM],
   /** Only CFO and GM may cancel a document that is in review. */
@@ -31,6 +31,3 @@ export const ACTION_ROLES = {
   /** Deleting accounts (which frees their role claims) is the Administrator alone. */
   deleteUsers: [ROLE.ADMINISTRATOR],
 } as const satisfies Record<string, readonly RoleCode[]>;
-
-/** Roles that must never also record payment, so approval and payment stay separate. */
-export const PAYMENT_BLOCKED_ROLES: readonly RoleCode[] = [ROLE.TREASURY_MANAGER];

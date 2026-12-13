@@ -20,6 +20,8 @@ import type { UserRepository } from '../infrastructure/repositories/user-reposit
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { DelegationRepository } from '../infrastructure/repositories/delegation-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
+import type { DocumentStatusRepository } from '../infrastructure/repositories/document-status-repository.js';
+import type { DocumentSignatureRepository } from '../infrastructure/repositories/document-signature-repository.js';
 
 export interface DraftInput {
   typeCode: string;
@@ -44,19 +46,49 @@ export function toState(doc: DocumentRow): state.DocumentState {
   return { status: doc.status, currentStep: doc.currentStep, creatorId: doc.creatorId, revision: doc.revision };
 }
 
+export interface DocumentCoreDeps {
+  readonly pool: pg.Pool;
+  readonly docs: DocumentRepository;
+  readonly users: UserRepository;
+  readonly audit: AuditRepository;
+  readonly notifications: NotificationRepository;
+  readonly delegations: DelegationRepository;
+  readonly statuses: DocumentStatusRepository;
+  readonly signatures: DocumentSignatureRepository;
+  readonly limits: { signatureMaxBytes: number };
+}
+
 /**
  * Shared repositories and internals for the document services. Every document
  * service extends this; it owns no endpoints of its own.
  */
 export abstract class DocumentCore {
-  constructor(
-    protected readonly pool: pg.Pool,
-    protected readonly docs: DocumentRepository,
-    protected readonly users: UserRepository,
-    protected readonly audit: AuditRepository,
-    protected readonly notifications: NotificationRepository,
-    protected readonly delegations: DelegationRepository,
-  ) {}
+  protected readonly pool: pg.Pool;
+  protected readonly docs: DocumentRepository;
+  protected readonly users: UserRepository;
+  protected readonly audit: AuditRepository;
+  protected readonly notifications: NotificationRepository;
+  protected readonly delegations: DelegationRepository;
+  protected readonly statuses: DocumentStatusRepository;
+  protected readonly signatures: DocumentSignatureRepository;
+  protected readonly limits: { signatureMaxBytes: number };
+
+  constructor(deps: DocumentCoreDeps) {
+    this.pool = deps.pool;
+    this.docs = deps.docs;
+    this.users = deps.users;
+    this.audit = deps.audit;
+    this.notifications = deps.notifications;
+    this.delegations = deps.delegations;
+    this.statuses = deps.statuses;
+    this.signatures = deps.signatures;
+    this.limits = deps.limits;
+  }
+
+  /** A stage needs a signature when the stage itself says so, or when the whole type does. */
+  protected signatureRequired(type: DocumentTypeRow, step: WorkflowStep): boolean {
+    return type.requiresSignature || step.requiresSignature;
+  }
 
   /** A type is creatable through its creator roles or through an explicit grant on the account. */
   protected async creatable(p: Principal, t: DocumentTypeRow, granted: string[]): Promise<boolean> {

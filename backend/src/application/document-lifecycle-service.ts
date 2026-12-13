@@ -5,6 +5,7 @@ import * as state from '../domain/document-state.js';
 import { ROLE } from '../domain/roles.js';
 import { can } from '../domain/capabilities.js';
 import type { DocumentRow } from '../infrastructure/repositories/document-repository.js';
+import { decodeSignature, type SignaturePayload } from '../domain/signature.js';
 import { DocumentCore, toState, type DraftInput } from './document-core.js';
 
 /**
@@ -102,23 +103,29 @@ export class DocumentLifecycleService extends DocumentCore {
     });
   }
 
-  async approve(p: Principal, id: string, version: number): Promise<void> {
+  /** Approves the current stage, with the approver's signature when the stage or the type asks for one. */
+  async approve(p: Principal, id: string, version: number, signature?: SignaturePayload | null): Promise<void> {
+    const image = decodeSignature(signature, this.limits.signatureMaxBytes);
     await withTransaction(this.pool, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
       const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
+      const type = await this.typeById(tx, doc.docTypeId);
+      if (this.signatureRequired(type, step) && !image) throw invalid('This stage needs the approver\u2019s signature', { signature: 'required' });
       const t = state.approve(toState(doc), wf);
       await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'approved', onBehalfOf });
+      if (image) {
+        await this.signatures.record(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, signerId: p.id, onBehalfOf, mime: image.mime, bytes: image.bytes });
+      }
       await this.docs.applyTransition(tx, id, t);
       const behalfer = onBehalfOf ? await this.users.fullName(tx, onBehalfOf) : null;
       await this.docs.logHandover(tx, { documentId: id, stepNo: step.stepNo, kind: 'approve', actorId: p.id, ...(behalfer ? { reason: `on behalf of ${behalfer}` } : {}) });
-      const type = await this.typeById(tx, doc.docTypeId);
       if (t.currentStep !== null) {
         await this.docs.openStepInstance(tx, id, t.currentStep, doc.revision);
         await this.notifyStepHolders(tx, doc, wf, t.currentStep, type.code);
       } else {
         await this.notifyCreator(tx, doc, t.status === 'APPROVED' ? 'approved' : 'at_purchasing', type.code);
       }
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'approve', before: { step: step.stepNo }, after: { status: t.status, step: t.currentStep } });
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'approve', before: { step: step.stepNo }, after: { status: t.status, step: t.currentStep, signed: Boolean(image) } });
     });
   }
 
