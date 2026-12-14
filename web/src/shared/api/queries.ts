@@ -1,6 +1,5 @@
 import { api, uploadFile } from './client';
-import type { AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail } from './types';
-import type { AccessOptions, AccessRequestItem, AccessRule, PersonAccess, RuleActionOption, RuleBody, RuleHistoryEntry, WhyAnswer, AccessRequestOptions, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, MovementTargets, Integration, IntegrationCall, IntegrationDetail, CycleCanvas, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PrintRecord, PrintSheet, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites } from './types';
+import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessRule, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, ChatMessage, CycleCanvas, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, Integration, IntegrationCall, IntegrationDetail, IntegrationShare, MovementTargets, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PersonAccess, PrintRecord, PrintSheet, RuleActionOption, RuleBody, RuleHistoryEntry, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSi, WhyAnswer } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -24,8 +23,17 @@ export const queries = {
   departments: () => api<{ items: Department[] }>('/departments'),
   adminCycles: () => api<{ items: CycleCanvas[] }>('/admin/cycles'),
   integrations: () => api<{ items: Integration[] }>('/integrations'),
+  /** Only the connections this account can use right now: its own, and the ones shared with it. */
+  usableIntegrations: () => api<{ items: Integration[] }>('/integrations/usable'),
   integration: (id: string) => api<IntegrationDetail>(`/integrations/${id}`),
-  createIntegration: (body: { code: string; nameEn: string; nameAr: string; enabled: boolean }) => api<{ id: string }>('/integrations', { method: 'POST', body }),
+  integrationShares: (id: string) => api<{ items: IntegrationShare[] }>(`/integrations/${id}/shares`),
+  shareIntegration: (id: string, body: { subjectKind: 'user' | 'role' | 'site'; userId?: string; role?: string; siteId?: string; note?: string }) =>
+    api<{ id: string }>(`/integrations/${id}/shares`, { method: 'POST', body }),
+  revokeIntegrationShare: (id: string, shareId: string) => api<{ stopped: number }>(`/integrations/${id}/shares/${shareId}`, { method: 'DELETE' }),
+  testIntegration: (id: string) => api<{ ok: boolean; status: number | null; latencyMs: number; error: string | null }>(`/integrations/${id}/test`, { method: 'POST', body: {} }),
+  revokeIntegration: (id: string, reason?: string) => api<{ stopped: number }>(`/integrations/${id}/revoke`, { method: 'POST', body: reason ? { reason } : {} }),
+  sendThroughConnection: (documentId: string, integrationId: string) => api<{ queued: number }>(`/documents/${documentId}/integrations/${integrationId}/send`, { method: 'POST', body: {} }),
+  createIntegration: (body: { code: string; nameEn: string; nameAr: string; siteId?: string | null; enabled: boolean }) => api<{ id: string }>('/integrations', { method: 'POST', body }),
   addIntegrationEndpoint: (id: string, body: { direction: 'inbound' | 'outbound'; url: string | null; method: 'POST'; headers: Record<string, string>; bodyTemplate: string | null; timeoutMs: number; secret: string | null; cycleNodeId: string | null }) =>
     api<{ id: string }>(`/integrations/${id}/endpoints`, { method: 'POST', body }),
   issueIntegrationToken: (id: string, body: { label: string }) => api<{ token: string }>(`/integrations/${id}/tokens`, { method: 'POST', body }),
