@@ -1,0 +1,36 @@
+// Gradle init script: Maven Central beside the plugin portal, for every build in the invocation.
+//
+// The Flutter SDK's own included build (mobile/android/settings.gradle.kts includes
+// $FLUTTER_SDK/packages/flutter_tools/gradle as the `:gradle` project) declares only
+// gradlePluginPortal() for its buildscript classpath. The portal is a 303 redirect proxy onto
+// Maven Central, so when that redirect is slow or unavailable the apk build dies in dependency
+// resolution before it compiles a single line - which is exactly what happened on 2026-12-14:
+// "Could not find org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.20", searched only at
+// plugins.gradle.org/m2, on a tree whose mobile sources were byte-identical to a green build.
+//
+// Adding Maven Central as a second path cannot break a resolution that the portal serves, and it
+// removes a single third-party redirect from the path to a shippable apk. CI copies this into
+// $GRADLE_USER_HOME/init.d/ before building, which Gradle applies to every build in the
+// invocation, included builds included.
+
+def addCentral = { repos ->
+    repos.mavenCentral()
+}
+
+gradle.beforeSettings { settings ->
+    addCentral(settings.pluginManagement.repositories)
+    addCentral(settings.buildscript.repositories)
+}
+
+gradle.settingsEvaluated { settings ->
+    addCentral(settings.pluginManagement.repositories)
+    addCentral(settings.buildscript.repositories)
+}
+
+gradle.projectsLoaded { g ->
+    g.rootProject.allprojects { project ->
+        addCentral(project.buildscript.repositories)
+        addCentral(project.repositories)
+    }
+    println '[ci] Maven Central is beside the Gradle plugin portal for every build in this invocation.'
+}
