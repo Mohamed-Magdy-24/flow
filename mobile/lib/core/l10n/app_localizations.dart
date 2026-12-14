@@ -9887,6 +9887,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'skipped (branch)'**
   String get printSkipped;
+
+  /// No description provided for @cycleBoardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The cycle as the web draws it. Every stage, its branch and where each side leads. Editing the board needs a mouse, so it stays on the web.'**
+  String get cycleBoardNote;
+
+  /// No description provided for @cycleNeedsSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a signature'**
+  String get cycleNeedsSignature;
 }
 
 class _AppLocalizationsDelegate
