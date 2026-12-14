@@ -260,7 +260,9 @@ class _AuditViewState extends State<_AuditView> {
     return v == '$prefix.$key' ? key : v;
   }
 
-  String _when(String iso) => formatTimestamp(iso, isAr: t.isAr);
+  /// The audit log is the one place a second matters: two events can share a minute, and the log is
+  /// what people read to tell which came first. Everywhere else the clock stops at the minute.
+  String _when(String iso) => formatTimestamp(iso, isAr: t.isAr, seconds: true);
 
   @override
   Widget build(BuildContext context) => BlocBuilder<AuditCubit, AuditState>(builder: (context, state) => _page(context, state));
@@ -358,7 +360,15 @@ class _DelegationsView extends StatelessWidget {
                 child: FlowCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Expanded(child: Text('${d['delegatorName']} → ${d['delegateName']}', style: flowText(Tk.tMd, w: FontWeight.w600))),
+                      // Two names with an arrow between them, and both names are usually Latin even on an
+                      // Arabic screen. Laid out left to right, an Arabic reader takes the rightmost name
+                      // first and reads the delegation backwards. The row follows the reader's direction,
+                      // and each name is its own run so a Latin name keeps its own order inside it.
+                      Expanded(child: Row(textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, children: [
+                        Flexible(child: Text('${d['delegatorName']}', textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600))),
+                        Text(t.isAr ? ' ← ' : ' → ', style: flowText(Tk.tMd, color: Tk.muted)),
+                        Flexible(child: Text('${d['delegateName']}', textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600))),
+                      ])),
                       Builder(builder: (_) {
                         final s = DateTime.tryParse('${d['startsAt']}'), e = DateTime.tryParse('${d['endsAt']}');
                         final active = s != null && e != null && !s.isAfter(now) && now.isBefore(e);
@@ -366,7 +376,21 @@ class _DelegationsView extends StatelessWidget {
                       }),
                     ]),
                     const SizedBox(height: Tk.s1),
-                    Text('${_when(context, '${d['startsAt']}')} → ${_when(context, '${d['endsAt']}')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                    // Two dates in one string, with an arrow between them, is a bidi trap: the arrow is a
+                    // neutral between two number runs, so it resolves to right-to-left and the whole line
+                    // reverses - the end date lands where the start date belongs. Each date is its own
+                    // left-to-right run inside a left-to-right row, which is how the web isolates them, so
+                    // the start stays on the left and the arrow points at the end.
+                    // The pair follows the reader's direction, which is what the web does: in Arabic the
+                    // start date is the rightmost thing in the cell, so an Arabic reader meets it first and
+                    // the end date last. Each date keeps its own language's direction too, so its own parts
+                    // stay in order - day, then the clock, then ص or م.
+                    Row(mainAxisSize: MainAxisSize.min, textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, children: [
+                      Text(_when(context, '${d['startsAt']}'), textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                      // A directional glyph points the way the reader travels, so it mirrors in Arabic.
+                      Text(t.isAr ? ' ← ' : ' → ', style: flowText(Tk.tXs, color: Tk.muted)),
+                      Text(_when(context, '${d['endsAt']}'), textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                    ]),
                     Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => cubit.delete('${d['id']}'), child: Text(t('delete')))),
                   ]),
                 ),
