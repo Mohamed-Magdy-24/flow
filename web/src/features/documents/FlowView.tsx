@@ -87,11 +87,14 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
 
   const timelineSteps: TimelineStep[] = stages.map((stage, i) => {
     const decision = decisions.get(stage.stepNo);
+    const who = decision?.name ? iso(decision.name) : '';
     const caption =
       decision?.decision === 'approved' && decision.at
-        ? <Trans i18nKey="flow.approvedBy" values={{ name: iso(decision.name ?? '') }} components={{ date: <DateText value={decision.at} withTime /> }} />
+        ? who
+          ? <Trans i18nKey="flow.approvedBy" values={{ name: who }} components={{ date: <DateText value={decision.at} withTime /> }} />
+          : <DateText value={decision.at} withTime />
         : decision?.decision === 'approved'
-          ? t('flow.approvedByNoDate', { name: iso(decision.name ?? '') })
+          ? (who ? t('flow.approvedByNoDate', { name: who }) : null)
           : decision?.decision === 'returned'
           ? t('flow.returned')
           : states[i] === 'current'
@@ -193,7 +196,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
                 <strong className="flow__role">{roleName(stage.roleCode)}</strong>
                 {done && decision?.name ? (
                   <span className="flow__who">
-                    {t('flow.approvedBy', { name: iso(decision.name) })}
+                    {t('flow.approvedByNoDate', { name: iso(decision.name) })}
                     {decision.at ? <DateText className="flow__when" value={decision.at} withTime /> : null}
                   </span>
                 ) : returned ? (
