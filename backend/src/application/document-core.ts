@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { AppError, conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import { AppError, conflict, invalid, notFound } from '../shared/errors.js';
 import {
   canActOnBehalf,
   canActOnStep,
@@ -11,7 +11,6 @@ import { resolveStageHolderIds, resolveStageHolders } from './stage-holders.js';
 import * as state from '../domain/document-state.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type { WorkflowDefinition, WorkflowStep } from '../domain/workflow.js';
-import { can } from '../domain/capabilities.js';
 import { chooseBranch, type BranchChoice } from './cycle-branch.js';
 import type {
   DocumentRepository,
@@ -266,8 +265,6 @@ export abstract class DocumentCore {
     step: WorkflowStep,
     options: { ignoreAssignee?: boolean } = {},
   ): Promise<string | null> {
-    // Per-account switch on top of the step role; default allows exactly what the role allows.
-    if (!can(p, 'documents.approve', doc.siteId)) throw forbidden('Acting on approval steps is disabled for this account');
     const base = await this.stepContext(tx, doc);
     const ctx = options.ignoreAssignee ? { ...base, assigneeId: null } : base;
     if (canActOnStep(p, step, ctx)) return null;
@@ -353,7 +350,7 @@ export abstract class DocumentCore {
     if (status !== 'IN_REVIEW' || stepNo === null) return;
     const step = wf.steps.find((s) => s.stepNo === stepNo);
     if (!step) return;
-    const ctx = await this.stepContext(tx, doc);
+    const ctx = await this.stepContext(tx, { ...doc, status: 'IN_REVIEW', currentStep: stepNo });
     const resolved = await resolveStageHolders(tx, { users: this.users, delegations: this.delegations }, doc, step, ctx);
     if (resolved.holders.length > 0) return;
     // A stage whose only holder is the person raising the paper is a dead end the product must refuse
@@ -398,7 +395,7 @@ export abstract class DocumentCore {
    * would sit in front of nobody, so callers refuse rather than file it.
    */
   protected async stepHolderIds(db: pg.Pool | Tx, doc: DocumentRow, step: WorkflowStep): Promise<string[]> {
-    const ctx = await this.stepContext(db, doc);
+    const ctx = await this.stepContext(db, { ...doc, status: 'IN_REVIEW', currentStep: step.stepNo });
     // The same resolution the decision itself applies: role holders, the resolved department manager,
     // the people a rule granted the stage by name, and their active delegates - minus the creator and
     // anyone who already decided this revision. The route check and the act cannot disagree, because
