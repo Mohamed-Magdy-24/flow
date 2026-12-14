@@ -78,9 +78,51 @@ class FlowBadge extends StatelessWidget {
 }
 
 /// Empty state: circular icon + muted message, matching the web EmptyState.
+/// An empty list says what is not there, in the product's own voice, and offers the one action that
+/// fills it when there is one. A plate with a stamp, not a bare sentence on the canvas.
 class FlowEmpty extends StatelessWidget {
-  const FlowEmpty(this.message, {super.key});
+  const FlowEmpty(this.title, {super.key, this.body, this.action, this.icon = LucideIcons.inbox});
+  final String title;
+  final String? body;
+  final Widget? action;
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) {
+    return FlowCard(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Tk.s4),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          // Squared like every other stamp in the product: a circle here would be the one bubble left.
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: Palette.surfaceMuted,
+              border: Border.all(color: Palette.borderStrong),
+              borderRadius: BorderRadius.circular(Tk.rSm),
+            ),
+            child: Icon(icon, size: 20, color: Palette.subtle),
+          ),
+          const SizedBox(height: Tk.s3),
+          Text(title, textAlign: TextAlign.center, style: flowText(Tk.tSm, w: FontWeight.w600, color: Palette.text)),
+          if (body != null) ...[
+            const SizedBox(height: Tk.s2),
+            Text(body!, textAlign: TextAlign.center, style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
+          ],
+          if (action != null) ...[const SizedBox(height: Tk.s3), action!],
+        ]),
+      ),
+    );
+  }
+}
+
+/// A list that could not load says what happened and offers the way back, instead of a sentence with
+/// nothing to press.
+class FlowFailed extends StatelessWidget {
+  const FlowFailed({super.key, required this.message, this.onRetry, this.retryLabel});
   final String message;
+  final VoidCallback? onRetry;
+  final String? retryLabel;
   @override
   Widget build(BuildContext context) {
     return FlowCard(
@@ -90,11 +132,19 @@ class FlowEmpty extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(color: Palette.surfaceHover, shape: BoxShape.circle),
-            child: Icon(LucideIcons.inbox, size: 20, color: Palette.subtle),
+            decoration: BoxDecoration(
+              color: Palette.dangerBg,
+              border: Border.all(color: Palette.danger),
+              borderRadius: BorderRadius.circular(Tk.rSm),
+            ),
+            child: Icon(LucideIcons.triangleAlert, size: 20, color: Palette.danger),
           ),
           const SizedBox(height: Tk.s3),
-          Text(message, textAlign: TextAlign.center, style: flowText(Tk.tSm, color: Palette.muted)),
+          Text(message, textAlign: TextAlign.center, style: flowText(Tk.tSm, color: Palette.text, height: 1.5)),
+          if (onRetry != null) ...[
+            const SizedBox(height: Tk.s3),
+            OutlinedButton(onPressed: onRetry, child: Text(retryLabel ?? '')),
+          ],
         ]),
       ),
     );
