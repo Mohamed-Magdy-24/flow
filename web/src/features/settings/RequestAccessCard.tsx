@@ -113,7 +113,9 @@ export function RequestAccessCard() {
             <Textarea label={t('req.reason')} hint={t('req.reasonHint')} value={reason} onChange={(e) => setReason(e.target.value)} minLength={3} maxLength={500} required />
             <div>
               <div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.roles')}</div>
-              <Checks items={opt.roles.filter((r) => !(profile?.roles ?? []).includes(r)).map((r) => ({ key: r, label: t(`roles.${r}`, { defaultValue: r }) }))} value={roleCodes} onChange={setRoleCodes} />
+              {/* What a person may ask for is what a rule may grant them, not what they already hold,
+                  so the screen offers the list and the server decides. */}
+              <Checks items={opt.roles.map((r) => ({ key: r, label: t(`roles.${r}`, { defaultValue: r }) }))} value={roleCodes} onChange={setRoleCodes} />
             </div>
             <div>
               <div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.types')}</div>

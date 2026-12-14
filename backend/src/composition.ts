@@ -28,6 +28,7 @@ import { AccessRequestService } from './application/access-request-service.js';
 import { DocumentAdminService } from './application/document-admin-service.js';
 import { BudgetService } from './application/budget-service.js';
 import { PaperPermissionService } from './application/paper-permission-service.js';
+import { RulesService } from './application/rules-service.js';
 import { PrintService } from './application/print-service.js';
 import { CanvasService } from './application/canvas-service.js';
 import { IntegrationService } from './application/integration-service.js';
@@ -170,6 +171,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     documentAdmin: new DocumentAdminService(pool, audit, statusRepo, notices, new CanvasService(pool, statusRepo, audit)),
     budgets: new BudgetService(pool, audit),
     paperPermissions: new PaperPermissionService(pool, audit),
+    rules: new RulesService(pool, audit),
     prints: new PrintService(pool, documentReads, audit),
     canvases: new CanvasService(pool, statusRepo, audit),
     documentLinks,

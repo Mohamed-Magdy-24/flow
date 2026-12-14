@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Principal } from '../../src/domain/authorization.js';
+import { personRule } from './support/rules.js';
 import {
   DEFAULT_SITE_RIGHTS,
   PAPER_PERMISSION,
@@ -13,13 +14,22 @@ import {
 const BNF = '11111111-1111-4111-8111-111111111111';
 const RNF = '22222222-2222-4222-8222-222222222222';
 
+const ME = '33333333-3333-4333-8333-333333333333';
+
 const principal = (paperPermissions: readonly PaperGrant[]): Principal => ({
-  id: '33333333-3333-4333-8333-333333333333',
+  id: ME,
   roles: [],
   siteIds: [BNF],
   departmentId: null,
   managedDepartmentIds: [],
-  paperPermissions,
+  rules: paperPermissions.map((g) =>
+    personRule(ME, {
+      action: g.permission,
+      kind: g.counterpartSiteId === null ? 'factory' : 'route',
+      siteId: g.siteId,
+      counterpartSiteId: g.counterpartSiteId,
+    }),
+  ),
 });
 
 describe('paper rights', () => {

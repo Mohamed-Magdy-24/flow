@@ -27,6 +27,7 @@ import { NotificationPrefsPage } from './features/settings/NotificationPrefsPage
 import { AccountPage } from './features/account/AccountPage';
 import { AccessPage } from './features/settings/AccessPage';
 import { PaperPermissionsPage } from './features/settings/PaperPermissionsPage';
+import { RulesPage } from './features/settings/RulesPage';
 import { IntegrationsPage } from './features/settings/IntegrationsPage';
 import { AccessRequestsPage } from './features/settings/AccessRequestsPage';
 import { DocTypesPage } from './features/settings/DocTypesPage';
@@ -99,9 +100,9 @@ function Guard({ allowed, children }: { allowed: (auth: AuthState) => boolean; c
   return <>{children}</>;
 }
 
-/** Same rule as the sidebar: a role other than standard user, and at least one factory. */
+/** The same question the route asks: may this person approve, and is there a factory to approve in. */
 const canApprove = (auth: AuthState) =>
-  !!auth.profile && auth.profile.roles.some((r) => r !== 'standard_user') && (auth.profile.sites.length > 0 || auth.can('allSites'));
+  !!auth.profile && auth.can('documents.approve') && (auth.profile.sites.length > 0 || auth.can('allSites'));
 
 export function App() {
   return (
@@ -137,6 +138,7 @@ export function App() {
         <Route path="settings/account" element={<AccountPage />} />
         <Route path="settings/access" element={<Guard allowed={(a) => a.can('manageAccess')}><AccessPage /></Guard>} />
         <Route path="settings/paper-permissions" element={<Guard allowed={(a) => a.can('manageAccess')}><PaperPermissionsPage /></Guard>} />
+        <Route path="settings/rules" element={<Guard allowed={(a) => a.can('rulesView') || a.can('rulesManage')}><RulesPage /></Guard>} />
         <Route path="settings/integrations" element={<Guard allowed={(a) => a.can('configTransfer')}><IntegrationsPage /></Guard>} />
         <Route path="settings/access-requests" element={<Guard allowed={(a) => a.can('manageAccess') || a.can('manageUserRoles')}><AccessRequestsPage /></Guard>} />
         <Route path="settings/configuration" element={<Guard allowed={(a) => a.can('configTransfer')}><ConfigurationTransferPage /></Guard>} />

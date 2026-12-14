@@ -81,7 +81,7 @@ const mapDoc = (r: pg.QueryResultRow): DocumentRow => ({
   returnedComment: r.returned_comment,
 });
 
-const LIST_SELECT = `SELECT d.id, d.number, t.code AS type_code, t.name_en AS type_name_en, t.name_ar AS type_name_ar, d.summary, d.amount, d.currency, d.status, d.current_step,
+const LIST_SELECT = `SELECT d.id, d.number, d.site_id, d.doc_type_id, d.department_id, t.code AS type_code, t.name_en AS type_name_en, t.name_ar AS type_name_ar, d.summary, d.amount, d.currency, d.status, d.current_step,
     d.version, d.updated_at, s.code AS site_code, u.full_name AS creator_name, u.public_id AS creator_public_id, u.id AS creator_user_id, (u.avatar IS NOT NULL) AS creator_has_avatar,
     ws.role_code AS step_role,
     ws.sla_hours AS step_sla_hours,
@@ -105,6 +105,10 @@ const LIST_SELECT = `SELECT d.id, d.number, t.code AS type_code, t.name_en AS ty
 
 export interface ListItem {
   id: string;
+  /** The paper's scope, so the reader's field rules can be read for this row. */
+  siteId: string;
+  docTypeId: string;
+  departmentId: string | null;
   onBehalf?: boolean;
   number: string | null;
   typeCode: string;
@@ -132,6 +136,9 @@ export interface ListItem {
 
 const mapItem = (r: pg.QueryResultRow): ListItem => ({
   id: r.id,
+  siteId: r.site_id,
+  docTypeId: r.doc_type_id,
+  departmentId: r.department_id ?? null,
   onBehalf: r.on_behalf ?? false,
   number: r.number,
   typeCode: r.type_code,
@@ -195,7 +202,7 @@ export class DocumentRepository {
   async loadWorkflow(db: Db, workflowId: string): Promise<WorkflowDefinition> {
     const w = await db.query('SELECT code, name, terminal_state FROM workflows WHERE id = $1', [workflowId]);
     const steps = await db.query(
-      'SELECT step_no, role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
+      'SELECT id, step_no, role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
       [workflowId],
     );
     return {
@@ -203,6 +210,7 @@ export class DocumentRepository {
       name: w.rows[0].name,
       terminalState: w.rows[0].terminal_state,
       steps: steps.rows.map((s) => ({
+        id: s.id as string,
         stepNo: s.step_no,
         roleCode: s.role_code,
         resolver: s.resolver,
