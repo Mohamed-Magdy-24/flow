@@ -1513,7 +1513,13 @@
     "amount": "المبلغ",
     "daysAtStage": "أيام في المرحلة دي",
     "approvers": "مين اعتمد",
-    "approvedByNoDate": "اعتمدها {{name}}"
+    "approvedByNoDate": "اعتمدها {{name}}",
+    "cycleTitle": "السايكل اللي الورقة بتمشي فيه",
+    "stageOf": "المرحلة {{n}} من {{total}}",
+    "holdingNow": "ماسكها دلوقتي",
+    "signs": "بيوقّع",
+    "returnsToAccounts": "الرجوع من هنا بيرجع للمسؤول المالي",
+    "returnsShort": "رجوع"
   },
   "theme": {
     "title": "الشكل",
