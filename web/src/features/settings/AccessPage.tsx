@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Badge, Button, Card, Dialog, EmptyState, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
+import { Avatar, Badge, Button, Card, Dialog, EmptyState, QueryError, Select, SkeletonRows, Table, type Column, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -87,7 +87,7 @@ export function AccessPage() {
 
   if (!allowed) return <EmptyState title={t('settings.noAccess')} />;
   if (users.isLoading || options.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (users.isError || options.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (users.isError || options.isError) return <QueryError onRetry={() => { void users.refetch(); void options.refetch(); }} />;
 
   const opt = options.data!;
   const typeLabel = (code: string) => t(`docTypes.${code}`, { defaultValue: opt.types.find((x) => x.code === code)?.[ar ? 'nameAr' : 'nameEn'] ?? code });

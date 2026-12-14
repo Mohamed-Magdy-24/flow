@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { DateText } from '../../shared/DateText';
 import { DateTimeField } from '../../shared/DateTimeField';
 import { DirectionalPair } from '../../shared/DirectionalText';
-import { Badge, Button, Card, Dialog, EmptyState, Select, SkeletonRows, Table, Textarea, useToast, type Column } from '../../design-system/components';
+import { Badge, Button, Card, Dialog, EmptyState, QueryError, Select, SkeletonRows, Table, Textarea, type Column, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -54,7 +54,7 @@ export function DelegationsPage() {
   });
 
   if (delegations.isLoading || contacts.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (delegations.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (delegations.isError) return <QueryError onRetry={() => { void delegations.refetch(); }} />;
 
   const now = Date.now();
   const columns: Column<Delegation>[] = [
