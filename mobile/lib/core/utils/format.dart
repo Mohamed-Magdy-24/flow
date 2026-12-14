@@ -24,7 +24,6 @@ String formatTimestamp(String? iso, {String? fallback, bool isAr = false, bool s
 /// pasted into anything.
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const _arabicDigits = '٠١٢٣٤٥٦٧٨٩';
 
 // One numeral system for the product, in both languages: Latin digits. Arabic keeps its words (month
 // names, the ص/م suffix) and never its own digits, so a date, a count and an amount read as one system.
