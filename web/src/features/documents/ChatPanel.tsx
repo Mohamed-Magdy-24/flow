@@ -8,13 +8,14 @@ import { queries } from '../../shared/api/queries';
 import type { ChatMessage } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { formatDateTime } from '../../shared/format';
+
 import './ChatPanel.css';
+import { DateText } from '../../shared/DateText';
 
 const POLL_MS = 10_000;
 const MAX_LEN = 4000;
 
-export function ChatPanel({ documentId, lang }: { documentId: string; lang: string }) {
+export function ChatPanel({ documentId }: { documentId: string }) {
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
@@ -52,7 +53,7 @@ export function ChatPanel({ documentId, lang }: { documentId: string; lang: stri
       ) : (
         <ul className="chat-list">
           {items.map((m) => (
-            <Message key={m.id} m={m} mine={m.authorId === profile?.id} lang={lang} />
+            <Message key={m.id} m={m} mine={m.authorId === profile?.id} />
           ))}
         </ul>
       )}
@@ -86,7 +87,7 @@ export function ChatPanel({ documentId, lang }: { documentId: string; lang: stri
   );
 }
 
-function Message({ m, mine, lang }: { m: ChatMessage; mine: boolean; lang: string }) {
+function Message({ m, mine }: { m: ChatMessage; mine: boolean }) {
   const { t } = useTranslation();
   return (
     <li className={`chat-message${mine ? ' chat-message--mine' : ''}`}>
@@ -94,7 +95,7 @@ function Message({ m, mine, lang }: { m: ChatMessage; mine: boolean; lang: strin
         <div className="chat-message__meta">
           <span className="chat-message__author">{m.authorName}</span>
           {m.authorPublicId && <span className="chat-message__edited">{m.authorPublicId}</span>}
-          <time>{formatDateTime(m.createdAt, lang)}</time>
+          <time><DateText value={m.createdAt} withTime /></time>
           {m.editedAt && <span className="chat-message__edited">{t('chat.edited')}</span>}
         </div>
         {m.body && <p className="chat-message__body">{m.body}</p>}
