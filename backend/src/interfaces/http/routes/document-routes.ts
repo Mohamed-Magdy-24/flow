@@ -1,5 +1,6 @@
 import { safeDownloadStem } from '../download-headers.js';
 import { can } from '../../../domain/capabilities.js';
+import { statusWords } from '../../../domain/document-statuses.js';
 import { forbidden } from '../../../shared/errors.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -183,9 +184,11 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
     const { lang } = parse(z.object({ lang: z.enum(['en', 'ar']).default('en') }), req.query ?? {});
     const { detail, typeNameEn, typeNameAr, signatures, fields } = await s.documentReads.voucher(requirePrincipal(req), id);
-    // The sheet prints the status in its own language, never the bare code.
+    // The sheet prints the status in its own language, never the bare code. The fallback is the domain's
+    // own list - the same words the printed sheet falls back to - so one paper cannot be described two
+    // ways by its two artifacts.
     const statusEntry = detail.currentStatus;
-    const statusName = (lang === 'ar' ? statusEntry?.nameAr ?? statusEntry?.nameEn : statusEntry?.nameEn ?? statusEntry?.nameAr) ?? detail.status;
+    const statusName = (lang === 'ar' ? statusEntry?.nameAr ?? statusEntry?.nameEn : statusEntry?.nameEn ?? statusEntry?.nameAr) ?? statusWords(detail.status, lang);
     const link = `${s.config.webUrl}/documents/${id}`;
     const html = renderVoucherHtml(
       {
