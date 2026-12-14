@@ -1,0 +1,113 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { startHarness, type Harness } from './harness.js';
+
+let h: Harness;
+let cfo = '';
+let employee = '';
+let docId = '';
+
+beforeAll(async () => {
+  h = await startHarness();
+  cfo = await h.login('cfo');
+  employee = await h.login('employee');
+  const r = await h.call('POST', '/documents', {
+    token: employee,
+    body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Rules screen', amount: '400.00', currency: 'EGP', payload: { payee: 'Acme', paymentMethod: 'cash', purpose: 'Test' } },
+  });
+  docId = r.body.id;
+}, 120_000);
+
+afterAll(async () => {
+  await h?.stop();
+});
+
+const hardDenyAmount = () => ({
+  subject: { kind: 'everyone' },
+  action: 'documents.viewAmount',
+  resource: { kind: 'global' },
+  effect: 'deny',
+  hardDeny: true,
+  note: 'Cost fields stay closed',
+});
+
+describe('the rules screen', () => {
+  it('opens for a position that holds access.rules.view and refuses everyone else by name', async () => {
+    const ok = await h.call('GET', '/rules', { token: cfo });
+    expect(ok.status).toBe(200);
+    expect(ok.body.rules.length).toBeGreaterThan(100);
+    expect(ok.body.actions.map((a: { code: string }) => a.code)).toContain('documents.viewAmount');
+    const no = await h.call('GET', '/rules', { token: employee });
+    expect(no.status).toBe(403);
+    expect(no.body.error.ruleReason).toBe('no-matching-rule');
+  });
+
+  it('creates a hard deny, shows it on the why panel, and records who did it', async () => {
+    const created = await h.call('POST', '/rules', { token: cfo, body: hardDenyAmount() });
+    expect(created.status).toBe(201);
+    expect(created.body.code).toContain('manual:documents.viewAmount');
+
+    const why = await h.call('GET', `/rules/why?userId=${h.ids.employee}&documentId=${docId}&action=documents.viewAmount`, { token: cfo });
+    expect(why.status).toBe(200);
+    const row = why.body.rows[0];
+    expect(row.allowed).toBe(false);
+    expect(row.reason).toBe('hard-deny');
+    expect(row.decidedBy).toBe(created.body.code);
+    expect(row.rules[0].hardDeny).toBe(true);
+
+    // The paper itself no longer carries the amount for that account.
+    const detail = await h.call('GET', `/documents/${docId}`, { token: employee });
+    expect('amount' in detail.body).toBe(false);
+
+    const history = await h.call('GET', '/rules/history', { token: cfo });
+    const entry = history.body.entries.find((e: { after: { code?: string } }) => e.after?.code === created.body.code);
+    expect(entry).toBeTruthy();
+    expect(entry.action).toBe('create');
+    expect(entry.actorName).toBeTruthy();
+    expect(entry.at).toBeTruthy();
+
+    await h.call('DELETE', `/rules/${created.body.id}`, { token: cfo });
+    const back = await h.call('GET', `/documents/${docId}`, { token: employee });
+    expect(back.body.amount).toBe('400.00');
+  });
+
+  it('says in words when nothing allowed the action', async () => {
+    const why = await h.call('GET', `/rules/why?userId=${h.ids.employee}&action=admin.userRoles`, { token: cfo });
+    expect(why.status).toBe(200);
+    expect(why.body.rows[0].allowed).toBe(false);
+    expect(why.body.rows[0].reason).toBe('no-matching-rule');
+    expect(why.body.rows[0].decidedBy).toBeNull();
+    expect(why.body.rows[0].rules).toEqual([]);
+  });
+
+  it('edits a rule and keeps the change in the log, and refuses to edit a rule the access screen wrote', async () => {
+    const created = await h.call('POST', '/rules', { token: cfo, body: { ...hardDenyAmount(), hardDeny: false, effect: 'deny' } });
+    const patched = await h.call('PATCH', `/rules/${created.body.id}`, { token: cfo, body: { ...hardDenyAmount(), hardDeny: false, effect: 'deny', priority: -5 } });
+    expect(patched.status).toBe(204);
+    const history = await h.call('GET', `/rules/history?code=${created.body.code}`, { token: cfo });
+    expect(history.body.entries.map((e: { action: string }) => e.action)).toEqual(['update', 'create']);
+    const generated = await h.call('GET', '/rules', { token: cfo });
+    const generatedRule = generated.body.rules.find((r: { origin: string }) => r.origin === 'generated');
+    const refused = await h.call('PATCH', `/rules/${generatedRule.id}`, { token: cfo, body: hardDenyAmount() });
+    expect(refused.status).toBe(422);
+    await h.call('DELETE', `/rules/${created.body.id}`, { token: cfo });
+  });
+
+  it('answers who can do what for a person and for a paper', async () => {
+    const person = await h.call('GET', `/rules/who/person/${h.ids.employee}`, { token: cfo });
+    expect(person.status).toBe(200);
+    const row = person.body.rows.find((r: { action: string }) => r.action === 'documents.pay');
+    expect(row.allowed).toBe(false);
+    expect(row.ruleCode).toBeNull();
+    const print = person.body.rows.find((r: { action: string }) => r.action === 'papers.print');
+    expect(print.allowed).toBe(true);
+
+    const paper = await h.call('GET', `/rules/who/paper/${docId}`, { token: cfo });
+    expect(paper.status).toBe(200);
+    expect(paper.body.paper.typeCode).toBe('CDV');
+    expect(paper.body.paper.siteCode).toBeTruthy();
+    expect(paper.body.people.length).toBeGreaterThan(0);
+    const creator = paper.body.people.find((p: { id: string }) => p.id === h.ids.employee);
+    expect(creator.mayOpen).toBe(true);
+    expect(creator.actions.find((a: { action: string }) => a.action === 'documents.viewAmount').allowed).toBe(true);
+  });
+});
