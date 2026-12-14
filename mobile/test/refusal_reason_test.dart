@@ -44,6 +44,31 @@ void main() {
     final failure = Failure.from(const SocketishError());
     expect(failure.sentence(en), isNot('network'));
   });
+
+  test('a refusal that names a rule and an amount fills both in, in either language', () {
+    final failure = Failure.from(ApiException(422, {
+      'error': {
+        'code': 'validation_failed',
+        'fields': {
+          'step': 'no_holder',
+          'stage': '2',
+          'rule': 'Purchases above 500 need finance',
+          'reason': 'holder_rule_amount',
+          'amount': '600.00',
+        },
+      },
+    }));
+    final english = failure.sentence(en);
+    expect(english, isNot(contains('{')));
+    expect(english, contains('Purchases above 500 need finance'));
+    expect(english, contains('600.00'));
+    expect(english.toLowerCase(), isNot(contains('department')));
+    final arabic = failure.sentence(ar);
+    expect(arabic, isNot(contains('{')));
+    expect(arabic, contains('Purchases above 500 need finance'));
+    expect(arabic, contains('600.00'));
+    expect(RegExp(r'[\u0600-\u06FF]').hasMatch(arabic), isTrue);
+  });
 }
 
 /// Stands in for a transport failure: anything that is not an ApiException.

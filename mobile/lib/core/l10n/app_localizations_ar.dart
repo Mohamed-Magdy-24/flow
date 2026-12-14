@@ -3812,6 +3812,44 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يمكن حفظ دورة بلا مرحلة اعتماد واحدة على الأقل.';
 
   @override
+  String errorsDetailManagerUnset(String stage) {
+    return 'لن تصل المرحلة $stage إلى أحد: لم يُعيّن مدير لقسم منشئ المستند. اطلب من المدير العام أو المدير المالي تعيينه.';
+  }
+
+  @override
+  String errorsDetailHolderRuleAmount(
+    String stage,
+    String amount,
+    String rule,
+  ) {
+    return 'لن تصل المرحلة $stage إلى أحد: القاعدة «$rule» تمنع المسؤول الوحيد عن المرحلة من اعتماد مبلغ $amount. اطلب من المدير العام أو المدير المالي مراجعة القاعدة أو تعيين مسؤول مؤهل آخر.';
+  }
+
+  @override
+  String errorsDetailHoldersRuleAmount(
+    String stage,
+    String amount,
+    String rule,
+  ) {
+    return 'لن تصل المرحلة $stage إلى أحد: لا يستطيع أي من المسؤولين المحتملين اعتماد مبلغ $amount. القواعد المانعة: $rule. اطلب من المدير العام أو المدير المالي مراجعتها أو تعيين مسؤول مؤهل آخر.';
+  }
+
+  @override
+  String errorsDetailHolderRule(String stage, String rule) {
+    return 'لن تصل المرحلة $stage إلى أحد: القاعدة «$rule» تمنع المسؤول الوحيد عن المرحلة من الاعتماد. اطلب من المدير العام أو المدير المالي مراجعة القاعدة أو تعيين مسؤول مؤهل آخر.';
+  }
+
+  @override
+  String errorsDetailHoldersRule(String stage, String rule) {
+    return 'لن تصل المرحلة $stage إلى أحد: لا يستطيع أي من المسؤولين المحتملين اعتماد المستند. القواعد المانعة: $rule. اطلب من المدير العام أو المدير المالي مراجعتها أو تعيين مسؤول مؤهل آخر.';
+  }
+
+  @override
+  String errorsDetailHoldersIneligible(String stage) {
+    return 'لن تصل المرحلة $stage إلى أحد: لا يستطيع أي من المسؤولين المحددين اعتماد المستند. اطلب من المدير العام أو المدير المالي مراجعة المسؤولين عن المرحلة.';
+  }
+
+  @override
   String get errorsDetailNoHolder =>
       'لا يوجد من يستلم هذه المرحلة. عيّن مدير القسم أو من يحمل الدور في المصنع ثم أعد الإرسال.';
 

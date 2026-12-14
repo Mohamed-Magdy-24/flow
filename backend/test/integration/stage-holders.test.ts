@@ -224,3 +224,42 @@ describe('the cycle board says who holds a stage', () => {
     expect(stage.stageGrant!.personNames.join(' ')).toContain('Accountant');
   }, 120_000);
 });
+
+describe('a stage whose every holder a rule blocks', () => {
+  it('says no possible holder can approve and names the rule, not that the position is unheld', async () => {
+    const code = 'SGP';
+    const { stepId } = await typeWithNobody(code);
+    for (const who of ['accountant', 'deptmanager']) {
+      const grant = await h.call('POST', '/rules', {
+        token: tok.cfo!,
+        body: { subject: { kind: 'person', userId: h.ids[who] }, action: 'documents.approve', resource: { kind: 'step', stepId }, effect: 'allow' },
+      });
+      expect(grant.status, JSON.stringify(grant.body)).toBe(201);
+    }
+    const hold = await h.call('POST', '/rules', {
+      token: tok.cfo!,
+      body: {
+        subject: { kind: 'everyone' },
+        action: 'documents.approve',
+        resource: { kind: 'step', stepId },
+        // A condition is what makes a rule about this paper: the engine lets a rule that reads the
+        // paper beat the unconditioned grants it sits above.
+        condition: { fact: 'paper.factory', op: 'eq', value: h.sites.F1 },
+        effect: 'deny',
+        note: 'The purchasing stage is on hold',
+      },
+    });
+    expect(hold.status, JSON.stringify(hold.body)).toBe(201);
+
+    const refused = await draftAndSubmit(code);
+    expect(refused.submitted.status, JSON.stringify(refused.submitted.body)).toBe(422);
+    const fields = refused.submitted.body.error.fields;
+    expect(fields.step).toBe('no_holder');
+    // Two people hold this stage and a rule turns both away, which is a different fix from
+    // "nobody holds this position" and a different sentence on the screen.
+    expect(fields.reason).toBe('holders_rule');
+    expect(fields.rule).toContain('The purchasing stage is on hold');
+    expect(fields.amount).toBeUndefined();
+    expect(refused.submitted.body.error.message).toContain('The purchasing stage is on hold');
+  }, 120_000);
+});
