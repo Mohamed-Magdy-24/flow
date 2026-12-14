@@ -455,6 +455,8 @@ export function RulesPage() {
               value={draft.resource.kind}
               onChange={(e) => setDraft({ ...draft, resource: { kind: e.target.value } })}
             >
+              {/* An action is a capability code on purpose: an administrator writing a rule reads the
+                  name the product's own engine uses, not a word somebody translated for a screen. */}
               {RESOURCE_KINDS.map((k) => (
                 <option key={k} value={k}>{t(`rules.resource.${k}`)}</option>
               ))}
@@ -483,7 +485,10 @@ export function RulesPage() {
               >
                 <option value="">{t('rules.choose')}</option>
                 {(stages.data?.items ?? []).map((st) => (
-                  <option key={st.id} value={st.id}>{st.label}</option>
+                  <option key={st.id} value={st.id}>
+                    {/* The role is read the way it is read everywhere else, not as its key. */}
+                    {`${st.typeCodes.join('/')} · ${t('rules.stageNo', { n: st.stepNo })} · ${t(`roles.${st.roleCode}`, { defaultValue: st.roleCode })}`}
+                  </option>
                 ))}
               </Select>
             ) : null}
