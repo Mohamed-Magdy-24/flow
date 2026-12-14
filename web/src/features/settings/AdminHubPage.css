@@ -3,6 +3,6 @@
 .admin-hub__link { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); }
 .admin-hub__link:hover { background: var(--color-surface-muted); }
 .admin-hub__icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--radius-md); background: var(--color-surface-muted); color: var(--color-text-muted); flex: none; }
-.admin-hub__text { display: grid; gap: 2px; }
+.admin-hub__text { display: grid; gap: 2px; justify-items: start; text-align: start; }
 .admin-hub__name { font-weight: 600; }
 .admin-hub__desc { font-size: var(--text-sm); color: var(--color-text-muted); }
