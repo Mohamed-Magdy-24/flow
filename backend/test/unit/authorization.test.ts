@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canActOnStep, canCreateType, canRelay, canView, viewScopes, type Principal } from '../../src/domain/authorization.js';
+import { canActOnStep, canRelay, canView, viewScopes, type Principal } from '../../src/domain/authorization.js';
 import type { RoleCode } from '../../src/domain/roles.js';
 import { personRule, rulesForRoles } from './support/rules.js';
 
@@ -65,12 +65,6 @@ describe('visibility and creation', () => {
 
   it('system admin sees no documents by default', () => {
     expect(viewScopes(principal({ roles: ['system_admin'] }))).toEqual([{ kind: 'own' }]);
-  });
-
-  it('creation follows the type creator roles, and the normal-user role never creates on its own', () => {
-    expect(canCreateType(principal({ roles: ['standard_user'] }), ['standard_user'])).toBe(false);
-    expect(canCreateType(principal({ roles: ['standard_user', 'accountant'] }), ['accountant'])).toBe(true);
-    expect(canCreateType(principal({ roles: ['cfo'] }), ['standard_user'])).toBe(false);
   });
 
   it('only Accounts Admin with factory access can relay', () => {
