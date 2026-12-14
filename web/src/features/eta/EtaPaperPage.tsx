@@ -193,7 +193,7 @@ export function EtaPaperPage() {
     { key: 'status', header: t('eta.httpStatus'), render: (r) => <span dir="ltr">{r.httpStatus ?? '—'}</span> },
     {
       key: 'outcome',
-      header: t('eta.outcome'),
+      header: t('eta.outcomeLabel'),
       render: (r) => <Badge tone={r.outcome === 'accepted' ? 'success' : r.outcome === 'rejected' ? 'danger' : 'neutral'}>{t(`eta.outcome.${r.outcome}`)}</Badge>,
     },
     { key: 'eta', header: t('eta.etaUuid'), render: (r) => <span dir="ltr">{r.etaUuid ?? r.errorCode ?? '—'}</span> },
