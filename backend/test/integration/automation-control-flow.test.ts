@@ -382,3 +382,45 @@ describe('acting on a paper that is not open', () => {
     expect(steps.find((s) => s.node_id === 's')?.reason_code).toBe('step_not_open');
   }, 90_000);
 });
+
+describe('cancelling a run that is waiting', () => {
+  it('stops the open step and the run, and does not run the node after the wait', async () => {
+    const endpoint = await receiver();
+    try {
+      const id = await newWorkflow('cancel a waiting run');
+      const saved = await save(
+        id,
+        [
+          node('t', 'trigger', { type: 'webhook' }),
+          node('w', 'wait', { kind: 'duration', seconds: 3600 }),
+          node('a', 'action', { action: 'webhook', url: `http://127.0.0.1:${endpoint.port}/after`, method: 'POST', headers: {}, body: '{}' }),
+          node('e', 'end', {}),
+        ],
+        [edge('t', 'w'), edge('w', 'a'), edge('a', 'e')],
+      );
+      expect(saved.issues).toEqual([]);
+      await publish(id);
+      const whToken = await webhookToken(id);
+      expect((await post(whToken, {}, 'cancel-1')).status).toBe(202);
+
+      // One tick starts the run and leaves it on the wait, so there is something to cancel.
+      await h.services.automationEngine.tick();
+      const waiting = (await runOf(id))[0]!;
+      expect(waiting.status).toBe('waiting');
+
+      const cancelled = await h.call('POST', `/automation/runs/${waiting.id}/cancel`, { token, body: {} });
+      expect([200, 204]).toContain(cancelled.status);
+
+      await pumpUntil(h.services.automationEngine, async () => (await runOf(id))[0]?.status === 'cancelled');
+      const run = (await runOf(id))[0]!;
+      expect(run.reason_code).toBe('run_cancelled');
+      const steps = await stepsOf(run.id);
+      expect(steps.find((s) => s.node_id === 'w')?.status).toBe('cancelled');
+      // The node after the wait never ran, and nothing was called out to.
+      expect(steps.find((s) => s.node_id === 'a')).toBeUndefined();
+      expect(endpoint.requests.length).toBe(0);
+    } finally {
+      await endpoint.close();
+    }
+  }, 90_000);
+});
