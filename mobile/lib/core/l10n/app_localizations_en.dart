@@ -5517,4 +5517,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cycleNeedsSignature => 'Needs a signature';
+
+  @override
+  String get integrationsEmpty => 'No connections yet.';
+
+  @override
+  String get integrationsPhoneNote =>
+      'The connections and what crossed them. Adding an endpoint or a mapping needs the web, so it stays there; replaying a failed call works here.';
+
+  @override
+  String get integrationsReceived => 'What came back';
+
+  @override
+  String get integrationsSent => 'What it sent';
+
+  @override
+  String get integrationsStateFailed => 'Failed';
+
+  @override
+  String get integrationsStateOk => 'Sent';
+
+  @override
+  String get integrationsStatePending => 'Waiting';
 }
