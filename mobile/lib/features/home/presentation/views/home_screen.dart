@@ -82,20 +82,47 @@ class _HomeBody extends StatelessWidget {
               PageIn(child: Text(t('home.subtitle').replaceAll('{awaiting}', '${d?.awaiting ?? 0}').replaceAll('{mine}', '${(d?.review ?? 0) + (d?.returned ?? 0)}'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5))),
               const SizedBox(height: Tk.s4),
               if (approver)
-                PageIn(child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: () => onGo('approvals'), child: Text('${t('home.queue')}  ${d?.awaiting ?? 0}')))),
+                PageIn(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FilledButton(
+                      onPressed: () => onGo('approvals'),
+                      style: FilledButton.styleFrom(backgroundColor: Palette.accent, foregroundColor: Palette.accentInk, minimumSize: const Size(0, Tk.control), padding: const EdgeInsets.symmetric(horizontal: Tk.s4), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.rSm))),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(t('home.queue'), style: flowText(Tk.tSm, w: FontWeight.w700, color: Palette.accentInk)),
+                        const SizedBox(width: Tk.s2),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          decoration: BoxDecoration(color: Tk.tint(Palette.accentInk, 0.22), borderRadius: BorderRadius.circular(Tk.rXs)),
+                          child: Text('${d?.awaiting ?? 0}', textDirection: TextDirection.ltr, style: flowText(Tk.t2xs, w: FontWeight.w700, color: Palette.accentInk)),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
               if (dash != null) ...[
                 const SizedBox(height: Tk.s4),
                 PageIn(
                   child: Container(
                     padding: const EdgeInsets.all(Tk.s5),
-                    decoration: BoxDecoration(color: Palette.inverseBg, borderRadius: BorderRadius.circular(Tk.rLg)),
+                    decoration: BoxDecoration(color: Palette.heroBg, border: Border.all(color: Palette.heroBorder), borderRadius: BorderRadius.circular(Tk.rLg)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(t('home.throughput'), style: flowText(Tk.tSm, color: Tk.tint(Palette.inverseText, 0.7))),
-                      const SizedBox(height: Tk.s2),
+                      Text(t('home.throughput').toUpperCase(), style: flowText(Tk.t2xs, w: FontWeight.w700, color: Palette.heroMuted, letter: Tk.trackLabel)),
+                      const SizedBox(height: Tk.s1),
                       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Text('${thisMonth?['submitted'] ?? '-'}', textDirection: TextDirection.ltr, style: flowText(40, w: FontWeight.w600, color: Palette.inverseText, height: 1.1)),
+                        Text('${thisMonth?['submitted'] ?? '-'}', textDirection: TextDirection.ltr, style: flowText(Tk.tHero, w: FontWeight.w700, color: Palette.heroText, height: 1.0, letter: -0.03)),
+                        const SizedBox(width: Tk.s2),
+                        Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(t('home.thisMonth'), style: flowText(Tk.tXs, color: Palette.heroMuted))),
                       ]),
-                      if (delta != null) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text('${delta >= 0 ? '+' : '-'}${delta.abs()}% ${t('home.vsLastMonth')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.tint(Palette.inverseText, 0.8)))),
+                      if (delta != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: Tk.s2),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(color: Tk.tint(Palette.heroText, 0.12), borderRadius: BorderRadius.circular(Tk.rXs)),
+                            child: Text('${delta >= 0 ? '+' : '-'}${delta.abs()}% ${t('home.vsLastMonth')}', textDirection: TextDirection.ltr, style: flowText(Tk.t2xs, w: FontWeight.w700, color: Palette.heroText)),
+                          ),
+                        ),
                       const SizedBox(height: Tk.s4),
                       Row(children: [
                         _Kpi('$pendingTotal', t('home.pendingNow')),
@@ -125,10 +152,10 @@ class _HomeBody extends StatelessWidget {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [
                               Expanded(child: Text('${t('home.stage').replaceAll('{n}', '${s['stepNo']}')}  ·  ${t('roles.${s['roleCode']}')}', style: flowText(Tk.tSm, color: Palette.muted))),
-                              Text('${s['count']}', textDirection: TextDirection.ltr, style: flowText(Tk.tSm, w: FontWeight.w600)),
+                              Text('${s['count']}', textDirection: TextDirection.ltr, style: flowText(Tk.tSm, w: FontWeight.w700, color: Palette.text)),
                             ]),
                             const SizedBox(height: 6),
-                            ClipRRect(borderRadius: BorderRadius.circular(Tk.rPill), child: LinearProgressIndicator(value: (s['count'] as num) / maxCount, minHeight: 6, backgroundColor: Palette.surfaceHover, color: Palette.inverseBg)),
+                            ClipRRect(borderRadius: BorderRadius.circular(Tk.rXs), child: LinearProgressIndicator(value: (s['count'] as num) / maxCount, minHeight: 4, backgroundColor: Palette.surfaceMuted, color: Palette.accent)),
                           ]),
                         ),
                       Text(t('home.cleanRate').replaceAll('{pct}', '${submitted > 0 ? 100 - returnedPct : 100}'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
@@ -194,8 +221,9 @@ class _Kpi extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(value, textDirection: TextDirection.ltr, style: flowText(Tk.tLg, w: FontWeight.w600, color: Palette.inverseText)),
-          Text(label, style: flowText(11.5, color: Tk.tint(Palette.inverseText, 0.7), height: 1.3)),
+          Text(value, textDirection: TextDirection.ltr, style: flowText(Tk.tLg, w: FontWeight.w700, color: Palette.heroText, letter: -0.03)),
+          const SizedBox(height: 2),
+          Text(label.toUpperCase(), style: flowText(10, w: FontWeight.w700, color: Palette.heroMuted, height: 1.3, letter: Tk.trackLabel)),
         ]),
       );
 }
@@ -211,11 +239,15 @@ class _Tile extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(Tk.s3),
-          decoration: BoxDecoration(color: highlight ? Palette.inverseBg : Palette.surface, borderRadius: BorderRadius.circular(Tk.rLg), border: Border.all(color: Palette.border)),
+          decoration: BoxDecoration(
+            color: highlight ? Palette.accentSoft : Palette.surface,
+            borderRadius: BorderRadius.circular(Tk.rLg),
+            border: Border.all(color: highlight ? Palette.accentLine : Palette.rule),
+          ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(12, color: highlight ? Tk.tint(Palette.inverseText, 0.75) : Palette.muted, height: 1.3)),
+            Text(label.toUpperCase(), maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(10, w: FontWeight.w700, color: Palette.subtle, height: 1.3, letter: Tk.trackLabel)),
             const SizedBox(height: Tk.s2),
-            Text(value == null ? '-' : '$value', textDirection: TextDirection.ltr, style: flowText(Tk.tXl, w: FontWeight.w600, color: highlight ? Palette.inverseText : Palette.text)),
+            Text(value == null ? '-' : '$value', textDirection: TextDirection.ltr, style: flowText(Tk.t2xl, w: FontWeight.w700, color: Palette.text, letter: -0.03)),
           ]),
         ),
       );
@@ -236,8 +268,8 @@ class _LinePainter extends CustomPainter {
       }
       return p;
     }
-    canvas.drawPath(line(b), Paint()..color = Tk.onInverseChart.withValues(alpha: 0.45)..style = PaintingStyle.stroke..strokeWidth = 2);
-    canvas.drawPath(line(a), Paint()..color = Tk.onInverseChart..style = PaintingStyle.stroke..strokeWidth = 2.5);
+    canvas.drawPath(line(b), Paint()..color = Palette.heroMuted.withValues(alpha: 0.6)..style = PaintingStyle.stroke..strokeWidth = 1.5);
+    canvas.drawPath(line(a), Paint()..color = Palette.accent..style = PaintingStyle.stroke..strokeWidth = 2.5);
   }
 
   @override
