@@ -88,9 +88,55 @@ approve" is also forbidding return, and nobody would guess that from the action'
 `documents.create` that names no type, and lets a deny through: read-only mode writes denies for
 every write capability, including create, and a deny is not a grant.
 
+
+## The automation engine
+
+These files are on the automation branch, not on this one, so the lines are the automation owner's
+and were checked against his enumeration rather than read here. They are recorded in his words,
+because the value of the table is that a reader can check it.
+
+| Call site | Question | What it decides | paper | type | factory | amount |
+| --- | --- | --- | --- | --- | --- | --- |
+| `automation-service.ts:64` | `admin.automations` | configures an automation | no | no | no | no |
+| `automation-engine.ts:866` | `admin.automations` | stop a run | no | no | no | no |
+| `automation-engine.ts:879` | `admin.automations` | replay a dead step | no | no | no | no |
+| `automation-engine.ts:959` | `automation.read` | reading a paper through automation | yes | yes | yes | no (plus department) |
+| `automation-engine.ts:964` | `documents.viewField` | once per field | yes | yes | yes | no (plus the field name and department) |
+| `automation-engine.ts:965` | `documents.viewAmount` | the amount of a paper | yes | yes | yes | **yes** (plus department) |
+
+Two more in the same engine:
+
+- `automation-service.ts:378` asks `visibility.otherFactories` bare, which is right: the workflow's
+  factory is checked against the account's own factories first, so the question is about reach and
+  not about a paper.
+- `automation-service.ts:391` asks `documents.createOnBehalf` with the type. It used to ask with
+  nothing, which reported a healthy workflow as one the account may not run - a question about a
+  thing that did not say which thing.
+
+**The two `admin.automations` questions deliberately carry no paper.** Stopping a run and replaying a
+dead step administer automations, not the paper the run happens to be working on; passing the paper
+would let a rule about that paper's amount decide who may stop a runaway automation, which is the
+wrong direction. If that ever needs to be answerable by a rule about the paper, it becomes a second
+question with the paper, not a change to this one.
+
+**Nothing else in the automation engine asks the rules engine at all.** Trigger matching, conditions,
+template rendering and loop bounds are decided on data. That is true today and it is exactly the kind
+of thing that stops being true when someone adds a step, so it is written here.
+
+## The other services
+
+Classified, so a reader does not have to re-derive it:
+
+| Service | Questions | About | Verdict |
+| --- | --- | --- | --- |
+| `site-service.ts` | `sites.viewDirectory`, `admin.userRoles`, `users.suspend`, `users.resetPassword`, `security.sessions`, `users.delete`, `admin.factories` | accounts and the installation | correct without a paper: none of them is about a paper |
+| `dm-service.ts` | `communication.dm`, `communication.dmCrossSite`, `communication.dmAnyone` | people and where they are | correct without a paper |
+| `archive-item-service.ts` | `archive.upload`, `archive.view`, `archive.download`, `archive.delete`, `files.download`, `archive.crossSearch` | an archive record and its factory | correct: an archive record is not a paper |
+| `tracking-service.ts` | `tracking.view`, `tracking.crossSite` | a screen and the account's reach | correct |
+| `tracking-service.ts:280, :299, :312` | `tracking.transfer`, `tracking.reminders`, `tracking.paper` | **this paper** | **was wrong** - passed a factory only, so a rule about the type or the amount could not stop a handover. Fixed: they carry the paper now. |
+
 ## Still to enumerate
 
-- The automation engine's questions in `integration-service.ts` and the workflow health check (one
-  of them was fixed by its owner: it asked "may this account create on behalf" with no type).
-- `site-service.ts`, `tracking-service.ts`, `archive-item-service.ts`, `dm-service.ts`: each has
-  several `can()` calls that have not been classified yet.
+- The remaining services the list above does not cover: `attachment-service.ts`, `chat-service.ts`,
+  `eta-*-service.ts`, `budget-service.ts`, `dashboard-service.ts`, `monitoring-service.ts`. They were
+  not part of the merge condition and have not been classified.
