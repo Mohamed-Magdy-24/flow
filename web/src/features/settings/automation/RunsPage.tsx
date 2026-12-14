@@ -8,6 +8,7 @@ import { queries } from '../../../shared/api/queries';
 import type { AutomationAttempt, AutomationDefinition, AutomationRun, AutomationRunDetail, AutomationStep } from '../../../shared/api/types';
 import { useApiError } from '../../../shared/hooks/useApiError';
 import { appLocale, formatDateTime } from '../../../shared/format';
+import { DateText } from '../../../shared/DateText';
 import { AutomationTabs } from './AutomationTabs';
 import './automation.css';
 
@@ -117,7 +118,7 @@ export function RunsPage() {
   const reasonText = (code: string | null): string => (code ? t(`errors.detail.${code}`, { defaultValue: t('automation.runs.reasonUnknown') }) : '');
 
   const columns: Column<AutomationRun>[] = [
-    { key: 'when', header: t('automation.runs.columns.started'), render: (r) => (r.startedAt ? formatDateTime(r.startedAt, appLocale(i18n.language)) : formatDateTime(r.createdAt, appLocale(i18n.language))) },
+    { key: 'when', header: t('automation.runs.columns.started'), render: (r) => <DateText value={r.startedAt ?? r.createdAt} withTime /> },
     { key: 'workflow', header: t('automation.runs.columns.workflow'), render: (r) => workflowName(r.workflowId) },
     { key: 'version', header: t('automation.workflows.version'), render: (r) => (r.versionNo ? `v${r.versionNo}` : '—') },
     { key: 'status', header: t('common.status'), render: (r) => <Badge tone={TONE[r.status] ?? 'neutral'}>{t(`automation.runStatus.${r.status}`)}</Badge> },
@@ -300,14 +301,14 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
           <dd>{paper ? <Link to={`/documents/${paper.id}`}>{paper.number ?? t('automation.runs.draftPaper')}</Link> : '—'}{run.paperCount > 1 ? ` · ${t('automation.runs.papersRaised', { count: run.paperCount })}` : ''}</dd>
         </div>
         <div><dt>{t('automation.runs.actsAs')}</dt><dd>{actorName ?? '—'}</dd></div>
-        <div><dt>{t('automation.runs.columns.started')}</dt><dd>{run.startedAt ? formatDateTime(run.startedAt, appLocale(lang)) : formatDateTime(run.createdAt, appLocale(lang))}</dd></div>
+        <div><dt>{t('automation.runs.columns.started')}</dt><dd><DateText value={run.startedAt ?? run.createdAt} withTime /></dd></div>
         <div><dt>{t('automation.runs.columns.took')}</dt><dd>{duration(run, (k, o) => String(o ? t(k, o) : t(k)))}</dd></div>
       </dl>
 
       <div className="automation-run__event">
         <p className="automation-run__eventHead">
           {t('automation.runs.columns.event')}: {event ? t(`automation.triggerKind.${event.type}`, { defaultValue: event.type }) : '—'}
-          {event ? ` · ${formatDateTime(event.occurredAt, appLocale(lang))}` : ''}
+          {event ? <> · <DateText value={event.occurredAt} withTime /></> : null}
         </p>
         <p className="automation-run__eventBody">{eventText || '—'}</p>
       </div>

@@ -9,6 +9,7 @@ import { queries } from '../../shared/api/queries';
 import type { AuditEntry } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { formatDateTime } from '../../shared/format';
+import { DateText } from '../../shared/DateText';
 
 const HIDDEN_KEY = /(^id$|Id$|Ids$|sha256|hash|checksum|By$)/;
 
@@ -55,7 +56,7 @@ export function AuditPage() {
   if (!allowed) return <EmptyState title={t('errors.forbidden', { defaultValue: 'Not allowed' })} />;
 
   const columns: Column<AuditEntry>[] = [
-    { key: 'when', header: t('audit.colWhen'), render: (r) => formatDateTime(r.at, i18n.language) },
+    { key: 'when', header: t('audit.colWhen'), render: (r) => <DateText value={r.at} withTime /> },
     {
       key: 'user',
       header: t('audit.colUser'),
