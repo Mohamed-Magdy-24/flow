@@ -40,8 +40,10 @@ describe('a rendered date', () => {
 
   it('puts the clock on the same digits as the dates', async () => {
     await i18n.changeLanguage('ar');
-    render(<TimeText value="2026-12-14T11:58:00.000Z" />);
-    const text = screen.getByText(/م/);
+    // Anchored on the run, not on the am/pm word: which of the two words a clock carries depends on the
+    // zone the test machine is in, and this test is about the digits.
+    const { container } = render(<TimeText value="2026-12-14T11:58:00.000Z" />);
+    const text = container.querySelector('[data-date-run]')!;
     // Arabic-Indic digits, the same system the dates on the screen use.
     expect(text.textContent).toMatch(/[\u0660-\u0669]/);
     expect(text.textContent).not.toMatch(/[0-9]/);
