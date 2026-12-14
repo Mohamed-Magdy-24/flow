@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { EmptyState, Pager, Table, type Column } from '../../design-system/components';
 import type { DocumentListItem, Paged } from '../../shared/api/types';
-import { formatAmount, formatDateTime } from '../../shared/format';
+import { formatAmount } from '../../shared/format';
 import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
 import './DocumentTable.css';
+import { DateText } from '../../shared/DateText';
 
 interface Selection {
   selected: Set<string>;
@@ -87,7 +88,7 @@ export function DocumentTable({ data, emptyTitle, emptyBody, onPage, selection }
     },
     { key: 'factory', header: t('common.factory'), render: (d) => d.siteCode },
     { key: 'creator', header: t('common.creator'), render: (d) => <>{d.creatorName}{d.creatorPublicId && <span style={{ display: 'block', color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}>{d.creatorPublicId}</span>}</> },
-    { key: 'updated', header: t('common.updated'), render: (d) => formatDateTime(d.updatedAt, i18n.language) },
+    { key: 'updated', header: t('common.updated'), render: (d) => <DateText value={d.updatedAt} withTime /> },
   ];
   if (data.items.length === 0) return <EmptyState title={emptyTitle} {...(emptyBody ? { body: emptyBody } : {})} />;
   const from = (data.page - 1) * data.pageSize + 1;
