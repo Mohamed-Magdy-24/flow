@@ -2,6 +2,7 @@ import { iso } from '../../shared/bidi';
 import { PaperCard } from '../tracking/PaperCard';
 import { MovementsCard } from '../tracking/MovementsCard';
 import { FlowView } from './FlowView';
+import { CycleMap } from './CycleMap';
 import { FieldsNotShared } from './FieldsNotShared';
 import { LinkedPapersCard } from './LinkedPapersCard';
 import { useWaited } from '../tracking/TrackingPage';
@@ -16,7 +17,7 @@ import { api, ApiError, downloadFile, fetchBlobUrl } from '../../shared/api/clie
 import { queries } from '../../shared/api/queries';
 import type { DocumentDetail, DocumentStatusEntry, FieldDefinition } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { formatAmount } from '../../shared/format';
+import { appLocale, formatAmount } from '../../shared/format';
 import { DateFieldValue, DateText } from '../../shared/DateText';
 import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
@@ -241,7 +242,12 @@ export function DocumentDetailPage() {
           { id: 'handover', label: t('detail.tabs.handover') },
         ]}
       />
-      {tab === 'flow' && <FlowView doc={doc} lang={i18n.language} />}
+      {tab === 'flow' && (
+        <>
+          <CycleMap doc={doc} />
+          <FlowView doc={doc} lang={i18n.language} />
+        </>
+      )}
       {tab === 'details' && <Details doc={doc} lang={i18n.language} fields={fields} allFields={(types.data?.items.find((x) => x.code === doc.typeCode)?.formSchema.fields ?? []).map((f) => ({ ...f, labelKey: f.labelKey ?? `custom.${f.key}`, labelEn: f.labelEn ?? null, labelAr: f.labelAr ?? null, options: f.options ?? [] }))} />}
       {tab === 'details' && doc.references.length > 0 && <ReferencesCard doc={doc} lang={i18n.language} />}
       {tab === 'details' && <LinkedPapersCard documentId={doc.id} />}
@@ -392,7 +398,7 @@ function Details({ doc, lang, fields, allFields }: { doc: DocumentDetail; lang: 
   };
   const rows: [string, ReactNode][] = [
     [t('common.summary'), doc.summary],
-    [t('common.amount'), formatAmount(doc.amount, doc.currency, lang)],
+    [t('common.amount'), formatAmount(doc.amount, doc.currency, appLocale(lang))],
     [t('common.factory'), doc.siteCode],
     ...(doc.payment
       ? [

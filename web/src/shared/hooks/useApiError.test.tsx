@@ -111,3 +111,41 @@ describe('a refusal reads as something a person can act on', () => {
     expect(result.current(new Error('boom'))).toBe(i18n.t('errors.unknown'));
   });
 });
+
+describe('a stage refusal says which case it is', () => {
+  it('names the rule and the amount when a rule blocked the only holder', async () => {
+    await i18n.changeLanguage('en');
+    const { result } = renderHook(() => useApiError(), { wrapper: wrap() });
+    const message = result.current(new ApiError(422, 'validation_failed', {
+      step: 'no_holder',
+      stage: '2',
+      rule: 'Purchases above 500 need finance',
+      reason: 'holder_rule_amount',
+      amount: '600.00',
+    }));
+    expect(message).toBe(i18n.t('errors.detail.holder_rule_amount', {
+      stage: '2',
+      rule: 'Purchases above 500 need finance',
+      amount: formatFigure('600.00', 'en'),
+    }));
+    expect(message).toContain('Purchases above 500 need finance');
+    expect(message).toContain(formatFigure('600.00', 'en'));
+    // The old copy sent the reader to set a manager who was already set.
+    expect(message.toLowerCase()).not.toContain('department');
+    expect(message).not.toContain('{');
+  });
+
+  it('says the department has no manager when that is what stopped the stage', async () => {
+    await i18n.changeLanguage('en');
+    const { result } = renderHook(() => useApiError(), { wrapper: wrap() });
+    const message = result.current(new ApiError(422, 'validation_failed', { step: 'no_holder', stage: '2', reason: 'manager_unset' }));
+    expect(message).toBe(i18n.t('errors.detail.manager_unset', { stage: '2' }));
+    expect(message.toLowerCase()).toContain('no manager');
+    expect(message).not.toContain('no_holder');
+
+    await i18n.changeLanguage('ar');
+    const arabic = result.current(new ApiError(422, 'validation_failed', { step: 'no_holder', stage: '2', reason: 'manager_unset' }));
+    expect(arabic).toBe(i18n.t('errors.detail.manager_unset', { stage: '2' }));
+    expect(/[\u0600-\u06FF]/.test(arabic)).toBe(true);
+  });
+});

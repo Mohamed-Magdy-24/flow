@@ -1,0 +1,200 @@
+/*
+ * The cycle, drawn left to right in the order the cycle defines. A stage that is decided is filled and
+ * quiet; the stage holding the paper now is the accent, with a travelling dash on the edge arriving at
+ * it; a stage not reached yet is drawn as an outline. The return branch is a hairline under the stage
+ * that owns it, because a return is a way out of the chain, not another stage in it.
+ */
+.cycle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+}
+.cycle__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.cycle__count {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  font-variant-numeric: var(--numeric);
+}
+.cycle__track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  row-gap: var(--space-4);
+  padding-block-end: var(--space-2);
+}
+.cycle__item {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: 0 1 auto;
+  min-inline-size: 8rem;
+}
+.cycle__node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color var(--duration-2) var(--ease-standard), background var(--duration-2) var(--ease-standard);
+}
+.cycle__no {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--color-text-subtle);
+}
+.cycle__role {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text);
+  line-height: var(--leading-snug);
+}
+.cycle__who {
+  font-size: var(--text-2xs);
+  color: var(--color-text-subtle);
+  line-height: var(--leading-snug);
+}
+.cycle__flag {
+  margin-block-start: 2px;
+  font-size: 0.625rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-xs);
+  padding: 0 0.2rem;
+  align-self: flex-start;
+}
+/* A decided stage: filled, and its number reads as done. */
+.cycle__item--done .cycle__node {
+  background: var(--color-surface-muted);
+}
+.cycle__item--done .cycle__no {
+  color: var(--color-text-muted);
+}
+/* The stage holding the paper: the accent frame, a soft tint, and a dot that breathes once a second. */
+.cycle__item--now .cycle__node {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.cycle__item--now .cycle__role {
+  color: var(--color-accent-strong);
+}
+.cycle__item--now .cycle__node::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -3px;
+  inset-inline-end: -3px;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  animation: cyclePulse 1.8s var(--ease-in-out) infinite;
+}
+@keyframes cyclePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--color-accent-soft);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 4px var(--color-accent-soft);
+    opacity: 0.6;
+  }
+}
+/* The edge between two stages. */
+.cycle__link {
+  position: relative;
+  flex: 0 0 var(--space-4);
+  align-self: center;
+  block-size: 1px;
+  background: var(--color-rule);
+}
+.cycle__link--done {
+  background: var(--color-text-subtle);
+}
+/* The edge the paper is travelling: a dash that keeps moving toward the stage holding it. */
+.cycle__link--flow {
+  block-size: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--color-accent) 0 6px,
+    transparent 6px 12px
+  );
+  background-size: 24px 100%;
+  animation: cycleFlow 900ms linear infinite;
+}
+[dir='rtl'] .cycle__link--flow {
+  animation-direction: reverse;
+}
+@keyframes cycleFlow {
+  to {
+    background-position: 24px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cycle__link--flow {
+    animation: none;
+    background: var(--color-accent);
+  }
+  .cycle__item--now .cycle__node::after {
+    animation: none;
+  }
+}
+/* The return branch: a hairline that leaves the stage downward, labelled once. */
+.cycle__branch {
+  position: absolute;
+  inset-block-end: calc(-1 * var(--space-2) - 2px);
+  inset-inline-start: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.625rem;
+  letter-spacing: 0.02em;
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+.cycle__branch::before {
+  content: '';
+  position: absolute;
+  inset-block-end: calc(100% + 1px);
+  inset-inline-start: 3px;
+  inline-size: 1px;
+  block-size: 6px;
+  background: var(--color-rule);
+}
+.cycle__branchdot {
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-text-subtle);
+}
+
+@media (max-width: 900px) {
+  .cycle {
+    padding: var(--space-3) var(--space-4);
+  }
+  .cycle__item {
+    min-inline-size: 7.5rem;
+  }
+}

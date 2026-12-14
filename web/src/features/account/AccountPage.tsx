@@ -58,40 +58,43 @@ export function AccountPage() {
   return (
     <>
       <PageHeader title={t('account.title')} subtitle={t('account.subtitle')} />
-      <ThemePicker />
       <div className="account">
-        <Card>
-          <h3 className="card__title">{t('account.profile')}</h3>
-          <div className="account__photo">
-            <Avatar name={profile.fullName} userId={profile.id} hasPhoto={profile.hasAvatar} size={72} />
-            <div className="account__photoactions">
-              <div className="account__photobtns">
-                <Button variant="secondary" size="sm" loading={upload.isPending} onClick={() => fileRef.current?.click()}>{t('account.upload')}</Button>
-                {profile.hasAvatar && <Button variant="ghost" size="sm" loading={remove.isPending} onClick={() => remove.mutate()}>{t('account.removePhoto')}</Button>}
+        <div className="account__main">
+          <Card>
+            <h3 className="card__title">{t('account.profile')}</h3>
+            <div className="account__photo">
+              <Avatar name={profile.fullName} userId={profile.id} hasPhoto={profile.hasAvatar} size={72} />
+              <div className="account__photoactions">
+                <div className="account__photobtns">
+                  <Button variant="secondary" size="sm" loading={upload.isPending} onClick={() => fileRef.current?.click()}>{t('account.upload')}</Button>
+                  {profile.hasAvatar && <Button variant="ghost" size="sm" loading={remove.isPending} onClick={() => remove.mutate()}>{t('account.removePhoto')}</Button>}
+                </div>
+                <span className="account__hint">{t('account.photoHint')}</span>
+                <input ref={fileRef} type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); e.target.value = ''; }} />
               </div>
-              <span className="account__hint">{t('account.photoHint')}</span>
-              <input ref={fileRef} type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); e.target.value = ''; }} />
             </div>
-          </div>
-          <form className="account__form" onSubmit={(e) => { e.preventDefault(); if (valid) save.mutate(); }}>
-            <div className="account__id">
-              <div>
-                <div className="field__label">{t('account.flowId')}</div>
-                <div className="account__idvalue">{profile.publicId}</div>
+            <form className="account__form" onSubmit={(e) => { e.preventDefault(); if (valid) save.mutate(); }}>
+              <div className="account__id">
+                <div>
+                  <div className="field__label">{t('account.flowId')}</div>
+                  <div className="account__idvalue">{profile.publicId}</div>
+                </div>
+                <span className="account__hint">{t('account.flowIdHint')}</span>
               </div>
-              <span className="account__hint">{t('account.flowIdHint')}</span>
-            </div>
-            <Input label={t('account.fullName')} value={fullName} onChange={(e) => setFullName(e.target.value)} minLength={2} maxLength={120} required />
-            <Input label={t('account.email')} value={profile.email} readOnly disabled />
-            <div className="account__row">
-              <Input label={t('account.jobTitle')} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} maxLength={80} />
-              <Input label={t('account.phone')} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} inputMode="tel" />
-            </div>
-            <div><Button type="submit" disabled={!valid || !dirty} loading={save.isPending}>{t('account.saveProfile')}</Button></div>
-          </form>
-        </Card>
+              <Input label={t('account.fullName')} value={fullName} onChange={(e) => setFullName(e.target.value)} minLength={2} maxLength={120} required />
+              <Input label={t('account.email')} value={profile.email} readOnly disabled />
+              <div className="account__row">
+                <Input label={t('account.jobTitle')} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} maxLength={80} />
+                <Input label={t('account.phone')} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} inputMode="tel" />
+              </div>
+              <div><Button type="submit" disabled={!valid || !dirty} loading={save.isPending}>{t('account.saveProfile')}</Button></div>
+            </form>
+          </Card>
 
-        <SignatureCard />
+          <ThemePicker />
+
+          <SignatureCard />
+        </div>
 
         <div className="account__side">
           <Card>
@@ -122,10 +125,6 @@ export function AccountPage() {
             </div>
           </Card>
           <RequestAccessCard />
-          <Card>
-            <h3 className="card__title">{t('account.mobile')}</h3>
-            <p className="account__hint">{t('account.mobileText')}</p>
-          </Card>
           <SecurityCard />
         </div>
       </div>

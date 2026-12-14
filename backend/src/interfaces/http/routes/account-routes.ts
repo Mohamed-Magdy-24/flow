@@ -13,7 +13,9 @@ const patchMe = z
     fullName: z.string().trim().min(2).max(120).optional(),
     locale: z.enum(['en', 'ar']).optional(),
     /** The look this account picked; the web app applies it and every page follows. */
-    theme: z.enum(['light', 'reference']).optional(),
+    theme: z.enum(['light', 'dark', 'reference']).optional(),
+    /** The accent worn with that appearance; it remaps only the accent roles. */
+    accent: z.enum(['steel', 'cobalt', 'clay']).optional(),
     jobTitle: z.string().trim().max(80).nullable().optional(),
     phone: z.string().trim().max(30).nullable().optional(),
   })

@@ -363,9 +363,38 @@ export abstract class DocumentCore {
         { step: 'creator_is_only_holder', stage: String(step.stepNo) },
       );
     }
+    const ruleNames = [...new Set(resolved.blockingRules.map((r) => r.name))].sort();
+    if (ruleNames.length > 0) {
+      const rule = ruleNames.join('; ');
+      // The figure is quoted only when a rule that blocked the stage is about the amount. Naming it
+      // against an unrelated rule would send the reader to look at a number that never mattered.
+      const amount = resolved.blockingRules.some((r) => r.amountCondition) && doc.amount !== null
+        ? Number(doc.amount).toFixed(2)
+        : undefined;
+      const what = amount === undefined ? 'this paper' : amount;
+      const only = resolved.candidateCount === 1;
+      const who = only ? 'the only holder is not allowed to approve' : 'none of the possible holders can approve';
+      const advice = only ? 'review the rule or give the stage to another eligible person' : 'review the rules or give the stage to another eligible person';
+      throw invalid(
+        `Stage ${step.stepNo} would reach nobody: ${who} ${what} under the current rules. Blocking rules: '${rule}'. A GM or CFO can ${advice}.`,
+        {
+          step: 'no_holder',
+          stage: String(step.stepNo),
+          rule,
+          reason: only ? (amount === undefined ? 'holder_rule' : 'holder_rule_amount') : (amount === undefined ? 'holders_rule' : 'holders_rule_amount'),
+          ...(amount === undefined ? {} : { amount: String(doc.amount) }),
+        },
+      );
+    }
+    if (resolved.candidateCount > 0) {
+      throw invalid(`Stage ${step.stepNo} would reach nobody: no assigned or configured holder is eligible to approve this paper. A GM or CFO can review the stage's holder settings.`, {
+        step: 'no_holder', stage: String(step.stepNo), reason: 'holders_ineligible',
+      });
+    }
     throw invalid(`${this.emptyStageMessage(step)} A GM or CFO can fix it, then the paper moves.`, {
       step: 'no_holder',
       stage: String(step.stepNo),
+      ...(step.resolver === 'creator_department_manager' ? { reason: 'manager_unset' } : {}),
     });
   }
 
