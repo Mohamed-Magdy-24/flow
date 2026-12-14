@@ -52,3 +52,20 @@ export function buildPayloadValidator(schema: FormSchema): z.ZodTypeAny {
   }
   return z.object(shape).strict();
 }
+
+/**
+ * The words a configured option is printed with. A type stores the option's value ("cash"), which is an
+ * internal token: printing it puts lower-case Latin on a supplier's document in any language. The names
+ * live here, in the domain that owns the values, so the sheet and the voucher read one list; the web
+ * dictionary repeats them for the screen and a test holds the two together.
+ */
+export const OPTION_NAMES: Readonly<Record<string, { en: string; ar: string }>> = {
+  cash: { en: 'Cash', ar: 'نقدًا' },
+  cheque: { en: 'Cheque', ar: 'شيك' },
+  transfer: { en: 'Bank transfer', ar: 'تحويل بنكي' },
+};
+
+/** The words for a stored option value, or null when nobody has named it. Never the raw value. */
+export function optionName(value: string, lang: 'en' | 'ar'): string | null {
+  return OPTION_NAMES[value]?.[lang] ?? null;
+}
