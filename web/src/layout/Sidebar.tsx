@@ -16,8 +16,8 @@ interface NavEntry {
 const ICON = 18;
 
 export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavigate: () => void; onSignOut: () => void }) {
-  const { t } = useTranslation();
-  const { profile, can, activeSite } = useAuth();
+  const { t, i18n } = useTranslation();
+  const { profile, can, activeSite, setActiveSite, canSeeAllSites } = useAuth();
   const navigate = useNavigate();
   const [term, setTerm] = useState('');
 
@@ -34,20 +34,29 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     queryFn: () => queries.documents(new URLSearchParams({ scope: 'mine', page: '1', page_size: '1' }), activeSite),
   });
 
-  const desk: NavEntry[] = [
+  // Three groups, in the order a person works: the papers in front of them, the numbers, and the
+  // installation itself behind one door.
+  const work: NavEntry[] = [
     { to: '/', label: t('nav.home'), icon: <Home size={ICON} /> },
     ...(approver && !pending && can('visibility.pipeline') ? [{ to: '/approvals', label: t('nav.approvals'), icon: <CheckSquare size={ICON} />, badge: inbox.data?.total }] : []),
     ...(pending ? [] : [{ to: '/documents', label: t('nav.myDocuments'), icon: <FileText size={ICON} />, badge: mine.data?.total }]),
     ...(approver && !pending ? [{ to: '/documents/all', label: t('nav.allDocuments'), icon: <Files size={ICON} /> }] : []),
-    ...(can('dashboards') && can('reports.view.summary')
-      ? [{ to: '/dashboards', label: t('nav.dashboards'), icon: <PieIcon size={ICON} /> }]
-      : []),
     ...(can('tracking') ? [{ to: '/tracking', label: t('nav.tracking'), icon: <Radar size={ICON} /> }] : []),
-    ...(can('budgets') || can('dashboards') ? [{ to: '/budgets', label: t('nav.budgets'), icon: <PieIcon size={ICON} /> }] : []),
-    ...(can('monitoring') ? [{ to: '/monitoring', label: t('nav.monitoring'), icon: <Users size={ICON} /> }] : []),
     ...(can('archive') ? [{ to: '/archive', label: t('nav.archive'), icon: <Archive size={ICON} /> }] : []),
+    ...(can('communication.dm') ? [{ to: '/inbox', label: t('nav.inbox'), icon: <Mail size={ICON} />, badge: dms.data?.unreadTotal }] : []),
   ];
-  const support: NavEntry[] = [
+  const insight: NavEntry[] = [
+    ...(can('dashboards') && can('reports.view.summary') ? [{ to: '/dashboards', label: t('nav.dashboards'), icon: <PieIcon size={ICON} /> }] : []),
+    ...(can('budgets') ? [{ to: '/budgets', label: t('nav.budgets'), icon: <PieIcon size={ICON} /> }] : []),
+    ...(can('monitoring') ? [{ to: '/monitoring', label: t('nav.monitoring'), icon: <Users size={ICON} /> }] : []),
+  ];
+  const canAdminister =
+    can('manageSites') || can('manageUserRoles') || can('manageDocuments') || can('manageAccess') ||
+    can('admin.integrations') || can('configTransfer') || can('viewAudit') || can('security.ownAudit') ||
+    can('manageDelegations') || can('delegations.selfRequest') || can('users.suspend') ||
+    can('users.resetPassword') || can('security.sessions');
+  const administration: NavEntry[] = canAdminister ? [{ to: '/settings', label: t('nav.administration'), icon: <ShieldCheck size={ICON} /> }] : [];
+  const accountLevel: NavEntry[] = [
     ...(can('communication.dm') ? [{ to: '/inbox', label: t('nav.inbox'), icon: <Mail size={ICON} />, badge: dms.data?.unreadTotal }] : []),
     { to: '/notifications', label: t('nav.notifications'), icon: <Bell size={ICON} />, badge: notes.data?.unread },
     { to: '/settings/notifications', label: t('nav.notificationPrefs'), icon: <Bell size={ICON} /> },
@@ -86,19 +95,24 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     </nav>
   );
 
-  // The tagline names the factory in scope; with all factories in scope it says so, rather than
-  // leaving a dangling separator with nothing after it.
-  const scopeSite = activeSite === ALL_SITES ? null : profile?.sites.find((s) => s.id === activeSite)?.code ?? null;
-
   return (
     <aside className="sidebar" data-open={open}>
       <div className="sidebar__brand">
         <img className="sidebar__logo" src="/favicon.svg" alt="" />
         <div className="sidebar__brandtext">
           <div className="sidebar__name">{t('app.name')}</div>
-          <div className="sidebar__tagline">
-            {scopeSite ? t('app.deskTagline', { site: scopeSite }) : t('app.deskTaglineAll')}
-          </div>
+          {/* The factory a person is in, and the switch for it, in the one place they look first. */}
+          <select
+            className="sidebar__site"
+            aria-label={t('topbar.factory')}
+            value={activeSite}
+            onChange={(e) => setActiveSite(e.target.value)}
+          >
+            {canSeeAllSites && <option value={ALL_SITES}>{t('topbar.allFactories')}</option>}
+            {(profile?.sites ?? []).map((s) => (
+              <option key={s.id} value={s.id}>{(i18n.language === 'ar' ? s.nameAr : s.nameEn) || s.code}</option>
+            ))}
+          </select>
         </div>
         <button type="button" className="sidebar__collapse" aria-label={t('nav.collapse')}>
           <ChevronsLeft size={15} />
@@ -109,10 +123,14 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
         <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder={t('nav.search')} aria-label={t('nav.search')} maxLength={100} />
         <kbd className="sidebar__kbd">⌘K</kbd>
       </form>
-      <div className="sidebar__group">{t('nav.desk')}</div>
-      {renderGroup(desk)}
-      <div className="sidebar__group">{t('nav.support')}</div>
-      {renderGroup(support)}
+      <div className="sidebar__group">{t('nav.groupWork')}</div>
+      {renderGroup(work)}
+      {insight.length > 0 && <div className="sidebar__group">{t('nav.groupInsight')}</div>}
+      {renderGroup(insight)}
+      {administration.length > 0 && <div className="sidebar__group">{t('nav.groupAdministration')}</div>}
+      {renderGroup(administration)}
+      <div className="sidebar__group">{t('nav.groupAccount')}</div>
+      {renderGroup(accountLevel)}
       {!pending && (creatable.data?.items.length ?? 1) > 0 && (
         <NavLink to="/documents/new" className="nav__item nav__item--cta" onClick={onNavigate}>
           <FilePlus2 size={ICON} />
