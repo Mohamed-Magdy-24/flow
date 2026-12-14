@@ -9929,6 +9929,2597 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting'**
   String get integrationsStatePending;
+
+  /// No description provided for @adminDescRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Every rule that decides who may do what, why a person was refused, and who changed a rule.'**
+  String get adminDescRules;
+
+  /// No description provided for @automationActionAssignStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign the stage holder'**
+  String get automationActionAssignStage;
+
+  /// No description provided for @automationActionCreatePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a paper'**
+  String get automationActionCreatePaper;
+
+  /// No description provided for @automationActionDecide.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve or return'**
+  String get automationActionDecide;
+
+  /// No description provided for @automationActionNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify people'**
+  String get automationActionNotify;
+
+  /// No description provided for @automationActionSetField.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a field'**
+  String get automationActionSetField;
+
+  /// No description provided for @automationActionStartWorkflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Start another workflow'**
+  String get automationActionStartWorkflow;
+
+  /// No description provided for @automationActionWebhook.
+  ///
+  /// In en, this message translates to:
+  /// **'Call an outside system'**
+  String get automationActionWebhook;
+
+  /// No description provided for @automationAudienceCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever wrote the paper'**
+  String get automationAudienceCreator;
+
+  /// No description provided for @automationAudienceOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever is told when it fails'**
+  String get automationAudienceOwner;
+
+  /// No description provided for @automationAudienceRole.
+  ///
+  /// In en, this message translates to:
+  /// **'A role'**
+  String get automationAudienceRole;
+
+  /// No description provided for @automationAudienceStepHolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever holds the stage now'**
+  String get automationAudienceStepHolder;
+
+  /// No description provided for @automationAudienceUser.
+  ///
+  /// In en, this message translates to:
+  /// **'One person'**
+  String get automationAudienceUser;
+
+  /// No description provided for @automationCanvasActionType.
+  ///
+  /// In en, this message translates to:
+  /// **'What it does'**
+  String get automationCanvasActionType;
+
+  /// No description provided for @automationCanvasAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get automationCanvasAmount;
+
+  /// No description provided for @automationCanvasApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get automationCanvasApprove;
+
+  /// No description provided for @automationCanvasAudience.
+  ///
+  /// In en, this message translates to:
+  /// **'Who'**
+  String get automationCanvasAudience;
+
+  /// No description provided for @automationCanvasBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get automationCanvasBody;
+
+  /// No description provided for @automationCanvasBodyAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Message in Arabic'**
+  String get automationCanvasBodyAr;
+
+  /// No description provided for @automationCanvasBodyEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Message in English'**
+  String get automationCanvasBodyEn;
+
+  /// No description provided for @automationCanvasComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment (needed for a return)'**
+  String get automationCanvasComment;
+
+  /// No description provided for @automationCanvasConditionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optionally, only when this is true:'**
+  String get automationCanvasConditionOptional;
+
+  /// No description provided for @automationCanvasCreatedPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper it created'**
+  String get automationCanvasCreatedPaper;
+
+  /// No description provided for @automationCanvasDailyAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at'**
+  String get automationCanvasDailyAt;
+
+  /// No description provided for @automationCanvasDecideHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes through the same path a person uses: the account this workflow acts as needs the right, the decision is recorded, and the audit says it acted as the automation.'**
+  String get automationCanvasDecideHint;
+
+  /// No description provided for @automationCanvasDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision'**
+  String get automationCanvasDecision;
+
+  /// No description provided for @automationCanvasDocumentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Document type'**
+  String get automationCanvasDocumentType;
+
+  /// No description provided for @automationCanvasDraftOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'version {version} open as a draft'**
+  String automationCanvasDraftOpen(Object version);
+
+  /// No description provided for @automationCanvasEveryMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Every so many minutes'**
+  String get automationCanvasEveryMinutes;
+
+  /// No description provided for @automationCanvasField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get automationCanvasField;
+
+  /// No description provided for @automationCanvasKindAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get automationCanvasKindAction;
+
+  /// No description provided for @automationCanvasKindCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get automationCanvasKindCondition;
+
+  /// No description provided for @automationCanvasKindEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get automationCanvasKindEnd;
+
+  /// No description provided for @automationCanvasKindLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop'**
+  String get automationCanvasKindLoop;
+
+  /// No description provided for @automationCanvasKindTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger'**
+  String get automationCanvasKindTrigger;
+
+  /// No description provided for @automationCanvasKindWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait'**
+  String get automationCanvasKindWait;
+
+  /// No description provided for @automationCanvasKindHintAction.
+  ///
+  /// In en, this message translates to:
+  /// **'One thing the run does: raise a paper, set a field, assign a stage, approve or return, call an outside system, or notify people.'**
+  String get automationCanvasKindHintAction;
+
+  /// No description provided for @automationCanvasKindHintCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Two ways out: the side taken when it is true, and the side taken when it is not.'**
+  String get automationCanvasKindHintCondition;
+
+  /// No description provided for @automationCanvasKindHintEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Where a path finishes.'**
+  String get automationCanvasKindHintEnd;
+
+  /// No description provided for @automationCanvasKindHintLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats the cards in its body, at most the number of times set on the card.'**
+  String get automationCanvasKindHintLoop;
+
+  /// No description provided for @automationCanvasKindHintTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'One per workflow. It decides when a run starts.'**
+  String get automationCanvasKindHintTrigger;
+
+  /// No description provided for @automationCanvasKindHintWait.
+  ///
+  /// In en, this message translates to:
+  /// **'The run stops here and carries on when the time comes, even across a restart.'**
+  String get automationCanvasKindHintWait;
+
+  /// No description provided for @automationCanvasLabelAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Card label in Arabic'**
+  String get automationCanvasLabelAr;
+
+  /// No description provided for @automationCanvasLabelEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Card label in English'**
+  String get automationCanvasLabelEn;
+
+  /// No description provided for @automationCanvasLoopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The loop card is the limit. Join the last card of the body back to it, and join the loop card out for what happens after.'**
+  String get automationCanvasLoopHint;
+
+  /// No description provided for @automationCanvasLoopItems.
+  ///
+  /// In en, this message translates to:
+  /// **'List to repeat over'**
+  String get automationCanvasLoopItems;
+
+  /// No description provided for @automationCanvasLoopItemsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A field of the paper that holds a list, such as paper.field.lines.'**
+  String get automationCanvasLoopItemsHint;
+
+  /// No description provided for @automationCanvasLoopMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Most times it may repeat'**
+  String get automationCanvasLoopMax;
+
+  /// No description provided for @automationCanvasMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get automationCanvasMethod;
+
+  /// No description provided for @automationCanvasMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get automationCanvasMinutes;
+
+  /// No description provided for @automationCanvasNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get automationCanvasNeedsAttention;
+
+  /// No description provided for @automationCanvasNeverPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Never published'**
+  String get automationCanvasNeverPublished;
+
+  /// No description provided for @automationCanvasOnVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Live on version {version}'**
+  String automationCanvasOnVersion(Object version);
+
+  /// No description provided for @automationCanvasPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get automationCanvasPublish;
+
+  /// No description provided for @automationCanvasPublishedVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Published as version {version}'**
+  String automationCanvasPublishedVersion(Object version);
+
+  /// No description provided for @automationCanvasRefusals.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it cannot run yet'**
+  String get automationCanvasRefusals;
+
+  /// No description provided for @automationCanvasRefusedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} refusals'**
+  String automationCanvasRefusedCount(Object count);
+
+  /// No description provided for @automationCanvasReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get automationCanvasReturn;
+
+  /// No description provided for @automationCanvasRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get automationCanvasRole;
+
+  /// No description provided for @automationCanvasRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The role whose first holder in the factory receives the stage.'**
+  String get automationCanvasRoleHint;
+
+  /// No description provided for @automationCanvasSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get automationCanvasSaveDraft;
+
+  /// No description provided for @automationCanvasScheduleKind.
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get automationCanvasScheduleKind;
+
+  /// No description provided for @automationCanvasStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'Statuses that count'**
+  String get automationCanvasStatuses;
+
+  /// No description provided for @automationCanvasStatusesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The status codes of your document types, comma separated. Publishing refuses one that does not exist.'**
+  String get automationCanvasStatusesHint;
+
+  /// No description provided for @automationCanvasSubjectAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject in Arabic'**
+  String get automationCanvasSubjectAr;
+
+  /// No description provided for @automationCanvasSubjectEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject in English'**
+  String get automationCanvasSubjectEn;
+
+  /// No description provided for @automationCanvasSubmitIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it on in the same step'**
+  String get automationCanvasSubmitIt;
+
+  /// No description provided for @automationCanvasSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The trigger, the conditions it checks, and what it does. Drag the cards, join them, and the arrows show which way a run travels.'**
+  String get automationCanvasSubtitle;
+
+  /// No description provided for @automationCanvasSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get automationCanvasSummary;
+
+  /// No description provided for @automationCanvasTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Which paper'**
+  String get automationCanvasTarget;
+
+  /// No description provided for @automationCanvasTemplateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use \'\'«\'\'paper.amount\'\'»\'\' or \'\'«\'\'paper.field.key\'\'»\'\' to read the paper.'**
+  String get automationCanvasTemplateHint;
+
+  /// No description provided for @automationCanvasTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time (HH:MM)'**
+  String get automationCanvasTime;
+
+  /// No description provided for @automationCanvasTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeout in milliseconds'**
+  String get automationCanvasTimeout;
+
+  /// No description provided for @automationCanvasTriggerPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper that started it'**
+  String get automationCanvasTriggerPaper;
+
+  /// No description provided for @automationCanvasTriggerType.
+  ///
+  /// In en, this message translates to:
+  /// **'What starts it'**
+  String get automationCanvasTriggerType;
+
+  /// No description provided for @automationCanvasUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'URL'**
+  String get automationCanvasUrl;
+
+  /// No description provided for @automationCanvasValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get automationCanvasValue;
+
+  /// No description provided for @automationCanvasValuesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Values for the new paper. Anything in \'\'«\'\'braces\'\'»\'\' is read from the trigger.'**
+  String get automationCanvasValuesHint;
+
+  /// No description provided for @automationCanvasWaitAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Until (a date, or something in {braces})'**
+  String automationCanvasWaitAt(Object braces);
+
+  /// No description provided for @automationCanvasWaitDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'A length of time'**
+  String get automationCanvasWaitDuration;
+
+  /// No description provided for @automationCanvasWaitKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for'**
+  String get automationCanvasWaitKind;
+
+  /// No description provided for @automationCanvasWaitSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds'**
+  String get automationCanvasWaitSeconds;
+
+  /// No description provided for @automationCanvasWaitUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until a time'**
+  String get automationCanvasWaitUntil;
+
+  /// No description provided for @automationCanvasWholeWorkflow.
+  ///
+  /// In en, this message translates to:
+  /// **'The workflow'**
+  String get automationCanvasWholeWorkflow;
+
+  /// No description provided for @automationCanvasWorkflowId.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow id'**
+  String get automationCanvasWorkflowId;
+
+  /// No description provided for @automationCanvasWorkflowIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The id of another workflow this one starts.'**
+  String get automationCanvasWorkflowIdHint;
+
+  /// No description provided for @automationCompareContains.
+  ///
+  /// In en, this message translates to:
+  /// **'contains'**
+  String get automationCompareContains;
+
+  /// No description provided for @automationCompareEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'is empty'**
+  String get automationCompareEmpty;
+
+  /// No description provided for @automationCompareEq.
+  ///
+  /// In en, this message translates to:
+  /// **'is'**
+  String get automationCompareEq;
+
+  /// No description provided for @automationCompareGt.
+  ///
+  /// In en, this message translates to:
+  /// **'is more than'**
+  String get automationCompareGt;
+
+  /// No description provided for @automationCompareGte.
+  ///
+  /// In en, this message translates to:
+  /// **'is at least'**
+  String get automationCompareGte;
+
+  /// No description provided for @automationCompareIn.
+  ///
+  /// In en, this message translates to:
+  /// **'is one of'**
+  String get automationCompareIn;
+
+  /// No description provided for @automationCompareLt.
+  ///
+  /// In en, this message translates to:
+  /// **'is less than'**
+  String get automationCompareLt;
+
+  /// No description provided for @automationCompareLte.
+  ///
+  /// In en, this message translates to:
+  /// **'is at most'**
+  String get automationCompareLte;
+
+  /// No description provided for @automationCompareNeq.
+  ///
+  /// In en, this message translates to:
+  /// **'is not'**
+  String get automationCompareNeq;
+
+  /// No description provided for @automationCompareNotEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'is not empty'**
+  String get automationCompareNotEmpty;
+
+  /// No description provided for @automationFieldOwnField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field: {name}'**
+  String automationFieldOwnField(Object name);
+
+  /// No description provided for @automationFieldPaperAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get automationFieldPaperAmount;
+
+  /// No description provided for @automationFieldPaperCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get automationFieldPaperCurrency;
+
+  /// No description provided for @automationFieldPaperNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper number'**
+  String get automationFieldPaperNumber;
+
+  /// No description provided for @automationFieldPaperStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get automationFieldPaperStatus;
+
+  /// No description provided for @automationFieldPaperStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage number'**
+  String get automationFieldPaperStep;
+
+  /// No description provided for @automationFieldPaperSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get automationFieldPaperSummary;
+
+  /// No description provided for @automationFieldPaperTypeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Document type'**
+  String get automationFieldPaperTypeCode;
+
+  /// No description provided for @automationNodeKindAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Acts'**
+  String get automationNodeKindAction;
+
+  /// No description provided for @automationNodeKindCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks'**
+  String get automationNodeKindCondition;
+
+  /// No description provided for @automationNodeKindEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get automationNodeKindEnd;
+
+  /// No description provided for @automationNodeKindLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats'**
+  String get automationNodeKindLoop;
+
+  /// No description provided for @automationNodeKindTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get automationNodeKindTrigger;
+
+  /// No description provided for @automationNodeKindWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Waits'**
+  String get automationNodeKindWait;
+
+  /// No description provided for @automationRunStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get automationRunStatusCancelled;
+
+  /// No description provided for @automationRunStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get automationRunStatusFailed;
+
+  /// No description provided for @automationRunStatusQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get automationRunStatusQueued;
+
+  /// No description provided for @automationRunStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get automationRunStatusRunning;
+
+  /// No description provided for @automationRunStatusSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get automationRunStatusSucceeded;
+
+  /// No description provided for @automationRunStatusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get automationRunStatusWaiting;
+
+  /// No description provided for @automationRunsActsAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Acts as'**
+  String get automationRunsActsAs;
+
+  /// No description provided for @automationRunsAnyStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Any status'**
+  String get automationRunsAnyStatus;
+
+  /// No description provided for @automationRunsAnyWorkflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Any workflow'**
+  String get automationRunsAnyWorkflow;
+
+  /// No description provided for @automationRunsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this run'**
+  String get automationRunsCancel;
+
+  /// No description provided for @automationRunsCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The run was cancelled.'**
+  String get automationRunsCancelled;
+
+  /// No description provided for @automationRunsColumnsAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt'**
+  String get automationRunsColumnsAttempt;
+
+  /// No description provided for @automationRunsColumnsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Came back (raw)'**
+  String get automationRunsColumnsBack;
+
+  /// No description provided for @automationRunsColumnsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get automationRunsColumnsError;
+
+  /// No description provided for @automationRunsColumnsEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get automationRunsColumnsEvent;
+
+  /// No description provided for @automationRunsColumnsKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get automationRunsColumnsKind;
+
+  /// No description provided for @automationRunsColumnsNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get automationRunsColumnsNode;
+
+  /// No description provided for @automationRunsColumnsPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get automationRunsColumnsPaper;
+
+  /// No description provided for @automationRunsColumnsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get automationRunsColumnsSent;
+
+  /// No description provided for @automationRunsColumnsStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get automationRunsColumnsStarted;
+
+  /// No description provided for @automationRunsColumnsTook.
+  ///
+  /// In en, this message translates to:
+  /// **'Took'**
+  String get automationRunsColumnsTook;
+
+  /// No description provided for @automationRunsColumnsWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why'**
+  String get automationRunsColumnsWhy;
+
+  /// No description provided for @automationRunsColumnsWorkflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow'**
+  String get automationRunsColumnsWorkflow;
+
+  /// No description provided for @automationRunsDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get automationRunsDetailTitle;
+
+  /// No description provided for @automationRunsDidNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing sent'**
+  String get automationRunsDidNothing;
+
+  /// No description provided for @automationRunsDidRaisePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'raised a paper'**
+  String get automationRunsDidRaisePaper;
+
+  /// No description provided for @automationRunsDidStart.
+  ///
+  /// In en, this message translates to:
+  /// **'started the run'**
+  String get automationRunsDidStart;
+
+  /// No description provided for @automationRunsDidWait.
+  ///
+  /// In en, this message translates to:
+  /// **'waited until {until}'**
+  String automationRunsDidWait(Object until);
+
+  /// No description provided for @automationRunsDidWaitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'waited'**
+  String get automationRunsDidWaitShort;
+
+  /// No description provided for @automationRunsDraftPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft paper'**
+  String get automationRunsDraftPaper;
+
+  /// No description provided for @automationRunsDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} min'**
+  String automationRunsDurationMinutes(Object value);
+
+  /// No description provided for @automationRunsDurationMs.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ms'**
+  String automationRunsDurationMs(Object value);
+
+  /// No description provided for @automationRunsDurationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} s'**
+  String automationRunsDurationSeconds(Object value);
+
+  /// No description provided for @automationRunsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No run has happened yet.'**
+  String get automationRunsEmpty;
+
+  /// No description provided for @automationRunsLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'left out: {fields}'**
+  String automationRunsLeftOut(Object fields);
+
+  /// No description provided for @automationRunsLeftOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This field was not in the body because a rule hides it from the account the workflow acts as, or the run never held it. The step still ran.'**
+  String get automationRunsLeftOutHint;
+
+  /// No description provided for @automationRunsNoSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'No step has run yet.'**
+  String get automationRunsNoSteps;
+
+  /// No description provided for @automationRunsNodeGone.
+  ///
+  /// In en, this message translates to:
+  /// **'A step that is no longer on the canvas'**
+  String get automationRunsNodeGone;
+
+  /// No description provided for @automationRunsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get automationRunsOpen;
+
+  /// No description provided for @automationRunsPapersRaised.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} papers'**
+  String automationRunsPapersRaised(Object count);
+
+  /// No description provided for @automationRunsReasonUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The engine did not say why.'**
+  String get automationRunsReasonUnknown;
+
+  /// No description provided for @automationRunsReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get automationRunsReplay;
+
+  /// No description provided for @automationRunsReplayed.
+  ///
+  /// In en, this message translates to:
+  /// **'The step was queued again.'**
+  String get automationRunsReplayed;
+
+  /// No description provided for @automationRunsStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get automationRunsStep;
+
+  /// No description provided for @automationRunsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the automations actually did: every run, the step that failed and why, and what can be done about it.'**
+  String get automationRunsSubtitle;
+
+  /// No description provided for @automationRunsVerdictCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled. Nothing else will run.'**
+  String get automationRunsVerdictCancelled;
+
+  /// No description provided for @automationRunsVerdictCancelledBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by {name}. Nothing else will run.'**
+  String automationRunsVerdictCancelledBy(Object name);
+
+  /// No description provided for @automationRunsVerdictFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped at {where}'**
+  String automationRunsVerdictFailed(Object where);
+
+  /// No description provided for @automationRunsVerdictReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay that step to try again.'**
+  String get automationRunsVerdictReplay;
+
+  /// No description provided for @automationRunsVerdictRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running now.'**
+  String get automationRunsVerdictRunning;
+
+  /// No description provided for @automationRunsVerdictSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished. Nothing is waiting on this run.'**
+  String get automationRunsVerdictSucceeded;
+
+  /// No description provided for @automationRunsVerdictWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting at {where}'**
+  String automationRunsVerdictWaiting(Object where);
+
+  /// No description provided for @automationRunsVerdictWaitingUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {until}.'**
+  String automationRunsVerdictWaitingUntil(Object until);
+
+  /// No description provided for @automationRunsWorkflowGone.
+  ///
+  /// In en, this message translates to:
+  /// **'A workflow that is no longer there'**
+  String get automationRunsWorkflowGone;
+
+  /// No description provided for @automationStepStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get automationStepStatusCancelled;
+
+  /// No description provided for @automationStepStatusDead.
+  ///
+  /// In en, this message translates to:
+  /// **'Dead'**
+  String get automationStepStatusDead;
+
+  /// No description provided for @automationStepStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get automationStepStatusFailed;
+
+  /// No description provided for @automationStepStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get automationStepStatusPending;
+
+  /// No description provided for @automationStepStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get automationStepStatusRunning;
+
+  /// No description provided for @automationStepStatusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get automationStepStatusSkipped;
+
+  /// No description provided for @automationStepStatusSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get automationStepStatusSucceeded;
+
+  /// No description provided for @automationStepStatusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get automationStepStatusWaiting;
+
+  /// No description provided for @automationTabsBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get automationTabsBoard;
+
+  /// No description provided for @automationTabsRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs'**
+  String get automationTabsRuns;
+
+  /// No description provided for @automationTabsWorkflows.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows'**
+  String get automationTabsWorkflows;
+
+  /// No description provided for @automationTriggerKindDeadlinePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'A deadline passes'**
+  String get automationTriggerKindDeadlinePassed;
+
+  /// No description provided for @automationTriggerKindFieldChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'A field changes'**
+  String get automationTriggerKindFieldChanged;
+
+  /// No description provided for @automationTriggerKindPaperCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'A paper is created'**
+  String get automationTriggerKindPaperCreated;
+
+  /// No description provided for @automationTriggerKindPaperStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'A paper reaches a status'**
+  String get automationTriggerKindPaperStatus;
+
+  /// No description provided for @automationTriggerKindPaperSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'A paper is submitted'**
+  String get automationTriggerKindPaperSubmitted;
+
+  /// No description provided for @automationTriggerKindSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'A scheduled time'**
+  String get automationTriggerKindSchedule;
+
+  /// No description provided for @automationTriggerKindStageApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'A stage is approved'**
+  String get automationTriggerKindStageApproved;
+
+  /// No description provided for @automationTriggerKindStageReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'A stage is returned'**
+  String get automationTriggerKindStageReturned;
+
+  /// No description provided for @automationTriggerKindWebhook.
+  ///
+  /// In en, this message translates to:
+  /// **'A webhook arrives'**
+  String get automationTriggerKindWebhook;
+
+  /// No description provided for @automationWorkflowsActingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Acts as'**
+  String get automationWorkflowsActingAccount;
+
+  /// No description provided for @automationWorkflowsActingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The workflow acts as this account. Every grant, paper right and permission that account holds applies to it, and nothing more.'**
+  String get automationWorkflowsActingHint;
+
+  /// No description provided for @automationWorkflowsAllFactories.
+  ///
+  /// In en, this message translates to:
+  /// **'All factories'**
+  String get automationWorkflowsAllFactories;
+
+  /// No description provided for @automationWorkflowsArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get automationWorkflowsArchive;
+
+  /// No description provided for @automationWorkflowsArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow archived'**
+  String get automationWorkflowsArchived;
+
+  /// No description provided for @automationWorkflowsCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get automationWorkflowsCreate;
+
+  /// No description provided for @automationWorkflowsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No workflow yet'**
+  String get automationWorkflowsEmpty;
+
+  /// No description provided for @automationWorkflowsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A workflow starts with a trigger - a paper submitted, a stage approved, a webhook, a time - and then does something: raises a paper, sets a field, assigns a stage, approves or returns through the same path a person uses, calls an external system, or notifies people. Create one below, then build it on the canvas.'**
+  String get automationWorkflowsEmptyBody;
+
+  /// No description provided for @automationWorkflowsFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Factory'**
+  String get automationWorkflowsFactory;
+
+  /// No description provided for @automationWorkflowsFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String automationWorkflowsFailedCount(Object count);
+
+  /// No description provided for @automationWorkflowsHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get automationWorkflowsHealth;
+
+  /// No description provided for @automationWorkflowsHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get automationWorkflowsHealthy;
+
+  /// No description provided for @automationWorkflowsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow'**
+  String get automationWorkflowsName;
+
+  /// No description provided for @automationWorkflowsNameAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in Arabic'**
+  String get automationWorkflowsNameAr;
+
+  /// No description provided for @automationWorkflowsNameEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in English'**
+  String get automationWorkflowsNameEn;
+
+  /// No description provided for @automationWorkflowsNeverPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Not published'**
+  String get automationWorkflowsNeverPublished;
+
+  /// No description provided for @automationWorkflowsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New workflow'**
+  String get automationWorkflowsNew;
+
+  /// No description provided for @automationWorkflowsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get automationWorkflowsOpen;
+
+  /// No description provided for @automationWorkflowsOverviewDead.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} steps gave up'**
+  String automationWorkflowsOverviewDead(Object count);
+
+  /// No description provided for @automationWorkflowsOverviewLive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} live'**
+  String automationWorkflowsOverviewLive(Object count);
+
+  /// No description provided for @automationWorkflowsOverviewRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} runs today'**
+  String automationWorkflowsOverviewRuns(Object count);
+
+  /// No description provided for @automationWorkflowsOverviewWorkflows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} workflows'**
+  String automationWorkflowsOverviewWorkflows(Object count);
+
+  /// No description provided for @automationWorkflowsOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is told when it fails'**
+  String get automationWorkflowsOwner;
+
+  /// No description provided for @automationWorkflowsPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get automationWorkflowsPause;
+
+  /// No description provided for @automationWorkflowsPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow paused'**
+  String get automationWorkflowsPaused;
+
+  /// No description provided for @automationWorkflowsPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get automationWorkflowsPublish;
+
+  /// No description provided for @automationWorkflowsPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow published'**
+  String get automationWorkflowsPublished;
+
+  /// No description provided for @automationWorkflowsResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get automationWorkflowsResume;
+
+  /// No description provided for @automationWorkflowsResumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow resumed'**
+  String get automationWorkflowsResumed;
+
+  /// No description provided for @automationWorkflowsRuns24h.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs today'**
+  String get automationWorkflowsRuns24h;
+
+  /// No description provided for @automationWorkflowsStateDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get automationWorkflowsStateDraft;
+
+  /// No description provided for @automationWorkflowsStateLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get automationWorkflowsStateLive;
+
+  /// No description provided for @automationWorkflowsStatePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get automationWorkflowsStatePaused;
+
+  /// No description provided for @automationWorkflowsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What runs by itself: one trigger, the conditions it checks, and what it does. A workflow is configuration - no code, and nothing about your document types written into it.'**
+  String get automationWorkflowsSubtitle;
+
+  /// No description provided for @automationWorkflowsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows'**
+  String get automationWorkflowsTitle;
+
+  /// No description provided for @automationWorkflowsTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger'**
+  String get automationWorkflowsTrigger;
+
+  /// No description provided for @automationWorkflowsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get automationWorkflowsVersion;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
+
+  /// No description provided for @detailOrAnyoneGranted.
+  ///
+  /// In en, this message translates to:
+  /// **', or anyone granted this stage'**
+  String get detailOrAnyoneGranted;
+
+  /// No description provided for @errorsDetailAccountUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'An account this workflow names does not exist.'**
+  String get errorsDetailAccountUnknown;
+
+  /// No description provided for @errorsDetailActingAccountNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'The account this workflow acts as no longer holds what this step needs. Grant it, or point the workflow at another account.'**
+  String get errorsDetailActingAccountNotAllowed;
+
+  /// No description provided for @errorsDetailActingAccountUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The account this workflow acts as is disabled, suspended, or waiting to change its password, so the step stopped.'**
+  String get errorsDetailActingAccountUnavailable;
+
+  /// No description provided for @errorsDetailActionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'A card is set to do something that is not configured.'**
+  String get errorsDetailActionUnknown;
+
+  /// No description provided for @errorsDetailAssignmentRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The stage could not be assigned: the account this workflow acts as cannot hand it over, or that person cannot hold it.'**
+  String get errorsDetailAssignmentRefused;
+
+  /// No description provided for @errorsDetailAttemptExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'Every attempt failed, so the step gave up.'**
+  String get errorsDetailAttemptExhausted;
+
+  /// No description provided for @errorsDetailAutomationReadRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The account this workflow acts as may not read this paper through automation, so the step did not run.'**
+  String get errorsDetailAutomationReadRefused;
+
+  /// No description provided for @errorsDetailBranchIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'A condition needs both ways out: the side when it is true and the side when it is not.'**
+  String get errorsDetailBranchIncomplete;
+
+  /// No description provided for @errorsDetailConditionNotMet.
+  ///
+  /// In en, this message translates to:
+  /// **'The condition was not met, so nothing was done.'**
+  String get errorsDetailConditionNotMet;
+
+  /// No description provided for @errorsDetailDefinitionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This workflow is not a shape the engine can run. Check the cards and the links between them.'**
+  String get errorsDetailDefinitionInvalid;
+
+  /// No description provided for @errorsDetailEdgeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'A link on this workflow is not valid: it points nowhere, loops back on itself, or closes a circle.'**
+  String get errorsDetailEdgeInvalid;
+
+  /// No description provided for @errorsDetailEventWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The event this run belongs to could not be recorded, so the run was not started.'**
+  String get errorsDetailEventWriteFailed;
+
+  /// No description provided for @errorsDetailFieldUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'A field this workflow names does not belong to the document type it uses.'**
+  String get errorsDetailFieldUnknown;
+
+  /// No description provided for @errorsDetailForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'This right cannot be granted here: it belongs to the CFO, the GM or the Administrator, and only they can hold it.'**
+  String get errorsDetailForbidden;
+
+  /// No description provided for @errorsDetailInternalError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something failed inside the engine. The error is in the log.'**
+  String get errorsDetailInternalError;
+
+  /// No description provided for @errorsDetailLoopLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'The list is longer than the loop allows.'**
+  String get errorsDetailLoopLimitReached;
+
+  /// No description provided for @errorsDetailLoopNested.
+  ///
+  /// In en, this message translates to:
+  /// **'A loop cannot sit inside another loop.'**
+  String get errorsDetailLoopNested;
+
+  /// No description provided for @errorsDetailLoopUnbounded.
+  ///
+  /// In en, this message translates to:
+  /// **'A loop needs a body, an exit, and a way back to itself, so its number of repeats is bounded.'**
+  String get errorsDetailLoopUnbounded;
+
+  /// No description provided for @errorsDetailNodeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'A card on this workflow is not one the engine knows.'**
+  String get errorsDetailNodeUnknown;
+
+  /// No description provided for @errorsDetailNodeUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'A card cannot be reached from the trigger, so nothing will ever run it.'**
+  String get errorsDetailNodeUnreachable;
+
+  /// No description provided for @errorsDetailNotificationRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody was found to notify.'**
+  String get errorsDetailNotificationRefused;
+
+  /// No description provided for @errorsDetailOutboundHttpError.
+  ///
+  /// In en, this message translates to:
+  /// **'The outside system answered with an error.'**
+  String get errorsDetailOutboundHttpError;
+
+  /// No description provided for @errorsDetailOutboundNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'The outside system could not be reached.'**
+  String get errorsDetailOutboundNetworkError;
+
+  /// No description provided for @errorsDetailOutboundTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The outside system did not answer in time.'**
+  String get errorsDetailOutboundTimeout;
+
+  /// No description provided for @errorsDetailPaperCreateRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper could not be created: the account this workflow acts as is not allowed to raise it.'**
+  String get errorsDetailPaperCreateRefused;
+
+  /// No description provided for @errorsDetailPaperNotDecidable.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper is not at a stage that can be decided.'**
+  String get errorsDetailPaperNotDecidable;
+
+  /// No description provided for @errorsDetailPaperNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper this step works on does not exist.'**
+  String get errorsDetailPaperNotFound;
+
+  /// No description provided for @errorsDetailPayloadInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The payload is not what this endpoint expects.'**
+  String get errorsDetailPayloadInvalid;
+
+  /// No description provided for @errorsDetailPayloadTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The payload is larger than this installation accepts.'**
+  String get errorsDetailPayloadTooLarge;
+
+  /// No description provided for @errorsDetailRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many calls on this token; try again in a minute.'**
+  String get errorsDetailRateLimited;
+
+  /// No description provided for @errorsDetailRecursionLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This would start too many workflows inside each other.'**
+  String get errorsDetailRecursionLimit;
+
+  /// No description provided for @errorsDetailRoleUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'A role this workflow names does not exist.'**
+  String get errorsDetailRoleUnknown;
+
+  /// No description provided for @errorsDetailRunCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'A person stopped this run.'**
+  String get errorsDetailRunCancelled;
+
+  /// No description provided for @errorsDetailStageUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'A stage this workflow names does not belong to the cycle.'**
+  String get errorsDetailStageUnknown;
+
+  /// No description provided for @errorsDetailStaleLeaseRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'The process holding this step stopped; the step was taken back and run again.'**
+  String get errorsDetailStaleLeaseRecovered;
+
+  /// No description provided for @errorsDetailStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'A status this workflow names does not belong to the document type.'**
+  String get errorsDetailStatusUnknown;
+
+  /// No description provided for @errorsDetailStepNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'No stage is open on the paper.'**
+  String get errorsDetailStepNotOpen;
+
+  /// No description provided for @errorsDetailTemplatePathUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Something in {braces} names a value that does not exist.'**
+  String errorsDetailTemplatePathUnknown(Object braces);
+
+  /// No description provided for @errorsDetailTimeoutOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'The timeout is outside what the engine allows.'**
+  String get errorsDetailTimeoutOutOfRange;
+
+  /// No description provided for @errorsDetailTokenUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This webhook token is not one of ours.'**
+  String get errorsDetailTokenUnknown;
+
+  /// No description provided for @errorsDetailTriggerDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'A workflow has one trigger, not two.'**
+  String get errorsDetailTriggerDuplicate;
+
+  /// No description provided for @errorsDetailTriggerMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'A workflow needs one trigger.'**
+  String get errorsDetailTriggerMissing;
+
+  /// No description provided for @errorsDetailTriggerUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The trigger is missing something it needs.'**
+  String get errorsDetailTriggerUnknown;
+
+  /// No description provided for @errorsDetailTypeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'A document type this workflow names does not exist.'**
+  String get errorsDetailTypeUnknown;
+
+  /// No description provided for @errorsDetailUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The address is not a valid URL.'**
+  String get errorsDetailUrlInvalid;
+
+  /// No description provided for @errorsDetailVersionNotPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'This workflow has no published version to run.'**
+  String get errorsDetailVersionNotPublished;
+
+  /// No description provided for @errorsDetailWaitTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The wait is longer than the engine allows.'**
+  String get errorsDetailWaitTooLong;
+
+  /// No description provided for @errorsDetailWebhookNotForThisWorkflow.
+  ///
+  /// In en, this message translates to:
+  /// **'This webhook belongs to another workflow, so this workflow did not start.'**
+  String get errorsDetailWebhookNotForThisWorkflow;
+
+  /// No description provided for @errorsDetailWorkflowArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'This workflow is archived.'**
+  String get errorsDetailWorkflowArchived;
+
+  /// No description provided for @errorsDetailWorkflowUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The workflow this card starts does not exist.'**
+  String get errorsDetailWorkflowUnknown;
+
+  /// No description provided for @integrationsStateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get integrationsStateFailed;
+
+  /// No description provided for @integrationsStateOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get integrationsStateOk;
+
+  /// No description provided for @navRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get navRules;
+
+  /// No description provided for @rulesChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get rulesChoose;
+
+  /// No description provided for @rulesCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule code'**
+  String get rulesCodeLabel;
+
+  /// No description provided for @rulesColumnAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get rulesColumnAction;
+
+  /// No description provided for @rulesColumnEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect'**
+  String get rulesColumnEffect;
+
+  /// No description provided for @rulesColumnExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get rulesColumnExpires;
+
+  /// No description provided for @rulesColumnOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by'**
+  String get rulesColumnOrigin;
+
+  /// No description provided for @rulesColumnPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get rulesColumnPriority;
+
+  /// No description provided for @rulesColumnResource.
+  ///
+  /// In en, this message translates to:
+  /// **'On what'**
+  String get rulesColumnResource;
+
+  /// No description provided for @rulesColumnSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Who'**
+  String get rulesColumnSubject;
+
+  /// No description provided for @rulesColumnWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get rulesColumnWhen;
+
+  /// No description provided for @rulesConditionAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a condition'**
+  String get rulesConditionAdd;
+
+  /// No description provided for @rulesConditionAll.
+  ///
+  /// In en, this message translates to:
+  /// **'all of them'**
+  String get rulesConditionAll;
+
+  /// No description provided for @rulesConditionAny.
+  ///
+  /// In en, this message translates to:
+  /// **'any of them'**
+  String get rulesConditionAny;
+
+  /// No description provided for @rulesConditionFact.
+  ///
+  /// In en, this message translates to:
+  /// **'What to read'**
+  String get rulesConditionFact;
+
+  /// No description provided for @rulesConditionIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule without a condition applies to every paper. A condition makes it about this paper: its amount, its type, its department, its status, the stage, or the person.'**
+  String get rulesConditionIntro;
+
+  /// No description provided for @rulesConditionListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate values with a comma'**
+  String get rulesConditionListHint;
+
+  /// No description provided for @rulesConditionMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Match'**
+  String get rulesConditionMode;
+
+  /// No description provided for @rulesConditionOp.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with'**
+  String get rulesConditionOp;
+
+  /// No description provided for @rulesConditionRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get rulesConditionRemove;
+
+  /// No description provided for @rulesConditionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When it applies'**
+  String get rulesConditionTitle;
+
+  /// No description provided for @rulesConditionValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get rulesConditionValue;
+
+  /// No description provided for @rulesDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The rule is removed'**
+  String get rulesDeleted;
+
+  /// No description provided for @rulesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit rule'**
+  String get rulesEdit;
+
+  /// No description provided for @rulesEffectAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get rulesEffectAllow;
+
+  /// No description provided for @rulesEffectDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get rulesEffectDeny;
+
+  /// No description provided for @rulesEffectHardDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard deny'**
+  String get rulesEffectHardDeny;
+
+  /// No description provided for @rulesFactNow.
+  ///
+  /// In en, this message translates to:
+  /// **'The time now'**
+  String get rulesFactNow;
+
+  /// No description provided for @rulesFactPaperAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount'**
+  String get rulesFactPaperAmount;
+
+  /// No description provided for @rulesFactPaperCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'Who created it'**
+  String get rulesFactPaperCreator;
+
+  /// No description provided for @rulesFactPaperDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'The department of the paper'**
+  String get rulesFactPaperDepartment;
+
+  /// No description provided for @rulesFactPaperFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'The factory of the paper'**
+  String get rulesFactPaperFactory;
+
+  /// No description provided for @rulesFactPaperStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'The status'**
+  String get rulesFactPaperStatus;
+
+  /// No description provided for @rulesFactPaperStep.
+  ///
+  /// In en, this message translates to:
+  /// **'The stage'**
+  String get rulesFactPaperStep;
+
+  /// No description provided for @rulesFactPaperType.
+  ///
+  /// In en, this message translates to:
+  /// **'The document type'**
+  String get rulesFactPaperType;
+
+  /// No description provided for @rulesFactPersonDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Their department'**
+  String get rulesFactPersonDepartment;
+
+  /// No description provided for @rulesFactPersonFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Their factory'**
+  String get rulesFactPersonFactory;
+
+  /// No description provided for @rulesFactPersonId.
+  ///
+  /// In en, this message translates to:
+  /// **'The person'**
+  String get rulesFactPersonId;
+
+  /// No description provided for @rulesFactPersonRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Their role'**
+  String get rulesFactPersonRole;
+
+  /// No description provided for @rulesFieldAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get rulesFieldAction;
+
+  /// No description provided for @rulesFieldDenyIsFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'A deny here cannot be overridden by any rule, at any level. It is the strongest thing you can write.'**
+  String get rulesFieldDenyIsFinal;
+
+  /// No description provided for @rulesFieldDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get rulesFieldDepartment;
+
+  /// No description provided for @rulesFieldEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow or deny'**
+  String get rulesFieldEffect;
+
+  /// No description provided for @rulesFieldExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires at (optional)'**
+  String get rulesFieldExpiry;
+
+  /// No description provided for @rulesFieldFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Factory'**
+  String get rulesFieldFactory;
+
+  /// No description provided for @rulesFieldFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Field key'**
+  String get rulesFieldFieldName;
+
+  /// No description provided for @rulesFieldFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From factory'**
+  String get rulesFieldFrom;
+
+  /// No description provided for @rulesFieldHardDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard deny: nobody can be allowed around it'**
+  String get rulesFieldHardDeny;
+
+  /// No description provided for @rulesFieldHardDenyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A hard deny is checked first. No rule on a person can override it, and the screen marks it as its own kind of row.'**
+  String get rulesFieldHardDenyHint;
+
+  /// No description provided for @rulesFieldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get rulesFieldNote;
+
+  /// No description provided for @rulesFieldPaperId.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper id'**
+  String get rulesFieldPaperId;
+
+  /// No description provided for @rulesFieldPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get rulesFieldPerson;
+
+  /// No description provided for @rulesFieldPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Order among equal rules'**
+  String get rulesFieldPriority;
+
+  /// No description provided for @rulesFieldResource.
+  ///
+  /// In en, this message translates to:
+  /// **'What it covers'**
+  String get rulesFieldResource;
+
+  /// No description provided for @rulesFieldRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get rulesFieldRole;
+
+  /// No description provided for @rulesFieldSoftDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Only stop this rule from granting anything: a more specific rule can still allow it'**
+  String get rulesFieldSoftDeny;
+
+  /// No description provided for @rulesFieldSoftDenyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the soft kind of deny. It says \"this rule grants nothing\" rather than \"nobody may do this\", so a rule on one person or one stage can still allow it.'**
+  String get rulesFieldSoftDenyHint;
+
+  /// No description provided for @rulesFieldStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage of a cycle'**
+  String get rulesFieldStage;
+
+  /// No description provided for @rulesFieldSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Who the rule is about'**
+  String get rulesFieldSubject;
+
+  /// No description provided for @rulesFieldTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To factory'**
+  String get rulesFieldTo;
+
+  /// No description provided for @rulesFieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'Document type'**
+  String get rulesFieldType;
+
+  /// No description provided for @rulesGeneratedShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the rules the access screen writes'**
+  String get rulesGeneratedShown;
+
+  /// No description provided for @rulesGeneratedToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the {count} rules the access screen writes'**
+  String rulesGeneratedToggle(Object count);
+
+  /// No description provided for @rulesHistoryBy.
+  ///
+  /// In en, this message translates to:
+  /// **'by {name} on {when}'**
+  String rulesHistoryBy(Object name, Object when);
+
+  /// No description provided for @rulesHistoryChangedWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed from \"{before}\" to \"{after}\"'**
+  String rulesHistoryChangedWords(Object after, Object before);
+
+  /// No description provided for @rulesHistoryCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get rulesHistoryCreate;
+
+  /// No description provided for @rulesHistoryCreatedWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Created: {sentence}'**
+  String rulesHistoryCreatedWords(Object sentence);
+
+  /// No description provided for @rulesHistoryDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get rulesHistoryDelete;
+
+  /// No description provided for @rulesHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No rule has been changed yet'**
+  String get rulesHistoryEmpty;
+
+  /// No description provided for @rulesHistoryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Every change to a rule, with who made it and when.'**
+  String get rulesHistoryIntro;
+
+  /// No description provided for @rulesHistoryRemovedWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed: {sentence}'**
+  String rulesHistoryRemovedWords(Object sentence);
+
+  /// No description provided for @rulesHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change log'**
+  String get rulesHistoryTitle;
+
+  /// No description provided for @rulesHistoryUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get rulesHistoryUpdate;
+
+  /// No description provided for @rulesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Every check in Flow reads a rule. Nothing gets through without one.'**
+  String get rulesIntro;
+
+  /// No description provided for @rulesListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules'**
+  String get rulesListTitle;
+
+  /// No description provided for @rulesManualOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the rules written here. Nothing written by hand yet.'**
+  String get rulesManualOnly;
+
+  /// No description provided for @rulesNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get rulesNever;
+
+  /// No description provided for @rulesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule'**
+  String get rulesNew;
+
+  /// No description provided for @rulesOpEq.
+  ///
+  /// In en, this message translates to:
+  /// **'is'**
+  String get rulesOpEq;
+
+  /// No description provided for @rulesOpGt.
+  ///
+  /// In en, this message translates to:
+  /// **'is more than'**
+  String get rulesOpGt;
+
+  /// No description provided for @rulesOpGte.
+  ///
+  /// In en, this message translates to:
+  /// **'is at least'**
+  String get rulesOpGte;
+
+  /// No description provided for @rulesOpIn.
+  ///
+  /// In en, this message translates to:
+  /// **'is one of'**
+  String get rulesOpIn;
+
+  /// No description provided for @rulesOpIsNull.
+  ///
+  /// In en, this message translates to:
+  /// **'is empty'**
+  String get rulesOpIsNull;
+
+  /// No description provided for @rulesOpLt.
+  ///
+  /// In en, this message translates to:
+  /// **'is less than'**
+  String get rulesOpLt;
+
+  /// No description provided for @rulesOpLte.
+  ///
+  /// In en, this message translates to:
+  /// **'is at most'**
+  String get rulesOpLte;
+
+  /// No description provided for @rulesOpNeq.
+  ///
+  /// In en, this message translates to:
+  /// **'is not'**
+  String get rulesOpNeq;
+
+  /// No description provided for @rulesOpNotIn.
+  ///
+  /// In en, this message translates to:
+  /// **'is none of'**
+  String get rulesOpNotIn;
+
+  /// No description provided for @rulesOpNotNull.
+  ///
+  /// In en, this message translates to:
+  /// **'is not empty'**
+  String get rulesOpNotNull;
+
+  /// No description provided for @rulesOriginGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'The access screen'**
+  String get rulesOriginGenerated;
+
+  /// No description provided for @rulesOriginManual.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules screen'**
+  String get rulesOriginManual;
+
+  /// No description provided for @rulesResourceDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'One department'**
+  String get rulesResourceDepartment;
+
+  /// No description provided for @rulesResourceDocumentType.
+  ///
+  /// In en, this message translates to:
+  /// **'A document type'**
+  String get rulesResourceDocumentType;
+
+  /// No description provided for @rulesResourceFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'One factory'**
+  String get rulesResourceFactory;
+
+  /// No description provided for @rulesResourceField.
+  ///
+  /// In en, this message translates to:
+  /// **'One field'**
+  String get rulesResourceField;
+
+  /// No description provided for @rulesResourceGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get rulesResourceGlobal;
+
+  /// No description provided for @rulesResourceOwnDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Their own department'**
+  String get rulesResourceOwnDepartment;
+
+  /// No description provided for @rulesResourceOwnFactories.
+  ///
+  /// In en, this message translates to:
+  /// **'Their own factories'**
+  String get rulesResourceOwnFactories;
+
+  /// No description provided for @rulesResourcePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'One paper'**
+  String get rulesResourcePaper;
+
+  /// No description provided for @rulesResourceReport.
+  ///
+  /// In en, this message translates to:
+  /// **'A report'**
+  String get rulesResourceReport;
+
+  /// No description provided for @rulesResourceRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'A route between factories'**
+  String get rulesResourceRoute;
+
+  /// No description provided for @rulesResourceScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'A screen'**
+  String get rulesResourceScreen;
+
+  /// No description provided for @rulesResourceStep.
+  ///
+  /// In en, this message translates to:
+  /// **'a stage of a cycle'**
+  String get rulesResourceStep;
+
+  /// No description provided for @rulesResourceWordAReport.
+  ///
+  /// In en, this message translates to:
+  /// **'a report'**
+  String get rulesResourceWordAReport;
+
+  /// No description provided for @rulesResourceWordAScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'a screen'**
+  String get rulesResourceWordAScreen;
+
+  /// No description provided for @rulesResourceWordEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'everything'**
+  String get rulesResourceWordEverything;
+
+  /// No description provided for @rulesResourceWordOneDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'one department'**
+  String get rulesResourceWordOneDepartment;
+
+  /// No description provided for @rulesResourceWordOneFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'one factory'**
+  String get rulesResourceWordOneFactory;
+
+  /// No description provided for @rulesResourceWordOneField.
+  ///
+  /// In en, this message translates to:
+  /// **'the field {name}'**
+  String rulesResourceWordOneField(Object name);
+
+  /// No description provided for @rulesResourceWordOnePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'one paper'**
+  String get rulesResourceWordOnePaper;
+
+  /// No description provided for @rulesResourceWordOwnDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'their own department'**
+  String get rulesResourceWordOwnDepartment;
+
+  /// No description provided for @rulesResourceWordOwnFactories.
+  ///
+  /// In en, this message translates to:
+  /// **'their own factories'**
+  String get rulesResourceWordOwnFactories;
+
+  /// No description provided for @rulesResourceWordRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'the route {from} to {to}'**
+  String rulesResourceWordRoute(Object from, Object to);
+
+  /// No description provided for @rulesResourceWordStep.
+  ///
+  /// In en, this message translates to:
+  /// **'a stage of a cycle'**
+  String get rulesResourceWordStep;
+
+  /// No description provided for @rulesResourceWordType.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'**
+  String rulesResourceWordType(Object name);
+
+  /// No description provided for @rulesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The rule is saved'**
+  String get rulesSaved;
+
+  /// No description provided for @rulesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a rule'**
+  String get rulesSearch;
+
+  /// No description provided for @rulesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An action, a rule code or a note'**
+  String get rulesSearchHint;
+
+  /// No description provided for @rulesSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{effect} {action} on {resource} for {subject}'**
+  String rulesSentence(
+    Object action,
+    Object effect,
+    Object resource,
+    Object subject,
+  );
+
+  /// No description provided for @rulesSentenceWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'{sentence}, when {condition}'**
+  String rulesSentenceWhen(Object condition, Object sentence);
+
+  /// No description provided for @rulesStageNo.
+  ///
+  /// In en, this message translates to:
+  /// **'stage {n}'**
+  String rulesStageNo(Object n);
+
+  /// No description provided for @rulesSubjectDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'A department'**
+  String get rulesSubjectDepartment;
+
+  /// No description provided for @rulesSubjectEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get rulesSubjectEveryone;
+
+  /// No description provided for @rulesSubjectFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'A factory'**
+  String get rulesSubjectFactory;
+
+  /// No description provided for @rulesSubjectPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'One person'**
+  String get rulesSubjectPerson;
+
+  /// No description provided for @rulesSubjectRole.
+  ///
+  /// In en, this message translates to:
+  /// **'A role'**
+  String get rulesSubjectRole;
+
+  /// No description provided for @rulesSubjectWordDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'the department {name}'**
+  String rulesSubjectWordDepartment(Object name);
+
+  /// No description provided for @rulesSubjectWordEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'everyone'**
+  String get rulesSubjectWordEveryone;
+
+  /// No description provided for @rulesSubjectWordFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'the factory {code}'**
+  String rulesSubjectWordFactory(Object code);
+
+  /// No description provided for @rulesSubjectWordPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'**
+  String rulesSubjectWordPerson(Object name);
+
+  /// No description provided for @rulesSubjectWordRole.
+  ///
+  /// In en, this message translates to:
+  /// **'the role {role}'**
+  String rulesSubjectWordRole(Object role);
+
+  /// No description provided for @rulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules and permissions'**
+  String get rulesTitle;
+
+  /// No description provided for @rulesWhoAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Can'**
+  String get rulesWhoAllowed;
+
+  /// No description provided for @rulesWhoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get rulesWhoAnswer;
+
+  /// No description provided for @rulesWhoIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Every action for one person, allowed or refused, with the rule that decided.'**
+  String get rulesWhoIntro;
+
+  /// No description provided for @rulesWhoRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot'**
+  String get rulesWhoRefused;
+
+  /// No description provided for @rulesWhoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can do what'**
+  String get rulesWhoTitle;
+
+  /// No description provided for @rulesWhyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get rulesWhyAction;
+
+  /// No description provided for @rulesWhyAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get rulesWhyAllowed;
+
+  /// No description provided for @rulesWhyAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer why'**
+  String get rulesWhyAsk;
+
+  /// No description provided for @rulesWhyDecided.
+  ///
+  /// In en, this message translates to:
+  /// **'Decided'**
+  String get rulesWhyDecided;
+
+  /// No description provided for @rulesWhyDecidedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Deciding rule'**
+  String get rulesWhyDecidedBy;
+
+  /// No description provided for @rulesWhyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to explain yet'**
+  String get rulesWhyEmpty;
+
+  /// No description provided for @rulesWhyExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules that had run out: {codes}'**
+  String rulesWhyExpired(Object codes);
+
+  /// No description provided for @rulesWhyHardDenyNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'A hard deny refused this: {sentence}. No rule on the person can be allowed around it.'**
+  String rulesWhyHardDenyNamed(Object sentence);
+
+  /// No description provided for @rulesWhyHardDenySentence.
+  ///
+  /// In en, this message translates to:
+  /// **'A hard deny refused this: {code}. No rule on the person can be allowed around it.'**
+  String rulesWhyHardDenySentence(Object code);
+
+  /// No description provided for @rulesWhyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for one person and one paper: which rules applied, in order, and which one decided.'**
+  String get rulesWhyIntro;
+
+  /// No description provided for @rulesWhyNoRule.
+  ///
+  /// In en, this message translates to:
+  /// **'No rule allowed it'**
+  String get rulesWhyNoRule;
+
+  /// No description provided for @rulesWhyNoRuleSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'No rule allowed this. Nothing gets through without a rule, so the answer is no.'**
+  String get rulesWhyNoRuleSentence;
+
+  /// No description provided for @rulesWhyPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper id (optional)'**
+  String get rulesWhyPaper;
+
+  /// No description provided for @rulesWhyPaperHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to ask about the whole product'**
+  String get rulesWhyPaperHint;
+
+  /// No description provided for @rulesWhyPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get rulesWhyPerson;
+
+  /// No description provided for @rulesWhyRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused'**
+  String get rulesWhyRefused;
+
+  /// No description provided for @rulesWhyRuleSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'The rule that decided is {code}.'**
+  String rulesWhyRuleSentence(Object code);
+
+  /// No description provided for @rulesWhySentenceNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'The rule that decided: {sentence}'**
+  String rulesWhySentenceNamed(Object sentence);
+
+  /// No description provided for @rulesWhyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why'**
+  String get rulesWhyTitle;
 }
 
 class _AppLocalizationsDelegate
