@@ -119,7 +119,9 @@
     "RETURNED": "مُرتجع",
     "APPROVED": "معتمد",
     "PAID": "مدفوع",
-    "CANCELLED": "ملغي"
+    "CANCELLED": "ملغي",
+    "stage_holder": "حامل المرحلة",
+    "reassignment_right": "حق إعادة الإسناد"
   },
   "roles": {
     "standard_user": "مستخدم",
@@ -675,6 +677,7 @@
       "fields": "الحقول المتغيرة",
       "status": "الحالة",
       "step": "المرحلة",
+      "via": "عبر",
       "title": "العنوان",
       "docType": "النوع",
       "docDate": "التاريخ",
