@@ -7,6 +7,7 @@ import {
   type StepContext,
 } from '../domain/authorization.js';
 import { canOnDocumentType, stageDecision } from '../domain/capabilities.js';
+import { resolveStageHolderIds, resolveStageHolders } from './stage-holders.js';
 import * as state from '../domain/document-state.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type { WorkflowDefinition, WorkflowStep } from '../domain/workflow.js';
@@ -386,14 +387,11 @@ export abstract class DocumentCore {
    */
   protected async stepHolderIds(db: pg.Pool | Tx, doc: DocumentRow, step: WorkflowStep): Promise<string[]> {
     const ctx = await this.stepContext(db, doc);
-    const holders =
-      step.resolver === 'creator_department_manager'
-        ? ctx.departmentManagerId ? [ctx.departmentManagerId] : []
-        : await this.users.listByRoleAtSite(db, step.roleCode, doc.siteId);
-    // The creator is not filtered out: a manager who raises a paper for their own department is the
-    // holder of the first stage, exactly as before. What is filtered is anyone who already decided
-    // this revision, so a stage never sits with someone who cannot act on it.
-    return holders.filter((id) => !ctx.priorApproverIds.includes(id));
+    // The same resolution the decision itself applies: role holders, the resolved department manager,
+    // the people a rule granted the stage by name, and their active delegates - minus the creator and
+    // anyone who already decided this revision. The route check and the act cannot disagree, because
+    // they now ask one function.
+    return resolveStageHolderIds(db, { users: this.users, delegations: this.delegations }, doc, step, ctx);
   }
 
   /** People who can act on the document's current step now, for reminders and escalation. */
