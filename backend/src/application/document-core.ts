@@ -30,6 +30,7 @@ import type { BudgetService } from './budget-service.js';
 import type { IntegrationService } from './integration-service.js';
 import { dueAt, type DeadlineWindow } from '../domain/deadline.js';
 import type { CreationNoticeService } from './creation-notice-service.js';
+import type { ReferenceService } from './reference-service.js';
 import type { AutomationEvents, AutomationEventInput, PaperSnapshot } from './automation-events.js';
 
 export interface DraftInput {
@@ -76,6 +77,8 @@ export interface DocumentCoreDeps {
   readonly deadlineWindow: DeadlineWindow;
   /** Outbound integrations: a stage that completes is an event other systems can hear about. */
   readonly integrations?: IntegrationService | undefined;
+  /** The values an external system wrote onto papers, and the timeline entries it left. */
+  readonly references?: ReferenceService | undefined;
   /** The automation engine: a change to a paper is an event an automation can hear about. */
   readonly automation?: AutomationEvents | undefined;
 }
@@ -101,6 +104,7 @@ export abstract class DocumentCore {
   protected readonly limits: { signatureMaxBytes: number };
   protected readonly deadlineWindow: DeadlineWindow;
   protected readonly integrations: IntegrationService | null;
+  protected readonly referenceValues: ReferenceService | null;
   protected readonly automation: AutomationEvents | null;
 
   constructor(deps: DocumentCoreDeps) {
@@ -120,6 +124,7 @@ export abstract class DocumentCore {
     this.limits = deps.limits;
     this.deadlineWindow = deps.deadlineWindow;
     this.integrations = deps.integrations ?? null;
+    this.referenceValues = deps.references ?? null;
     this.automation = deps.automation ?? null;
   }
 
