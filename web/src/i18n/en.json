@@ -365,7 +365,9 @@
     "bulkFailed_many": "{{count}} documents could not be approved (already actioned or changed)",
     "bulkFailed_other": "{{count}} documents could not be approved (already actioned or changed)",
     "bulkSignature": "Each paper listed here takes your account signature when you approve it.",
-    "noNumberYet": "No number yet"
+    "noNumberYet": "No number yet",
+    "returnedToRelay": "Returned to you to relay",
+    "returnedToRelayNote": "An approver sent these back. They are waiting on you to send them on to the department that raised them."
   },
   "notifications": {
     "title": "Notifications",
