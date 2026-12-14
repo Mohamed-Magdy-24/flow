@@ -530,7 +530,8 @@
       "internal_error": "Something failed inside the engine. The error is in the log.",
       "event_write_failed": "The event this run belongs to could not be recorded, so the run was not started.",
       "webhook_not_for_this_workflow": "This webhook belongs to another workflow, so this workflow did not start.",
-      "automation_read_refused": "The account this workflow acts as may not read this paper through automation, so the step did not run."
+      "automation_read_refused": "The account this workflow acts as may not read this paper through automation, so the step did not run.",
+      "paper_out_of_reach": "The paper is outside the factories this account can reach, so nothing was run."
     }
   },
   "attachments": {

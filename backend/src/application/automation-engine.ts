@@ -23,6 +23,7 @@ import {
 } from '../domain/automation-definition.js';
 import { droppedTemplateKeys, evaluateCondition, renderJson, renderText, renderTextMarking, resolvePath, type AutomationContext } from '../domain/automation-condition.js';
 import { automationBody, mayReadThroughAutomation, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
+import { hasSiteAccess } from '../domain/authorization.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type {
   AutomationRepository,
@@ -182,6 +183,18 @@ export class AutomationEngine {
           this.deps.log.info({ eventId: event.id, workflowId: workflow.id, type: event.type, reasonCode: decision }, 'event did not match the trigger of this workflow');
           continue;
         }
+        if (await this.paperOutOfReach(workflow, event)) {
+          await this.repo.recordDelivery(this.pool, {
+            eventId: event.id,
+            workflowId: workflow.id,
+            outcome: 'filtered',
+            reasonCode: 'paper_out_of_reach',
+            runId: null,
+          });
+          filtered += 1;
+          this.deps.log.info({ eventId: event.id, workflowId: workflow.id, reasonCode: 'paper_out_of_reach' }, 'the paper is out of reach for the account this workflow acts as, so no run was created');
+          continue;
+        }
         const runId = await this.repo.insertRun(this.pool, {
           workflowId: workflow.id,
           versionId: version.id,
@@ -202,6 +215,26 @@ export class AutomationEngine {
   }
 
   /** Null when the event passes, otherwise the reason it was turned away. */
+  /**
+   * A run is not created for a paper the account it acts as cannot reach. Refusing only when the action
+   * executes leaves the run row behind, and that row names the paper: to anyone reading the runs list it
+   * confirms that a paper exists in a factory they have no business in. Nothing is written at all here.
+   */
+  private async paperOutOfReach(workflow: WorkflowRow, event: EventRow): Promise<boolean> {
+    if (!event.documentId) return false;
+    const principal = await this.deps.users.loadPrincipal(this.pool, workflow.actingUserId);
+    if (!principal) return true;
+    const doc = await this.repo.documentById(this.pool, event.documentId);
+    if (!doc) return true;
+    if (!hasSiteAccess(principal, doc.siteId)) return true;
+    return !mayReadThroughAutomation(principal, {
+      siteId: doc.siteId,
+      departmentId: doc.departmentId ?? null,
+      documentTypeId: doc.docTypeId,
+      paperId: doc.id,
+    });
+  }
+
   private matchesTrigger(config: TriggerConfig, event: EventRow, context: AutomationContext, workflow: WorkflowRow): AutomationReason | null {
     if (workflow.siteId && event.siteId && workflow.siteId !== event.siteId) return 'condition_not_met';
     // A webhook belongs to the workflow whose token received it: another workflow listening for webhooks
@@ -669,6 +702,10 @@ export class AutomationEngine {
     }
     const version = target.currentVersionId ? await this.repo.version(this.pool, target.currentVersionId) : null;
     if (!version) throw new StepFailure('version_not_published', false, 'the workflow it starts has no published version');
+    const event = await this.repo.event(this.pool, args.run.eventId);
+    if (event && (await this.paperOutOfReach(target, event))) {
+      throw new StepFailure('paper_out_of_reach', false, 'the paper is outside the factories the account this workflow acts as can reach');
+    }
     const runId = await this.repo.insertRun(this.pool, {
       workflowId: target.id,
       versionId: version.id,
