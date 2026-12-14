@@ -74,10 +74,10 @@ class _AccountViewState extends State<_AccountView> {
   String _when(String? iso) => formatTimestamp(iso, fallback: '-', isAr: t.isAr);
 
   Widget _chips(List<dynamic> items, String empty) => items.isEmpty
-      ? Text(empty, style: flowText(Tk.tXs, color: Tk.muted))
+      ? Text(empty, style: flowText(Tk.tXs, color: Palette.muted))
       : Wrap(spacing: Tk.s2, runSpacing: Tk.s2, children: [for (final i in items) FlowBadge('$i', tone: Tone.neutral)]);
 
-  Widget _label(String s) => Padding(padding: const EdgeInsets.only(top: Tk.s3, bottom: Tk.s2), child: Text(s, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)));
+  Widget _label(String s) => Padding(padding: const EdgeInsets.only(top: Tk.s3, bottom: Tk.s2), child: Text(s, style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted)));
 
   @override
   Widget build(BuildContext context) => BlocConsumer<AccountCubit, AccountState>(
@@ -100,7 +100,7 @@ class _AccountViewState extends State<_AccountView> {
     return Scaffold(
       appBar: _backBar(t, context),
       body: me == null
-          ? Center(child: state.failure == null ? const CircularProgressIndicator() : Text(t(state.failure!.messageKey), style: flowText(Tk.tSm, color: Tk.muted)))
+          ? Center(child: state.failure == null ? const CircularProgressIndicator() : Text(t(state.failure!.messageKey), style: flowText(Tk.tSm, color: Palette.muted)))
           : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
               Text(t('account.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
               const SizedBox(height: Tk.s4),
@@ -108,19 +108,19 @@ class _AccountViewState extends State<_AccountView> {
                 Text(t('account.profile'), style: flowText(Tk.tMd, w: FontWeight.w600)),
                 const SizedBox(height: Tk.s3),
                 Row(children: [
-                  CircleAvatar(radius: 28, backgroundColor: Tk.surfaceHover, backgroundImage: avatar == null ? null : MemoryImage(Uint8List.fromList(avatar)), child: avatar == null ? Text('${me['fullName'] ?? ''}'.trim().isEmpty ? '?' : '${me['fullName']}'.trim()[0].toUpperCase()) : null),
+                  CircleAvatar(radius: 28, backgroundColor: Palette.surfaceHover, backgroundImage: avatar == null ? null : MemoryImage(Uint8List.fromList(avatar)), child: avatar == null ? Text('${me['fullName'] ?? ''}'.trim().isEmpty ? '?' : '${me['fullName']}'.trim()[0].toUpperCase()) : null),
                   const SizedBox(width: Tk.s3),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Wrap(spacing: Tk.s2, children: [
                       OutlinedButton(onPressed: photoBusy ? null : _uploadPhoto, child: Text(t('account.upload'))),
                       if (me['hasAvatar'] == true) TextButton(onPressed: photoBusy ? null : cubit.removePhoto, child: Text(t('account.removePhoto'))),
                     ]),
-                    Text(t('account.photoHint'), style: flowText(Tk.tXs, color: Tk.muted)),
+                    Text(t('account.photoHint'), style: flowText(Tk.tXs, color: Palette.muted)),
                   ])),
                 ]),
                 _label(t('account.flowId')),
                 Text('${me['publicId'] ?? ''}', textDirection: TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600)),
-                Text(t('account.flowIdHint'), style: flowText(Tk.tXs, color: Tk.muted)),
+                Text(t('account.flowIdHint'), style: flowText(Tk.tXs, color: Palette.muted)),
                 const SizedBox(height: Tk.s3),
                 FlowField(label: t('account.fullName'), controller: _name, rtlAware: true, onChanged: (_) => setState(() {})),
                 const SizedBox(height: Tk.s3),
@@ -143,7 +143,7 @@ class _AccountViewState extends State<_AccountView> {
                 _label(t('account.sites')),
                 _chips(((me['sites'] as List<dynamic>?) ?? const []).map((s) => (s as Map<String, dynamic>)['code'] ?? s['nameEn']).toList(), t('account.noSites')),
                 const SizedBox(height: Tk.s3),
-                Text(t('account.accessNote'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5)),
+                Text(t('account.accessNote'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
               ])),
               const SizedBox(height: Tk.s3),
               RequestAccessCard(me: me),
@@ -151,18 +151,18 @@ class _AccountViewState extends State<_AccountView> {
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('account.security'), style: flowText(Tk.tMd, w: FontWeight.w600)),
                 const SizedBox(height: Tk.s1),
-                Text(t('account.securityHint'), style: flowText(Tk.tXs, color: Tk.muted)),
+                Text(t('account.securityHint'), style: flowText(Tk.tXs, color: Palette.muted)),
                 const SizedBox(height: Tk.s3),
                 FlowField(label: t('account.currentPassword'), controller: _cur, obscure: true, showLabel: t('showPassword'), hideLabel: t('hidePassword'), onChanged: (_) => setState(() {})),
                 const SizedBox(height: Tk.s3),
                 FlowField(label: t('account.newPassword'), controller: _new, obscure: true, showLabel: t('showPassword'), hideLabel: t('hidePassword'), hint: t('account.passwordHint'), onChanged: (_) => setState(() {})),
                 const SizedBox(height: Tk.s3),
                 FlowField(label: t('account.confirmPassword'), controller: _conf, obscure: true, showLabel: t('showPassword'), hideLabel: t('hidePassword'), onChanged: (_) => setState(() {})),
-                if (_conf.text.isNotEmpty && _conf.text != _new.text) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('account.passwordMismatch'), style: flowText(Tk.tXs, color: Tk.danger))),
+                if (_conf.text.isNotEmpty && _conf.text != _new.text) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('account.passwordMismatch'), style: flowText(Tk.tXs, color: Palette.danger))),
                 const SizedBox(height: Tk.s4),
                 Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: _canChange && !state.changing ? _changePassword : null, child: Text(t('account.changePassword')))),
                 _label(t('account.sessions')),
-                Text(t('account.sessionsHint'), style: flowText(Tk.tXs, color: Tk.muted)),
+                Text(t('account.sessionsHint'), style: flowText(Tk.tXs, color: Palette.muted)),
                 const SizedBox(height: Tk.s2),
                 for (final s in sessions)
                   Padding(
@@ -170,13 +170,13 @@ class _AccountViewState extends State<_AccountView> {
                     child: Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(s['current'] == true ? t('account.thisDevice') : t('account.sessions'), style: flowText(Tk.tSm, w: FontWeight.w500)),
-                        Text('${t('account.startedAt')}: ${_when(s['startedAt'] as String?)}', style: flowText(Tk.tXs, color: Tk.muted)),
-                        Text('${t('account.lastActive')}: ${_when(s['lastActiveAt'] as String?)}', style: flowText(Tk.tXs, color: Tk.muted)),
+                        Text('${t('account.startedAt')}: ${_when(s['startedAt'] as String?)}', style: flowText(Tk.tXs, color: Palette.muted)),
+                        Text('${t('account.lastActive')}: ${_when(s['lastActiveAt'] as String?)}', style: flowText(Tk.tXs, color: Palette.muted)),
                       ])),
                       if (s['current'] != true) TextButton(onPressed: () => cubit.endSession('${s['id']}'), child: Text(t('account.endSession'))),
                     ]),
                   ),
-                if (sessions.where((s) => s['current'] != true).isEmpty) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('account.noOtherSessions'), style: flowText(Tk.tXs, color: Tk.muted)))
+                if (sessions.where((s) => s['current'] != true).isEmpty) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('account.noOtherSessions'), style: flowText(Tk.tXs, color: Palette.muted)))
                 else Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: () => cubit.endSession(null), child: Text(t('account.endOthers')))),
               ])),
             ]),
@@ -210,11 +210,11 @@ class _NotificationPrefsView extends StatelessWidget {
         return Scaffold(
           appBar: _backBar(t, context),
           body: muted == null
-              ? Center(child: state is! ResourceFailed<Set<String>> ? const CircularProgressIndicator() : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)))
+              ? Center(child: state is! ResourceFailed<Set<String>> ? const CircularProgressIndicator() : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)))
               : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
                   Text(t('notifprefs.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
                   const SizedBox(height: Tk.s2),
-                  Text(t('notifprefs.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+                  Text(t('notifprefs.subtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
                   const SizedBox(height: Tk.s4),
                   FlowCard(
                     padding: const EdgeInsets.symmetric(horizontal: Tk.s4, vertical: Tk.s2),
@@ -222,7 +222,7 @@ class _NotificationPrefsView extends StatelessWidget {
                       for (final e in _events)
                         Row(children: [
                           Expanded(child: Text(t('notifprefs.event.$e'), style: flowText(Tk.tSm))),
-                          Text(muted.contains(e) ? t('notifprefs.off') : t('notifprefs.on'), style: flowText(Tk.tXs, color: Tk.muted)),
+                          Text(muted.contains(e) ? t('notifprefs.off') : t('notifprefs.on'), style: flowText(Tk.tXs, color: Palette.muted)),
                           Switch(value: !muted.contains(e), onChanged: (on) => cubit.toggle(e, !on)),
                         ]),
                     ]),
@@ -275,11 +275,11 @@ class _AuditViewState extends State<_AuditView> {
       body: ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
         Text(t('audit.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
         const SizedBox(height: Tk.s2),
-        Text(t('audit.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+        Text(t('audit.subtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
         const SizedBox(height: Tk.s4),
         FlowField(label: t('audit.docFilter'), controller: _doc, onSubmitted: (_) => cubit.more(document: _doc.text, reset: true)),
         const SizedBox(height: Tk.s4),
-        if (state.failure != null) FlowCard(child: Text(t(state.failure!.messageKey), style: flowText(Tk.tSm, color: Tk.muted))),
+        if (state.failure != null) FlowCard(child: Text(t(state.failure!.messageKey), style: flowText(Tk.tSm, color: Palette.muted))),
         if (!state.loading && state.failure == null && rows.isEmpty) FlowEmpty(t('audit.empty')),
         for (final r in rows)
           Padding(
@@ -288,9 +288,9 @@ class _AuditViewState extends State<_AuditView> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${_name('audit.action', '${r['action']}')} · ${_name('audit.entity', '${r['entity']}')}', style: flowText(Tk.tSm, w: FontWeight.w600)),
                 const SizedBox(height: Tk.s1),
-                Text(r['actorName'] == null ? t('audit.system') : '${r['actorName']}', style: flowText(Tk.tXs, color: Tk.muted)),
-                if (r['documentNumber'] != null) Text('${r['documentNumber']}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
-                Text(_when('${r['at']}'), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.subtle)),
+                Text(r['actorName'] == null ? t('audit.system') : '${r['actorName']}', style: flowText(Tk.tXs, color: Palette.muted)),
+                if (r['documentNumber'] != null) Text('${r['documentNumber']}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.muted)),
+                Text(_when('${r['at']}'), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.subtle)),
               ]),
             ),
           ),
@@ -329,7 +329,7 @@ class _DelegationsView extends StatelessWidget {
     final ok = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Tk.surface,
+      backgroundColor: Palette.surface,
       builder: (_) => _DelegationSheet(contacts: contacts, myId: screen.myId, myName: screen.myName),
     );
     if (ok == true) cubit.reload();
@@ -348,12 +348,12 @@ class _DelegationsView extends StatelessWidget {
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             Text(t('delegation.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
             const SizedBox(height: Tk.s2),
-            Text(t('delegation.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text(t('delegation.subtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
             Align(alignment: AlignmentDirectional.centerStart, child: screen.canManage ? FilledButton(onPressed: () => _create(context), child: Text(t('delegation.new'))) : FilledButton.icon(onPressed: () => delegationRequest(context), icon: const Icon(LucideIcons.userCheck, size: 16), label: Text(t('g.requestDelegation')))),
             const SizedBox(height: Tk.s4),
             if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
-            else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted))),
+            else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted))),
             for (final d in items)
               Padding(
                 padding: const EdgeInsets.only(bottom: Tk.s3),
@@ -366,7 +366,7 @@ class _DelegationsView extends StatelessWidget {
                       // and each name is its own run so a Latin name keeps its own order inside it.
                       Expanded(child: Row(textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, children: [
                         Flexible(child: Text('${d['delegatorName']}', textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600))),
-                        Text(t.isAr ? ' ← ' : ' → ', style: flowText(Tk.tMd, color: Tk.muted)),
+                        Text(t.isAr ? ' ← ' : ' → ', style: flowText(Tk.tMd, color: Palette.muted)),
                         Flexible(child: Text('${d['delegateName']}', textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600))),
                       ])),
                       Builder(builder: (_) {
@@ -386,10 +386,10 @@ class _DelegationsView extends StatelessWidget {
                     // the end date last. Each date keeps its own language's direction too, so its own parts
                     // stay in order - day, then the clock, then ص or م.
                     Row(mainAxisSize: MainAxisSize.min, textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, children: [
-                      Text(_when(context, '${d['startsAt']}'), textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                      Text(_when(context, '${d['startsAt']}'), textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.muted)),
                       // A directional glyph points the way the reader travels, so it mirrors in Arabic.
-                      Text(t.isAr ? ' ← ' : ' → ', style: flowText(Tk.tXs, color: Tk.muted)),
-                      Text(_when(context, '${d['endsAt']}'), textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                      Text(t.isAr ? ' ← ' : ' → ', style: flowText(Tk.tXs, color: Palette.muted)),
+                      Text(_when(context, '${d['endsAt']}'), textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.muted)),
                     ]),
                     Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => cubit.delete('${d['id']}'), child: Text(t('delete')))),
                   ]),
@@ -458,7 +458,7 @@ class _DelegationFormState extends State<_DelegationForm> {
           Text(t('delegation.new'), style: flowText(Tk.tLg, w: FontWeight.w600)),
           const SizedBox(height: Tk.s3),
           if (form.users.isNotEmpty) ...[
-            Text(t('delegation.delegator'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+            Text(t('delegation.delegator'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted)),
             const SizedBox(height: Tk.s2),
             DropdownButton<String?>(
               isExpanded: true,
@@ -468,7 +468,7 @@ class _DelegationFormState extends State<_DelegationForm> {
             ),
             const SizedBox(height: Tk.s3),
           ],
-          Text(t('delegation.delegate'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+          Text(t('delegation.delegate'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted)),
           const SizedBox(height: Tk.s2),
           DropdownButton<String>(
             isExpanded: true,
