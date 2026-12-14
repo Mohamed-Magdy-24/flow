@@ -75,6 +75,15 @@ const runOf = (text: string): string =>
 
 const dateRun = (value: Date | string, lang: 'en' | 'ar'): string => runOf(formatDateTimeText(value, lang));
 
+/**
+ * Money on paper, laid out the way the screen lays it out: the figure first, then the code, in one
+ * isolated left-to-right run.
+ *
+ * The string was already figure-then-code, but a bare amount inside an Arabic cell is a neutral run the
+ * bidi algorithm is free to reorder, and it did: the sheet read EGP 1,500.50 while every screen reads
+ * 1,500.50 EGP. Same defect as the dates, same fix: the cell says which way its run goes.
+ */
+
 /** A calendar day on paper - a date-typed field, not an instant - through the same rule. */
 const dayRun = (value: string, lang: 'en' | 'ar'): string => runOf(formatDayText(value, lang));
 
@@ -165,7 +174,7 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
   <table>
     <tr><th>${t.status}</th><td>${esc(d.statusName)}</td></tr>
     <tr><th>${t.summary}</th><td>${esc(d.summary)}</td></tr>
-    ${d.amount != null ? `<tr><th>${t.amount}</th><td>${esc(formatAmountText(d.amount, d.currency, lang))}</td></tr>` : ''}
+    ${d.amount != null ? `<tr><th>${t.amount}</th><td>${runOf(formatAmountText(d.amount, d.currency, lang))}</td></tr>` : ''}
     <tr><th>${t.createdBy}</th><td>${esc(d.creatorName)}</td></tr>
     <tr><th>${t.revision}</th><td>${d.revision}</td></tr>
     ${rows}
