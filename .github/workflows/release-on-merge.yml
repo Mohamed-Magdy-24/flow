@@ -136,9 +136,11 @@ jobs:
     name: Publish the release
     needs: [tag, backend-image, web-build, android-apk]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     permissions:
       contents: write
+      checks: read
+      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.tag.outputs.tag }}
@@ -147,13 +149,64 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
+      # An artifact with no test behind it is a promise nobody checked. `needs` cannot reach the
+      # test jobs because they live in ci.yml, a separate workflow, so this waits for the check
+      # runs on the exact commit being published and refuses to publish unless every one of them
+      # passed. `backend` is the coverage gate as well as the suite, so its success is the
+      # coverage gate having passed on this SHA.
+      - name: Wait for the test jobs on this commit, and refuse a red one
+        run: |
+          REQUIRED="backend web mobile boot soak"
+          deadline=$(( $(date +%s) + 2100 ))
+          while :; do
+            runs="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/check-runs?per_page=100")"
+            pending=0
+            failed=""
+            for name in $REQUIRED; do
+              line="$(printf '%s' "$runs" | jq -r --arg n "$name" '[.check_runs[] | select(.name == $n)] | sort_by(.started_at) | last | "\(.status) \(.conclusion // "none")"')"
+              status="${line%% *}"
+              conclusion="${line##* }"
+              if [[ "$status" == "null" || -z "$status" ]]; then
+                echo "::error::no check run named $name exists on $GITHUB_SHA, so this build has no test behind it"
+                exit 1
+              fi
+              if [[ "$status" != "completed" ]]; then
+                pending=1
+                continue
+              fi
+              if [[ "$conclusion" != "success" ]]; then
+                failed="$failed $name=$conclusion"
+              fi
+            done
+            if [[ -n "$failed" ]]; then
+              echo "::error::refusing to publish $TAG: a test job on $GITHUB_SHA did not pass:$failed"
+              exit 1
+            fi
+            if [[ $pending -eq 0 ]]; then
+              echo "Every test job passed on $GITHUB_SHA: $REQUIRED"
+              exit 0
+            fi
+            if [[ $(date +%s) -ge $deadline ]]; then
+              echo "::error::timed out waiting for the test jobs on $GITHUB_SHA: $REQUIRED"
+              exit 1
+            fi
+            sleep 20
+          done
       - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
         with:
           path: assets
           merge-multiple: true
       - name: Write the changelog
         run: |
-          PREVIOUS="$(git tag --list 'build-*' --sort=-creatordate | head -n 1)"
+          # The newest build tag whose release is not a draft. A draft is a build somebody held
+          # back (2026-12-14: build-1.2.0-35, cut from a tree whose backend gate failed), and its
+          # commits belong in the next real changelog, not behind it.
+          PREVIOUS="$(gh release list --limit 100 --exclude-drafts --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("build-"))] | sort_by(.createdAt) | last | .tagName // ""')"
+          if [[ -z "$PREVIOUS" ]]; then
+            PREVIOUS="$(git tag --list 'build-*' --sort=-creatordate | head -n 1)"
+          fi
+          echo "Previous published build: ${PREVIOUS:-none}"
           {
             echo "Built from ${GITHUB_SHA} on $(date -u '+%Y-%m-%d %H:%M UTC')."
             echo
