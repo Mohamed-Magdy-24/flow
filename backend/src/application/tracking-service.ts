@@ -57,6 +57,8 @@ export interface TrailEvent {
   at: string;
   /** Hours since the previous event, so each gap shows how long the paper sat. */
   gapHours: number;
+  /** On a decision, which side of a branch the paper took; null when the stage has no branch. */
+  side?: 'true' | 'false' | null;
 }
 
 /**
@@ -232,14 +234,14 @@ export class TrackingService {
     const siteId = doc.rows[0]?.site_id as string | undefined;
     if (!siteId || (sites !== null && !sites.includes(siteId))) throw notFound('Document not found');
     const r = await this.pool.query(
-      `SELECT kind, step_no AS step, actor, at FROM (
-         SELECT 'arrived' AS kind, si.step_no, NULL::text AS actor, si.assigned_at AS at FROM step_instances si WHERE si.document_id = $1
+      `SELECT kind, step_no AS step, actor, at, side FROM (
+         SELECT 'arrived' AS kind, si.step_no, NULL::text AS actor, si.assigned_at AS at, NULL::text AS side FROM step_instances si WHERE si.document_id = $1
          UNION ALL
-         SELECT 'received', si.step_no, u.full_name, si.received_at FROM step_instances si LEFT JOIN users u ON u.id = si.assignee_id WHERE si.document_id = $1 AND si.received_at IS NOT NULL
+         SELECT 'received', si.step_no, u.full_name, si.received_at, NULL::text AS side FROM step_instances si LEFT JOIN users u ON u.id = si.assignee_id WHERE si.document_id = $1 AND si.received_at IS NOT NULL
          UNION ALL
-         SELECT h.kind, h.step_no, u.full_name, h.handed_over_at FROM handover_log h JOIN users u ON u.id = h.handed_over_by WHERE h.document_id = $1 AND h.kind IN ('submit', 'relay', 'withdraw')
+         SELECT h.kind, h.step_no, u.full_name, h.handed_over_at, NULL::text AS side FROM handover_log h JOIN users u ON u.id = h.handed_over_by WHERE h.document_id = $1 AND h.kind IN ('submit', 'relay', 'withdraw')
          UNION ALL
-         SELECT si.decision, si.step_no, u.full_name, si.decided_at FROM step_instances si LEFT JOIN users u ON u.id = si.assignee_id WHERE si.document_id = $1 AND si.decided_at IS NOT NULL
+         SELECT si.decision, si.step_no, u.full_name, si.decided_at, si.branch_side AS side FROM step_instances si LEFT JOIN users u ON u.id = si.assignee_id WHERE si.document_id = $1 AND si.decided_at IS NOT NULL
        ) e ORDER BY at, step_no`,
       [documentId],
     );
@@ -248,7 +250,7 @@ export class TrackingService {
       const t = new Date(x.at).getTime();
       const gap = prev === null ? 0 : Math.max(0, Math.floor((t - prev) / 3_600_000));
       prev = t;
-      return { kind: x.kind, step: x.step, actor: x.actor, at: new Date(x.at).toISOString(), gapHours: gap };
+      return { kind: x.kind, step: x.step, actor: x.actor, at: new Date(x.at).toISOString(), gapHours: gap, side: (x.side as 'true' | 'false' | null) ?? null };
     });
   }
 
