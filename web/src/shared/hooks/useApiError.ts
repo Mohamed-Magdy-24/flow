@@ -8,7 +8,7 @@ export function useApiError() {
   return (err: unknown): string => {
     if (err instanceof ApiError) {
       // A refusal that names its reason shows the reason; the code-level message is the fallback.
-      const reason = Object.values(err.fields ?? {}).find((code) => i18n.exists(`errors.detail.${code}`));
+      const reason = [err.fields?.reason ?? '', ...Object.values(err.fields ?? {})].find((code) => i18n.exists(`errors.detail.${code}`));
       // The refusal's own figures travel with it, so the sentence says which budget, what it had left
       // and what the paper asked for, in the reader's language. A money figure is written the way the
       // field beside it writes the same number, or the person has to decide which one is the real one.
