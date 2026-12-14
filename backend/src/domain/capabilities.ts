@@ -232,8 +232,8 @@ export function canOnStage(
  * The refusal for a capability the account does not hold, carrying the code of the rule that refused
  * it (or no code when no rule allowed it at all), so the person is told which rule stopped them.
  */
-export function capabilityRefusal(p: Principal, key: string, message: string, siteId?: string): AppError {
-  const decision = capabilityDecision(p, key, siteId);
+export function capabilityRefusal(p: Principal, key: string, message: string, siteId?: string, paper?: PaperFacts | null): AppError {
+  const decision = capabilityDecision(p, key, siteId, undefined, paper);
   return forbidden(message, decision.decidedBy?.code, decision.reason);
 }
 
