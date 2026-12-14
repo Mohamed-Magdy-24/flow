@@ -508,7 +508,9 @@
       "payload_too_large": "المحتوى أكبر مما يقبله هذا التنصيب.",
       "payload_invalid": "المحتوى ليس ما يتوقعه هذا الطرف.",
       "rate_limited": "نداءات كثيرة على هذا الرمز؛ أعد المحاولة بعد دقيقة.",
-      "internal_error": "حدث فشل داخل المحرّك. الخطأ في السجل."
+      "internal_error": "حدث فشل داخل المحرّك. الخطأ في السجل.",
+      "event_write_failed": "تعذّر تسجيل الحدث الذي تتبعه هذه التشغيلة، فلم تبدأ.",
+      "webhook_not_for_this_workflow": "هذا النداء يخص مسار أتمتة آخر، فلم يبدأ هذا المسار."
     }
   },
   "attachments": {
@@ -1734,8 +1736,20 @@
         "kind": "النوع",
         "attempt": "المحاولة",
         "event": "الحدث",
-        "error": "الخطأ"
-      }
+        "error": "الخطأ",
+        "sent": "أرسلت",
+        "back": "عاد"
+      },
+      "step": "الخطوة",
+      "actsAs": "تعمل باسم",
+      "verdictSucceeded": "انتهت. لا شيء ينتظر هذه التشغيلة.",
+      "verdictFailed": "توقفت عند {{where}}",
+      "verdictReplay": "أعد تشغيل هذه الخطوة للمحاولة مرة أخرى.",
+      "verdictCancelled": "أُلغيت. لن ينفَّذ شيء آخر.",
+      "verdictCancelledBy": "ألغاها {{name}}. لن ينفَّذ شيء آخر.",
+      "verdictWaiting": "تنتظر عند {{where}}",
+      "verdictWaitingUntil": "حتى {{until}}.",
+      "verdictRunning": "تعمل الآن."
     },
     "runStatus": {
       "queued": "في الطابور",
@@ -1754,6 +1768,14 @@
       "dead": "ميت",
       "skipped": "تم تجاوزه",
       "cancelled": "أُوقف"
+    },
+    "nodeKind": {
+      "trigger": "المُشغِّل",
+      "condition": "شرط",
+      "action": "إجراء",
+      "wait": "انتظار",
+      "loop": "تكرار",
+      "end": "نهاية"
     }
   },
   "integrations": {

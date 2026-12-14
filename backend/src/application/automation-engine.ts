@@ -195,6 +195,12 @@ export class AutomationEngine {
   /** Null when the event passes, otherwise the reason it was turned away. */
   private matchesTrigger(config: TriggerConfig, event: EventRow, context: AutomationContext, workflow: WorkflowRow): AutomationReason | null {
     if (workflow.siteId && event.siteId && workflow.siteId !== event.siteId) return 'condition_not_met';
+    // A webhook belongs to the workflow whose token received it: another workflow listening for webhooks
+    // must not wake on a call that was never addressed to it.
+    if (config.type === 'webhook') {
+      const addressed = context.trigger?.workflowId;
+      if (typeof addressed === 'string' && addressed !== workflow.id) return 'webhook_not_for_this_workflow';
+    }
     if (config.condition && !evaluateCondition(config.condition, context)) return 'condition_not_met';
     const typeCodes = config.typeCodes ?? [];
     if (typeCodes.length > 0 && !typeCodes.includes(String(context.paper?.typeCode ?? ''))) return 'condition_not_met';
@@ -447,6 +453,8 @@ export class AutomationEngine {
         }
       }
     }
+    // The run now stands for a paper: record it on the run, not only in its variables.
+    await this.repo.setRunDocument(this.pool, args.run.id, documentId);
     return { kind: 'continue', output: { paperId: documentId, submitted: config.submit }, vars: { createdPaperId: documentId } };
   }
 
@@ -554,7 +562,7 @@ export class AutomationEngine {
       await this.repo.recordAttempt(this.pool, {
         stepId: args.step.id,
         outcome: response.ok ? 'succeeded' : response.status >= 500 ? 'failed' : 'refused',
-        request: body,
+        request: { method: config.method, url, body },
         responseStatus: response.status,
         responseBody: text,
         error: response.ok ? null : `HTTP ${response.status}`,
@@ -572,7 +580,7 @@ export class AutomationEngine {
       await this.repo.recordAttempt(this.pool, {
         stepId: args.step.id,
         outcome: timedOut ? 'timeout' : 'failed',
-        request: body,
+        request: { method: config.method, url, body },
         responseStatus: null,
         responseBody: null,
         error: messageOf(err),
@@ -853,7 +861,7 @@ export class AutomationEngine {
     const run = await this.repo.run(this.pool, runId);
     if (!run) throw notFound('Run not found');
     if (run.status === 'succeeded' || run.status === 'failed' || run.status === 'cancelled') throw conflict('This run has already finished');
-    await this.repo.requestCancel(this.pool, runId);
+    await this.repo.requestCancel(this.pool, runId, p.id);
     await this.repo.cancelOpenSteps(this.pool, runId);
     await this.repo.finishRun(this.pool, runId, 'cancelled', 'run_cancelled', null);
     await this.deps.audit.append(this.pool, { actorId: p.id, entity: 'automation_run', entityId: runId, action: 'cancel', before: { status: run.status }, after: { status: 'cancelled' } });
@@ -881,6 +889,9 @@ export class AutomationEngine {
     version: VersionRow | null;
     event: EventRow | null;
     steps: (StepRow & { attempts: unknown[] })[];
+    document: { id: string; number: string | null } | null;
+    cancelledByName: string | null;
+    actorName: string | null;
   }> {
     const run = await this.repo.run(this.pool, runId);
     if (!run) throw notFound('Run not found');
@@ -892,7 +903,21 @@ export class AutomationEngine {
     ]);
     const withAttempts = [];
     for (const step of steps) withAttempts.push({ ...step, attempts: await this.repo.attemptsOfStep(this.pool, step.id) });
-    return { run, workflow, version, event, steps: withAttempts };
+    // The run page answers "which paper", "which account acted" and "who stopped it" from the record
+    // itself, so it never has to make the reader hunt for an id.
+    const document = run.documentId ? await this.repo.documentById(this.pool, run.documentId) : null;
+    const cancelledByName = run.cancelledBy ? await this.repo.userName(this.pool, run.cancelledBy) : null;
+    const actorName = workflow ? await this.repo.userName(this.pool, workflow.actingUserId) : null;
+    return {
+      run,
+      workflow,
+      version,
+      event,
+      steps: withAttempts,
+      document: document ? { id: document.id, number: document.number } : null,
+      cancelledByName,
+      actorName,
+    };
   }
 
   /** The paper an action works on: the one that triggered the run, or the one an earlier step created. */

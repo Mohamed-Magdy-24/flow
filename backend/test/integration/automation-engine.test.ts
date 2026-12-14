@@ -554,6 +554,55 @@ describe('the rules the engine is held to', () => {
     }
   }, 60_000);
 
+  it('wakes only the workflow whose token was called, not every workflow listening for webhooks', async () => {
+    const endpoint = await receiver((_req, res) => res.end('ok'));
+    try {
+      const first = await webhookWorkflow('listener one', `http://127.0.0.1:${endpoint.port}/one`);
+      const second = await webhookWorkflow('listener two', `http://127.0.0.1:${endpoint.port}/two`);
+      expect((await post(first.whToken, { name: 'for one' }, 'own-1')).status).toBe(202);
+      await pumpUntil(h.services.automationEngine, async () => (await runOf(first.id))[0]?.status === 'succeeded', 20, 40);
+      expect((await runOf(second.id)).length).toBe(0);
+      expect(endpoint.requests.length).toBe(1);
+      const filtered = await h.pool.query<{ reason_code: string }>(
+        `SELECT reason_code FROM automation_event_deliveries d JOIN automation_workflows w ON w.id = d.workflow_id WHERE w.id = $1 AND d.outcome = 'filtered'`,
+        [second.id],
+      );
+      expect(filtered.rows.map((r) => r.reason_code)).toEqual(['webhook_not_for_this_workflow']);
+    } finally {
+      await endpoint.close();
+    }
+  }, 60_000);
+
+  it('records who stopped a run, on which version, and as which account, so the page can say it', async () => {
+    const id = await newWorkflow('cancelled while waiting');
+    const nodes = [node('t', 'trigger', { type: 'webhook' }), node('w', 'wait', { kind: 'duration', seconds: 3600 }), node('e', 'end', {})];
+    expect((await save(id, nodes, [edge('t', 'w'), edge('w', 'e')])).issues).toEqual([]);
+    await publish(id);
+    const whToken = await webhookToken(id);
+
+    expect((await post(whToken, { name: 'stop me' }, 'cancel-1')).status).toBe(202);
+    await pumpUntil(h.services.automationEngine, async () => (await runOf(id))[0]?.status === 'waiting', 20, 40);
+    const waiting = (await runOf(id))[0]!;
+
+    const cancelled = await h.call('POST', `/automation/runs/${waiting.id}/cancel`, { token });
+    expect(cancelled.status).toBe(204);
+
+    const detail = await h.call('GET', `/automation/runs/${waiting.id}`, { token });
+    expect(detail.status).toBe(200);
+    const names = await h.pool.query<{ cancelled: string; acting: string }>(
+      `SELECT (SELECT full_name FROM users WHERE id = $1) AS cancelled, (SELECT full_name FROM users WHERE id = $2) AS acting`,
+      [h.ids['cfo'], h.ids['cfo']],
+    );
+    expect(detail.body.run.status).toBe('cancelled');
+    expect(detail.body.run.reasonCode).toBe('run_cancelled');
+    expect(detail.body.run.cancelledBy).toBe(h.ids['cfo']);
+    expect(detail.body.cancelledByName).toBe(names.rows[0]!.cancelled);
+    expect(detail.body.run.versionNo).toBe(1);
+    expect(detail.body.actorName).toBe(names.rows[0]!.acting);
+    expect(detail.body.steps.length).toBeGreaterThan(0);
+    expect(Array.isArray(detail.body.steps[0].attempts)).toBe(true);
+  }, 60_000);
+
   it('answers an unknown webhook token with a reason code, and refuses a payload over the cap', async () => {
     const unknown = await post('flowauto_totallyunknown', { name: 'x' }, 'unknown-1');
     expect(unknown.status).toBe(404);
