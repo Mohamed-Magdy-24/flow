@@ -6,12 +6,12 @@ import {
   isLive,
   resourceMatches,
   subjectMatches,
-  type ResourceKind,
   type ResourceRequest,
   type Rule,
   type RuleEffect,
   type RulePrincipal,
-  type SubjectKind,
+  type RuleResource,
+  type RuleSubject,
 } from './rule.js';
 
 /** One thing someone is trying to do, to what, on what paper, at what moment. */
@@ -24,7 +24,7 @@ export interface AccessRequest {
   readonly now: string;
 }
 
-export type DecisionReason = 'rule' | 'no-matching-rule';
+export type DecisionReason = 'rule' | 'no-matching-rule' | 'hard-deny';
 
 export interface RuleHit {
   readonly rule: Rule;
@@ -47,7 +47,8 @@ const NO_RESOURCE: ResourceRequest = {};
 
 /**
  * Evaluate one request against the rules that could apply to this person.
- * The rules are read in the one documented order (see compareRules); the first one decides.
+ * A hard deny is checked first and wins over everything, including a rule on the person.
+ * Otherwise the rules are read in the one documented order (see compareRules) and the first decides.
  * No matching rule means no: nothing gets through without a rule.
  */
 export function evaluateRules(
@@ -69,13 +70,14 @@ export function evaluateRules(
     if (rule.condition && !conditionHolds(rule.condition, { person, paper: request.paper ?? null, now: request.now })) continue;
     matched.push(rule);
   }
-  matched.sort(compareRules);
-  const decider = matched[0] ?? null;
+  const hard = matched.filter((r) => r.hardDeny).sort(compareRules);
+  const rest = matched.filter((r) => !r.hardDeny).sort(compareRules);
+  const decider = hard[0] ?? rest[0] ?? null;
   return {
-    allowed: decider?.effect === 'allow',
-    reason: decider ? 'rule' : 'no-matching-rule',
+    allowed: hard.length === 0 && decider?.effect === 'allow',
+    reason: hard.length > 0 ? 'hard-deny' : decider ? 'rule' : 'no-matching-rule',
     decidedBy: decider,
-    hits: matched.map((rule) => ({ rule, decided: rule === decider })),
+    hits: [...hard, ...rest].map((rule) => ({ rule, decided: rule === decider })),
     expired: expired.sort(compareRules),
   };
 }
@@ -84,16 +86,18 @@ export function evaluateRules(
 export interface RuleExplanation {
   readonly code: string;
   readonly effect: RuleEffect;
-  readonly subjectKind: SubjectKind;
-  readonly subjectUserId: string | null;
-  readonly subjectRoleCode: string | null;
+  /** Who the rule is about, so the panel can name them in words. */
+  readonly subject: RuleSubject;
   readonly action: string;
-  readonly resourceKind: ResourceKind;
+  /** What it covers, so the panel can say "purchase requests" rather than "a document type". */
+  readonly resource: RuleResource;
   readonly condition: Condition | null;
   readonly expiresAt: string | null;
   readonly origin: 'generated' | 'manual';
   readonly note: string | null;
   readonly decided: boolean;
+  /** True when this rule is a hard deny: nothing can be allowed around it. */
+  readonly hardDeny: boolean;
 }
 
 /**
@@ -105,16 +109,15 @@ export function explainDecision(decision: AccessDecision): readonly RuleExplanat
   return decision.hits.map((hit) => ({
     code: hit.rule.code,
     effect: hit.rule.effect,
-    subjectKind: hit.rule.subject.kind,
-    subjectUserId: hit.rule.subject.userId,
-    subjectRoleCode: hit.rule.subject.roleCode,
+    subject: hit.rule.subject,
     action: hit.rule.action,
-    resourceKind: hit.rule.resource.kind,
+    resource: hit.rule.resource,
     condition: hit.rule.condition,
     expiresAt: hit.rule.expiresAt,
     origin: hit.rule.origin,
     note: hit.rule.note,
     decided: hit.decided,
+    hardDeny: hit.rule.hardDeny,
   }));
 }
 

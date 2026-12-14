@@ -476,7 +476,7 @@ function Timeline({ doc, lang }: { doc: DocumentDetail; lang: string }) {
   const decided = doc.steps.filter((s) => s.decision);
   const pending =
     doc.status === 'IN_REVIEW' && doc.currentStep !== null
-      ? [{ step_no: doc.currentStep, revision: doc.revision, decision: null, comment: null, decided_at: null, assignee_name: doc.pendingHolders.map((h) => (h.onBehalfOfName ? `${iso(h.name)} (${t('detail.onBehalfOf', { name: iso(h.onBehalfOfName) })})` : iso(h.name))).join(t('detail.nameSep')), on_behalf_name: null }]
+      ? [{ step_no: doc.currentStep, revision: doc.revision, decision: null, comment: null, decided_at: null, assignee_name: doc.pendingHolders.map((h) => (h.onBehalfOfName ? `${iso(h.name)} (${t('detail.onBehalfOf', { name: iso(h.onBehalfOfName) })})` : iso(h.name))).join(t('detail.nameSep')) + (doc.pendingHoldersOpen ? t('detail.orAnyoneGranted') : ''), on_behalf_name: null }]
       : [];
   const rows: DocumentDetail['steps'] = [...decided, ...pending];
   const columns: Column<(typeof rows)[number]>[] = [

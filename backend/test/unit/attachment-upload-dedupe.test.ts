@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AttachmentService } from '../../src/application/attachment-service.js';
 import { uploadPolicy } from '../../src/domain/upload-policy.js';
 import type { Principal } from '../../src/domain/authorization.js';
+import { rulesForRoles } from './support/rules.js';
 import type { AttachmentRow } from '../../src/infrastructure/repositories/attachment-repository.js';
 import { LocalAttachmentStore } from '../../src/infrastructure/storage/local-attachment-store.js';
 
@@ -28,7 +29,7 @@ async function filesUnder(dir: string): Promise<string[]> {
   return out;
 }
 
-const principal: Principal = { id: 'u1', roles: [], siteIds: ['s1'], departmentId: null, managedDepartmentIds: [] };
+const principal: Principal = { id: 'u1', roles: [], siteIds: ['s1'], departmentId: null, managedDepartmentIds: [], rules: rulesForRoles([]) };
 
 /** In-memory attachment rows; only the calls the upload path makes. */
 function fakeAttachments(failInsertWhen?: (sha: string) => boolean) {
