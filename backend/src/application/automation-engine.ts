@@ -110,6 +110,12 @@ class StepFailure extends Error {
  * sweeper takes the step back; the idempotency key on the step and on every outbound call is what
  * stops the work being done twice.
  */
+/**
+ * The fields a paper is approved on: what an approver reads and signs. An automation may set them while
+ * the paper is a draft, never after - and a rule may still forbid them at any time.
+ */
+const APPROVAL_CONTENT_FIELDS = new Set(['amount', 'currency', 'summary']);
+
 export class AutomationEngine {
   private readonly random: () => number;
   private readonly now: () => Date;
@@ -528,6 +534,19 @@ export class AutomationEngine {
         'field_not_writable_in_state',
         false,
         signed ? `the paper has been signed on this revision, so its fields cannot change` : `the paper is ${doc.status}, so its fields cannot change`,
+      );
+    }
+    // What the paper is approved on is not a workflow's to change once it has left draft. An automation
+    // that could rewrite the amount while the paper waits at the CFO's stage would have the CFO
+    // approve something they never read, which is the harm the guard exists for; a person who needs to
+    // change it edits the paper or returns it. An ordinary field the node names - a purpose, a note,
+    // the workflow's own bookkeeping - is writable at any open state, which is what a workflow on
+    // paper_submitted is for.
+    if (doc.status !== 'DRAFT' && APPROVAL_CONTENT_FIELDS.has(config.field)) {
+      throw new StepFailure(
+        'field_not_writable_in_state',
+        false,
+        `${config.field} is what the paper is approved on, and the paper has left draft`,
       );
     }
     const scope = {
