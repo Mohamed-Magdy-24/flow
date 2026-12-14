@@ -89,3 +89,28 @@
   font-size: var(--text-sm);
   margin: var(--space-2) 0 0;
 }
+
+/* The connections a paper can be sent through, one radio row each, with whose account it is. */
+.detail-connections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.detail-connections__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.detail-connections__owner {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
