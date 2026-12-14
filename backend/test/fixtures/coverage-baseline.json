@@ -1,0 +1,7 @@
+{
+  "_comment": "The coverage the product has actually reached, as totals. tool/coverage-floor.mjs fails any run that lands below one of these numbers, so a feature cannot pass on thresholds alone while moving the product backwards. Raise these in the change that earns the raise; never lower one to make a run green. Measured 2026-12-14 on the automation engine merge.",
+  "lines": 88.97,
+  "statements": 83.83,
+  "functions": 88.22,
+  "branches": 69.69
+}
