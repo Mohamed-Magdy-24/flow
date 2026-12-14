@@ -1526,6 +1526,11 @@
     "tokens_one": "{{count}} token",
     "tokens_other": "{{count}} tokens",
     "mappings_one": "{{count}} mapping",
-    "mappings_other": "{{count}} mappings"
+    "mappings_other": "{{count}} mappings",
+    "eventKind": {
+      "create_document": "Creates a paper",
+      "change_status": "Changes a status",
+      "stage.approved": "A stage was approved"
+    }
   }
 }
