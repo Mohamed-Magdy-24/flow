@@ -124,7 +124,7 @@ class _HomeBody extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: Tk.s3),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [
-                              Expanded(child: Text('${t('home.stage').replaceAll('{n}', '${s['stepNo']}')}  ·  ${t('role.${s['roleCode']}')}', style: flowText(Tk.tSm, color: Tk.muted))),
+                              Expanded(child: Text('${t('home.stage').replaceAll('{n}', '${s['stepNo']}')}  ·  ${t('roles.${s['roleCode']}')}', style: flowText(Tk.tSm, color: Tk.muted))),
                               Text('${s['count']}', textDirection: TextDirection.ltr, style: flowText(Tk.tSm, w: FontWeight.w600)),
                             ]),
                             const SizedBox(height: 6),

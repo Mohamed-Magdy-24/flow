@@ -16,6 +16,9 @@ class AdminRepositoryImpl implements AdminRepository {
   }
 
   @override
+  Future<List<JsonMap>> cycles() async => ((await _api.getMap(ApiPaths.adminCycles))['items'] as List<dynamic>? ?? const []).cast<JsonMap>();
+
+  @override
   Future<void> updateDocumentType(String id, JsonMap definition) => _api.put(ApiPaths.adminDocumentType(id), definition);
 
   @override
