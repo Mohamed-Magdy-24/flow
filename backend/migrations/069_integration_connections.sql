@@ -1,4 +1,5 @@
 -- A connection to an outside system belongs to one person, not to the installation.
+-- Numbered 069: 066 and 067 landed with the integration field and pull-source work, 068 is the rules model.
 --
 -- Before this migration an integration was installation-wide: one NAV endpoint and one ETA endpoint
 -- served everybody, so every paper that came in or went out travelled on the same account. That is not
@@ -96,3 +97,14 @@ FROM integrations i WHERE i.id = c.integration_id AND c.owner_user_id IS NULL;
 
 CREATE INDEX integration_calls_actor_idx ON integration_calls (actor_user_id, created_at DESC);
 CREATE INDEX integration_calls_owner_idx ON integration_calls (owner_user_id, created_at DESC);
+
+-- A pull source carries its own sealed secret, so it names its owner like every other row that holds
+-- one. The table arrives with 067, which may or may not be in the tree this runs on.
+DO $$
+BEGIN
+  IF to_regclass('public.integration_sources') IS NOT NULL THEN
+    ALTER TABLE integration_sources ADD COLUMN IF NOT EXISTS owner_user_id uuid REFERENCES users(id);
+    UPDATE integration_sources s SET owner_user_id = i.owner_user_id
+    FROM integrations i WHERE i.id = s.integration_id AND s.owner_user_id IS NULL;
+  END IF;
+END $$;
