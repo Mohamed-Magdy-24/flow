@@ -176,3 +176,11 @@ cannot be overridden.
 - A hard deny is its own kind of row, in the danger tone, sorted above the ordinary denies.
 - Editing a rule written from the access screen is refused on purpose: those are changed on the access
   screen, and the rules screen says so.
+
+## What is deliberately not a rule
+
+`account-communication-service.ts` chooses announcement recipients from a role list. It was
+considered for the engine and left as it is: an announcement's recipients are a send list, not a
+permission - nobody is allowed or refused anything by it - and putting a send list under the
+engine would make every visibility rule start deciding who receives a notice. If a rule is ever
+wanted over announcements, it belongs on the sending action, not on the recipient query.
