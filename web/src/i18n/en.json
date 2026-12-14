@@ -1148,13 +1148,13 @@
       "relay": "Relayed",
       "withdraw": "Withdrawn"
     },
-    "paperTitle": "Paper original",
+    "paperTitle": "Where the paper is",
     "paperRecord": "Record",
     "paperHolder": "Held by",
-    "paperLocation": "Kept at",
+    "paperLocation": "The paper is at",
     "paperUpdated": "Updated by {{name}} · {{at}}",
-    "paperNone": "Nobody has recorded where the paper original is.",
-    "paperSaved": "Paper original saved",
+    "paperNone": "Nobody has recorded where the paper is.",
+    "paperSaved": "Paper location saved",
     "paperEdit": "Edit",
     "daysOnly": "{{days}}d",
     "movements": "The paper between factories",
@@ -1177,7 +1177,7 @@
     "daysWaited_one": "{{count}} day",
     "daysWaited_other": "{{count}} days",
     "fromFactory": "From {{code}}",
-    "paperFactory": "Factory it is at"
+    "paperFactory": "It belongs to the factory"
   },
   "req": {
     "title": "Access requests",
