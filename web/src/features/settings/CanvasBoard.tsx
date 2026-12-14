@@ -95,6 +95,8 @@ interface Props {
   ownerLabel: (node: BoardNode) => string | null;
   /** Small chip under the label, such as the stage number. */
   nodeNote?: (node: BoardNode) => string | null;
+  /** A refusal the page shows as it shows any other message. */
+  onRefuse?: (message: string) => void;
   readOnly?: boolean;
 }
 
@@ -102,7 +104,7 @@ interface Props {
  * The node canvas. Nodes are cards with an icon, a label, an owner and a state; edges are curved lines
  * that draw themselves in. Dragging moves a card, the out port starts a connection, Delete removes.
  */
-export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labelOf, ownerLabel, nodeNote, readOnly }: Props) {
+export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labelOf, ownerLabel, nodeNote, onRefuse, readOnly }: Props) {
   const { t } = useTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pendingFrom, setPendingFrom] = useState<string | null>(null);
@@ -186,7 +188,27 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
       return;
     }
     const exists = board.edges.some((e) => e.from === pendingFrom && e.to === to);
-    if (!exists) onChange({ ...board, edges: [...board.edges, { from: pendingFrom, to }] });
+    if (exists) {
+      setPendingFrom(null);
+      return;
+    }
+    // A decision has two sides. The first edge drawn from a node is the route itself; a second takes the
+    // side still free and is labelled the moment it lands, so nobody has to open a panel to find out what
+    // they just drew. A third edge from the same node has no side left to take.
+    const from = at(pendingFrom);
+    const outgoing = board.edges.filter((e) => e.from === pendingFrom);
+    let branch: 'true' | 'false' | null = null;
+    if (from?.kind === 'approval' && outgoing.length > 0) {
+      const taken = outgoing.map((e) => e.branch ?? null);
+      if (!taken.includes('true')) branch = 'true';
+      else if (!taken.includes('false')) branch = 'false';
+      else {
+        onRefuse?.(t('canvas.branchFull'));
+        setPendingFrom(null);
+        return;
+      }
+    }
+    onChange({ ...board, edges: [...board.edges, { from: pendingFrom, to, branch }] });
     setPendingFrom(null);
   };
 
@@ -210,6 +232,28 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
   const width = Math.max(MIN_W, ...board.nodes.map((n) => n.posX + NODE_W + 120));
   const height = Math.max(MIN_H, ...board.nodes.map((n) => n.posY + NODE_H + 120));
   const at = (id: string) => board.nodes.find((n) => n.id === id);
+
+  /**
+   * Where a decision's two sides meet again. The engine sends the paper down the side the condition
+   * chose and both sides continue to the same next stage; if the drawn side that adds an approver has
+   * no edge of its own, the canvas says so with a dashed connector instead of leaving the reader to
+   * guess that the routes meet.
+   */
+  const rejoins: { from: string; to: string }[] = [];
+  for (const node of board.nodes) {
+    const sides = board.edges.filter((e) => e.from === node.id && e.branch);
+    if (sides.length < 2) continue;
+    const withApprover = sides.find((e) => e.branch === 'true');
+    const straight = sides.find((e) => e.branch === 'false');
+    if (!withApprover || !straight || withApprover.to === straight.to) continue;
+    const approverNode = board.nodes.find((n) => n.id === withApprover.to);
+    const straightNode = board.nodes.find((n) => n.id === straight.to);
+    // Only where the sides really do meet: the approver's own next stage is the stage the other side
+    // goes to. A guess drawn as a line is worse than no line.
+    const meets = approverNode?.stepNo != null && straightNode?.stepNo != null && approverNode.stepNo + 1 === straightNode.stepNo;
+    const continues = board.edges.some((e) => e.from === withApprover.to);
+    if (meets && !continues) rejoins.push({ from: withApprover.to, to: straight.to });
+  }
 
   // A board opens on Fit: the whole path is visible without touching the zoom, in both directions,
   // and the zoom buttons take over from there.
@@ -337,6 +381,28 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                       {t(`canvas.branch.${branch}`)}
                     </text>
                   )}
+                </g>
+              );
+            })}
+            {rejoins.map((r) => {
+              const from = at(r.from);
+              const to = at(r.to);
+              if (!from || !to) return null;
+              const x1 = from.posX + NODE_W;
+              const y1 = from.posY + PORT_Y;
+              const x2 = to.posX;
+              const y2 = to.posY + PORT_Y;
+              const bend = Math.max(40, Math.abs(x2 - x1) / 2);
+              return (
+                <g key={`rejoin-${r.from}-${r.to}`}>
+                  <path
+                    d={`M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`}
+                    className="cboard__edge cboard__edge--rejoin"
+                    markerEnd="url(#cboard-arrow)"
+                  />
+                  <text className="cboard__branch" x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 6} textAnchor="middle">
+                    {t('canvas.rejoin')}
+                  </text>
                 </g>
               );
             })}
