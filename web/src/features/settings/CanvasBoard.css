@@ -423,3 +423,12 @@
 .cboard__branch--false {
   fill: var(--color-warning, #b26a00);
 }
+
+/* Where a decision's two sides meet again: dashed, so it reads as a note about the route rather
+   than a hand-over somebody drew. */
+.cboard__edge--rejoin {
+  stroke-dasharray: 6 5;
+  stroke-dashoffset: 0;
+  animation: none;
+  opacity: 0.9;
+}
