@@ -71,7 +71,8 @@ void main() {
       await tester.pumpWidget(_app(DocumentScreen(id: 'd1'), s));
       await tester.pumpAndSettle();
       expect(find.text('\u20663 / 3\u2069'), findsOneWidget);
-      expect(find.text('\u206612500.00 EGP\u2069'), findsOneWidget);
+      // Grouped: 12500 reads 12,500.00 on the paper, the same figure the budget screen shows.
+      expect(find.text('\u206612,500.00 EGP\u2069'), findsOneWidget);
     });
   }
 
