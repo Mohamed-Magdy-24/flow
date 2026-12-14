@@ -7746,4 +7746,798 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auditEntityAutomationStep => 'خطوة أتمتة';
+
+  @override
+  String get archiveDiscard => 'تجاهل';
+
+  @override
+  String get archiveDiscardBody => 'ستفقد ما كتبته.';
+
+  @override
+  String get archiveDiscardTitle => 'أتريد تجاهل هذا السجل؟';
+
+  @override
+  String get archiveKeepEditing => 'متابعة التحرير';
+
+  @override
+  String get auditActionAddEndpoint => 'أضاف نقطة اتصال';
+
+  @override
+  String get auditActionAddMapping => 'أضاف ربطًا';
+
+  @override
+  String get auditActionAddSource => 'أضاف مصدرًا';
+
+  @override
+  String get auditActionAdminEndSessions => 'أنهى جلسات';
+
+  @override
+  String get auditActionAdminResetPassword => 'أعاد تعيين كلمة مرور';
+
+  @override
+  String get auditActionAnnounce => 'أرسل إعلانًا';
+
+  @override
+  String get auditActionAutomationSetField => 'ضبط حقلًا بالأتمتة';
+
+  @override
+  String get auditActionBreakGlass => 'فتح وصولًا طارئًا';
+
+  @override
+  String get auditActionConnect => 'ربط حسابًا';
+
+  @override
+  String get auditActionDeleteDraft => 'حذف مسودة';
+
+  @override
+  String get auditActionDownloadAll => 'نزّل كل الملفات';
+
+  @override
+  String get auditActionExport => 'صدّر';
+
+  @override
+  String get auditActionForward => 'حوّل';
+
+  @override
+  String get auditActionGenerate => 'أنشأ';
+
+  @override
+  String get auditActionImport => 'استورد';
+
+  @override
+  String get auditActionManualReminder => 'أرسل تذكيرًا';
+
+  @override
+  String get auditActionPaperReceived => 'استلم الأصل الورقي';
+
+  @override
+  String get auditActionPaperSent => 'أرسل الأصل الورقي';
+
+  @override
+  String get auditActionPaperTransfer => 'سلّم الأصل الورقي';
+
+  @override
+  String get auditActionPrinted => 'طبع';
+
+  @override
+  String get auditActionReassign => 'أعاد تعيين مرحلة';
+
+  @override
+  String get auditActionReferenceUpdated => 'كتب حقل مرجع';
+
+  @override
+  String get auditActionRegisterDuplicate => 'سجّل نسخة مكررة';
+
+  @override
+  String get auditActionReject => 'رفض';
+
+  @override
+  String get auditActionRemoveMapping => 'أزال ربطًا';
+
+  @override
+  String get auditActionRemoveSignature => 'أزال توقيعًا';
+
+  @override
+  String get auditActionRequest => 'طلب صلاحية';
+
+  @override
+  String get auditActionRevoke => 'أبطل مفتاحًا';
+
+  @override
+  String get auditActionRevokeShare => 'ألغى مشاركة';
+
+  @override
+  String get auditActionSetBudget => 'ضبط موازنة';
+
+  @override
+  String get auditActionShare => 'شارك';
+
+  @override
+  String get auditActionSign => 'وقّع';
+
+  @override
+  String get auditActionSpawnedFromParent => 'أُنشئ من مستند أصلي';
+
+  @override
+  String get auditActionUse => 'استخدم';
+
+  @override
+  String get auditActionVersion => 'حفظ نسخة';
+
+  @override
+  String get auditEntityAccessRequest => 'طلب صلاحية';
+
+  @override
+  String get auditEntityAccessRule => 'قاعدة صلاحية';
+
+  @override
+  String get auditEntityAnnouncement => 'إعلان';
+
+  @override
+  String get auditEntityArchivePolicy => 'سياسة الأرشفة';
+
+  @override
+  String get auditEntityConfiguration => 'إعدادات';
+
+  @override
+  String get auditEntityDepartment => 'إدارة';
+
+  @override
+  String get auditEntityDepartmentBudget => 'موازنة إدارة';
+
+  @override
+  String get auditEntityDocumentInvoice => 'فاتورة';
+
+  @override
+  String get auditEntityEtaDocument => 'مستند مصلحة الضرائب';
+
+  @override
+  String get auditEntityEtaIssuerProfile => 'ملف مصلحة الضرائب';
+
+  @override
+  String get auditEntityEtaSubmission => 'إرسال إلى مصلحة الضرائب';
+
+  @override
+  String get auditEntityEtaTaxCode => 'كود ضريبي';
+
+  @override
+  String get auditEntityIntegration => 'تكامل';
+
+  @override
+  String get auditEntityIntegrationCall => 'نداء تكامل';
+
+  @override
+  String get auditEntityUserPaperPermissions => 'صلاحيات الورق';
+
+  @override
+  String get auditEntityWorkflow => 'دورة';
+
+  @override
+  String auditEntryCountOne(Object n) {
+    return 'عنصر واحد';
+  }
+
+  @override
+  String auditEntryCountOther(Object n) {
+    return '$n عناصر';
+  }
+
+  @override
+  String get auditFieldAddress => 'العنوان';
+
+  @override
+  String get auditFieldAllocated => 'المخصص';
+
+  @override
+  String get auditFieldAllowSelfPayment => 'الصرف الذاتي';
+
+  @override
+  String get auditFieldAutoArchiveDays => 'أيام الأرشفة التلقائية';
+
+  @override
+  String get auditFieldAutomation => 'الأتمتة';
+
+  @override
+  String get auditFieldBody => 'النص';
+
+  @override
+  String get auditFieldBytes => 'الحجم بالبايت';
+
+  @override
+  String get auditFieldCapabilityKeys => 'الصلاحيات';
+
+  @override
+  String get auditFieldCount => 'العدد';
+
+  @override
+  String get auditFieldCounts => 'الأعداد';
+
+  @override
+  String get auditFieldCreatorRoles => 'أدوار المنشئ';
+
+  @override
+  String get auditFieldDirection => 'الاتجاه';
+
+  @override
+  String get auditFieldDueAt => 'الاستحقاق';
+
+  @override
+  String get auditFieldEffect => 'الأثر';
+
+  @override
+  String get auditFieldEnabled => 'مُفعّل';
+
+  @override
+  String get auditFieldEntitySet => 'مجموعة الكيانات';
+
+  @override
+  String get auditFieldEnvironment => 'البيئة';
+
+  @override
+  String get auditFieldError => 'الخطأ';
+
+  @override
+  String get auditFieldErrorCode => 'كود الخطأ';
+
+  @override
+  String get auditFieldEvent => 'الحدث';
+
+  @override
+  String get auditFieldExpiresAt => 'الانتهاء';
+
+  @override
+  String get auditFieldField => 'الحقل';
+
+  @override
+  String get auditFieldFiscalYear => 'السنة المالية';
+
+  @override
+  String get auditFieldGrants => 'الأذونات';
+
+  @override
+  String get auditFieldHasSecret => 'السر مضبوط';
+
+  @override
+  String get auditFieldHidden => 'مخفي';
+
+  @override
+  String get auditFieldHolders => 'أصحاب المرحلة';
+
+  @override
+  String get auditFieldHttpStatus => 'كود الاستجابة';
+
+  @override
+  String get auditFieldInvoiceDate => 'تاريخ الفاتورة';
+
+  @override
+  String get auditFieldIssues => 'الملاحظات';
+
+  @override
+  String get auditFieldJobTitle => 'المسمى الوظيفي';
+
+  @override
+  String get auditFieldKey => 'المفتاح';
+
+  @override
+  String get auditFieldKind => 'النوع الفرعي';
+
+  @override
+  String get auditFieldLines => 'البنود';
+
+  @override
+  String get auditFieldMethod => 'الطريقة';
+
+  @override
+  String get auditFieldMime => 'نوع الملف';
+
+  @override
+  String get auditFieldMinAttachments => 'أقل عدد مرفقات';
+
+  @override
+  String get auditFieldNameAr => 'الاسم بالعربية';
+
+  @override
+  String get auditFieldNameEn => 'الاسم بالإنجليزية';
+
+  @override
+  String get auditFieldNote => 'ملاحظة';
+
+  @override
+  String get auditFieldNumber => 'الرقم';
+
+  @override
+  String get auditFieldOnBehalfOf => 'بالنيابة عن';
+
+  @override
+  String get auditFieldOverrides => 'التجاوزات';
+
+  @override
+  String get auditFieldPermission => 'الإذن';
+
+  @override
+  String get auditFieldPresent => 'موجود';
+
+  @override
+  String get auditFieldReceiver => 'المستلم';
+
+  @override
+  String get auditFieldRecipients => 'المستلمون';
+
+  @override
+  String get auditFieldReferenceNo => 'رقم المرجع';
+
+  @override
+  String get auditFieldRequired => 'مطلوب';
+
+  @override
+  String get auditFieldRequiresSignature => 'يتطلب توقيعًا';
+
+  @override
+  String get auditFieldRevokedTokens => 'رموز ملغاة';
+
+  @override
+  String get auditFieldRoleCode => 'الدور';
+
+  @override
+  String get auditFieldRoleCodes => 'الأدوار';
+
+  @override
+  String get auditFieldServiceUrl => 'عنوان الخدمة';
+
+  @override
+  String get auditFieldSessionsEnded => 'الجلسات المنتهية';
+
+  @override
+  String get auditFieldSigned => 'موقّع';
+
+  @override
+  String get auditFieldSignedFrom => 'موقّع من';
+
+  @override
+  String get auditFieldState => 'الحالة';
+
+  @override
+  String get auditFieldStatuses => 'الحالات';
+
+  @override
+  String get auditFieldSteps => 'المراحل';
+
+  @override
+  String get auditFieldStoppedCalls => 'نداءات موقوفة';
+
+  @override
+  String get auditFieldSubjectKind => 'نوع الجهة';
+
+  @override
+  String get auditFieldTotal => 'الإجمالي';
+
+  @override
+  String get auditFieldType => 'النوع';
+
+  @override
+  String get auditFieldTypeCodes => 'أنواع المستندات';
+
+  @override
+  String get auditFieldUrl => 'العنوان';
+
+  @override
+  String get auditFieldValue => 'القيمة';
+
+  @override
+  String get auditFieldVersionNo => 'الإصدار';
+
+  @override
+  String get auditFieldVia => 'عبر';
+
+  @override
+  String get auditFieldViaAutomation => 'عبر الأتمتة';
+
+  @override
+  String get auditFieldViaShare => 'عبر مشاركة';
+
+  @override
+  String get auditFieldWarnings => 'التحذيرات';
+
+  @override
+  String get automationStepStatusRetrying => 'في انتظار إعادة المحاولة';
+
+  @override
+  String get budgetsNoLimit => 'بلا حد';
+
+  @override
+  String get budgetsNoLimitHint =>
+      'الصفر يعني بلا حد: هذا البند لا يرفض أي مبلغ.';
+
+  @override
+  String canvasBranchCondition(Object field, Object op, Object value) {
+    return '$field $op $value';
+  }
+
+  @override
+  String get canvasFieldAmount => 'المبلغ';
+
+  @override
+  String get capabilitiesNameAccessRulesManage => 'كتابة القواعد';
+
+  @override
+  String get capabilitiesNameAccessRulesView => 'رؤية القواعد';
+
+  @override
+  String get capabilitiesNameAdminAutomations => 'ضبط الأتمتة';
+
+  @override
+  String get capabilitiesNameAdminBudgets => 'تحديد الموازنات';
+
+  @override
+  String get capabilitiesNameAdminConfigTransfer =>
+      'نقل الإعدادات بين التركيبات';
+
+  @override
+  String get capabilitiesNameAdminEta => 'إعداد فاتورة الضرائب الإلكترونية';
+
+  @override
+  String get capabilitiesNameAdminIntegrations => 'ضبط التكاملات';
+
+  @override
+  String get capabilitiesNameDocumentsEtaInvoice => 'إدخال فاتورة إلكترونية';
+
+  @override
+  String get capabilitiesNameDocumentsEtaSubmit => 'التقديم لمصلحة الضرائب';
+
+  @override
+  String get capabilitiesNameDocumentsOpenReceipts => 'فتح إيصالات';
+
+  @override
+  String get capabilitiesNameDocumentsRelay => 'يرحّل ورقة عائدة';
+
+  @override
+  String get capabilitiesNameReportsMonitoring => 'فتح لوحة المتابعة';
+
+  @override
+  String get capabilitiesNameUsersDelete => 'حذف الحسابات';
+
+  @override
+  String get commonNotTranslated => 'غير متوفر';
+
+  @override
+  String get datePick => 'اختر تاريخًا';
+
+  @override
+  String get datePickTime => 'اختر التاريخ والوقت';
+
+  @override
+  String get datePlaceholder => 'يوم/شهر/سنة';
+
+  @override
+  String get dateTimePlaceholder => 'يوم/شهر/سنة ساعة:دقيقة';
+
+  @override
+  String get delegationReasonDelegate => 'اختر من يُفوَّض إليه العمل';
+
+  @override
+  String get delegationReasonEnd => 'اختر نهاية التفويض';
+
+  @override
+  String get delegationReasonOrder => 'النهاية يجب أن تكون بعد البداية';
+
+  @override
+  String get delegationReasonStart => 'اختر بداية التفويض';
+
+  @override
+  String get delegationReasonTitle => 'لا يمكن الحفظ بعد';
+
+  @override
+  String get docadminFieldKeyHint =>
+      'حروف وأرقام تبدأ بحرف لاتيني صغير، والحروف الكبيرة بعد الحرف الأول مقبولة.';
+
+  @override
+  String get docadminFieldKeyInvalid =>
+      'المفتاح يبدأ بحرف لاتيني صغير ولا يحتوي مسافات أو شرطات سفلية.';
+
+  @override
+  String get docadminFieldRole => 'من يملأه';
+
+  @override
+  String get docadminFieldRoleHint =>
+      'حقل المرجع يكتبه نظام خارج فلو، بعد أن يتحرك المستند.';
+
+  @override
+  String get docadminReasonCode => 'الكود يحتاج من حرفين إلى ستة حروف كبيرة';
+
+  @override
+  String get docadminReasonDuplicateKey => 'حقلان يستخدمان المفتاح نفسه';
+
+  @override
+  String docadminReasonFieldKey(Object n) {
+    return 'مفتاح الحقل $n يجب أن يبدأ بحرف لاتيني صغير ولا يحتوي مسافات';
+  }
+
+  @override
+  String docadminReasonFieldLabels(Object n) {
+    return 'الحقل $n يحتاج تسمية إنجليزية وعربية';
+  }
+
+  @override
+  String docadminReasonFieldSelect(Object n) {
+    return 'الحقل $n حقل اختيار بلا خيارات';
+  }
+
+  @override
+  String get docadminReasonNameAr => 'الاسم العربي يحتاج حرفين على الأقل';
+
+  @override
+  String get docadminReasonNameEn => 'الاسم الإنجليزي يحتاج حرفين على الأقل';
+
+  @override
+  String get docadminReasonRoles => 'دور واحد على الأقل يجب أن ينشئ الورقة';
+
+  @override
+  String get docadminReasonSteps => 'الدورة تحتاج مرحلة واحدة على الأقل';
+
+  @override
+  String get docadminReasonTitle => 'لا يمكن الحفظ بعد';
+
+  @override
+  String get docadminRoleApprover => 'الشخص الذي يملأ النموذج';
+
+  @override
+  String get docadminRoleReference => 'نظام خارج فلو';
+
+  @override
+  String errorsDetailBudgetCurrency(
+    Object budgetDepartmentAr,
+    Object budgetDepartmentEn,
+    Object budgetTypeNameAr,
+    Object budgetTypeNameEn,
+    Object budgetYear,
+    Object currency,
+    Object paperCurrency,
+  ) {
+    return 'ميزانية $budgetTypeNameAr لقسم $budgetDepartmentAr في $budgetYear بعملة $currency، وهذا المستند بعملة $paperCurrency. لا يمكن مقارنة المبلغين: اضبط عملة المستند على $currency أو اجعل الميزانية بعملة $paperCurrency.';
+  }
+
+  @override
+  String errorsDetailLinkedParentNotApproved(
+    Object parentNumber,
+    Object parentStatus,
+  ) {
+    return 'هذا المستند مرتبط بالمستند $parentNumber ($parentStatus)، ولم يُعتمد بعد.';
+  }
+
+  @override
+  String errorsDetailOverBudget(
+    Object amount,
+    Object budgetDepartmentAr,
+    Object budgetDepartmentEn,
+    Object budgetTypeNameAr,
+    Object budgetTypeNameEn,
+    Object budgetYear,
+    Object currency,
+    Object remaining,
+  ) {
+    return 'هذا المستند يطلب $amount $currency، وميزانية $budgetTypeNameAr لقسم $budgetDepartmentAr في $budgetYear بقي فيها $remaining $currency. ارفع الميزانية أو قلّل المبلغ ثم أعد الإرسال.';
+  }
+
+  @override
+  String get errorsDetailPaperOutOfReach =>
+      'الورقة خارج المصانع التي يصل إليها هذا الحساب، فلم يُنفَّذ شيء.';
+
+  @override
+  String get errorsDetailPaperSubmitRefused =>
+      'أُنشئ المستند ولم يُرسل: الحساب الذي يعمل باسمه المسار غير مسموح له بإرساله.';
+
+  @override
+  String get errorsDetailRoleTaken =>
+      'هذا الدور حصل عليه شخص آخر قبل لحظات. اختر دورًا آخر، أو اطلب من المسؤول منحه له.';
+
+  @override
+  String get etaCodeOnly => 'أجابت المصلحة برمز دون رسالة.';
+
+  @override
+  String get etaMessageMissing => 'لا توجد رسالة من المصلحة.';
+
+  @override
+  String get etaOutcomeAccepted => 'مقبول';
+
+  @override
+  String get etaOutcomeFailed => 'فشل';
+
+  @override
+  String get etaOutcomeRejected => 'مرفوض';
+
+  @override
+  String get etaOutcomeLabel => 'النتيجة';
+
+  @override
+  String get etaOutcomeUnknown => 'أُرسل، ولم يُعرف الرد';
+
+  @override
+  String get integrationsEventKindPushDocument => 'يرسل المستند ويأخذ رمزه';
+
+  @override
+  String get linkAddRule => 'أضف القاعدة';
+
+  @override
+  String get linkCodeField => 'الرمز يعود في';
+
+  @override
+  String get linkCodeFieldHint =>
+      'الحقل الذي يحمل الرمز في الإجابة. اتركه فارغاً إن كانت الإجابة هي السجل نفسه.';
+
+  @override
+  String get linkEntitySet => 'مجموعة الكيانات';
+
+  @override
+  String get linkFieldMap => 'ما يذهب إلى أين';
+
+  @override
+  String get linkFieldMapHint =>
+      'سطر لكل حقل: ما في المستند=ما يسميه النظام الآخر.';
+
+  @override
+  String get linkFilter => 'تصفية';
+
+  @override
+  String get linkFilterHint =>
+      'أي السجلات يقرأها فلو. إن تُركت فارغة يقرأ المجموعة كلها.';
+
+  @override
+  String get linkKeyField => 'حقل المفتاح';
+
+  @override
+  String get linkKeyFieldHint => 'الحقل الذي يميز سجلاً واحداً هناك.';
+
+  @override
+  String linkKeyedOn(Object field) {
+    return 'المفتاح $field';
+  }
+
+  @override
+  String get linkNoReferenceField =>
+      'هذا النوع لا يعلن حقل مرجع بعد. أضفه في نوع المستند أولاً.';
+
+  @override
+  String get linkNoRules => 'لا توجد قاعدة بعد';
+
+  @override
+  String get linkNoSources => 'لا يوجد مصدر بعد';
+
+  @override
+  String get linkPushHint =>
+      'المستند الذي يصل إلى الحالة التي تختارها يُكتب في نظام السجلات، والرمز الذي يجيب به يُوضع على المستند.';
+
+  @override
+  String get linkPushNow => 'أرسل المستندات المنتظرة الآن';
+
+  @override
+  String get linkPushNowHint => 'الخادم يفعل هذا بجدوله أيضاً.';
+
+  @override
+  String linkPushRan(Object codes, Object sent) {
+    return '$sent أُرسلت، و$codes رمزاً عاد';
+  }
+
+  @override
+  String get linkPushRules => 'متى يذهب المستند إلى هناك';
+
+  @override
+  String get linkRecordSet => 'مجموعة السجلات';
+
+  @override
+  String get linkRecordSetHint => 'المجموعة التي يُكتب فيها السجل الجديد.';
+
+  @override
+  String get linkReferenceField => 'الرمز يُكتب في';
+
+  @override
+  String get linkReferenceFieldHint =>
+      'حقل يعلن نوع المستند أنه يُكتب من نظام آخر.';
+
+  @override
+  String get linkRuleSaved => 'تم حفظ القاعدة';
+
+  @override
+  String get linkServiceUrl => 'عنوان الخدمة';
+
+  @override
+  String get linkServiceUrlHint =>
+      'العنوان الذي يجيب عليه النظام، بما فيه جزء الشركة إن وُجد.';
+
+  @override
+  String get linkSource => 'عبر';
+
+  @override
+  String get linkSourceName => 'الاسم';
+
+  @override
+  String get linkSources => 'مكان النظام';
+
+  @override
+  String get linkSourcesHint =>
+      'العنوان الذي يقرأ منه فلو ويكتب فيه. كل جزء منه مكتوب هنا، ولا شيء عن النظام الآخر مثبت في الكود.';
+
+  @override
+  String get linkStatus => 'عندما يصل إلى';
+
+  @override
+  String get linkStatusHint => 'الحالة التي تختارها. غير مثبتة في الكود.';
+
+  @override
+  String get linkTop => 'سجلات في كل سحب';
+
+  @override
+  String get linkUpdateMethod => 'التحديث بـ';
+
+  @override
+  String get linkUpdateMethodHint =>
+      'ما يقبله النظام الآخر عندما يكون السجل موجوداً بالفعل.';
+
+  @override
+  String notificationsEventsAutomationRunFailedPaper(
+    Object number,
+    Object workflow,
+  ) {
+    return 'توقفت الأتمتة $workflow عند المستند $number قبل أن تنتهي';
+  }
+
+  @override
+  String notificationsEventsUnknownNotice(Object number) {
+    return 'إشعار عن مستند $number';
+  }
+
+  @override
+  String get referenceBy => 'بواسطة';
+
+  @override
+  String get referenceKind => 'ماذا';
+
+  @override
+  String get referenceKindsReferenceWritten => 'كُتب الرمز';
+
+  @override
+  String get referenceNotYet => 'لا يوجد رمز بعد. لم يُرسل شيء من أجله.';
+
+  @override
+  String referencePushFailed(Object error, Object when) {
+    return 'الإرسال لم يتم: $error ($when). سيُعاد، أو يمكن إعادته من الربط.';
+  }
+
+  @override
+  String get referencePushFailedUnknown => 'لا إجابة';
+
+  @override
+  String get referenceSystemNotDecision =>
+      'مكتوب من نظام آخر. هذه ليست قرارات على المستند.';
+
+  @override
+  String get referenceSystemUpdates => 'ما فعله النظام';
+
+  @override
+  String get referenceTitle => 'الرمز من نظام السجلات';
+
+  @override
+  String get referenceValue => 'القيمة';
+
+  @override
+  String referenceWaiting(Object connection, Object when) {
+    return 'أُرسل عبر $connection في $when. في انتظار الرمز.';
+  }
+
+  @override
+  String referenceWritten(Object connection, Object when) {
+    return 'كتبه $connection في $when';
+  }
+
+  @override
+  String get reqCreateNeedsType =>
+      'إنشاء مستند يحتاج نوع مستند يُنشأ فيه: اختر نوعًا بالأعلى، وسيُرسل الاختيار معه.';
+
+  @override
+  String get rulesFieldExpiryHint => 'لا تُطبَّق القاعدة بعد هذا الوقت.';
+
+  @override
+  String get statusReassignmentRight => 'حق إعادة الإسناد';
+
+  @override
+  String get statusStageHolder => 'حامل المرحلة';
 }
