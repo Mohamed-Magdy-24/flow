@@ -161,4 +161,54 @@ describe('a resource and a condition in one rule', () => {
 
     await h.call('DELETE', `/rules/${created.body.id}`, { token: cfo });
   });
+
+  it('refuses a second rule that says exactly what an existing one says, and says so', async () => {
+    const body = {
+      subject: { kind: 'everyone' },
+      action: 'documents.viewAmount',
+      resource: { kind: 'global' },
+      effect: 'deny',
+      hardDeny: true,
+    };
+    const first = await h.call('POST', '/rules', { token: cfo, body });
+    expect(first.status).toBe(201);
+
+    const second = await h.call('POST', '/rules', { token: cfo, body });
+    expect(second.status).toBe(422);
+    expect(JSON.stringify(second.body)).toContain('A rule like this already exists');
+
+    // One row in the list, not two: the refusal is what keeps the list worth reading.
+    const list = await h.call('GET', '/rules', { token: cfo });
+    const twins = list.body.rules.filter(
+      (r: { action: string; hardDeny: boolean }) => r.action === 'documents.viewAmount' && r.hardDeny,
+    );
+    expect(twins).toHaveLength(1);
+
+    await h.call('DELETE', `/rules/${first.body.id}`, { token: cfo });
+  });
+
+  it('keeps the whole rule in the change log, so a removed rule can still be said in words', async () => {
+    const created = await h.call('POST', '/rules', {
+      token: cfo,
+      body: {
+        subject: { kind: 'everyone' },
+        action: 'documents.approve',
+        resource: { kind: 'global' },
+        condition: { fact: 'paper.amount', op: 'gt', value: 900 },
+        effect: 'deny',
+      },
+    });
+    expect(created.status).toBe(201);
+    expect((await h.call('DELETE', `/rules/${created.body.id}`, { token: cfo })).status).toBe(204);
+
+    const log = await h.call('GET', '/rules/history', { token: cfo });
+    const removed = log.body.entries.find((e: { action: string; before?: { code?: string } }) => e.action === 'delete' && e.before?.code === created.body.code);
+    expect(removed).toBeTruthy();
+    expect(removed.before.action).toBe('documents.approve');
+    expect(removed.before.effect).toBe('deny');
+    expect(removed.before.subject.kind).toBe('everyone');
+    expect(removed.before.resource.kind).toBe('global');
+    expect(removed.before.condition).toEqual({ fact: 'paper.amount', op: 'gt', value: 900 });
+    expect(removed.actorName).toBeTruthy();
+  });
 });
