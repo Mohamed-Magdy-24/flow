@@ -86,9 +86,14 @@ export class DocumentReadService extends DocumentCore {
     const wf = await this.docs.loadWorkflow(this.pool, doc.workflowId);
     const step = wf.steps.find((s) => s.stepNo === doc.currentStep) ?? null;
     let actionable = false;
+    let couldHoldStep = false;
     let onBehalfOfName: string | null = null;
     if (step && doc.status === 'IN_REVIEW') {
-      actionable = canActOnStep(p, step, await this.stepContext(this.pool, doc));
+      const ctx = await this.stepContext(this.pool, doc);
+      actionable = canActOnStep(p, step, ctx);
+      // The same question with the hand-over set aside: whoever could hold this stage can hand it on,
+      // so the control is offered to them even when the stage has been handed to someone else.
+      couldHoldStep = actionable || canActOnStep(p, step, { ...ctx, assigneeId: null });
       if (!actionable) {
         const delegatorIds = await this.delegations.activeDelegatorIds(this.pool, p.id, doc.docTypeId);
         const delegators: Principal[] = [];
@@ -195,7 +200,9 @@ export class DocumentReadService extends DocumentCore {
         edit: state.canEdit(toState(doc), p.id) || (doc.status === 'IN_REVIEW' && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId, facts)),
         delete: doc.status === 'DRAFT' && doc.creatorId === p.id && can(p, 'documents.deleteDraft', doc.siteId, facts),
         forward: doc.status !== 'DRAFT' && can(p, 'documents.forward', doc.siteId, facts),
-        reassign: actionable && can(p, 'approvals.reassign', doc.siteId, facts),
+        // Either ground moves a stage, so the control follows either: the stage this person could
+        // hold, or the right to hand a stage on.
+        reassign: (couldHoldStep || can(p, 'approvals.reassign', doc.siteId, facts)) && canView(p, doc),
         submit: state.canEdit(toState(doc), p.id),
         withdraw: state.canEdit(toState(doc), p.id),
         cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel', undefined, facts) && hasSiteAccess(p, doc.siteId),
