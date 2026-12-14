@@ -27,13 +27,14 @@ const TONE: Record<string, 'success' | 'warning' | 'danger' | 'neutral'> = {
   queued: 'neutral',
 };
 
-function duration(run: AutomationRun): string {
+/** How long a run took, in the reader's units: a duration is a value a person reads, like a date. */
+function duration(run: AutomationRun, t: (k: string, o?: Record<string, unknown>) => string): string {
   if (!run.startedAt) return '—';
   const end = run.finishedAt ? new Date(run.finishedAt).getTime() : Date.now();
   const ms = end - new Date(run.startedAt).getTime();
-  if (ms < 1000) return `${ms} ms`;
-  if (ms < 60_000) return `${Math.round(ms / 1000)} s`;
-  return `${Math.round(ms / 60_000)} min`;
+  if (ms < 1000) return t('automation.runs.durationMs', { value: ms });
+  if (ms < 60_000) return t('automation.runs.durationSeconds', { value: Math.round(ms / 1000) });
+  return t('automation.runs.durationMinutes', { value: Math.round(ms / 60_000) });
 }
 
 /**
@@ -116,8 +117,8 @@ export function RunsPage() {
     { key: 'version', header: t('automation.workflows.version'), render: (r) => (r.versionNo ? `v${r.versionNo}` : '—') },
     { key: 'status', header: t('common.status'), render: (r) => <Badge tone={TONE[r.status] ?? 'neutral'}>{t(`automation.runStatus.${r.status}`)}</Badge> },
     { key: 'paper', header: t('automation.runs.columns.paper'), render: (r) => <PaperCell run={r} /> },
-    { key: 'why', header: t('automation.runs.columns.why'), render: (r) => reasonText(r.reasonCode) || (r.error ? short(r.error, 60) : '—') },
-    { key: 'took', header: t('automation.runs.columns.took'), render: (r) => duration(r) },
+    { key: 'why', header: t('automation.runs.columns.why'), render: (r) => reasonText(r.reasonCode) || (r.error ? t('automation.runs.reasonUnknown') : '—') },
+    { key: 'took', header: t('automation.runs.columns.took'), render: (r) => duration(r, (k, o) => String(o ? t(k, o) : t(k))) },
     {
       key: 'open',
       header: '',
@@ -220,7 +221,7 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
   /** The one line that says what happened and what to do about it, without opening anything. */
   const verdict = (): string => {
     const where = stoppedAt ? `${t('automation.runs.step')} ${stoppedAt.seq} · ${nodeLabel(version?.definition ?? null, stoppedAt.nodeId, lang, t('automation.runs.nodeGone'))}` : '';
-    const why = stoppedAt ? reasonText(stoppedAt.reasonCode) || (stoppedAt.error ? short(stoppedAt.error, 140) : '') : '';
+    const why = stoppedAt ? reasonText(stoppedAt.reasonCode) || (stoppedAt.error ? t('automation.runs.reasonUnknown') : '') : '';
     if (run.status === 'cancelled') {
       return cancelledByName
         ? t('automation.runs.verdictCancelledBy', { name: cancelledByName })
@@ -235,7 +236,7 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
       return `${t('automation.runs.verdictWaiting', { where })} ${t('automation.runs.verdictWaitingUntil', { until })}`;
     }
     if (run.status === 'running' || run.status === 'queued') return t('automation.runs.verdictRunning');
-    return reasonText(run.reasonCode) || (run.error ? short(run.error, 160) : '');
+    return reasonText(run.reasonCode) || (run.error ? t('automation.runs.reasonUnknown') : '');
   };
 
   const stepColumns: Column<AutomationStep>[] = [
@@ -244,7 +245,7 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
     { key: 'kind', header: t('automation.runs.columns.kind'), render: (s) => t(`automation.nodeKind.${s.nodeKind}`, { defaultValue: s.nodeKind }) },
     { key: 'status', header: t('common.status'), render: (s) => <Badge tone={TONE[s.status] ?? 'neutral'}>{t(`automation.stepStatus.${s.status}`)}</Badge> },
     { key: 'attempt', header: t('automation.runs.columns.attempt'), render: (s) => String(s.attempt) },
-    { key: 'why', header: t('automation.runs.columns.why'), render: (s) => reasonText(s.reasonCode) || (s.error ? short(s.error, 80) : '—') },
+    { key: 'why', header: t('automation.runs.columns.why'), render: (s) => reasonText(s.reasonCode) || (s.error ? t('automation.runs.reasonUnknown') : '—') },
     {
       key: 'sent',
       header: t('automation.runs.columns.sent'),
@@ -293,7 +294,7 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
         </div>
         <div><dt>{t('automation.runs.actsAs')}</dt><dd>{actorName ?? '—'}</dd></div>
         <div><dt>{t('automation.runs.columns.started')}</dt><dd>{run.startedAt ? formatDateTime(run.startedAt, lang) : formatDateTime(run.createdAt, lang)}</dd></div>
-        <div><dt>{t('automation.runs.columns.took')}</dt><dd>{duration(run)}</dd></div>
+        <div><dt>{t('automation.runs.columns.took')}</dt><dd>{duration(run, (k, o) => String(o ? t(k, o) : t(k)))}</dd></div>
       </dl>
 
       <div className="automation-run__event">

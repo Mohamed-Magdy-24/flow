@@ -1773,7 +1773,10 @@
       "leftOutHint": "هذا الحقل لم يكن في الطلب لأن قاعدة تحجبه عن الحساب الذي تعمل باسمه الأتمتة، أو لأن التشغيلة لم تحمله. الخطوة نُفِّذت مع ذلك.",
       "reasonUnknown": "لم يذكر المحرّك السبب.",
       "workflowGone": "سير عمل لم يعد موجودًا",
-      "nodeGone": "خطوة لم تعد على اللوحة"
+      "nodeGone": "خطوة لم تعد على اللوحة",
+      "durationMs": "{{value}} م.ث",
+      "durationSeconds": "{{value}} ث",
+      "durationMinutes": "{{value}} د"
     },
     "runStatus": {
       "queued": "في الطابور",
