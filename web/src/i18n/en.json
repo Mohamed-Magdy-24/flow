@@ -1043,7 +1043,6 @@
     "expiryDay": "1 day",
     "expiryWeek": "7 days",
     "expiryMonth": "30 days",
-    "expiresOn": "until {{date}}",
     "departments": "Departments this person can see",
     "readOnly": "Read-only mode",
     "readOnlyHint": "Turns every write action off for this account. Reading stays as it is.",
@@ -1752,8 +1751,7 @@
       "verdictReplay": "Replay that step to try again.",
       "verdictCancelled": "Cancelled. Nothing else will run.",
       "verdictCancelledBy": "Cancelled by {{name}}. Nothing else will run.",
-      "verdictWaiting": "Waiting at {{where}}",
-      "verdictWaitingUntil": "until {{until}}.",
+      "verdictWaiting": "Waiting at {{where}} <date/>.",
       "verdictRunning": "Running now.",
       "didWait": "waited until <date/>",
       "didWaitShort": "waited",
@@ -1769,7 +1767,8 @@
       "nodeGone": "A step that is no longer on the canvas",
       "durationMs": "{{value}} ms",
       "durationSeconds": "{{value}} s",
-      "durationMinutes": "{{value}} min"
+      "durationMinutes": "{{value}} min",
+      "verdictWaitingNoDate": "Waiting at {{where}}."
     },
     "runStatus": {
       "queued": "Queued",
