@@ -156,12 +156,12 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
   }
 
   Widget _label(String s, [String? hint]) => Padding(padding: const EdgeInsets.only(top: Tk.s3, bottom: Tk.s2), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(s, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
-        if (hint != null) Text(hint, style: flowText(Tk.tXs, color: Tk.subtle, height: 1.4)),
+        Text(s, style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted)),
+        if (hint != null) Text(hint, style: flowText(Tk.tXs, color: Palette.subtle, height: 1.4)),
       ]));
 
   Widget _dropdown(String label, String value, List<(String, String)> options, void Function(String) onPick) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: flowText(Tk.tXs, color: Tk.muted)),
+        Text(label, style: flowText(Tk.tXs, color: Palette.muted)),
         DropdownButton<String>(isExpanded: true, value: value, items: [for (final o in options) DropdownMenuItem(value: o.$1, child: Text(o.$2, style: flowText(Tk.tSm)))], onChanged: (v) => onPick(v!)),
       ]);
 
@@ -177,7 +177,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
     return Scaffold(
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
       body: state is! ResourceLoaded<DocTypeEditorData>
-          ? Center(child: state is! ResourceFailed<DocTypeEditorData> ? const CircularProgressIndicator() : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)))
+          ? Center(child: state is! ResourceFailed<DocTypeEditorData> ? const CircularProgressIndicator() : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)))
           : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
               Text(_creating ? t('docadmin.new') : '${_code.text} · ${t.isAr ? (_nameAr.text.trim().isEmpty ? _nameEn.text : _nameAr.text) : (_nameEn.text.trim().isEmpty ? _nameAr.text : _nameEn.text)}', style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
               const SizedBox(height: Tk.s4),
@@ -199,7 +199,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: Tk.s1),
-                  child: Text(t('docadmin.minAttachmentsHint'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.4)),
+                  child: Text(t('docadmin.minAttachmentsHint'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.4)),
                 ),
                 _label(t('docadmin.creators'), t('docadmin.creatorsHint')),
                 // The web lists the roles as a column of checkboxes, one per line, so the phone does
@@ -239,7 +239,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
               const SizedBox(height: Tk.s3),
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('docadmin.steps'), style: flowText(Tk.tMd, w: FontWeight.w600)),
-                if (!_creating && _inFlight > 0) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('docadmin.newCycleNote').replaceAll('{count}', '$_inFlight'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5))),
+                if (!_creating && _inFlight > 0) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('docadmin.newCycleNote').replaceAll('{count}', '$_inFlight'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5))),
                 for (var i = 0; i < _steps.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(top: Tk.s3),
@@ -265,13 +265,13 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
               const SizedBox(height: Tk.s3),
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('docadmin.fields'), style: flowText(Tk.tMd, w: FontWeight.w600)),
-                if (_fields.isEmpty) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('docadmin.noFields'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5))),
+                if (_fields.isEmpty) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('docadmin.noFields'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5))),
                 for (var i = 0; i < _fields.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(top: Tk.s3),
                     child: Container(
                       padding: const EdgeInsets.all(Tk.s3),
-                      decoration: BoxDecoration(border: Border.all(color: Tk.border), borderRadius: BorderRadius.circular(Tk.rMd)),
+                      decoration: BoxDecoration(border: Border.all(color: Palette.border), borderRadius: BorderRadius.circular(Tk.rMd)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
                           Expanded(child: FlowField(label: t('docadmin.fieldKey'), controller: _fields[i].key, onChanged: (_) => setState(() {}))),

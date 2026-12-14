@@ -26,7 +26,7 @@ Future<String?> pickPerson(BuildContext context, {String? title}) {
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Tk.surface,
+    backgroundColor: Palette.surface,
     builder: (_) => BlocProvider(
       create: (context) => ResourceCubit<List<JsonMap>>(context.read<CollaborationRepository>().directory),
       child: _PersonSheet(title: title ?? t('g.choose')),
@@ -63,7 +63,7 @@ class _PersonSheetState extends State<_PersonSheet> {
             child: BlocBuilder<ResourceCubit<List<JsonMap>>, ResourceState<List<JsonMap>>>(
               builder: (context, state) {
                 if (state is ResourceLoading<List<JsonMap>>) return const FlowCard(child: Skeleton());
-                if (state is ResourceFailed<List<JsonMap>>) return Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted));
+                if (state is ResourceFailed<List<JsonMap>>) return Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted));
                 final q = _q.text.trim().toLowerCase();
                 final rows = (state as ResourceLoaded<List<JsonMap>>).data.where((u) => q.isEmpty || '${u['fullName']}'.toLowerCase().contains(q)).toList();
                 return ListView(children: [
@@ -74,7 +74,7 @@ class _PersonSheetState extends State<_PersonSheet> {
                         padding: const EdgeInsets.all(Tk.s3),
                         onTap: () => Navigator.pop(context, '${u['id']}'),
                         child: Row(children: [
-                          const Icon(LucideIcons.user, size: 16, color: Tk.muted),
+                          Icon(LucideIcons.user, size: 16, color: Palette.muted),
                           const SizedBox(width: Tk.s3),
                           Expanded(child: Text(Strings.iso('${u['fullName']}'), style: flowText(Tk.tSm))),
                         ]),
@@ -100,7 +100,7 @@ Future<List<String>?> askFields(BuildContext context, Strings t, {required IconD
         title: Row(children: [Icon(icon, size: 18), const SizedBox(width: Tk.s2), Expanded(child: Text(title, style: flowText(Tk.tLg, w: FontWeight.w600)))]),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (body != null) Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Text(body, style: flowText(Tk.tSm, color: Tk.muted, height: 1.5))),
+            if (body != null) Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Text(body, style: flowText(Tk.tSm, color: Palette.muted, height: 1.5))),
             for (var i = 0; i < labels.length; i++) Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: FlowField(label: labels[i], controller: ctls[i], rtlAware: true, onChanged: (_) => set(() {}))),
           ]),
         ),
@@ -117,8 +117,8 @@ Future<bool> confirmDialog(BuildContext context, Strings t, {required IconData i
   final ok = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      title: Row(children: [Icon(icon, size: 18, color: danger ? Tk.danger : Tk.text), const SizedBox(width: Tk.s2), Expanded(child: Text(title, style: flowText(Tk.tLg, w: FontWeight.w600)))]),
-      content: Text(body, style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+      title: Row(children: [Icon(icon, size: 18, color: danger ? Palette.danger : Palette.text), const SizedBox(width: Tk.s2), Expanded(child: Text(title, style: flowText(Tk.tLg, w: FontWeight.w600)))]),
+      content: Text(body, style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
       actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('g.done')))],
     ),
   );
@@ -139,10 +139,10 @@ class ActionTile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: Tk.s3),
           child: Row(children: [
-            Icon(icon, size: 18, color: danger ? Tk.danger : Tk.text),
+            Icon(icon, size: 18, color: danger ? Palette.danger : Palette.text),
             const SizedBox(width: Tk.s3),
-            Expanded(child: Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: danger ? Tk.danger : Tk.text))),
-            const Icon(LucideIcons.chevronRight, size: 16, color: Tk.subtle),
+            Expanded(child: Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: danger ? Palette.danger : Palette.text))),
+            Icon(LucideIcons.chevronRight, size: 16, color: Palette.subtle),
           ]),
         ),
       );
@@ -217,21 +217,21 @@ class _MyActivityView extends StatelessWidget {
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             Text(t('g.activityTitle'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
             const SizedBox(height: Tk.s2),
-            Text(t('g.activitySubtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text(t('g.activitySubtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
             if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
-            else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted))),
+            else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted))),
             for (final r in rows)
               Padding(
                 padding: const EdgeInsets.only(bottom: Tk.s2),
                 child: FlowCard(
                   padding: const EdgeInsets.all(Tk.s4),
                   child: Row(children: [
-                    const Icon(LucideIcons.history, size: 16, color: Tk.muted),
+                    Icon(LucideIcons.history, size: 16, color: Palette.muted),
                     const SizedBox(width: Tk.s3),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(_auditName(t.call, 'audit.action', '${r['action']}'), style: flowText(Tk.tSm, w: FontWeight.w600)),
-                      Text('${_auditName(t.call, 'audit.entity', '${r['entity'] ?? ''}')} · ${'${r['at']}'.split('T').first}', style: flowText(Tk.tXs, color: Tk.muted)),
+                      Text('${_auditName(t.call, 'audit.entity', '${r['entity'] ?? ''}')} · ${'${r['at']}'.split('T').first}', style: flowText(Tk.tXs, color: Palette.muted)),
                     ])),
                   ]),
                 ),

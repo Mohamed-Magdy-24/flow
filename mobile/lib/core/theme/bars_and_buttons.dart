@@ -25,8 +25,8 @@ class RoundIconButton extends StatelessWidget {
           child: Container(
             width: Tk.control,
             height: Tk.control,
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Tk.border)),
-            child: Icon(icon, size: 18, color: Tk.muted),
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Palette.border)),
+            child: Icon(icon, size: 18, color: Palette.muted),
           ),
         ),
       );
@@ -41,7 +41,7 @@ class FlowTopBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(60);
   @override
   Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(color: Tk.tint(Tk.bg, 0.88), border: const Border(bottom: BorderSide(color: Tk.border))),
+        decoration: BoxDecoration(color: Tk.tint(Palette.bg, 0.88), border: Border(bottom: BorderSide(color: Palette.border))),
         child: SafeArea(
           bottom: false,
           child: SizedBox(
@@ -71,11 +71,11 @@ class LangPill extends StatelessWidget {
           height: Tk.control,
           padding: const EdgeInsets.symmetric(horizontal: Tk.s4),
           alignment: Alignment.center,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.rPill), border: Border.all(color: Tk.border)),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.rPill), border: Border.all(color: Palette.border)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(LucideIcons.languages, size: 16, color: Tk.muted),
+            Icon(LucideIcons.languages, size: 16, color: Palette.muted),
             const SizedBox(width: Tk.s2),
-            Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+            Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted)),
           ]),
         ),
       );

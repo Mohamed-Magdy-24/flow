@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Trans } from 'react-i18next';
 import { DateText } from '../../shared/DateText';
 import { DateTimeField } from '../../shared/DateTimeField';
-import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
+import { Badge, Button, Card, Dialog, EmptyState, Input, QueryError, Select, SkeletonRows, Table, type Column, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import type { AccessRule, PersonAccessRow, RuleBody, RuleCondition, WhyRow } from '../../shared/api/types';
@@ -243,7 +243,7 @@ export function RulesPage() {
   }, [catalog.data, manual, showGenerated, filter]);
 
   if (catalog.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (catalog.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (catalog.isError) return <QueryError onRetry={() => { void catalog.refetch(); }} />;
 
   const effectCell = (r: AccessRule) =>
     r.hardDeny ? (

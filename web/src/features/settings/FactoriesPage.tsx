@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, EmptyState, Input, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
+import { Badge, Button, Card, EmptyState, Input, QueryError, SkeletonRows, Table, type Column, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -58,7 +58,7 @@ export function FactoriesPage() {
 
   if (!can('manageSites')) return <EmptyState title={t('settings.noAccess')} />;
   if (sites.isLoading || users.isLoading || departments.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (sites.isError || users.isError || departments.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (sites.isError || users.isError || departments.isError) return <QueryError onRetry={() => { void sites.refetch(); void users.refetch(); void departments.refetch(); }} />;
 
   const siteRows = sites.data!.items;
   const siteColumns: Column<Site>[] = [

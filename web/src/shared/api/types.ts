@@ -20,7 +20,9 @@ export interface Profile {
   typeCodes: string[];
   locale: 'en' | 'ar';
   /** The look this account picked in settings; the app applies it to every page. */
-  theme: 'light' | 'reference';
+  theme: 'light' | 'dark' | 'reference';
+  /** The accent worn with that look; it remaps only the accent roles. */
+  accent: 'steel' | 'cobalt' | 'clay';
   roles: string[];
   sites: { id: string; code: string; nameEn: string; nameAr: string; isDefault: boolean }[];
   /** Role codes allowed per action, from the server (single source of truth for button and link visibility). */
