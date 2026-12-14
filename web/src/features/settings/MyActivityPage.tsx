@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Card, EmptyState, SkeletonRows, Table, type Column } from '../../design-system/components';
+import { Card, EmptyState, QueryError, SkeletonRows, Table, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 
@@ -13,7 +13,7 @@ export function MyActivityPage() {
   const { t } = useTranslation();
   const q = useQuery({ queryKey: ['my-audit'], queryFn: () => api<{ items: Row[] }>('/me/audit') });
   if (q.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (q.isError || !q.data) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (q.isError || !q.data) return <QueryError onRetry={() => { void q.refetch(); }} />;
   const columns: Column<Row>[] = [
     { key: 'at', header: t('audit.colWhen'), render: (r) => <DateText value={r.at} withTime /> },
     // The same labels the settings log reads: a person's own trail should not print a code where the
