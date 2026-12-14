@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Plug, Radar, Search, ShieldCheck, UserCog, Users } from 'lucide-react';import { useState, type FormEvent, type ReactNode } from 'react';
+import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Plug, Radar, Search, ShieldCheck, SlidersHorizontal, UserCog, UserRound, Users } from 'lucide-react';import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Avatar } from '../design-system/components';
@@ -56,12 +56,20 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     can('admin.integrations') || can('configTransfer') || can('viewAudit') || can('security.ownAudit') ||
     can('manageDelegations') || can('delegations.selfRequest') || can('users.suspend') ||
     can('users.resetPassword') || can('security.sessions');
-  const administration: NavEntry[] = canAdminister ? [{ to: '/settings', label: t('nav.administration'), icon: <ShieldCheck size={ICON} /> }] : [];
+  // The same capabilities the route itself checks, so the entry only appears for someone who can use
+  // the screen behind it.
+  const canSeeUsers = can('manageUserRoles') || can('users.suspend') || can('users.resetPassword') || can('security.sessions');
+  const administration: NavEntry[] = canAdminister
+    ? [
+        { to: '/settings', label: t('nav.administration'), icon: <ShieldCheck size={ICON} /> },
+        ...(canSeeUsers ? [{ to: '/settings/users', label: t('nav.users'), icon: <UserRound size={ICON} /> }] : []),
+      ]
+    : [];
   // Only the person's own account lives outside the three groups; everything administrative is
   // behind the one door above.
   const accountLevel: NavEntry[] = [
     { to: '/notifications', label: t('nav.notifications'), icon: <Bell size={ICON} />, badge: notes.data?.unread },
-    { to: '/settings/notifications', label: t('nav.notificationPrefs'), icon: <Bell size={ICON} /> },
+    { to: '/settings/notifications', label: t('nav.notificationPrefs'), icon: <SlidersHorizontal size={ICON} /> },
     // Only there once a connection can actually be used: the screen it opens has nothing to show
     // before that, and a person who may connect gets the invitation on the page itself.
     ...(can('admin.integrations') || (profile?.integrations?.usable ?? 0) > 0
