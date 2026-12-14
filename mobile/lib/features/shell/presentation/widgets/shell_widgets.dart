@@ -53,8 +53,16 @@ class NoteCard extends StatelessWidget {
   String _text() {
     final event = '${note['event']}';
     final p = (note['payload'] as Map<String, dynamic>?) ?? const {};
-    final template = t('ev.$event');
-    if (template == 'ev.$event') return event;
+    // The event sentences live under notifications.events.* in the web's catalogue, which the
+    // mobile lookup carries as notificationsEvents<Name>. A sentence the catalogue does not have
+    // is a gap to fix in the catalogue, never a reason to put a key on the screen: the card says
+    // nothing readable and the log names the event that is missing.
+    final key = 'notificationsEvents${event.split('_').where((s) => s.isNotEmpty).map((s) => s[0].toUpperCase() + s.substring(1)).join()}';
+    final template = t(key);
+    if (template == key) {
+      debugPrint('flow: no sentence in the catalogue for the notification event "$event" (looked up $key)');
+      return '';
+    }
     final type = '${p['typeCode'] ?? ''}';
     final types = ((p['typeCodes'] as List<dynamic>?) ?? const []).map((c) => t('type.$c')).join(', ');
     return template
@@ -68,7 +76,10 @@ class NoteCard extends StatelessWidget {
         .replaceAll('{title}', '${p['title'] ?? ''}')
         .replaceAll('{from}', '${p['from'] ?? ''}')
         .replaceAll('{reason}', '${p['reason'] ?? ''}')
-        .replaceAll('{endsAt}', '${p['endsAt'] ?? ''}'.split('T').first);
+        .replaceAll('{endsAt}', '${p['endsAt'] ?? ''}'.split('T').first)
+        .replaceAll('{number}', '${p['number'] ?? ''}')
+        .replaceAll('{name}', '${p['name'] ?? ''}')
+        .replaceAll('{due}', '${p['due'] ?? ''}'.split('T').first);
   }
 
   @override
