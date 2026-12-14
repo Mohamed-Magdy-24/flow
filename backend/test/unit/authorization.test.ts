@@ -67,6 +67,22 @@ describe('visibility and creation', () => {
     expect(viewScopes(principal({ roles: ['system_admin'] }))).toEqual([{ kind: 'own' }]);
   });
 
+  it('a rule can open a stage to one person, and still cannot let them approve their own paper', () => {
+    const step = { id: 'step-1', roleCode: 'accountant' as const, resolver: 'fixed_role' };
+    const ctx = { creatorId: 'someone-else', siteId: 's1', departmentManagerId: null, priorApproverIds: [] };
+    const granted = principal({
+      roles: ['accountant'],
+      rules: [personRule('p', { action: 'documents.approve', kind: 'step', stepId: 'step-1' })],
+    });
+
+    // The rule on the stage is what allows the stage.
+    expect(canActOnStep(granted, step, ctx)).toBe(true);
+
+    // Segregation is a condition on the paper: no rule reaches it.
+    expect(canActOnStep(granted, step, { ...ctx, creatorId: 'p' })).toBe(false);
+    expect(canActOnStep(granted, step, { ...ctx, priorApproverIds: ['p'] })).toBe(false);
+  });
+
   it('only Accounts Admin with factory access can relay', () => {
     expect(canRelay(principal({ roles: ['accounts_admin'] }), 's1')).toBe(true);
     expect(canRelay(principal({ roles: ['accounts_admin'] }), 's2')).toBe(false);
