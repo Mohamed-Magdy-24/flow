@@ -1,6 +1,7 @@
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { canRelay, hasSiteAccess, type Principal } from '../domain/authorization.js';
+import { capabilityRefusal } from '../domain/capabilities.js';
 import { canOpenDocument } from './document-visibility.js';
 import * as state from '../domain/document-state.js';
 import { can } from '../domain/capabilities.js';
@@ -42,7 +43,7 @@ export class DocumentActionsService extends DocumentCore {
       const doc = await this.docs.lock(tx, id);
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
-      if (!can(p, 'documents.purchase')) throw forbidden('Only purchasing can mark purchased');
+      if (!can(p, 'documents.purchase')) throw capabilityRefusal(p, 'documents.purchase', 'Only purchasing can mark purchased');
       if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
       const t = state.purchase(toState(doc));
       await this.docs.applyTransition(tx, id, t);
@@ -77,7 +78,7 @@ export class DocumentActionsService extends DocumentCore {
       const doc = await this.docs.lock(tx, id);
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
-      if (!canRelay(p, doc.siteId)) throw forbidden('Only Accounts Admin can relay returns');
+      if (!canRelay(p, doc.siteId)) throw capabilityRefusal(p, 'documents.relay', 'Only Accounts Admin can relay returns', doc.siteId);
       const t = state.relay(toState(doc));
       const merged = note?.trim() ? `${doc.returnedComment ?? ''}\n\n${note.trim()}`.trim() : doc.returnedComment;
       await this.docs.applyTransition(tx, id, t, { returnedComment: merged });
