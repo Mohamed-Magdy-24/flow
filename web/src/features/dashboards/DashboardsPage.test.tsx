@@ -92,8 +92,8 @@ describe('DashboardsPage', () => {
     expect(screen.getByText('By document type')).toBeInTheDocument();
     expect(screen.getByText('2 of 10 submitted documents were returned at least once.')).toBeInTheDocument();
     // monthly bars aggregate counts across types: Oct = 2, Nov = 5 + 1
-    expect(screen.getByText('2026-10')).toBeInTheDocument();
-    expect(screen.getByText('2026-11')).toBeInTheDocument();
+    expect(screen.getByText('Oct')).toBeInTheDocument();
+    expect(screen.getByText('Nov')).toBeInTheDocument();
   });
 
   it('requests six months of data for the active site', async () => {
