@@ -1,4 +1,6 @@
+@import './ramp.css';
 @import './colors.css';
+@import './themes.css';
 @import './typography.css';
 @import './spacing.css';
 @import './radius.css';
@@ -26,6 +28,7 @@ body {
   font-size: var(--text-md);
   line-height: var(--leading-normal);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 h1,
@@ -33,6 +36,14 @@ h2,
 h3,
 p {
   margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
 }
 
 a {
@@ -43,9 +54,44 @@ a {
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+  border-radius: var(--radius-xs);
 }
 
 button {
   font: inherit;
   color: inherit;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+/*
+ * Two type roles the whole product shares.
+ * `.eyebrow` is the label above a figure or a plate: small, tracked, quiet, never a heading.
+ * `.figure` is a number that has to line up with the number under it.
+ */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.figure {
+  font-variant-numeric: var(--numeric);
+  letter-spacing: var(--tracking-figure);
+  font-feature-settings: 'tnum' 1;
+}
+
+/* A plate: the drawn surface a screen is built from. */
+.plate {
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
 }
