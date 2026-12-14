@@ -17,6 +17,7 @@ import { queries } from '../../shared/api/queries';
 import type { DocumentDetail, DocumentStatusEntry, FieldDefinition } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { formatAmount, formatDateTime } from '../../shared/format';
+import { DateFieldValue, DateText } from '../../shared/DateText';
 import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
 import { Avatar } from '../../design-system/components/Avatar/Avatar';
@@ -246,13 +247,13 @@ export function DocumentDetailPage() {
       {tab === 'details' && can('documents.openReceipts') && <OpenReceiptsCard documentId={doc.id} lang={i18n.language} />}
       {tab === 'details' && can('tracking') && <PaperCard documentId={doc.id} lang={i18n.language} />}
       {tab === 'details' && can('tracking') && <MovementsCard documentId={doc.id} lang={i18n.language} />}
-      {tab === 'details' && can('tracking') && <TrailCard documentId={doc.id} lang={i18n.language} />}
-      {tab === 'details' && can('archive') && <ArchiveLinks documentId={doc.id} lang={i18n.language} />}
+      {tab === 'details' && can('tracking') && <TrailCard documentId={doc.id} />}
+      {tab === 'details' && can('archive') && <ArchiveLinks documentId={doc.id} />}
       {doc.actions.submit && (doc.minAttachments ?? 0) > 0 && <div className="field__hint" style={{ marginBlock: 'var(--space-2)' }}>{t('docadmin.attachmentsNeeded', { count: doc.minAttachments })}</div>}
-      {tab === 'attachments' && <AttachmentsPanel documentId={id} lang={i18n.language} />}
-      {tab === 'chat' && doc.actions.chat !== false && <ChatPanel documentId={id} lang={i18n.language} />}
-      {tab === 'timeline' && <Timeline doc={doc} lang={i18n.language} />}
-      {tab === 'handover' && <Handover doc={doc} lang={i18n.language} />}
+      {tab === 'attachments' && <AttachmentsPanel documentId={id} />}
+      {tab === 'chat' && doc.actions.chat !== false && <ChatPanel documentId={id} />}
+      {tab === 'timeline' && <Timeline doc={doc} />}
+      {tab === 'handover' && <Handover doc={doc} />}
 
       {dialog === 'forward' && (
         <Dialog title={t('granular.forwardTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button disabled={!person} loading={forward.isPending} onClick={() => forward.mutate()}>{t('granular.forward')}</Button></>}>
@@ -386,19 +387,25 @@ function Details({ doc, lang, fields, allFields }: { doc: DocumentDetail; lang: 
     if (own) return own;
     return t(field?.labelKey ?? `forms.${doc.typeCode.toLowerCase()}.${key}`, { defaultValue: field?.labelKey && !field.labelKey.startsWith('forms.') ? field.labelKey.replace(/([A-Z])/g, ' $1') : key });
   };
-  const rows: [string, string][] = [
+  const rows: [string, ReactNode][] = [
     [t('common.summary'), doc.summary],
     [t('common.amount'), formatAmount(doc.amount, doc.currency, lang)],
     [t('common.factory'), doc.siteCode],
     ...(doc.payment
       ? [
-          [t('detail.kind.pay'), doc.payment.reference] as [string, string],
-          [t('detail.paidBy'), doc.payment.paidByName] as [string, string],
-          [t('detail.paidAt'), formatDateTime(doc.payment.paidAt, lang)] as [string, string],
-          ...(doc.payment.note ? [[t('actions.payNote'), doc.payment.note] as [string, string]] : []),
+          [t('detail.kind.pay'), doc.payment.reference] as [string, ReactNode],
+          [t('detail.paidBy'), doc.payment.paidByName] as [string, ReactNode],
+          [t('detail.paidAt'), <DateText value={doc.payment.paidAt} withTime />] as [string, ReactNode],
+          ...(doc.payment.note ? [[t('actions.payNote'), doc.payment.note] as [string, ReactNode]] : []),
         ]
       : []),
-    ...Object.entries(doc.payload).map(([k, v]): [string, string] => [fieldLabel(k), typeof v === 'string' && doc.payload[k] !== undefined ? t(`forms.options.${v}`, { defaultValue: v }) : String(v)]),
+    ...Object.entries(doc.payload).map(([k, v]): [string, ReactNode] => {
+      // A date-typed field stores the raw day. The type's field list is what says it is a date, so the
+      // row formats it rather than printing 2026-12-31 beside a formatted Created date.
+      const kind = allFields.find((f) => f.key === k)?.type;
+      const text = typeof v === 'string' && doc.payload[k] !== undefined ? t(`forms.options.${v}`, { defaultValue: v }) : String(v);
+      return [fieldLabel(k), kind === 'date' ? <DateFieldValue value={String(v)} /> : text];
+    }),
   ];
   const labelOf = (entry: DocumentStatusEntry): string => {
     const preferred = lang === 'ar' ? entry.nameAr ?? entry.nameEn : entry.nameEn ?? entry.nameAr;
@@ -410,7 +417,7 @@ function Details({ doc, lang, fields, allFields }: { doc: DocumentDetail; lang: 
     ...(doc.stepRole ? [([t('detail.stage'), `${doc.currentStep ?? '-'} / ${doc.workflowSteps.length} · ${t(`roles.${doc.stepRole}`)}`] as [string, ReactNode])] : []),
     [t('common.type'), t(`docTypes.${doc.typeCode}`, { defaultValue: doc.typeCode })],
     [t('common.factory'), doc.siteCode],
-    [t('detail.createdAt'), formatDateTime(doc.createdAt, lang)],
+    [t('detail.createdAt'), <DateText value={doc.createdAt} withTime />],
     [t('common.version'), String(doc.revision)],
   ].map((row): [string, ReactNode] => [String(row[0]), row[1]]);
   return (
@@ -448,7 +455,7 @@ function Details({ doc, lang, fields, allFields }: { doc: DocumentDetail; lang: 
           <Avatar name={doc.creatorName} userId={doc.creatorId} hasPhoto={doc.creatorHasAvatar} />
           <div>
             <div className="detail-author__name">{doc.creatorName}</div>
-            <div className="detail-author__meta">{doc.creatorPublicId ? `${doc.creatorPublicId} · ` : ''}{t('detail.createdAt')} · {formatDateTime(doc.createdAt, lang)}</div>
+            <div className="detail-author__meta">{doc.creatorPublicId ? `${doc.creatorPublicId} · ` : ''}{t('detail.createdAt')} · <DateText value={doc.createdAt} withTime /></div>
           </div>
         </div>
         <hr className="detail-divider" />
@@ -481,13 +488,12 @@ function WhereNow({ where }: { where: NonNullable<DocumentDetail['where']> }) {
   );
 }
 
-function TrailCard({ documentId, lang }: { documentId: string; lang: string }) {
+function TrailCard({ documentId }: { documentId: string }) {
   const { t } = useTranslation();
   const waited = useWaited();
   const query = useQuery({ queryKey: ['tracking-trail', documentId], queryFn: () => queries.trackingTrail(documentId) });
   const events = query.data?.events ?? [];
   if (events.length === 0) return null;
-  const fmt = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <Card>
       <h3 className="card__title">{t('tracking.trailTitle')}</h3>
@@ -498,7 +504,7 @@ function TrailCard({ documentId, lang }: { documentId: string; lang: string }) {
             {e.step !== null ? <span> · {t('tracking.stepN', { step: e.step })}</span> : null}
             {e.actor ? <span> · {e.actor}</span> : null}
             {e.side ? <span> · <em>{t(`canvas.branch.${e.side}`)}</em></span> : null}
-            <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}> · <bdi>{fmt.format(new Date(e.at))}</bdi>{i > 0 && e.gapHours > 0 ? ` · ${t('tracking.afterGap', { waited: waited(e.gapHours) })}` : ''}</span>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}> · <DateText value={e.at} withTime />{i > 0 && e.gapHours > 0 ? ` · ${t('tracking.afterGap', { waited: waited(e.gapHours) })}` : ''}</span>
           </li>
         ))}
       </ol>
@@ -506,7 +512,7 @@ function TrailCard({ documentId, lang }: { documentId: string; lang: string }) {
   );
 }
 
-function ArchiveLinks({ documentId, lang }: { documentId: string; lang: string }) {
+function ArchiveLinks({ documentId }: { documentId: string }) {
   const { t } = useTranslation();
   const query = useQuery({ queryKey: ['archive-by-document', documentId], queryFn: () => queries.archiveByDocument(documentId) });
   const items = query.data?.items ?? [];
@@ -518,7 +524,7 @@ function ArchiveLinks({ documentId, lang }: { documentId: string; lang: string }
         {items.map((i) => (
           <li key={i.id}>
             <Link to={`/archive?open=${i.id}`}>{i.title}</Link>
-            <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}> · <bdi>{i.typeCode}</bdi>{i.referenceNo ? <> · <bdi>{i.referenceNo}</bdi></> : null} · <bdi>{new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(new Date(`${i.docDate}T00:00:00`))}</bdi></span>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}> · <bdi>{i.typeCode}</bdi>{i.referenceNo ? <> · <bdi>{i.referenceNo}</bdi></> : null} · <DateFieldValue value={i.docDate} /></span>
           </li>
         ))}
       </ul>
@@ -526,7 +532,7 @@ function ArchiveLinks({ documentId, lang }: { documentId: string; lang: string }
   );
 }
 
-function Timeline({ doc, lang }: { doc: DocumentDetail; lang: string }) {
+function Timeline({ doc }: { doc: DocumentDetail }) {
   const { t } = useTranslation();
   const roleOf = (stepNo: number) => doc.workflowSteps.find((s) => s.stepNo === stepNo)?.roleCode;
   const decided = doc.steps.filter((s) => s.decision);
@@ -549,7 +555,7 @@ function Timeline({ doc, lang }: { doc: DocumentDetail; lang: string }) {
       },
     },
     { key: 'by', header: t('detail.columns.by'), render: (r) => (!r.decision ? (r.assignee_name ? t('detail.waitingFor', { names: r.assignee_name }) : t('detail.noHolder')) : r.on_behalf_name ? `${iso(r.assignee_name ?? '')} (${t('detail.onBehalfOf', { name: iso(r.on_behalf_name) })})` : r.assignee_name ? iso(r.assignee_name) : '') },
-    { key: 'when', header: t('detail.columns.when'), render: (r) => (r.decided_at ? formatDateTime(r.decided_at, lang) : '') },
+    { key: 'when', header: t('detail.columns.when'), render: (r) => (r.decided_at ? <DateText value={r.decided_at} withTime /> : '') },
     { key: 'comment', header: t('detail.columns.comment'), render: (r) => r.comment ?? '' },
     {
       key: 'signature',
@@ -590,14 +596,14 @@ function SavedSignature() {
   );
 }
 
-function Handover({ doc, lang }: { doc: DocumentDetail; lang: string }) {
+function Handover({ doc }: { doc: DocumentDetail }) {
   const { t } = useTranslation();
   const rows = doc.handover;
   const columns: Column<(typeof rows)[number]>[] = [
     { key: 'action', header: t('detail.columns.action'), render: (r) => t(`detail.kind.${r.kind}`) },
     { key: 'stage', header: t('detail.columns.stage'), render: (r) => (r.step_no ? String(r.step_no) : '') },
     { key: 'by', header: t('detail.columns.by'), render: (r) => r.actor_name },
-    { key: 'when', header: t('detail.columns.when'), render: (r) => formatDateTime(r.handed_over_at, lang) },
+    { key: 'when', header: t('detail.columns.when'), render: (r) => <DateText value={r.handed_over_at} withTime /> },
     { key: 'reason', header: t('detail.columns.reason'), render: (r) => r.reason ?? '' },
   ];
   return <Card flush>{rows.length ? <Table columns={columns} rows={rows} rowKey={(r) => `${r.handed_over_at}-${r.kind}-${r.step_no}`} /> : <EmptyState title={t('detail.handoverEmpty')} />}</Card>;
