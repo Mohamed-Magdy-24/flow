@@ -27,6 +27,7 @@ import { NotificationPrefsPage } from './features/settings/NotificationPrefsPage
 import { AccountPage } from './features/account/AccountPage';
 import { AccessPage } from './features/settings/AccessPage';
 import { PaperPermissionsPage } from './features/settings/PaperPermissionsPage';
+import { RulesPage } from './features/settings/RulesPage';
 import { IntegrationsPage } from './features/settings/IntegrationsPage';
 import { AccessRequestsPage } from './features/settings/AccessRequestsPage';
 import { DocTypesPage } from './features/settings/DocTypesPage';
@@ -137,6 +138,7 @@ export function App() {
         <Route path="settings/account" element={<AccountPage />} />
         <Route path="settings/access" element={<Guard allowed={(a) => a.can('manageAccess')}><AccessPage /></Guard>} />
         <Route path="settings/paper-permissions" element={<Guard allowed={(a) => a.can('manageAccess')}><PaperPermissionsPage /></Guard>} />
+        <Route path="settings/rules" element={<Guard allowed={(a) => a.can('rulesView') || a.can('rulesManage')}><RulesPage /></Guard>} />
         <Route path="settings/integrations" element={<Guard allowed={(a) => a.can('configTransfer')}><IntegrationsPage /></Guard>} />
         <Route path="settings/access-requests" element={<Guard allowed={(a) => a.can('manageAccess') || a.can('manageUserRoles')}><AccessRequestsPage /></Guard>} />
         <Route path="settings/configuration" element={<Guard allowed={(a) => a.can('configTransfer')}><ConfigurationTransferPage /></Guard>} />

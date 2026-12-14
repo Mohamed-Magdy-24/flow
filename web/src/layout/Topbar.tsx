@@ -24,6 +24,7 @@ const CRUMB_KEYS: [RegExp, string][] = [
   [/^\/notifications/, 'notifications'],
   [/^\/settings\/account/, 'account'],
   [/^\/settings\/access/, 'access'],
+  [/^\/settings\/rules/, 'rules'],
   [/^\/settings\/document-types/, 'docTypes'],
   [/^\/settings/, 'factories'],
 ];
