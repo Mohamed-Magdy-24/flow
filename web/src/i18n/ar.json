@@ -279,9 +279,9 @@
     "stage": "المرحلة",
     "waiting": "مدة الانتظار",
     "signature": "التوقيع",
-    "notSigned": "مفيش توقيع",
+    "notSigned": "لا يوجد توقيع",
     "statusList": "الورقة واقفة فين",
-    "statusNow": "الحالة دلوقتي",
+    "statusNow": "الحالة الآن",
     "branchSide": {
       "true": "سلك الفرع",
       "false": "لم يسلك الفرع"
