@@ -79,7 +79,7 @@ export function IntegrationsPage() {
   const callColumns: Column<IntegrationCall>[] = [
     { key: 'when', header: t('integrations.when'), render: (c) => new Date(c.createdAt).toLocaleString(ar ? 'ar-EG' : 'en-GB') },
     { key: 'direction', header: t('integrations.direction'), render: (c) => <Badge tone={c.direction === 'inbound' ? 'info' : 'neutral'}>{t(`integrations.directionKind.${c.direction}`)}</Badge> },
-    { key: 'event', header: t('integrations.event'), render: (c) => c.event ?? '—' },
+    { key: 'event', header: t('integrations.event'), render: (c) => (c.event ? t(`integrations.eventKind.${c.event}`, { defaultValue: c.event }) : '—') },
     { key: 'endpoint', header: t('integrations.endpoint'), render: (c) => <span dir="ltr">{c.endpointUrl ?? '—'}</span> },
     { key: 'state', header: t('common.status'), render: (c) => <Badge tone={c.state === 'delivered' ? 'success' : c.state === 'dead' ? 'danger' : 'warning'}>{t(`integrations.stateKind.${c.state}`)}</Badge> },
     { key: 'attempt', header: t('integrations.attempt'), render: (c) => String(c.attempt) },
@@ -119,7 +119,7 @@ export function IntegrationsPage() {
               <li key={i.id}>
                 <button type="button" className={`integrations__item${i.id === selectedId ? ' is-active' : ''}`} onClick={() => { setSelectedId(i.id); setIssuedToken(null); }}>
                   <span>{ar ? i.nameAr : i.nameEn}</span>
-                  <span className="integrations__code">{i.code}</span>
+                  <span className="integrations__code">· <bdi>{i.code}</bdi></span>
                   <span className="integrations__counts">
                     {t('integrations.counts', {
                       endpoints: t('integrations.endpoints', { count: i.outboundEndpoints }),

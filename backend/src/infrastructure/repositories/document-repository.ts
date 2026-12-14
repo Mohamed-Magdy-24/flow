@@ -338,12 +338,12 @@ export class DocumentRepository {
   /** Records the decision on the stage that is open now. False means no open stage took it. */
   async closeStepInstance(
     db: Db,
-    p: { documentId: string; stepNo: number; revision: number; assigneeId: string; decision: 'approved' | 'returned'; comment?: string | undefined; onBehalfOf?: string | null | undefined },
+    p: { documentId: string; stepNo: number; revision: number; assigneeId: string; decision: 'approved' | 'returned'; comment?: string | undefined; onBehalfOf?: string | null | undefined; branchSide?: 'true' | 'false' | null | undefined },
   ): Promise<boolean> {
     const r = await db.query(
-      `UPDATE step_instances SET assignee_id = $4, decision = $5, comment = $6, on_behalf_of = $7, received_at = COALESCE(received_at, now()), decided_at = now()
+      `UPDATE step_instances SET assignee_id = $4, decision = $5, comment = $6, on_behalf_of = $7, received_at = COALESCE(received_at, now()), decided_at = now(), branch_side = $8
        WHERE document_id = $1 AND step_no = $2 AND revision = $3 AND decided_at IS NULL`,
-      [p.documentId, p.stepNo, p.revision, p.assigneeId, p.decision, p.comment ?? null, p.onBehalfOf ?? null],
+      [p.documentId, p.stepNo, p.revision, p.assigneeId, p.decision, p.comment ?? null, p.onBehalfOf ?? null, p.branchSide ?? null],
     );
     return (r.rowCount ?? 0) > 0;
   }
