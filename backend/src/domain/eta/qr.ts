@@ -23,24 +23,27 @@ export interface QrInput {
   readonly template: string | null;
 }
 
+/** Why a QR cannot be produced yet, so a screen can say it in the reader's own language. */
+export type QrPendingCode = 'awaiting-eta-uuid' | 'no-template' | 'template-invalid' | 'awaiting-long-id';
+
 export type QrPayload =
-  | { readonly status: 'pending'; readonly reason: string }
+  | { readonly status: 'pending'; readonly code: QrPendingCode; readonly reason: string }
   | { readonly status: 'ready'; readonly value: string; readonly encoding: 'url' };
 
 export function qrPayload(input: QrInput): QrPayload {
   if (!input.etaUuid) {
-    return { status: 'pending', reason: 'ETA has not assigned a document UUID yet: the QR appears after the document is accepted' };
+    return { status: 'pending', code: 'awaiting-eta-uuid', reason: 'ETA has not assigned a document UUID yet: the QR appears after the document is accepted' };
   }
   const template = input.template?.trim();
   if (!template) {
-    return { status: 'pending', reason: 'No ETA verification URL template is configured for this installation' };
+    return { status: 'pending', code: 'no-template', reason: 'No ETA verification URL template is configured for this installation' };
   }
   if (!template.includes('{uuid}')) {
-    return { status: 'pending', reason: 'The configured ETA verification URL template has no {uuid} placeholder' };
+    return { status: 'pending', code: 'template-invalid', reason: 'The configured ETA verification URL template has no {uuid} placeholder' };
   }
   const longId = input.longId ?? '';
   if (template.includes('{longId}') && longId.length === 0) {
-    return { status: 'pending', reason: 'ETA has not assigned a long id yet' };
+    return { status: 'pending', code: 'awaiting-long-id', reason: 'ETA has not assigned a long id yet' };
   }
   const value = template.replace(/\{uuid\}/g, encodeURIComponent(input.etaUuid)).replace(/\{longId\}/g, encodeURIComponent(longId));
   return { status: 'ready', value, encoding: 'url' };
