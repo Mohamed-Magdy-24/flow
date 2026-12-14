@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, EmptyState, Input, SkeletonRows, useToast } from '../../design-system/components';
+import { Button, Card, EmptyState, Input, QueryError, SkeletonRows, useToast } from '../../design-system/components';
 import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
@@ -62,7 +62,7 @@ export function BudgetsPage() {
   });
 
   if (budgets.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (budgets.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (budgets.isError) return <QueryError onRetry={() => void budgets.refetch()} />;
 
   const items = budgets.data?.items ?? [];
   const groups = new Map<string, Group>();
