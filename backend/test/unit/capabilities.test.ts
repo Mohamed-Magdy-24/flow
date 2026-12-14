@@ -3,8 +3,9 @@ import { CAPABILITIES, can, defaultRolesOf } from '../../src/domain/capabilities
 import { ACTION_ROLES } from '../../src/domain/permissions.js';
 import { ALL_ROLES, ROLE } from '../../src/domain/roles.js';
 import type { Principal } from '../../src/domain/authorization.js';
+import { personRule, rulesForRoles } from './support/rules.js';
 
-const who = (...roles: string[]): Principal => ({ id: 'u', roles: roles as never, siteIds: [], departmentId: null, managedDepartmentIds: [] });
+const who = (...roles: string[]): Principal => ({ id: 'u', roles: roles as never, siteIds: [], departmentId: null, managedDepartmentIds: [], rules: rulesForRoles(roles) });
 
 describe('capability catalog', () => {
   it('has unique keys and only known roles', () => {
@@ -36,12 +37,12 @@ describe('capability catalog', () => {
     expect(can(who(ROLE.STANDARD_USER), 'admin.audit')).toBe(false);
   });
 
-  it('a factory-scoped override wins over the global one in that factory only', () => {
+  it('a factory-scoped rule wins over the global one in that factory only', () => {
     const p: Principal = {
       ...who(ROLE.STANDARD_USER),
-      capabilityOverrides: [
-        { key: 'files.download', effect: 'allow', siteId: null },
-        { key: 'files.download', effect: 'deny', siteId: 'site-1' },
+      rules: [
+        personRule('u', { action: 'files.download', effect: 'allow' }),
+        personRule('u', { action: 'files.download', effect: 'deny', kind: 'factory', siteId: 'site-1' }),
       ],
     };
     expect(can(p, 'files.download', 'site-1')).toBe(false);
@@ -52,7 +53,7 @@ describe('capability catalog', () => {
   it('a factory-scoped allow grants what the roles do not, without leaking to other factories', () => {
     const p: Principal = {
       ...who(ROLE.STANDARD_USER),
-      capabilityOverrides: [{ key: 'reports.dashboards', effect: 'allow', siteId: 'site-1' }],
+      rules: [personRule('u', { action: 'reports.dashboards', kind: 'factory', siteId: 'site-1' })],
     };
     expect(can(p, 'reports.dashboards', 'site-1')).toBe(true);
     expect(can(p, 'reports.dashboards', 'site-2')).toBe(false);
