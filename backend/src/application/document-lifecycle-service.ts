@@ -161,12 +161,12 @@ export class DocumentLifecycleService extends DocumentCore {
       // Where the paper goes next is resolved once: the side its condition chooses, or the stage after
       // this one. The stage it lands in must have someone to hold it, or the decision would be thrown
       // away and the paper would sit where nobody can move it.
-      const { next } = await this.nextStage(tx, doc, wf, step.stepNo);
+      const { next, branch } = await this.nextStage(tx, doc, wf, step.stepNo);
       const t = state.approve(toState(doc), wf, next ? next.stepNo : null);
       await this.assertStageHasHolder(tx, { ...doc, revision: t.revision }, wf, t.status, t.currentStep);
       // A decision that lands on no open step is a decision nobody can see, so it is refused here
       // instead of being recorded on the paper alone.
-      const closed = await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'approved', onBehalfOf });
+      const closed = await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'approved', onBehalfOf, branchSide: branch?.branch ?? null });
       if (!closed) throw conflict('This stage is not open on the paper, so the approval was not recorded. Reload the paper and approve it again.', { step: 'not_open' });
       if (mark) {
         const signer = await this.users.identity(tx, p.id);
