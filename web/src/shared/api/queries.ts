@@ -48,6 +48,8 @@ export const queries = {
   savedFilterRemove: (id: string) => api<void>(`/saved-filters/${id}`, { method: 'DELETE' }),
   auditLog: (params: URLSearchParams) => api<Paged<AuditEntry>>(`/audit-log?${params.toString()}`),
   adminDocTypes: () => api<{ items: AdminDocType[] }>('/admin/document-types'),
+  /** The types this account may raise, with their own names: a filter never carries a fixed code list. */
+  documentTypes: () => api<{ items: DocumentType[] }>('/document-types'),
   accessUsers: () => api<{ items: AccessUser[] }>('/access/users'),
   accessOptions: () => api<AccessOptions>('/access/options'),
   paperPermissions: () => api<PaperPermissionOverview>('/access/paper-permissions'),
