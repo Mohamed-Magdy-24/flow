@@ -8,7 +8,7 @@ import { useWaited } from '../tracking/TrackingPage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Card, Dialog, EmptyState, SkeletonRows, Table, Tabs, Textarea, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
@@ -16,7 +16,7 @@ import { api, ApiError, downloadFile, fetchBlobUrl } from '../../shared/api/clie
 import { queries } from '../../shared/api/queries';
 import type { DocumentDetail, DocumentStatusEntry, FieldDefinition } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { formatAmount, formatDateTime } from '../../shared/format';
+import { formatAmount } from '../../shared/format';
 import { DateFieldValue, DateText } from '../../shared/DateText';
 import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
@@ -210,7 +210,7 @@ export function DocumentDetailPage() {
           <span style={{ color: doc.deadline.overdue ? 'var(--color-danger)' : 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
             {doc.deadline.overdue
               ? t('detail.stageOverdue', { hours: Math.abs(doc.deadline.hoursLeft) })
-              : t('detail.stageDueAt', { date: formatDateTime(doc.deadline.dueAt, i18n.language) })}
+              : <Trans i18nKey="detail.stageDueAt" components={{ date: <DateText value={doc.deadline.dueAt} withTime /> }} />}
           </span>
         )}
         {doc.onBehalfOfName && <Badge tone="warning">{t('detail.actingOnBehalf', { name: doc.onBehalfOfName })}</Badge>}
@@ -223,7 +223,7 @@ export function DocumentDetailPage() {
             <p style={{ color: doc.deadline.overdue ? 'var(--color-danger)' : 'var(--color-text-muted)' }}>
               {doc.deadline.overdue
                 ? t('detail.returnOverdue', { hours: Math.abs(doc.deadline.hoursLeft) })
-                : t('detail.returnDueAt', { date: formatDateTime(doc.deadline.dueAt, i18n.language) })}
+                : <Trans i18nKey="detail.returnDueAt" components={{ date: <DateText value={doc.deadline.dueAt} withTime /> }} />}
             </p>
           )}
         </Card>
@@ -244,8 +244,8 @@ export function DocumentDetailPage() {
       {tab === 'details' && <Details doc={doc} lang={i18n.language} fields={fields} allFields={(types.data?.items.find((x) => x.code === doc.typeCode)?.formSchema.fields ?? []).map((f) => ({ ...f, labelKey: f.labelKey ?? `custom.${f.key}`, labelEn: f.labelEn ?? null, labelAr: f.labelAr ?? null, options: f.options ?? [] }))} />}
       {tab === 'details' && <LinkedPapersCard documentId={doc.id} />}
       {tab === 'details' && doc.where && <WhereNow where={doc.where} />}
-      {tab === 'details' && can('documents.openReceipts') && <OpenReceiptsCard documentId={doc.id} lang={i18n.language} />}
-      {tab === 'details' && can('tracking') && <PaperCard documentId={doc.id} lang={i18n.language} />}
+      {tab === 'details' && can('documents.openReceipts') && <OpenReceiptsCard documentId={doc.id} />}
+      {tab === 'details' && can('tracking') && <PaperCard documentId={doc.id} />}
       {tab === 'details' && can('tracking') && <MovementsCard documentId={doc.id} lang={i18n.language} />}
       {tab === 'details' && can('tracking') && <TrailCard documentId={doc.id} />}
       {tab === 'details' && can('archive') && <ArchiveLinks documentId={doc.id} />}
