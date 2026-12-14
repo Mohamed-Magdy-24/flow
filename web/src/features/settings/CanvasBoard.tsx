@@ -305,13 +305,15 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
   // A board opens on Fit: the whole path is visible without touching the zoom, in both directions,
   // and the zoom buttons take over from there.
   const fit = useCallback(
-    (whole = true) => {
+    (whole = true, floor = whole ? FIT_FLOOR : READABLE_ZOOM) => {
       const pane = viewport.current;
       if (!pane) return;
       const byWidth = (pane.clientWidth - 8) / width;
       const byHeight = (pane.clientHeight - 8) / height;
       const ratio = whole ? Math.min(byWidth, byHeight) : byWidth;
-      const next = Math.min(1, Math.max(whole ? FIT_FLOOR : READABLE_ZOOM, ratio));
+      // The floor stops a board shrinking to nothing when it is read at a glance, but a board that clips a
+      // column because of its floor is worse than a small board: with the inspector open the floor gives way.
+      const next = Math.min(1, Math.max(floor, ratio));
       setZoom(Number(next.toFixed(2)));
     },
     [width, height],
@@ -321,6 +323,15 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
     // Only when a different board is opened, not on every drag.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [board.nodes.length === 0]);
+
+  // The inspector takes a third of the width when it opens and gives it back when it closes, so the board
+  // refits with it. Nobody presses Fit after selecting a card, and a board that clips its right-hand column
+  // is a board that is quietly lying about how many stages the route has.
+  const inspectorOpen = selectedId !== null;
+  useLayoutEffect(() => {
+    fit(true, MIN_ZOOM);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inspectorOpen]);
 
   return (
     <div className="cboard">
