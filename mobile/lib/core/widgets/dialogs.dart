@@ -63,7 +63,7 @@ class _PersonSheetState extends State<_PersonSheet> {
             child: BlocBuilder<ResourceCubit<List<JsonMap>>, ResourceState<List<JsonMap>>>(
               builder: (context, state) {
                 if (state is ResourceLoading<List<JsonMap>>) return const FlowCard(child: Skeleton());
-                if (state is ResourceFailed<List<JsonMap>>) return Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted));
+                if (state is ResourceFailed<List<JsonMap>>) return Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted));
                 final q = _q.text.trim().toLowerCase();
                 final rows = (state as ResourceLoaded<List<JsonMap>>).data.where((u) => q.isEmpty || '${u['fullName']}'.toLowerCase().contains(q)).toList();
                 return ListView(children: [
@@ -210,7 +210,7 @@ class _MyActivityView extends StatelessWidget {
             Text(t('g.activitySubtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
             if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
-            else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted))),
+            else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted))),
             for (final r in rows)
               Padding(
                 padding: const EdgeInsets.only(bottom: Tk.s2),
