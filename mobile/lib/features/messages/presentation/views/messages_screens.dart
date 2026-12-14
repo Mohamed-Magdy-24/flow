@@ -30,9 +30,9 @@ class ConversationCard extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${conv['peer_name']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
-            if (doc != null) Text(doc, textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.subtle)),
+            if (doc != null) Text(doc, textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.subtle)),
             const SizedBox(height: Tk.s1),
-            Text(last ?? t('noMessages'), maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, color: unread > 0 ? Tk.text : Tk.muted, w: unread > 0 ? FontWeight.w600 : FontWeight.w400, height: 1.5)),
+            Text(last ?? t('noMessages'), maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, color: unread > 0 ? Palette.text : Palette.muted, w: unread > 0 ? FontWeight.w600 : FontWeight.w400, height: 1.5)),
           ]),
         ),
         if (unread > 0) FlowBadge(t('unreadN').replaceAll('{count}', '$unread'), tone: Tone.info),
@@ -57,7 +57,7 @@ Future<void> startConversation(BuildContext context, {VoidCallback? onDone}) asy
     if (!context.mounted) return;
     final picked = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
-      backgroundColor: Tk.surface,
+      backgroundColor: Palette.surface,
       isScrollControlled: true,
       builder: (_) => _ContactSheet(contacts: people, t: t),
     );
@@ -99,12 +99,12 @@ class _ContactSheetState extends State<_ContactSheet> {
           const SizedBox(height: Tk.s3),
           Expanded(
             child: shown.isEmpty
-                ? Center(child: Text(t('noMatches'), style: flowText(Tk.tSm, color: Tk.muted)))
+                ? Center(child: Text(t('noMatches'), style: flowText(Tk.tSm, color: Palette.muted)))
                 : ListView(children: [
                     for (final c in shown)
                       ListTile(
                         title: Text('${c['full_name']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
-                        subtitle: Text(((c['roles'] as List<dynamic>?) ?? const []).map((r) => t('roles.$r')).join(' · '), style: flowText(Tk.tXs, color: Tk.muted)),
+                        subtitle: Text(((c['roles'] as List<dynamic>?) ?? const []).map((r) => t('roles.$r')).join(' · '), style: flowText(Tk.tXs, color: Palette.muted)),
                         onTap: () => Navigator.of(context).pop(c),
                       ),
                   ]),
@@ -159,9 +159,9 @@ class _ThreadViewState extends State<_ThreadView> {
           child: Builder(
             builder: (context) {
               if (data is ResourceLoading<ThreadData>) return const Center(child: CircularProgressIndicator());
-              if (data is ResourceFailed<ThreadData>) return Center(child: Text(data.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)));
+              if (data is ResourceFailed<ThreadData>) return Center(child: Text(data.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)));
               final items = (data as ResourceLoaded<ThreadData>).data.messages;
-              if (items.isEmpty) return Center(child: Text(t('noMessages'), style: flowText(Tk.tSm, color: Tk.muted)));
+              if (items.isEmpty) return Center(child: Text(t('noMessages'), style: flowText(Tk.tSm, color: Palette.muted)));
               return ListView(padding: const EdgeInsets.all(Tk.s4), children: [
                 for (final m in items)
                   Align(
@@ -170,15 +170,15 @@ class _ThreadViewState extends State<_ThreadView> {
                       margin: const EdgeInsets.only(bottom: Tk.s2),
                       padding: const EdgeInsets.symmetric(horizontal: Tk.s3, vertical: Tk.s2),
                       constraints: const BoxConstraints(maxWidth: 300),
-                      decoration: BoxDecoration(color: m['sender_id'] == me ? Tk.inverseBg : Tk.surface, borderRadius: BorderRadius.circular(Tk.rMd), border: Border.all(color: Tk.border)),
-                      child: Text('${m['body']}', style: flowText(Tk.tSm, color: m['sender_id'] == me ? Tk.inverseText : Tk.text, height: 1.5)),
+                      decoration: BoxDecoration(color: m['sender_id'] == me ? Palette.inverseBg : Palette.surface, borderRadius: BorderRadius.circular(Tk.rMd), border: Border.all(color: Palette.border)),
+                      child: Text('${m['body']}', style: flowText(Tk.tSm, color: m['sender_id'] == me ? Palette.inverseText : Palette.text, height: 1.5)),
                     ),
                   ),
               ]);
             },
           ),
         ),
-        if (state.failure != null) Padding(padding: const EdgeInsets.symmetric(horizontal: Tk.s4), child: Text(t(state.failure!.messageKey), style: flowText(Tk.tSm, color: Tk.danger))),
+        if (state.failure != null) Padding(padding: const EdgeInsets.symmetric(horizontal: Tk.s4), child: Text(t(state.failure!.messageKey), style: flowText(Tk.tSm, color: Palette.danger))),
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(Tk.s3),

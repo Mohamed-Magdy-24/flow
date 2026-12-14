@@ -3841,6 +3841,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'A cycle needs at least one approval stage.';
 
   @override
+  String errorsDetailManagerUnset(String stage) {
+    return 'Stage $stage would reach nobody: the creator’s department has no manager. Ask a GM or CFO to assign one.';
+  }
+
+  @override
+  String errorsDetailHolderRuleAmount(
+    String stage,
+    String amount,
+    String rule,
+  ) {
+    return 'Stage $stage would reach nobody: the only holder cannot approve $amount under the rule \"$rule\". Ask a GM or CFO to review the rule or name another eligible holder.';
+  }
+
+  @override
+  String errorsDetailHoldersRuleAmount(
+    String stage,
+    String amount,
+    String rule,
+  ) {
+    return 'Stage $stage would reach nobody: none of the possible holders can approve $amount. Blocking rules: $rule. Ask a GM or CFO to review the rules or name another eligible holder.';
+  }
+
+  @override
+  String errorsDetailHolderRule(String stage, String rule) {
+    return 'Stage $stage would reach nobody: the only holder is blocked by the rule \"$rule\". Ask a GM or CFO to review the rule or name another eligible holder.';
+  }
+
+  @override
+  String errorsDetailHoldersRule(String stage, String rule) {
+    return 'Stage $stage would reach nobody: none of the possible holders can approve this paper. Blocking rules: $rule. Ask a GM or CFO to review the rules or name another eligible holder.';
+  }
+
+  @override
+  String errorsDetailHoldersIneligible(String stage) {
+    return 'Stage $stage would reach nobody: none of the configured holders can approve this paper. Ask a GM or CFO to review who holds the stage.';
+  }
+
+  @override
   String get errorsDetailNoHolder =>
       'Nobody would receive this stage. Set the department manager, or who holds the position at the factory, then send it again.';
 

@@ -3,7 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import type { DocumentDetail } from '../../shared/api/types';
 import { iso } from '../../shared/bidi';
-import { appLocale } from '../../shared/format';
+import { appLocale, DEFAULT_CURRENCY, formatAmount } from '../../shared/format';
 import { DateText } from '../../shared/DateText';
 
 import { DotMatrix, NetworkGraph, StatCards, StepTimeline, type DotCell, type GraphNode, type TimelineStep } from '../../design-system/components';
@@ -112,8 +112,8 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
   const endOfCycle = doc.payment?.paidAt ? new Date(doc.payment.paidAt) : new Date();
   const daysInCycle = Math.max(0, Math.round((endOfCycle.getTime() - createdAt.getTime()) / 86_400_000));
   const amount = doc.amount === null ? null : Number(doc.amount);
-  const money = (value: number) =>
-    new Intl.NumberFormat(lang, { style: 'currency', currency: doc.currency ?? 'EGP', maximumFractionDigits: 0 }).format(value);
+  // The same formatter as every other amount: figure first, ISO code after it.
+  const money = (value: number) => formatAmount(String(value), doc.currency ?? DEFAULT_CURRENCY, appLocale(lang));
   const stats = [
     {
       key: 'stages',

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, Dialog, EmptyState, Input, PasswordInput, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
+import { Badge, Button, Card, Dialog, EmptyState, Input, PasswordInput, QueryError, Select, SkeletonRows, Table, type Column, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -105,7 +105,7 @@ export function UsersPage() {
   const admin = can('manageUserRoles');
   if (!admin && !can('users.suspend') && !can('users.resetPassword') && !can('security.sessions')) return <EmptyState title={t('settings.noAccessUsers')} />;
   if (users.isLoading || sites.isLoading || departments.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (users.isError || sites.isError || departments.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (users.isError || sites.isError || departments.isError) return <QueryError onRetry={() => { void users.refetch(); void sites.refetch(); void departments.refetch(); }} />;
 
   const siteCode = (id: string) => sites.data?.items.find((s: Site) => s.id === id)?.code ?? '?';
   const siteRows = sites.data?.items ?? [];
