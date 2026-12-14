@@ -37,7 +37,7 @@ class CapabilitiesScreen extends StatelessWidget {
     final cur = state.values[state.scope]?['${c['key']}'] ?? 'default';
     Widget chip(String v, String label) {
       final on = cur == v;
-      final tone = v == 'allow' ? Tk.success : v == 'deny' ? Tk.danger : Tk.text;
+      final tone = v == 'allow' ? Palette.success : v == 'deny' ? Palette.danger : Palette.text;
       return Expanded(
         child: GestureDetector(
           onTap: () => cubit.setValue('${c['key']}', v),
@@ -45,13 +45,13 @@ class CapabilitiesScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: Tk.s2),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: on ? tone : Tk.transparent, borderRadius: BorderRadius.circular(Tk.rMd)),
-            child: Text(label, style: flowText(Tk.tXs, w: FontWeight.w600, color: on ? Tk.inverseText : Tk.muted)),
+            child: Text(label, style: flowText(Tk.tXs, w: FontWeight.w600, color: on ? Palette.inverseText : Palette.muted)),
           ),
         ),
       );
     }
     return Container(
-      decoration: BoxDecoration(color: Tk.bg, border: Border.all(color: Tk.border), borderRadius: BorderRadius.circular(Tk.rMd)),
+      decoration: BoxDecoration(color: Palette.bg, border: Border.all(color: Palette.border), borderRadius: BorderRadius.circular(Tk.rMd)),
       padding: const EdgeInsets.all(2),
       child: Row(children: [
         chip('default', t('capabilities.default').replaceAll('{state}', cubit.defaultState(c) ? t('capabilities.has') : t('capabilities.hasNot'))),
@@ -100,11 +100,11 @@ class CapabilitiesScreen extends StatelessWidget {
           return Scaffold(
             appBar: adminBar(t, context),
             body: state.loading
-                ? Center(child: state.error == null ? const CircularProgressIndicator() : Text(failureText(t, state.error!), style: flowText(Tk.tSm, color: Tk.muted)))
+                ? Center(child: state.error == null ? const CircularProgressIndicator() : Text(failureText(t, state.error!), style: flowText(Tk.tSm, color: Palette.muted)))
                 : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
                     Text(t('capabilities.title').replaceAll('{name}', '${user['fullName']}'), style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.2)),
                     const SizedBox(height: Tk.s2),
-                    Text(t('capabilities.note'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+                    Text(t('capabilities.note'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
                     const SizedBox(height: Tk.s4),
                     FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [const Icon(LucideIcons.factory, size: 16), const SizedBox(width: Tk.s2), Text(t('capabilities.scope'), style: flowText(Tk.tSm, w: FontWeight.w600))]),
@@ -127,9 +127,9 @@ class CapabilitiesScreen extends StatelessWidget {
                     ])),
                     for (final area in areas.entries) ...[
                       Padding(padding: const EdgeInsets.only(top: Tk.s5, bottom: Tk.s2), child: Row(children: [
-                        Icon(_areaIcon(area.key), size: 16, color: Tk.muted),
+                        Icon(_areaIcon(area.key), size: 16, color: Palette.muted),
                         const SizedBox(width: Tk.s2),
-                        Text(t('capabilities.area.${area.key}'), style: flowText(Tk.tSm, w: FontWeight.w600, color: Tk.muted)),
+                        Text(t('capabilities.area.${area.key}'), style: flowText(Tk.tSm, w: FontWeight.w600, color: Palette.muted)),
                       ])),
                       for (final c in area.value)
                         Padding(
@@ -164,7 +164,7 @@ class CapabilitiesScreen extends StatelessWidget {
                     FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [const Icon(LucideIcons.lock, size: 16), const SizedBox(width: Tk.s2), Text(t('capabilities.readOnly'), style: flowText(Tk.tSm, w: FontWeight.w600))]),
                       const SizedBox(height: Tk.s2),
-                      Text(t('capabilities.readOnlyHint'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5)),
+                      Text(t('capabilities.readOnlyHint'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
                       const SizedBox(height: Tk.s2),
                       Wrap(spacing: Tk.s2, children: [
                         OutlinedButton(onPressed: () => _readOnly(context, true), child: Text(t('capabilities.readOnlyOn'))),

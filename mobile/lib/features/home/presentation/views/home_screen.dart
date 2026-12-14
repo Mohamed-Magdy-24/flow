@@ -61,7 +61,7 @@ class _HomeBody extends StatelessWidget {
     final maxCount = d?.maxPending ?? 1;
     {
         return RefreshIndicator(
-          color: Tk.inverseBg,
+          color: Palette.inverseBg,
           onRefresh: cubit.reload,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -79,7 +79,7 @@ class _HomeBody extends StatelessWidget {
               ],
               PageIn(child: Text('$greeting${t.isAr ? '، ' : ', '}${Strings.iso(first)}', style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.2))),
               const SizedBox(height: Tk.s2),
-              PageIn(child: Text(t('home.subtitle').replaceAll('{awaiting}', '${d?.awaiting ?? 0}').replaceAll('{mine}', '${(d?.review ?? 0) + (d?.returned ?? 0)}'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5))),
+              PageIn(child: Text(t('home.subtitle').replaceAll('{awaiting}', '${d?.awaiting ?? 0}').replaceAll('{mine}', '${(d?.review ?? 0) + (d?.returned ?? 0)}'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5))),
               const SizedBox(height: Tk.s4),
               if (approver)
                 PageIn(child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: () => onGo('approvals'), child: Text('${t('home.queue')}  ${d?.awaiting ?? 0}')))),
@@ -88,14 +88,14 @@ class _HomeBody extends StatelessWidget {
                 PageIn(
                   child: Container(
                     padding: const EdgeInsets.all(Tk.s5),
-                    decoration: BoxDecoration(color: Tk.inverseBg, borderRadius: BorderRadius.circular(Tk.rLg)),
+                    decoration: BoxDecoration(color: Palette.inverseBg, borderRadius: BorderRadius.circular(Tk.rLg)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(t('home.throughput'), style: flowText(Tk.tSm, color: Tk.tint(Tk.inverseText, 0.7))),
+                      Text(t('home.throughput'), style: flowText(Tk.tSm, color: Tk.tint(Palette.inverseText, 0.7))),
                       const SizedBox(height: Tk.s2),
                       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Text('${thisMonth?['submitted'] ?? '-'}', textDirection: TextDirection.ltr, style: flowText(40, w: FontWeight.w600, color: Tk.inverseText, height: 1.1)),
+                        Text('${thisMonth?['submitted'] ?? '-'}', textDirection: TextDirection.ltr, style: flowText(40, w: FontWeight.w600, color: Palette.inverseText, height: 1.1)),
                       ]),
-                      if (delta != null) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text('${delta >= 0 ? '+' : '-'}${delta.abs()}% ${t('home.vsLastMonth')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.tint(Tk.inverseText, 0.8)))),
+                      if (delta != null) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text('${delta >= 0 ? '+' : '-'}${delta.abs()}% ${t('home.vsLastMonth')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.tint(Palette.inverseText, 0.8)))),
                       const SizedBox(height: Tk.s4),
                       Row(children: [
                         _Kpi('$pendingTotal', t('home.pendingNow')),
@@ -116,22 +116,22 @@ class _HomeBody extends StatelessWidget {
                   child: FlowCard(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       CardTitle(t('home.stageMix'), icon: LucideIcons.chartBar),
-                      Text(t('home.stageMixSub').replaceAll('{total}', '$pendingTotal'), style: flowText(Tk.tXs, color: Tk.muted)),
+                      Text(t('home.stageMixSub').replaceAll('{total}', '$pendingTotal'), style: flowText(Tk.tXs, color: Palette.muted)),
                       const SizedBox(height: Tk.s3),
-                      if (pending.isEmpty) Text(t('home.noPending'), style: flowText(Tk.tSm, color: Tk.muted)),
+                      if (pending.isEmpty) Text(t('home.noPending'), style: flowText(Tk.tSm, color: Palette.muted)),
                       for (final s in pending)
                         Padding(
                           padding: const EdgeInsets.only(bottom: Tk.s3),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [
-                              Expanded(child: Text('${t('home.stage').replaceAll('{n}', '${s['stepNo']}')}  ·  ${t('roles.${s['roleCode']}')}', style: flowText(Tk.tSm, color: Tk.muted))),
+                              Expanded(child: Text('${t('home.stage').replaceAll('{n}', '${s['stepNo']}')}  ·  ${t('roles.${s['roleCode']}')}', style: flowText(Tk.tSm, color: Palette.muted))),
                               Text('${s['count']}', textDirection: TextDirection.ltr, style: flowText(Tk.tSm, w: FontWeight.w600)),
                             ]),
                             const SizedBox(height: 6),
-                            ClipRRect(borderRadius: BorderRadius.circular(Tk.rPill), child: LinearProgressIndicator(value: (s['count'] as num) / maxCount, minHeight: 6, backgroundColor: Tk.surfaceHover, color: Tk.inverseBg)),
+                            ClipRRect(borderRadius: BorderRadius.circular(Tk.rPill), child: LinearProgressIndicator(value: (s['count'] as num) / maxCount, minHeight: 6, backgroundColor: Palette.surfaceHover, color: Palette.inverseBg)),
                           ]),
                         ),
-                      Text(t('home.cleanRate').replaceAll('{pct}', '${submitted > 0 ? 100 - returnedPct : 100}'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5)),
+                      Text(t('home.cleanRate').replaceAll('{pct}', '${submitted > 0 ? 100 - returnedPct : 100}'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
                     ]),
                   ),
                 ),
@@ -154,11 +154,11 @@ class _HomeBody extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Expanded(child: Text(t('home.recent'), style: flowText(Tk.tMd, w: FontWeight.w600))),
-                      GestureDetector(onTap: () => onGo('mine'), child: Text(t('home.viewAll'), style: flowText(Tk.tSm, color: Tk.muted))),
+                      GestureDetector(onTap: () => onGo('mine'), child: Text(t('home.viewAll'), style: flowText(Tk.tSm, color: Palette.muted))),
                     ]),
                     const SizedBox(height: Tk.s3),
                     if (state is ResourceLoading<HomeSummary>) const Skeleton(),
-                    if (d != null && d.recent.isEmpty) Text(t('home.recentEmpty'), style: flowText(Tk.tSm, color: Tk.muted)),
+                    if (d != null && d.recent.isEmpty) Text(t('home.recentEmpty'), style: flowText(Tk.tSm, color: Palette.muted)),
                     for (final raw in d?.recent ?? const [])
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
@@ -169,7 +169,7 @@ class _HomeBody extends StatelessWidget {
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text('${raw['summary']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, w: FontWeight.w600)),
-                                Text('${raw['number'] ?? t('${raw['status']}')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                                Text('${raw['number'] ?? t('${raw['status']}')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.muted)),
                               ]),
                             ),
                             const SizedBox(width: Tk.s2),
@@ -194,8 +194,8 @@ class _Kpi extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(value, textDirection: TextDirection.ltr, style: flowText(Tk.tLg, w: FontWeight.w600, color: Tk.inverseText)),
-          Text(label, style: flowText(11.5, color: Tk.tint(Tk.inverseText, 0.7), height: 1.3)),
+          Text(value, textDirection: TextDirection.ltr, style: flowText(Tk.tLg, w: FontWeight.w600, color: Palette.inverseText)),
+          Text(label, style: flowText(11.5, color: Tk.tint(Palette.inverseText, 0.7), height: 1.3)),
         ]),
       );
 }
@@ -211,11 +211,11 @@ class _Tile extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(Tk.s3),
-          decoration: BoxDecoration(color: highlight ? Tk.inverseBg : Tk.surface, borderRadius: BorderRadius.circular(Tk.rLg), border: Border.all(color: Tk.border)),
+          decoration: BoxDecoration(color: highlight ? Palette.inverseBg : Palette.surface, borderRadius: BorderRadius.circular(Tk.rLg), border: Border.all(color: Palette.border)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(12, color: highlight ? Tk.tint(Tk.inverseText, 0.75) : Tk.muted, height: 1.3)),
+            Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(12, color: highlight ? Tk.tint(Palette.inverseText, 0.75) : Palette.muted, height: 1.3)),
             const SizedBox(height: Tk.s2),
-            Text(value == null ? '-' : '$value', textDirection: TextDirection.ltr, style: flowText(Tk.tXl, w: FontWeight.w600, color: highlight ? Tk.inverseText : Tk.text)),
+            Text(value == null ? '-' : '$value', textDirection: TextDirection.ltr, style: flowText(Tk.tXl, w: FontWeight.w600, color: highlight ? Palette.inverseText : Palette.text)),
           ]),
         ),
       );
