@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trans } from 'react-i18next';
 import { DateText } from '../../shared/DateText';
+import { DateTimeField } from '../../shared/DateTimeField';
 import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
@@ -122,7 +123,7 @@ export function RulesPage() {
   // The column names the thing itself - "Purchase Requisition", not "a document type" - because that
   // is what the person reading it is looking for.
   const describeResource = (r: AccessRule) => {
-    if (r.resource.kind === 'route') return `${siteCode(r.resource.siteId)} → ${siteCode(r.resource.counterpartSiteId)}`;
+    if (r.resource.kind === 'route') return `${siteCode(r.resource.siteId)} ${i18n.language === 'ar' ? '←' : '→'} ${siteCode(r.resource.counterpartSiteId)}`;
     if (r.resource.kind === 'factory') return siteCode(r.resource.siteId);
     if (r.resource.kind === 'department') return departmentName(r.resource.departmentId);
     if (r.resource.kind === 'documentType') return typeName(r.resource.documentTypeId);
@@ -594,11 +595,11 @@ export function RulesPage() {
               </Button>
             </div>
 
-            <Input
+            <DateTimeField
               label={t('rules.field.expiry')}
-              type="datetime-local"
               value={draft.expiresAt ?? ''}
-              onChange={(e) => setDraft({ ...draft, expiresAt: e.target.value })}
+              onChange={(iso) => setDraft({ ...draft, expiresAt: iso })}
+              hint={t('rules.field.expiryHint')}
             />
             <Input label={t('rules.field.priority')} type="number" value={String(draft.priority ?? 0)} onChange={(e) => setDraft({ ...draft, priority: Number(e.target.value) })} />
             <Input label={t('rules.field.note')} value={draft.note ?? ''} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
