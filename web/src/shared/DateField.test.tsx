@@ -52,10 +52,14 @@ describe('DateField', () => {
     expect(shown).not.toContain('2026-09-12');
   });
 
-  it('shows a chosen day padded in Arabic-Indic digits for an Arabic reader', async () => {
+  it('shows a chosen day padded in Latin digits for an Arabic reader', async () => {
+    // One numeral system for the product. This field used to write ٠٢/٠٩/٢٠٢٦ while the same day printed
+    // 02/09/2026 on the screen beside it and ٠٢‏/٠٩‏/٢٠٢٦ on the PDF a supplier keeps.
     await i18n.changeLanguage('ar');
     render(<DateField label="Date" value="2026-09-02" onChange={() => undefined} />);
-    expect((screen.getAllByRole('textbox')[0] as HTMLInputElement).value).toBe('٠٢/٠٩/٢٠٢٦');
+    const shown = (screen.getAllByRole('textbox')[0] as HTMLInputElement).value;
+    expect(shown).toBe('02/09/2026');
+    expect(shown).not.toMatch(/[\u0660-\u0669]/);
   });
 
   it('shows the value padded to the two digits its placeholder promises', async () => {
@@ -65,7 +69,8 @@ describe('DateField', () => {
     fireEvent.change(input, { target: { value: '12/9/2026' } });
     expect(input.value).toBe('12/09/2026');
     expect(padDayFirst('1/2/2026')).toBe('01/02/2026');
-    expect(padDayFirst('١٢/٩/٢٠٢٦')).toBe('١٢/٠٩/٢٠٢٦');
+    // Arabic-Indic keystrokes are read as the day they are, then written back in the product's digits.
+    expect(padDayFirst('١٢/٩/٢٠٢٦')).toBe('12/09/2026');
     // Half a day is never rewritten under the person typing it.
     expect(padDayFirst('12/9')).toBe('12/9');
   });
@@ -86,17 +91,22 @@ describe('DateField', () => {
     expect(onChange).toHaveBeenCalledWith('2026-09-12');
   });
 
-  it('shows a typed day in the reader\'s digits, whichever keyboard typed it', async () => {
-    // The paper form showed 14/12/2026 in an Arabic field while the same value rendered ٢١/١٢/٢٠٢٦ when it
-    // came from the server: the field converted only Arabic-Indic input. One screen wired the component and
-    // another did not, so the test lives on the component.
+  it('shows a typed day in Latin digits, whichever keyboard typed it', async () => {
+    // The field used to convert what was typed into Arabic-Indic, so an Arabic reader watched a second
+    // numeral system appear under their own hands while the same day printed Latin everywhere else.
     await i18n.changeLanguage('ar');
     const onChange = vi.fn();
     render(<DateField label="Date" value="" onChange={onChange} />);
-    const input = screen.getByPlaceholderText('يوم/شهر/سنة');
+    const input = screen.getByPlaceholderText('يوم/شهر/سنة') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '14/12/2026' } });
-    expect((input as HTMLInputElement).value).toBe('١٤/١٢/٢٠٢٦');
+    expect(input.value).toBe('14/12/2026');
     expect(onChange).toHaveBeenLastCalledWith('2026-12-14');
+
+    // An Arabic keyboard still works: the digits are read as the numbers they are, and shown in Latin.
+    fireEvent.change(input, { target: { value: '٢١/١٢/٢٠٢٦' } });
+    expect(input.value).toBe('21/12/2026');
+    expect(input.value).not.toMatch(/[\u0660-\u0669]/);
+    expect(onChange).toHaveBeenLastCalledWith('2026-12-21');
   });
 
   it('keeps a typed day in Latin digits in English', async () => {
