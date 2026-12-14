@@ -1,5 +1,5 @@
 -- A connection to an outside system belongs to one person, not to the installation.
--- The number on this file is provisional: the lead assigns the final number at merge.
+-- Number 084: the lead assigned it, because 070 to 083 are taken on main.
 --
 -- Before this migration an integration was installation-wide: one NAV endpoint and one ETA endpoint
 -- served everybody, so every paper that came in or went out travelled on the same account. That is not
