@@ -149,6 +149,45 @@ describe('the ETA submission client', () => {
     await expect(client.submit({ environment: 'preproduction', clientId: 'client-1', clientSecret: 'secret-1', documents: [{}] })).rejects.not.toThrow(/secret-1/);
   });
 
+  it('treats a 200 that carries no submission as a failure, not as an acceptance', async () => {
+    const { server, base } = await start((req, res) => {
+      if (req.path === '/connect/token') return tokenAnswer(res);
+      // A proxy or a wrong host answering: HTTP 200 and a page instead of a submission.
+      res.writeHead(200, { 'content-type': 'text/html' });
+      res.end('<html><body>Service temporarily unavailable</body></html>');
+    });
+    try {
+      const client = new EtaApiClient({ endpoints: { preproduction: { identityBaseUrl: base, apiBaseUrl: base }, production: ETA_ENDPOINTS.production } });
+      const result = await client.submit({ environment: 'preproduction', clientId: 'client-1', clientSecret: 'secret-1', documents: [{}] });
+      expect(result.httpStatus).toBe(200);
+      expect(result.submissionUuid).toBeNull();
+      expect(result.accepted).toHaveLength(0);
+      expect(result.errorCode).toBe('unreadable-response');
+      expect(String(result.errorMessage)).toMatch(/no submission/i);
+      expect(String(result.errorMessage)).not.toContain('secret-1');
+    } finally {
+      await close(server);
+    }
+  });
+
+  it('says what happened when a refusal carries no readable error', async () => {
+    const { server, base } = await start((req, res) => {
+      if (req.path === '/connect/token') return tokenAnswer(res);
+      res.writeHead(502, { 'content-type': 'text/html' });
+      res.end('<html><body>Bad gateway</body></html>');
+    });
+    try {
+      const client = new EtaApiClient({ endpoints: { preproduction: { identityBaseUrl: base, apiBaseUrl: base }, production: ETA_ENDPOINTS.production } });
+      const result = await client.submit({ environment: 'preproduction', clientId: 'client-1', clientSecret: 'secret-1', documents: [{}] });
+      expect(result.httpStatus).toBe(502);
+      expect(result.errorCode).toBeNull();
+      expect(String(result.errorMessage)).toMatch(/HTTP 502 with no readable error/i);
+      expect(String(result.errorMessage)).not.toContain('secret-1');
+    } finally {
+      await close(server);
+    }
+  });
+
   it('reports a network failure as a failure, not as an accepted document', async () => {
     const client = new EtaApiClient({
       endpoints: { preproduction: { identityBaseUrl: 'http://127.0.0.1:9', apiBaseUrl: 'http://127.0.0.1:9' }, production: ETA_ENDPOINTS.production },
