@@ -29,7 +29,10 @@ export function AutomationPage() {
   const typeList = types.data!.items;
   const cycleList = cycles.data!.items;
   const nameOf = (x: AdminDocType) => (i18n.language === 'ar' ? x.nameAr : x.nameEn);
-  const cycleName = (c: CycleCanvas) => t(`workflows.${c.code}`, { defaultValue: c.name });
+  // A cycle's own names come first: the Arabic title the person typed is the one to show. Only a cycle
+  // with no Arabic of its own falls back to the translation key, and then to its stored name - which is
+  // why the older cycles used to read in English on the Arabic board.
+  const cycleName = (c: CycleCanvas) => (i18n.language === 'ar' ? c.nameAr ?? c.nameEn : c.nameEn ?? c.nameAr) || t(`workflows.${c.code}`, { defaultValue: c.name });
 
   const nodes: Board['nodes'] = [];
   const edges: Board['edges'] = [];
@@ -79,7 +82,7 @@ export function AutomationPage() {
           onChange={() => undefined}
         />
       )}
-      <p className="cycles__link">{t('automation.count', { types: typeList.length, cycles: cycleList.length, links: spawned })}</p>
+      <p className="cycles__link">{t('automation.count', { count: typeList.length + cycleList.length + spawned, types: typeList.length, cycles: cycleList.length, links: spawned })}</p>
       <div className="cycles__link">
         {typeList.map((ty) => (
           <button key={ty.id} type="button" className="cboard__cancel" onClick={() => navigate(`/settings/document-types/${ty.id}`)}>
