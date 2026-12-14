@@ -157,7 +157,8 @@ class _CycleBoardScreenState extends State<CycleBoardScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
-                        '${t('canvas.branch.$side')} → ${targetOf(side).isEmpty ? t('canvasBranchNone') : targetOf(side)}',
+                        // A directional glyph points the way the reader travels, so it mirrors in Arabic.
+                        '${t('canvas.branch.$side')} ${t.isAr ? '←' : '→'} ${targetOf(side).isEmpty ? t('canvasBranchNone') : targetOf(side)}',
                         style: flowText(Tk.tXs, height: 1.4),
                       ),
                     ),
