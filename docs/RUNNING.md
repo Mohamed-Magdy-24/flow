@@ -119,9 +119,13 @@ Every type and cycle it creates is marked as demo data in the app.
 
 Settings → Integrations configures an external system: an outbound endpoint (URL, method, headers,
 body template, timeout), a webhook token for inbound calls, and the mapping that says what a payload
-becomes. Endpoint secrets are sealed with `INTEGRATION_SECRET_KEY`; if that variable is not set,
-saving a secret is refused rather than stored in the clear. Generate one with `openssl rand -hex 32`
-and keep it: changing it means re-entering every integration secret.
+becomes. Endpoint secrets are sealed with a key the server makes for itself. On the first start, when no key is
+configured, it generates one, writes it to `INTEGRATION_SECRET_KEY_FILE` (default
+`/data/secrets/integration-secret.key`, which the compose file keeps in its own volume) readable by its
+own user only, and says so once in the log. Nothing has to be typed in. Keep that file with the
+database backup: losing it, or replacing it, means re-entering every integration secret.
+`INTEGRATION_SECRET_KEY` still wins when it is set, for an installation that keeps the key in a secret
+manager.
 
 The inbound URL is `POST /api/v1/integrations/webhook/<token>`, and the token is shown once when it is
 issued.
