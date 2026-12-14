@@ -14,7 +14,7 @@ import { statusCodeOf } from '../domain/document-statuses.js';
 import { labelKeyOf } from '../domain/form-schema.js';
 import type { PaperFacts } from '../domain/rules/condition.js';
 import { can, capabilityRefusal } from '../domain/capabilities.js';
-import { maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
+import { fieldsLeftOut, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
 import { holdsPaperRight, PAPER_PERMISSION, paperRightDecision } from '../domain/paper-permissions.js';
 import { hoursLeft, isOverdue } from '../domain/deadline.js';
 import type {
@@ -57,10 +57,15 @@ export class DocumentReadService extends DocumentCore {
   }
 
   /** A list row carries no amount the reader may not see: the CSV export is built from these rows. */
-  private maskFields<T extends { id: string; siteId: string; docTypeId: string; departmentId: string | null; amount: string | null }>(p: Principal, item: T): T {
-    if (maySeeAmount(p, { siteId: item.siteId, departmentId: item.departmentId, documentTypeId: item.docTypeId, paperId: item.id })) return item;
+  private maskFields<T extends { id: string; siteId: string; docTypeId: string; departmentId: string | null; amount: string | null }>(
+    p: Principal,
+    item: T,
+  ): T & { fieldsLeftOut: string[] } {
+    const scope = { siteId: item.siteId, departmentId: item.departmentId, documentTypeId: item.docTypeId, paperId: item.id };
+    if (maySeeAmount(p, scope)) return { ...item, fieldsLeftOut: [] };
     const { amount: _hidden, ...rest } = item;
-    return rest as T;
+    // The row says the amount was withheld rather than looking like a paper that never had one.
+    return { ...(rest as T), fieldsLeftOut: ['amount'] };
   }
 
   list(p: Principal, f: ListFilters, page: Page, mineOnly: boolean): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
@@ -134,13 +139,22 @@ export class DocumentReadService extends DocumentCore {
     const masked = this.maskNames(p, { ...doc, creatorUserId: doc.creatorId });
     // Field-level control: a field this account may not see is taken out of the payload, not blanked,
     // so it cannot be read from the response, the print sheet or anything built from this detail.
-    const scope = { siteId: doc.siteId, departmentId: doc.departmentId, documentTypeId: doc.docTypeId, paperId: doc.id };
+    // The paper travels with the question, so a field rule whose condition reads the amount, the
+    // status, the stage or the writer can be decided instead of quietly never matching.
+    const scope = { siteId: doc.siteId, departmentId: doc.departmentId, documentTypeId: doc.docTypeId, paperId: doc.id, paper: paperFactsOf(doc) };
     const { amount: paperAmount, payload: paperPayload, ...visibleDoc } = masked;
-    const visibleFields = visibleFieldKeys(p, scope, (docType.formSchema.fields ?? []).map((f) => f.key));
+    const schemaKeys = (docType.formSchema.fields ?? []).map((f) => f.key);
+    const allKeys = [...new Set([...schemaKeys, ...Object.keys(paperPayload ?? {})])];
+    const visibleFields = visibleFieldKeys(p, scope, allKeys);
     const payload = Object.fromEntries(Object.entries(paperPayload ?? {}).filter(([key]) => visibleFields.has(key)));
+    const amountVisible = maySeeAmount(p, scope);
+    // The withheld keys by name, the same list an automation run records: the reader sees that a field
+    // was left out instead of finding a paper that silently looks shorter than it is.
+    const leftOut = fieldsLeftOut(p, scope, allKeys);
     return {
       ...visibleDoc,
-      ...(maySeeAmount(p, scope) ? { amount: paperAmount } : {}),
+      ...(amountVisible ? { amount: paperAmount } : {}),
+      fieldsLeftOut: amountVisible ? leftOut : [...leftOut, 'amount'].sort(),
       payload,
       // The paper's own field labels travel with it, so a screen never has to guess a translation key.
       fields: (docType.formSchema.fields ?? []).filter((f) => visibleFields.has(f.key)).map((f) => ({
