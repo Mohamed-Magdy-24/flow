@@ -11,5 +11,5 @@ PreferredSizeWidget adminBar(Strings t, BuildContext context) => FlowTopBar(lead
 Widget adminPageTitle(Strings t, String title, String subtitle) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
       const SizedBox(height: Tk.s2),
-      Text(subtitle, style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+      Text(subtitle, style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
     ]);

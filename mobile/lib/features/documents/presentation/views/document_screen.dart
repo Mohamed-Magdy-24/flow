@@ -22,6 +22,28 @@ import 'package:flow_mobile/core/widgets/signature_pad.dart';
 import 'package:file_picker/file_picker.dart' as fp;
 
 /// One document: status, where it is now, custody (tracking accounts only) and the actions the server allows.
+/// Where the paper is on its own cycle, drawn as the same strip the list cards carry.
+class _HeaderStrip extends StatelessWidget {
+  const _HeaderStrip({required this.step, required this.total});
+  final int step;
+  final int total;
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        for (var i = 1; i <= total; i++) ...[
+          if (i > 1) const SizedBox(width: 3),
+          Expanded(
+            child: Container(
+              height: i == step ? 6 : 4,
+              decoration: BoxDecoration(
+                color: i == step ? Palette.accent : i < step ? Tk.tint(Palette.accent, 0.45) : Palette.surfaceMuted,
+                borderRadius: BorderRadius.circular(Tk.rXs),
+              ),
+            ),
+          ),
+        ],
+      ]);
+}
+
 class DocumentScreen extends StatelessWidget {
   const DocumentScreen({super.key, required this.id});
   final String id;
@@ -56,7 +78,7 @@ class _DocumentView extends StatelessWidget {
           title: Text(t('actionsApproveTitle')),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(required && !onFile ? t('actionsApproveNeedsSignature') : t('actionsApproveBody'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+              Text(required && !onFile ? t('actionsApproveNeedsSignature') : t('actionsApproveBody'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
               const SizedBox(height: Tk.s3),
               if (onFile)
                 // The sentence names the person and their Flow ID, so it is filled from the account
@@ -117,7 +139,7 @@ class _DocumentView extends StatelessWidget {
           title: Text(t('actionsReturnTitle')),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t('actionsReturnBody'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+              Text(t('actionsReturnBody'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
               const SizedBox(height: Tk.s3),
               FlowField(label: t('actionsReturnComment'), hint: t('actionsReturnHint'), controller: comment, maxLines: 4, rtlAware: true, onChanged: (_) => setLocal(() {})),
             ]),
@@ -287,7 +309,7 @@ class _DocumentView extends StatelessWidget {
             final forbidden = failure is RejectedFailure && failure.status == 403;
             return ListView(padding: const EdgeInsets.all(Tk.s4), children: [
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(Failure.from(failure).sentence(t), style: flowText(Tk.tSm, color: Tk.muted)),
+                Text(Failure.from(failure).sentence(t), style: flowText(Tk.tSm, color: Palette.muted)),
                 // Emergency access: shown only with security.breakGlass; the reason is required and logged.
                 if (forbidden && _cubit(context).capabilities['security.breakGlass'] == true) ...[
                   const SizedBox(height: Tk.s3),
@@ -302,11 +324,24 @@ class _DocumentView extends StatelessWidget {
           final actions = (doc['actions'] as Map<String, dynamic>?) ?? const {};
           final status = doc['status'] as String;
           final cards = <Widget>[
+            // The number is the paper's identity, not its title: small, mono, accent. The summary is
+            // what a person reads, so it carries the size.
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: Text(doc['number'] as String, style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.15, letter: -0.48), textDirection: TextDirection.ltr, textAlign: t.isAr ? TextAlign.right : TextAlign.left)),
+              Expanded(
+                child: Text(
+                  doc['number'] as String,
+                  style: flowText(Tk.t2xs, w: FontWeight.w700, color: Palette.accent, letter: -0.01),
+                  textDirection: TextDirection.ltr,
+                  textAlign: t.isAr ? TextAlign.right : TextAlign.left,
+                ),
+              ),
               FlowBadge(t(status), tone: statusTone(status)),
             ]),
-            Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text('${doc['summary']}', style: flowText(Tk.tSm, color: Tk.muted, height: 1.5))),
+            Padding(padding: const EdgeInsets.only(top: Tk.s1), child: Text('${doc['summary']}', style: flowText(Tk.tLg, w: FontWeight.w600, height: 1.3, letter: -0.02))),
+            if (doc['currentStep'] != null && (doc['workflowSteps'] as List?)?.length != null) ...[
+              const SizedBox(height: Tk.s3),
+              _HeaderStrip(step: (doc['currentStep'] as num).toInt(), total: (doc['workflowSteps'] as List).length),
+            ],
             const SizedBox(height: Tk.s4),
             FlowCard(child: Column(children: [
               _Row(t('status'), t(status)),
@@ -319,12 +354,12 @@ class _DocumentView extends StatelessWidget {
               _Section(t('whereNow'), LucideIcons.mapPin, [
                 Text('${t('stageN')} ${where['step']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
                 const SizedBox(height: Tk.s1),
-                Text((where['holders'] as List).isEmpty ? t('noHolder') : '${t('heldBy')} ${_holders(where['holders'] as List, t)}', style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+                Text((where['holders'] as List).isEmpty ? t('noHolder') : '${t('heldBy')} ${_holders(where['holders'] as List, t)}', style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
               ]),
             if (d.paper != null)
               _Section(t('trackingPaperTitle'), LucideIcons.fileText, [
                 if (d.canPaper) Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => _editPaper(context, d.paper!), child: Text(d.paper!['holder'] == null && d.paper!['location'] == null ? t('paperRecord') : t('trackingPaperEdit')))),
-                if (d.paper!['holder'] == null && d.paper!['location'] == null) Text(t('trackingPaperNone'), style: flowText(Tk.tSm, color: Tk.muted)),
+                if (d.paper!['holder'] == null && d.paper!['location'] == null) Text(t('trackingPaperNone'), style: flowText(Tk.tSm, color: Palette.muted)),
                 if (d.paper!['holder'] != null) Text('${t('paperHolder')}: ${Strings.iso(d.paper!['holder'] as String)}', style: flowText(Tk.tSm, height: 1.6)),
                 if (d.paper!['location'] != null) Text('${t('paperLocation')}: ${Strings.iso(d.paper!['location'] as String)}', style: flowText(Tk.tSm, height: 1.6)),
               ]),
@@ -358,7 +393,7 @@ class _DocumentView extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: Tk.s4),
                 child: DecoratedBox(
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.rMd), boxShadow: Tk.shadowPill),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.rMd), boxShadow: Palette.shadowPill),
                   child: FilledButton.icon(onPressed: () => _approve(context, doc), icon: const Icon(LucideIcons.check, size: 16), label: Text(t('approve'))),
                 ),
               ),
@@ -378,7 +413,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: Tk.s1),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 110, child: Text(label, style: flowText(Tk.tSm, color: Tk.muted))),
+          SizedBox(width: 110, child: Text(label, style: flowText(Tk.tSm, color: Palette.muted))),
           Expanded(child: Text(value, style: flowText(Tk.tSm))),
         ]),
       );

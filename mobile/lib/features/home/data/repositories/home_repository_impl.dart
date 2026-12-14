@@ -14,26 +14,18 @@ class HomeRepositoryImpl implements HomeRepository {
   @override
   set activeSite(String? siteId) => _api.activeSite = siteId;
 
-  Future<int> _total(String path) async {
-    try {
-      return ((await _api.getMap(path))['total'] as num?)?.toInt() ?? 0;
-    } catch (_) {
-      return 0;
-    }
-  }
+  Future<int> _total(String path) async =>
+      ((await _api.getMap(path))['total'] as num).toInt();
 
   @override
-  Future<HomeSummary> summary({required bool approver, required bool dashboards}) async {
-    JsonMap? dash;
-    if (dashboards) {
-      try {
-        dash = await _api.getMap(ApiPaths.dashboardSummary);
-      } catch (_) {}
-    }
-    List<JsonMap> recent = const [];
-    try {
-      recent = (await _api.getMap(ApiPaths.recentMine)).list('items');
-    } catch (_) {}
+  Future<HomeSummary> summary({
+    required bool approver,
+    required bool dashboards,
+  }) async {
+    final dash = dashboards
+        ? await _api.getMap(ApiPaths.dashboardSummary)
+        : null;
+    final recent = (await _api.getMap(ApiPaths.recentMine)).list('items');
     return HomeSummary(
       awaiting: approver ? await _total(ApiPaths.inboxCount) : 0,
       review: await _total(ApiPaths.mineCount('IN_REVIEW')),

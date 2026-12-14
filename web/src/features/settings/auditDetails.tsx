@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import type { AuditEntry } from '../../shared/api/types';
-import { formatDateTime } from '../../shared/format';
+import { appLocale, formatDateTime } from '../../shared/format';
 import { DateText } from '../../shared/DateText';
 
 /** Keys that never belong on the line: identifiers and hashes are noise, not a change. */
@@ -52,7 +52,7 @@ function primitive(v: unknown, t: TFunction, key: string | null): ReactNode {
 
 /** The same value as plain text, for measuring the line against its cap. */
 function primitiveText(v: unknown, t: TFunction, lang: string, key: string | null): string {
-  if (isDate(v)) return formatDateTime(v, lang === 'ar' ? 'ar-EG' : 'en-GB').replace(/[\u200E\u200F]/g, '');
+  if (isDate(v)) return formatDateTime(v, appLocale(lang)).replace(/[\u200E\u200F]/g, '');
   const text = String(v);
   if (key && TYPE_KEYS.has(key)) return t(`docTypes.${text}`, { defaultValue: text });
   return t(`status.${text}`, { defaultValue: text });
