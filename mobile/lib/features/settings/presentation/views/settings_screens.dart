@@ -71,7 +71,7 @@ class _AccountViewState extends State<_AccountView> {
     if (ok) { _cur.clear(); _new.clear(); _conf.clear(); }
   }
 
-  String _when(String? iso) => formatTimestamp(iso, fallback: '-');
+  String _when(String? iso) => formatTimestamp(iso, fallback: '-', isAr: t.isAr);
 
   Widget _chips(List<dynamic> items, String empty) => items.isEmpty
       ? Text(empty, style: flowText(Tk.tXs, color: Tk.muted))
@@ -170,8 +170,8 @@ class _AccountViewState extends State<_AccountView> {
                     child: Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(s['current'] == true ? t('account.thisDevice') : t('account.sessions'), style: flowText(Tk.tSm, w: FontWeight.w500)),
-                        Text('${t('account.startedAt')}: ${_when(s['startedAt'] as String?)}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
-                        Text('${t('account.lastActive')}: ${_when(s['lastActiveAt'] as String?)}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                        Text('${t('account.startedAt')}: ${_when(s['startedAt'] as String?)}', style: flowText(Tk.tXs, color: Tk.muted)),
+                        Text('${t('account.lastActive')}: ${_when(s['lastActiveAt'] as String?)}', style: flowText(Tk.tXs, color: Tk.muted)),
                       ])),
                       if (s['current'] != true) TextButton(onPressed: () => cubit.endSession('${s['id']}'), child: Text(t('account.endSession'))),
                     ]),
@@ -260,7 +260,7 @@ class _AuditViewState extends State<_AuditView> {
     return v == '$prefix.$key' ? key : v;
   }
 
-  String _when(String iso) => formatTimestamp(iso);
+  String _when(String iso) => formatTimestamp(iso, isAr: t.isAr);
 
   @override
   Widget build(BuildContext context) => BlocBuilder<AuditCubit, AuditState>(builder: (context, state) => _page(context, state));
@@ -288,7 +288,7 @@ class _AuditViewState extends State<_AuditView> {
                 const SizedBox(height: Tk.s1),
                 Text(r['actorName'] == null ? t('audit.system') : '${r['actorName']}', style: flowText(Tk.tXs, color: Tk.muted)),
                 if (r['documentNumber'] != null) Text('${r['documentNumber']}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
-                Text(_when('${r['at']}'), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.subtle)),
+                Text(_when('${r['at']}'), textDirection: t.isAr ? null : TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.subtle)),
               ]),
             ),
           ),
@@ -317,7 +317,8 @@ class _DelegationsView extends StatelessWidget {
   const _DelegationsView({required this.screen});
   final DelegationsScreen screen;
 
-  String _when(String iso) => formatTimestamp(iso);
+  String _when(BuildContext context, String iso) =>
+      formatTimestamp(iso, isAr: context.read<LocaleCubit>().state.isAr);
 
   Future<void> _create(BuildContext context) async {
     final cubit = context.read<DelegationsCubit>();
@@ -365,7 +366,7 @@ class _DelegationsView extends StatelessWidget {
                       }),
                     ]),
                     const SizedBox(height: Tk.s1),
-                    Text('${_when('${d['startsAt']}')} → ${_when('${d['endsAt']}')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                    Text('${_when(context, '${d['startsAt']}')} → ${_when(context, '${d['endsAt']}')}', textDirection: context.read<LocaleCubit>().state.isAr ? null : TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
                     Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => cubit.delete('${d['id']}'), child: Text(t('delete')))),
                   ]),
                 ),
@@ -413,7 +414,7 @@ class _DelegationFormState extends State<_DelegationForm> {
     return DateTime(d.year, d.month, d.day, tm.hour, tm.minute);
   }
 
-  String _fmt(DateTime? d) => d == null ? '-' : formatDateTime(d);
+  String _fmt(DateTime? d) => d == null ? '-' : formatDateTime(d, isAr: t.isAr);
 
   bool get _valid => _delegate != null && _start != null && _end != null && _end!.isAfter(_start!);
 
