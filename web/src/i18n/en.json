@@ -1463,7 +1463,9 @@
     "nextYear": "Next year",
     "saved": "Budget saved",
     "setAllocated": "Allocated amount for {{type}}",
-    "notSet": "Not set"
+    "notSet": "Not set",
+    "noLimit": "No limit",
+    "noLimitHint": "Zero means no limit: this line does not refuse anything."
   },
   "canvas": {
     "cycles": "Approval cycles",
