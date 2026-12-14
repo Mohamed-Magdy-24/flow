@@ -4,10 +4,9 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { IconButton } from '../design-system/components';
-import { applyLanguage, type Language } from '../i18n';
+import type { Language } from '../i18n';
 import { ALL_SITES, useAuth } from '../shared/auth/AuthContext';
 import { queries } from '../shared/api/queries';
-import { api } from '../shared/api/client';
 
 /** How often the clock in the top bar refreshes. */
 const CLOCK_REFRESH_MS = 30_000;
@@ -42,7 +41,7 @@ function useClock(locale: string) {
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
   const { t, i18n } = useTranslation();
-  const { profile, activeSite, setActiveSite, canSeeAllSites, can } = useAuth();
+  const { profile, activeSite, setActiveSite, canSeeAllSites, can, setLanguage } = useAuth();
   const { pathname } = useLocation();
   const notes = useQuery({ queryKey: ['notif-count'], queryFn: () => queries.notifications(new URLSearchParams({ page: '1', page_size: '1' })) });
   const creatable = useQuery({ queryKey: ['types'], queryFn: queries.types });
@@ -55,10 +54,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
   const activeSiteRow = profile?.sites.find((s) => s.id === activeSite) ?? null;
   const siteCode = activeSiteRow ? (i18n.language === 'ar' ? activeSiteRow.nameAr : activeSiteRow.nameEn) || activeSiteRow.code : t('topbar.allFactories');
 
-  const switchLanguage = () => {
-    applyLanguage(nextLang);
-    void api('/me', { method: 'PATCH', body: { locale: nextLang } }).catch(() => undefined);
-  };
+  const switchLanguage = () => setLanguage(nextLang);
 
   return (
     <header className="topbar">

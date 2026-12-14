@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import ar from './ar.json';
+
+/**
+ * Arabic screens must be Arabic. The resources are the layer where that is decided: if a value is
+ * missing the screen silently falls back to English, which is how an Arabic user ended up handing a
+ * supplier a sheet in English. Placeholders ({{name}}) are not words, and the acronyms below are
+ * identifiers rather than prose, so both are allowed; anything else in Latin script fails.
+ */
+const ALLOWED = new Set([
+  'Flow', 'PDF', 'PNG', 'JPEG', 'WebP', 'JSON', 'CSV', 'ID', 'NAV',
+  'zip', 'manifest', 'csv', 'file', 'title', 'reference', 'date', 'notes', 'amount', 'api',
+]);
+
+/** A code or an acronym is an identifier, not a word: CDV, NAV, PDF, and file names like manifest.csv. */
+const isIdentifier = (word: string): boolean => /^[A-Z]{2,6}[0-9]*$/.test(word) || /^[a-z]+\.[a-z]+$/.test(word);
+
+function strings(node: unknown, path = ''): { path: string; value: string }[] {
+  if (typeof node === 'string') return [{ path, value: node }];
+  if (Array.isArray(node)) return node.flatMap((v, i) => strings(v, `${path}[${i}]`));
+  if (node && typeof node === 'object') return Object.entries(node).flatMap(([k, v]) => strings(v, path ? `${path}.${k}` : k));
+  return [];
+}
+
+describe('the Arabic resources', () => {
+  it('carry no English words, only placeholders and identifiers', () => {
+    const offenders = strings(ar)
+      .map(({ path, value }) => {
+        const withoutPlaceholders = value.replace(/\{\{.*?\}\}/g, ' ');
+        const words = (withoutPlaceholders.match(/[A-Za-z][A-Za-z0-9_.-]*/g) ?? []).map((w) => w.replace(/[.-]+$/, ''));
+        return { path, words: words.filter((w) => !ALLOWED.has(w) && !isIdentifier(w)) };
+      })
+      .filter((x) => x.words.length > 0);
+    expect(offenders, `Arabic values still in English: ${JSON.stringify(offenders.slice(0, 10))}`).toEqual([]);
+  });
+});
