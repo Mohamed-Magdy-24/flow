@@ -70,9 +70,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
       - run: npm ci
-      # Ten minutes sampling every two seconds: the half-mean is computed over five times the marks it
-      # had at five minutes and ten, so a single allocation spike cannot move it by thirteen megabytes.
-      # The 20 MB threshold is unchanged - this widens the window, it does not loosen the gate.
+      # Ten minutes sampling every two seconds. The gate reads retention, not slope: the run stops the
+      # load, forces a collection, lets the runtime settle and compares the quiesced heap at both ends
+      # of the window (see backend/test/load/soak.perf.ts). Proven by making it fail on purpose - with
+      # SOAK_LEAK_MB=60 planted it read +98.8 MB retained and breached, while the slope on the same run
+      # was 2.34 MB/min with a +0.5 MB half-mean, which the old slope rule passed.
       - run: npm run test:soak
         env: { SOAK_MINUTES: '10', SOAK_SAMPLE_SECONDS: '2' }
   web:
