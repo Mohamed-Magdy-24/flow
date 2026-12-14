@@ -5532,11 +5532,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get integrationsSent => 'What it sent';
 
   @override
-  String get integrationsStateFailed => 'Failed';
-
-  @override
-  String get integrationsStateOk => 'Sent';
-
-  @override
   String get integrationsStatePending => 'Waiting';
 }
