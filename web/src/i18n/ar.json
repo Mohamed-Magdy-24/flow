@@ -1047,7 +1047,6 @@
     "expiryDay": "يوم واحد",
     "expiryWeek": "7 أيام",
     "expiryMonth": "30 يومًا",
-    "expiresOn": "حتى {{date}}",
     "departments": "الأقسام التي يمكن لهذا الشخص رؤيتها",
     "readOnly": "وضع القراءة فقط",
     "readOnlyHint": "يوقف كل إجراءات الكتابة لهذا الحساب. تبقى القراءة كما هي.",
@@ -1762,8 +1761,7 @@
       "verdictReplay": "أعد تشغيل هذه الخطوة للمحاولة مرة أخرى.",
       "verdictCancelled": "أُلغيت. لن ينفَّذ شيء آخر.",
       "verdictCancelledBy": "ألغاها {{name}}. لن ينفَّذ شيء آخر.",
-      "verdictWaiting": "تنتظر عند {{where}}",
-      "verdictWaitingUntil": "حتى {{until}}.",
+      "verdictWaiting": "تنتظر عند {{where}} <date/>.",
       "verdictRunning": "تعمل الآن.",
       "didWait": "انتظرت حتى <date/>",
       "didWaitShort": "انتظرت",
@@ -1779,7 +1777,8 @@
       "nodeGone": "خطوة لم تعد على اللوحة",
       "durationMs": "{{value}} م.ث",
       "durationSeconds": "{{value}} ث",
-      "durationMinutes": "{{value}} د"
+      "durationMinutes": "{{value}} د",
+      "verdictWaitingNoDate": "تنتظر عند {{where}}."
     },
     "runStatus": {
       "queued": "في الطابور",
