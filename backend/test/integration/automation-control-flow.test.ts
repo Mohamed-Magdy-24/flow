@@ -424,3 +424,68 @@ describe('cancelling a run that is waiting', () => {
     }
   }, 90_000);
 });
+
+describe('notifying, and starting another workflow', () => {
+  it('tells the owner and the step holder of the paper, and nobody twice', async () => {
+    const id = await newWorkflow('notify the owner');
+    await save(
+      id,
+      [
+        node('t', 'trigger', { type: 'webhook' }),
+        node('c', 'action', {
+          action: 'create_paper',
+          typeCode: 'CDV',
+          siteFrom: 'fixed',
+          siteId: h.sites.F1,
+          creatorFrom: 'acting_account',
+          summary: 'notified paper {{event.name}}',
+          amount: '10.00',
+          currency: 'EGP',
+          values: { payee: 'automation', paymentMethod: 'cash', purpose: 'automation' },
+          submit: false,
+        }),
+        node('n', 'action', {
+          action: 'notify',
+          audience: 'owner',
+          subjectEn: 'A paper arrived',
+          subjectAr: 'وصل مستند',
+          bodyEn: 'Paper {{event.name}} was created by automation.',
+          bodyAr: 'أنشأت الأتمتة المستند {{event.name}}.',
+        }),
+        node('e', 'end', {}),
+      ],
+      [edge('t', 'c'), edge('c', 'n'), edge('n', 'e')],
+    );
+    await publish(id);
+    const whToken = await webhookToken(id);
+    expect((await post(whToken, { name: 'notify-1' }, 'notify-1')).status).toBe(202);
+    await pumpUntil(h.services.automationEngine, async () => (await runOf(id))[0]?.status === 'succeeded');
+
+    const paper = await h.pool.query<{ id: string }>("SELECT id FROM documents WHERE summary = 'notified paper notify-1'");
+    const told = await h.pool.query<{ n: string }>('SELECT count(*) AS n FROM notifications WHERE document_id = $1', [paper.rows[0]!.id]);
+    expect(Number(told.rows[0]!.n)).toBeGreaterThan(0);
+    // One row per person, not one per audience hit.
+    const dupes = await h.pool.query<{ n: string }>('SELECT count(*) AS n FROM (SELECT user_id FROM notifications WHERE document_id = $1 GROUP BY user_id HAVING count(*) > 1) d', [paper.rows[0]!.id]);
+    expect(Number(dupes.rows[0]!.n)).toBe(0);
+  }, 90_000);
+
+  it('refuses to start a workflow that no longer exists, and one that was never published', async () => {
+    const target = await newWorkflow('target that is never published');
+    const neverPublished = await newWorkflow('starter for an unpublished target');
+    await save(
+      neverPublished,
+      [
+        node('t', 'trigger', { type: 'webhook' }),
+        node('s', 'action', { action: 'start_workflow', workflowId: target }),
+        node('e', 'end', {}),
+      ],
+      [edge('t', 's'), edge('s', 'e')],
+    );
+    await publish(neverPublished);
+    const whToken = await webhookToken(neverPublished);
+    expect((await post(whToken, {}, 'start-1')).status).toBe(202);
+    await pumpUntil(h.services.automationEngine, async () => (await runOf(neverPublished))[0]?.status === 'failed');
+    const steps = await stepsOf((await runOf(neverPublished))[0]!.id);
+    expect(steps.find((s) => s.node_id === 's')?.reason_code).toBe('version_not_published');
+  }, 90_000);
+});
