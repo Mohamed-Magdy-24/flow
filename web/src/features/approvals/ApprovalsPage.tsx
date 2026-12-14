@@ -234,11 +234,13 @@ export function ApprovalsPage() {
                 <header className="kanban-col__head">
                   <span className="kanban-col__num">{stage}</span>
                   <span className="kanban-col__name">{t(`roles.${role}`)}</span>
-                  <span className="kanban-col__count">{docs.length}</span>
+                  {pipeline.isSuccess && <span className="kanban-col__count">{docs.length}</span>}
                 </header>
                 <div className="kanban-col__body">
                   {pipeline.isLoading ? (
                     <SkeletonRows rows={1} label={t('common.loading')} />
+                  ) : pipeline.isError ? (
+                    <button type="button" onClick={() => void pipeline.refetch()}>{t('common.retry')}</button>
                   ) : docs.length === 0 ? (
                     <div className="kanban-col__empty">{t('approvals.noDocs')}</div>
                   ) : (
@@ -254,7 +256,7 @@ export function ApprovalsPage() {
                 <CheckCircle2 size={14} />
               </span>
               <span className="kanban-col__name">{t('status.APPROVED')}</span>
-              <span className="kanban-col__count">{approved.data?.total ?? 0}</span>
+              {approved.isSuccess && <span className="kanban-col__count">{approved.data.total}</span>}
             </header>
             <div className="kanban-col__body">
               <Badge tone="success">{t('approvals.readyToPay')}</Badge>
