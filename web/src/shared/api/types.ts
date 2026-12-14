@@ -698,95 +698,173 @@ export interface IntegrationCall {
   createdAt: string;
 }
 
-/** A rule as the rules screen reads it: who, what, on what, when, and allow or deny. */
-export interface AccessRule {
+// ---------------------------------------------------------------- automations
+
+export interface AutomationTrigger {
+  type: string;
+  labelEn: string;
+  labelAr: string;
+}
+
+export interface AutomationHealth {
+  ok: boolean;
+  issues: { code: string; detail: string }[];
+}
+
+export interface AutomationStats {
+  runs24h: number;
+  failed24h: number;
+  deadSteps: number;
+  lastRunAt: string | null;
+  lastRunStatus: string | null;
+}
+
+export interface AutomationWorkflow {
   id: string;
-  code: string;
-  subject: { kind: 'person' | 'role' | 'department' | 'factory' | 'everyone'; userId: string | null; roleCode: string | null; siteId: string | null; departmentId: string | null };
-  action: string;
-  verb: string;
-  resource: { kind: string; siteId: string | null; departmentId: string | null; documentTypeId: string | null; stepId: string | null; paperId: string | null; name: string | null; counterpartSiteId: string | null };
-  condition: unknown;
-  effect: 'allow' | 'deny';
-  hardDeny: boolean;
-  priority: number;
-  expiresAt: string | null;
-  origin: 'generated' | 'manual';
-  note: string | null;
+  nameEn: string;
+  nameAr: string;
+  siteId: string | null;
+  ownerUserId: string;
+  actingUserId: string;
+  status: 'draft' | 'live' | 'paused';
+  currentVersionId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  version: { id: string; versionNo: number; publishedAt: string | null } | null;
+  trigger: AutomationTrigger | null;
+  health: AutomationHealth;
+  stats: AutomationStats;
 }
 
-export interface RuleActionOption {
-  code: string;
-  verb: string;
-  area: string;
-  description: string;
+export interface AutomationDefinitionNode {
+  id: string;
+  kind: 'trigger' | 'condition' | 'action' | 'wait' | 'loop' | 'end';
+  labelEn: string;
+  labelAr: string;
+  x: number;
+  y: number;
+  config: Record<string, unknown>;
 }
 
-export interface RuleHistoryEntry {
-  at: string;
+export interface AutomationDefinitionEdge {
+  from: string;
+  to: string;
+  when: 'true' | 'false' | 'body' | 'done' | null;
+}
+
+export interface AutomationDefinition {
+  version: number;
+  nodes: AutomationDefinitionNode[];
+  edges: AutomationDefinitionEdge[];
+}
+
+export interface AutomationVersionSummary {
+  id: string;
+  versionNo: number;
+  status: 'draft' | 'published' | 'superseded';
+  createdAt: string;
+  publishedAt: string | null;
+  publishedBy: string | null;
+}
+
+export interface AutomationToken {
+  id: string;
+  label: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+}
+
+export interface AutomationWorkflowDetail extends Omit<AutomationWorkflow, 'version' | 'trigger'> {
+  versions: AutomationVersionSummary[];
+  current: { id: string; versionNo: number; definition: AutomationDefinition } | null;
+  draft: { id: string; versionNo: number; definition: AutomationDefinition } | null;
+  tokens: AutomationToken[];
+}
+
+export interface AutomationRun {
+  id: string;
+  workflowId: string;
+  versionId: string;
+  eventId: string;
+  documentId: string | null;
+  status: 'queued' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'cancelled';
+  cursor: { next?: string | null; stack?: { node: string; index: number; count: number }[]; vars?: Record<string, unknown> };
+  depth: number;
+  parentRunId: string | null;
+  cancelRequestedAt: string | null;
+  cancelledBy: string | null;
+  versionNo: number | null;
+  documentNumber: string | null;
+  paperCount: number;
+  error: string | null;
+  reasonCode: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  createdAt: string;
+}
+
+export interface AutomationAttempt {
+  id: string;
+  stepId: string;
+  attemptNo: number;
+  outcome: 'succeeded' | 'failed' | 'timeout' | 'refused';
+  request: unknown;
+  responseStatus: number | null;
+  responseBody: string | null;
+  error: string | null;
+  reasonCode: string | null;
+  startedAt: string;
+  finishedAt: string | null;
+  durationMs: number | null;
+}
+
+export interface AutomationStep {
+  id: string;
+  runId: string;
+  nodeId: string;
+  nodeKind: string;
+  loopIndex: number;
+  seq: number;
+  status: 'pending' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'dead' | 'skipped' | 'cancelled';
+  attempt: number;
+  nextAttemptAt: string | null;
+  idempotencyKey: string;
+  input: Record<string, unknown>;
+  output: Record<string, unknown> | null;
+  error: string | null;
+  reasonCode: string | null;
+  waitUntil: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  durationMs: number | null;
+  attempts: AutomationAttempt[];
+}
+
+export interface AutomationRunDetail {
+  run: AutomationRun;
+  workflow: { id: string; nameEn: string; nameAr: string; actingUserId: string; ownerUserId: string } | null;
+  version: { id: string; versionNo: number; definition: AutomationDefinition } | null;
+  event: { id: string; type: string; documentId: string | null; payload: unknown; occurredAt: string } | null;
+  steps: AutomationStep[];
+  document: { id: string; number: string | null } | null;
+  cancelledByName: string | null;
   actorName: string | null;
-  action: string;
-  before: Record<string, unknown> | null;
-  after: Record<string, unknown> | null;
 }
 
-export interface RuleExplanationRow {
-  code: string;
-  effect: 'allow' | 'deny';
-  subject: AccessRule['subject'];
-  action: string;
-  resource: AccessRule['resource'];
-  condition: unknown;
-  expiresAt: string | null;
-  origin: string;
-  note: string | null;
-  decided: boolean;
-  hardDeny: boolean;
+export interface AutomationOverview {
+  workflows: number;
+  live: number;
+  runs24h: number;
+  failed24h: number;
+  deadSteps: number;
 }
 
-export interface WhyRow {
-  action: string;
-  verb: string;
-  allowed: boolean;
-  reason: 'rule' | 'hard-deny' | 'no-matching-rule';
-  decidedBy: string | null;
-  rules: RuleExplanationRow[];
-  expired: string[];
+export interface AutomationDelivery {
+  eventId: string;
+  type: string;
+  outcome: 'run' | 'filtered' | 'failed';
+  reasonCode: string | null;
+  runId: string | null;
+  at: string;
 }
-
-export interface WhyAnswer {
-  person: { id: string; name: string; roles: string[] };
-  paper: { id: string; number: string | null; typeCode: string; siteCode: string } | null;
-  rows: WhyRow[];
-}
-
-export interface PersonAccessRow {
-  action: string;
-  verb: string;
-  allowed: boolean;
-  ruleCode: string | null;
-  hardDeny: boolean;
-}
-
-export interface PersonAccess {
-  person: { id: string; name: string; roles: string[]; siteCodes: string[] };
-  rows: PersonAccessRow[];
-}
-
-/** What the rules screen sends to create or change a rule. */
-export interface RuleBody {
-  subject: { kind: AccessRule['subject']['kind']; userId?: string | null; roleCode?: string | null; siteId?: string | null; departmentId?: string | null };
-  action: string;
-  resource: { kind: string; siteId?: string | null; departmentId?: string | null; documentTypeId?: string | null; stepId?: string | null; paperId?: string | null; name?: string | null; counterpartSiteId?: string | null };
-  condition?: RuleCondition | null;
-  effect: 'allow' | 'deny';
-  hardDeny?: boolean;
-  priority?: number;
-  expiresAt?: string | null;
-  note?: string | null;
-}
-
-export type RuleCondition =
-  | { fact: string; op: string; value?: string | number | (string | number)[] }
-  | { all: RuleCondition[] }
-  | { any: RuleCondition[] };
