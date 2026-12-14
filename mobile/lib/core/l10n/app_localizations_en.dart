@@ -150,16 +150,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onBehalf => 'on behalf of';
 
   @override
-  String get paperTitle => 'Paper original';
-
-  @override
   String get paperHolder => 'Held by';
 
   @override
   String get paperLocation => 'Kept at';
-
-  @override
-  String get paperNone => 'Not recorded yet.';
 
   @override
   String get trail => 'Custody trail';
@@ -631,7 +625,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountAccessNote =>
-      'The finance manager, CFO or GM gives you access. You can see and create only what your account has been granted.';
+      'The finance manager, the CFO, the GM or the Administrator gives you access. You can see and create only what your account has been granted.';
 
   @override
   String get accountRoles => 'Approval roles';
@@ -1020,12 +1014,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paperRecord => 'Record';
 
   @override
-  String get paperEdit => 'Edit';
-
-  @override
-  String get paperSaved => 'Paper original saved';
-
-  @override
   String get allFactories => 'All factories';
 
   @override
@@ -1127,7 +1115,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessSubtitle =>
-      'Give new accounts the document types and factories they need. Finance manager, CFO and GM.';
+      'Give new accounts the document types and factories they need. Finance manager, CFO, GM and Administrator.';
 
   @override
   String get accessCanCreate => 'Can create';
@@ -1167,7 +1155,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsFactoriesSubtitle =>
-      'Create factories and assign people to them. CFO only.';
+      'Create factories and assign people to them. CFO and Administrator.';
 
   @override
   String get settingsNewFactory => 'New factory';
@@ -1226,7 +1214,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get docadminSubtitle =>
-      'Define each document, who may create it, its fields, attachments and the approval cycle. CFO and GM only.';
+      'Define each document, who may create it, its fields, attachments and the approval cycle. CFO, GM and Administrator.';
 
   @override
   String get docadminEnabled => 'Enabled';
@@ -1235,13 +1223,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docadminDisabled => 'Disabled';
 
   @override
-  String get docadminSteps => 'Steps';
+  String get docadminSteps => 'Approval cycle';
 
   @override
-  String get docadminFields => 'Fields';
+  String get docadminFields => 'Form fields';
 
   @override
-  String get docadminInFlight => 'In flight';
+  String get docadminInFlight => 'In review';
 
   @override
   String get navAccess => 'Account access';
@@ -1708,7 +1696,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reqNeedsTop =>
-      'This request includes roles or capabilities. Only the CFO or GM can grant those.';
+      'This request includes roles or capabilities. Only the CFO, the GM or the Administrator can grant those.';
 
   @override
   String reqDecidedBy(String name) {
@@ -5419,4 +5407,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workflowsPR2 => 'Purchase requisition, two stages then purchasing';
+
+  @override
+  String get paperEdit => 'Set rights';
+
+  @override
+  String get paperNone => 'No rights';
+
+  @override
+  String get paperSaved => 'Paper rights saved';
+
+  @override
+  String get paperTitle => 'Paper permissions';
+
+  @override
+  String get attachmentsPickerUnavailable =>
+      'This device did not open a file picker, so the attachment cannot be chosen here. Add it from the web.';
 }
