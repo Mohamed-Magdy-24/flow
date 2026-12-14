@@ -48,11 +48,15 @@
   cursor: pointer;
 }
 
+/* The board and its inspector sit side by side: a panel below the fold is a panel nobody sees, and a
+   person who selects a card and sees nothing happen concludes the feature is missing. It wraps to a
+   column on a narrow screen, where beside is not possible. */
 .cboard__split {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
   gap: var(--space-3);
-  align-items: stretch;
+  align-items: flex-start;
 }
 
 .cboard__viewport {
@@ -127,8 +131,47 @@
   }
 }
 
+/* A dash that travels from card to card, so a connector reads as a route rather than a drawn line.
+   Slow and quiet on purpose: this is a board somebody reads, not a screen saver. The pulse is a second
+   path over the first, so the solid-versus-dashed meaning of the edge underneath is untouched. */
+.cboard__pulse {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 7 41;
+  opacity: 0.55;
+  animation: cboard-travel 2.8s linear infinite;
+  pointer-events: none;
+}
+
+.cboard__pulse--back {
+  animation-direction: reverse;
+}
+
+@keyframes cboard-travel {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+/* A card arrives rather than appearing: a short fade and a few pixels of rise. Fast enough that it never
+   delays a reader, and it uses the `translate` property so the card's own positioning transform is not
+   disturbed. */
+@keyframes cboard-node-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
 .cboard__node {
   position: absolute;
+  animation: cboard-node-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
   top: 0;
   left: 0;
   width: 288px;
@@ -293,8 +336,12 @@
 }
 
 .cboard__inspector {
-  flex: 0 0 auto;
-  width: 100%;
+  flex: 1 1 300px;
+  width: auto;
+  min-width: 280px;
+  max-width: 380px;
+  position: sticky;
+  top: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -354,6 +401,13 @@
   .cboard__edge {
     animation: none;
     stroke-dashoffset: 0;
+  }
+  /* Somebody who asked their system for less movement gets none of it: no travelling dash, no entrance. */
+  .cboard__pulse {
+    display: none;
+  }
+  .cboard__node {
+    animation: none;
   }
 }
 
@@ -417,11 +471,11 @@
   stroke-width: 4px;
   pointer-events: none;
 }
-.cboard__branch--true {
-  fill: var(--color-success, #2e7d32);
-}
+/* No colour on a branch label. The board is black, white and grey by design, and solid against dashed
+   already says which side is which; a green and an amber word were the only colour on the picture. */
+.cboard__branch--true,
 .cboard__branch--false {
-  fill: var(--color-warning, #b26a00);
+  fill: var(--color-text-muted);
 }
 
 /* Where a decision's two sides meet again: dashed, so it reads as a note about the route rather
