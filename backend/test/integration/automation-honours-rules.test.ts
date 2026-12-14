@@ -59,8 +59,8 @@ const runsFor = async (workflowId: string) =>
   )).rows;
 
 const attemptsOfLatestRun = async (workflowId: string) =>
-  (await h.pool.query<{ request: unknown; response_status: number | null }>(
-    `SELECT a.request, a.response_status FROM automation_step_attempts a
+  (await h.pool.query<{ request: unknown; response_status: number | null; dropped_fields: string[] }>(
+    `SELECT a.request, a.response_status, a.dropped_fields FROM automation_step_attempts a
        JOIN automation_steps s ON s.id = a.step_id
        JOIN automation_runs r ON r.id = s.run_id
       WHERE r.workflow_id = $1 ORDER BY a.started_at DESC`,
@@ -152,6 +152,12 @@ describe('an automation reads a paper through the acting account rules', () => {
       // And the same value is still absent from what the engine recorded it sent.
       const attempts = await attemptsOfLatestRun(workflowId);
       expect(JSON.stringify(attempts[0]!.request)).not.toContain('9999.00');
+      // The record names what the body left out, so a smaller body is visible rather than silent.
+      // The paper's number is in that list too: this paper is still a draft and has none yet.
+      expect(attempts[0]!.dropped_fields).toContain('amount');
+      expect(attempts[0]!.dropped_fields).not.toContain('payee');
+      // Before the rule the same step dropped no amount, only the draft's missing number.
+      expect(attempts[attempts.length - 1]!.dropped_fields).not.toContain('amount');
     } finally {
       await endpoint.close();
     }
