@@ -1763,7 +1763,10 @@
       "leftOutHint": "This field was not in the body because a rule hides it from the account the workflow acts as, or the run never held it. The step still ran.",
       "reasonUnknown": "The engine did not say why.",
       "workflowGone": "A workflow that is no longer there",
-      "nodeGone": "A step that is no longer on the canvas"
+      "nodeGone": "A step that is no longer on the canvas",
+      "durationMs": "{{value}} ms",
+      "durationSeconds": "{{value}} s",
+      "durationMinutes": "{{value}} min"
     },
     "runStatus": {
       "queued": "Queued",
