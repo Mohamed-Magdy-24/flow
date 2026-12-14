@@ -53,5 +53,7 @@ export const SIGNUP_ROLES: readonly RoleCode[] = [ROLE.STANDARD_USER, ...GLOBAL_
 
 /** Thrown when a claim hits the unique index: somebody else got there first. */
 export function roleTakenError(): ReturnType<typeof conflict> {
-  return conflict('This role has just been claimed by someone else');
+  // The client shows the reason code, not this sentence: the reader is told the role went to someone
+  // else and what to do next, instead of being told the page was reloaded because a document changed.
+  return conflict('This role has just been claimed by someone else', { roleCode: 'role_taken' });
 }
