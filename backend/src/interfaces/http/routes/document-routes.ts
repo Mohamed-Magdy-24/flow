@@ -175,7 +175,8 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
         status: detail.status,
         statusName,
         summary: detail.summary,
-        amount: detail.amount,
+        // Absent when the account may not see the amount: the sheet prints nothing rather than a blank.
+        amount: detail.amount ?? null,
         currency: detail.currency,
         creatorName: detail.creatorName,
         revision: detail.revision,
