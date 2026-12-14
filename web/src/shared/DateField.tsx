@@ -107,9 +107,13 @@ export function DateField({
   const onType = (e: ChangeEvent<HTMLInputElement>) => {
     const text = e.target.value;
     const iso = isoFromTyped(text);
-    // A complete day commits as they type it and is shown padded to two digits; anything else waits for
-    // blur, so half a date never leaves the field and an incomplete one is never rewritten under them.
-    setTyped(iso ? padDayFirst(text) : text);
+    // A complete day commits as they type it and is shown padded, in the reader's own digits; anything else
+    // waits for blur, so half a date never leaves the field and an incomplete one is never rewritten under
+    // them. The digits follow the reader, not the keyboard: a Latin 14/12/2026 typed into an Arabic field
+    // reads ١٤/١٢/٢٠٢٦, the same way the stored day does on that field. padDayFirst only converted when the
+    // typed text was already Arabic-Indic, which is why the paper form showed a Latin day in an Arabic field
+    // while the archive dialog, which goes through the same path with Arabic input, looked right.
+    setTyped(iso ? dayFirstDisplay(iso, i18n.language === 'ar') : text);
     if (iso) commit(text);
   };
 
