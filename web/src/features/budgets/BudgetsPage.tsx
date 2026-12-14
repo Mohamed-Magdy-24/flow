@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, EmptyState, Input, SkeletonRows, useToast } from '../../design-system/components';
+import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import type { BudgetLine } from '../../shared/api/types';
@@ -81,6 +82,7 @@ export function BudgetsPage() {
 
   return (
     <>
+      <FactoryScope />
       <PageHeader title={t('budgets.title')} subtitle={t('budgets.subtitle')} />
       <div className="budgets__year">
         <Button size="sm" variant="secondary" onClick={() => setYear((y) => y - 1)} aria-label={t('budgets.previousYear')}>
