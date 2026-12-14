@@ -98,9 +98,10 @@ describe('an automation reads a paper through the acting account rules', () => {
             nodes: [
               node('t', 'trigger', { type: 'paper_created', typeCodes: ['CDV'] }),
               node('w', 'action', { action: 'webhook', url: `http://127.0.0.1:${endpoint.port}/amount`, method: 'POST', headers: {}, body: '{"paper":"{{paper.number}}","amount":"{{paper.amount}}","payee":"{{paper.field.payee}}"}' }),
+              node('n', 'action', { action: 'notify', audience: 'owner', subjectEn: 'Voucher {{paper.number}}', subjectAr: 'إذن {{paper.number}}', bodyEn: 'Amount: {{paper.amount}}', bodyAr: 'المبلغ: {{paper.amount}}' }),
               node('e', 'end', {}),
             ],
-            edges: [{ from: 't', to: 'w', when: null }, { from: 'w', to: 'e', when: null }],
+            edges: [{ from: 't', to: 'w', when: null }, { from: 'w', to: 'n', when: null }, { from: 'n', to: 'e', when: null }],
           },
         },
       });
@@ -158,6 +159,24 @@ describe('an automation reads a paper through the acting account rules', () => {
       expect(attempts[0]!.dropped_fields).not.toContain('payee');
       // Before the rule the same step dropped no amount, only the draft's missing number.
       expect(attempts[attempts.length - 1]!.dropped_fields).not.toContain('amount');
+
+      // The notification says the amount is not shared instead of leaving a gap, and the notify step
+      // names the field it had to withhold, in the same list the outbound body uses.
+      const notice = await h.pool.query<{ payload: { bodyEn: string; bodyAr: string } }>(
+        `SELECT payload FROM notifications WHERE event = 'automation_notify' ORDER BY created_at DESC LIMIT 1`,
+      );
+      expect(notice.rows.length).toBe(1);
+      expect(notice.rows[0]!.payload.bodyEn).toBe('Amount: not shared');
+      expect(notice.rows[0]!.payload.bodyAr).toBe('المبلغ: غير متاح');
+      expect(notice.rows[0]!.payload.bodyEn).not.toContain('9999.00');
+      const notifyStep = await h.pool.query<{ dropped_fields: string[] }>(
+        `SELECT a.dropped_fields FROM automation_step_attempts a
+           JOIN automation_steps s ON s.id = a.step_id
+           JOIN automation_runs r ON r.id = s.run_id
+          WHERE r.workflow_id = $1 AND s.node_id = 'n' ORDER BY a.started_at DESC LIMIT 1`,
+        [workflowId],
+      );
+      expect(notifyStep.rows[0]!.dropped_fields).toContain('amount');
     } finally {
       await endpoint.close();
     }
