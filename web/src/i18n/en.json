@@ -458,7 +458,9 @@
       "unknown_type": "A stage is set to raise a paper of a type that does not exist. A GM or CFO can fix the cycle, then the stage moves.",
       "has_parent": "This paper was raised by another paper and already carries its number. Withdraw it instead of deleting it.",
       "bulk_nothing": "None of the selected papers could be approved.",
-      "not_yours": "This stage is not yours to decide: it belongs to another position on the cycle."
+      "not_yours": "This stage is not yours to decide: it belongs to another position on the cycle.",
+      "acting_account_unavailable": "The account this workflow acts as is disabled, suspended, or waiting to change its password, so the step stopped.",
+      "acting_account_not_allowed": "The account this workflow acts as no longer holds what this step needs. Grant it, or point the workflow at another account."
     }
   },
   "attachments": {
@@ -1472,7 +1474,58 @@
     "cycle": "Cycle",
     "type": "Document type",
     "count_one": "{{types}} document types, {{cycles}} cycles, {{links}} paper raised by a stage",
-    "count_other": "{{types}} document types, {{cycles}} cycles, {{links}} papers raised by a stage"
+    "count_other": "{{types}} document types, {{cycles}} cycles, {{links}} papers raised by a stage",
+    "tabs": {
+      "board": "Board",
+      "workflows": "Workflows",
+      "runs": "Runs"
+    },
+    "triggerKind": {
+      "paper_created": "A paper is created",
+      "paper_submitted": "A paper is submitted",
+      "stage_approved": "A stage is approved",
+      "stage_returned": "A stage is returned",
+      "paper_status": "A paper reaches a status",
+      "deadline_passed": "A deadline passes",
+      "field_changed": "A field changes",
+      "webhook": "A webhook arrives",
+      "schedule": "A scheduled time"
+    },
+    "workflows": {
+      "title": "Workflows",
+      "subtitle": "What runs by itself: one trigger, the conditions it checks, and what it does. A workflow is configuration - no code, and nothing about your document types written into it.",
+      "empty": "No workflow yet",
+      "emptyBody": "A workflow starts with a trigger - a paper submitted, a stage approved, a webhook, a time - and then does something: raises a paper, sets a field, assigns a stage, approves or returns through the same path a person uses, calls an external system, or notifies people. Create one below, then build it on the canvas.",
+      "new": "New workflow",
+      "create": "Create",
+      "name": "Workflow",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "factory": "Factory",
+      "allFactories": "All factories",
+      "owner": "Who is told when it fails",
+      "actingAccount": "Acts as",
+      "actingHint": "The workflow acts as this account. Every grant, paper right and permission that account holds applies to it, and nothing more.",
+      "version": "Version",
+      "neverPublished": "Not published",
+      "trigger": "Trigger",
+      "runs24h": "Runs today",
+      "failedCount": "{{count}} failed",
+      "health": "Health",
+      "healthy": "Ready",
+      "publish": "Publish",
+      "pause": "Pause",
+      "resume": "Resume",
+      "archive": "Archive",
+      "published": "Workflow published",
+      "paused": "Workflow paused",
+      "resumed": "Workflow resumed",
+      "archived": "Workflow archived",
+      "overviewWorkflows": "{{count}} workflows",
+      "overviewLive": "{{count}} live",
+      "overviewRuns": "{{count}} runs today",
+      "overviewDead": "{{count}} steps gave up"
+    }
   },
   "integrations": {
     "title": "Integrations",
