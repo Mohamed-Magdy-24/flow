@@ -4,14 +4,24 @@ String isoDate(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-$
 /// File size the way people read it.
 String fileSize(int b) => b < 1024 ? '$b B' : b < 1024 * 1024 ? '${(b / 1024).toStringAsFixed(1)} KB' : '${(b / (1024 * 1024)).toStringAsFixed(1)} MB';
 
-/// Local date and time as yyyy-mm-dd hh:mm. An unreadable value gives [fallback], or the text itself when no fallback is set.
-String formatTimestamp(String? iso, {String? fallback}) {
+/// Local date and time the way the web writes one: `14/12/2026, 04:35:12` in English and
+/// `١٤/١٢/٢٠٢٦، ٤:٣٥:١٢ م` in Arabic, which is what `toLocaleString('en-GB' | 'ar-EG')` gives on the
+/// web. One format on both surfaces, so a person comparing them never reads a difference as an error.
+/// An unreadable value gives [fallback], or the text itself when no fallback is set.
+String formatTimestamp(String? iso, {String? fallback, bool isAr = false}) {
   final d = DateTime.tryParse(iso ?? '')?.toLocal();
   if (d == null) return fallback ?? iso ?? '';
-  return formatDateTime(d);
+  return formatDateTime(d, isAr: isAr);
 }
 
-String formatDateTime(DateTime d) {
+String formatDateTime(DateTime d, {bool isAr = false}) {
   String two(int n) => n.toString().padLeft(2, '0');
-  return '${d.year}-${two(d.month)}-${two(d.day)} ${two(d.hour)}:${two(d.minute)}';
+  if (!isAr) return '${two(d.day)}/${two(d.month)}/${d.year}, ${two(d.hour)}:${two(d.minute)}:${two(d.second)}';
+  // Arabic-Egypt writes the day first, the hour on a twelve-hour clock, and its own digits.
+  const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+  String ar(String text) => text.split('').map((c) => '0123456789'.contains(c) ? arabicDigits[int.parse(c)] : c).join();
+  final hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  // The date and the hour are numbers, and numbers read left to right even inside Arabic. Without the
+  // isolate the slashes and the comma take the paragraph's direction and the date comes out scrambled.
+  return '\u2066${ar('${d.day}/${d.month}/${d.year}، $hour:${two(d.minute)}:${two(d.second)} ${d.hour < 12 ? 'ص' : 'م'}')}\u2069';
 }
