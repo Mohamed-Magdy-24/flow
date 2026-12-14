@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DateText } from '../../shared/DateText';
 import { Button, Card, PasswordInput, useToast } from '../../design-system/components';
 import { api } from '../../shared/api/client';
 import { useApiError } from '../../shared/hooks/useApiError';
@@ -15,7 +16,7 @@ interface SessionRow {
 
 /** Password change and signed-in devices. Changing the password signs out every other device. */
 export function SecurityCard() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
@@ -56,7 +57,6 @@ export function SecurityCard() {
   const mismatch = confirm.length > 0 && confirm !== next;
   const canChange = current.length > 0 && next.length >= 8 && confirm === next;
   const others = (sessions.data?.items ?? []).filter((s) => !s.current);
-  const when = (iso: string) => new Date(iso).toLocaleString(i18n.language);
 
   const onChange = (e: FormEvent) => {
     e.preventDefault();
@@ -81,7 +81,7 @@ export function SecurityCard() {
           <div key={s.id} className="account__pref">
             <span>
               {s.current ? t('account.thisDevice') : t('account.otherDevice')}
-              <span className="account__hint account__hint--block">{t('account.startedAt')}: {when(s.startedAt)} · {t('account.lastActive')}: {when(s.lastActiveAt)}</span>
+              <span className="account__hint account__hint--block">{t('account.startedAt')}: <DateText value={s.startedAt} withTime /> · {t('account.lastActive')}: <DateText value={s.lastActiveAt} withTime /></span>
             </span>
             {!s.current && <Button variant="secondary" size="sm" loading={endOne.isPending} onClick={() => endOne.mutate(s.id)}>{t('account.endSession')}</Button>}
           </div>
