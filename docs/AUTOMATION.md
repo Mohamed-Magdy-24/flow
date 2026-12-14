@@ -1,7 +1,7 @@
 # Automation engine: design
 
 Status: design for review, no code written yet. This document is the shape the engine is built to.
-Two migrations, `079_automation_engine.sql` and `080_automation_run_cancelled_by.sql`; they took the numbers after the rules chain (068-078) so the two branches do not collide.
+Three migrations, `080_automation_engine.sql`, `081_automation_run_cancelled_by.sql` and `082_automation_actions_in_catalogue.sql`, plus `083` for the dropped-field record. 079 belongs to the Administrator's dashboards on main, so nothing above 078 is assumed free without re-reading main first.
 
 ## 1. What it is and where it sits
 
