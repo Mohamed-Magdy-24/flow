@@ -60,6 +60,9 @@ describe('the way in to the first budget line', () => {
     renderPage();
     expect(await screen.findByLabelText('Allocated amount for Cash Disbursement Voucher')).toBeInTheDocument();
     expect(screen.queryByText('No budget lines for this year yet')).not.toBeInTheDocument();
+    // No ceiling and no remaining figure are the same fact, so the two cells say the same thing.
+    expect(screen.getAllByText('No limit')).toHaveLength(2);
+    expect(screen.queryByText('Not set')).not.toBeInTheDocument();
     expect(screen.queryByText('Set an amount on a department and type to start tracking it.')).not.toBeInTheDocument();
   });
 
