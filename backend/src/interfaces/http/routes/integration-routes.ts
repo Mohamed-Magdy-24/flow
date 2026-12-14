@@ -5,9 +5,11 @@ import { requirePrincipal } from '../context.js';
 import { authenticate, authenticateWith } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 import { endpointInput, integrationInput, mappingInput } from '../../../application/integration-service.js';
+import { sourceInput, writeBackInput } from '../../../application/odata-source-service.js';
 
 const id = z.object({ id: z.string().uuid() });
 const twoIds = z.object({ id: z.string().uuid(), tokenId: z.string().uuid() });
+const sourceParams = z.object({ id: z.string().uuid(), sourceId: z.string().uuid() });
 const tokenBody = z.object({ label: z.string().trim().min(1).max(80) }).strict();
 const webhookParams = z.object({ token: z.string().min(10).max(200) });
 const callsQuery = z.object({
@@ -48,6 +50,23 @@ export function integrationRoutes(app: FastifyInstance, s: Services): void {
   app.post('/integrations/:id/mappings', guardManage, async (req, reply) =>
     reply.status(201).send(await s.integrations.addMapping(requirePrincipal(req), parse(id, req.params).id, parse(mappingInput, req.body))),
   );
+
+
+  // A pull source: an external system Flow reads from (OData v4 today), described as data like every other
+  // integration. The pull turns each record into a paper through the integration's mapping; the write-back
+  // sends one value the other way and records the real answer, including a refusal.
+  app.get('/integrations/:id/sources', guard, async (req) => ({ items: await s.odataSources.list(requirePrincipal(req), parse(id, req.params).id) }));
+  app.post('/integrations/:id/sources', guardManage, async (req, reply) =>
+    reply.status(201).send(await s.odataSources.add(requirePrincipal(req), parse(id, req.params).id, parse(sourceInput, req.body))),
+  );
+  app.post('/integrations/:id/sources/:sourceId/pull', guardManage, async (req, reply) => {
+    const p = parse(sourceParams, req.params);
+    return reply.status(201).send(await s.odataSources.pull(requirePrincipal(req), p.id, p.sourceId));
+  });
+  app.post('/integrations/:id/sources/:sourceId/write-back', guardManage, async (req, reply) => {
+    const p = parse(sourceParams, req.params);
+    return reply.status(201).send(await s.odataSources.writeBack(requirePrincipal(req), p.id, p.sourceId, parse(writeBackInput, req.body)));
+  });
 
   app.get('/integrations/calls', guard, async (req) => ({ items: await s.integrations.calls(requirePrincipal(req), parse(callsQuery, req.query)) }));
   app.post('/integrations/calls/:id/replay', guardManage, async (req, reply) => {

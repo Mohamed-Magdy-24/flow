@@ -18,6 +18,7 @@ import type { TrackingService } from '../../application/tracking-service.js';
 import type { DashboardService } from '../../application/dashboard-service.js';
 import type { AccountService } from '../../application/account-service.js';
 import type { AccessRequestService } from '../../application/access-request-service.js';
+import type { ODataSourceService } from '../../application/odata-source-service.js';
 import type { DocumentAdminService } from '../../application/document-admin-service.js';
 import type { BudgetService } from '../../application/budget-service.js';
 import type { PaperPermissionService } from '../../application/paper-permission-service.js';
@@ -71,6 +72,7 @@ export interface Services {
   prints: PrintService;
   canvases: CanvasService;
   integrations: IntegrationService;
+  odataSources: ODataSourceService;
   documentLinks: DocumentLinkService;
   monitoring: MonitoringService;
   configExport: ConfigurationExportService;
