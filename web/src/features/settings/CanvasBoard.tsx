@@ -25,6 +25,8 @@ export interface BoardEdge {
   from: string;
   to: string;
   branch?: 'true' | 'false' | null;
+  /** The side a link leaves by, for boards that have more than two: a loop's body and its exit. */
+  when?: 'true' | 'false' | 'body' | 'done' | null;
 }
 
 export interface Board {
@@ -98,13 +100,19 @@ interface Props {
   /** A refusal the page shows as it shows any other message. */
   onRefuse?: (message: string) => void;
   readOnly?: boolean;
+  /**
+   * The sides a link leaves a card by, per kind, in the order they are drawn. A cycle's decision has
+   * two sides; an automation's condition has true and false, and its loop has a body and an exit. The
+   * board is the same board either way.
+   */
+  sideKinds?: Record<string, readonly string[]>;
 }
 
 /**
  * The node canvas. Nodes are cards with an icon, a label, an owner and a state; edges are curved lines
  * that draw themselves in. Dragging moves a card, the out port starts a connection, Delete removes.
  */
-export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labelOf, ownerLabel, nodeNote, onRefuse, readOnly }: Props) {
+export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labelOf, ownerLabel, nodeNote, onRefuse, readOnly, sideKinds }: Props) {
   const { t } = useTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pendingFrom, setPendingFrom] = useState<string | null>(null);
@@ -197,8 +205,22 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
     // they just drew. A third edge from the same node has no side left to take.
     const from = at(pendingFrom);
     const outgoing = board.edges.filter((e) => e.from === pendingFrom);
+    const sides = from ? sideKinds?.[from.kind] : undefined;
     let branch: 'true' | 'false' | null = null;
-    if (from?.kind === 'approval' && outgoing.length > 0) {
+    let when: BoardEdge['when'] = null;
+    if (sides && sides.length > 0) {
+      // Every link out of such a card takes the first side still free, so the first link drawn is the
+      // first side and a third link is refused rather than drawn without a meaning.
+      const taken: string[] = outgoing.map((e) => String(e.when ?? e.branch ?? ''));
+      const free = sides.find((side) => !taken.includes(side));
+      if (!free) {
+        onRefuse?.(t('canvas.branchFull'));
+        setPendingFrom(null);
+        return;
+      }
+      when = free as NonNullable<BoardEdge['when']>;
+      if (free === 'true' || free === 'false') branch = free;
+    } else if (from?.kind === 'approval' && outgoing.length > 0) {
       const taken = outgoing.map((e) => e.branch ?? null);
       if (!taken.includes('true')) branch = 'true';
       else if (!taken.includes('false')) branch = 'false';
@@ -208,7 +230,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
         return;
       }
     }
-    onChange({ ...board, edges: [...board.edges, { from: pendingFrom, to, branch }] });
+    onChange({ ...board, edges: [...board.edges, { from: pendingFrom, to, branch, when }] });
     setPendingFrom(null);
   };
 
@@ -362,6 +384,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
               // The two sides of a branch are drawn as two sides: one labelled for each outcome, so the
               // person wiring the cycle can see which way a paper goes without opening anything.
               const branch = edge.branch ?? null;
+              const side = edge.when ?? branch;
               return (
                 <g key={`${edge.from}-${edge.to}-${index}`}>
                   <path
@@ -371,14 +394,14 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                     markerEnd="url(#cboard-arrow)"
                     onClick={() => setSelectedEdge(index)}
                   />
-                  {branch && (
+                  {side && (
                     <text
-                      className={`cboard__branch cboard__branch--${branch}`}
+                      className={`cboard__branch cboard__branch--${branch ?? 'true'}`}
                       x={(x1 + x2) / 2}
                       y={wrap ? gapY - 8 : (y1 + y2) / 2 - 6}
                       textAnchor="middle"
                     >
-                      {t(`canvas.branch.${branch}`)}
+                      {t(`canvas.side.${side}`, { defaultValue: t(`canvas.branch.${side}`, { defaultValue: side }) })}
                     </text>
                   )}
                 </g>
