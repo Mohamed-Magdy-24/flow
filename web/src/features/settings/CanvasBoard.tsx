@@ -138,9 +138,10 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
   );
 
   /**
-   * Lays the path out in rows that alternate direction, so a long cycle stays readable instead of
-   * running off the canvas. The order follows the links from the trigger; anything not on that path
-   * keeps its place at the end.
+   * Lays the path out the way a page of text wraps: the stage the paper reaches first sits first,
+   * every row continues in the same direction, and the only long edge is the one that carries the
+   * paper to the start of the next row. The order follows the links from the trigger; anything not
+   * on that path keeps its place at the end.
    */
   const tidy = useCallback(
     (rows = 0) => {
@@ -159,12 +160,13 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
         cursor = next.get(cursor) ?? '';
       }
       for (const node of [...nodes].sort((a, b) => a.posX - b.posX)) if (!seen.has(node.id)) ordered.push(node);
-      const perRow = rows > 0 ? rows : ordered.length > 6 ? 3 : 4;
+      // Rows of at most four, balanced, so a nine-stage cycle is three rows of three rather than 4/4/1.
+      const perRow = rows > 0 ? rows : Math.ceil(ordered.length / Math.max(1, Math.ceil(ordered.length / 4)));
       const placed = ordered.map((node, index) => {
         const row = Math.floor(index / perRow);
         const column = index % perRow;
-        const slot = row % 2 === 0 ? column : perRow - 1 - column;
-        return { ...node, posX: ORIGIN_X + slot * COL_STEP, posY: ORIGIN_Y + row * ROW_STEP };
+        // Reading order, always: the paper never travels right to left across a row.
+        return { ...node, posX: ORIGIN_X + column * COL_STEP, posY: ORIGIN_Y + row * ROW_STEP };
       });
       onChange({ nodes: placed, edges });
     },
@@ -209,22 +211,22 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
   const height = Math.max(MIN_H, ...board.nodes.map((n) => n.posY + NODE_H + 120));
   const at = (id: string) => board.nodes.find((n) => n.id === id);
 
-  // The whole path visible at once: the first view of a board is fitted to its pane, then the zoom
-  // buttons take over.
-  // Opening a board shows it at a readable size; the Fit button then pulls the whole path into view,
-  // however small that makes it.
+  // A board opens on Fit: the whole path is visible without touching the zoom, in both directions,
+  // and the zoom buttons take over from there.
   const fit = useCallback(
     (whole = true) => {
       const pane = viewport.current;
       if (!pane) return;
-      const ratio = (pane.clientWidth - 8) / width;
+      const byWidth = (pane.clientWidth - 8) / width;
+      const byHeight = (pane.clientHeight - 8) / height;
+      const ratio = whole ? Math.min(byWidth, byHeight) : byWidth;
       const next = Math.min(1, Math.max(whole ? MIN_ZOOM : READABLE_ZOOM, ratio));
       setZoom(Number(next.toFixed(2)));
     },
-    [width],
+    [width, height],
   );
   useLayoutEffect(() => {
-    fit(false);
+    fit(true);
     // Only when a different board is opened, not on every drag.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [board.nodes.length === 0]);
@@ -296,8 +298,23 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
               const y1 = from.posY + PORT_Y;
               const x2 = to.posX;
               const y2 = to.posY + PORT_Y;
+              // The wrap edge - the one that carries the paper from the end of a row to the start of the
+              // next - is routed like a wiring diagram: out to the right, down through the gap between the
+              // rows, back to the left, and into the target. Drawn as a curve it cut across the whole
+              // picture and pulled the eye off the route. In-row edges stay straight.
+              const wrap = to.posY > from.posY + NODE_H;
               const bend = Math.max(40, Math.abs(x2 - x1) / 2);
-              const d = `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
+              const gapY = (from.posY + NODE_H + to.posY) / 2;
+              // A wrap edge is short and local: it leaves the bottom of the last card of the row, crosses
+              // the gap between the rows, and comes down into the top of the first card of the next row.
+              // Routed across the whole board it read as a frame around the picture, not a connector.
+              const wrapX1 = from.posX + NODE_W / 2;
+              const wrapX2 = to.posX + NODE_W / 2;
+              const wrapY1 = from.posY + NODE_H;
+              const wrapY2 = to.posY - 10; // stop short of the card so the arrowhead is not hidden under it
+              const d = wrap
+                ? `M ${wrapX1} ${wrapY1} V ${gapY} H ${wrapX2} V ${wrapY2}`
+                : `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
               // The two sides of a branch are drawn as two sides: one labelled for each outcome, so the
               // person wiring the cycle can see which way a paper goes without opening anything.
               const branch = edge.branch ?? null;
@@ -314,7 +331,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                     <text
                       className={`cboard__branch cboard__branch--${branch}`}
                       x={(x1 + x2) / 2}
-                      y={(y1 + y2) / 2 - 6}
+                      y={wrap ? gapY - 8 : (y1 + y2) / 2 - 6}
                       textAnchor="middle"
                     >
                       {t(`canvas.branch.${branch}`)}

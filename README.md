@@ -26,21 +26,56 @@ Current build: login and roles (access token kept in memory, refresh token in an
 
 ## Run
 
+### With Docker Compose
+
 ```
-cp .env.example .env   # set secrets
+cp .env.example .env   # set POSTGRES_PASSWORD, JWT_ACCESS_SECRET, CORS_ORIGINS
+                       # and COOKIE_SECURE=false for a local run over http://localhost
 docker compose up --build
 ```
 
-First run: the api container logs print a one-time setup code while the Administrator role
-is unclaimed (`docker compose logs api | grep "SETUP CODE"`); the code rotates on every boot
-until it is used, so the latest logs always hold a working code. Open the
-sign-up page, choose Administrator and register with that code; every other account and all
-factories are created from inside the app. Nothing is seeded: no default factories, no accounts.
+Web: http://localhost:8080. The API answers on the same origin at `/api/v1`, and the migrate
+container runs the schema once before the API starts.
 
-Demo data for local development and tests (placeholder factories F1/F2 and one account per
-role): `SEED_DEMO=true SEED_DEMO_PASSWORD=<password> SEED_EMAIL_DOMAIN=flow.local docker compose exec api node dist/infrastructure/db/seed-cli.js`.
+First run: while no Administrator exists the API writes a one-time setup code to the file named by
+`SETUP_CODE_FILE` (Compose sets it to `/tmp/flow-setup-code`), and prints it in the log:
+`docker compose logs api | grep "SETUP CODE"`. Open the sign-up page, choose Administrator, and
+register with that code. The first account becomes the Administrator; the code is then used up.
+Every other account, factory and department is created from inside the app. Nothing is seeded: a
+fresh installation has no document types, no cycles and no accounts.
 
-Web: http://localhost:8080. Local dev: copy `backend/.env.example` to `backend/.env`, then `cd backend && npm run migrate && npm run dev` and `cd web && npm run dev`. Both commands read `backend/.env`, so the file is the only place the settings live.
+Health: `curl -s http://localhost:8080/api/v1/health` and `/api/v1/ready`.
+
+### From source
+
+Needs Node 20 or newer. The backend ships an embedded Postgres, so no database server has to be
+installed for a local run.
+
+```
+cd backend
+cp .env.example .env          # DATABASE_URL already points at the embedded database
+npm install
+npm run pg                    # embedded Postgres on 5433, database flowdb, user flow / password flow
+npm run migrate               # in a second terminal, from the same directory
+npm run dev                   # API on http://localhost:4000
+```
+
+```
+cd web
+cp .env.example .env          # VITE_API_URL=http://localhost:4000/api/v1
+npm install
+npm run dev                   # web on http://localhost:5173
+```
+
+`backend/.env` is the backend's own file; the web side reads `web/.env`. To use a Postgres server
+you already run, point `DATABASE_URL` in `backend/.env` at it instead of `npm run pg`.
+
+First run from source: with `NODE_ENV` not set to `production` the setup code is printed in the API
+log as `=== FLOW SETUP CODE: ... ===`; register at the sign-up page with it as above.
+
+Demo data for local development and tests (placeholder factories BNF/RNF, one account per role):
+`cd backend && SEED_DEMO=true SEED_DEMO_PASSWORD=<password> npm run seed`. Every type and cycle it
+creates is marked as demo data.
 
 Tests: `npm test` in `backend` (needs embedded Postgres) and in `web`. Rules: docs/ENGINEERING_RULES.md.
 
