@@ -12,7 +12,7 @@
 -- The blanket grant is removed only where it still says what the catalog used to say. An installation
 -- that granted this capability deliberately - a manual rule, or the blanket rule edited - keeps it.
 --
--- The number on this file is provisional: the build lead assigns migration numbers at merge.
+-- 085 is final: the build lead assigned it at merge, after 084 on the ledger.
 
 DELETE FROM access_rules
  WHERE code = 'cap:approvals.reassign:everyone'
