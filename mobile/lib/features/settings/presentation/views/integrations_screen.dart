@@ -214,9 +214,9 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text(_eventLabel(t, call), style: flowText(Tk.tSm, w: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis),
                                 Text(
-                                  '${formatTimestamp('${call['createdAt']}')} · ${call['responseStatus'] ?? '-'} · ${call['latencyMs'] ?? '-'} ms',
+                                  '${formatTimestamp('${call['createdAt']}', isAr: t.isAr)} · ${call['responseStatus'] ?? '-'} · ${call['latencyMs'] ?? '-'} ms',
                                   style: flowText(Tk.tXs, color: Tk.muted),
-                                  textDirection: TextDirection.ltr,
+                                  textDirection: t.isAr ? null : TextDirection.ltr,
                                 ),
                               ]),
                             ),
