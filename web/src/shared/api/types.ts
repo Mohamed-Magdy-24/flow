@@ -793,6 +793,8 @@ export interface AutomationRun {
   depth: number;
   parentRunId: string | null;
   cancelRequestedAt: string | null;
+  cancelledBy: string | null;
+  versionNo: number | null;
   error: string | null;
   reasonCode: string | null;
   startedAt: string | null;
@@ -843,6 +845,9 @@ export interface AutomationRunDetail {
   version: { id: string; versionNo: number; definition: AutomationDefinition } | null;
   event: { id: string; type: string; documentId: string | null; payload: unknown; occurredAt: string } | null;
   steps: AutomationStep[];
+  document: { id: string; number: string | null } | null;
+  cancelledByName: string | null;
+  actorName: string | null;
 }
 
 export interface AutomationOverview {
