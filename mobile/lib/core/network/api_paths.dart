@@ -34,6 +34,9 @@ abstract final class ApiPaths {
   static String userAvatar(String id, int version) => '/users/$id/avatar?v=$version';
   static const String notificationPrefs = '/notification-prefs';
 
+  // Budgets and the dashboard summary: the figures, never the settings.
+  static String budgets(int year) => '/budgets?year=$year';
+
   // Automation, read-only on the phone. The runs list takes the same three filters the web sends
   // and nothing else: this route validates its query, so an extra key is a refusal, not a hint.
   static const String automationWorkflows = '/automation/workflows';
