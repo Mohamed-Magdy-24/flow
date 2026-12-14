@@ -5533,4 +5533,1462 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get integrationsStatePending => 'Waiting';
+
+  @override
+  String get adminDescRules =>
+      'Every rule that decides who may do what, why a person was refused, and who changed a rule.';
+
+  @override
+  String get automationActionAssignStage => 'Assign the stage holder';
+
+  @override
+  String get automationActionCreatePaper => 'Create a paper';
+
+  @override
+  String get automationActionDecide => 'Approve or return';
+
+  @override
+  String get automationActionNotify => 'Notify people';
+
+  @override
+  String get automationActionSetField => 'Set a field';
+
+  @override
+  String get automationActionStartWorkflow => 'Start another workflow';
+
+  @override
+  String get automationActionWebhook => 'Call an outside system';
+
+  @override
+  String get automationAudienceCreator => 'Whoever wrote the paper';
+
+  @override
+  String get automationAudienceOwner => 'Whoever is told when it fails';
+
+  @override
+  String get automationAudienceRole => 'A role';
+
+  @override
+  String get automationAudienceStepHolder => 'Whoever holds the stage now';
+
+  @override
+  String get automationAudienceUser => 'One person';
+
+  @override
+  String get automationCanvasActionType => 'What it does';
+
+  @override
+  String get automationCanvasAmount => 'Amount';
+
+  @override
+  String get automationCanvasApprove => 'Approve';
+
+  @override
+  String get automationCanvasAudience => 'Who';
+
+  @override
+  String get automationCanvasBody => 'Body';
+
+  @override
+  String get automationCanvasBodyAr => 'Message in Arabic';
+
+  @override
+  String get automationCanvasBodyEn => 'Message in English';
+
+  @override
+  String get automationCanvasComment => 'Comment (needed for a return)';
+
+  @override
+  String get automationCanvasConditionOptional =>
+      'Optionally, only when this is true:';
+
+  @override
+  String get automationCanvasCreatedPaper => 'The paper it created';
+
+  @override
+  String get automationCanvasDailyAt => 'Every day at';
+
+  @override
+  String get automationCanvasDecideHint =>
+      'It goes through the same path a person uses: the account this workflow acts as needs the right, the decision is recorded, and the audit says it acted as the automation.';
+
+  @override
+  String get automationCanvasDecision => 'Decision';
+
+  @override
+  String get automationCanvasDocumentType => 'Document type';
+
+  @override
+  String automationCanvasDraftOpen(Object version) {
+    return 'version $version open as a draft';
+  }
+
+  @override
+  String get automationCanvasEveryMinutes => 'Every so many minutes';
+
+  @override
+  String get automationCanvasField => 'Field';
+
+  @override
+  String get automationCanvasKindAction => 'Action';
+
+  @override
+  String get automationCanvasKindCondition => 'Condition';
+
+  @override
+  String get automationCanvasKindEnd => 'End';
+
+  @override
+  String get automationCanvasKindLoop => 'Loop';
+
+  @override
+  String get automationCanvasKindTrigger => 'Trigger';
+
+  @override
+  String get automationCanvasKindWait => 'Wait';
+
+  @override
+  String get automationCanvasKindHintAction =>
+      'One thing the run does: raise a paper, set a field, assign a stage, approve or return, call an outside system, or notify people.';
+
+  @override
+  String get automationCanvasKindHintCondition =>
+      'Two ways out: the side taken when it is true, and the side taken when it is not.';
+
+  @override
+  String get automationCanvasKindHintEnd => 'Where a path finishes.';
+
+  @override
+  String get automationCanvasKindHintLoop =>
+      'Repeats the cards in its body, at most the number of times set on the card.';
+
+  @override
+  String get automationCanvasKindHintTrigger =>
+      'One per workflow. It decides when a run starts.';
+
+  @override
+  String get automationCanvasKindHintWait =>
+      'The run stops here and carries on when the time comes, even across a restart.';
+
+  @override
+  String get automationCanvasLabelAr => 'Card label in Arabic';
+
+  @override
+  String get automationCanvasLabelEn => 'Card label in English';
+
+  @override
+  String get automationCanvasLoopHint =>
+      'The loop card is the limit. Join the last card of the body back to it, and join the loop card out for what happens after.';
+
+  @override
+  String get automationCanvasLoopItems => 'List to repeat over';
+
+  @override
+  String get automationCanvasLoopItemsHint =>
+      'A field of the paper that holds a list, such as paper.field.lines.';
+
+  @override
+  String get automationCanvasLoopMax => 'Most times it may repeat';
+
+  @override
+  String get automationCanvasMethod => 'Method';
+
+  @override
+  String get automationCanvasMinutes => 'Minutes';
+
+  @override
+  String get automationCanvasNeedsAttention => 'Needs attention';
+
+  @override
+  String get automationCanvasNeverPublished => 'Never published';
+
+  @override
+  String automationCanvasOnVersion(Object version) {
+    return 'Live on version $version';
+  }
+
+  @override
+  String get automationCanvasPublish => 'Publish';
+
+  @override
+  String automationCanvasPublishedVersion(Object version) {
+    return 'Published as version $version';
+  }
+
+  @override
+  String get automationCanvasRefusals => 'Why it cannot run yet';
+
+  @override
+  String automationCanvasRefusedCount(Object count) {
+    return '$count refusals';
+  }
+
+  @override
+  String get automationCanvasReturn => 'Return';
+
+  @override
+  String get automationCanvasRole => 'Role';
+
+  @override
+  String get automationCanvasRoleHint =>
+      'The role whose first holder in the factory receives the stage.';
+
+  @override
+  String get automationCanvasSaveDraft => 'Save draft';
+
+  @override
+  String get automationCanvasScheduleKind => 'How often';
+
+  @override
+  String get automationCanvasStatuses => 'Statuses that count';
+
+  @override
+  String get automationCanvasStatusesHint =>
+      'The status codes of your document types, comma separated. Publishing refuses one that does not exist.';
+
+  @override
+  String get automationCanvasSubjectAr => 'Subject in Arabic';
+
+  @override
+  String get automationCanvasSubjectEn => 'Subject in English';
+
+  @override
+  String get automationCanvasSubmitIt => 'Send it on in the same step';
+
+  @override
+  String get automationCanvasSubtitle =>
+      'The trigger, the conditions it checks, and what it does. Drag the cards, join them, and the arrows show which way a run travels.';
+
+  @override
+  String get automationCanvasSummary => 'Summary';
+
+  @override
+  String get automationCanvasTarget => 'Which paper';
+
+  @override
+  String get automationCanvasTemplateHint =>
+      'Use \'\'«\'\'paper.amount\'\'»\'\' or \'\'«\'\'paper.field.key\'\'»\'\' to read the paper.';
+
+  @override
+  String get automationCanvasTime => 'Time (HH:MM)';
+
+  @override
+  String get automationCanvasTimeout => 'Timeout in milliseconds';
+
+  @override
+  String get automationCanvasTriggerPaper => 'The paper that started it';
+
+  @override
+  String get automationCanvasTriggerType => 'What starts it';
+
+  @override
+  String get automationCanvasUrl => 'URL';
+
+  @override
+  String get automationCanvasValue => 'Value';
+
+  @override
+  String get automationCanvasValuesHint =>
+      'Values for the new paper. Anything in \'\'«\'\'braces\'\'»\'\' is read from the trigger.';
+
+  @override
+  String automationCanvasWaitAt(Object braces) {
+    return 'Until (a date, or something in $braces)';
+  }
+
+  @override
+  String get automationCanvasWaitDuration => 'A length of time';
+
+  @override
+  String get automationCanvasWaitKind => 'Wait for';
+
+  @override
+  String get automationCanvasWaitSeconds => 'Seconds';
+
+  @override
+  String get automationCanvasWaitUntil => 'Until a time';
+
+  @override
+  String get automationCanvasWholeWorkflow => 'The workflow';
+
+  @override
+  String get automationCanvasWorkflowId => 'Workflow id';
+
+  @override
+  String get automationCanvasWorkflowIdHint =>
+      'The id of another workflow this one starts.';
+
+  @override
+  String get automationCompareContains => 'contains';
+
+  @override
+  String get automationCompareEmpty => 'is empty';
+
+  @override
+  String get automationCompareEq => 'is';
+
+  @override
+  String get automationCompareGt => 'is more than';
+
+  @override
+  String get automationCompareGte => 'is at least';
+
+  @override
+  String get automationCompareIn => 'is one of';
+
+  @override
+  String get automationCompareLt => 'is less than';
+
+  @override
+  String get automationCompareLte => 'is at most';
+
+  @override
+  String get automationCompareNeq => 'is not';
+
+  @override
+  String get automationCompareNotEmpty => 'is not empty';
+
+  @override
+  String automationFieldOwnField(Object name) {
+    return 'Field: $name';
+  }
+
+  @override
+  String get automationFieldPaperAmount => 'Amount';
+
+  @override
+  String get automationFieldPaperCurrency => 'Currency';
+
+  @override
+  String get automationFieldPaperNumber => 'Paper number';
+
+  @override
+  String get automationFieldPaperStatus => 'Status';
+
+  @override
+  String get automationFieldPaperStep => 'Stage number';
+
+  @override
+  String get automationFieldPaperSummary => 'Summary';
+
+  @override
+  String get automationFieldPaperTypeCode => 'Document type';
+
+  @override
+  String get automationNodeKindAction => 'Acts';
+
+  @override
+  String get automationNodeKindCondition => 'Checks';
+
+  @override
+  String get automationNodeKindEnd => 'Ends';
+
+  @override
+  String get automationNodeKindLoop => 'Repeats';
+
+  @override
+  String get automationNodeKindTrigger => 'Starts';
+
+  @override
+  String get automationNodeKindWait => 'Waits';
+
+  @override
+  String get automationRunStatusCancelled => 'Cancelled';
+
+  @override
+  String get automationRunStatusFailed => 'Failed';
+
+  @override
+  String get automationRunStatusQueued => 'Queued';
+
+  @override
+  String get automationRunStatusRunning => 'Running';
+
+  @override
+  String get automationRunStatusSucceeded => 'Succeeded';
+
+  @override
+  String get automationRunStatusWaiting => 'Waiting';
+
+  @override
+  String get automationRunsActsAs => 'Acts as';
+
+  @override
+  String get automationRunsAnyStatus => 'Any status';
+
+  @override
+  String get automationRunsAnyWorkflow => 'Any workflow';
+
+  @override
+  String get automationRunsCancel => 'Cancel this run';
+
+  @override
+  String get automationRunsCancelled => 'The run was cancelled.';
+
+  @override
+  String get automationRunsColumnsAttempt => 'Attempt';
+
+  @override
+  String get automationRunsColumnsBack => 'Came back (raw)';
+
+  @override
+  String get automationRunsColumnsError => 'Error';
+
+  @override
+  String get automationRunsColumnsEvent => 'Event';
+
+  @override
+  String get automationRunsColumnsKind => 'Kind';
+
+  @override
+  String get automationRunsColumnsNode => 'Step';
+
+  @override
+  String get automationRunsColumnsPaper => 'Paper';
+
+  @override
+  String get automationRunsColumnsSent => 'Sent';
+
+  @override
+  String get automationRunsColumnsStarted => 'Started';
+
+  @override
+  String get automationRunsColumnsTook => 'Took';
+
+  @override
+  String get automationRunsColumnsWhy => 'Why';
+
+  @override
+  String get automationRunsColumnsWorkflow => 'Workflow';
+
+  @override
+  String get automationRunsDetailTitle => 'Run';
+
+  @override
+  String get automationRunsDidNothing => 'nothing sent';
+
+  @override
+  String get automationRunsDidRaisePaper => 'raised a paper';
+
+  @override
+  String get automationRunsDidStart => 'started the run';
+
+  @override
+  String automationRunsDidWait(Object until) {
+    return 'waited until $until';
+  }
+
+  @override
+  String get automationRunsDidWaitShort => 'waited';
+
+  @override
+  String get automationRunsDraftPaper => 'Draft paper';
+
+  @override
+  String automationRunsDurationMinutes(Object value) {
+    return '$value min';
+  }
+
+  @override
+  String automationRunsDurationMs(Object value) {
+    return '$value ms';
+  }
+
+  @override
+  String automationRunsDurationSeconds(Object value) {
+    return '$value s';
+  }
+
+  @override
+  String get automationRunsEmpty => 'No run has happened yet.';
+
+  @override
+  String automationRunsLeftOut(Object fields) {
+    return 'left out: $fields';
+  }
+
+  @override
+  String get automationRunsLeftOutHint =>
+      'This field was not in the body because a rule hides it from the account the workflow acts as, or the run never held it. The step still ran.';
+
+  @override
+  String get automationRunsNoSteps => 'No step has run yet.';
+
+  @override
+  String get automationRunsNodeGone => 'A step that is no longer on the canvas';
+
+  @override
+  String get automationRunsOpen => 'Open';
+
+  @override
+  String automationRunsPapersRaised(Object count) {
+    return '$count papers';
+  }
+
+  @override
+  String get automationRunsReasonUnknown => 'The engine did not say why.';
+
+  @override
+  String get automationRunsReplay => 'Replay';
+
+  @override
+  String get automationRunsReplayed => 'The step was queued again.';
+
+  @override
+  String get automationRunsStep => 'Step';
+
+  @override
+  String get automationRunsSubtitle =>
+      'What the automations actually did: every run, the step that failed and why, and what can be done about it.';
+
+  @override
+  String get automationRunsVerdictCancelled =>
+      'Cancelled. Nothing else will run.';
+
+  @override
+  String automationRunsVerdictCancelledBy(Object name) {
+    return 'Cancelled by $name. Nothing else will run.';
+  }
+
+  @override
+  String automationRunsVerdictFailed(Object where) {
+    return 'Stopped at $where';
+  }
+
+  @override
+  String get automationRunsVerdictReplay => 'Replay that step to try again.';
+
+  @override
+  String get automationRunsVerdictRunning => 'Running now.';
+
+  @override
+  String get automationRunsVerdictSucceeded =>
+      'Finished. Nothing is waiting on this run.';
+
+  @override
+  String automationRunsVerdictWaiting(Object where) {
+    return 'Waiting at $where';
+  }
+
+  @override
+  String automationRunsVerdictWaitingUntil(Object until) {
+    return 'until $until.';
+  }
+
+  @override
+  String get automationRunsWorkflowGone => 'A workflow that is no longer there';
+
+  @override
+  String get automationStepStatusCancelled => 'Cancelled';
+
+  @override
+  String get automationStepStatusDead => 'Dead';
+
+  @override
+  String get automationStepStatusFailed => 'Failed';
+
+  @override
+  String get automationStepStatusPending => 'Pending';
+
+  @override
+  String get automationStepStatusRunning => 'Running';
+
+  @override
+  String get automationStepStatusSkipped => 'Skipped';
+
+  @override
+  String get automationStepStatusSucceeded => 'Succeeded';
+
+  @override
+  String get automationStepStatusWaiting => 'Waiting';
+
+  @override
+  String get automationTabsBoard => 'Board';
+
+  @override
+  String get automationTabsRuns => 'Runs';
+
+  @override
+  String get automationTabsWorkflows => 'Workflows';
+
+  @override
+  String get automationTriggerKindDeadlinePassed => 'A deadline passes';
+
+  @override
+  String get automationTriggerKindFieldChanged => 'A field changes';
+
+  @override
+  String get automationTriggerKindPaperCreated => 'A paper is created';
+
+  @override
+  String get automationTriggerKindPaperStatus => 'A paper reaches a status';
+
+  @override
+  String get automationTriggerKindPaperSubmitted => 'A paper is submitted';
+
+  @override
+  String get automationTriggerKindSchedule => 'A scheduled time';
+
+  @override
+  String get automationTriggerKindStageApproved => 'A stage is approved';
+
+  @override
+  String get automationTriggerKindStageReturned => 'A stage is returned';
+
+  @override
+  String get automationTriggerKindWebhook => 'A webhook arrives';
+
+  @override
+  String get automationWorkflowsActingAccount => 'Acts as';
+
+  @override
+  String get automationWorkflowsActingHint =>
+      'The workflow acts as this account. Every grant, paper right and permission that account holds applies to it, and nothing more.';
+
+  @override
+  String get automationWorkflowsAllFactories => 'All factories';
+
+  @override
+  String get automationWorkflowsArchive => 'Archive';
+
+  @override
+  String get automationWorkflowsArchived => 'Workflow archived';
+
+  @override
+  String get automationWorkflowsCreate => 'Create';
+
+  @override
+  String get automationWorkflowsEmpty => 'No workflow yet';
+
+  @override
+  String get automationWorkflowsEmptyBody =>
+      'A workflow starts with a trigger - a paper submitted, a stage approved, a webhook, a time - and then does something: raises a paper, sets a field, assigns a stage, approves or returns through the same path a person uses, calls an external system, or notifies people. Create one below, then build it on the canvas.';
+
+  @override
+  String get automationWorkflowsFactory => 'Factory';
+
+  @override
+  String automationWorkflowsFailedCount(Object count) {
+    return '$count failed';
+  }
+
+  @override
+  String get automationWorkflowsHealth => 'Health';
+
+  @override
+  String get automationWorkflowsHealthy => 'Ready';
+
+  @override
+  String get automationWorkflowsName => 'Workflow';
+
+  @override
+  String get automationWorkflowsNameAr => 'Name in Arabic';
+
+  @override
+  String get automationWorkflowsNameEn => 'Name in English';
+
+  @override
+  String get automationWorkflowsNeverPublished => 'Not published';
+
+  @override
+  String get automationWorkflowsNew => 'New workflow';
+
+  @override
+  String get automationWorkflowsOpen => 'Open';
+
+  @override
+  String automationWorkflowsOverviewDead(Object count) {
+    return '$count steps gave up';
+  }
+
+  @override
+  String automationWorkflowsOverviewLive(Object count) {
+    return '$count live';
+  }
+
+  @override
+  String automationWorkflowsOverviewRuns(Object count) {
+    return '$count runs today';
+  }
+
+  @override
+  String automationWorkflowsOverviewWorkflows(Object count) {
+    return '$count workflows';
+  }
+
+  @override
+  String get automationWorkflowsOwner => 'Who is told when it fails';
+
+  @override
+  String get automationWorkflowsPause => 'Pause';
+
+  @override
+  String get automationWorkflowsPaused => 'Workflow paused';
+
+  @override
+  String get automationWorkflowsPublish => 'Publish';
+
+  @override
+  String get automationWorkflowsPublished => 'Workflow published';
+
+  @override
+  String get automationWorkflowsResume => 'Resume';
+
+  @override
+  String get automationWorkflowsResumed => 'Workflow resumed';
+
+  @override
+  String get automationWorkflowsRuns24h => 'Runs today';
+
+  @override
+  String get automationWorkflowsStateDraft => 'Draft';
+
+  @override
+  String get automationWorkflowsStateLive => 'Live';
+
+  @override
+  String get automationWorkflowsStatePaused => 'Paused';
+
+  @override
+  String get automationWorkflowsSubtitle =>
+      'What runs by itself: one trigger, the conditions it checks, and what it does. A workflow is configuration - no code, and nothing about your document types written into it.';
+
+  @override
+  String get automationWorkflowsTitle => 'Workflows';
+
+  @override
+  String get automationWorkflowsTrigger => 'Trigger';
+
+  @override
+  String get automationWorkflowsVersion => 'Version';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get detailOrAnyoneGranted => ', or anyone granted this stage';
+
+  @override
+  String get errorsDetailAccountUnknown =>
+      'An account this workflow names does not exist.';
+
+  @override
+  String get errorsDetailActingAccountNotAllowed =>
+      'The account this workflow acts as no longer holds what this step needs. Grant it, or point the workflow at another account.';
+
+  @override
+  String get errorsDetailActingAccountUnavailable =>
+      'The account this workflow acts as is disabled, suspended, or waiting to change its password, so the step stopped.';
+
+  @override
+  String get errorsDetailActionUnknown =>
+      'A card is set to do something that is not configured.';
+
+  @override
+  String get errorsDetailAssignmentRefused =>
+      'The stage could not be assigned: the account this workflow acts as cannot hand it over, or that person cannot hold it.';
+
+  @override
+  String get errorsDetailAttemptExhausted =>
+      'Every attempt failed, so the step gave up.';
+
+  @override
+  String get errorsDetailAutomationReadRefused =>
+      'The account this workflow acts as may not read this paper through automation, so the step did not run.';
+
+  @override
+  String get errorsDetailBranchIncomplete =>
+      'A condition needs both ways out: the side when it is true and the side when it is not.';
+
+  @override
+  String get errorsDetailConditionNotMet =>
+      'The condition was not met, so nothing was done.';
+
+  @override
+  String get errorsDetailDefinitionInvalid =>
+      'This workflow is not a shape the engine can run. Check the cards and the links between them.';
+
+  @override
+  String get errorsDetailEdgeInvalid =>
+      'A link on this workflow is not valid: it points nowhere, loops back on itself, or closes a circle.';
+
+  @override
+  String get errorsDetailEventWriteFailed =>
+      'The event this run belongs to could not be recorded, so the run was not started.';
+
+  @override
+  String get errorsDetailFieldUnknown =>
+      'A field this workflow names does not belong to the document type it uses.';
+
+  @override
+  String get errorsDetailForbidden =>
+      'This right cannot be granted here: it belongs to the CFO, the GM or the Administrator, and only they can hold it.';
+
+  @override
+  String get errorsDetailInternalError =>
+      'Something failed inside the engine. The error is in the log.';
+
+  @override
+  String get errorsDetailLoopLimitReached =>
+      'The list is longer than the loop allows.';
+
+  @override
+  String get errorsDetailLoopNested => 'A loop cannot sit inside another loop.';
+
+  @override
+  String get errorsDetailLoopUnbounded =>
+      'A loop needs a body, an exit, and a way back to itself, so its number of repeats is bounded.';
+
+  @override
+  String get errorsDetailNodeUnknown =>
+      'A card on this workflow is not one the engine knows.';
+
+  @override
+  String get errorsDetailNodeUnreachable =>
+      'A card cannot be reached from the trigger, so nothing will ever run it.';
+
+  @override
+  String get errorsDetailNotificationRefused => 'Nobody was found to notify.';
+
+  @override
+  String get errorsDetailOutboundHttpError =>
+      'The outside system answered with an error.';
+
+  @override
+  String get errorsDetailOutboundNetworkError =>
+      'The outside system could not be reached.';
+
+  @override
+  String get errorsDetailOutboundTimeout =>
+      'The outside system did not answer in time.';
+
+  @override
+  String get errorsDetailPaperCreateRefused =>
+      'The paper could not be created: the account this workflow acts as is not allowed to raise it.';
+
+  @override
+  String get errorsDetailPaperNotDecidable =>
+      'The paper is not at a stage that can be decided.';
+
+  @override
+  String get errorsDetailPaperNotFound =>
+      'The paper this step works on does not exist.';
+
+  @override
+  String get errorsDetailPayloadInvalid =>
+      'The payload is not what this endpoint expects.';
+
+  @override
+  String get errorsDetailPayloadTooLarge =>
+      'The payload is larger than this installation accepts.';
+
+  @override
+  String get errorsDetailRateLimited =>
+      'Too many calls on this token; try again in a minute.';
+
+  @override
+  String get errorsDetailRecursionLimit =>
+      'This would start too many workflows inside each other.';
+
+  @override
+  String get errorsDetailRoleUnknown =>
+      'A role this workflow names does not exist.';
+
+  @override
+  String get errorsDetailRunCancelled => 'A person stopped this run.';
+
+  @override
+  String get errorsDetailStageUnknown =>
+      'A stage this workflow names does not belong to the cycle.';
+
+  @override
+  String get errorsDetailStaleLeaseRecovered =>
+      'The process holding this step stopped; the step was taken back and run again.';
+
+  @override
+  String get errorsDetailStatusUnknown =>
+      'A status this workflow names does not belong to the document type.';
+
+  @override
+  String get errorsDetailStepNotOpen => 'No stage is open on the paper.';
+
+  @override
+  String errorsDetailTemplatePathUnknown(Object braces) {
+    return 'Something in $braces names a value that does not exist.';
+  }
+
+  @override
+  String get errorsDetailTimeoutOutOfRange =>
+      'The timeout is outside what the engine allows.';
+
+  @override
+  String get errorsDetailTokenUnknown =>
+      'This webhook token is not one of ours.';
+
+  @override
+  String get errorsDetailTriggerDuplicate =>
+      'A workflow has one trigger, not two.';
+
+  @override
+  String get errorsDetailTriggerMissing => 'A workflow needs one trigger.';
+
+  @override
+  String get errorsDetailTriggerUnknown =>
+      'The trigger is missing something it needs.';
+
+  @override
+  String get errorsDetailTypeUnknown =>
+      'A document type this workflow names does not exist.';
+
+  @override
+  String get errorsDetailUrlInvalid => 'The address is not a valid URL.';
+
+  @override
+  String get errorsDetailVersionNotPublished =>
+      'This workflow has no published version to run.';
+
+  @override
+  String get errorsDetailWaitTooLong =>
+      'The wait is longer than the engine allows.';
+
+  @override
+  String get errorsDetailWebhookNotForThisWorkflow =>
+      'This webhook belongs to another workflow, so this workflow did not start.';
+
+  @override
+  String get errorsDetailWorkflowArchived => 'This workflow is archived.';
+
+  @override
+  String get errorsDetailWorkflowUnknown =>
+      'The workflow this card starts does not exist.';
+
+  @override
+  String get integrationsStateFailed => 'Failed';
+
+  @override
+  String get integrationsStateOk => 'Sent';
+
+  @override
+  String get navRules => 'Rules';
+
+  @override
+  String get rulesChoose => 'Choose';
+
+  @override
+  String get rulesCodeLabel => 'Rule code';
+
+  @override
+  String get rulesColumnAction => 'Action';
+
+  @override
+  String get rulesColumnEffect => 'Effect';
+
+  @override
+  String get rulesColumnExpires => 'Expires';
+
+  @override
+  String get rulesColumnOrigin => 'Written by';
+
+  @override
+  String get rulesColumnPriority => 'Order';
+
+  @override
+  String get rulesColumnResource => 'On what';
+
+  @override
+  String get rulesColumnSubject => 'Who';
+
+  @override
+  String get rulesColumnWhen => 'When';
+
+  @override
+  String get rulesConditionAdd => 'Add a condition';
+
+  @override
+  String get rulesConditionAll => 'all of them';
+
+  @override
+  String get rulesConditionAny => 'any of them';
+
+  @override
+  String get rulesConditionFact => 'What to read';
+
+  @override
+  String get rulesConditionIntro =>
+      'A rule without a condition applies to every paper. A condition makes it about this paper: its amount, its type, its department, its status, the stage, or the person.';
+
+  @override
+  String get rulesConditionListHint => 'Separate values with a comma';
+
+  @override
+  String get rulesConditionMode => 'Match';
+
+  @override
+  String get rulesConditionOp => 'Compared with';
+
+  @override
+  String get rulesConditionRemove => 'Remove';
+
+  @override
+  String get rulesConditionTitle => 'When it applies';
+
+  @override
+  String get rulesConditionValue => 'Value';
+
+  @override
+  String get rulesDeleted => 'The rule is removed';
+
+  @override
+  String get rulesEdit => 'Edit rule';
+
+  @override
+  String get rulesEffectAllow => 'Allow';
+
+  @override
+  String get rulesEffectDeny => 'Deny';
+
+  @override
+  String get rulesEffectHardDeny => 'Hard deny';
+
+  @override
+  String get rulesFactNow => 'The time now';
+
+  @override
+  String get rulesFactPaperAmount => 'The amount';
+
+  @override
+  String get rulesFactPaperCreator => 'Who created it';
+
+  @override
+  String get rulesFactPaperDepartment => 'The department of the paper';
+
+  @override
+  String get rulesFactPaperFactory => 'The factory of the paper';
+
+  @override
+  String get rulesFactPaperStatus => 'The status';
+
+  @override
+  String get rulesFactPaperStep => 'The stage';
+
+  @override
+  String get rulesFactPaperType => 'The document type';
+
+  @override
+  String get rulesFactPersonDepartment => 'Their department';
+
+  @override
+  String get rulesFactPersonFactory => 'Their factory';
+
+  @override
+  String get rulesFactPersonId => 'The person';
+
+  @override
+  String get rulesFactPersonRole => 'Their role';
+
+  @override
+  String get rulesFieldAction => 'Action';
+
+  @override
+  String get rulesFieldDenyIsFinal =>
+      'A deny here cannot be overridden by any rule, at any level. It is the strongest thing you can write.';
+
+  @override
+  String get rulesFieldDepartment => 'Department';
+
+  @override
+  String get rulesFieldEffect => 'Allow or deny';
+
+  @override
+  String get rulesFieldExpiry => 'Expires at (optional)';
+
+  @override
+  String get rulesFieldFactory => 'Factory';
+
+  @override
+  String get rulesFieldFieldName => 'Field key';
+
+  @override
+  String get rulesFieldFrom => 'From factory';
+
+  @override
+  String get rulesFieldHardDeny => 'Hard deny: nobody can be allowed around it';
+
+  @override
+  String get rulesFieldHardDenyHint =>
+      'A hard deny is checked first. No rule on a person can override it, and the screen marks it as its own kind of row.';
+
+  @override
+  String get rulesFieldNote => 'Note';
+
+  @override
+  String get rulesFieldPaperId => 'Paper id';
+
+  @override
+  String get rulesFieldPerson => 'Person';
+
+  @override
+  String get rulesFieldPriority => 'Order among equal rules';
+
+  @override
+  String get rulesFieldResource => 'What it covers';
+
+  @override
+  String get rulesFieldRole => 'Role';
+
+  @override
+  String get rulesFieldSoftDeny =>
+      'Only stop this rule from granting anything: a more specific rule can still allow it';
+
+  @override
+  String get rulesFieldSoftDenyHint =>
+      'This is the soft kind of deny. It says \"this rule grants nothing\" rather than \"nobody may do this\", so a rule on one person or one stage can still allow it.';
+
+  @override
+  String get rulesFieldStage => 'Stage of a cycle';
+
+  @override
+  String get rulesFieldSubject => 'Who the rule is about';
+
+  @override
+  String get rulesFieldTo => 'To factory';
+
+  @override
+  String get rulesFieldType => 'Document type';
+
+  @override
+  String get rulesGeneratedShown => 'Hide the rules the access screen writes';
+
+  @override
+  String rulesGeneratedToggle(Object count) {
+    return 'Show the $count rules the access screen writes';
+  }
+
+  @override
+  String rulesHistoryBy(Object name, Object when) {
+    return 'by $name on $when';
+  }
+
+  @override
+  String rulesHistoryChangedWords(Object after, Object before) {
+    return 'Changed from \"$before\" to \"$after\"';
+  }
+
+  @override
+  String get rulesHistoryCreate => 'Created';
+
+  @override
+  String rulesHistoryCreatedWords(Object sentence) {
+    return 'Created: $sentence';
+  }
+
+  @override
+  String get rulesHistoryDelete => 'Removed';
+
+  @override
+  String get rulesHistoryEmpty => 'No rule has been changed yet';
+
+  @override
+  String get rulesHistoryIntro =>
+      'Every change to a rule, with who made it and when.';
+
+  @override
+  String rulesHistoryRemovedWords(Object sentence) {
+    return 'Removed: $sentence';
+  }
+
+  @override
+  String get rulesHistoryTitle => 'Change log';
+
+  @override
+  String get rulesHistoryUpdate => 'Changed';
+
+  @override
+  String get rulesIntro =>
+      'Every check in Flow reads a rule. Nothing gets through without one.';
+
+  @override
+  String get rulesListTitle => 'The rules';
+
+  @override
+  String get rulesManualOnly =>
+      'Showing the rules written here. Nothing written by hand yet.';
+
+  @override
+  String get rulesNever => 'Never';
+
+  @override
+  String get rulesNew => 'New rule';
+
+  @override
+  String get rulesOpEq => 'is';
+
+  @override
+  String get rulesOpGt => 'is more than';
+
+  @override
+  String get rulesOpGte => 'is at least';
+
+  @override
+  String get rulesOpIn => 'is one of';
+
+  @override
+  String get rulesOpIsNull => 'is empty';
+
+  @override
+  String get rulesOpLt => 'is less than';
+
+  @override
+  String get rulesOpLte => 'is at most';
+
+  @override
+  String get rulesOpNeq => 'is not';
+
+  @override
+  String get rulesOpNotIn => 'is none of';
+
+  @override
+  String get rulesOpNotNull => 'is not empty';
+
+  @override
+  String get rulesOriginGenerated => 'The access screen';
+
+  @override
+  String get rulesOriginManual => 'The rules screen';
+
+  @override
+  String get rulesResourceDepartment => 'One department';
+
+  @override
+  String get rulesResourceDocumentType => 'A document type';
+
+  @override
+  String get rulesResourceFactory => 'One factory';
+
+  @override
+  String get rulesResourceField => 'One field';
+
+  @override
+  String get rulesResourceGlobal => 'Everything';
+
+  @override
+  String get rulesResourceOwnDepartment => 'Their own department';
+
+  @override
+  String get rulesResourceOwnFactories => 'Their own factories';
+
+  @override
+  String get rulesResourcePaper => 'One paper';
+
+  @override
+  String get rulesResourceReport => 'A report';
+
+  @override
+  String get rulesResourceRoute => 'A route between factories';
+
+  @override
+  String get rulesResourceScreen => 'A screen';
+
+  @override
+  String get rulesResourceStep => 'a stage of a cycle';
+
+  @override
+  String get rulesResourceWordAReport => 'a report';
+
+  @override
+  String get rulesResourceWordAScreen => 'a screen';
+
+  @override
+  String get rulesResourceWordEverything => 'everything';
+
+  @override
+  String get rulesResourceWordOneDepartment => 'one department';
+
+  @override
+  String get rulesResourceWordOneFactory => 'one factory';
+
+  @override
+  String rulesResourceWordOneField(Object name) {
+    return 'the field $name';
+  }
+
+  @override
+  String get rulesResourceWordOnePaper => 'one paper';
+
+  @override
+  String get rulesResourceWordOwnDepartment => 'their own department';
+
+  @override
+  String get rulesResourceWordOwnFactories => 'their own factories';
+
+  @override
+  String rulesResourceWordRoute(Object from, Object to) {
+    return 'the route $from to $to';
+  }
+
+  @override
+  String get rulesResourceWordStep => 'a stage of a cycle';
+
+  @override
+  String rulesResourceWordType(Object name) {
+    return '$name';
+  }
+
+  @override
+  String get rulesSaved => 'The rule is saved';
+
+  @override
+  String get rulesSearch => 'Find a rule';
+
+  @override
+  String get rulesSearchHint => 'An action, a rule code or a note';
+
+  @override
+  String rulesSentence(
+    Object action,
+    Object effect,
+    Object resource,
+    Object subject,
+  ) {
+    return '$effect $action on $resource for $subject';
+  }
+
+  @override
+  String rulesSentenceWhen(Object condition, Object sentence) {
+    return '$sentence, when $condition';
+  }
+
+  @override
+  String rulesStageNo(Object n) {
+    return 'stage $n';
+  }
+
+  @override
+  String get rulesSubjectDepartment => 'A department';
+
+  @override
+  String get rulesSubjectEveryone => 'Everyone';
+
+  @override
+  String get rulesSubjectFactory => 'A factory';
+
+  @override
+  String get rulesSubjectPerson => 'One person';
+
+  @override
+  String get rulesSubjectRole => 'A role';
+
+  @override
+  String rulesSubjectWordDepartment(Object name) {
+    return 'the department $name';
+  }
+
+  @override
+  String get rulesSubjectWordEveryone => 'everyone';
+
+  @override
+  String rulesSubjectWordFactory(Object code) {
+    return 'the factory $code';
+  }
+
+  @override
+  String rulesSubjectWordPerson(Object name) {
+    return '$name';
+  }
+
+  @override
+  String rulesSubjectWordRole(Object role) {
+    return 'the role $role';
+  }
+
+  @override
+  String get rulesTitle => 'Rules and permissions';
+
+  @override
+  String get rulesWhoAllowed => 'Can';
+
+  @override
+  String get rulesWhoAnswer => 'Answer';
+
+  @override
+  String get rulesWhoIntro =>
+      'Every action for one person, allowed or refused, with the rule that decided.';
+
+  @override
+  String get rulesWhoRefused => 'Cannot';
+
+  @override
+  String get rulesWhoTitle => 'Who can do what';
+
+  @override
+  String get rulesWhyAction => 'Action';
+
+  @override
+  String get rulesWhyAllowed => 'Allowed';
+
+  @override
+  String get rulesWhyAsk => 'Answer why';
+
+  @override
+  String get rulesWhyDecided => 'Decided';
+
+  @override
+  String get rulesWhyDecidedBy => 'Deciding rule';
+
+  @override
+  String get rulesWhyEmpty => 'Nothing to explain yet';
+
+  @override
+  String rulesWhyExpired(Object codes) {
+    return 'Rules that had run out: $codes';
+  }
+
+  @override
+  String rulesWhyHardDenyNamed(Object sentence) {
+    return 'A hard deny refused this: $sentence. No rule on the person can be allowed around it.';
+  }
+
+  @override
+  String rulesWhyHardDenySentence(Object code) {
+    return 'A hard deny refused this: $code. No rule on the person can be allowed around it.';
+  }
+
+  @override
+  String get rulesWhyIntro =>
+      'Ask for one person and one paper: which rules applied, in order, and which one decided.';
+
+  @override
+  String get rulesWhyNoRule => 'No rule allowed it';
+
+  @override
+  String get rulesWhyNoRuleSentence =>
+      'No rule allowed this. Nothing gets through without a rule, so the answer is no.';
+
+  @override
+  String get rulesWhyPaper => 'Paper id (optional)';
+
+  @override
+  String get rulesWhyPaperHint => 'Leave empty to ask about the whole product';
+
+  @override
+  String get rulesWhyPerson => 'Person';
+
+  @override
+  String get rulesWhyRefused => 'Refused';
+
+  @override
+  String rulesWhyRuleSentence(Object code) {
+    return 'The rule that decided is $code.';
+  }
+
+  @override
+  String rulesWhySentenceNamed(Object sentence) {
+    return 'The rule that decided: $sentence';
+  }
+
+  @override
+  String get rulesWhyTitle => 'Why';
 }
