@@ -1,15 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { canActOnStep, canCreateType, canRelay, canView, viewScopes, type Principal } from '../../src/domain/authorization.js';
+import { canActOnStep, canRelay, canView, viewScopes, type Principal } from '../../src/domain/authorization.js';
 import type { RoleCode } from '../../src/domain/roles.js';
+import { personRule, rulesForRoles } from './support/rules.js';
 
-const principal = (over: Partial<Principal> & { roles: RoleCode[] }): Principal => ({
-  id: 'p',
-  siteIds: ['s1'],
-  departmentId: null,
-  managedDepartmentIds: [],
-  ...over,
-});
-const ctx = { creatorId: 'c', siteId: 's1', departmentManagerId: 'dm', priorApproverIds: [] as string[] };
+const principal = (over: Partial<Principal> & { roles: RoleCode[] }): Principal => {
+  const siteIds = over.siteIds ?? ['s1'];
+  const id = over.id ?? 'p';
+  // What loadPrincipal writes for an account: its role rules, and one factory rule per assignment.
+  const rules = [
+    ...rulesForRoles(over.roles),
+    ...siteIds.map((siteId) => personRule(id, { action: 'factory.access', kind: 'factory', siteId })),
+    ...(over.rules ?? []),
+  ];
+  return { id, siteIds, departmentId: null, managedDepartmentIds: [], ...over, rules };
+};
+const ctx = {
+  creatorId: 'c',
+  siteId: 's1',
+  departmentManagerId: 'dm',
+  priorApproverIds: [] as string[],
+  paper: { id: 'doc-1', documentTypeId: 'type-1', departmentId: null, status: 'IN_REVIEW', amount: 100, stepNo: 1 },
+};
 
 describe('step authority', () => {
   const fixed = { roleCode: 'accountant' as const, resolver: 'fixed_role' };
@@ -62,10 +73,20 @@ describe('visibility and creation', () => {
     expect(viewScopes(principal({ roles: ['system_admin'] }))).toEqual([{ kind: 'own' }]);
   });
 
-  it('creation follows the type creator roles, and the normal-user role never creates on its own', () => {
-    expect(canCreateType(principal({ roles: ['standard_user'] }), ['standard_user'])).toBe(false);
-    expect(canCreateType(principal({ roles: ['standard_user', 'accountant'] }), ['accountant'])).toBe(true);
-    expect(canCreateType(principal({ roles: ['cfo'] }), ['standard_user'])).toBe(false);
+  it('a rule can open a stage to one person, and still cannot let them approve their own paper', () => {
+    const step = { id: 'step-1', roleCode: 'accountant' as const, resolver: 'fixed_role' };
+    const ctx = { creatorId: 'someone-else', siteId: 's1', departmentManagerId: null, priorApproverIds: [], paper: { id: 'doc-1', documentTypeId: 'type-1', departmentId: null, status: 'IN_REVIEW', amount: 100, stepNo: 1 } };
+    const granted = principal({
+      roles: ['accountant'],
+      rules: [personRule('p', { action: 'documents.approve', kind: 'step', stepId: 'step-1' })],
+    });
+
+    // The rule on the stage is what allows the stage.
+    expect(canActOnStep(granted, step, ctx)).toBe(true);
+
+    // Segregation is a condition on the paper: no rule reaches it.
+    expect(canActOnStep(granted, step, { ...ctx, creatorId: 'p' })).toBe(false);
+    expect(canActOnStep(granted, step, { ...ctx, priorApproverIds: ['p'] })).toBe(false);
   });
 
   it('only Accounts Admin with factory access can relay', () => {
@@ -78,7 +99,7 @@ describe('visibility and creation', () => {
     const p = principal({
       id: 'me',
       roles: ['standard_user'],
-      capabilityOverrides: [{ key: 'visibility.otherFactories', effect: 'allow', siteId: 's2' }],
+      rules: [personRule('me', { action: 'visibility.otherFactories', kind: 'factory', siteId: 's2' })],
     });
     expect(canView(p, { creatorId: 'x', siteId: 's2', departmentId: null, status: 'IN_REVIEW' })).toBe(true);
     // Own factory stays mine-only: the scoped allow does not widen it.
@@ -90,7 +111,7 @@ describe('visibility and creation', () => {
     const p = principal({
       roles: ['cfo'],
       siteIds: ['s1'],
-      capabilityOverrides: [{ key: 'visibility.otherFactories', effect: 'deny', siteId: null }],
+      rules: [personRule('p', { action: 'visibility.otherFactories', effect: 'deny' })],
     });
     expect(canView(p, { creatorId: 'x', siteId: 's2', departmentId: null, status: 'IN_REVIEW' })).toBe(false);
     expect(canView(p, { creatorId: 'x', siteId: 's1', departmentId: null, status: 'IN_REVIEW' })).toBe(true);

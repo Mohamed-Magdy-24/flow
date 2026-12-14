@@ -1,15 +1,6 @@
-import { can } from './capabilities.js';
-import type { PaperGrant } from './paper-permissions.js';
+import { can, canOnStage, capabilityDecision } from './capabilities.js';
+import type { Rule } from './rules/rule.js';
 import { ROLE, SITE_WIDE_VIEW_ROLES, type RoleCode } from './roles.js';
-
-export interface CapabilityOverride {
-  readonly key: string;
-  readonly effect: 'allow' | 'deny';
-  /** Factory the override is limited to; null means it applies everywhere. */
-  readonly siteId: string | null;
-  /** Department the override is limited to (departments.* capabilities); null/undefined means not department-scoped. */
-  readonly departmentId?: string | null;
-}
 
 export interface Principal {
   readonly id: string;
@@ -17,10 +8,12 @@ export interface Principal {
   readonly siteIds: readonly string[];
   readonly departmentId: string | null;
   readonly managedDepartmentIds: readonly string[];
-  /** Per-user allow/deny on top of position roles (see capabilities.ts). */
-  readonly capabilityOverrides?: readonly CapabilityOverride[];
-  /** The paper rights the account holds, per factory and per route between factories (see paper-permissions.ts). */
-  readonly paperPermissions?: readonly PaperGrant[];
+  /**
+   * Every live rule that is about this account: on the person, on a role they hold, on their
+   * department, on a factory they are in, or on everyone. Read once per request and the only input
+   * to a permission decision.
+   */
+  readonly rules: readonly Rule[];
   /** True after an administrator's reset: only the profile and the password change are allowed until it is cleared. */
   readonly mustChangePassword?: boolean;
 }
@@ -30,20 +23,28 @@ export interface StepContext {
   readonly siteId: string;
   readonly departmentManagerId: string | null;
   readonly priorApproverIds: readonly string[];
+  /** The paper itself, so a rule about its type or its amount can decide the stage. */
+  readonly paper: {
+    readonly id: string;
+    readonly documentTypeId: string;
+    readonly departmentId: string | null;
+    readonly status: string;
+    readonly amount: number | null;
+    readonly stepNo: number | null;
+  };
 }
 
 export const hasRole = (p: Principal, role: RoleCode): boolean => p.roles.includes(role);
 
 export const hasAnyRole = (p: Principal, roles: readonly RoleCode[]): boolean => roles.some((r) => hasRole(p, r));
 
+/**
+ * A factory is in reach when a rule allows factory.access on it (the account is assigned to it) or
+ * when a rule gives the account the factories beyond its own. A deny on that reach removes the
+ * reach, never the account's own factory.
+ */
 export function hasSiteAccess(p: Principal, siteId: string): boolean {
-  return can(p, 'visibility.otherFactories', siteId) || p.siteIds.includes(siteId);
-}
-
-export function canCreateType(p: Principal, creatorRoles: readonly string[]): boolean {
-  // The normal-user role never creates on its own: a new account starts with zero access and
-  // every creation right comes from an approver's explicit type grant (or a higher role).
-  return p.roles.some((r) => r !== ROLE.STANDARD_USER && creatorRoles.includes(r));
+  return capabilityDecision(p, 'factory.access', siteId).allowed || can(p, 'visibility.otherFactories', siteId);
 }
 
 /**
@@ -52,18 +53,26 @@ export function canCreateType(p: Principal, creatorRoles: readonly string[]): bo
  */
 export function canActOnStep(
   p: Principal,
-  step: { roleCode: RoleCode; resolver: string },
+  step: { id?: string | null; roleCode: RoleCode; resolver: string },
   ctx: StepContext,
 ): boolean {
+  // Segregation of duties is a condition on the paper, not a grant: nothing below, and no rule
+  // anywhere, can let a person approve their own paper or a stage they already approved.
   if (p.id === ctx.creatorId) return false;
   if (ctx.priorApproverIds.includes(p.id)) return false;
-  if (!hasRole(p, step.roleCode)) return false;
+  // Who holds this stage is a rule on the stage. The step's role is what writes that rule, not what
+  // answers the question.
+  if (step.id) {
+    if (!canOnStage(p, 'documents.approve', step.id, { ...ctx.paper, siteId: ctx.siteId, creatorId: ctx.creatorId })) return false;
+  } else if (!hasRole(p, step.roleCode)) {
+    return false;
+  }
   if (step.resolver === 'creator_department_manager') return ctx.departmentManagerId === p.id;
   return hasSiteAccess(p, ctx.siteId);
 }
 
 export function canRelay(p: Principal, siteId: string): boolean {
-  return hasRole(p, ROLE.ACCOUNTS_ADMIN) && hasSiteAccess(p, siteId);
+  return can(p, 'documents.relay', siteId) && hasSiteAccess(p, siteId);
 }
 
 /**
@@ -95,21 +104,18 @@ export function canActOnBehalf(
  */
 export function visibleSiteIds(p: Principal): readonly string[] | 'all' {
   if (can(p, 'visibility.otherFactories')) return 'all';
-  const extra = (p.capabilityOverrides ?? [])
-    .filter((o) => o.key === 'visibility.otherFactories' && o.effect === 'allow' && o.siteId !== null)
-    .map((o) => o.siteId as string);
+  const extra = p.rules
+    .filter((r) => r.subject.kind === 'person' && r.action === 'visibility.otherFactories' && r.effect === 'allow' && r.resource.kind === 'factory' && r.resource.siteId !== null)
+    .map((r) => r.resource.siteId as string);
   return [...new Set([...p.siteIds, ...extra])];
 }
 
 /** Departments the account may see: managed ones (unless departments.viewOwn is denied), plus department-scoped grants. */
 export function visibleDepartmentIds(p: Principal): readonly string[] {
   const own = can(p, 'departments.viewOwn') ? p.managedDepartmentIds : [];
-  const granted = (p.capabilityOverrides ?? [])
-    .filter((o) => o.key === 'departments.viewSpecific' && o.effect === 'allow' && o.departmentId)
-    .map((o) => o.departmentId as string);
-  const denied = new Set((p.capabilityOverrides ?? [])
-    .filter((o) => o.key === 'departments.viewSpecific' && o.effect === 'deny' && o.departmentId)
-    .map((o) => o.departmentId as string));
+  const departmentRules = p.rules.filter((r) => r.subject.kind === 'person' && r.action === 'departments.viewSpecific' && r.resource.kind === 'department' && r.resource.departmentId !== null);
+  const granted = departmentRules.filter((r) => r.effect === 'allow').map((r) => r.resource.departmentId as string);
+  const denied = new Set(departmentRules.filter((r) => r.effect === 'deny').map((r) => r.resource.departmentId as string));
   return [...new Set([...own, ...granted])].filter((d) => !denied.has(d));
 }
 
@@ -126,7 +132,7 @@ export type ViewScope =
 /** Union of the visibility granted by each of the principal's roles (spec 2.3). */
 export function viewScopes(p: Principal): ViewScope[] {
   const scopes: ViewScope[] = [{ kind: 'own' }];
-  const deptIds = hasRole(p, ROLE.DEPT_MANAGER) || (p.capabilityOverrides ?? []).some((o) => o.key === 'departments.viewSpecific')
+  const deptIds = hasRole(p, ROLE.DEPT_MANAGER) || p.rules.some((r) => r.action === 'departments.viewSpecific')
     ? visibleDepartmentIds(p)
     : [];
   if (deptIds.length > 0) scopes.push({ kind: 'department', departmentIds: deptIds });

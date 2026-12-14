@@ -16,8 +16,7 @@ const monthLabel = (ym: string, locale: string) =>
 export function HomePage() {
   const { t, i18n } = useTranslation();
   const { profile, can, activeSite } = useAuth();
-  const roles = profile?.roles ?? [];
-  const approver = roles.some((r) => r !== 'standard_user');
+  const approver = can('documents.approve');
   const canDash = can('dashboards');
   const locale = i18n.language === 'ar' ? 'ar-EG' : 'en-GB';
 
