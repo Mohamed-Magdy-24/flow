@@ -68,9 +68,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [restoring]);
 
-  // The account theme follows it everywhere it signs in; every screen reads the same tokens.
+  // The account's look follows it everywhere it signs in: the appearance and the accent are two
+  // separate choices, and every screen reads the same tokens either way.
   useEffect(() => {
-    document.documentElement.dataset.theme = profile?.theme === 'reference' ? 'reference' : 'light';
+    const root = document.documentElement;
+    root.dataset.theme = profile?.theme ?? 'light';
+    root.dataset.accent = profile?.accent ?? 'steel';
   }, [profile]);
 
   useEffect(() => {

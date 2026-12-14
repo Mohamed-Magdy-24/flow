@@ -1,13 +1,13 @@
 .tabs {
   display: flex;
   gap: var(--space-5);
-  border-block-end: 1px solid var(--color-border);
+  border-block-end: 1px solid var(--color-rule);
 }
 .tabs__tab {
+  position: relative;
   padding-block: var(--space-3);
   background: none;
   border: 0;
-  border-block-end: 2px solid transparent;
   margin-block-end: -1px;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
@@ -16,16 +16,30 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  transition: color var(--duration-2) var(--ease-standard);
+}
+.tabs__tab::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--duration-2) var(--ease-out);
 }
 .tabs__tab:hover {
   color: var(--color-text);
 }
 .tabs__tab[aria-selected='true'] {
   color: var(--color-text);
-  border-block-end-color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+.tabs__tab[aria-selected='true']::after {
+  transform: scaleX(1);
 }
 
-/* Phone: a long tab row scrolls sideways instead of pushing the page wider. */
 @media (max-width: 900px) {
   .tabs {
     min-width: 0;

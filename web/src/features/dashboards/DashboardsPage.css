@@ -1,104 +1,79 @@
-.dashboards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
-  gap: var(--space-4);
-}
-.dashboards-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-.dashboards-card-head > * {
-  min-width: 0;
-}
-.dashboards-card-head .card__title {
-  margin: 0;
-}
-.dashboards-rate {
-  font-size: var(--text-display);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tight);
-}
-.dashboards-rate-note {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-/* KPI tiles styled on the reference Insights tiles (f4): outlined icon chip,
-   tiny label, big number, muted note. */
+/*
+ * The instrument panel. A row of counters, then the plots. Each plate answers one question, and the
+ * question is its label: how many, where they are waiting, how long each stage takes, what the months
+ * look like, what came back, and which type dominates.
+ */
 .dash-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: 1px;
+  background: var(--color-rule);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
 .dash-kpi {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2);
+  padding: var(--space-4);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 .dash-kpi__top {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-1);
-}
-.dash-kpi__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  color: var(--color-text-muted);
+  color: var(--color-text-subtle);
 }
 .dash-kpi__label {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 .dash-kpi__value {
   font-size: var(--text-2xl);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tight);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-figure);
+  font-variant-numeric: var(--numeric);
+  line-height: 1;
 }
 .dash-kpi__note {
-  font-size: var(--text-xs);
+  font-size: var(--text-2xs);
   color: var(--color-text-subtle);
+  line-height: var(--leading-snug);
 }
 
-/* ---- Responsive: flow #29 ---- */
-/* The grids already collapse on small screens — the cards grid uses
-   minmax(min(22rem, 100%), 1fr) so it is a single column on a phone,
-   the KPI grid uses min(10rem, 100%) so it is two columns at 360px,
-   the card head already wraps, and the pie chart wraps at <=900px in
-   the shared Chart.css. So no grid changes are needed; these rules only
-   tighten the few remaining fixed sizes on phones. Desktop appearance
-   is unchanged. */
-
-@media (max-width: 480px) {
-  .dash-kpi {
-    padding: var(--space-2) var(--space-3);
-  }
-
-  .dashboards-rate {
-    font-size: var(--text-2xl);
-  }
-
-  /* Bar-chart labels are a fixed 8rem in the shared Chart.css; on a
-     ~360px phone that leaves almost no room for the bar itself. This
-     override applies on pages that import this file, i.e. the
-     dashboards page. */
-  .chart-bars__label {
-    inline-size: 5.5rem;
-  }
+.dashboards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.dashboards-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-block-end: var(--space-3);
+}
+.dashboards-card-head .card__title {
+  margin-block-end: 0;
+  flex: 1;
+}
+.dashboards-card-head .card__title::after {
+  display: none;
+}
+.dashboards-rate {
+  font-size: var(--text-display);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-figure);
+  line-height: 1;
+  margin-block: var(--space-2) var(--space-2);
+}
+.dashboards-rate-note {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: var(--leading-snug);
 }
