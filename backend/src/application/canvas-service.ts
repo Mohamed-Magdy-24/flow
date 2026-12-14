@@ -7,6 +7,7 @@ import { defaultStatuses, statusesForCycle } from '../domain/document-statuses.j
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { DocumentStatusRepository } from '../infrastructure/repositories/document-status-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
+import { stageGrant } from './stage-holders.js';
 
 /** A node on either canvas: a soft card with an icon, a label, a position and an owner. */
 export interface CanvasNode {
@@ -23,6 +24,14 @@ export interface CanvasNode {
   config: Record<string, unknown>;
   /** A true/false condition on the node, evaluated on the paper. */
   condition: Record<string, unknown> | null;
+  /**
+   * For an approval node: who the rules say can hold this stage. The board used to show the role and
+   * nothing else, so a stage granted to one person by name looked like a stage with no holder, and
+   * the only way to find the rule was to search the Rules screen. This is the same resolution the
+   * submit check and the paper's own panel use, read-only: the board points at the rule, it does not
+   * grant anything.
+   */
+  stageGrant: { stepId: string; roleCode: string | null; personIds: string[]; personNames: string[] } | null;
 }
 
 export interface CanvasEdge {
@@ -54,6 +63,9 @@ const nodeInput = z
     stepNo: z.number().int().min(0).max(99).nullable().optional(),
     config: z.record(z.string(), z.unknown()).default({}),
     condition: z.record(z.string(), z.unknown()).nullable().optional(),
+    // Server-computed and ignored on save: a client that loads a board and sends it back carries it,
+    // and the holder is never something the board decides.
+    stageGrant: z.unknown().optional(),
   })
   .strict();
 
@@ -453,7 +465,9 @@ export class CanvasService {
   private async loadCycle(db: pg.Pool | pg.PoolClient, workflowId: string): Promise<Canvas> {
     const nodes = await db.query('SELECT * FROM cycle_nodes WHERE workflow_id = $1 ORDER BY pos_x, pos_y', [workflowId]);
     const edges = await db.query('SELECT from_node, to_node, branch FROM cycle_edges WHERE workflow_id = $1', [workflowId]);
-    return {
+    const runtimeSteps = await db.query<{ id: string; step_no: number }>('SELECT id, step_no FROM workflow_steps WHERE workflow_id = $1', [workflowId]);
+    const stepByNo = new Map(runtimeSteps.rows.map((r) => [r.step_no, r.id]));
+    const canvas: Canvas = {
       id: workflowId,
       nodes: nodes.rows.map((n) => ({
         id: n.id as string,
@@ -470,9 +484,29 @@ export class CanvasService {
         // exactly what will run.
         config: { ...((n.config ?? {}) as Record<string, unknown>), spawns: (n.spawns ?? []) as unknown[] },
         condition: (n.condition ?? null) as Record<string, unknown> | null,
+        stageGrant: null,
       })),
       edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string, branch: (e.branch as 'true' | 'false' | null) ?? null })),
     };
+    return this.withStageGrants(db, canvas, stepByNo);
+  }
+
+  /** Fills the stage-grant line for the approval nodes that are runtime stages. */
+  private async withStageGrants(db: pg.Pool | pg.PoolClient, canvas: Canvas, stepByNo: Map<number, string>): Promise<Canvas> {
+    const nodes = [...canvas.nodes];
+    for (const [index, node] of nodes.entries()) {
+      if (node.kind !== 'approval' || !node.stepNo) continue;
+      const stepId = stepByNo.get(node.stepNo);
+      if (!stepId) continue;
+      const grant = await stageGrant(db, stepId);
+      let personNames: string[] = [];
+      if (grant.personIds.length > 0) {
+        const people = await db.query<{ id: string; full_name: string }>('SELECT id, full_name FROM users WHERE id = ANY($1)', [grant.personIds]);
+        personNames = grant.personIds.map((id) => people.rows.find((r) => r.id === id)?.full_name ?? '?');
+      }
+      nodes[index] = { ...node, stageGrant: { stepId, roleCode: grant.roleCode, personIds: grant.personIds, personNames } };
+    }
+    return { ...canvas, nodes };
   }
 
   private async loadType(db: pg.Pool | pg.PoolClient, docTypeId: string): Promise<Canvas> {
@@ -493,6 +527,7 @@ export class CanvasService {
         stepNo: null,
         config: (n.config ?? {}) as Record<string, unknown>,
         condition: null,
+        stageGrant: null,
       })),
       edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string, branch: null })),
     };
