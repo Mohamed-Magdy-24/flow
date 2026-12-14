@@ -31,18 +31,18 @@ describe('a date on the printed sheet', () => {
     expect(html).toContain('14 Dec 2026');
   });
 
-  it('reads day first with Arabic-Indic digits in Arabic, with no mark left to reverse it', () => {
+  it('reads day first in Latin digits in Arabic, with no mark left to reverse it', () => {
     const html = renderVoucherHtml(voucher(), 'ar', 'https://flow.example/documents/1');
     const runs = [...html.matchAll(/<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">([^<]*)<\/span>/g)].map((m) => m[1]!);
     expect(runs.length).toBeGreaterThanOrEqual(2);
     for (const run of runs) {
-      // Arabic-Indic digits, no Latin digit, no right-to-left mark, and the day before the year.
-      expect(run).toMatch(/[\u0660-\u0669]/);
-      expect(run).not.toMatch(/[0-9]/);
+      // One numeral system for the product: Latin digits in Arabic too, no Arabic-Indic digit, no
+      // right-to-left mark left to reverse the groups, and the day before the year.
+      expect(run).not.toMatch(/[\u0660-\u0669\u06F0-\u06F9]/);
+      expect(run).toMatch(/[0-9]/);
       expect(run).not.toMatch(/[\u200E\u200F]/);
-      // The day comes first and the year last: the reverse is what the sheet showed before.
-      expect(run.split('/')[0]).toMatch(/^\u0661\u0663$|^\u0661\u0664$/);
-      expect(run.split('/')[2]!.startsWith('\u0662\u0660\u0662\u0666')).toBe(true);
+      expect(['13', '14']).toContain(run.split('/')[0]);
+      expect(run.split('/')[2]!.startsWith('2026')).toBe(true);
     }
   });
 });
