@@ -215,7 +215,9 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                         child: Material(type: MaterialType.transparency, child: CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           dense: true,
-                          controlAffinity: ListTileControlAffinity.trailing,
+                          // The tick sits against the row's right edge, as it does on the web;
+                          // in RTL that is the leading edge, so this stays `leading`.
+                          controlAffinity: ListTileControlAffinity.leading,
                           title: Text(t('roles.$r'), style: flowText(Tk.tSm), maxLines: 2, overflow: TextOverflow.ellipsis),
                           value: _creatorRoles.contains(r),
                           onChanged: (v) => setState(() => v == true ? _creatorRoles.add(r) : _creatorRoles.remove(r)),
