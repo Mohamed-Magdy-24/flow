@@ -9573,7 +9573,7 @@ abstract class AppLocalizations {
   /// No description provided for @trackingPaperFactory.
   ///
   /// In en, this message translates to:
-  /// **'Factory it is at'**
+  /// **'It belongs to the factory'**
   String get trackingPaperFactory;
 
   /// No description provided for @trackingPaperHolder.
@@ -9585,13 +9585,13 @@ abstract class AppLocalizations {
   /// No description provided for @trackingPaperLocation.
   ///
   /// In en, this message translates to:
-  /// **'Kept at'**
+  /// **'The paper is at'**
   String get trackingPaperLocation;
 
   /// No description provided for @trackingPaperNone.
   ///
   /// In en, this message translates to:
-  /// **'Nobody has recorded where the paper original is.'**
+  /// **'Nobody has recorded where the paper is.'**
   String get trackingPaperNone;
 
   /// No description provided for @trackingPaperRecord.
@@ -9603,13 +9603,13 @@ abstract class AppLocalizations {
   /// No description provided for @trackingPaperSaved.
   ///
   /// In en, this message translates to:
-  /// **'Paper original saved'**
+  /// **'Paper location saved'**
   String get trackingPaperSaved;
 
   /// No description provided for @trackingPaperTitle.
   ///
   /// In en, this message translates to:
-  /// **'Paper original'**
+  /// **'Where the paper is'**
   String get trackingPaperTitle;
 
   /// No description provided for @trackingPaperUpdated.
@@ -9743,6 +9743,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This device did not open a file picker, so the attachment cannot be chosen here. Add it from the web.'**
   String get attachmentsPickerUnavailable;
+
+  /// No description provided for @accessTopRoleLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not granted here: {roles} are claimed at sign-up or given by the Administrator.'**
+  String accessTopRoleLocked(Object roles);
+
+  /// No description provided for @adminDescAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Which papers and factories each account may use, and the department it files under.'**
+  String get adminDescAccess;
+
+  /// No description provided for @adminDescAccessRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests from people who need access, waiting for someone to decide.'**
+  String get adminDescAccessRequests;
+
+  /// No description provided for @adminDescAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Every change made in this installation, who made it and when.'**
+  String get adminDescAudit;
+
+  /// No description provided for @adminDescAutomation.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows that act on a paper by themselves, and the record of every run.'**
+  String get adminDescAutomation;
+
+  /// No description provided for @adminDescConfigTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the whole configuration out as a file, or bring one back in.'**
+  String get adminDescConfigTransfer;
+
+  /// No description provided for @adminDescCycles.
+  ///
+  /// In en, this message translates to:
+  /// **'The approval route for each paper: who decides at each stage, and the branches.'**
+  String get adminDescCycles;
+
+  /// No description provided for @adminDescDelegations.
+  ///
+  /// In en, this message translates to:
+  /// **'Who acts for whom while someone is away, and for how long.'**
+  String get adminDescDelegations;
+
+  /// No description provided for @adminDescDocTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'The papers this factory runs on: their fields, attachments and who may raise them.'**
+  String get adminDescDocTypes;
+
+  /// No description provided for @adminDescFactories.
+  ///
+  /// In en, this message translates to:
+  /// **'The factories, and the departments inside each one with their managers.'**
+  String get adminDescFactories;
+
+  /// No description provided for @adminDescIntegrations.
+  ///
+  /// In en, this message translates to:
+  /// **'The systems outside Flow, the endpoints they call, their tokens and their call log.'**
+  String get adminDescIntegrations;
+
+  /// No description provided for @adminDescMyActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own actions, in your own words, without the rest of the installation.'**
+  String get adminDescMyActivity;
+
+  /// No description provided for @adminDescPaperPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Who may create, send, receive and print a paper, factory by factory.'**
+  String get adminDescPaperPermissions;
+
+  /// No description provided for @adminDescUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'The people with an account here, their roles, and their sign-in state.'**
+  String get adminDescUsers;
+
+  /// No description provided for @adminSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The screens that set this installation up: people and their access, factories, the papers the factory runs on, and what connects it to other systems.'**
+  String get adminSubtitle;
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration'**
+  String get adminTitle;
+
+  /// No description provided for @detailBranchSideFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'branch not taken'**
+  String get detailBranchSideFalse;
+
+  /// No description provided for @detailBranchSideTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'branch taken'**
+  String get detailBranchSideTrue;
+
+  /// No description provided for @navAdministration.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration'**
+  String get navAdministration;
+
+  /// No description provided for @navGroupAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get navGroupAccount;
+
+  /// No description provided for @navGroupAdministration.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration'**
+  String get navGroupAdministration;
+
+  /// No description provided for @navGroupInsight.
+  ///
+  /// In en, this message translates to:
+  /// **'Insight'**
+  String get navGroupInsight;
+
+  /// No description provided for @navGroupWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get navGroupWork;
+
+  /// No description provided for @printSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'skipped (branch)'**
+  String get printSkipped;
 }
 
 class _AppLocalizationsDelegate
