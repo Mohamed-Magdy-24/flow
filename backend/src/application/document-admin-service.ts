@@ -100,7 +100,7 @@ export class DocumentAdminService {
   ) {}
 
   private require(p: Principal): void {
-    if (!can(p, 'admin.documentTypes')) throw forbidden('Only the CFO or GM can manage document types');
+    if (!can(p, 'admin.documentTypes')) throw forbidden('Only the CFO, the GM or the Administrator can manage document types');
   }
 
   async list(p: Principal): Promise<AdminType[]> {

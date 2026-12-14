@@ -50,7 +50,10 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
   const nextLang: Language = i18n.language === 'ar' ? 'en' : 'ar';
   const clock = useClock(i18n.language === 'ar' ? 'ar-EG' : 'en-GB');
   const crumb = CRUMB_KEYS.find(([re]) => re.test(pathname))?.[1] ?? 'home';
-  const siteCode = profile?.sites.find((s) => s.id === activeSite)?.code ?? t('topbar.allFactories');
+  // The factory a person is working in has to be readable without opening anything: its name, in their
+  // language, and the words "All factories" when the scope spans them.
+  const activeSiteRow = profile?.sites.find((s) => s.id === activeSite) ?? null;
+  const siteCode = activeSiteRow ? (i18n.language === 'ar' ? activeSiteRow.nameAr : activeSiteRow.nameEn) || activeSiteRow.code : t('topbar.allFactories');
 
   const switchLanguage = () => {
     applyLanguage(nextLang);
