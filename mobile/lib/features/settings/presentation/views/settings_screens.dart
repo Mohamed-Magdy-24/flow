@@ -260,7 +260,9 @@ class _AuditViewState extends State<_AuditView> {
     return v == '$prefix.$key' ? key : v;
   }
 
-  String _when(String iso) => formatTimestamp(iso, isAr: t.isAr);
+  /// The audit log is the one place a second matters: two events can share a minute, and the log is
+  /// what people read to tell which came first. Everywhere else the clock stops at the minute.
+  String _when(String iso) => formatTimestamp(iso, isAr: t.isAr, seconds: true);
 
   @override
   Widget build(BuildContext context) => BlocBuilder<AuditCubit, AuditState>(builder: (context, state) => _page(context, state));

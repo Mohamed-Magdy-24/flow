@@ -8,10 +8,10 @@ String fileSize(int b) => b < 1024 ? '$b B' : b < 1024 * 1024 ? '${(b / 1024).to
 /// `١٤/١٢/٢٠٢٦، ٤:٣٥:١٢ م` in Arabic, which is what `toLocaleString('en-GB' | 'ar-EG')` gives on the
 /// web. One format on both surfaces, so a person comparing them never reads a difference as an error.
 /// An unreadable value gives [fallback], or the text itself when no fallback is set.
-String formatTimestamp(String? iso, {String? fallback, bool isAr = false}) {
+String formatTimestamp(String? iso, {String? fallback, bool isAr = false, bool seconds = false}) {
   final d = DateTime.tryParse(iso ?? '')?.toLocal();
   if (d == null) return fallback ?? iso ?? '';
-  return formatDateTime(d, isAr: isAr);
+  return formatDateTime(d, isAr: isAr, seconds: seconds);
 }
 
 /// The rule for the whole app, so no new date field has to re-decide it: **in Arabic, dates are
@@ -28,17 +28,28 @@ const _arabicDigits = '٠١٢٣٤٥٦٧٨٩';
 
 String _arDigits(String text) => text.split('').map((c) => '0123456789'.contains(c) ? _arabicDigits[int.parse(c)] : c).join();
 
-/// A calendar day: `14 Dec 2026` in English, `١٤/١٢/٢٠٢٦` in Arabic.
-String formatDate(DateTime d, {bool isAr = false}) =>
-    isAr ? _arDigits('${d.day}/${d.month}/${d.year}') : '${d.day} ${_months[d.month - 1]} ${d.year}';
+String _two(int n) => n.toString().padLeft(2, '0');
 
-/// A calendar day and a clock time: `14 Dec 2026, 04:35:12` and `١٤/١٢/٢٠٢٦، ٤:٣٥:١٢ م`.
-String formatDateTime(DateTime d, {bool isAr = false}) {
-  String two(int n) => n.toString().padLeft(2, '0');
-  if (!isAr) return '${formatDate(d)}, ${two(d.hour)}:${two(d.minute)}:${two(d.second)}';
+/// A calendar day: `14 Dec 2026` in English, `١٤/١٢/٢٠٢٦` in Arabic.
+///
+/// The Arabic day and month are padded to two digits, because that is what `ar-EG` medium writes on the
+/// web: 5 January reads `٠٥‏/٠١‏/٢٠٢٧` there, and an unpadded `٥/١/٢٠٢٧` beside it reads as a different
+/// date rather than the same one. English keeps `5 Jan 2027`, which is what en-GB medium gives.
+String formatDate(DateTime d, {bool isAr = false}) =>
+    isAr ? _arDigits('${_two(d.day)}/${_two(d.month)}/${d.year}') : '${d.day} ${_months[d.month - 1]} ${d.year}';
+
+/// A calendar day and a clock time: `14 Dec 2026, 16:35` and `١٤/١٢/٢٠٢٦، ٤:٣٥ م`.
+///
+/// The minute, not the second, is the default, because that is what the web's `timeStyle: 'short'`
+/// shows wherever a moment is listed. The one screen that needs seconds to tell two events apart is the
+/// audit log, and it asks for them; everywhere else a clock with seconds in it claims a precision the
+/// rest of the product does not show.
+String formatDateTime(DateTime d, {bool isAr = false, bool seconds = false}) {
+  final tail = seconds ? ':${_two(d.second)}' : '';
+  if (!isAr) return '${formatDate(d)}, ${_two(d.hour)}:${_two(d.minute)}$tail';
   // Arabic-Egypt writes the hour on a twelve-hour clock, and its own digits.
   final hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
-  return _arDigits('${d.day}/${d.month}/${d.year}، $hour:${two(d.minute)}:${two(d.second)} ${d.hour < 12 ? 'ص' : 'م'}');
+  return _arDigits('${formatDate(d, isAr: true)}، $hour:${_two(d.minute)}$tail ${d.hour < 12 ? 'ص' : 'م'}');
 }
 
 /// Money as a person reads it: thousands grouped, two decimals, the currency beside it. The digits
