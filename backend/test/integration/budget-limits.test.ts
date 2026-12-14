@@ -235,6 +235,31 @@ describe('a department budget is a limit', () => {
     expect((await act(id, 'deptmanager2', 'approve')).status).toBe(204);
   });
 
+  it('refuses a 5,000 paper against a line with 100 left, and lets a paper inside the line through', async () => {
+    // The pair the whole feature exists for, locked as one test: the paper that crosses the line is
+    // refused and stays a draft, and the paper that fits is not just accepted at submit but decided
+    // at its first stage, so the check never becomes a wall that stops ordinary work.
+    const d1 = await department('employee');
+    const before = await line(d1, 'PCV');
+    expect((await setBudget(before, held(before) + 100)).status).toBe(204);
+
+    const over = await create('employee', 'PCV', h.sites.F1, '5000', PCV);
+    const overId = (over.body as { id: string }).id;
+    const refused = await act(overId, 'employee', 'submit');
+    expect(refused.status, JSON.stringify(refused.body)).toBe(422);
+    expect((refused.body as { error: { fields: Record<string, string> } }).error.fields.budget).toBe('over_budget');
+    expect((await doc(overId)).status).toBe('DRAFT');
+
+    const inside = await create('employee', 'PCV', h.sites.F1, '90', PCV);
+    const insideId = (inside.body as { id: string }).id;
+    expect((await act(insideId, 'employee', 'submit')).status).toBe(204);
+    const submitted = await doc(insideId);
+    expect(submitted.status).toBe('IN_REVIEW');
+    const approved = await act(insideId, 'deptmanager', 'approve');
+    expect(approved.status, JSON.stringify(approved.body)).toBe(204);
+    expect((await doc(insideId)).currentStep).toBe((submitted.currentStep ?? 0) + 1);
+  });
+
   it('refuses an amount the budget cannot be compared with, rather than passing it', async () => {
     const d1 = await department('employee');
     const before = await line(d1, 'CDV');
