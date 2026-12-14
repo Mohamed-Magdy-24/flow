@@ -89,7 +89,7 @@ export function DateField({
   disabled?: boolean | undefined;
   name?: string | undefined;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const nativeRef = useRef<HTMLInputElement>(null);
   // What the reader is typing, kept as typed until it is a whole day or they leave the field. While it is
   // null the field shows the chosen day in the reader's own format, not an ISO string.
