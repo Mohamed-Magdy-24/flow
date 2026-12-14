@@ -100,9 +100,9 @@ function Guard({ allowed, children }: { allowed: (auth: AuthState) => boolean; c
   return <>{children}</>;
 }
 
-/** Same rule as the sidebar: a role other than standard user, and at least one factory. */
+/** The same question the route asks: may this person approve, and is there a factory to approve in. */
 const canApprove = (auth: AuthState) =>
-  !!auth.profile && auth.profile.roles.some((r) => r !== 'standard_user') && (auth.profile.sites.length > 0 || auth.can('allSites'));
+  !!auth.profile && auth.can('documents.approve') && (auth.profile.sites.length > 0 || auth.can('allSites'));
 
 export function App() {
   return (
