@@ -108,7 +108,8 @@
     "error": "حدث خطأ. حاول مرة أخرى.",
     "add": "إضافة",
     "edit": "تعديل",
-    "back": "رجوع"
+    "back": "رجوع",
+    "notTranslated": "غير متوفر"
   },
   "status": {
     "DRAFT": "مسودة",
@@ -419,7 +420,8 @@
       "chat_message": "رسالة جديدة على ورقة أنت عليها",
       "paper_spawned": "أُنشئت {{type}} {{number}} من {{parentNumber}}",
       "automation_run_failed": "توقفت الأتمتة {{workflow}} قبل أن تنتهي",
-      "unknownEvent": "إشعار عن {{type}} {{number}}"
+      "unknownEvent": "إشعار عن {{type}} {{number}}",
+      "unknownNotice": "إشعار عن مستند {{number}}"
     }
   },
   "settings": {
@@ -702,8 +704,81 @@
       "delegatorName": "المفوِّض",
       "documentNumber": "المستند",
       "holder": "لدى",
-      "location": "مكان الحفظ"
-    }
+      "location": "مكان الحفظ",
+      "address": "العنوان",
+      "allocated": "المخصص",
+      "allowSelfPayment": "الصرف الذاتي",
+      "autoArchiveDays": "أيام الأرشفة التلقائية",
+      "automation": "الأتمتة",
+      "body": "النص",
+      "bytes": "الحجم بالبايت",
+      "capabilityKeys": "الصلاحيات",
+      "count": "العدد",
+      "counts": "الأعداد",
+      "creatorRoles": "أدوار المنشئ",
+      "direction": "الاتجاه",
+      "dueAt": "الاستحقاق",
+      "effect": "الأثر",
+      "enabled": "مُفعّل",
+      "entitySet": "مجموعة الكيانات",
+      "environment": "البيئة",
+      "error": "الخطأ",
+      "errorCode": "كود الخطأ",
+      "event": "الحدث",
+      "expiresAt": "الانتهاء",
+      "field": "الحقل",
+      "fiscalYear": "السنة المالية",
+      "grants": "الأذونات",
+      "hasSecret": "السر مضبوط",
+      "hidden": "مخفي",
+      "holders": "أصحاب المرحلة",
+      "httpStatus": "كود الاستجابة",
+      "invoiceDate": "تاريخ الفاتورة",
+      "issues": "الملاحظات",
+      "jobTitle": "المسمى الوظيفي",
+      "key": "المفتاح",
+      "kind": "النوع الفرعي",
+      "lines": "البنود",
+      "method": "الطريقة",
+      "mime": "نوع الملف",
+      "minAttachments": "أقل عدد مرفقات",
+      "nameAr": "الاسم بالعربية",
+      "nameEn": "الاسم بالإنجليزية",
+      "note": "ملاحظة",
+      "number": "الرقم",
+      "onBehalfOf": "بالنيابة عن",
+      "overrides": "التجاوزات",
+      "permission": "الإذن",
+      "present": "موجود",
+      "receiver": "المستلم",
+      "recipients": "المستلمون",
+      "referenceNo": "رقم المرجع",
+      "required": "مطلوب",
+      "requiresSignature": "يتطلب توقيعًا",
+      "revokedTokens": "رموز ملغاة",
+      "roleCode": "الدور",
+      "roleCodes": "الأدوار",
+      "serviceUrl": "عنوان الخدمة",
+      "sessionsEnded": "الجلسات المنتهية",
+      "signed": "موقّع",
+      "signedFrom": "موقّع من",
+      "state": "الحالة",
+      "statuses": "الحالات",
+      "steps": "المراحل",
+      "stoppedCalls": "نداءات موقوفة",
+      "subjectKind": "نوع الجهة",
+      "total": "الإجمالي",
+      "type": "النوع",
+      "typeCodes": "أنواع المستندات",
+      "url": "العنوان",
+      "value": "القيمة",
+      "versionNo": "الإصدار",
+      "viaAutomation": "عبر الأتمتة",
+      "viaShare": "عبر مشاركة",
+      "warnings": "التحذيرات"
+    },
+    "entryCount_one": "عنصر واحد",
+    "entryCount_other": "{{n}} عناصر"
   },
   "notifprefs": {
     "title": "تفضيلات الإشعارات",
@@ -2310,7 +2385,6 @@
     "attempt": "المحاولة",
     "when": "الوقت",
     "httpStatus": "الرد",
-    "outcome": "النتيجة",
     "message": "الرسالة",
     "documentStatus": {
       "generated": "مبني، غير موقّع",
@@ -2331,8 +2405,18 @@
       "awaiting-long-id": "لم تُرجع المصلحة المعرّف الطويل بعد."
     },
     "noCredentials": "لا يوجد لهذا المصنع معرّف نظام وكلمة سر لدى المصلحة بعد، فلا يستطيع Flow إرسال أي شيء من هنا. يُدخلهما المسؤول من شاشة إعدادات الفاتورة الإلكترونية.",
-    "notSignedYet": "تم البناء والفحص، ولم يُوقّع: لم يُرسل، ولم تر المصلحة هذا المستند."
+    "notSignedYet": "تم البناء والفحص، ولم يُوقّع: لم يُرسل، ولم تر المصلحة هذا المستند.",
+    "outcomeLabel": "النتيجة",
+    "outcome": {
+      "accepted": "مقبول",
+      "rejected": "مرفوض",
+      "failed": "فشل"
+    },
+    "outcomeUnknown": "أُرسل، ولم يُعرف الرد",
+    "codeOnly": "أجابت المصلحة برمز دون رسالة.",
+    "messageMissing": "لا توجد رسالة من المصلحة."
   },
   "cycleBoardNote": "الدورة كما يرسمها الويب. كل مرحلة وفرعها وإلى أين يؤدي كل جانب. تعديل اللوحة يحتاج ماوس، لذا يبقى على الويب.",
   "cycleNeedsSignature": "يحتاج توقيعًا"
+
 }
