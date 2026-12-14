@@ -15,7 +15,7 @@ const tokens: Record<string, string> = {};
 /** One connection per case, because a webhook resolves the first mapping on its own connection. */
 const connections: Record<string, string> = {};
 const webhooks: Record<string, string> = {};
-let typeCode = 'LIM';
+const typeCode = 'LIM';
 
 beforeAll(async () => {
   h = await startHarness();
