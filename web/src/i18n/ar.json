@@ -1764,7 +1764,7 @@
       "verdictWaiting": "تنتظر عند {{where}}",
       "verdictWaitingUntil": "حتى {{until}}.",
       "verdictRunning": "تعمل الآن.",
-      "didWait": "انتظرت حتى {{until}}",
+      "didWait": "انتظرت حتى <date/>",
       "didWaitShort": "انتظرت",
       "didRaisePaper": "أنشأت ورقة",
       "didStart": "بدأت التشغيلة",
