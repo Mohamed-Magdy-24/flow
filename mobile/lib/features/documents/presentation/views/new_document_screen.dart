@@ -54,7 +54,26 @@ class _NewDocumentFormState extends State<_NewDocumentForm> {
 
   List<Map<String, dynamic>> get _fields => ((_type?['formSchema'] as Map<String, dynamic>?)?['fields'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>();
 
-  String _fieldLabel(Map<String, dynamic> f) => '${(t.isAr ? f['labelAr'] : f['labelEn']) ?? f['labelKey']}';
+  /// A field's label is the type's own text for this language when the type carries it, and
+  /// otherwise the catalogue entry its key names. The demo types ship a key and no per-language
+  /// text, so printing the key raw put `forms.pr.description` on the form under Arabic chrome;
+  /// the web reads the same key through its catalogue and shows "What is needed" / "المطلوب".
+  ///
+  /// When the type has no text and the catalogue has no entry, the label is left empty on purpose.
+  /// A key on screen looks plausible and ships; a missing label looks wrong and gets fixed, and the
+  /// log names the type and the field so it can be found without opening every form.
+  String _fieldLabel(Map<String, dynamic> f) {
+    final own = '${(t.isAr ? f['labelAr'] : f['labelEn']) ?? ''}'.trim();
+    if (own.isNotEmpty) return own;
+    final key = '${f['labelKey'] ?? ''}'.trim();
+    final word = key.isEmpty ? '' : t(key);
+    if (word.isNotEmpty && word != key) return word;
+    debugPrint('MISSING FIELD LABEL: type=${_type?['code']} field=${f['key']} '
+        'key=${key.isEmpty ? '(none)' : key} - the type carries no ${t.isAr ? 'Arabic' : 'English'} '
+        'label and the catalogue has no entry, so the field is shown without one');
+    return '';
+  }
+
   String _typeName(Map<String, dynamic> x) => '${t.isAr ? x['nameAr'] : x['nameEn']}';
 
   Future<void> _save(bool submit) async {
