@@ -53,6 +53,7 @@ const CAPABILITY_VERB: Readonly<Record<string, ActionVerb>> = {
   'documents.pay': 'pay',
   'documents.purchase': 'purchase',
   'documents.cancel': 'cancel',
+  'documents.relay': 'transfer',
   'documents.exportPdf': 'export',
   'documents.openReceipts': 'view',
   'documents.etaInvoice': 'edit',
