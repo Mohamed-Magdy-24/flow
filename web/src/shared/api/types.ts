@@ -785,7 +785,7 @@ export interface DocumentReference {
   writtenAt: string | null;
   connection: { code: string | null; nameEn: string | null; nameAr: string | null } | null;
   /** Null once a code has arrived. Otherwise the last push, so the paper can say it is waiting. */
-  push: { state: string; error: string | null; at: string } | null;
+  push: { state: string; error: string | null; at: string; connection?: { code: string | null; nameEn: string | null; nameAr: string | null } | null } | null;
 }
 
 /** What a system did to a paper. Kept apart from the steps: it is not a decision. */
