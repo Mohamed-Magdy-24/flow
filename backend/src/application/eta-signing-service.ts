@@ -1,6 +1,7 @@
 import type pg from 'pg';
-import { conflict, forbidden } from '../shared/errors.js';
-import { can } from '../domain/capabilities.js';
+import { conflict, notFound } from '../shared/errors.js';
+import { can, capabilityRefusal } from '../domain/capabilities.js';
+import type { PaperFacts } from '../domain/rules/condition.js';
 import { hasSiteAccess, type Principal } from '../domain/authorization.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
@@ -18,6 +19,19 @@ import { SigningBridgeError, type SigningBridgePort } from './eta-ports.js';
  * no bridge is configured, signing is refused, and a document that has not been signed cannot be
  * submitted.
  */
+
+/** The paper, in the shape a rule's condition reads. */
+const factsOf = (row: { id: string; siteId: string; departmentId: string | null; docTypeId: string; status: string; creatorId: string; amount?: string | null; currentStep?: number | null }): PaperFacts => ({
+  id: row.id,
+  siteId: row.siteId,
+  departmentId: row.departmentId,
+  documentTypeId: row.docTypeId,
+  status: row.status,
+  creatorId: row.creatorId,
+  amount: row.amount === null || row.amount === undefined ? null : Number(row.amount),
+  stepNo: row.currentStep ?? null,
+});
+
 export class EtaSigningService {
   constructor(
     private readonly pool: pg.Pool,
@@ -28,10 +42,12 @@ export class EtaSigningService {
   ) {}
 
   private async loadForSigning(p: Principal, documentId: string) {
-    if (!can(p, 'documents.etaSubmit')) throw forbidden('Only finance and administration can sign and submit an e-invoice');
     const paper = await this.documents.get(this.pool, documentId);
-    if (!paper) throw conflict('Document not found');
-    if (!hasSiteAccess(p, paper.siteId)) throw forbidden('That factory is not one this account can reach');
+    if (!paper) throw notFound('Document not found');
+    if (!hasSiteAccess(p, paper.siteId)) throw notFound('Document not found');
+    if (!can(p, 'documents.etaSubmit', paper.siteId, factsOf(paper))) {
+      throw capabilityRefusal(p, 'documents.etaSubmit', 'Only finance and administration can sign and submit an e-invoice', paper.siteId, factsOf(paper));
+    }
     return paper;
   }
 
