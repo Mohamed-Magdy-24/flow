@@ -54,6 +54,20 @@ export interface VoucherData {
   signatures: readonly { stepNo: number; revision: number; signerName: string; signerPublicId: string; signerRoleCode: string | null; dataUrl: string }[];
 }
 
+/**
+ * A date on paper, laid out the way the screen lays it out: the app's own locale (ar-EG gives
+ * Arabic-Indic digits day first, en-GB gives 14 Dec 2026 day first), the right-to-left marks ar-EG
+ * puts between the groups dropped, and the whole run isolated and left to right inside the sheet's
+ * own direction. A printed sheet that lets the paragraph order its dates hands a supplier 2026/12/31.
+ */
+const dateRun = (value: Date | string, lang: 'en' | 'ar'): string => {
+  const locale = lang === 'ar' ? 'ar-EG' : 'en-GB';
+  const text = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
+    .format(value instanceof Date ? value : new Date(value))
+    .replace(/[\u200E\u200F]/g, '');
+  return `<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">${esc(text)}</span>`;
+};
+
 export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: string): string {
   const t = L[lang];
   const qr = QRCode(0, 'M');
@@ -79,11 +93,11 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
       const mark = signature
         ? `<figure class="sigbox"><img class="sig" src="${esc(signature.dataUrl)}" alt="${esc(who)}"><figcaption>${esc(who)}</figcaption></figure>`
         : '';
-      return `<tr><td>${s.step_no}</td><td>${esc(roleNameOf(roleOf(s.step_no)))}</td><td>${esc(s.assignee_name ?? '')}</td><td>${esc(decisionOf(s.decision))}</td><td>${s.decided_at ? esc(new Date(s.decided_at).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB')) : ''}</td><td>${mark}</td></tr>`;
+      return `<tr><td>${s.step_no}</td><td>${esc(roleNameOf(roleOf(s.step_no)))}</td><td>${esc(s.assignee_name ?? '')}</td><td>${esc(decisionOf(s.decision))}</td><td>${s.decided_at ? dateRun(s.decided_at, lang) : ''}</td><td>${mark}</td></tr>`;
     })
     .join('');
   const pay = d.payment
-    ? `<tr><th>${t.paid}</th><td>${esc(d.payment.reference)}</td></tr><tr><th>${t.paidBy}</th><td>${esc(d.payment.paidByName)}</td></tr><tr><th>${t.paidAt}</th><td>${esc(new Date(d.payment.paidAt).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB'))}</td></tr>${d.payment.note ? `<tr><th>${t.note}</th><td>${esc(d.payment.note)}</td></tr>` : ''}`
+    ? `<tr><th>${t.paid}</th><td>${esc(d.payment.reference)}</td></tr><tr><th>${t.paidBy}</th><td>${esc(d.payment.paidByName)}</td></tr><tr><th>${t.paidAt}</th><td>${dateRun(d.payment.paidAt, lang)}</td></tr>${d.payment.note ? `<tr><th>${t.note}</th><td>${esc(d.payment.note)}</td></tr>` : ''}`
     : '';
   return `<!doctype html>
 <html lang="${lang}" dir="${dir}">
