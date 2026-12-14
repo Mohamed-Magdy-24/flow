@@ -414,8 +414,8 @@
       "paper_transferred": "أصبحت تحمل أصلًا ورقيًا",
       "document_created": "مستند جديد {{number}} بدأ مساره",
       "cycle_created": "تمت إضافة دورة الاعتماد {{name}}",
-      "resubmit_due_soon": "مستندك المرتجع {{type}} يجب إرجاعه قبل {{due}}",
-      "resubmit_overdue": "مستندك المرتجع {{type}} كان يجب إرجاعه قبل {{due}} وما زال معك"
+      "resubmit_due_soon": "مستندك المرتجع {{type}} يجب إرجاعه قبل <date/>",
+      "resubmit_overdue": "مستندك المرتجع {{type}} كان يجب إرجاعه قبل <date/> وما زال معك"
     }
   },
   "settings": {
