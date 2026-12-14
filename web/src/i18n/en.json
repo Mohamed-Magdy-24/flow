@@ -533,7 +533,8 @@
       "event_write_failed": "The event this run belongs to could not be recorded, so the run was not started.",
       "webhook_not_for_this_workflow": "This webhook belongs to another workflow, so this workflow did not start.",
       "automation_read_refused": "The account this workflow acts as may not read this paper through automation, so the step did not run.",
-      "paper_out_of_reach": "The paper is outside the factories this account can reach, so nothing was run."
+      "paper_out_of_reach": "The paper is outside the factories this account can reach, so nothing was run.",
+      "role_taken": "That role was claimed by someone else a moment ago. Choose another role, or ask the Administrator to give it to them."
     }
   },
   "attachments": {
@@ -1259,7 +1260,11 @@
     "importDone": "{{count}} records imported",
     "importSummary": "Imported {{created}}, duplicates skipped {{duplicates}}, failed {{failed}}",
     "importDuplicate": "Already archived",
-    "searchPlaceholderCross": "Title, reference, file contents, or the number or supplier of a linked document"
+    "searchPlaceholderCross": "Title, reference, file contents, or the number or supplier of a linked document",
+    "discardTitle": "Discard this record?",
+    "discardBody": "What you typed will be lost.",
+    "discard": "Discard",
+    "keepEditing": "Keep editing"
   },
   "tracking": {
     "title": "Paper tracking",
@@ -2396,6 +2401,9 @@
     "messageMissing": "No message from the Tax Authority."
   },
   "cycleBoardNote": "The cycle as the web draws it. Every stage, its branch and where each side leads. Editing the board needs a mouse, so it stays on the web.",
-  "cycleNeedsSignature": "Needs a signature"
-
+  "cycleNeedsSignature": "Needs a signature",
+  "date": {
+    "placeholder": "dd/mm/yyyy",
+    "pick": "Choose a date"
+  }
 }
