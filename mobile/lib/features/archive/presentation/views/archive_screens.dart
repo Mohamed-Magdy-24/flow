@@ -249,7 +249,7 @@ class _ArchiveItemView extends StatelessWidget {
                 Icon(LucideIcons.paperclip, size: 16, color: Palette.muted),
                 const SizedBox(width: Tk.s2),
                 Expanded(child: Text('${f['fileName']}', maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.ltr, style: flowText(Tk.tSm))),
-                Text(fileSize((f['byteSize'] as num?)?.toInt() ?? 0), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.muted)),
+                if (f['byteSize'] case final num bytes) Text(fileSize(bytes.toInt()), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.muted)),
                 IconButton(icon: const Icon(LucideIcons.download, size: 18), tooltip: t('download'), onPressed: () => _download(context, f)),
               ])),
             ])),

@@ -6,7 +6,8 @@ import 'package:flow_mobile/features/home/domain/repositories/home_repository.da
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 class HomeCubit extends Cubit<ResourceState<HomeSummary>> {
-  HomeCubit(this._repo, {required this.approver, required this.dashboards}) : super(const ResourceLoading()) {
+  HomeCubit(this._repo, {required this.approver, required this.dashboards})
+    : super(const ResourceLoading()) {
     reload();
   }
   final HomeRepository _repo;
@@ -16,8 +17,12 @@ class HomeCubit extends Cubit<ResourceState<HomeSummary>> {
   set activeSite(String? siteId) => _repo.activeSite = siteId;
 
   Future<void> reload() async {
+    if (!isClosed) emit(const ResourceLoading());
     try {
-      final summary = await _repo.summary(approver: approver, dashboards: dashboards);
+      final summary = await _repo.summary(
+        approver: approver,
+        dashboards: dashboards,
+      );
       if (!isClosed) emit(ResourceLoaded(summary));
     } catch (e) {
       if (!isClosed) emit(ResourceFailed(Failure.from(e)));
