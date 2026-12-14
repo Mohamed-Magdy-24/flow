@@ -8,8 +8,9 @@ import { downloadFile, uploadFile } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { AttachmentItem } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { formatDateTime } from '../../shared/format';
+
 import './AttachmentsPanel.css';
+import { DateText } from '../../shared/DateText';
 
 const formatSize = (bytes: number): string => {
   if (bytes < 1024) return `${bytes} B`;
@@ -17,7 +18,7 @@ const formatSize = (bytes: number): string => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-export function AttachmentsPanel({ documentId, lang }: { documentId: string; lang: string }) {
+export function AttachmentsPanel({ documentId }: { documentId: string }) {
   const { t } = useTranslation();
   const { can } = useAuth();
   const toast = useToast();
@@ -79,7 +80,7 @@ export function AttachmentsPanel({ documentId, lang }: { documentId: string; lan
               <Paperclip size={16} aria-hidden />
               <span className="attachment-list__name">{a.fileName}</span>
               <span className="attachment-list__meta">
-                {formatSize(a.byteSize)} · {a.uploadedByName} · {formatDateTime(a.createdAt, lang)}
+                {formatSize(a.byteSize)} · {a.uploadedByName} · <DateText value={a.createdAt} withTime />
               </span>
               {can('files.download') && (
                 <Button variant="ghost" size="sm" aria-label={t('attachments.download')} loading={download.isPending && download.variables?.id === a.id} onClick={() => download.mutate(a)}>
