@@ -204,3 +204,36 @@ describe('the run a paper came from, seen from that paper', () => {
     expect(stranger.status).toBe(404);
   }, 120_000);
 });
+
+describe('a workflow writing a field of a paper', () => {
+  it('is refused on a paper this account may not write in, the way a person would be', async () => {
+    const id = await newWorkflow('set a field on a paper in review');
+    // Raised for somebody else and left as a draft: the acting account is neither its creator nor an
+    // account that may write in it, which is exactly the position a person would be in.
+    const raised = { ...paper('field write {{event.name}}', false), creatorFrom: 'fixed', creatorId: h.ids['employee'] };
+    const saved = await save(
+      id,
+      [
+        node('t', 'trigger', { type: 'webhook' }),
+        node('c', 'action', raised),
+        node('f', 'action', { action: 'set_field', target: 'created_paper', field: 'amount', value: '99.00' }),
+        node('e', 'end', {}),
+      ],
+      [edge('t', 'c'), edge('c', 'f'), edge('f', 'e')],
+    );
+    expect(saved.issues).toEqual([]);
+    await publish(id);
+    const whToken = await webhookToken(id);
+    expect((await post(whToken, { name: 'guarded' }, 'guarded-1')).status).toBe(202);
+    await pumpUntil(h.services.automationEngine, async () => (await runOf(id))[0]?.status === 'failed');
+
+    const run = (await runOf(id))[0]!;
+    const step = (await stepsOf(run.id)).find((s) => s.node_id === 'f')!;
+    expect(step.status).toBe('dead');
+    expect(step.reason_code).toBe('field_not_writable_in_state');
+
+    // The amount the approver read is untouched.
+    const written = await h.pool.query<{ amount: string }>("SELECT amount FROM documents WHERE summary = 'field write guarded'");
+    expect(written.rows[0]!.amount).toBe('10.00');
+  }, 120_000);
+});

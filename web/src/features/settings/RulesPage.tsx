@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { Trans } from 'react-i18next';
 import { DateText } from '../../shared/DateText';
 import { DateTimeField } from '../../shared/DateTimeField';
@@ -89,6 +90,17 @@ export function RulesPage() {
   const [draft, setDraft] = useState<RuleBody | null>(null);
   const [condition, setCondition] = useState<ConditionDraft>(emptyCondition());
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [search] = useSearchParams();
+  const grantStepId = search.get('stepId');
+
+  // The cycle board links here with the stage in the query, so the one mechanism for granting a stage
+  // to a named person is one click from the stage it grants.
+  useEffect(() => {
+    if (!grantStepId || !mayWrite) return;
+    setEditingId(null);
+    setDraft({ subject: { kind: 'person' }, action: 'documents.approve', resource: { kind: 'step', stepId: grantStepId }, effect: 'allow' });
+    setCondition(emptyCondition());
+  }, [grantStepId, mayWrite]);
 
   const [whyUser, setWhyUser] = useState('');
   const [whyPaper, setWhyPaper] = useState('');
