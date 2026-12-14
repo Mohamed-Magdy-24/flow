@@ -175,7 +175,7 @@ export class DocumentReadService extends DocumentCore {
         purchase: doc.status === 'AT_PURCHASING' && can(p, 'documents.purchase', undefined, facts) && hasSiteAccess(p, doc.siteId),
         exportPdf: can(p, 'documents.exportPdf', doc.siteId, facts),
         print: holdsPaperRight(p, PAPER_PERMISSION.print, doc.siteId),
-        chat: can(p, 'communication.chat', doc.siteId),
+        chat: can(p, 'communication.chat', doc.siteId, facts),
         pay:
           doc.status === 'APPROVED' &&
           ['CDV', 'PCV'].includes(docType.code) &&
@@ -208,7 +208,8 @@ export class DocumentReadService extends DocumentCore {
   /** Data for the printable voucher / PDF export (spec 8.4), with every signature given so far. */
   async voucher(p: Principal, id: string) {
     const data = await this.voucherData(p, id);
-    if (!can(p, 'documents.exportPdf', data.detail.siteId)) throw capabilityRefusal(p, 'documents.exportPdf', 'PDF export is not allowed for your account', data.detail.siteId);
+    const pdfFacts = { id: data.detail.id, siteId: data.detail.siteId, departmentId: data.detail.departmentId ?? null, documentTypeId: data.detail.docTypeId ?? '', status: data.detail.status, creatorId: data.detail.creatorId ?? '', amount: data.detail.amount === undefined ? null : Number(data.detail.amount), stepNo: data.detail.currentStep ?? null };
+    if (!can(p, 'documents.exportPdf', data.detail.siteId, pdfFacts)) throw capabilityRefusal(p, 'documents.exportPdf', 'PDF export is not allowed for your account', data.detail.siteId);
     return data;
   }
 
