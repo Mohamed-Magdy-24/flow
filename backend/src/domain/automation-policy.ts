@@ -73,6 +73,7 @@ export const AUTOMATION_REASONS = [
   'outbound_http_error',
   'outbound_network_error',
   'paper_create_refused',
+  'paper_submit_refused',
   'paper_not_found',
   'paper_out_of_reach',
   'paper_not_decidable',
