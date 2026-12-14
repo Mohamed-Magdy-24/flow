@@ -26,7 +26,7 @@ class AccessScreen extends StatelessWidget {
         body: BlocBuilder<AccessCubit, ResourceState<AccessData>>(
           builder: (context, state) {
             if (state is ResourceLoading<AccessData>) return const Padding(padding: EdgeInsets.all(Tk.s4), child: FlowCard(child: Skeleton()));
-            if (state is ResourceFailed<AccessData>) return Center(child: Text(failureText(t, state.failure), style: flowText(Tk.tSm, color: Palette.muted)));
+            if (state is ResourceFailed<AccessData>) return Padding(padding: const EdgeInsets.all(Tk.s4), child: FlowFailed(message: failureText(t, state.failure), onRetry: () => context.read<AccessCubit>().reload(), retryLabel: t('retry')));
             final data = (state as ResourceLoaded<AccessData>).data;
             final users = ((data.users['items'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>();
             return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
