@@ -1,4 +1,4 @@
--- 085: the link between a paper and the system of record that gives it a code.
+-- 087: the link between a paper and the system of record that gives it a code.
 --
 -- A reference field is a field on a document type that an external system writes, not an approver. Its
 -- value lives beside the paper in its own table, never inside the payload an approver decided on, so a
