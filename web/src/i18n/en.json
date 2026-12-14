@@ -1345,7 +1345,8 @@
     "superseded": "Older version",
     "branchFull": "This stage already has both sides of its decision drawn. Remove one edge before adding another.",
     "whoPrints": "Who may print this paper",
-    "whoPrintsHint": "Printing is granted per person on Paper permissions."
+    "whoPrintsHint": "Printing is granted per person on Paper permissions.",
+    "rejoin": "Both sides meet here"
   },
   "workflows": {
     "FULL_9": "Full nine-stage approval",
