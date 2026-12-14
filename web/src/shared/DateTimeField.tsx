@@ -73,7 +73,7 @@ export function DateTimeField({
   disabled?: boolean | undefined;
   name?: string | undefined;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const nativeRef = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState<string | null>(null);
   const formatted = value ? dateTimeDisplay(value) : '';
