@@ -541,7 +541,9 @@
       "automation_read_refused": "The account this workflow acts as may not read this paper through automation, so the step did not run.",
       "paper_out_of_reach": "The paper is outside the factories this account can reach, so nothing was run.",
       "role_taken": "That role was claimed by someone else a moment ago. Choose another role, or ask the Administrator to give it to them.",
-      "paper_submit_refused": "The paper was raised but could not be sent on: the account this workflow acts as is not allowed to send it."
+      "paper_submit_refused": "The paper was raised but could not be sent on: the account this workflow acts as is not allowed to send it.",
+      "field_not_writable_in_state": "The paper is in a state this workflow may not change a field in.",
+      "field_refused_by_rule": "A rule forbids this workflow from writing that field."
     }
   },
   "attachments": {
