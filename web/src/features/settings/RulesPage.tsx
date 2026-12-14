@@ -55,7 +55,7 @@ function toCondition(draft: ConditionDraft): RuleCondition | null {
   if (leaves.length === 1) return leaves[0] as RuleCondition;
   return draft.mode === 'any' ? { any: leaves as RuleCondition[] } : { all: leaves as RuleCondition[] };
 }
-const RESOURCE_KINDS = ['global', 'factory', 'ownFactories', 'department', 'ownDepartment', 'documentType', 'paper', 'field', 'route'] as const;
+const RESOURCE_KINDS = ['global', 'factory', 'ownFactories', 'department', 'ownDepartment', 'documentType', 'step', 'paper', 'field', 'route'] as const;
 
 const emptyDraft = (): RuleBody => ({ subject: { kind: 'everyone' }, action: 'documents.viewAmount', resource: { kind: 'global' }, effect: 'deny' });
 
@@ -74,6 +74,7 @@ export function RulesPage() {
   const mayWrite = can('rulesManage');
 
   const catalog = useQuery({ queryKey: ['rules'], queryFn: queries.rules });
+  const stages = useQuery({ queryKey: ['rules-stages'], queryFn: () => queries.ruleStages() });
   const users = useQuery({ queryKey: ['users'], queryFn: queries.users });
   const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites });
   const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments });
@@ -454,6 +455,8 @@ export function RulesPage() {
               value={draft.resource.kind}
               onChange={(e) => setDraft({ ...draft, resource: { kind: e.target.value } })}
             >
+              {/* An action is a capability code on purpose: an administrator writing a rule reads the
+                  name the product's own engine uses, not a word somebody translated for a screen. */}
               {RESOURCE_KINDS.map((k) => (
                 <option key={k} value={k}>{t(`rules.resource.${k}`)}</option>
               ))}
@@ -471,6 +474,21 @@ export function RulesPage() {
                 <option value="">{t('rules.choose')}</option>
                 {(departments.data?.items ?? []).map((d) => (
                   <option key={d.id} value={d.id}>{ar ? d.nameAr : d.nameEn}</option>
+                ))}
+              </Select>
+            ) : null}
+            {draft.resource.kind === 'step' ? (
+              <Select
+                label={t('rules.field.stage')}
+                value={draft.resource.stepId ?? ''}
+                onChange={(e) => setDraft({ ...draft, resource: { ...draft.resource, stepId: e.target.value } })}
+              >
+                <option value="">{t('rules.choose')}</option>
+                {(stages.data?.items ?? []).map((st) => (
+                  <option key={st.id} value={st.id}>
+                    {/* The role is read the way it is read everywhere else, not as its key. */}
+                    {`${st.typeCodes.join('/')} · ${t('rules.stageNo', { n: st.stepNo })} · ${t(`roles.${st.roleCode}`, { defaultValue: st.roleCode })}`}
+                  </option>
                 ))}
               </Select>
             ) : null}

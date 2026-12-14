@@ -1,6 +1,7 @@
 import { ACTION_ROLES } from './permissions.js';
 import { ROLE, type RoleCode } from './roles.js';
 import type { Principal } from './authorization.js';
+import type { PaperFacts } from './rules/condition.js';
 import { evaluateRules, type AccessDecision } from './rules/evaluate.js';
 import { forbidden, type AppError } from '../shared/errors.js';
 
@@ -137,8 +138,25 @@ export { FINANCE_LEADERSHIP };
  * The decision behind a capability check, with the rules that produced it, so a refusal can name
  * the rule that refused and a screen can say why.
  */
-export function capabilityDecision(p: Principal, key: string, siteId?: string, now = new Date().toISOString()): AccessDecision {
-  return evaluateRules(p, { action: key, resource: siteId === undefined ? {} : { siteId }, now }, p.rules);
+export function capabilityDecision(
+  p: Principal,
+  key: string,
+  siteId?: string,
+  now = new Date().toISOString(),
+  paper?: PaperFacts | null,
+): AccessDecision {
+  // The paper travels with the question when there is one: a rule about a type, an amount or a stage
+  // can only decide if the request carries them. A capability that is about a screen passes none.
+  return evaluateRules(
+    p,
+    {
+      action: key,
+      resource: siteId === undefined && !paper ? {} : { siteId: siteId ?? paper?.siteId ?? null, ...(paper ? { documentTypeId: paper.documentTypeId, paperId: paper.id } : {}) },
+      ...(paper ? { paper } : {}),
+      now,
+    },
+    p.rules,
+  );
 }
 
 /**
@@ -147,8 +165,8 @@ export function capabilityDecision(p: Principal, key: string, siteId?: string, n
  * scoped to one factory covers that factory only. Without a siteId only the rules that name no
  * factory are read, so a grant for one factory never answers a question about the whole company.
  */
-export function can(p: Principal, key: CapabilityKey, siteId?: string): boolean {
-  return capabilityDecision(p, key, siteId).allowed;
+export function can(p: Principal, key: CapabilityKey, siteId?: string, paper?: PaperFacts | null): boolean {
+  return capabilityDecision(p, key, siteId, undefined, paper).allowed;
 }
 
 /**
@@ -168,13 +186,46 @@ export function canOnDocumentType(p: Principal, key: string, documentTypeId: str
  * so this is the same question can() asks with the stage named. Only a rule that names the stage
  * counts: an allow for the action in general is not a grant on any stage.
  */
-export function canOnStage(p: Principal, key: string, stepId: string, siteId?: string): boolean {
-  const decision = evaluateRules(
+/** The decision itself, so a refusal can name the rule that made it. */
+export function stageDecision(
+  p: Principal,
+  key: string,
+  stepId: string,
+  paper: { siteId: string; documentTypeId: string; id: string; departmentId: string | null; status: string; creatorId: string; amount: number | null; stepNo: number | null },
+): ReturnType<typeof evaluateRules> {
+  return evaluateRules(
     p,
-    { action: key, resource: { stepId, siteId: siteId ?? null }, now: new Date().toISOString() },
+    {
+      action: key,
+      resource: { stepId, siteId: paper.siteId, documentTypeId: paper.documentTypeId, paperId: paper.id },
+      paper,
+      now: new Date().toISOString(),
+    },
     p.rules,
   );
-  return decision.allowed && decision.decidedBy?.resource.kind === 'step';
+}
+
+export function canOnStage(
+  p: Principal,
+  key: string,
+  stepId: string,
+  paper: { siteId: string; documentTypeId: string; id: string; departmentId: string | null; status: string; creatorId: string; amount: number | null; stepNo: number | null },
+): boolean {
+  // The stage is what the action is on, but the paper has to travel with the question: a rule about
+  // a document type, or a condition on the amount, can only decide if the request carries them.
+  const decision = evaluateRules(
+    p,
+    {
+      action: key,
+      resource: { stepId, siteId: paper.siteId, documentTypeId: paper.documentTypeId, paperId: paper.id },
+      paper,
+      now: new Date().toISOString(),
+    },
+    p.rules,
+  );
+  // The deciding rule has to be about this stage or something narrower than the action in general:
+  // an allow for the action alone is not a grant on any stage.
+  return decision.allowed && (decision.decidedBy?.resource.kind === 'step' || decision.decidedBy?.resource.kind === 'documentType' || decision.decidedBy?.resource.kind === 'paper');
 }
 
 /**

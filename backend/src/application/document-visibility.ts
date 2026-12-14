@@ -24,6 +24,14 @@ export async function canOpenDocument(
     siteId: doc.siteId,
     departmentManagerId: await docs.departmentManagerId(db, doc.departmentId),
     priorApproverIds: await docs.priorApproverIds(db, doc.id, doc.revision),
+    paper: {
+      id: doc.id,
+      documentTypeId: doc.docTypeId,
+      departmentId: doc.departmentId,
+      status: doc.status,
+      amount: doc.amount === null || doc.amount === undefined ? null : Number(doc.amount),
+      stepNo: doc.currentStep ?? null,
+    },
   };
   return canActOnStep(p, step, ctx);
 }
