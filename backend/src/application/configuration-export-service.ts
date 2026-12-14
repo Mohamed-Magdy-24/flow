@@ -63,7 +63,7 @@ export class ConfigurationExportService {
       this.pool.query('SELECT s.code AS site_code, d.name_en, d.name_ar FROM departments d JOIN sites s ON s.id = d.site_id ORDER BY s.code, d.name_en'),
       this.pool.query(
         `SELECT t.id, t.code, t.name_en, t.name_ar, t.numbering_prefix, t.enabled, t.creator_roles, t.min_attachments,
-                t.requires_signature, t.allow_self_payment, t.form_schema,
+                t.requires_signature, t.allow_self_payment, t.form_schema, t.approval_fields,
                 w.id AS workflow_id, w.code AS cycle_code, w.name AS cycle_name, w.terminal_state
          FROM document_types t JOIN workflows w ON w.id = t.workflow_id ORDER BY t.code`,
       ),
@@ -137,6 +137,7 @@ export class ConfigurationExportService {
         minAttachments: x.min_attachments as number,
         requiresSignature: x.requires_signature as boolean,
         allowSelfPayment: x.allow_self_payment as boolean,
+        approvalFields: x.approval_fields as string[],
         // Normalised on the way out, so every field carries its canonical label key and the file
         // imports back into the same installation or a fresh one unchanged.
         formSchema: formSchemaDef.parse(x.form_schema),

@@ -1,3 +1,4 @@
+import { approvalFieldsSchema, invalidApprovalField } from './approval-fields.js';
 import { z } from 'zod';
 import { formSchemaDef } from './form-schema.js';
 import { ALL_ROLES } from './roles.js';
@@ -73,10 +74,13 @@ export const configDocumentType = z
     minAttachments: z.number().int().min(0).max(20),
     requiresSignature: z.boolean(),
     allowSelfPayment: z.boolean(),
+    /** Which of its fields this type's approvers sign. Optional so older files leave existing selections alone. */
+    approvalFields: approvalFieldsSchema.optional(),
     formSchema: formSchemaDef,
     statuses: z.array(configStatus).min(1).max(40),
   })
-  .strict();
+  .strict()
+  .refine((type) => !type.approvalFields || !invalidApprovalField(type.approvalFields, type.formSchema.fields), { path: ['approvalFields'], message: 'unknown field' });
 
 /** A department reference: a department has no code, so it is named by its factory and its English name. */
 export const configDepartmentRef = z.object({ siteCode, nameEn: departmentName }).strict();
