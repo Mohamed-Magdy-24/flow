@@ -22,6 +22,28 @@ import 'package:flow_mobile/core/widgets/signature_pad.dart';
 import 'package:file_picker/file_picker.dart' as fp;
 
 /// One document: status, where it is now, custody (tracking accounts only) and the actions the server allows.
+/// Where the paper is on its own cycle, drawn as the same strip the list cards carry.
+class _HeaderStrip extends StatelessWidget {
+  const _HeaderStrip({required this.step, required this.total});
+  final int step;
+  final int total;
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        for (var i = 1; i <= total; i++) ...[
+          if (i > 1) const SizedBox(width: 3),
+          Expanded(
+            child: Container(
+              height: i == step ? 6 : 4,
+              decoration: BoxDecoration(
+                color: i == step ? Palette.accent : i < step ? Tk.tint(Palette.accent, 0.45) : Palette.surfaceMuted,
+                borderRadius: BorderRadius.circular(Tk.rXs),
+              ),
+            ),
+          ),
+        ],
+      ]);
+}
+
 class DocumentScreen extends StatelessWidget {
   const DocumentScreen({super.key, required this.id});
   final String id;
@@ -302,11 +324,24 @@ class _DocumentView extends StatelessWidget {
           final actions = (doc['actions'] as Map<String, dynamic>?) ?? const {};
           final status = doc['status'] as String;
           final cards = <Widget>[
+            // The number is the paper's identity, not its title: small, mono, accent. The summary is
+            // what a person reads, so it carries the size.
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: Text(doc['number'] as String, style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.15, letter: -0.48), textDirection: TextDirection.ltr, textAlign: t.isAr ? TextAlign.right : TextAlign.left)),
+              Expanded(
+                child: Text(
+                  doc['number'] as String,
+                  style: flowText(Tk.t2xs, w: FontWeight.w700, color: Palette.accent, letter: -0.01),
+                  textDirection: TextDirection.ltr,
+                  textAlign: t.isAr ? TextAlign.right : TextAlign.left,
+                ),
+              ),
               FlowBadge(t(status), tone: statusTone(status)),
             ]),
-            Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text('${doc['summary']}', style: flowText(Tk.tSm, color: Palette.muted, height: 1.5))),
+            Padding(padding: const EdgeInsets.only(top: Tk.s1), child: Text('${doc['summary']}', style: flowText(Tk.tLg, w: FontWeight.w600, height: 1.3, letter: -0.02))),
+            if (doc['currentStep'] != null && (doc['workflowSteps'] as List?)?.length != null) ...[
+              const SizedBox(height: Tk.s3),
+              _HeaderStrip(step: (doc['currentStep'] as num).toInt(), total: (doc['workflowSteps'] as List).length),
+            ],
             const SizedBox(height: Tk.s4),
             FlowCard(child: Column(children: [
               _Row(t('status'), t(status)),
