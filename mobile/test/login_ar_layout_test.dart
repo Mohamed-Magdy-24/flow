@@ -19,7 +19,6 @@ void main() {
   for (final lang in ['en', 'ar']) {
     testWidgets(
       '$lang: the sign-in fields stay the height of a field, not the height of the screen',
-      skip: lang == 'ar',
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = const Size(412, 915);
