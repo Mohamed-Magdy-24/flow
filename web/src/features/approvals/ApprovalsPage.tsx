@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { CheckCircle2, Check, List, Columns3, Plus } from 'lucide-react';
+import { CheckCircle2, Check, List, Columns3, Plus, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Avatar, Badge, Button, Card, Dialog, EmptyState, SkeletonRows, useToast } from '../../design-system/components';
+import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -88,7 +89,7 @@ function StepAge({ item }: { item: DocumentListItem }) {
 
 export function ApprovalsPage() {
   const { t, i18n } = useTranslation();
-  const { activeSite, profile, can } = useAuth();
+  const { activeSite, profile, can, hasRole } = useAuth();
   const STAGE_ROLES = profile?.catalog?.stageRoles ?? [];
   const toast = useToast();
   const apiError = useApiError();
@@ -129,6 +130,14 @@ export function ApprovalsPage() {
     });
   const view = params.get('view') ?? 'pipeline';
   const inbox = useQuery({ queryKey: ['inbox', params.toString(), activeSite], queryFn: () => queries.inbox(params, activeSite) });
+  // A paper returned to the Accounts Admin waits on a person, not on an approval step, so it has no column
+  // in the pipeline. It is shown here whatever view is open; otherwise the only way to reach it is its URL.
+  const relay = useQuery({
+    queryKey: ['approvals-relay', activeSite],
+    queryFn: () => queries.documents(new URLSearchParams({ status: 'RETURNED_TO_ADMIN', scope: 'visible', page: '1', page_size: '10' }), activeSite),
+    enabled: hasRole('accounts_admin'),
+  });
+  const relayDocs = relay.data?.items ?? [];
   const pipeline = useQuery({
     queryKey: ['pipeline', activeSite],
     queryFn: () => queries.documents(new URLSearchParams({ status: 'IN_REVIEW', scope: 'visible', page: '1', page_size: '100' }), activeSite),
@@ -160,7 +169,26 @@ export function ApprovalsPage() {
 
   return (
     <>
+      <FactoryScope />
       <PageHeader title={t('approvals.title')} subtitle={t('approvals.subtitle')} />
+      {relayDocs.length > 0 && (
+        <Card className="approvals-relay">
+          <div className="approvals-relay__head">
+            <RotateCcw size={15} />
+            <strong>{t('approvals.returnedToRelay')}</strong>
+            <Badge tone="warning">{relayDocs.length}</Badge>
+          </div>
+          <p className="approvals-relay__note">{t('approvals.returnedToRelayNote')}</p>
+          <ul className="approvals-relay__list">
+            {relayDocs.map((d) => (
+              <li key={d.id}>
+                <Link to={`/documents/${d.id}`} className="doc-number-link">{d.number ?? t('approvals.noNumberYet')}</Link>
+                <span>{d.summary}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       <div className="viewtabs">
         <button type="button" className={`viewtabs__tab${view === 'pipeline' ? ' is-active' : ''}`} onClick={() => setView('pipeline')}>
           <Columns3 size={15} />
