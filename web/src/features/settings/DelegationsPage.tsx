@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DateText } from '../../shared/DateText';
-import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, Textarea, useToast, type Column } from '../../design-system/components';
+import { DateTimeField } from '../../shared/DateTimeField';
+import { Badge, Button, Card, Dialog, EmptyState, Select, SkeletonRows, Table, Textarea, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -83,7 +84,14 @@ export function DelegationsPage() {
     },
   ];
 
-  const valid = form.delegateId && form.startsAt && form.endsAt && Date.parse(form.endsAt) > Date.parse(form.startsAt);
+  // The reasons beside the disabled button, for the same reason the document-type editor carries them: a
+  // button that refuses without saying why cannot be asked.
+  const reasons: string[] = [];
+  if (!form.delegateId) reasons.push(t('delegation.reason.delegate'));
+  if (!form.startsAt) reasons.push(t('delegation.reason.start'));
+  if (!form.endsAt) reasons.push(t('delegation.reason.end'));
+  if (form.startsAt && form.endsAt && Date.parse(form.endsAt) <= Date.parse(form.startsAt)) reasons.push(t('delegation.reason.order'));
+  const valid = reasons.length === 0;
 
   return (
     <>
@@ -119,6 +127,11 @@ export function DelegationsPage() {
           }
         >
           <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+            {!valid && (
+              <p className="field__hint" role="status" data-save-reasons="true">
+                {t('delegation.reason.title')}: {reasons.join(' · ')}
+              </p>
+            )}
             {canManageOthers && (
               <Select label={t('delegation.delegator')} value={form.delegatorId} onChange={(e) => setForm({ ...form, delegatorId: e.target.value })}>
                 <option value="">{t('delegation.myself', { name: profile?.fullName ?? '' })}</option>
@@ -133,8 +146,8 @@ export function DelegationsPage() {
                 <option key={c.id} value={c.id}>{c.full_name}</option>
               ))}
             </Select>
-            <Input label={t('delegation.startsAt')} type="datetime-local" value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} required />
-            <Input label={t('delegation.endsAt')} type="datetime-local" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} required />
+            <DateTimeField label={t('delegation.startsAt')} value={form.startsAt} onChange={(iso) => setForm({ ...form, startsAt: iso })} />
+            <DateTimeField label={t('delegation.endsAt')} value={form.endsAt} onChange={(iso) => setForm({ ...form, endsAt: iso })} />
           </div>
         </Dialog>
       )}
