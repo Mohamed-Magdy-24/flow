@@ -13,6 +13,7 @@ Placeholders: the web writes `{{name}}`, the mobile Strings facade substitutes `
 Usage (from mobile/):  python3 tool/arb_from_web.py [--write]
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -40,8 +41,20 @@ def camel(dotted):
     return out
 
 
+PLACEHOLDER = re.compile(r"\{\{([\w.]+)\}\}")
+
+
 def to_mobile(text):
-    return str(text).replace("{{", "{").replace("}}", "}")
+    """The web's {{name}} becomes the mobile lookup's {name}.
+
+    A name with a dot in it is not a placeholder the phone fills: it is an
+    example a person reads (`{{paper.amount}}`), and the ARB compiler refuses
+    an unescaped brace, so it is ICU-quoted as literal text.
+    """
+    def one(m):
+        name = m.group(1)
+        return "{{%s}}" % name if "." in name else "{%s}" % name
+    return PLACEHOLDER.sub(one, str(text))
 
 
 def main():
