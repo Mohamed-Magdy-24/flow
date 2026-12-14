@@ -2503,5 +2503,7 @@
   "rulesWhySentenceNamed": "The rule that decided: {sentence}",
   "rulesWhyTitle": "Why",
   "automationReadOnlyWorkflows": "Read-only on the phone: you see every workflow, its state and what it last did. Building, editing and publishing a workflow stay on the web.",
-  "automationReadOnlyRuns": "Read-only on the phone: cancelling a run and replaying a step stay on the web."
+  "automationReadOnlyRuns": "Read-only on the phone: cancelling a run and replaying a step stay on the web.",
+  "budgetsReadOnly": "Read-only on the phone: what is left, what is spent and what is spoken for. Setting an annual allocation stays on the web.",
+  "dashboardsListOnly": "The figures as a list. The chart and the CSV export are on the web."
 }
