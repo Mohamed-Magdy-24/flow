@@ -326,3 +326,59 @@ describe('setting a field on the paper the run created', () => {
     expect(steps.find((s) => s.node_id === 's')?.reason_code).toBe('field_unknown');
   }, 90_000);
 });
+
+describe('acting on a paper that is not open', () => {
+  const createdPaper = (summary: string) =>
+    node('c', 'action', {
+      action: 'create_paper',
+      typeCode: 'CDV',
+      siteFrom: 'fixed',
+      siteId: h.sites.F1,
+      creatorFrom: 'acting_account',
+      summary,
+      amount: '10.00',
+      currency: 'EGP',
+      values: { payee: 'automation', paymentMethod: 'cash', purpose: 'automation' },
+      submit: false,
+    });
+
+  it('refuses to decide a draft, and says the paper is not decidable', async () => {
+    const id = await newWorkflow('decide a draft');
+    await save(
+      id,
+      [
+        node('t', 'trigger', { type: 'webhook' }),
+        createdPaper('decide a draft {{event.name}}'),
+        node('d', 'action', { action: 'decide', target: 'created_paper', decision: 'approve' }),
+        node('e', 'end', {}),
+      ],
+      [edge('t', 'c'), edge('c', 'd'), edge('d', 'e')],
+    );
+    await publish(id);
+    const whToken = await webhookToken(id);
+    expect((await post(whToken, { name: 'draft' }, 'decide-1')).status).toBe(202);
+    await pumpUntil(h.services.automationEngine, async () => (await runOf(id))[0]?.status === 'failed');
+    const steps = await stepsOf((await runOf(id))[0]!.id);
+    expect(steps.find((s) => s.node_id === 'd')?.reason_code).toBe('paper_not_decidable');
+  }, 90_000);
+
+  it('refuses to move a draft to another stage, and says no stage is open', async () => {
+    const id = await newWorkflow('move a draft');
+    await save(
+      id,
+      [
+        node('t', 'trigger', { type: 'webhook' }),
+        createdPaper('move a draft {{event.name}}'),
+        node('s', 'action', { action: 'assign_stage', target: 'created_paper', toRole: 'dept_manager' }),
+        node('e', 'end', {}),
+      ],
+      [edge('t', 'c'), edge('c', 's'), edge('s', 'e')],
+    );
+    await publish(id);
+    const whToken = await webhookToken(id);
+    expect((await post(whToken, { name: 'draft2' }, 'assign-1')).status).toBe(202);
+    await pumpUntil(h.services.automationEngine, async () => (await runOf(id))[0]?.status === 'failed');
+    const steps = await stepsOf((await runOf(id))[0]!.id);
+    expect(steps.find((s) => s.node_id === 's')?.reason_code).toBe('step_not_open');
+  }, 90_000);
+});
