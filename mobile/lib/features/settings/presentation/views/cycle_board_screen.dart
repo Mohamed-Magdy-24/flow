@@ -84,6 +84,30 @@ class _CycleBoardScreenState extends State<CycleBoardScreen> {
     );
   }
 
+  /// The field and the operator a condition names are keys, not words: `amount` and `gt`, and the
+  /// demo data still carries the older `>` spelling. Both go through the catalogue, the same way a
+  /// form's field labels do, and a key the catalogue has never heard of shows nothing rather than
+  /// printing itself on the screen.
+  String _conditionField(Strings t, String field) {
+    if (field.isEmpty) return '';
+    final direct = t('canvas.field.$field');
+    if (direct != 'canvas.field.$field') return direct;
+    final plain = t(field);
+    if (plain != field) return plain;
+    debugPrint('MISSING CONDITION FIELD LABEL: field=$field - the catalogue has no entry for it');
+    return '';
+  }
+
+  String _conditionOp(Strings t, String op) {
+    const legacy = {">": "gt", ">=": "gte", "<": "lt", "<=": "lte", "=": "eq", "!=": "neq"};
+    final key = legacy[op] ?? op;
+    if (key.isEmpty) return '';
+    final word = t('canvas.op.$key');
+    if (word != 'canvas.op.$key') return word;
+    debugPrint('MISSING CONDITION OPERATOR LABEL: op=$op - the catalogue has no entry for it');
+    return '';
+  }
+
   Widget _stage(Strings t, JsonMap node, List<JsonMap> edges, Map<String, JsonMap> byId) {
     final id = _text(node['id']);
     final config = (node['config'] as Map?) ?? const {};
@@ -125,15 +149,17 @@ class _CycleBoardScreenState extends State<CycleBoardScreen> {
                   Text(t('canvas.condition'), style: flowText(Tk.tXs, w: FontWeight.w600, color: Tk.muted)),
                   const SizedBox(height: Tk.s1),
                   Text(
-                    '${_text(condition['field'])} ${_text(condition['op'])} ${_text(condition['value'])}',
+                    '${_conditionField(t, _text(condition['field']))} ${_conditionOp(t, _text(condition['op']))} ${_text(condition['value'])}',
                     style: flowText(Tk.tSm, height: 1.5),
-                    textDirection: TextDirection.ltr,
                   ),
                   const SizedBox(height: Tk.s2),
                   for (final side in const ['true', 'false'])
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text('${t('canvas.branch.$side')} → ${targetOf(side)}', style: flowText(Tk.tXs, height: 1.4)),
+                      child: Text(
+                        '${t('canvas.branch.$side')} → ${targetOf(side).isEmpty ? t('canvasBranchNone') : targetOf(side)}',
+                        style: flowText(Tk.tXs, height: 1.4),
+                      ),
                     ),
                 ]),
               ),
