@@ -253,10 +253,17 @@ export abstract class DocumentCore {
   }
 
   /** Direct step authority, or a delegator whose active delegation covers this document (spec 4.6). */
-  protected async stepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep): Promise<string | null> {
+  protected async stepAuthority(
+    tx: Tx,
+    p: Principal,
+    doc: DocumentRow,
+    step: WorkflowStep,
+    options: { ignoreAssignee?: boolean } = {},
+  ): Promise<string | null> {
     // Per-account switch on top of the step role; default allows exactly what the role allows.
     if (!can(p, 'documents.approve', doc.siteId)) throw forbidden('Acting on approval steps is disabled for this account');
-    const ctx = await this.stepContext(tx, doc);
+    const base = await this.stepContext(tx, doc);
+    const ctx = options.ignoreAssignee ? { ...base, assigneeId: null } : base;
     if (canActOnStep(p, step, ctx)) return null;
     const delegatorIds = await this.delegations.activeDelegatorIds(tx, p.id, doc.docTypeId);
     if (delegatorIds.length === 0) {
@@ -276,8 +283,19 @@ export abstract class DocumentCore {
     return onBehalfOf;
   }
 
-  protected async requireStepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep): Promise<void> {
-    await this.stepAuthority(tx, p, doc, step);
+  /**
+   * The same question, optionally ignoring the hand-over. Reassignment asks it that way: a stage that
+   * has been handed to one person must still be handable by the others who could hold it, or a paper
+   * strands the moment its holder goes on leave.
+   */
+  protected async requireStepAuthority(
+    tx: Tx,
+    p: Principal,
+    doc: DocumentRow,
+    step: WorkflowStep,
+    options: { ignoreAssignee?: boolean } = {},
+  ): Promise<void> {
+    await this.stepAuthority(tx, p, doc, step, options);
   }
 
   /**
