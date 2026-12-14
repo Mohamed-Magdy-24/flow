@@ -965,3 +965,127 @@ export interface AutomationDelivery {
   runId: string | null;
   at: string;
 }
+
+/** One factory's ETA identity, as the server reports it. The client secret is never in this shape. */
+export interface EtaProfile {
+  configured: boolean;
+  siteId: string;
+  rin?: string;
+  name?: string;
+  activityCode?: string;
+  branchId?: string;
+  serialPrefix?: string | null;
+  address?: {
+    country: string;
+    governate: string;
+    regionCity: string;
+    street: string;
+    buildingNumber: string;
+    postalCode: string | null;
+    floor: string | null;
+    room: string | null;
+    landmark: string | null;
+    additionalInformation: string | null;
+  };
+  environment?: 'preproduction' | 'production';
+  clientId?: string | null;
+  hasClientSecret?: boolean;
+  verificationUrlTemplate?: string | null;
+  updatedAt?: string;
+}
+
+export interface EtaTaxCode {
+  code: string;
+  subtype: string;
+  nameEn: string;
+  nameAr: string;
+  rate: string;
+  active: boolean;
+}
+
+export interface EtaReceiver {
+  type: 'B' | 'P' | 'F';
+  id: string;
+  name: string;
+  address: {
+    country: string;
+    governate: string;
+    regionCity: string;
+    street: string;
+    buildingNumber: string;
+    postalCode?: string | null;
+    floor?: string | null;
+    room?: string | null;
+    landmark?: string | null;
+    additionalInformation?: string | null;
+  };
+}
+
+export interface EtaLine {
+  lineNo: number;
+  description: string;
+  itemType: 'EGS' | 'GS1';
+  itemCode: string;
+  unitType: string;
+  quantity: string;
+  unitPrice: string;
+  discountRate: string | null;
+  discountAmount: string | null;
+  taxCode: string;
+  taxSubtype: string;
+  taxRate: string;
+  fixedTaxAmount: string | null;
+  internalCode: string | null;
+}
+
+export interface EtaInvoiceState {
+  paper: { id: string; siteId: string; number: string | null; status: string; amount: string | null; summary: string; creatorId: string };
+  profileConfigured: boolean;
+  receiver: {
+    receiverType: 'B' | 'P' | 'F';
+    receiverId: string;
+    receiverName: string;
+    country: string;
+    governate: string;
+    regionCity: string;
+    street: string;
+    buildingNumber: string;
+    postalCode: string | null;
+    floor: string | null;
+    room: string | null;
+    landmark: string | null;
+    additionalInformation: string | null;
+    paymentTerms: string | null;
+    invoiceDate: string;
+  } | null;
+  lines: EtaLine[];
+  document: {
+    internalUuid: string;
+    status: 'generated' | 'signed' | 'submitted' | 'accepted' | 'rejected' | 'invalid' | 'failed';
+    environment: 'preproduction' | 'production';
+    canonicalHash: string | null;
+    signed: boolean;
+    etaUuid: string | null;
+    etaLongId: string | null;
+    submissionUuid: string | null;
+    generatedAt: string;
+    signedAt: string | null;
+    submittedAt: string | null;
+    payload: unknown;
+    qr: { status: 'pending'; code: 'awaiting-eta-uuid' | 'no-template' | 'template-invalid' | 'awaiting-long-id'; reason: string } | { status: 'ready'; value: string; encoding: 'url' };
+  } | null;
+}
+
+export interface EtaSubmission {
+  attempt: number;
+  environment: 'preproduction' | 'production';
+  httpStatus: number | null;
+  outcome: 'accepted' | 'rejected' | 'failed';
+  submissionUuid: string | null;
+  etaUuid: string | null;
+  longId: string | null;
+  errorCode: string | null;
+  errorMessage: string | null;
+  correlationId: string | null;
+  requestedAt: string;
+}
