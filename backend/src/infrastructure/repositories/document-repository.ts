@@ -231,13 +231,15 @@ export class DocumentRepository {
       currency: string | null;
       summary: string;
       payload: Record<string, unknown>;
+      /** Set when an automation raises the paper; the unique column makes one paper per step. */
+      automationStepId?: string | undefined;
     },
   ): Promise<DocumentRow> {
     const r = await db.query(
-      `INSERT INTO documents (doc_type_id, workflow_id, site_id, department_id, creator_id, status, amount, currency, summary, payload)
-       VALUES ($1, $2, $3, $4, $5, 'DRAFT', $6, $7, $8, $9)
+      `INSERT INTO documents (doc_type_id, workflow_id, site_id, department_id, creator_id, status, amount, currency, summary, payload, automation_step_id)
+       VALUES ($1, $2, $3, $4, $5, 'DRAFT', $6, $7, $8, $9, $10)
        RETURNING ${DOC_COLUMNS.replaceAll('d.', '')}`,
-      [p.type.id, p.type.workflowId, p.siteId, p.departmentId, p.creatorId, p.amount, p.currency, p.summary, JSON.stringify(p.payload)],
+      [p.type.id, p.type.workflowId, p.siteId, p.departmentId, p.creatorId, p.amount, p.currency, p.summary, JSON.stringify(p.payload), p.automationStepId ?? null],
     );
     return mapDoc(r.rows[0]);
   }
