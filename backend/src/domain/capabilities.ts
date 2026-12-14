@@ -35,6 +35,7 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'documents.approve', area: 'documents', roles: [], description: 'Act on approval steps whose role the account holds (approve, return, mark received).', enforced: true, everyone: true },
   { key: 'documents.pay', area: 'documents', roles: ACTION_ROLES.pay, description: 'Record payment on an approved document.', enforced: true },
   { key: 'documents.purchase', area: 'documents', roles: ACTION_ROLES.purchase, description: 'Close a purchase requisition that is at purchasing.', enforced: true },
+  { key: 'documents.relay', area: 'documents', roles: [ROLE.ACCOUNTS_ADMIN], description: 'Relay a paper that came back to the accounts office.', enforced: true },
   { key: 'documents.cancel', area: 'documents', roles: ACTION_ROLES.cancel, description: 'Cancel a document that is in review.', enforced: true },
   { key: 'documents.exportPdf', area: 'documents', roles: [], description: 'Export a document the account can see as PDF.', enforced: true, everyone: true },
   { key: 'documents.etaInvoice', area: 'documents', roles: [], description: 'Enter the receiver and the line items of an e-invoice on a paper, and read the ETA document built from it.', enforced: true, everyone: true },
