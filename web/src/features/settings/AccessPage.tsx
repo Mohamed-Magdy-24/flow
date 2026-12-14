@@ -10,18 +10,44 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { formatDateTime } from '../../shared/format';
 
-function Checks({ items, value, onChange }: { items: { key: string; label: string }[]; value: string[]; onChange: (v: string[]) => void }) {
+function Checks({
+  items,
+  value,
+  onChange,
+  lockedReason,
+}: {
+  items: { key: string; label: string; locked?: boolean }[];
+  value: string[];
+  onChange: (v: string[]) => void;
+  /** Why the locked rows cannot be ticked here, shown once under the group. */
+  lockedReason?: string;
+}) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-2)' }}>
-      {items.map((i) => (
-        <label key={i.key} style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', fontSize: 'var(--text-sm)', cursor: 'pointer' }}>
-          <input type="checkbox" checked={value.includes(i.key)} onChange={(e) => onChange(e.target.checked ? [...value, i.key] : value.filter((x) => x !== i.key))} />
-          {i.label}
-        </label>
-      ))}
+    <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-2)' }}>
+        {items.map((i) => (
+          <label
+            key={i.key}
+            style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', fontSize: 'var(--text-sm)', cursor: i.locked ? 'not-allowed' : 'pointer', opacity: i.locked ? 0.55 : 1 }}
+            title={i.locked ? lockedReason : undefined}
+          >
+            <input
+              type="checkbox"
+              checked={value.includes(i.key)}
+              disabled={i.locked === true}
+              onChange={(e) => onChange(e.target.checked ? [...value, i.key] : value.filter((x) => x !== i.key))}
+            />
+            {i.label}
+          </label>
+        ))}
+      </div>
+      {lockedReason && items.some((i) => i.locked) && <div className="field__hint">{lockedReason}</div>}
     </div>
   );
 }
+
+/** Claimed at sign-up or given by the Administrator, never granted from this dialog. */
+const TOP_ROLES = new Set(['cfo', 'gm', 'administrator']);
 
 export function AccessPage() {
   const { t, i18n } = useTranslation();
@@ -33,6 +59,8 @@ export function AccessPage() {
   const users = useQuery({ queryKey: ['access-users'], queryFn: queries.accessUsers, enabled: allowed });
   const options = useQuery({ queryKey: ['access-options'], queryFn: queries.accessOptions, enabled: allowed });
   const [editing, setEditing] = useState<AccessUser | null>(null);
+  // The server's own refusal, shown in place: a toast alone left a person with no idea which tick was wrong.
+  const [refusal, setRefusal] = useState<string | null>(null);
   const [typeCodes, setTypeCodes] = useState<string[]>([]);
   const [siteIds, setSiteIds] = useState<string[]>([]);
   const [roleCodes, setRoleCodes] = useState<string[]>([]);
@@ -49,7 +77,11 @@ export function AccessPage() {
       await queryClient.invalidateQueries({ queryKey: ['access-users'] });
       await queryClient.invalidateQueries({ queryKey: ['users'] });
     },
-    onError: (e) => toast('error', apiError(e)),
+    onError: (e) => {
+      const message = apiError(e);
+      setRefusal(message);
+      toast('error', message);
+    },
   });
 
   if (!allowed) return <EmptyState title={t('settings.noAccess')} />;
@@ -122,7 +154,13 @@ export function AccessPage() {
             {canRoles && (
               <div>
                 <div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('access.roles')}</div>
-                <Checks items={roleCatalog.map((r) => ({ key: r, label: t(`roles.${r}`, { defaultValue: r }) }))} value={roleCodes} onChange={setRoleCodes} />
+                {refusal && <div className="field__error" role="alert" style={{ marginBottom: 'var(--space-2)' }}>{refusal}</div>}
+                <Checks
+                  items={roleCatalog.map((r) => ({ key: r, label: t(`roles.${r}`, { defaultValue: r }), locked: TOP_ROLES.has(r) }))}
+                  value={roleCodes}
+                  onChange={setRoleCodes}
+                  lockedReason={t('access.topRoleLocked', { roles: [...TOP_ROLES].map((r) => t(`roles.${r}`, { defaultValue: r })).join(', ') })}
+                />
               </div>
             )}
           </div>
