@@ -1,9 +1,30 @@
+/*
+ * Elevation is drawn, not floated: a plate sits on the canvas with a hairline, and only what truly
+ * leaves the page (a dialog, a menu, a tooltip) casts a shadow. That is what stops the product from
+ * reading like a stack of templates.
+ */
 :root {
-  --shadow-card: 0 1px 2px rgba(16, 17, 20, 0.06), 0 10px 28px rgba(16, 17, 20, 0.08);
-  --shadow-hero: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 4px 18px 44px -8px rgba(16, 17, 20, 0.35);
-  --shadow-whitepill: 2px 3px 10px rgba(16, 17, 20, 0.18);
-  --shadow-tile-hl: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 8px 20px rgba(16, 17, 20, 0.18);
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgba(17, 21, 26, 0.05);
+  --elev-2: 0 2px 4px rgba(17, 21, 26, 0.06), 0 8px 20px -12px rgba(17, 21, 26, 0.18);
+  --elev-3: 0 10px 28px -10px rgba(17, 21, 26, 0.26), 0 2px 6px rgba(17, 21, 26, 0.08);
+  --elev-plate: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+
+  /* Kept names, re-pointed: a card is a plate now, so its shadow is its rule. */
+  --shadow-card: var(--elev-1);
+  --shadow-hero: var(--elev-2);
+  --shadow-whitepill: var(--elev-1);
+  --shadow-tile-hl: var(--elev-1);
+
+  --z-base: 0;
+  --z-sticky: 10;
   --z-topbar: 20;
   --z-overlay: 50;
   --z-toast: 60;
+}
+:root[data-theme='dark'] {
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --elev-2: 0 2px 6px rgba(0, 0, 0, 0.5), 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+  --elev-3: 0 14px 36px -12px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.5);
+  --elev-plate: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }

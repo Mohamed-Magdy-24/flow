@@ -1,8 +1,16 @@
 /**
- * The locale the product formats for. Arabic is ar-EG so a date reads with Arabic-Indic digits, and
- * English is en-GB so it reads day first: the two shapes the rest of the product already uses.
+ * The locale the product formats for, and the one place the digit rule is applied.
+ *
+ * The rule: one numeral system for the whole product, in both languages - Latin (0-9) digits, with
+ * Latin thousands and decimal separators. Arabic keeps its words (month names, day names, the currency
+ * where it is written out) but never its own digits, so a date, a count and an amount on the same
+ * screen are the same system. Arabic-Indic digits are gone from the product, not just from money.
+ *
+ * Why Latin: this is an accounting system. A figure is copied into Excel, printed on a sheet that gets
+ * signed, and read against an ERP and a supplier invoice. A Latin figure is unambiguous in all three,
+ * and `ar-EG-u-nu-latn` gives Arabic names with Latin digits instead of trading one for the other.
  */
-export const appLocale = (language: string): string => (language === 'ar' ? 'ar-EG' : 'en-GB');
+export const appLocale = (language: string): string => (language === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB');
 
 export const formatDateTime = (iso: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
@@ -27,12 +35,18 @@ const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 export const formatDate = (iso: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', ...(DAY_ONLY.test(iso) ? { timeZone: 'UTC' } : {}) }).format(new Date(iso));
 
+/**
+ * Money always carries its ISO code in Latin letters after the figure ("175,800.00 EGP"), in both
+ * languages: the code is what a reader checks against a bank line, and a currency symbol in Arabic
+ * would put a different glyph where the number is read from.
+ */
 export const formatAmount = (amount: string | null, currency: string | null, locale: string): string => {
   if (amount === null) return '';
   const n = Number(amount);
+  if (!Number.isFinite(n)) return '';
   return currency
-    ? new Intl.NumberFormat(locale, { style: 'currency', currency }).format(n)
-    : new Intl.NumberFormat(locale, { minimumFractionDigits: 2 }).format(n);
+    ? new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'code' }).format(n)
+    : new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 };
 
 /**

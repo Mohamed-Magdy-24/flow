@@ -1,0 +1,81 @@
+/*
+ * The raw ramps. Nothing on a screen uses these directly: every screen reads a semantic role from
+ * colors.css, and a theme remaps those roles. A ramp is here so a role always has a measured value
+ * behind it instead of a colour typed into a component.
+ */
+:root {
+  /* Ink: the cool graphite the structure is drawn with. */
+  --ramp-ink-950: #0b0e10;
+  --ramp-ink-900: #11151a;
+  --ramp-ink-800: #171c21;
+  --ramp-ink-700: #222a30;
+  --ramp-ink-600: #313a42;
+  --ramp-ink-500: #4a545d;
+  --ramp-ink-400: #6b757e;
+  --ramp-ink-300: #98a1a9;
+  --ramp-ink-200: #c3cace;
+  --ramp-ink-100: #dfe3e5;
+  --ramp-ink-50: #eef0f1;
+
+  /* Paper: the warm neutral a printed sheet reads as. */
+  --ramp-paper-50: #fcfcfa;
+  --ramp-paper-100: #f7f7f4;
+  --ramp-paper-200: #f1f1ed;
+  --ramp-paper-300: #e7e7e1;
+  --ramp-paper-400: #d9d9d2;
+  --ramp-paper-500: #c6c6bd;
+
+  /* Steel: the default accent. */
+  --ramp-steel-50: #eaf4f3;
+  --ramp-steel-100: #cfe7e4;
+  --ramp-steel-200: #a2d3cd;
+  --ramp-steel-300: #6bbab2;
+  --ramp-steel-400: #3f9c93;
+  --ramp-steel-500: #1f8078;
+  --ramp-steel-600: #146760;
+  --ramp-steel-700: #0f514b;
+  --ramp-steel-800: #0b3c37;
+  --ramp-steel-900: #082a27;
+
+  /* Cobalt: an alternate accent, for installations that read blue. */
+  --ramp-cobalt-50: #eef3fd;
+  --ramp-cobalt-100: #d7e2fb;
+  --ramp-cobalt-200: #adc5f6;
+  --ramp-cobalt-300: #7ba2ee;
+  --ramp-cobalt-400: #4b7ee2;
+  --ramp-cobalt-500: #2c5fcc;
+  --ramp-cobalt-600: #1f4aab;
+  --ramp-cobalt-700: #183a86;
+  --ramp-cobalt-800: #132c66;
+  --ramp-cobalt-900: #0e214b;
+
+  /* Clay: an alternate accent, warm and industrial. */
+  --ramp-clay-50: #fdf1ec;
+  --ramp-clay-100: #fadfd4;
+  --ramp-clay-200: #f3bda6;
+  --ramp-clay-300: #e89572;
+  --ramp-clay-400: #d76e45;
+  --ramp-clay-500: #b8512c;
+  --ramp-clay-600: #963f22;
+  --ramp-clay-700: #76311b;
+  --ramp-clay-800: #582414;
+  --ramp-clay-900: #3f1a0f;
+
+  /* Meaning. These four are never decoration: they say approved, waiting, refused, or in the system. */
+  --ramp-green-100: #d8f0e0;
+  --ramp-green-300: #58c98a;
+  --ramp-green-500: #1b7f4b;
+  --ramp-green-700: #145c37;
+  --ramp-amber-100: #fbeccf;
+  --ramp-amber-300: #e7b052;
+  --ramp-amber-500: #b26b00;
+  --ramp-amber-700: #7f4c00;
+  --ramp-red-100: #fbdcd9;
+  --ramp-red-300: #ff8f84;
+  --ramp-red-500: #b3261e;
+  --ramp-red-700: #7f1a15;
+  --ramp-blue-100: #dce8fa;
+  --ramp-blue-300: #7fb0ff;
+  --ramp-blue-500: #1e5aa8;
+  --ramp-blue-700: #154179;
+}

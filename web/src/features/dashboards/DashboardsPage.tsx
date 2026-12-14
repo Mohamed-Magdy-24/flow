@@ -3,13 +3,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
 import { Download, FileText, Hourglass, Send, Undo2 } from 'lucide-react';
-import { BarChart, Button, Card, EmptyState, PieChart, SkeletonRows, Tabs } from '../../design-system/components';
+import { BarChart, Button, Card, ColumnChart, EmptyState, PieChart, SkeletonRows, Tabs } from '../../design-system/components';
 import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { formatAmount } from '../../shared/format';
+import { appLocale, formatAmount } from '../../shared/format';
 import './DashboardsPage.css';
 
 export function DashboardsPage() {
@@ -27,7 +27,9 @@ export function DashboardsPage() {
   if (query.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (query.isError || !query.data) return <EmptyState tone="error" title={t('common.error')} />;
   const d = query.data;
-  const lang = i18n.language;
+  const lang = appLocale(i18n.language);
+  const figure = (v: number) => new Intl.NumberFormat(lang).format(v);
+  const monthName = (ym: string) => new Intl.DateTimeFormat(lang, { month: 'short' }).format(new Date(`${ym}-01T00:00:00`));
 
   const deptSlices = d.byDepartment.map((r) => ({
     label: lang === 'ar' ? r.nameAr || r.nameEn : r.nameEn,
@@ -37,7 +39,7 @@ export function DashboardsPage() {
   const months = [...new Set(d.byTypeMonth.map((r) => r.month))].sort();
   const types = [...new Set(d.byTypeMonth.map((r) => r.typeCode))];
   const monthRows = months.map((m) => ({
-    label: m,
+    label: monthName(m),
     value: d.byTypeMonth.filter((r) => r.month === m).reduce((a, r) => a + r.count, 0),
   }));
   const rate = d.returnedRate.submitted === 0 ? 0 : Math.round((d.returnedRate.returned / d.returnedRate.submitted) * 100);
@@ -63,10 +65,10 @@ export function DashboardsPage() {
   };
 
   const kpis = [
-    { icon: <FileText size={15} />, label: t('dashboard.kpi.total'), value: String(totalDocs), note: t('dashboard.kpi.totalNote') },
-    { icon: <Hourglass size={15} />, label: t('dashboard.kpi.pending'), value: String(pendingDocs), note: t('dashboard.kpi.pendingNote') },
-    { icon: <Send size={15} />, label: t('dashboard.kpi.submitted'), value: String(d.returnedRate.submitted), note: t('dashboard.kpi.submittedNote') },
-    { icon: <Undo2 size={15} />, label: t('dashboard.kpi.returned'), value: `${rate}%`, note: t('dashboard.kpi.returnedNote') },
+    { icon: <FileText size={15} />, label: t('dashboard.kpi.total'), value: figure(totalDocs), note: t('dashboard.kpi.totalNote') },
+    { icon: <Hourglass size={15} />, label: t('dashboard.kpi.pending'), value: figure(pendingDocs), note: t('dashboard.kpi.pendingNote') },
+    { icon: <Send size={15} />, label: t('dashboard.kpi.submitted'), value: figure(d.returnedRate.submitted), note: t('dashboard.kpi.submittedNote') },
+    { icon: <Undo2 size={15} />, label: t('dashboard.kpi.returned'), value: `${figure(rate)}%`, note: t('dashboard.kpi.returnedNote') },
     { icon: <Hourglass size={15} />, label: t('dashboard.kpi.avgDecision'), value: d.avgDecisionHours === null ? '—' : fmtHours(d.avgDecisionHours), note: t('dashboard.kpi.avgDecisionNote') },
   ];
 
@@ -111,7 +113,11 @@ export function DashboardsPage() {
             />
           </div>
           {deptSlices.length ? (
-            <PieChart slices={deptSlices} centerLabel={measure === 'count' ? undefined : formatAmount(String(deptSlices.reduce((a, s) => a + s.value, 0)), 'EGP', lang)} />
+            <PieChart
+              slices={deptSlices}
+              formatValue={measure === 'count' ? figure : (v) => formatAmount(String(v), 'EGP', lang)}
+              centerLabel={measure === 'count' ? undefined : formatAmount(String(deptSlices.reduce((a, s) => a + s.value, 0)), 'EGP', lang)}
+            />
           ) : (
             <EmptyState title={t('dashboard.empty')} />
           )}
@@ -130,11 +136,11 @@ export function DashboardsPage() {
         </Card>
         <Card>
           <h3 className="card__title">{t('dashboard.byMonth')}</h3>
-          {monthRows.length ? <BarChart rows={monthRows} /> : <EmptyState title={t('dashboard.empty')} />}
+          {monthRows.length ? <ColumnChart rows={monthRows} formatValue={figure} /> : <EmptyState title={t('dashboard.empty')} />}
         </Card>
         <Card>
           <h3 className="card__title">{t('dashboard.returnedRate')}</h3>
-          <p className="dashboards-rate">{rate}%</p>
+          <p className="dashboards-rate figure">{figure(rate)}%</p>
           <p className="dashboards-rate-note">{t('dashboard.returnedNote', { returned: d.returnedRate.returned, submitted: d.returnedRate.submitted })}</p>
         </Card>
         <Card>
