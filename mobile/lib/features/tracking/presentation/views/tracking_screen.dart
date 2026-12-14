@@ -40,7 +40,7 @@ class _TrackingView extends StatelessWidget {
 
   Widget _section(Strings t, ResourceState<List<JsonMap>> state, String empty, Widget Function(JsonMap) row) => switch (state) {
         ResourceLoading<List<JsonMap>>() => const FlowCard(child: Skeleton()),
-        ResourceFailed<List<JsonMap>>(:final failure) => FlowCard(child: Text(t(failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted))),
+        ResourceFailed<List<JsonMap>>(:final failure) => FlowCard(child: Text(failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted))),
         ResourceLoaded<List<JsonMap>>(:final data) => data.isEmpty ? FlowEmpty(empty) : Column(children: [for (final r in data) Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: row(r))]),
       };
 
@@ -89,7 +89,7 @@ class _TrackingView extends StatelessWidget {
               const SizedBox(height: Tk.s1),
               Text('${r['summary'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
               const SizedBox(height: Tk.s1),
-              Text('${r['typeCode'] ?? ''} · ${r['siteCode'] ?? ''} · ${t('tracking.stepN').replaceAll('{step}', '${r['step']}')}${role.isEmpty ? '' : ' · ${t('role.$role')}'}', style: flowText(Tk.tXs, color: Tk.subtle)),
+              Text('${r['typeCode'] ?? ''} · ${r['siteCode'] ?? ''} · ${t('tracking.stepN').replaceAll('{step}', '${r['step']}')}${role.isEmpty ? '' : ' · ${t('roles.$role')}'}', style: flowText(Tk.tXs, color: Tk.subtle)),
             ]),
           );
         }),
