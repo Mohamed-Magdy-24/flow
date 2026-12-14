@@ -61,7 +61,9 @@ export class DmService {
     if (documentId) {
       const doc = await this.docs.detail(this.pool, documentId);
       if (!doc) throw notFound('Document not found');
-      if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
+      // A paper out of reach answers 404 here too: a direct message is the same question about the
+      // same paper, and a 403 would confirm the paper exists for any id someone tries.
+      if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw notFound('Document not found');
     }
 
     const id = await this.dms.create(this.pool, p.id, documentId ?? null, [p.id, targetUserId]);
