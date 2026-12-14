@@ -42,29 +42,26 @@ takes a couple of minutes (images build once).
 
 ## 2. From source
 
-Needs Node 20 or newer and a Postgres 14 or newer database.
+Needs Node 20 or newer. The backend ships an embedded Postgres, so no database server is needed.
 
 ```bash
 cd backend
-cp .env.example .env
-```
-
-In `backend/.env` set `DATABASE_URL` to your database, and replace `JWT_ACCESS_SECRET` with
-`openssl rand -hex 32` (production refuses a placeholder). Both `npm run migrate` and `npm run dev`
-read this file; a variable already set in your shell wins over it.
-
-```bash
+cp .env.example .env      # DATABASE_URL already points at the embedded database
 npm install
-npm run migrate        # schema and the reference roles; prints "Reference data is up to date"
-npm run dev            # API on http://localhost:4000
+npm run pg                # embedded Postgres: 5433, database flowdb, user flow / password flow
+npm run migrate           # second terminal: schema and the reference roles
+npm run dev               # API on http://localhost:4000
 ```
 
-In a second terminal:
+`backend/.env` is the backend's own file; the web side reads `web/.env`. Replace
+`JWT_ACCESS_SECRET` with `openssl rand -hex 32` (production refuses a placeholder). To use a
+Postgres server you already run, point `DATABASE_URL` in `backend/.env` at it and skip `npm run pg`.
 
 ```bash
 cd web
+cp .env.example .env      # VITE_API_URL=http://localhost:4000/api/v1
 npm install
-VITE_API_URL=http://localhost:4000/api/v1 npm run dev   # web on http://localhost:5173
+npm run dev               # web on http://localhost:5173
 ```
 
 ## 3. The first administrator
