@@ -45,7 +45,15 @@ function detailsOf(row: AuditEntry, t: TFunction, lang: string): ReactNode {
     kept.push([k, v]);
     length = next;
   }
-  if (kept.length === 0) return `${t(`audit.field.${pairs[0]![0]}`, { defaultValue: pairs[0]![0] })}: ${textOf(pairs[0]![1]).slice(0, 80)}…`;
+  if (kept.length === 0) {
+    // One pair longer than the cap on its own. A date is never cut: it is short, and a cut date is the
+    // defect this whole pass removes. Anything else is trimmed as text, which is what a long note wants.
+    const [k, v] = pairs[0]!;
+    const label = t(`audit.field.${k}`, { defaultValue: k });
+    const isDate = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v);
+    if (isDate) return <>{label}: {show(v)}</>;
+    return `${label}: ${textOf(v).slice(0, Math.max(1, 90 - label.length - 2))}…`;
+  }
   return (
     <>
       {kept.map(([k, v], i) => (
