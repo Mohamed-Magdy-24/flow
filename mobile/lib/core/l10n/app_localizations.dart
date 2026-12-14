@@ -2,13 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-// The Material localizations must come from the same package the widgets come from. Importing the
-// SDK's copy instead left two MaterialLocalizations types in one tree, so Arabic found no delegate
-// it recognised, Material fell back to English, and every field on a right-to-left screen laid out
-// a hundred thousand pixels tall.
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
-import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
