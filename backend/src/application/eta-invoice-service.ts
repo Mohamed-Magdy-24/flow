@@ -337,7 +337,7 @@ export class EtaInvoiceService {
       issuedAt,
       // The paper is numbered when it is submitted, so a draft has no number yet. The reference ETA
       // maps back has to be stable across signing and submission, so it falls back to the paper's id.
-      internalId: paper.number ?? paper.id,
+      internalId: `${profile.serialPrefix ?? ''}${paper.number ?? paper.id}`,
       lines: invoiceLines,
       paymentTerms: party.paymentTerms,
     });
