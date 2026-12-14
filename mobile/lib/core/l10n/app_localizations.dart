@@ -9899,6 +9899,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Needs a signature'**
   String get cycleNeedsSignature;
+
+  /// No description provided for @integrationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No connections yet.'**
+  String get integrationsEmpty;
+
+  /// No description provided for @integrationsPhoneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The connections and what crossed them. Adding an endpoint or a mapping needs the web, so it stays there; replaying a failed call works here.'**
+  String get integrationsPhoneNote;
+
+  /// No description provided for @integrationsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'What came back'**
+  String get integrationsReceived;
+
+  /// No description provided for @integrationsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'What it sent'**
+  String get integrationsSent;
+
+  /// No description provided for @integrationsStateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get integrationsStateFailed;
+
+  /// No description provided for @integrationsStateOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get integrationsStateOk;
+
+  /// No description provided for @integrationsStatePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get integrationsStatePending;
 }
 
 class _AppLocalizationsDelegate

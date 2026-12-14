@@ -2065,5 +2065,12 @@
   "navGroupWork": "العمل",
   "printSkipped": "تم تجاوزها (فرع)",
   "cycleBoardNote": "الدورة كما يرسمها الويب. كل مرحلة وفرعها وإلى أين يؤدي كل جانب. تعديل اللوحة يحتاج ماوس، لذا يبقى على الويب.",
-  "cycleNeedsSignature": "يحتاج توقيعًا"
+  "cycleNeedsSignature": "يحتاج توقيعًا",
+  "integrationsEmpty": "لا توجد اتصالات بعد.",
+  "integrationsPhoneNote": "الاتصالات وما عبر منها. إضافة نقطة نهاية أو ربط تحتاج الويب، لذا تبقى هناك؛ وإعادة إرسال نداء فاشل تعمل من هنا.",
+  "integrationsReceived": "ما وصل ردًّا",
+  "integrationsSent": "ما أرسله",
+  "integrationsStateFailed": "فشل",
+  "integrationsStateOk": "أُرسل",
+  "integrationsStatePending": "بالانتظار"
 }
