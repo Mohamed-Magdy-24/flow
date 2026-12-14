@@ -116,6 +116,8 @@ export interface AttemptRow {
   responseBody: string | null;
   error: string | null;
   reasonCode: string | null;
+  /** What the body left out, by name. A fact about the send, not an error. */
+  droppedFields: string[];
   startedAt: Date;
   finishedAt: Date | null;
   durationMs: number | null;
@@ -594,11 +596,13 @@ export class AutomationRepository {
       reasonCode: AutomationReason | null;
       startedAt: Date;
       durationMs: number;
+      /** Keys the body would have carried but did not, because the value behind them was not there. */
+      droppedFields?: readonly string[];
     },
   ): Promise<void> {
     await db.query(
-      `INSERT INTO automation_step_attempts (step_id, attempt_no, outcome, request, response_status, response_body, error, reason_code, started_at, finished_at, duration_ms)
-       VALUES ($1, COALESCE((SELECT max(attempt_no) FROM automation_step_attempts WHERE step_id = $1), 0) + 1, $2,$3,$4,$5,$6,$7,$8,now(),$9)`,
+      `INSERT INTO automation_step_attempts (step_id, attempt_no, outcome, request, response_status, response_body, error, reason_code, started_at, finished_at, duration_ms, dropped_fields)
+       VALUES ($1, COALESCE((SELECT max(attempt_no) FROM automation_step_attempts WHERE step_id = $1), 0) + 1, $2,$3,$4,$5,$6,$7,$8,now(),$9,$10)`,
       [
         p.stepId,
         p.outcome,
@@ -609,13 +613,14 @@ export class AutomationRepository {
         p.reasonCode,
         p.startedAt,
         p.durationMs,
+        p.droppedFields ?? [],
       ],
     );
   }
 
   async attemptsOfStep(db: Db, stepId: string): Promise<AttemptRow[]> {
     const r = await db.query(
-      `SELECT id, step_id, attempt_no, outcome, request, response_status, response_body, error, reason_code, started_at, finished_at, duration_ms
+      `SELECT id, step_id, attempt_no, outcome, request, response_status, response_body, error, reason_code, started_at, finished_at, duration_ms, dropped_fields
          FROM automation_step_attempts WHERE step_id = $1 ORDER BY attempt_no`,
       [stepId],
     );
@@ -629,6 +634,7 @@ export class AutomationRepository {
       responseBody: (x.response_body as string | null) ?? null,
       error: (x.error as string | null) ?? null,
       reasonCode: (x.reason_code as string | null) ?? null,
+      droppedFields: (x.dropped_fields as string[] | null) ?? [],
       startedAt: x.started_at as Date,
       finishedAt: (x.finished_at as Date | null) ?? null,
       durationMs: (x.duration_ms as number | null) ?? null,
