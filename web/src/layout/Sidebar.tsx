@@ -46,7 +46,8 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   ];
   const insight: NavEntry[] = [
     ...(can('dashboards') && can('reports.view.summary') ? [{ to: '/dashboards', label: t('nav.dashboards'), icon: <PieIcon size={ICON} /> }] : []),
-    ...(can('budgets') ? [{ to: '/budgets', label: t('nav.budgets'), icon: <PieIcon size={ICON} /> }] : []),
+    // The budget screen is also the way into the dashboards for a role that has them but no budget rights.
+    ...(can('budgets') || can('dashboards') ? [{ to: '/budgets', label: t('nav.budgets'), icon: <PieIcon size={ICON} /> }] : []),
     ...(can('monitoring') ? [{ to: '/monitoring', label: t('nav.monitoring'), icon: <Users size={ICON} /> }] : []),
   ];
   const canAdminister =
