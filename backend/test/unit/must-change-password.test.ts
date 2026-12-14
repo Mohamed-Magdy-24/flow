@@ -24,7 +24,7 @@ async function appFor(principal: Principal) {
   return app;
 }
 
-const base = { id: '11111111-1111-4111-8111-111111111111', roles: [], siteIds: [], departmentId: null, managedDepartmentIds: [] } as const;
+const base = { id: '11111111-1111-4111-8111-111111111111', roles: [], siteIds: [], departmentId: null, managedDepartmentIds: [], rules: [] } as const;
 const headers = { authorization: 'Bearer token' };
 
 describe('temporary password after an administrator reset', () => {

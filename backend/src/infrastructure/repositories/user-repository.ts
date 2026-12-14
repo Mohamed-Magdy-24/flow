@@ -1,8 +1,12 @@
 import { TOP_APPROVER_SQL } from '../../domain/roles.js';
 import type { Db } from '../db/pool.js';
 import type { Principal } from '../../domain/authorization.js';
+import { isLive } from '../../domain/rules/rule.js';
+import { RuleRepository } from './rule-repository.js';
 import type { RoleCode } from '../../domain/roles.js';
-import { GLOBAL_SITE } from '../../shared/constants.js';
+
+/** Reading rules needs no state, so one instance serves every principal read. */
+const RULES = new RuleRepository();
 
 
 export interface AuthRecord {
@@ -126,16 +130,17 @@ export class UserRepository {
     );
     const row = r.rows[0];
     if (!row || row.status !== 'active') return null;
-    const ov = await db.query(`SELECT capability, effect, site_id, department_id FROM user_capabilities WHERE user_id = $1 AND (expires_at IS NULL OR expires_at > now())`, [userId]);
-    const paper = await db.query('SELECT permission, site_id, counterpart_site_id FROM paper_permissions WHERE user_id = $1', [userId]);
+    // Every rule that is about this account, in one read. The rules are the only input to a
+    // permission decision; a rule that has expired is left out here and never decides anything.
+    const rules = await RULES.loadFor(db, { id: row.id, roles: row.roles, siteIds: row.site_ids, departmentId: row.department_id });
+    const at = new Date().toISOString();
     return {
-      capabilityOverrides: ov.rows.map((x) => ({ key: x.capability, effect: x.effect, siteId: x.site_id === GLOBAL_SITE ? null : x.site_id, departmentId: x.department_id === GLOBAL_SITE ? null : x.department_id })),
-      paperPermissions: paper.rows.map((x) => ({ permission: x.permission, siteId: x.site_id, counterpartSiteId: x.counterpart_site_id ?? null })),
       id: row.id,
       roles: row.roles,
       siteIds: row.site_ids,
       departmentId: row.department_id,
       managedDepartmentIds: row.managed,
+      rules: rules.filter((r) => isLive(r, at)),
       mustChangePassword: row.must_change_password === true,
     };
   }

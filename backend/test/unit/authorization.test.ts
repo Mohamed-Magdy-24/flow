@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { canActOnStep, canCreateType, canRelay, canView, viewScopes, type Principal } from '../../src/domain/authorization.js';
 import type { RoleCode } from '../../src/domain/roles.js';
+import { personRule, rulesForRoles } from './support/rules.js';
 
-const principal = (over: Partial<Principal> & { roles: RoleCode[] }): Principal => ({
-  id: 'p',
-  siteIds: ['s1'],
-  departmentId: null,
-  managedDepartmentIds: [],
-  ...over,
-});
+const principal = (over: Partial<Principal> & { roles: RoleCode[] }): Principal => {
+  const siteIds = over.siteIds ?? ['s1'];
+  const id = over.id ?? 'p';
+  // What loadPrincipal writes for an account: its role rules, and one factory rule per assignment.
+  const rules = [
+    ...rulesForRoles(over.roles),
+    ...siteIds.map((siteId) => personRule(id, { action: 'factory.access', kind: 'factory', siteId })),
+    ...(over.rules ?? []),
+  ];
+  return { id, siteIds, departmentId: null, managedDepartmentIds: [], ...over, rules };
+};
 const ctx = { creatorId: 'c', siteId: 's1', departmentManagerId: 'dm', priorApproverIds: [] as string[] };
 
 describe('step authority', () => {
@@ -78,7 +83,7 @@ describe('visibility and creation', () => {
     const p = principal({
       id: 'me',
       roles: ['standard_user'],
-      capabilityOverrides: [{ key: 'visibility.otherFactories', effect: 'allow', siteId: 's2' }],
+      rules: [personRule('me', { action: 'visibility.otherFactories', kind: 'factory', siteId: 's2' })],
     });
     expect(canView(p, { creatorId: 'x', siteId: 's2', departmentId: null, status: 'IN_REVIEW' })).toBe(true);
     // Own factory stays mine-only: the scoped allow does not widen it.
@@ -90,7 +95,7 @@ describe('visibility and creation', () => {
     const p = principal({
       roles: ['cfo'],
       siteIds: ['s1'],
-      capabilityOverrides: [{ key: 'visibility.otherFactories', effect: 'deny', siteId: null }],
+      rules: [personRule('p', { action: 'visibility.otherFactories', effect: 'deny' })],
     });
     expect(canView(p, { creatorId: 'x', siteId: 's2', departmentId: null, status: 'IN_REVIEW' })).toBe(false);
     expect(canView(p, { creatorId: 'x', siteId: 's1', departmentId: null, status: 'IN_REVIEW' })).toBe(true);

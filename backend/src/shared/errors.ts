@@ -28,6 +28,10 @@ export class AppError extends Error {
     readonly code: ErrorCode,
     message: string,
     readonly fields?: Record<string, string>,
+    /** The code of the rule that refused the action, when a rule refused it. */
+    readonly rule?: string,
+    /** Why the rules refused: a rule decided, a hard deny decided, or no rule allowed the action. */
+    readonly ruleReason?: 'rule' | 'hard-deny' | 'no-matching-rule',
   ) {
     super(message);
     this.httpStatus = STATUS[code];
@@ -35,7 +39,8 @@ export class AppError extends Error {
 }
 
 export const unauthorized = (message = 'Authentication required') => new AppError('unauthorized', message);
-export const forbidden = (message = 'Not allowed') => new AppError('forbidden', message);
+export const forbidden = (message = 'Not allowed', rule?: string, ruleReason?: 'rule' | 'hard-deny' | 'no-matching-rule') =>
+  new AppError('forbidden', message, undefined, rule, ruleReason);
 export const passwordChangeRequired = () =>
   new AppError('password_change_required', 'Change your password before you continue');
 export const notFound = (message = 'Not found') => new AppError('not_found', message);
