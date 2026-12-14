@@ -221,7 +221,9 @@ describe('every evaluation is explainable', () => {
     const lines = explainDecision(d);
     expect(lines.map((l) => l.code)).toEqual(['person-deny', 'role-allow', 'everyone-allow']);
     expect(lines.map((l) => l.decided)).toEqual([true, false, false]);
-    expect(lines[0]).toMatchObject({ effect: 'deny', subjectKind: 'person', action: 'documents.view', resourceKind: 'global' });
+    expect(lines[0]).toMatchObject({ effect: 'deny', action: 'documents.view' });
+    expect(lines[0]?.subject.kind).toBe('person');
+    expect(lines[0]?.resource.kind).toBe('global');
   });
 
   it('shows a rule that had expired as expired, not as a rule that applied', () => {
