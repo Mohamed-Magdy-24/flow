@@ -148,11 +148,17 @@ jobs:
             exit 1
           fi
           cat /tmp/apksigner.txt
-          SCHEMES="$("$APKSIGNER" verify --verbose "$APK" 2>&1 | sed -n 's/^Verified using v\([0-9]\) scheme.*/v\1/p' | tr '\n' ' ')"
+          # Read the boolean each scheme reports, not just its name: the line "Verified using v3 scheme
+          # (APK Signature Scheme v3): false" contains the text v3, and a check that greps for the name
+          # would pass on an apk that is not v3-signed. That is exactly what happened on the first run
+          # of this step - it passed on a v2-only apk.
+          VERBOSE="$("$APKSIGNER" verify --verbose "$APK" 2>&1)"
+          printf '%s\n' "$VERBOSE" | grep -E '^Verified using' || true
+          SCHEMES="$(printf '%s\n' "$VERBOSE" | sed -n 's/^Verified using \(v[0-9.]*\) scheme.*: true$/\1/p' | tr '\n' ' ')"
           echo "Signature schemes verified: ${SCHEMES:-none}"
-          case "$SCHEMES" in
-            *v3*) ;;
-            *) echo "::error::$APK is not signed with the v3 scheme (schemes: ${SCHEMES:-none})"; exit 1 ;;
+          case " $SCHEMES " in
+            *" v3 "*|*" v3.1 "*) ;;
+            *) echo "::error::$APK is not signed with the v3 scheme (verified schemes: ${SCHEMES:-none})"; exit 1 ;;
           esac
           {
             echo "### apk signature"
