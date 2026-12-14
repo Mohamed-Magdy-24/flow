@@ -137,8 +137,47 @@ class _ShellViewState extends State<_ShellView> {
                     items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in _sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
                     onChanged: (v) { _cubit.activeSite = v; _reload(); },
                   ))),
-                if (_current == ShellView.mine || _current == ShellView.all)
-                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: FlowField(label: t('search'), controller: _search, rtlAware: true, onSubmitted: _cubit.search))),
+                if (_current == ShellView.mine || _current == ShellView.all) ...[
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: FlowField(label: t('search'), controller: _search, rtlAware: true, onSubmitted: _cubit.search))),
+                  // The same three filters the web's list offers beside its search: a status, a
+                  // document type and a sort. Each one re-reads the list from the server.
+                  PageIn(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Tk.s4),
+                      child: Row(children: [
+                        Expanded(child: FlowPicker(
+                          label: t('common.status'),
+                          placeholder: t('common.all'),
+                          value: _st.status.isEmpty ? null : _st.status,
+                          options: () => {'': t('common.all'), for (final c in const ['DRAFT', 'IN_REVIEW', 'RETURNED', 'RETURNED_TO_ADMIN', 'AT_PURCHASING', 'APPROVED', 'PAID', 'CANCELLED']) c: t(c)},
+                          onChanged: (v) => _cubit.filter(status: v),
+                        )),
+                        const SizedBox(width: Tk.s3),
+                        Expanded(child: FlowPicker(
+                          label: t('common.type'),
+                          placeholder: t('common.all'),
+                          value: _st.type.isEmpty ? null : _st.type,
+                          options: () => {'': t('common.all'), for (final ty in _types) '${ty['code']}': '${t.isAr ? ty['nameAr'] ?? ty['nameEn'] : ty['nameEn'] ?? ty['nameAr'] ?? ty['code']}'},
+                          onChanged: (v) => _cubit.filter(type: v),
+                        )),
+                      ]),
+                    ),
+                  ),
+                  PageIn(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Tk.s4),
+                      child: Row(children: [
+                        Expanded(child: FlowPicker(
+                          label: t('documents.sortLabel'),
+                          placeholder: t('documents.sortUpdated'),
+                          value: _st.sort.isEmpty ? null : _st.sort,
+                          options: () => {'updated': t('documents.sortUpdated'), 'waiting': t('documents.sortWaiting')},
+                          onChanged: (v) => _cubit.filter(sort: v),
+                        )),
+                      ]),
+                    ),
+                  ),
+                ],
                 if (isNotes && _me?['effective']?['communication.announce'] == true)
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton.icon(onPressed: () => announceSheet(context), icon: const Icon(LucideIcons.megaphone, size: 16), label: Text(t('g.announce')))))),
                 if (_current == ShellView.messages)
@@ -176,7 +215,7 @@ class _ShellViewState extends State<_ShellView> {
   Widget _drawer(Strings t, ShellState state) {
     final counts = state.counts;
     final name = '${_me?['fullName'] ?? ''}';
-    final roles = ((_me?['roles'] as List<dynamic>?) ?? const []).map((r) => t('role.$r')).join(' · ');
+    final roles = ((_me?['roles'] as List<dynamic>?) ?? const []).map((r) => t('roles.$r')).join(' · ');
     Widget item(IconData icon, String label, {int? badge, required bool active, required VoidCallback onTap}) => Padding(
           padding: const EdgeInsets.only(bottom: Tk.s1),
           child: GestureDetector(

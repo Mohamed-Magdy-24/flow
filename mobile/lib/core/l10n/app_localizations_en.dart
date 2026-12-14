@@ -5510,4 +5510,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get printSkipped => 'skipped (branch)';
+
+  @override
+  String get cycleBoardNote =>
+      'The cycle as the web draws it. Every stage, its branch and where each side leads. Editing the board needs a mouse, so it stays on the web.';
+
+  @override
+  String get cycleNeedsSignature => 'Needs a signature';
 }
