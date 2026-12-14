@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
+import { ALL_ROLES } from '../domain/roles.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { IntegrationSecret } from '../infrastructure/security/integration-secret.js';
@@ -50,22 +51,86 @@ export const mappingInput = z
   })
   .strict();
 
+/** A share names exactly one subject: a person, a role, or a factory. */
+export const shareInput = z
+  .object({
+    subjectKind: z.enum(['user', 'role', 'site']),
+    userId: z.string().uuid().optional(),
+    role: z.string().trim().min(1).max(40).optional(),
+    siteId: z.string().uuid().optional(),
+    note: z.string().trim().max(200).optional(),
+  })
+  .strict();
+
 export type IntegrationInput = z.infer<typeof integrationInput>;
 export type EndpointInput = z.infer<typeof endpointInput>;
 export type MappingInput = z.infer<typeof mappingInput>;
+export type ShareInput = z.infer<typeof shareInput>;
 
 /** A call that failed its last attempt is retried on this schedule, then given up on. */
 const MAX_ATTEMPTS = 5;
 const BACKOFF_SECONDS = [30, 120, 600, 1800, 3600];
 
+/**
+ * Why a connection stopped, and why a call stopped. These are the reason codes an auditor reads: a
+ * revoked connection and a revoked share both stop the calls that were waiting, and the call says which.
+ */
+export const REVOKE_REASONS = ['owner_revoked', 'admin_revoked', 'account_suspended', 'account_deleted'] as const;
+export type RevokeReason = (typeof REVOKE_REASONS)[number];
+export const CALL_STOPPED_BY_REVOKED_CONNECTION = 'connection_revoked';
+export const CALL_STOPPED_BY_REVOKED_SHARE = 'share_revoked';
+
+export interface ConnectionSummary {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  siteId: string | null;
+  siteNameEn: string | null;
+  siteNameAr: string | null;
+  enabled: boolean;
+  /** True when this account is the one that connected it. */
+  mine: boolean;
+  owner: { id: string | null; name: string | null };
+  /** How a person reached a connection that is not theirs: who shared it, and with what. */
+  sharedWithMe: { shareId: string; subject: 'user' | 'role' | 'site'; subjectLabel: string | null; sharedBy: { id: string; name: string } } | null;
+  health: 'unknown' | 'healthy' | 'unhealthy';
+  healthCheckedAt: string | null;
+  healthError: string | null;
+  outboundEndpoints: number;
+  sendableEndpoints: number;
+  tokens: number;
+  mappings: number;
+  revokedAt: string | null;
+  revokedReason: string | null;
+}
+
+export interface ShareRecord {
+  id: string;
+  subjectKind: 'user' | 'role' | 'site';
+  userId: string | null;
+  userName: string | null;
+  role: string | null;
+  siteId: string | null;
+  siteNameEn: string | null;
+  siteNameAr: string | null;
+  sharedByUserId: string;
+  sharedByName: string;
+  note: string | null;
+  createdAt: string;
+  revokedAt: string | null;
+}
+
 export interface CallRecord {
   id: string;
   integrationId: string | null;
+  connectionCode: string | null;
   direction: 'inbound' | 'outbound';
   event: string | null;
   endpointUrl: string | null;
   documentId: string | null;
   idempotencyKey: string | null;
+  /** The payload, kept for the person whose connection carried it; redacted for everybody else. */
   request: unknown;
   responseStatus: number | null;
   latencyMs: number | null;
@@ -73,12 +138,49 @@ export interface CallRecord {
   state: 'pending' | 'delivered' | 'failed' | 'dead';
   error: string | null;
   createdAt: string;
+  /** Who used the connection, and whose connection it was. */
+  actor: { id: string | null; name: string | null };
+  owner: { id: string | null; name: string | null };
+  viaShareId: string | null;
+  mine: boolean;
+}
+
+interface ConnectionRow {
+  id: string;
+  code: string;
+  name_en: string;
+  name_ar: string;
+  site_id: string | null;
+  enabled: boolean;
+  owner_user_id: string | null;
+  revoked_at: Date | null;
+  revoked_reason: string | null;
+  health_state: 'unknown' | 'healthy' | 'unhealthy';
+  health_checked_at: Date | null;
+  health_error: string | null;
+  owner_name: string | null;
+  share_id: string | null;
+  share_kind: 'user' | 'role' | 'site' | null;
+  share_role: string | null;
+  share_site_id: string | null;
+  share_site_name: string | null;
+  share_subject_user_name: string | null;
+  shared_by_name: string | null;
+  shared_by_user_id: string | null;
+  outbound_endpoints: number;
+  sendable_endpoints: number;
+  tokens: number;
+  mappings: number;
 }
 
 /**
  * Integrations are configuration: an external system is described here (endpoint, token, mapping) and
  * the engine runs it. Every inbound and outbound call is written down with its payload, attempt,
  * latency and the real error, so a failure is visible, replayable, and never lost.
+ *
+ * A connection belongs to the person who created it, and its secret is theirs. Nobody else uses it
+ * unless the owner shares it with them, and every use names both the person and the owner, so two
+ * accountants with two ETA accounts never share one line in the audit trail.
  */
 export class IntegrationService {
   constructor(
@@ -87,53 +189,163 @@ export class IntegrationService {
     private readonly secrets: IntegrationSecret,
   ) {}
 
-  private require(p: Principal): void {
-    if (!can(p, 'admin.integrations')) throw forbidden('Only the CFO, GM or administrator can configure integrations');
+  /** Who may connect an account of their own: the people who administer integrations. */
+  private requireConnector(p: Principal): void {
+    if (!can(p, 'admin.integrations')) throw forbidden('Only the CFO, GM or administrator can connect an account');
+  }
+
+  private async loadConnection(id: string): Promise<ConnectionRow> {
+    const r = await this.pool.query<ConnectionRow>(
+      `SELECT i.id, i.code, i.name_en, i.name_ar, i.site_id, i.enabled, i.owner_user_id, i.revoked_at, i.revoked_reason,
+              i.health_state, i.health_checked_at, i.health_error, owner.full_name AS owner_name,
+              NULL::uuid AS share_id, NULL::text AS share_kind, NULL::text AS share_role, NULL::uuid AS share_site_id,
+              NULL::text AS share_site_name, NULL::text AS share_subject_user_name, NULL::text AS shared_by_name,
+              NULL::uuid AS shared_by_user_id,
+              (SELECT count(*)::int FROM integration_endpoints e WHERE e.integration_id = i.id AND e.direction = 'outbound') AS outbound_endpoints,
+              (SELECT count(*)::int FROM integration_endpoints e WHERE e.integration_id = i.id AND e.direction = 'outbound' AND e.url IS NOT NULL) AS sendable_endpoints,
+              (SELECT count(*)::int FROM integration_tokens t WHERE t.integration_id = i.id AND t.revoked_at IS NULL) AS tokens,
+              (SELECT count(*)::int FROM integration_mappings m WHERE m.integration_id = i.id) AS mappings
+       FROM integrations i LEFT JOIN users owner ON owner.id = i.owner_user_id
+       WHERE i.id = $1`,
+      [id],
+    );
+    const row = r.rows[0];
+    if (!row) throw notFound('Connection not found');
+    return row;
+  }
+
+  private assertOwner(p: Principal, row: ConnectionRow): void {
+    if (row.owner_user_id !== p.id) throw forbidden('Only the person whose connection this is can change it');
+  }
+
+  private assertLive(row: ConnectionRow): void {
+    if (row.revoked_at) throw conflict('This connection is revoked', { reason: row.revoked_reason ?? 'revoked' });
+  }
+
+  private summary(row: ConnectionRow, p: Principal): ConnectionSummary {
+    return {
+      id: row.id,
+      code: row.code,
+      nameEn: row.name_en,
+      nameAr: row.name_ar,
+      siteId: row.site_id,
+      siteNameEn: null,
+      siteNameAr: null,
+      enabled: row.enabled,
+      mine: row.owner_user_id === p.id,
+      owner: { id: row.owner_user_id, name: row.owner_name },
+      sharedWithMe: row.share_id
+        ? {
+            shareId: row.share_id,
+            subject: row.share_kind ?? 'user',
+            subjectLabel: row.share_kind === 'user' ? row.share_subject_user_name : row.share_kind === 'role' ? row.share_role : row.share_site_name,
+            sharedBy: { id: row.shared_by_user_id ?? '', name: row.shared_by_name ?? '' },
+          }
+        : null,
+      health: row.health_state,
+      healthCheckedAt: row.health_checked_at ? row.health_checked_at.toISOString() : null,
+      healthError: row.health_error,
+      outboundEndpoints: row.outbound_endpoints,
+      sendableEndpoints: row.sendable_endpoints,
+      tokens: row.tokens,
+      mappings: row.mappings,
+      revokedAt: row.revoked_at ? row.revoked_at.toISOString() : null,
+      revokedReason: row.revoked_reason,
+    };
+  }
+
+  /**
+   * Every connection this account can reach: its own, the ones shared with it, and (for an
+   * administrator) every connection in the installation as metadata only.
+   */
+  private async selectConnections(p: Principal, includeEveryone: boolean): Promise<ConnectionRow[]> {
+    const r = await this.pool.query<ConnectionRow>(
+      `SELECT i.id, i.code, i.name_en, i.name_ar, i.site_id, i.enabled, i.owner_user_id, i.revoked_at, i.revoked_reason,
+              i.health_state, i.health_checked_at, i.health_error, owner.full_name AS owner_name,
+              sh.id AS share_id, sh.subject_kind AS share_kind, sh.subject_role AS share_role,
+              sh.subject_site_id AS share_site_id, site.name_en AS share_site_name,
+              subject_user.full_name AS share_subject_user_name,
+              sharer.full_name AS shared_by_name, sh.shared_by_user_id AS shared_by_user_id,
+              (SELECT count(*)::int FROM integration_endpoints e WHERE e.integration_id = i.id AND e.direction = 'outbound') AS outbound_endpoints,
+              (SELECT count(*)::int FROM integration_endpoints e WHERE e.integration_id = i.id AND e.direction = 'outbound' AND e.url IS NOT NULL) AS sendable_endpoints,
+              (SELECT count(*)::int FROM integration_tokens t WHERE t.integration_id = i.id AND t.revoked_at IS NULL) AS tokens,
+              (SELECT count(*)::int FROM integration_mappings m WHERE m.integration_id = i.id) AS mappings
+       FROM integrations i
+       LEFT JOIN users owner ON owner.id = i.owner_user_id
+       LEFT JOIN LATERAL (
+         SELECT s.* FROM integration_shares s
+         WHERE s.integration_id = i.id AND s.revoked_at IS NULL
+           AND ((s.subject_kind = 'user' AND s.subject_user_id = $1)
+             OR (s.subject_kind = 'role' AND s.subject_role = ANY($2::text[]))
+             OR (s.subject_kind = 'site' AND s.subject_site_id = ANY($3::uuid[])))
+         ORDER BY s.created_at
+         LIMIT 1
+       ) sh ON true
+       LEFT JOIN users sharer ON sharer.id = sh.shared_by_user_id
+       LEFT JOIN users subject_user ON subject_user.id = sh.subject_user_id
+       LEFT JOIN sites site ON site.id = sh.subject_site_id
+       WHERE i.revoked_at IS NULL AND ($4::bool OR i.owner_user_id = $1 OR sh.id IS NOT NULL)
+       ORDER BY (i.owner_user_id = $1) DESC, i.code`,
+      [p.id, [...p.roles], [...p.siteIds], includeEveryone],
+    );
+    return r.rows;
+  }
+
+  /** The connections this account may use: its own and the ones shared with it. */
+  async usable(p: Principal): Promise<ConnectionSummary[]> {
+    const rows = await this.selectConnections(p, false);
+    return rows.filter((r) => r.enabled).map((r) => this.summary(r, p));
+  }
+
+  /** The connections a paper can be sent through: they have an outbound address. */
+  async sendable(p: Principal): Promise<ConnectionSummary[]> {
+    const rows = await this.usable(p);
+    return rows.filter((c) => c.sendableEndpoints > 0);
+  }
+
+  /**
+   * What the screens need to decide whether to show anything at all: whether this account may connect
+   * its own, and how many connections it can use right now. No connection and no right to make one
+   * means the screens stay away entirely.
+   */
+  async summaryFor(p: Principal): Promise<{ canConnect: boolean; usable: number; sendable: number }> {
+    const rows = await this.usable(p);
+    return {
+      canConnect: can(p, 'admin.integrations'),
+      usable: rows.length,
+      sendable: rows.filter((c) => c.sendableEndpoints > 0).length,
+    };
   }
 
   // ---------------------------------------------------------------- configuration
 
-  async list(p: Principal) {
-    this.require(p);
-    const rows = await this.pool.query(
-      `SELECT i.id, i.code, i.name_en, i.name_ar, i.site_id, i.enabled,
-              (SELECT count(*)::int FROM integration_endpoints e WHERE e.integration_id = i.id AND e.direction = 'outbound') AS outbound_endpoints,
-              (SELECT count(*)::int FROM integration_tokens t WHERE t.integration_id = i.id AND t.revoked_at IS NULL) AS tokens,
-              (SELECT count(*)::int FROM integration_mappings m WHERE m.integration_id = i.id) AS mappings
-       FROM integrations i ORDER BY i.code`,
-    );
-    return rows.rows.map((r) => ({
-      id: r.id as string,
-      code: r.code as string,
-      nameEn: r.name_en as string,
-      nameAr: r.name_ar as string,
-      siteId: (r.site_id as string | null) ?? null,
-      enabled: r.enabled as boolean,
-      outboundEndpoints: r.outbound_endpoints as number,
-      tokens: r.tokens as number,
-      mappings: r.mappings as number,
-    }));
+  async list(p: Principal): Promise<ConnectionSummary[]> {
+    const rows = await this.selectConnections(p, can(p, 'admin.integrations'));
+    return rows.map((r) => this.summary(r, p));
   }
 
+  /** A connection is created by a person for themselves; the secret that follows is theirs. */
   async create(p: Principal, input: IntegrationInput): Promise<{ id: string }> {
-    this.require(p);
+    this.requireConnector(p);
     return withTransaction(this.pool, async (tx) => {
-      const exists = await tx.query('SELECT 1 FROM integrations WHERE code = $1', [input.code]);
-      if (exists.rows.length) throw conflict('An integration with this code already exists');
+      // The same code twice is only a clash for the same person: two accountants may both call theirs ETA.
+      const exists = await tx.query('SELECT 1 FROM integrations WHERE code = $1 AND owner_user_id = $2 AND revoked_at IS NULL', [input.code, p.id]);
+      if (exists.rows.length) throw conflict('You already have a connection with this code');
       const r = await tx.query(
-        `INSERT INTO integrations (code, name_en, name_ar, site_id, enabled) VALUES ($1,$2,$3,$4,$5) RETURNING id`,
-        [input.code, input.nameEn.trim(), input.nameAr.trim(), input.siteId ?? null, input.enabled],
+        `INSERT INTO integrations (code, name_en, name_ar, site_id, enabled, owner_user_id) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
+        [input.code, input.nameEn.trim(), input.nameAr.trim(), input.siteId ?? null, input.enabled, p.id],
       );
-      await this.audit.append(tx, { actorId: p.id, entity: 'integration', entityId: r.rows[0].id, action: 'create', before: null, after: input });
+      await this.audit.append(tx, { actorId: p.id, entity: 'integration', entityId: r.rows[0].id, action: 'connect', before: null, after: { ...input, ownerUserId: p.id } });
       return { id: r.rows[0].id as string };
     });
   }
 
   async update(p: Principal, id: string, input: Partial<IntegrationInput>): Promise<void> {
-    this.require(p);
+    const row = await this.loadConnection(id);
+    this.assertOwner(p, row);
+    this.assertLive(row);
     await withTransaction(this.pool, async (tx) => {
       const prev = await tx.query('SELECT * FROM integrations WHERE id = $1', [id]);
-      if (prev.rowCount === 0) throw notFound('Integration not found');
       await tx.query(
         `UPDATE integrations SET
            name_en = COALESCE($2, name_en), name_ar = COALESCE($3, name_ar),
@@ -146,10 +358,29 @@ export class IntegrationService {
     });
   }
 
+  /**
+   * One connection in full. The owner sees its endpoints, its tokens and the people it is shared with.
+   * Anybody else — including an administrator — gets what says a connection exists, whose it is and
+   * whether it is healthy, and nothing that could be used to read data through it.
+   */
   async detail(p: Principal, id: string) {
-    this.require(p);
-    const i = await this.pool.query('SELECT * FROM integrations WHERE id = $1', [id]);
-    if (i.rowCount === 0) throw notFound('Integration not found');
+    const row = await this.loadConnection(id);
+    const mine = row.owner_user_id === p.id;
+    const shared = await this.sharedWith(p, id);
+    if (!mine && !shared && !can(p, 'admin.integrations')) throw notFound('Connection not found');
+    const base = this.summary(row, p);
+    if (!mine) {
+      return {
+        ...base,
+        // Who shared it with me, in words, so a person never wonders whose credentials just ran.
+        sharedWithMe: base.sharedWithMe ?? shared,
+        endpoints: [],
+        mappings: [],
+        tokens: [],
+        shares: [],
+        full: false as const,
+      };
+    }
     const endpoints = await this.pool.query(
       `SELECT id, direction, url, method, headers, body_template, timeout_ms, (secret_cipher IS NOT NULL) AS has_secret, cycle_node_id
        FROM integration_endpoints WHERE integration_id = $1 ORDER BY direction, created_at`,
@@ -165,12 +396,7 @@ export class IntegrationService {
       [id],
     );
     return {
-      id: i.rows[0].id as string,
-      code: i.rows[0].code as string,
-      nameEn: i.rows[0].name_en as string,
-      nameAr: i.rows[0].name_ar as string,
-      siteId: (i.rows[0].site_id as string | null) ?? null,
-      enabled: i.rows[0].enabled as boolean,
+      ...base,
       endpoints: endpoints.rows.map((e) => ({
         id: e.id as string,
         direction: e.direction as 'inbound' | 'outbound',
@@ -200,21 +426,49 @@ export class IntegrationService {
         lastUsedAt: t.last_used_at ? (t.last_used_at as Date).toISOString() : null,
         revokedAt: t.revoked_at ? (t.revoked_at as Date).toISOString() : null,
       })),
+      shares: await this.shareRecords(id),
+      full: true as const,
+    };
+  }
+
+  /** The active share, if any, that opens this connection for the principal. */
+  private async sharedWith(p: Principal, id: string): Promise<ConnectionSummary['sharedWithMe']> {
+    const r = await this.pool.query(
+      `SELECT s.id, s.subject_kind, s.subject_role, site.name_en AS site_name, subject_user.full_name AS user_name,
+              s.shared_by_user_id, sharer.full_name AS shared_by_name
+       FROM integration_shares s
+       LEFT JOIN users subject_user ON subject_user.id = s.subject_user_id
+       LEFT JOIN sites site ON site.id = s.subject_site_id
+       LEFT JOIN users sharer ON sharer.id = s.shared_by_user_id
+       WHERE s.integration_id = $1 AND s.revoked_at IS NULL
+         AND ((s.subject_kind = 'user' AND s.subject_user_id = $2)
+           OR (s.subject_kind = 'role' AND s.subject_role = ANY($3::text[]))
+           OR (s.subject_kind = 'site' AND s.subject_site_id = ANY($4::uuid[])))
+       ORDER BY s.created_at LIMIT 1`,
+      [id, p.id, [...p.roles], [...p.siteIds]],
+    );
+    const row = r.rows[0];
+    if (!row) return null;
+    return {
+      shareId: row.id as string,
+      subject: row.subject_kind as 'user' | 'role' | 'site',
+      subjectLabel: (row.subject_kind === 'user' ? row.user_name : row.subject_kind === 'role' ? row.subject_role : row.site_name) as string | null,
+      sharedBy: { id: row.shared_by_user_id as string, name: row.shared_by_name as string },
     };
   }
 
   async addEndpoint(p: Principal, integrationId: string, input: EndpointInput): Promise<{ id: string }> {
-    this.require(p);
+    const row = await this.loadConnection(integrationId);
+    this.assertOwner(p, row);
+    this.assertLive(row);
     if (input.direction === 'outbound' && !input.url) throw invalid('An outbound endpoint needs a URL', { url: 'required' });
     if (input.secret && !this.secrets.available) {
       throw invalid('This installation has no INTEGRATION_SECRET_KEY, so a secret cannot be stored safely', { secret: 'no_key' });
     }
     return withTransaction(this.pool, async (tx) => {
-      const integration = await tx.query('SELECT id FROM integrations WHERE id = $1', [integrationId]);
-      if (integration.rowCount === 0) throw notFound('Integration not found');
       const r = await tx.query(
-        `INSERT INTO integration_endpoints (integration_id, direction, url, method, headers, body_template, timeout_ms, secret_cipher, cycle_node_id)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+        `INSERT INTO integration_endpoints (integration_id, direction, url, method, headers, body_template, timeout_ms, secret_cipher, cycle_node_id, owner_user_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
         [
           integrationId,
           input.direction,
@@ -225,6 +479,7 @@ export class IntegrationService {
           input.timeoutMs,
           input.secret ? this.secrets.seal(input.secret) : null,
           input.cycleNodeId ?? null,
+          p.id,
         ],
       );
       await this.audit.append(tx, {
@@ -241,26 +496,29 @@ export class IntegrationService {
 
   /** A token is shown once. Only its hash is stored, so the same URL can never be recovered from the database. */
   async issueToken(p: Principal, integrationId: string, label: string): Promise<{ token: string }> {
-    this.require(p);
-    const integration = await this.pool.query('SELECT id FROM integrations WHERE id = $1', [integrationId]);
-    if (integration.rowCount === 0) throw notFound('Integration not found');
+    const row = await this.loadConnection(integrationId);
+    this.assertOwner(p, row);
+    this.assertLive(row);
     const token = `flow_${randomBytes(24).toString('base64url')}`;
     const hash = createHash('sha256').update(token).digest('hex');
     await withTransaction(this.pool, async (tx) => {
-      await tx.query('INSERT INTO integration_tokens (integration_id, label, token_hash) VALUES ($1,$2,$3)', [integrationId, label.trim().slice(0, 80), hash]);
+      await tx.query('INSERT INTO integration_tokens (integration_id, label, token_hash, owner_user_id) VALUES ($1,$2,$3,$4)', [integrationId, label.trim().slice(0, 80), hash, p.id]);
       await this.audit.append(tx, { actorId: p.id, entity: 'integration', entityId: integrationId, action: 'issue_token', before: null, after: { label } });
     });
     return { token };
   }
 
   async revokeToken(p: Principal, integrationId: string, tokenId: string): Promise<void> {
-    this.require(p);
+    const row = await this.loadConnection(integrationId);
+    this.assertOwner(p, row);
     const r = await this.pool.query('UPDATE integration_tokens SET revoked_at = now() WHERE id = $1 AND integration_id = $2 AND revoked_at IS NULL', [tokenId, integrationId]);
     if (r.rowCount === 0) throw notFound('Token not found');
   }
 
   async addMapping(p: Principal, integrationId: string, input: MappingInput): Promise<{ id: string }> {
-    this.require(p);
+    const row = await this.loadConnection(integrationId);
+    this.assertOwner(p, row);
+    this.assertLive(row);
     if (input.targetKind === 'create_document') {
       if (!input.typeCode) throw invalid('Creating a paper needs a document type', { typeCode: 'required' });
       if (!input.siteId) throw invalid('Creating a paper needs a factory', { siteId: 'required' });
@@ -270,8 +528,6 @@ export class IntegrationService {
       throw invalid('Changing a status needs the status', { statusCode: 'required' });
     }
     return withTransaction(this.pool, async (tx) => {
-      const integration = await tx.query('SELECT id FROM integrations WHERE id = $1', [integrationId]);
-      if (integration.rowCount === 0) throw notFound('Integration not found');
       const r = await tx.query(
         `INSERT INTO integration_mappings (integration_id, target_kind, type_code, site_id, status_code, created_by_user_id, idempotency_field, required_fields, field_map)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
@@ -292,29 +548,226 @@ export class IntegrationService {
     });
   }
 
+  // ---------------------------------------------------------------- sharing
+
+  private async shareRecords(integrationId: string): Promise<ShareRecord[]> {
+    const r = await this.pool.query(
+      `SELECT s.id, s.subject_kind, s.subject_user_id, subject_user.full_name AS user_name, s.subject_role,
+              s.subject_site_id, site.name_en AS site_name_en, site.name_ar AS site_name_ar,
+              s.shared_by_user_id, sharer.full_name AS shared_by_name, s.note, s.created_at, s.revoked_at
+       FROM integration_shares s
+       LEFT JOIN users subject_user ON subject_user.id = s.subject_user_id
+       LEFT JOIN sites site ON site.id = s.subject_site_id
+       LEFT JOIN users sharer ON sharer.id = s.shared_by_user_id
+       WHERE s.integration_id = $1
+       ORDER BY s.revoked_at NULLS FIRST, s.created_at DESC`,
+      [integrationId],
+    );
+    return r.rows.map((s) => ({
+      id: s.id as string,
+      subjectKind: s.subject_kind as 'user' | 'role' | 'site',
+      userId: (s.subject_user_id as string | null) ?? null,
+      userName: (s.user_name as string | null) ?? null,
+      role: (s.subject_role as string | null) ?? null,
+      siteId: (s.subject_site_id as string | null) ?? null,
+      siteNameEn: (s.site_name_en as string | null) ?? null,
+      siteNameAr: (s.site_name_ar as string | null) ?? null,
+      sharedByUserId: s.shared_by_user_id as string,
+      sharedByName: s.shared_by_name as string,
+      note: (s.note as string | null) ?? null,
+      createdAt: (s.created_at as Date).toISOString(),
+      revokedAt: s.revoked_at ? (s.revoked_at as Date).toISOString() : null,
+    }));
+  }
+
+  /** Who this connection is shared with. Only its owner reads the list. */
+  async shares(p: Principal, integrationId: string): Promise<ShareRecord[]> {
+    const row = await this.loadConnection(integrationId);
+    this.assertOwner(p, row);
+    return this.shareRecords(integrationId);
+  }
+
+  /**
+   * Share a connection with one person, one role, or one factory. Only its owner shares it, and a share
+   * is a row with an end: revoking it stops the next use, not just the next sign-in.
+   */
+  async share(p: Principal, integrationId: string, input: ShareInput): Promise<{ id: string }> {
+    const row = await this.loadConnection(integrationId);
+    this.assertOwner(p, row);
+    this.assertLive(row);
+    if (input.subjectKind === 'user' && !input.userId) throw invalid('Sharing with a person needs the person', { userId: 'required' });
+    if (input.subjectKind === 'role' && !input.role) throw invalid('Sharing with a role needs the role', { role: 'required' });
+    if (input.subjectKind === 'site' && !input.siteId) throw invalid('Sharing with a factory needs the factory', { siteId: 'required' });
+    if (input.subjectKind === 'role' && !ALL_ROLES.includes(input.role as (typeof ALL_ROLES)[number])) {
+      throw invalid('That is not a role this installation knows', { role: 'unknown' });
+    }
+    if (input.subjectKind === 'user' && input.userId === p.id) throw invalid('This connection is already yours', { userId: 'self' });
+    if (input.subjectKind === 'user') {
+      const u = await this.pool.query(`SELECT 1 FROM users WHERE id = $1 AND status = 'active'`, [input.userId]);
+      if (!u.rows.length) throw invalid('That account is not active', { userId: 'unknown' });
+    }
+    if (input.subjectKind === 'site') {
+      const site = await this.pool.query('SELECT 1 FROM sites WHERE id = $1', [input.siteId]);
+      if (!site.rows.length) throw invalid('That factory does not exist', { siteId: 'unknown' });
+    }
+    return withTransaction(this.pool, async (tx) => {
+      const existing = await tx.query(
+        `SELECT id FROM integration_shares
+         WHERE integration_id = $1 AND subject_kind = $2 AND revoked_at IS NULL
+           AND ($3::uuid IS NULL OR subject_user_id = $3) AND ($4::text IS NULL OR subject_role = $4)
+           AND ($5::uuid IS NULL OR subject_site_id = $5)`,
+        [integrationId, input.subjectKind, input.userId ?? null, input.role ?? null, input.siteId ?? null],
+      );
+      if (existing.rows.length) throw conflict('This connection is already shared with them', { share: 'duplicate' });
+      const r = await tx.query(
+        `INSERT INTO integration_shares (integration_id, subject_kind, subject_user_id, subject_role, subject_site_id, shared_by_user_id, note)
+         VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
+        [integrationId, input.subjectKind, input.userId ?? null, input.role ?? null, input.siteId ?? null, p.id, input.note ?? null],
+      );
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'integration',
+        entityId: integrationId,
+        action: 'share',
+        before: null,
+        after: { subjectKind: input.subjectKind, userId: input.userId ?? null, role: input.role ?? null, siteId: input.siteId ?? null },
+      });
+      return { id: r.rows[0].id as string };
+    });
+  }
+
+  /**
+   * Take a share back. The person it was shared with loses the connection on their next request, and a
+   * call already waiting through that share is stopped where it stands, with the reason on it.
+   */
+  async revokeShare(p: Principal, integrationId: string, shareId: string): Promise<{ stopped: number }> {
+    const row = await this.loadConnection(integrationId);
+    this.assertOwner(p, row);
+    return withTransaction(this.pool, async (tx) => {
+      const r = await tx.query(
+        `UPDATE integration_shares SET revoked_at = now(), revoked_by_user_id = $3
+         WHERE id = $1 AND integration_id = $2 AND revoked_at IS NULL RETURNING id`,
+        [shareId, integrationId, p.id],
+      );
+      if (r.rowCount === 0) throw notFound('Share not found');
+      const stopped = await tx.query(
+        `WITH stopped AS (
+           UPDATE integration_calls SET state = 'dead', error = $2, next_attempt_at = NULL, updated_at = now()
+           WHERE share_id = $1 AND direction = 'outbound' AND state IN ('pending', 'failed')
+           RETURNING id
+         ) SELECT count(*)::int AS n FROM stopped`,
+        [shareId, CALL_STOPPED_BY_REVOKED_SHARE],
+      );
+      await this.audit.append(tx, { actorId: p.id, entity: 'integration', entityId: integrationId, action: 'revoke_share', before: { shareId }, after: { shareId, stoppedCalls: stopped.rows[0].n } });
+      return { stopped: stopped.rows[0].n as number };
+    });
+  }
+
+  // ---------------------------------------------------------------- health and stopping
+
+  /** One probe of an outbound endpoint, using the owner's own sealed secret. Never returns the secret. */
+  async test(p: Principal, integrationId: string): Promise<{ ok: boolean; status: number | null; latencyMs: number; error: string | null }> {
+    const row = await this.loadConnection(integrationId);
+    this.assertOwner(p, row);
+    this.assertLive(row);
+    const endpoint = await this.pool.query(
+      `SELECT id, url, method, headers, timeout_ms, secret_cipher FROM integration_endpoints
+       WHERE integration_id = $1 AND direction = 'outbound' AND url IS NOT NULL ORDER BY created_at LIMIT 1`,
+      [integrationId],
+    );
+    const ep = endpoint.rows[0];
+    if (!ep) throw invalid('This connection has no outbound address to test', { endpoint: 'missing' });
+    const body = { event: 'connection.test', connection: row.code, at: new Date().toISOString() };
+    const result = await this.attempt({
+      url: ep.url as string,
+      method: (ep.method as string) ?? 'POST',
+      headers: (ep.headers as Record<string, string>) ?? {},
+      timeoutMs: (ep.timeout_ms as number) ?? 10_000,
+      secretCipher: (ep.secret_cipher as string | null) ?? null,
+      body,
+    });
+    await this.pool.query(
+      `INSERT INTO integration_calls (integration_id, endpoint_id, direction, event, endpoint_url, request, response_status, response_body, latency_ms, attempt, state, error, actor_user_id, owner_user_id)
+       VALUES ($1,$2,'outbound','connection.test',$3,$4,$5,$6,$7,1,$8,$9,$10,$11)`,
+      [
+        integrationId,
+        ep.id as string,
+        ep.url as string,
+        JSON.stringify(body),
+        result.status,
+        result.text.slice(0, 4000),
+        result.latencyMs,
+        result.ok ? 'delivered' : 'dead',
+        result.ok ? null : result.error,
+        p.id,
+        row.owner_user_id,
+      ],
+    );
+    await this.recordHealth(integrationId, result.ok, result.error);
+    return { ok: result.ok, status: result.status, latencyMs: result.latencyMs, error: result.error };
+  }
+
+  private async recordHealth(integrationId: string, ok: boolean, error: string | null): Promise<void> {
+    await this.pool.query(
+      `UPDATE integrations SET health_state = $2, health_checked_at = now(), health_error = $3, updated_at = now() WHERE id = $1`,
+      [integrationId, ok ? 'healthy' : 'unhealthy', ok ? null : (error ?? 'unknown').slice(0, 500)],
+    );
+  }
+
+  /**
+   * Stop a connection. The owner may stop their own; an administrator may stop anybody's, which is how
+   * a connection behind a compromised account is cut off. Its tokens stop, its waiting calls are kept as
+   * dead letters that name the reason, and every paper it produced stays exactly where it is.
+   */
+  async revoke(p: Principal, integrationId: string, reason?: RevokeReason): Promise<{ stopped: number }> {
+    const row = await this.loadConnection(integrationId);
+    const owner = row.owner_user_id === p.id;
+    if (!owner && !can(p, 'admin.integrations')) throw forbidden('Only the person whose connection this is can stop it');
+    if (row.revoked_at) throw conflict('This connection is already revoked', { reason: row.revoked_reason ?? 'revoked' });
+    const code: RevokeReason = reason ?? (owner ? 'owner_revoked' : 'admin_revoked');
+    if (!REVOKE_REASONS.includes(code)) throw invalid('That is not a reason this installation knows', { reason: 'unknown' });
+    return withTransaction(this.pool, async (tx) => {
+      const stopped = await revokeConnectionInTx(tx, integrationId, code, p.id);
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'integration',
+        entityId: integrationId,
+        action: 'revoke',
+        before: { ownerUserId: row.owner_user_id },
+        after: { reason: code, stoppedCalls: stopped.stoppedCalls, revokedTokens: stopped.revokedTokens },
+      });
+      return { stopped: stopped.stoppedCalls };
+    });
+  }
+
   // ---------------------------------------------------------------- inbound
 
   /**
-   * An inbound call. The token in the URL identifies the integration; the payload's idempotency field
+   * An inbound call. The token in the URL identifies the connection; the payload's idempotency field
    * means the same event twice never makes two papers. What the payload becomes is the mapping, so no
    * integration shape is written in the source.
    */
   async receiveWebhook(token: string, payload: unknown, headers: Record<string, string>): Promise<{ status: 'accepted' | 'duplicate'; callId: string }> {
     const hash = createHash('sha256').update(token).digest('hex');
     const found = await this.pool.query(
-      `SELECT t.id AS token_id, t.integration_id, i.enabled
+      `SELECT t.id AS token_id, t.integration_id, t.owner_user_id AS token_owner, t.revoked_at AS token_revoked_at,
+              i.enabled, i.revoked_at, i.revoked_reason, i.owner_user_id
        FROM integration_tokens t JOIN integrations i ON i.id = t.integration_id
-       WHERE t.token_hash = $1 AND t.revoked_at IS NULL`,
+       WHERE t.token_hash = $1`,
       [hash],
     );
     if (found.rowCount === 0) throw notFound('Unknown webhook token');
-    const integrationId = found.rows[0].integration_id as string;
-    if (!found.rows[0].enabled) throw conflict('This integration is turned off');
+    const connection = found.rows[0];
+    const integrationId = connection.integration_id as string;
+    // A revoked connection says so, with the reason on it, instead of looking like an address that never existed.
+    if (connection.revoked_at) throw conflict('This connection is revoked', { reason: CALL_STOPPED_BY_REVOKED_CONNECTION, revokedReason: (connection.revoked_reason as string | null) ?? 'revoked' });
+    if (connection.token_revoked_at) throw conflict('This token has been revoked', { reason: 'token_revoked' });
+    if (!connection.enabled) throw conflict('This connection is turned off', { reason: 'connection_disabled' });
     const mapping = await this.pool.query(
       `SELECT * FROM integration_mappings WHERE integration_id = $1 ORDER BY created_at LIMIT 1`,
       [integrationId],
     );
-    if (mapping.rowCount === 0) throw invalid('This integration has no mapping, so there is nothing to do with the payload', { mapping: 'missing' });
+    if (mapping.rowCount === 0) throw invalid('This connection has no mapping, so there is nothing to do with the payload', { mapping: 'missing' });
     const map = mapping.rows[0];
     const body = (payload ?? {}) as Record<string, unknown>;
     for (const field of (map.required_fields as string[]) ?? []) {
@@ -327,15 +780,15 @@ export class IntegrationService {
         [integrationId, key],
       );
       if (seen.rowCount !== 0) {
-        await this.pool.query('UPDATE integration_tokens SET last_used_at = now() WHERE id = $1', [found.rows[0].token_id]);
+        await this.pool.query('UPDATE integration_tokens SET last_used_at = now() WHERE id = $1', [connection.token_id]);
         return { status: 'duplicate', callId: seen.rows[0].id as string };
       }
     }
     const started = Date.now();
     const call = await this.pool.query(
-      `INSERT INTO integration_calls (integration_id, direction, event, idempotency_key, request, state, attempt)
-       VALUES ($1, 'inbound', $2, $3, $4, 'pending', 1) RETURNING id`,
-      [integrationId, map.target_kind as string, key, JSON.stringify(body)],
+      `INSERT INTO integration_calls (integration_id, direction, event, idempotency_key, request, state, attempt, actor_user_id, owner_user_id)
+       VALUES ($1, 'inbound', $2, $3, $4, 'pending', 1, $5, $5) RETURNING id`,
+      [integrationId, map.target_kind as string, key, JSON.stringify(body), (connection.owner_user_id as string | null) ?? (connection.token_owner as string | null)],
     );
     const callId = call.rows[0].id as string;
     try {
@@ -344,7 +797,8 @@ export class IntegrationService {
         `UPDATE integration_calls SET state = 'delivered', response_status = 200, document_id = $2, latency_ms = $3, updated_at = now() WHERE id = $1`,
         [callId, documentId, Date.now() - started],
       );
-      await this.pool.query('UPDATE integration_tokens SET last_used_at = now() WHERE id = $1', [found.rows[0].token_id]);
+      await this.pool.query('UPDATE integration_tokens SET last_used_at = now() WHERE id = $1', [connection.token_id]);
+      await this.recordHealth(integrationId, true, null);
       return { status: 'accepted', callId };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -352,6 +806,7 @@ export class IntegrationService {
         `UPDATE integration_calls SET state = 'dead', error = $2, latency_ms = $3, updated_at = now() WHERE id = $1`,
         [callId, message.slice(0, 2000), Date.now() - started],
       );
+      await this.recordHealth(integrationId, false, message);
       throw err;
     }
   }
@@ -448,9 +903,10 @@ export class IntegrationService {
   // ---------------------------------------------------------------- outbound
 
   /**
-   * Queues an outbound call for an event. The body template's placeholders are filled from the paper
-   * and the node, so what is sent is configuration. A call is queued, never sent inline, so a slow or
-   * dead endpoint never holds up an approval.
+   * Queues an outbound call for an event, through the connections the acting person may use: their own
+   * first, and the ones shared with them. A person with no connection sends nothing, which is the
+   * honest outcome of not having connected an account. Every queued call names the person who used it
+   * and the person whose connection carried it.
    */
   async enqueue(
     event: string,
@@ -462,21 +918,34 @@ export class IntegrationService {
   ): Promise<number> {
     // The automation engine carries the same fields the person who caused the event may see.
     const body = documentId && actor ? await this.automationPayload(documentId, actor, payload) : payload;
+    // No person, no connection: the queue is fed only by the connections somebody may use.
+    if (!actor) return 0;
     // A node-scoped endpoint hears only its own node; an endpoint with no node hears every stage.
     const endpoints = await this.pool.query(
-      `SELECT e.id, e.url, e.body_template, i.id AS integration_id
-       FROM integration_endpoints e JOIN integrations i ON i.id = e.integration_id
-       WHERE e.direction = 'outbound' AND i.enabled AND ($1::uuid IS NULL OR i.id = $1)
-         AND ($2::uuid IS NULL OR e.cycle_node_id IS NULL OR e.cycle_node_id = $2)`,
-      [integrationId, nodeId ?? null],
+      `SELECT e.id, e.url, e.body_template, i.id AS integration_id, i.owner_user_id AS connection_owner, sh.id AS share_id
+       FROM integration_endpoints e
+       JOIN integrations i ON i.id = e.integration_id
+       LEFT JOIN LATERAL (
+         SELECT s.id FROM integration_shares s
+         WHERE s.integration_id = i.id AND s.revoked_at IS NULL
+           AND ((s.subject_kind = 'user' AND s.subject_user_id = $1)
+             OR (s.subject_kind = 'role' AND s.subject_role = ANY($2::text[]))
+             OR (s.subject_kind = 'site' AND s.subject_site_id = ANY($3::uuid[])))
+         ORDER BY s.created_at LIMIT 1
+       ) sh ON true
+       WHERE e.direction = 'outbound' AND i.enabled AND i.revoked_at IS NULL
+         AND (i.owner_user_id = $1 OR sh.id IS NOT NULL)
+         AND ($4::uuid IS NULL OR i.id = $4)
+         AND ($5::uuid IS NULL OR e.cycle_node_id IS NULL OR e.cycle_node_id = $5)`,
+      [actor.id, [...actor.roles], [...actor.siteIds], integrationId, nodeId ?? null],
     );
     let queued = 0;
     for (const endpoint of endpoints.rows) {
       const rendered = renderTemplate((endpoint.body_template as string | null) ?? '{"event":"{{event}}","document":"{{document.id}}"}', { ...body, event });
       await this.pool.query(
-        `INSERT INTO integration_calls (integration_id, endpoint_id, direction, event, endpoint_url, document_id, request, state, next_attempt_at)
-         VALUES ($1,$2,'outbound',$3,$4,$5,$6,'pending', now())`,
-        [endpoint.integration_id, endpoint.id, event, endpoint.url, documentId, JSON.stringify(rendered)],
+        `INSERT INTO integration_calls (integration_id, endpoint_id, direction, event, endpoint_url, document_id, request, state, next_attempt_at, actor_user_id, owner_user_id, share_id)
+         VALUES ($1,$2,'outbound',$3,$4,$5,$6,'pending', now(), $7, $8, $9)`,
+        [endpoint.integration_id, endpoint.id, event, endpoint.url, documentId, JSON.stringify(rendered), actor.id, endpoint.connection_owner, endpoint.share_id],
       );
       queued += 1;
     }
@@ -501,15 +970,109 @@ export class IntegrationService {
   }
 
   /**
-   * One pass of the outbound dispatcher: every pending call that is due is attempted once. A success is
+   * Send one paper through one of this account's connections: its own, or one shared with it. The paper
+   * travels on that person's credentials, and the call says whose they were.
+   */
+  async send(
+    p: Principal,
+    integrationId: string,
+    paper: { id: string; number?: string | null; typeId?: string | null; status?: string | null; siteId?: string | null; amount?: string | null; currency?: string | null; summary?: string | null },
+  ): Promise<{ queued: number }> {
+    const row = await this.loadConnection(integrationId);
+    this.assertLive(row);
+    const usable = row.owner_user_id === p.id || (await this.sharedWith(p, integrationId)) !== null;
+    if (!usable) throw forbidden('This connection is not yours and has not been shared with you');
+    if (!row.enabled) throw conflict('This connection is turned off', { reason: 'connection_disabled' });
+    const queued = await this.enqueue(
+      p,
+      'document.send',
+      paper.id,
+      {
+        document: {
+          id: paper.id,
+          number: paper.number ?? null,
+          typeId: paper.typeId ?? null,
+          status: paper.status ?? null,
+          site: paper.siteId ?? null,
+          amount: paper.amount ?? null,
+          currency: paper.currency ?? null,
+          summary: paper.summary ?? null,
+        },
+        sentBy: p.id,
+        connection: row.code,
+      },
+      { integrationId },
+    );
+    if (queued === 0) throw invalid('This connection has no outbound address to send through', { integrationId: 'no_endpoint' });
+    await this.audit.append(this.pool, {
+      actorId: p.id,
+      entity: 'integration',
+      entityId: integrationId,
+      action: 'use',
+      before: null,
+      after: { documentId: paper.id, event: 'document.send', ownerUserId: row.owner_user_id, viaShare: row.owner_user_id !== p.id },
+    });
+    return { queued };
+  }
+
+  /** One HTTP attempt with the sealed secret opened on the server; the secret never leaves this method. */
+  private async attempt(input: {
+    url: string;
+    method: string;
+    headers: Record<string, string>;
+    timeoutMs: number;
+    secretCipher: string | null;
+    body: unknown;
+  }): Promise<{ ok: boolean; status: number | null; text: string; latencyMs: number; error: string | null }> {
+    const started = Date.now();
+    try {
+      const headers: Record<string, string> = { 'content-type': 'application/json', ...input.headers };
+      const secret = this.secrets.open(input.secretCipher);
+      if (secret) headers.authorization = `Bearer ${secret}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), input.timeoutMs);
+      const res = await fetch(input.url, { method: input.method, headers, body: JSON.stringify(input.body ?? {}), signal: controller.signal }).finally(() => clearTimeout(timer));
+      const text = await res.text().catch(() => '');
+      if (res.ok) return { ok: true, status: res.status, text, latencyMs: Date.now() - started, error: null };
+      return { ok: false, status: res.status, text, latencyMs: Date.now() - started, error: `HTTP ${res.status}: ${text.slice(0, 300)}` };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, status: null, text: '', latencyMs: Date.now() - started, error: message };
+    }
+  }
+
+  /**
+   * One pass of the outbound dispatcher. Calls waiting on a revoked connection or a revoked share are
+   * stopped first, with the reason written on them; every other due call is attempted once. A success is
    * delivered; a failure is retried with backoff and, after the last attempt, kept as dead with the real
    * error so it can be replayed.
    */
-  async dispatchDue(limit = 20): Promise<{ sent: number; failed: number; dead: number }> {
+  async dispatchDue(limit = 20): Promise<{ sent: number; failed: number; dead: number; stopped: number }> {
+    const stoppedConnection = await this.pool.query(
+      `WITH stopped AS (
+         UPDATE integration_calls c SET state = 'dead', error = $1, next_attempt_at = NULL, updated_at = now()
+         FROM integrations i
+         WHERE c.integration_id = i.id AND i.revoked_at IS NOT NULL AND c.direction = 'outbound' AND c.state IN ('pending', 'failed')
+         RETURNING c.id
+       ) SELECT count(*)::int AS n FROM stopped`,
+      [CALL_STOPPED_BY_REVOKED_CONNECTION],
+    );
+    const stoppedShare = await this.pool.query(
+      `WITH stopped AS (
+         UPDATE integration_calls c SET state = 'dead', error = $1, next_attempt_at = NULL, updated_at = now()
+         FROM integration_shares s
+         WHERE c.share_id = s.id AND s.revoked_at IS NOT NULL AND c.direction = 'outbound' AND c.state IN ('pending', 'failed')
+         RETURNING c.id
+       ) SELECT count(*)::int AS n FROM stopped`,
+      [CALL_STOPPED_BY_REVOKED_SHARE],
+    );
     const due = await this.pool.query(
-      `SELECT c.id, c.attempt, c.request, c.event, e.url, e.method, e.headers, e.timeout_ms, e.secret_cipher
-       FROM integration_calls c LEFT JOIN integration_endpoints e ON e.id = c.endpoint_id
+      `SELECT c.id, c.attempt, c.request, c.event, c.integration_id, e.url, e.method, e.headers, e.timeout_ms, e.secret_cipher
+       FROM integration_calls c
+       LEFT JOIN integration_endpoints e ON e.id = c.endpoint_id
+       JOIN integrations i ON i.id = c.integration_id
        WHERE c.direction = 'outbound' AND c.state IN ('pending', 'failed')
+         AND i.enabled AND i.revoked_at IS NULL
          AND (c.next_attempt_at IS NULL OR c.next_attempt_at <= now())
        ORDER BY c.created_at LIMIT $1`,
       [limit],
@@ -518,33 +1081,25 @@ export class IntegrationService {
     let failed = 0;
     let dead = 0;
     for (const row of due.rows) {
-      const started = Date.now();
       const attempt = (row.attempt as number) ?? 1;
-      try {
-        if (!row.url) throw new Error('No URL configured for this endpoint');
-        const headers: Record<string, string> = { 'content-type': 'application/json', ...((row.headers as Record<string, string>) ?? {}) };
-        const secret = this.secrets.open((row.secret_cipher as string | null) ?? null);
-        if (secret) headers.authorization = `Bearer ${secret}`;
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), (row.timeout_ms as number) ?? 10_000);
-        const res = await fetch(row.url as string, {
-          method: (row.method as string) ?? 'POST',
-          headers,
-          body: JSON.stringify(row.request ?? {}),
-          signal: controller.signal,
-        }).finally(() => clearTimeout(timer));
-        const text = await res.text().catch(() => '');
-        if (res.ok) {
-          sent += 1;
-          await this.pool.query(
-            `UPDATE integration_calls SET state = 'delivered', attempt = $2, response_status = $3, response_body = $4, latency_ms = $5, error = NULL, updated_at = now() WHERE id = $1`,
-            [row.id, attempt, res.status, text.slice(0, 4000), Date.now() - started],
-          );
-        } else {
-          throw new Error(`HTTP ${res.status}: ${text.slice(0, 300)}`);
-        }
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
+      const result = row.url
+        ? await this.attempt({
+            url: row.url as string,
+            method: (row.method as string) ?? 'POST',
+            headers: (row.headers as Record<string, string>) ?? {},
+            timeoutMs: (row.timeout_ms as number) ?? 10_000,
+            secretCipher: (row.secret_cipher as string | null) ?? null,
+            body: row.request ?? {},
+          })
+        : { ok: false, status: null, text: '', latencyMs: 0, error: 'No URL configured for this endpoint' };
+      if (result.ok) {
+        sent += 1;
+        await this.pool.query(
+          `UPDATE integration_calls SET state = 'delivered', attempt = $2, response_status = $3, response_body = $4, latency_ms = $5, error = NULL, updated_at = now() WHERE id = $1`,
+          [row.id, attempt, result.status, result.text.slice(0, 4000), result.latencyMs],
+        );
+        await this.recordHealth(row.integration_id as string, true, null);
+      } else {
         const nextAttempt = attempt + 1;
         const giveUp = nextAttempt > MAX_ATTEMPTS;
         if (giveUp) dead += 1;
@@ -554,54 +1109,78 @@ export class IntegrationService {
              next_attempt_at = CASE WHEN $2 = 'dead' THEN NULL ELSE now() + ($6 || ' seconds')::interval END,
              updated_at = now()
            WHERE id = $1`,
-          [row.id, giveUp ? 'dead' : 'failed', nextAttempt, message.slice(0, 2000), Date.now() - started, String(BACKOFF_SECONDS[Math.min(attempt, BACKOFF_SECONDS.length - 1)])],
+          [row.id, giveUp ? 'dead' : 'failed', nextAttempt, (result.error ?? 'unknown').slice(0, 2000), result.latencyMs, String(BACKOFF_SECONDS[Math.min(attempt, BACKOFF_SECONDS.length - 1)])],
         );
+        await this.recordHealth(row.integration_id as string, false, result.error);
       }
     }
-    return { sent, failed, dead };
+    return { sent, failed, dead, stopped: (stoppedConnection.rows[0].n as number) + (stoppedShare.rows[0].n as number) };
   }
 
-  /** Puts a dead call back in the queue, keeping its history and its payload. */
+  /** Puts a dead call back in the queue, keeping its history and its payload. Only its connection's owner. */
   async replay(p: Principal, callId: string): Promise<void> {
-    this.require(p);
-    const r = await this.pool.query(`SELECT id, direction FROM integration_calls WHERE id = $1`, [callId]);
+    const r = await this.pool.query(`SELECT id, direction, integration_id, owner_user_id FROM integration_calls WHERE id = $1`, [callId]);
     if (r.rowCount === 0) throw notFound('Call not found');
     if (r.rows[0].direction !== 'outbound') throw invalid('Only an outbound call can be replayed', { direction: 'inbound' });
+    const connection = r.rows[0].integration_id ? await this.loadConnection(r.rows[0].integration_id as string) : null;
+    if (connection && connection.owner_user_id !== p.id) throw forbidden('Only the person whose connection carried this call can replay it');
+    if (connection?.revoked_at) throw conflict('This connection is revoked', { reason: connection.revoked_reason ?? 'revoked' });
     await this.pool.query(`UPDATE integration_calls SET state = 'pending', attempt = 1, next_attempt_at = now(), error = NULL, updated_at = now() WHERE id = $1`, [callId]);
     await this.audit.append(this.pool, { actorId: p.id, entity: 'integration_call', entityId: callId, action: 'replay', before: null, after: { state: 'pending' } });
   }
 
   // ---------------------------------------------------------------- the log
 
+  /**
+   * The log of uses. The owner sees every call their connection carried, with the payload and who used
+   * it. A person shared with sees their own uses. An administrator sees the line an auditor asks for —
+   * who used it, whose connection it was, for what, and how it ended — but not the payload, and not a
+   * free-text error that could carry a paper's data.
+   */
   async calls(p: Principal, filter: { direction?: string; state?: string; integrationId?: string; documentId?: string; limit?: number }): Promise<CallRecord[]> {
-    this.require(p);
+    const admin = can(p, 'admin.integrations');
     const r = await this.pool.query(
-      `SELECT id, integration_id, direction, event, endpoint_url, document_id, idempotency_key, request,
-              response_status, latency_ms, attempt, state, error, created_at
-       FROM integration_calls
-       WHERE ($1::text IS NULL OR direction = $1)
-         AND ($2::text IS NULL OR state = $2)
-         AND ($3::uuid IS NULL OR integration_id = $3)
-         AND ($4::uuid IS NULL OR document_id = $4)
-       ORDER BY created_at DESC LIMIT $5`,
-      [filter.direction ?? null, filter.state ?? null, filter.integrationId ?? null, filter.documentId ?? null, Math.min(filter.limit ?? 100, 200)],
+      `SELECT c.id, c.integration_id, i.code AS connection_code, c.direction, c.event, c.endpoint_url, c.document_id,
+              c.idempotency_key, c.request, c.response_status, c.latency_ms, c.attempt, c.state, c.error, c.created_at,
+              c.actor_user_id, actor.full_name AS actor_name, c.owner_user_id, owner.full_name AS owner_name, c.share_id
+       FROM integration_calls c
+       LEFT JOIN integrations i ON i.id = c.integration_id
+       LEFT JOIN users actor ON actor.id = c.actor_user_id
+       LEFT JOIN users owner ON owner.id = c.owner_user_id
+       WHERE ($1::text IS NULL OR c.direction = $1)
+         AND ($2::text IS NULL OR c.state = $2)
+         AND ($3::uuid IS NULL OR c.integration_id = $3)
+         AND ($4::uuid IS NULL OR c.document_id = $4)
+         AND ($5::bool OR c.owner_user_id = $6 OR c.actor_user_id = $6)
+       ORDER BY c.created_at DESC LIMIT $7`,
+      [filter.direction ?? null, filter.state ?? null, filter.integrationId ?? null, filter.documentId ?? null, admin, p.id, Math.min(filter.limit ?? 100, 200)],
     );
-    return r.rows.map((x) => ({
-      id: x.id as string,
-      integrationId: (x.integration_id as string | null) ?? null,
-      direction: x.direction as 'inbound' | 'outbound',
-      event: (x.event as string | null) ?? null,
-      endpointUrl: (x.endpoint_url as string | null) ?? null,
-      documentId: (x.document_id as string | null) ?? null,
-      idempotencyKey: (x.idempotency_key as string | null) ?? null,
-      request: x.request,
-      responseStatus: (x.response_status as number | null) ?? null,
-      latencyMs: (x.latency_ms as number | null) ?? null,
-      attempt: x.attempt as number,
-      state: x.state as CallRecord['state'],
-      error: (x.error as string | null) ?? null,
-      createdAt: (x.created_at as Date).toISOString(),
-    }));
+    const ownCodes = new Set([CALL_STOPPED_BY_REVOKED_CONNECTION, CALL_STOPPED_BY_REVOKED_SHARE, 'connection_disabled']);
+    return r.rows.map((x) => {
+      const mine = (x.owner_user_id as string | null) === p.id;
+      const error = (x.error as string | null) ?? null;
+      return {
+        id: x.id as string,
+        integrationId: (x.integration_id as string | null) ?? null,
+        connectionCode: (x.connection_code as string | null) ?? null,
+        direction: x.direction as 'inbound' | 'outbound',
+        event: (x.event as string | null) ?? null,
+        endpointUrl: (x.endpoint_url as string | null) ?? null,
+        documentId: (x.document_id as string | null) ?? null,
+        idempotencyKey: (x.idempotency_key as string | null) ?? null,
+        request: mine ? x.request : null,
+        responseStatus: (x.response_status as number | null) ?? null,
+        latencyMs: (x.latency_ms as number | null) ?? null,
+        attempt: x.attempt as number,
+        state: x.state as CallRecord['state'],
+        error: mine || (error !== null && ownCodes.has(error)) ? error : null,
+        createdAt: (x.created_at as Date).toISOString(),
+        actor: { id: (x.actor_user_id as string | null) ?? null, name: (x.actor_name as string | null) ?? null },
+        owner: { id: (x.owner_user_id as string | null) ?? null, name: (x.owner_name as string | null) ?? null },
+        viaShareId: (x.share_id as string | null) ?? null,
+        mine,
+      };
+    });
   }
 }
 
@@ -619,11 +1198,49 @@ export function renderTemplate(template: string, values: Record<string, unknown>
   }
 }
 
+/**
+ * Stops a connection inside the caller's transaction: its tokens, its waiting calls and the row itself.
+ * Used by the person stopping their own connection and by the account lifecycle when somebody leaves,
+ * so the reason is the same shape in both cases.
+ */
+export async function revokeConnectionInTx(
+  tx: Tx,
+  integrationId: string,
+  reason: RevokeReason,
+  actorId: string,
+): Promise<{ stoppedCalls: number; revokedTokens: number }> {
+  await tx.query(
+    `UPDATE integrations SET revoked_at = now(), revoked_reason = $2, revoked_by_user_id = $3, updated_at = now()
+     WHERE id = $1 AND revoked_at IS NULL`,
+    [integrationId, reason, actorId],
+  );
+  const tokens = await tx.query('UPDATE integration_tokens SET revoked_at = now() WHERE integration_id = $1 AND revoked_at IS NULL', [integrationId]);
+  const stopped = await tx.query(
+    `WITH stopped AS (
+       UPDATE integration_calls SET state = 'dead', error = $2, next_attempt_at = NULL, updated_at = now()
+       WHERE integration_id = $1 AND direction = 'outbound' AND state IN ('pending', 'failed')
+       RETURNING id
+     ) SELECT count(*)::int AS n FROM stopped`,
+    [integrationId, CALL_STOPPED_BY_REVOKED_CONNECTION],
+  );
+  return { stoppedCalls: stopped.rows[0].n as number, revokedTokens: tokens.rowCount ?? 0 };
+}
+
+/** Every connection an account owns stops when the account stops. Returns what it stopped. */
+export async function revokeConnectionsOwnedBy(
+  tx: Tx,
+  ownerUserId: string,
+  reason: RevokeReason,
+  actorId: string,
+): Promise<{ connections: number; stoppedCalls: number }> {
+  const owned = await tx.query('SELECT id FROM integrations WHERE owner_user_id = $1 AND revoked_at IS NULL', [ownerUserId]);
+  let stoppedCalls = 0;
+  for (const row of owned.rows) {
+    const r = await revokeConnectionInTx(tx, row.id as string, reason, actorId);
+    stoppedCalls += r.stoppedCalls;
+  }
+  return { connections: owned.rowCount ?? 0, stoppedCalls };
+}
+
 /** Exposed for the test that a run is idempotent: the same key never makes a second paper. */
 export const INTEGRATION_MAX_ATTEMPTS = MAX_ATTEMPTS;
-
-/** A transaction-scoped helper for callers that queue an outbound call inside their own transaction. */
-export async function enqueueInTx(tx: Tx, service: IntegrationService, event: string, documentId: string, payload: Record<string, unknown>): Promise<void> {
-  await service.enqueue(event, null, documentId, payload);
-  void tx;
-}
