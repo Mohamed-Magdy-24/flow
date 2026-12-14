@@ -6,6 +6,22 @@ import type { Principal } from '../../src/domain/authorization.js';
 
 const who = (...roles: string[]): Principal => ({ id: 'u', roles: roles as never, siteIds: [], departmentId: null, managedDepartmentIds: [] });
 
+describe('the account that installs the product', () => {
+  // On a clean install the Administrator is the only account there is. A home page with no
+  // dashboard and a budgets screen that is not in the menu is a product that hides itself from the
+  // person who just set it up.
+  it('opens the dashboards and sets the budgets', () => {
+    const administrator = who(ROLE.ADMINISTRATOR);
+    expect(can(administrator, 'reports.dashboards')).toBe(true);
+    expect(can(administrator, 'admin.budgets')).toBe(true);
+  });
+
+  it('is in both role lists, not only in the check', () => {
+    expect([...defaultRolesOf('reports.dashboards')]).toContain(ROLE.ADMINISTRATOR);
+    expect([...defaultRolesOf('admin.budgets')]).toContain(ROLE.ADMINISTRATOR);
+  });
+});
+
 describe('capability catalog', () => {
   it('has unique keys and only known roles', () => {
     const keys = CAPABILITIES.map((c) => c.key);
