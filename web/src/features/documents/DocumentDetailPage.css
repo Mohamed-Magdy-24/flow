@@ -114,3 +114,13 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
+
+/* The codes another system wrote onto the paper: a label and a value, never a form field. */
+.reference__list { margin: 0; display: grid; gap: var(--space-3); }
+.reference__pair { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: var(--space-5); align-items: baseline; }
+.reference__label { color: var(--color-text-muted); }
+.reference__value { margin: 0; }
+.reference__code { font-weight: 600; }
+.reference__when { color: var(--color-text-muted); margin-inline-start: var(--space-3); font-size: var(--text-sm); }
+.reference__waiting { color: var(--color-warning); font-size: var(--text-sm); }
+.reference__none { color: var(--color-text-muted); }
