@@ -78,7 +78,10 @@ export function BudgetsPage() {
       groups.set(key, { departmentId: key, name, lines: [line], allocated: line.allocated, spent: line.spent, consumed: line.consumed, remaining: line.remaining, currency: line.currency });
     }
   }
-  const rows = [...groups.values()].filter((g) => g.allocated > 0 || g.spent > 0 || g.consumed > 0);
+  // A budget manager needs the lines with nothing on them as well: the first ceiling of the year is
+  // set on a line that has no money yet, so hiding those leaves no way in. A reader keeps the short
+  // list, because an empty line says nothing about what a department may spend.
+  const rows = [...groups.values()].filter((g) => editable || g.allocated > 0 || g.spent > 0 || g.consumed > 0);
 
   return (
     <>
@@ -110,7 +113,8 @@ export function BudgetsPage() {
                 <span><em>{t('budgets.consumed')}</em>{money(group.consumed, group.currency, lang)}</span>
                 <span className={group.allocated > 0 && group.remaining < 0 ? 'budgets__over' : undefined}>
                   <em>{t('budgets.remaining')}</em>
-                  {group.allocated > 0 ? money(group.remaining, group.currency, lang) : <span className="budgets__unset">{t('budgets.notSet')}</span>}
+                  {/* With no ceiling there is no remaining figure to be missing: the two cells say the same thing. */}
+                  {group.allocated > 0 ? money(group.remaining, group.currency, lang) : t('budgets.noLimit')}
                 </span>
               </div>
               <ul className="budgets__lines">
@@ -124,7 +128,7 @@ export function BudgetsPage() {
                       <span className="budgets__bar">
                         <span className={over ? 'budgets__bar-fill budgets__bar-fill--over' : 'budgets__bar-fill'} style={{ inlineSize: `${used}%` }} />
                       </span>
-                      <span className="budgets__used">{line.allocated > 0 ? `${used}%` : t('budgets.notSet')}</span>
+                      <span className="budgets__used">{line.allocated > 0 ? `${used}%` : '\u2014'}</span>
                       <span className="budgets__numbers">
                         {line.allocated > 0 ? `${money(line.spent + line.consumed, line.currency, lang)} / ${money(line.allocated, line.currency, lang)}` : money(line.spent + line.consumed, line.currency, lang)}
                       </span>
@@ -132,7 +136,7 @@ export function BudgetsPage() {
                         <span className="budgets__edit">
                           <Input
                             label={t('budgets.setAllocated', { type: lang === 'ar' ? line.typeNameAr : line.typeNameEn })}
-                            value={draft[key] ?? String(line.allocated)}
+                            value={draft[key] ?? (line.allocated > 0 ? String(line.allocated) : '')}
                             onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
                             inputMode="decimal"
                           />
