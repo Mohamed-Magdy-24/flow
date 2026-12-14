@@ -2065,5 +2065,12 @@
   "navGroupWork": "Work",
   "printSkipped": "skipped (branch)",
   "cycleBoardNote": "The cycle as the web draws it. Every stage, its branch and where each side leads. Editing the board needs a mouse, so it stays on the web.",
-  "cycleNeedsSignature": "Needs a signature"
+  "cycleNeedsSignature": "Needs a signature",
+  "integrationsEmpty": "No connections yet.",
+  "integrationsPhoneNote": "The connections and what crossed them. Adding an endpoint or a mapping needs the web, so it stays there; replaying a failed call works here.",
+  "integrationsReceived": "What came back",
+  "integrationsSent": "What it sent",
+  "integrationsStateFailed": "Failed",
+  "integrationsStateOk": "Sent",
+  "integrationsStatePending": "Waiting"
 }
