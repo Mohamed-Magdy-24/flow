@@ -190,6 +190,49 @@ describe('a field rule on what a person reads', () => {
   }, 60_000);
 });
 
+describe('a direct message about a paper out of reach', () => {
+  it('answers 404 in both directions, and the answer does not echo the paper', async () => {
+    const mine = await draft();
+    const theirs = await h.call('POST', '/documents', {
+      token: otherFactory,
+      body: { typeCode: 'PR', siteId: h.sites.F2, summary: 'Their paper', payload: { description: 'Theirs', requiredBy: '2026-12-31' } },
+    });
+    expect(theirs.status, JSON.stringify(theirs.body)).toBe(201);
+    const theirPaperId = theirs.body.id as string;
+
+    // Cross-factory messaging is its own question about the two people. Grant it, so the only thing
+    // left to refuse is the paper, which is the case that used to answer 403 and confirm it existed.
+    const cross = await rule({
+      subject: { kind: 'person', userId: h.ids['employee2'] },
+      action: 'communication.dmCrossSite',
+      resource: { kind: 'global' },
+      effect: 'allow',
+      note: 'proof: messaging across factories',
+    });
+    const crossBack = await rule({
+      subject: { kind: 'person', userId: h.ids['employee'] },
+      action: 'communication.dmCrossSite',
+      resource: { kind: 'global' },
+      effect: 'allow',
+      note: 'proof: messaging across factories',
+    });
+    try {
+      const fromMine = await h.call('POST', '/dm/conversations', { token: otherFactory, body: { userId: h.ids['employee'], documentId: mine.id } });
+      expect(fromMine.status, JSON.stringify(fromMine.body)).toBe(404);
+      expect(JSON.stringify(fromMine.body)).not.toContain(mine.id);
+      const fromTheirs = await h.call('POST', '/dm/conversations', { token: employee, body: { userId: h.ids['employee2'], documentId: theirPaperId } });
+      expect(fromTheirs.status, JSON.stringify(fromTheirs.body)).toBe(404);
+      expect(JSON.stringify(fromTheirs.body)).not.toContain(theirPaperId);
+      // Nothing was created either: a refused open leaves no conversation behind.
+      const created = await h.pool.query('SELECT count(*)::int AS n FROM dm_conversations WHERE document_id = ANY($1::uuid[])', [[mine.id, theirPaperId]]);
+      expect(created.rows[0].n).toBe(0);
+    } finally {
+      await cross.drop();
+      await crossBack.drop();
+    }
+  }, 60_000);
+});
+
 describe('a field rule on what a person writes', () => {
   it('refuses a draft that sets the field, names the field and the rule, and writes nothing', async () => {
     const before = await h.pool.query('SELECT count(*)::int AS n FROM documents');
