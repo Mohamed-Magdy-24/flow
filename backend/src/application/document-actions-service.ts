@@ -34,6 +34,15 @@ export class DocumentActionsService extends DocumentCore {
       await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'pay', actorId: p.id, reason: ref });
       await this.notifyCreator(tx, doc, 'paid', type.code);
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'pay', before: { status: doc.status }, after: { status: t.status, reference: ref } });
+      await this.emitAutomation(tx, {
+        type: 'paper_status',
+        documentId: id,
+        siteId: doc.siteId,
+        actorId: p.id,
+        paper: this.automationSnapshot({ ...doc, status: t.status, currentStep: t.currentStep }, type.code),
+        trigger: { fromStatus: doc.status, toStatus: t.status, actorId: p.id },
+        dedupeKey: `paper_status:${id}:${doc.revision}:${t.status}`,
+      });
     });
   }
 
@@ -51,6 +60,15 @@ export class DocumentActionsService extends DocumentCore {
       const type = await this.typeById(tx, doc.docTypeId);
       await this.notifyCreator(tx, doc, 'purchased', type.code);
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'purchase', before: { status: doc.status }, after: { status: t.status } });
+      await this.emitAutomation(tx, {
+        type: 'paper_status',
+        documentId: id,
+        siteId: doc.siteId,
+        actorId: p.id,
+        paper: this.automationSnapshot({ ...doc, status: t.status, currentStep: t.currentStep }, type.code),
+        trigger: { fromStatus: doc.status, toStatus: t.status, actorId: p.id },
+        dedupeKey: `paper_status:${id}:${doc.revision}:${t.status}`,
+      });
     });
   }
 
@@ -70,6 +88,15 @@ export class DocumentActionsService extends DocumentCore {
       const type = await this.typeById(tx, doc.docTypeId);
       await this.notifyCreator(tx, doc, 'cancelled', type.code);
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'cancel', before: { status: doc.status, step: doc.currentStep }, after: { status: t.status } });
+      await this.emitAutomation(tx, {
+        type: 'paper_status',
+        documentId: id,
+        siteId: doc.siteId,
+        actorId: p.id,
+        paper: this.automationSnapshot({ ...doc, status: t.status, currentStep: t.currentStep }, type.code),
+        trigger: { fromStatus: doc.status, toStatus: t.status, actorId: p.id },
+        dedupeKey: `paper_status:${id}:${doc.revision}:${t.status}`,
+      });
     });
   }
 
