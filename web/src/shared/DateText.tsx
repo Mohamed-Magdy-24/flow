@@ -1,0 +1,46 @@
+import type { CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
+import { appLocale, formatDate, formatDateTime } from '../shared/format';
+
+/**
+ * A date, rendered so it reads the same way in both languages.
+ *
+ * Two things have to be true and neither implies the other. The *string* comes from the app's own
+ * locale (ar-EG gives ١٤‏/١٢‏/٢٠٢٦ with Arabic-Indic digits, en-GB gives 14 Dec 2026, both day first).
+ * The *run* is then laid out left to right inside the RTL line, because a neutral-separated numeric run
+ * in an Arabic paragraph is reordered by the bidi algorithm: 14/12/2026 lays out as 2026/12/14 on
+ * screen even though the string is day first.
+ *
+ * The date and the time wrap together as one isolated unit on purpose. Wrapping the date alone fixes
+ * the digits and leaves the clock on the wrong side of it, which reads as fixed to whoever wrote it and
+ * still fails on the screen.
+ *
+ * Direction is a property of this container, never of the string: the formatters keep producing plain
+ * text for titles, payloads, tests and anything that copies it.
+ */
+const run: CSSProperties = { direction: 'ltr', unicodeBidi: 'isolate', whiteSpace: 'nowrap' };
+
+export function DateText({ value, withTime = false, className }: { value: string | null | undefined; withTime?: boolean; className?: string }) {
+  const { i18n } = useTranslation();
+  if (!value) return null;
+  const locale = appLocale(i18n.language);
+  const text = withTime ? formatDateTime(value, locale) : formatDate(value, locale);
+  return (
+    <span className={className} dir="ltr" style={run} data-date-run="true">
+      {text}
+    </span>
+  );
+}
+
+/**
+ * A date-typed field value on a paper. The payload stores the raw string, which is why a paper showed
+ * 2026-12-31 beside a formatted Created date on the same screen. A row cannot format a date it does not
+ * know is a date, so this is used where the type's field list says the field is a date.
+ */
+export function DateFieldValue({ value, className }: { value: string | null | undefined; className?: string }) {
+  if (!value) return null;
+  // A date-typed field is a calendar day, not an instant: format the day itself rather than shifting it
+  // through a timezone that could move it to the day before.
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00Z` : value;
+  return <DateText value={day} className={className} />;
+}
