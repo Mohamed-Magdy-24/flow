@@ -10,7 +10,6 @@ import { EtaAttemptsTable } from './EtaAttemptsTable';
 import { InvoiceDateField } from './InvoiceDateField';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { DateText } from '../../shared/DateText';
 import './EtaPages.css';
 
 interface LineDraft {
