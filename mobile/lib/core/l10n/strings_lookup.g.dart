@@ -1639,6 +1639,8 @@ String? appStringLookup(AppLocalizations l, String arbKey) => switch (arbKey) {
       'navGroupInsight' => l.navGroupInsight,
       'navGroupWork' => l.navGroupWork,
       'printSkipped' => l.printSkipped,
+      'cycleBoardNote' => l.cycleBoardNote,
+      'cycleNeedsSignature' => l.cycleNeedsSignature,
       _ => null,
     };
 
@@ -2299,6 +2301,8 @@ const Set<String> appEnOriginalKeys = {
   'confirmPassword',
   'creator',
   'currencyLabel',
+  'cycleBoardNote',
+  'cycleNeedsSignature',
   'dashboardAvgByStage',
   'dashboardByDepartment',
   'dashboardByMonth',
@@ -3934,6 +3938,8 @@ const Set<String> appArOriginalKeys = {
   'confirmPassword',
   'creator',
   'currencyLabel',
+  'cycleBoardNote',
+  'cycleNeedsSignature',
   'dashboardAvgByStage',
   'dashboardByDepartment',
   'dashboardByMonth',
