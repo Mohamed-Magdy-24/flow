@@ -16,8 +16,10 @@ export function MyActivityPage() {
   if (q.isError || !q.data) return <EmptyState tone="error" title={t('errors.unknown')} />;
   const columns: Column<Row>[] = [
     { key: 'at', header: t('audit.colWhen'), render: (r) => <DateText value={r.at} withTime /> },
-    { key: 'action', header: t('audit.colAction'), render: (r) => r.action },
-    { key: 'entity', header: t('audit.colEntity'), render: (r) => r.entity },
+    // The same labels the settings log reads: a person's own trail should not print a code where the
+    // full log prints a sentence. A code with no label keeps the code rather than a blank.
+    { key: 'action', header: t('audit.colAction'), render: (r) => t(`audit.action.${r.action}`, { defaultValue: r.action }) },
+    { key: 'entity', header: t('audit.colEntity'), render: (r) => t(`audit.entity.${r.entity}`, { defaultValue: r.entity }) },
   ];
   return (
     <>
