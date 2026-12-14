@@ -6,7 +6,23 @@ export function parse<S extends z.ZodTypeAny>(schema: S, data: unknown): z.infer
   const result = schema.safeParse(data);
   if (result.success) return result.data;
   const fields: Record<string, string> = {};
-  for (const issue of result.error.issues) fields[issue.path.join('.') || '_'] = issue.code;
+  // A strict schema that refuses an unknown key and will not say which one is a refusal a person cannot
+  // act on: the client sees fields:{_: "unrecognized_keys"} and has to diff the payload by hand. The key
+  // names go in the message and in the field map.
+  const unknown: string[] = [];
+  for (const issue of result.error.issues) {
+    if (issue.code === 'unrecognized_keys') {
+      for (const key of (issue as unknown as { keys?: string[] }).keys ?? []) {
+        unknown.push([...issue.path, key].join('.'));
+        fields[[...issue.path, key].join('.') || '_'] = 'unrecognized_key';
+      }
+      continue;
+    }
+    fields[issue.path.join('.') || '_'] = issue.code;
+  }
+  if (unknown.length > 0) {
+    throw invalid(`Unknown field${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')}. ${unknown.length > 1 ? 'They are' : 'It is'} not part of this request.`, fields);
+  }
   throw invalid('Request validation failed', fields);
 }
 
