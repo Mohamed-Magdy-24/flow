@@ -19,6 +19,7 @@ import type { DashboardService } from '../../application/dashboard-service.js';
 import type { AccountService } from '../../application/account-service.js';
 import type { AccessRequestService } from '../../application/access-request-service.js';
 import type { ODataSourceService } from '../../application/odata-source-service.js';
+import type { PaperPushService } from '../../application/paper-push-service.js';
 import type { DocumentAdminService } from '../../application/document-admin-service.js';
 import type { BudgetService } from '../../application/budget-service.js';
 import type { PaperPermissionService } from '../../application/paper-permission-service.js';
@@ -85,6 +86,7 @@ export interface Services {
   automationEngine: AutomationEngine;
   automationEvents: AutomationEvents;
   odataSources: ODataSourceService;
+  paperPush: PaperPushService;
   etaSettings: EtaSettingsService;
   etaInvoices: EtaInvoiceService;
   etaSigning: EtaSigningService;

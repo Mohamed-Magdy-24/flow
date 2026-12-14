@@ -15,6 +15,12 @@ export const fieldSchema = z.object({
   labelAr: z.string().min(1).max(80).optional(),
   options: z.array(z.string()).optional(),
   maxLength: z.number().int().positive().optional(),
+  /**
+   * A reference field: written by a system outside Flow, never by the person filling the form and never part
+   * of the payload an approver decided on. Its value is held beside the paper (see reference-fields.ts), so a
+   * code that arrives after the last approval changes nothing anyone saw.
+   */
+  reference: z.boolean().optional(),
 }).transform((f) => ({ ...f, labelKey: f.labelKey ?? `custom.${f.key}` }));
 
 export const formSchemaDef = z.object({ amountRequired: z.boolean(), fields: z.array(fieldSchema) });
@@ -47,6 +53,8 @@ function validatorFor(field: FormField): z.ZodTypeAny {
 export function buildPayloadValidator(schema: FormSchema): z.ZodTypeAny {
   const shape: Record<string, z.ZodTypeAny> = {};
   for (const field of schema.fields) {
+    // A reference field is written by an external system, not by the person: it is never part of the payload.
+    if (field.reference === true) continue;
     const v = validatorFor(field);
     shape[field.key] = field.required ? v : v.optional();
   }
