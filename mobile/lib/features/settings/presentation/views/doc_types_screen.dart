@@ -48,7 +48,11 @@ class DocTypesScreen extends StatelessWidget {
                       FlowBadge(d['enabled'] == false ? t('docadmin.disabled') : t('docadmin.enabled'), tone: d['enabled'] == false ? Tone.neutral : Tone.success),
                     ]),
                     const SizedBox(height: Tk.s1),
-                    Text('${t('docadmin.steps')}: ${((d['steps'] as List?) ?? const []).length} · ${t('docadmin.fields')}: ${(((d['formSchema'] as Map?)?['fields'] as List?) ?? const []).length}${(d['inFlight'] as num? ?? 0) > 0 ? ' · ${t('docadmin.inFlight')}: ${d['inFlight']}' : ''}', style: flowText(Tk.tXs, color: Palette.muted)),
+                    Text([
+                      if (d['steps'] case final List steps) '${t('docadmin.steps')}: ${steps.length}',
+                      if ((d['formSchema'] as Map?)?['fields'] case final List fields) '${t('docadmin.fields')}: ${fields.length}',
+                      if (d['inFlight'] case final num count when count > 0) '${t('docadmin.inFlight')}: $count',
+                    ].join(' · '), style: flowText(Tk.tXs, color: Palette.muted)),
                   ]),
                 ),
               ),
