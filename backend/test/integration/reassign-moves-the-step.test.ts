@@ -86,6 +86,7 @@ describe('reassigning a stage', () => {
       [id],
     );
     expect(audit.rows[0]?.after?.assigneeId).toBe(h.ids['factorymanager2']);
+    expect((audit.rows[0]?.after as { via?: string })?.via).toBe('stage_holder');
 
     // The person it moved to can actually decide it; the one it moved from cannot.
     const byOld = await h.call('POST', `/documents/${id}/approve`, { token: fadi, body: { version } });
@@ -125,7 +126,7 @@ describe('reassigning a stage', () => {
   }, 120_000);
 
 
-  it('lets the reassignment right move a stage whose only holder is away, and records which authority did it', async () => {
+  it('lets an administrator move a stage whose only holder is away, and records that the right did it', async () => {
     // A factory stage whose only holder is one manager: the other loses the factory, so nobody but
     // Farah can hold it, and she is the one who is away.
     await h.pool.query('DELETE FROM user_sites WHERE user_id = $1 AND site_id = $2', [h.ids['factorymanager'], h.sites.F1]);
@@ -139,8 +140,20 @@ describe('reassigning a stage', () => {
       await h.pool.query('INSERT INTO user_sites (user_id, site_id) VALUES ($1, $2)', [standInId, h.sites.F1]);
       await h.pool.query(`INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = 'factory_manager'`, [standInId]);
 
-      // The CFO cannot hold this stage at all - measured, not assumed - and moves it anyway.
-      const moved = await h.call('POST', `/documents/${id}/reassign`, { token: cfo, body: { version, userId: standInId } });
+      // An administrator holds the right by default and cannot hold this stage at all, and moves it
+      // anyway. The administrator role is not granted through the account screen - the top approval
+      // roles are set up by the installation - so the account is written the way the seed writes one.
+      const made = await h.pool.query<{ id: string }>(
+        `INSERT INTO users (full_name, email, password_hash, status) SELECT 'Adel Administrator', 'admin@flow.test', password_hash, 'active' FROM users WHERE id = $1 RETURNING id`,
+        [h.ids['cfo']],
+      );
+      const adminId = made.rows[0]!.id;
+      await h.pool.query('INSERT INTO user_sites (user_id, site_id) VALUES ($1, $2)', [adminId, h.sites.F1]);
+      await h.pool.query(`INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code IN ('standard_user', 'administrator')`, [adminId]);
+      const adminToken = (await h.call('POST', '/auth/login', { body: { email: 'admin@flow.test', password: TEST_PASSWORD } })).body.accessToken as string;
+      const seen = await h.call('GET', `/documents/${id}`, { token: adminToken });
+      expect(seen.body.actions.reassign).toBe(true);
+      const moved = await h.call('POST', `/documents/${id}/reassign`, { token: adminToken, body: { version, userId: standInId } });
       expect([200, 204], JSON.stringify(moved.body)).toContain(moved.status);
       expect(await openAssignee(id)).toBe(standInId);
 
@@ -151,12 +164,25 @@ describe('reassigning a stage', () => {
       expect(audit.rows[0]?.after?.assigneeId).toBe(standInId);
       expect(audit.rows[0]?.after?.via).toBe('reassignment_right');
 
-      const login = await h.call('POST', '/auth/login', { body: { email: 'standin2@flow.local', password: 'Correct-Horse-Battery-9' } });
+      const login = await h.call('POST', '/auth/login', { body: { email: 'standin2@flow.local', password: TEST_PASSWORD } });
       expect(login.status, JSON.stringify(login.body)).toBe(200);
       expect(await inboxHas(login.body.accessToken as string, id)).toBe(true);
     } finally {
       await h.pool.query('INSERT INTO user_sites (user_id, site_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [h.ids['factorymanager'], h.sites.F1]);
     }
+  }, 120_000);
+
+  it('refuses a plain user who neither holds the stage nor holds the reassignment right', async () => {
+    const { id, version } = await paperAtFactoryStage('Reassignment by someone with neither ground');
+    // The creator can open the paper, holds no stage of it and has no right over it.
+    // The screen does not offer the control either, so the button and the server agree.
+    const seen = await h.call('GET', `/documents/${id}`, { token: employee });
+    expect(seen.body.actions.reassign).toBe(false);
+    const refused = await h.call('POST', `/documents/${id}/reassign`, { token: employee, body: { version, userId: h.ids['factorymanager2'] } });
+    expect(refused.status).toBe(403);
+    expect(await openAssignee(id)).toBeNull();
+    const audit = await h.pool.query(`SELECT 1 FROM audit_log WHERE entity_id = $1 AND action = 'reassign'`, [id]);
+    expect(audit.rows).toEqual([]);
   }, 120_000);
 
   it('refuses a read-only share: a colleague given the paper to read cannot move its stage', async () => {
@@ -192,9 +218,8 @@ describe('reassigning a stage', () => {
   it('writes nothing at all when the colleague cannot act on the step', async () => {
     const { id, version } = await paperAtFactoryStage('Reassignment refused');
     const before = await h.pool.query<{ n: string }>(`SELECT count(*) AS n FROM audit_log WHERE entity_id = $1 AND action = 'reassign'`, [id]);
-    // Refused whoever asks: here an administrator with the reassignment right, handing it to someone
-    // who could not act on the stage.
-    const refused = await h.call('POST', `/documents/${id}/reassign`, { token: cfo, body: { version, userId: h.ids['employee'] } });
+    // Refused whoever asks: here a holder of the stage, handing it to someone who could not act on it.
+    const refused = await h.call('POST', `/documents/${id}/reassign`, { token: fadi, body: { version, userId: h.ids['employee'] } });
     expect(refused.status).toBe(422);
     const after = await h.pool.query<{ n: string }>(`SELECT count(*) AS n FROM audit_log WHERE entity_id = $1 AND action = 'reassign'`, [id]);
     expect(after.rows[0]!.n).toBe(before.rows[0]!.n);
