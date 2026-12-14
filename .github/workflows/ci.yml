@@ -38,6 +38,23 @@ jobs:
   # canonical 15-minute local soak (`npm run test:soak`, baseline in
   # docs/SOAK_BASELINE.md). Short on purpose — the full soak is a local/on-demand
   # run — but it proves the harness, the flows and the SLO/memory/pool gates in CI.
+  # Does a fresh install start? A tree can pass every test and still refuse to boot - a capability
+  # missing from the catalog while a rule names it, a migration that leaves a trigger that fires on the
+  # first insert. Both happened tonight on trees whose whole suite was green, and both were caught by a
+  # person starting the thing. This starts it: empty database, every migration, the server as an install
+  # runs it, one request. See backend/tool/boot-check.mjs.
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: npm ci
+      - name: A fresh install starts and answers
+        run: node tool/boot-check.mjs
   soak:
     runs-on: ubuntu-latest
     timeout-minutes: 45
