@@ -9,7 +9,6 @@ import type { AutomationEngine } from '../../src/application/automation-engine.j
  */
 let h: Harness;
 let cfo = '';
-let employee = '';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -27,7 +26,7 @@ const node = (id: string, kind: string, config: Record<string, unknown>) => ({ i
 beforeAll(async () => {
   h = await startHarness({ AUTOMATION_RETRY_BASE_MS: '40', AUTOMATION_RETRY_MAX_MS: '120', AUTOMATION_MAX_ATTEMPTS: '2' });
   cfo = await h.login('cfo');
-  employee = await h.login('employee');
+  await h.login('employee');
 }, 240_000);
 
 afterAll(async () => {
