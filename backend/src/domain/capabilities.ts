@@ -35,6 +35,8 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'documents.purchase', area: 'documents', roles: ACTION_ROLES.purchase, description: 'Close a purchase requisition that is at purchasing.', enforced: true },
   { key: 'documents.cancel', area: 'documents', roles: ACTION_ROLES.cancel, description: 'Cancel a document that is in review.', enforced: true },
   { key: 'documents.exportPdf', area: 'documents', roles: [], description: 'Export a document the account can see as PDF.', enforced: true, everyone: true },
+  { key: 'documents.etaInvoice', area: 'documents', roles: [], description: 'Enter the receiver and the line items of an e-invoice on a paper, and read the ETA document built from it.', enforced: true, everyone: true },
+  { key: 'documents.etaSubmit', area: 'documents', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR, ROLE.FINANCE_MANAGER, ROLE.ACCOUNTS_MANAGER], description: 'Sign an e-invoice through the signing bridge and submit it to the Egyptian Tax Authority.', enforced: true },
   // Opened receipts: the GM, the CFO and the finance team leave a receipt when they open a paper
   { key: 'documents.openReceipts', area: 'documents', roles: [ROLE.FINANCE_MANAGER, ROLE.ACCOUNTS_MANAGER, ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTANT, ROLE.CFO, ROLE.GM], description: 'Leave a receipt when opening a paper, and see who else opened it and when: the GM, the CFO and the finance team read each other\u2019s receipts.', enforced: true },
   // Files
@@ -108,6 +110,7 @@ export const CAPABILITIES: readonly Capability[] = [
   // Per-person monitoring and moving the whole configuration between installations
   { key: 'reports.monitoring', area: 'reports', roles: [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'See what each person raised, withdrew, spent and bought, read from the documents themselves.', enforced: true },
   { key: 'admin.integrations', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Configure integrations: endpoints, webhook tokens and mappings, and replay failed calls.', enforced: true },
+  { key: 'admin.eta', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Enter a factory\u2019s ETA identity, its client id and secret, and the tax codes and rates it charges.', enforced: true },
   { key: 'admin.configTransfer', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Export the whole configuration as a file and import one back (types, cycles, accounts and their grants, factories, budgets).', enforced: true },
 ] as const;
 
