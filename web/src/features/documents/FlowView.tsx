@@ -1,13 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import type { DocumentDetail } from '../../shared/api/types';
 import { iso } from '../../shared/bidi';
-import { formatDateTime } from '../../shared/format';
+import { appLocale, formatDateTime } from '../../shared/format';
+import { DateText } from '../../shared/DateText';
 
-/** One short line for a stage card: day, month, time. */
-const shortStamp = (isoDate: string, lang: string): string =>
-  new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(isoDate));
 import { DotMatrix, NetworkGraph, StatCards, StepTimeline, type DotCell, type GraphNode, type TimelineStep } from '../../design-system/components';
 import './FlowView.css';
 
@@ -39,10 +37,11 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
   const departmentName = (arabic ? doc.departmentNameAr : doc.departmentNameEn) ?? null;
   const typedSection = typeof doc.payload.section === 'string' && doc.payload.section.trim() ? doc.payload.section.trim() : null;
   const sectionName = typedSection ?? departmentName ?? t('flow.noSection');
-  const fields: [string, string][] = [
-    [t('flow.month'), new Intl.DateTimeFormat(lang, { month: 'long' }).format(createdAt)],
-    [t('flow.year'), new Intl.DateTimeFormat(lang, { year: 'numeric' }).format(createdAt)],
-    [t('flow.date'), new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(createdAt)],
+  const fields: [string, ReactNode][] = [
+    // A month name and a year on their own carry no order to get wrong; the whole date is a run.
+    [t('flow.month'), new Intl.DateTimeFormat(appLocale(lang), { month: 'long' }).format(createdAt)],
+    [t('flow.year'), new Intl.DateTimeFormat(appLocale(lang), { year: 'numeric' }).format(createdAt)],
+    [t('flow.date'), <DateText value={createdAt.toISOString()} />],
     [t('flow.type'), t(`docTypes.${doc.typeCode}`, { defaultValue: doc.typeCode })],
     [t('flow.number'), doc.number ?? t('common.draftNumber')],
     [t('flow.section'), sectionName],
@@ -193,7 +192,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
                 {done && decision?.name ? (
                   <span className="flow__who">
                     {t('flow.approvedBy', { name: iso(decision.name) })}
-                    {decision.at ? <bdi className="flow__when">{shortStamp(decision.at, lang)}</bdi> : null}
+                    {decision.at ? <DateText className="flow__when" value={decision.at} withTime /> : null}
                   </span>
                 ) : returned ? (
                   <span className="flow__who flow__who--returned">{t('flow.returned')}</span>
