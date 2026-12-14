@@ -27,7 +27,7 @@ String _typeLabel(Strings t, AccessOptions? o, String code) {
 String _siteLabel(AccessOptions? o, String id) => '${o?.sites.firstWhere((s) => s['id'] == id, orElse: () => const {'code': '?'})['code'] ?? '?'}';
 
 Widget _badges(Strings t, List<String> labels) => labels.isEmpty
-    ? Text('-', style: flowText(Tk.tXs, color: Tk.muted))
+    ? Text('-', style: flowText(Tk.tXs, color: Palette.muted))
     : Wrap(spacing: Tk.s1, runSpacing: Tk.s1, children: [for (final l in labels) FlowBadge(l)]);
 
 List<String> _askedLabels(Strings t, AccessOptions? o, Map<String, dynamic> r) => [
@@ -55,7 +55,7 @@ class _RequestAccessView extends StatelessWidget {
 
   Future<void> _ask(BuildContext context, AccessOptions opts) async {
     final cubit = context.read<RequestAccessCubit>();
-    final sent = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _AskSheet(opts: opts, me: me));
+    final sent = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Palette.surface, builder: (_) => _AskSheet(opts: opts, me: me));
     if (sent == true) cubit.sent();
   }
 
@@ -77,7 +77,7 @@ class _RequestAccessView extends StatelessWidget {
             if (pend != null) ...[
               _badges(t, _askedLabels(t, opts, pend)),
               const SizedBox(height: Tk.s2),
-              Text('${pend['reason'] ?? ''}', style: flowText(Tk.tXs, color: Tk.muted, height: 1.4)),
+              Text('${pend['reason'] ?? ''}', style: flowText(Tk.tXs, color: Palette.muted, height: 1.4)),
               const SizedBox(height: Tk.s2),
               Row(children: [
                 FlowBadge(t('req.pending'), tone: Tone.warning),
@@ -88,14 +88,14 @@ class _RequestAccessView extends StatelessWidget {
               Align(alignment: AlignmentDirectional.centerStart, child: OutlinedButton(onPressed: opts == null ? null : () => _ask(context, opts), child: Text(t('req.request')))),
             if (hist.isNotEmpty) ...[
               const SizedBox(height: Tk.s3),
-              Text(t('req.history'), style: flowText(Tk.tXs, color: Tk.muted)),
+              Text(t('req.history'), style: flowText(Tk.tXs, color: Palette.muted)),
               for (final r in hist)
                 Padding(
                   padding: const EdgeInsets.only(top: Tk.s2),
                   child: Row(children: [
                     _StatusBadge(t: t, status: '${r['status']}'),
                     const SizedBox(width: Tk.s2),
-                    Expanded(child: Text('${r['decisionNote'] ?? (r['decidedByName'] != null ? t('req.decidedBy').replaceAll('{name}', '${r['decidedByName']}') : '')}', style: flowText(Tk.tXs, color: Tk.muted), overflow: TextOverflow.ellipsis)),
+                    Expanded(child: Text('${r['decisionNote'] ?? (r['decidedByName'] != null ? t('req.decidedBy').replaceAll('{name}', '${r['decidedByName']}') : '')}', style: flowText(Tk.tXs, color: Palette.muted), overflow: TextOverflow.ellipsis)),
                   ]),
                 ),
             ],
@@ -153,8 +153,8 @@ class _AskFormState extends State<_AskForm> {
   }
 
   Widget _pickGroup(String label, List<(String, String)> items, Set<String> picked) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.only(top: Tk.s3, bottom: Tk.s2), child: Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted))),
-        if (items.isEmpty) Text('-', style: flowText(Tk.tXs, color: Tk.subtle)),
+        Padding(padding: const EdgeInsets.only(top: Tk.s3, bottom: Tk.s2), child: Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted))),
+        if (items.isEmpty) Text('-', style: flowText(Tk.tXs, color: Palette.subtle)),
         Wrap(spacing: Tk.s2, runSpacing: Tk.s2, children: [
           for (final (k, label) in items) FilterChip(label: Text(label), selected: picked.contains(k), onSelected: (v) => setState(() => v ? picked.add(k) : picked.remove(k))),
         ]),
@@ -177,7 +177,7 @@ class _AskFormState extends State<_AskForm> {
           _pickGroup(t('req.types'), [for (final x in o.types.where((x) => !myTypes.contains(x['code']))) ('${x['code']}', _typeLabel(t, o, '${x['code']}'))], _types),
           _pickGroup(t('req.sites'), [for (final s in o.sites.where((s) => !mySites.contains(s['id']))) ('${s['id']}', '${s['code']} · ${t.isAr ? s['nameAr'] : s['nameEn']}')], _sites),
           _pickGroup(t('req.caps'), [for (final c in o.capabilities) ('${c['key']}', t('capabilities.name.${c['key']}'))], _caps),
-          if (_chosen == 0) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('req.nothingChosen'), style: flowText(Tk.tXs, color: Tk.muted))),
+          if (_chosen == 0) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('req.nothingChosen'), style: flowText(Tk.tXs, color: Palette.muted))),
           const SizedBox(height: Tk.s4),
           Row(children: [
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
@@ -216,7 +216,7 @@ class _AccessRequestsViewState extends State<_AccessRequestsView> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: Tk.surface,
+        backgroundColor: Palette.surface,
         title: Text(t('req.rejectTitle'), style: flowText(Tk.tLg, w: FontWeight.w600)),
         content: FlowField(label: t('req.note'), controller: note, rtlAware: true),
         actions: [
@@ -230,7 +230,7 @@ class _AccessRequestsViewState extends State<_AccessRequestsView> {
 
   Future<void> _edit(Map<String, dynamic> r, AccessOptions opts) async {
     final cubit = context.read<AccessRequestsCubit>();
-    final ok = await showModalBottomSheet<Map<String, dynamic>>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _EditGrantSheet(request: r, opts: opts, canRoles: _canRoles));
+    final ok = await showModalBottomSheet<Map<String, dynamic>>(context: context, isScrollControlled: true, backgroundColor: Palette.surface, builder: (_) => _EditGrantSheet(request: r, opts: opts, canRoles: _canRoles));
     if (ok != null) cubit.decide('${r['id']}', 'approve', ok, 'settings.saved');
   }
 
@@ -240,21 +240,21 @@ class _AccessRequestsViewState extends State<_AccessRequestsView> {
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
       body: BlocBuilder<AccessRequestsCubit, ResourceState<ApprovalInbox>>(
         builder: (context, state) {
-          if (state is ResourceFailed<ApprovalInbox>) return Center(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)));
+          if (state is ResourceFailed<ApprovalInbox>) return Center(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)));
           if (state is! ResourceLoaded<ApprovalInbox>) return const Center(child: CircularProgressIndicator());
           final items = state.data.items;
           final opts = state.data.options;
           _canRoles = state.data.canGrantRoles;
-          if (items.isEmpty) return Center(child: Text(t('req.empty'), style: flowText(Tk.tSm, color: Tk.muted)));
+          if (items.isEmpty) return Center(child: Text(t('req.empty'), style: flowText(Tk.tSm, color: Palette.muted)));
           final pend = items.where((x) => x['status'] == 'pending').toList();
           final hist = items.where((x) => x['status'] != 'pending').toList();
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             Text(t('req.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
-            Text(t('req.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text(t('req.subtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s3),
             for (final r in pend) _pendingCard(r, opts),
             if (hist.isNotEmpty) ...[
-              Padding(padding: const EdgeInsets.only(top: Tk.s3, bottom: Tk.s2), child: Text(t('req.history'), style: flowText(Tk.tSm, w: FontWeight.w600, color: Tk.muted))),
+              Padding(padding: const EdgeInsets.only(top: Tk.s3, bottom: Tk.s2), child: Text(t('req.history'), style: flowText(Tk.tSm, w: FontWeight.w600, color: Palette.muted))),
               for (final r in hist)
                 FlowCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -264,8 +264,8 @@ class _AccessRequestsViewState extends State<_AccessRequestsView> {
                     ]),
                     const SizedBox(height: Tk.s2),
                     _badges(t, _askedLabels(t, opts, r)),
-                    if (r['decisionNote'] != null) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text('${r['decisionNote']}', style: flowText(Tk.tXs, color: Tk.muted))),
-                    if (r['decidedByName'] != null) Padding(padding: const EdgeInsets.only(top: Tk.s1), child: Text(t('req.decidedBy').replaceAll('{name}', '${r['decidedByName']}'), style: flowText(Tk.tXs, color: Tk.subtle))),
+                    if (r['decisionNote'] != null) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text('${r['decisionNote']}', style: flowText(Tk.tXs, color: Palette.muted))),
+                    if (r['decidedByName'] != null) Padding(padding: const EdgeInsets.only(top: Tk.s1), child: Text(t('req.decidedBy').replaceAll('{name}', '${r['decidedByName']}'), style: flowText(Tk.tXs, color: Palette.subtle))),
                   ]),
                 ),
             ],
@@ -290,20 +290,20 @@ class _AccessRequestsViewState extends State<_AccessRequestsView> {
         Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${u['fullName'] ?? ''} · ${u['publicId'] ?? ''}', style: flowText(Tk.tSm, w: FontWeight.w600)),
-            if (subtitle.isNotEmpty) Text(subtitle, style: flowText(Tk.tXs, color: Tk.muted, height: 1.4)),
+            if (subtitle.isNotEmpty) Text(subtitle, style: flowText(Tk.tXs, color: Palette.muted, height: 1.4)),
           ])),
         ]),
         const SizedBox(height: Tk.s2),
-        Text(t('req.current'), style: flowText(Tk.tXs, color: Tk.muted)),
+        Text(t('req.current'), style: flowText(Tk.tXs, color: Palette.muted)),
         const SizedBox(height: Tk.s1),
         _badges(t, [for (final x in (u['roleCodes'] as List? ?? const [])) t('roles.$x'), for (final x in (u['typeCodes'] as List? ?? const [])) _typeLabel(t, opts, '$x')]),
         const SizedBox(height: Tk.s2),
-        Text(t('req.askedFor'), style: flowText(Tk.tXs, color: Tk.muted)),
+        Text(t('req.askedFor'), style: flowText(Tk.tXs, color: Palette.muted)),
         const SizedBox(height: Tk.s1),
         _badges(t, _askedLabels(t, opts, r)),
         const SizedBox(height: Tk.s2),
-        Text('${r['reason'] ?? ''}', style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
-        if (needsTop) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('req.needsTop'), style: flowText(Tk.tXs, color: Tk.warning))),
+        Text('${r['reason'] ?? ''}', style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
+        if (needsTop) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('req.needsTop'), style: flowText(Tk.tXs, color: Palette.warning))),
         const SizedBox(height: Tk.s3),
         Wrap(alignment: WrapAlignment.end, spacing: Tk.s1, runSpacing: Tk.s1, children: [
           TextButton(onPressed: () => _reject(r), child: Text(t('req.reject'))),
@@ -342,7 +342,7 @@ class _EditGrantSheetState extends State<_EditGrantSheet> {
   }
 
   Widget _group(String label, List<(String, String)> items, Set<String> picked) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.only(top: Tk.s3, bottom: Tk.s2), child: Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted))),
+        Padding(padding: const EdgeInsets.only(top: Tk.s3, bottom: Tk.s2), child: Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted))),
         Wrap(spacing: Tk.s2, runSpacing: Tk.s2, children: [
           for (final (k, label) in items) FilterChip(label: Text(label), selected: picked.contains(k), onSelected: (v) => setState(() => v ? picked.add(k) : picked.remove(k))),
         ]),

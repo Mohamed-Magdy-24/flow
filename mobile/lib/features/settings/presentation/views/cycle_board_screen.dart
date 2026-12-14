@@ -70,15 +70,15 @@ class _CycleBoardScreenState extends State<CycleBoardScreen> {
         actions: [LangPill(label: t('language'), onPressed: context.read<LocaleCubit>().toggle)],
       ),
       body: _error != null
-          ? ListView(padding: const EdgeInsets.all(Tk.s4), children: [FlowCard(child: Text(t('common.error'), style: flowText(Tk.tSm, color: Tk.muted)))])
+          ? ListView(padding: const EdgeInsets.all(Tk.s4), children: [FlowCard(child: Text(t('common.error'), style: flowText(Tk.tSm, color: Palette.muted)))])
           : _canvas == null
               ? ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 160, height: 22), SizedBox(height: Tk.s3), Skeleton(), Skeleton(width: 220)]))])
               : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
                   PageIn(child: Text(widget.title, style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68))),
                   const SizedBox(height: Tk.s2),
-                  PageIn(child: Text(t('cycleBoardNote'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5))),
+                  PageIn(child: Text(t('cycleBoardNote'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5))),
                   const SizedBox(height: Tk.s4),
-                  if (nodes.isEmpty) PageIn(child: FlowCard(child: Text(t('detail.timelineEmpty'), style: flowText(Tk.tSm, color: Tk.muted)))),
+                  if (nodes.isEmpty) PageIn(child: FlowCard(child: Text(t('detail.timelineEmpty'), style: flowText(Tk.tSm, color: Palette.muted)))),
                   for (final node in nodes) _stage(t, node, edges, byId),
                 ]),
     );
@@ -137,16 +137,16 @@ class _CycleBoardScreenState extends State<CycleBoardScreen> {
             Text(
               '${t('docadmin.action')}: ${t('docadmin.${_text(config['actionKind']) == 'receive_and_approve' ? 'receiveApprove' : 'approve'}')}'
               ' · ${t('docadmin.returnTo')}: ${_text(config['returnTo']) == 'accounts_admin' ? t('actions.sendToAdmin') : t('actions.returnToWriter')}',
-              style: flowText(Tk.tXs, color: Tk.muted, height: 1.5),
+              style: flowText(Tk.tXs, color: Palette.muted, height: 1.5),
             ),
             if (condition != null && condition.isNotEmpty) ...[
               const SizedBox(height: Tk.s3),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(Tk.s3),
-                decoration: BoxDecoration(color: Tk.surfaceHover, borderRadius: BorderRadius.circular(Tk.rMd)),
+                decoration: BoxDecoration(color: Palette.surfaceHover, borderRadius: BorderRadius.circular(Tk.rMd)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t('canvas.condition'), style: flowText(Tk.tXs, w: FontWeight.w600, color: Tk.muted)),
+                  Text(t('canvas.condition'), style: flowText(Tk.tXs, w: FontWeight.w600, color: Palette.muted)),
                   const SizedBox(height: Tk.s1),
                   Text(
                     '${_conditionField(t, _text(condition['field']))} ${_conditionOp(t, _text(condition['op']))} ${_text(condition['value'])}',

@@ -38,6 +38,7 @@ import 'package:flow_mobile/core/l10n/delegates.dart';
 import 'package:flow_mobile/core/app/app_shell.dart';
 import 'package:flow_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/network/api_paths.dart';
 
 /// Builds the repositories and the app-wide cubits once. Everything below reads them with context.read.
 class AppProviders extends StatelessWidget {
@@ -50,6 +51,7 @@ class AppProviders extends StatelessWidget {
   Widget build(BuildContext context) => MultiRepositoryProvider(
         providers: [
           RepositoryProvider<ApiClient>.value(value: api),
+          BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
           RepositoryProvider<AuthRepository>(create: (_) => AuthRepositoryImpl(api)),
           RepositoryProvider<ArchiveRepository>(create: (_) => ArchiveRepositoryImpl(api)),
           RepositoryProvider<AccessRequestRepository>(create: (_) => AccessRequestRepositoryImpl(api)),
@@ -91,16 +93,34 @@ class _FlowMaterialApp extends StatefulWidget {
 }
 
 class _FlowMaterialAppState extends State<_FlowMaterialApp> {
+  bool _asked = false;
+
   @override
   void initState() {
     super.initState();
     context.read<AuthCubit>().restore();
   }
 
+  /// The appearance belongs to the account, so it is read once the account is known and applied to
+  /// every screen through the palette. A failed read leaves the default in place rather than blocking.
+  void _followAccount() {
+    final api = context.read<ApiClient>();
+    final themes = context.read<ThemeCubit>();
+    api.getMap(ApiPaths.me).then((me) {
+      if (!mounted) return;
+      themes.apply(me['theme'] as String?, me['accent'] as String?);
+    }).catchError((Object _) {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = context.watch<LocaleCubit>().state;
     final auth = context.watch<AuthCubit>().state;
+    context.watch<ThemeCubit>();
+    if (auth == AuthStatus.signedIn && !_asked) {
+      _asked = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _followAccount());
+    }
     return MaterialApp(
       title: strings('appName'),
       // Arabic is mounted as ar-EG, not ar: Material formats numbers Western for plain `ar` and
@@ -111,7 +131,9 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
       // countryCode: 'EG'). Adding the script code loses the numbering again - measured: that
       // locale formats 14, not ١٤ - so the date picker's grid goes back to Western digits under an
       // Arabic-Indic header. The country code alone is what carries the digits.
-      locale: strings.isAr ? const Locale.fromSubtags(languageCode: 'ar', countryCode: 'EG') : Locale(strings.code),
+      // Arabic is mounted as plain `ar`: the product uses one numeral system in both languages, so the
+      // country subtag that carries Arabic-Indic digits is deliberately not set.
+      locale: strings.isAr ? const Locale('ar') : Locale(strings.code),
       supportedLocales: AppLocalizations.supportedLocales,
       // Take the requested locale as it stands. Without this, resolution matches `ar-EG` against
       // the supported `ar` and hands the tree plain `ar`, which formats numbers Western and puts

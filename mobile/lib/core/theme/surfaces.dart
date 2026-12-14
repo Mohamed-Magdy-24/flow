@@ -13,7 +13,7 @@ class FlowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final box = DecoratedBox(
-      decoration: BoxDecoration(color: Tk.surface, border: Border.all(color: Tk.border), borderRadius: BorderRadius.circular(Tk.rLg), boxShadow: Tk.shadowCard),
+      decoration: BoxDecoration(color: Palette.surface, border: Border.all(color: Palette.border), borderRadius: BorderRadius.circular(Tk.rLg), boxShadow: Palette.shadowCard),
       child: Padding(padding: padding, child: child),
     );
     if (onTap == null) return box;
@@ -30,8 +30,8 @@ class CardTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: Tk.s3),
         child: Row(children: [
-          if (icon != null) ...[Icon(icon, size: 16, color: Tk.muted), const SizedBox(width: Tk.s2)],
-          Flexible(child: Text(text, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted))),
+          if (icon != null) ...[Icon(icon, size: 16, color: Palette.muted), const SizedBox(width: Tk.s2)],
+          Flexible(child: Text(text, style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted))),
         ]),
       );
 }
@@ -46,11 +46,11 @@ class FlowBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (tone) {
-      Tone.success => (Tk.tint(Tk.success, 0.10), Tk.success),
-      Tone.warning => (Tk.tint(Tk.warning, 0.10), Tk.warning),
-      Tone.danger => (Tk.tint(Tk.danger, 0.08), Tk.danger),
-      Tone.info => (Tk.tint(Tk.info, 0.08), Tk.info),
-      Tone.neutral => (Tk.surfaceHover, Tk.muted),
+      Tone.success => (Tk.tint(Palette.success, 0.10), Palette.success),
+      Tone.warning => (Tk.tint(Palette.warning, 0.10), Palette.warning),
+      Tone.danger => (Tk.tint(Palette.danger, 0.08), Palette.danger),
+      Tone.info => (Tk.tint(Palette.info, 0.08), Palette.info),
+      Tone.neutral => (Palette.surfaceHover, Palette.muted),
     };
     return Container(
       height: 24,
@@ -76,11 +76,11 @@ class FlowEmpty extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(color: Tk.surfaceHover, shape: BoxShape.circle),
-            child: Icon(LucideIcons.inbox, size: 20, color: Tk.subtle),
+            decoration: BoxDecoration(color: Palette.surfaceHover, shape: BoxShape.circle),
+            child: Icon(LucideIcons.inbox, size: 20, color: Palette.subtle),
           ),
           const SizedBox(height: Tk.s3),
-          Text(message, textAlign: TextAlign.center, style: flowText(Tk.tSm, color: Tk.muted)),
+          Text(message, textAlign: TextAlign.center, style: flowText(Tk.tSm, color: Palette.muted)),
         ]),
       ),
     );
@@ -126,7 +126,7 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
               gradient: LinearGradient(
                 begin: Alignment(-3 + 4 * p, 0),
                 end: Alignment(-1 + 4 * p, 0),
-                colors: const [Tk.surfaceHover, Tk.border, Tk.surfaceHover],
+                colors: [Palette.surfaceHover, Palette.border, Palette.surfaceHover],
               ),
             ),
           );
