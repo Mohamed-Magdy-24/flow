@@ -31,6 +31,12 @@ import { PaperPermissionService } from './application/paper-permission-service.j
 import { PrintService } from './application/print-service.js';
 import { CanvasService } from './application/canvas-service.js';
 import { IntegrationService } from './application/integration-service.js';
+import { AutomationService } from './application/automation-service.js';
+import { AutomationEngine } from './application/automation-engine.js';
+import { AutomationEvents } from './application/automation-events.js';
+import { AutomationRepository } from './infrastructure/repositories/automation-repository.js';
+import { FixedWindowLimiter } from './infrastructure/jobs/fixed-window-limiter.js';
+import { jsonLogger, type Logger } from './application/ports.js';
 import { IntegrationSecret, secretKeyFrom } from './infrastructure/security/integration-secret.js';
 import { MonitoringService } from './application/monitoring-service.js';
 import { ConfigurationExportService } from './application/configuration-export-service.js';
@@ -65,7 +71,7 @@ import { textExtractor } from './infrastructure/storage/text-extractor.js';
 import { zipReader } from './infrastructure/storage/zip-reader.js';
 
 /** Composition root: the only place that wires concrete classes together. */
-export function composeServices(pool: pg.Pool, config: AppConfig): Services {
+export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = jsonLogger): Services {
   const users = new UserRepository();
   const roleClaims = new RoleClaimRepository();
   const setupCodes = new SetupCodeRepository();
@@ -83,7 +89,12 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const deadlineRepo = new DeadlineRepository();
   const documentLinks = new DocumentLinkService(pool);
   const notices = new CreationNoticeService(documentsRepo, users, notifications);
-  const integrations = new IntegrationService(pool, audit, new IntegrationSecret(secretKeyFrom(config.integrationSecretKey)));
+  const secrets = new IntegrationSecret(secretKeyFrom(config.integrationSecretKey));
+  const integrations = new IntegrationService(pool, audit, secrets);
+  // The automation engine sits beside the integrations: the same sealed secrets, the same queue idea,
+  // and the paper side telling it what happened inside the transaction that changed the paper.
+  const automationRepo = new AutomationRepository();
+  const automationEvents = new AutomationEvents(pool, automationRepo, log);
   const documentDeps = {
     pool,
     docs: documentsRepo,
@@ -100,10 +111,39 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     limits: { signatureMaxBytes: config.signatureMaxBytes },
     deadlineWindow: config.deadlineWindow,
     integrations,
+    automation: automationEvents,
   };
   const documentLifecycle = new DocumentLifecycleService(documentDeps);
   const documentActions = new DocumentActionsService(documentDeps);
   const documentReads = new DocumentReadService(documentDeps);
+  const automationEngine = new AutomationEngine({
+    pool,
+    repo: automationRepo,
+    users,
+    lifecycle: documentLifecycle,
+    actions: documentActions,
+    notifications,
+    audit,
+    secrets,
+    config: {
+      retry: config.automation.retry,
+      leaseSeconds: config.automation.leaseSeconds,
+      batch: config.automation.batch,
+      maxDepth: config.automation.maxDepth,
+      httpTimeoutMs: config.automation.httpTimeoutMs,
+    },
+    log,
+  });
+  const automation = new AutomationService(
+    pool,
+    automationRepo,
+    audit,
+    users,
+    secrets,
+    automationEngine,
+    new FixedWindowLimiter(config.automation.webhookPerMinute, 60_000),
+    config.automation.webhookMaxBytes,
+  );
   const passwordHasher = createPasswordHasher(config.argon2);
   const siteRepo = new SiteRepository();
   const configTransfers = new ConfigTransferRepository();
@@ -142,7 +182,11 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     configExport: new ConfigurationExportService(pool, audit, statusRepo, configTransfers),
     configImport: new ConfigurationImportService(pool, audit, statusRepo, roleClaims, passwordHasher, configTransfers),
     configHistory: new ConfigurationHistoryService(pool, configTransfers),
-    integrations,    accounts: accountsSvc,
+    integrations,
+    automation,
+    automationEngine,
+    automationEvents,
+    accounts: accountsSvc,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
     sites: new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads),
