@@ -44,7 +44,8 @@
     "groupInsight": "Insight",
     "groupAdministration": "Administration",
     "groupAccount": "Your account",
-    "administration": "Administration"
+    "administration": "Administration",
+    "rules": "Rules"
   },
   "topbar": {
     "factory": "Factory",
@@ -104,7 +105,8 @@
     "noAccessPage": "You do not have access to this page.",
     "backHome": "Back to home",
     "error": "Something went wrong. Try again.",
-    "add": "Add"
+    "add": "Add",
+    "edit": "Edit"
   },
   "status": {
     "DRAFT": "Draft",
@@ -1568,7 +1570,111 @@
       "configTransfer": "Take the whole configuration out as a file, or bring one back in.",
       "delegations": "Who acts for whom while someone is away, and for how long.",
       "audit": "Every change made in this installation, who made it and when.",
-      "myActivity": "Your own actions, in your own words, without the rest of the installation."
+      "myActivity": "Your own actions, in your own words, without the rest of the installation.",
+      "rules": "Every rule that decides who may do what, why a person was refused, and who changed a rule."
+    }
+  },
+  "rules": {
+    "title": "Rules and permissions",
+    "intro": "Every check in Flow reads a rule. Nothing gets through without one.",
+    "listTitle": "The rules",
+    "new": "New rule",
+    "edit": "Edit rule",
+    "saved": "The rule is saved",
+    "deleted": "The rule is removed",
+    "search": "Find a rule",
+    "choose": "Choose",
+    "never": "Never",
+    "column": {
+      "action": "Action",
+      "subject": "Who",
+      "resource": "On what",
+      "effect": "Effect",
+      "origin": "Written by",
+      "priority": "Order",
+      "expires": "Expires"
+    },
+    "effect": {
+      "allow": "Allow",
+      "deny": "Deny",
+      "hardDeny": "Hard deny"
+    },
+    "origin": {
+      "generated": "The access screen",
+      "manual": "The rules screen"
+    },
+    "subject": {
+      "person": "One person",
+      "role": "A role",
+      "department": "A department",
+      "factory": "A factory",
+      "everyone": "Everyone"
+    },
+    "resource": {
+      "global": "Everything",
+      "factory": "One factory",
+      "ownFactories": "Their own factories",
+      "department": "One department",
+      "ownDepartment": "Their own department",
+      "documentType": "A document type",
+      "paper": "One paper",
+      "field": "One field",
+      "report": "A report",
+      "screen": "A screen",
+      "route": "A route between factories"
+    },
+    "field": {
+      "subject": "Who the rule is about",
+      "person": "Person",
+      "role": "Role",
+      "factory": "Factory",
+      "department": "Department",
+      "action": "Action",
+      "resource": "What it covers",
+      "type": "Document type",
+      "fieldName": "Field key",
+      "paperId": "Paper id",
+      "from": "From factory",
+      "to": "To factory",
+      "effect": "Allow or deny",
+      "hardDeny": "Hard deny: nobody can be allowed around it",
+      "hardDenyHint": "A hard deny is checked first. No rule on a person can override it, and the screen marks it as its own kind of row.",
+      "priority": "Order among equal rules",
+      "note": "Note"
+    },
+    "why": {
+      "title": "Why",
+      "intro": "Ask for one person and one paper: which rules applied, in order, and which one decided.",
+      "person": "Person",
+      "paper": "Paper id (optional)",
+      "paperHint": "Leave empty to ask about the whole product",
+      "action": "Action",
+      "ask": "Answer why",
+      "allowed": "Allowed",
+      "refused": "Refused",
+      "decided": "Decided",
+      "decidedBy": "Deciding rule",
+      "noRule": "No rule allowed it",
+      "noRuleSentence": "No rule allowed this. Nothing gets through without a rule, so the answer is no.",
+      "ruleSentence": "The rule that decided is {{code}}.",
+      "hardDenySentence": "A hard deny refused this: {{code}}. No rule on the person can be allowed around it.",
+      "expired": "Rules that had run out: {{codes}}",
+      "empty": "Nothing to explain yet"
+    },
+    "who": {
+      "title": "Who can do what",
+      "intro": "Every action for one person, allowed or refused, with the rule that decided.",
+      "answer": "Answer",
+      "allowed": "Can",
+      "refused": "Cannot"
+    },
+    "history": {
+      "title": "Change log",
+      "intro": "Every change to a rule, with who made it and when.",
+      "empty": "No rule has been changed yet",
+      "create": "Created",
+      "update": "Changed",
+      "delete": "Removed"
     }
   }
 }

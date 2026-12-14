@@ -1,0 +1,435 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
+import { PageHeader } from '../../layout/PageHeader';
+import { queries } from '../../shared/api/queries';
+import type { AccessRule, PersonAccessRow, RuleBody, WhyRow } from '../../shared/api/types';
+import { useAuth } from '../../shared/auth/AuthContext';
+import { useApiError } from '../../shared/hooks/useApiError';
+import './RulesPage.css';
+
+const ROLE_CODES = [
+  'standard_user', 'dept_manager', 'factory_manager', 'accounts_admin', 'accountant', 'accounts_supervisor',
+  'accounts_manager', 'finance_manager', 'treasury_manager', 'treasury_officer', 'cfo', 'gm',
+  'purchasing_manager', 'purchasing_officer', 'system_admin', 'administrator',
+];
+
+const SUBJECT_KINDS = ['person', 'role', 'department', 'factory', 'everyone'] as const;
+const RESOURCE_KINDS = ['global', 'factory', 'ownFactories', 'department', 'ownDepartment', 'documentType', 'paper', 'field', 'route'] as const;
+
+const emptyDraft = (): RuleBody => ({ subject: { kind: 'everyone' }, action: 'documents.viewAmount', resource: { kind: 'global' }, effect: 'deny' });
+
+/**
+ * The rules screen: the rules themselves with a hard deny marked as its own kind of row, the why
+ * panel that answers for one person and one paper which rules applied in order and which decided,
+ * who can do what for a person, and the change log. Everything here is a real API call.
+ */
+export function RulesPage() {
+  const { t, i18n } = useTranslation();
+  const { can } = useAuth();
+  const toast = useToast();
+  const apiError = useApiError();
+  const queryClient = useQueryClient();
+  const ar = i18n.language === 'ar';
+  const mayWrite = can('rulesManage');
+
+  const catalog = useQuery({ queryKey: ['rules'], queryFn: queries.rules });
+  const users = useQuery({ queryKey: ['users'], queryFn: queries.users });
+  const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites });
+  const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments });
+  const types = useQuery({ queryKey: ['types'], queryFn: queries.types });
+  const history = useQuery({ queryKey: ['rules-history'], queryFn: () => queries.ruleHistory() });
+
+  const [filter, setFilter] = useState('');
+  const [draft, setDraft] = useState<RuleBody | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  const [whyUser, setWhyUser] = useState('');
+  const [whyPaper, setWhyPaper] = useState('');
+  const [whyAction, setWhyAction] = useState('documents.viewAmount');
+  const [why, setWhy] = useState<WhyRow[] | null>(null);
+  const [whoUser, setWhoUser] = useState('');
+
+  const siteCode = (id: string | null) => (id ? sites.data?.items.find((s) => s.id === id)?.code ?? '?' : '');
+  const siteName = (id: string | null) => {
+    const s = id ? sites.data?.items.find((x) => x.id === id) : undefined;
+    return s ? (ar ? s.nameAr : s.nameEn) : '';
+  };
+  const userName = (id: string | null) => (id ? users.data?.items.find((u) => u.id === id)?.fullName ?? '?' : '');
+  const departmentName = (id: string | null) => {
+    const d = id ? departments.data?.items.find((x) => x.id === id) : undefined;
+    return d ? (ar ? d.nameAr : d.nameEn) : '';
+  };
+  const typeName = (id: string | null) => {
+    const ty = id ? types.data?.items.find((x) => x.id === id) : undefined;
+    return ty ? (ar ? ty.nameAr : ty.nameEn) : '';
+  };
+
+  const describeSubject = (r: AccessRule) => {
+    const kind = t(`rules.subject.${r.subject.kind}`);
+    if (r.subject.kind === 'person') return `${kind}: ${userName(r.subject.userId)}`;
+    if (r.subject.kind === 'role') return `${kind}: ${r.subject.roleCode ? t(`roles.${r.subject.roleCode}`) : ''}`;
+    if (r.subject.kind === 'factory') return `${kind}: ${siteCode(r.subject.siteId)}`;
+    if (r.subject.kind === 'department') return `${kind}: ${departmentName(r.subject.departmentId)}`;
+    return kind;
+  };
+
+  const describeResource = (r: AccessRule) => {
+    const kind = t(`rules.resource.${r.resource.kind}`);
+    if (r.resource.kind === 'factory' || r.resource.kind === 'route') {
+      const from = siteCode(r.resource.siteId);
+      return r.resource.kind === 'route' ? `${kind}: ${from} → ${siteCode(r.resource.counterpartSiteId)}` : `${kind}: ${from}`;
+    }
+    if (r.resource.kind === 'department') return `${kind}: ${departmentName(r.resource.departmentId)}`;
+    if (r.resource.kind === 'documentType') return `${kind}: ${typeName(r.resource.documentTypeId)}`;
+    if (r.resource.kind === 'field' || r.resource.kind === 'report' || r.resource.kind === 'screen') return `${kind}: ${r.resource.name ?? ''}`;
+    if (r.resource.kind === 'paper') return kind;
+    return kind;
+  };
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!draft) return;
+      if (editingId) await queries.updateRule(editingId, draft);
+      else await queries.createRule(draft);
+    },
+    onSuccess: async () => {
+      setDraft(null);
+      setEditingId(null);
+      toast('success', t('rules.saved'));
+      await queryClient.invalidateQueries({ queryKey: ['rules'] });
+      await queryClient.invalidateQueries({ queryKey: ['rules-history'] });
+    },
+    onError: (e) => toast('error', apiError(e)),
+  });
+
+  const remove = useMutation({
+    mutationFn: (id: string) => queries.deleteRule(id),
+    onSuccess: async () => {
+      toast('success', t('rules.deleted'));
+      await queryClient.invalidateQueries({ queryKey: ['rules'] });
+      await queryClient.invalidateQueries({ queryKey: ['rules-history'] });
+    },
+    onError: (e) => toast('error', apiError(e)),
+  });
+
+  const askWhy = useMutation({
+    mutationFn: () => queries.rulesWhy({ userId: whyUser, ...(whyPaper ? { documentId: whyPaper } : {}), ...(whyAction ? { action: whyAction } : {}) }),
+    onSuccess: (answer) => setWhy(answer.rows),
+    onError: (e) => toast('error', apiError(e)),
+  });
+
+  const who = useQuery({
+    queryKey: ['rules-who', whoUser],
+    queryFn: () => queries.rulesWhoPerson(whoUser),
+    enabled: Boolean(whoUser),
+  });
+
+  const rules = useMemo(() => {
+    const all = catalog.data?.rules ?? [];
+    if (!filter.trim()) return all;
+    const needle = filter.trim().toLowerCase();
+    return all.filter((r) => r.action.toLowerCase().includes(needle) || r.code.toLowerCase().includes(needle) || (r.note ?? '').toLowerCase().includes(needle));
+  }, [catalog.data, filter]);
+
+  if (catalog.isLoading) return <SkeletonRows label={t('common.loading')} />;
+  if (catalog.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+
+  const effectCell = (r: AccessRule) =>
+    r.hardDeny ? (
+      <span className="rule-effect">
+        <Badge tone="danger">{t('rules.effect.hardDeny')}</Badge>
+      </span>
+    ) : (
+      <Badge tone={r.effect === 'allow' ? 'success' : 'warning'}>{t(`rules.effect.${r.effect}`)}</Badge>
+    );
+
+  const columns: Column<AccessRule>[] = [
+    { key: 'action', header: t('rules.column.action'), render: (r) => <span className="rule-action" dir="ltr">{r.action}</span> },
+    { key: 'subject', header: t('rules.column.subject'), render: (r) => describeSubject(r) },
+    { key: 'resource', header: t('rules.column.resource'), render: (r) => describeResource(r) },
+    { key: 'effect', header: t('rules.column.effect'), render: effectCell },
+    { key: 'origin', header: t('rules.column.origin'), render: (r) => t(`rules.origin.${r.origin}`) },
+    { key: 'priority', header: t('rules.column.priority'), render: (r) => String(r.priority) },
+    {
+      key: 'expires',
+      header: t('rules.column.expires'),
+      render: (r) => (r.expiresAt ? new Date(r.expiresAt).toLocaleDateString(ar ? 'ar' : 'en') : t('rules.never')),
+    },
+    {
+      key: 'edit',
+      header: '',
+      render: (r) =>
+        mayWrite && r.origin === 'manual' ? (
+          <span className="rule-actions">
+            <Button variant="ghost" onClick={() => { setEditingId(r.id); setDraft(toDraft(r)); }}>{t('common.edit')}</Button>
+            <Button variant="ghost" onClick={() => remove.mutate(r.id)}>{t('common.delete')}</Button>
+          </span>
+        ) : null,
+    },
+  ];
+
+  const whoColumns: Column<PersonAccessRow>[] = [
+    { key: 'action', header: t('rules.column.action'), render: (r) => <span dir="ltr">{r.action}</span> },
+    {
+      key: 'answer',
+      header: t('rules.who.answer'),
+      render: (r) => (r.allowed ? <Badge tone="success">{t('rules.who.allowed')}</Badge> : <Badge tone="neutral">{t('rules.who.refused')}</Badge>),
+    },
+    { key: 'rule', header: t('rules.why.decidedBy'), render: (r) => (r.hardDeny ? <Badge tone="danger">{t('rules.effect.hardDeny')}</Badge> : <span dir="ltr" className="rule-code">{r.ruleCode ?? t('rules.why.noRule')}</span>) },
+  ];
+
+  return (
+    <div className="rules">
+      <PageHeader title={t('rules.title')} subtitle={t('rules.intro')} />
+
+      <Card title={t('rules.listTitle')}>
+        <div className="rules__row">
+          <Input label={t('rules.search')} value={filter} onChange={(e) => setFilter(e.target.value)} />
+          {mayWrite ? <Button variant="primary" onClick={() => { setEditingId(null); setDraft(emptyDraft()); }}>{t('rules.new')}</Button> : null}
+        </div>
+        <Table columns={columns} rows={rules} rowKey={(r) => r.id} />
+      </Card>
+
+      <Card title={t('rules.why.title')}>
+        <p className="rules__hint">{t('rules.why.intro')}</p>
+        <div className="rules__row">
+          <Select label={t('rules.why.person')} value={whyUser} onChange={(e) => setWhyUser(e.target.value)}>
+            <option value="">{t('rules.choose')}</option>
+            {(users.data?.items ?? []).map((u) => (
+              <option key={u.id} value={u.id}>{u.fullName}</option>
+            ))}
+          </Select>
+          <Input label={t('rules.why.paper')} value={whyPaper} onChange={(e) => setWhyPaper(e.target.value)} placeholder={t('rules.why.paperHint')} />
+          <Select label={t('rules.why.action')} value={whyAction} onChange={(e) => setWhyAction(e.target.value)}>
+            {(catalog.data?.actions ?? []).map((a) => (
+              <option key={a.code} value={a.code}>{a.code}</option>
+            ))}
+          </Select>
+          <Button variant="secondary" disabled={!whyUser} onClick={() => askWhy.mutate()}>{t('rules.why.ask')}</Button>
+        </div>
+        {why && why.length === 0 ? <EmptyState title={t('rules.why.empty')} /> : null}
+        {why && why.length > 0 ? (
+          <div className="why">
+            {why.map((row) => (
+              <div className="why__answer" key={row.action}>
+                <div className="why__headline">
+                  <span dir="ltr" className="rule-code">{row.action}</span>
+                  {row.allowed ? <Badge tone="success">{t('rules.why.allowed')}</Badge> : <Badge tone="danger">{t('rules.why.refused')}</Badge>}
+                  <span className="why__reason">
+                    {row.reason === 'no-matching-rule'
+                      ? t('rules.why.noRuleSentence')
+                      : row.reason === 'hard-deny'
+                        ? t('rules.why.hardDenySentence', { code: row.decidedBy })
+                        : t('rules.why.ruleSentence', { code: row.decidedBy })}
+                  </span>
+                </div>
+                {row.rules.length > 0 ? (
+                  <ol className="why__rules">
+                    {row.rules.map((line) => (
+                      <li key={line.code} className={line.decided ? 'why__rule why__rule--decided' : 'why__rule'}>
+                        <span dir="ltr" className="rule-code">{line.code}</span>
+                        <span>{t(`rules.subject.${line.subjectKind}`)}</span>
+                        <span>{t(`rules.resource.${line.resourceKind}`)}</span>
+                        {line.hardDeny ? <Badge tone="danger">{t('rules.effect.hardDeny')}</Badge> : <Badge tone={line.effect === 'allow' ? 'success' : 'warning'}>{t(`rules.effect.${line.effect}`)}</Badge>}
+                        {line.decided ? <Badge tone="info">{t('rules.why.decided')}</Badge> : null}
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+                {row.expired.length > 0 ? <p className="rules__hint">{t('rules.why.expired', { codes: row.expired.join(', ') })}</p> : null}
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </Card>
+
+      <Card title={t('rules.who.title')}>
+        <p className="rules__hint">{t('rules.who.intro')}</p>
+        <div className="rules__row">
+          <Select label={t('rules.why.person')} value={whoUser} onChange={(e) => setWhoUser(e.target.value)}>
+            <option value="">{t('rules.choose')}</option>
+            {(users.data?.items ?? []).map((u) => (
+              <option key={u.id} value={u.id}>{u.fullName}</option>
+            ))}
+          </Select>
+        </div>
+        {who.data ? (
+          <>
+            <p className="rules__hint">
+              {who.data.person.name} · {who.data.person.roles.map((r) => t(`roles.${r}`)).join(', ')} · {who.data.person.siteCodes.join(', ')}
+            </p>
+            <Table columns={whoColumns} rows={who.data.rows} rowKey={(r) => r.action} />
+          </>
+        ) : null}
+      </Card>
+
+      <Card title={t('rules.history.title')}>
+        <p className="rules__hint">{t('rules.history.intro')}</p>
+        {(history.data?.entries ?? []).length === 0 ? (
+          <EmptyState title={t('rules.history.empty')} />
+        ) : (
+          <ul className="rules__history">
+            {(history.data?.entries ?? []).map((e, index) => (
+              <li key={`${e.at}-${index}`}>
+                <span className="rule-code" dir="ltr">{(e.after?.code as string) ?? (e.before?.code as string) ?? ''}</span>
+                <span>{t(`rules.history.${e.action}`)}</span>
+                <span>{e.actorName ?? ''}</span>
+                <span>{new Date(e.at).toLocaleString(ar ? 'ar' : 'en')}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      {draft ? (
+        <Dialog
+          title={editingId ? t('rules.edit') : t('rules.new')}
+          onClose={() => { setDraft(null); setEditingId(null); }}
+          actions={
+            <>
+              <Button variant="ghost" onClick={() => { setDraft(null); setEditingId(null); }}>{t('common.cancel')}</Button>
+              <Button variant="primary" disabled={save.isPending} onClick={() => save.mutate()}>{t('common.save')}</Button>
+            </>
+          }
+        >
+          <div className="rules__form">
+            <Select
+              label={t('rules.field.subject')}
+              value={draft.subject.kind}
+              onChange={(e) => setDraft({ ...draft, subject: { kind: e.target.value as RuleBody['subject']['kind'] } })}
+            >
+              {SUBJECT_KINDS.map((k) => (
+                <option key={k} value={k}>{t(`rules.subject.${k}`)}</option>
+              ))}
+            </Select>
+            {draft.subject.kind === 'person' ? (
+              <Select label={t('rules.field.person')} value={draft.subject.userId ?? ''} onChange={(e) => setDraft({ ...draft, subject: { ...draft.subject, userId: e.target.value } })}>
+                <option value="">{t('rules.choose')}</option>
+                {(users.data?.items ?? []).map((u) => (
+                  <option key={u.id} value={u.id}>{u.fullName}</option>
+                ))}
+              </Select>
+            ) : null}
+            {draft.subject.kind === 'role' ? (
+              <Select label={t('rules.field.role')} value={draft.subject.roleCode ?? ''} onChange={(e) => setDraft({ ...draft, subject: { ...draft.subject, roleCode: e.target.value } })}>
+                <option value="">{t('rules.choose')}</option>
+                {ROLE_CODES.map((r) => (
+                  <option key={r} value={r}>{t(`roles.${r}`)}</option>
+                ))}
+              </Select>
+            ) : null}
+            {draft.subject.kind === 'factory' ? (
+              <Select label={t('rules.field.factory')} value={draft.subject.siteId ?? ''} onChange={(e) => setDraft({ ...draft, subject: { ...draft.subject, siteId: e.target.value } })}>
+                <option value="">{t('rules.choose')}</option>
+                {(sites.data?.items ?? []).map((s) => (
+                  <option key={s.id} value={s.id}>{siteName(s.id)}</option>
+                ))}
+              </Select>
+            ) : null}
+            {draft.subject.kind === 'department' ? (
+              <Select label={t('rules.field.department')} value={draft.subject.departmentId ?? ''} onChange={(e) => setDraft({ ...draft, subject: { ...draft.subject, departmentId: e.target.value } })}>
+                <option value="">{t('rules.choose')}</option>
+                {(departments.data?.items ?? []).map((d) => (
+                  <option key={d.id} value={d.id}>{ar ? d.nameAr : d.nameEn}</option>
+                ))}
+              </Select>
+            ) : null}
+
+            <Select label={t('rules.field.action')} value={draft.action} onChange={(e) => setDraft({ ...draft, action: e.target.value })}>
+              {(catalog.data?.actions ?? []).map((a) => (
+                <option key={a.code} value={a.code}>{a.code}</option>
+              ))}
+            </Select>
+
+            <Select
+              label={t('rules.field.resource')}
+              value={draft.resource.kind}
+              onChange={(e) => setDraft({ ...draft, resource: { kind: e.target.value } })}
+            >
+              {RESOURCE_KINDS.map((k) => (
+                <option key={k} value={k}>{t(`rules.resource.${k}`)}</option>
+              ))}
+            </Select>
+            {draft.resource.kind === 'factory' ? (
+              <Select label={t('rules.field.factory')} value={draft.resource.siteId ?? ''} onChange={(e) => setDraft({ ...draft, resource: { ...draft.resource, siteId: e.target.value } })}>
+                <option value="">{t('rules.choose')}</option>
+                {(sites.data?.items ?? []).map((s) => (
+                  <option key={s.id} value={s.id}>{siteName(s.id)}</option>
+                ))}
+              </Select>
+            ) : null}
+            {draft.resource.kind === 'department' ? (
+              <Select label={t('rules.field.department')} value={draft.resource.departmentId ?? ''} onChange={(e) => setDraft({ ...draft, resource: { ...draft.resource, departmentId: e.target.value } })}>
+                <option value="">{t('rules.choose')}</option>
+                {(departments.data?.items ?? []).map((d) => (
+                  <option key={d.id} value={d.id}>{ar ? d.nameAr : d.nameEn}</option>
+                ))}
+              </Select>
+            ) : null}
+            {draft.resource.kind === 'documentType' ? (
+              <Select label={t('rules.field.type')} value={draft.resource.documentTypeId ?? ''} onChange={(e) => setDraft({ ...draft, resource: { ...draft.resource, documentTypeId: e.target.value } })}>
+                <option value="">{t('rules.choose')}</option>
+                {(types.data?.items ?? []).map((ty) => (
+                  <option key={ty.id} value={ty.id}>{ar ? ty.nameAr : ty.nameEn}</option>
+                ))}
+              </Select>
+            ) : null}
+            {draft.resource.kind === 'field' ? (
+              <Input label={t('rules.field.fieldName')} value={draft.resource.name ?? ''} onChange={(e) => setDraft({ ...draft, resource: { ...draft.resource, name: e.target.value } })} placeholder="amount" />
+            ) : null}
+            {draft.resource.kind === 'paper' ? (
+              <Input label={t('rules.field.paperId')} value={draft.resource.paperId ?? ''} onChange={(e) => setDraft({ ...draft, resource: { ...draft.resource, paperId: e.target.value } })} />
+            ) : null}
+            {draft.resource.kind === 'route' ? (
+              <>
+                <Select label={t('rules.field.from')} value={draft.resource.siteId ?? ''} onChange={(e) => setDraft({ ...draft, resource: { ...draft.resource, siteId: e.target.value } })}>
+                  <option value="">{t('rules.choose')}</option>
+                  {(sites.data?.items ?? []).map((s) => (
+                    <option key={s.id} value={s.id}>{siteName(s.id)}</option>
+                  ))}
+                </Select>
+                <Select label={t('rules.field.to')} value={draft.resource.counterpartSiteId ?? ''} onChange={(e) => setDraft({ ...draft, resource: { ...draft.resource, counterpartSiteId: e.target.value } })}>
+                  <option value="">{t('rules.choose')}</option>
+                  {(sites.data?.items ?? []).map((s) => (
+                    <option key={s.id} value={s.id}>{siteName(s.id)}</option>
+                  ))}
+                </Select>
+              </>
+            ) : null}
+
+            <Select label={t('rules.field.effect')} value={draft.effect} onChange={(e) => setDraft({ ...draft, effect: e.target.value as 'allow' | 'deny' })}>
+              <option value="allow">{t('rules.effect.allow')}</option>
+              <option value="deny">{t('rules.effect.deny')}</option>
+            </Select>
+            <label className="rules__check">
+              <input
+                type="checkbox"
+                checked={draft.hardDeny === true}
+                onChange={(e) => setDraft({ ...draft, hardDeny: e.target.checked, effect: e.target.checked ? 'deny' : draft.effect })}
+              />
+              <span>{t('rules.field.hardDeny')}</span>
+            </label>
+            <p className="rules__hint">{t('rules.field.hardDenyHint')}</p>
+            <Input label={t('rules.field.priority')} type="number" value={String(draft.priority ?? 0)} onChange={(e) => setDraft({ ...draft, priority: Number(e.target.value) })} />
+            <Input label={t('rules.field.note')} value={draft.note ?? ''} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
+          </div>
+        </Dialog>
+      ) : null}
+    </div>
+  );
+}
+
+function toDraft(r: AccessRule): RuleBody {
+  return {
+    subject: { ...r.subject },
+    action: r.action,
+    resource: { ...r.resource },
+    effect: r.effect,
+    hardDeny: r.hardDeny,
+    priority: r.priority,
+    note: r.note ?? '',
+    ...(r.expiresAt ? { expiresAt: r.expiresAt } : {}),
+  };
+}

@@ -43,16 +43,23 @@ export class DocumentReadService extends DocumentCore {
     return { ...item, creatorName: '', creatorPublicId: '', creatorHasAvatar: false };
   }
 
+  /** A list row carries no amount the reader may not see: the CSV export is built from these rows. */
+  private maskFields<T extends { id: string; siteId: string; docTypeId: string; departmentId: string | null; amount: string | null }>(p: Principal, item: T): T {
+    if (maySeeAmount(p, { siteId: item.siteId, departmentId: item.departmentId, documentTypeId: item.docTypeId, paperId: item.id })) return item;
+    const { amount: _hidden, ...rest } = item;
+    return rest as T;
+  }
+
   list(p: Principal, f: ListFilters, page: Page, mineOnly: boolean): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
     if (f.activeSiteId && !hasSiteAccess(p, f.activeSiteId)) throw forbidden('No access to this factory');
-    return this.docs.list(this.pool, p, f, page, mineOnly).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
+    return this.docs.list(this.pool, p, f, page, mineOnly).then((r) => ({ ...r, items: r.items.map((i) => this.maskFields(p, this.maskNames(p, i))) }));
   }
 
   inbox(p: Principal, activeSiteId: string | undefined, page: Page): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
     // Per-account switch for the approval queue; default shows exactly what the roles show.
     if (!can(p, 'visibility.pipeline')) throw forbidden('The approval pipeline is disabled for this account');
     if (activeSiteId && !hasSiteAccess(p, activeSiteId)) throw forbidden('No access to this factory');
-    return this.docs.inbox(this.pool, p, activeSiteId, page).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
+    return this.docs.inbox(this.pool, p, activeSiteId, page).then((r) => ({ ...r, items: r.items.map((i) => this.maskFields(p, this.maskNames(p, i))) }));
   }
 
   async detail(p: Principal, id: string, bypassView = false) {
