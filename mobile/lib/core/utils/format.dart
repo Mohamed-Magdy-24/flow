@@ -26,7 +26,9 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 
 const _arabicDigits = '٠١٢٣٤٥٦٧٨٩';
 
-String _arDigits(String text) => text.split('').map((c) => '0123456789'.contains(c) ? _arabicDigits[int.parse(c)] : c).join();
+// One numeral system for the product, in both languages: Latin digits. Arabic keeps its words (month
+// names, the ص/م suffix) and never its own digits, so a date, a count and an amount read as one system.
+String _arDigits(String text) => text;
 
 String _two(int n) => n.toString().padLeft(2, '0');
 

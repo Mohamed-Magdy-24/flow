@@ -36,7 +36,7 @@ class DocTypesScreen extends StatelessWidget {
               const SizedBox(height: Tk.s4),
               Align(alignment: AlignmentDirectional.centerStart, child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: FilledButton(onPressed: () => _openEditor(context), child: Text(t('docadmin.new'))))),
               if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
-              else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(failureText(t, state.failure), style: flowText(Tk.tSm, color: Tk.muted))),
+              else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(failureText(t, state.failure), style: flowText(Tk.tSm, color: Palette.muted))),
               for (final d in items)
               Padding(
                 padding: const EdgeInsets.only(bottom: Tk.s3),
@@ -48,7 +48,7 @@ class DocTypesScreen extends StatelessWidget {
                       FlowBadge(d['enabled'] == false ? t('docadmin.disabled') : t('docadmin.enabled'), tone: d['enabled'] == false ? Tone.neutral : Tone.success),
                     ]),
                     const SizedBox(height: Tk.s1),
-                    Text('${t('docadmin.steps')}: ${((d['steps'] as List?) ?? const []).length} · ${t('docadmin.fields')}: ${(((d['formSchema'] as Map?)?['fields'] as List?) ?? const []).length}${(d['inFlight'] as num? ?? 0) > 0 ? ' · ${t('docadmin.inFlight')}: ${d['inFlight']}' : ''}', style: flowText(Tk.tXs, color: Tk.muted)),
+                    Text('${t('docadmin.steps')}: ${((d['steps'] as List?) ?? const []).length} · ${t('docadmin.fields')}: ${(((d['formSchema'] as Map?)?['fields'] as List?) ?? const []).length}${(d['inFlight'] as num? ?? 0) > 0 ? ' · ${t('docadmin.inFlight')}: ${d['inFlight']}' : ''}', style: flowText(Tk.tXs, color: Palette.muted)),
                   ]),
                 ),
               ),

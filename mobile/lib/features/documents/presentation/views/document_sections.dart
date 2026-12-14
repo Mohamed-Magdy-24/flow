@@ -81,7 +81,7 @@ class StatusListSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: Tk.s1),
           child: Row(children: [
-            Icon('${e['code']}' == '${current?['code']}' ? LucideIcons.circleDot : LucideIcons.circle, size: 14, color: '${e['code']}' == '${current?['code']}' ? Tk.focus : Tk.subtle),
+            Icon('${e['code']}' == '${current?['code']}' ? LucideIcons.circleDot : LucideIcons.circle, size: 14, color: '${e['code']}' == '${current?['code']}' ? Palette.accent : Palette.subtle),
             const SizedBox(width: Tk.s2),
             Expanded(child: Text(label(e), style: flowText(Tk.tSm, w: '${e['code']}' == '${current?['code']}' ? FontWeight.w600 : FontWeight.w400))),
           ]),
@@ -110,7 +110,7 @@ class LinksSection extends StatelessWidget {
             child: Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(Strings.ltr('${r[numberKey] ?? t('linksNoNumber')}'), style: flowText(Tk.tSm, w: FontWeight.w600)),
-                Text('${r[summaryKey]}', style: flowText(Tk.tSm, color: Tk.muted), maxLines: 2, overflow: TextOverflow.ellipsis),
+                Text('${r[summaryKey]}', style: flowText(Tk.tSm, color: Palette.muted), maxLines: 2, overflow: TextOverflow.ellipsis),
               ])),
               const SizedBox(width: Tk.s2),
               FlowBadge(t('${r[statusKey]}'), tone: Tone.neutral),
@@ -171,7 +171,7 @@ class TimelineSection extends StatelessWidget {
         : <JsonMap>[];
     final rows = [...decided, ...pending];
     if (rows.isEmpty) {
-      return _Section(t('detailTabsTimeline'), LucideIcons.history, [Text(t('detailTimelineEmpty'), style: flowText(Tk.tSm, color: Tk.muted))]);
+      return _Section(t('detailTabsTimeline'), LucideIcons.history, [Text(t('detailTimelineEmpty'), style: flowText(Tk.tSm, color: Palette.muted))]);
     }
     return _Section(t('detailTabsTimeline'), LucideIcons.history, [
       for (final r in rows)
@@ -188,9 +188,9 @@ class TimelineSection extends StatelessWidget {
               r['decision'] == null
                   ? (r['assignee_name'] == null || '${r['assignee_name']}'.isEmpty ? t('detailNoHolder') : t('detailWaitingFor').replaceAll('{names}', '${r['assignee_name']}'))
                   : '${r['assignee_name'] ?? ''}',
-              style: flowText(Tk.tSm, color: Tk.muted),
+              style: flowText(Tk.tSm, color: Palette.muted),
             ),
-            if (r['decided_at'] != null) Text(formatTimestamp('${r['decided_at']}', isAr: t.isAr), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.subtle)),
+            if (r['decided_at'] != null) Text(formatTimestamp('${r['decided_at']}', isAr: t.isAr), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.subtle)),
             if (r['comment'] != null && '${r['comment']}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: Tk.s1), child: Text('${r['comment']}', style: flowText(Tk.tSm, height: 1.5))),
             if (r['signed'] == true)
               Padding(
@@ -202,7 +202,7 @@ class TimelineSection extends StatelessWidget {
                     if (bytes == null || bytes.isEmpty) return const SizedBox.shrink();
                     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       ConstrainedBox(constraints: const BoxConstraints(maxHeight: 64), child: Image.memory(Uint8List.fromList(bytes), fit: BoxFit.contain)),
-                      Text('${r['signer_name'] ?? r['assignee_name'] ?? ''}', style: flowText(Tk.tXs, color: Tk.muted)),
+                      Text('${r['signer_name'] ?? r['assignee_name'] ?? ''}', style: flowText(Tk.tXs, color: Palette.muted)),
                     ]);
                   },
                 ),
@@ -231,7 +231,7 @@ class AttachmentsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Section(t('detailTabsAttachments'), LucideIcons.paperclip, [
-        if (items.isEmpty) Text(t('attachmentsEmpty'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+        if (items.isEmpty) Text(t('attachmentsEmpty'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
         for (final raw in items)
           Builder(builder: (context) {
             if (raw is! Map) return const SizedBox.shrink();
@@ -244,7 +244,7 @@ class AttachmentsSection extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${a['fileName']}', style: flowText(Tk.tSm, w: FontWeight.w500), maxLines: 2, overflow: TextOverflow.ellipsis),
-                    Text('${size((a['byteSize'] as num?)?.toInt() ?? 0)} · ${Strings.iso('${a['uploadedByName'] ?? ''}')}', style: flowText(Tk.tXs, color: Tk.muted)),
+                    Text('${size((a['byteSize'] as num?)?.toInt() ?? 0)} · ${Strings.iso('${a['uploadedByName'] ?? ''}')}', style: flowText(Tk.tXs, color: Palette.muted)),
                   ]),
                 ),
                 IconButton(tooltip: t('attachmentsDownload'), icon: const Icon(LucideIcons.download, size: 16), onPressed: () => onDownload(a)),
@@ -263,7 +263,7 @@ class _DetailRow extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: Tk.s1),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 120, child: Text(label, style: flowText(Tk.tSm, color: Tk.muted))),
+          SizedBox(width: 120, child: Text(label, style: flowText(Tk.tSm, color: Palette.muted))),
           Expanded(child: Text(value, style: flowText(Tk.tSm, height: 1.5))),
         ]),
       );
