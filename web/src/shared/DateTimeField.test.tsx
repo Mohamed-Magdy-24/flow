@@ -43,17 +43,18 @@ describe('DateTimeField', () => {
     expect(onChange).toHaveBeenLastCalledWith('2027-01-05T14:30');
   });
 
-  it('reads Arabic-Indic digits as the numbers they are', () => {
+  it('reads Arabic-Indic digits as the numbers they are, and shows them in Latin', () => {
     const onChange = vi.fn();
     render(<DateTimeField label="Expires" value="" onChange={onChange} />);
-    const input = screen.getByPlaceholderText('dd/mm/yyyy hh:mm');
+    const input = screen.getByPlaceholderText('dd/mm/yyyy hh:mm') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '٠٥/٠١/٢٠٢٧ ١٤:٣٠' } });
     expect(onChange).toHaveBeenLastCalledWith('2027-01-05T14:30');
+    expect(input.value).not.toMatch(/[\u0660-\u0669]/);
   });
 
-  it('shows a chosen instant padded, in Arabic-Indic digits in Arabic', () => {
-    expect(dateTimeDisplay('2027-01-05T09:05', false)).toBe('05/01/2027 09:05');
-    expect(dateTimeDisplay('2027-01-05T09:05', true)).toBe('٠٥/٠١/٢٠٢٧ ٠٩:٠٥');
+  it('shows a chosen instant padded, in Latin digits in both languages', () => {
+    expect(dateTimeDisplay('2027-01-05T09:05')).toBe('05/01/2027 09:05');
+    expect(dateTimeDisplay('2027-01-05T09:05')).not.toMatch(/[\u0660-\u0669]/);
   });
 
   it('refuses a day that does not exist rather than inventing one', () => {
