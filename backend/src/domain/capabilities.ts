@@ -75,8 +75,8 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'archive.delete', area: 'archive', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Remove an archive record (soft delete).', enforced: true },
   { key: 'archive.manage', area: 'archive', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM], description: 'Set after how many days approved documents are archived, and archive a document now.', enforced: true },
 { key: 'departments.viewOwn', area: 'visibility', roles: [], description: 'See the documents of the department the account manages.', enforced: true, everyone: true },
-  { key: 'departments.viewSpecific', area: 'visibility', roles: [], description: 'See the documents of specific other departments in the account\u2019s factories (granted department by department).', enforced: true },
-  { key: 'departments.viewAll', area: 'visibility', roles: [], description: 'See every department\u2019s documents in the account\u2019s factories.', enforced: true },
+  { key: 'departments.viewSpecific', area: 'visibility', roles: [ROLE.DEPT_MANAGER], description: 'See the documents of specific other departments in the account\u2019s factories (granted department by department).', enforced: true },
+  { key: 'departments.viewAll', area: 'visibility', roles: [ROLE.FACTORY_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'See every department\u2019s documents in the account\u2019s factories.', enforced: true },
   // Reports, one by one: view, download, and hiding one report from one person
   { key: 'reports.view.summary', area: 'reports', roles: ACTION_ROLES.dashboards, everyone: true, description: 'Open the summary dashboard report.', enforced: true },
   { key: 'reports.download.summary', area: 'reports', roles: ACTION_ROLES.dashboards, everyone: true, description: 'Download the summary report as CSV.', enforced: true },
@@ -84,18 +84,18 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'documents.viewCreator', area: 'documents', roles: [], description: 'See who created a document.', enforced: true, everyone: true },
   { key: 'documents.viewHandlers', area: 'documents', roles: [], description: 'See who handled each step of a document.', enforced: true, everyone: true },
   // Document actions, separately grantable
-  { key: 'documents.editAfterSubmit', area: 'documents', roles: [], description: 'Edit the content of a document while it is in review.', enforced: true },
-  { key: 'documents.deleteDraft', area: 'documents', roles: [], description: 'Delete your own draft documents.', enforced: true },
-  { key: 'documents.createOnBehalf', area: 'documents', roles: [], description: 'Create a document in another person\u2019s name (recorded in the audit log).', enforced: true },
-  { key: 'documents.forward', area: 'documents', roles: [], description: 'Share a document with one person in scope for viewing.', enforced: true },
-  { key: 'files.downloadBulk', area: 'files', roles: [], description: 'Download all attachments of a document in one file.', enforced: true },
+  { key: 'documents.editAfterSubmit', area: 'documents', roles: [], description: 'Edit the content of a document while it is in review. Nobody holds it by default: it is a controlled exception, granted to one person and recorded.', enforced: true },
+  { key: 'documents.deleteDraft', area: 'documents', roles: [], everyone: true, description: 'Delete your own draft documents.', enforced: true },
+  { key: 'documents.createOnBehalf', area: 'documents', roles: [ROLE.DEPT_MANAGER, ROLE.FACTORY_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Create a document in another person\u2019s name (recorded in the audit log).', enforced: true },
+  { key: 'documents.forward', area: 'documents', roles: [], everyone: true, description: 'Share a document with one person in scope for viewing.', enforced: true },
+  { key: 'files.downloadBulk', area: 'files', roles: [ROLE.DEPT_MANAGER, ROLE.FACTORY_MANAGER, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Download all attachments of a document in one file.', enforced: true },
   // Approvals
-  { key: 'approvals.reassign', area: 'approvals', roles: [], description: 'Assign the current step of a document to another person who holds the step\u2019s role.', enforced: true },
+  { key: 'approvals.reassign', area: 'approvals', roles: [], everyone: true, description: 'Assign the current step of a document to another person who holds the step\u2019s role.', enforced: true },
   { key: 'approvals.bulkApprove', area: 'approvals', everyone: true, roles: [], description: 'Approve several documents in one action (every document still checks the account\u2019s own rights).', enforced: true },
   // Archive
   { key: 'archive.download', area: 'archive', everyone: true, roles: [ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTANT, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER, ROLE.TREASURY_MANAGER, ROLE.TREASURY_OFFICER, ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Download archive files (separate from viewing them).', enforced: true },
   // Paper tracking
-  { key: 'tracking.transfer', area: 'tracking', roles: [], description: 'Hand the paper original of a document to another person, recorded in the trail.', enforced: true },
+  { key: 'tracking.transfer', area: 'tracking', roles: [], everyone: true, description: 'Hand the paper original of a document to another person, recorded in the trail.', enforced: true },
   { key: 'tracking.crossSite', area: 'tracking', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM], description: 'Track paper in factories the account is not assigned to.', enforced: true },
   { key: 'tracking.reminders', area: 'tracking', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN, ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER], description: 'Send a reminder to the current holders of a document.', enforced: true },
   // Users and security
