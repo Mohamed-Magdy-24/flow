@@ -108,7 +108,8 @@
     "error": "Something went wrong. Try again.",
     "add": "Add",
     "edit": "Edit",
-    "back": "Back"
+    "back": "Back",
+    "notTranslated": "Not available"
   },
   "status": {
     "DRAFT": "Draft",
@@ -2272,7 +2273,6 @@
     "attempt": "Attempt",
     "when": "When",
     "httpStatus": "Answer",
-    "outcome": "Outcome",
     "message": "Message",
     "documentStatus": {
       "generated": "Built, not signed",
@@ -2293,6 +2293,12 @@
       "awaiting-long-id": "The Tax Authority has not returned the long id yet."
     },
     "noCredentials": "This factory has no Tax Authority client id and secret yet, so Flow cannot send anything from here. An administrator enters them on the E-invoicing settings screen.",
-    "notSignedYet": "Built and checked, not signed: it has not been sent, and the Tax Authority has not seen it."
+    "notSignedYet": "Built and checked, not signed: it has not been sent, and the Tax Authority has not seen it.",
+    "outcomeLabel": "Outcome",
+    "outcome": {
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "failed": "Failed"
+    }
   }
 }
