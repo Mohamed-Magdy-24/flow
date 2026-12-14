@@ -101,8 +101,8 @@ because the value of the table is that a reader can check it.
 | `automation-engine.ts:866` | `admin.automations` | stop a run | no | no | no | no |
 | `automation-engine.ts:879` | `admin.automations` | replay a dead step | no | no | no | no |
 | `automation-engine.ts:959` | `automation.read` | reading a paper through automation | yes | yes | yes | no (plus department) |
-| `automation-engine.ts:964` | `documents.viewField` | once per field | yes | yes | yes | no (plus the field name and department) |
-| `automation-engine.ts:965` | `documents.viewAmount` | the amount of a paper | yes | yes | yes | **yes** (plus department) |
+| `automation-engine.ts` `contextFor` | `documents.viewField` | once per field | yes | yes | yes | yes |
+| `automation-engine.ts` `contextFor` | `documents.viewAmount` | the amount of a paper | yes | yes | yes | yes |
 
 Two more in the same engine:
 
