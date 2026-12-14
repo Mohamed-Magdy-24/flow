@@ -3,11 +3,11 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { Badge, Button, Card, EmptyState, Input, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
+import { DateField } from '../../shared/DateField';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import type { EtaInvoiceState, EtaProfile, EtaSubmission, EtaTaxCode } from '../../shared/api/types';
 import { EtaAttemptsTable } from './EtaAttemptsTable';
-import { InvoiceDateField } from './InvoiceDateField';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import './EtaPages.css';
@@ -217,7 +217,7 @@ export function EtaPaperPage() {
           </Select>
           <Input label={t('eta.receiverId')} hint={t('eta.receiverIdHint')} value={receiver.id} onChange={(e) => setReceiver({ ...receiver, id: e.target.value })} maxLength={30} disabled={!canEdit} dir="ltr" error={errors['receiver.id']} />
           <Input label={t('eta.receiverName')} value={receiver.name} onChange={(e) => setReceiver({ ...receiver, name: e.target.value })} maxLength={200} disabled={!canEdit} error={errors['receiver.name']} />
-          <InvoiceDateField label={t('eta.invoiceDate')} value={receiver.invoiceDate} onChange={(value) => setReceiver({ ...receiver, invoiceDate: value })} disabled={!canEdit} error={errors.invoiceDate} />
+          <DateField label={t('eta.invoiceDate')} value={receiver.invoiceDate} onChange={(iso) => setReceiver({ ...receiver, invoiceDate: iso })} disabled={!canEdit} error={errors.invoiceDate} />
           <Input label={t('eta.governate')} value={receiver.address.governate ?? ''} onChange={(e) => setReceiver({ ...receiver, address: { ...receiver.address, governate: e.target.value } })} maxLength={100} disabled={!canEdit} />
           <Input label={t('eta.regionCity')} value={receiver.address.regionCity ?? ''} onChange={(e) => setReceiver({ ...receiver, address: { ...receiver.address, regionCity: e.target.value } })} maxLength={100} disabled={!canEdit} />
           <Input label={t('eta.street')} value={receiver.address.street ?? ''} onChange={(e) => setReceiver({ ...receiver, address: { ...receiver.address, street: e.target.value } })} maxLength={200} disabled={!canEdit} />
