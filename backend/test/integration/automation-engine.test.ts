@@ -506,7 +506,7 @@ describe('the rules the engine is held to', () => {
     expect(saved.issues).toEqual([]);
     const refused = await h.call('POST', `/automation/workflows/${id}/publish`, { token, body: {} });
     expect(refused.status).toBe(422);
-    expect(Object.values(refused.body.error.fields as Record<string, string>)).toContain('type_unknown');
+    expect(Object.values(refused.body.error.fields as Record<string, string>)).toContain('type_unknown@a');
   }, 30_000);
 
   it('refuses to publish a definition that names a field the type does not carry', async () => {
@@ -531,7 +531,7 @@ describe('the rules the engine is held to', () => {
     );
     const refused = await h.call('POST', `/automation/workflows/${id}/publish`, { token, body: {} });
     expect(refused.status).toBe(422);
-    expect(Object.values(refused.body.error.fields as Record<string, string>)).toContain('field_unknown');
+    expect(Object.values(refused.body.error.fields as Record<string, string>).some((value) => value.startsWith('field_unknown@'))).toBe(true);
   }, 30_000);
 
   it('stops a step with its own reason when the account it acts as is suspended', async () => {

@@ -1574,7 +1574,12 @@
       "overviewLive": "{{count}} live",
       "overviewRuns": "{{count}} runs today",
       "overviewDead": "{{count}} steps gave up",
-      "open": "Open"
+      "open": "Open",
+      "state": {
+        "draft": "Draft",
+        "live": "Live",
+        "paused": "Paused"
+      }
     },
     "canvas": {
       "subtitle": "The trigger, the conditions it checks, and what it does. Drag the cards, join them, and the arrows show which way a run travels.",
