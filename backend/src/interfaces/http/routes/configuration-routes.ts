@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { authenticateWith } from '../auth-hooks.js';
+import { invalid } from '../../../shared/errors.js';
 import { parse } from '../validation.js';
 import { importRequest } from '../../../application/configuration-import-service.js';
 
@@ -27,7 +28,16 @@ export function configurationRoutes(app: FastifyInstance, s: Services): void {
   app.post('/configuration/import', { preHandler: authenticateWith(s, 'admin.configTransfer'), bodyLimit: CONFIG_IMPORT_MAX_BYTES }, async (req) => {
     const { file, dryRun } = parse(importRequest, req.body);
     const principal = requirePrincipal(req);
-    return dryRun ? s.configImport.preview(principal, file) : s.configImport.apply(principal, file);
+    try {
+      return dryRun ? await s.configImport.preview(principal, file) : await s.configImport.apply(principal, file);
+    } catch (e) {
+      // A rule the database refuses (a create grant with no type, a capability with no rules) is a
+      // statement about the file, so the person is told what is wrong with it instead of getting a 500.
+      // Postgres raises those as P0001 from the gate triggers, with a sentence written for a person.
+      const code = (e as { code?: string }).code;
+      if (code === 'P0001') throw invalid((e as Error).message);
+      throw e;
+    }
   });
 
   app.get('/configuration/transfers', { preHandler: authenticateWith(s, 'admin.configTransfer') }, async (req) => ({
