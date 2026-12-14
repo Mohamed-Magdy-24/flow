@@ -2063,5 +2063,7 @@
   "navGroupAdministration": "Administration",
   "navGroupInsight": "Insight",
   "navGroupWork": "Work",
-  "printSkipped": "skipped (branch)"
+  "printSkipped": "skipped (branch)",
+  "cycleBoardNote": "The cycle as the web draws it. Every stage, its branch and where each side leads. Editing the board needs a mouse, so it stays on the web.",
+  "cycleNeedsSignature": "Needs a signature"
 }
