@@ -353,7 +353,19 @@ export abstract class DocumentCore {
     if (status !== 'IN_REVIEW' || stepNo === null) return;
     const step = wf.steps.find((s) => s.stepNo === stepNo);
     if (!step) return;
-    if ((await this.stepHolderIds(tx, doc, step)).length > 0) return;
+    const ctx = await this.stepContext(tx, doc);
+    const resolved = await resolveStageHolders(tx, { users: this.users, delegations: this.delegations }, doc, step, ctx);
+    if (resolved.holders.length > 0) return;
+    // A stage whose only holder is the person raising the paper is a dead end the product must refuse
+    // rather than accept: the creator may never approve their own paper, so the paper would sit in
+    // front of them forever and nothing on the screen would say why.
+    if (resolved.onlyCreatorHolds) {
+      throw invalid(
+        `Stage ${step.stepNo} is held only by you, and nobody can approve a paper they raised themselves. ` +
+          'Delegate that stage to a colleague before you send it, or ask a GM or CFO to give it a second holder.',
+        { step: 'creator_is_only_holder', stage: String(step.stepNo) },
+      );
+    }
     throw invalid(`${this.emptyStageMessage(step)} A GM or CFO can fix it, then the paper moves.`, {
       step: 'no_holder',
       stage: String(step.stepNo),
