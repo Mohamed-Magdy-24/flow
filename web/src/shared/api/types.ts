@@ -85,6 +85,8 @@ export interface DocumentListItem {
   updatedAt: string;
   siteCode: string;
   creatorName: string;
+  /** The keys this row was not given, by name. */
+  fieldsLeftOut?: string[];
   creatorPublicId?: string;
   creatorUserId?: string;
   creatorHasAvatar?: boolean;
@@ -151,6 +153,8 @@ export interface DocumentDetail {
   amount: string | null;
   currency: string | null;
   payload: Record<string, unknown>;
+  /** The field keys this reader was not given, by name: the paper says what it left out. */
+  fieldsLeftOut?: string[];
   version: number;
   revision: number;
   returnedComment: string | null;
