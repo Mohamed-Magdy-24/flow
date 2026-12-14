@@ -910,8 +910,6 @@
     "noTypes": "No document types",
     "noSites": "No factories",
     "accessNote": "The finance manager, the CFO, the GM or the Administrator gives you access. You can see and create only what your account has been granted.",
-    "mobile": "Mobile app",
-    "mobileText": "Sign in to the Flow mobile app with this email and password. Your ID, name, photo and permissions are the same there.",
     "roles": "Approval roles",
     "types": "Can create",
     "sites": "Factories",
