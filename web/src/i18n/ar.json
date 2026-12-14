@@ -19,7 +19,7 @@
     "notifications": "الإشعارات",
     "factories": "المصانع",
     "collapse": "تبديل القائمة",
-    "search": "بحث بالرقم أو الملخص",
+    "search": "ابحث في الأوراق",
     "dashboards": "لوحات المتابعة",
     "new": "جديد",
     "inbox": "الرسائل",
@@ -44,7 +44,7 @@
     "groupInsight": "المؤشرات",
     "groupAdministration": "الإدارة",
     "groupAccount": "حسابك",
-    "administration": "الإدارة",
+    "administration": "الإعدادات",
     "rules": "القواعد",
     "eInvoicing": "الفاتورة الإلكترونية"
   },
@@ -1141,7 +1141,10 @@
       "fieldLabels": "الحقل {{n}} يحتاج تسمية إنجليزية وعربية",
       "fieldSelect": "الحقل {{n}} حقل اختيار بلا خيارات",
       "duplicateKey": "حقلان يستخدمان المفتاح نفسه"
-    }
+    },
+    "approvalFields": "الحقول التي تُعتمد عليها الورقة",
+    "approvalFieldsHint": "لا يمكن للأتمتة تغيير الحقول المحددة إلا إذا كانت الورقة مسودة. تحتفظ الأوراق الحالية بتحديدها الأصلي.",
+    "unnamedApprovalField": "حقل بلا اسم"
   },
   "granular": {
     "choose": "اختر شخصًا",

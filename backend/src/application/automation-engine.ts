@@ -23,7 +23,6 @@ import {
 } from '../domain/automation-definition.js';
 import { droppedTemplateKeys, evaluateCondition, renderJson, renderText, renderTextMarking, resolvePath, type AutomationContext } from '../domain/automation-condition.js';
 import { assertFieldsEditable, automationBody, mayReadThroughAutomation, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
-import * as documentState from '../domain/document-state.js';
 import { hasSiteAccess } from '../domain/authorization.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type {
@@ -511,43 +510,62 @@ export class AutomationEngine {
     args: { run: RunRow; principal: Principal; step: StepRow; context: AutomationContext; event: EventRow },
     config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'set_field' }>,
   ): Promise<NodeResult> {
-    const doc = await this.paperFor(config.target, args);
-    const type = await this.repo.documentTypeById(this.pool, doc.docTypeId);
-    const value = renderText(config.value, args.context);
-    // The same guard a person's edit goes through, because a workflow has no licence a person does not
-    // have: the paper has to be in a state this account may write in, and no rule may forbid the field.
-    // Without this a workflow could change the amount of a paper sitting at the CFO's stage after the
-    // CFO had read it, and the approval would be of a paper they never saw.
-    const scope = {
-      siteId: doc.siteId,
-      departmentId: doc.departmentId ?? null,
-      documentTypeId: doc.docTypeId,
-      paperId: doc.id,
-      paper: {
-        id: doc.id,
+    return withTransaction(this.pool, async (tx) => {
+      const doc = await this.paperFor(config.target, args, tx);
+      const type = await this.repo.documentTypeById(tx, doc.docTypeId);
+      const value = renderText(config.value, args.context);
+      // An automation is the system moving the paper, not a person with a role: the acting account's role
+      // decides nothing about whether a field may be written. What a field genuinely cannot do is change
+      // once the paper is closed - the content of an approved, paid or cancelled paper is what was
+      // approved, paid or cancelled - or once this revision has been signed, because the mark is on the
+      // words that were there. Everything else an ordinary field on a paper the workflow is acting on is
+      // writable, including while it is in review: that is the whole point of a workflow on
+      // paper_submitted, whose paper is always in review when it runs.
+      const closed = doc.status === 'APPROVED' || doc.status === 'PAID' || doc.status === 'CANCELLED';
+      const signed = await this.repo.hasSignatureOnRevision(tx, doc.id, doc.revision);
+      if (closed || signed) {
+        throw new StepFailure(
+          'field_not_writable_in_state',
+          false,
+          signed ? `the paper has been signed on this revision, so its fields cannot change` : `the paper is ${doc.status}, so its fields cannot change`,
+        );
+      }
+      // What the paper is approved on is not a workflow's to change once it has left draft. An automation
+      // that could rewrite the amount while the paper waits at the CFO's stage would have the CFO
+      // approve something they never read, which is the harm the guard exists for; a person who needs to
+      // change it edits the paper or returns it. An ordinary field the node names - a purpose, a note,
+      // the workflow's own bookkeeping - is writable at any open state, which is what a workflow on
+      // paper_submitted is for.
+      if (doc.status !== 'DRAFT' && doc.approvalFields.includes(config.field)) {
+        throw new StepFailure(
+          'field_not_writable_in_state',
+          false,
+          `${config.field} is what the paper is approved on, and the paper has left draft`,
+        );
+      }
+      const scope = {
         siteId: doc.siteId,
         departmentId: doc.departmentId ?? null,
         documentTypeId: doc.docTypeId,
-        status: doc.status,
-        creatorId: doc.creatorId,
-        amount: doc.amount === null || doc.amount === undefined ? null : Number(doc.amount),
-        stepNo: doc.currentStep ?? null,
-      },
-    };
-    const mayWrite =
-      documentState.canEdit({ status: doc.status as Parameters<typeof documentState.canEdit>[0]['status'], currentStep: doc.currentStep, creatorId: doc.creatorId, revision: doc.revision }, args.principal.id) ||
-      (doc.status === 'IN_REVIEW' && can(args.principal, 'documents.editAfterSubmit', doc.siteId, scope.paper));
-    if (!mayWrite) {
-      throw new StepFailure('field_not_writable_in_state', false, `the paper is ${doc.status}, so this account may not change a field of it`);
-    }
-    try {
-      assertFieldsEditable(args.principal, scope, [config.field]);
-    } catch (err) {
-      const why = err instanceof AppError ? err.message : 'a rule forbids this field';
-      throw new StepFailure('field_refused_by_rule', false, `${config.field} may not be written: ${why}`);
-    }
-    if (config.field === 'amount' || config.field === 'summary' || config.field === 'currency') {
-      await withTransaction(this.pool, async (tx) => {
+        paperId: doc.id,
+        paper: {
+          id: doc.id,
+          siteId: doc.siteId,
+          departmentId: doc.departmentId ?? null,
+          documentTypeId: doc.docTypeId,
+          status: doc.status,
+          creatorId: doc.creatorId,
+          amount: doc.amount === null || doc.amount === undefined ? null : Number(doc.amount),
+          stepNo: doc.currentStep ?? null,
+        },
+      };
+      try {
+        assertFieldsEditable(args.principal, scope, [config.field]);
+      } catch (err) {
+        const why = err instanceof AppError ? err.message : 'a rule forbids this field';
+        throw new StepFailure('field_refused_by_rule', false, `${config.field} may not be written: ${why}`);
+      }
+      if (config.field === 'amount' || config.field === 'summary' || config.field === 'currency') {
         await this.repo.updateDocumentContent(tx, {
           id: doc.id,
           ...(config.field === 'amount' ? { amount: value === '' ? null : value } : {}),
@@ -562,17 +580,15 @@ export class AutomationEngine {
           before: { field: config.field },
           after: { value, automation: { workflowId: args.run.workflowId, runId: args.run.id, stepId: args.step.id } },
         });
-      });
-      return { kind: 'continue', output: { paperId: doc.id, field: config.field } };
-    }
-    const schema = (type?.formSchema ?? { amountRequired: false, fields: [] }) as { amountRequired: boolean; fields: { key: string; type: string }[] };
-    const field = (schema.fields ?? []).find((f) => f.key === config.field);
-    if (!field) throw new StepFailure('field_unknown', false, `document type ${type?.code ?? doc.docTypeId} has no field ${config.field}`);
-    const coerced = field.type === 'number' ? Number(value.replace(/,/g, '')) : value;
-    const payload = { ...doc.payload, [config.field]: coerced };
-    const validator = buildPayloadValidator(schema as never);
-    if (!validator.safeParse(payload).success) throw new StepFailure('payload_invalid', false, `${config.field} does not accept that value`);
-    await withTransaction(this.pool, async (tx) => {
+        return { kind: 'continue', output: { paperId: doc.id, field: config.field } };
+      }
+      const schema = (type?.formSchema ?? { amountRequired: false, fields: [] }) as { amountRequired: boolean; fields: { key: string; type: string }[] };
+      const field = (schema.fields ?? []).find((f) => f.key === config.field);
+      if (!field) throw new StepFailure('field_unknown', false, `document type ${type?.code ?? doc.docTypeId} has no field ${config.field}`);
+      const coerced = field.type === 'number' ? Number(value.replace(/,/g, '')) : value;
+      const payload = { ...doc.payload, [config.field]: coerced };
+      const validator = buildPayloadValidator(schema as never);
+      if (!validator.safeParse(payload).success) throw new StepFailure('payload_invalid', false, `${config.field} does not accept that value`);
       await this.repo.updateDocumentContent(tx, { id: doc.id, payload });
       await this.deps.audit.append(tx, {
         actorId: args.principal.id,
@@ -582,8 +598,8 @@ export class AutomationEngine {
         before: { field: config.field, value: doc.payload[config.field] ?? null },
         after: { value: coerced, automation: { workflowId: args.run.workflowId, runId: args.run.id, stepId: args.step.id } },
       });
+      return { kind: 'continue', output: { paperId: doc.id, field: config.field } };
     });
-    return { kind: 'continue', output: { paperId: doc.id, field: config.field } };
   }
 
   private async assignStage(
@@ -1038,10 +1054,11 @@ export class AutomationEngine {
   private async paperFor(
     target: 'trigger_paper' | 'created_paper',
     args: { run: RunRow; event: EventRow; context: AutomationContext },
+    tx?: pg.PoolClient,
   ) {
     const id = target === 'created_paper' ? String(args.run.cursor.vars?.createdPaperId ?? '') : String(args.event.documentId ?? '');
     if (!id) throw new StepFailure('paper_not_found', false, target === 'created_paper' ? 'no paper has been created by this run yet' : 'the trigger carried no paper');
-    const doc = await this.repo.documentById(this.pool, id);
+    const doc = await this.repo.documentById(tx ?? this.pool, id, !!tx);
     if (!doc) throw new StepFailure('paper_not_found', false, `paper ${id} does not exist`);
     return doc;
   }
