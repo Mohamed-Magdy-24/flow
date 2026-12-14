@@ -1,0 +1,204 @@
+import 'dart:convert';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/cubit/notice_cubit.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/core/utils/format.dart';
+import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/core/widgets/failure_text.dart';
+import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
+
+/// The connections and what crossed them, read on a phone.
+///
+/// The web's integrations screen can add an endpoint, issue a token and add a mapping; this one does
+/// not pretend to. It shows the state of each connection and the log of every call - what was sent
+/// and what came back - and offers the one action that is honest from a phone: replay a call that
+/// failed. Anything the web cannot do yet is missing here too, and the screen says so instead of
+/// looking finished.
+class IntegrationsScreen extends StatefulWidget {
+  const IntegrationsScreen({super.key, required this.canManage});
+  final bool canManage;
+
+  @override
+  State<IntegrationsScreen> createState() => _IntegrationsScreenState();
+}
+
+class _IntegrationsScreenState extends State<IntegrationsScreen> {
+  List<JsonMap>? _items;
+  List<JsonMap>? _calls;
+  String _direction = '';
+  String _state = '';
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final repo = context.read<AdminRepository>();
+    try {
+      final items = await repo.integrations();
+      final calls = await repo.integrationCalls(direction: _direction, state: _state);
+      if (mounted) setState(() { _items = items; _calls = calls; _error = null; });
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
+    }
+  }
+
+  Future<void> _replay(JsonMap call) async {
+    final notice = context.read<NoticeCubit>();
+    try {
+      await context.read<AdminRepository>().replayIntegrationCall('${call['id']}');
+      notice.show('integrations.replayed');
+    } catch (e) {
+      notice.fail(e);
+    }
+    await _load();
+  }
+
+  String _json(Object? value) {
+    try {
+      return const JsonEncoder.withIndent('  ').convert(value);
+    } catch (_) {
+      return '$value';
+    }
+  }
+
+  void _openCall(Strings t, JsonMap call) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Tk.surface,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(Tk.s4),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${call['event'] ?? call['direction']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
+            const SizedBox(height: Tk.s2),
+            Text('${call['endpointUrl'] ?? ''}', style: flowText(Tk.tXs, color: Tk.muted), textDirection: TextDirection.ltr),
+            const SizedBox(height: Tk.s3),
+            Text('${t('integrations.sent')}:', style: flowText(Tk.tXs, w: FontWeight.w600, color: Tk.muted)),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 200),
+              child: SingleChildScrollView(
+                child: SelectableText(_json(call['request']), style: flowText(12, height: 1.45), textDirection: TextDirection.ltr),
+              ),
+            ),
+            const SizedBox(height: Tk.s3),
+            Text('${t('integrations.received')}:', style: flowText(Tk.tXs, w: FontWeight.w600, color: Tk.muted)),
+            Text(
+              call['error'] != null ? '${call['error']}' : '${t('common.status')}: ${call['responseStatus'] ?? '-'}',
+              style: flowText(Tk.tSm, height: 1.5),
+              textDirection: call['error'] != null ? null : TextDirection.ltr,
+            ),
+            if (widget.canManage && call['state'] != 'ok')
+              Padding(
+                padding: const EdgeInsets.only(top: Tk.s4),
+                child: FilledButton(onPressed: () { Navigator.of(ctx).pop(); _replay(call); }, child: Text(t('integrations.replay'))),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<LocaleCubit>().state;
+    return Scaffold(
+      appBar: FlowTopBar(
+        leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).maybePop()),
+        actions: [LangPill(label: t('language'), onPressed: context.read<LocaleCubit>().toggle)],
+      ),
+      body: _error != null
+          ? ListView(padding: const EdgeInsets.all(Tk.s4), children: [FlowCard(child: Text(failureText(t, _error!), style: flowText(Tk.tSm, color: Tk.muted)))])
+          : _items == null
+              ? ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 180, height: 22), SizedBox(height: Tk.s3), Skeleton()]))])
+              : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
+                  PageIn(child: Text(t('navIntegrations'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68))),
+                  const SizedBox(height: Tk.s2),
+                  PageIn(child: Text(t('integrations.phoneNote'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5))),
+                  const SizedBox(height: Tk.s4),
+                  if (_items!.isEmpty) PageIn(child: FlowCard(child: Text(t('integrations.empty'), style: flowText(Tk.tSm, color: Tk.muted)))),
+                  for (final c in _items!)
+                    PageIn(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: Tk.s3),
+                        child: FlowCard(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Row(children: [
+                              Expanded(child: Text('${c['code']} · ${t.isAr ? c['nameAr'] ?? c['nameEn'] : c['nameEn'] ?? c['nameAr']}', style: flowText(Tk.tMd, w: FontWeight.w600))),
+                              FlowBadge(c['enabled'] == true ? t('common.active') : t('common.inactive'), tone: c['enabled'] == true ? Tone.success : Tone.neutral),
+                            ]),
+                            if (c['endpoints'] is List && (c['endpoints'] as List).isNotEmpty) ...[
+                              const SizedBox(height: Tk.s2),
+                              for (final e in (c['endpoints'] as List).whereType<Map>())
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Text('${e['url'] ?? ''}', style: flowText(Tk.tXs, color: Tk.muted), textDirection: TextDirection.ltr, maxLines: 2, overflow: TextOverflow.ellipsis),
+                                ),
+                            ],
+                          ]),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: Tk.s2),
+                  PageIn(child: Text(t('integrations.log'), style: flowText(Tk.tLg, w: FontWeight.w600))),
+                  const SizedBox(height: Tk.s2),
+                  PageIn(
+                    child: Row(children: [
+                      Expanded(child: FlowPicker(
+                        label: t('integrations.direction'),
+                        placeholder: t('common.all'),
+                        value: _direction.isEmpty ? null : _direction,
+                        options: () => {'': t('common.all'), 'outbound': t('integrations.outbound'), 'inbound': t('integrations.inbound')},
+                        onChanged: (v) { setState(() => _direction = v); _load(); },
+                      )),
+                      const SizedBox(width: Tk.s3),
+                      Expanded(child: FlowPicker(
+                        label: t('common.status'),
+                        placeholder: t('common.all'),
+                        value: _state.isEmpty ? null : _state,
+                        options: () => {'': t('common.all'), 'ok': t('integrations.state.ok'), 'failed': t('integrations.state.failed'), 'pending': t('integrations.state.pending')},
+                        onChanged: (v) { setState(() => _state = v); _load(); },
+                      )),
+                    ]),
+                  ),
+                  const SizedBox(height: Tk.s4),
+                  if ((_calls ?? const []).isEmpty) PageIn(child: FlowCard(child: Text(t('integrations.noCalls'), style: flowText(Tk.tSm, color: Tk.muted)))),
+                  for (final call in _calls ?? const <JsonMap>[])
+                    PageIn(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: Tk.s2),
+                        child: FlowCard(
+                          padding: const EdgeInsets.all(Tk.s4),
+                          onTap: () => _openCall(t, call),
+                          child: Row(children: [
+                            Icon(call['direction'] == 'inbound' ? LucideIcons.download : LucideIcons.upload, size: 16, color: Tk.muted),
+                            const SizedBox(width: Tk.s3),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text('${call['event'] ?? call['endpointUrl'] ?? '-'}', style: flowText(Tk.tSm, w: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis),
+                                Text(
+                                  '${formatTimestamp('${call['createdAt']}')} · ${call['responseStatus'] ?? '-'} · ${call['latencyMs'] ?? '-'} ms',
+                                  style: flowText(Tk.tXs, color: Tk.muted),
+                                  textDirection: TextDirection.ltr,
+                                ),
+                              ]),
+                            ),
+                            FlowBadge('${call['state']}', tone: call['state'] == 'ok' ? Tone.success : call['state'] == 'failed' ? Tone.danger : Tone.warning),
+                          ]),
+                        ),
+                      ),
+                    ),
+                ]),
+    );
+  }
+}
