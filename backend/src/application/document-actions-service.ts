@@ -138,7 +138,9 @@ export class DocumentActionsService extends DocumentCore {
     await withTransaction(this.pool, async (tx) => {
       const { doc, step } = await this.lockInReview(tx, id, version);
       if (!can(p, 'approvals.reassign', doc.siteId)) throw forbidden('Reassigning is not allowed for your account');
-      await this.requireStepAuthority(tx, p, doc, step);
+      // Judged without the hand-over: whoever could hold this stage can hand it on, which is the only
+      // thing that keeps a paper from stranding when the person holding it is away.
+      await this.requireStepAuthority(tx, p, doc, step, { ignoreAssignee: true });
       const holders = await this.currentStepHolderIds(tx, id);
       if (!holders || toUserId === p.id || !holders.holderIds.includes(toUserId)) throw invalid('That colleague cannot act on this step', { userId: 'ineligible' });
       // The step moves first. Until the record says the paper is theirs, an audit line and a notice
