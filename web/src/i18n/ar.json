@@ -1772,7 +1772,7 @@
       "waiting": "منتظر",
       "succeeded": "نجح",
       "failed": "فشل",
-      "dead": "ميت",
+      "dead": "متعطّل",
       "skipped": "تم تجاوزه",
       "cancelled": "أُوقف"
     },
