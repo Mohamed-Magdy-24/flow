@@ -485,7 +485,7 @@
       "no_type": "A stage is set to raise a paper but names no document type. A GM, the CFO or the Administrator can fix the cycle, then the stage moves.",
       "unknown_type": "A stage is set to raise a paper of a type that does not exist. A GM, the CFO or the Administrator can fix the cycle, then the stage moves.",
       "has_parent": "This paper was raised by another paper and already carries its number. Withdraw it instead of deleting it.",
-    "linked_parent_not_approved": "This paper is linked to {{parentNumber}} ({{parentStatus}}), which is not approved yet.",
+      "linked_parent_not_approved": "This paper is linked to {{parentNumber}} ({{parentStatus}}), which is not approved yet.",
       "bulk_nothing": "None of the selected papers could be approved.",
       "not_yours": "This stage is not yours to decide: it belongs to another position on the cycle.",
       "forbidden": "This right cannot be granted here: it belongs to the CFO, the GM or the Administrator, and only they can hold it.",
@@ -663,7 +663,14 @@
       "link": "Linked document",
       "unlink": "Removed link",
       "auto_archive": "Filed automatically",
-      "paper": "Recorded the paper original"
+      "paper": "Recorded the paper original",
+      "publish": "Published the workflow",
+      "save_definition": "Saved the workflow definition",
+      "pause": "Paused the workflow",
+      "resume": "Resumed the workflow",
+      "archive": "Archived the workflow",
+      "issue_token": "Issued a workflow token",
+      "replay": "Replayed the failed step"
     },
     "entity": {
       "archive_item": "Archive record",
@@ -679,7 +686,10 @@
       "user_access": "Account access",
       "user_capabilities": "Capabilities",
       "user_roles": "Roles",
-      "user_sites": "Factories"
+      "user_sites": "Factories",
+      "automation_workflow": "Automation workflow",
+      "automation_run": "Automation run",
+      "automation_step": "Automation step"
     },
     "field": {
       "fields": "Changed fields",
