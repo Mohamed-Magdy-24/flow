@@ -1054,7 +1054,7 @@
     "attachmentsNeeded_other": "Attach at least {{count}} files before you submit.",
     "needsAttachments_one": "This type needs {{count}} attachment. Save the draft, attach the file on the document page, then submit.",
     "needsAttachments_other": "This type needs {{count}} attachments. Save the draft, attach the files on the document page, then submit.",
-    "fieldKeyHint": "Letters and digits, starting with a lowercase letter - deliveryDate, invoiceNumber.",
+    "fieldKeyHint": "Letters and digits, starting with a lowercase letter. Capitals after the first letter are fine: deliveryDate, invoiceNumber.",
     "fieldKeyInvalid": "A key starts with a lowercase letter and holds no spaces or underscores.",
     "reason": {
       "title": "Cannot save yet",
