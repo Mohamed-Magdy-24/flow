@@ -104,6 +104,17 @@ export function integrationRoutes(app: FastifyInstance, s: Services): void {
     return s.integrations.revoke(requirePrincipal(req), parse(id, req.params).id, body.reason);
   });
 
+  /**
+   * One pass of the push queue now, for the person watching: papers that reached a status a rule names are
+   * written to the system of record and their codes come back. The same pass runs on the server's own clock.
+   */
+  app.post('/integrations/push/run', guardManage, async (req) => {
+    const p = requirePrincipal(req);
+    const queued = await s.paperPush.queueDue();
+    const pass = await s.paperPush.dispatchDue();
+    return { queuedForPush: queued, ...pass, by: p.id };
+  });
+
   app.get('/integrations/calls', guard, async (req) => ({ items: await s.integrations.calls(requirePrincipal(req), parse(callsQuery, req.query)) }));
   app.post('/integrations/calls/:id/replay', guard, async (req, reply) => {
     await s.integrations.replay(requirePrincipal(req), parse(id, req.params).id);
