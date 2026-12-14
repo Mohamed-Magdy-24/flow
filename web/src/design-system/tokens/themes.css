@@ -8,6 +8,10 @@
  *
  * An accent is a second axis: `data-accent` remaps only the accent roles, so any theme can be worn
  * with steel (default), cobalt or clay.
+ *
+ * None of these selectors is tied to the root, so an element can wear an appearance of its own inside
+ * a screen wearing another one: the appearance control draws each option with the same tokens the
+ * product runs on, instead of a hand-copied palette that drifts the day a value changes.
  */
 :root {
   --font-display: inherit;
@@ -19,7 +23,7 @@
 }
 
 /* ------------------------------------------------------------------ nightshift (dark) */
-:root[data-theme='dark'] {
+[data-theme='dark'] {
   color-scheme: dark;
   --color-bg: var(--ramp-ink-950);
   --color-canvas: var(--ramp-ink-950);
@@ -76,7 +80,7 @@
 }
 
 /* ------------------------------------------------------------------ reference (kept) */
-:root[data-theme='reference'] {
+[data-theme='reference'] {
   color-scheme: light;
   --color-bg: #f4ece2;
   --color-canvas: #f4ece2;
@@ -134,28 +138,28 @@
 }
 
 /* ------------------------------------------------------------------ accents */
-:root[data-accent='cobalt'] {
+[data-accent='cobalt'] {
   --color-accent: var(--ramp-cobalt-600);
   --color-accent-strong: var(--ramp-cobalt-700);
   --color-accent-ink: #f5f8ff;
   --color-accent-soft: rgba(31, 74, 171, 0.1);
   --color-accent-line: rgba(31, 74, 171, 0.32);
 }
-:root[data-accent='cobalt'][data-theme='dark'] {
+[data-accent='cobalt'][data-theme='dark'] {
   --color-accent: var(--ramp-cobalt-300);
   --color-accent-strong: var(--ramp-cobalt-200);
   --color-accent-ink: #071432;
   --color-accent-soft: rgba(123, 162, 238, 0.16);
   --color-accent-line: rgba(123, 162, 238, 0.4);
 }
-:root[data-accent='clay'] {
+[data-accent='clay'] {
   --color-accent: var(--ramp-clay-600);
   --color-accent-strong: var(--ramp-clay-700);
   --color-accent-ink: #fdf4f0;
   --color-accent-soft: rgba(150, 63, 34, 0.1);
   --color-accent-line: rgba(150, 63, 34, 0.32);
 }
-:root[data-accent='clay'][data-theme='dark'] {
+[data-accent='clay'][data-theme='dark'] {
   --color-accent: var(--ramp-clay-300);
   --color-accent-strong: var(--ramp-clay-200);
   --color-accent-ink: #2a1008;
@@ -163,7 +167,7 @@
   --color-accent-line: rgba(232, 149, 114, 0.4);
 }
 /* The cream palette carries its own ink and brick: an accent over it would fight the palette. */
-:root[data-theme='reference'][data-accent] {
+[data-theme='reference'][data-accent] {
   --color-accent: #0e4a50;
   --color-accent-strong: #0a3a3f;
   --color-accent-ink: #f8f2ec;
