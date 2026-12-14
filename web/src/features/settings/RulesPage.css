@@ -152,3 +152,12 @@
   border-radius: var(--radius-sm);
   padding: 0 var(--space-2);
 }
+
+.why__sentence {
+  flex: 1 1 320px;
+}
+
+.why__code {
+  flex-basis: 100%;
+  opacity: 0.75;
+}

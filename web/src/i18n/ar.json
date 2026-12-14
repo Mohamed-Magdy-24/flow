@@ -1611,7 +1611,8 @@
       "effect": "الأثر",
       "origin": "مصدرها",
       "priority": "الترتيب",
-      "expires": "ينتهي"
+      "expires": "ينتهي",
+      "when": "متى"
     },
     "effect": {
       "allow": "سماح",
@@ -1679,7 +1680,9 @@
       "ruleSentence": "القاعدة التي حسمت الأمر: {{code}}.",
       "hardDenySentence": "منع قاطع رفض هذا: {{code}}. لا قاعدة على الشخص يمكن أن تتجاوزه.",
       "expired": "قواعد انتهت صلاحيتها: {{codes}}",
-      "empty": "لا شيء لشرحه بعد"
+      "empty": "لا شيء لشرحه بعد",
+      "sentenceNamed": "القاعدة التي حسمت الأمر: {{sentence}}",
+      "hardDenyNamed": "منع قاطع رفض هذا: {{sentence}}. لا قاعدة على الشخص يمكن أن تتجاوزه."
     },
     "who": {
       "title": "من يستطيع فعل ماذا",
@@ -1738,6 +1741,29 @@
       "notIn": "ليس أيًا من",
       "isNull": "فارغ",
       "notNull": "غير فارغ"
-    }
+    },
+    "sentence": "{{effect}} {{action}} على {{resource}} لـ{{subject}}",
+    "sentenceWhen": "{{sentence}}، عندما {{condition}}",
+    "subjectWord": {
+      "person": "{{name}}",
+      "role": "دور {{role}}",
+      "department": "قسم {{name}}",
+      "factory": "مصنع {{code}}",
+      "everyone": "الجميع"
+    },
+    "resourceWord": {
+      "everything": "كل شيء",
+      "oneFactory": "مصنع واحد",
+      "ownFactories": "مصانعهم",
+      "oneDepartment": "قسم واحد",
+      "ownDepartment": "قسمهم",
+      "type": "{{name}}",
+      "onePaper": "مستند واحد",
+      "oneField": "الحقل {{name}}",
+      "aReport": "تقرير",
+      "aScreen": "شاشة",
+      "route": "المسار من {{from}} إلى {{to}}"
+    },
+    "codeLabel": "رمز القاعدة"
   }
 }
