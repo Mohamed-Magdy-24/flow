@@ -91,7 +91,10 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'documents.forward', area: 'documents', roles: [], everyone: true, description: 'Share a document with one person in scope for viewing.', enforced: true },
   { key: 'files.downloadBulk', area: 'files', roles: [ROLE.DEPT_MANAGER, ROLE.FACTORY_MANAGER, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Download all attachments of a document in one file.', enforced: true },
   // Approvals
-  { key: 'approvals.reassign', area: 'approvals', roles: [], everyone: true, description: 'Assign the current step of a document to another person who holds the step\u2019s role.', enforced: true },
+  // A hand-over is a right, not a default: a stage's own holders hand their stage on without it (the
+  // route asks that question of the paper), and everyone else needs the right to move a stage that is
+  // not theirs. Granted to administrators by default, and to anyone the access screen grants it to.
+  { key: 'approvals.reassign', area: 'approvals', roles: [ROLE.ADMINISTRATOR], description: 'Assign the current step of a document to another person who holds the step\u2019s role.', enforced: true },
   { key: 'approvals.bulkApprove', area: 'approvals', everyone: true, roles: [], description: 'Approve several documents in one action (every document still checks the account\u2019s own rights).', enforced: true },
   // Archive
   { key: 'archive.download', area: 'archive', everyone: true, roles: [ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTANT, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER, ROLE.TREASURY_MANAGER, ROLE.TREASURY_OFFICER, ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Download archive files (separate from viewing them).', enforced: true },
