@@ -22,6 +22,7 @@ const LINKS: { to: string; key: string; desc: string; icon: LucideIcon; allowed:
   { to: '/settings/cycles', key: 'nav.cycles', desc: 'admin.desc.cycles', icon: Workflow, allowed: (a) => a.can('manageDocuments') },
   { to: '/settings/automation', key: 'nav.automation', desc: 'admin.desc.automation', icon: Network, allowed: (a) => a.can('manageDocuments') },
   { to: '/settings/access', key: 'nav.access', desc: 'admin.desc.access', icon: ShieldCheck, allowed: (a) => a.can('manageAccess') },
+  { to: '/settings/rules', key: 'nav.rules', desc: 'admin.desc.rules', icon: ShieldCheck, allowed: (a) => a.can('rulesView') || a.can('rulesManage') },
   { to: '/settings/paper-permissions', key: 'nav.paperPermissions', desc: 'admin.desc.paperPermissions', icon: ScrollText, allowed: (a) => a.can('manageAccess') },
   { to: '/settings/access-requests', key: 'nav.accessRequests', desc: 'admin.desc.accessRequests', icon: ShieldCheck, allowed: (a) => a.can('manageAccess') || a.can('manageUserRoles') },
   { to: '/settings/integrations', key: 'nav.integrations', desc: 'admin.desc.integrations', icon: Plug, allowed: (a) => a.can('admin.integrations') },
