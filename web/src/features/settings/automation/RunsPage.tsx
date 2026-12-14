@@ -36,31 +36,18 @@ function duration(run: AutomationRun): string {
   return `${Math.round(ms / 60_000)} min`;
 }
 
-/** The request an attempt made, as one readable line: what it sent, to where. */
-function sentLine(attempt: AutomationAttempt | undefined): string {
-  if (!attempt) return '—';
-  const request = attempt.request as Record<string, unknown> | null;
-  if (!request) return '—';
-  const method = typeof request.method === 'string' ? request.method : '';
-  const url = typeof request.url === 'string' ? request.url : '';
-  // Only a call out has a wire to show; a wait or an internal action sends nothing anywhere.
-  if (!method && !url) return '—';
-  const body = request.body === undefined ? '' : ` ${short(JSON.stringify(request.body))}`;
-  return `${method} ${url}${body}`.trim();
-}
-
 /**
  * What a step did, in a person's words. A call shows the whole address it called; a wait says what it
  * waited for; a step that touched a paper says so. A machine's own payload never reaches this column.
  */
-function didLine(step: AutomationStep, attempt: AutomationAttempt | undefined, t: (k: string, o?: Record<string, unknown>) => string): string {
+function didLine(step: AutomationStep, attempt: AutomationAttempt | undefined, t: (k: string, o?: Record<string, unknown>) => string, lang: string): string {
   const request = (attempt?.request ?? null) as Record<string, unknown> | null;
   const method = request && typeof request.method === 'string' ? request.method : '';
   const url = request && typeof request.url === 'string' ? request.url : '';
   if (method || url) return `${method} ${url}`.trim();
   if (step.nodeKind === 'wait') {
     const until = (request && typeof request.until === 'string' ? request.until : null) ?? step.waitUntil;
-    return String(until ? t('automation.runs.didWait', { until: formatDateTime(until, 'en') }) : t('automation.runs.didWaitShort'));
+    return String(until ? t('automation.runs.didWait', { until: formatDateTime(until, lang) }) : t('automation.runs.didWaitShort'));
   }
   if (step.output && typeof step.output.paperId === 'string') return String(t('automation.runs.didRaisePaper'));
   if (step.nodeKind === 'trigger') return String(t('automation.runs.didStart'));
@@ -116,12 +103,12 @@ export function RunsPage() {
 
   const workflowName = (id: string) => {
     const wf = workflows.data?.items.find((x) => x.id === id);
-    if (!wf) return id.slice(0, 8);
+    if (!wf) return t('automation.runs.workflowGone');
     return (i18n.language === 'ar' ? wf.nameAr : wf.nameEn) || wf.nameEn;
   };
 
   /** A reason code is shown as the catalogue's sentence, never as the code. */
-  const reasonText = (code: string | null): string => (code ? t(`errors.detail.${code}`, { defaultValue: code }) : '');
+  const reasonText = (code: string | null): string => (code ? t(`errors.detail.${code}`, { defaultValue: t('automation.runs.reasonUnknown') }) : '');
 
   const columns: Column<AutomationRun>[] = [
     { key: 'when', header: t('automation.runs.columns.started'), render: (r) => (r.startedAt ? formatDateTime(r.startedAt, i18n.language) : formatDateTime(r.createdAt, i18n.language)) },
@@ -206,9 +193,9 @@ function PaperCell({ run }: { run: AutomationRun }) {
 }
 
 /** The card's name on the canvas, so a step reads as what it did rather than as an id. */
-function nodeLabel(definition: AutomationDefinition | null, nodeId: string, lang: string): string {
+function nodeLabel(definition: AutomationDefinition | null, nodeId: string, lang: string, fallback: string): string {
   const node = definition?.nodes.find((n) => n.id === nodeId);
-  if (!node) return nodeId.slice(0, 8);
+  if (!node) return fallback;
   const label = lang === 'ar' ? node.labelAr || node.labelEn : node.labelEn || node.labelAr;
   return label || node.kind;
 }
@@ -232,7 +219,7 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
 
   /** The one line that says what happened and what to do about it, without opening anything. */
   const verdict = (): string => {
-    const where = stoppedAt ? `${t('automation.runs.step')} ${stoppedAt.seq} · ${nodeLabel(version?.definition ?? null, stoppedAt.nodeId, lang)}` : '';
+    const where = stoppedAt ? `${t('automation.runs.step')} ${stoppedAt.seq} · ${nodeLabel(version?.definition ?? null, stoppedAt.nodeId, lang, t('automation.runs.nodeGone'))}` : '';
     const why = stoppedAt ? reasonText(stoppedAt.reasonCode) || (stoppedAt.error ? short(stoppedAt.error, 140) : '') : '';
     if (run.status === 'cancelled') {
       return cancelledByName
@@ -253,7 +240,7 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
 
   const stepColumns: Column<AutomationStep>[] = [
     { key: 'seq', header: '#', render: (s) => String(s.seq) },
-    { key: 'node', header: t('automation.runs.columns.node'), render: (s) => nodeLabel(version?.definition ?? null, s.nodeId, lang) },
+    { key: 'node', header: t('automation.runs.columns.node'), render: (s) => nodeLabel(version?.definition ?? null, s.nodeId, lang, t('automation.runs.nodeGone')) },
     { key: 'kind', header: t('automation.runs.columns.kind'), render: (s) => t(`automation.nodeKind.${s.nodeKind}`, { defaultValue: s.nodeKind }) },
     { key: 'status', header: t('common.status'), render: (s) => <Badge tone={TONE[s.status] ?? 'neutral'}>{t(`automation.stepStatus.${s.status}`)}</Badge> },
     { key: 'attempt', header: t('automation.runs.columns.attempt'), render: (s) => String(s.attempt) },
@@ -262,7 +249,7 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
       key: 'sent',
       header: t('automation.runs.columns.sent'),
       render: (s) => {
-        const did = didLine(s, lastAttempt(s), (k, o) => String(o ? t(k, o) : t(k)));
+        const did = didLine(s, lastAttempt(s), (k, o) => String(o ? t(k, o) : t(k)), lang);
         const call = /^(POST|PUT|PATCH|GET|DELETE) /.test(did);
         const dropped = lastAttempt(s)?.droppedFields ?? [];
         return (
