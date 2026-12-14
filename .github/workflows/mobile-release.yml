@@ -56,6 +56,24 @@ jobs:
           echo "$KS_B64" | base64 -d > android/app/release.jks
           printf 'storeFile=app/release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KS_PASS" "$KEY_ALIAS" "$KEY_PASS" > android/key.properties
       - run: flutter pub get
+      # A build that edits its own source and does not say so is how a fix disappears between a
+      # developer's machine and a clean checkout. It has already happened once: an import change to
+      # the generated app_localizations.dart was rewritten by pub get before the first test ran, so
+      # the same commit measured 47 pixels on one machine and 100000 on a clean clone. The build now
+      # refuses to go on when the tree it is about to test is not the tree that was committed.
+      - name: The checkout still matches the commit after pub get
+        working-directory: .
+        run: |
+          if ! git diff --exit-code -- mobile/lib/core/l10n; then
+            echo "pub get or a generator rewrote mobile/lib/core/l10n. Commit the generated output, or move the change out of the generated file, before this can be tested."
+            exit 1
+          fi
+          UNTRACKED="$(git status --porcelain -- mobile/lib/core/l10n)"
+          if [[ -n "$UNTRACKED" ]]; then
+            echo "The build produced files under mobile/lib/core/l10n that are not committed:"
+            echo "$UNTRACKED"
+            exit 1
+          fi
       - run: flutter analyze
       - run: flutter test
       - name: Build release APK
@@ -83,6 +101,12 @@ jobs:
           for f in dist/*.apk; do
             OUT="$("$APKSIGNER" verify --verbose --print-certs "$f" 2>&1)" || { echo "$OUT"; echo "apksigner failed for $f"; exit 1; }
             echo "== $f"; echo "$OUT" | grep -iE "Verifies|certificate (DN|SHA-256)" || true
+            # A V3 signature is what lets a future key take over from this one. A build without it
+            # locks the app to a single key forever, so a release that cannot be rotated is refused.
+            if ! echo "$OUT" | grep -q "Verified using v3 scheme (APK Signature Scheme v3): true"; then
+              echo "$f carries no V3 signature, so it could never be updated by a successor key."
+              exit 1
+            fi
             if [[ "$GITHUB_REF_TYPE" == "tag" ]] && ! echo "$OUT" | grep -q "CN=Flow"; then echo "$f is not signed with the Flow release key"; exit 1; fi
           done
       - name: Keep APKs as a run artifact
@@ -99,10 +123,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           PREV="$(git tag --list 'mobile-v*' --sort=-v:refname | grep -vx "$GITHUB_REF_NAME" | head -1 || true)"
-          if [[ -n "$PREV" ]]; then RANGE="$PREV..$GITHUB_REF_NAME"; else RANGE="$GITHUB_REF_NAME"; fi
           {
             echo "## Changes"
-            git log "$RANGE" --no-merges --pretty='- %s (%h)' -- mobile backend/src/interfaces
+            if [[ -n "$PREV" ]]; then
+              git log "$PREV..$GITHUB_REF_NAME" --no-merges --pretty='- %s (%h)' -- mobile backend/src/interfaces
+            else
+              # No earlier phone release to compare with. Listing the whole history as if it were
+              # this release's changelog would be a fiction, so say what is true.
+              echo "- First mobile release: nothing to compare against yet."
+            fi
             echo
             echo "Built from commit $GITHUB_SHA. Android APKs per CPU type; use arm64-v8a for almost all current phones."
             echo "Signed with the Flow release key (certificate CN=Flow). Release build: R8 shrinking on, same code as the debug app."
