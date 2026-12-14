@@ -384,14 +384,14 @@ describe('a rule about one stage of a cycle', () => {
     expect(resourceMatches(stage, { documentTypeId: 'type-pr' }, who)).toBe(false);
 
     // A stage is narrower than the paper type, so an allow on the stage outranks a deny on the type.
-    const onStage = rule({ action: 'documents.approve', resource: stage, effect: 'allow' });
-    const onType = rule({ action: 'documents.approve', resource: type, effect: 'deny' });
+    const onStage = rule({ code: 'step:allow', action: 'documents.approve', resource: stage, effect: 'allow' });
+    const onType = rule({ code: 'type:deny', action: 'documents.approve', resource: type, effect: 'deny' });
     const decision = evaluateRules(who, { action: 'documents.approve', resource: { stepId: 'step-3', documentTypeId: 'type-pr' }, now: NOW }, [onType, onStage]);
     expect(decision.allowed).toBe(true);
     expect(decision.decidedBy?.resource.kind).toBe('step');
 
     // A deny that has to bite whatever stage the paper is at is a hard deny, and it is checked first.
-    const hard = rule({ action: 'documents.approve', resource: type, effect: 'deny', hardDeny: true });
+    const hard = rule({ code: 'type:hard', action: 'documents.approve', resource: type, effect: 'deny', hardDeny: true });
     expect(evaluateRules(who, { action: 'documents.approve', resource: { stepId: 'step-3', documentTypeId: 'type-pr' }, now: NOW }, [hard, onStage]).allowed).toBe(false);
   });
 });
