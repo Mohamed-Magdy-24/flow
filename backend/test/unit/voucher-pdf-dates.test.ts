@@ -33,7 +33,9 @@ describe('a date on the printed sheet', () => {
 
   it('reads day first in Latin digits in Arabic, with no mark left to reverse it', () => {
     const html = renderVoucherHtml(voucher(), 'ar', 'https://flow.example/documents/1');
-    const runs = [...html.matchAll(/<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">([^<]*)<\/span>/g)].map((m) => m[1]!);
+    const all = [...html.matchAll(/<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">([^<]*)<\/span>/g)].map((m) => m[1]!);
+    // The sheet isolates its amounts the same way now, so a run is a date by its shape, not by being a run.
+    const runs = all.filter((run) => /^\d{1,2}\/\d{1,2}\/\d{4}/.test(run));
     expect(runs.length).toBeGreaterThanOrEqual(2);
     for (const run of runs) {
       // One numeral system for the product: Latin digits in Arabic too, no Arabic-Indic digit, no
