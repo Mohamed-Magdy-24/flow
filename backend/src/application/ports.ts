@@ -62,3 +62,22 @@ export interface ZipArchive {
 export interface ZipReader {
   open(file: string, limits: ZipLimits): Promise<ZipArchive>;
 }
+
+/** Structured logging for the work that runs without a request: the automation engine and its sweeps. */
+export interface Logger {
+  info(detail: Record<string, unknown>, message: string): void;
+  warn(detail: Record<string, unknown>, message: string): void;
+  error(detail: Record<string, unknown>, message: string): void;
+}
+
+/** The default: one JSON line per event on stderr, the same shape the database pool logs in. */
+export const jsonLogger: Logger = {
+  info: (detail, message) => console.log(JSON.stringify({ level: 'info', msg: message, ...detail })),
+  warn: (detail, message) => console.warn(JSON.stringify({ level: 'warn', msg: message, ...detail })),
+  error: (detail, message) => console.error(JSON.stringify({ level: 'error', msg: message, ...detail })),
+};
+
+/** A per-key limit on how often something may happen in a window, for the public webhook route. */
+export interface RateLimiter {
+  allow(key: string): boolean;
+}
