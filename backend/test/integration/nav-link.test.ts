@@ -16,7 +16,6 @@ let h: Harness;
 const tokens: Record<string, string> = {};
 let integrationId = '';
 let sourceId = '';
-let importMappingId = '';
 /** The code the system gave the first paper, which the import then finds and links. */
 let firstPaperCode = '';
 
