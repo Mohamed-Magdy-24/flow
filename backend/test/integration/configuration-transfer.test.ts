@@ -203,7 +203,9 @@ describe('configuration export and import', () => {
       siteCodes: ['ALX'],
       roleCodes: ['standard_user'],
       typeCodes: ['TRQ'],
-      capabilities: [{ capability: 'documents.create', effect: 'allow', siteCode: null, department: null, expiresAt: null }],
+      // A real per-person grant. Creating a document cannot be granted without naming its type, so a
+      // wildcard create belongs to no file this importer will accept.
+      capabilities: [{ capability: 'documents.editAfterSubmit', effect: 'allow', siteCode: null, department: null, expiresAt: null }],
     });
     next.budgets.push({ siteCode: 'ALX', departmentNameEn: 'Logistics', typeCode: 'TRQ', fiscalYear: 2026, allocated: 50000, currency: 'EGP' });
 
@@ -313,7 +315,9 @@ describe('configuration export and import', () => {
       siteCodes: [],
       roleCodes: ['standard_user', 'cfo'],
       typeCodes: [],
-      capabilities: [],
+      // A real per-person grant. Creating a document cannot be granted without naming its type, so a
+      // wildcard create belongs to no file this importer will accept.
+      capabilities: [{ capability: 'documents.editAfterSubmit', effect: 'allow', siteCode: null, department: null, expiresAt: null }],
     });
     const applied = await importFile(next);
     expect(applied.status).toBe(200);
