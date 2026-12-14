@@ -66,16 +66,14 @@ describe('publishing refuses a board the canvas is already refusing', () => {
   it('refuses to publish a board with no cards at all, and the workflow stays unpublished', async () => {
     const id = await newWorkflow('empty board');
     const saved = await save(id, { version: 1, nodes: [], edges: [] });
-    expect(saved.status, JSON.stringify(saved.body)).toBe(200);
-    // The save said so, in the words the panel uses.
-    expect((saved.body.issues as { code: string }[]).length).toBeGreaterThan(0);
+    // The save itself is refused: a board the server has judged unrunnable is not stored as a draft
+    // that reads back as saved work. The refusal carries the same reason the list on the screen uses.
+    expect(saved.status, JSON.stringify(saved.body)).toBe(422);
+    expect(Object.keys(saved.body.error.fields).length).toBeGreaterThan(0);
 
+    // There is no version to publish at all, which is the point: nothing invalid was stored.
     const refused = await publish(id);
-    expect(refused.status, JSON.stringify(refused.body)).toBe(422);
-    // Refused with the same reason the save reported, so the list on the screen and the answer from
-    // the server are one sentence rather than two.
-    const reported = (saved.body.issues as { code: string }[])[0]!.code;
-    expect(JSON.stringify(refused.body)).toContain(reported);
+    expect(refused.status, JSON.stringify(refused.body)).toBe(404);
 
     // Nothing was published, so the header cannot say "live on version 1" and the runs tab has
     // nothing to wait for.
@@ -92,18 +90,19 @@ describe('publishing refuses a board the canvas is already refusing', () => {
       edges: [edge('t', 'a'), edge('a', 'e')],
     };
     const saved = await save(id, unfinished);
-    expect(saved.status, JSON.stringify(saved.body)).toBe(200);
-    expect((saved.body.issues as { nodeId?: string }[]).some((i) => i.nodeId === 'a')).toBe(true);
-    // The half-built board is kept, not thrown away: a reload has to show the cards the person drew,
-    // and it was this that made the canvas come back empty.
-    const draft = await detail(id);
-    expect(draft.draft?.id).toBe(saved.body.versionId);
-    expect((draft.draft as unknown as { definition: { nodes: { id: string }[] } }).definition.nodes.map((n) => n.id).sort()).toEqual(['a', 'e', 't']);
-
-    const refused = await publish(id);
-    expect(refused.status, JSON.stringify(refused.body)).toBe(422);
+    expect(saved.status, JSON.stringify(saved.body)).toBe(422);
     // The refusal names the card, so the list on the screen and the answer from the server agree.
-    expect(JSON.stringify(refused.body)).toContain('@a');
+    expect(JSON.stringify(saved.body)).toContain('@a');
+    // Nothing was stored: no draft, so a reload shows the last board that was valid rather than a
+    // half-built one pretending to be saved work.
+    const draft = await detail(id);
+    expect(draft.draft).toBeNull();
+    const versions = await h.pool.query('SELECT count(*)::int AS n FROM automation_versions WHERE workflow_id = $1', [id]);
+    expect(versions.rows[0].n).toBe(0);
+
+    // There is no version to publish at all, which is the point: nothing invalid was stored.
+    const refused = await publish(id);
+    expect(refused.status, JSON.stringify(refused.body)).toBe(404);
     expect((await detail(id)).current).toBeNull();
   }, 90_000);
 
@@ -117,14 +116,14 @@ describe('publishing refuses a board the canvas is already refusing', () => {
       edges: [],
     };
     const saved = await save(id, board);
-    expect(saved.status, JSON.stringify(saved.body)).toBe(200);
-    const aboutTheCard = (saved.body.issues as { code: string; nodeId?: string }[]).filter((i) => i.nodeId === 'a');
-    expect(aboutTheCard.map((i) => i.code)).toEqual(['node_unreachable']);
+    expect(saved.status, JSON.stringify(saved.body)).toBe(422);
+    const fields = saved.body.error.fields as Record<string, string>;
+    const aboutTheCard = Object.values(fields).filter((value) => value.endsWith('@a'));
+    expect(aboutTheCard.map((value) => value.split('@')[0])).toEqual(['node_unreachable']);
 
+    // There is no version to publish at all, which is the point: nothing invalid was stored.
     const refused = await publish(id);
-    expect(refused.status, JSON.stringify(refused.body)).toBe(422);
-    expect(JSON.stringify(refused.body)).toContain('node_unreachable@a');
-    expect(JSON.stringify(refused.body)).not.toContain('action_out@a');
+    expect(refused.status, JSON.stringify(refused.body)).toBe(404);
     expect((await detail(id)).current).toBeNull();
   }, 90_000);
 
@@ -189,9 +188,20 @@ describe('publishing refuses a board that can only fail on its first run', () =>
     ...extra,
   });
 
-  const refusedWith = async (definition: unknown, expected: string) => {
+  // Two walls now: a board whose cards cannot be wired together is refused when it is saved, and a
+  // board that names something this installation does not have is refused when it is published. The
+  // test says which wall it expects, so a refusal that moved is not mistaken for a pass.
+  const refusedWith = async (definition: unknown, expected: string, wall: 'save' | 'publish') => {
     const id = await newWorkflow(`refusal ${expected}`);
     const saved = await save(id, definition);
+    if (wall === 'save') {
+      expect(saved.status, JSON.stringify(saved.body)).toBe(422);
+      expect(JSON.stringify(saved.body)).toContain(expected);
+      const versions = await h.pool.query('SELECT count(*)::int AS n FROM automation_versions WHERE workflow_id = $1', [id]);
+      expect(versions.rows[0].n).toBe(0);
+      expect((await detail(id)).current).toBeNull();
+      return id;
+    }
     expect(saved.status, JSON.stringify(saved.body)).toBe(200);
     const refused = await publish(id, saved.body.versionId as string);
     expect(refused.status, JSON.stringify(refused.body)).toBe(422);
@@ -203,19 +213,19 @@ describe('publishing refuses a board that can only fail on its first run', () =>
   };
 
   it('refuses a new paper with no factory when the factory is fixed', async () => {
-    await refusedWith(board({ type: 'paper_created' }, createPaper({ siteId: null })), 'definition_invalid');
+    await refusedWith(board({ type: 'paper_created' }, createPaper({ siteId: null })), 'definition_invalid', 'save');
   }, 60_000);
 
   it('refuses a new paper with no creator when the creator is fixed', async () => {
-    await refusedWith(board({ type: 'paper_created' }, createPaper({ creatorId: null })), 'definition_invalid');
+    await refusedWith(board({ type: 'paper_created' }, createPaper({ creatorId: null })), 'definition_invalid', 'save');
   }, 60_000);
 
   it('refuses a creator taken from the trigger on a webhook, which carries no actor', async () => {
-    await refusedWith(board({ type: 'webhook' }, createPaper({ creatorFrom: 'trigger_actor' })), 'account_unknown');
+    await refusedWith(board({ type: 'webhook' }, createPaper({ creatorFrom: 'trigger_actor' })), 'account_unknown', 'save');
   }, 60_000);
 
   it('refuses a factory taken from the trigger on a webhook, which carries no paper', async () => {
-    await refusedWith(board({ type: 'webhook' }, createPaper({ siteFrom: 'trigger' })), 'definition_invalid');
+    await refusedWith(board({ type: 'webhook' }, createPaper({ siteFrom: 'trigger' })), 'definition_invalid', 'save');
   }, 60_000);
 
   it('refuses a notify addressed to one person with no person named', async () => {
@@ -227,7 +237,7 @@ describe('publishing refuses a board that can only fail on its first run', () =>
       bodyEn: 'Body',
       bodyAr: 'النص',
     };
-    await refusedWith(board({ type: 'webhook' }, notify), 'notification_refused');
+    await refusedWith(board({ type: 'webhook' }, notify), 'notification_refused', 'publish');
   }, 60_000);
 
   it('refuses a notify addressed to a role with no role named', async () => {
@@ -244,7 +254,7 @@ describe('publishing refuses a board that can only fail on its first run', () =>
 
   it('refuses a start_workflow whose target has never been published', async () => {
     const target = await newWorkflow('never published target');
-    await refusedWith(board({ type: 'webhook' }, { action: 'start_workflow', workflowId: target }), 'version_not_published');
+    await refusedWith(board({ type: 'webhook' }, { action: 'start_workflow', workflowId: target }), 'version_not_published', 'publish');
   }, 60_000);
 
   it('refuses a decide on a paper the acting account raised itself, which it can never decide', async () => {
@@ -258,7 +268,7 @@ describe('publishing refuses a board that can only fail on its first run', () =>
       ],
       edges: [edge('t', 'c'), edge('c', 'd'), edge('d', 'e')],
     };
-    await refusedWith(definition, 'acting_account_not_allowed');
+    await refusedWith(definition, 'acting_account_not_allowed', 'publish');
   }, 60_000);
 
   it('still publishes a board whose new paper names a real factory and a real creator', async () => {
