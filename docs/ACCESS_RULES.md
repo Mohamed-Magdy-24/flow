@@ -71,6 +71,21 @@ see. A field a person may not see is not returned to them at all: the rule is re
 is built, so the key is absent from the API response, the print sheet, the CSV export and the
 automation payload, not blanked out. Hiding it in the screen only would leave the value reachable.
 
+Every one of those questions carries the paper, not only its ids: a field rule may hold a condition
+on the amount, the status, the stage or the writer, and a condition cannot be read without the
+paper's own values. Left out, a conditional deny would never match and the field would leak.
+
+A paper that left something out says so, by name: the detail and the list row carry `fieldsLeftOut`,
+the same list an automation run records for the body it sent (`dropped_fields`, the run page's
+"left out" column). A reader sees that a field was withheld instead of finding a paper that quietly
+looks shorter than it is.
+
+A field a person may not set is refused wherever a value is written - a draft, an edit, a submit
+that would carry the field forward, and an inbound integration payload written as that account -
+and the refusal names the field and the rule (`The field 'cost' cannot be set by this account`).
+An edit is asked about only for the fields it changes, so a rule about a field does not block an
+edit that never touched it.
+
 ## Factory and department scope
 
 Scope is a resource, so a rule can say "this role, this action, only papers from their own
