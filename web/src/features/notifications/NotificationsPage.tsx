@@ -58,7 +58,15 @@ function noticeBody(n: NotificationItem, t: TFunction, lang: string): ReactNode 
       />
     );
   }
-  return <Trans i18nKey="notifications.events.unknownEvent" values={{ type, number }} />;
+  // A type we have no sentence for still has to read as a sentence: name the paper where the type is a
+  // document type, and say "a paper" where it is not, rather than inlining a code like chat_message.
+  const typeCode = String(payload.typeCode ?? '');
+  const typeName = typeCode ? t(`docTypes.${typeCode}`, { defaultValue: '' }) : '';
+  return typeName ? (
+    <Trans i18nKey="notifications.events.unknownEvent" values={{ type: typeName, number }} />
+  ) : (
+    <Trans i18nKey="notifications.events.unknownNotice" values={{ number }} />
+  );
 }
 
 export function NotificationsPage() {
