@@ -49,6 +49,7 @@ function rule(over: Partial<Rule> & { code: string; action: string }): Rule {
     resource: resource(),
     condition: null,
     effect: 'allow',
+    hardDeny: false,
     priority: 0,
     expiresAt: null,
     origin: 'manual',
