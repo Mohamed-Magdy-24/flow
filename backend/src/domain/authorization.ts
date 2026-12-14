@@ -23,6 +23,8 @@ export interface StepContext {
   readonly siteId: string;
   readonly departmentManagerId: string | null;
   readonly priorApproverIds: readonly string[];
+  /** The person the open stage was handed to, if it was handed to anyone: then it is theirs alone. */
+  readonly assigneeId?: string | null;
   /** The paper itself, so a rule about its type or its amount can decide the stage. */
   readonly paper: {
     readonly id: string;
@@ -60,6 +62,9 @@ export function canActOnStep(
   // anywhere, can let a person approve their own paper or a stage they already approved.
   if (p.id === ctx.creatorId) return false;
   if (ctx.priorApproverIds.includes(p.id)) return false;
+  // A stage handed to one person belongs to that person: the role says who may hold the stage, and the
+  // hand-over says who holds it now.
+  if (ctx.assigneeId && ctx.assigneeId !== p.id) return false;
   // Who holds this stage is a rule on the stage. The step's role is what writes that rule, not what
   // answers the question.
   if (step.id) {
