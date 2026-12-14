@@ -76,6 +76,13 @@ abstract final class ApiPaths {
   static String adminDocumentType(String id) => '/admin/document-types/$id';
   static String adminTypeCanvas(String id) => '/admin/document-types/$id/canvas';
   static const String adminCycles = '/admin/cycles';
+  static const String integrations = '/integrations';
+  static String integrationCalls({String direction = '', String state = ''}) =>
+      '/integrations/calls?${[
+        if (direction.isNotEmpty) 'direction=$direction',
+        if (state.isNotEmpty) 'state=$state',
+      ].join('&')}';
+  static String integrationCallReplay(String id) => '/integrations/calls/$id/replay';
   static const String accessUsers = '/access/users';
   static const String accessOptions = '/access/options';
   static String accessUser(String id) => '/access/users/$id';
