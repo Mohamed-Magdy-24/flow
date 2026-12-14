@@ -47,7 +47,9 @@ def original_key_sets():
     )
     sets = {}
     for name in ("app_en.arb", "app_ar.arb"):
-        sets[name] = sorted(keymap[k] for k in load_arb(name))
+        # A key added straight from the web catalogue (tool/arb_from_web.py) has no
+        # pre-ARB spelling: its camelCase ARB name is the key callers already use.
+        sets[name] = sorted(keymap.get(k, k) for k in load_arb(name))
     return sets["app_en.arb"], sets["app_ar.arb"]
 
 
