@@ -1459,12 +1459,11 @@
     "consumed": "Committed",
     "remaining": "Remaining",
     "empty": "No budget lines for this year yet",
-    "emptyHint": "Set an amount on a department and type to start tracking it.",
+    "emptyHint": "A budget line appears here once a department and a document type that carries an amount exist.",
     "previousYear": "Previous year",
     "nextYear": "Next year",
     "saved": "Budget saved",
     "setAllocated": "Allocated amount for {{type}}",
-    "notSet": "Not set",
     "noLimit": "No limit",
     "noLimitHint": "Zero means no limit: this line does not refuse anything."
   },
