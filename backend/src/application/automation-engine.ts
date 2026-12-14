@@ -453,6 +453,10 @@ export class AutomationEngine {
       }
     }
     if (!documentId) throw new StepFailure('paper_create_refused', false, 'the paper was not created');
+    // The run stands for the paper from the moment it exists, not from the moment the step finishes:
+    // if the submit below is refused, the paper is real, and the failure notice has to be able to name
+    // it and reach the person who triggered the automation.
+    await this.repo.setRunDocument(this.pool, args.run.id, documentId);
     if (config.submit) {
       const doc = await this.repo.documentById(this.pool, documentId);
       if (doc && doc.status === 'DRAFT') {
@@ -463,8 +467,6 @@ export class AutomationEngine {
         }
       }
     }
-    // The run now stands for a paper: record it on the run, not only in its variables.
-    await this.repo.setRunDocument(this.pool, args.run.id, documentId);
     return { kind: 'continue', output: { paperId: documentId, submitted: config.submit }, vars: { createdPaperId: documentId } };
   }
 
@@ -614,14 +616,20 @@ export class AutomationEngine {
     config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'notify' }>,
   ): Promise<NodeResult> {
     const paperId = args.run.documentId;
+    // A paper this run raised is the run's own paper: it has no trigger paper, so the creator and the
+    // step holder have to be read from the paper the run created rather than from a trigger that never
+    // existed. "Nobody was found to notify" was the engine withholding an answer it already held.
+    const createdPaperId = String(args.run.cursor.vars?.createdPaperId ?? '');
+    const targetPaperId = paperId ?? (createdPaperId || null);
     const recipients = new Set<string>();
     if (config.audience === 'owner') recipients.add(args.workflow.ownerUserId);
     if (config.audience === 'creator') {
-      const creator = String(args.context.paper?.creatorId ?? '');
+      const fromContext = String(args.context.paper?.creatorId ?? '');
+      const creator = fromContext || (createdPaperId ? String((await this.repo.documentById(this.pool, createdPaperId))?.creatorId ?? '') : '');
       if (creator) recipients.add(creator);
     }
-    if (config.audience === 'step_holder' && paperId) {
-      const holder = await this.repo.currentStepHolder(this.pool, paperId);
+    if (config.audience === 'step_holder' && targetPaperId) {
+      const holder = await this.repo.currentStepHolder(this.pool, targetPaperId);
       if (holder) recipients.add(holder);
     }
     if (config.audience === 'user' && config.userId) recipients.add(config.userId);
@@ -645,7 +653,7 @@ export class AutomationEngine {
     };
     await this.deps.notifications.insertMany(
       this.pool,
-      [...recipients].map((userId) => ({ userId, documentId: paperId, event: 'automation_notify', payload })),
+      [...recipients].map((userId) => ({ userId, documentId: targetPaperId, event: 'automation_notify', payload })),
     );
     return { kind: 'continue', output: { notified: [...recipients] }, dropped: [...new Set([...en.missing, ...ar.missing])] };
   }
@@ -839,28 +847,42 @@ export class AutomationEngine {
     return 'failed';
   }
 
-  /** The workflow's owner hears about a run that stopped, in the app, with the reason code and the error. */
+  /**
+   * The people who have to hear about a run that stopped.
+   *
+   * The workflow's owner hears about every failure, as before. When the run had already raised a paper,
+   * the paper's creator hears too - with the paper's number, the reason and the fix - because a step
+   * that half-succeeded must leave the successful half visible and tell a human. A draft nobody is told
+   * about is the worse failure: the person who triggered the automation believes it worked.
+   */
   private async notifyFailure(runId: string, reasonCode: AutomationReason, detail: string): Promise<void> {
     try {
       const run = await this.repo.run(this.pool, runId);
       if (!run) return;
       const workflow = await this.repo.workflow(this.pool, run.workflowId);
       if (!workflow) return;
-      await this.deps.notifications.insertMany(this.pool, [
-        {
-          userId: workflow.ownerUserId,
-          documentId: run.documentId,
+      const createdPaperId = String(run.cursor.vars?.createdPaperId ?? '') || String(run.documentId ?? '');
+      const raised = createdPaperId ? await this.repo.documentById(this.pool, createdPaperId) : null;
+      const payload = {
+        workflowId: workflow.id,
+        workflowNameEn: workflow.nameEn,
+        workflowNameAr: workflow.nameAr,
+        runId: run.id,
+        reasonCode,
+        detail: detail.slice(0, 500),
+        ...(raised ? { paperId: raised.id, paperNumber: run.documentNumber ?? raised.number ?? null } : {}),
+      };
+      const recipients = new Set<string>([workflow.ownerUserId]);
+      if (raised?.creatorId) recipients.add(raised.creatorId);
+      await this.deps.notifications.insertMany(
+        this.pool,
+        [...recipients].map((userId) => ({
+          userId,
+          documentId: raised ? raised.id : run.documentId,
           event: 'automation_run_failed',
-          payload: {
-            workflowId: workflow.id,
-            workflowNameEn: workflow.nameEn,
-            workflowNameAr: workflow.nameAr,
-            runId: run.id,
-            reasonCode,
-            detail: detail.slice(0, 500),
-          },
-        },
-      ]);
+          payload,
+        })),
+      );
     } catch (err) {
       this.deps.log.error({ runId, reasonCode, err: messageOf(err) }, 'the failure notice could not be written');
     }
