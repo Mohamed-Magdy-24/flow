@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { Plus, Trash2 } from 'lucide-react';
-import { Button, EmptyState, IconButton, Input, QueryError, Select, SkeletonRows, useToast } from '../../design-system/components';
+import { Button, IconButton, Input, QueryError, Select, SkeletonRows, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
