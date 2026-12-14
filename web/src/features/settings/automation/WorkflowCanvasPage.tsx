@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Badge, Button, Card, EmptyState, Input, Select, SkeletonRows, Textarea, useToast } from '../../../design-system/components';
+import { Badge, Button, Card, EmptyState, Input, QueryError, Select, SkeletonRows, Textarea, useToast } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
 import { ApiError } from '../../../shared/api/client';
 import { queries } from '../../../shared/api/queries';
@@ -408,7 +408,7 @@ export function WorkflowCanvasPage() {
 
   if (!allowed) return <EmptyState title={t('settings.noAccess')} />;
   if (detail.isLoading || !loaded) return <SkeletonRows label={t('common.loading')} rows={6} />;
-  if (detail.isError || !detail.data) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (detail.isError || !detail.data) return <QueryError onRetry={() => { void detail.refetch(); }} />;
 
   const issueFor = (nodeId: string) => issues.find((issue) => issue.nodeId === nodeId);
   const name = ar ? detail.data.nameAr : detail.data.nameEn;
