@@ -108,7 +108,8 @@
     "error": "Something went wrong. Try again.",
     "add": "Add",
     "edit": "Edit",
-    "back": "Back"
+    "back": "Back",
+    "notTranslated": "Not available"
   },
   "status": {
     "DRAFT": "Draft",
@@ -419,7 +420,8 @@
       "chat_message": "A new message on a paper you are on",
       "paper_spawned": "{{type}} {{number}} was raised from {{parentNumber}}",
       "automation_run_failed": "The automation {{workflow}} stopped before it finished",
-      "unknownEvent": "A notice about {{type}} {{number}}"
+      "unknownEvent": "A notice about {{type}} {{number}}",
+      "unknownNotice": "A notice about a paper {{number}}"
     }
   },
   "settings": {
@@ -702,8 +704,81 @@
       "delegatorName": "Delegator",
       "documentNumber": "Document",
       "holder": "Held by",
-      "location": "Kept at"
-    }
+      "location": "Kept at",
+      "address": "Address",
+      "allocated": "Allocated",
+      "allowSelfPayment": "Allow self payment",
+      "autoArchiveDays": "Auto archive days",
+      "automation": "Automation",
+      "body": "Body",
+      "bytes": "Size in bytes",
+      "capabilityKeys": "Capabilities",
+      "count": "Count",
+      "counts": "Counts",
+      "creatorRoles": "Creator roles",
+      "direction": "Direction",
+      "dueAt": "Due",
+      "effect": "Effect",
+      "enabled": "Enabled",
+      "entitySet": "Entities",
+      "environment": "Environment",
+      "error": "Error",
+      "errorCode": "Error code",
+      "event": "Event",
+      "expiresAt": "Expires",
+      "field": "Field",
+      "fiscalYear": "Fiscal year",
+      "grants": "Grants",
+      "hasSecret": "Secret set",
+      "hidden": "Hidden",
+      "holders": "Holders",
+      "httpStatus": "HTTP status",
+      "invoiceDate": "Invoice date",
+      "issues": "Issues",
+      "jobTitle": "Job title",
+      "key": "Key",
+      "kind": "Kind",
+      "lines": "Lines",
+      "method": "Method",
+      "mime": "MIME type",
+      "minAttachments": "Min attachments",
+      "nameAr": "Name in Arabic",
+      "nameEn": "Name in English",
+      "note": "Note",
+      "number": "Number",
+      "onBehalfOf": "On behalf of",
+      "overrides": "Overrides",
+      "permission": "Permission",
+      "present": "Present",
+      "receiver": "Receiver",
+      "recipients": "Recipients",
+      "referenceNo": "Reference number",
+      "required": "Required",
+      "requiresSignature": "Needs a signature",
+      "revokedTokens": "Revoked tokens",
+      "roleCode": "Role",
+      "roleCodes": "Roles",
+      "serviceUrl": "Service URL",
+      "sessionsEnded": "Sessions ended",
+      "signed": "Signed",
+      "signedFrom": "Signed from",
+      "state": "State",
+      "statuses": "Statuses",
+      "steps": "Stages",
+      "stoppedCalls": "Stopped calls",
+      "subjectKind": "Subject kind",
+      "total": "Total",
+      "type": "Type",
+      "typeCodes": "Document types",
+      "url": "Address",
+      "value": "Value",
+      "versionNo": "Version",
+      "viaAutomation": "Through an automation",
+      "viaShare": "Through a share",
+      "warnings": "Warnings"
+    },
+    "entryCount_one": "{{n}} entry",
+    "entryCount_other": "{{n}} entries"
   },
   "notifprefs": {
     "title": "Notification preferences",
@@ -2291,7 +2366,6 @@
     "attempt": "Attempt",
     "when": "When",
     "httpStatus": "Answer",
-    "outcome": "Outcome",
     "message": "Message",
     "documentStatus": {
       "generated": "Built, not signed",
@@ -2312,8 +2386,18 @@
       "awaiting-long-id": "The Tax Authority has not returned the long id yet."
     },
     "noCredentials": "This factory has no Tax Authority client id and secret yet, so Flow cannot send anything from here. An administrator enters them on the E-invoicing settings screen.",
-    "notSignedYet": "Built and checked, not signed: it has not been sent, and the Tax Authority has not seen it."
+    "notSignedYet": "Built and checked, not signed: it has not been sent, and the Tax Authority has not seen it.",
+    "outcomeLabel": "Outcome",
+    "outcome": {
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "failed": "Failed"
+    },
+    "outcomeUnknown": "Sent, the answer was not recognised",
+    "codeOnly": "The Tax Authority answered with a code and no message.",
+    "messageMissing": "No message from the Tax Authority."
   },
   "cycleBoardNote": "The cycle as the web draws it. Every stage, its branch and where each side leads. Editing the board needs a mouse, so it stays on the web.",
   "cycleNeedsSignature": "Needs a signature"
+
 }
