@@ -1,11 +1,14 @@
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { canRelay, hasSiteAccess, type Principal } from '../domain/authorization.js';
+import type pg from 'pg';
+import { canRelay, canView, hasSiteAccess, type Principal } from '../domain/authorization.js';
 import { capabilityRefusal } from '../domain/capabilities.js';
 import { canOpenDocument } from './document-visibility.js';
 import * as state from '../domain/document-state.js';
 import { can } from '../domain/capabilities.js';
 import { DocumentCore, toState } from './document-core.js';
+import type { DocumentRow } from '../infrastructure/repositories/document-repository.js';
+import type { WorkflowStep } from '../domain/workflow.js';
 
 /**
  * Actor actions on a document outside the approval state machine: treasury and
@@ -133,14 +136,30 @@ export class DocumentActionsService extends DocumentCore {
     });
   }
 
+  /** Could this person hold the stage, setting aside any hand-over? False, never a refusal. */
+  private async holdsStage(tx: pg.PoolClient, p: Principal, doc: DocumentRow, step: WorkflowStep): Promise<boolean> {
+    try {
+      await this.requireStepAuthority(tx, p, doc, step, { ignoreAssignee: true });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   /** Hands the current step to a named colleague who holds the same step role: they are told, the move is audited. Nobody gains authority they did not already have. */
   async reassign(p: Principal, id: string, version: number, toUserId: string): Promise<void> {
     await withTransaction(this.pool, async (tx) => {
       const { doc, step } = await this.lockInReview(tx, id, version);
-      if (!can(p, 'approvals.reassign', doc.siteId)) throw forbidden('Reassigning is not allowed for your account');
-      // Judged without the hand-over: whoever could hold this stage can hand it on, which is the only
-      // thing that keeps a paper from stranding when the person holding it is away.
-      await this.requireStepAuthority(tx, p, doc, step, { ignoreAssignee: true });
+      // The paper has to be theirs to touch at all before either ground below can move it. A share is
+      // read-only, and another factory is nothing at all, so neither hands a stage on.
+      if (!canView(p, doc)) throw notFound('Document not found');
+      // Who may move the paper: someone who could hold this stage, or someone with the reassignment
+      // right. The stage is judged without the hand-over, so a peer can take a stage over; the right
+      // alone covers the stage whose only holder is away, which would otherwise wait for the role
+      // itself to change. It is the target that has to be legitimate, not the mover.
+      const holdsStage = await this.holdsStage(tx, p, doc, step);
+      const hasRight = can(p, 'approvals.reassign', doc.siteId);
+      if (!holdsStage && !hasRight) throw forbidden('Reassigning is not allowed for your account');
       const holders = await this.currentStepHolderIds(tx, id);
       if (!holders || toUserId === p.id || !holders.holderIds.includes(toUserId)) throw invalid('That colleague cannot act on this step', { userId: 'ineligible' });
       // The step moves first. Until the record says the paper is theirs, an audit line and a notice
@@ -149,7 +168,10 @@ export class DocumentActionsService extends DocumentCore {
       const from = await this.docs.openStepAssignee(tx, id, step.stepNo, doc.revision);
       const moved = await this.docs.setStepAssignee(tx, id, step.stepNo, doc.revision, toUserId);
       if (!moved) throw conflict('This stage is not open on the paper any more, so it was not reassigned');
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'reassign', before: { step: step.stepNo, assigneeId: from }, after: { step: step.stepNo, assigneeId: toUserId } });
+      // An auditor reading "reassigned" has to be able to tell a colleague handing their own stage on
+      // from an administrator moving a stage nobody could reach.
+      const via = holdsStage ? 'stage_holder' : 'reassignment_right';
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'reassign', before: { step: step.stepNo, assigneeId: from }, after: { step: step.stepNo, assigneeId: toUserId, via } });
       await this.notifications.insertMany(tx, [{ userId: toUserId, documentId: id, event: 'document_reassigned', payload: { typeCode: holders.typeCode, step: step.stepNo } }]);
     });
   }
