@@ -1125,7 +1125,8 @@
       "security.breakGlass": "Emergency access to one document (reason required, logged)",
       "communication.announce": "Send announcements",
       "delegations.selfRequest": "Ask for a delegation"
-    }
+    },
+    "expiresOn": "until {{date}}"
   },
   "archive": {
     "title": "Archive",
@@ -1773,7 +1774,8 @@
       "durationMs": "{{value}} ms",
       "durationSeconds": "{{value}} s",
       "durationMinutes": "{{value}} min",
-      "verdictWaitingNoDate": "Waiting at {{where}}."
+      "verdictWaitingNoDate": "Waiting at {{where}}.",
+      "verdictWaitingUntil": "until {{until}}."
     },
     "runStatus": {
       "queued": "Queued",
@@ -2300,5 +2302,7 @@
     },
     "noCredentials": "This factory has no Tax Authority client id and secret yet, so Flow cannot send anything from here. An administrator enters them on the E-invoicing settings screen.",
     "notSignedYet": "Built and checked, not signed: it has not been sent, and the Tax Authority has not seen it."
-  }
+  },
+  "cycleBoardNote": "The cycle as the web draws it. Every stage, its branch and where each side leads. Editing the board needs a mouse, so it stays on the web.",
+  "cycleNeedsSignature": "Needs a signature"
 }

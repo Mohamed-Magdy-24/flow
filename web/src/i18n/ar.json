@@ -1129,7 +1129,8 @@
       "security.breakGlass": "وصول طارئ لمستند واحد (السبب إلزامي ويُسجَّل)",
       "communication.announce": "إرسال إعلانات",
       "delegations.selfRequest": "طلب تفويض"
-    }
+    },
+    "expiresOn": "حتى {{date}}"
   },
   "archive": {
     "title": "الأرشيف",
@@ -1783,7 +1784,8 @@
       "durationMs": "{{value}} م.ث",
       "durationSeconds": "{{value}} ث",
       "durationMinutes": "{{value}} د",
-      "verdictWaitingNoDate": "تنتظر عند {{where}}."
+      "verdictWaitingNoDate": "تنتظر عند {{where}}.",
+      "verdictWaitingUntil": "حتى {{until}}."
     },
     "runStatus": {
       "queued": "في الطابور",
@@ -2319,5 +2321,7 @@
     },
     "noCredentials": "لا يوجد لهذا المصنع معرّف نظام وكلمة سر لدى المصلحة بعد، فلا يستطيع Flow إرسال أي شيء من هنا. يُدخلهما المسؤول من شاشة إعدادات الفاتورة الإلكترونية.",
     "notSignedYet": "تم البناء والفحص، ولم يُوقّع: لم يُرسل، ولم تر المصلحة هذا المستند."
-  }
+  },
+  "cycleBoardNote": "الدورة كما يرسمها الويب. كل مرحلة وفرعها وإلى أين يؤدي كل جانب. تعديل اللوحة يحتاج ماوس، لذا يبقى على الويب.",
+  "cycleNeedsSignature": "يحتاج توقيعًا"
 }
