@@ -107,7 +107,7 @@ class _ArchiveListViewState extends State<_ArchiveListView> {
               if (w.canManage) OutlinedButton(onPressed: _policy, child: Text(t('archive.ruleButton'))),
             ])),
             if (state is ResourceLoading<JsonMap>) const FlowCard(child: Skeleton())
-            else if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)))
+            else if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)))
             else if (items.isEmpty) FlowEmpty(_q.text.trim().isEmpty ? t('archive.empty') : t('archive.noResults'))
             else
               for (final r in items)
@@ -218,7 +218,7 @@ class _ArchiveItemView extends StatelessWidget {
       body: BlocBuilder<ArchiveItemCubit, ResourceState<JsonMap>>(
         builder: (context, state) {
           if (state is ResourceLoading<JsonMap>) return const Padding(padding: EdgeInsets.all(Tk.s4), child: FlowCard(child: Skeleton()));
-          if (state is ResourceFailed<JsonMap>) return Center(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)));
+          if (state is ResourceFailed<JsonMap>) return Center(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)));
           final data = (state as ResourceLoaded<JsonMap>).data;
           final item = data['item'] as JsonMap;
           final files = data.list('files');
@@ -337,7 +337,7 @@ class _AddFormState extends State<_AddForm> {
           const SizedBox(height: Tk.s3),
           FlowField(label: t('archive.reference'), controller: _ref, onChanged: (_) => setState(() {})),
           const SizedBox(height: Tk.s3),
-          OutlinedButton(onPressed: () async { final d = await _pickDay(context); if (d != null) setState(() => _date = d); }, child: Text('${t('archive.docDate')}: ${_date == null ? '-' : isoDate(_date!)}')),
+          OutlinedButton(onPressed: () async { final d = await _pickDay(context); if (d != null) setState(() => _date = d); }, child: Text('${t('archive.docDate')}: ${_date == null ? '-' : formatDate(_date!, isAr: t.isAr)}')),
           const SizedBox(height: Tk.s3),
           FlowField(label: t('archive.notes'), controller: _notes, rtlAware: true),
           const SizedBox(height: Tk.s4),
@@ -414,7 +414,7 @@ class _BulkFormState extends State<_BulkForm> {
           ],
           FlowField(label: t('type'), controller: _type, onChanged: (_) => setState(() {})),
           const SizedBox(height: Tk.s3),
-          OutlinedButton(onPressed: () async { final d = await _pickDay(context); if (d != null) setState(() => _date = d); }, child: Text('${t('archive.docDate')}: ${_date == null ? '-' : isoDate(_date!)}')),
+          OutlinedButton(onPressed: () async { final d = await _pickDay(context); if (d != null) setState(() => _date = d); }, child: Text('${t('archive.docDate')}: ${_date == null ? '-' : formatDate(_date!, isAr: t.isAr)}')),
           const SizedBox(height: Tk.s3),
           OutlinedButton(onPressed: _pick, child: Text(_file == null ? t('archive.bulk') : _file!.name)),
           const SizedBox(height: Tk.s4),
