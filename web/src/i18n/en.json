@@ -423,7 +423,8 @@
       "paper_spawned": "{{type}} {{number}} was raised from {{parentNumber}}",
       "automation_run_failed": "The automation {{workflow}} stopped before it finished",
       "unknownEvent": "A notice about {{type}} {{number}}",
-      "unknownNotice": "A notice about a paper {{number}}"
+      "unknownNotice": "A notice about a paper {{number}}",
+      "automation_run_failed_paper": "The automation {{workflow}} stopped on paper {{number}} before it finished"
     }
   },
   "settings": {
@@ -539,7 +540,8 @@
       "webhook_not_for_this_workflow": "This webhook belongs to another workflow, so this workflow did not start.",
       "automation_read_refused": "The account this workflow acts as may not read this paper through automation, so the step did not run.",
       "paper_out_of_reach": "The paper is outside the factories this account can reach, so nothing was run.",
-      "role_taken": "That role was claimed by someone else a moment ago. Choose another role, or ask the Administrator to give it to them."
+      "role_taken": "That role was claimed by someone else a moment ago. Choose another role, or ask the Administrator to give it to them.",
+      "paper_submit_refused": "The paper was raised but could not be sent on: the account this workflow acts as is not allowed to send it."
     }
   },
   "attachments": {
@@ -670,7 +672,42 @@
       "resume": "Resumed the workflow",
       "archive": "Archived the workflow",
       "issue_token": "Issued a workflow token",
-      "replay": "Replayed the failed step"
+      "replay": "Replayed the failed step",
+      "add_endpoint": "Added an endpoint",
+      "add_mapping": "Added a mapping",
+      "add_source": "Added a source",
+      "admin_end_sessions": "Ended sessions",
+      "admin_reset_password": "Reset a password",
+      "announce": "Sent an announcement",
+      "automation_set_field": "Set a field by automation",
+      "break_glass": "Opened an emergency access",
+      "connect": "Connected an account",
+      "delete_draft": "Deleted a draft",
+      "download_all": "Downloaded all files",
+      "export": "Exported",
+      "forward": "Forwarded",
+      "generate": "Generated",
+      "import": "Imported",
+      "manual_reminder": "Sent a reminder",
+      "paper_received": "Received the paper original",
+      "paper_sent": "Sent the paper original",
+      "paper_transfer": "Transferred the paper original",
+      "printed": "Printed",
+      "reassign": "Reassigned a stage",
+      "reference_updated": "Wrote a reference field",
+      "register_duplicate": "Registered a duplicate",
+      "reject": "Rejected",
+      "remove_mapping": "Removed a mapping",
+      "remove_signature": "Removed a signature",
+      "request": "Requested access",
+      "revoke": "Revoked a token",
+      "revoke_share": "Revoked a share",
+      "set_budget": "Set a budget",
+      "share": "Shared",
+      "sign": "Signed",
+      "spawned_from_parent": "Raised from a parent paper",
+      "use": "Used",
+      "version": "Saved a version"
     },
     "entity": {
       "archive_item": "Archive record",
@@ -689,7 +726,23 @@
       "user_sites": "Factories",
       "automation_workflow": "Automation workflow",
       "automation_run": "Automation run",
-      "automation_step": "Automation step"
+      "automation_step": "Automation step",
+      "access_request": "Access request",
+      "access_rule": "Access rule",
+      "announcement": "Announcement",
+      "archive_policy": "Archive policy",
+      "configuration": "Configuration",
+      "department": "Department",
+      "department_budget": "Department budget",
+      "document_invoice": "Invoice",
+      "eta_document": "Tax Authority document",
+      "eta_issuer_profile": "Tax Authority profile",
+      "eta_submission": "Tax Authority submission",
+      "eta_tax_code": "Tax code",
+      "integration": "Integration",
+      "integration_call": "Integration call",
+      "user_paper_permissions": "Paper permissions",
+      "workflow": "Cycle"
     },
     "field": {
       "fields": "Changed fields",
@@ -1934,7 +1987,8 @@
       "failed": "Failed",
       "dead": "Dead",
       "skipped": "Skipped",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "retrying": "Retrying"
     },
     "nodeKind": {
       "trigger": "Starts",
