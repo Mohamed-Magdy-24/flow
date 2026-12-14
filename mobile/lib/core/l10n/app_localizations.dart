@@ -13970,6 +13970,1469 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automation step'**
   String get auditEntityAutomationStep;
+
+  /// No description provided for @archiveDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get archiveDiscard;
+
+  /// No description provided for @archiveDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you typed will be lost.'**
+  String get archiveDiscardBody;
+
+  /// No description provided for @archiveDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this record?'**
+  String get archiveDiscardTitle;
+
+  /// No description provided for @archiveKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get archiveKeepEditing;
+
+  /// No description provided for @auditActionAddEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Added an endpoint'**
+  String get auditActionAddEndpoint;
+
+  /// No description provided for @auditActionAddMapping.
+  ///
+  /// In en, this message translates to:
+  /// **'Added a mapping'**
+  String get auditActionAddMapping;
+
+  /// No description provided for @auditActionAddSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Added a source'**
+  String get auditActionAddSource;
+
+  /// No description provided for @auditActionAdminEndSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended sessions'**
+  String get auditActionAdminEndSessions;
+
+  /// No description provided for @auditActionAdminResetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset a password'**
+  String get auditActionAdminResetPassword;
+
+  /// No description provided for @auditActionAnnounce.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent an announcement'**
+  String get auditActionAnnounce;
+
+  /// No description provided for @auditActionAutomationSetField.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a field by automation'**
+  String get auditActionAutomationSetField;
+
+  /// No description provided for @auditActionBreakGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened an emergency access'**
+  String get auditActionBreakGlass;
+
+  /// No description provided for @auditActionConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected an account'**
+  String get auditActionConnect;
+
+  /// No description provided for @auditActionDeleteDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted a draft'**
+  String get auditActionDeleteDraft;
+
+  /// No description provided for @auditActionDownloadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded all files'**
+  String get auditActionDownloadAll;
+
+  /// No description provided for @auditActionExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported'**
+  String get auditActionExport;
+
+  /// No description provided for @auditActionForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded'**
+  String get auditActionForward;
+
+  /// No description provided for @auditActionGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated'**
+  String get auditActionGenerate;
+
+  /// No description provided for @auditActionImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get auditActionImport;
+
+  /// No description provided for @auditActionManualReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent a reminder'**
+  String get auditActionManualReminder;
+
+  /// No description provided for @auditActionPaperReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received the paper original'**
+  String get auditActionPaperReceived;
+
+  /// No description provided for @auditActionPaperSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent the paper original'**
+  String get auditActionPaperSent;
+
+  /// No description provided for @auditActionPaperTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred the paper original'**
+  String get auditActionPaperTransfer;
+
+  /// No description provided for @auditActionPrinted.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed'**
+  String get auditActionPrinted;
+
+  /// No description provided for @auditActionReassign.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassigned a stage'**
+  String get auditActionReassign;
+
+  /// No description provided for @auditActionReferenceUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrote a reference field'**
+  String get auditActionReferenceUpdated;
+
+  /// No description provided for @auditActionRegisterDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered a duplicate'**
+  String get auditActionRegisterDuplicate;
+
+  /// No description provided for @auditActionReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get auditActionReject;
+
+  /// No description provided for @auditActionRemoveMapping.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed a mapping'**
+  String get auditActionRemoveMapping;
+
+  /// No description provided for @auditActionRemoveSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed a signature'**
+  String get auditActionRemoveSignature;
+
+  /// No description provided for @auditActionRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested access'**
+  String get auditActionRequest;
+
+  /// No description provided for @auditActionRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked a token'**
+  String get auditActionRevoke;
+
+  /// No description provided for @auditActionRevokeShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked a share'**
+  String get auditActionRevokeShare;
+
+  /// No description provided for @auditActionSetBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a budget'**
+  String get auditActionSetBudget;
+
+  /// No description provided for @auditActionShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get auditActionShare;
+
+  /// No description provided for @auditActionSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed'**
+  String get auditActionSign;
+
+  /// No description provided for @auditActionSpawnedFromParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Raised from a parent paper'**
+  String get auditActionSpawnedFromParent;
+
+  /// No description provided for @auditActionUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get auditActionUse;
+
+  /// No description provided for @auditActionVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved a version'**
+  String get auditActionVersion;
+
+  /// No description provided for @auditEntityAccessRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Access request'**
+  String get auditEntityAccessRequest;
+
+  /// No description provided for @auditEntityAccessRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Access rule'**
+  String get auditEntityAccessRule;
+
+  /// No description provided for @auditEntityAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement'**
+  String get auditEntityAnnouncement;
+
+  /// No description provided for @auditEntityArchivePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive policy'**
+  String get auditEntityArchivePolicy;
+
+  /// No description provided for @auditEntityConfiguration.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration'**
+  String get auditEntityConfiguration;
+
+  /// No description provided for @auditEntityDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get auditEntityDepartment;
+
+  /// No description provided for @auditEntityDepartmentBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Department budget'**
+  String get auditEntityDepartmentBudget;
+
+  /// No description provided for @auditEntityDocumentInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get auditEntityDocumentInvoice;
+
+  /// No description provided for @auditEntityEtaDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Authority document'**
+  String get auditEntityEtaDocument;
+
+  /// No description provided for @auditEntityEtaIssuerProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Authority profile'**
+  String get auditEntityEtaIssuerProfile;
+
+  /// No description provided for @auditEntityEtaSubmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Authority submission'**
+  String get auditEntityEtaSubmission;
+
+  /// No description provided for @auditEntityEtaTaxCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax code'**
+  String get auditEntityEtaTaxCode;
+
+  /// No description provided for @auditEntityIntegration.
+  ///
+  /// In en, this message translates to:
+  /// **'Integration'**
+  String get auditEntityIntegration;
+
+  /// No description provided for @auditEntityIntegrationCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Integration call'**
+  String get auditEntityIntegrationCall;
+
+  /// No description provided for @auditEntityUserPaperPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper permissions'**
+  String get auditEntityUserPaperPermissions;
+
+  /// No description provided for @auditEntityWorkflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle'**
+  String get auditEntityWorkflow;
+
+  /// No description provided for @auditEntryCountOne.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} entry'**
+  String auditEntryCountOne(Object n);
+
+  /// No description provided for @auditEntryCountOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} entries'**
+  String auditEntryCountOther(Object n);
+
+  /// No description provided for @auditFieldAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get auditFieldAddress;
+
+  /// No description provided for @auditFieldAllocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocated'**
+  String get auditFieldAllocated;
+
+  /// No description provided for @auditFieldAllowSelfPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow self payment'**
+  String get auditFieldAllowSelfPayment;
+
+  /// No description provided for @auditFieldAutoArchiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto archive days'**
+  String get auditFieldAutoArchiveDays;
+
+  /// No description provided for @auditFieldAutomation.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation'**
+  String get auditFieldAutomation;
+
+  /// No description provided for @auditFieldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get auditFieldBody;
+
+  /// No description provided for @auditFieldBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'Size in bytes'**
+  String get auditFieldBytes;
+
+  /// No description provided for @auditFieldCapabilityKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Capabilities'**
+  String get auditFieldCapabilityKeys;
+
+  /// No description provided for @auditFieldCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get auditFieldCount;
+
+  /// No description provided for @auditFieldCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts'**
+  String get auditFieldCounts;
+
+  /// No description provided for @auditFieldCreatorRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator roles'**
+  String get auditFieldCreatorRoles;
+
+  /// No description provided for @auditFieldDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get auditFieldDirection;
+
+  /// No description provided for @auditFieldDueAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get auditFieldDueAt;
+
+  /// No description provided for @auditFieldEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect'**
+  String get auditFieldEffect;
+
+  /// No description provided for @auditFieldEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get auditFieldEnabled;
+
+  /// No description provided for @auditFieldEntitySet.
+  ///
+  /// In en, this message translates to:
+  /// **'Entities'**
+  String get auditFieldEntitySet;
+
+  /// No description provided for @auditFieldEnvironment.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get auditFieldEnvironment;
+
+  /// No description provided for @auditFieldError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get auditFieldError;
+
+  /// No description provided for @auditFieldErrorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Error code'**
+  String get auditFieldErrorCode;
+
+  /// No description provided for @auditFieldEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get auditFieldEvent;
+
+  /// No description provided for @auditFieldExpiresAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get auditFieldExpiresAt;
+
+  /// No description provided for @auditFieldField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get auditFieldField;
+
+  /// No description provided for @auditFieldFiscalYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal year'**
+  String get auditFieldFiscalYear;
+
+  /// No description provided for @auditFieldGrants.
+  ///
+  /// In en, this message translates to:
+  /// **'Grants'**
+  String get auditFieldGrants;
+
+  /// No description provided for @auditFieldHasSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret set'**
+  String get auditFieldHasSecret;
+
+  /// No description provided for @auditFieldHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get auditFieldHidden;
+
+  /// No description provided for @auditFieldHolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Holders'**
+  String get auditFieldHolders;
+
+  /// No description provided for @auditFieldHttpStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP status'**
+  String get auditFieldHttpStatus;
+
+  /// No description provided for @auditFieldInvoiceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice date'**
+  String get auditFieldInvoiceDate;
+
+  /// No description provided for @auditFieldIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get auditFieldIssues;
+
+  /// No description provided for @auditFieldJobTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job title'**
+  String get auditFieldJobTitle;
+
+  /// No description provided for @auditFieldKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get auditFieldKey;
+
+  /// No description provided for @auditFieldKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get auditFieldKind;
+
+  /// No description provided for @auditFieldLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get auditFieldLines;
+
+  /// No description provided for @auditFieldMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get auditFieldMethod;
+
+  /// No description provided for @auditFieldMime.
+  ///
+  /// In en, this message translates to:
+  /// **'MIME type'**
+  String get auditFieldMime;
+
+  /// No description provided for @auditFieldMinAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Min attachments'**
+  String get auditFieldMinAttachments;
+
+  /// No description provided for @auditFieldNameAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in Arabic'**
+  String get auditFieldNameAr;
+
+  /// No description provided for @auditFieldNameEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in English'**
+  String get auditFieldNameEn;
+
+  /// No description provided for @auditFieldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get auditFieldNote;
+
+  /// No description provided for @auditFieldNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get auditFieldNumber;
+
+  /// No description provided for @auditFieldOnBehalfOf.
+  ///
+  /// In en, this message translates to:
+  /// **'On behalf of'**
+  String get auditFieldOnBehalfOf;
+
+  /// No description provided for @auditFieldOverrides.
+  ///
+  /// In en, this message translates to:
+  /// **'Overrides'**
+  String get auditFieldOverrides;
+
+  /// No description provided for @auditFieldPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission'**
+  String get auditFieldPermission;
+
+  /// No description provided for @auditFieldPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get auditFieldPresent;
+
+  /// No description provided for @auditFieldReceiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver'**
+  String get auditFieldReceiver;
+
+  /// No description provided for @auditFieldRecipients.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipients'**
+  String get auditFieldRecipients;
+
+  /// No description provided for @auditFieldReferenceNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference number'**
+  String get auditFieldReferenceNo;
+
+  /// No description provided for @auditFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get auditFieldRequired;
+
+  /// No description provided for @auditFieldRequiresSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a signature'**
+  String get auditFieldRequiresSignature;
+
+  /// No description provided for @auditFieldRevokedTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked tokens'**
+  String get auditFieldRevokedTokens;
+
+  /// No description provided for @auditFieldRoleCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get auditFieldRoleCode;
+
+  /// No description provided for @auditFieldRoleCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get auditFieldRoleCodes;
+
+  /// No description provided for @auditFieldServiceUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Service URL'**
+  String get auditFieldServiceUrl;
+
+  /// No description provided for @auditFieldSessionsEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions ended'**
+  String get auditFieldSessionsEnded;
+
+  /// No description provided for @auditFieldSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed'**
+  String get auditFieldSigned;
+
+  /// No description provided for @auditFieldSignedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed from'**
+  String get auditFieldSignedFrom;
+
+  /// No description provided for @auditFieldState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get auditFieldState;
+
+  /// No description provided for @auditFieldStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'Statuses'**
+  String get auditFieldStatuses;
+
+  /// No description provided for @auditFieldSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Stages'**
+  String get auditFieldSteps;
+
+  /// No description provided for @auditFieldStoppedCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped calls'**
+  String get auditFieldStoppedCalls;
+
+  /// No description provided for @auditFieldSubjectKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject kind'**
+  String get auditFieldSubjectKind;
+
+  /// No description provided for @auditFieldTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get auditFieldTotal;
+
+  /// No description provided for @auditFieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get auditFieldType;
+
+  /// No description provided for @auditFieldTypeCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Document types'**
+  String get auditFieldTypeCodes;
+
+  /// No description provided for @auditFieldUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get auditFieldUrl;
+
+  /// No description provided for @auditFieldValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get auditFieldValue;
+
+  /// No description provided for @auditFieldVersionNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get auditFieldVersionNo;
+
+  /// No description provided for @auditFieldVia.
+  ///
+  /// In en, this message translates to:
+  /// **'Via'**
+  String get auditFieldVia;
+
+  /// No description provided for @auditFieldViaAutomation.
+  ///
+  /// In en, this message translates to:
+  /// **'Through an automation'**
+  String get auditFieldViaAutomation;
+
+  /// No description provided for @auditFieldViaShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Through a share'**
+  String get auditFieldViaShare;
+
+  /// No description provided for @auditFieldWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings'**
+  String get auditFieldWarnings;
+
+  /// No description provided for @automationStepStatusRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrying'**
+  String get automationStepStatusRetrying;
+
+  /// No description provided for @budgetsNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get budgetsNoLimit;
+
+  /// No description provided for @budgetsNoLimitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero means no limit: this line does not refuse anything.'**
+  String get budgetsNoLimitHint;
+
+  /// No description provided for @canvasBranchCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} {op} {value}'**
+  String canvasBranchCondition(Object field, Object op, Object value);
+
+  /// No description provided for @canvasFieldAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get canvasFieldAmount;
+
+  /// No description provided for @capabilitiesNameAccessRulesManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the rules'**
+  String get capabilitiesNameAccessRulesManage;
+
+  /// No description provided for @capabilitiesNameAccessRulesView.
+  ///
+  /// In en, this message translates to:
+  /// **'See the rules'**
+  String get capabilitiesNameAccessRulesView;
+
+  /// No description provided for @capabilitiesNameAdminAutomations.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure automations'**
+  String get capabilitiesNameAdminAutomations;
+
+  /// No description provided for @capabilitiesNameAdminBudgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Set budgets'**
+  String get capabilitiesNameAdminBudgets;
+
+  /// No description provided for @capabilitiesNameAdminConfigTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Move settings between installations'**
+  String get capabilitiesNameAdminConfigTransfer;
+
+  /// No description provided for @capabilitiesNameAdminEta.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up ETA invoicing'**
+  String get capabilitiesNameAdminEta;
+
+  /// No description provided for @capabilitiesNameAdminIntegrations.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure integrations'**
+  String get capabilitiesNameAdminIntegrations;
+
+  /// No description provided for @capabilitiesNameDocumentsEtaInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an e-invoice'**
+  String get capabilitiesNameDocumentsEtaInvoice;
+
+  /// No description provided for @capabilitiesNameDocumentsEtaSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit to the tax authority'**
+  String get capabilitiesNameDocumentsEtaSubmit;
+
+  /// No description provided for @capabilitiesNameDocumentsOpenReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Open receipts'**
+  String get capabilitiesNameDocumentsOpenReceipts;
+
+  /// No description provided for @capabilitiesNameDocumentsRelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay a returned paper'**
+  String get capabilitiesNameDocumentsRelay;
+
+  /// No description provided for @capabilitiesNameReportsMonitoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the monitoring board'**
+  String get capabilitiesNameReportsMonitoring;
+
+  /// No description provided for @capabilitiesNameUsersDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete accounts'**
+  String get capabilitiesNameUsersDelete;
+
+  /// No description provided for @commonNotTranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get commonNotTranslated;
+
+  /// No description provided for @datePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get datePick;
+
+  /// No description provided for @datePickTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date and time'**
+  String get datePickTime;
+
+  /// No description provided for @datePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'dd/mm/yyyy'**
+  String get datePlaceholder;
+
+  /// No description provided for @dateTimePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'dd/mm/yyyy hh:mm'**
+  String get dateTimePlaceholder;
+
+  /// No description provided for @delegationReasonDelegate.
+  ///
+  /// In en, this message translates to:
+  /// **'choose who the work is delegated to'**
+  String get delegationReasonDelegate;
+
+  /// No description provided for @delegationReasonEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'choose when the delegation ends'**
+  String get delegationReasonEnd;
+
+  /// No description provided for @delegationReasonOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'the end must come after the start'**
+  String get delegationReasonOrder;
+
+  /// No description provided for @delegationReasonStart.
+  ///
+  /// In en, this message translates to:
+  /// **'choose when the delegation starts'**
+  String get delegationReasonStart;
+
+  /// No description provided for @delegationReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save yet'**
+  String get delegationReasonTitle;
+
+  /// No description provided for @docadminFieldKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters and digits, starting with a lowercase letter. Capitals after the first letter are fine: deliveryDate, invoiceNumber.'**
+  String get docadminFieldKeyHint;
+
+  /// No description provided for @docadminFieldKeyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'A key starts with a lowercase letter and holds no spaces or underscores.'**
+  String get docadminFieldKeyInvalid;
+
+  /// No description provided for @docadminFieldRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Who fills it'**
+  String get docadminFieldRole;
+
+  /// No description provided for @docadminFieldRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A reference field is written by a system outside Flow, after the paper has moved.'**
+  String get docadminFieldRoleHint;
+
+  /// No description provided for @docadminReasonCode.
+  ///
+  /// In en, this message translates to:
+  /// **'the code needs 2 to 6 capital letters'**
+  String get docadminReasonCode;
+
+  /// No description provided for @docadminReasonDuplicateKey.
+  ///
+  /// In en, this message translates to:
+  /// **'two fields share a key'**
+  String get docadminReasonDuplicateKey;
+
+  /// No description provided for @docadminReasonFieldKey.
+  ///
+  /// In en, this message translates to:
+  /// **'field {n} has a key that starts with a lowercase letter and holds no spaces'**
+  String docadminReasonFieldKey(Object n);
+
+  /// No description provided for @docadminReasonFieldLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'field {n} needs both an English and an Arabic label'**
+  String docadminReasonFieldLabels(Object n);
+
+  /// No description provided for @docadminReasonFieldSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'field {n} is a choice field with no choices'**
+  String docadminReasonFieldSelect(Object n);
+
+  /// No description provided for @docadminReasonNameAr.
+  ///
+  /// In en, this message translates to:
+  /// **'the Arabic name needs at least two letters'**
+  String get docadminReasonNameAr;
+
+  /// No description provided for @docadminReasonNameEn.
+  ///
+  /// In en, this message translates to:
+  /// **'the English name needs at least two letters'**
+  String get docadminReasonNameEn;
+
+  /// No description provided for @docadminReasonRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'at least one role must be able to create the paper'**
+  String get docadminReasonRoles;
+
+  /// No description provided for @docadminReasonSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'the cycle needs at least one stage'**
+  String get docadminReasonSteps;
+
+  /// No description provided for @docadminReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save yet'**
+  String get docadminReasonTitle;
+
+  /// No description provided for @docadminRoleApprover.
+  ///
+  /// In en, this message translates to:
+  /// **'The person filling the form'**
+  String get docadminRoleApprover;
+
+  /// No description provided for @docadminRoleReference.
+  ///
+  /// In en, this message translates to:
+  /// **'A system outside Flow'**
+  String get docadminRoleReference;
+
+  /// No description provided for @errorsDetailBudgetCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'The {budgetTypeNameEn} budget for {budgetDepartmentEn} in {budgetYear} is kept in {currency}, and this paper is in {paperCurrency}. The two amounts cannot be compared: set the paper\'s currency to {currency}, or keep the budget in {paperCurrency}.'**
+  String errorsDetailBudgetCurrency(
+    Object budgetDepartmentAr,
+    Object budgetDepartmentEn,
+    Object budgetTypeNameAr,
+    Object budgetTypeNameEn,
+    Object budgetYear,
+    Object currency,
+    Object paperCurrency,
+  );
+
+  /// No description provided for @errorsDetailLinkedParentNotApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'This paper is linked to {parentNumber} ({parentStatus}), which is not approved yet.'**
+  String errorsDetailLinkedParentNotApproved(
+    Object parentNumber,
+    Object parentStatus,
+  );
+
+  /// No description provided for @errorsDetailOverBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'This paper asks for {amount} {currency}, and the {budgetTypeNameEn} budget for {budgetDepartmentEn} in {budgetYear} has {remaining} {currency} left. Raise the budget, or lower the amount, then send it again.'**
+  String errorsDetailOverBudget(
+    Object amount,
+    Object budgetDepartmentAr,
+    Object budgetDepartmentEn,
+    Object budgetTypeNameAr,
+    Object budgetTypeNameEn,
+    Object budgetYear,
+    Object currency,
+    Object remaining,
+  );
+
+  /// No description provided for @errorsDetailPaperOutOfReach.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper is outside the factories this account can reach, so nothing was run.'**
+  String get errorsDetailPaperOutOfReach;
+
+  /// No description provided for @errorsDetailPaperSubmitRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper was raised but could not be sent on: the account this workflow acts as is not allowed to send it.'**
+  String get errorsDetailPaperSubmitRefused;
+
+  /// No description provided for @errorsDetailRoleTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That role was claimed by someone else a moment ago. Choose another role, or ask the Administrator to give it to them.'**
+  String get errorsDetailRoleTaken;
+
+  /// No description provided for @etaCodeOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The Tax Authority answered with a code and no message.'**
+  String get etaCodeOnly;
+
+  /// No description provided for @etaMessageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No message from the Tax Authority.'**
+  String get etaMessageMissing;
+
+  /// No description provided for @etaOutcomeAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get etaOutcomeAccepted;
+
+  /// No description provided for @etaOutcomeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get etaOutcomeFailed;
+
+  /// No description provided for @etaOutcomeRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get etaOutcomeRejected;
+
+  /// No description provided for @etaOutcomeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome'**
+  String get etaOutcomeLabel;
+
+  /// No description provided for @etaOutcomeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent, the answer was not recognised'**
+  String get etaOutcomeUnknown;
+
+  /// No description provided for @integrationsEventKindPushDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends the paper and takes its code'**
+  String get integrationsEventKindPushDocument;
+
+  /// No description provided for @linkAddRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the rule'**
+  String get linkAddRule;
+
+  /// No description provided for @linkCodeField.
+  ///
+  /// In en, this message translates to:
+  /// **'The code comes back in'**
+  String get linkCodeField;
+
+  /// No description provided for @linkCodeFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The field the answer carries the code in. Leave it empty when the answer is the record itself.'**
+  String get linkCodeFieldHint;
+
+  /// No description provided for @linkEntitySet.
+  ///
+  /// In en, this message translates to:
+  /// **'Entity set'**
+  String get linkEntitySet;
+
+  /// No description provided for @linkFieldMap.
+  ///
+  /// In en, this message translates to:
+  /// **'What goes where'**
+  String get linkFieldMap;
+
+  /// No description provided for @linkFieldMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One line per field: what the paper has=what the other system calls it.'**
+  String get linkFieldMapHint;
+
+  /// No description provided for @linkFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get linkFilter;
+
+  /// No description provided for @linkFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Which records Flow reads. Left empty, it reads the whole set.'**
+  String get linkFilterHint;
+
+  /// No description provided for @linkKeyField.
+  ///
+  /// In en, this message translates to:
+  /// **'Key field'**
+  String get linkKeyField;
+
+  /// No description provided for @linkKeyFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The field that identifies one record over there.'**
+  String get linkKeyFieldHint;
+
+  /// No description provided for @linkKeyedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'keyed on {field}'**
+  String linkKeyedOn(Object field);
+
+  /// No description provided for @linkNoReferenceField.
+  ///
+  /// In en, this message translates to:
+  /// **'This type declares no reference field yet. Add one in the document type first.'**
+  String get linkNoReferenceField;
+
+  /// No description provided for @linkNoRules.
+  ///
+  /// In en, this message translates to:
+  /// **'No rule yet'**
+  String get linkNoRules;
+
+  /// No description provided for @linkNoSources.
+  ///
+  /// In en, this message translates to:
+  /// **'No source yet'**
+  String get linkNoSources;
+
+  /// No description provided for @linkPushHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A paper that reaches the status you choose is written to the system of record, and the code it answers with is put on the paper.'**
+  String get linkPushHint;
+
+  /// No description provided for @linkPushNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the waiting papers now'**
+  String get linkPushNow;
+
+  /// No description provided for @linkPushNowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does this on its own clock as well.'**
+  String get linkPushNowHint;
+
+  /// No description provided for @linkPushRan.
+  ///
+  /// In en, this message translates to:
+  /// **'{sent} sent, {codes} codes came back'**
+  String linkPushRan(Object codes, Object sent);
+
+  /// No description provided for @linkPushRules.
+  ///
+  /// In en, this message translates to:
+  /// **'When a paper goes there'**
+  String get linkPushRules;
+
+  /// No description provided for @linkRecordSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Record set'**
+  String get linkRecordSet;
+
+  /// No description provided for @linkRecordSetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The set a new record is written to.'**
+  String get linkRecordSetHint;
+
+  /// No description provided for @linkReferenceField.
+  ///
+  /// In en, this message translates to:
+  /// **'The code goes in'**
+  String get linkReferenceField;
+
+  /// No description provided for @linkReferenceFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A field the document type declares as written by another system.'**
+  String get linkReferenceFieldHint;
+
+  /// No description provided for @linkRuleSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The rule is saved'**
+  String get linkRuleSaved;
+
+  /// No description provided for @linkServiceUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Service address'**
+  String get linkServiceUrl;
+
+  /// No description provided for @linkServiceUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The address the system answers on, including any company part.'**
+  String get linkServiceUrlHint;
+
+  /// No description provided for @linkSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Through'**
+  String get linkSource;
+
+  /// No description provided for @linkSourceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get linkSourceName;
+
+  /// No description provided for @linkSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the system lives'**
+  String get linkSources;
+
+  /// No description provided for @linkSourcesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The address Flow reads from and writes to. Every part of it is typed here; nothing about the other system is built in.'**
+  String get linkSourcesHint;
+
+  /// No description provided for @linkStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'When it reaches'**
+  String get linkStatus;
+
+  /// No description provided for @linkStatusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The status you choose. It is not built in anywhere.'**
+  String get linkStatusHint;
+
+  /// No description provided for @linkTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Records per pull'**
+  String get linkTop;
+
+  /// No description provided for @linkUpdateMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Update with'**
+  String get linkUpdateMethod;
+
+  /// No description provided for @linkUpdateMethodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What the other system accepts when the record is already there.'**
+  String get linkUpdateMethodHint;
+
+  /// No description provided for @notificationsEventsAutomationRunFailedPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'The automation {workflow} stopped on paper {number} before it finished'**
+  String notificationsEventsAutomationRunFailedPaper(
+    Object number,
+    Object workflow,
+  );
+
+  /// No description provided for @notificationsEventsUnknownNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'A notice about a paper {number}'**
+  String notificationsEventsUnknownNotice(Object number);
+
+  /// No description provided for @referenceBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By'**
+  String get referenceBy;
+
+  /// No description provided for @referenceKind.
+  ///
+  /// In en, this message translates to:
+  /// **'What'**
+  String get referenceKind;
+
+  /// No description provided for @referenceKindsReferenceWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Code written'**
+  String get referenceKindsReferenceWritten;
+
+  /// No description provided for @referenceNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No code yet. Nothing has been sent for it.'**
+  String get referenceNotYet;
+
+  /// No description provided for @referencePushFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The send did not go through: {error} ({when}). It will be tried again, or replayed from the connection.'**
+  String referencePushFailed(Object error, Object when);
+
+  /// No description provided for @referencePushFailedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'no answer'**
+  String get referencePushFailedUnknown;
+
+  /// No description provided for @referenceSystemNotDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by another system. These are not decisions on the paper.'**
+  String get referenceSystemNotDecision;
+
+  /// No description provided for @referenceSystemUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'What the system did'**
+  String get referenceSystemUpdates;
+
+  /// No description provided for @referenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the system of record'**
+  String get referenceTitle;
+
+  /// No description provided for @referenceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get referenceValue;
+
+  /// No description provided for @referenceWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent through {connection} on {when}. Waiting for the code.'**
+  String referenceWaiting(Object connection, Object when);
+
+  /// No description provided for @referenceWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'written by {connection} on {when}'**
+  String referenceWritten(Object connection, Object when);
+
+  /// No description provided for @reqCreateNeedsType.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating a document needs a document type to create it in: choose one above, and the tick can be sent with it.'**
+  String get reqCreateNeedsType;
+
+  /// No description provided for @rulesFieldExpiryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule past this moment no longer applies.'**
+  String get rulesFieldExpiryHint;
+
+  /// No description provided for @statusReassignmentRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassignment right'**
+  String get statusReassignmentRight;
+
+  /// No description provided for @statusStageHolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage holder'**
+  String get statusStageHolder;
 }
 
 class _AppLocalizationsDelegate

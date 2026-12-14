@@ -7815,4 +7815,808 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditEntityAutomationStep => 'Automation step';
+
+  @override
+  String get archiveDiscard => 'Discard';
+
+  @override
+  String get archiveDiscardBody => 'What you typed will be lost.';
+
+  @override
+  String get archiveDiscardTitle => 'Discard this record?';
+
+  @override
+  String get archiveKeepEditing => 'Keep editing';
+
+  @override
+  String get auditActionAddEndpoint => 'Added an endpoint';
+
+  @override
+  String get auditActionAddMapping => 'Added a mapping';
+
+  @override
+  String get auditActionAddSource => 'Added a source';
+
+  @override
+  String get auditActionAdminEndSessions => 'Ended sessions';
+
+  @override
+  String get auditActionAdminResetPassword => 'Reset a password';
+
+  @override
+  String get auditActionAnnounce => 'Sent an announcement';
+
+  @override
+  String get auditActionAutomationSetField => 'Set a field by automation';
+
+  @override
+  String get auditActionBreakGlass => 'Opened an emergency access';
+
+  @override
+  String get auditActionConnect => 'Connected an account';
+
+  @override
+  String get auditActionDeleteDraft => 'Deleted a draft';
+
+  @override
+  String get auditActionDownloadAll => 'Downloaded all files';
+
+  @override
+  String get auditActionExport => 'Exported';
+
+  @override
+  String get auditActionForward => 'Forwarded';
+
+  @override
+  String get auditActionGenerate => 'Generated';
+
+  @override
+  String get auditActionImport => 'Imported';
+
+  @override
+  String get auditActionManualReminder => 'Sent a reminder';
+
+  @override
+  String get auditActionPaperReceived => 'Received the paper original';
+
+  @override
+  String get auditActionPaperSent => 'Sent the paper original';
+
+  @override
+  String get auditActionPaperTransfer => 'Transferred the paper original';
+
+  @override
+  String get auditActionPrinted => 'Printed';
+
+  @override
+  String get auditActionReassign => 'Reassigned a stage';
+
+  @override
+  String get auditActionReferenceUpdated => 'Wrote a reference field';
+
+  @override
+  String get auditActionRegisterDuplicate => 'Registered a duplicate';
+
+  @override
+  String get auditActionReject => 'Rejected';
+
+  @override
+  String get auditActionRemoveMapping => 'Removed a mapping';
+
+  @override
+  String get auditActionRemoveSignature => 'Removed a signature';
+
+  @override
+  String get auditActionRequest => 'Requested access';
+
+  @override
+  String get auditActionRevoke => 'Revoked a token';
+
+  @override
+  String get auditActionRevokeShare => 'Revoked a share';
+
+  @override
+  String get auditActionSetBudget => 'Set a budget';
+
+  @override
+  String get auditActionShare => 'Shared';
+
+  @override
+  String get auditActionSign => 'Signed';
+
+  @override
+  String get auditActionSpawnedFromParent => 'Raised from a parent paper';
+
+  @override
+  String get auditActionUse => 'Used';
+
+  @override
+  String get auditActionVersion => 'Saved a version';
+
+  @override
+  String get auditEntityAccessRequest => 'Access request';
+
+  @override
+  String get auditEntityAccessRule => 'Access rule';
+
+  @override
+  String get auditEntityAnnouncement => 'Announcement';
+
+  @override
+  String get auditEntityArchivePolicy => 'Archive policy';
+
+  @override
+  String get auditEntityConfiguration => 'Configuration';
+
+  @override
+  String get auditEntityDepartment => 'Department';
+
+  @override
+  String get auditEntityDepartmentBudget => 'Department budget';
+
+  @override
+  String get auditEntityDocumentInvoice => 'Invoice';
+
+  @override
+  String get auditEntityEtaDocument => 'Tax Authority document';
+
+  @override
+  String get auditEntityEtaIssuerProfile => 'Tax Authority profile';
+
+  @override
+  String get auditEntityEtaSubmission => 'Tax Authority submission';
+
+  @override
+  String get auditEntityEtaTaxCode => 'Tax code';
+
+  @override
+  String get auditEntityIntegration => 'Integration';
+
+  @override
+  String get auditEntityIntegrationCall => 'Integration call';
+
+  @override
+  String get auditEntityUserPaperPermissions => 'Paper permissions';
+
+  @override
+  String get auditEntityWorkflow => 'Cycle';
+
+  @override
+  String auditEntryCountOne(Object n) {
+    return '$n entry';
+  }
+
+  @override
+  String auditEntryCountOther(Object n) {
+    return '$n entries';
+  }
+
+  @override
+  String get auditFieldAddress => 'Address';
+
+  @override
+  String get auditFieldAllocated => 'Allocated';
+
+  @override
+  String get auditFieldAllowSelfPayment => 'Allow self payment';
+
+  @override
+  String get auditFieldAutoArchiveDays => 'Auto archive days';
+
+  @override
+  String get auditFieldAutomation => 'Automation';
+
+  @override
+  String get auditFieldBody => 'Body';
+
+  @override
+  String get auditFieldBytes => 'Size in bytes';
+
+  @override
+  String get auditFieldCapabilityKeys => 'Capabilities';
+
+  @override
+  String get auditFieldCount => 'Count';
+
+  @override
+  String get auditFieldCounts => 'Counts';
+
+  @override
+  String get auditFieldCreatorRoles => 'Creator roles';
+
+  @override
+  String get auditFieldDirection => 'Direction';
+
+  @override
+  String get auditFieldDueAt => 'Due';
+
+  @override
+  String get auditFieldEffect => 'Effect';
+
+  @override
+  String get auditFieldEnabled => 'Enabled';
+
+  @override
+  String get auditFieldEntitySet => 'Entities';
+
+  @override
+  String get auditFieldEnvironment => 'Environment';
+
+  @override
+  String get auditFieldError => 'Error';
+
+  @override
+  String get auditFieldErrorCode => 'Error code';
+
+  @override
+  String get auditFieldEvent => 'Event';
+
+  @override
+  String get auditFieldExpiresAt => 'Expires';
+
+  @override
+  String get auditFieldField => 'Field';
+
+  @override
+  String get auditFieldFiscalYear => 'Fiscal year';
+
+  @override
+  String get auditFieldGrants => 'Grants';
+
+  @override
+  String get auditFieldHasSecret => 'Secret set';
+
+  @override
+  String get auditFieldHidden => 'Hidden';
+
+  @override
+  String get auditFieldHolders => 'Holders';
+
+  @override
+  String get auditFieldHttpStatus => 'HTTP status';
+
+  @override
+  String get auditFieldInvoiceDate => 'Invoice date';
+
+  @override
+  String get auditFieldIssues => 'Issues';
+
+  @override
+  String get auditFieldJobTitle => 'Job title';
+
+  @override
+  String get auditFieldKey => 'Key';
+
+  @override
+  String get auditFieldKind => 'Kind';
+
+  @override
+  String get auditFieldLines => 'Lines';
+
+  @override
+  String get auditFieldMethod => 'Method';
+
+  @override
+  String get auditFieldMime => 'MIME type';
+
+  @override
+  String get auditFieldMinAttachments => 'Min attachments';
+
+  @override
+  String get auditFieldNameAr => 'Name in Arabic';
+
+  @override
+  String get auditFieldNameEn => 'Name in English';
+
+  @override
+  String get auditFieldNote => 'Note';
+
+  @override
+  String get auditFieldNumber => 'Number';
+
+  @override
+  String get auditFieldOnBehalfOf => 'On behalf of';
+
+  @override
+  String get auditFieldOverrides => 'Overrides';
+
+  @override
+  String get auditFieldPermission => 'Permission';
+
+  @override
+  String get auditFieldPresent => 'Present';
+
+  @override
+  String get auditFieldReceiver => 'Receiver';
+
+  @override
+  String get auditFieldRecipients => 'Recipients';
+
+  @override
+  String get auditFieldReferenceNo => 'Reference number';
+
+  @override
+  String get auditFieldRequired => 'Required';
+
+  @override
+  String get auditFieldRequiresSignature => 'Needs a signature';
+
+  @override
+  String get auditFieldRevokedTokens => 'Revoked tokens';
+
+  @override
+  String get auditFieldRoleCode => 'Role';
+
+  @override
+  String get auditFieldRoleCodes => 'Roles';
+
+  @override
+  String get auditFieldServiceUrl => 'Service URL';
+
+  @override
+  String get auditFieldSessionsEnded => 'Sessions ended';
+
+  @override
+  String get auditFieldSigned => 'Signed';
+
+  @override
+  String get auditFieldSignedFrom => 'Signed from';
+
+  @override
+  String get auditFieldState => 'State';
+
+  @override
+  String get auditFieldStatuses => 'Statuses';
+
+  @override
+  String get auditFieldSteps => 'Stages';
+
+  @override
+  String get auditFieldStoppedCalls => 'Stopped calls';
+
+  @override
+  String get auditFieldSubjectKind => 'Subject kind';
+
+  @override
+  String get auditFieldTotal => 'Total';
+
+  @override
+  String get auditFieldType => 'Type';
+
+  @override
+  String get auditFieldTypeCodes => 'Document types';
+
+  @override
+  String get auditFieldUrl => 'Address';
+
+  @override
+  String get auditFieldValue => 'Value';
+
+  @override
+  String get auditFieldVersionNo => 'Version';
+
+  @override
+  String get auditFieldVia => 'Via';
+
+  @override
+  String get auditFieldViaAutomation => 'Through an automation';
+
+  @override
+  String get auditFieldViaShare => 'Through a share';
+
+  @override
+  String get auditFieldWarnings => 'Warnings';
+
+  @override
+  String get automationStepStatusRetrying => 'Retrying';
+
+  @override
+  String get budgetsNoLimit => 'No limit';
+
+  @override
+  String get budgetsNoLimitHint =>
+      'Zero means no limit: this line does not refuse anything.';
+
+  @override
+  String canvasBranchCondition(Object field, Object op, Object value) {
+    return '$field $op $value';
+  }
+
+  @override
+  String get canvasFieldAmount => 'Amount';
+
+  @override
+  String get capabilitiesNameAccessRulesManage => 'Write the rules';
+
+  @override
+  String get capabilitiesNameAccessRulesView => 'See the rules';
+
+  @override
+  String get capabilitiesNameAdminAutomations => 'Configure automations';
+
+  @override
+  String get capabilitiesNameAdminBudgets => 'Set budgets';
+
+  @override
+  String get capabilitiesNameAdminConfigTransfer =>
+      'Move settings between installations';
+
+  @override
+  String get capabilitiesNameAdminEta => 'Set up ETA invoicing';
+
+  @override
+  String get capabilitiesNameAdminIntegrations => 'Configure integrations';
+
+  @override
+  String get capabilitiesNameDocumentsEtaInvoice => 'Enter an e-invoice';
+
+  @override
+  String get capabilitiesNameDocumentsEtaSubmit =>
+      'Submit to the tax authority';
+
+  @override
+  String get capabilitiesNameDocumentsOpenReceipts => 'Open receipts';
+
+  @override
+  String get capabilitiesNameDocumentsRelay => 'Relay a returned paper';
+
+  @override
+  String get capabilitiesNameReportsMonitoring => 'Open the monitoring board';
+
+  @override
+  String get capabilitiesNameUsersDelete => 'Delete accounts';
+
+  @override
+  String get commonNotTranslated => 'Not available';
+
+  @override
+  String get datePick => 'Choose a date';
+
+  @override
+  String get datePickTime => 'Choose a date and time';
+
+  @override
+  String get datePlaceholder => 'dd/mm/yyyy';
+
+  @override
+  String get dateTimePlaceholder => 'dd/mm/yyyy hh:mm';
+
+  @override
+  String get delegationReasonDelegate => 'choose who the work is delegated to';
+
+  @override
+  String get delegationReasonEnd => 'choose when the delegation ends';
+
+  @override
+  String get delegationReasonOrder => 'the end must come after the start';
+
+  @override
+  String get delegationReasonStart => 'choose when the delegation starts';
+
+  @override
+  String get delegationReasonTitle => 'Cannot save yet';
+
+  @override
+  String get docadminFieldKeyHint =>
+      'Letters and digits, starting with a lowercase letter. Capitals after the first letter are fine: deliveryDate, invoiceNumber.';
+
+  @override
+  String get docadminFieldKeyInvalid =>
+      'A key starts with a lowercase letter and holds no spaces or underscores.';
+
+  @override
+  String get docadminFieldRole => 'Who fills it';
+
+  @override
+  String get docadminFieldRoleHint =>
+      'A reference field is written by a system outside Flow, after the paper has moved.';
+
+  @override
+  String get docadminReasonCode => 'the code needs 2 to 6 capital letters';
+
+  @override
+  String get docadminReasonDuplicateKey => 'two fields share a key';
+
+  @override
+  String docadminReasonFieldKey(Object n) {
+    return 'field $n has a key that starts with a lowercase letter and holds no spaces';
+  }
+
+  @override
+  String docadminReasonFieldLabels(Object n) {
+    return 'field $n needs both an English and an Arabic label';
+  }
+
+  @override
+  String docadminReasonFieldSelect(Object n) {
+    return 'field $n is a choice field with no choices';
+  }
+
+  @override
+  String get docadminReasonNameAr =>
+      'the Arabic name needs at least two letters';
+
+  @override
+  String get docadminReasonNameEn =>
+      'the English name needs at least two letters';
+
+  @override
+  String get docadminReasonRoles =>
+      'at least one role must be able to create the paper';
+
+  @override
+  String get docadminReasonSteps => 'the cycle needs at least one stage';
+
+  @override
+  String get docadminReasonTitle => 'Cannot save yet';
+
+  @override
+  String get docadminRoleApprover => 'The person filling the form';
+
+  @override
+  String get docadminRoleReference => 'A system outside Flow';
+
+  @override
+  String errorsDetailBudgetCurrency(
+    Object budgetDepartmentAr,
+    Object budgetDepartmentEn,
+    Object budgetTypeNameAr,
+    Object budgetTypeNameEn,
+    Object budgetYear,
+    Object currency,
+    Object paperCurrency,
+  ) {
+    return 'The $budgetTypeNameEn budget for $budgetDepartmentEn in $budgetYear is kept in $currency, and this paper is in $paperCurrency. The two amounts cannot be compared: set the paper\'s currency to $currency, or keep the budget in $paperCurrency.';
+  }
+
+  @override
+  String errorsDetailLinkedParentNotApproved(
+    Object parentNumber,
+    Object parentStatus,
+  ) {
+    return 'This paper is linked to $parentNumber ($parentStatus), which is not approved yet.';
+  }
+
+  @override
+  String errorsDetailOverBudget(
+    Object amount,
+    Object budgetDepartmentAr,
+    Object budgetDepartmentEn,
+    Object budgetTypeNameAr,
+    Object budgetTypeNameEn,
+    Object budgetYear,
+    Object currency,
+    Object remaining,
+  ) {
+    return 'This paper asks for $amount $currency, and the $budgetTypeNameEn budget for $budgetDepartmentEn in $budgetYear has $remaining $currency left. Raise the budget, or lower the amount, then send it again.';
+  }
+
+  @override
+  String get errorsDetailPaperOutOfReach =>
+      'The paper is outside the factories this account can reach, so nothing was run.';
+
+  @override
+  String get errorsDetailPaperSubmitRefused =>
+      'The paper was raised but could not be sent on: the account this workflow acts as is not allowed to send it.';
+
+  @override
+  String get errorsDetailRoleTaken =>
+      'That role was claimed by someone else a moment ago. Choose another role, or ask the Administrator to give it to them.';
+
+  @override
+  String get etaCodeOnly =>
+      'The Tax Authority answered with a code and no message.';
+
+  @override
+  String get etaMessageMissing => 'No message from the Tax Authority.';
+
+  @override
+  String get etaOutcomeAccepted => 'Accepted';
+
+  @override
+  String get etaOutcomeFailed => 'Failed';
+
+  @override
+  String get etaOutcomeRejected => 'Rejected';
+
+  @override
+  String get etaOutcomeLabel => 'Outcome';
+
+  @override
+  String get etaOutcomeUnknown => 'Sent, the answer was not recognised';
+
+  @override
+  String get integrationsEventKindPushDocument =>
+      'Sends the paper and takes its code';
+
+  @override
+  String get linkAddRule => 'Add the rule';
+
+  @override
+  String get linkCodeField => 'The code comes back in';
+
+  @override
+  String get linkCodeFieldHint =>
+      'The field the answer carries the code in. Leave it empty when the answer is the record itself.';
+
+  @override
+  String get linkEntitySet => 'Entity set';
+
+  @override
+  String get linkFieldMap => 'What goes where';
+
+  @override
+  String get linkFieldMapHint =>
+      'One line per field: what the paper has=what the other system calls it.';
+
+  @override
+  String get linkFilter => 'Filter';
+
+  @override
+  String get linkFilterHint =>
+      'Which records Flow reads. Left empty, it reads the whole set.';
+
+  @override
+  String get linkKeyField => 'Key field';
+
+  @override
+  String get linkKeyFieldHint =>
+      'The field that identifies one record over there.';
+
+  @override
+  String linkKeyedOn(Object field) {
+    return 'keyed on $field';
+  }
+
+  @override
+  String get linkNoReferenceField =>
+      'This type declares no reference field yet. Add one in the document type first.';
+
+  @override
+  String get linkNoRules => 'No rule yet';
+
+  @override
+  String get linkNoSources => 'No source yet';
+
+  @override
+  String get linkPushHint =>
+      'A paper that reaches the status you choose is written to the system of record, and the code it answers with is put on the paper.';
+
+  @override
+  String get linkPushNow => 'Send the waiting papers now';
+
+  @override
+  String get linkPushNowHint =>
+      'The server does this on its own clock as well.';
+
+  @override
+  String linkPushRan(Object codes, Object sent) {
+    return '$sent sent, $codes codes came back';
+  }
+
+  @override
+  String get linkPushRules => 'When a paper goes there';
+
+  @override
+  String get linkRecordSet => 'Record set';
+
+  @override
+  String get linkRecordSetHint => 'The set a new record is written to.';
+
+  @override
+  String get linkReferenceField => 'The code goes in';
+
+  @override
+  String get linkReferenceFieldHint =>
+      'A field the document type declares as written by another system.';
+
+  @override
+  String get linkRuleSaved => 'The rule is saved';
+
+  @override
+  String get linkServiceUrl => 'Service address';
+
+  @override
+  String get linkServiceUrlHint =>
+      'The address the system answers on, including any company part.';
+
+  @override
+  String get linkSource => 'Through';
+
+  @override
+  String get linkSourceName => 'Name';
+
+  @override
+  String get linkSources => 'Where the system lives';
+
+  @override
+  String get linkSourcesHint =>
+      'The address Flow reads from and writes to. Every part of it is typed here; nothing about the other system is built in.';
+
+  @override
+  String get linkStatus => 'When it reaches';
+
+  @override
+  String get linkStatusHint =>
+      'The status you choose. It is not built in anywhere.';
+
+  @override
+  String get linkTop => 'Records per pull';
+
+  @override
+  String get linkUpdateMethod => 'Update with';
+
+  @override
+  String get linkUpdateMethodHint =>
+      'What the other system accepts when the record is already there.';
+
+  @override
+  String notificationsEventsAutomationRunFailedPaper(
+    Object number,
+    Object workflow,
+  ) {
+    return 'The automation $workflow stopped on paper $number before it finished';
+  }
+
+  @override
+  String notificationsEventsUnknownNotice(Object number) {
+    return 'A notice about a paper $number';
+  }
+
+  @override
+  String get referenceBy => 'By';
+
+  @override
+  String get referenceKind => 'What';
+
+  @override
+  String get referenceKindsReferenceWritten => 'Code written';
+
+  @override
+  String get referenceNotYet => 'No code yet. Nothing has been sent for it.';
+
+  @override
+  String referencePushFailed(Object error, Object when) {
+    return 'The send did not go through: $error ($when). It will be tried again, or replayed from the connection.';
+  }
+
+  @override
+  String get referencePushFailedUnknown => 'no answer';
+
+  @override
+  String get referenceSystemNotDecision =>
+      'Written by another system. These are not decisions on the paper.';
+
+  @override
+  String get referenceSystemUpdates => 'What the system did';
+
+  @override
+  String get referenceTitle => 'Code from the system of record';
+
+  @override
+  String get referenceValue => 'Value';
+
+  @override
+  String referenceWaiting(Object connection, Object when) {
+    return 'Sent through $connection on $when. Waiting for the code.';
+  }
+
+  @override
+  String referenceWritten(Object connection, Object when) {
+    return 'written by $connection on $when';
+  }
+
+  @override
+  String get reqCreateNeedsType =>
+      'Creating a document needs a document type to create it in: choose one above, and the tick can be sent with it.';
+
+  @override
+  String get rulesFieldExpiryHint =>
+      'A rule past this moment no longer applies.';
+
+  @override
+  String get statusReassignmentRight => 'Reassignment right';
+
+  @override
+  String get statusStageHolder => 'Stage holder';
 }
