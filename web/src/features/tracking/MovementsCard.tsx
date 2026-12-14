@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
+import { DateText } from '../../shared/DateText';
 import { Button, Card, Dialog, EmptyState, Select, Textarea, useToast } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { formatDateTime } from '../../shared/format';
 import { iso } from '../../shared/bidi';
 import './MovementsCard.css';
 
@@ -66,9 +66,9 @@ export function MovementsCard({ documentId, lang }: { documentId: string; lang: 
                 <bdi>{m.toSiteCode}</bdi>
               </div>
               <div className="movements__meta">
-                <span>{t('tracking.sentBy', { name: iso(m.sentByName), at: formatDateTime(m.sentAt, lang) })}</span>
+                <span><Trans i18nKey="tracking.sentBy" values={{ name: iso(m.sentByName) }} components={{ date: <DateText value={m.sentAt} withTime /> }} /></span>
                 {m.receivedAt ? (
-                  <span className="movements__delivered">{t('tracking.receivedBy', { name: iso(m.receivedByName ?? ''), at: formatDateTime(m.receivedAt, lang) })}</span>
+                  <span className="movements__delivered"><Trans i18nKey="tracking.receivedBy" values={{ name: iso(m.receivedByName ?? '') }} components={{ date: <DateText value={m.receivedAt} withTime /> }} /></span>
                 ) : (
                   <span className="movements__transit">{t('tracking.inTransit')}</span>
                 )}
