@@ -361,10 +361,28 @@ export class IntegrationService {
    * left draft is a field the type declares as a reference (a code from another system), and every
    * such write is recorded with the token that made it.
    */
+  /**
+   * The same inbound mapping an external system gets, for a source that pulls the records itself: a
+   * pull has no webhook token, so the record names the integration and no token.
+   */
+  async applyInbound(map: Record<string, unknown>, body: Record<string, unknown>, integrationId: string): Promise<string | null> {
+    return this.applyMapping(map, body, '', integrationId);
+  }
+
   private async applyMapping(map: Record<string, unknown>, body: Record<string, unknown>, tokenId: string, integrationId: string): Promise<string | null> {
     const fieldMap = (map.field_map as Record<string, string>) ?? {};
     const mapped: Record<string, unknown> = {};
-    for (const [from, to] of Object.entries(fieldMap)) mapped[to] = body[from];
+    for (const [from, to] of Object.entries(fieldMap)) {
+      // A target written as payload.<field> fills one field of the paper's form, so an external record maps onto
+      // the fields the document type defines instead of only onto the summary.
+      if (to.startsWith('payload.')) {
+        const form = (mapped.payload as Record<string, unknown> | undefined) ?? {};
+        form[to.slice('payload.'.length)] = body[from];
+        mapped.payload = form;
+        continue;
+      }
+      mapped[to] = body[from];
+    }
     if (map.target_kind === 'create_document') {
       const type = await this.pool.query('SELECT id, workflow_id FROM document_types t WHERE t.code = $1', [map.type_code as string]);
       if (type.rowCount === 0) throw invalid('The mapped document type does not exist', { typeCode: 'unknown' });
