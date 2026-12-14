@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS eta_issuer_profiles (
   taxpayer_name           text NOT NULL CHECK (length(taxpayer_name) BETWEEN 1 AND 200),
   taxpayer_activity_code  text NOT NULL CHECK (taxpayer_activity_code ~ '^[0-9]{4}$'),
   branch_id               text NOT NULL CHECK (length(branch_id) BETWEEN 1 AND 10),
+  -- What Flow puts in front of the paper's number in the reference ETA keeps (internalID). Empty
+  -- means the paper's own number, which is what a company with no convention of its own wants.
+  serial_prefix           text CHECK (serial_prefix IS NULL OR length(serial_prefix) BETWEEN 1 AND 10),
   country                 text NOT NULL DEFAULT 'EG' CHECK (country = 'EG'),
   governate               text NOT NULL CHECK (length(governate) BETWEEN 1 AND 100),
   region_city             text NOT NULL CHECK (length(region_city) BETWEEN 1 AND 100),
