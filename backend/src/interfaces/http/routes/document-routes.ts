@@ -182,7 +182,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
   app.get('/documents/:id/pdf', guard, async (req, reply) => {
     const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
     const { lang } = parse(z.object({ lang: z.enum(['en', 'ar']).default('en') }), req.query ?? {});
-    const { detail, typeNameEn, typeNameAr, signatures } = await s.documentReads.voucher(requirePrincipal(req), id);
+    const { detail, typeNameEn, typeNameAr, signatures, fields } = await s.documentReads.voucher(requirePrincipal(req), id);
     // The sheet prints the status in its own language, never the bare code.
     const statusEntry = detail.currentStatus;
     const statusName = (lang === 'ar' ? statusEntry?.nameAr ?? statusEntry?.nameEn : statusEntry?.nameEn ?? statusEntry?.nameAr) ?? detail.status;
@@ -203,6 +203,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
         creatorName: detail.creatorName,
         revision: detail.revision,
         payload: detail.payload,
+        fields,
         payment: detail.payment,
         steps: detail.steps as { step_no: number; revision: number; decision: string | null; assignee_name: string | null; decided_at: string | null; signed: boolean }[],
         workflowSteps: detail.workflowSteps,
