@@ -175,7 +175,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
     return Scaffold(
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
       body: state is! ResourceLoaded<DocTypeEditorData>
-          ? Center(child: state is! ResourceFailed<DocTypeEditorData> ? const CircularProgressIndicator() : Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)))
+          ? Center(child: state is! ResourceFailed<DocTypeEditorData> ? const CircularProgressIndicator() : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)))
           : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
               Text(_creating ? t('docadmin.new') : '${_code.text} · ${_nameEn.text}', style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
               const SizedBox(height: Tk.s4),
