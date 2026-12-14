@@ -55,7 +55,7 @@
     "submit": "Sign in",
     "invalid": "Email or password is incorrect.",
     "locked": "Too many attempts. Try again later.",
-    "accessPending": "Access pending. Ask the CFO to assign you to a factory.",
+    "accessPending": "Access pending. Ask the finance manager or the Administrator to assign you to a factory.",
     "rememberMe": "Remember me on this device"
   },
   "common": {
@@ -366,7 +366,9 @@
     "bulkFailed_many": "{{count}} documents could not be approved (already actioned or changed)",
     "bulkFailed_other": "{{count}} documents could not be approved (already actioned or changed)",
     "bulkSignature": "Each paper listed here takes your account signature when you approve it.",
-    "noNumberYet": "No number yet"
+    "noNumberYet": "No number yet",
+    "returnedToRelay": "Returned to you to relay",
+    "returnedToRelayNote": "An approver sent these back. They are waiting on you to send them on to the department that raised them."
   },
   "notifications": {
     "title": "Notifications",
@@ -404,7 +406,7 @@
   },
   "settings": {
     "factoriesTitle": "Factories",
-    "factoriesSubtitle": "Create factories and assign people to them. CFO only.",
+    "factoriesSubtitle": "Create factories and assign people to them. CFO and Administrator.",
     "newFactory": "New factory",
     "nameEn": "Name (English)",
     "nameAr": "Name (Arabic)",
@@ -412,7 +414,7 @@
     "usersTitle": "Factory access",
     "usersSubtitle": "Choose which factories each person can work in.",
     "saved": "Saved",
-    "noAccess": "Only the CFO can manage factories.",
+    "noAccess": "Only the CFO or the Administrator can manage factories.",
     "email": "Email",
     "roles": "Roles",
     "sites": "Factories",
@@ -425,7 +427,7 @@
     "passwordHint": "At least 8 characters",
     "usersPageTitle": "Users",
     "usersPageSubtitle": "Create people, assign roles and factories.",
-    "noAccessUsers": "Only the CFO and GM can manage users and their roles.",
+    "noAccessUsers": "Only the CFO, the GM or the Administrator can manage users and their roles.",
     "departmentsTitle": "Departments",
     "departmentsSubtitle": "Each department has a manager, and that is who a stage of its papers reaches.",
     "newDepartment": "New department",
@@ -433,7 +435,8 @@
     "chooseFactory": "Choose a factory",
     "departmentManager": "Department manager",
     "noManagerYet": "No manager yet",
-    "noDepartments": "No departments yet"
+    "noDepartments": "No departments yet",
+    "createUserNeeds": "Needs a name, a valid email, a password of at least 8 characters, and at least one role."
   },
   "errors": {
     "unauthorized": "Your session ended. Sign in again.",
@@ -455,8 +458,8 @@
       "no_approval": "A cycle needs at least one approval stage.",
       "no_holder": "Nobody would receive this stage. Set the department manager, or who holds the position at the factory, then send it again.",
       "not_open": "This stage is no longer open on the paper, so nothing was recorded. Reload the paper and try again.",
-      "no_type": "A stage is set to raise a paper but names no document type. A GM or CFO can fix the cycle, then the stage moves.",
-      "unknown_type": "A stage is set to raise a paper of a type that does not exist. A GM or CFO can fix the cycle, then the stage moves.",
+      "no_type": "A stage is set to raise a paper but names no document type. A GM, the CFO or the Administrator can fix the cycle, then the stage moves.",
+      "unknown_type": "A stage is set to raise a paper of a type that does not exist. A GM, the CFO or the Administrator can fix the cycle, then the stage moves.",
       "has_parent": "This paper was raised by another paper and already carries its number. Withdraw it instead of deleting it.",
       "bulk_nothing": "None of the selected papers could be approved.",
       "not_yours": "This stage is not yours to decide: it belongs to another position on the cycle.",
@@ -728,7 +731,7 @@
     "noRoles": "No approval roles",
     "noTypes": "No document types",
     "noSites": "No factories",
-    "accessNote": "The finance manager, CFO or GM gives you access. You can see and create only what your account has been granted.",
+    "accessNote": "The finance manager, the CFO, the GM or the Administrator gives you access. You can see and create only what your account has been granted.",
     "mobile": "Mobile app",
     "mobileText": "Sign in to the Flow mobile app with this email and password. Your ID, name, photo and permissions are the same there.",
     "roles": "Approval roles",
@@ -788,11 +791,12 @@
     "activationCode": "Setup code",
     "activationCodeHint": "Shown once in the api logs on first run.",
     "roleTaken": "This role was just claimed. Pick another one.",
-    "codeWrong": "The setup code is missing or wrong."
+    "codeWrong": "The setup code is missing or wrong.",
+    "firstAdminNote": "This installation has no Administrator yet, so the role is set to Administrator. Enter the setup code the server printed on its first start."
   },
   "access": {
     "title": "Account access",
-    "subtitle": "Give new accounts the document types and factories they need. Finance manager, CFO and GM.",
+    "subtitle": "Give new accounts the document types and factories they need. Finance manager, CFO, GM and Administrator.",
     "user": "User",
     "id": "ID",
     "status": "Status",
@@ -803,8 +807,8 @@
     "editFor": "Access for {{name}}",
     "types": "Document types this account can create",
     "sites": "Factories",
-    "roles": "Approval roles (CFO and GM only)",
-    "rolesLocked": "This account holds approval roles. Only the CFO or GM can change it.",
+    "roles": "Approval roles (CFO, GM and Administrator)",
+    "rolesLocked": "This account holds approval roles. Only the Administrator can change it.",
     "joined": "Registered",
     "none": "None",
     "saved": "Access saved",
@@ -813,7 +817,7 @@
   },
   "paper": {
     "title": "Paper permissions",
-    "subtitle": "Who may create, send, receive and print a paper, factory by factory. Finance manager, CFO and GM.",
+    "subtitle": "Who may create, send, receive and print a paper, factory by factory. Finance manager, CFO, GM and Administrator.",
     "person": "Person",
     "factories": "Factories",
     "rights": "Rights",
@@ -858,12 +862,12 @@
       "returned": "Returned",
       "received": "Received"
     },
-    "whoMayPrint": "Printing is granted to a person, per factory, on Paper permissions. The finance manager, the CFO and the GM set it there.",
+    "whoMayPrint": "Printing is granted to a person, per factory, on Paper permissions. The finance manager, the CFO, the GM and the Administrator set it there.",
     "whereSet": "Open Paper permissions"
   },
   "docadmin": {
     "title": "Document types and approval cycles",
-    "subtitle": "Define each document, who may create it, its fields, attachments and the approval cycle. CFO and GM only.",
+    "subtitle": "Define each document, who may create it, its fields, attachments and the approval cycle. CFO, GM and Administrator.",
     "new": "New document type",
     "code": "Code",
     "codeHint": "2 to 6 capital letters. Used in document numbers. Cannot change later.",
@@ -930,7 +934,7 @@
     "statusesHint": "Rename the statuses and put them in the order people read them. Every status stays in the list.",
     "statusOrder": "Order",
     "allowSelfPayment": "May the approver also pay?",
-    "allowSelfPaymentHint": "When off, someone who approved a stage cannot record the payment of the same document. The CFO sets this per document type.",
+    "allowSelfPaymentHint": "When off, someone who approved a stage cannot record the payment of the same document. The CFO, the GM or the Administrator sets this per document type.",
     "demo": "Demo, not a real form",
     "attachmentsNeeded_one": "Attach at least {{count}} file before you submit.",
     "attachmentsNeeded_other": "Attach at least {{count}} files before you submit.",
@@ -1249,7 +1253,7 @@
     "history": "Earlier requests",
     "askedFor": "Asked for",
     "current": "Has today",
-    "needsTop": "This request includes roles or capabilities. Only the CFO or GM can grant those.",
+    "needsTop": "This request includes roles or capabilities. Only the CFO, the GM or the Administrator can grant those.",
     "decidedBy": "Answered by {{name}}",
     "nothingChosen": "Choose at least one role, factory, document type or capability",
     "yourPending": "Your request is waiting for an answer"
@@ -1697,6 +1701,49 @@
       "paper.typeCode": "Document type",
       "paper.summary": "Summary",
       "ownField": "Field: {{name}}"
+    },
+    "runs": {
+      "subtitle": "What the automations actually did: every run, the step that failed and why, and what can be done about it.",
+      "anyStatus": "Any status",
+      "anyWorkflow": "Any workflow",
+      "open": "Open",
+      "empty": "No run has happened yet.",
+      "detailTitle": "Run",
+      "cancel": "Cancel this run",
+      "cancelled": "The run was cancelled.",
+      "replay": "Replay",
+      "replayed": "The step was queued again.",
+      "noSteps": "No step has run yet.",
+      "columns": {
+        "started": "Started",
+        "workflow": "Workflow",
+        "paper": "Paper",
+        "why": "Why",
+        "took": "Took",
+        "node": "Step",
+        "kind": "Kind",
+        "attempt": "Attempt",
+        "event": "Event",
+        "error": "Error"
+      }
+    },
+    "runStatus": {
+      "queued": "Queued",
+      "running": "Running",
+      "waiting": "Waiting",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "stepStatus": {
+      "pending": "Pending",
+      "running": "Running",
+      "waiting": "Waiting",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "dead": "Dead",
+      "skipped": "Skipped",
+      "cancelled": "Cancelled"
     }
   },
   "integrations": {
@@ -1757,5 +1804,9 @@
       "change_status": "Changes a status",
       "stage.approved": "A stage was approved"
     }
+  },
+  "scope": {
+    "showingFactory": "Showing {{factory}}",
+    "showingAll": "Showing every factory"
   }
 }
