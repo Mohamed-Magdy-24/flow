@@ -47,6 +47,11 @@ android {
                 storePassword = keyProps.getProperty("storePassword")
                 keyAlias = keyProps.getProperty("keyAlias")
                 keyPassword = keyProps.getProperty("keyPassword")
+                // V3 signatures carry the proof of rotation, so a key made from now on can hand over
+                // to a successor without every phone having to uninstall the app. V2 alone cannot:
+                // Android can only accept a new key for an installed app if the old key signed a
+                // rotation proof, and a build that was never V3-signed has none.
+                enableV3Signing = true
             }
         }
     }
