@@ -150,6 +150,28 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
   action('pay', (p, id, b) => s.documentActions.pay(p, id, b.version, b.reference, b.note), payBody);
   action('cancel', (p, id, b) => s.documentActions.cancel(p, id, b.version, b.reason), cancelBody);
 
+  // Sending a paper through a connection. Only a person who has one is offered the control (the detail
+  // carries the list), and the call it makes records whose connection carried it.
+  app.post('/documents/:id/integrations/:integrationId/send', guard, async (req, reply) => {
+    const p = requirePrincipal(req);
+    const params = parse(z.object({ id: z.string().uuid(), integrationId: z.string().uuid() }), req.params);
+    const detail = (await s.documentReads.detail(p, params.id)) as unknown as {
+      number?: string | null; docTypeId?: string; status?: string | null; siteId?: string;
+      amount?: string | null; currency?: string | null; summary?: string;
+    };
+    const result = await s.integrations.send(p, params.integrationId, {
+      id: params.id,
+      number: detail.number ?? null,
+      typeId: detail.docTypeId ?? null,
+      status: detail.status ?? null,
+      siteId: detail.siteId ?? null,
+      amount: detail.amount ?? null,
+      currency: detail.currency ?? null,
+      summary: detail.summary ?? null,
+    });
+    return reply.status(202).send(result);
+  });
+
   app.get('/documents/:id/signatures/:stepNo', guard, async (req, reply) => {
     const { id, stepNo } = parse(z.object({ id: z.string().uuid(), stepNo: z.coerce.number().int().positive() }), req.params);
     const { revision } = parse(z.object({ revision: z.coerce.number().int().positive().optional() }), req.query ?? {});

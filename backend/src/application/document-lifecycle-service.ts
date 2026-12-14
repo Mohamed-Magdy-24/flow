@@ -273,6 +273,8 @@ export class DocumentLifecycleService extends DocumentCore {
     const announced = announcement.value;
     if (announced) {
       const node = await this.pool.query('SELECT id FROM cycle_nodes WHERE workflow_id = $1 AND step_no = $2', [announced.workflowId, announced.stepNo]);
+      // The event travels through the connections the approver may use: their own, or one shared with
+      // them. A person who has connected nothing sends nothing, and the call would name whose it was.
       await this.integrations?.enqueue('stage.approved', null, announced.documentId, {
         document: { id: announced.documentId, number: announced.number, type: announced.typeCode, status: announced.status },
         step: announced.stepNo,
