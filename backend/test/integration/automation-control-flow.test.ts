@@ -318,6 +318,7 @@ describe('setting a field on the paper the run created', () => {
       ],
       [edge('t', 'c'), edge('c', 's'), edge('s', 'e')],
     );
+    expect(saved.issues).toEqual([]);
     await publish(id);
     const whToken = await webhookToken(id);
     expect((await post(whToken, { name: 'missing' }, 'set-2')).status).toBe(202);
@@ -374,6 +375,7 @@ describe('acting on a paper that is not open', () => {
       ],
       [edge('t', 'c'), edge('c', 's'), edge('s', 'e')],
     );
+    expect(saved.issues).toEqual([]);
     await publish(id);
     const whToken = await webhookToken(id);
     expect((await post(whToken, { name: 'draft2' }, 'assign-1')).status).toBe(202);
