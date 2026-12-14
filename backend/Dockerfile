@@ -16,7 +16,7 @@ RUN apk add --no-cache \
     tesseract-ocr=5.5.1-r0 \
     tesseract-ocr-data-eng=5.5.1-r0 \
     tesseract-ocr-data-ara=5.5.1-r0 \
-  && mkdir -p /data/attachments && chown node:node /data/attachments
+  && mkdir -p /data/attachments /data/secrets && chown node:node /data/attachments /data/secrets
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist

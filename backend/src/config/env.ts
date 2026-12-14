@@ -70,6 +70,11 @@ const baseSchema = z.object({
   SIGNATURE_MAX_BYTES: z.coerce.number().int().positive().default(524_288),
   /** Seals integration endpoint secrets. Without it, saving a secret is refused rather than stored in the clear. */
   INTEGRATION_SECRET_KEY: z.string().min(16).optional(),
+  // Where a generated sealing key is kept when no key is set in the environment.
+  // The key file lives inside the installation's own directory by default, so a fresh checkout can
+  // start without a writable /data - the container sets this to /data/secrets explicitly (see
+  // docker-compose.yml), where the volume is mounted and the image has already made the directory.
+  INTEGRATION_SECRET_KEY_FILE: z.string().min(1).default('./data/secrets/integration-secret.key'),
   CHAT_EDIT_MINUTES: z.coerce.number().int().positive(),
   /** The automation engine: how often it looks for work, how much it takes, and how it retries. */
   AUTOMATION_TICK_MS: z.coerce.number().int().min(1000).max(600_000).default(5_000),
@@ -218,6 +223,7 @@ export type AppConfig = Readonly<{
   attachmentMaxBytes: number;
   signatureMaxBytes: number;
   integrationSecretKey: string | undefined;
+  integrationSecretKeyFile: string;
   archiveZipMaxBytes: number;
   archiveZipMaxEntries: number;
   archiveZipMaxTotalBytes: number;
@@ -301,6 +307,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     attachmentMaxBytes: e.ATTACHMENT_MAX_BYTES,
     signatureMaxBytes: e.SIGNATURE_MAX_BYTES,
     integrationSecretKey: e.INTEGRATION_SECRET_KEY,
+    integrationSecretKeyFile: e.INTEGRATION_SECRET_KEY_FILE,
     archiveZipMaxBytes: e.ARCHIVE_ZIP_MAX_BYTES,
     archiveZipMaxEntries: e.ARCHIVE_ZIP_MAX_ENTRIES,
     archiveZipMaxTotalBytes: e.ARCHIVE_ZIP_MAX_TOTAL_BYTES,
