@@ -354,9 +354,16 @@ export class AutomationService {
       }
       if (config.action === 'webhook') {
         const timeout = config.timeoutMs;
+        /* v8 ignore start -- kept, not removed, and here is why it cannot be reached from a request.
+         * The definition schema caps timeoutMs at AUTOMATION_LIMITS.maxTimeoutMs, the engine parses
+         * the same schema before it runs a stored step, and no configuration import writes an
+         * automation definition. So no API call can put a value here that trips it. It stays because
+         * a row stored when the cap was different would otherwise reach the engine unchecked, and a
+         * refusal at publish with a name is better than a failure at three in the morning. */
         if (typeof timeout === 'number' && (timeout < AUTOMATION_LIMITS.minTimeoutMs || timeout > AUTOMATION_LIMITS.maxTimeoutMs)) {
           issues.push({ code: 'timeout_out_of_range', nodeId: node.id, detail: String(timeout) });
         }
+        /* v8 ignore stop */
       }
     }
 
