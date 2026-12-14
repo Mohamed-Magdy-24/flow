@@ -3,12 +3,15 @@ import type pg from 'pg';
 import { automationBody, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
-import { type Principal } from '../domain/authorization.js';
+import { hasSiteAccess, type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import { ALL_ROLES } from '../domain/roles.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
+import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { IntegrationSecret } from '../infrastructure/security/integration-secret.js';
+import { canOpenDocument } from './document-visibility.js';
 
 type Tx = pg.PoolClient;
 
@@ -189,6 +192,8 @@ export class IntegrationService {
     private readonly pool: pg.Pool,
     private readonly audit: AuditRepository,
     private readonly secrets: IntegrationSecret,
+    private readonly users: UserRepository,
+    private readonly docs: DocumentRepository,
   ) {}
 
   /** Who may connect an account of their own: the people who administer integrations. */
@@ -799,7 +804,13 @@ export class IntegrationService {
     for (const field of (map.required_fields as string[]) ?? []) {
       if (body[field] === undefined) throw invalid(`The payload is missing ${field}`, { payload: `missing_${field}` });
     }
-    const key = String(body[map.idempotency_field as string] ?? headers['x-idempotency-key'] ?? '').slice(0, 200) || null;
+    // A key is how a repeat of the same event is recognised. Cutting a long one short would make two
+    // different events look like one, so the second would be dropped as a duplicate of the first.
+    const rawKey = String(body[map.idempotency_field as string] ?? headers['x-idempotency-key'] ?? '');
+    if (rawKey.length > 200) {
+      throw invalid('The idempotency key is longer than 200 characters, so two events could not be told apart', { payload: 'idempotency_key_too_long' });
+    }
+    const key = rawKey || null;
     if (key) {
       const seen = await this.pool.query(
         `SELECT id FROM integration_calls WHERE integration_id = $1 AND idempotency_key = $2 AND state = 'delivered'`,
@@ -868,6 +879,13 @@ export class IntegrationService {
     if (map.target_kind === 'create_document') {
       const type = await this.pool.query('SELECT id, workflow_id FROM document_types t WHERE t.code = $1', [map.type_code as string]);
       if (type.rowCount === 0) throw invalid('The mapped document type does not exist', { typeCode: 'unknown' });
+      // The account the mapping raises papers for must be able to see that factory: an outside system
+      // does not get to put a paper somewhere its owner could never open it.
+      const acting = await this.users.loadPrincipal(this.pool, map.created_by_user_id as string);
+      if (!acting) throw invalid('The account this mapping raises papers for cannot act', { createdByUserId: 'inactive' });
+      if (!hasSiteAccess(acting, map.site_id as string)) {
+        throw invalid('The account this mapping raises papers for cannot see that factory', { siteId: 'not_visible' });
+      }
       const owner = await this.pool.query('SELECT department_id FROM users WHERE id = $1', [map.created_by_user_id as string]);
       const r = await this.pool.query(
         `INSERT INTO documents (doc_type_id, workflow_id, site_id, department_id, creator_id, summary, amount, currency, payload, status)
@@ -894,15 +912,16 @@ export class IntegrationService {
     if (map.target_kind !== 'update_fields') throw invalid('Unknown inbound target', { targetKind: 'unknown' });
     const id = String(mapped.documentId ?? body.documentId ?? '');
     if (!id) throw invalid('A field update needs the paper it applies to', { documentId: 'required' });
-    const doc = await this.pool.query(
-      `SELECT d.status, d.payload, d.doc_type_id, t.form_schema
-       FROM documents d JOIN document_types t ON t.id = d.doc_type_id WHERE d.id = $1`,
-      [id],
-    );
-    if (doc.rowCount === 0) throw notFound('Document not found');
-    const row = doc.rows[0];
-    const isDraft = row.status === 'DRAFT';
-    const schema = (row.form_schema ?? {}) as { fields?: { key?: string; reference?: boolean }[] };
+    if (!map.created_by_user_id) throw invalid('A field update needs the account it acts as', { createdByUserId: 'required' });
+    // The paper must be one the account behind the mapping could open. An outside system does not get to
+    // reach a paper that person could not read themselves, in their own factory or any other.
+    const acting = await this.users.loadPrincipal(this.pool, map.created_by_user_id as string);
+    const paper = await this.docs.get(this.pool, id);
+    if (!acting || !paper || !(await canOpenDocument(this.pool, this.docs, acting, paper))) throw notFound('Document not found');
+    const type = await this.docs.findTypeById(this.pool, paper.docTypeId);
+    const isDraft = paper.status === 'DRAFT';
+    const schema = (type?.formSchema ?? {}) as { fields?: { key?: string; reference?: boolean }[] };
+    const row = { payload: paper.payload };
     const referenceFields = new Set((schema.fields ?? []).filter((f) => f.reference === true && typeof f.key === 'string').map((f) => f.key as string));
     const fields = (mapped.fields ?? mapped.payload ?? {}) as Record<string, unknown>;
     const refused = Object.keys(fields).filter((k) => !isDraft && !referenceFields.has(k));
