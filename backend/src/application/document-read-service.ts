@@ -12,6 +12,7 @@ import * as state from '../domain/document-state.js';
 import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { statusCodeOf } from '../domain/document-statuses.js';
 import { labelKeyOf } from '../domain/form-schema.js';
+import type { PaperFacts } from '../domain/rules/condition.js';
 import { can, capabilityRefusal } from '../domain/capabilities.js';
 import { maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
 import { holdsPaperRight, PAPER_PERMISSION, paperRightDecision } from '../domain/paper-permissions.js';
@@ -29,6 +30,18 @@ import { DocumentCore, toState, type Page } from './document-core.js';
  * its per-account actions, the printable voucher, and break-glass emergency
  * read. Also exposes currentStepHolderIds for reminders and escalation.
  */
+/** The paper's own values, in the shape a rule's condition reads. */
+const paperFactsOf = (doc: { id: string; siteId: string; departmentId: string | null; docTypeId: string; status: string; creatorId: string; amount?: string | null; currentStep?: number | null }): PaperFacts => ({
+  id: doc.id,
+  siteId: doc.siteId,
+  departmentId: doc.departmentId,
+  documentTypeId: doc.docTypeId,
+  status: doc.status,
+  creatorId: doc.creatorId,
+  amount: doc.amount === null || doc.amount === undefined ? null : Number(doc.amount),
+  stepNo: doc.currentStep ?? null,
+});
+
 export class DocumentReadService extends DocumentCore {
   async listTypes(p: Principal): Promise<DocumentTypeRow[]> {
     const all = await this.docs.listTypes(this.pool);
@@ -86,7 +99,8 @@ export class DocumentReadService extends DocumentCore {
       }
     }
     // The step is theirs to act on only while the approval switch is on for this factory; seeing the document does not depend on it.
-    const mayAct = actionable && can(p, 'documents.approve', doc.siteId);
+    const facts = paperFactsOf(doc);
+    const mayAct = actionable && can(p, 'documents.approve', doc.siteId, facts);
     const relayable = doc.status === 'RETURNED_TO_ADMIN' && canRelay(p, doc.siteId);
     const shared = !bypassView && !canView(p, doc) && !actionable && !relayable ? (await this.pool.query('SELECT 1 FROM document_shares WHERE document_id = $1 AND user_id = $2', [id, p.id])).rows.length > 0 : false;
     if (!bypassView && !canView(p, doc) && !actionable && !relayable && !shared) throw notFound('Document not found');
@@ -110,12 +124,12 @@ export class DocumentReadService extends DocumentCore {
       : null;
     // "Where is it now": only for accounts holding the tracking capability.
     let where: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null = null;
-    if (can(p, 'tracking.view') && step && doc.status === 'IN_REVIEW') {
+    if (can(p, 'tracking.view', undefined, paperFactsOf(doc)) && step && doc.status === 'IN_REVIEW') {
       const cur = timeline.steps.find((x) => x.step_no === step.stepNo && x.revision === doc.revision && x.decided_at === null) as { assigned_at?: Date } | undefined;
       const since = cur?.assigned_at ?? doc.createdAt;
       if (since) where = { step: step.stepNo, roleCode: step.roleCode, since: new Date(since).toISOString(), hours: Math.max(0, Math.floor((Date.now() - new Date(since).getTime()) / 3_600_000)), holders: pendingHolders };
     }
-    const names = can(p, 'documents.viewHandlers');
+    const names = can(p, 'documents.viewHandlers', undefined, paperFactsOf(doc));
     const hide = (v: string | null | undefined) => (names ? v ?? null : null);
     const masked = this.maskNames(p, { ...doc, creatorUserId: doc.creatorId });
     // Field-level control: a field this account may not see is taken out of the payload, not blanked,
@@ -150,15 +164,16 @@ export class DocumentReadService extends DocumentCore {
         receive: mayAct && step !== null && step.actionKind === 'receive_and_approve' && !(await this.docs.currentStepReceived(this.pool, id, step.stepNo, doc.revision)),
         return: mayAct,
         relay: relayable,
-        edit: state.canEdit(toState(doc), p.id) || (doc.status === 'IN_REVIEW' && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId)),
-        delete: doc.status === 'DRAFT' && doc.creatorId === p.id && can(p, 'documents.deleteDraft', doc.siteId),
-        forward: doc.status !== 'DRAFT' && can(p, 'documents.forward', doc.siteId),
-        reassign: actionable && can(p, 'approvals.reassign', doc.siteId),
+        // Every one of these is a question about this paper, so the paper goes with it.
+        edit: state.canEdit(toState(doc), p.id) || (doc.status === 'IN_REVIEW' && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId, facts)),
+        delete: doc.status === 'DRAFT' && doc.creatorId === p.id && can(p, 'documents.deleteDraft', doc.siteId, facts),
+        forward: doc.status !== 'DRAFT' && can(p, 'documents.forward', doc.siteId, facts),
+        reassign: actionable && can(p, 'approvals.reassign', doc.siteId, facts),
         submit: state.canEdit(toState(doc), p.id),
         withdraw: state.canEdit(toState(doc), p.id),
-        cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel') && hasSiteAccess(p, doc.siteId),
-        purchase: doc.status === 'AT_PURCHASING' && can(p, 'documents.purchase') && hasSiteAccess(p, doc.siteId),
-        exportPdf: can(p, 'documents.exportPdf', doc.siteId),
+        cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel', undefined, facts) && hasSiteAccess(p, doc.siteId),
+        purchase: doc.status === 'AT_PURCHASING' && can(p, 'documents.purchase', undefined, facts) && hasSiteAccess(p, doc.siteId),
+        exportPdf: can(p, 'documents.exportPdf', doc.siteId, facts),
         print: holdsPaperRight(p, PAPER_PERMISSION.print, doc.siteId),
         chat: can(p, 'communication.chat', doc.siteId),
         pay:
@@ -166,7 +181,7 @@ export class DocumentReadService extends DocumentCore {
           ['CDV', 'PCV'].includes(docType.code) &&
           !payment &&
           (docType.allowSelfPayment || !(await this.docs.priorApproverIds(this.pool, id, doc.revision)).includes(p.id)) &&
-          can(p, 'documents.pay', doc.siteId) &&
+          can(p, 'documents.pay', doc.siteId, facts) &&
           hasSiteAccess(p, doc.siteId),
       },
       steps: names ? timeline.steps : timeline.steps.map((x) => ({ ...x, assignee_name: hide(x.assignee_name as string | null), on_behalf_name: hide(x.on_behalf_name as string | null) })),

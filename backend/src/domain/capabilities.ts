@@ -1,6 +1,7 @@
 import { ACTION_ROLES } from './permissions.js';
 import { ROLE, type RoleCode } from './roles.js';
 import type { Principal } from './authorization.js';
+import type { PaperFacts } from './rules/condition.js';
 import { evaluateRules, type AccessDecision } from './rules/evaluate.js';
 import { forbidden, type AppError } from '../shared/errors.js';
 
@@ -137,8 +138,25 @@ export { FINANCE_LEADERSHIP };
  * The decision behind a capability check, with the rules that produced it, so a refusal can name
  * the rule that refused and a screen can say why.
  */
-export function capabilityDecision(p: Principal, key: string, siteId?: string, now = new Date().toISOString()): AccessDecision {
-  return evaluateRules(p, { action: key, resource: siteId === undefined ? {} : { siteId }, now }, p.rules);
+export function capabilityDecision(
+  p: Principal,
+  key: string,
+  siteId?: string,
+  now = new Date().toISOString(),
+  paper?: PaperFacts | null,
+): AccessDecision {
+  // The paper travels with the question when there is one: a rule about a type, an amount or a stage
+  // can only decide if the request carries them. A capability that is about a screen passes none.
+  return evaluateRules(
+    p,
+    {
+      action: key,
+      resource: siteId === undefined && !paper ? {} : { siteId: siteId ?? paper?.siteId ?? null, ...(paper ? { documentTypeId: paper.documentTypeId, paperId: paper.id } : {}) },
+      ...(paper ? { paper } : {}),
+      now,
+    },
+    p.rules,
+  );
 }
 
 /**
@@ -147,8 +165,8 @@ export function capabilityDecision(p: Principal, key: string, siteId?: string, n
  * scoped to one factory covers that factory only. Without a siteId only the rules that name no
  * factory are read, so a grant for one factory never answers a question about the whole company.
  */
-export function can(p: Principal, key: CapabilityKey, siteId?: string): boolean {
-  return capabilityDecision(p, key, siteId).allowed;
+export function can(p: Principal, key: CapabilityKey, siteId?: string, paper?: PaperFacts | null): boolean {
+  return capabilityDecision(p, key, siteId, undefined, paper).allowed;
 }
 
 /**
