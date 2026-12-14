@@ -39,7 +39,12 @@
     "monitoring": "متابعة الأشخاص",
     "configTransfer": "ملف الإعدادات",
     "automation": "الأتمتة",
-    "integrations": "الربط مع الأنظمة"
+    "integrations": "الربط مع الأنظمة",
+    "groupWork": "العمل",
+    "groupInsight": "المؤشرات",
+    "groupAdministration": "الإدارة",
+    "groupAccount": "حسابك",
+    "administration": "الإدارة"
   },
   "topbar": {
     "factory": "المصنع",
@@ -1559,5 +1564,9 @@
   "scope": {
     "showingFactory": "تعرض {{factory}}",
     "showingAll": "تعرض كل المصانع"
+  },
+  "admin": {
+    "title": "الإدارة",
+    "subtitle": "الشاشات التي تُعِدّ هذا التنصيب: الأشخاص وصلاحياتهم، والمصانع، والأوراق التي يعمل بها المصنع، وما يربطه بالأنظمة الأخرى."
   }
 }
