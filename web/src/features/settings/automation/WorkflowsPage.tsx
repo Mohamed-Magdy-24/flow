@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Card, EmptyState, Input, Select, SkeletonRows, Table, useToast, type Column } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
 import { queries } from '../../../shared/api/queries';
@@ -21,6 +22,7 @@ export function WorkflowsPage() {
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const ar = i18n.language === 'ar';
   const allowed = can('admin.automations');
 
@@ -86,7 +88,15 @@ export function WorkflowsPage() {
   const canCreate = form.nameEn.trim().length > 0 && form.nameAr.trim().length > 0 && form.ownerUserId !== '' && form.actingUserId !== '';
 
   const columns: Column<AutomationWorkflow>[] = [
-    { key: 'name', header: t('automation.workflows.name'), render: (w) => <span className="automation__name">{nameOf(w)}</span> },
+    {
+      key: 'name',
+      header: t('automation.workflows.name'),
+      render: (w) => (
+        <button type="button" className="automation__link" onClick={() => navigate(`/settings/automation/workflows/${w.id}`)}>
+          {nameOf(w)}
+        </button>
+      ),
+    },
     {
       key: 'state',
       header: t('common.status'),
@@ -129,6 +139,9 @@ export function WorkflowsPage() {
       header: '',
       render: (w) => (
         <span className="automation__actions">
+          <Button size="sm" variant="ghost" onClick={() => navigate(`/settings/automation/workflows/${w.id}`)}>
+            {t('automation.workflows.open')}
+          </Button>
           {w.status === 'draft' ? (
             <Button size="sm" onClick={() => publish.mutate(w.id)} disabled={publish.isPending}>
               {t('automation.workflows.publish')}
