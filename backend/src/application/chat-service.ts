@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import type { PaperFacts } from '../domain/rules/condition.js';
 import { can } from '../domain/capabilities.js';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -39,7 +40,7 @@ export class ChatService {
     if (!text && !attachmentId) throw invalid('Message needs text or an attachment');
     if (text.length > 4000) throw invalid('Message is too long');
     const doc = await this.requireOpenDoc(p, documentId);
-    if (!can(p, 'communication.chat', doc.siteId)) throw forbidden('Chat is not allowed for your account');
+    if (!can(p, 'communication.chat', doc.siteId, { id: doc.id, siteId: doc.siteId, departmentId: doc.departmentId ?? null, documentTypeId: doc.docTypeId, status: doc.status, creatorId: doc.creatorId, amount: doc.amount === null || doc.amount === undefined ? null : Number(doc.amount), stepNo: doc.currentStep ?? null } satisfies PaperFacts)) throw forbidden('Chat is not allowed for your account');
     if (attachmentId) {
       const att = await this.attachments.find(this.pool, attachmentId);
       if (!att || att.documentId !== documentId) throw invalid('Attachment does not belong to this document');
