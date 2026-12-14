@@ -31,7 +31,7 @@ Widget _badges(Strings t, List<String> labels) => labels.isEmpty
     : Wrap(spacing: Tk.s1, runSpacing: Tk.s1, children: [for (final l in labels) FlowBadge(l)]);
 
 List<String> _askedLabels(Strings t, AccessOptions? o, Map<String, dynamic> r) => [
-      for (final x in (r['roleCodes'] as List? ?? const [])) t('role.$x'),
+      for (final x in (r['roleCodes'] as List? ?? const [])) t('roles.$x'),
       for (final x in (r['typeCodes'] as List? ?? const [])) _typeLabel(t, o, '$x'),
       for (final x in (r['siteIds'] as List? ?? const [])) _siteLabel(o, '$x'),
       for (final x in (r['capabilityKeys'] as List? ?? const [])) t('capabilities.name.$x'),
@@ -173,7 +173,7 @@ class _AskFormState extends State<_AskForm> {
           Text(t('req.requestTitle'), style: flowText(Tk.tLg, w: FontWeight.w600)),
           const SizedBox(height: Tk.s3),
           FlowField(label: t('req.reason'), controller: _reason, hint: t('req.reasonHint'), rtlAware: true, onChanged: (_) => setState(() {})),
-          _pickGroup(t('req.roles'), [for (final r in o.roles.where((r) => !myRoles.contains(r))) (r, t('role.$r'))], _roles),
+          _pickGroup(t('req.roles'), [for (final r in o.roles.where((r) => !myRoles.contains(r))) (r, t('roles.$r'))], _roles),
           _pickGroup(t('req.types'), [for (final x in o.types.where((x) => !myTypes.contains(x['code']))) ('${x['code']}', _typeLabel(t, o, '${x['code']}'))], _types),
           _pickGroup(t('req.sites'), [for (final s in o.sites.where((s) => !mySites.contains(s['id']))) ('${s['id']}', '${s['code']} · ${t.isAr ? s['nameAr'] : s['nameEn']}')], _sites),
           _pickGroup(t('req.caps'), [for (final c in o.capabilities) ('${c['key']}', t('capabilities.name.${c['key']}'))], _caps),
@@ -240,7 +240,7 @@ class _AccessRequestsViewState extends State<_AccessRequestsView> {
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
       body: BlocBuilder<AccessRequestsCubit, ResourceState<ApprovalInbox>>(
         builder: (context, state) {
-          if (state is ResourceFailed<ApprovalInbox>) return Center(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)));
+          if (state is ResourceFailed<ApprovalInbox>) return Center(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)));
           if (state is! ResourceLoaded<ApprovalInbox>) return const Center(child: CircularProgressIndicator());
           final items = state.data.items;
           final opts = state.data.options;
@@ -296,7 +296,7 @@ class _AccessRequestsViewState extends State<_AccessRequestsView> {
         const SizedBox(height: Tk.s2),
         Text(t('req.current'), style: flowText(Tk.tXs, color: Tk.muted)),
         const SizedBox(height: Tk.s1),
-        _badges(t, [for (final x in (u['roleCodes'] as List? ?? const [])) t('role.$x'), for (final x in (u['typeCodes'] as List? ?? const [])) _typeLabel(t, opts, '$x')]),
+        _badges(t, [for (final x in (u['roleCodes'] as List? ?? const [])) t('roles.$x'), for (final x in (u['typeCodes'] as List? ?? const [])) _typeLabel(t, opts, '$x')]),
         const SizedBox(height: Tk.s2),
         Text(t('req.askedFor'), style: flowText(Tk.tXs, color: Tk.muted)),
         const SizedBox(height: Tk.s1),
@@ -356,7 +356,7 @@ class _EditGrantSheetState extends State<_EditGrantSheet> {
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(t('req.edit'), style: flowText(Tk.tLg, w: FontWeight.w600)),
-          if (widget.canRoles) _group(t('req.roles'), [for (final r in o.roles) (r, t('role.$r'))], _roles),
+          if (widget.canRoles) _group(t('req.roles'), [for (final r in o.roles) (r, t('roles.$r'))], _roles),
           _group(t('req.types'), [for (final x in o.types) ('${x['code']}', _typeLabel(t, o, '${x['code']}'))], _types),
           _group(t('req.sites'), [for (final s in o.sites) ('${s['id']}', '${s['code']} · ${t.isAr ? s['nameAr'] : s['nameEn']}')], _sites),
           if (widget.canRoles && widget.request['capabilityKeys'] != null && (widget.request['capabilityKeys'] as List).isNotEmpty)
