@@ -665,7 +665,14 @@
       "link": "Linked document",
       "unlink": "Removed link",
       "auto_archive": "Filed automatically",
-      "paper": "Recorded the paper original"
+      "paper": "Recorded the paper original",
+      "publish": "Published the workflow",
+      "save_definition": "Saved the workflow definition",
+      "pause": "Paused the workflow",
+      "resume": "Resumed the workflow",
+      "archive": "Archived the workflow",
+      "issue_token": "Issued a workflow token",
+      "replay": "Replayed the failed step"
     },
     "entity": {
       "archive_item": "Archive record",
@@ -681,7 +688,10 @@
       "user_access": "Account access",
       "user_capabilities": "Capabilities",
       "user_roles": "Roles",
-      "user_sites": "Factories"
+      "user_sites": "Factories",
+      "automation_workflow": "Automation workflow",
+      "automation_run": "Automation run",
+      "automation_step": "Automation step"
     },
     "field": {
       "fields": "Changed fields",
