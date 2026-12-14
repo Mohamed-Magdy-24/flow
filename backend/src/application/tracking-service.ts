@@ -3,7 +3,7 @@ import type { Principal } from '../domain/authorization.js';
 import { hasSiteAccess, visibleSiteIds } from '../domain/authorization.js';
 import { assertCanReceive, assertCanSend, cleanMovementNote } from '../domain/movement.js';
 import { can } from '../domain/capabilities.js';
-import { holdsPaperRight, PAPER_PERMISSION } from '../domain/paper-permissions.js';
+import { holdsPaperRight, PAPER_PERMISSION, paperRouteTargets } from '../domain/paper-permissions.js';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { STUCK_DOCUMENTS_LIMIT } from '../shared/constants.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -117,10 +117,7 @@ export class TrackingService {
    */
   async movementTargets(p: Principal, documentId: string): Promise<MovementTargets> {
     const place = await this.paperPlace(p, documentId);
-    const reachable = (p.paperPermissions ?? [])
-      .filter((g) => g.permission === PAPER_PERMISSION.send && g.siteId === place.currentSiteId && g.counterpartSiteId !== null)
-      .map((g) => g.counterpartSiteId as string)
-      .filter((siteId) => hasSiteAccess(p, siteId));
+    const reachable = paperRouteTargets(p, place.currentSiteId).filter((siteId) => hasSiteAccess(p, siteId));
     const ids = [...new Set(reachable)];
     if (ids.length === 0) return { currentSiteId: place.currentSiteId, currentSiteCode: place.currentSiteCode, items: [] };
     const r = await this.pool.query('SELECT id, code, name_en, name_ar FROM sites WHERE active AND id = ANY($1::uuid[]) ORDER BY code', [ids]);
