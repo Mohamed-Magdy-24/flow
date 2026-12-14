@@ -20,22 +20,24 @@ describe('a rendered date', () => {
     expect(screen.getByText('14 Dec 2026')).toBeInTheDocument();
   });
 
-  it('reads day first with Arabic-Indic digits in Arabic', async () => {
+  it('reads day first with Latin digits in Arabic', async () => {
     await i18n.changeLanguage('ar');
     render(<DateText value="2026-12-14T09:00:00.000Z" />);
-    const text = screen.getByText(/٢٠٢٦/);
-    expect(text.textContent).toMatch(/١٤/);
-    expect(text.textContent).toMatch(/١٢/);
+    const text = screen.getByText(/2026/);
+    expect(text.textContent).toMatch(/14/);
+    expect(text.textContent).toMatch(/12/);
+    // One numeral system for the whole product: no Arabic-Indic digit survives in a date.
+    expect(text.textContent).not.toMatch(/[\u0660-\u0669]/);
   });
 
   it('drops the marks that would put the year first inside the run', async () => {
     await i18n.changeLanguage('ar');
     render(<DateText value="2026-12-31T00:00:00.000Z" />);
-    const text = screen.getByText(/٢٠٢٦/);
+    const text = screen.getByText(/2026/);
     // No right-to-left mark survives: inside a left-to-right run it reorders the groups.
     expect(text.textContent).not.toMatch(/[\u200E\u200F]/);
     // The first group the reader meets is the day, not the year.
-    expect(text.textContent!.split('/')[0]).toBe('٣١');
+    expect(text.textContent!.split('/')[0]).toBe('31');
   });
 
   it('puts the clock on the same digits as the dates', async () => {
@@ -44,16 +46,16 @@ describe('a rendered date', () => {
     // zone the test machine is in, and this test is about the digits.
     const { container } = render(<TimeText value="2026-12-14T11:58:00.000Z" />);
     const text = container.querySelector('[data-date-run]')!;
-    // Arabic-Indic digits, the same system the dates on the screen use.
-    expect(text.textContent).toMatch(/[\u0660-\u0669]/);
-    expect(text.textContent).not.toMatch(/[0-9]/);
+    // Latin digits, the same system the dates on the screen use.
+    expect(text.textContent).toMatch(/[0-9]/);
+    expect(text.textContent).not.toMatch(/[\u0660-\u0669]/);
     expect(text.getAttribute('dir')).toBe('ltr');
   });
 
   it('lays the run out left to right so the bidi algorithm cannot reverse it', async () => {
     await i18n.changeLanguage('ar');
     render(<DateText value="2026-12-14T09:00:00.000Z" />);
-    const text = screen.getByText(/٢٠٢٦/);
+    const text = screen.getByText(/2026/);
     expect(text.getAttribute('dir')).toBe('ltr');
     expect(text.getAttribute('data-date-run')).toBe('true');
     expect((text as HTMLElement).style.direction).toBe('ltr');
@@ -63,9 +65,9 @@ describe('a rendered date', () => {
   it('keeps the clock inside the same isolated run as the date', async () => {
     await i18n.changeLanguage('ar');
     render(<DateText value="2026-12-14T09:00:00.000Z" withTime />);
-    const text = screen.getByText(/٢٠٢٦/);
+    const text = screen.getByText(/2026/);
     // One run, so the time cannot sit on the wrong side of the date.
-    expect(text.textContent).toMatch(/٢٠٢٦/);
+    expect(text.textContent).toMatch(/2026/);
     expect(text.getAttribute('dir')).toBe('ltr');
   });
 
