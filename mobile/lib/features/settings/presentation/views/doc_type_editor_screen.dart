@@ -63,6 +63,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
   final _nameAr = TextEditingController();
   bool _enabled = true, _amountRequired = false;
   int _minAttachments = 0;
+  final _minAttachmentsCtl = TextEditingController();
   String _terminal = 'APPROVED';
   final Set<String> _creatorRoles = {'standard_user'};
   List<Map<String, String>> _steps = [
@@ -85,6 +86,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
     _enabled = d['enabled'] != false;
     _amountRequired = (d['formSchema'] as Map<String, dynamic>?)?['amountRequired'] == true;
     _minAttachments = (d['minAttachments'] as num?)?.toInt() ?? 0;
+    _minAttachmentsCtl.text = '$_minAttachments';
     _terminal = '${d['terminalState'] ?? 'APPROVED'}';
     _creatorRoles
       ..clear()
@@ -177,7 +179,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
       body: state is! ResourceLoaded<DocTypeEditorData>
           ? Center(child: state is! ResourceFailed<DocTypeEditorData> ? const CircularProgressIndicator() : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)))
           : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
-              Text(_creating ? t('docadmin.new') : '${_code.text} · ${_nameEn.text}', style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
+              Text(_creating ? t('docadmin.new') : '${_code.text} · ${t.isAr ? (_nameAr.text.trim().isEmpty ? _nameEn.text : _nameAr.text) : (_nameEn.text.trim().isEmpty ? _nameAr.text : _nameEn.text)}', style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
               const SizedBox(height: Tk.s4),
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 if (_creating) FlowField(label: t('docadmin.code'), controller: _code, hint: t('docadmin.codeHint'), onChanged: (_) => setState(() {})),
@@ -186,12 +188,30 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                 FlowField(label: t('docadmin.nameAr'), controller: _nameAr, rtlAware: true, onChanged: (_) => setState(() {})),
                 Material(type: MaterialType.transparency, child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t('docadmin.enabled'), style: flowText(Tk.tSm)), value: _enabled, onChanged: (v) => setState(() => _enabled = v))),
                 Material(type: MaterialType.transparency, child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t('docadmin.amountRequired'), style: flowText(Tk.tSm)), value: _amountRequired, onChanged: (v) => setState(() => _amountRequired = v))),
-                _label(t('docadmin.minAttachments'), t('docadmin.minAttachmentsHint')),
-                Slider(value: _minAttachments.toDouble(), min: 0, max: 20, divisions: 20, label: '$_minAttachments', onChanged: (v) => setState(() => _minAttachments = v.round())),
+                // The web asks for this as a number between 0 and 20, so the phone asks the same way:
+                // a slider with no visible value left the person unable to read what they had set.
+                FlowField(
+                  label: t('docadmin.minAttachments'),
+                  controller: _minAttachmentsCtl,
+                  keyboard: TextInputType.number,
+                  onChanged: (v) => setState(() => _minAttachments = (int.tryParse(v.trim()) ?? 0).clamp(0, 20)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: Tk.s1),
+                  child: Text(t('docadmin.minAttachmentsHint'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.4)),
+                ),
                 _label(t('docadmin.creators'), t('docadmin.creatorsHint')),
-                Wrap(spacing: Tk.s2, children: [
-                  for (final r in _roles) FilterChip(label: Text(t('roles.$r')), selected: _creatorRoles.contains(r), onSelected: (v) => setState(() => v ? _creatorRoles.add(r) : _creatorRoles.remove(r))),
-                ]),
+                // The web lists the roles as a column of checkboxes, one per line, so the phone does
+                // too: twelve chips wrapping into a staircase of different widths was hard to scan.
+                for (final r in _roles)
+                  Material(type: MaterialType.transparency, child: CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    controlAffinity: ListTileControlAffinity.trailing,
+                    title: Text(t('roles.$r'), style: flowText(Tk.tSm)),
+                    value: _creatorRoles.contains(r),
+                    onChanged: (v) => setState(() => v == true ? _creatorRoles.add(r) : _creatorRoles.remove(r)),
+                  )),
               ])),
               if (!_creating) ...[
                 const SizedBox(height: Tk.s3),
