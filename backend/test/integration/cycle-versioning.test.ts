@@ -1,0 +1,113 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { startHarness, type Harness } from './harness.js';
+
+/**
+ * A cycle is a route papers walk. Editing it must never move a paper that is already on it: the paper
+ * finishes on the route it started on, and the type moves to a new version of the cycle.
+ */
+let h: Harness;
+const tokens: Record<string, string> = {};
+let typeId = '';
+let workflowId = '';
+let paperId = '';
+
+const stepOf = (roleCode: string) => ({
+  roleCode,
+  resolver: roleCode === 'dept_manager' ? 'creator_department_manager' : 'fixed_role',
+  actionKind: 'approve',
+});
+
+beforeAll(async () => {
+  h = await startHarness();
+  for (const key of ['cfo', 'employee', 'deptmanager']) tokens[key] = await h.login(key);
+  const made = await h.call('POST', '/admin/document-types', {
+    token: tokens.cfo!,
+    body: {
+      code: 'CVX',
+      nameEn: 'Versioning paper',
+      nameAr: 'ورقة النسخ',
+      creatorRoles: ['standard_user'],
+      amountRequired: false,
+      minAttachments: 0,
+      enabled: true,
+      terminalState: 'APPROVED',
+      fields: [{ key: 'note', type: 'text', required: false, labelKey: 'custom.note', labelEn: 'Note', labelAr: 'ملاحظة' }],
+      steps: [stepOf('dept_manager'), stepOf('factory_manager')],
+    },
+  });
+  expect(made.status).toBe(201);
+  typeId = (made.body as { id: string }).id;
+  const types = await h.call('GET', '/admin/document-types', { token: tokens.cfo! });
+  const row = (types.body as { items: { id: string; workflowId: string }[] }).items.find((x) => x.id === typeId);
+  workflowId = row!.workflowId;
+
+  // The employee needs access to the new type before it can raise a paper of it.
+  const me = await h.call('GET', '/me', { token: tokens.employee! });
+  const granted = await h.call('PUT', `/access/users/${(me.body as { id: string }).id}`, {
+    token: tokens.cfo!,
+    body: { typeCodes: ['CVX'], siteIds: [h.sites.F1] },
+  });
+  expect(granted.status).toBe(204);
+
+  // A paper that has actually started on the route.
+  const created = await h.call('POST', '/documents', {
+    token: tokens.employee!,
+    body: { typeCode: 'CVX', siteId: h.sites.F1, summary: 'On the old route', amount: '10.00', currency: 'EGP', payload: {} },
+  });
+  expect(created.status).toBe(201);
+  paperId = (created.body as { id: string }).id;
+  const d = await h.call('GET', `/documents/${paperId}`, { token: tokens.employee! });
+  const sent = await h.call('POST', `/documents/${paperId}/submit`, { token: tokens.employee!, body: { version: d.body.version } });
+  expect(sent.status).toBe(204);
+}, 180_000);
+
+afterAll(async () => {
+  await h?.stop();
+});
+
+describe('editing a cycle that has papers on it', () => {
+  it('gives the type a new version and leaves the paper on the route it started on', async () => {
+    const before = await h.pool.query('SELECT workflow_id, status FROM documents WHERE id = $1', [paperId]);
+    const canvas = await h.call('GET', '/admin/cycles', { token: tokens.cfo! });
+    const mine = (canvas.body as { items: { id: string; nodes: { id: string; kind: string; label: string; icon: string; posX: number; posY: number; ownerKind: string; ownerRole: string | null; config: Record<string, unknown> }[]; edges: { from: string; to: string }[] }[] }).items.find((c) => c.id === workflowId);
+    expect(mine).toBeTruthy();
+
+    // One stage instead of two: the route really changes.
+    const trigger = mine!.nodes.find((n) => n.kind === 'trigger')!;
+    const approval = mine!.nodes.find((n) => n.kind === 'approval')!;
+    const saved = await h.call('PUT', `/admin/cycles/${workflowId}`, {
+      token: tokens.cfo!,
+      body: {
+        nodes: [
+          { id: trigger.id, kind: 'trigger', label: trigger.label, icon: trigger.icon, posX: trigger.posX, posY: trigger.posY, ownerKind: trigger.ownerKind, ownerRole: trigger.ownerRole, config: trigger.config },
+          { id: approval.id, kind: 'approval', label: approval.label, icon: approval.icon, posX: approval.posX, posY: approval.posY, ownerKind: 'role', ownerRole: 'cfo', config: {} },
+        ],
+        edges: [{ from: trigger.id, to: approval.id }],
+      },
+    });
+    expect(saved.status).toBe(200);
+    const newWorkflowId = (saved.body as { id: string }).id;
+    expect(newWorkflowId).not.toBe(workflowId);
+
+    const after = await h.pool.query('SELECT workflow_id FROM documents WHERE id = $1', [paperId]);
+    expect(after.rows[0].workflow_id).toBe(before.rows[0].workflow_id);
+
+    const type = await h.pool.query('SELECT workflow_id FROM document_types WHERE id = $1', [typeId]);
+    expect(type.rows[0].workflow_id).toBe(newWorkflowId);
+
+    // The old route is intact, stage for stage.
+    const oldSteps = await h.pool.query('SELECT role_code FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no', [workflowId]);
+    expect(oldSteps.rows.map((r) => r.role_code)).toEqual(['dept_manager', 'factory_manager']);
+    const newSteps = await h.pool.query('SELECT role_code FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no', [newWorkflowId]);
+    expect(newSteps.rows.map((r) => r.role_code)).toEqual(['cfo']);
+  }, 60_000);
+
+  it('saves a board that only moved cards without making a version', async () => {
+    const canvas = await h.call('GET', '/admin/cycles', { token: tokens.cfo! });
+    const current = (canvas.body as { items: { id: string; nodes: { id: string; kind: string; label: string; icon: string; posX: number; posY: number; ownerKind: string; ownerRole: string | null; config: Record<string, unknown> }[]; edges: { from: string; to: string }[] }[] }).items.find((c) => c.nodes.length > 0 && c.id !== workflowId);
+    const nodes = current!.nodes.map((n) => ({ ...n, posX: n.posX + 40, posY: n.posY + 20 }));
+    const saved = await h.call('PUT', `/admin/cycles/${current!.id}`, { token: tokens.cfo!, body: { nodes, edges: current!.edges } });
+    expect(saved.status).toBe(200);
+    expect((saved.body as { id: string }).id).toBe(current!.id);
+  }, 60_000);
+});
