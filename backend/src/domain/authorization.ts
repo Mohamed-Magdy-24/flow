@@ -1,4 +1,4 @@
-import { can, canOnStage, capabilityDecision } from './capabilities.js';
+import { can, stageDecision, capabilityDecision } from './capabilities.js';
 import type { Rule } from './rules/rule.js';
 import { ROLE, SITE_WIDE_VIEW_ROLES, type RoleCode } from './roles.js';
 
@@ -53,27 +53,38 @@ export function hasSiteAccess(p: Principal, siteId: string): boolean {
  * Who may act on a step (spec 2.3, 4.1). Segregation of duties: not the creator,
  * and nobody who already approved the same document at another stage.
  */
-export function canActOnStep(
-  p: Principal,
-  step: { id?: string | null; roleCode: RoleCode; resolver: string },
-  ctx: StepContext,
-): boolean {
-  // Segregation of duties is a condition on the paper, not a grant: nothing below, and no rule
-  // anywhere, can let a person approve their own paper or a stage they already approved.
-  if (p.id === ctx.creatorId) return false;
-  if (ctx.priorApproverIds.includes(p.id)) return false;
-  // A stage handed to one person belongs to that person: the role says who may hold the stage, and the
-  // hand-over says who holds it now.
-  if (ctx.assigneeId && ctx.assigneeId !== p.id) return false;
-  // Who holds this stage is a rule on the stage. The step's role is what writes that rule, not what
-  // answers the question.
+export type StageAuthorityStep = { id?: string | null; roleCode: string; resolver: string };
+
+const approvalFacts = (ctx: StepContext) => ({ ...ctx.paper, siteId: ctx.siteId, creatorId: ctx.creatorId });
+
+/** The account-level gate and segregation apply to direct and delegated decisions alike. */
+function mayDecide(p: Principal, ctx: StepContext, ignoreCreator = false): boolean {
+  return !p.mustChangePassword && (ignoreCreator || p.id !== ctx.creatorId) && !ctx.priorApproverIds.includes(p.id)
+    && can(p, 'documents.approve', ctx.siteId, approvalFacts(ctx));
+}
+
+export function canActOnStep(p: Principal, step: StageAuthorityStep, ctx: StepContext): boolean {
+  return stageAuthority(p, step, ctx, false);
+}
+
+/** Diagnostic only: is the paper's creator otherwise the stage holder? Never grants a decision. */
+export function creatorWouldHoldStep(p: Principal, step: StageAuthorityStep, ctx: StepContext): boolean {
+  return p.id === ctx.creatorId && stageAuthority(p, step, ctx, true);
+}
+
+function stageAuthority(p: Principal, step: StageAuthorityStep, ctx: StepContext, ignoreCreator: boolean): boolean {
+  if (!mayDecide(p, ctx, ignoreCreator) || (ctx.assigneeId && ctx.assigneeId !== p.id)) return false;
   if (step.id) {
-    if (!canOnStage(p, 'documents.approve', step.id, { ...ctx.paper, siteId: ctx.siteId, creatorId: ctx.creatorId })) return false;
-  } else if (!hasRole(p, step.roleCode)) {
-    return false;
-  }
-  if (step.resolver === 'creator_department_manager') return ctx.departmentManagerId === p.id;
-  return hasSiteAccess(p, ctx.siteId);
+    const decision = stageDecision(p, 'documents.approve', step.id, approvalFacts(ctx));
+    const rule = decision.decidedBy;
+    if (!decision.allowed || !rule || !['step', 'documentType', 'paper'].includes(rule.resource.kind)) return false;
+    // A winning rule naming this person on this stage is an alternative to its resolver role,
+    // not a way around site access or the assignee and segregation checks above.
+    if (rule.resource.kind === 'step' && rule.subject.kind === 'person' && rule.subject.userId === p.id) {
+      return hasSiteAccess(p, ctx.siteId);
+    }
+  } else if (!p.roles.some((role) => role === step.roleCode)) return false;
+  return step.resolver === 'creator_department_manager' ? ctx.departmentManagerId === p.id : hasSiteAccess(p, ctx.siteId);
 }
 
 export function canRelay(p: Principal, siteId: string): boolean {
@@ -90,11 +101,10 @@ export function canRelay(p: Principal, siteId: string): boolean {
 export function canActOnBehalf(
   p: Principal,
   delegators: readonly Principal[],
-  step: { roleCode: RoleCode; resolver: string },
+  step: StageAuthorityStep,
   ctx: StepContext,
 ): string | null {
-  if (p.id === ctx.creatorId) return null;
-  if (ctx.priorApproverIds.includes(p.id)) return null;
+  if (!mayDecide(p, ctx)) return null;
   for (const d of delegators) {
     if (d.id === ctx.creatorId) continue;
     if (canActOnStep(d, step, ctx)) return d.id;
