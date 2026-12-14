@@ -281,6 +281,12 @@ export class AutomationRepository {
     return r.rows[0] ? mapVersion(r.rows[0]) : null;
   }
 
+  /** Whether this revision of the paper carries a signature, which freezes what the fields say. */
+  async hasSignatureOnRevision(db: Db, documentId: string, revision: number): Promise<boolean> {
+    const r = await db.query('SELECT 1 FROM document_signatures WHERE document_id = $1 AND revision = $2 LIMIT 1', [documentId, revision]);
+    return (r.rowCount ?? 0) > 0;
+  }
+
   async latestVersion(db: Db, workflowId: string): Promise<VersionRow | null> {
     const r = await db.query(`SELECT ${versionColumns} FROM automation_versions WHERE workflow_id = $1 ORDER BY version_no DESC LIMIT 1`, [workflowId]);
     return r.rows[0] ? mapVersion(r.rows[0]) : null;
@@ -773,6 +779,7 @@ export class AutomationRepository {
   async documentById(
     db: Db,
     id: string,
+    lock = false,
   ): Promise<{
     id: string;
     docTypeId: string;
@@ -789,11 +796,12 @@ export class AutomationRepository {
     payload: Record<string, unknown>;
     version: number;
     revision: number;
+    approvalFields: string[];
   } | null> {
     const r = await db.query(
       `SELECT id, doc_type_id, workflow_id, number, site_id, department_id, creator_id, status, current_step,
-              amount, currency, summary, payload, version, revision
-         FROM documents WHERE id = $1`,
+              amount, currency, summary, payload, version, revision, approval_fields
+         FROM documents WHERE id = $1${lock ? ' FOR UPDATE' : ''}`,
       [id],
     );
     const row = r.rows[0];
@@ -814,6 +822,7 @@ export class AutomationRepository {
       payload: (row.payload as Record<string, unknown>) ?? {},
       version: row.version as number,
       revision: row.revision as number,
+      approvalFields: row.approval_fields as string[],
     };
   }
 
