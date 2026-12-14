@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { forbidden, passwordChangeRequired, unauthorized } from '../../shared/errors.js';
 import { hasSiteAccess } from '../../domain/authorization.js';
-import { can, type CapabilityKey } from '../../domain/capabilities.js';
+import { capabilityDecision, type CapabilityKey } from '../../domain/capabilities.js';
 import type { Services } from './context.js';
 
 export function authenticate(services: Services) {
@@ -51,6 +51,7 @@ export function authenticateWith(services: Services, key: CapabilityKey) {
   const auth = authenticate(services);
   return async (req: FastifyRequest, reply: FastifyReply): Promise<void> => {
     await auth(req, reply);
-    if (!can(req.principal!, key)) throw forbidden('You do not have permission for this action');
+    const decision = capabilityDecision(req.principal!, key);
+    if (!decision.allowed) throw forbidden('You do not have permission for this action', decision.decidedBy?.code, decision.reason);
   };
 }
