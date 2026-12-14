@@ -23,6 +23,7 @@ import 'package:flow_mobile/features/settings/presentation/views/integrations_sc
 import 'package:flow_mobile/features/settings/presentation/views/factories_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/users_screen.dart';
 import 'package:flow_mobile/features/automation/presentation/views/automation_screens.dart';
+import 'package:flow_mobile/features/insight/presentation/views/insight_screens.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens.dart';
 import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
@@ -264,6 +265,8 @@ class _ShellViewState extends State<_ShellView> {
                 if (_me?['effective']?['manageSites'] == true) item(LucideIcons.factory, t('navFactories'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const FactoriesScreen()))),
                 if (_me?['effective']?['manageDocuments'] == true) item(LucideIcons.fileCog, t('navDocTypes'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const DocTypesScreen()))),
                 if (_me?['effective']?['admin.integrations'] == true) item(LucideIcons.plug, t('navIntegrations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => IntegrationsScreen(canManage: _me?['effective']?['admin.integrations'] == true)))),
+                if (_me?['effective']?['dashboards'] == true) item(LucideIcons.chartColumn, t('navDashboards'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const DepartmentsScreen()))),
+                if (_me?['effective']?['budgets'] == true || _me?['effective']?['dashboards'] == true) item(LucideIcons.wallet, t('budgetsTitle'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const BudgetsScreen()))),
                 if (_me?['effective']?['admin.automations'] == true) ...[
                   group(t('automationTitle')),
                   item(LucideIcons.workflow, t('automationTabsWorkflows'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AutomationWorkflowsScreen()))),
