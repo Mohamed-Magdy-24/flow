@@ -264,7 +264,17 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
       render: (s) => {
         const did = didLine(s, lastAttempt(s), (k, o) => String(o ? t(k, o) : t(k)));
         const call = /^(POST|PUT|PATCH|GET|DELETE) /.test(did);
-        return <span className={call ? 'automation-run__wire automation-run__wire--call' : 'automation-run__did'} dir={call ? 'ltr' : undefined} title={did}>{did}</span>;
+        const dropped = lastAttempt(s)?.droppedFields ?? [];
+        return (
+          <span className="automation-run__sent">
+            <span className={call ? 'automation-run__wire automation-run__wire--call' : 'automation-run__did'} dir={call ? 'ltr' : undefined} title={did}>{did}</span>
+            {dropped.length > 0 ? (
+              <span className="automation-run__dropped" title={t('automation.runs.leftOutHint')}>
+                {t('automation.runs.leftOut', { fields: dropped.join(', ') })}
+              </span>
+            ) : null}
+          </span>
+        );
       },
     },
     { key: 'back', header: t('automation.runs.columns.back'), render: (s) => <span className="automation-run__wire automation-run__wire--raw" dir="ltr" title={returnedLine(lastAttempt(s))}>{returnedLine(lastAttempt(s))}</span> },
