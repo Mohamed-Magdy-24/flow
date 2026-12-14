@@ -47,12 +47,28 @@ export interface VoucherData {
   creatorName: string;
   revision: number;
   payload: Record<string, unknown>;
+  /** The type's own field labels, so a row prints the word the form used and not the stored key. */
+  fields?: readonly { key: string; labelEn: string | null; labelAr: string | null; labelKey?: string }[];
   payment: { reference: string; note: string | null; paidByName: string; paidAt: Date | string } | null;
   steps: readonly { step_no: number; revision: number; decision: string | null; assignee_name: string | null; decided_at: string | null; signed?: boolean; signer_name?: string | null; signer_public_id?: string | null }[];
   workflowSteps: readonly { stepNo: number; roleCode: string }[];
   /** The signature given at each decided stage, as image data, with the identity it was signed under. */
   signatures: readonly { stepNo: number; revision: number; signerName: string; signerPublicId: string; signerRoleCode: string | null; dataUrl: string }[];
 }
+
+/**
+ * A date on paper, laid out the way the screen lays it out: the app's own locale (ar-EG gives
+ * Arabic-Indic digits day first, en-GB gives 14 Dec 2026 day first), the right-to-left marks ar-EG
+ * puts between the groups dropped, and the whole run isolated and left to right inside the sheet's
+ * own direction. A printed sheet that lets the paragraph order its dates hands a supplier 2026/12/31.
+ */
+const dateRun = (value: Date | string, lang: 'en' | 'ar'): string => {
+  const locale = lang === 'ar' ? 'ar-EG' : 'en-GB';
+  const text = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
+    .format(value instanceof Date ? value : new Date(value))
+    .replace(/[\u200E\u200F]/g, '');
+  return `<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">${esc(text)}</span>`;
+};
 
 export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: string): string {
   const t = L[lang];
@@ -66,8 +82,15 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
   // Positions and decisions print in the sheet's language, the same words the screen uses.
   const roleNameOf = (code: string) => ROLE_NAMES[code as RoleCode]?.[lang] ?? code;
   const decisionOf = (code: string | null) => (code === 'approved' ? t.approved : code === 'returned' ? t.returned : code ?? '');
+  // A field prints its own label in the sheet's language. The stored key is a fallback for a field the
+  // type no longer declares, never the first choice.
+  const labelOf = (key: string): string => {
+    const field = d.fields?.find((f) => f.key === key);
+    if (!field) return key;
+    return (lang === 'ar' ? field.labelAr ?? field.labelEn : field.labelEn ?? field.labelAr) ?? key;
+  };
   const rows = Object.entries(d.payload)
-    .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`)
+    .map(([k, v]) => `<tr><th>${esc(labelOf(k))}</th><td>${esc(v)}</td></tr>`)
     .join('');
   const signatureOf = (stepNo: number, revision: number) => d.signatures.find((s) => s.stepNo === stepNo && s.revision === revision) ?? null;
   const stamps = decided
@@ -79,11 +102,11 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
       const mark = signature
         ? `<figure class="sigbox"><img class="sig" src="${esc(signature.dataUrl)}" alt="${esc(who)}"><figcaption>${esc(who)}</figcaption></figure>`
         : '';
-      return `<tr><td>${s.step_no}</td><td>${esc(roleNameOf(roleOf(s.step_no)))}</td><td>${esc(s.assignee_name ?? '')}</td><td>${esc(decisionOf(s.decision))}</td><td>${s.decided_at ? esc(new Date(s.decided_at).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB')) : ''}</td><td>${mark}</td></tr>`;
+      return `<tr><td>${s.step_no}</td><td>${esc(roleNameOf(roleOf(s.step_no)))}</td><td>${esc(s.assignee_name ?? '')}</td><td>${esc(decisionOf(s.decision))}</td><td>${s.decided_at ? dateRun(s.decided_at, lang) : ''}</td><td>${mark}</td></tr>`;
     })
     .join('');
   const pay = d.payment
-    ? `<tr><th>${t.paid}</th><td>${esc(d.payment.reference)}</td></tr><tr><th>${t.paidBy}</th><td>${esc(d.payment.paidByName)}</td></tr><tr><th>${t.paidAt}</th><td>${esc(new Date(d.payment.paidAt).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB'))}</td></tr>${d.payment.note ? `<tr><th>${t.note}</th><td>${esc(d.payment.note)}</td></tr>` : ''}`
+    ? `<tr><th>${t.paid}</th><td>${esc(d.payment.reference)}</td></tr><tr><th>${t.paidBy}</th><td>${esc(d.payment.paidByName)}</td></tr><tr><th>${t.paidAt}</th><td>${dateRun(d.payment.paidAt, lang)}</td></tr>${d.payment.note ? `<tr><th>${t.note}</th><td>${esc(d.payment.note)}</td></tr>` : ''}`
     : '';
   return `<!doctype html>
 <html lang="${lang}" dir="${dir}">

@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, SkeletonRows, useToast } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
-import { formatAmount, formatDateTime } from '../../shared/format';
+import { formatAmount } from '../../shared/format';
 import './PrintSheetPage.css';
+import { DateText } from '../../shared/DateText';
 
 /**
  * The clean printable page of one paper: everything the paper says, the approvals in order and
@@ -90,7 +91,7 @@ export function PrintSheetPage() {
         <dl className="sheet__meta">
           <div><dt>{t('print.summary')}</dt><dd>{detail.summary}</dd></div>
           <div><dt>{t('print.createdBy')}</dt><dd>{detail.creatorName}</dd></div>
-          <div><dt>{t('print.createdAt')}</dt><dd>{formatDateTime(detail.createdAt, i18n.language)}</dd></div>
+          <div><dt>{t('print.createdAt')}</dt><dd><DateText value={detail.createdAt} withTime /></dd></div>
           <div><dt>{t('print.amount')}</dt><dd>{detail.amount ? formatAmount(detail.amount, detail.currency, i18n.language) : '—'}</dd></div>
         </dl>
 
@@ -127,7 +128,7 @@ export function PrintSheetPage() {
                   <td>{t(`roles.${roleOf(w.stepNo)}`, { defaultValue: roleOf(w.stepNo) })}</td>
                   <td>{skipped ? '—' : (done?.assignee_name ?? '—')}</td>
                   <td>{skipped ? t('print.skipped') : done?.decision ? t(`print.decisionKind.${done.decision}`, { defaultValue: done.decision }) : t('print.pending')}</td>
-                  <td>{done?.decided_at ? formatDateTime(done.decided_at, i18n.language) : '—'}</td>
+                  <td>{done?.decided_at ? <DateText value={done.decided_at} withTime /> : '—'}</td>
                   <td className="sheet__sign">{image ? <img src={image} alt={t('print.signature')} /> : null}</td>
                 </tr>
               );

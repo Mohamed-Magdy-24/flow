@@ -226,9 +226,9 @@
       "flow": "الحركة"
     },
     "returnedBanner": "تم الإرجاع مع هذا التعليق",
-    "returnDueAt": "عدّله وأرسله مرة أخرى قبل {{date}}.",
+    "returnDueAt": "عدّله وأرسله مرة أخرى قبل <date/>.",
     "returnOverdue": "كان يجب إرجاع هذا المستند منذ {{hours}} ساعة وما زال معك.",
-    "stageDueAt": "الموعد النهائي {{date}}",
+    "stageDueAt": "الموعد النهائي <date/>",
     "stageOverdue": "تجاوز موعده بـ {{hours}} ساعة",
     "fieldsNotShared": "غير متاح لك: {{fields}}",
     "createdBy": "أنشأه {{name}}",
@@ -414,8 +414,12 @@
       "paper_transferred": "أصبحت تحمل أصلًا ورقيًا",
       "document_created": "مستند جديد {{number}} بدأ مساره",
       "cycle_created": "تمت إضافة دورة الاعتماد {{name}}",
-      "resubmit_due_soon": "مستندك المرتجع {{type}} يجب إرجاعه قبل {{due}}",
-      "resubmit_overdue": "مستندك المرتجع {{type}} كان يجب إرجاعه قبل {{due}} وما زال معك"
+      "resubmit_due_soon": "مستندك المرتجع {{type}} يجب إرجاعه قبل <date/>",
+      "resubmit_overdue": "مستندك المرتجع {{type}} كان يجب إرجاعه قبل <date/> وما زال معك",
+      "chat_message": "رسالة جديدة على ورقة أنت عليها",
+      "paper_spawned": "أُنشئت {{type}} {{number}} من {{parentNumber}}",
+      "automation_run_failed": "توقفت الأتمتة {{workflow}} قبل أن تنتهي",
+      "unknownEvent": "إشعار عن {{type}} {{number}}"
     }
   },
   "settings": {
@@ -1047,7 +1051,6 @@
     "expiryDay": "يوم واحد",
     "expiryWeek": "7 أيام",
     "expiryMonth": "30 يومًا",
-    "expiresOn": "حتى {{date}}",
     "departments": "الأقسام التي يمكن لهذا الشخص رؤيتها",
     "readOnly": "وضع القراءة فقط",
     "readOnlyHint": "يوقف كل إجراءات الكتابة لهذا الحساب. تبقى القراءة كما هي.",
@@ -1222,7 +1225,7 @@
     "paperRecord": "تسجيل",
     "paperHolder": "لدى",
     "paperLocation": "الورقة عند",
-    "paperUpdated": "حدّثه {{name}} · {{at}}",
+    "paperUpdated": "حدّثه {{name}} · <date/>",
     "paperNone": "لم يسجّل أحد أين الورقة.",
     "paperSaved": "حُفظ موضع الورقة",
     "paperEdit": "تعديل",
@@ -1236,8 +1239,8 @@
     "movementNote": "ملاحظة مع الورقة",
     "noMovements": "الورقة لسه ما خرجتش من مصنعها.",
     "inTransit": "في الطريق، لسه ما اتستلمتش",
-    "sentBy": "اتبعتت من {{name}} · {{at}}",
-    "receivedBy": "اتستلمت من {{name}} · {{at}}",
+    "sentBy": "اتبعتت من {{name}} · <date/>",
+    "receivedBy": "اتستلمت من {{name}} · <date/>",
     "movementSent": "الورقة في الطريق",
     "movementReceived": "اتسجل الاستلام",
     "confirmReceipt": "تأكيد الاستلام",
@@ -1293,7 +1296,7 @@
     "section": "القسم",
     "noSection": "من غير قسم",
     "stage": "مرحلة {{n}}",
-    "approvedBy": "اعتمدها {{name}}",
+    "approvedBy": "اعتمدها {{name}} في <date/>",
     "returned": "راجعة",
     "waiting": "مستنية هنا دلوقتي",
     "notReached": "لسه ما وصلتش",
@@ -1313,7 +1316,8 @@
     "daysInCycle": "أيام في الدورة",
     "amount": "المبلغ",
     "daysAtStage": "أيام في المرحلة دي",
-    "approvers": "مين اعتمد"
+    "approvers": "مين اعتمد",
+    "approvedByNoDate": "اعتمدها {{name}}"
   },
   "theme": {
     "title": "الثيم",
@@ -1431,8 +1435,8 @@
     "title": "من فتح المستند",
     "body": "من فتح هذا المستند ومتى. المدير العام والمدير المالي التنفيذي وفريق المالية يرون إيصالات بعضهم.",
     "empty": "لم يفتح أحد من هذه المجموعة المستند بعد.",
-    "first": "أول فتح {{at}}",
-    "last": "آخر فتح {{at}}",
+    "first": "أول فتح <date/>",
+    "last": "آخر فتح <date/>",
     "opens_one": "فُتحت مرة واحدة",
     "opens_two": "فُتحت مرتين",
     "opens_few": "فُتحت {{count}} مرات",
@@ -1761,10 +1765,9 @@
       "verdictReplay": "أعد تشغيل هذه الخطوة للمحاولة مرة أخرى.",
       "verdictCancelled": "أُلغيت. لن ينفَّذ شيء آخر.",
       "verdictCancelledBy": "ألغاها {{name}}. لن ينفَّذ شيء آخر.",
-      "verdictWaiting": "تنتظر عند {{where}}",
-      "verdictWaitingUntil": "حتى {{until}}.",
+      "verdictWaiting": "تنتظر عند {{where}} <date/>.",
       "verdictRunning": "تعمل الآن.",
-      "didWait": "انتظرت حتى {{until}}",
+      "didWait": "انتظرت حتى <date/>",
       "didWaitShort": "انتظرت",
       "didRaisePaper": "أنشأت ورقة",
       "didStart": "بدأت التشغيلة",
@@ -1778,7 +1781,8 @@
       "nodeGone": "خطوة لم تعد على اللوحة",
       "durationMs": "{{value}} م.ث",
       "durationSeconds": "{{value}} ث",
-      "durationMinutes": "{{value}} د"
+      "durationMinutes": "{{value}} د",
+      "verdictWaitingNoDate": "تنتظر عند {{where}}."
     },
     "runStatus": {
       "queued": "في الطابور",
@@ -2108,7 +2112,7 @@
       "createdWords": "أُنشئت: {{sentence}}",
       "removedWords": "أُزيلت: {{sentence}}",
       "changedWords": "تغيّرت من \"{{before}}\" إلى \"{{after}}\"",
-      "by": "بواسطة {{name}} في {{when}}"
+      "by": "بواسطة {{name}} في <date/>"
     },
     "searchHint": "إجراء أو رمز قاعدة أو ملاحظة",
     "generatedToggle": "اعرض {{count}} قاعدة تكتبها شاشة الصلاحيات",

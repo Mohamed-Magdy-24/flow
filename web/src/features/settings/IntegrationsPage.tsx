@@ -8,6 +8,7 @@ import type { Integration, IntegrationCall, IntegrationDetail, IntegrationShare 
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import './IntegrationsPage.css';
+import { DateText } from '../../shared/DateText';
 
 /**
  * My connections: the accounts this person has at the systems outside Flow.
@@ -160,7 +161,7 @@ export function IntegrationsPage() {
   );
 
   const callColumns: Column<IntegrationCall>[] = [
-    { key: 'when', header: t('integrations.when'), render: (c) => new Date(c.createdAt).toLocaleString(ar ? 'ar-EG' : 'en-GB') },
+    { key: 'when', header: t('integrations.when'), render: (c) => <DateText value={c.createdAt} withTime /> },
     { key: 'direction', header: t('integrations.direction'), render: (c) => <Badge tone={c.direction === 'inbound' ? 'info' : 'neutral'}>{t(`integrations.directionKind.${c.direction}`)}</Badge> },
     { key: 'event', header: t('integrations.event'), render: (c) => (c.event ? t(`integrations.eventKind.${c.event}`, { defaultValue: c.event }) : '—') },
     { key: 'connection', header: t('integrations.connection'), render: (c) => <bdi>{c.connectionCode ?? '—'}</bdi> },
@@ -313,7 +314,7 @@ export function IntegrationsPage() {
               {detailData.tokens.map((tk) => (
                 <li key={tk.id}>
                   <span>{tk.label}</span>
-                  <span className="integrations__code">{new Date(tk.createdAt).toLocaleDateString(ar ? 'ar-EG' : 'en-GB')}</span>
+                  <span className="integrations__code"><DateText value={tk.createdAt} /></span>
                   {tk.revokedAt ? <Badge tone="danger">{t('integrations.revoked')}</Badge> : <Badge tone="success">{t('common.active')}</Badge>}
                 </li>
               ))}
@@ -463,7 +464,7 @@ export function IntegrationsPage() {
           {/* The code underneath, for tracing, in a size that does not read as a title. */}
           <p className="integrations__code">{t('integrations.eventCode', { code: openCall.event ?? '—' })}</p>
           <dl className="integrations__call">
-            <dt>{t('integrations.when')}</dt><dd>{new Date(openCall.createdAt).toLocaleString(ar ? 'ar-EG' : 'en-GB')}</dd>
+            <dt>{t('integrations.when')}</dt><dd><DateText value={openCall.createdAt} withTime /></dd>
             <dt>{t('integrations.direction')}</dt><dd>{t(`integrations.directionKind.${openCall.direction}`)}</dd>
             <dt>{t('integrations.connection')}</dt><dd><bdi>{openCall.connectionCode ?? '—'}</bdi></dd>
             <dt>{t('integrations.usedBy')}</dt><dd>{openCall.actor.name ?? '—'}</dd>
