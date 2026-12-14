@@ -530,14 +530,16 @@
       "internal_error": "Something failed inside the engine. The error is in the log.",
       "event_write_failed": "The event this run belongs to could not be recorded, so the run was not started.",
       "webhook_not_for_this_workflow": "This webhook belongs to another workflow, so this workflow did not start.",
-      "automation_read_refused": "The account this workflow acts as may not read this paper through automation, so the step did not run."
+      "automation_read_refused": "The account this workflow acts as may not read this paper through automation, so the step did not run.",
+      "paper_out_of_reach": "The paper is outside the factories this account can reach, so nothing was run."
     }
   },
   "attachments": {
     "upload": "Upload",
     "uploaded": "File uploaded",
     "download": "Download",
-    "empty": "No attachments yet. Upload receipts, quotations or specifications."
+    "empty": "No attachments yet. Upload receipts, quotations or specifications.",
+    "pickerUnavailable": "This device did not open a file picker, so the attachment cannot be chosen here. Add it from the web."
   },
   "chat": {
     "empty": "No messages yet. Start the conversation about this document.",
@@ -1124,7 +1126,8 @@
       "security.breakGlass": "Emergency access to one document (reason required, logged)",
       "communication.announce": "Send announcements",
       "delegations.selfRequest": "Ask for a delegation"
-    }
+    },
+    "expiresOn": "until {{date}}"
   },
   "archive": {
     "title": "Archive",
@@ -1772,7 +1775,8 @@
       "durationMs": "{{value}} ms",
       "durationSeconds": "{{value}} s",
       "durationMinutes": "{{value}} min",
-      "verdictWaitingNoDate": "Waiting at {{where}}."
+      "verdictWaitingNoDate": "Waiting at {{where}}.",
+      "verdictWaitingUntil": "until {{until}}."
     },
     "runStatus": {
       "queued": "Queued",
@@ -1953,7 +1957,15 @@
     "eventCode": "Event code: {{code}}",
     "noTypesYet": "No document types yet. An administrator creates them on the Document types screen, then a payload can become a paper of that type.",
     "noFactoriesYet": "No factories yet. An administrator creates them on the Factories screen, and a paper needs one.",
-    "callFallback": "A call"
+    "callFallback": "A call",
+    "phoneNote": "The connections and what crossed them. Adding an endpoint or a mapping needs the web, so it stays there; replaying a failed call works here.",
+    "empty": "No connections yet.",
+    "state": {
+      "ok": "Sent",
+      "failed": "Failed",
+      "pending": "Waiting"
+    },
+    "received": "What came back"
   },
   "scope": {
     "showingFactory": "Showing {{factory}}",
@@ -2299,5 +2311,7 @@
     },
     "noCredentials": "This factory has no Tax Authority client id and secret yet, so Flow cannot send anything from here. An administrator enters them on the E-invoicing settings screen.",
     "notSignedYet": "Built and checked, not signed: it has not been sent, and the Tax Authority has not seen it."
-  }
+  },
+  "cycleBoardNote": "The cycle as the web draws it. Every stage, its branch and where each side leads. Editing the board needs a mouse, so it stays on the web.",
+  "cycleNeedsSignature": "Needs a signature"
 }
