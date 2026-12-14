@@ -33,7 +33,7 @@ export class DocumentReadService extends DocumentCore {
   async listTypes(p: Principal): Promise<DocumentTypeRow[]> {
     const [all, granted] = await Promise.all([this.docs.listTypes(this.pool), this.docs.grantedTypeIds(this.pool, p.id)]);
     const out: DocumentTypeRow[] = [];
-    for (const t of all) if (await this.creatable(p, t, granted)) out.push(t);
+    for (const t of all) if (this.creatable(p, t)) out.push(t);
     return out;
   }
 
