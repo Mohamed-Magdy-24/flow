@@ -1545,6 +1545,11 @@
     "mappings_two": "تحويلان",
     "mappings_few": "{{count}} تحويلات",
     "mappings_many": "{{count}} تحويلًا",
-    "mappings_other": "{{count}} تحويل"
+    "mappings_other": "{{count}} تحويل",
+    "eventKind": {
+      "create_document": "ينشئ ورقة",
+      "change_status": "يغيّر الحالة",
+      "stage.approved": "اعتُمدت مرحلة"
+    }
   }
 }
