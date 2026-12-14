@@ -3,7 +3,7 @@ import { iso } from '../../shared/bidi';
 import { ArrowUpRight, CheckCircle2, Inbox, Reply, Send, ThumbsUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { AreaChart, Avatar, Badge, EmptyState, ProgressRow, Skeleton, Sparkline } from '../../design-system/components';
+import { AreaChart, Avatar, Badge, EmptyState, ProgressRow, QueryError, Skeleton, Sparkline } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
 import { appLocale } from '../../shared/format';
 import { useAuth } from '../../shared/auth/AuthContext';
@@ -191,7 +191,7 @@ export function HomePage() {
         {recent.isLoading ? (
           <Skeleton width="100%" />
         ) : recent.isError ? (
-          <EmptyState tone="error" title={t('errors.unknown')} />
+          <QueryError onRetry={() => void recent.refetch()} />
         ) : (recent.data?.items.length ?? 0) === 0 ? (
           <EmptyState title={t('home.recentEmpty')} />
         ) : (
