@@ -470,7 +470,8 @@
       "unknown_type": "A stage is set to raise a paper of a type that does not exist. A GM, the CFO or the Administrator can fix the cycle, then the stage moves.",
       "has_parent": "This paper was raised by another paper and already carries its number. Withdraw it instead of deleting it.",
       "bulk_nothing": "None of the selected papers could be approved.",
-      "not_yours": "This stage is not yours to decide: it belongs to another position on the cycle."
+      "not_yours": "This stage is not yours to decide: it belongs to another position on the cycle.",
+      "forbidden": "This right cannot be granted here: it belongs to the CFO, the GM or the Administrator, and only they can hold it."
     }
   },
   "attachments": {
