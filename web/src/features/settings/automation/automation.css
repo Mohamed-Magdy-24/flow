@@ -96,3 +96,23 @@
 .automation-run__meta dt { font-size: var(--text-sm); color: var(--color-text-muted); }
 .automation-run__meta dd { margin: 2px 0 0; }
 .automation-run__actions { margin-bottom: var(--space-3); }
+
+/* The run page answers in order: the verdict first, then what woke the run, then each step's wire. */
+.automation-run__verdict {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.automation-run__event {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.automation-run__eventHead { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.automation-run__eventBody { margin: var(--space-1) 0 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.automation-run__wire { display: inline-block; max-width: 30ch; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--text-xs, 12px); vertical-align: bottom; }

@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { Badge, Button, Card, Dialog, EmptyState, SkeletonRows, Table, useToast, type Column } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
 import { queries } from '../../../shared/api/queries';
-import type { AutomationRun, AutomationRunDetail, AutomationStep } from '../../../shared/api/types';
+import type { AutomationAttempt, AutomationDefinition, AutomationRun, AutomationRunDetail, AutomationStep } from '../../../shared/api/types';
 import { useApiError } from '../../../shared/hooks/useApiError';
 import { formatDateTime } from '../../../shared/format';
 import { AutomationTabs } from './AutomationTabs';
@@ -13,8 +13,9 @@ import './automation.css';
 
 /**
  * What the automations actually did. A run is a row that outlived the process that started it, so this
- * screen is the record: which event woke it, which step failed and why, and the two things a person can
- * do about it - cancel a run that is still going, replay a step that died.
+ * screen is the record: which event woke it, which step failed and why, what that step sent and what came
+ * back, and the two things a person can do about it - cancel a run that is still going, replay a step that
+ * died. Everything the reader needs is on the page; nothing is behind a click.
  */
 const STATUSES = ['queued', 'running', 'waiting', 'succeeded', 'failed', 'cancelled'] as const;
 const TONE: Record<string, 'success' | 'warning' | 'danger' | 'neutral'> = {
@@ -31,7 +32,33 @@ function duration(run: AutomationRun): string {
   const end = run.finishedAt ? new Date(run.finishedAt).getTime() : Date.now();
   const ms = end - new Date(run.startedAt).getTime();
   if (ms < 1000) return `${ms} ms`;
-  return `${Math.round(ms / 1000)} s`;
+  if (ms < 60_000) return `${Math.round(ms / 1000)} s`;
+  return `${Math.round(ms / 60_000)} min`;
+}
+
+/** The request an attempt made, as one readable line: what it sent, to where. */
+function sentLine(attempt: AutomationAttempt | undefined): string {
+  if (!attempt) return '—';
+  const request = attempt.request as Record<string, unknown> | null;
+  if (!request) return '—';
+  const method = typeof request.method === 'string' ? request.method : '';
+  const url = typeof request.url === 'string' ? request.url : '';
+  // Only a call out has a wire to show; a wait or an internal action sends nothing anywhere.
+  if (!method && !url) return '—';
+  const body = request.body === undefined ? '' : ` ${short(JSON.stringify(request.body))}`;
+  return `${method} ${url}${body}`.trim();
+}
+
+/** What came back: the status and the first of the body, or the failure the call ended on. */
+function returnedLine(attempt: AutomationAttempt | undefined): string {
+  if (!attempt) return '—';
+  if (attempt.responseStatus !== null) return `${attempt.responseStatus} ${short(attempt.responseBody ?? '')}`.trim();
+  return attempt.error ? short(attempt.error) : '—';
+}
+
+function short(text: string, max = 120): string {
+  const oneLine = text.replace(/\s+/g, ' ').trim();
+  return oneLine.length > max ? `${oneLine.slice(0, max)}…` : oneLine;
 }
 
 export function RunsPage() {
@@ -75,12 +102,16 @@ export function RunsPage() {
     return (i18n.language === 'ar' ? wf.nameAr : wf.nameEn) || wf.nameEn;
   };
 
+  /** A reason code is shown as the catalogue's sentence, never as the code. */
+  const reasonText = (code: string | null): string => (code ? t(`errors.detail.${code}`, { defaultValue: code }) : '');
+
   const columns: Column<AutomationRun>[] = [
     { key: 'when', header: t('automation.runs.columns.started'), render: (r) => (r.startedAt ? formatDateTime(r.startedAt, i18n.language) : formatDateTime(r.createdAt, i18n.language)) },
     { key: 'workflow', header: t('automation.runs.columns.workflow'), render: (r) => workflowName(r.workflowId) },
+    { key: 'version', header: t('automation.workflows.version'), render: (r) => (r.versionNo ? `v${r.versionNo}` : '—') },
     { key: 'status', header: t('common.status'), render: (r) => <Badge tone={TONE[r.status] ?? 'neutral'}>{t(`automation.runStatus.${r.status}`)}</Badge> },
     { key: 'paper', header: t('automation.runs.columns.paper'), render: (r) => (r.documentId ? <Link className="doc-number-link" to={`/documents/${r.documentId}`}>{r.documentId.slice(0, 8)}</Link> : '—') },
-    { key: 'why', header: t('automation.runs.columns.why'), render: (r) => r.reasonCode ?? r.error ?? '—' },
+    { key: 'why', header: t('automation.runs.columns.why'), render: (r) => reasonText(r.reasonCode) || (r.error ? short(r.error, 60) : '—') },
     { key: 'took', header: t('automation.runs.columns.took'), render: (r) => duration(r) },
     {
       key: 'open',
@@ -124,13 +155,14 @@ export function RunsPage() {
       </Card>
 
       {openRun && (
-        <Dialog title={t('automation.runs.detailTitle')} onClose={() => setOpenRun(null)} actions={<Button variant="ghost" onClick={() => setOpenRun(null)}>{t('common.close')}</Button>}>
+        <Dialog wide title={t('automation.runs.detailTitle')} onClose={() => setOpenRun(null)} actions={<Button variant="ghost" onClick={() => setOpenRun(null)}>{t('common.close')}</Button>}>
           {detail.isLoading || !detail.data ? (
             <SkeletonRows label={t('common.loading')} />
           ) : (
             <RunBody
               data={detail.data}
               lang={i18n.language}
+              reasonText={reasonText}
               onCancel={() => cancel.mutate(openRun)}
               onReplay={(id) => replay.mutate(id)}
               cancelling={cancel.isPending}
@@ -143,24 +175,61 @@ export function RunsPage() {
   );
 }
 
-function RunBody({ data, lang, onCancel, onReplay, cancelling, replaying }: {
+/** The card's name on the canvas, so a step reads as what it did rather than as an id. */
+function nodeLabel(definition: AutomationDefinition | null, nodeId: string, lang: string): string {
+  const node = definition?.nodes.find((n) => n.id === nodeId);
+  if (!node) return nodeId.slice(0, 8);
+  const label = lang === 'ar' ? node.labelAr || node.labelEn : node.labelEn || node.labelAr;
+  return label || node.kind;
+}
+
+function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, replaying }: {
   data: AutomationRunDetail;
   lang: string;
+  reasonText: (code: string | null) => string;
   onCancel: () => void;
   onReplay: (stepId: string) => void;
   cancelling: boolean;
   replaying: boolean;
 }) {
   const { t } = useTranslation();
-  const { run, workflow, event, steps } = data;
+  const { run, workflow, version, event, steps, document: paper, cancelledByName, actorName } = data;
   const live = run.status === 'running' || run.status === 'waiting' || run.status === 'queued';
+  const waitingStep = steps.find((s) => s.status === 'waiting');
+  const deadStep = steps.find((s) => s.status === 'dead');
+  const failedStep = steps.find((s) => s.status === 'failed');
+  const stoppedAt = deadStep ?? failedStep ?? waitingStep;
+
+  /** The one line that says what happened and what to do about it, without opening anything. */
+  const verdict = (): string => {
+    const where = stoppedAt ? `${t('automation.runs.step')} ${stoppedAt.seq} · ${nodeLabel(version?.definition ?? null, stoppedAt.nodeId, lang)}` : '';
+    const why = stoppedAt ? reasonText(stoppedAt.reasonCode) || (stoppedAt.error ? short(stoppedAt.error, 140) : '') : '';
+    if (run.status === 'cancelled') {
+      return cancelledByName
+        ? t('automation.runs.verdictCancelledBy', { name: cancelledByName })
+        : t('automation.runs.verdictCancelled');
+    }
+    if (run.status === 'succeeded') return t('automation.runs.verdictSucceeded');
+    if (run.status === 'failed') {
+      return [t('automation.runs.verdictFailed', { where }), why, deadStep ? t('automation.runs.verdictReplay') : ''].filter(Boolean).join(' — ');
+    }
+    if (run.status === 'waiting') {
+      const until = waitingStep?.waitUntil ? formatDateTime(waitingStep.waitUntil, lang) : '—';
+      return `${t('automation.runs.verdictWaiting', { where })} ${t('automation.runs.verdictWaitingUntil', { until })}`;
+    }
+    if (run.status === 'running' || run.status === 'queued') return t('automation.runs.verdictRunning');
+    return reasonText(run.reasonCode) || (run.error ? short(run.error, 160) : '');
+  };
+
   const stepColumns: Column<AutomationStep>[] = [
     { key: 'seq', header: '#', render: (s) => String(s.seq) },
-    { key: 'node', header: t('automation.runs.columns.node'), render: (s) => s.nodeId },
-    { key: 'kind', header: t('automation.runs.columns.kind'), render: (s) => s.nodeKind },
+    { key: 'node', header: t('automation.runs.columns.node'), render: (s) => nodeLabel(version?.definition ?? null, s.nodeId, lang) },
+    { key: 'kind', header: t('automation.runs.columns.kind'), render: (s) => t(`automation.nodeKind.${s.nodeKind}`, { defaultValue: s.nodeKind }) },
     { key: 'status', header: t('common.status'), render: (s) => <Badge tone={TONE[s.status] ?? 'neutral'}>{t(`automation.stepStatus.${s.status}`)}</Badge> },
     { key: 'attempt', header: t('automation.runs.columns.attempt'), render: (s) => String(s.attempt) },
-    { key: 'why', header: t('automation.runs.columns.why'), render: (s) => s.reasonCode ?? s.error ?? '—' },
+    { key: 'why', header: t('automation.runs.columns.why'), render: (s) => reasonText(s.reasonCode) || (s.error ? short(s.error, 80) : '—') },
+    { key: 'sent', header: t('automation.runs.columns.sent'), render: (s) => <span className="automation-run__wire" dir="ltr" title={sentLine(lastAttempt(s))}>{sentLine(lastAttempt(s))}</span> },
+    { key: 'back', header: t('automation.runs.columns.back'), render: (s) => <span className="automation-run__wire" dir="ltr" title={returnedLine(lastAttempt(s))}>{returnedLine(lastAttempt(s))}</span> },
     {
       key: 'act',
       header: '',
@@ -169,16 +238,37 @@ function RunBody({ data, lang, onCancel, onReplay, cancelling, replaying }: {
         : null),
     },
   ];
+
+  const eventPayload = (event?.payload ?? {}) as { trigger?: Record<string, unknown>; event?: Record<string, unknown> };
+  const eventText = eventPayload.event && Object.keys(eventPayload.event).length
+    ? short(JSON.stringify(eventPayload.event), 200)
+    : short(JSON.stringify(eventPayload.trigger ?? {}), 200);
+
   return (
     <div className="automation-run">
+      <p className="automation-run__verdict">{verdict()}</p>
+
       <dl className="automation-run__meta">
         <div><dt>{t('automation.runs.columns.workflow')}</dt><dd>{workflow ? (lang === 'ar' ? workflow.nameAr : workflow.nameEn) : '—'}</dd></div>
+        <div><dt>{t('automation.workflows.version')}</dt><dd>{version ? `v${version.versionNo}` : '—'}</dd></div>
         <div><dt>{t('common.status')}</dt><dd><Badge tone={TONE[run.status] ?? 'neutral'}>{t(`automation.runStatus.${run.status}`)}</Badge></dd></div>
-        <div><dt>{t('automation.runs.columns.event')}</dt><dd>{event ? event.type : '—'}</dd></div>
-        <div><dt>{t('automation.runs.columns.paper')}</dt><dd>{run.documentId ? <Link to={`/documents/${run.documentId}`}>{run.documentId.slice(0, 8)}</Link> : '—'}</dd></div>
-        {run.reasonCode && <div><dt>{t('automation.runs.columns.why')}</dt><dd>{run.reasonCode}</dd></div>}
-        {run.error && <div><dt>{t('automation.runs.columns.error')}</dt><dd>{run.error}</dd></div>}
+        <div>
+          <dt>{t('automation.runs.columns.paper')}</dt>
+          <dd>{paper ? <Link to={`/documents/${paper.id}`}>{paper.number ?? paper.id.slice(0, 8)}</Link> : '—'}</dd>
+        </div>
+        <div><dt>{t('automation.runs.actsAs')}</dt><dd>{actorName ?? '—'}</dd></div>
+        <div><dt>{t('automation.runs.columns.started')}</dt><dd>{run.startedAt ? formatDateTime(run.startedAt, lang) : formatDateTime(run.createdAt, lang)}</dd></div>
+        <div><dt>{t('automation.runs.columns.took')}</dt><dd>{duration(run)}</dd></div>
       </dl>
+
+      <div className="automation-run__event">
+        <p className="automation-run__eventHead">
+          {t('automation.runs.columns.event')}: {event ? t(`automation.triggerKind.${event.type}`, { defaultValue: event.type }) : '—'}
+          {event ? ` · ${formatDateTime(event.occurredAt, lang)}` : ''}
+        </p>
+        <p className="automation-run__eventBody">{eventText || '—'}</p>
+      </div>
+
       {live && (
         <div className="automation-run__actions">
           <Button variant="danger" loading={cancelling} onClick={onCancel}>{t('automation.runs.cancel')}</Button>
@@ -187,4 +277,10 @@ function RunBody({ data, lang, onCancel, onReplay, cancelling, replaying }: {
       {steps.length === 0 ? <EmptyState title={t('automation.runs.noSteps')} /> : <Table columns={stepColumns} rows={steps} rowKey={(s) => s.id} />}
     </div>
   );
+}
+
+/** The attempt that says what the step last did: the newest one that actually ran. */
+function lastAttempt(step: AutomationStep): AutomationAttempt | undefined {
+  if (!step.attempts.length) return undefined;
+  return [...step.attempts].sort((a, b) => b.attemptNo - a.attemptNo)[0];
 }
