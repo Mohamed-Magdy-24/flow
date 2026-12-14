@@ -441,6 +441,7 @@ function TrailCard({ documentId, lang }: { documentId: string; lang: string }) {
             <strong>{t(`tracking.kind.${e.kind}`)}</strong>
             {e.step !== null ? <span> · {t('tracking.stepN', { step: e.step })}</span> : null}
             {e.actor ? <span> · {e.actor}</span> : null}
+            {e.side ? <span> · <em>{t(`canvas.branch.${e.side}`)}</em></span> : null}
             <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}> · <bdi>{fmt.format(new Date(e.at))}</bdi>{i > 0 && e.gapHours > 0 ? ` · ${t('tracking.afterGap', { waited: waited(e.gapHours) })}` : ''}</span>
           </li>
         ))}
