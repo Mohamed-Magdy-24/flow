@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Plug, Radar, Search, ShieldCheck, SlidersHorizontal, UserCog, UserRound, Users } from 'lucide-react';import { useState, type FormEvent, type ReactNode } from 'react';
+import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Plug, Radar, Search, ShieldCheck, SlidersHorizontal, UserCog, UserRound, Users } from 'lucide-react';import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Avatar } from '../design-system/components';
 import { ALL_SITES, useAuth } from '../shared/auth/AuthContext';
 import { queries } from '../shared/api/queries';
+import { useScrollIndicator } from '../shared/hooks/useScrollIndicator';
 
 interface NavEntry {
   to: string;
@@ -20,6 +21,10 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   const { profile, can, activeSite, setActiveSite, canSeeAllSites } = useAuth();
   const navigate = useNavigate();
   const [term, setTerm] = useState('');
+  // The rail scrolls on its own when the window is short; the bar it draws says so even before the
+  // pointer is over it.
+  const rail = useRef<HTMLElement>(null);
+  const railBar = useScrollIndicator(rail);
 
   const pending = (profile?.sites.length ?? 0) === 0 && !can('allSites');
   const creatable = useQuery({ queryKey: ['types'], queryFn: queries.types, enabled: !pending });
@@ -99,7 +104,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   );
 
   return (
-    <aside className="sidebar" data-open={open}>
+    <aside className="sidebar" data-open={open} ref={rail}>
       <div className="sidebar__brand">
         <img className="sidebar__logo" src="/favicon.svg" alt="" />
         <div className="sidebar__brandtext">
@@ -160,6 +165,13 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
         <div className="sidebar__copy">{t('app.copyright')}</div>
         <div className="sidebar__note">{t('app.note')}</div>
       </footer>
+      {railBar.visible && (
+        <span
+          className="sidebar__bar"
+          style={{ top: railBar.top, left: railBar.left, height: railBar.height }}
+          aria-hidden="true"
+        />
+      )}
     </aside>
   );
 }

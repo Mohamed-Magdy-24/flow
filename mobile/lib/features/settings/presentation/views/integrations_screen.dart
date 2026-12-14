@@ -95,7 +95,7 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
   void _openCall(Strings t, JsonMap call) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Tk.surface,
+      backgroundColor: Palette.surface,
       isScrollControlled: true,
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -103,9 +103,9 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(_eventLabel(t, call), style: flowText(Tk.tMd, w: FontWeight.w600)),
             const SizedBox(height: Tk.s2),
-            Text('${call['endpointUrl'] ?? ''}', style: flowText(Tk.tXs, color: Tk.muted), textDirection: TextDirection.ltr),
+            Text('${call['endpointUrl'] ?? ''}', style: flowText(Tk.tXs, color: Palette.muted), textDirection: TextDirection.ltr),
             const SizedBox(height: Tk.s3),
-            Text('${t('integrations.sent')}:', style: flowText(Tk.tXs, w: FontWeight.w600, color: Tk.muted)),
+            Text('${t('integrations.sent')}:', style: flowText(Tk.tXs, w: FontWeight.w600, color: Palette.muted)),
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 200),
               child: SingleChildScrollView(
@@ -113,7 +113,7 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
               ),
             ),
             const SizedBox(height: Tk.s3),
-            Text('${t('integrations.received')}:', style: flowText(Tk.tXs, w: FontWeight.w600, color: Tk.muted)),
+            Text('${t('integrations.received')}:', style: flowText(Tk.tXs, w: FontWeight.w600, color: Palette.muted)),
             Text(
               call['error'] != null ? '${call['error']}' : '${t('common.status')}: ${call['responseStatus'] ?? '-'}',
               style: flowText(Tk.tSm, height: 1.5),
@@ -139,15 +139,15 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
         actions: [LangPill(label: t('language'), onPressed: context.read<LocaleCubit>().toggle)],
       ),
       body: _error != null
-          ? ListView(padding: const EdgeInsets.all(Tk.s4), children: [FlowCard(child: Text(failureText(t, _error!), style: flowText(Tk.tSm, color: Tk.muted)))])
+          ? ListView(padding: const EdgeInsets.all(Tk.s4), children: [FlowCard(child: Text(failureText(t, _error!), style: flowText(Tk.tSm, color: Palette.muted)))])
           : _items == null
               ? ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 180, height: 22), SizedBox(height: Tk.s3), Skeleton()]))])
               : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
                   PageIn(child: Text(t('navIntegrations'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68))),
                   const SizedBox(height: Tk.s2),
-                  PageIn(child: Text(t('integrations.phoneNote'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5))),
+                  PageIn(child: Text(t('integrations.phoneNote'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5))),
                   const SizedBox(height: Tk.s4),
-                  if (_items!.isEmpty) PageIn(child: FlowCard(child: Text(t('integrations.empty'), style: flowText(Tk.tSm, color: Tk.muted)))),
+                  if (_items!.isEmpty) PageIn(child: FlowCard(child: Text(t('integrations.empty'), style: flowText(Tk.tSm, color: Palette.muted)))),
                   for (final c in _items!)
                     PageIn(
                       child: Padding(
@@ -163,7 +163,7 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                               for (final e in (c['endpoints'] as List).whereType<Map>())
                                 Padding(
                                   padding: const EdgeInsets.only(top: 2),
-                                  child: Text('${e['url'] ?? ''}', style: flowText(Tk.tXs, color: Tk.muted), textDirection: TextDirection.ltr, maxLines: 2, overflow: TextOverflow.ellipsis),
+                                  child: Text('${e['url'] ?? ''}', style: flowText(Tk.tXs, color: Palette.muted), textDirection: TextDirection.ltr, maxLines: 2, overflow: TextOverflow.ellipsis),
                                 ),
                             ],
                           ]),
@@ -199,7 +199,7 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                     ]),
                   ),
                   const SizedBox(height: Tk.s4),
-                  if ((_calls ?? const []).isEmpty) PageIn(child: FlowCard(child: Text(t('integrations.noCalls'), style: flowText(Tk.tSm, color: Tk.muted)))),
+                  if ((_calls ?? const []).isEmpty) PageIn(child: FlowCard(child: Text(t('integrations.noCalls'), style: flowText(Tk.tSm, color: Palette.muted)))),
                   for (final call in _calls ?? const <JsonMap>[])
                     PageIn(
                       child: Padding(
@@ -208,14 +208,14 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                           padding: const EdgeInsets.all(Tk.s4),
                           onTap: () => _openCall(t, call),
                           child: Row(children: [
-                            Icon(call['direction'] == 'inbound' ? LucideIcons.download : LucideIcons.upload, size: 16, color: Tk.muted),
+                            Icon(call['direction'] == 'inbound' ? LucideIcons.download : LucideIcons.upload, size: 16, color: Palette.muted),
                             const SizedBox(width: Tk.s3),
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text(_eventLabel(t, call), style: flowText(Tk.tSm, w: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis),
                                 Text(
                                   '${formatTimestamp('${call['createdAt']}', isAr: t.isAr)} · ${call['responseStatus'] ?? '-'} · ${call['latencyMs'] ?? '-'} ms',
-                                  style: flowText(Tk.tXs, color: Tk.muted),
+                                  style: flowText(Tk.tXs, color: Palette.muted),
                                   textDirection: TextDirection.ltr,
                                 ),
                               ]),
