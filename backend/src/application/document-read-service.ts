@@ -31,7 +31,7 @@ import { DocumentCore, toState, type Page } from './document-core.js';
  */
 export class DocumentReadService extends DocumentCore {
   async listTypes(p: Principal): Promise<DocumentTypeRow[]> {
-    const [all, granted] = await Promise.all([this.docs.listTypes(this.pool), this.docs.grantedTypeIds(this.pool, p.id)]);
+    const all = await this.docs.listTypes(this.pool);
     const out: DocumentTypeRow[] = [];
     for (const t of all) if (this.creatable(p, t)) out.push(t);
     return out;
@@ -94,7 +94,8 @@ export class DocumentReadService extends DocumentCore {
     const payment = await this.docs.payment(this.pool, id);
     const docType = await this.typeById(this.pool, doc.docTypeId);
     const statuses = await this.statuses.forType(this.pool, doc.docTypeId);
-    const pendingHolders = step && doc.status === 'IN_REVIEW' ? await this.pendingHolderNames(doc, step) : [];
+    const pending = step && doc.status === 'IN_REVIEW' ? await this.pendingHolderNames(doc, step) : { holders: [], openToOthers: false };
+    const pendingHolders = pending.holders;
     // The date the paper stands under: the return deadline while it is back with its writer, the stage deadline while it waits.
     const deadlineRow = await this.deadlines.current(this.pool, id);
     const now = new Date();
@@ -137,6 +138,8 @@ export class DocumentReadService extends DocumentCore {
         options: f.options ?? [],
       })),
       pendingHolders: names ? pendingHolders : pendingHolders.map((h) => ({ id: h.id, name: '' })),
+      // True when the stage is open to someone a rule granted it to, so the screen can say so.
+      pendingHoldersOpen: pending.openToOthers,
       where: where && !names ? { ...where, holders: where.holders.map((h) => ({ id: h.id, name: '' })) } : where,
       payment,
       deadline,
@@ -252,16 +255,21 @@ export class DocumentReadService extends DocumentCore {
     return this.detail(p, id, true);
   }
 
-  /** Names of the people who can act on the current step now (same rules as canActOnStep). */
-  private async pendingHolderNames(doc: DocumentRow, step: { roleCode: string; resolver: string }): Promise<{ id: string; name: string; onBehalfOfName?: string }[]> {
+  /**
+   * Names of the people who can act on the current step now. Read from the same rules the route reads,
+   * so the screen cannot say "held by Gamal" while the rules let someone else approve: the stage's rule
+   * names the authority, and any person granted the stage is listed with it.
+   */
+  private async pendingHolderNames(doc: DocumentRow, step: { id?: string | null; roleCode: string; resolver: string }): Promise<{ holders: { id: string; name: string; onBehalfOfName?: string }[]; openToOthers: boolean }> {
     const ctx = await this.stepContext(this.pool, doc);
+    const granted = step.id ? await this.stageGrants(step.id) : { roleCode: step.roleCode, personIds: [] as string[] };
     const holders =
       step.resolver === 'creator_department_manager'
         ? ctx.departmentManagerId ? [ctx.departmentManagerId] : []
-        : await this.users.listByRoleAtSite(this.pool, step.roleCode, doc.siteId);
+        : await this.users.listByRoleAtSite(this.pool, granted.roleCode, doc.siteId);
     const out: { id: string; name: string; onBehalfOfName?: string }[] = [];
     const eligible: string[] = [];
-    for (const id of holders) {
+    for (const id of [...new Set([...holders, ...granted.personIds])]) {
       if (id === doc.creatorId || ctx.priorApproverIds.includes(id)) continue;
       const name = await this.users.fullName(this.pool, id);
       if (name) {
@@ -277,6 +285,22 @@ export class DocumentReadService extends DocumentCore {
       const via = await this.users.fullName(this.pool, d.delegatorId);
       if (name) out.push({ id: d.delegateId, name, ...(via ? { onBehalfOfName: via } : {}) });
     }
-    return out.sort((a, b) => a.name.localeCompare(b.name));
+    return { holders: out.sort((a, b) => a.name.localeCompare(b.name)), openToOthers: granted.personIds.length > 0 };
+  }
+
+  /**
+   * Who the stage's rules say may act on it: the role it names, and any person granted it. Read from
+   * access_rules, which is what the route reads, so the screen and the refusal tell one story.
+   */
+  private async stageGrants(stepId: string): Promise<{ roleCode: string; personIds: string[] }> {
+    const r = await this.pool.query(
+      `SELECT subject_kind, subject_role_code, subject_user_id FROM access_rules
+        WHERE resource_step_id = $1 AND action = 'documents.approve' AND effect = 'allow'
+          AND subject_kind IN ('role', 'person') AND (expires_at IS NULL OR expires_at > now())`,
+      [stepId],
+    );
+    const role = r.rows.find((x) => x.subject_kind === 'role')?.subject_role_code as string | undefined;
+    const personIds = r.rows.filter((x) => x.subject_kind === 'person').map((x) => x.subject_user_id as string);
+    return { roleCode: role ?? '', personIds };
   }
 }
