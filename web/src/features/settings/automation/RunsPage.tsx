@@ -45,7 +45,12 @@ function didLine(step: AutomationStep, attempt: AutomationAttempt | undefined, t
   const request = (attempt?.request ?? null) as Record<string, unknown> | null;
   const method = request && typeof request.method === 'string' ? request.method : '';
   const url = request && typeof request.url === 'string' ? request.url : '';
-  if (method || url) return `${method} ${url}`.trim();
+  // The body travels with the address: "what did it send" is the address and the fields in it, and a
+  // person checking an automation against an outside system needs both on the same line.
+  if (method || url) {
+    const body = request && request.body !== undefined ? ` ${JSON.stringify(request.body)}` : '';
+    return `${method} ${url}${body}`.trim();
+  }
   if (step.nodeKind === 'wait') {
     const until = (request && typeof request.until === 'string' ? request.until : null) ?? step.waitUntil;
     return String(until ? t('automation.runs.didWait', { until: formatDateTime(until, appLocale(lang)) }) : t('automation.runs.didWaitShort'));
@@ -257,6 +262,8 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
           <span className="automation-run__sent">
             <span className={call ? 'automation-run__wire automation-run__wire--call' : 'automation-run__did'} dir={call ? 'ltr' : undefined} title={did}>{did}</span>
             {dropped.length > 0 ? (
+              // The field names are the body's own keys, left in Latin on purpose: the reader matches
+              // this line against the JSON above it, and translating them would break the match.
               <span className="automation-run__dropped" title={t('automation.runs.leftOutHint')}>
                 {t('automation.runs.leftOut', { fields: dropped.join(', ') })}
               </span>
