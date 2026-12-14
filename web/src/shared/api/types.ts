@@ -550,6 +550,11 @@ export interface CanvasNode {
   config: Record<string, unknown>;
   /** A true/false condition on the node, evaluated on the paper. */
   condition: Record<string, unknown> | null;
+  /**
+   * For an approval node, who the rules say can hold this stage: the role, and any people granted it
+   * by name. Read-only; the board links to the rule that grants it instead of granting it here.
+   */
+  stageGrant?: { stepId: string; roleCode: string | null; personIds: string[]; personNames: string[] } | null;
 }
 
 export interface CanvasEdge {
