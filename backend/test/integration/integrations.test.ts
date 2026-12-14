@@ -113,7 +113,7 @@ describe('an inbound webhook', () => {
 describe('an outbound call', () => {
   it('is retried, then kept as a dead letter with the real error, and can be replayed', async () => {
     // Nothing is listening at the .invalid address, so every attempt fails with the network error itself.
-    const queued = await h.services.integrations.enqueue(cfoPrincipal, 'document.approved', null, { document: { id: 'doc-1' } }, { integrationId });
+    const queued = await h.services.integrations.enqueue('document.approved', integrationId, null, { document: { id: 'doc-1' } }, null, cfoPrincipal);
     expect(queued).toBe(1);
     const first = await h.services.integrations.dispatchDue();
     expect(first.failed + first.dead).toBeGreaterThan(0);
@@ -197,8 +197,8 @@ describe('an endpoint that belongs to one node', () => {
       body: { direction: 'outbound', url: 'https://nav.example.invalid/stage-one', method: 'POST', headers: {}, timeoutMs: 1000, cycleNodeId: firstNode!.id },
     });
     expect(scoped.status).toBe(201);
-    const wrongStage = await h.services.integrations.enqueue(cfoPrincipal, 'stage.approved', null, { step: 2 }, { integrationId, nodeId: otherNode!.id });
-    const rightStage = await h.services.integrations.enqueue(cfoPrincipal, 'stage.approved', null, { step: 1 }, { integrationId, nodeId: firstNode!.id });
+    const wrongStage = await h.services.integrations.enqueue('stage.approved', integrationId, null, { step: 2 }, otherNode!.id, cfoPrincipal);
+    const rightStage = await h.services.integrations.enqueue('stage.approved', integrationId, null, { step: 1 }, firstNode!.id, cfoPrincipal);
     // Two endpoints exist: one unscoped (hears everything) and the one on stage 1.
     expect(wrongStage).toBe(1);
     expect(rightStage).toBe(2);
