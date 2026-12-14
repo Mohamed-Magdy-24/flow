@@ -138,6 +138,24 @@ export class EtaSubmissionService {
       requestedAt,
     });
 
+    // A failure that never became a submission leaves the document exactly as it was: signed, and
+    // sendable again. The attempt is written down, and the caller is told, instead of being handed a
+    // 200 for a submission the authority never took.
+    if (outcome === 'failed') {
+      const reason = rejected?.message ?? result.errorMessage ?? 'the answer could not be read';
+      await withTransaction(this.pool, async (tx) => {
+        await this.audit.append(tx, {
+          actorId: p.id,
+          entity: 'eta_submission',
+          entityId: documentId,
+          action: 'submit-failed',
+          before: { status: document.status },
+          after: { attempt, environment: credentials.environment, httpStatus: result.httpStatus, errorCode: rejected?.code ?? result.errorCode, error: reason },
+        });
+      });
+      throw conflict(`ETA did not take the submission: ${reason}`);
+    }
+
     await withTransaction(this.pool, async (tx) => {
       await this.eta.markSubmitted(tx, documentId, {
         status,
