@@ -104,6 +104,20 @@ export function WorkflowCanvasPage() {
     edges: board.edges.map<AutomationDefinitionEdge>((edge) => ({ from: edge.from, to: edge.to, when: (edge.branch ?? null) as AutomationDefinitionEdge['when'] })),
   });
 
+  // A refusal from the server carries one field per issue, keyed by its place in the list and valued
+  // `code@nodeId`, so a save and a publish light up the same cards.
+  const applyIssues = (e: unknown) => {
+    if (e instanceof ApiError && e.fields) {
+      const parsed = Object.entries(e.fields)
+        .filter(([key]) => key.startsWith('definition.'))
+        .map(([, value]) => {
+          const [code = 'definition_invalid', nodeId] = value.split('@');
+          return { code, ...(nodeId ? { nodeId } : {}) };
+        });
+      if (parsed.length > 0) setIssues(parsed);
+    }
+  };
+
   const save = useMutation({
     mutationFn: () => queries.saveAutomationDefinition(id, toDefinition()),
     onSuccess: async (result) => {
@@ -111,7 +125,11 @@ export function WorkflowCanvasPage() {
       toast(result.issues.length === 0 ? 'success' : 'error', result.issues.length === 0 ? t('canvas.saved') : t('automation.canvas.refusedCount', { count: result.issues.length }));
       await queryClient.invalidateQueries({ queryKey: ['automation-workflow', id] });
     },
-    onError: (e) => toast('error', apiError(e)),
+    onError: (e) => {
+      // A refused save names the cards it refused, the same way publish does, so the board shows where.
+      applyIssues(e);
+      toast('error', apiError(e));
+    },
   });
 
   const publish = useMutation({
@@ -127,15 +145,7 @@ export function WorkflowCanvasPage() {
     },
     onError: (e) => {
       // A refusal names the card it belongs to, so the list and the card note say the same thing.
-      if (e instanceof ApiError && e.fields) {
-        const parsed = Object.entries(e.fields)
-          .filter(([key]) => key.startsWith('definition.'))
-          .map(([, value]) => {
-            const [code = 'definition_invalid', nodeId] = value.split('@');
-            return { code, ...(nodeId ? { nodeId } : {}) };
-          });
-        if (parsed.length > 0) setIssues(parsed);
-      }
+      applyIssues(e);
       toast('error', apiError(e));
     },
   });
