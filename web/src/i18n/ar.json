@@ -1738,7 +1738,7 @@
         "event": "الحدث",
         "error": "الخطأ",
         "sent": "أرسلت",
-        "back": "عاد"
+        "back": "عاد (الردّ الخام)"
       },
       "step": "الخطوة",
       "actsAs": "تعمل باسم",
@@ -1749,7 +1749,14 @@
       "verdictCancelledBy": "ألغاها {{name}}. لن ينفَّذ شيء آخر.",
       "verdictWaiting": "تنتظر عند {{where}}",
       "verdictWaitingUntil": "حتى {{until}}.",
-      "verdictRunning": "تعمل الآن."
+      "verdictRunning": "تعمل الآن.",
+      "didWait": "انتظرت حتى {{until}}",
+      "didWaitShort": "انتظرت",
+      "didRaisePaper": "أنشأت ورقة",
+      "didStart": "بدأت التشغيلة",
+      "didNothing": "لم تُرسل شيئًا",
+      "draftPaper": "ورقة مسوّدة",
+      "papersRaised": "{{count}} أوراق"
     },
     "runStatus": {
       "queued": "في الطابور",
@@ -1770,12 +1777,12 @@
       "cancelled": "أُوقف"
     },
     "nodeKind": {
-      "trigger": "المُشغِّل",
-      "condition": "شرط",
-      "action": "إجراء",
-      "wait": "انتظار",
-      "loop": "تكرار",
-      "end": "نهاية"
+      "trigger": "يبدأ",
+      "condition": "يتحقّق",
+      "action": "ينفّذ",
+      "wait": "ينتظر",
+      "loop": "يكرّر",
+      "end": "ينتهي"
     }
   },
   "integrations": {
