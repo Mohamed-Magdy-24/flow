@@ -1532,5 +1532,9 @@
       "change_status": "Changes a status",
       "stage.approved": "A stage was approved"
     }
+  },
+  "scope": {
+    "showingFactory": "Showing {{factory}}",
+    "showingAll": "Showing every factory"
   }
 }
