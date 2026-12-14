@@ -17,7 +17,7 @@ import { api, ApiError, downloadFile, fetchBlobUrl } from '../../shared/api/clie
 import { queries } from '../../shared/api/queries';
 import type { DocumentDetail, DocumentStatusEntry, FieldDefinition } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { formatAmount } from '../../shared/format';
+import { appLocale, formatAmount } from '../../shared/format';
 import { DateFieldValue, DateText } from '../../shared/DateText';
 import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
@@ -398,7 +398,7 @@ function Details({ doc, lang, fields, allFields }: { doc: DocumentDetail; lang: 
   };
   const rows: [string, ReactNode][] = [
     [t('common.summary'), doc.summary],
-    [t('common.amount'), formatAmount(doc.amount, doc.currency, lang)],
+    [t('common.amount'), formatAmount(doc.amount, doc.currency, appLocale(lang))],
     [t('common.factory'), doc.siteCode],
     ...(doc.payment
       ? [
