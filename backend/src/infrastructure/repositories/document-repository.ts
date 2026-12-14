@@ -132,6 +132,8 @@ export interface ListItem {
   creatorPublicId: string;
   creatorUserId: string;
   creatorHasAvatar: boolean;
+  /** The keys this reader was not given, by name, so a shorter row says what it left out. */
+  fieldsLeftOut?: string[];
 }
 
 const mapItem = (r: pg.QueryResultRow): ListItem => ({
