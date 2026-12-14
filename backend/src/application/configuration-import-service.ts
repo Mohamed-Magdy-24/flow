@@ -1,3 +1,4 @@
+import { DEFAULT_APPROVAL_FIELDS, invalidApprovalField } from '../domain/approval-fields.js';
 import { createHash, randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -351,8 +352,8 @@ export class ConfigurationImportService {
     record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void,
     warnings: string[],
   ): Promise<Map<string, string>> {
-    const existing = new Map<string, { id: string; workflowId: string; nameEn: string; nameAr: string; prefix: string; enabled: boolean; creatorRoles: string[]; minAttachments: number; requiresSignature: boolean; allowSelfPayment: boolean; formSchema: unknown }>();
-    for (const x of (await tx.query('SELECT id, code, workflow_id, name_en, name_ar, numbering_prefix, enabled, creator_roles, min_attachments, requires_signature, allow_self_payment, form_schema FROM document_types')).rows) {
+    const existing = new Map<string, { id: string; workflowId: string; nameEn: string; nameAr: string; prefix: string; enabled: boolean; creatorRoles: string[]; minAttachments: number; requiresSignature: boolean; allowSelfPayment: boolean; approvalFields: string[]; formSchema: unknown }>();
+    for (const x of (await tx.query('SELECT id, code, workflow_id, name_en, name_ar, numbering_prefix, enabled, creator_roles, min_attachments, requires_signature, allow_self_payment, approval_fields, form_schema FROM document_types')).rows) {
       existing.set(x.code as string, {
         id: x.id as string,
         workflowId: x.workflow_id as string,
@@ -364,6 +365,7 @@ export class ConfigurationImportService {
         minAttachments: x.min_attachments as number,
         requiresSignature: x.requires_signature as boolean,
         allowSelfPayment: x.allow_self_payment as boolean,
+        approvalFields: x.approval_fields as string[],
         formSchema: x.form_schema,
       });
     }
@@ -381,11 +383,15 @@ export class ConfigurationImportService {
       const statusList = this.statusListFor(type, cycle.steps, warnings);
       const formSchema = JSON.stringify(type.formSchema);
       const current = existing.get(type.code);
+      const approvalFields = type.approvalFields ?? current?.approvalFields ?? DEFAULT_APPROVAL_FIELDS;
+      if (invalidApprovalField(approvalFields, type.formSchema.fields)) {
+        throw invalid('Approval fields must name fields on this type', { approvalFields: 'unknown_field' });
+      }
       if (!current) {
         const r = await tx.query(
-          `INSERT INTO document_types (code, name_en, name_ar, numbering_prefix, workflow_id, creator_roles, form_schema, enabled, min_attachments, requires_signature, allow_self_payment)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
-          [type.code, type.nameEn, type.nameAr, type.numberingPrefix, workflowId, type.creatorRoles, formSchema, type.enabled, type.minAttachments, type.requiresSignature, type.allowSelfPayment],
+          `INSERT INTO document_types (code, name_en, name_ar, numbering_prefix, workflow_id, creator_roles, form_schema, enabled, min_attachments, requires_signature, allow_self_payment, approval_fields)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+          [type.code, type.nameEn, type.nameAr, type.numberingPrefix, workflowId, type.creatorRoles, formSchema, type.enabled, type.minAttachments, type.requiresSignature, type.allowSelfPayment, approvalFields],
         );
         const id = r.rows[0].id as string;
         await this.statuses.replace(tx, id, statusList);
@@ -405,6 +411,7 @@ export class ConfigurationImportService {
       if (current.minAttachments !== type.minAttachments) fields.push('minAttachments');
       if (current.requiresSignature !== type.requiresSignature) fields.push('requiresSignature');
       if (current.allowSelfPayment !== type.allowSelfPayment) fields.push('allowSelfPayment');
+      if (current.approvalFields.join(',') !== [...approvalFields].join(',')) fields.push('approvalFields');
       if (canonicalJson(current.formSchema) !== canonicalJson(type.formSchema)) fields.push('fields');
       if (statusesChanged) fields.push('statuses');
       if (fields.length === 0) {
@@ -413,8 +420,8 @@ export class ConfigurationImportService {
       }
       await tx.query(
         `UPDATE document_types SET name_en = $2, name_ar = $3, numbering_prefix = $4, workflow_id = $5, creator_roles = $6, form_schema = $7,
-           enabled = $8, min_attachments = $9, requires_signature = $10, allow_self_payment = $11 WHERE id = $1`,
-        [current.id, type.nameEn, type.nameAr, type.numberingPrefix, workflowId, type.creatorRoles, formSchema, type.enabled, type.minAttachments, type.requiresSignature, type.allowSelfPayment],
+           enabled = $8, min_attachments = $9, requires_signature = $10, allow_self_payment = $11, approval_fields = $12 WHERE id = $1`,
+        [current.id, type.nameEn, type.nameAr, type.numberingPrefix, workflowId, type.creatorRoles, formSchema, type.enabled, type.minAttachments, type.requiresSignature, type.allowSelfPayment, approvalFields],
       );
       if (statusesChanged) await this.statuses.replace(tx, current.id, statusList);
       record('document_type', type.code, 'updated', { fields });
