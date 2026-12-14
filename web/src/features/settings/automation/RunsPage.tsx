@@ -7,7 +7,7 @@ import { PageHeader } from '../../../layout/PageHeader';
 import { queries } from '../../../shared/api/queries';
 import type { AutomationAttempt, AutomationDefinition, AutomationRun, AutomationRunDetail, AutomationStep } from '../../../shared/api/types';
 import { useApiError } from '../../../shared/hooks/useApiError';
-import { formatDateTime } from '../../../shared/format';
+import { appLocale, formatDateTime } from '../../../shared/format';
 import { AutomationTabs } from './AutomationTabs';
 import './automation.css';
 
@@ -48,7 +48,7 @@ function didLine(step: AutomationStep, attempt: AutomationAttempt | undefined, t
   if (method || url) return `${method} ${url}`.trim();
   if (step.nodeKind === 'wait') {
     const until = (request && typeof request.until === 'string' ? request.until : null) ?? step.waitUntil;
-    return String(until ? t('automation.runs.didWait', { until: formatDateTime(until, lang) }) : t('automation.runs.didWaitShort'));
+    return String(until ? t('automation.runs.didWait', { until: formatDateTime(until, appLocale(lang)) }) : t('automation.runs.didWaitShort'));
   }
   if (step.output && typeof step.output.paperId === 'string') return String(t('automation.runs.didRaisePaper'));
   if (step.nodeKind === 'trigger') return String(t('automation.runs.didStart'));
@@ -112,7 +112,7 @@ export function RunsPage() {
   const reasonText = (code: string | null): string => (code ? t(`errors.detail.${code}`, { defaultValue: t('automation.runs.reasonUnknown') }) : '');
 
   const columns: Column<AutomationRun>[] = [
-    { key: 'when', header: t('automation.runs.columns.started'), render: (r) => (r.startedAt ? formatDateTime(r.startedAt, i18n.language) : formatDateTime(r.createdAt, i18n.language)) },
+    { key: 'when', header: t('automation.runs.columns.started'), render: (r) => (r.startedAt ? formatDateTime(r.startedAt, appLocale(i18n.language)) : formatDateTime(r.createdAt, appLocale(i18n.language))) },
     { key: 'workflow', header: t('automation.runs.columns.workflow'), render: (r) => workflowName(r.workflowId) },
     { key: 'version', header: t('automation.workflows.version'), render: (r) => (r.versionNo ? `v${r.versionNo}` : '—') },
     { key: 'status', header: t('common.status'), render: (r) => <Badge tone={TONE[r.status] ?? 'neutral'}>{t(`automation.runStatus.${r.status}`)}</Badge> },
@@ -232,7 +232,7 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
       return [t('automation.runs.verdictFailed', { where }), why, deadStep ? t('automation.runs.verdictReplay') : ''].filter(Boolean).join(' — ');
     }
     if (run.status === 'waiting') {
-      const until = waitingStep?.waitUntil ? formatDateTime(waitingStep.waitUntil, lang) : '—';
+      const until = waitingStep?.waitUntil ? formatDateTime(waitingStep.waitUntil, appLocale(lang)) : '—';
       return `${t('automation.runs.verdictWaiting', { where })} ${t('automation.runs.verdictWaitingUntil', { until })}`;
     }
     if (run.status === 'running' || run.status === 'queued') return t('automation.runs.verdictRunning');
@@ -293,14 +293,14 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
           <dd>{paper ? <Link to={`/documents/${paper.id}`}>{paper.number ?? t('automation.runs.draftPaper')}</Link> : '—'}{run.paperCount > 1 ? ` · ${t('automation.runs.papersRaised', { count: run.paperCount })}` : ''}</dd>
         </div>
         <div><dt>{t('automation.runs.actsAs')}</dt><dd>{actorName ?? '—'}</dd></div>
-        <div><dt>{t('automation.runs.columns.started')}</dt><dd>{run.startedAt ? formatDateTime(run.startedAt, lang) : formatDateTime(run.createdAt, lang)}</dd></div>
+        <div><dt>{t('automation.runs.columns.started')}</dt><dd>{run.startedAt ? formatDateTime(run.startedAt, appLocale(lang)) : formatDateTime(run.createdAt, appLocale(lang))}</dd></div>
         <div><dt>{t('automation.runs.columns.took')}</dt><dd>{duration(run, (k, o) => String(o ? t(k, o) : t(k)))}</dd></div>
       </dl>
 
       <div className="automation-run__event">
         <p className="automation-run__eventHead">
           {t('automation.runs.columns.event')}: {event ? t(`automation.triggerKind.${event.type}`, { defaultValue: event.type }) : '—'}
-          {event ? ` · ${formatDateTime(event.occurredAt, lang)}` : ''}
+          {event ? ` · ${formatDateTime(event.occurredAt, appLocale(lang))}` : ''}
         </p>
         <p className="automation-run__eventBody">{eventText || '—'}</p>
       </div>
