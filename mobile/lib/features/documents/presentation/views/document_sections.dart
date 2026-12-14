@@ -33,14 +33,24 @@ class FieldsSection extends StatelessWidget {
     return key;
   }
 
+  /// The web's rule: an option is shown by its translated name, and a value nobody named is shown
+  /// as it was stored rather than as a made-up word.
+  String _value(Object? raw) {
+    final text = '$raw';
+    if (raw is! String || text.isEmpty) return text;
+    final key = 'forms.options.$text';
+    final named = t(key);
+    return named == key ? text : named;
+  }
+
   @override
   Widget build(BuildContext context) {
     final payload = (doc['payload'] as Map<String, dynamic>?) ?? const <String, dynamic>{};
     final rows = <Widget>[
       _DetailRow(t('commonFactory'), Strings.ltr('${doc['siteCode'] ?? ''}')),
       _DetailRow(t('commonType'), Strings.ltr('${doc['typeCode'] ?? ''}')),
-      _DetailRow(t('detailCreatedAt'), '${doc['createdAt'] ?? ''}'),
-      for (final entry in payload.entries) _DetailRow(_label(entry.key), '${entry.value}'),
+      _DetailRow(t('detailCreatedAt'), doc['createdAt'] == null ? '' : formatTimestamp('${doc['createdAt']}')),
+      for (final entry in payload.entries) _DetailRow(_label(entry.key), _value(entry.value)),
     ];
     return _Section(t('detailTabsDetails'), LucideIcons.list, rows);
   }
