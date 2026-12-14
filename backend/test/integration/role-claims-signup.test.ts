@@ -28,7 +28,11 @@ describe('role claims at sign-up', () => {
     expect(r.status).toBe(201);
     pm1Id = (await h.call('GET', '/me', { token: r.body.accessToken })).body.id as string;
     expect(await roleList()).not.toContain('purchasing_manager');
-    expect((await signup({ ...base, email: 'pm2@flow.test', roleCode: 'purchasing_manager' })).status).toBe(409);
+    const taken = await signup({ ...base, email: 'pm2@flow.test', roleCode: 'purchasing_manager' });
+    expect(taken.status).toBe(409);
+    // The client shows the reason, not "the document changed": the code says a role was claimed, so a
+    // person is told to choose another or ask the Administrator instead of re-ticking the same one.
+    expect(taken.body.error.fields?.roleCode).toBe('role_taken');
     // The loser did not get an account either.
     expect((await h.call('POST', '/auth/login', { body: { email: 'pm2@flow.test', password: base.password } })).status).toBe(401);
   });
