@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/utils/format.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/widgets/dialogs.dart';
@@ -216,16 +217,52 @@ class _NewDocumentFormState extends State<_NewDocumentForm> {
   }
 }
 
-class _DateField extends StatelessWidget {
+/// A date-typed field.
+///
+/// Two values, on purpose. The controller the form submits holds the ISO calendar day the server stores,
+/// and the text the person reads is the app's own date shape - ١٤/١٢/٢٠٢٦ in Arabic, 14 Dec 2026 in
+/// English, day and month padded. Showing the raw 2026-12-31 here is what the web fixed on its own date
+/// fields: a paper then carries one date in the reader's format and another as a machine string, and the
+/// reader has to work out whether they are the same kind of thing.
+class _DateField extends StatefulWidget {
   const _DateField({required this.label, required this.controller});
   final String label;
   final TextEditingController controller;
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: () async {
-          final d = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime(2020), lastDate: DateTime(2100));
-          if (d != null) controller.text = '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-        },
-        child: AbsorbPointer(child: FlowField(label: label, controller: controller)),
-      );
+  State<_DateField> createState() => _DateFieldState();
+}
+
+class _DateFieldState extends State<_DateField> {
+  final _shown = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _shown.text = _read(widget.controller.text);
+  }
+
+  String _read(String text) {
+    final d = DateTime.tryParse(text);
+    return d == null ? '' : formatDate(d, isAr: context.read<LocaleCubit>().state.isAr);
+  }
+
+  @override
+  void dispose() {
+    _shown.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isAr = context.watch<LocaleCubit>().state.isAr;
+    return GestureDetector(
+      onTap: () async {
+        final d = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime(2020), lastDate: DateTime(2100));
+        if (d == null) return;
+        widget.controller.text = isoDate(d);
+        setState(() => _shown.text = formatDate(d, isAr: isAr));
+      },
+      child: AbsorbPointer(child: FlowField(label: widget.label, controller: _shown)),
+    );
+  }
 }
