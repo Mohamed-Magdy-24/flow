@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button, Card, Dialog, EmptyState, Input, Pager, Select, SkeletonRows, Table, Textarea, useToast, type Column } from '../../design-system/components';
 import { FactoryScope } from '../../layout/FactoryScope';
+import { DateField } from '../../shared/DateField';
 import { PageHeader } from '../../layout/PageHeader';
 import { downloadFile } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -209,14 +210,23 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => voi
   });
 
   const ready = !!siteId && !!typeCode.trim() && !!docDate && (isZip ? files.length === 1 : bulk ? files.length > 0 : !!title.trim());
+  // A panel that closes on any click outside it throws away six filled fields without a word. Nothing is
+  // stored until Save, so leaving with something typed asks first; an untouched panel still closes freely.
+  const dirty = Boolean(typeCode.trim() || title.trim() || referenceNo.trim() || docDate || notes.trim() || files.length);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const requestClose = () => {
+    if (dirty) { setConfirmDiscard(true); return; }
+    onClose();
+  };
 
   return (
+    <>
     <Dialog
       title={t('archive.addTitle')}
-      onClose={onClose}
+      onClose={requestClose}
       actions={
         <>
-          <Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button>
+          <Button variant="ghost" onClick={requestClose}>{t('common.cancel')}</Button>
           <Button disabled={!ready} loading={save.isPending} onClick={() => save.mutate()}>{t('common.save')}</Button>
         </>
       }
@@ -229,7 +239,7 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => voi
       <Input label={t('common.type')} value={typeCode} onChange={(e) => setTypeCode(e.target.value)} placeholder={t('archive.typePlaceholder')} maxLength={40} />
       {!bulk && !isZip && <Input label={t('archive.fieldTitle')} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />}
       <Input label={t('archive.reference')} value={referenceNo} onChange={(e) => setReferenceNo(e.target.value)} maxLength={80} />
-      <Input label={t('archive.docDate')} type="date" value={docDate} onChange={(e) => setDocDate(e.target.value)} />
+      <DateField label={t('archive.docDate')} value={docDate} onChange={setDocDate} />
       <Textarea label={t('archive.notes')} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} rows={2} />
       <div>
         <Button variant="secondary" size="sm" onClick={() => fileRef.current?.click()}>
@@ -265,7 +275,22 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => voi
         {t('archive.bulk')}
       </label>
       {bulk && <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t('archive.bulkHint')}</p>}
-    </Dialog>
+      </Dialog>
+      {confirmDiscard && (
+        <Dialog
+          title={t('archive.discardTitle')}
+          onClose={() => setConfirmDiscard(false)}
+          actions={
+            <>
+              <Button variant="ghost" onClick={() => setConfirmDiscard(false)}>{t('archive.keepEditing')}</Button>
+              <Button onClick={onClose}>{t('archive.discard')}</Button>
+            </>
+          }
+        >
+          <p style={{ margin: 0 }}>{t('archive.discardBody')}</p>
+        </Dialog>
+      )}
+    </>
   );
 }
 
