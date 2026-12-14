@@ -106,7 +106,8 @@
     "backHome": "Back to home",
     "error": "Something went wrong. Try again.",
     "add": "Add",
-    "edit": "Edit"
+    "edit": "Edit",
+    "back": "Back"
   },
   "status": {
     "DRAFT": "Draft",
@@ -1756,7 +1757,9 @@
       "didStart": "started the run",
       "didNothing": "nothing sent",
       "draftPaper": "Draft paper",
-      "papersRaised": "{{count}} papers"
+      "papersRaised": "{{count}} papers",
+      "leftOut": "left out: {{fields}}",
+      "leftOutHint": "This field was not in the body because a rule hides it from the account the workflow acts as, or the run never held it. The step still ran."
     },
     "runStatus": {
       "queued": "Queued",
