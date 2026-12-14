@@ -1,3 +1,9 @@
+/*
+ * The appearance control. An option is not a colour chip: it is a miniature of the product wearing
+ * that appearance, drawn from the same tokens the screens use. An element can wear an appearance of
+ * its own (the token layer is not tied to the root), so a preview inside a dark screen can show the
+ * light one and still be telling the truth.
+ */
 .theme__hint {
   margin: 0 0 var(--space-5);
   color: var(--color-text-muted);
@@ -14,14 +20,17 @@
 .theme__section + .theme__section {
   margin-block-start: var(--space-4);
 }
+/* Three equal columns, so no option is wider or taller than the one it is judged against. */
 .theme__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
+  align-items: stretch;
 }
-/* An option shows the palette it applies: canvas, plate and the accent mark, drawn to scale. */
 .theme__option {
+  position: relative;
   display: grid;
+  grid-template-rows: auto auto 1fr;
   gap: var(--space-1);
   text-align: start;
   padding: var(--space-2);
@@ -32,60 +41,37 @@
   cursor: pointer;
   transition: border-color var(--duration-2) var(--ease-standard), box-shadow var(--duration-2) var(--ease-standard);
 }
-.theme__option:hover {
+.theme__option:hover:not(:disabled) {
   border-color: var(--color-border-strong);
 }
 .theme__option--active {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 2px var(--color-accent-soft);
 }
-.theme__swatch {
-  position: relative;
-  display: block;
-  block-size: 3.5rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  overflow: hidden;
-  margin-block-end: var(--space-1);
+.theme__option:disabled {
+  cursor: progress;
 }
-.theme__swatch--light {
-  background: linear-gradient(180deg, #f4f4f1 0%, #ffffff 100%);
-}
-.theme__swatch--dark {
-  background: linear-gradient(180deg, #0b0e10 0%, #171d20 100%);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-.theme__swatch--reference {
-  background: linear-gradient(180deg, #f4ece2 0%, #fdf9f4 100%);
-}
-/* The plate and the accent bar, so the swatch is the palette rather than a colour chip. */
-.theme__swatch-bar {
+/* The selected option carries a stamp of its own, so the choice survives a glance and a screenshot. */
+.theme__check {
   position: absolute;
-  inset-block: 0.75rem;
-  inset-inline-start: 0.75rem;
-  inline-size: 1.5rem;
-  border-radius: 2px;
-  background: currentColor;
-  opacity: 0.9;
+  inset-block-start: -0.45rem;
+  inset-inline-end: -0.45rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
 }
-.theme__swatch--light .theme__swatch-bar {
-  color: #0f514b;
-}
-.theme__swatch--dark .theme__swatch-bar {
-  color: #6bbab2;
-}
-.theme__swatch--reference .theme__swatch-bar {
-  color: #0e4a50;
-}
-.theme__swatch-dot {
-  position: absolute;
-  inset-block-start: 0.75rem;
-  inset-inline-start: 2.5rem;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  border-radius: 3px;
-  background: currentColor;
-  opacity: 0.14;
+.theme__check svg {
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .theme__name {
   font-weight: var(--weight-semibold);
@@ -99,52 +85,228 @@
   padding-inline: var(--space-1);
   padding-block-end: var(--space-1);
 }
-.theme__accents {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.theme__accent {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 2rem;
-  padding-inline: var(--space-3) var(--space-4);
+
+/* ------------------------------------------------------------ the miniature */
+.theme__mini {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr);
+  block-size: 7.5rem;
+  overflow: hidden;
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-sm);
+  background: var(--color-canvas);
+  margin-block-end: var(--space-2);
+}
+.theme__mini-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.35rem 0.25rem;
+  background: var(--color-sidebar-bg);
+  border-inline-end: 1px solid var(--color-rule);
+}
+.theme__mini-logo {
+  block-size: 0.5rem;
+  border-radius: 2px;
+  background: var(--color-inverse-bg);
+  margin-block-end: 0.25rem;
+}
+.theme__mini-nav {
+  block-size: 0.2rem;
+  border-radius: 1px;
+  background: var(--color-rule);
+}
+.theme__mini-nav[data-on='true'] {
+  background: var(--color-accent);
+}
+.theme__mini-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  min-inline-size: 0;
+}
+.theme__mini-plate {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  min-inline-size: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--elev-plate);
+}
+.theme__mini-head {
+  block-size: 0.25rem;
+  inline-size: 62%;
+  border-radius: 1px;
+  background: var(--color-text);
+}
+.theme__mini-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding-block-start: 0.25rem;
+  border-block-start: 1px solid var(--color-rule-soft);
+}
+.theme__mini-cell {
+  flex: 1 1 auto;
+  max-inline-size: 58%;
+  block-size: 0.16rem;
+  border-radius: 1px;
+  background: var(--color-text-subtle);
+}
+.theme__mini-cell--short {
+  max-inline-size: 34%;
+}
+/* A status stamp, squared and tracked like the real one, in the tone that means "moving". */
+.theme__mini-stamp {
+  margin-inline-start: auto;
+  inline-size: 1.7rem;
+  block-size: 0.45rem;
+  border-radius: 1px;
+  background: var(--color-live-bg);
+  border: 1px solid color-mix(in srgb, var(--color-live) 34%, transparent);
+}
+.theme__mini-stamp--quiet {
+  background: var(--color-surface-muted);
+  border-color: var(--color-rule);
+}
+.theme__mini-chart {
+  display: block;
+  inline-size: 100%;
+  block-size: 1.5rem;
+  margin-block-start: auto;
+  border-block-end: 1px solid var(--chart-grid);
+}
+.theme__mini-chart polyline {
+  fill: none;
+  stroke: var(--chart-line);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.theme__mini-btn {
+  block-size: 0.55rem;
+  inline-size: 62%;
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+
+/* ------------------------------------------------------------ the accent, applied */
+.theme__accents {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: stretch;
+}
+.theme__accent {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: var(--space-1);
+  text-align: start;
+  padding: var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
   cursor: pointer;
-  transition: border-color var(--duration-2) var(--ease-standard);
+  transition: border-color var(--duration-2) var(--ease-standard), box-shadow var(--duration-2) var(--ease-standard);
 }
 .theme__accent:hover:not(:disabled) {
   border-color: var(--color-border-strong);
 }
 .theme__accent--active {
-  border-color: var(--color-text);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-soft);
 }
 .theme__accent:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
-.theme__accentdot {
-  inline-size: 0.875rem;
-  block-size: 0.875rem;
-  border-radius: var(--radius-xs);
+.theme__accentname {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  padding-inline: var(--space-1);
+  padding-block-end: var(--space-1);
 }
-.theme__accentdot--steel {
-  background: var(--ramp-steel-600);
+.theme__accentshow {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.45rem;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+  background: var(--color-canvas);
 }
-.theme__accentdot--cobalt {
-  background: var(--ramp-cobalt-600);
+/* A tab strip with one tab open: the open one is inked and underlined in the accent. */
+.theme__accentshow-tabs {
+  display: flex;
+  gap: 0.5rem;
+  padding-block-end: 0.2rem;
+  border-block-end: 1px solid var(--color-rule-soft);
 }
-.theme__accentdot--clay {
-  background: var(--ramp-clay-600);
+.theme__accentshow-tab {
+  position: relative;
+  inline-size: 1.5rem;
+  block-size: 0.3rem;
+  border-radius: 1px;
+  background: var(--color-text-subtle);
+}
+.theme__accentshow-tab[data-on='true'] {
+  background: var(--color-text);
+}
+.theme__accentshow-tab[data-on='true']::after {
+  content: '';
+  position: absolute;
+  inset-inline: -0.15rem;
+  inset-block-end: -0.3rem;
+  block-size: 2px;
+  background: var(--color-accent);
+}
+/* The button the screen exists for. */
+.theme__accentshow-btn {
+  inline-size: 58%;
+  block-size: 0.85rem;
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+/* The live element on a row: an accent mark at the start, an accent dot where it stands now. */
+.theme__accentshow-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.theme__accentshow-mark {
+  inline-size: 2px;
+  block-size: 0.6rem;
+  background: var(--color-accent);
+}
+.theme__accentshow-line {
+  inline-size: 55%;
+  block-size: 0.16rem;
+  border-radius: 1px;
+  background: var(--color-text-muted);
+}
+.theme__accentshow-dot {
+  margin-inline-start: auto;
+  inline-size: 0.32rem;
+  block-size: 0.32rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
 }
 .theme__accenthint {
   font-size: var(--text-xs);
   color: var(--color-text-subtle);
   max-width: 44rem;
+}
+
+@media (max-width: 780px) {
+  .theme__grid,
+  .theme__accents {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
