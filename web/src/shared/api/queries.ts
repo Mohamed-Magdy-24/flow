@@ -37,6 +37,9 @@ export const queries = {
   addIntegrationEndpoint: (id: string, body: { direction: 'inbound' | 'outbound'; url: string | null; method: 'POST'; headers: Record<string, string>; bodyTemplate: string | null; timeoutMs: number; secret: string | null; cycleNodeId: string | null }) =>
     api<{ id: string }>(`/integrations/${id}/endpoints`, { method: 'POST', body }),
   issueIntegrationToken: (id: string, body: { label: string }) => api<{ token: string }>(`/integrations/${id}/tokens`, { method: 'POST', body }),
+  addIntegrationMapping: (id: string, body: { targetKind: 'create_document' | 'change_status'; typeCode?: string | null; siteId?: string | null; statusCode?: string | null; createdByUserId?: string | null; idempotencyField: string; requiredFields: string[]; fieldMap: Record<string, string> }) =>
+    api<{ id: string }>(`/integrations/${id}/mappings`, { method: 'POST', body }),
+  removeIntegrationMapping: (id: string, mappingId: string) => api<void>(`/integrations/${id}/mappings/${mappingId}`, { method: 'DELETE' }),
   integrationCalls: (filter: { direction?: string; state?: string; documentId?: string }) => {
     const q = new URLSearchParams(Object.entries(filter).filter(([, v]) => Boolean(v)) as [string, string][]).toString();
     return api<{ items: IntegrationCall[] }>(`/integrations/calls${q ? `?${q}` : ''}`);

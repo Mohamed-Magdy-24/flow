@@ -30,7 +30,7 @@ export interface Profile {
   /** What the account may do after per-user overrides, by action name. */
   effective?: Record<string, boolean>;
   /** Whether this account may connect an account of its own, and how many connections it can use now. */
-  integrations?: { canConnect: boolean; usable: number; sendable: number };
+  integrations?: { canConnect: boolean; usable: number; sendable: number; sealingAvailable: boolean };
 }
 
 /** A field as the paper carries it: its own labels in both languages, never a bare key. */
@@ -753,6 +753,8 @@ export interface IntegrationCall {
   idempotencyKey: string | null;
   request: unknown;
   responseStatus: number | null;
+  /** What the other side answered, for the connection's owner only. */
+  responseBody: string | null;
   latencyMs: number | null;
   attempt: number;
   state: 'pending' | 'delivered' | 'failed' | 'dead';
