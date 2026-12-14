@@ -373,11 +373,11 @@ class _DelegationsView extends StatelessWidget {
                     // reverses - the end date lands where the start date belongs. Each date is its own
                     // left-to-right run inside a left-to-right row, which is how the web isolates them, so
                     // the start stays on the left and the arrow points at the end.
-                    // The pair runs left to right so the start stays on the left of the arrow, and each
-                    // date runs in its own language's direction so its own parts stay in order: in Arabic
-                    // the day comes first and the clock's ٤:٣٥ م ends on the left, and forcing that group
-                    // left-to-right would put the time before the date it belongs to.
-                    Row(mainAxisSize: MainAxisSize.min, textDirection: TextDirection.ltr, children: [
+                    // The pair follows the reader's direction, which is what the web does: in Arabic the
+                    // start date is the rightmost thing in the cell, so an Arabic reader meets it first and
+                    // the end date last. Each date keeps its own language's direction too, so its own parts
+                    // stay in order - day, then the clock, then ص or م.
+                    Row(mainAxisSize: MainAxisSize.min, textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, children: [
                       Text(_when(context, '${d['startsAt']}'), textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
                       Text(' → ', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
                       Text(_when(context, '${d['endsAt']}'), textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
