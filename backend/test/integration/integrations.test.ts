@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Principal } from '../../src/domain/authorization.js';
 import { startHarness, type Harness } from './harness.js';
 
 let h: Harness;
 const tokens: Record<string, string> = {};
 let integrationId = '';
+let cfoPrincipal: Principal;
 
 /**
  * The integration layer: an external system is configuration. An inbound call is authenticated by its
@@ -19,6 +21,8 @@ beforeAll(async () => {
   });
   expect(created.status).toBe(201);
   integrationId = created.body.id as string;
+  // The connection belongs to the CFO, who created it, so a direct enqueue acts as them.
+  cfoPrincipal = (await h.services.users.loadPrincipal(h.pool, h.ids.cfo!))!;
 }, 180_000);
 
 afterAll(async () => {
@@ -99,7 +103,7 @@ describe('an inbound webhook', () => {
 describe('an outbound call', () => {
   it('is retried, then kept as a dead letter with the real error, and can be replayed', async () => {
     // Nothing is listening at the .invalid address, so every attempt fails with the network error itself.
-    const queued = await h.services.integrations.enqueue('document.approved', integrationId, null, { document: { id: 'doc-1' } });
+    const queued = await h.services.integrations.enqueue(cfoPrincipal, 'document.approved', null, { document: { id: 'doc-1' } }, { integrationId });
     expect(queued).toBe(1);
     const first = await h.services.integrations.dispatchDue();
     expect(first.failed + first.dead).toBeGreaterThan(0);
@@ -136,6 +140,13 @@ describe('an outbound call', () => {
 
 describe('a stage that completes', () => {
   it('queues the outbound call the node fires, with the paper on it', async () => {
+    // The approval travels on a connection the approver may use: the CFO shares theirs with the
+    // department manager, so the call names the manager who approved and the CFO whose account carried it.
+    const shared = await h.call('POST', `/integrations/${integrationId}/shares`, {
+      token: tokens.cfo!,
+      body: { subjectKind: 'user', userId: h.ids.deptmanager! },
+    });
+    expect(shared.status).toBe(201);
     const created = await h.call('POST', '/documents', {
       token: tokens.employee!,
       body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Outbound event check', amount: '75.00', currency: 'EGP', payload: { payee: 'Delta Supplies', paymentMethod: 'transfer', purpose: 'Spare parts' } },
@@ -155,6 +166,10 @@ describe('a stage that completes', () => {
     expect(queued.rowCount).toBeGreaterThan(0);
     expect(queued.rows[0].event).toBe('stage.approved');
     expect(JSON.stringify(queued.rows[0].request)).toContain(id);
+    const audit = await h.pool.query('SELECT actor_user_id, owner_user_id, share_id FROM integration_calls WHERE document_id = $1', [id]);
+    expect(audit.rows[0].actor_user_id).toBe(h.ids.deptmanager);
+    expect(audit.rows[0].owner_user_id).toBe(h.ids.cfo);
+    expect(audit.rows[0].share_id).not.toBeNull();
   });
 });
 
@@ -172,8 +187,8 @@ describe('an endpoint that belongs to one node', () => {
       body: { direction: 'outbound', url: 'https://nav.example.invalid/stage-one', method: 'POST', headers: {}, timeoutMs: 1000, cycleNodeId: firstNode!.id },
     });
     expect(scoped.status).toBe(201);
-    const wrongStage = await h.services.integrations.enqueue('stage.approved', integrationId, null, { step: 2 }, otherNode!.id);
-    const rightStage = await h.services.integrations.enqueue('stage.approved', integrationId, null, { step: 1 }, firstNode!.id);
+    const wrongStage = await h.services.integrations.enqueue(cfoPrincipal, 'stage.approved', null, { step: 2 }, { integrationId, nodeId: otherNode!.id });
+    const rightStage = await h.services.integrations.enqueue(cfoPrincipal, 'stage.approved', null, { step: 1 }, { integrationId, nodeId: firstNode!.id });
     // Two endpoints exist: one unscoped (hears everything) and the one on stage 1.
     expect(wrongStage).toBe(1);
     expect(rightStage).toBe(2);
