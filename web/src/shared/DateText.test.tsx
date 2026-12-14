@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import i18n from '../i18n';
 import { DateFieldValue, DateText, TimeText } from './DateText';
+import { formatDate } from './format';
 
 /**
  * A date has to be right twice: the string in the reader's language, and the order it lays out in on an
@@ -70,6 +71,22 @@ describe('a rendered date', () => {
     await i18n.changeLanguage('en');
     render(<DateFieldValue value="2026-12-31" />);
     expect(screen.getByText('31 Dec 2026')).toBeInTheDocument();
+  });
+
+  it("keeps a bare day the day it names, whatever the reader's zone", () => {
+    // The value is a calendar day, so it is pinned: 31 Dec is 31 Dec in Cairo and in New York.
+    expect(formatDate('2026-12-31', 'en-GB')).toBe('31 Dec 2026');
+    expect(formatDate('2026-01-01', 'en-GB')).toBe('1 Jan 2026');
+  });
+
+  it("reads an instant in the reader's own zone, not in UTC", async () => {
+    await i18n.changeLanguage('en');
+    // A paper decided at 00:30 in Cairo is written 22:30 UTC the day before. It has to read as the
+    // morning it was decided, so an instant goes through the local formatter rather than the UTC pin.
+    const instant = '2026-12-14T22:30:00.000Z';
+    const local = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(instant));
+    render(<DateText value={instant} />);
+    expect(screen.getByText(local)).toBeInTheDocument();
   });
 
   it('renders nothing at all when there is no date', async () => {
