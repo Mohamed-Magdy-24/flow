@@ -23,7 +23,8 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
 
   const pending = (profile?.sites.length ?? 0) === 0 && !can('allSites');
   const creatable = useQuery({ queryKey: ['types'], queryFn: queries.types, enabled: !pending });
-  const approver = (profile?.roles ?? []).some((r) => r !== 'standard_user');
+  // The same authority the route asks: may this person approve. No role list on the screen.
+  const approver = can('documents.approve');
   const probe = new URLSearchParams({ page: '1', page_size: '1' });
   const inbox = useQuery({ queryKey: ['inbox-count', activeSite], queryFn: () => queries.inbox(probe, activeSite), enabled: approver });
   const notes = useQuery({ queryKey: ['notif-count'], queryFn: () => queries.notifications(probe) });
