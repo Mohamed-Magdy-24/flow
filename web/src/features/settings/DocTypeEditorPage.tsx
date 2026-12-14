@@ -133,7 +133,7 @@ export function uniqueKey(base: string, taken: string[]): string {
 export function DocTypeEditorPage() {
   const { id } = useParams();
   const creating = id === 'new';
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { can, profile } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
@@ -216,7 +216,7 @@ export function DocTypeEditorPage() {
   return (
     <>
       <PageHeader
-        title={creating ? t('docadmin.new') : `${state.code} · ${state.nameEn}`}
+        title={creating ? t('docadmin.new') : `${state.code} · ${i18n.language === 'ar' ? state.nameAr : state.nameEn}`}
         subtitle={t('docadmin.subtitle')}
         actions={
           <>
