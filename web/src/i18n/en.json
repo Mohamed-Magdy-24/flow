@@ -766,7 +766,8 @@
     "none": "None",
     "saved": "Access saved",
     "noUsers": "No accounts yet.",
-    "departmentHint": "Needed so the first approval (the department manager) can find the document."
+    "departmentHint": "Needed so the first approval (the department manager) can find the document.",
+    "topRoleLocked": "Not granted here: {{roles}} are claimed at sign-up or given by the Administrator."
   },
   "paper": {
     "title": "Paper permissions",
