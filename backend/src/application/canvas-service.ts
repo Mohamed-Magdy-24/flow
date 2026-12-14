@@ -95,7 +95,7 @@ export class CanvasService {
   ) {}
 
   private requireManager(p: Principal): void {
-    if (!can(p, 'admin.documentTypes')) throw forbidden('Only the CFO or GM can edit a cycle');
+    if (!can(p, 'admin.documentTypes')) throw forbidden('Only the CFO, the GM or the Administrator can edit a cycle');
   }
 
   async listCycles(p: Principal): Promise<Array<Canvas & { code: string; name: string; nameEn: string; nameAr: string; terminalState: string; stepCount: number; docTypeCode: string | null; inUse: boolean }>> {
