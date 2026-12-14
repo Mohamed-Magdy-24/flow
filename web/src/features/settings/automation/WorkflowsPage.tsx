@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card, EmptyState, Input, Select, SkeletonRows, Table, useToast, type Column } from '../../../design-system/components';
+import { Badge, Button, Card, EmptyState, Input, QueryError, Select, SkeletonRows, Table, type Column, useToast } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
 import { queries } from '../../../shared/api/queries';
 import type { AutomationWorkflow } from '../../../shared/api/types';
@@ -76,7 +76,7 @@ export function WorkflowsPage() {
 
   if (!allowed) return <EmptyState title={t('settings.noAccess')} />;
   if (list.isLoading || overview.isLoading) return <SkeletonRows label={t('common.loading')} rows={6} />;
-  if (list.isError || overview.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (list.isError || overview.isError) return <QueryError onRetry={() => { void list.refetch(); void overview.refetch(); }} />;
 
   const rows = list.data!.items;
   const siteName = (id: string | null) => (id === null ? t('automation.workflows.allFactories') : sites.data?.items.find((s) => s.id === id)?.[ar ? 'nameAr' : 'nameEn'] ?? id);
