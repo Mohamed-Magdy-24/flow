@@ -121,7 +121,7 @@ class _ShellViewState extends State<_ShellView> {
               for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: Tk.s3), child: FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 140), SizedBox(height: Tk.s3), Skeleton()]))),
             ]);
           }
-          if (listState is ResourceFailed<List<Map<String, dynamic>>>) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(listState.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)), TextButton(onPressed: _reload, child: Text(t('retry')))]));
+          if (listState is ResourceFailed<List<Map<String, dynamic>>>) return Padding(padding: const EdgeInsets.all(Tk.s4), child: FlowFailed(message: listState.failure.sentence(t), onRetry: _reload, retryLabel: t('retry')));
           final items = (listState as ResourceLoaded<List<Map<String, dynamic>>>).data;
           final isNotes = _current == ShellView.notifications;
           return RefreshIndicator(
