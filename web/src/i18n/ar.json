@@ -1697,7 +1697,11 @@
       "empty": "لم تتغير أي قاعدة بعد",
       "create": "أُنشئت",
       "update": "تغيرت",
-      "delete": "حُذفت"
+      "delete": "حُذفت",
+      "createdWords": "أُنشئت: {{sentence}}",
+      "removedWords": "أُزيلت: {{sentence}}",
+      "changedWords": "تغيّرت من \"{{before}}\" إلى \"{{after}}\"",
+      "by": "بواسطة {{name}} في {{when}}"
     },
     "searchHint": "إجراء أو رمز قاعدة أو ملاحظة",
     "generatedToggle": "اعرض {{count}} قاعدة تكتبها شاشة الصلاحيات",
