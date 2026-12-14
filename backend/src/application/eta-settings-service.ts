@@ -31,6 +31,8 @@ export const issuerProfileInput = z
     name: z.string().trim().min(1).max(200),
     activityCode: z.string().trim().regex(/^[0-9]{4}$/, 'the activity code is four digits'),
     branchId: z.string().trim().min(1).max(10),
+    /** What Flow puts in front of the paper's number in the reference ETA keeps. Empty means none. */
+    serialPrefix: z.string().trim().max(10).nullable().optional(),
     address,
     environment: z.enum(['preproduction', 'production']),
     /** The ERP system's client id is not a secret and may be shown back. */
@@ -103,6 +105,7 @@ export class EtaSettingsService {
       name: row.name,
       activityCode: row.activityCode,
       branchId: row.branchId,
+      serialPrefix: row.serialPrefix,
       address: {
         country: row.country,
         governate: row.governate,
@@ -151,6 +154,7 @@ export class EtaSettingsService {
           name: input.name,
           activityCode: input.activityCode,
           branchId: input.branchId,
+          serialPrefix: input.serialPrefix?.trim() ? input.serialPrefix.trim() : null,
           country: input.address.country,
           governate: input.address.governate,
           regionCity: input.address.regionCity,
