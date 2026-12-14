@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/error/failure.dart';
+import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
@@ -57,7 +58,21 @@ class _DocumentView extends StatelessWidget {
               Text(required && !onFile ? t('actionsApproveNeedsSignature') : t('actionsApproveBody'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
               const SizedBox(height: Tk.s3),
               if (onFile)
-                Text(t('actionsSignatureOnFile'), style: flowText(Tk.tSm, height: 1.5))
+                // The sentence names the person and their Flow ID, so it is filled from the account
+                // rather than printed with its placeholders showing.
+                FutureBuilder<JsonMap>(
+                  future: context.read<ProfileRepository>().me(),
+                  builder: (c, snap) {
+                    final me = snap.data;
+                    if (me == null) return const Skeleton(width: 220);
+                    final name = '${me['fullName'] ?? ''}';
+                    final id = '${me['publicId'] ?? ''}';
+                    return Text(
+                      t('actionsSignatureOnFile').replaceAll('{name}', name).replaceAll('{id}', id),
+                      style: flowText(Tk.tSm, height: 1.5),
+                    );
+                  },
+                )
               else ...[
                 SignaturePad(t: t, onChanged: (v) => setLocal(() => drawn = v)),
                 Align(
@@ -296,7 +311,7 @@ class _DocumentView extends StatelessWidget {
               _Row(t('status'), t(status)),
               _Row(t('amount'), Strings.ltr('${doc['amount']} ${doc['currency']}')),
               _Row(t('creator'), Strings.iso('${doc['creatorName']}')),
-              _Row(t('stage'), Strings.ltr('${doc['currentStep']} / ${(doc['workflowSteps'] as List?)?.length ?? ''}')),
+              if (doc['currentStep'] != null) _Row(t('stage'), Strings.ltr('${doc['currentStep']} / ${(doc['workflowSteps'] as List?)?.length ?? ''}')),
             ])),
             if (where != null)
               _Section(t('whereNow'), LucideIcons.mapPin, [
