@@ -1,16 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, EmptyState, SkeletonRows, Table, type Column } from '../../design-system/components';
+import { Button, Card, EmptyState, QueryError, SkeletonRows, Table, type Column } from '../../design-system/components';
 import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import type { PersonMonitoring } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
+import { appLocale, formatAmount } from '../../shared/format';
 import './MonitoringPage.css';
 
-const money = (value: number, currency: string, lang: string): string =>
-  new Intl.NumberFormat(lang, { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
+// The product's one money formatter: figure first, ISO code after it.
+const money = (value: number, currency: string, lang: string): string => formatAmount(String(value), currency, lang);
 
 /** The four things the screen measures, each with its own plain-language definition. */
 type Measure = 'raised' | 'withdrawn' | 'paid' | 'purchasing';
@@ -25,7 +26,7 @@ const MEASURES: readonly Measure[] = ['raised', 'withdrawn', 'paid', 'purchasing
 export function MonitoringPage() {
   const { t, i18n } = useTranslation();
   const { can, activeSite } = useAuth();
-  const lang = i18n.language;
+  const lang = appLocale(i18n.language);
   const [year, setYear] = useState(() => new Date().getFullYear());
   const allowed = can('monitoring');
 
@@ -37,7 +38,7 @@ export function MonitoringPage() {
 
   if (!allowed) return <EmptyState title={t('common.noAccessPage')} />;
   if (people.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (people.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (people.isError) return <QueryError onRetry={() => void people.refetch()} />;
 
   // People with nothing to show this year are left out: an empty row tells the reader nothing and
   // pushes the people who did raise papers off the screen.

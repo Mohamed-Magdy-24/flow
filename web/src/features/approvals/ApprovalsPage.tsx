@@ -8,6 +8,7 @@ import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
+import { appLocale, formatAmount } from '../../shared/format';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import type { DocumentListItem } from '../../shared/api/types';
@@ -28,7 +29,7 @@ function StepDots({ step, total }: { step: number | null; total: number }) {
 }
 
 function DocCard({ doc, stageTotal, typeName }: { doc: DocumentListItem; stageTotal: number; typeName: (code: string) => string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <article className="kanban-card">
       <div className="kanban-card__head">
@@ -49,7 +50,7 @@ function DocCard({ doc, stageTotal, typeName }: { doc: DocumentListItem; stageTo
       <StepDots step={doc.currentStep} total={doc.stepTotal ?? stageTotal} />
       <div className="kanban-card__count">
         {t('approvals.stepOf', { n: doc.currentStep ?? 0, total: doc.stepTotal ?? stageTotal })}
-        {doc.amount ? ` · ${doc.amount} ${doc.currency ?? ''}` : ''}
+        {doc.amount ? ` · ${formatAmount(doc.amount, doc.currency ?? null, appLocale(i18n.language))}` : ''}
       </div>
       <StepAge item={doc} />
       <Link to={`/documents/${doc.id}`} className="kanban-card__action">
@@ -233,11 +234,13 @@ export function ApprovalsPage() {
                 <header className="kanban-col__head">
                   <span className="kanban-col__num">{stage}</span>
                   <span className="kanban-col__name">{t(`roles.${role}`)}</span>
-                  <span className="kanban-col__count">{docs.length}</span>
+                  {pipeline.isSuccess && <span className="kanban-col__count">{docs.length}</span>}
                 </header>
                 <div className="kanban-col__body">
                   {pipeline.isLoading ? (
                     <SkeletonRows rows={1} label={t('common.loading')} />
+                  ) : pipeline.isError ? (
+                    <button type="button" onClick={() => void pipeline.refetch()}>{t('common.retry')}</button>
                   ) : docs.length === 0 ? (
                     <div className="kanban-col__empty">{t('approvals.noDocs')}</div>
                   ) : (
@@ -253,7 +256,7 @@ export function ApprovalsPage() {
                 <CheckCircle2 size={14} />
               </span>
               <span className="kanban-col__name">{t('status.APPROVED')}</span>
-              <span className="kanban-col__count">{approved.data?.total ?? 0}</span>
+              {approved.isSuccess && <span className="kanban-col__count">{approved.data.total}</span>}
             </header>
             <div className="kanban-col__body">
               <Badge tone="success">{t('approvals.readyToPay')}</Badge>

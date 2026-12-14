@@ -64,27 +64,30 @@ function mayDecide(p: Principal, ctx: StepContext, ignoreCreator = false): boole
 }
 
 export function canActOnStep(p: Principal, step: StageAuthorityStep, ctx: StepContext): boolean {
-  return stageAuthority(p, step, ctx, false);
+  return stepAuthorityDecision(p, step, ctx).allowed;
 }
 
 /** Diagnostic only: is the paper's creator otherwise the stage holder? Never grants a decision. */
 export function creatorWouldHoldStep(p: Principal, step: StageAuthorityStep, ctx: StepContext): boolean {
-  return p.id === ctx.creatorId && stageAuthority(p, step, ctx, true);
+  return p.id === ctx.creatorId && stepAuthorityDecision(p, step, ctx, true).allowed;
 }
 
-function stageAuthority(p: Principal, step: StageAuthorityStep, ctx: StepContext, ignoreCreator: boolean): boolean {
-  if (!mayDecide(p, ctx, ignoreCreator) || (ctx.assigneeId && ctx.assigneeId !== p.id)) return false;
+/** The decision and its denying rule, if any, come from the same evaluation. */
+export function stepAuthorityDecision(p: Principal, step: StageAuthorityStep, ctx: StepContext, ignoreCreator = false): { allowed: boolean; deniedBy?: Rule } {
+  if (p.mustChangePassword || (!ignoreCreator && p.id === ctx.creatorId) || ctx.priorApproverIds.includes(p.id)
+      || (ctx.assigneeId && ctx.assigneeId !== p.id)) return { allowed: false };
+  const general = capabilityDecision(p, 'documents.approve', ctx.siteId, undefined, approvalFacts(ctx));
+  if (!general.allowed) return { allowed: false, ...(general.decidedBy ? { deniedBy: general.decidedBy } : {}) };
   if (step.id) {
     const decision = stageDecision(p, 'documents.approve', step.id, approvalFacts(ctx));
     const rule = decision.decidedBy;
-    if (!decision.allowed || !rule || !['step', 'documentType', 'paper'].includes(rule.resource.kind)) return false;
-    // A winning rule naming this person on this stage is an alternative to its resolver role,
-    // not a way around site access or the assignee and segregation checks above.
+    if (!decision.allowed) return { allowed: false, ...(rule ? { deniedBy: rule } : {}) };
+    if (!rule || !['step', 'documentType', 'paper'].includes(rule.resource.kind)) return { allowed: false };
     if (rule.resource.kind === 'step' && rule.subject.kind === 'person' && rule.subject.userId === p.id) {
-      return hasSiteAccess(p, ctx.siteId);
+      return { allowed: hasSiteAccess(p, ctx.siteId) };
     }
-  } else if (!p.roles.some((role) => role === step.roleCode)) return false;
-  return step.resolver === 'creator_department_manager' ? ctx.departmentManagerId === p.id : hasSiteAccess(p, ctx.siteId);
+  } else if (!p.roles.some((role) => role === step.roleCode)) return { allowed: false };
+  return { allowed: step.resolver === 'creator_department_manager' ? ctx.departmentManagerId === p.id : hasSiteAccess(p, ctx.siteId) };
 }
 
 export function canRelay(p: Principal, siteId: string): boolean {

@@ -5,4 +5,5 @@ export 'package:flow_mobile/core/theme/brand_widgets.dart';
 export 'package:flow_mobile/core/theme/inputs.dart';
 export 'package:flow_mobile/core/theme/surfaces.dart';
 export 'package:flow_mobile/core/theme/text_styles.dart';
+export 'package:flow_mobile/core/theme/theme_cubit.dart';
 export 'package:flow_mobile/core/theme/tokens.dart';

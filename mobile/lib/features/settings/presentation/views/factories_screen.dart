@@ -33,27 +33,27 @@ class FactoriesScreen extends StatelessWidget {
               Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(
                 onPressed: () async {
                   final cubit = context.read<FactoriesCubit>();
-                  final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _FactorySheet(cubit: cubit));
+                  final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Palette.surface, builder: (_) => _FactorySheet(cubit: cubit));
                   if (ok == true) cubit.reload();
                 },
                 child: Text(t('settings.newFactory')),
               )),
               const SizedBox(height: Tk.s4),
               if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
-              else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(failureText(t, state.failure), style: flowText(Tk.tSm, color: Tk.muted))),
+              else if (state is ResourceFailed<List<JsonMap>>) FlowFailed(message: failureText(t, state.failure), onRetry: () => context.read<FactoriesCubit>().reload(), retryLabel: t('retry')),
               for (final si in items)
                 Padding(
                   padding: const EdgeInsets.only(bottom: Tk.s3),
                   child: FlowCard(
                     onTap: () async {
                       final cubit = context.read<FactoriesCubit>();
-                      final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _FactorySheet(site: si, cubit: cubit));
+                      final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Palette.surface, builder: (_) => _FactorySheet(site: si, cubit: cubit));
                       if (ok == true) cubit.reload();
                     },
                     child: Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('${si['code']} · ${t.isAr ? si['nameAr'] : si['nameEn']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
-                        if ('${si['address'] ?? ''}'.isNotEmpty) Text('${si['address']}', style: flowText(Tk.tXs, color: Tk.muted)),
+                        if ('${si['address'] ?? ''}'.isNotEmpty) Text('${si['address']}', style: flowText(Tk.tXs, color: Palette.muted)),
                       ])),
                       FlowBadge(si['active'] == false ? t('inactive') : t('active'), tone: si['active'] == false ? Tone.neutral : Tone.success),
                     ]),
