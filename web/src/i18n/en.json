@@ -1678,7 +1678,11 @@
       "empty": "No rule has been changed yet",
       "create": "Created",
       "update": "Changed",
-      "delete": "Removed"
+      "delete": "Removed",
+      "createdWords": "Created: {{sentence}}",
+      "removedWords": "Removed: {{sentence}}",
+      "changedWords": "Changed from \"{{before}}\" to \"{{after}}\"",
+      "by": "by {{name}} on {{when}}"
     },
     "searchHint": "An action, a rule code or a note",
     "generatedToggle": "Show the {{count}} rules the access screen writes",
