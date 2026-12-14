@@ -1,11 +1,11 @@
 # What the map says, and where each part stands on main
 
 One row per section of the business-logic map, in the map's own numbering, so a reader can put the two
-side by side. Every row is about **main at 9b72923b**. "Tests" means an automated test proves it and I
+side by side. Every row is about **main at 17d70112**. "Tests" means an automated test proves it and I
 have not watched it in a browser; "seen" means a browser screenshot went with a report. Where a thing is
 only partly true, the row says which part is missing. No row is "done" because a commit exists.
 
-Last updated 2026-12-14, at 9b72923b.
+Last updated 2026-12-14, at 17d70112.
 
 ## 1. Entities and their relationships
 
@@ -30,7 +30,7 @@ Last updated 2026-12-14, at 9b72923b.
 | --- | --- | --- |
 | One engine: capability, role at a site, department manager, delegation, break-glass | Holds | Every capability check reads `access_rules` through `can()`; `rules-equivalence` proves parity for every role and every seeded account. |
 | One answer to "who can hold this stage" | Fixed at 88d68f1c | `application/stage-holders.ts` is the single resolution - role holders, the resolved department manager, person stage grants, active delegates, minus the creator and prior approvers - and both the submit check and the paper's own panel call it. Before that the check and the panel disagreed (DEFECT-2). |
-| Named-person grants and department-manager stages | **Partly** | Coverage includes named people, but the decision guard still requires the resolved department manager for that resolver (`canActOnStep`). See DEFECT-10. |
+| Named-person grants and department-manager stages | **Fixed at `17d70112`.** | Coverage and the approval action apply the same authority check. The regression test submits a paper on the strength of a named grant and approves it as that named person, while refusing self-approval. |
 | Cancel and purchase are checked at the paper's factory | **Missing** | Both call `can(p, 'documents.cancel' / 'documents.purchase')` with no site resource, so a factory-scoped deny does not stop them (`document-actions-service.ts:58,85`). The buttons are hidden correctly; the action is not guarded (DEFECT-4). |
 | Field-level visibility and editability | Holds | A hidden field is absent from the payload, the list, the print sheet, the CSV and the automation body; INV-10. |
 | What a rule cannot do (no waiver of the creator rule, no unknown action) | Holds | INV-7 and INV-8; the creator exclusion is code, not a rule. |
@@ -79,8 +79,8 @@ INV-1 to INV-22 are the map's list; INV-23 is the one its own review proposed. W
 
 | Invariant | State on main |
 | --- | --- |
-| INV-2 (only a holder who is not the creator decides) | The decision guard still excludes the creator and prior approvers. It is stricter than the coverage check on department-manager stages (DEFECT-10). |
-| INV-4 (never accepted into a route nobody can hold) | **Partly**: coverage counts grants and delegates and refuses creator-only stages (`88d68f1c`), but a named grant can still be counted where the department-manager decision guard rejects it. |
+| INV-2 (only a holder who is not the creator decides) | The same stage-authority check is used for coverage and decisions (`17d70112`). It excludes the creator and prior approvers. |
+| INV-4 (never accepted into a route nobody can hold) | Coverage checks role holders, named grants and active delegates against the decision rules at the time of the check (`17d70112`). A later rule or account change can still leave a previously covered stage without a holder. |
 | INV-10 (a field a writer may not set is refused at draft, edit, submit and inbound integration) | Holds; the automation write was the missing writer and is now included. |
 | INV-14 (an automation acts only as its account, through the same services) | **Partly**: `set_field` runs under a paper lock with its own system-write guard. It does not use the person’s edit service or require their post-submit edit capability. |
 | INV-15 (an automation reads and writes through the acting account's field rules) | The acting account’s field rules still apply. The write also checks the paper’s saved field selection, status and signature. |
@@ -105,7 +105,7 @@ account may not perform, and chain depth. Refusing them at publish would block r
 | Finding | Severity in the map | State on main |
 | --- | --- | --- |
 | DEFECT-1 A paper raised by the only person who can hold its first stage can never be decided | Broken | **Fixed at 88d68f1c.** Refused at submit with `creator_is_only_holder` and a sentence that says to delegate the stage or ask for a second holder. Self-approval was not introduced. |
-| DEFECT-2 The route check ignored stage grants and delegations | Broken | **Fixed in coverage at `88d68f1c`.** Submit and the holder panel share the list. The department-manager decision mismatch remains open under DEFECT-10. |
+| DEFECT-2 The route check ignored stage grants and delegations | Broken | **Fixed at `88d68f1c` and `17d70112`.** Coverage and decisions now use the same check for eligible candidates. |
 | DEFECT-3 An automation can rewrite a paper in review and set a field a rule forbids | Broken | **Fixed at `f21e5e05` and `9b72923b`.** Approval fields are protected after draft, ordinary `paper_submitted` writes still work, and field rules still refuse forbidden writes. |
 | DEFECT-4 Cancel and purchase are checked without the factory | Wrong | **Open.** The action path calls `can()` with no site resource. What is left: pass the paper's site as the resource in `document-actions-service.ts`. |
 | DEFECT-5 Payment is limited to two hard-coded type codes | Wrong | **Open.** `['CDV','PCV']` still decides who may be paid, in a product where types are configuration. |
@@ -113,7 +113,7 @@ account may not perform, and chain depth. Refusing them at publish would block r
 | DEFECT-7 The numbering prefix is configured, exported, imported and never used | Wrong | **Open.** Nothing reads it when a number is built. |
 | DEFECT-8 An inbound integration creates a paper by raw SQL, skipping every create rule | Wrong | **Open.** `integration-service.ts:957` still inserts the row itself. |
 | DEFECT-9 An approval stage owned by a named account silently disappears from the route | Wrong | **Open.** `deriveSteps` skips an approval node with no role code. |
-| DEFECT-10 A person grant widens a fixed-role stage but not a department-manager stage | Wrong | **Open.** `canActOnStep` still requires the resolved department manager; coverage alone counts the additional named person. |
+| DEFECT-10 A person grant widens a fixed-role stage but not a department-manager stage | Wrong | **Fixed at `17d70112`.** A winning named grant works for both coverage and approval; the named non-manager completes the approval in the regression test. |
 | DEFECT-11 The failure notice says only the workflow's name | Wrong | **Partly.** The paper number is in the sentence; the reason is not. |
 | DEFECT-12 Two different year boundaries for one paper | Odd | **Open.** Budgets use the calendar year, the series its own. |
 | DEFECT-13 A returned paper holds its budget, and only its creator can let it go | Odd | **Unverified in this pass.** The budget half is by design (returned papers keep their line); the release path was not re-read. |
