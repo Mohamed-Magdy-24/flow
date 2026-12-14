@@ -368,6 +368,26 @@ export class DocumentRepository {
     return r.rows[0]?.received_at != null;
   }
 
+  /** Who the open stage of this paper was handed to, if anyone: null means the whole role holds it. */
+  async openStepAssignee(db: Db, documentId: string, stepNo: number, revision: number): Promise<string | null> {
+    const r = await db.query(
+      `SELECT assignee_id FROM step_instances
+        WHERE document_id = $1 AND step_no = $2 AND revision = $3 AND decided_at IS NULL`,
+      [documentId, stepNo, revision],
+    );
+    return (r.rows[0]?.assignee_id as string | undefined) ?? null;
+  }
+
+  /** Hands the open stage to one person. False means there was no open stage to hand over. */
+  async setStepAssignee(db: Db, documentId: string, stepNo: number, revision: number, userId: string): Promise<boolean> {
+    const r = await db.query(
+      `UPDATE step_instances SET assignee_id = $4
+        WHERE document_id = $1 AND step_no = $2 AND revision = $3 AND decided_at IS NULL`,
+      [documentId, stepNo, revision, userId],
+    );
+    return (r.rowCount ?? 0) > 0;
+  }
+
   async markReceived(db: Db, documentId: string, stepNo: number, revision: number, userId: string): Promise<boolean> {
     const r = await db.query(
       `UPDATE step_instances SET assignee_id = $4, received_at = now()
@@ -478,14 +498,22 @@ export class DocumentRepository {
                    SELECT 1 FROM step_instances si2
                    WHERE si2.document_id = d.id AND si2.revision = d.revision AND si2.decision = 'approved' AND si2.assignee_id = $1)))`
       : '';
+    // A stage handed to one person is in that person's approvals and nobody else's, whether or not they
+    // hold the stage's role. The join is on the open stage of the current revision, so a stage that has
+    // already been decided never matches.
     const filtered = `FROM documents d
        LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step
        LEFT JOIN departments dep ON dep.id = d.department_id
+       LEFT JOIN step_instances open_si
+         ON open_si.document_id = d.id AND open_si.revision = d.revision
+        AND open_si.step_no = d.current_step AND open_si.decided_at IS NULL
        WHERE d.creator_id <> $1
            AND d.status IN ('IN_REVIEW', 'RETURNED_TO_ADMIN')
            AND ($6::uuid IS NULL OR d.site_id = $6)
            AND (
-             (d.status = 'IN_REVIEW' AND ws.role_code = ANY($2::text[])
+             (d.status = 'IN_REVIEW'
+               AND (ws.role_code = ANY($2::text[]) OR open_si.assignee_id = $1)
+               AND (open_si.assignee_id IS NULL OR open_si.assignee_id = $1)
                AND (CASE WHEN ws.resolver = 'creator_department_manager' THEN dep.manager_user_id = $1
                          ELSE ($4::boolean OR d.site_id = ANY($3::uuid[])) END)
                AND NOT EXISTS (
