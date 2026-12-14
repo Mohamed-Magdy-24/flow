@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import QRCode from 'qrcode-generator';
 import { optionName } from '../../domain/form-schema.js';
+import { formatAmountText, formatDateTimeText, formatDayText } from '../../domain/locale.js';
 import { ROLE_NAMES, type RoleCode } from '../../domain/roles.js';
 
 const execFileAsync = promisify(execFile);
@@ -49,7 +50,7 @@ export interface VoucherData {
   revision: number;
   payload: Record<string, unknown>;
   /** The type's own field labels, so a row prints the word the form used and not the stored key. */
-  fields?: readonly { key: string; labelEn: string | null; labelAr: string | null; labelKey?: string; options?: readonly string[] }[];
+  fields?: readonly { key: string; labelEn: string | null; labelAr: string | null; labelKey?: string; type?: string; options?: readonly string[] }[];
   payment: { reference: string; note: string | null; paidByName: string; paidAt: Date | string } | null;
   steps: readonly { step_no: number; revision: number; decision: string | null; assignee_name: string | null; decided_at: string | null; signed?: boolean; signer_name?: string | null; signer_public_id?: string | null }[];
   workflowSteps: readonly { stepNo: number; roleCode: string }[];
@@ -58,18 +59,24 @@ export interface VoucherData {
 }
 
 /**
- * A date on paper, laid out the way the screen lays it out: the app's own locale (ar-EG gives
- * Arabic-Indic digits day first, en-GB gives 14 Dec 2026 day first), the right-to-left marks ar-EG
- * puts between the groups dropped, and the whole run isolated and left to right inside the sheet's
- * own direction. A printed sheet that lets the paragraph order its dates hands a supplier 2026/12/31.
+ * A date on paper, laid out the way the screen lays it out.
+ *
+ * The text comes from the product's one numeral system (`domain/locale.ts`): Latin digits in both
+ * languages, day first, exactly the rule the web applies to the same instant. This function used to
+ * decide the locale itself, and it decided `ar-EG`, so an Arabic paper printed ١٤/١٢/٢٠٢٦ beside an
+ * Arabic screen's 14/12/2026 and the sheet a supplier keeps disagreed with the screen that raised it.
+ *
+ * Layout is the other half and is not the formatter's job: the right-to-left marks ar-EG puts between
+ * the groups are dropped, and the run is isolated and left to right inside the sheet's own direction,
+ * because a printed sheet that lets the paragraph order its dates hands a supplier 2026/12/31.
  */
-const dateRun = (value: Date | string, lang: 'en' | 'ar'): string => {
-  const locale = lang === 'ar' ? 'ar-EG' : 'en-GB';
-  const text = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
-    .format(value instanceof Date ? value : new Date(value))
-    .replace(/[\u200E\u200F]/g, '');
-  return `<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">${esc(text)}</span>`;
-};
+const runOf = (text: string): string =>
+  `<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">${esc(text.replace(/[\u200E\u200F]/g, ''))}</span>`;
+
+const dateRun = (value: Date | string, lang: 'en' | 'ar'): string => runOf(formatDateTimeText(value, lang));
+
+/** A calendar day on paper - a date-typed field, not an instant - through the same rule. */
+const dayRun = (value: string, lang: 'en' | 'ar'): string => runOf(formatDayText(value, lang));
 
 export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: string): string {
   const t = L[lang];
@@ -95,11 +102,17 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
   // no word for it rather than quietly leaking the internal value.
   const valueOf = (key: string, v: unknown): string => {
     const field = d.fields?.find((f) => f.key === key);
-    if (!field?.options?.length || typeof v !== 'string') return String(v);
-    return optionName(v, lang) ?? '—';
+    // A date-typed field is a day the person picked, so the sheet writes it as a day. The stored value is
+    // an ISO string, and a supplier reading 2026-12-31 beside a formatted 14/12/2026 is the same defect as
+    // two numeral systems: one sheet, two ways of writing a date.
+    if (field?.type === 'date' && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return dayRun(v, lang);
+    if (!field?.options?.length || typeof v !== 'string') return esc(String(v));
+    return esc(optionName(v, lang) ?? '—');
   };
+  // A value that already carries its own markup (the isolated date run) is printed as it is.
+  const cellOf = (text: string): string => (text.startsWith('<span') ? text : esc(text));
   const rows = Object.entries(d.payload)
-    .map(([k, v]) => `<tr><th>${esc(labelOf(k))}</th><td>${esc(valueOf(k, v))}</td></tr>`)
+    .map(([k, v]) => `<tr><th>${esc(labelOf(k))}</th><td>${cellOf(valueOf(k, v))}</td></tr>`)
     .join('');
   const signatureOf = (stepNo: number, revision: number) => d.signatures.find((s) => s.stepNo === stepNo && s.revision === revision) ?? null;
   const stamps = decided
@@ -152,7 +165,7 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
   <table>
     <tr><th>${t.status}</th><td>${esc(d.statusName)}</td></tr>
     <tr><th>${t.summary}</th><td>${esc(d.summary)}</td></tr>
-    ${d.amount != null ? `<tr><th>${t.amount}</th><td>${esc(d.amount)} ${esc(d.currency ?? '')}</td></tr>` : ''}
+    ${d.amount != null ? `<tr><th>${t.amount}</th><td>${esc(formatAmountText(d.amount, d.currency, lang))}</td></tr>` : ''}
     <tr><th>${t.createdBy}</th><td>${esc(d.creatorName)}</td></tr>
     <tr><th>${t.revision}</th><td>${d.revision}</td></tr>
     ${rows}
