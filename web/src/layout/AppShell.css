@@ -22,21 +22,43 @@
   background: var(--color-sidebar-bg);
   border-inline-end: 1px solid var(--color-rule);
   overflow-y: auto;
+  /* The rail says when it can scroll: a thin bar is drawn whenever the items do not fit, not only
+     once the pointer is over it. A cut-off menu with no bar reads as a broken menu. */
   scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
+  scrollbar-color: var(--color-border-strong) transparent;
 }
 .sidebar:hover {
-  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-color: var(--color-text-subtle) transparent;
 }
 .sidebar::-webkit-scrollbar {
   width: 6px;
 }
 .sidebar::-webkit-scrollbar-thumb {
-  background: transparent;
+  background: var(--color-border-strong);
   border-radius: var(--radius-pill);
 }
 .sidebar:hover::-webkit-scrollbar-thumb {
+  background: var(--color-text-subtle);
+}
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+/*
+ * The bar the rail draws for itself, used only where the platform keeps its native bar invisible
+ * until the rail is being scrolled. It sits at the rail's edge, out of the scrolling flow, so it
+ * reports where a person is in the menu rather than travelling with the menu.
+ */
+.sidebar__bar {
+  position: fixed;
+  inline-size: 5px;
+  border-radius: var(--radius-pill);
   background: var(--color-border-strong);
+  pointer-events: none;
+  z-index: var(--z-sticky);
+  transition: background var(--duration-2) var(--ease-standard);
+}
+.sidebar:hover .sidebar__bar {
+  background: var(--color-text-subtle);
 }
 
 .sidebar__brand {
