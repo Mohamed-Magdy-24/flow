@@ -1851,7 +1851,11 @@
     "eventKind": {
       "create_document": "Creates a paper",
       "change_status": "Changes a status",
-      "stage.approved": "A stage was approved"
+      "stage.approved": "A stage was approved",
+      "update_fields": "Fills the paper's fields",
+      "document.send": "A paper was sent through the connection",
+      "connection.test": "The connection was tested",
+      "source.pull": "Records were read from the service"
     },
     "connectionsTitle": "My connections",
     "connectionsSubtitle": "Your own account at each system Flow talks to. The secret is yours: nobody else uses it unless you share it or hand it on, and no one, not even an administrator, can read it.",
@@ -1939,7 +1943,11 @@
     "rawNote": "Raw, exactly as it travelled. Nothing here is translated or rewritten.",
     "noSealTitle": "This installation cannot store a secret yet",
     "noSealBody": "There is no INTEGRATION_SECRET_KEY in the server environment, so a secret cannot be sealed and nothing that needs one can be saved. An administrator sets that key in the server environment and restarts the API; the key is never entered on this screen.",
-    "noSealHint": "Not available until the installation has INTEGRATION_SECRET_KEY."
+    "noSealHint": "Not available until the installation has INTEGRATION_SECRET_KEY.",
+    "eventCode": "Event code: {{code}}",
+    "noTypesYet": "No document types yet. An administrator creates them on the Document types screen, then a payload can become a paper of that type.",
+    "noFactoriesYet": "No factories yet. An administrator creates them on the Factories screen, and a paper needs one.",
+    "callFallback": "A call"
   },
   "scope": {
     "showingFactory": "Showing {{factory}}",
