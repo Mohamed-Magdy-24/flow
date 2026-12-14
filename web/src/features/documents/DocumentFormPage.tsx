@@ -73,7 +73,8 @@ export function DocumentFormPage() {
   }
 
   const type = types.data?.items.find((x) => x.code === typeCode);
-  const fields = type?.formSchema.fields ?? [];
+  // A reference field is written by a system outside Flow, so the person filling the form never sees it.
+  const fields = (type?.formSchema.fields ?? []).filter((f) => f.reference !== true);
 
   const save = useMutation({
     mutationFn: async (submitAfter: boolean) => {
