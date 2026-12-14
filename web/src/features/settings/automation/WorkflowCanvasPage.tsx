@@ -52,6 +52,9 @@ export function WorkflowCanvasPage() {
 
   const published = detail.data?.current ?? null;
   const draft = detail.data?.draft ?? null;
+  // "Live on version N" is a claim that a run would find something there: a version with no cards in
+  // it is not live, whatever the record says, and the header must not promise it.
+  const live = published && published.definition && published.definition.nodes.length > 0 ? published : null;
   const source = draft ?? published;
 
   // The canvas opens on the draft when there is one, so a half-built change is what the person
@@ -113,8 +116,8 @@ export function WorkflowCanvasPage() {
 
   const publish = useMutation({
     mutationFn: async () => {
-      await queries.saveAutomationDefinition(id, toDefinition());
-      return queries.publishAutomationWorkflow(id);
+      const saved = await queries.saveAutomationDefinition(id, toDefinition());
+      return queries.publishAutomationWorkflow(id, saved.versionId);
     },
     onSuccess: async (result) => {
       setIssues([]);
@@ -408,7 +411,7 @@ export function WorkflowCanvasPage() {
       <div className="automation__canvasHead">
         <Badge tone={detail.data.status === 'live' ? 'success' : detail.data.status === 'paused' ? 'warning' : 'neutral'}>{t(`automation.workflows.state.${detail.data.status}`)}</Badge>
         <span className="automation__hint">
-          {published ? t('automation.canvas.onVersion', { version: published.versionNo }) : t('automation.canvas.neverPublished')}
+          {live ? t('automation.canvas.onVersion', { version: live.versionNo }) : t('automation.canvas.neverPublished')}
           {draft ? ` · ${t('automation.canvas.draftOpen', { version: draft.versionNo })}` : ''}
         </span>
         <span className="automation__grow" />
