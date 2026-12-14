@@ -156,4 +156,18 @@ cannot be overridden.
 - Stage b, still to do: the CSV export and the automation body do not yet read field rules, and the
   service-level refusals that are not capability checks (segregation of duties, step authority) keep
   their own messages.
-- Stage c: the rules screen, the per-person and per-paper "who can do what" views, and the why panel.
+- Stage c, in place: the rules screen (`/settings/rules`) with the rule editor, a hard deny shown as its
+  own kind of row, the why panel that answers in order for one person and one paper (and says in words
+  when no rule allowed the action), who-can-do-what for a person and for a paper, and the change log
+  with who changed which rule and when. Reading needs `access.rules.view`, writing `access.rules.manage`;
+  both are rules themselves, written by migration 069.
+- The CSV export and the automation body now read the field rules: a list row carries no amount the
+  reader may not see, and an outbound automation body carries only the fields the person who caused
+  the event may see (`automationBody`).
+
+### What the screen does not do yet
+
+- A rule's condition can be written through the API but not yet built in the editor, so the editor
+  writes rules without a condition and the amount-limit style rule is set through the API.
+- Editing a rule written from the access screen is refused on purpose: those are changed on the access
+  screen, and the rules screen says so.

@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type pg from 'pg';
+import { automationBody, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { type Principal } from '../domain/authorization.js';
@@ -457,7 +458,10 @@ export class IntegrationService {
     documentId: string | null,
     payload: Record<string, unknown>,
     nodeId?: string | null,
+    actor?: Principal,
   ): Promise<number> {
+    // The automation engine carries the same fields the person who caused the event may see.
+    const body = documentId && actor ? await this.automationPayload(documentId, actor, payload) : payload;
     // A node-scoped endpoint hears only its own node; an endpoint with no node hears every stage.
     const endpoints = await this.pool.query(
       `SELECT e.id, e.url, e.body_template, i.id AS integration_id
@@ -468,15 +472,32 @@ export class IntegrationService {
     );
     let queued = 0;
     for (const endpoint of endpoints.rows) {
-      const body = renderTemplate((endpoint.body_template as string | null) ?? '{"event":"{{event}}","document":"{{document.id}}"}', { ...payload, event });
+      const rendered = renderTemplate((endpoint.body_template as string | null) ?? '{"event":"{{event}}","document":"{{document.id}}"}', { ...body, event });
       await this.pool.query(
         `INSERT INTO integration_calls (integration_id, endpoint_id, direction, event, endpoint_url, document_id, request, state, next_attempt_at)
          VALUES ($1,$2,'outbound',$3,$4,$5,$6,'pending', now())`,
-        [endpoint.integration_id, endpoint.id, event, endpoint.url, documentId, body],
+        [endpoint.integration_id, endpoint.id, event, endpoint.url, documentId, JSON.stringify(rendered)],
       );
       queued += 1;
     }
     return queued;
+  }
+
+  /** The fields the acting person may see, read once for the paper the event is about. */
+  private async automationPayload(documentId: string, actor: Principal, payload: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const r = await this.pool.query('SELECT site_id, doc_type_id, department_id FROM documents WHERE id = $1', [documentId]);
+    const row = r.rows[0];
+    if (!row) return payload;
+    const scope = {
+      siteId: row.site_id as string,
+      departmentId: (row.department_id as string | null) ?? null,
+      documentTypeId: row.doc_type_id as string,
+      paperId: documentId,
+    };
+    const keys = new Set<string>(Object.keys((payload.fields as Record<string, unknown> | undefined) ?? {}));
+    const nested = (payload.document as { payload?: Record<string, unknown> } | undefined)?.payload;
+    for (const key of Object.keys(nested ?? {})) keys.add(key);
+    return automationBody(payload, { visibleFields: visibleFieldKeys(actor, scope, [...keys]), amountVisible: maySeeAmount(actor, scope) });
   }
 
   /**
