@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, EmptyState, SkeletonRows, Table, type Column } from '../../design-system/components';
+import { Button, Card, EmptyState, QueryError, SkeletonRows, Table, type Column } from '../../design-system/components';
 import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
@@ -38,7 +38,7 @@ export function MonitoringPage() {
 
   if (!allowed) return <EmptyState title={t('common.noAccessPage')} />;
   if (people.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (people.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (people.isError) return <QueryError onRetry={() => void people.refetch()} />;
 
   // People with nothing to show this year are left out: an empty row tells the reader nothing and
   // pushes the people who did raise papers off the screen.
