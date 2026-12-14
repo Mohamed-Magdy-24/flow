@@ -116,7 +116,7 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'access.rules.view', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Open the rules screen, the why panel and the who-can-do-what views.', enforced: true },
   { key: 'access.rules.manage', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Create, edit, disable and order rules, and read the change log.', enforced: true },
   { key: 'admin.integrations', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Configure integrations: endpoints, webhook tokens and mappings, and replay failed calls.', enforced: true },
-  { key: 'admin.eta', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Enter a factory\u2019s ETA identity, its client id and secret, and the tax codes and rates it charges.', enforced: true },
+  { key: 'admin.automations', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Configure automations: the workflows, their versions and webhook tokens, and replay or cancel a run.', enforced: true },
   { key: 'admin.configTransfer', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Export the whole configuration as a file and import one back (types, cycles, accounts and their grants, factories, budgets).', enforced: true },
 ] as const;
 

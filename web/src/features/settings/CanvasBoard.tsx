@@ -24,7 +24,13 @@ export interface BoardNode {
 export interface BoardEdge {
   from: string;
   to: string;
-  branch?: 'true' | 'false' | null;
+  /**
+   * Which side a link leaves its card by. A decision has two: the side taken when its condition holds
+   * and the side taken otherwise. A loop has two of a different kind: the body it repeats and the exit
+   * it takes afterwards. One property, because an edge leaves by one side; the board labels it from
+   * the kind of the card it comes from.
+   */
+  branch?: string | null;
 }
 
 export interface Board {
@@ -37,6 +43,8 @@ const NODE_H = 92;
 /** Distance from a card's top to its port, so links meet the card whatever its height grows to. */
 const PORT_Y = 31;
 const MIN_ZOOM = 0.25;
+/** Fit stops here: below this a card cannot be read, and panning is better than shrinking. */
+const FIT_FLOOR = 0.7;
 const READABLE_ZOOM = 0.6;
 const COL_STEP = 340;
 const ROW_STEP = 200;
@@ -98,13 +106,19 @@ interface Props {
   /** A refusal the page shows as it shows any other message. */
   onRefuse?: (message: string) => void;
   readOnly?: boolean;
+  /**
+   * The sides a link leaves a card by, per kind, in the order they are drawn. A cycle's decision has
+   * two sides; an automation's condition has true and false, and its loop has a body and an exit. The
+   * board is the same board either way.
+   */
+  sideKinds?: Record<string, readonly string[]>;
 }
 
 /**
  * The node canvas. Nodes are cards with an icon, a label, an owner and a state; edges are curved lines
  * that draw themselves in. Dragging moves a card, the out port starts a connection, Delete removes.
  */
-export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labelOf, ownerLabel, nodeNote, onRefuse, readOnly }: Props) {
+export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labelOf, ownerLabel, nodeNote, onRefuse, readOnly, sideKinds }: Props) {
   const { t } = useTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pendingFrom, setPendingFrom] = useState<string | null>(null);
@@ -197,8 +211,20 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
     // they just drew. A third edge from the same node has no side left to take.
     const from = at(pendingFrom);
     const outgoing = board.edges.filter((e) => e.from === pendingFrom);
-    let branch: 'true' | 'false' | null = null;
-    if (from?.kind === 'approval' && outgoing.length > 0) {
+    const sides = from ? sideKinds?.[from.kind] : undefined;
+    let branch: string | null = null;
+    if (sides && sides.length > 0) {
+      // Every link out of such a card takes the first side still free, so the first link drawn is the
+      // first side and a third link is refused rather than drawn without a meaning.
+      const taken = outgoing.map((e) => e.branch ?? '');
+      const free = sides.find((side) => !taken.includes(side));
+      if (!free) {
+        onRefuse?.(t('canvas.branchFull'));
+        setPendingFrom(null);
+        return;
+      }
+      branch = free;
+    } else if (from?.kind === 'approval' && outgoing.length > 0) {
       const taken = outgoing.map((e) => e.branch ?? null);
       if (!taken.includes('true')) branch = 'true';
       else if (!taken.includes('false')) branch = 'false';
@@ -208,6 +234,8 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
         return;
       }
     }
+    // An edge carries a side and nothing else: the endpoint that stores a cycle accepts exactly this,
+    // so what the board draws and what the server keeps cannot drift apart.
     onChange({ ...board, edges: [...board.edges, { from: pendingFrom, to, branch }] });
     setPendingFrom(null);
   };
@@ -264,7 +292,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
       const byWidth = (pane.clientWidth - 8) / width;
       const byHeight = (pane.clientHeight - 8) / height;
       const ratio = whole ? Math.min(byWidth, byHeight) : byWidth;
-      const next = Math.min(1, Math.max(whole ? MIN_ZOOM : READABLE_ZOOM, ratio));
+      const next = Math.min(1, Math.max(whole ? FIT_FLOOR : READABLE_ZOOM, ratio));
       setZoom(Number(next.toFixed(2)));
     },
     [width, height],
@@ -361,24 +389,24 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                 : `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
               // The two sides of a branch are drawn as two sides: one labelled for each outcome, so the
               // person wiring the cycle can see which way a paper goes without opening anything.
-              const branch = edge.branch ?? null;
+              const side = edge.branch ?? null;
               return (
                 <g key={`${edge.from}-${edge.to}-${index}`}>
                   <path
                     d={d}
                     pathLength={1}
-                    className={`cboard__edge${branch ? ` cboard__edge--${branch}` : ''}${selectedEdge === index ? ' cboard__edge--active' : ''}`}
+                    className={`cboard__edge${side ? ` cboard__edge--${side}` : ''}${selectedEdge === index ? ' cboard__edge--active' : ''}`}
                     markerEnd="url(#cboard-arrow)"
                     onClick={() => setSelectedEdge(index)}
                   />
-                  {branch && (
+                  {side && (
                     <text
-                      className={`cboard__branch cboard__branch--${branch}`}
+                      className={`cboard__branch cboard__branch--${side === 'false' ? 'false' : 'true'}`}
                       x={(x1 + x2) / 2}
                       y={wrap ? gapY - 8 : (y1 + y2) / 2 - 6}
                       textAnchor="middle"
                     >
-                      {t(`canvas.branch.${branch}`)}
+                      {t(`canvas.side.${side}`, { defaultValue: t(`canvas.branch.${side}`, { defaultValue: side }) })}
                     </text>
                   )}
                 </g>
