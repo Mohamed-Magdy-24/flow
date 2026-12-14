@@ -94,6 +94,36 @@ describe('reassigning a stage', () => {
     expect([200, 204], JSON.stringify(byNew.body)).toContain(byNew.status);
   }, 120_000);
 
+
+  it('lets another holder of the stage take it over, so a paper cannot strand when its holder is away', async () => {
+    const { id, version } = await paperAtFactoryStage('Reassignment of an assigned stage');
+    // Fadi hands it to Farah, then Farah is away: Fadi must still be able to hand it on.
+    const first = await h.call('POST', `/documents/${id}/reassign`, { token: fadi, body: { version, userId: h.ids['factorymanager2'] } });
+    expect([200, 204], JSON.stringify(first.body)).toContain(first.status);
+    expect(await openAssignee(id)).toBe(h.ids['factorymanager2']);
+
+    // A third person who can hold the stage.
+    const third = await h.pool.query<{ id: string }>(
+      `INSERT INTO users (full_name, email, password_hash, status) SELECT 'Tarek Stand-in', 'standin@flow.local', password_hash, 'active' FROM users WHERE id = $1 RETURNING id`,
+      [h.ids['factorymanager']],
+    );
+    const standInId = third.rows[0]!.id;
+    await h.pool.query('INSERT INTO user_sites (user_id, site_id) VALUES ($1, $2)', [standInId, h.sites.F1]);
+    await h.pool.query(
+      `INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = 'factory_manager'`,
+      [standInId],
+    );
+
+    const detail = await h.call('GET', `/documents/${id}`, { token: cfo });
+    const moved = await h.call('POST', `/documents/${id}/reassign`, { token: fadi, body: { version: detail.body.version, userId: standInId } });
+    expect([200, 204], JSON.stringify(moved.body)).toContain(moved.status);
+    expect(await openAssignee(id)).toBe(standInId);
+    const standIn = await h.call('POST', '/auth/login', { body: { email: 'standin@flow.local', password: 'Correct-Horse-Battery-9' } });
+    expect(standIn.status, JSON.stringify(standIn.body)).toBe(200);
+    expect(await inboxHas(standIn.body.accessToken as string, id)).toBe(true);
+    expect(await inboxHas(farah, id)).toBe(false);
+  }, 120_000);
+
   it('writes nothing at all when the colleague cannot act on the step', async () => {
     const { id, version } = await paperAtFactoryStage('Reassignment refused');
     const before = await h.pool.query<{ n: string }>(`SELECT count(*) AS n FROM audit_log WHERE entity_id = $1 AND action = 'reassign'`, [id]);
