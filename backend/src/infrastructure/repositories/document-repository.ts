@@ -509,7 +509,7 @@ export class DocumentRepository {
     handover: Record<string, unknown>[];
   }> {
     const steps = await db.query(
-      `SELECT si.step_no, si.revision, si.decision, si.comment, si.assigned_at, si.received_at, si.decided_at, u.full_name AS assignee_name,
+      `SELECT si.step_no, si.revision, si.decision, si.comment, si.assigned_at, si.received_at, si.decided_at, si.branch_side, u.full_name AS assignee_name,
               ou.full_name AS on_behalf_name,
               (sig.document_id IS NOT NULL) AS signed, sig.signed_at,
               COALESCE(sig.signer_name, u.full_name) AS signer_name, COALESCE(sig.signer_public_id, u.public_id) AS signer_public_id,
