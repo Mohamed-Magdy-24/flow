@@ -74,6 +74,8 @@ abstract final class ApiPaths {
   static String mineCount(String status) => '/documents?status=$status&scope=mine&page=1&page_size=1';
   static const String adminDocumentTypes = '/admin/document-types';
   static String adminDocumentType(String id) => '/admin/document-types/$id';
+  static String adminTypeCanvas(String id) => '/admin/document-types/$id/canvas';
+  static const String adminCycles = '/admin/cycles';
   static const String accessUsers = '/access/users';
   static const String accessOptions = '/access/options';
   static String accessUser(String id) => '/access/users/$id';

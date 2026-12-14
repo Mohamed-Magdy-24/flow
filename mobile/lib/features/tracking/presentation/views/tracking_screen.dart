@@ -89,7 +89,7 @@ class _TrackingView extends StatelessWidget {
               const SizedBox(height: Tk.s1),
               Text('${r['summary'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
               const SizedBox(height: Tk.s1),
-              Text('${r['typeCode'] ?? ''} · ${r['siteCode'] ?? ''} · ${t('tracking.stepN').replaceAll('{step}', '${r['step']}')}${role.isEmpty ? '' : ' · ${t('role.$role')}'}', style: flowText(Tk.tXs, color: Tk.subtle)),
+              Text('${r['typeCode'] ?? ''} · ${r['siteCode'] ?? ''} · ${t('tracking.stepN').replaceAll('{step}', '${r['step']}')}${role.isEmpty ? '' : ' · ${t('roles.$role')}'}', style: flowText(Tk.tXs, color: Tk.subtle)),
             ]),
           );
         }),

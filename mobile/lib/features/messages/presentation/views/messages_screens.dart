@@ -104,7 +104,7 @@ class _ContactSheetState extends State<_ContactSheet> {
                     for (final c in shown)
                       ListTile(
                         title: Text('${c['full_name']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
-                        subtitle: Text(((c['roles'] as List<dynamic>?) ?? const []).map((r) => t('role.$r')).join(' · '), style: flowText(Tk.tXs, color: Tk.muted)),
+                        subtitle: Text(((c['roles'] as List<dynamic>?) ?? const []).map((r) => t('roles.$r')).join(' · '), style: flowText(Tk.tXs, color: Tk.muted)),
                         onTap: () => Navigator.of(context).pop(c),
                       ),
                   ]),
