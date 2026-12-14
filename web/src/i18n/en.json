@@ -414,8 +414,8 @@
       "paper_transferred": "You now hold a paper original",
       "document_created": "New {{type}} {{number}} started its route",
       "cycle_created": "The approval cycle {{name}} was added",
-      "resubmit_due_soon": "Your returned {{type}} is due back on {{due}}",
-      "resubmit_overdue": "Your returned {{type}} was due back on {{due}} and is still with you"
+      "resubmit_due_soon": "Your returned {{type}} is due back on <date/>",
+      "resubmit_overdue": "Your returned {{type}} was due back on <date/> and is still with you"
     }
   },
   "settings": {
