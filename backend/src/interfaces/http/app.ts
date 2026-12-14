@@ -125,6 +125,13 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   // Pings every open socket so dead connections (no close event) are dropped.
   const heartbeat = setInterval(() => s.hub.heartbeat(), s.config.realtime.heartbeatMs);
   heartbeat.unref();
+  // Dashboard summaries are cached for a few minutes. Any write can change what they show, so every
+  // write clears them: the alternative is a person refreshing a dashboard and seeing the numbers from
+  // before the paper they just submitted.
+  app.addHook('onResponse', async (req) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') s.dashboards.invalidate();
+  });
+
   app.addHook('onClose', async () => {
     clearInterval(heartbeat);
     await listener.stop();

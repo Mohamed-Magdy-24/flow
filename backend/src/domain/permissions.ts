@@ -23,8 +23,9 @@ export const ACTION_ROLES = {
   manageUserRoles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR],
   /** Delegations can be set up for others by accounts admin, CFO and system admin. */
   manageDelegations: [ROLE.ACCOUNTS_ADMIN, ROLE.CFO, ROLE.SYSTEM_ADMIN],
-  /** Document types, their approval cycles, fields and attachment rules: CFO and GM only. */
-  manageDocuments: [ROLE.CFO, ROLE.GM],
+  /** Document types, their approval cycles, fields and attachment rules: CFO, GM and the Administrator,
+      who is the person building a new installation and is told by the runbook to create exactly these. */
+  manageDocuments: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR],
   /** Give a new account its document permissions and factories: finance manager, CFO, GM. */
   manageAccess: [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR],
   /** Site-wide view across all factories (same roles as ALL_SITE_ROLES). */
