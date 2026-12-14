@@ -16,6 +16,8 @@ const PUBLIC = new Set([
   'get /ws',
   // The inbound webhook of a configured integration: the token in the path is the credential.
   'post /integrations/webhook/:token',
+  // The inbound webhook of an automation: same rule, and the token is limited per minute.
+  'post /automation/webhook/:token',
 ]);
 
 describe('every route is behind the session guard unless it is on the public list', () => {
