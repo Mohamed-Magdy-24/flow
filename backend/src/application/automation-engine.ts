@@ -22,7 +22,8 @@ import {
   type TriggerConfig,
 } from '../domain/automation-definition.js';
 import { droppedTemplateKeys, evaluateCondition, renderJson, renderText, renderTextMarking, resolvePath, type AutomationContext } from '../domain/automation-condition.js';
-import { automationBody, mayReadThroughAutomation, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
+import { assertFieldsEditable, automationBody, mayReadThroughAutomation, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
+import * as documentState from '../domain/document-state.js';
 import { hasSiteAccess } from '../domain/authorization.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type {
@@ -513,6 +514,38 @@ export class AutomationEngine {
     const doc = await this.paperFor(config.target, args);
     const type = await this.repo.documentTypeById(this.pool, doc.docTypeId);
     const value = renderText(config.value, args.context);
+    // The same guard a person's edit goes through, because a workflow has no licence a person does not
+    // have: the paper has to be in a state this account may write in, and no rule may forbid the field.
+    // Without this a workflow could change the amount of a paper sitting at the CFO's stage after the
+    // CFO had read it, and the approval would be of a paper they never saw.
+    const scope = {
+      siteId: doc.siteId,
+      departmentId: doc.departmentId ?? null,
+      documentTypeId: doc.docTypeId,
+      paperId: doc.id,
+      paper: {
+        id: doc.id,
+        siteId: doc.siteId,
+        departmentId: doc.departmentId ?? null,
+        documentTypeId: doc.docTypeId,
+        status: doc.status,
+        creatorId: doc.creatorId,
+        amount: doc.amount === null || doc.amount === undefined ? null : Number(doc.amount),
+        stepNo: doc.currentStep ?? null,
+      },
+    };
+    const mayWrite =
+      documentState.canEdit({ status: doc.status as Parameters<typeof documentState.canEdit>[0]['status'], currentStep: doc.currentStep, creatorId: doc.creatorId, revision: doc.revision }, args.principal.id) ||
+      (doc.status === 'IN_REVIEW' && can(args.principal, 'documents.editAfterSubmit', doc.siteId, scope.paper));
+    if (!mayWrite) {
+      throw new StepFailure('field_not_writable_in_state', false, `the paper is ${doc.status}, so this account may not change a field of it`);
+    }
+    try {
+      assertFieldsEditable(args.principal, scope, [config.field]);
+    } catch (err) {
+      const why = err instanceof AppError ? err.message : 'a rule forbids this field';
+      throw new StepFailure('field_refused_by_rule', false, `${config.field} may not be written: ${why}`);
+    }
     if (config.field === 'amount' || config.field === 'summary' || config.field === 'currency') {
       await withTransaction(this.pool, async (tx) => {
         await this.repo.updateDocumentContent(tx, {
