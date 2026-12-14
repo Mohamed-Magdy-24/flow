@@ -35,6 +35,7 @@ class _DocumentView extends StatelessWidget {
 
   DocumentCubit _cubit(BuildContext c) => c.read<DocumentCubit>();
   Strings _t(BuildContext c) => c.read<LocaleCubit>().state;
+  NoticeCubit _notice(BuildContext c) => c.read<NoticeCubit>();
 
   /// Approving: a stage that requires a signature will not accept one that was not drawn, so the
   /// pad comes up and the approve button stays disabled until something is on it. A signature drawn
@@ -118,13 +119,15 @@ class _DocumentView extends StatelessWidget {
 
   Future<void> _uploadAttachment(BuildContext context) async {
     final cubit = _cubit(context);
+    final notice = _notice(context);
     fp.PlatformFile? f;
     try {
       f = await fp.FilePicker.pickFile();
     } catch (_) {
-      return; // No picker on this platform.
+      notice.show('attachments.pickerUnavailable');
+      return;
     }
-    if (f == null) return;
+    if (f == null) return; // Nothing chosen: that is a cancel, not a failure.
     await cubit.uploadAttachment(f.name, await f.readAsBytes());
   }
 
@@ -196,7 +199,7 @@ class _DocumentView extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(t('paperTitle')),
+        title: Text(t('trackingPaperTitle')),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           FlowField(label: t('paperHolder'), controller: holder, rtlAware: true),
           const SizedBox(height: Tk.s3),
@@ -264,9 +267,9 @@ class _DocumentView extends StatelessWidget {
                 Text((where['holders'] as List).isEmpty ? t('noHolder') : '${t('heldBy')} ${_holders(where['holders'] as List, t)}', style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
               ]),
             if (d.paper != null)
-              _Section(t('paperTitle'), LucideIcons.fileText, [
-                if (d.canPaper) Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => _editPaper(context, d.paper!), child: Text(d.paper!['holder'] == null && d.paper!['location'] == null ? t('paperRecord') : t('paperEdit')))),
-                if (d.paper!['holder'] == null && d.paper!['location'] == null) Text(t('paperNone'), style: flowText(Tk.tSm, color: Tk.muted)),
+              _Section(t('trackingPaperTitle'), LucideIcons.fileText, [
+                if (d.canPaper) Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => _editPaper(context, d.paper!), child: Text(d.paper!['holder'] == null && d.paper!['location'] == null ? t('paperRecord') : t('trackingPaperEdit')))),
+                if (d.paper!['holder'] == null && d.paper!['location'] == null) Text(t('trackingPaperNone'), style: flowText(Tk.tSm, color: Tk.muted)),
                 if (d.paper!['holder'] != null) Text('${t('paperHolder')}: ${Strings.iso(d.paper!['holder'] as String)}', style: flowText(Tk.tSm, height: 1.6)),
                 if (d.paper!['location'] != null) Text('${t('paperLocation')}: ${Strings.iso(d.paper!['location'] as String)}', style: flowText(Tk.tSm, height: 1.6)),
               ]),
