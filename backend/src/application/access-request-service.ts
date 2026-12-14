@@ -255,8 +255,12 @@ export class AccessRequestService {
       // A request that grants create without naming a type can never be granted: the rule the grant builds
       // has to name the type it creates in, and the guard that enforces that fires inside the transaction,
       // which surfaced as a 500 with the whole approval rolled back. Refused here, in the guard's own words.
-      if (capabilityKeys.includes('documents.create') && typeCodes.length === 0) {
-        throw invalid('Creating a document must name its type: a rule that grants create without naming a type grants nothing.', { typeCodes: 'required' });
+      // Creating a document is granted by giving the account a document type, not by granting the capability:
+      // the rule this grant builds is a factory-wide one with no type in it, and the guard refuses that
+      // whatever types the request names - measured, not assumed: a request naming a type still fails the
+      // same way. So the capability is refused here, in words, before anything is written.
+      if (capabilityKeys.includes('documents.create')) {
+        throw invalid('Creating a document is granted by giving the account a document type, not by granting documents.create: that grant cannot name the type it creates in.', { capabilityKeys: 'documents.create' });
       }
       assertSitesInScope(p, siteIds);
       await this.accounts.applyAccess(tx, p, req.userId, { typeCodes, siteIds, ...(roleCodes ? { roleCodes } : {}) });
