@@ -147,17 +147,19 @@ describe('publishing refuses a definition that names something this installation
 
   it('refuses a role the installation does not have, on an action and on a notify', async () => {
     const id = await newWorkflow('bad role');
+    // The trigger carries a paper, because an action on "the trigger's paper" from a webhook trigger can
+    // never find one; that board is refused at save now, and this test is about the role.
     const saved = await save(id, {
       version: 1,
       nodes: [
-        node('t', 'trigger', { type: 'webhook' }),
+        node('t', 'trigger', { type: 'paper_status', statuses: ['IN_REVIEW'] }),
         node('a', 'action', { action: 'assign_stage', target: 'trigger_paper', toRole: 'not_a_role' }),
         node('n', 'action', { action: 'notify', audience: 'role', role: 'not_a_role', subjectEn: 's', subjectAr: 'س', bodyEn: 'b', bodyAr: 'ب' }),
         node('e', 'end', {}),
       ],
       edges: [edge('t', 'a'), edge('a', 'n'), edge('n', 'e')],
     });
-    expect(saved.status).toBe(200);
+    expect(saved.status, JSON.stringify(saved.body)).toBe(200);
     const published = await h.call('POST', `/automation/workflows/${id}/publish`, { token, body: {} });
     expect(published.status).toBe(422);
     expect(JSON.stringify(published.body)).toContain('role_unknown');
@@ -178,5 +180,36 @@ describe('publishing refuses a definition that names something this installation
     const published = await h.call('POST', `/automation/workflows/${id}/publish`, { token, body: {} });
     expect(published.status).toBe(422);
     expect(JSON.stringify(published.body)).toContain('workflow_unknown');
+  }, 90_000);
+});
+
+describe('a save the server judges invalid is refused, and the last valid definition stays', () => {
+  const save = (id: string, definition: unknown) => h.call('PUT', `/automation/workflows/${id}/definition`, { token, body: { definition } });
+
+  it('refuses a board with no connector and leaves the stored definition as it was', async () => {
+    // The audit's case: a trigger and an action with nothing between them. The save used to answer 200
+    // with two issues and store the board anyway, so the screen read back an invalid board as saved work
+    // and the workflow's draft held two nodes with nothing joining them.
+    const id = await newWorkflow('incomplete board');
+    const good = await save(id, simpleDefinition());
+    expect(good.status, JSON.stringify(good.body)).toBe(200);
+
+    const incomplete = await save(id, {
+      version: 1,
+      nodes: [node('t', 'trigger', { type: 'webhook' }), node('a', 'action', { action: 'notify', audience: 'creator', subjectEn: 's', subjectAr: 'س', bodyEn: 'b', bodyAr: 'ب' })],
+      edges: [],
+    });
+    expect(incomplete.status, JSON.stringify(incomplete.body)).toBe(422);
+    const fields = JSON.stringify(incomplete.body.error.fields);
+    expect(fields).toContain('edge_invalid');
+    expect(fields).toContain('node_unreachable');
+
+    // Nothing was stored: the draft is still the board that was valid, which is the same version the
+    // save before the refusal returned, and it is still publishable.
+    const versions = await h.pool.query('SELECT count(*)::int AS n FROM automation_versions WHERE workflow_id = $1', [id]);
+    expect(versions.rows[0].n).toBe(1);
+    const published = await h.call('POST', `/automation/workflows/${id}/publish`, { token, body: {} });
+    expect(published.status, JSON.stringify(published.body)).toBe(200);
+    expect(published.body.versionId).toBe(good.body.versionId);
   }, 90_000);
 });
