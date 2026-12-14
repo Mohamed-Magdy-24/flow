@@ -5286,25 +5286,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackingPaperEdit => 'تعديل';
 
   @override
-  String get trackingPaperFactory => 'المصنع الموجود فيه';
+  String get trackingPaperFactory => 'تبع مصنع';
 
   @override
   String get trackingPaperHolder => 'لدى';
 
   @override
-  String get trackingPaperLocation => 'مكان الحفظ';
+  String get trackingPaperLocation => 'الورقة عند';
 
   @override
-  String get trackingPaperNone => 'لم يسجّل أحد مكان الأصل الورقي.';
+  String get trackingPaperNone => 'لم يسجّل أحد أين الورقة.';
 
   @override
   String get trackingPaperRecord => 'تسجيل';
 
   @override
-  String get trackingPaperSaved => 'تم حفظ بيانات الأصل الورقي';
+  String get trackingPaperSaved => 'حُفظ موضع الورقة';
 
   @override
-  String get trackingPaperTitle => 'الأصل الورقي';
+  String get trackingPaperTitle => 'أين الورقة';
 
   @override
   String trackingPaperUpdated(Object at, Object name) {
@@ -5381,4 +5381,88 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get attachmentsPickerUnavailable =>
       'هذا الجهاز لم يفتح منتقي الملفات، فلا يمكن اختيار المرفق من هنا. أضفه من الويب.';
+
+  @override
+  String accessTopRoleLocked(Object roles) {
+    return 'لا تُمنح من هنا: $roles تُطالب عند التسجيل أو يمنحها المشرف العام.';
+  }
+
+  @override
+  String get adminDescAccess =>
+      'أي أوراق وأي مصانع يستخدمها كل حساب، والقسم الذي يُسجَّل تحته.';
+
+  @override
+  String get adminDescAccessRequests =>
+      'طلبات من أشخاص يحتاجون صلاحيات، في انتظار من يبتّ فيها.';
+
+  @override
+  String get adminDescAudit => 'كل تغيير جرى في هذا التنصيب، ومن أجره ومتى.';
+
+  @override
+  String get adminDescAutomation =>
+      'مسارات تعمل على الورقة من تلقاء نفسها، وسجل كل تشغيل.';
+
+  @override
+  String get adminDescConfigTransfer =>
+      'إخراج الإعدادات كلها في ملف، أو إدخال ملف إعدادات.';
+
+  @override
+  String get adminDescCycles =>
+      'مسار الاعتماد لكل ورقة: من يعتمد في كل مرحلة، والفروع.';
+
+  @override
+  String get adminDescDelegations => 'من ينوب عن من أثناء غيابه، وإلى متى.';
+
+  @override
+  String get adminDescDocTypes =>
+      'الأوراق التي يعمل بها المصنع: حقولها ومرفقاتها ومن يستطيع إنشاءها.';
+
+  @override
+  String get adminDescFactories => 'المصانع، والأقسام داخل كل مصنع مع مديريها.';
+
+  @override
+  String get adminDescIntegrations =>
+      'الأنظمة خارج Flow، ونقاط الاتصال التي تناديها، ورموزها، وسجل نداءاتها.';
+
+  @override
+  String get adminDescMyActivity => 'أفعالك أنت، دون بقية التنصيب.';
+
+  @override
+  String get adminDescPaperPermissions =>
+      'من ينشئ الورقة ويرسلها ويستلمها ويطبعها، مصنعًا مصنعًا.';
+
+  @override
+  String get adminDescUsers =>
+      'الأشخاص الذين لهم حساب هنا، وأدوارهم، وحالة دخولهم.';
+
+  @override
+  String get adminSubtitle =>
+      'الشاشات التي تُعِدّ هذا التنصيب: الأشخاص وصلاحياتهم، والمصانع، والأوراق التي يعمل بها المصنع، وما يربطه بالأنظمة الأخرى.';
+
+  @override
+  String get adminTitle => 'الإدارة';
+
+  @override
+  String get detailBranchSideFalse => 'لم يسلك الفرع';
+
+  @override
+  String get detailBranchSideTrue => 'سلك الفرع';
+
+  @override
+  String get navAdministration => 'الإدارة';
+
+  @override
+  String get navGroupAccount => 'حسابك';
+
+  @override
+  String get navGroupAdministration => 'الإدارة';
+
+  @override
+  String get navGroupInsight => 'المؤشرات';
+
+  @override
+  String get navGroupWork => 'العمل';
+
+  @override
+  String get printSkipped => 'تم تجاوزها (فرع)';
 }

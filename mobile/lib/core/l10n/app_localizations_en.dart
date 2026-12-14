@@ -5327,26 +5327,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackingPaperEdit => 'Edit';
 
   @override
-  String get trackingPaperFactory => 'Factory it is at';
+  String get trackingPaperFactory => 'It belongs to the factory';
 
   @override
   String get trackingPaperHolder => 'Held by';
 
   @override
-  String get trackingPaperLocation => 'Kept at';
+  String get trackingPaperLocation => 'The paper is at';
 
   @override
-  String get trackingPaperNone =>
-      'Nobody has recorded where the paper original is.';
+  String get trackingPaperNone => 'Nobody has recorded where the paper is.';
 
   @override
   String get trackingPaperRecord => 'Record';
 
   @override
-  String get trackingPaperSaved => 'Paper original saved';
+  String get trackingPaperSaved => 'Paper location saved';
 
   @override
-  String get trackingPaperTitle => 'Paper original';
+  String get trackingPaperTitle => 'Where the paper is';
 
   @override
   String trackingPaperUpdated(Object at, Object name) {
@@ -5423,4 +5422,92 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get attachmentsPickerUnavailable =>
       'This device did not open a file picker, so the attachment cannot be chosen here. Add it from the web.';
+
+  @override
+  String accessTopRoleLocked(Object roles) {
+    return 'Not granted here: $roles are claimed at sign-up or given by the Administrator.';
+  }
+
+  @override
+  String get adminDescAccess =>
+      'Which papers and factories each account may use, and the department it files under.';
+
+  @override
+  String get adminDescAccessRequests =>
+      'Requests from people who need access, waiting for someone to decide.';
+
+  @override
+  String get adminDescAudit =>
+      'Every change made in this installation, who made it and when.';
+
+  @override
+  String get adminDescAutomation =>
+      'Workflows that act on a paper by themselves, and the record of every run.';
+
+  @override
+  String get adminDescConfigTransfer =>
+      'Take the whole configuration out as a file, or bring one back in.';
+
+  @override
+  String get adminDescCycles =>
+      'The approval route for each paper: who decides at each stage, and the branches.';
+
+  @override
+  String get adminDescDelegations =>
+      'Who acts for whom while someone is away, and for how long.';
+
+  @override
+  String get adminDescDocTypes =>
+      'The papers this factory runs on: their fields, attachments and who may raise them.';
+
+  @override
+  String get adminDescFactories =>
+      'The factories, and the departments inside each one with their managers.';
+
+  @override
+  String get adminDescIntegrations =>
+      'The systems outside Flow, the endpoints they call, their tokens and their call log.';
+
+  @override
+  String get adminDescMyActivity =>
+      'Your own actions, in your own words, without the rest of the installation.';
+
+  @override
+  String get adminDescPaperPermissions =>
+      'Who may create, send, receive and print a paper, factory by factory.';
+
+  @override
+  String get adminDescUsers =>
+      'The people with an account here, their roles, and their sign-in state.';
+
+  @override
+  String get adminSubtitle =>
+      'The screens that set this installation up: people and their access, factories, the papers the factory runs on, and what connects it to other systems.';
+
+  @override
+  String get adminTitle => 'Administration';
+
+  @override
+  String get detailBranchSideFalse => 'branch not taken';
+
+  @override
+  String get detailBranchSideTrue => 'branch taken';
+
+  @override
+  String get navAdministration => 'Administration';
+
+  @override
+  String get navGroupAccount => 'Your account';
+
+  @override
+  String get navGroupAdministration => 'Administration';
+
+  @override
+  String get navGroupInsight => 'Insight';
+
+  @override
+  String get navGroupWork => 'Work';
+
+  @override
+  String get printSkipped => 'skipped (branch)';
 }
