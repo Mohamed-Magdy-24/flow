@@ -4,6 +4,7 @@ import { CheckCircle2, Check, List, Columns3, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Avatar, Badge, Button, Card, Dialog, EmptyState, SkeletonRows, useToast } from '../../design-system/components';
+import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -160,6 +161,7 @@ export function ApprovalsPage() {
 
   return (
     <>
+      <FactoryScope />
       <PageHeader title={t('approvals.title')} subtitle={t('approvals.subtitle')} />
       <div className="viewtabs">
         <button type="button" className={`viewtabs__tab${view === 'pipeline' ? ' is-active' : ''}`} onClick={() => setView('pipeline')}>
