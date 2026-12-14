@@ -86,6 +86,29 @@ const CDV = { payee: 'Delta Supplies', paymentMethod: 'transfer', purpose: 'Spar
 const PCV = { payee: 'Site petty cash', purpose: 'Cleaning materials' };
 
 describe('a department budget is a limit', () => {
+  it('sets the first ceiling on an installation with no papers, and refuses a paper that would cross it', async () => {
+    // The main use of a budget: a finance manager sets the ceilings for the year before anybody has
+    // spent anything. Nothing has an amount on a fresh installation, so this is the first line of the
+    // year, and the ceiling it sets has to bite on the first paper that crosses it.
+    const d1 = await department('employee');
+    const fresh = await line(d1, 'CDV');
+    expect(fresh.allocated).toBe(0);
+    expect(held(fresh)).toBe(0);
+    expect((await setBudget(fresh, 100)).status).toBe(204);
+
+    const over = await create('employee', 'CDV', h.sites.F1, '5000', CDV);
+    const id = (over.body as { id: string }).id;
+    const refused = await act(id, 'employee', 'submit');
+    expect(refused.status, JSON.stringify(refused.body)).toBe(422);
+    expect((refused.body as { error: { fields: Record<string, string> } }).error.fields.budget).toBe('over_budget');
+    expect((await doc(id)).status).toBe('DRAFT');
+
+    const after = await line(d1, 'CDV');
+    expect(after.allocated).toBe(100);
+    expect(after.consumed).toBe(0);
+    expect(after.remaining).toBe(100);
+  });
+
   it('passes a paper when the department has no budget for the period at all', async () => {
     const d2 = await department('employee2');
     const before = await line(d2, 'PCV');
