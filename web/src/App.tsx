@@ -33,6 +33,7 @@ import { DocTypeEditorPage } from './features/settings/DocTypeEditorPage';
 import { CyclesPage } from './features/settings/CyclesPage';
 import { AutomationPage } from './features/settings/AutomationPage';
 import { WorkflowsPage } from './features/settings/automation/WorkflowsPage';
+import { RunsPage } from './features/settings/automation/RunsPage';
 import { WorkflowCanvasPage } from './features/settings/automation/WorkflowCanvasPage';
 import { TypeCanvasPage } from './features/settings/TypeCanvasPage';
 import { AppShell } from './layout/AppShell';
@@ -145,6 +146,7 @@ export function App() {
         <Route path="settings/document-types/:id/canvas" element={<Guard allowed={(a) => a.can('manageDocuments')}><TypeCanvasPage /></Guard>} />
         <Route path="settings/cycles" element={<Guard allowed={(a) => a.can('manageDocuments')}><CyclesPage /></Guard>} />
         <Route path="settings/automation" element={<Guard allowed={(a) => a.can('manageDocuments') || a.can('admin.automations')}><AutomationPage /></Guard>} />
+        <Route path="settings/automation/runs" element={<Guard allowed={(a) => a.can('admin.automations')}><RunsPage /></Guard>} />
         <Route path="settings/automation/workflows" element={<Guard allowed={(a) => a.can('admin.automations')}><WorkflowsPage /></Guard>} />
         <Route path="settings/automation/workflows/:id" element={<Guard allowed={(a) => a.can('admin.automations')}><WorkflowCanvasPage /></Guard>} />
       </Route>
