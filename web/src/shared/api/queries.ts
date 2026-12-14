@@ -1,10 +1,22 @@
 import { api, uploadFile } from './client';
-import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, MovementTargets, Integration, IntegrationCall, IntegrationDetail, CycleCanvas, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PrintRecord, PrintSheet, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites } from './types';
+import type { AccessOptions, AccessRequestItem, AccessRule, PersonAccess, RuleActionOption, RuleBody, RuleHistoryEntry, WhyAnswer, AccessRequestOptions, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, MovementTargets, Integration, IntegrationCall, IntegrationDetail, CycleCanvas, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PrintRecord, PrintSheet, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
 
 export const queries = {
+  rules: () => api<{ rules: AccessRule[]; actions: RuleActionOption[] }>('/rules'),
+  createRule: (body: RuleBody) => api<{ id: string; code: string }>('/rules', { method: 'POST', body }),
+  updateRule: (id: string, body: RuleBody) => api<void>(`/rules/${id}`, { method: 'PATCH', body }),
+  deleteRule: (id: string) => api<void>(`/rules/${id}`, { method: 'DELETE' }),
+  ruleStages: () => api<{ items: { id: string; label: string; cycle: string; stepNo: number; roleCode: string; typeCodes: string[] }[] }>('/rules/stages'),
+  ruleHistory: (code?: string) => api<{ entries: RuleHistoryEntry[] }>(`/rules/history${code ? `?code=${encodeURIComponent(code)}` : ''}`),
+  rulesWhy: (params: { userId: string; documentId?: string; action?: string }) => {
+    const q = new URLSearchParams(Object.entries(params).filter(([, v]) => Boolean(v)) as [string, string][]).toString();
+    return api<WhyAnswer>(`/rules/why?${q}`);
+  },
+  rulesWhoPerson: (userId: string) => api<PersonAccess>(`/rules/who/person/${userId}`),
+
   types: () => api<{ items: DocumentType[] }>('/document-types'),
   sites: () => api<{ items: Site[] }>('/sites'),
   users: () => api<{ items: UserWithSites[] }>('/users'),

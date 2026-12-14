@@ -590,6 +590,13 @@ export class ConfigurationImportService {
         record('access', `${account.email} permission ${override.capability}`, 'skipped', { reason: 'unknown permission' });
         continue;
       }
+      // Creating a document must name its type: a file that grants create without one is granting a
+      // wildcard over the action that carries money, so it is skipped and said out loud.
+      if (override.capability === 'documents.create' && override.effect === 'allow') {
+        warnings.push(`${account.email}: creating a document must name its type, so the create permission was skipped - grant the types instead`);
+        record('access', `${account.email} permission ${override.capability}`, 'skipped', { reason: 'create names no type' });
+        continue;
+      }
       const siteId = override.siteCode ? (refs.factories.get(override.siteCode)?.id ?? null) : null;
       if (override.siteCode && !siteId) {
         warnings.push(`${account.email}: the factory ${override.siteCode} for the permission ${override.capability} is not here, so it was skipped`);

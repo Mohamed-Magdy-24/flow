@@ -53,6 +53,7 @@ const CAPABILITY_VERB: Readonly<Record<string, ActionVerb>> = {
   'documents.pay': 'pay',
   'documents.purchase': 'purchase',
   'documents.cancel': 'cancel',
+  'documents.relay': 'transfer',
   'documents.exportPdf': 'export',
   'documents.openReceipts': 'view',
   'documents.etaInvoice': 'edit',
@@ -114,6 +115,8 @@ const CAPABILITY_VERB: Readonly<Record<string, ActionVerb>> = {
   'security.ownAudit': 'view',
   'security.breakGlass': 'view',
   'delegations.selfRequest': 'request',
+  'access.rules.view': 'view',
+  'access.rules.manage': 'administer',
 };
 
 /** The verbs of the paper rights the access screen grants one person at a time. */
@@ -140,8 +143,6 @@ const ADDITIONAL_ACTIONS: readonly ActionDefinition[] = [
   { code: 'documents.downloadAttachment', verb: 'download', area: 'files', description: 'Download the attachment of a paper.' },
   { code: 'automation.read', verb: 'view', area: 'documents', description: 'Read a paper through the automation engine, with the fields the person may see.' },
   { code: 'automation.write', verb: 'edit', area: 'documents', description: 'Let the automation engine act on a paper in the name of the rule holder.' },
-  { code: 'access.rules.view', verb: 'view', area: 'admin', description: 'Open the rules screen and the why panel.' },
-  { code: 'access.rules.manage', verb: 'administer', area: 'admin', description: 'Create, edit, disable and order rules.' },
 ];
 
 const capabilityActions: readonly ActionDefinition[] = CAPABILITIES.map((c) => {
