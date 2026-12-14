@@ -19,7 +19,7 @@
     "notifications": "Notifications",
     "factories": "Factories",
     "collapse": "Toggle navigation",
-    "search": "Search by number or summary",
+    "search": "Search papers",
     "dashboards": "Dashboards",
     "new": "New",
     "inbox": "Inbox",
@@ -44,7 +44,7 @@
     "groupInsight": "Insight",
     "groupAdministration": "Administration",
     "groupAccount": "Your account",
-    "administration": "Administration",
+    "administration": "Settings",
     "rules": "Rules",
     "eInvoicing": "E-invoicing"
   },
