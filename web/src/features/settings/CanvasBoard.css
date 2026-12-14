@@ -487,3 +487,29 @@
   animation: none;
   opacity: 0.9;
 }
+
+/* Who holds a stage: the role, and any person the rules grant it to by name. Read-only here. */
+.cboard__holder {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--color-surface-muted);
+  font-size: var(--text-sm);
+}
+
+.cboard__holder-label {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.cboard__holder-state--named {
+  font-weight: 600;
+}
+
+.cboard__holder-link {
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  text-decoration: underline;
+}
