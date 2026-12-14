@@ -277,7 +277,7 @@ export class AutomationService {
       documentId: null,
       siteId: null,
       actorId: null,
-      payload: { paper: null, trigger: { kind: 'webhook', key }, event: body },
+      payload: { paper: null, trigger: { kind: 'webhook', key, workflowId: found.workflowId }, event: body },
       dedupeKey: key ? `webhook:${found.workflowId}:${key}` : `webhook:${found.workflowId}:${randomBytes(12).toString('hex')}`,
     });
     await this.repo.touchToken(this.pool, found.tokenId);
