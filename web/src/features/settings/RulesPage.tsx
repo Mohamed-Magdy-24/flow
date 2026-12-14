@@ -505,19 +505,32 @@ export function RulesPage() {
               </>
             ) : null}
 
-            <Select label={t('rules.field.effect')} value={draft.effect} onChange={(e) => setDraft({ ...draft, effect: e.target.value as 'allow' | 'deny' })}>
+            <Select
+              label={t('rules.field.effect')}
+              value={draft.effect}
+              onChange={(e) => {
+                const effect = e.target.value as 'allow' | 'deny';
+                // Deny means deny: the word the person used does the thing they meant.
+                setDraft({ ...draft, effect, hardDeny: effect === 'deny' });
+              }}
+            >
               <option value="allow">{t('rules.effect.allow')}</option>
               <option value="deny">{t('rules.effect.deny')}</option>
             </Select>
-            <label className="rules__check">
-              <input
-                type="checkbox"
-                checked={draft.hardDeny === true}
-                onChange={(e) => setDraft({ ...draft, hardDeny: e.target.checked, effect: e.target.checked ? 'deny' : draft.effect })}
-              />
-              <span>{t('rules.field.hardDeny')}</span>
-            </label>
-            <p className="rules__hint">{t('rules.field.hardDenyHint')}</p>
+            {draft.effect === 'deny' ? (
+              <>
+                <p className="rules__hint">{t('rules.field.denyIsFinal')}</p>
+                <label className="rules__check">
+                  <input
+                    type="checkbox"
+                    checked={draft.hardDeny === false}
+                    onChange={(e) => setDraft({ ...draft, hardDeny: !e.target.checked })}
+                  />
+                  <span>{t('rules.field.softDeny')}</span>
+                </label>
+                <p className="rules__hint">{t('rules.field.softDenyHint')}</p>
+              </>
+            ) : null}
 
             <div className="rules__condition">
               <h4 className="rules__conditionTitle">{t('rules.condition.title')}</h4>
