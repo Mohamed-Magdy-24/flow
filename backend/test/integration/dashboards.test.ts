@@ -57,6 +57,31 @@ describe('month buckets follow the viewer', () => {
     const utcFebruary = (utc.body?.byMonth ?? []).find((m: { month: string }) => m.month === '2026-02');
     expect(utcFebruary?.submitted ?? 0).toBeGreaterThanOrEqual(0);
   }, 60_000);
+
+  // The case the auditor reported: 22:30 UTC on 31 December is 00:30 on 1 January in Cairo.
+  const YEAR_END = '2025-12-31T22:30:00Z';
+
+  it('counts a paper submitted at 22:30Z on 31 December in the Cairo January bucket', async () => {
+    const created = await h.call('POST', '/documents', {
+      token: tokens.employee!,
+      body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Year end voucher', amount: '90.00', currency: 'EGP', payload: { payee: 'Delta', paymentMethod: 'cash', purpose: 'Year end bucket test' } },
+    });
+    const id = (created.body as { id: string }).id;
+    const d = await h.call('GET', `/documents/${id}`, { token: tokens.employee! });
+    await h.call('POST', `/documents/${id}/submit`, { token: tokens.employee!, body: { version: d.body.version } });
+    await h.pool.query('UPDATE documents SET submitted_at = $2 WHERE id = $1', [id, YEAR_END]);
+
+    const cairo = await h.call('GET', '/dashboards/summary?months=12&tz=Africa/Cairo', { token: tokens.cfo! });
+    expect(cairo.status).toBe(200);
+    const body = cairo.body as { byMonth: { month: string; submitted: number }[]; byTypeMonth: { month: string; count: number }[] };
+    const january = body.byMonth.find((m) => m.month === '2026-01');
+    const december = body.byMonth.find((m) => m.month === '2025-12');
+    expect(january?.submitted).toBe(1);
+    // December 2025 is not in the twelve-month window at all, and the paper is certainly not in it.
+    expect(december).toBeUndefined();
+    expect(body.byTypeMonth.filter((r) => r.month === '2026-01').length).toBe(1);
+    expect(body.byTypeMonth.filter((r) => r.month === '2025-12').length).toBe(0);
+  }, 60_000);
 });
 
 describe('dashboards summary', () => {
