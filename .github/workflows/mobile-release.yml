@@ -56,6 +56,24 @@ jobs:
           echo "$KS_B64" | base64 -d > android/app/release.jks
           printf 'storeFile=app/release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KS_PASS" "$KEY_ALIAS" "$KEY_PASS" > android/key.properties
       - run: flutter pub get
+      # A build that edits its own source and does not say so is how a fix disappears between a
+      # developer's machine and a clean checkout. It has already happened once: an import change to
+      # the generated app_localizations.dart was rewritten by pub get before the first test ran, so
+      # the same commit measured 47 pixels on one machine and 100000 on a clean clone. The build now
+      # refuses to go on when the tree it is about to test is not the tree that was committed.
+      - name: The checkout still matches the commit after pub get
+        working-directory: .
+        run: |
+          if ! git diff --exit-code -- mobile/lib/core/l10n; then
+            echo "pub get or a generator rewrote mobile/lib/core/l10n. Commit the generated output, or move the change out of the generated file, before this can be tested."
+            exit 1
+          fi
+          UNTRACKED="$(git status --porcelain -- mobile/lib/core/l10n)"
+          if [[ -n "$UNTRACKED" ]]; then
+            echo "The build produced files under mobile/lib/core/l10n that are not committed:"
+            echo "$UNTRACKED"
+            exit 1
+          fi
       - run: flutter analyze
       - run: flutter test
       - name: Build release APK
