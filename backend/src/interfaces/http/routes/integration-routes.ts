@@ -11,6 +11,7 @@ const id = z.object({ id: z.string().uuid() });
 const twoIds = z.object({ id: z.string().uuid(), tokenId: z.string().uuid() });
 const sourceParams = z.object({ id: z.string().uuid(), sourceId: z.string().uuid() });
 const shareParams = z.object({ id: z.string().uuid(), shareId: z.string().uuid() });
+const mappingParams = z.object({ id: z.string().uuid(), mappingId: z.string().uuid() });
 const tokenBody = z.object({ label: z.string().trim().min(1).max(80) }).strict();
 const webhookParams = z.object({ token: z.string().min(10).max(200) });
 const revokeBody = z.object({ reason: z.enum(REVOKE_REASONS).optional() }).strict();
@@ -59,6 +60,11 @@ export function integrationRoutes(app: FastifyInstance, s: Services): void {
   app.post('/integrations/:id/mappings', guard, async (req, reply) =>
     reply.status(201).send(await s.integrations.addMapping(requirePrincipal(req), parse(id, req.params).id, parse(mappingInput, req.body))),
   );
+  app.delete('/integrations/:id/mappings/:mappingId', guard, async (req, reply) => {
+    const p = parse(mappingParams, req.params);
+    await s.integrations.deleteMapping(requirePrincipal(req), p.id, p.mappingId);
+    return reply.status(204).send();
+  });
 
 
   // A pull source: an external system Flow reads from (OData v4 today), described as data like every other

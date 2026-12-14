@@ -133,6 +133,8 @@ export interface CallRecord {
   /** The payload, kept for the person whose connection carried it; redacted for everybody else. */
   request: unknown;
   responseStatus: number | null;
+  /** What the other side answered, kept for the connection's owner; redacted for everybody else. */
+  responseBody: string | null;
   latencyMs: number | null;
   attempt: number;
   state: 'pending' | 'delivered' | 'failed' | 'dead';
@@ -308,12 +310,15 @@ export class IntegrationService {
    * its own, and how many connections it can use right now. No connection and no right to make one
    * means the screens stay away entirely.
    */
-  async summaryFor(p: Principal): Promise<{ canConnect: boolean; usable: number; sendable: number }> {
+  async summaryFor(p: Principal): Promise<{ canConnect: boolean; usable: number; sendable: number; sealingAvailable: boolean }> {
     const rows = await this.usable(p);
     return {
       canConnect: can(p, 'admin.integrations'),
       usable: rows.length,
       sendable: rows.filter((c) => c.sendableEndpoints > 0).length,
+      // False when the installation has no key to seal a secret with, so the screen can say so before
+      // the person types one instead of refusing the save afterwards.
+      sealingAvailable: this.secrets.available,
     };
   }
 
@@ -528,6 +533,16 @@ export class IntegrationService {
       throw invalid('Changing a status needs the status', { statusCode: 'required' });
     }
     return withTransaction(this.pool, async (tx) => {
+      // The same payload turned into the same thing twice is a second mapping nobody reads: the webhook
+      // takes the first. Refusing it keeps the count on the card honest.
+      const twin = await tx.query(
+        `SELECT 1 FROM integration_mappings
+         WHERE integration_id = $1 AND target_kind = $2
+           AND ($3::text IS NULL OR type_code = $3) AND ($4::uuid IS NULL OR site_id = $4)
+           AND ($5::text IS NULL OR status_code = $5)`,
+        [integrationId, input.targetKind, input.typeCode ?? null, input.siteId ?? null, input.statusCode ?? null],
+      );
+      if (twin.rows.length) throw conflict('This connection already turns that payload into that');
       const r = await tx.query(
         `INSERT INTO integration_mappings (integration_id, target_kind, type_code, site_id, status_code, created_by_user_id, idempotency_field, required_fields, field_map)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
@@ -545,6 +560,17 @@ export class IntegrationService {
       );
       await this.audit.append(tx, { actorId: p.id, entity: 'integration', entityId: integrationId, action: 'add_mapping', before: null, after: input });
       return { id: r.rows[0].id as string };
+    });
+  }
+
+  /** Takes a mapping away. The owner's, and audited, because it decides what an incoming payload becomes. */
+  async deleteMapping(p: Principal, integrationId: string, mappingId: string): Promise<void> {
+    const row = await this.loadConnection(integrationId);
+    this.assertOwner(p, row);
+    await withTransaction(this.pool, async (tx) => {
+      const gone = await tx.query('DELETE FROM integration_mappings WHERE id = $1 AND integration_id = $2 RETURNING target_kind, type_code, site_id', [mappingId, integrationId]);
+      if (gone.rowCount === 0) throw notFound('Mapping not found');
+      await this.audit.append(tx, { actorId: p.id, entity: 'integration', entityId: integrationId, action: 'remove_mapping', before: gone.rows[0], after: null });
     });
   }
 
@@ -1141,7 +1167,7 @@ export class IntegrationService {
     const admin = can(p, 'admin.integrations');
     const r = await this.pool.query(
       `SELECT c.id, c.integration_id, i.code AS connection_code, c.direction, c.event, c.endpoint_url, c.document_id,
-              c.idempotency_key, c.request, c.response_status, c.latency_ms, c.attempt, c.state, c.error, c.created_at,
+              c.idempotency_key, c.request, c.response_status, c.response_body, c.latency_ms, c.attempt, c.state, c.error, c.created_at,
               c.actor_user_id, actor.full_name AS actor_name, c.owner_user_id, owner.full_name AS owner_name, c.share_id
        FROM integration_calls c
        LEFT JOIN integrations i ON i.id = c.integration_id
@@ -1170,6 +1196,7 @@ export class IntegrationService {
         idempotencyKey: (x.idempotency_key as string | null) ?? null,
         request: mine ? x.request : null,
         responseStatus: (x.response_status as number | null) ?? null,
+        responseBody: mine ? ((x.response_body as string | null) ?? null) : null,
         latencyMs: (x.latency_ms as number | null) ?? null,
         attempt: x.attempt as number,
         state: x.state as CallRecord['state'],
