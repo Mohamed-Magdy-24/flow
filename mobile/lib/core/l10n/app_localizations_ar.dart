@@ -6933,4 +6933,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rulesWhyTitle => 'لماذا';
+
+  @override
+  String get automationReadOnlyWorkflows =>
+      'للقراءة فقط على الهاتف: ترى كل سير عمل وحالته وآخر ما فعله. أما إنشاء سير العمل وتعديله ونشره فتبقى على الويب.';
+
+  @override
+  String get automationReadOnlyRuns =>
+      'للقراءة فقط على الهاتف: إلغاء تشغيل وإعادة خطوة تبقى على الويب.';
 }
