@@ -7,9 +7,18 @@ export const appLocale = (language: string): string => (language === 'ar' ? 'ar-
 export const formatDateTime = (iso: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
-/** A calendar day with no clock: a deadline, a date-typed field, an invoice date. */
+/** A bare day, as a date-typed field or a paper's date stores it: "2026-12-31". */
+const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * A calendar day with no clock on it: a deadline, a date-typed field, an invoice date.
+ *
+ * A bare day is pinned to UTC so it is the same day for every reader, wherever they are. Anything that
+ * carries a clock is an instant, and an instant is read in the reader's own zone: a paper decided at
+ * 00:30 in Cairo is that morning's date, not the day before because the server writes UTC.
+ */
 export const formatDate = (iso: string, locale: string): string =>
-  new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
+  new Intl.DateTimeFormat(locale, { dateStyle: 'medium', ...(DAY_ONLY.test(iso) ? { timeZone: 'UTC' } : {}) }).format(new Date(iso));
 
 export const formatAmount = (amount: string | null, currency: string | null, locale: string): string => {
   if (amount === null) return '';

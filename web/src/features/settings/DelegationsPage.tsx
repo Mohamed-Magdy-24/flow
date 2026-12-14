@@ -61,7 +61,9 @@ export function DelegationsPage() {
     {
       key: 'window',
       header: t('delegation.window'),
-      render: (d) => <><DateText value={d.startsAt} withTime /> {'→'} <DateText value={d.endsAt} withTime /></>,
+      // A window reads from its start to its end in both languages: in an RTL line the sequence itself is
+      // reversed, so the pair is laid out left to right and the arrow keeps pointing the way it reads.
+      render: (d) => <span dir="ltr" style={{ display: 'inline-flex', gap: 'var(--space-1)' }}><DateText value={d.startsAt} withTime /> {'→'} <DateText value={d.endsAt} withTime /></span>,
     },
     {
       key: 'state',

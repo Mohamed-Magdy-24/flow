@@ -62,8 +62,7 @@ export function TimeText({ value, className }: { value: string | null | undefine
  */
 export function DateFieldValue({ value, className }: { value: string | null | undefined; className?: string }) {
   if (!value) return null;
-  // A date-typed field is a calendar day, not an instant: format the day itself rather than shifting it
-  // through a timezone that could move it to the day before.
-  const day = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00Z` : value;
-  return <DateText value={day} className={className} />;
+  // A date-typed field is a calendar day, not an instant, so the value goes through untouched: formatDate
+  // pins a bare day to UTC rather than letting a timezone move it to the day before.
+  return <DateText value={value} className={className} />;
 }
