@@ -51,8 +51,6 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
   const crumb = CRUMB_KEYS.find(([re]) => re.test(pathname))?.[1] ?? 'home';
   // The factory a person is working in has to be readable without opening anything: its name, in their
   // language, and the words "All factories" when the scope spans them.
-  const activeSiteRow = profile?.sites.find((s) => s.id === activeSite) ?? null;
-  const siteCode = activeSiteRow ? (i18n.language === 'ar' ? activeSiteRow.nameAr : activeSiteRow.nameEn) || activeSiteRow.code : t('topbar.allFactories');
 
   const switchLanguage = () => setLanguage(nextLang);
 
@@ -62,7 +60,6 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
         <Menu size={18} />
       </IconButton>
       <nav className="topbar__crumbs" aria-label="breadcrumbs">
-        <span className="topbar__crumb">{siteCode}</span>
         <span className="topbar__sep">›</span>
         <span className="topbar__crumb topbar__crumb--current">{t(`nav.${crumb}`)}</span>
       </nav>
