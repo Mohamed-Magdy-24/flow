@@ -109,3 +109,45 @@ describe('CanvasBoard', () => {
     expect(screen.getByText('inspector for Department manager')).toBeInTheDocument();
   });
 });
+
+describe('CanvasBoard branches', () => {
+  const decision = (): Board => ({
+    nodes: [
+      { ...node('sup', 'condition', 'Accounts Supervisor', 40, 40, 'accounts_supervisor'), condition: { field: 'amount', op: 'gt', value: '5000' } },
+      node('am', 'approval', 'Accounts Manager', 320, 40, 'accounts_manager'),
+      node('tm', 'approval', 'Treasury Manager', 600, 40, 'treasury_manager'),
+      node('cfo', 'approval', 'CFO', 880, 40, 'cfo'),
+    ],
+    edges: [
+      { from: 'sup', to: 'am', branch: 'false' },
+      { from: 'sup', to: 'cfo', branch: 'true' },
+      { from: 'am', to: 'tm' },
+      { from: 'tm', to: 'cfo' },
+    ],
+  });
+
+  it('names the true side with the condition itself, and the false side Otherwise', () => {
+    render(<CanvasBoard board={decision()} kinds={['condition', 'approval']} onChange={vi.fn()} {...labels} />);
+    // A branch with one labelled side and one silent side is half a branch.
+    expect(screen.getByText('Amount greater than 5000')).toBeTruthy();
+    expect(screen.getByText('Otherwise')).toBeTruthy();
+  });
+
+  it('bows a branch that skips cards over the row instead of running beside the chain', () => {
+    const { container } = render(<CanvasBoard board={decision()} kinds={['condition', 'approval']} onChange={vi.fn()} {...labels} />);
+    const paths = [...container.querySelectorAll('path.cboard__edge')].map((p) => p.getAttribute('d') ?? '');
+    // The supervisor sits at 40,40 with a 288-wide card and a port 31 down, so its edge leaves at 328,71
+    // and the CFO's card starts at 880 with the port at 71. A straight chain curve would keep its control
+    // points on that line; the bypass lifts them 58 pixels above the row, which is what makes it read as
+    // going around the cards rather than through them.
+    const bypass = paths.find((d) => d.startsWith('M 328 71') && d.endsWith('880 71'));
+    expect(bypass).toBeTruthy();
+    expect(bypass).toContain('13');
+    expect(bypass).not.toBe('M 328 71 C 604 71, 604 71, 880 71');
+  });
+
+  it('carries a travelling dash on every connector, as a second path over the first', () => {
+    const { container } = render(<CanvasBoard board={decision()} kinds={['condition', 'approval']} onChange={vi.fn()} {...labels} />);
+    expect(container.querySelectorAll('path.cboard__pulse').length).toBe(decision().edges.length);
+  });
+});
