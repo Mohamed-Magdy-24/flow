@@ -120,6 +120,9 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
       // What this account may do after per-user overrides, keyed by the same action names the UI asks about.
       effective: { ...Object.fromEntries(Object.entries(ACTION_CAPABILITY).map(([a, k]) => [a, can(principal, k)])), ...Object.fromEntries(CAPABILITIES.filter((c) => c.enforced).map((c) => [c.key, can(principal, c.key)])) },
       catalog: { roles: ALL_ROLES, stageRoles: FULL_9.steps.map((s) => s.roleCode), capabilities: can(principal, 'admin.userRoles') ? CAPABILITIES : [] },
+      // Whether this account may connect an account of its own, and how many connections it can use:
+      // the menus and screens stay away when both are empty, and an invitation appears when the first is true.
+      integrations: await s.integrations.summaryFor(principal),
     };
   });
 
