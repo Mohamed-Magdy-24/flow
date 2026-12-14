@@ -1592,7 +1592,8 @@
       "effect": "Effect",
       "origin": "Written by",
       "priority": "Order",
-      "expires": "Expires"
+      "expires": "Expires",
+      "when": "When"
     },
     "effect": {
       "allow": "Allow",
@@ -1660,7 +1661,9 @@
       "ruleSentence": "The rule that decided is {{code}}.",
       "hardDenySentence": "A hard deny refused this: {{code}}. No rule on the person can be allowed around it.",
       "expired": "Rules that had run out: {{codes}}",
-      "empty": "Nothing to explain yet"
+      "empty": "Nothing to explain yet",
+      "sentenceNamed": "The rule that decided: {{sentence}}",
+      "hardDenyNamed": "A hard deny refused this: {{sentence}}. No rule on the person can be allowed around it."
     },
     "who": {
       "title": "Who can do what",
@@ -1719,6 +1722,29 @@
       "notIn": "is none of",
       "isNull": "is empty",
       "notNull": "is not empty"
-    }
+    },
+    "sentence": "{{effect}} {{action}} on {{resource}} for {{subject}}",
+    "sentenceWhen": "{{sentence}}, when {{condition}}",
+    "subjectWord": {
+      "person": "{{name}}",
+      "role": "the role {{role}}",
+      "department": "the department {{name}}",
+      "factory": "the factory {{code}}",
+      "everyone": "everyone"
+    },
+    "resourceWord": {
+      "everything": "everything",
+      "oneFactory": "one factory",
+      "ownFactories": "their own factories",
+      "oneDepartment": "one department",
+      "ownDepartment": "their own department",
+      "type": "{{name}}",
+      "onePaper": "one paper",
+      "oneField": "the field {{name}}",
+      "aReport": "a report",
+      "aScreen": "a screen",
+      "route": "the route {{from}} to {{to}}"
+    },
+    "codeLabel": "Rule code"
   }
 }

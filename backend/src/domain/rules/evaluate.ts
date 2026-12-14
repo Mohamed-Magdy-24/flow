@@ -6,12 +6,12 @@ import {
   isLive,
   resourceMatches,
   subjectMatches,
-  type ResourceKind,
   type ResourceRequest,
   type Rule,
   type RuleEffect,
   type RulePrincipal,
-  type SubjectKind,
+  type RuleResource,
+  type RuleSubject,
 } from './rule.js';
 
 /** One thing someone is trying to do, to what, on what paper, at what moment. */
@@ -86,11 +86,11 @@ export function evaluateRules(
 export interface RuleExplanation {
   readonly code: string;
   readonly effect: RuleEffect;
-  readonly subjectKind: SubjectKind;
-  readonly subjectUserId: string | null;
-  readonly subjectRoleCode: string | null;
+  /** Who the rule is about, so the panel can name them in words. */
+  readonly subject: RuleSubject;
   readonly action: string;
-  readonly resourceKind: ResourceKind;
+  /** What it covers, so the panel can say "purchase requests" rather than "a document type". */
+  readonly resource: RuleResource;
   readonly condition: Condition | null;
   readonly expiresAt: string | null;
   readonly origin: 'generated' | 'manual';
@@ -109,11 +109,9 @@ export function explainDecision(decision: AccessDecision): readonly RuleExplanat
   return decision.hits.map((hit) => ({
     code: hit.rule.code,
     effect: hit.rule.effect,
-    subjectKind: hit.rule.subject.kind,
-    subjectUserId: hit.rule.subject.userId,
-    subjectRoleCode: hit.rule.subject.roleCode,
+    subject: hit.rule.subject,
     action: hit.rule.action,
-    resourceKind: hit.rule.resource.kind,
+    resource: hit.rule.resource,
     condition: hit.rule.condition,
     expiresAt: hit.rule.expiresAt,
     origin: hit.rule.origin,

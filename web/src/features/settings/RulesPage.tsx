@@ -116,21 +116,54 @@ export function RulesPage() {
     return kind;
   };
 
+  // The column names the thing itself - "Purchase Requisition", not "a document type" - because that
+  // is what the person reading it is looking for.
   const describeResource = (r: AccessRule) => {
-    const kind = t(`rules.resource.${r.resource.kind}`);
-    if (r.resource.kind === 'factory' || r.resource.kind === 'route') {
-      const from = siteCode(r.resource.siteId);
-      return r.resource.kind === 'route' ? `${kind}: ${from} → ${siteCode(r.resource.counterpartSiteId)}` : `${kind}: ${from}`;
-    }
-    if (r.resource.kind === 'department') return `${kind}: ${departmentName(r.resource.departmentId)}`;
-    if (r.resource.kind === 'documentType') return `${kind}: ${typeName(r.resource.documentTypeId)}`;
-    if (r.resource.kind === 'field' || r.resource.kind === 'report' || r.resource.kind === 'screen') return `${kind}: ${r.resource.name ?? ''}`;
-    if (r.resource.kind === 'paper') return kind;
-    return kind;
+    if (r.resource.kind === 'route') return `${siteCode(r.resource.siteId)} → ${siteCode(r.resource.counterpartSiteId)}`;
+    if (r.resource.kind === 'factory') return siteCode(r.resource.siteId);
+    if (r.resource.kind === 'department') return departmentName(r.resource.departmentId);
+    if (r.resource.kind === 'documentType') return typeName(r.resource.documentTypeId);
+    if (r.resource.kind === 'field' || r.resource.kind === 'report' || r.resource.kind === 'screen') return r.resource.name ?? t(`rules.resource.${r.resource.kind}`);
+    return t(`rules.resource.${r.resource.kind}`);
   };
 
   const setTerm = (index: number, patch: Partial<Term>) =>
     setCondition((c) => ({ ...c, terms: c.terms.map((term, i) => (i === index ? { ...term, ...patch } : term)) }));
+
+  const subjectWords = (subject: AccessRule['subject']) => {
+    const name = subject.kind === 'person' ? userName(subject.userId) : subject.kind === 'department' ? departmentName(subject.departmentId) : '';
+    const role = subject.roleCode ? t(`roles.${subject.roleCode}`) : '';
+    return t(`rules.subjectWord.${subject.kind}`, { name, role, code: siteCode(subject.siteId) });
+  };
+
+  const RESOURCE_WORD: Record<string, string> = {
+    global: 'everything', factory: 'oneFactory', ownFactories: 'ownFactories', department: 'oneDepartment',
+    ownDepartment: 'ownDepartment', documentType: 'type', paper: 'onePaper', field: 'oneField',
+    report: 'aReport', screen: 'aScreen', route: 'route',
+  };
+
+  const resourceWords = (resource: AccessRule['resource']) => {
+    const key = RESOURCE_WORD[resource.kind] ?? 'everything';
+    const name =
+      resource.kind === 'documentType' ? typeName(resource.documentTypeId)
+        : resource.kind === 'department' ? departmentName(resource.departmentId)
+          : resource.kind === 'factory' ? siteCode(resource.siteId)
+            : resource.kind === 'field' || resource.kind === 'report' || resource.kind === 'screen' ? (resource.name ?? '')
+              : '';
+    return t(`rules.resourceWord.${key}`, { name, from: siteCode(resource.siteId), to: siteCode(resource.counterpartSiteId) });
+  };
+
+  // One sentence for a rule: who it is about, what it covers, what it does, and when it applies.
+  const sentenceOf = (rule: { subject: AccessRule['subject']; action: string; resource: AccessRule['resource']; effect: 'allow' | 'deny'; condition: unknown }) => {
+    const base = t('rules.sentence', {
+      effect: t(`rules.effect.${rule.effect}`),
+      action: rule.action,
+      resource: resourceWords(rule.resource),
+      subject: subjectWords(rule.subject),
+    });
+    const when = rule.condition ? describeCondition(rule.condition, t, true) : '';
+    return when ? t('rules.sentenceWhen', { sentence: base, condition: when }) : base;
+  };
 
   const save = useMutation({
     mutationFn: async () => {
@@ -202,6 +235,7 @@ export function RulesPage() {
     { key: 'action', header: t('rules.column.action'), render: (r) => <span className="rule-action" dir="ltr">{r.action}</span> },
     { key: 'subject', header: t('rules.column.subject'), render: (r) => describeSubject(r) },
     { key: 'resource', header: t('rules.column.resource'), render: (r) => describeResource(r) },
+    { key: 'when', header: t('rules.column.when'), render: (r) => (r.condition ? describeCondition(r.condition, t) : '') },
     { key: 'effect', header: t('rules.column.effect'), render: effectCell },
     { key: 'origin', header: t('rules.column.origin'), render: (r) => t(`rules.origin.${r.origin}`) },
     { key: 'priority', header: t('rules.column.priority'), render: (r) => String(r.priority) },
@@ -280,20 +314,18 @@ export function RulesPage() {
                     {row.reason === 'no-matching-rule'
                       ? t('rules.why.noRuleSentence')
                       : row.reason === 'hard-deny'
-                        ? t('rules.why.hardDenySentence', { code: row.decidedBy })
-                        : t('rules.why.ruleSentence', { code: row.decidedBy })}
+                        ? t('rules.why.hardDenyNamed', { sentence: sentenceOf(row.rules[0] as never) })
+                        : t('rules.why.sentenceNamed', { sentence: sentenceOf(row.rules[0] as never) })}
                   </span>
                 </div>
                 {row.rules.length > 0 ? (
                   <ol className="why__rules">
                     {row.rules.map((line) => (
                       <li key={line.code} className={line.decided ? 'why__rule why__rule--decided' : 'why__rule'}>
-                        <span dir="ltr" className="rule-code">{line.code}</span>
-                        <span>{t(`rules.subject.${line.subjectKind}`)}</span>
-                        <span>{t(`rules.resource.${line.resourceKind}`)}</span>
-                        {line.condition ? <span className="why__condition">{describeCondition(line.condition, t)}</span> : null}
+                        <span className="why__sentence">{sentenceOf(line)}</span>
                         {line.hardDeny ? <Badge tone="danger">{t('rules.effect.hardDeny')}</Badge> : <Badge tone={line.effect === 'allow' ? 'success' : 'warning'}>{t(`rules.effect.${line.effect}`)}</Badge>}
                         {line.decided ? <Badge tone="info">{t('rules.why.decided')}</Badge> : null}
+                        <span dir="ltr" className="rule-code why__code">{line.code}</span>
                       </li>
                     ))}
                   </ol>
@@ -531,12 +563,13 @@ export function RulesPage() {
 }
 
 /** The condition a rule carried, in words, so the why panel says why that rule was in play at all. */
-function describeCondition(condition: unknown, t: (key: string) => string): string {
+function describeCondition(condition: unknown, t: (key: string) => string, midSentence = false): string {
   const draft = termsOf(condition);
   const joiner = draft.mode === 'any' ? ' or ' : ' and ';
   return draft.terms
     .map((term) => {
-      const fact = t(`rules.fact.${term.fact}`);
+      const label = t(`rules.fact.${term.fact}`);
+      const fact = midSentence ? label.charAt(0).toLowerCase() + label.slice(1) : label;
       const op = t(`rules.op.${term.op}`);
       return NO_VALUE_OPS.has(term.op) ? `${fact} ${op}` : `${fact} ${op} ${term.value}`;
     })
