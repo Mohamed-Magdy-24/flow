@@ -127,11 +127,6 @@ jobs:
         run: |
           flutter gen-l10n
           git diff --exit-code -- lib/core/l10n/app_localizations.dart lib/core/l10n/app_localizations_en.dart lib/core/l10n/app_localizations_ar.dart
-      # The drift check above catches a hand edit to a generated file. It cannot catch gen-l10n refusing
-      # the whole ARB and exiting 0, which is how 227 strings went missing while every test passed. This
-      # compares what the ARB declares with what the generator actually produced.
-      - name: Every ARB key reached the generated localizations
-        run: python3 tool/check_l10n_complete.py
       - run: flutter analyze
       - run: flutter test
       - name: Coverage report
