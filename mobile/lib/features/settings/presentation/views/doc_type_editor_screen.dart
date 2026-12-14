@@ -7,10 +7,12 @@ import 'package:flow_mobile/features/settings/domain/repositories/admin_reposito
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/core/widgets/dialogs.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/doc_type_editor_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen.dart';
 
 /// One editable form field row.
 class _F {
@@ -188,9 +190,19 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                 Slider(value: _minAttachments.toDouble(), min: 0, max: 20, divisions: 20, label: '$_minAttachments', onChanged: (v) => setState(() => _minAttachments = v.round())),
                 _label(t('docadmin.creators'), t('docadmin.creatorsHint')),
                 Wrap(spacing: Tk.s2, children: [
-                  for (final r in _roles) FilterChip(label: Text(t('role.$r')), selected: _creatorRoles.contains(r), onSelected: (v) => setState(() => v ? _creatorRoles.add(r) : _creatorRoles.remove(r))),
+                  for (final r in _roles) FilterChip(label: Text(t('roles.$r')), selected: _creatorRoles.contains(r), onSelected: (v) => setState(() => v ? _creatorRoles.add(r) : _creatorRoles.remove(r))),
                 ]),
               ])),
+              if (!_creating) ...[
+                const SizedBox(height: Tk.s3),
+                FlowCard(
+                  child: ActionTile(
+                    icon: LucideIcons.workflow,
+                    label: t('canvas.cycles'),
+                    onTap: () => Navigator.of(context).push(flowRoute((_) => CycleBoardScreen(typeCode: _code.text, title: '${_code.text} · ${t.isAr ? _nameAr.text : _nameEn.text}'))),
+                  ),
+                ),
+              ],
               const SizedBox(height: Tk.s3),
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('docadmin.steps'), style: flowText(Tk.tMd, w: FontWeight.w600)),
@@ -206,7 +218,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                         RoundIconButton(icon: LucideIcons.arrowDown, tooltip: t('docadmin.down'), onPressed: () => setState(() => _steps = _move(_steps, i, 1))),
                         RoundIconButton(icon: LucideIcons.trash2, tooltip: t('docadmin.remove'), onPressed: _steps.length == 1 ? () {} : () => setState(() => _steps.removeAt(i))),
                       ]),
-                      _dropdown(t('docadmin.role'), _steps[i]['roleCode']!, [for (final r in _roles) (r, t('role.$r'))], (v) => setState(() => _steps[i]['roleCode'] = v)),
+                      _dropdown(t('docadmin.role'), _steps[i]['roleCode']!, [for (final r in _roles) (r, t('roles.$r'))], (v) => setState(() => _steps[i]['roleCode'] = v)),
                       _dropdown(t('docadmin.action'), _steps[i]['actionKind']!, [('approve', t('docadmin.approve')), ('receive_and_approve', t('docadmin.receiveApprove'))], (v) => setState(() => _steps[i]['actionKind'] = v)),
                     ]),
                   ),

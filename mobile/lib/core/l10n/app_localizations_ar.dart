@@ -5465,4 +5465,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get printSkipped => 'تم تجاوزها (فرع)';
+
+  @override
+  String get cycleBoardNote =>
+      'الدورة كما يرسمها الويب. كل مرحلة وفرعها وإلى أين يؤدي كل جانب. تعديل اللوحة يحتاج ماوس، لذا يبقى على الويب.';
+
+  @override
+  String get cycleNeedsSignature => 'يحتاج توقيعًا';
 }

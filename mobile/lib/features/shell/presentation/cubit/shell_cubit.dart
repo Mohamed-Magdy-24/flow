@@ -7,20 +7,35 @@ import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 class ShellState {
-  const ShellState({this.view = ShellView.home, this.me, this.types = const [], this.counts = const ShellCounts(), this.items = const ResourceLoading(), this.query = ''});
+  const ShellState({this.view = ShellView.home, this.me, this.types = const [], this.counts = const ShellCounts(), this.items = const ResourceLoading(), this.query = '', this.status = '', this.type = '', this.sort = ''});
   final ShellView view;
   final JsonMap? me;
   final List<JsonMap> types;
   final ShellCounts counts;
   final ResourceState<List<JsonMap>> items;
   final String query;
+  /// The filters the web's list offers beside the search: a status, a document type and a sort.
+  final String status;
+  final String type;
+  final String sort;
+  bool get filtered => query.isNotEmpty || status.isNotEmpty || type.isNotEmpty || sort.isNotEmpty;
 
   JsonMap get effective => (me?['effective'] as Map<String, dynamic>?) ?? const {};
   bool get approver => ((me?['roles'] as List<dynamic>?) ?? const []).any((r) => r != 'standard_user');
   List<JsonMap> get sites => ((me?['sites'] as List<dynamic>?) ?? const []).cast<JsonMap>();
 
-  ShellState copy({ShellView? view, JsonMap? me, List<JsonMap>? types, ShellCounts? counts, ResourceState<List<JsonMap>>? items, String? query}) =>
-      ShellState(view: view ?? this.view, me: me ?? this.me, types: types ?? this.types, counts: counts ?? this.counts, items: items ?? this.items, query: query ?? this.query);
+  ShellState copy({ShellView? view, JsonMap? me, List<JsonMap>? types, ShellCounts? counts, ResourceState<List<JsonMap>>? items, String? query, String? status, String? type, String? sort}) =>
+      ShellState(
+        view: view ?? this.view,
+        me: me ?? this.me,
+        types: types ?? this.types,
+        counts: counts ?? this.counts,
+        items: items ?? this.items,
+        query: query ?? this.query,
+        status: status ?? this.status,
+        type: type ?? this.type,
+        sort: sort ?? this.sort,
+      );
 }
 
 /// The app shell: who is signed in, the counters, and the list the user is looking at.
@@ -55,15 +70,19 @@ class ShellCubit extends Cubit<ShellState> {
     if (!isClosed) emit(state.copy(counts: counts));
   }
 
-  /// Shows [view]. Leaving a view clears the search.
-  Future<void> open(ShellView view, {String? query}) async {
-    final q = view == state.view ? (query ?? state.query) : (query ?? '');
-    emit(ShellState(view: view, me: state.me, types: state.types, counts: state.counts, items: view == ShellView.home ? const ResourceLoaded(<JsonMap>[]) : const ResourceLoading(), query: q));
+  /// Shows [view]. Leaving a view clears the search and the filters, the way the web resets its list.
+  Future<void> open(ShellView view, {String? query, String? status, String? type, String? sort}) async {
+    final same = view == state.view;
+    final q = same ? (query ?? state.query) : (query ?? '');
+    final st = same ? (status ?? state.status) : (status ?? '');
+    final ty = same ? (type ?? state.type) : (type ?? '');
+    final so = same ? (sort ?? state.sort) : (sort ?? '');
+    emit(ShellState(view: view, me: state.me, types: state.types, counts: state.counts, items: view == ShellView.home ? const ResourceLoaded(<JsonMap>[]) : const ResourceLoading(), query: q, status: st, type: ty, sort: so));
     _loadCounts();
     if (view == ShellView.home) return;
     try {
-      final items = await _shell.list(view, query: q);
-      if (!isClosed && state.view == view && state.query == q) emit(state.copy(items: ResourceLoaded(items)));
+      final items = await _shell.list(view, query: q, status: st, type: ty, sort: so);
+      if (!isClosed && state.view == view && state.query == q && state.status == st && state.type == ty && state.sort == so) emit(state.copy(items: ResourceLoaded(items)));
     } catch (e) {
       if (!isClosed && state.view == view) emit(state.copy(items: ResourceFailed(Failure.from(e))));
     }
@@ -72,6 +91,9 @@ class ShellCubit extends Cubit<ShellState> {
   Future<void> reload() => open(state.view);
 
   Future<void> search(String text) => open(state.view, query: text.trim());
+
+  /// One filter at a time, each re-reading the list with the others kept, like the web's filter bar.
+  Future<void> filter({String? status, String? type, String? sort}) => open(state.view, status: status, type: type, sort: sort);
 
   Future<void> openNotification(JsonMap note) async {
     if (note['readAt'] == null) {

@@ -137,7 +137,7 @@ class _AccountViewState extends State<_AccountView> {
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('account.myAccess'), style: flowText(Tk.tMd, w: FontWeight.w600)),
                 _label(t('account.roles')),
-                _chips(((me['roles'] as List<dynamic>?) ?? const []).map((r) => t('role.$r')).toList(), t('account.noRoles')),
+                _chips(((me['roles'] as List<dynamic>?) ?? const []).map((r) => t('roles.$r')).toList(), t('account.noRoles')),
                 _label(t('account.types')),
                 _chips((me['typeCodes'] as List<dynamic>?) ?? const [], t('account.noTypes')),
                 _label(t('account.sites')),
