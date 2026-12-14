@@ -286,7 +286,7 @@ class _DocumentView extends StatelessWidget {
             final forbidden = failure is RejectedFailure && failure.status == 403;
             return ListView(padding: const EdgeInsets.all(Tk.s4), children: [
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t(failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)),
+                Text(Failure.from(failure).sentence(t), style: flowText(Tk.tSm, color: Tk.muted)),
                 // Emergency access: shown only with security.breakGlass; the reason is required and logged.
                 if (forbidden && _cubit(context).capabilities['security.breakGlass'] == true) ...[
                   const SizedBox(height: Tk.s3),

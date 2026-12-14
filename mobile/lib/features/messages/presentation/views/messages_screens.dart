@@ -159,7 +159,7 @@ class _ThreadViewState extends State<_ThreadView> {
           child: Builder(
             builder: (context) {
               if (data is ResourceLoading<ThreadData>) return const Center(child: CircularProgressIndicator());
-              if (data is ResourceFailed<ThreadData>) return Center(child: Text(t(data.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)));
+              if (data is ResourceFailed<ThreadData>) return Center(child: Text(data.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)));
               final items = (data as ResourceLoaded<ThreadData>).data.messages;
               if (items.isEmpty) return Center(child: Text(t('noMessages'), style: flowText(Tk.tSm, color: Tk.muted)));
               return ListView(padding: const EdgeInsets.all(Tk.s4), children: [
