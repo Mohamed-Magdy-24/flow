@@ -140,6 +140,7 @@ export function CyclesPage() {
 
         <div className="cycles__board">
           <CanvasBoard
+            onRefuse={(message) => toast('error', message)}
             board={board}
             kinds={KINDS}
             kindLabel={kindLabel}
