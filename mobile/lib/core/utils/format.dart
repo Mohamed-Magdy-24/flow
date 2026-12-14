@@ -14,6 +14,12 @@ String formatTimestamp(String? iso, {String? fallback, bool isAr = false}) {
   return formatDateTime(d, isAr: isAr);
 }
 
+/// The rule for the whole app, so no new date field has to re-decide it: **in Arabic, dates are
+/// Arabic-Indic and quantities are Western.** A paper shows ١٤/١٢/٢٠٢٦ with Western amounts beside
+/// it, and the home screen's counts are Western. Material's Arabic localizations already format
+/// dates this way; the one place that broke it was the date picker's day grid, which formats through
+/// `formatDecimal` and came out Western under an Arabic-Indic header. Fixing that grid is the only
+/// outstanding piece of this rule.
 String formatDateTime(DateTime d, {bool isAr = false}) {
   String two(int n) => n.toString().padLeft(2, '0');
   if (!isAr) return '${two(d.day)}/${two(d.month)}/${d.year}, ${two(d.hour)}:${two(d.minute)}:${two(d.second)}';
