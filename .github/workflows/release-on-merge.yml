@@ -110,17 +110,6 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/flutter.tar.xz" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
           tar xf "$RUNNER_TEMP/flutter.tar.xz" -C "$HOME"
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
-      - name: Put Maven Central beside the plugin portal for every Gradle build
-        working-directory: .
-        # The Flutter SDK's included build declares only the plugin portal, which is a redirect
-        # proxy onto Maven Central. When that redirect fails the apk dies in dependency
-        # resolution on a tree whose own sources are unchanged (2026-12-14). Gradle applies
-        # every script in $GRADLE_USER_HOME/init.d to all builds in the invocation.
-        run: |
-          mkdir -p "$HOME/.gradle/init.d"
-          cp mobile/android/ci-repositories.init.gradle "$HOME/.gradle/init.d/ci-repositories.gradle"
-          cat "$HOME/.gradle/init.d/ci-repositories.gradle" > /dev/null
-          echo "init script installed: $(wc -l < "$HOME/.gradle/init.d/ci-repositories.gradle") lines"
       - run: flutter pub get
       - name: Build the release apk
         run: |
