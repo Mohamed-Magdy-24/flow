@@ -349,7 +349,10 @@ describe('acting on a paper that is not open', () => {
       id,
       [
         node('t', 'trigger', { type: 'webhook' }),
-        createdPaper('decide a draft {{event.name}}'),
+        // Raised for someone other than the account the workflow acts as: a paper its own creator
+        // could never decide is refused at publish now, and this test is about the run-time refusal
+        // for a paper that is still a draft.
+        { ...createdPaper('decide a draft {{event.name}}'), config: { ...createdPaper('decide a draft {{event.name}}').config, creatorFrom: 'fixed', creatorId: h.ids['employee'] } },
         node('d', 'action', { action: 'decide', target: 'created_paper', decision: 'approve' }),
         node('e', 'end', {}),
       ],
@@ -471,7 +474,11 @@ describe('notifying, and starting another workflow', () => {
     expect(Number(dupes.rows[0]!.n)).toBe(0);
   }, 90_000);
 
-  it('refuses to start a workflow that no longer exists, and one that was never published', async () => {
+  it('refuses at publish to start a workflow that does not exist, and one that was never published', async () => {
+    // Both were run-time failures before: a board published cleanly and then died with a refusal the
+    // person reading the notice could do nothing about. Neither can become true after publish - a
+    // version is never un-published, and a workflow that does not exist cannot start existing - so
+    // the person looking at the board is the one who is told.
     const target = await newWorkflow('target that is never published');
     const neverPublished = await newWorkflow('starter for an unpublished target');
     await save(
@@ -483,11 +490,22 @@ describe('notifying, and starting another workflow', () => {
       ],
       [edge('t', 's'), edge('s', 'e')],
     );
-    await publish(neverPublished);
-    const whToken = await webhookToken(neverPublished);
-    expect((await post(whToken, {}, 'start-1')).status).toBe(202);
-    await pumpUntil(h.services.automationEngine, async () => (await runOf(neverPublished))[0]?.status === 'failed');
-    const steps = await stepsOf((await runOf(neverPublished))[0]!.id);
-    expect(steps.find((s) => s.node_id === 's')?.reason_code).toBe('version_not_published');
+    const unpublished = await h.call('POST', `/automation/workflows/${neverPublished}/publish`, { token, body: {} });
+    expect(unpublished.status, JSON.stringify(unpublished.body)).toBe(422);
+    expect(JSON.stringify(unpublished.body)).toContain('version_not_published');
+
+    const missing = await newWorkflow('starter for a workflow that does not exist');
+    await save(
+      missing,
+      [
+        node('t', 'trigger', { type: 'webhook' }),
+        node('s', 'action', { action: 'start_workflow', workflowId: '00000000-0000-4000-8000-000000000000' }),
+        node('e', 'end', {}),
+      ],
+      [edge('t', 's'), edge('s', 'e')],
+    );
+    const unknown = await h.call('POST', `/automation/workflows/${missing}/publish`, { token, body: {} });
+    expect(unknown.status, JSON.stringify(unknown.body)).toBe(422);
+    expect(JSON.stringify(unknown.body)).toContain('workflow_unknown');
   }, 90_000);
 });
