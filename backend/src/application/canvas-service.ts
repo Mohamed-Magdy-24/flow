@@ -4,6 +4,7 @@ import { forbidden, invalid, notFound } from '../shared/errors.js';
 import type { Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import { defaultStatuses, statusesForCycle } from '../domain/document-statuses.js';
+import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { DocumentStatusRepository } from '../infrastructure/repositories/document-status-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 
@@ -92,6 +93,7 @@ export class CanvasService {
   constructor(
     private readonly pool: pg.Pool,
     private readonly statuses: DocumentStatusRepository,
+    private readonly audit: AuditRepository,
   ) {}
 
   private requireManager(p: Principal): void {
@@ -148,13 +150,64 @@ export class CanvasService {
       throw invalid('A cycle needs at least one approval stage', { nodes: 'no_approval' });
     }
     return withTransaction(this.pool, async (tx) => {
-      const wf = await tx.query('SELECT id FROM workflows WHERE id = $1', [workflowId]);
+      const wf = await tx.query('SELECT id, code, name, terminal_state FROM workflows WHERE id = $1', [workflowId]);
       if (wf.rowCount === 0) throw notFound('Cycle not found');
+      const used = await tx.query('SELECT count(*)::int AS n FROM documents WHERE workflow_id = $1', [workflowId]);
+      // With no paper on this route the board can be rewritten in place: there is nobody to disturb.
+      if (used.rows[0].n === 0) {
+        await this.writeCanvas(tx, 'cycle', workflowId, input);
+        await this.deriveSteps(tx, workflowId);
+        await this.syncTypeStatuses(tx, workflowId);
+        return this.loadCycle(tx, workflowId);
+      }
+      // Papers have started on this route. Draw the new one on a savepoint first: if the route a paper
+      // walks is unchanged, the board is only a picture and can be saved where it is; if it changed, the
+      // papers in flight keep the route they started on and the type moves to a new version.
+      const before = await this.stepsSignature(tx, workflowId);
+      await tx.query('SAVEPOINT canvas_probe');
       await this.writeCanvas(tx, 'cycle', workflowId, input);
       await this.deriveSteps(tx, workflowId);
-      await this.syncTypeStatuses(tx, workflowId);
-      return this.loadCycle(tx, workflowId);
+      const after = await this.stepsSignature(tx, workflowId);
+      if (after === before) {
+        await tx.query('RELEASE SAVEPOINT canvas_probe');
+        await this.syncTypeStatuses(tx, workflowId);
+        return this.loadCycle(tx, workflowId);
+      }
+      await tx.query('ROLLBACK TO SAVEPOINT canvas_probe');
+      const versioned = await this.versionWorkflow(tx, p.id, workflowId, wf.rows[0].code as string, wf.rows[0].name as string, wf.rows[0].terminal_state as string);
+      await this.writeCanvas(tx, 'cycle', versioned, input);
+      await this.deriveSteps(tx, versioned);
+      await this.syncTypeStatuses(tx, versioned);
+      return this.loadCycle(tx, versioned);
     });
+  }
+
+  /** The route a paper walks: the stage order and the routing of each stage. */
+  private async stepsSignature(tx: pg.PoolClient, workflowId: string): Promise<string> {
+    const r = await tx.query(
+      'SELECT step_no, role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
+      [workflowId],
+    );
+    return r.rows.map((x) => [x.step_no, x.role_code, x.resolver, x.action_kind, x.return_to, x.requires_signature].join(':')).join('|');
+  }
+
+  /**
+   * A new version of a cycle that papers are already walking: a fresh workflow row with its own steps,
+   * and the document types that used the old one point at it. The old workflow and its steps are left
+   * exactly as they were, so a paper in flight finishes on the route it started on.
+   */
+  private async versionWorkflow(tx: pg.PoolClient, actorId: string, workflowId: string, code: string, name: string, terminalState: string): Promise<string> {
+    const n = Number((await tx.query('SELECT count(*) AS n FROM workflows WHERE code LIKE $1', [`${code}\_v%`])).rows[0].n);
+    const made = await tx.query('INSERT INTO workflows (code, name, terminal_state) VALUES ($1,$2,$3) RETURNING id', [
+      `${code}_v${n + 1}`,
+      name,
+      terminalState,
+    ]);
+    const newId = made.rows[0].id as string;
+    await tx.query('UPDATE document_types SET workflow_id = $2 WHERE workflow_id = $1', [workflowId, newId]);
+    // A version nobody can see in the log is the sort of change that gets argued about later.
+    await this.audit.append(tx, { actorId, entity: 'workflow', entityId: newId, action: 'version', before: { workflowId }, after: { workflowId: newId } });
+    return newId;
   }
 
   /**

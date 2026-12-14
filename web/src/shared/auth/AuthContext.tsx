@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { api, refreshSession } from '../api/client';
 import type { Profile } from '../api/types';
 import { applyLanguage } from '../../i18n';
@@ -19,6 +19,8 @@ interface AuthValue {
   hasRole: (role: string) => boolean;
   /** True when the user holds a role the API maps to this site action. */
   can: (action: string) => boolean;
+  /** Changes the reader's language and remembers it on the account. */
+  setLanguage: (lng: 'en' | 'ar') => void;
   activeSite: string;
   setActiveSite: (id: string) => void;
   canSeeAllSites: boolean;
@@ -45,6 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
   const profile = token ? (profileQuery.data ?? null) : null;
   const [activeSite, setActive] = useState<string>(() => localStorage.getItem(ACTIVE_SITE_KEY) ?? ALL_SITES);
+  // A language chosen on this screen is not undone by a profile refetch that raced the save.
+  const languageChosen = useRef(false);
   // Access tokens are memory-only, so a fresh page load starts by trading the refresh cookie for one.
   const [restoring, setRestoring] = useState(() => !tokenStore.getAccess());
 
@@ -65,11 +69,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [profile]);
 
   useEffect(() => {
-    if (!profile) return;
+    if (!profile || languageChosen.current) return;
     applyLanguage(profile.locale);
     const allowed = new Set(profile.sites.map((s) => s.id));
     if (activeSite !== ALL_SITES && !allowed.has(activeSite) && !holdsAction(profile, 'allSites')) setActive(ALL_SITES);
   }, [profile, activeSite]);
+
+  const setLanguage = useCallback((lng: 'en' | 'ar') => {
+    languageChosen.current = true;
+    applyLanguage(lng);
+    // The account keeps it too, so the next sign-in starts in the same language. If this save fails the
+    // screen stays in the language the person chose rather than flipping back under them.
+    void api('/me', { method: 'PATCH', body: { locale: lng } }).catch(() => undefined);
+  }, []);
 
   const setActiveSite = useCallback(
     (id: string) => {
@@ -116,11 +128,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
       hasRole: (role) => profile?.roles.includes(role) ?? false,
       can: (action) => holdsAction(profile, action),
+      setLanguage,
       activeSite,
       setActiveSite,
       canSeeAllSites: holdsAction(profile, 'allSites') || (profile?.sites.length ?? 0) > 1,
     }),
-    [profile, token, profileQuery.isLoading, restoring, signIn, register, signOut, activeSite, setActiveSite],
+    [profile, token, profileQuery.isLoading, restoring, signIn, register, signOut, activeSite, setActiveSite, setLanguage],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
