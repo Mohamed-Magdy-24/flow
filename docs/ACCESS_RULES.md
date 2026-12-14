@@ -1,0 +1,146 @@
+# Access rules
+
+One rule decides every check in Flow. A rule is:
+
+| Part | What it names | Where it comes from |
+| --- | --- | --- |
+| Subject | a person, a role, a department, a factory, or everyone | `access_rules.subject_kind` |
+| Action | a verb the product performs | `src/domain/rules/actions.ts`, the closed catalog |
+| Resource | a factory, a department, a document type, a paper, a field, a report, a screen, a route between factories, or nothing in particular | `access_rules.resource_kind` |
+| Condition | the paper's own values, the time, the person's own attributes | `access_rules.condition` (JSON) |
+| Effect | allow or deny | `access_rules.effect` |
+
+Nothing gets through without a rule. When no rule allows an action the answer is no, and the
+evaluation says that no rule allowed it rather than guessing.
+
+The tables and the rules themselves are created by migration `066_access_rules.sql`. The evaluator
+is `src/domain/rules/evaluate.ts`. The reader is `RuleRepository`.
+
+## The one order
+
+Every evaluation, in the API, the print sheet, the export and the automation engine, uses this
+sequence and nothing else. It is `compareRules` in `src/domain/rules/rule.ts`, and
+`test/unit/rules-model.test.ts` tests each line of it.
+
+1. **Subject.** A rule on a person beats a rule on a role; a role beats a department; a department
+   beats a factory; a factory beats a rule on everyone.
+2. **Condition.** A rule with a condition beats a rule without one, and more conditions beat fewer.
+3. **Resource.** The narrower resource wins: field, then paper, then document type, then route, then
+   department, then factory, then a rule that names no resource.
+4. **Action.** A rule naming the action beats a rule that covers every action.
+5. **Effect.** At equal specificity a deny beats an allow.
+6. **Priority, then code.** Two rules that are otherwise equal always resolve the same way, so the
+   outcome never depends on the order rows happen to come back in.
+
+The first rule in that order decides. Two consequences worth stating because they are easy to get
+wrong:
+
+- A person rule without a condition beats a role rule with one. The person is the more specific
+  subject, so the person's rule is read first.
+- A conditional allow beats an unconditional deny at the same level. If the condition is met the
+  allow decides; if it is not met the rule is not in play at all and the deny decides.
+
+## Actions
+
+`ACTIONS` in `src/domain/rules/actions.ts` is the whole list. It is built from three places so it
+cannot drift:
+
+- every capability the product already checked, keeping its key (`documents.pay`, `admin.access`);
+- every paper right the access screen grants (`papers.create`, `papers.receive`, `papers.print`,
+  `papers.send`);
+- the actions this engine adds: `documents.view`, `documents.edit`, `documents.viewField`,
+  `documents.editField`, `documents.viewAmount`, `documents.viewPerson`,
+  `documents.downloadAttachment`, `automation.read`, `automation.write`, `access.rules.view`,
+  `access.rules.manage` and `factory.access`.
+
+A rule may also name `*`, which covers every action on the resource it names. A rule that names an
+action the catalog does not know is refused when it is written.
+
+## Field-level control
+
+A field is a resource, not a special case. "May see the amount, may not edit it" is two rules:
+
+```
+(person, documents.viewAmount, resource = field:amount, allow)
+(person, documents.editField,  resource = field:amount, deny)
+```
+
+`documents.viewField` and `documents.editField` name the field in `resource_name`; the amount has
+its own action (`documents.viewAmount`) because an amount is the field people most often may not
+see. A field a person may not see is not returned to them at all: the rule is read where the payload
+is built, so the key is absent from the API response, the print sheet, the CSV export and the
+automation payload, not blanked out. Hiding it in the screen only would leave the value reachable.
+
+## Factory and department scope
+
+Scope is a resource, so a rule can say "this role, this action, only papers from their own
+department" without the code growing a case for it:
+
+- `factory` names one factory; `ownFactories` means the factories the person is assigned to;
+- `department` names one department; `ownDepartment` means the person's own department;
+- `route` names a factory and the factory a paper is sent to.
+
+A scoped rule never applies to a request that names no resource. That is what keeps a grant for one
+factory from answering "yes" to a question about the whole company.
+
+## Time, delegation and expiry
+
+A rule may carry `expires_at`, and it stops applying at that instant, not at the end of the day. A
+delegated authority is a rule on the delegate that carries the delegator's scope and the delegation's
+end: the delegate inherits what was delegated and nothing else, and the rule ends when the delegation
+does. `test/unit/rules-model.test.ts` tests the boundary to the millisecond, and
+`test/integration/rules-equivalence.test.ts` tests that an expired rule no longer decides.
+
+## Why: every evaluation is explainable
+
+`evaluateRules` returns the decision together with every rule that matched, most specific first, with
+the deciding one marked, and separately the rules that matched but had expired. `explainDecision`
+turns that into the rows the why panel shows, and `refusalOf` returns the code of the rule that
+refused the person, or `no-matching-rule` when nothing allowed the action.
+
+The rows carry codes, kinds and conditions, not prose: the words are the web app's translation files,
+so the panel reads the same in English and in Arabic.
+
+## What the migration wrote, and what proves it
+
+`066_access_rules.sql` writes the checks the product makes today as rules, so behaviour is identical
+the day the engine lands:
+
+- one rule per position role that holds a capability, and one rule on everyone for a capability every
+  signed-in account holds, both from the capability catalog;
+- every per-person allow and deny set on the access screen, with its factory, department and expiry;
+- every paper right granted on the access screen;
+- the factory each account is assigned to, as a rule of its own (`factory.access`), so factory scope
+  is a resource like any other.
+
+The database keeps them true: `flow_refresh_person_rules(uid)` rewrites one account's generated
+rules from those three tables, and a trigger on each of them runs it inside the transaction that
+changed the grant. A rule written on the rules screen is `origin = 'manual'` and survives every
+rewrite.
+
+`test/integration/rules-equivalence.test.ts` is the proof. It boots a real installation with the
+demo configuration and asserts, one case at a time, that the rules decide exactly what the check they
+replace decided:
+
+- every position role against every capability, at no factory and at each factory;
+- every seeded account with its own roles, factories and grants;
+- ten shapes of per-person override, including a global allow with a factory deny, a global deny with
+  a factory allow, and an override that has already expired;
+- every paper right, factory by factory and route by route;
+- factory scope and department scope;
+- that a rule stops applying when it expires, and that an account's rules follow the account.
+
+### The one check that was ambiguous
+
+`can(p, 'departments.viewSpecific')` read whichever override row the database returned first when an
+account held grants for several departments, so it had no single meaning. The rules model makes it a
+per-department question, and the equivalence test compares `visibleDepartmentIds` with the rules
+department by department instead. No code calls the old form, and a test keeps it that way.
+
+## Where this stands
+
+- Stage a (this change): the model, the migration that writes today's behaviour, the equivalence
+  test, the docs. Nothing visible changes and no route reads the rules yet.
+- Stage b: every route reads the rules; field-level control on every payload, print sheet and export;
+  refusals that name the rule.
+- Stage c: the rules screen, the per-person and per-paper "who can do what" views, and the why panel.
