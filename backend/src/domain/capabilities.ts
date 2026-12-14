@@ -164,6 +164,20 @@ export function canOnDocumentType(p: Principal, key: string, documentTypeId: str
 }
 
 /**
+ * Does the principal hold an action on one stage of a cycle? The stage's role is a rule on the stage,
+ * so this is the same question can() asks with the stage named. Only a rule that names the stage
+ * counts: an allow for the action in general is not a grant on any stage.
+ */
+export function canOnStage(p: Principal, key: string, stepId: string, siteId?: string): boolean {
+  const decision = evaluateRules(
+    p,
+    { action: key, resource: { stepId, siteId: siteId ?? null }, now: new Date().toISOString() },
+    p.rules,
+  );
+  return decision.allowed && decision.decidedBy?.resource.kind === 'step';
+}
+
+/**
  * The refusal for a capability the account does not hold, carrying the code of the rule that refused
  * it (or no code when no rule allowed it at all), so the person is told which rule stopped them.
  */

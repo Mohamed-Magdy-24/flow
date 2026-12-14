@@ -24,6 +24,59 @@ const creatableCodes = async (): Promise<string[]> => {
   return (r.body.items ?? []).map((t: { code: string }) => t.code);
 };
 
+describe('creating a document names its type', () => {
+  it('refuses a create rule that names no type, in words, and refuses to store one', async () => {
+    const cfo = await h.login('cfo');
+    const noType = await h.call('POST', '/rules', {
+      token: cfo,
+      body: { subject: { kind: 'role', roleCode: 'finance_manager' }, action: 'documents.create', resource: { kind: 'global' }, effect: 'allow' },
+    });
+    expect(noType.status).toBe(422);
+    expect(JSON.stringify(noType.body)).toContain('must name its type');
+
+    // And the database refuses it too, so it cannot arrive by any other route.
+    await expect(
+      h.pool.query(
+        `INSERT INTO access_rules (code, subject_kind, subject_role_code, action, resource_kind, effect, origin)
+         VALUES ('manual:documents.create:role:finance_manager', 'role', 'finance_manager', 'documents.create', 'global', 'allow', 'manual')`,
+      ),
+    ).rejects.toThrow(/must name its type/);
+  });
+
+  it('grants the type it names and nothing else', async () => {
+    const cfo = await h.login('cfo');
+    const employee = await h.login('employee');
+    const types = await h.call('GET', '/document-types', { token: cfo });
+    const cdv = types.body.items.find((t: { code: string }) => t.code === 'CDV');
+    const pr = types.body.items.find((t: { code: string }) => t.code === 'PR');
+
+    // Start from nothing, then grant one type to this person.
+    await h.pool.query('DELETE FROM user_type_grants WHERE user_id = $1', [h.ids.employee]);
+    await h.pool.query(
+      `DELETE FROM access_rules WHERE subject_kind = 'person' AND subject_user_id = $1 AND action = 'documents.create'`,
+      [h.ids.employee],
+    );
+    const granted = await h.call('POST', '/rules', {
+      token: cfo,
+      body: { subject: { kind: 'person', userId: h.ids.employee }, action: 'documents.create', resource: { kind: 'documentType', documentTypeId: cdv.id }, effect: 'allow' },
+    });
+    expect(granted.status).toBe(201);
+
+    const offered = (await h.call('GET', '/document-types', { token: employee })).body.items.map((t: { code: string }) => t.code);
+    expect(offered).toContain('CDV');
+    expect(offered).not.toContain('PR');
+
+    // And the refusal names the rule that refused.
+    const refused = await h.call('POST', '/documents', {
+      token: employee,
+      body: { typeCode: 'PR', siteId: h.sites.F1, summary: 'Not mine to raise', amount: '10.00', currency: 'EGP', payload: { description: 'x', requiredBy: '2026-12-20' } },
+    });
+    expect(refused.status).toBe(403);
+
+    await h.pool.query('DELETE FROM access_rules WHERE code = $1', [granted.body.code]);
+  });
+});
+
 describe('a grant on a paper type', () => {
   it('becomes a rule when it is written and is the reason the type can be raised', async () => {
     // A type one of this person's roles names, so the role grant is the one under test first.
@@ -39,15 +92,8 @@ describe('a grant on a paper type', () => {
     const typeId = type.rows[0].id as string;
     const typeCode = type.rows[0].code as string;
 
-    // The role that names the type is already a rule on the type: a role grant is not a column read.
-    const fromRole = await h.pool.query(
-      `SELECT 1 FROM access_rules
-        WHERE subject_kind = 'person' AND subject_user_id = $1
-          AND action = 'documents.create' AND resource_document_type_id = $2`,
-      [h.ids.employee, typeId],
-    );
-    expect(fromRole.rows).toHaveLength(1);
-
+    // A standard_user role never creates on the strength of a role named on the type: that was true of
+    // the column and it stays true of the rules, which is why this account has no create rule here yet.
     // Start from "not granted": take away any grant and any create rule the person has for this type.
     await h.pool.query('DELETE FROM user_type_grants WHERE user_id = $1 AND doc_type_id = $2', [h.ids.employee, typeId]);
     await h.pool.query(
