@@ -91,6 +91,12 @@ describe('a rendered date', () => {
     expect(screen.getByText(local)).toBeInTheDocument();
   });
 
+  it('adds the seconds on the one screen where two events share a minute', async () => {
+    await i18n.changeLanguage('en');
+    const { container } = render(<DateText value="2026-12-14T09:05:07.000Z" withTime seconds />);
+    expect(container.textContent).toMatch(/\d{1,2}:\d{2}:\d{2}/);
+  });
+
   it('renders nothing at all when there is no date', async () => {
     const { container } = render(<DateText value={null} />);
     expect(container).toBeEmptyDOMElement();
