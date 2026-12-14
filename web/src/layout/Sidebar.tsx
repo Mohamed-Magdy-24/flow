@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Archive, ArrowLeftRight, Bell, Workflow, Network, CheckSquare, ChevronsLeft, Factory, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Radar, Search, ShieldCheck, UserCog, FileCog, Users, Plug } from 'lucide-react';import { useState, type FormEvent, type ReactNode } from 'react';
+import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Radar, Search, ShieldCheck, UserCog, Users } from 'lucide-react';import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Avatar } from '../design-system/components';
@@ -28,7 +28,6 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   const inbox = useQuery({ queryKey: ['inbox-count', activeSite], queryFn: () => queries.inbox(probe, activeSite), enabled: approver });
   const notes = useQuery({ queryKey: ['notif-count'], queryFn: () => queries.notifications(probe) });
   const dms = useQuery({ queryKey: ['dm-count'], queryFn: () => queries.dmList(), enabled: can('communication.dm') });
-  const accessReqs = useQuery({ queryKey: ['access-requests'], queryFn: queries.accessRequests, enabled: can('manageAccess') || can('manageUserRoles') });
   const mine = useQuery({
     queryKey: ['mine-count', activeSite],
     queryFn: () => queries.documents(new URLSearchParams({ scope: 'mine', page: '1', page_size: '1' }), activeSite),
@@ -56,23 +55,12 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     can('manageDelegations') || can('delegations.selfRequest') || can('users.suspend') ||
     can('users.resetPassword') || can('security.sessions');
   const administration: NavEntry[] = canAdminister ? [{ to: '/settings', label: t('nav.administration'), icon: <ShieldCheck size={ICON} /> }] : [];
+  // Only the person's own account lives outside the three groups; everything administrative is
+  // behind the one door above.
   const accountLevel: NavEntry[] = [
-    ...(can('communication.dm') ? [{ to: '/inbox', label: t('nav.inbox'), icon: <Mail size={ICON} />, badge: dms.data?.unreadTotal }] : []),
     { to: '/notifications', label: t('nav.notifications'), icon: <Bell size={ICON} />, badge: notes.data?.unread },
     { to: '/settings/notifications', label: t('nav.notificationPrefs'), icon: <Bell size={ICON} /> },
     { to: '/settings/account', label: t('nav.account'), icon: <UserCog size={ICON} /> },
-    ...(can('manageAccess') ? [{ to: '/settings/access', label: t('nav.access'), icon: <ShieldCheck size={ICON} /> }] : []),
-    ...(can('manageAccess') ? [{ to: '/settings/paper-permissions', label: t('nav.paperPermissions'), icon: <ShieldCheck size={ICON} /> }] : []),
-    ...(can('admin.integrations') ? [{ to: '/settings/integrations', label: t('nav.integrations'), icon: <Plug size={ICON} /> }] : []),
-    ...(can('manageAccess') || can('manageUserRoles') ? [{ to: '/settings/access-requests', label: t('nav.accessRequests'), icon: <ShieldCheck size={ICON} />, badge: accessReqs.data?.pending }] : []),
-    ...(can('manageDocuments') ? [{ to: '/settings/document-types', label: t('nav.docTypes'), icon: <FileCog size={ICON} /> }] : []),
-    ...(can('manageDocuments') ? [{ to: '/settings/cycles', label: t('nav.cycles'), icon: <Workflow size={ICON} /> }] : []),
-    ...(can('manageDocuments') ? [{ to: '/settings/automation', label: t('nav.automation'), icon: <Network size={ICON} /> }] : []),
-    ...(can('configTransfer') ? [{ to: '/settings/configuration', label: t('nav.configTransfer'), icon: <ArrowLeftRight size={ICON} /> }] : []),    ...(can('manageSites') ? [{ to: '/settings/factories', label: t('nav.factories'), icon: <Factory size={ICON} /> }] : []),
-    ...(can('manageUserRoles') || can('users.suspend') || can('users.resetPassword') || can('security.sessions') ? [{ to: '/settings/users', label: t('nav.users'), icon: <Factory size={ICON} /> }] : []),
-    ...(can('manageDelegations') || can('delegations.selfRequest') ? [{ to: '/settings/delegations', label: t('nav.delegations'), icon: <Factory size={ICON} /> }] : []),
-    ...(can('security.ownAudit') ? [{ to: '/settings/my-activity', label: t('nav.myActivity'), icon: <ShieldCheck size={ICON} /> }] : []),
-    ...(can('viewAudit') ? [{ to: '/settings/audit', label: t('nav.audit'), icon: <Factory size={ICON} /> }] : []),
   ];
 
   const submit = (e: FormEvent) => {
