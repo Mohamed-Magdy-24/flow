@@ -71,6 +71,8 @@ class StatusListSection extends StatelessWidget {
     String label(JsonMap e) {
       final own = t.isAr ? e['nameAr'] ?? e['nameEn'] : e['nameEn'] ?? e['nameAr'];
       if (own != null && '$own'.isNotEmpty) return '$own';
+      // A stage has no name of its own: it is "Stage 3", the words the web uses for it, never a code.
+      if (e['kind'] == 'stage' && e['stepNo'] != null) return t('docadmin.stage').replaceAll('{n}', '${e['stepNo']}');
       return t('${e['code']}');
     }
 
