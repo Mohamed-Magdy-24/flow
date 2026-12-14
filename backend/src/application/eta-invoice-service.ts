@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { z } from 'zod';
-import { conflict, forbidden, invalid } from '../shared/errors.js';
-import { can } from '../domain/capabilities.js';
+import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import { can, capabilityRefusal } from '../domain/capabilities.js';
+import type { PaperFacts } from '../domain/rules/condition.js';
 import { hasSiteAccess, type Principal } from '../domain/authorization.js';
 import { canonicalHash } from '../domain/eta/canonical.js';
 import { checkInvoice } from '../domain/eta/checks.js';
@@ -92,6 +93,19 @@ const toPaper = (row: DocumentRow): EtaPaper => ({
  * profile, the tax rate from the factory's tax code table, the receiver and the lines from the
  * paper, and the total is checked against the paper's own amount before anything is signed.
  */
+
+/** The paper, in the shape a rule's condition reads. */
+const factsOf = (row: { id: string; siteId: string; departmentId: string | null; docTypeId: string; status: string; creatorId: string; amount?: string | null; currentStep?: number | null }): PaperFacts => ({
+  id: row.id,
+  siteId: row.siteId,
+  departmentId: row.departmentId,
+  documentTypeId: row.docTypeId,
+  status: row.status,
+  creatorId: row.creatorId,
+  amount: row.amount === null || row.amount === undefined ? null : Number(row.amount),
+  stepNo: row.currentStep ?? null,
+});
+
 export class EtaInvoiceService {
   constructor(
     private readonly pool: pg.Pool,
@@ -100,11 +114,16 @@ export class EtaInvoiceService {
     private readonly audit: AuditRepository,
   ) {}
 
+  /**
+   * Read the paper first: a person who cannot see it is told it does not exist rather than that they
+   * may not work on e-invoices, which would confirm there is something there. Only then the capability,
+   * with the paper, so a rule about its type or its amount can refuse and name itself.
+   */
   private async load(p: Principal, documentId: string): Promise<EtaPaper> {
-    if (!can(p, 'documents.etaInvoice')) throw forbidden('Not allowed to work on e-invoices');
     const row = await this.documents.get(this.pool, documentId);
-    if (!row) throw conflict('Document not found');
-    if (!hasSiteAccess(p, row.siteId)) throw forbidden('That factory is not one this account can reach');
+    if (!row) throw notFound('Document not found');
+    if (!hasSiteAccess(p, row.siteId)) throw notFound('Document not found');
+    if (!can(p, 'documents.etaInvoice', row.siteId, factsOf(row))) throw capabilityRefusal(p, 'documents.etaInvoice', 'Not allowed to work on e-invoices', row.siteId, factsOf(row));
     return toPaper(row);
   }
 
