@@ -39,7 +39,8 @@ import { AutomationRepository } from './infrastructure/repositories/automation-r
 import { FixedWindowLimiter } from './infrastructure/jobs/fixed-window-limiter.js';
 import { jsonLogger, type Logger } from './application/ports.js';
 import { ODataSourceService } from './application/odata-source-service.js';
-import { IntegrationSecret, secretKeyFrom } from './infrastructure/security/integration-secret.js';
+import { IntegrationSecret } from './infrastructure/security/integration-secret.js';
+import { resolveIntegrationKey } from './infrastructure/security/integration-key.js';
 import { EtaRepository } from './infrastructure/repositories/eta-repository.js';
 import { EtaApiClient } from './infrastructure/eta/eta-api-client.js';
 import { HttpSigningBridge } from './infrastructure/eta/signing-bridge-client.js';
@@ -102,7 +103,13 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
   // and the paper side telling it what happened inside the transaction that changed the paper.
   const automationRepo = new AutomationRepository();
   const automationEvents = new AutomationEvents(pool, automationRepo, log);
-  const secrets = new IntegrationSecret(secretKeyFrom(config.integrationSecretKey));
+  // A key in the environment wins; without one, a key is generated on the first boot and kept in a file
+  // only the server can read, so the first person who connects an account is never refused over a key.
+  const resolvedKey = resolveIntegrationKey(config.integrationSecretKey, config.integrationSecretKeyFile);
+  if (resolvedKey.generated) {
+    console.info(`[flow] no INTEGRATION_SECRET_KEY was set, so one was generated and kept at ${resolvedKey.path}; it is reused on every start`);
+  }
+  const secrets = new IntegrationSecret(resolvedKey.key);
   const integrations = new IntegrationService(pool, audit, secrets);
   const odataSources = new ODataSourceService(pool, audit, secrets, integrations);
   const etaRepo = new EtaRepository();
