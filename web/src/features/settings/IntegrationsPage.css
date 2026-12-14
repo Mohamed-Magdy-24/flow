@@ -91,3 +91,53 @@
   flex-wrap: wrap;
   margin-block-end: var(--space-3);
 }
+
+/* The payload of one call, shown as it travelled, and the plain list above it. */
+.integrations__call {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+
+.integrations__call dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.integrations__call dd {
+  margin: 0;
+}
+
+.integrations__raw {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  max-height: 18rem;
+  overflow: auto;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* The mapping form: the field map is a list, so it takes the width of two fields. */
+.integrations__grid .field:has(textarea) {
+  grid-column: span 2;
+}
+
+/* Three fields to a row where the form is short, so the labels line up instead of stranding one field. */
+.integrations__grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 60rem) {
+  .integrations__grid--three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .integrations__grid .field:has(textarea) {
+    grid-column: auto;
+  }
+}
