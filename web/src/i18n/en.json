@@ -741,7 +741,8 @@
     "activationCode": "Setup code",
     "activationCodeHint": "Shown once in the api logs on first run.",
     "roleTaken": "This role was just claimed. Pick another one.",
-    "codeWrong": "The setup code is missing or wrong."
+    "codeWrong": "The setup code is missing or wrong.",
+    "firstAdminNote": "This installation has no Administrator yet, so the role is set to Administrator. Enter the setup code the server printed on its first start."
   },
   "access": {
     "title": "Account access",
