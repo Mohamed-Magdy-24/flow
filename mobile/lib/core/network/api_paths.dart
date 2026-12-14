@@ -63,6 +63,11 @@ abstract final class ApiPaths {
   static String trackingWorkload(String? siteId) => '/tracking/workload${siteId == null ? '' : '?siteId=${Uri.encodeQueryComponent(siteId)}'}';
   static const String documents = '/documents';
   static String documentSubmit(String id) => '/documents/$id/submit';
+  static String documentAttachments(String id) => '/documents/$id/attachments';
+  static String attachmentDownload(String fileId) => '/attachments/$fileId/download';
+  static String documentLinks(String id) => '/documents/$id/links';
+  static String documentSignature(String id, int stepNo, int revision) => '/documents/$id/signatures/$stepNo?revision=$revision';
+  static const String mySignature = '/me/signature';
   static const String inboxCount = '/inbox?page=1&page_size=1';
   static const String dashboardSummary = '/dashboards/summary?months=12';
   static const String recentMine = '/documents?scope=mine&page=1&page_size=5';

@@ -30,7 +30,13 @@ class DocumentRepositoryImpl implements DocumentRepository {
   }
 
   @override
-  Future<void> approve(String id, Object? version) => _api.post(ApiPaths.documentAction(id, 'approve'), {'version': version});
+  Future<void> approve(String id, Object? version, {String? signature}) async {
+    if (signature != null) await setMySignature(signature);
+    await _api.post(ApiPaths.documentAction(id, 'approve'), {'version': version});
+  }
+
+  @override
+  Future<void> setMySignature(String signature) => _api.put(ApiPaths.mySignature, {'mime': 'image/png', 'data': signature});
 
   @override
   Future<void> forward(String id, String userId) => _api.post(ApiPaths.documentAction(id, 'forward'), {'userId': userId});
@@ -57,6 +63,25 @@ class DocumentRepositoryImpl implements DocumentRepository {
 
   @override
   Future<List<int>> attachmentsZip(String id) => _api.download(ApiPaths.attachmentsZip(id));
+
+  @override
+  Future<List<dynamic>> attachments(String id) async => ((await _api.getMap(ApiPaths.documentAttachments(id)))['items'] as List<dynamic>?) ?? const [];
+
+  @override
+  Future<void> uploadAttachment(String id, String fileName, List<int> bytes) => _api.uploadMap(ApiPaths.documentAttachments(id), fileName, bytes);
+
+  @override
+  Future<List<int>> attachmentBytes(String fileId) => _api.download(ApiPaths.attachmentDownload(fileId));
+
+  @override
+  Future<JsonMap> links(String id) => _api.getMap(ApiPaths.documentLinks(id));
+
+  @override
+  Future<List<int>> signatureBytes(String id, int stepNo, int revision) => _api.download(ApiPaths.documentSignature(id, stepNo, revision));
+
+  @override
+  Future<void> returnDocument(String id, Object? version, String comment, String to) =>
+      _api.post(ApiPaths.documentAction(id, 'return'), {'version': version, 'comment': comment, 'to': to});
 
   @override
   Future<JsonMap> create(JsonMap draft) => _api.postMap(ApiPaths.documents, draft);
