@@ -6,9 +6,9 @@ interface Props {
   display: string;
 }
 
-/** Horizontal progress row (Raveno star-mix style). */
+/** One measure against the largest in its list: a track, a drawn bar and the number itself. */
 export function ProgressRow({ label, caption, value, max, display }: Props) {
-  const pct = max > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
+  const pct = max > 0 ? Math.max(1.5, Math.round((value / max) * 100)) : 0;
   return (
     <div className="prow">
       <div className="prow__meta">

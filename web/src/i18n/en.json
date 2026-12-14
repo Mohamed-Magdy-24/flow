@@ -1512,16 +1512,26 @@
     "approvedByNoDate": "Approved by {{name}}"
   },
   "theme": {
-    "title": "Theme",
-    "hint": "The look you see on every screen. It follows your account.",
-    "saved": "Theme saved",
+    "title": "Appearance",
+    "hint": "The look you see on every screen. It follows your account, on the web and on the phone.",
+    "saved": "Appearance saved",
+    "appearance": "Theme",
+    "accent": "Accent",
+    "accentHint": "The one colour the product uses for what is live: the active tab, the button a screen exists for, the paper moving on its cycle.",
     "name": {
-      "light": "Studio",
-      "reference": "Paper"
+      "light": "Paper",
+      "dark": "Nightshift",
+      "reference": "Cream"
     },
     "note": {
-      "light": "The clean grey look the app started with.",
-      "reference": "Cream, ink and teal, with serif headings."
+      "light": "Warm white sheets, ink text, drawn rules.",
+      "dark": "Graphite canvas for a night shift or a dark room.",
+      "reference": "The cream, ink and teal palette from the earlier review."
+    },
+    "accentName": {
+      "steel": "Steel",
+      "cobalt": "Cobalt",
+      "clay": "Clay"
     }
   },
   "budgets": {

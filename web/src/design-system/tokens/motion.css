@@ -1,22 +1,35 @@
+/*
+ * Motion carries meaning or it does not happen:
+ *   - `--duration-2` is a state change you cause (a hover, a press).
+ *   - `--duration-3` is something arriving (a screen, a row).
+ *   - `--duration-flow` is the cycle: a paper travelling an edge. Slow enough to read as movement.
+ */
 :root {
-  --duration-fast: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 320ms;
+  --duration-1: 90ms;
+  --duration-2: 150ms;
+  --duration-3: 240ms;
+  --duration-4: 420ms;
+  --duration-fast: var(--duration-2);
+  --duration-base: var(--duration-3);
+  --duration-slow: var(--duration-4);
+  --duration-reveal: 520ms;
+  --duration-flow: 2600ms;
+  --stagger: 34ms;
+
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  /* Ease-out for anything that arrives: fast at the start, settling at the end. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-reveal: 620ms;
-  --duration-draw: 900ms;
-  --stagger: 40ms;
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-flow: cubic-bezier(0.45, 0.05, 0.55, 0.95);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --duration-fast: 0ms;
-    --duration-base: 0ms;
-    --duration-slow: 0ms;
+    --duration-1: 0ms;
+    --duration-2: 0ms;
+    --duration-3: 0ms;
+    --duration-4: 0ms;
     --duration-reveal: 0ms;
-    --duration-draw: 0ms;
+    --duration-flow: 0ms;
     --stagger: 0ms;
   }
 }

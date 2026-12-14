@@ -4,8 +4,8 @@ interface Props {
   height?: number;
 }
 
-/** Mini sparkline for KPI tiles. */
-export function Sparkline({ values, width = 96, height = 30 }: Props) {
+/** A trend with no axis: only the shape, for a tile that already prints its number. */
+export function Sparkline({ values, width = 96, height = 28 }: Props) {
   if (values.length === 0) return null;
   const min = Math.min(...values);
   const max = Math.max(...values);

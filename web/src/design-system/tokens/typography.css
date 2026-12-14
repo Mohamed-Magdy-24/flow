@@ -6,27 +6,50 @@
   font-display: swap;
 }
 
+/*
+ * One scale for both clients. Sizes are steps, not values: a screen picks a step. The two smallest are
+ * the label steps (uppercase, tracked, used for eyebrows and column heads); the largest is the figure on
+ * a control plate.
+ */
 :root {
   --font-sans: 'Manrope', 'Noto Sans Arabic', 'Segoe UI', system-ui, -apple-system, 'Tahoma', sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
-  --text-md: 0.9375rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.5rem;
-  --text-display: 2.125rem;
+  --font-mono: ui-monospace, 'SF Mono', 'Menlo', 'Cascadia Mono', 'Consolas', monospace;
+  --font-display: 'Manrope', 'Noto Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+
+  --text-2xs: 0.6875rem; /* 11 label */
+  --text-xs: 0.75rem; /* 12 label / caption */
+  --text-sm: 0.8125rem; /* 13 secondary */
+  --text-md: 0.875rem; /* 14 body, the base */
+  --text-lg: 1.0625rem; /* 17 lead */
+  --text-xl: 1.375rem; /* 22 card figure */
+  --text-2xl: 1.75rem; /* 28 section figure */
+  --text-display: 2.25rem; /* 36 page title */
+  --text-hero: 3rem; /* 48 the one figure a plate carries */
+
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
-  --leading-tight: 1.15;
-  --leading-normal: 1.5;
-  --tracking-tight: -0.02em;
+  --weight-bold: 700;
+
+  --leading-tight: 1.12;
+  --leading-snug: 1.32;
+  --leading-normal: 1.55;
+
+  --tracking-tight: -0.022em;
+  --tracking-label: 0.09em;
+  --tracking-figure: -0.03em;
+
+  /* Figures line up column to column: every number in the product is tabular. */
+  --numeric: tabular-nums;
 }
 
-/* Phone: captions and small labels are raised to 14px so nothing reads smaller on a small screen. */
+/* Phone: the two label steps come up so nothing reads smaller than 12px on a small screen. */
 @media (max-width: 900px) {
   :root {
-    --text-xs: 0.875rem;
+    --text-2xs: 0.75rem;
+    --text-xs: 0.8125rem;
     --text-sm: 0.875rem;
+    --text-display: 1.875rem;
+    --text-hero: 2.25rem;
   }
 }
