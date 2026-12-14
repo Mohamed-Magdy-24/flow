@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { forbidden } from '../shared/errors.js';
+import { AppError } from '../shared/errors.js';
 import { blockingParents, type ChildLink, type ParentLink } from '../domain/document-links.js';
 
 export interface DocumentTree {
@@ -30,7 +30,13 @@ export class DocumentLinkService {
     const blocking = blockingParents(parents);
     if (blocking.length === 0) return;
     const first = blocking[0]!;
-    throw forbidden(`This paper is linked to ${first.parentNumber ?? 'a parent paper'} (${first.parentStatus}), which is not approved yet`);
+    throw new AppError(
+      'forbidden',
+      `This paper is linked to ${first.parentNumber ?? 'a parent paper'} (${first.parentStatus}), which is not approved yet`,
+      // The refusal names the parent and its state, so the screen can say which paper is holding this one up
+      // instead of telling the person they are not allowed to submit at all.
+      { link: 'linked_parent_not_approved', parentNumber: first.parentNumber ?? '', parentStatus: first.parentStatus },
+    );
   }
 
   private async treeWith(db: pg.Pool | pg.PoolClient, documentId: string): Promise<DocumentTree> {
