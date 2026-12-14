@@ -31,3 +31,23 @@ String formatDateTime(DateTime d, {bool isAr = false}) {
   // isolate the slashes and the comma take the paragraph's direction and the date comes out scrambled.
   return '\u2066${ar('${d.day}/${d.month}/${d.year}، $hour:${two(d.minute)}:${two(d.second)} ${d.hour < 12 ? 'ص' : 'م'}')}\u2069';
 }
+
+/// Money as a person reads it: thousands grouped, two decimals, the currency beside it. The digits
+/// stay Western in both languages - the app's rule - so a budget reads 2,082,800.00 EGP rather than
+/// eight digits in a row. The web groups the same figures through Intl, and a phone that did not
+/// would be disagreeing about the number itself.
+String formatMoney(Object? value, String currency) {
+  final n = value is num ? value : num.tryParse('${value ?? ''}');
+  if (n == null) return '—';
+  final abs = n.abs();
+  final whole = abs.truncate().toString();
+  final cents = ((abs - abs.truncate()) * 100).round();
+  final grouped = StringBuffer();
+  for (var i = 0; i < whole.length; i++) {
+    if (i > 0 && (whole.length - i) % 3 == 0) grouped.write(',');
+    grouped.write(whole[i]);
+  }
+  final text = '$grouped.${cents.toString().padLeft(2, '0')}';
+  final code = currency.trim();
+  return '${n < 0 ? '-' : ''}$text${code.isEmpty ? '' : ' $code'}';
+}

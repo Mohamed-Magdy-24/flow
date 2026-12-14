@@ -6,6 +6,7 @@ import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/core/utils/format.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/insight/domain/repositories/insight_repository.dart';
 import 'package:flow_mobile/features/insight/presentation/cubit/insight_cubits.dart';
@@ -21,14 +22,8 @@ PreferredSizeWidget _bar(Strings t, BuildContext context) => FlowTopBar(
       ),
     );
 
-/// Money as a person reads it: the currency it was set in, and the digits in the app's own rule -
-/// Western quantities inside an Arabic sentence, because a number is a number in both languages.
-String _money(Strings t, Object? value, String currency) {
-  final amount = value is num ? value : num.tryParse('${value ?? ''}');
-  if (amount == null) return '—';
-  final text = amount == amount.roundToDouble() ? amount.toStringAsFixed(0) : amount.toStringAsFixed(2);
-  return Strings.ltr('$text $currency');
-}
+/// Money, grouped and isolated so a figure keeps its own direction inside an Arabic line.
+String _money(Strings t, Object? value, String currency) => Strings.ltr(formatMoney(value, currency));
 
 String _count(Strings t, Object? value) => '${value is num ? value : num.tryParse('${value ?? ''}') ?? 0}';
 
@@ -112,7 +107,9 @@ class _BudgetCard extends StatelessWidget {
       const SizedBox(height: Tk.s2),
       Row(children: [
         Expanded(child: _figure(t, t('budgetsConsumed'), _money(t, line['consumed'], currency))),
-        Expanded(child: _figure(t, t('budgetsRemaining'), allocated == 0 ? t('budgetsNotSet') : _money(t, remaining, currency), danger: remaining < 0)),
+        // Red means one thing: an allocation exists and the money has gone past it. Nothing allocated
+        // is an absence, not a warning, and it must not read as an overspend.
+        Expanded(child: _figure(t, t('budgetsRemaining'), allocated == 0 ? t('budgetsNotSet') : _money(t, remaining, currency), danger: allocated > 0 && remaining < 0)),
       ]),
     ]);
   }
