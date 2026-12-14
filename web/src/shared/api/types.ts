@@ -780,9 +780,15 @@ export interface RuleBody {
   subject: { kind: AccessRule['subject']['kind']; userId?: string | null; roleCode?: string | null; siteId?: string | null; departmentId?: string | null };
   action: string;
   resource: { kind: string; siteId?: string | null; departmentId?: string | null; documentTypeId?: string | null; paperId?: string | null; name?: string | null; counterpartSiteId?: string | null };
+  condition?: RuleCondition | null;
   effect: 'allow' | 'deny';
   hardDeny?: boolean;
   priority?: number;
   expiresAt?: string | null;
   note?: string | null;
 }
+
+export type RuleCondition =
+  | { fact: string; op: string; value?: string | number | (string | number)[] }
+  | { all: RuleCondition[] }
+  | { any: RuleCondition[] };
