@@ -1137,7 +1137,10 @@
       "fieldLabels": "field {{n}} needs both an English and an Arabic label",
       "fieldSelect": "field {{n}} is a choice field with no choices",
       "duplicateKey": "two fields share a key"
-    }
+    },
+    "approvalFields": "Fields the paper is approved on",
+    "approvalFieldsHint": "Automations can change the selected fields only while the paper is a draft. Existing papers keep their original selection.",
+    "unnamedApprovalField": "Unnamed field"
   },
   "granular": {
     "choose": "Choose a person",
