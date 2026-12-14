@@ -105,13 +105,29 @@ const LATIN = /[A-Za-z]/;
  * letter's Latin equivalent rather than being refused.
  */
 export function keyFromLabel(label: string): string {
-  const latin = label.normalize('NFKD').replace(/[^\p{Letter}\p{Number}\s]/gu, ' ').trim();
-  const words = latin.split(/\s+/).filter(Boolean).map((w) => (LATIN.test(w) ? w : (ARABIC_LATIN[w[0]!] ?? '') + w.slice(1)));
+  const cleaned = label.normalize('NFKD').replace(/[^\p{Letter}\p{Number}\s]/gu, ' ').trim();
+  // Every letter is transliterated, not just the first of each word: a label typed only in Arabic must
+  // produce a key that is different from the next Arabic label, or the duplicate-key rule kills Save again
+  // with a new cause and the same silence.
+  const words = cleaned
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => (LATIN.test(w) ? w : [...w].map((ch) => ARABIC_LATIN[ch] ?? (/[0-9]/.test(ch) ? ch : '')).join('')))
+    .filter((w) => w.length > 0);
   if (words.length === 0) return '';
   const camel = words.map((w, i) => (i === 0 ? w.toLowerCase() : w[0]!.toUpperCase() + w.slice(1).toLowerCase())).join('');
   // A key starts with a letter: "1st approver" loses its leading digit rather than producing 1stApprover.
   const ascii = camel.replace(/[^a-zA-Z0-9]/g, '').replace(/^[^a-zA-Z]+/, '');
   return ascii ? ascii[0]!.toLowerCase() + ascii.slice(1) : '';
+}
+
+/** The same key, made unique against the keys already on the form. */
+export function uniqueKey(base: string, taken: string[]): string {
+  if (!base) return base;
+  if (!taken.includes(base)) return base;
+  let n = 2;
+  while (taken.includes(`${base}${n}`)) n++;
+  return `${base}${n}`;
 }
 
 export function DocTypeEditorPage() {
@@ -172,7 +188,8 @@ export function DocTypeEditorPage() {
   /** A label edit carries the key with it until somebody types a key of their own. */
   const labelPatch = (patch: Partial<EditorField>, f: EditorField): Partial<EditorField> => {
     if (f.keyManual) return patch;
-    const key = keyFromLabel(patch.labelEn ?? f.labelEn ?? '') || keyFromLabel(f.labelAr ?? '') || f.key;
+    const base = keyFromLabel(patch.labelEn ?? f.labelEn ?? '') || keyFromLabel(f.labelAr ?? '') || f.key;
+    const key = uniqueKey(base, state.fields.filter((x) => x !== f).map((x) => x.key));
     return { ...patch, key, labelKey: `custom.${key}` };
   };
   const keyLocked = (f: EditorField): boolean => Boolean(f.labelKey && !f.labelKey.startsWith('custom.') && !creating && existing?.formSchema.fields.some((x) => x.key === f.key));
