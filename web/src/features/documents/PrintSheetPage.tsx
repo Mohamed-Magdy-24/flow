@@ -20,7 +20,22 @@ export function PrintSheetPage() {
   const record = useMutation({ mutationFn: (copy: 'soft' | 'hard') => queries.recordPrint(id, copy) });
 
   if (sheet.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (sheet.isError) return <EmptyState tone="error" title={t('print.notAllowed')} />;
+  // A refused print says why, in place, and points at the screen that decides it: pressing Print must
+  // never look like a dead button or drop the person back on the home page.
+  if (sheet.isError) {
+    return (
+      <EmptyState
+        tone="error"
+        title={t('print.notAllowed')}
+        body={t('print.whoMayPrint')}
+        action={
+          <Link className="btn btn--ghost btn--sm" to="/settings/paper-permissions">
+            {t('print.whereSet')}
+          </Link>
+        }
+      />
+    );
+  }
 
   const { detail, typeNameEn, typeNameAr, fields: definitions, signatures } = sheet.data!;
   const typeName = ar ? typeNameAr : typeNameEn;
