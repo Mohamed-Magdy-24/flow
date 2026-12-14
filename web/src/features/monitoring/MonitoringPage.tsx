@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, EmptyState, SkeletonRows, Table, type Column } from '../../design-system/components';
+import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import type { PersonMonitoring } from '../../shared/api/types';
@@ -126,6 +127,7 @@ export function MonitoringPage() {
 
   return (
     <>
+      <FactoryScope />
       <PageHeader title={t('monitoring.title')} subtitle={t('monitoring.subtitle')} />
       <div className="monitoring__year">
         <Button size="sm" variant="secondary" onClick={() => setYear((y) => y - 1)} aria-label={t('monitoring.previousYear')}>
