@@ -6999,4 +6999,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get automationReadOnlyRuns =>
       'Read-only on the phone: cancelling a run and replaying a step stay on the web.';
+
+  @override
+  String get budgetsReadOnly =>
+      'Read-only on the phone: what is left, what is spent and what is spoken for. Setting an annual allocation stays on the web.';
+
+  @override
+  String get dashboardsListOnly =>
+      'The figures as a list. The chart and the CSV export are on the web.';
 }
