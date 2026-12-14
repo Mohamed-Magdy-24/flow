@@ -3,7 +3,13 @@
  * decides what that role is worth. Legacy names (bg, surface, text, border) are kept so every screen
  * written before the system existed keeps working; the roles beside them are what new work uses.
  */
-:root {
+/*
+ * Paper is the base palette, so it is declared on the root and on any element that names the light
+ * appearance by itself: a preview of an appearance has to be able to wear it inside a screen that
+ * is wearing another one, and it must wear the same values, not a copy of them.
+ */
+:root,
+[data-theme='light'] {
   color-scheme: light;
 
   /* Surfaces */

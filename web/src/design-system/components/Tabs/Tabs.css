@@ -45,15 +45,52 @@
     min-width: 0;
     max-width: 100%;
     overflow-x: auto;
-    scrollbar-width: none;
     overscroll-behavior-x: contain;
+    /* A thin bar stays drawn while the strip can move, so the cut at the edge is never the only cue. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
   }
   .tabs::-webkit-scrollbar {
-    display: none;
+    height: 4px;
+  }
+  .tabs::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: var(--radius-pill);
+  }
+  .tabs::-webkit-scrollbar-track {
+    background: transparent;
   }
   .tabs__tab {
     flex: none;
     min-height: var(--touch-target);
     white-space: nowrap;
   }
+}
+/*
+ * The side that still has tabs behind it fades out. A mask fades the tabs themselves, so the edge
+ * works on any surface instead of painting a guess of the background colour over it.
+ */
+.tabs[data-more-end='true'] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent 100%);
+}
+.tabs[data-more-start='true'] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2rem);
+  mask-image: linear-gradient(to right, transparent 0, #000 2rem);
+}
+.tabs[data-more-start='true'][data-more-end='true'] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2rem, #000 calc(100% - 2.5rem), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 2rem, #000 calc(100% - 2.5rem), transparent 100%);
+}
+.tabs[data-more-end='true']:dir(rtl) {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent 100%);
+  mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent 100%);
+}
+.tabs[data-more-start='true']:dir(rtl) {
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 2rem);
+  mask-image: linear-gradient(to left, transparent 0, #000 2rem);
+}
+.tabs[data-more-start='true'][data-more-end='true']:dir(rtl) {
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 2rem, #000 calc(100% - 2.5rem), transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0, #000 2rem, #000 calc(100% - 2.5rem), transparent 100%);
 }
