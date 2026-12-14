@@ -73,3 +73,42 @@ describe('a deny about the paper decides the stage', () => {
     await h.call('DELETE', `/rules/${rule.body.id}`, { token: cfo });
   });
 });
+
+describe('a stage refused because a rule blocks its only holder', () => {
+  it('names the rule and the amount instead of saying no manager is set', async () => {
+    const types = await h.call('GET', '/document-types', { token: cfo });
+    const pr = types.body.items.find((t: { code: string }) => t.code === 'PR');
+    const rule = await h.call('POST', '/rules', {
+      token: cfo,
+      body: {
+        subject: { kind: 'everyone' },
+        action: 'documents.approve',
+        resource: { kind: 'documentType', documentTypeId: pr.id },
+        condition: { fact: 'paper.amount', op: 'gt', value: 500 },
+        effect: 'deny',
+        note: 'Purchases above 500 need finance',
+      },
+    });
+    expect(rule.status).toBe(201);
+
+    const made = await h.call('POST', '/documents', {
+      token: employee,
+      body: { typeCode: 'PR', siteId: h.sites.F1, summary: 'PR 600 rule', amount: '600.00', currency: 'EGP', payload: { description: 'Stationery', requiredBy: '2026-12-31' } },
+    });
+    expect(made.status).toBe(201);
+    const submitted = await h.call('POST', `/documents/${made.body.id}/submit`, { token: employee, body: { version: made.body.version } });
+    expect(submitted.status, JSON.stringify(submitted.body)).toBe(422);
+    const fields = submitted.body.error.fields;
+    expect(fields.step).toBe('no_holder');
+    // The department manager is set. The amount rule is what stopped the stage, and the refusal has
+    // to say so: telling the reader to set a manager who is already set is a dead end.
+    expect(fields.reason).toBe('holder_rule_amount');
+    expect(fields.amount).toBe('600.00');
+    expect(fields.rule).toContain('Purchases above 500 need finance');
+    const message = submitted.body.error.message as string;
+    expect(message).toContain('Purchases above 500 need finance');
+    expect(message).toContain('600.00');
+    expect(message.toLowerCase()).not.toContain('is not set');
+    await h.call('DELETE', `/rules/${rule.body.id}`, { token: cfo });
+  });
+});
