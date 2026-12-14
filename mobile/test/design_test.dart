@@ -13,13 +13,34 @@ void main() {
     expect(statusTone('CANCELLED'), Tone.danger);
   });
 
-  test('tokens equal the web design tokens', () {
-    expect(Tk.bg.toARGB32(), 0xFFF5F5F6);
-    expect(Tk.border.toARGB32(), 0xFFE4E4E7);
-    expect(Tk.inverseBg.toARGB32(), 0xFF0F0F11);
-    expect(Tk.rLg, 20.0); // 1.25rem
-    expect(Tk.rMd, 12.0); // 0.75rem
-    expect(Tk.dSlow.inMilliseconds, 320);
-    expect(Tk.dBase.inMilliseconds, 200);
+  test('the three appearances carry the web tokens', () {
+    final paper = paletteFor('light', 'steel');
+    expect(paper.bg.toARGB32(), 0xFFF7F7F4);
+    expect(paper.rule.toARGB32(), 0xFFD9D9D2);
+    expect(paper.inverseBg.toARGB32(), 0xFF11151A);
+    expect(paper.accent.toARGB32(), 0xFF0F514B);
+
+    final night = paletteFor('dark', 'steel');
+    expect(night.isDark, isTrue);
+    expect(night.bg.toARGB32(), 0xFF0B0E10);
+    expect(night.text.toARGB32(), 0xFFE9ECEE);
+    expect(night.accent.toARGB32(), 0xFF6BBAB2);
+
+    final cream = paletteFor('reference', 'clay');
+    expect(cream.bg.toARGB32(), 0xFFF4ECE2);
+    // The cream palette keeps its own ink: an accent does not repaint it.
+    expect(cream.accent.toARGB32(), 0xFF0E4A50);
+
+    // An accent moves only the accent roles.
+    final cobalt = paletteFor('light', 'cobalt');
+    expect(cobalt.accent.toARGB32(), 0xFF1F4AAB);
+    expect(cobalt.bg.toARGB32(), paper.bg.toARGB32());
+  });
+
+  test('sizes and motion are the same on every appearance', () {
+    expect(Tk.rLg, 11.0);
+    expect(Tk.rMd, 7.0);
+    expect(Tk.dSlow.inMilliseconds, 420);
+    expect(Tk.dBase.inMilliseconds, 240);
   });
 }
