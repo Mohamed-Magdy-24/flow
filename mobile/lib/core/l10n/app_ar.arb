@@ -2063,5 +2063,7 @@
   "navGroupAdministration": "الإدارة",
   "navGroupInsight": "المؤشرات",
   "navGroupWork": "العمل",
-  "printSkipped": "تم تجاوزها (فرع)"
+  "printSkipped": "تم تجاوزها (فرع)",
+  "cycleBoardNote": "الدورة كما يرسمها الويب. كل مرحلة وفرعها وإلى أين يؤدي كل جانب. تعديل اللوحة يحتاج ماوس، لذا يبقى على الويب.",
+  "cycleNeedsSignature": "يحتاج توقيعًا"
 }
