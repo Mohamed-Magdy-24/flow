@@ -22,6 +22,7 @@ import type { ODataSourceService } from '../../application/odata-source-service.
 import type { DocumentAdminService } from '../../application/document-admin-service.js';
 import type { BudgetService } from '../../application/budget-service.js';
 import type { PaperPermissionService } from '../../application/paper-permission-service.js';
+import type { RulesService } from '../../application/rules-service.js';
 import type { PrintService } from '../../application/print-service.js';
 import type { DocumentLinkService } from '../../application/document-link-service.js';
 import type { CanvasService } from '../../application/canvas-service.js';
@@ -73,6 +74,7 @@ export interface Services {
   documentAdmin: DocumentAdminService;
   budgets: BudgetService;
   paperPermissions: PaperPermissionService;
+  rules: RulesService;
   prints: PrintService;
   canvases: CanvasService;
   integrations: IntegrationService;
