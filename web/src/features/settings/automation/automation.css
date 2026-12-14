@@ -34,3 +34,44 @@
   font-size: var(--text-sm);
   margin-top: var(--space-2);
 }
+
+.automation__link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--color-accent-start);
+  cursor: pointer;
+  text-align: start;
+}
+
+.automation__canvasHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+.automation__grow {
+  flex: 1;
+}
+
+.automation__inspector {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.automation__issues {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.automation__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
