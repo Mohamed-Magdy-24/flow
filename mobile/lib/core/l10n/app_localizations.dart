@@ -12520,6 +12520,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Why'**
   String get rulesWhyTitle;
+
+  /// No description provided for @automationReadOnlyWorkflows.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only on the phone: you see every workflow, its state and what it last did. Building, editing and publishing a workflow stay on the web.'**
+  String get automationReadOnlyWorkflows;
+
+  /// No description provided for @automationReadOnlyRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only on the phone: cancelling a run and replaying a step stay on the web.'**
+  String get automationReadOnlyRuns;
 }
 
 class _AppLocalizationsDelegate
