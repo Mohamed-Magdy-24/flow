@@ -34,6 +34,20 @@ abstract final class ApiPaths {
   static String userAvatar(String id, int version) => '/users/$id/avatar?v=$version';
   static const String notificationPrefs = '/notification-prefs';
 
+  // Automation, read-only on the phone. The runs list takes the same three filters the web sends
+  // and nothing else: this route validates its query, so an extra key is a refusal, not a hint.
+  static const String automationWorkflows = '/automation/workflows';
+  static const String automationOverview = '/automation/overview';
+  static String automationRuns({String? status, String? workflowId}) {
+    final query = <String>[
+      if (status != null && status.isNotEmpty) 'status=${Uri.encodeQueryComponent(status)}',
+      if (workflowId != null && workflowId.isNotEmpty) 'workflowId=${Uri.encodeQueryComponent(workflowId)}',
+      'limit=100',
+    ].join('&');
+    return '/automation/runs?$query';
+  }
+  static String automationRun(String id) => '/automation/runs/$id';
+
   // Audit log, delegations, contacts
   // The audit list takes only its filters: the route rejects an unknown key
   // outright (422 unrecognized_keys), so paging is not a query parameter here.

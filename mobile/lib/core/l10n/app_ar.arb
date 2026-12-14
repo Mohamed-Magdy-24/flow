@@ -2501,5 +2501,7 @@
   "rulesWhyRefused": "مرفوض",
   "rulesWhyRuleSentence": "القاعدة التي حسمت الأمر: {code}.",
   "rulesWhySentenceNamed": "القاعدة التي حسمت الأمر: {sentence}",
-  "rulesWhyTitle": "لماذا"
+  "rulesWhyTitle": "لماذا",
+  "automationReadOnlyWorkflows": "للقراءة فقط على الهاتف: ترى كل سير عمل وحالته وآخر ما فعله. أما إنشاء سير العمل وتعديله ونشره فتبقى على الويب.",
+  "automationReadOnlyRuns": "للقراءة فقط على الهاتف: إلغاء تشغيل وإعادة خطوة تبقى على الويب."
 }
