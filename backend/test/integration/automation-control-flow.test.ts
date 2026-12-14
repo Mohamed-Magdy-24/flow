@@ -1,0 +1,204 @@
+import { createServer, type Server } from 'node:http';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { startHarness, type Harness } from './harness.js';
+import type { AutomationEngine } from '../../src/application/automation-engine.js';
+
+/**
+ * The control flow the engine runs on, proved by producing it: a condition that takes one of two
+ * edges, and a loop that walks a list and comes back for the next item. Both are the shapes a
+ * customer builds first, and both were unexercised while the suite was green.
+ */
+
+let h: Harness;
+let token = '';
+
+beforeAll(async () => {
+  h = await startHarness({
+    AUTOMATION_RETRY_BASE_MS: '40',
+    AUTOMATION_RETRY_MAX_MS: '120',
+    AUTOMATION_MAX_ATTEMPTS: '3',
+    AUTOMATION_HTTP_TIMEOUT_MS: '500',
+    AUTOMATION_LEASE_SECONDS: '10',
+    AUTOMATION_BATCH: '25',
+    AUTOMATION_WEBHOOK_PER_MINUTE: '1000',
+  });
+  token = await h.login('cfo');
+}, 240_000);
+
+afterAll(async () => {
+  await h?.stop();
+});
+
+interface N {
+  id: string;
+  kind: string;
+  labelEn: string;
+  labelAr: string;
+  x: number;
+  y: number;
+  config: Record<string, unknown>;
+}
+
+const node = (id: string, kind: string, config: Record<string, unknown>): N => ({ id, kind, labelEn: id, labelAr: id, x: 0, y: 0, config });
+const edge = (from: string, to: string, when: string | null = null) => ({ from, to, when });
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function newWorkflow(name: string): Promise<string> {
+  const created = await h.call('POST', '/automation/workflows', {
+    token,
+    body: { nameEn: name, nameAr: name, ownerUserId: h.ids['cfo'], actingUserId: h.ids['cfo'] },
+  });
+  expect(created.status, JSON.stringify(created.body)).toBe(201);
+  return created.body.id as string;
+}
+
+async function save(id: string, nodes: N[], edges: { from: string; to: string; when: string | null }[]) {
+  const saved = await h.call('PUT', `/automation/workflows/${id}/definition`, { token, body: { definition: { version: 1, nodes, edges } } });
+  expect(saved.status, JSON.stringify(saved.body)).toBe(200);
+  return saved.body as { versionId: string; versionNo: number; issues: { code: string; nodeId?: string }[] };
+}
+
+async function publish(id: string) {
+  const published = await h.call('POST', `/automation/workflows/${id}/publish`, { token, body: {} });
+  expect(published.status, JSON.stringify(published.body)).toBe(200);
+  return published.body as { versionId: string; versionNo: number };
+}
+
+async function webhookToken(id: string): Promise<string> {
+  const issued = await h.call('POST', `/automation/workflows/${id}/tokens`, { token, body: { label: 'test' } });
+  expect(issued.status).toBe(201);
+  return issued.body.token as string;
+}
+
+const post = (whToken: string, body: Record<string, unknown>, key?: string) =>
+  h.call('POST', `/automation/webhook/${whToken}`, { body, ...(key ? { headers: { 'idempotency-key': key } } : {}) });
+
+const runOf = async (workflowId: string): Promise<{ id: string; status: string; reason_code: string | null }[]> =>
+  (await h.pool.query<{ id: string; status: string; reason_code: string | null }>(
+    'SELECT id, status, reason_code FROM automation_runs WHERE workflow_id = $1 ORDER BY created_at DESC',
+    [workflowId],
+  )).rows;
+
+const stepsOf = async (runId: string) =>
+  (await h.pool.query<{ node_id: string; status: string; output: Record<string, unknown> | null; reason_code: string | null }>(
+    'SELECT node_id, status, output, reason_code FROM automation_steps WHERE run_id = $1 ORDER BY seq',
+    [runId],
+  )).rows;
+
+async function pumpUntil(engine: AutomationEngine, check: () => Promise<boolean>, rounds = 60, gap = 60): Promise<void> {
+  for (let i = 0; i < rounds; i += 1) {
+    await engine.tick();
+    if (await check()) return;
+    await sleep(gap);
+  }
+  const dump = await h.pool.query('SELECT id, status, reason_code, error FROM automation_runs ORDER BY created_at DESC LIMIT 3');
+  throw new Error(`the engine did not reach the expected state in time: ${JSON.stringify(dump.rows)}`);
+}
+
+interface Receiver {
+  port: number;
+  requests: { body: string }[];
+  close: () => Promise<void>;
+}
+
+/** A real endpoint on a real port, so "the true edge ran" is a call that actually arrived. */
+async function receiver(): Promise<Receiver> {
+  const requests: { body: string }[] = [];
+  const server: Server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => (body += String(chunk)));
+    req.on('end', () => {
+      requests.push({ body });
+      res.end('ok');
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+  return {
+    port,
+    requests,
+    close: () =>
+      new Promise<void>((resolve) => {
+        server.closeAllConnections();
+        server.close(() => resolve());
+      }),
+  };
+}
+
+describe('a condition', () => {
+  it('takes the true edge when it holds and the false edge when it does not, never both', async () => {
+    const yes = await receiver();
+    const no = await receiver();
+    try {
+      const id = await newWorkflow('condition takes one edge');
+      const saved = await save(
+        id,
+        [
+          node('t', 'trigger', { type: 'webhook' }),
+          node('k', 'condition', { condition: { field: 'event.flag', cmp: 'eq', value: 'yes' } }),
+          node('y', 'action', { action: 'webhook', url: `http://127.0.0.1:${yes.port}/yes`, method: 'POST', headers: {}, body: '{"branch":"true"}' }),
+          node('n', 'action', { action: 'webhook', url: `http://127.0.0.1:${no.port}/no`, method: 'POST', headers: {}, body: '{"branch":"false"}' }),
+          node('e', 'end', {}),
+        ],
+        [edge('t', 'k'), edge('k', 'y', 'true'), edge('k', 'n', 'false'), edge('y', 'e'), edge('n', 'e')],
+      );
+      expect(saved.issues).toEqual([]);
+      await publish(id);
+      const whToken = await webhookToken(id);
+
+      expect((await post(whToken, { flag: 'yes' }, 'cond-1')).status).toBe(202);
+      await pumpUntil(h.services.automationEngine, async () => (await runOf(id))[0]?.status === 'succeeded');
+      expect(yes.requests.length).toBe(1);
+      expect(no.requests.length).toBe(0);
+      const trueSteps = await stepsOf((await runOf(id))[0]!.id);
+      expect(trueSteps.find((s) => s.node_id === 'y')?.status).toBe('succeeded');
+      expect(trueSteps.find((s) => s.node_id === 'n')).toBeUndefined();
+
+      expect((await post(whToken, { flag: 'no' }, 'cond-2')).status).toBe(202);
+      await pumpUntil(h.services.automationEngine, async () => (await runOf(id)).filter((r) => r.status === 'succeeded').length === 2);
+      expect(yes.requests.length).toBe(1);
+      expect(no.requests.length).toBe(1);
+    } finally {
+      await yes.close();
+      await no.close();
+    }
+  }, 90_000);
+});
+
+describe('a loop', () => {
+  it('walks every item on the body edge, comes back for the next, then leaves on done', async () => {
+    const body = await receiver();
+    const done = await receiver();
+    try {
+      const id = await newWorkflow('loop walks the list');
+      const saved = await save(
+        id,
+        [
+          node('t', 'trigger', { type: 'webhook' }),
+          node('l', 'loop', { items: 'event.items', maxIterations: 10 }),
+          node('b', 'action', { action: 'webhook', url: `http://127.0.0.1:${body.port}/item`, method: 'POST', headers: {}, body: '{"ran":"body"}' }),
+          node('d', 'action', { action: 'webhook', url: `http://127.0.0.1:${done.port}/done`, method: 'POST', headers: {}, body: '{"ran":"done"}' }),
+          node('e', 'end', {}),
+        ],
+        [edge('t', 'l'), edge('l', 'b', 'body'), edge('b', 'l'), edge('l', 'd', 'done'), edge('d', 'e')],
+      );
+      expect(saved.issues).toEqual([]);
+      await publish(id);
+      const whToken = await webhookToken(id);
+
+      expect((await post(whToken, { items: ['a', 'b', 'c'] }, 'loop-1')).status).toBe(202);
+      await pumpUntil(h.services.automationEngine, async () => (await runOf(id))[0]?.status === 'succeeded');
+
+      // Three items means three trips round the body and one exit, not one trip and a silent stop.
+      expect(body.requests.length).toBe(3);
+      expect(done.requests.length).toBe(1);
+      const steps = await stepsOf((await runOf(id))[0]!.id);
+      expect(steps.filter((s) => s.node_id === 'b').length).toBe(3);
+      expect(steps.find((s) => s.node_id === 'l')?.status).toBe('succeeded');
+    } finally {
+      await body.close();
+      await done.close();
+    }
+  }, 90_000);
+});
