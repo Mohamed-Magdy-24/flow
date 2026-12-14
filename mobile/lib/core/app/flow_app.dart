@@ -5,6 +5,8 @@ import 'package:flow_mobile/core/network/api_client.dart';
 import 'package:flow_mobile/features/access_requests/data/repositories/access_request_repository_impl.dart';
 import 'package:flow_mobile/features/automation/data/repositories/automation_repository_impl.dart';
 import 'package:flow_mobile/features/automation/domain/repositories/automation_repository.dart';
+import 'package:flow_mobile/features/insight/data/repositories/insight_repository_impl.dart';
+import 'package:flow_mobile/features/insight/domain/repositories/insight_repository.dart';
 import 'package:flow_mobile/features/archive/data/repositories/archive_repository_impl.dart';
 import 'package:flow_mobile/features/settings/data/repositories/profile_repository_impl.dart';
 import 'package:flow_mobile/features/access_requests/domain/repositories/access_request_repository.dart';
@@ -52,6 +54,7 @@ class AppProviders extends StatelessWidget {
           RepositoryProvider<ArchiveRepository>(create: (_) => ArchiveRepositoryImpl(api)),
           RepositoryProvider<AccessRequestRepository>(create: (_) => AccessRequestRepositoryImpl(api)),
           RepositoryProvider<AutomationRepository>(create: (_) => AutomationRepositoryImpl(api)),
+          RepositoryProvider<InsightRepository>(create: (_) => InsightRepositoryImpl(api)),
           RepositoryProvider<ProfileRepository>(create: (_) => ProfileRepositoryImpl(api)),
           RepositoryProvider<CollaborationRepository>(create: (_) => CollaborationRepositoryImpl(api)),
           RepositoryProvider<MessagingRepository>(create: (_) => MessagingRepositoryImpl(api)),
