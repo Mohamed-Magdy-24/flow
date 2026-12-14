@@ -2,6 +2,7 @@ import { iso } from '../../shared/bidi';
 import { PaperCard } from '../tracking/PaperCard';
 import { MovementsCard } from '../tracking/MovementsCard';
 import { FlowView } from './FlowView';
+import { CycleMap } from './CycleMap';
 import { FieldsNotShared } from './FieldsNotShared';
 import { LinkedPapersCard } from './LinkedPapersCard';
 import { useWaited } from '../tracking/TrackingPage';
@@ -241,7 +242,12 @@ export function DocumentDetailPage() {
           { id: 'handover', label: t('detail.tabs.handover') },
         ]}
       />
-      {tab === 'flow' && <FlowView doc={doc} lang={i18n.language} />}
+      {tab === 'flow' && (
+        <>
+          <CycleMap doc={doc} />
+          <FlowView doc={doc} lang={i18n.language} />
+        </>
+      )}
       {tab === 'details' && <Details doc={doc} lang={i18n.language} fields={fields} allFields={(types.data?.items.find((x) => x.code === doc.typeCode)?.formSchema.fields ?? []).map((f) => ({ ...f, labelKey: f.labelKey ?? `custom.${f.key}`, labelEn: f.labelEn ?? null, labelAr: f.labelAr ?? null, options: f.options ?? [] }))} />}
       {tab === 'details' && doc.references.length > 0 && <ReferencesCard doc={doc} lang={i18n.language} />}
       {tab === 'details' && <LinkedPapersCard documentId={doc.id} />}
