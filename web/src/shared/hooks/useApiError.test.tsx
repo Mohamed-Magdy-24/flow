@@ -4,6 +4,7 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from '../../i18n';
 import { ApiError } from '../api/client';
 import { useApiError } from './useApiError';
+import { formatFigure } from '../format';
 
 /**
  * Every refusal a person meets has to be something they can act on, in their own language: the
@@ -46,6 +47,26 @@ describe('a refusal reads as something a person can act on', () => {
     const arabic = result.current(new ApiError(422, 'validation_failed', { roleCodes: 'forbidden' }));
     expect(arabic).toBe(i18n.t('errors.detail.forbidden'));
     expect(/[\u0600-\u06FF]/.test(arabic)).toBe(true);
+  });
+
+  it('writes the money in a budget refusal the way the field beside it writes the same figure', async () => {
+    // The refusal carries the server's stored figures (5000.00, 100.00). A sentence that says 5000.00
+    // while the Amount field says 5,000.00 makes the person decide which number is the real one.
+    const fields = { budget: 'over_budget', amount: '5000.00', remaining: '100.00', currency: 'EGP', budgetType: 'CDV', budgetTypeNameEn: 'Cash Disbursement Voucher', budgetTypeNameAr: 'إذن صرف نقدية', budgetDepartmentEn: 'Production', budgetDepartmentAr: 'الإنتاج', budgetYear: '2026' };
+    await i18n.changeLanguage('en');
+    const { result } = renderHook(() => useApiError(), { wrapper: wrap() });
+    const message = result.current(new ApiError(422, 'validation_failed', fields));
+    expect(message).toContain('5,000.00');
+    expect(message).toContain('100.00');
+    expect(message).toContain('EGP');
+    expect(message).not.toContain('5000.00');
+    expect(message).toContain('Cash Disbursement Voucher');
+
+    await i18n.changeLanguage('ar');
+    const arabic = result.current(new ApiError(422, 'validation_failed', fields));
+    expect(arabic).toContain(formatFigure('5000.00', 'ar'));
+    expect(arabic).toContain('إذن صرف نقدية');
+    expect(arabic).not.toContain('5000.00');
   });
 
   it('falls back to a sentence, never a code, when the reason has no text of its own', async () => {
