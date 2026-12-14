@@ -1293,7 +1293,7 @@
     "section": "القسم",
     "noSection": "من غير قسم",
     "stage": "مرحلة {{n}}",
-    "approvedBy": "اعتمدها {{name}}",
+    "approvedBy": "اعتمدها {{name}} في <date/>",
     "returned": "راجعة",
     "waiting": "مستنية هنا دلوقتي",
     "notReached": "لسه ما وصلتش",
@@ -1313,7 +1313,8 @@
     "daysInCycle": "أيام في الدورة",
     "amount": "المبلغ",
     "daysAtStage": "أيام في المرحلة دي",
-    "approvers": "مين اعتمد"
+    "approvers": "مين اعتمد",
+    "approvedByNoDate": "اعتمدها {{name}}"
   },
   "theme": {
     "title": "الثيم",
