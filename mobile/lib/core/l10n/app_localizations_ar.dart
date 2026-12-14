@@ -5722,7 +5722,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get automationCanvasTemplateHint =>
-      'استخدم \'\'«\'\'paper.amount\'\'»\'\' أو \'\'«\'\'paper.field.key\'\'»\'\' لقراءة الورقة.';
+      'استخدم «paper.amount» أو «paper.field.key» لقراءة الورقة.';
 
   @override
   String get automationCanvasTime => 'الوقت (سس:دد)';
@@ -5744,11 +5744,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get automationCanvasValuesHint =>
-      'قيم الورقة الجديدة. أي شيء بين \'\'«\'\'قوسين\'\'»\'\' يُقرأ من المُشغِّل.';
+      'قيم الورقة الجديدة. أي شيء بين «قوسين» يُقرأ من المُشغِّل.';
 
   @override
   String automationCanvasWaitAt(Object braces) {
-    return 'حتى (تاريخ، أو شيء بين \'«\'قوسين\'»\')';
+    return 'حتى (تاريخ، أو شيء بين «قوسين»)';
   }
 
   @override
@@ -6367,7 +6367,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String errorsDetailTemplatePathUnknown(Object braces) {
-    return 'شيء بين \'«\'قوسين\'»\' يشير إلى قيمة غير موجودة.';
+    return 'شيء بين «قوسين» يشير إلى قيمة غير موجودة.';
   }
 
   @override
@@ -6949,4 +6949,771 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get dashboardsListOnly =>
       'الأرقام في قائمة. أما الرسم البياني وتصدير CSV فعلى الويب.';
+
+  @override
+  String get adminDescEInvoicing =>
+      'رقم تسجيل المصنع، ونسبه، والفاتورة التي تحملها الورقة.';
+
+  @override
+  String automationRunsVerdictWaitingNoDate(Object where) {
+    return 'تنتظر عند $where.';
+  }
+
+  @override
+  String detailFieldsNotShared(Object fields) {
+    return 'غير متاح لك: $fields';
+  }
+
+  @override
+  String etaAccepted(Object uuid) {
+    return 'قُبل للمعالجة، رقم المستند $uuid';
+  }
+
+  @override
+  String get etaActivityCode => 'كود النشاط';
+
+  @override
+  String get etaActivityCodeHint => 'أربعة أرقام، من التسجيل الضريبي';
+
+  @override
+  String get etaAddLine => 'إضافة بند';
+
+  @override
+  String get etaAddRate => 'إضافة النسبة';
+
+  @override
+  String get etaAttempt => 'المحاولة';
+
+  @override
+  String get etaAttemptsHint =>
+      'كل محاولة محفوظة مع رد المصلحة نفسه. وFlow لا يعيد المحاولة من تلقاء نفسه: الإرسال المطابق خلال عشر دقائق يُعد مكرراً.';
+
+  @override
+  String get etaAttemptsTitle => 'ما أُرسل، وما جاء رده';
+
+  @override
+  String get etaBackToPaper => 'رجوع إلى الورقة';
+
+  @override
+  String get etaBranchId => 'كود الفرع';
+
+  @override
+  String get etaBranchIdHint => 'الفرع المسجل لهذا المصنع';
+
+  @override
+  String get etaBridgeReady =>
+      'جسر التوقيع مضبوط. التوقيع يحدث على الجهاز الذي يحمل التوكن.';
+
+  @override
+  String get etaBuildingNumber => 'رقم المبنى';
+
+  @override
+  String get etaChooseTax => 'اختر النسبة';
+
+  @override
+  String get etaClientId => 'معرّف النظام';
+
+  @override
+  String get etaClientIdHint => 'المعرّف الذي أصدرته المصلحة لنظام هذا المصنع';
+
+  @override
+  String get etaClientSecret => 'كلمة سر النظام';
+
+  @override
+  String get etaClientSecretHint => 'تُكتب مرة واحدة ولا تُعرض بعدها';
+
+  @override
+  String get etaClientSecretStored =>
+      'توجد كلمة سر محفوظة. اترك الخانة فارغة للإبقاء عليها، أو اكتب واحدة جديدة لتبديلها.';
+
+  @override
+  String get etaCode => 'كود الضريبة';
+
+  @override
+  String get etaDiscountRate => 'نسبة الخصم';
+
+  @override
+  String get etaDocumentStatusAccepted => 'مقبول للمعالجة';
+
+  @override
+  String get etaDocumentStatusFailed => 'فشل';
+
+  @override
+  String get etaDocumentStatusGenerated => 'مبني، غير موقّع';
+
+  @override
+  String get etaDocumentStatusInvalid => 'غير صالح';
+
+  @override
+  String get etaDocumentStatusRejected => 'مرفوض';
+
+  @override
+  String get etaDocumentStatusSigned => 'موقّع، غير مُرسل';
+
+  @override
+  String get etaDocumentStatusSubmitted => 'مُرسل، في انتظار الرد';
+
+  @override
+  String get etaEnvironment => 'البيئة';
+
+  @override
+  String get etaEnvironmentHint =>
+      'بيئة الاختبار بوابة تجريبية، وما يُرسل إليها لا يصل إلى المصلحة.';
+
+  @override
+  String get etaEtaUuid => 'معرّف المستند لدى المصلحة';
+
+  @override
+  String get etaFactory => 'المصنع';
+
+  @override
+  String get etaGenerate => 'بناء الفاتورة';
+
+  @override
+  String get etaGenerateHint =>
+      'يبني المستند من هذه الورقة ومن إعدادات المصنع، ويتحقق منه مقابل قواعد المصلحة قبل أي توقيع.';
+
+  @override
+  String etaGenerated(Object total) {
+    return 'تم البناء، الإجمالي $total. لم يُوقّع أو يُرسل شيء بعد.';
+  }
+
+  @override
+  String get etaGovernate => 'المحافظة';
+
+  @override
+  String get etaHash => 'بصمة التوقيع';
+
+  @override
+  String get etaHttpStatus => 'الرد';
+
+  @override
+  String get etaIdentityTitle => 'بيانات المصنع لدى مصلحة الضرائب';
+
+  @override
+  String get etaInvoiceDate => 'تاريخ الفاتورة';
+
+  @override
+  String get etaItemCode => 'كود الصنف';
+
+  @override
+  String get etaItemType => 'نظام التكويد';
+
+  @override
+  String get etaLandmark => 'علامة مميزة';
+
+  @override
+  String get etaLegal =>
+      'Flow يبني الفاتورة ويوقّعها، ومصلحة الضرائب هي التي تقبلها أو ترفضها. قبول المستند لا يعني تقديم الإقرار.';
+
+  @override
+  String get etaLineDescription => 'الوصف';
+
+  @override
+  String etaLinesHint(Object amount) {
+    return 'إجمالي البنود يجب أن يساوي مبلغ الورقة ($amount). أي اختلاف يُرفض، لأن فاتورة تخالف ورقتها خطأ وليست ورقة جديدة.';
+  }
+
+  @override
+  String get etaLinesTitle => 'البنود كما هي في الورقة';
+
+  @override
+  String get etaMessage => 'الرسالة';
+
+  @override
+  String get etaName => 'الاسم';
+
+  @override
+  String get etaNameAr => 'الاسم بالعربية';
+
+  @override
+  String get etaNameEn => 'الاسم بالإنجليزية';
+
+  @override
+  String get etaNoAttempts => 'لم يُرسل شيء بعد';
+
+  @override
+  String get etaNoAttemptsBody =>
+      'لم يخرج أي شيء يخص هذا المستند من Flow. يظهر سطر هنا بعد توقيعه وإرساله، مع رد المصلحة.';
+
+  @override
+  String get etaNoBridge =>
+      'لا يوجد جسر توقيع مضبوط على هذا التنصيب، فلا يمكن التوقيع هنا.';
+
+  @override
+  String get etaNoCredentials =>
+      'لا يوجد لهذا المصنع معرّف نظام وكلمة سر لدى المصلحة بعد، فلا يستطيع Flow إرسال أي شيء من هنا. يُدخلهما المسؤول من شاشة إعدادات الفاتورة الإلكترونية.';
+
+  @override
+  String get etaNoDocument => 'لا يوجد مستند مبني بعد';
+
+  @override
+  String get etaNoDocumentBody =>
+      'املأ بيانات المستلم والبنود، ثم ابنِ الفاتورة لترى بالضبط ما سيُوقّع.';
+
+  @override
+  String get etaNoRates => 'لا توجد نسب بعد';
+
+  @override
+  String get etaNoRatesBody =>
+      'أضف كود الضريبة الذي يحاسب به المصنع ونسبته، قبل أن تُبنى أي فاتورة.';
+
+  @override
+  String etaNotAccepted(Object code) {
+    return 'لم يُقبل: $code';
+  }
+
+  @override
+  String get etaNotConfigured =>
+      'هذا المصنع ليس له بيانات فاتورة إلكترونية بعد';
+
+  @override
+  String get etaNotConfiguredBody =>
+      'يجب أن يدخل المسؤول رقم التسجيل وكود النشاط والعنوان، قبل أن تُبنى فاتورة من هذه الورقة.';
+
+  @override
+  String get etaNotSignedYet =>
+      'تم البناء والفحص، ولم يُوقّع: لم يُرسل، ولم تر المصلحة هذا المستند.';
+
+  @override
+  String get etaOpenOnPaper => 'الفاتورة الإلكترونية للورقة';
+
+  @override
+  String get etaOpenSettings => 'فتح إعدادات الفاتورة الإلكترونية';
+
+  @override
+  String get etaOutcome => 'النتيجة';
+
+  @override
+  String get etaPaperTitle => 'الفاتورة الإلكترونية لهذه الورقة';
+
+  @override
+  String get etaPaymentTerms => 'شروط السداد';
+
+  @override
+  String get etaPostalCode => 'الرمز البريدي';
+
+  @override
+  String get etaPreproduction => 'بيئة الاختبار';
+
+  @override
+  String get etaPreviewTitle => 'المستند قبل إرسال أي شيء';
+
+  @override
+  String get etaProduction => 'بيئة العمل الفعلية';
+
+  @override
+  String get etaQr => 'رمز الاستجابة';
+
+  @override
+  String get etaQrReasonAwaitingEtaUuid =>
+      'يظهر رمز الاستجابة بعد قبول المصلحة للمستند وإعطائه رقماً.';
+
+  @override
+  String get etaQrReasonAwaitingLongId =>
+      'لم تُرجع المصلحة المعرّف الطويل بعد.';
+
+  @override
+  String get etaQrReasonNoTemplate =>
+      'لا يوجد رابط تحقق مضبوط لهذا المصنع، فلا يوجد ما يشير إليه الرمز.';
+
+  @override
+  String get etaQrReasonTemplateInvalid =>
+      'رابط التحقق المضبوط لهذا المصنع لا يحتوي على موضع لرقم المستند.';
+
+  @override
+  String get etaQuantity => 'الكمية';
+
+  @override
+  String get etaRate => 'النسبة';
+
+  @override
+  String get etaRateHint => 'نسبة مئوية، مثل 14';
+
+  @override
+  String get etaRatesHint =>
+      'كل بند في الفاتورة يختار واحدة من هذه. النسبة تأتي من هنا، لا من الورقة.';
+
+  @override
+  String get etaRatesTitle => 'النسب التي يحاسب بها هذا المصنع';
+
+  @override
+  String get etaReceiverB => 'شركة في مصر';
+
+  @override
+  String get etaReceiverF => 'مشترٍ أجنبي';
+
+  @override
+  String get etaReceiverId => 'رقم تسجيل المستلم';
+
+  @override
+  String get etaReceiverIdHint => 'تسعة أرقام للشركة، وأربعة عشر للشخص';
+
+  @override
+  String get etaReceiverName => 'اسم المستلم';
+
+  @override
+  String get etaReceiverP => 'شخص طبيعي';
+
+  @override
+  String get etaReceiverTitle => 'الجهة التي تُفوتر';
+
+  @override
+  String get etaReceiverType => 'نوع المستلم';
+
+  @override
+  String get etaRegionCity => 'المدينة أو المنطقة';
+
+  @override
+  String get etaRegisteredName => 'الاسم المسجل';
+
+  @override
+  String get etaRemoved => 'تم الحذف';
+
+  @override
+  String get etaRin => 'رقم التسجيل';
+
+  @override
+  String get etaRinHint => 'تسعة أرقام، كما هو مسجل لدى المصلحة';
+
+  @override
+  String get etaSaveData => 'حفظ بيانات الفاتورة';
+
+  @override
+  String get etaSaved => 'تم الحفظ';
+
+  @override
+  String get etaSecretStored => 'كلمة السر محفوظة';
+
+  @override
+  String etaSerialPattern(Object code) {
+    return 'Flow يرقّم الورقة بالشكل $code-النوع-السنة-الرقم. والمرجع الذي يُرسل لمصلحة الضرائب هو هذا الرقم، مع البادئة المكتوبة بالأسفل قبله.';
+  }
+
+  @override
+  String get etaSerialPrefix => 'بادئة المسلسل';
+
+  @override
+  String get etaSerialPrefixHint =>
+      'تُكتب قبل رقم الورقة في المرجع الذي تحتفظ به المصلحة. اتركها فارغة ليكون الرقم وحده.';
+
+  @override
+  String get etaSettingsSubtitle =>
+      'ما تعرفه مصلحة الضرائب عن هذا المصنع، والنسب التي يحاسب بها. لا شيء هنا له قيمة افتراضية: بدون رقم تسجيل ونسبة ضريبة لا تصدر فاتورة.';
+
+  @override
+  String get etaSettingsTitle => 'الفاتورة الإلكترونية';
+
+  @override
+  String get etaSign => 'التوقيع بتوكن الشركة';
+
+  @override
+  String get etaSigned => 'تم التوقيع على جهاز المشغّل';
+
+  @override
+  String get etaStatus => 'الحالة';
+
+  @override
+  String get etaStreet => 'الشارع';
+
+  @override
+  String get etaSubmit => 'الإرسال إلى مصلحة الضرائب';
+
+  @override
+  String get etaSubtype => 'النوع الفرعي';
+
+  @override
+  String get etaSubtypeHint => 'من جدول المصلحة، مثل كود البيع العام';
+
+  @override
+  String get etaTaxT1 => 'ضريبة القيمة المضافة';
+
+  @override
+  String get etaTaxT10 => 'رسم المحليات';
+
+  @override
+  String get etaTaxT11 => 'رسم التأمين الصحي';
+
+  @override
+  String get etaTaxT12 => 'رسوم أخرى';
+
+  @override
+  String get etaTaxT2 => 'ضريبة الجدول النسبية';
+
+  @override
+  String get etaTaxT3 => 'ضريبة الجدول النوعية';
+
+  @override
+  String get etaTaxT4 => 'الخصم تحت حساب الضريبة';
+
+  @override
+  String get etaTaxT5 => 'ضريبة الدمغة النسبية';
+
+  @override
+  String get etaTaxT6 => 'ضريبة الدمغة القطعية';
+
+  @override
+  String get etaTaxT7 => 'ضريبة الملاهي';
+
+  @override
+  String get etaTaxT8 => 'رسم تنمية الموارد';
+
+  @override
+  String get etaTaxT9 => 'رسم خدمة';
+
+  @override
+  String get etaTaxLabel => 'النسبة المستخدمة';
+
+  @override
+  String get etaUnitPrice => 'سعر الوحدة';
+
+  @override
+  String get etaUnitType => 'الوحدة';
+
+  @override
+  String get etaVerificationUrl => 'رابط التحقق';
+
+  @override
+  String etaVerificationUrlHint(Object longId, Object uuid) {
+    return 'العنوان الذي يصل إليه من يمسح رمز الاستجابة، ويُضاف إليه معرّف المستند.';
+  }
+
+  @override
+  String get etaWhen => 'الوقت';
+
+  @override
+  String flowApprovedByNoDate(Object name) {
+    return 'اعتمدها $name';
+  }
+
+  @override
+  String get integrationsCallFallback => 'نداء';
+
+  @override
+  String integrationsCallTitle(Object event) {
+    return '$event';
+  }
+
+  @override
+  String get integrationsConnect => 'اربط';
+
+  @override
+  String get integrationsConnectOwn => 'اربط حسابك الخاص';
+
+  @override
+  String get integrationsConnectOwnHint =>
+      'أضف حسابك عند النظام الخارجي. الاتصال ملكك، ولا يُستخدم إلا عندما ترسل ورقة من خلاله، وكل استخدام مكتوب باسمك.';
+
+  @override
+  String get integrationsConnection => 'الاتصال';
+
+  @override
+  String get integrationsConnectionsSubtitle =>
+      'حسابك الخاص عند كل نظام يتكلم معه Flow. السر سرك: لا يستخدمه غيرك إلا إذا شاركته أو سلّمته، ولا يقدر أحد، ولا حتى المشرف العام، أن يقرأه.';
+
+  @override
+  String get integrationsConnectionsTitle => 'اتصالاتي';
+
+  @override
+  String get integrationsCreatedFor => 'تُرفع لـ';
+
+  @override
+  String get integrationsDocumentType => 'نوع المستند';
+
+  @override
+  String integrationsEventCode(Object code) {
+    return 'كود الحدث: $code';
+  }
+
+  @override
+  String get integrationsEventKindConnectionTest => 'تم اختبار الاتصال';
+
+  @override
+  String get integrationsEventKindDocumentSend => 'أُرسلت ورقة من خلال الاتصال';
+
+  @override
+  String get integrationsEventKindSourcePull => 'قُرئت سجلات من الخدمة';
+
+  @override
+  String get integrationsEventKindUpdateFields => 'يملأ حقول الورقة';
+
+  @override
+  String get integrationsEveryConnection => 'كل الاتصالات في التنصيب';
+
+  @override
+  String get integrationsEveryConnectionHint =>
+      'ترى أن الاتصال موجود، وصاحبه، وهل هو سليم. لا تقرأ سره ولا تستخدمه، ولا تقرأ بيانات ورقة من خلاله.';
+
+  @override
+  String get integrationsFactory => 'مصنع';
+
+  @override
+  String get integrationsFieldMap => 'خريطة الحقول';
+
+  @override
+  String get integrationsFieldMapHint => 'سطر لكل حقل، رمز الحمل = حقل الورقة.';
+
+  @override
+  String get integrationsHealthHealthy => 'سليم';
+
+  @override
+  String get integrationsHealthUnhealthy => 'لا يستجيب';
+
+  @override
+  String get integrationsHealthUnknown => 'لم يُختبر';
+
+  @override
+  String get integrationsIdempotencyField => 'حقل منع التكرار';
+
+  @override
+  String get integrationsIdempotencyHint =>
+      'حقل الحمل الذي يقرر أن هذا الحدث وصل قبل ذلك. القيمة نفسها مرتين لا تصنع ورقة ثانية.';
+
+  @override
+  String integrationsKeyedOn(Object field) {
+    return 'المفتاح $field';
+  }
+
+  @override
+  String get integrationsMappingBecomes => 'الحمل يصبح';
+
+  @override
+  String get integrationsMappingRemoved => 'تم حذف التحويل';
+
+  @override
+  String get integrationsMappings => 'ماذا يصبح الحمل الوارد';
+
+  @override
+  String get integrationsMappingsHint =>
+      'كل حمل وارد يتحول إلى ورقة بالتحويل أدناه. لا شيء في شكل الحمل مكتوب في الكود: النوع والمصنع والشخص الذي تُرفع له وخريطة الحقول كلها تُدخل هنا.';
+
+  @override
+  String get integrationsMine => 'اتصالاتي';
+
+  @override
+  String get integrationsMineShort => 'اتصالي';
+
+  @override
+  String get integrationsNoAnswer => 'لم يُسجَّل رد.';
+
+  @override
+  String get integrationsNoConnectionHint =>
+      'الاتصال يُضاف من الحساب الذي يملك حق إعداد التكاملات.';
+
+  @override
+  String get integrationsNoConnectionTitle => 'لا يوجد اتصال بعد';
+
+  @override
+  String get integrationsNoFactoriesYet =>
+      'لا توجد مصانع بعد. المشرف العام ينشئها من شاشة المصانع، والورقة تحتاج مصنعًا.';
+
+  @override
+  String get integrationsNoMappings =>
+      'لا يوجد تحويل بعد، فالحمل الوارد لا شيء يصبح إليه.';
+
+  @override
+  String get integrationsNoPayload => 'لم يُسجَّل حمل.';
+
+  @override
+  String get integrationsNoSealBody =>
+      'لا يوجد مفتاح ختم في بيئة الخادم، فلا يمكن ختم سر ولا حفظ أي شيء يحتاجه. المشرف العام يضع مفتاح الختم في بيئة الخادم ويعيد تشغيل الخدمة؛ المفتاح لا يُدخل في هذه الشاشة أبدًا.';
+
+  @override
+  String get integrationsNoSealHint =>
+      'غير متاح حتى يضع التنصيب مفتاح الختم في بيئة الخادم.';
+
+  @override
+  String get integrationsNoSealTitle => 'هذا التنصيب لا يستطيع تخزين سر بعد';
+
+  @override
+  String get integrationsNoSendable => 'لا يوجد اتصال لك يرسل هذه الورقة بعد.';
+
+  @override
+  String get integrationsNoShares => 'غير مشترك مع أحد.';
+
+  @override
+  String get integrationsNoTypesYet =>
+      'لا توجد أنواع مستندات بعد. المشرف العام ينشئها من شاشة أنواع المستندات، وبعدها يمكن للحمل أن يصبح ورقة من ذلك النوع.';
+
+  @override
+  String get integrationsOwner => 'صاحب الاتصال';
+
+  @override
+  String integrationsOwnerIs(Object name) {
+    return 'صاحبه: $name';
+  }
+
+  @override
+  String get integrationsPerson => 'شخص';
+
+  @override
+  String get integrationsRawNote =>
+      'خام كما سافر بالضبط. لا شيء هنا مترجم أو معاد صياغته.';
+
+  @override
+  String get integrationsReachedAs => 'طريقة الوصول';
+
+  @override
+  String get integrationsReasonKindConnectionDisabled => 'اتصال مغلق';
+
+  @override
+  String get integrationsReasonKindConnectionRevoked => 'اتصال موقوف';
+
+  @override
+  String get integrationsReasonKindShareRevoked => 'مشاركة موقوفة';
+
+  @override
+  String get integrationsReasonKindTokenRevoked => 'رمز ملغى';
+
+  @override
+  String get integrationsRequiredFields => 'حقول مطلوبة';
+
+  @override
+  String get integrationsRequiredHint =>
+      'مفصولة بفاصلة. الحمل الناقص يُرفض ويُذكر الحقل الناقص.';
+
+  @override
+  String get integrationsRevokedNotice => 'تم إيقاف الاتصال';
+
+  @override
+  String get integrationsRole => 'دور';
+
+  @override
+  String get integrationsSend => 'إرسال من خلال اتصال';
+
+  @override
+  String get integrationsSendBody =>
+      'الورقة تسافر على حساب صاحب الاتصال. النداء مكتوب بالاسمين.';
+
+  @override
+  String integrationsSendOwnedBy(Object name) {
+    return 'اتصال $name';
+  }
+
+  @override
+  String integrationsSendThrough(Object name) {
+    return 'أرسل من خلال $name';
+  }
+
+  @override
+  String get integrationsSendTitle => 'إرسال من خلال اتصال';
+
+  @override
+  String get integrationsShare => 'شارك';
+
+  @override
+  String get integrationsShareRevoked => 'تم إيقاف المشاركة';
+
+  @override
+  String get integrationsShareWith => 'شارك مع';
+
+  @override
+  String integrationsSharedBy(Object name) {
+    return 'شاركه $name';
+  }
+
+  @override
+  String get integrationsSharedWithMe => 'مشترك معي';
+
+  @override
+  String get integrationsSharedWithMeHint =>
+      'أحدهم أعطاك اتصاله. تستخدمه على ورقة تستطيع فتحها، وترى صاحبه في كل مرة.';
+
+  @override
+  String get integrationsSharing => 'المشاركة';
+
+  @override
+  String get integrationsSharingHint =>
+      'لا أحد يرى هذا الاتصال حتى تشاركه. المشاركة تُسحب في أي لحظة، والنداءات المنتظرة عليها تتوقف معها.';
+
+  @override
+  String get integrationsStatusCode => 'كود الحالة';
+
+  @override
+  String get integrationsStop => 'أوقف هذا الاتصال';
+
+  @override
+  String get integrationsStopBody =>
+      'رموزه تتوقف، والنداءات المنتظرة تصبح رسائل ميتة تقول السبب، والأوراق التي أنتجها لا تُمس.';
+
+  @override
+  String get integrationsStopHint =>
+      'الإيقاف ينهي رموزه والنداءات المنتظرة عليه، ويخرجه من كل الشاشات. الأوراق التي أنتجها تبقى كما هي.';
+
+  @override
+  String get integrationsStopSharing => 'أوقف المشاركة';
+
+  @override
+  String get integrationsStopTitle => 'إيقاف هذا الاتصال؟';
+
+  @override
+  String get integrationsSubjectKindRole => 'دور';
+
+  @override
+  String get integrationsSubjectKindSite => 'مصنع';
+
+  @override
+  String get integrationsSubjectKindUser => 'شخص';
+
+  @override
+  String get integrationsTest => 'اختبار';
+
+  @override
+  String integrationsTestFailed(Object error) {
+    return 'فشل: $error';
+  }
+
+  @override
+  String integrationsTestOk(Object ms) {
+    return 'رد في $ms مللي ثانية';
+  }
+
+  @override
+  String get integrationsUsedBy => 'استخدمه';
+
+  @override
+  String get integrationsViaOwn => 'اتصالي';
+
+  @override
+  String get integrationsViaShare => 'اتصال مشترك';
+
+  @override
+  String get integrationsWhatCameBack => 'ما جاء في الرد';
+
+  @override
+  String get integrationsWhatCameIn => 'ما وصل';
+
+  @override
+  String get integrationsWhatWentOut => 'ما خرج';
+
+  @override
+  String get navEInvoicing => 'الفاتورة الإلكترونية';
+
+  @override
+  String notificationsEventsAutomationRunFailed(Object workflow) {
+    return 'توقفت الأتمتة $workflow قبل أن تنتهي';
+  }
+
+  @override
+  String get notificationsEventsChatMessage => 'رسالة جديدة على ورقة أنت عليها';
+
+  @override
+  String notificationsEventsPaperSpawned(
+    Object number,
+    Object parentNumber,
+    Object type,
+  ) {
+    return 'أُنشئت $type $number من $parentNumber';
+  }
+
+  @override
+  String notificationsEventsUnknownEvent(Object number, Object type) {
+    return 'إشعار عن $type $number';
+  }
+
+  @override
+  String get workflowsFULLN9 => 'اعتماد كامل من تسع مراحل';
+
+  @override
+  String get workflowsPRN2 => 'طلب شراء بمرحلتين ثم المشتريات';
 }

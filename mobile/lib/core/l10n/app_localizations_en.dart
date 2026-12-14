@@ -5767,7 +5767,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get automationCanvasTemplateHint =>
-      'Use \'\'«\'\'paper.amount\'\'»\'\' or \'\'«\'\'paper.field.key\'\'»\'\' to read the paper.';
+      'Use «paper.amount» or «paper.field.key» to read the paper.';
 
   @override
   String get automationCanvasTime => 'Time (HH:MM)';
@@ -5789,7 +5789,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get automationCanvasValuesHint =>
-      'Values for the new paper. Anything in \'\'«\'\'braces\'\'»\'\' is read from the trigger.';
+      'Values for the new paper. Anything in «braces» is read from the trigger.';
 
   @override
   String automationCanvasWaitAt(Object braces) {
@@ -7007,4 +7007,782 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dashboardsListOnly =>
       'The figures as a list. The chart and the CSV export are on the web.';
+
+  @override
+  String get adminDescEInvoicing =>
+      'The factory\'s registration number, its rates, and the invoice a paper carries.';
+
+  @override
+  String automationRunsVerdictWaitingNoDate(Object where) {
+    return 'Waiting at $where.';
+  }
+
+  @override
+  String detailFieldsNotShared(Object fields) {
+    return 'Not shared with you: $fields';
+  }
+
+  @override
+  String etaAccepted(Object uuid) {
+    return 'Accepted for processing, document id $uuid';
+  }
+
+  @override
+  String get etaActivityCode => 'Activity code';
+
+  @override
+  String get etaActivityCodeHint => 'Four digits, from the tax registration';
+
+  @override
+  String get etaAddLine => 'Add a line';
+
+  @override
+  String get etaAddRate => 'Add the rate';
+
+  @override
+  String get etaAttempt => 'Attempt';
+
+  @override
+  String get etaAttemptsHint =>
+      'Every call is kept, with the Tax Authority\'s own answer. Flow never retries on its own: an identical submission inside ten minutes is treated as a duplicate.';
+
+  @override
+  String get etaAttemptsTitle => 'What was sent, and what came back';
+
+  @override
+  String get etaBackToPaper => 'Back to the paper';
+
+  @override
+  String get etaBranchId => 'Branch code';
+
+  @override
+  String get etaBranchIdHint => 'The branch registered for this factory';
+
+  @override
+  String get etaBridgeReady =>
+      'The signing bridge is configured. Signing happens on the machine that holds the token.';
+
+  @override
+  String get etaBuildingNumber => 'Building number';
+
+  @override
+  String get etaChooseTax => 'Choose a rate';
+
+  @override
+  String get etaClientId => 'System client id';
+
+  @override
+  String get etaClientIdHint =>
+      'The id the Tax Authority issued for this factory\'s system';
+
+  @override
+  String get etaClientSecret => 'System client secret';
+
+  @override
+  String get etaClientSecretHint => 'Written once and never shown again';
+
+  @override
+  String get etaClientSecretStored =>
+      'A secret is stored. Leave this empty to keep it, or type a new one to replace it.';
+
+  @override
+  String get etaCode => 'Tax code';
+
+  @override
+  String get etaDiscountRate => 'Discount %';
+
+  @override
+  String get etaDocumentStatusAccepted => 'Accepted for processing';
+
+  @override
+  String get etaDocumentStatusFailed => 'Failed';
+
+  @override
+  String get etaDocumentStatusGenerated => 'Built, not signed';
+
+  @override
+  String get etaDocumentStatusInvalid => 'Invalid';
+
+  @override
+  String get etaDocumentStatusRejected => 'Rejected';
+
+  @override
+  String get etaDocumentStatusSigned => 'Signed, not sent';
+
+  @override
+  String get etaDocumentStatusSubmitted => 'Sent, waiting';
+
+  @override
+  String get etaEnvironment => 'Environment';
+
+  @override
+  String get etaEnvironmentHint =>
+      'Preproduction is the test portal. Nothing sent there reaches the Tax Authority.';
+
+  @override
+  String get etaEtaUuid => 'ETA document id';
+
+  @override
+  String get etaFactory => 'Factory';
+
+  @override
+  String get etaGenerate => 'Build the invoice';
+
+  @override
+  String get etaGenerateHint =>
+      'Builds the document from this paper and the factory\'s own settings, and checks it against the Tax Authority\'s rules before anything is signed.';
+
+  @override
+  String etaGenerated(Object total) {
+    return 'Built, total $total. Nothing has been signed or sent.';
+  }
+
+  @override
+  String get etaGovernate => 'Governorate';
+
+  @override
+  String get etaHash => 'Signed hash';
+
+  @override
+  String get etaHttpStatus => 'Answer';
+
+  @override
+  String get etaIdentityTitle => 'The factory at the Tax Authority';
+
+  @override
+  String get etaInvoiceDate => 'Invoice date';
+
+  @override
+  String get etaItemCode => 'Item code';
+
+  @override
+  String get etaItemType => 'Code scheme';
+
+  @override
+  String get etaLandmark => 'Landmark';
+
+  @override
+  String get etaLegal =>
+      'Flow builds and signs the invoice; the Tax Authority accepts or rejects it. An accepted document is not a filed return.';
+
+  @override
+  String get etaLineDescription => 'Description';
+
+  @override
+  String etaLinesHint(Object amount) {
+    return 'The total built from these lines has to equal the paper\'s amount ($amount). Anything else is refused, because an invoice that disagrees with its paper is a mistake.';
+  }
+
+  @override
+  String get etaLinesTitle => 'The lines, as they are on the paper';
+
+  @override
+  String get etaMessage => 'Message';
+
+  @override
+  String get etaName => 'Name';
+
+  @override
+  String get etaNameAr => 'Name in Arabic';
+
+  @override
+  String get etaNameEn => 'Name in English';
+
+  @override
+  String get etaNoAttempts => 'Nothing sent yet';
+
+  @override
+  String get etaNoAttemptsBody =>
+      'Nothing for this document has left Flow. A row appears here after it is signed and sent, with what the Tax Authority answered.';
+
+  @override
+  String get etaNoBridge =>
+      'No signing bridge is configured on this installation, so nothing can be signed here.';
+
+  @override
+  String get etaNoCredentials =>
+      'This factory has no Tax Authority client id and secret yet, so Flow cannot send anything from here. An administrator enters them on the E-invoicing settings screen.';
+
+  @override
+  String get etaNoDocument => 'No document built yet';
+
+  @override
+  String get etaNoDocumentBody =>
+      'Fill the receiver and the lines, then build the invoice to see exactly what would be signed.';
+
+  @override
+  String get etaNoRates => 'No rates yet';
+
+  @override
+  String get etaNoRatesBody =>
+      'Add the tax code this factory charges, with its own rate, before an invoice can be built.';
+
+  @override
+  String etaNotAccepted(Object code) {
+    return 'Not accepted: $code';
+  }
+
+  @override
+  String get etaNotConfigured => 'This factory has no e-invoice identity yet';
+
+  @override
+  String get etaNotConfiguredBody =>
+      'An administrator has to enter the registration number, the activity code and the address before an invoice can be built from this paper.';
+
+  @override
+  String get etaNotSignedYet =>
+      'Built and checked, not signed: it has not been sent, and the Tax Authority has not seen it.';
+
+  @override
+  String get etaOpenOnPaper => 'E-invoice on this paper';
+
+  @override
+  String get etaOpenSettings => 'Open the e-invoicing settings';
+
+  @override
+  String get etaOutcome => 'Outcome';
+
+  @override
+  String get etaPaperTitle => 'The e-invoice on this paper';
+
+  @override
+  String get etaPaymentTerms => 'Payment terms';
+
+  @override
+  String get etaPostalCode => 'Postal code';
+
+  @override
+  String get etaPreproduction => 'Preproduction';
+
+  @override
+  String get etaPreviewTitle => 'The document, before anything is sent';
+
+  @override
+  String get etaProduction => 'Production';
+
+  @override
+  String get etaQr => 'QR';
+
+  @override
+  String get etaQrReasonAwaitingEtaUuid =>
+      'The QR appears after the Tax Authority accepts the document and assigns it an id.';
+
+  @override
+  String get etaQrReasonAwaitingLongId =>
+      'The Tax Authority has not returned the long id yet.';
+
+  @override
+  String get etaQrReasonNoTemplate =>
+      'No verification link is set for this factory yet, so there is nothing for the QR to point at.';
+
+  @override
+  String get etaQrReasonTemplateInvalid =>
+      'The verification link set for this factory has no document id placeholder.';
+
+  @override
+  String get etaQuantity => 'Quantity';
+
+  @override
+  String get etaRate => 'Rate';
+
+  @override
+  String get etaRateHint => 'A percentage, e.g. 14';
+
+  @override
+  String get etaRatesHint =>
+      'Every line on an invoice picks one of these. The rate comes from here, never from the paper.';
+
+  @override
+  String get etaRatesTitle => 'The rates this factory charges';
+
+  @override
+  String get etaReceiverB => 'A business in Egypt';
+
+  @override
+  String get etaReceiverF => 'A foreign buyer';
+
+  @override
+  String get etaReceiverId => 'Receiver registration number';
+
+  @override
+  String get etaReceiverIdHint =>
+      'Nine digits for a business, fourteen for a person';
+
+  @override
+  String get etaReceiverName => 'Receiver name';
+
+  @override
+  String get etaReceiverP => 'A person';
+
+  @override
+  String get etaReceiverTitle => 'Who the paper invoices';
+
+  @override
+  String get etaReceiverType => 'Receiver type';
+
+  @override
+  String get etaRegionCity => 'City or region';
+
+  @override
+  String get etaRegisteredName => 'Registered name';
+
+  @override
+  String get etaRemoved => 'Removed';
+
+  @override
+  String get etaRin => 'Registration number';
+
+  @override
+  String get etaRinHint => 'Nine digits, as registered with the Tax Authority';
+
+  @override
+  String get etaSaveData => 'Save the invoice data';
+
+  @override
+  String get etaSaved => 'Saved';
+
+  @override
+  String get etaSecretStored => 'Secret stored';
+
+  @override
+  String etaSerialPattern(Object code) {
+    return 'Flow numbers a paper as $code-TYPE-YEAR-NUMBER. The reference sent to ETA is that number, with the prefix set below in front of it.';
+  }
+
+  @override
+  String get etaSerialPrefix => 'Serial prefix';
+
+  @override
+  String get etaSerialPrefixHint =>
+      'Put in front of the paper\'s number in the reference ETA keeps. Empty means the number alone.';
+
+  @override
+  String get etaSettingsSubtitle =>
+      'What the Egyptian Tax Authority knows about this factory, and the rates it charges. Nothing here has a default: without a registration number and a rate, no invoice can be issued.';
+
+  @override
+  String get etaSettingsTitle => 'E-invoicing';
+
+  @override
+  String get etaSign => 'Sign with the company\'s token';
+
+  @override
+  String get etaSigned => 'Signed on the operator\'s machine';
+
+  @override
+  String get etaStatus => 'Status';
+
+  @override
+  String get etaStreet => 'Street';
+
+  @override
+  String get etaSubmit => 'Send to the Tax Authority';
+
+  @override
+  String get etaSubtype => 'Subtype';
+
+  @override
+  String get etaSubtypeHint =>
+      'From the Tax Authority\'s table, e.g. V009 for a general sale';
+
+  @override
+  String get etaTaxT1 => 'Value added tax';
+
+  @override
+  String get etaTaxT10 => 'Municipality fees';
+
+  @override
+  String get etaTaxT11 => 'Medical insurance fee';
+
+  @override
+  String get etaTaxT12 => 'Other fees';
+
+  @override
+  String get etaTaxT2 => 'Table tax, percentage';
+
+  @override
+  String get etaTaxT3 => 'Table tax, fixed amount';
+
+  @override
+  String get etaTaxT4 => 'Withholding tax';
+
+  @override
+  String get etaTaxT5 => 'Stamping tax, percentage';
+
+  @override
+  String get etaTaxT6 => 'Stamping tax, fixed amount';
+
+  @override
+  String get etaTaxT7 => 'Entertainment tax';
+
+  @override
+  String get etaTaxT8 => 'Resource development fee';
+
+  @override
+  String get etaTaxT9 => 'Service charges';
+
+  @override
+  String get etaTaxLabel => 'Rate used';
+
+  @override
+  String get etaUnitPrice => 'Unit price';
+
+  @override
+  String get etaUnitType => 'Unit';
+
+  @override
+  String get etaVerificationUrl => 'Verification link';
+
+  @override
+  String etaVerificationUrlHint(Object longId, Object uuid) {
+    return 'The address a reader reaches when scanning the QR. It must contain $uuid and may contain $longId.';
+  }
+
+  @override
+  String get etaWhen => 'When';
+
+  @override
+  String flowApprovedByNoDate(Object name) {
+    return 'Approved by $name';
+  }
+
+  @override
+  String get integrationsCallFallback => 'A call';
+
+  @override
+  String integrationsCallTitle(Object event) {
+    return '$event';
+  }
+
+  @override
+  String get integrationsConnect => 'Connect';
+
+  @override
+  String get integrationsConnectOwn => 'Connect your own account';
+
+  @override
+  String get integrationsConnectOwnHint =>
+      'Add your own account at the outside system. It belongs to you, it is used only when you send a paper through it, and every use is written down with your name on it.';
+
+  @override
+  String get integrationsConnection => 'Connection';
+
+  @override
+  String get integrationsConnectionsSubtitle =>
+      'Your own account at each system Flow talks to. The secret is yours: nobody else uses it unless you share it or hand it on, and no one, not even an administrator, can read it.';
+
+  @override
+  String get integrationsConnectionsTitle => 'My connections';
+
+  @override
+  String get integrationsCreatedFor => 'Raised for';
+
+  @override
+  String get integrationsDocumentType => 'Document type';
+
+  @override
+  String integrationsEventCode(Object code) {
+    return 'Event code: $code';
+  }
+
+  @override
+  String get integrationsEventKindConnectionTest => 'The connection was tested';
+
+  @override
+  String get integrationsEventKindDocumentSend =>
+      'A paper was sent through the connection';
+
+  @override
+  String get integrationsEventKindSourcePull =>
+      'Records were read from the service';
+
+  @override
+  String get integrationsEventKindUpdateFields => 'Fills the paper\'s fields';
+
+  @override
+  String get integrationsEveryConnection =>
+      'Every connection in the installation';
+
+  @override
+  String get integrationsEveryConnectionHint =>
+      'You can see that a connection exists, who owns it and whether it is healthy. You cannot read or use its secret, and you cannot read a paper\'s data through it.';
+
+  @override
+  String get integrationsFactory => 'Factory';
+
+  @override
+  String get integrationsFieldMap => 'Field map';
+
+  @override
+  String get integrationsFieldMapHint =>
+      'One per line, payload token = paper field. Example: invoiceNumber = invoiceNo';
+
+  @override
+  String get integrationsHealthHealthy => 'Healthy';
+
+  @override
+  String get integrationsHealthUnhealthy => 'Not answering';
+
+  @override
+  String get integrationsHealthUnknown => 'Not tested';
+
+  @override
+  String get integrationsIdempotencyField => 'Idempotency field';
+
+  @override
+  String get integrationsIdempotencyHint =>
+      'The payload field that decides whether this event was already received. The same value twice never makes a second paper.';
+
+  @override
+  String integrationsKeyedOn(Object field) {
+    return 'keyed on $field';
+  }
+
+  @override
+  String get integrationsMappingBecomes => 'The payload becomes';
+
+  @override
+  String get integrationsMappingRemoved => 'The mapping is gone';
+
+  @override
+  String get integrationsMappings => 'What an incoming payload becomes';
+
+  @override
+  String get integrationsMappingsHint =>
+      'Every inbound payload is turned into a paper by the mapping below. Nothing about the payload\'s shape is written in code: the type, the factory, the person it is raised for and the field map are entered here.';
+
+  @override
+  String get integrationsMine => 'My connections';
+
+  @override
+  String get integrationsMineShort => 'Mine';
+
+  @override
+  String get integrationsNoAnswer => 'No answer was recorded.';
+
+  @override
+  String get integrationsNoConnectionHint =>
+      'A connection is added from the account that has the right to configure integrations.';
+
+  @override
+  String get integrationsNoConnectionTitle => 'You have no connection yet';
+
+  @override
+  String get integrationsNoFactoriesYet =>
+      'No factories yet. An administrator creates them on the Factories screen, and a paper needs one.';
+
+  @override
+  String get integrationsNoMappings =>
+      'No mapping yet, so an incoming payload has nothing to become.';
+
+  @override
+  String get integrationsNoPayload => 'No payload was recorded.';
+
+  @override
+  String get integrationsNoSealBody =>
+      'There is no INTEGRATION_SECRET_KEY in the server environment, so a secret cannot be sealed and nothing that needs one can be saved. An administrator sets that key in the server environment and restarts the API; the key is never entered on this screen.';
+
+  @override
+  String get integrationsNoSealHint =>
+      'Not available until the installation has INTEGRATION_SECRET_KEY.';
+
+  @override
+  String get integrationsNoSealTitle =>
+      'This installation cannot store a secret yet';
+
+  @override
+  String get integrationsNoSendable =>
+      'No connection of yours can send this paper yet.';
+
+  @override
+  String get integrationsNoShares => 'Not shared with anybody.';
+
+  @override
+  String get integrationsNoTypesYet =>
+      'No document types yet. An administrator creates them on the Document types screen, then a payload can become a paper of that type.';
+
+  @override
+  String get integrationsOwner => 'Owner';
+
+  @override
+  String integrationsOwnerIs(Object name) {
+    return 'Owner: $name';
+  }
+
+  @override
+  String get integrationsPerson => 'Person';
+
+  @override
+  String get integrationsRawNote =>
+      'Raw, exactly as it travelled. Nothing here is translated or rewritten.';
+
+  @override
+  String get integrationsReachedAs => 'Reached as';
+
+  @override
+  String get integrationsReasonKindConnectionDisabled =>
+      'Connection turned off';
+
+  @override
+  String get integrationsReasonKindConnectionRevoked => 'Stopped connection';
+
+  @override
+  String get integrationsReasonKindShareRevoked => 'Stopped share';
+
+  @override
+  String get integrationsReasonKindTokenRevoked => 'Revoked token';
+
+  @override
+  String get integrationsRequiredFields => 'Required fields';
+
+  @override
+  String get integrationsRequiredHint =>
+      'Comma separated. A payload missing one is refused with the field named.';
+
+  @override
+  String get integrationsRevokedNotice => 'The connection is stopped';
+
+  @override
+  String get integrationsRole => 'Role';
+
+  @override
+  String get integrationsSend => 'Send through a connection';
+
+  @override
+  String get integrationsSendBody =>
+      'The paper travels on that person\'s account. The call is written down with both names on it.';
+
+  @override
+  String integrationsSendOwnedBy(Object name) {
+    return '$name\'s connection';
+  }
+
+  @override
+  String integrationsSendThrough(Object name) {
+    return 'Send through $name';
+  }
+
+  @override
+  String get integrationsSendTitle => 'Send through a connection';
+
+  @override
+  String get integrationsShare => 'Share';
+
+  @override
+  String get integrationsShareRevoked => 'The share is stopped';
+
+  @override
+  String get integrationsShareWith => 'Share with';
+
+  @override
+  String integrationsSharedBy(Object name) {
+    return 'Shared by $name';
+  }
+
+  @override
+  String get integrationsSharedWithMe => 'Shared with me';
+
+  @override
+  String get integrationsSharedWithMeHint =>
+      'Somebody gave you their connection. You can use it on a paper you can open, and you see whose it is every time.';
+
+  @override
+  String get integrationsSharing => 'Sharing';
+
+  @override
+  String get integrationsSharingHint =>
+      'Nobody sees this connection until you share it. A share can be taken back at any moment, and the calls waiting on it stop with it.';
+
+  @override
+  String get integrationsStatusCode => 'Status code';
+
+  @override
+  String get integrationsStop => 'Stop this connection';
+
+  @override
+  String get integrationsStopBody =>
+      'Its tokens stop working, the calls still waiting become dead letters that say why, and the papers it produced are untouched.';
+
+  @override
+  String get integrationsStopHint =>
+      'Stopping ends its tokens and the calls waiting on it, and takes it out of every screen. The papers it produced stay where they are.';
+
+  @override
+  String get integrationsStopSharing => 'Stop sharing';
+
+  @override
+  String get integrationsStopTitle => 'Stop this connection?';
+
+  @override
+  String get integrationsSubjectKindRole => 'A role';
+
+  @override
+  String get integrationsSubjectKindSite => 'A factory';
+
+  @override
+  String get integrationsSubjectKindUser => 'A person';
+
+  @override
+  String get integrationsTest => 'Test';
+
+  @override
+  String integrationsTestFailed(Object error) {
+    return 'Failed: $error';
+  }
+
+  @override
+  String integrationsTestOk(Object ms) {
+    return 'Answered in $ms ms';
+  }
+
+  @override
+  String get integrationsUsedBy => 'Used by';
+
+  @override
+  String get integrationsViaOwn => 'Own connection';
+
+  @override
+  String get integrationsViaShare => 'Shared connection';
+
+  @override
+  String get integrationsWhatCameBack => 'What came back';
+
+  @override
+  String get integrationsWhatCameIn => 'What came in';
+
+  @override
+  String get integrationsWhatWentOut => 'What went out';
+
+  @override
+  String get navEInvoicing => 'E-invoicing';
+
+  @override
+  String notificationsEventsAutomationRunFailed(Object workflow) {
+    return 'The automation $workflow stopped before it finished';
+  }
+
+  @override
+  String get notificationsEventsChatMessage =>
+      'A new message on a paper you are on';
+
+  @override
+  String notificationsEventsPaperSpawned(
+    Object number,
+    Object parentNumber,
+    Object type,
+  ) {
+    return '$type $number was raised from $parentNumber';
+  }
+
+  @override
+  String notificationsEventsUnknownEvent(Object number, Object type) {
+    return 'A notice about $type $number';
+  }
+
+  @override
+  String get workflowsFULLN9 => 'Full nine-stage approval';
+
+  @override
+  String get workflowsPRN2 =>
+      'Purchase requisition, two stages then purchasing';
 }
