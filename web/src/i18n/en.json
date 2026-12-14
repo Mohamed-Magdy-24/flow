@@ -39,7 +39,12 @@
     "monitoring": "Per-person monitoring",
     "configTransfer": "Configuration file",
     "automation": "Automation",
-    "integrations": "Integrations"
+    "integrations": "Integrations",
+    "groupWork": "Work",
+    "groupInsight": "Insight",
+    "groupAdministration": "Administration",
+    "groupAccount": "Your account",
+    "administration": "Administration"
   },
   "topbar": {
     "factory": "Factory",
@@ -1546,5 +1551,24 @@
   "scope": {
     "showingFactory": "Showing {{factory}}",
     "showingAll": "Showing every factory"
+  },
+  "admin": {
+    "title": "Administration",
+    "subtitle": "The screens that set this installation up: people and their access, factories, the papers the factory runs on, and what connects it to other systems.",
+    "desc": {
+      "users": "The people with an account here, their roles, and their sign-in state.",
+      "factories": "The factories, and the departments inside each one with their managers.",
+      "docTypes": "The papers this factory runs on: their fields, attachments and who may raise them.",
+      "cycles": "The approval route for each paper: who decides at each stage, and the branches.",
+      "automation": "Workflows that act on a paper by themselves, and the record of every run.",
+      "access": "Which papers and factories each account may use, and the department it files under.",
+      "paperPermissions": "Who may create, send, receive and print a paper, factory by factory.",
+      "accessRequests": "Requests from people who need access, waiting for someone to decide.",
+      "integrations": "The systems outside Flow, the endpoints they call, their tokens and their call log.",
+      "configTransfer": "Take the whole configuration out as a file, or bring one back in.",
+      "delegations": "Who acts for whom while someone is away, and for how long.",
+      "audit": "Every change made in this installation, who made it and when.",
+      "myActivity": "Your own actions, in your own words, without the rest of the installation."
+    }
   }
 }
