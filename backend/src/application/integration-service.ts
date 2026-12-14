@@ -355,10 +355,20 @@ export class IntegrationService {
   }
 
   /** What an inbound payload becomes. Written as data: a paper of a type, or a status change. */
-  private async applyMapping(map: Record<string, unknown>, body: Record<string, unknown>): Promise<string | null> {
+  async applyMapping(map: Record<string, unknown>, body: Record<string, unknown>): Promise<string | null> {
     const fieldMap = (map.field_map as Record<string, string>) ?? {};
     const mapped: Record<string, unknown> = {};
-    for (const [from, to] of Object.entries(fieldMap)) mapped[to] = body[from];
+    for (const [from, to] of Object.entries(fieldMap)) {
+      // A target written as payload.<field> fills one field of the paper's form, so an external record maps onto
+      // the fields the document type defines instead of only onto the summary.
+      if (to.startsWith('payload.')) {
+        const form = (mapped.payload as Record<string, unknown> | undefined) ?? {};
+        form[to.slice('payload.'.length)] = body[from];
+        mapped.payload = form;
+        continue;
+      }
+      mapped[to] = body[from];
+    }
     if (map.target_kind === 'create_document') {
       const type = await this.pool.query('SELECT id, workflow_id FROM document_types t WHERE t.code = $1', [map.type_code as string]);
       if (type.rowCount === 0) throw invalid('The mapped document type does not exist', { typeCode: 'unknown' });
