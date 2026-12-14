@@ -192,6 +192,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     users,
     secrets,
     automationEngine,
+    documentsRepo,
     new FixedWindowLimiter(config.automation.webhookPerMinute, 60_000),
     config.automation.webhookMaxBytes,
   );
