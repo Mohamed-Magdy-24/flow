@@ -150,7 +150,7 @@ class TimelineSection extends StatelessWidget {
     for (final s in steps) {
       if ((s['stepNo'] as num?)?.toInt() == stepNo) return t('roles.${s['roleCode']}');
     }
-    return t('standard_user');
+    return t('roles.standard_user');
   }
 
   @override
