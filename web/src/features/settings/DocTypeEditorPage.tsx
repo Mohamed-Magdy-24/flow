@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Button, Card, EmptyState, IconButton, Input, Select, SkeletonRows, useToast } from '../../design-system/components';
+import { Button, Card, EmptyState, IconButton, Input, QueryError, Select, SkeletonRows, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -184,7 +184,7 @@ export function DocTypeEditorPage() {
   });
 
   if (!allowed) return <EmptyState title={t('settings.noAccess')} />;
-  if (!state) return list.isError ? <EmptyState tone="error" title={t('errors.unknown')} /> : <SkeletonRows label={t('common.loading')} />;
+  if (!state) return list.isError ? <QueryError onRetry={() => { void list.refetch(); }} /> : <SkeletonRows label={t('common.loading')} />;
 
   const set = (patch: Partial<State>) => setState({ ...state, ...patch });
   const setSteps = (steps: AdminStep[]) => set({ steps, statuses: reconcileStatuses(state.statuses, steps.length) });
