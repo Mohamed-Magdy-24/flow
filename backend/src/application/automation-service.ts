@@ -152,6 +152,18 @@ export class AutomationService {
     if (!workflow) throw notFound('Workflow not found');
     if (workflow.archivedAt) throw conflict('This workflow is archived');
     const parsed = parseDefinition(raw);
+    // A board the server has just called invalid is not stored. Saving it as a draft meant the person was
+    // told "2 refusals" and the workflow's draft definition then held a board with no connector, which
+    // the screen reads back as if it were saved work: publish was refused, but the damage looked like a
+    // saved board. The last valid definition stays, and the refusal names the same cards publish names.
+    // Only structure is judged here - an account or a stage that does not exist yet is publish's
+    // question, so a board can still be saved while the installation is being set up.
+    if (parsed.issues.length > 0) {
+      throw invalid(
+        'This workflow cannot be saved yet',
+        Object.fromEntries(parsed.issues.map((issue, index) => [`definition.${index}`, `${issue.code}${issue.nodeId ? `@${issue.nodeId}` : ''}`])),
+      );
+    }
     const issues = [...parsed.issues];
     const latest = await this.repo.latestVersion(this.pool, id);
     let versionId: string;
