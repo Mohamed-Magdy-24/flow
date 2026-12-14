@@ -54,7 +54,7 @@
 }
 .budgets__line {
   display: grid;
-  grid-template-columns: minmax(7rem, 1.2fr) minmax(6rem, 2fr) 3rem minmax(9rem, auto) auto;
+  grid-template-columns: minmax(7rem, 1.2fr) minmax(6rem, 2fr) 3rem minmax(9rem, auto) minmax(16rem, auto);
   align-items: center;
   gap: var(--space-3);
   font-size: var(--text-sm);
@@ -82,11 +82,22 @@
 }
 .budgets__edit {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--space-2);
+  /* Room for the label and the box beside the Save button: a label that runs under a control is a
+     label nobody can finish reading. */
+  min-inline-size: 16rem;
+}
+.budgets__edit .field {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.budgets__edit .field__label {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .budgets__edit input {
-  inline-size: 7rem;
+  inline-size: 100%;
 }
 @media (max-width: 900px) {
   .budgets__line {
