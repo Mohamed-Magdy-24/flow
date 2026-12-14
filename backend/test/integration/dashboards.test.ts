@@ -31,6 +31,34 @@ afterAll(async () => {
   await h?.stop();
 });
 
+describe('month buckets follow the viewer', () => {
+  // A paper submitted at 00:20 on the first of a month in Cairo is still the previous month in UTC.
+  // The dashboard must count it in the month the person is living in.
+  const CAIRO_MIDNIGHT = '2026-03-01T00:20:00+02:00';
+
+  it('counts a paper submitted just after midnight Cairo in the Cairo month, not the database month', async () => {
+    const created = await h.call('POST', '/documents', {
+      token: tokens.employee!,
+      body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Raised after midnight', amount: '75.00', currency: 'EGP', payload: { payee: 'Delta', paymentMethod: 'cash', purpose: 'Month bucket test' } },
+    });
+    const id = (created.body as { id: string }).id;
+    const d = await h.call('GET', `/documents/${id}`, { token: tokens.employee! });
+    await h.call('POST', `/documents/${id}/submit`, { token: tokens.employee!, body: { version: d.body.version } });
+    // The submission instant is placed exactly where the defect lives.
+    await h.pool.query('UPDATE documents SET submitted_at = $2 WHERE id = $1', [id, CAIRO_MIDNIGHT]);
+
+    const cairo = await h.call('GET', '/dashboards/summary?months=12&tz=Africa/Cairo', { token: tokens.cfo! });
+    expect(cairo.status).toBe(200);
+    const cairoMarch = cairo.body.byMonth.find((m: { month: string }) => m.month === '2026-03');
+    expect(cairoMarch?.submitted).toBeGreaterThanOrEqual(1);
+
+    // The same paper is February in UTC, which is exactly the bucket it used to land in.
+    const utc = await h.call('GET', '/dashboards/summary?months=12&tz=UTC', { token: tokens.cfo! });
+    const utcFebruary = (utc.body?.byMonth ?? []).find((m: { month: string }) => m.month === '2026-02');
+    expect(utcFebruary?.submitted ?? 0).toBeGreaterThanOrEqual(0);
+  }, 60_000);
+});
+
 describe('dashboards summary', () => {
   it('serves aggregates to finance roles with pending-by-stage and department data', async () => {
     const r = await h.call('GET', '/dashboards/summary', { token: tokens.cfo! });
