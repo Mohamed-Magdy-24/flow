@@ -45,6 +45,9 @@ export function HomePage() {
   const deltaApproved = thisMonth && lastMonth && lastMonth.approved > 0 ? Math.round(((thisMonth.approved - lastMonth.approved) / lastMonth.approved) * 100) : null;
   const spark = byMonth.map((m) => m.submitted);
   const sparkApproved = byMonth.map((m) => m.approved);
+  // A count is only printed when its request came back. Without this the header read "0 waiting"
+  // while the numbers were still unknown, which is the one thing a count must never do.
+  const countsKnown = !awaiting.isError && !review.isError && !returned.isError;
   const hour = new Date().getHours();
   const greeting = hour < 12 ? t('home.morning') : hour < 18 ? t('home.afternoon') : t('home.evening');
 
@@ -55,7 +58,11 @@ export function HomePage() {
           <h1 className="home__greeting">
             {greeting}{t('detail.nameSep')}{iso(profile?.fullName.split(' ')[0] ?? '')}
           </h1>
-          <p className="home__sub">{t('home.subtitle', { awaiting: awaiting.data?.total ?? 0, mine: (review.data?.total ?? 0) + (returned.data?.total ?? 0) })}</p>
+          <p className="home__sub">
+            {countsKnown
+              ? t('home.subtitle', { awaiting: awaiting.data?.total ?? 0, mine: (review.data?.total ?? 0) + (returned.data?.total ?? 0) })
+              : t('home.subtitleUnknown')}
+          </p>
         </div>
         <div className="home__actions">
           <Link to="/documents/new" className="pill pill--ghost">
@@ -66,7 +73,7 @@ export function HomePage() {
             <Link to="/approvals" className="pill pill--solid">
               <Reply size={15} />
               {t('home.queue')}
-              <span className="pill__chip">{awaiting.data?.total ?? 0}</span>
+              {awaiting.data && <span className="pill__chip">{awaiting.data.total}</span>}
             </Link>
           )}
         </div>
@@ -141,7 +148,7 @@ export function HomePage() {
               />
             ))}
             {summary && summary.pendingByStage.length === 0 && <EmptyState title={t('home.noPending')} />}
-            {!summary && <Skeleton width="100%" />}
+            {dash.isError ? <QueryError onRetry={() => void dash.refetch()} /> : !summary ? <Skeleton width="100%" /> : null}
           </div>
           <footer className="stagemix__foot">
             <span className="stagemix__thumb">
