@@ -33,6 +33,13 @@ import { CanvasService } from './application/canvas-service.js';
 import { IntegrationService } from './application/integration-service.js';
 import { ODataSourceService } from './application/odata-source-service.js';
 import { IntegrationSecret, secretKeyFrom } from './infrastructure/security/integration-secret.js';
+import { EtaRepository } from './infrastructure/repositories/eta-repository.js';
+import { EtaApiClient } from './infrastructure/eta/eta-api-client.js';
+import { HttpSigningBridge } from './infrastructure/eta/signing-bridge-client.js';
+import { EtaSettingsService } from './application/eta-settings-service.js';
+import { EtaInvoiceService } from './application/eta-invoice-service.js';
+import { EtaSigningService } from './application/eta-signing-service.js';
+import { EtaSubmissionService } from './application/eta-submission-service.js';
 import { MonitoringService } from './application/monitoring-service.js';
 import { ConfigurationExportService } from './application/configuration-export-service.js';
 import { ConfigurationImportService } from './application/configuration-import-service.js';
@@ -84,9 +91,34 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const deadlineRepo = new DeadlineRepository();
   const documentLinks = new DocumentLinkService(pool);
   const notices = new CreationNoticeService(documentsRepo, users, notifications);
-  const integrationSecrets = new IntegrationSecret(secretKeyFrom(config.integrationSecretKey));
-  const integrations = new IntegrationService(pool, audit, integrationSecrets);
-  const odataSources = new ODataSourceService(pool, audit, integrationSecrets, integrations);
+  const secrets = new IntegrationSecret(secretKeyFrom(config.integrationSecretKey));
+  const integrations = new IntegrationService(pool, audit, secrets);
+  const odataSources = new ODataSourceService(pool, audit, secrets, integrations);
+  const etaRepo = new EtaRepository();
+  const etaSettings = new EtaSettingsService(pool, etaRepo, audit, secrets);
+  const etaSigning = new EtaSigningService(
+    pool,
+    etaRepo,
+    documentsRepo,
+    audit,
+    new HttpSigningBridge({ url: config.eta.signingBridgeUrl, token: config.eta.signingBridgeToken, timeoutMs: config.eta.requestTimeoutMs }),
+  );
+  const etaInvoices = new EtaInvoiceService(pool, etaRepo, documentsRepo, audit);
+  const etaEndpoints =
+    config.eta.identityBaseUrl && config.eta.apiBaseUrl
+      ? {
+          preproduction: { identityBaseUrl: config.eta.identityBaseUrl, apiBaseUrl: config.eta.apiBaseUrl },
+          production: { identityBaseUrl: config.eta.identityBaseUrl, apiBaseUrl: config.eta.apiBaseUrl },
+        }
+      : undefined;
+  const etaSubmissions = new EtaSubmissionService(
+    pool,
+    etaRepo,
+    documentsRepo,
+    audit,
+    etaSettings,
+    new EtaApiClient({ timeoutMs: config.eta.requestTimeoutMs, ...(etaEndpoints ? { endpoints: etaEndpoints } : {}) }),
+  );
   const documentDeps = {
     pool,
     docs: documentsRepo,
@@ -148,6 +180,10 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     integrations,
     odataSources,
     accounts: accountsSvc,
+    etaSettings,
+    etaInvoices,
+    etaSigning,
+    etaSubmissions,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
     sites: new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads),
