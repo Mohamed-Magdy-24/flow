@@ -1619,7 +1619,14 @@
     "rejoin": "Both sides meet here",
     "field": {
       "amount": "Amount"
-    }
+    },
+    "heldBy": "Held by",
+    "heldByRole": "{{role}}",
+    "heldByNamed": "also granted to {{names}}",
+    "heldByNobody": "no holder yet",
+    "grantOnePerson": "Give this stage to one person",
+    "openGrantRule": "Open the rule that grants it",
+    "nameSeparator": ", "
   },
   "workflows": {
     "FULL_9": "Full nine-stage approval",
