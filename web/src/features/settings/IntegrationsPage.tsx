@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
+import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, Textarea, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import type { Integration, IntegrationCall, IntegrationDetail, IntegrationShare } from '../../shared/api/types';
@@ -31,6 +31,10 @@ export function IntegrationsPage() {
   const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: canConnect });
   const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites, enabled: canConnect });
   const cycles = useQuery({ queryKey: ['cycles'], queryFn: queries.adminCycles, enabled: canConnect });
+  // The types a mapping may point at: the admin list where the account may read it, its own otherwise.
+  const adminTypes = useQuery({ queryKey: ['admin-doc-types'], queryFn: queries.adminDocTypes, enabled: canConnect && can('manageDocuments') });
+  const myTypes = useQuery({ queryKey: ['types'], queryFn: queries.types, enabled: canConnect && !can('manageDocuments') });
+  const mappingTypes = adminTypes.data?.items ?? myTypes.data?.items ?? [];
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const detail = useQuery({ queryKey: ['integration', selectedId], queryFn: () => queries.integration(selectedId!), enabled: Boolean(selectedId) });
   const [filter, setFilter] = useState({ direction: '', state: '' });
@@ -44,6 +48,8 @@ export function IntegrationsPage() {
   const [issuedToken, setIssuedToken] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<string | null>(null);
   const [shareForm, setShareForm] = useState({ subjectKind: 'user' as 'user' | 'role' | 'site', userId: '', role: '', siteId: '' });
+  const [mapping, setMapping] = useState({ targetKind: 'create_document' as 'create_document' | 'change_status', typeCode: '', siteId: '', userId: '', statusCode: '', idempotencyField: 'id', required: '', fieldMap: '' });
+  const [openCall, setOpenCall] = useState<IntegrationCall | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState(false);
 
   const refresh = async () => {
@@ -107,6 +113,33 @@ export function IntegrationsPage() {
     onSuccess: async () => { setConfirmRevoke(false); setSelectedId(null); toast('success', t('integrations.revokedNotice')); await refresh(); },
     onError: (e) => toast('error', apiError(e)),
   });
+  // A mapping is what an incoming payload becomes, so it is entered here and nowhere else.
+  const addMapping = useMutation({
+    mutationFn: () =>
+      queries.addIntegrationMapping(selectedId!, {
+        targetKind: mapping.targetKind,
+        typeCode: mapping.targetKind === 'create_document' ? mapping.typeCode : null,
+        siteId: mapping.targetKind === 'create_document' ? mapping.siteId : null,
+        createdByUserId: mapping.targetKind === 'create_document' ? mapping.userId : null,
+        statusCode: mapping.targetKind === 'change_status' ? mapping.statusCode : null,
+        idempotencyField: mapping.idempotencyField.trim() || 'id',
+        requiredFields: mapping.required.split(',').map((f) => f.trim()).filter(Boolean),
+        fieldMap: Object.fromEntries(
+          mapping.fieldMap
+            .split('\n')
+            .map((line) => line.split('='))
+            .filter((parts) => parts.length === 2 && Boolean(parts[0]?.trim()) && Boolean(parts[1]?.trim()))
+            .map((parts) => [parts[0]!.trim(), parts[1]!.trim()]),
+        ),
+      }),
+    onSuccess: async () => { setMapping({ targetKind: 'create_document', typeCode: '', siteId: '', userId: '', statusCode: '', idempotencyField: 'id', required: '', fieldMap: '' }); toast('success', t('settings.saved')); await refresh(); },
+    onError: (e) => toast('error', apiError(e)),
+  });
+  const removeMapping = useMutation({
+    mutationFn: (mappingId: string) => queries.removeIntegrationMapping(selectedId!, mappingId),
+    onSuccess: async () => { toast('success', t('integrations.mappingRemoved')); await refresh(); },
+    onError: (e) => toast('error', apiError(e)),
+  });
   const replay = useMutation({
     mutationFn: (id: string) => queries.replayIntegrationCall(id),
     onSuccess: async () => { toast('success', t('integrations.replayed')); await queryClient.invalidateQueries({ queryKey: ['integration-calls'] }); },
@@ -151,6 +184,12 @@ export function IntegrationsPage() {
   return (
     <>
       <PageHeader title={t('integrations.connectionsTitle')} subtitle={t('integrations.connectionsSubtitle')} />
+
+      {canConnect && profile?.integrations?.sealingAvailable === false && (
+        <Card title={t('integrations.noSealTitle')}>
+          <p className="integrations__hint">{t('integrations.noSealBody')}</p>
+        </Card>
+      )}
 
       {canConnect && (
         <Card title={t('integrations.connectOwn')}>
@@ -223,7 +262,7 @@ export function IntegrationsPage() {
                 {['POST', 'PUT', 'PATCH'].map((m) => <option key={m} value={m}>{m}</option>)}
               </Select>
               <Input label={t('integrations.timeout')} value={endpoint.timeoutMs} onChange={(e) => setEndpoint({ ...endpoint, timeoutMs: e.target.value })} dir="ltr" />
-              <Input label={t('integrations.secret')} hint={t('integrations.secretHint')} type="password" value={endpoint.secret} onChange={(e) => setEndpoint({ ...endpoint, secret: e.target.value })} dir="ltr" />
+              <Input label={t('integrations.secret')} hint={profile?.integrations?.sealingAvailable === false ? t('integrations.noSealHint') : t('integrations.secretHint')} type="password" disabled={profile?.integrations?.sealingAvailable === false} value={endpoint.secret} onChange={(e) => setEndpoint({ ...endpoint, secret: e.target.value })} dir="ltr" />
               <Input label={t('integrations.body')} value={endpoint.bodyTemplate} onChange={(e) => setEndpoint({ ...endpoint, bodyTemplate: e.target.value })} dir="ltr" />
               <Select
                 label={t('integrations.node')}
@@ -279,6 +318,56 @@ export function IntegrationsPage() {
                 </li>
               ))}
             </ul>
+          </Card>
+
+          <Card title={t('integrations.mappings')}>
+            <p className="integrations__hint">{t('integrations.mappingsHint')}</p>
+            <form className="integrations__grid integrations__grid--three" onSubmit={(e) => { e.preventDefault(); addMapping.mutate(); }}>
+              <Select label={t('integrations.mappingBecomes')} value={mapping.targetKind} onChange={(e) => setMapping({ ...mapping, targetKind: e.target.value as 'create_document' | 'change_status' })}>
+                <option value="create_document">{t('integrations.eventKind.create_document')}</option>
+                <option value="change_status">{t('integrations.eventKind.change_status')}</option>
+              </Select>
+              {mapping.targetKind === 'create_document' ? (
+                <>
+                  <Select label={t('integrations.documentType')} value={mapping.typeCode} onChange={(e) => setMapping({ ...mapping, typeCode: e.target.value })} required>
+                    <option value="">—</option>
+                    {mappingTypes.map((tp) => <option key={tp.code} value={tp.code}>{ar ? tp.nameAr : tp.nameEn}</option>)}
+                  </Select>
+                  <Select label={t('integrations.factory')} value={mapping.siteId} onChange={(e) => setMapping({ ...mapping, siteId: e.target.value })} required>
+                    <option value="">—</option>
+                    {(sites.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}
+                  </Select>
+                  <Select label={t('integrations.createdFor')} value={mapping.userId} onChange={(e) => setMapping({ ...mapping, userId: e.target.value })} required>
+                    <option value="">—</option>
+                    {(users.data?.items ?? []).map((u) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
+                  </Select>
+                </>
+              ) : (
+                <Input label={t('integrations.statusCode')} value={mapping.statusCode} onChange={(e) => setMapping({ ...mapping, statusCode: e.target.value })} maxLength={30} required />
+              )}
+              <Input label={t('integrations.idempotencyField')} hint={t('integrations.idempotencyHint')} value={mapping.idempotencyField} onChange={(e) => setMapping({ ...mapping, idempotencyField: e.target.value })} maxLength={60} dir="ltr" />
+              <Input label={t('integrations.requiredFields')} hint={t('integrations.requiredHint')} value={mapping.required} onChange={(e) => setMapping({ ...mapping, required: e.target.value })} dir="ltr" />
+              <Textarea label={t('integrations.fieldMap')} hint={t('integrations.fieldMapHint')} value={mapping.fieldMap} onChange={(e) => setMapping({ ...mapping, fieldMap: e.target.value })} rows={3} dir="ltr" />
+              <Button type="submit" loading={addMapping.isPending}>{t('common.add')}</Button>
+            </form>
+            {detailData.mappings.length === 0 ? (
+              <p className="integrations__hint">{t('integrations.noMappings')}</p>
+            ) : (
+              <ul className="integrations__endpoints">
+                {detailData.mappings.map((m) => (
+                  <li key={m.id}>
+                    <Badge tone="neutral">{t(`integrations.eventKind.${m.targetKind}`, { defaultValue: m.targetKind })}</Badge>
+                    <span dir="ltr">
+                      {m.targetKind === 'create_document'
+                        ? `${m.typeCode ?? ''} → ${(sites.data?.items ?? []).find((s) => s.id === m.siteId) ? (ar ? (sites.data!.items.find((s) => s.id === m.siteId)!.nameAr) : sites.data!.items.find((s) => s.id === m.siteId)!.nameEn) : (m.siteId ?? '')}`
+                        : (m.statusCode ?? '')}
+                    </span>
+                    <span className="integrations__code">{t('integrations.keyedOn', { field: m.idempotencyField })}</span>
+                    <Button size="sm" variant="danger" loading={removeMapping.isPending} onClick={() => removeMapping.mutate(m.id)}>{t('common.delete')}</Button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
 
           <Card title={t('integrations.sharing')}>
@@ -360,8 +449,33 @@ export function IntegrationsPage() {
             {['pending', 'delivered', 'failed', 'dead'].map((s) => <option key={s} value={s}>{t(`integrations.stateKind.${s}`)}</option>)}
           </Select>
         </div>
-        {log.isLoading ? <SkeletonRows label={t('common.loading')} /> : log.data!.items.length === 0 ? <EmptyState title={t('integrations.noCalls')} /> : <Table columns={callColumns} rows={log.data!.items} rowKey={(c) => c.id} />}
+        {log.isLoading ? <SkeletonRows label={t('common.loading')} /> : log.data!.items.length === 0 ? <EmptyState title={t('integrations.noCalls')} /> : <Table columns={callColumns} rows={log.data!.items} rowKey={(c) => c.id} onRowClick={(c) => setOpenCall(c)} />}
       </Card>
+
+      {openCall && (
+        <Dialog
+          title={t('integrations.callTitle', { event: t(`integrations.eventKind.${openCall.event ?? ''}`, { defaultValue: openCall.event ?? '' }) })}
+          onClose={() => setOpenCall(null)}
+          actions={<Button variant="ghost" onClick={() => setOpenCall(null)}>{t('common.cancel')}</Button>}
+        >
+          <dl className="integrations__call">
+            <dt>{t('integrations.when')}</dt><dd>{new Date(openCall.createdAt).toLocaleString(ar ? 'ar-EG' : 'en-GB')}</dd>
+            <dt>{t('integrations.direction')}</dt><dd>{t(`integrations.directionKind.${openCall.direction}`)}</dd>
+            <dt>{t('integrations.connection')}</dt><dd><bdi>{openCall.connectionCode ?? '—'}</bdi></dd>
+            <dt>{t('integrations.usedBy')}</dt><dd>{openCall.actor.name ?? '—'}</dd>
+            <dt>{t('integrations.owner')}</dt><dd>{openCall.mine ? t('integrations.mineShort') : openCall.owner.name ?? '—'}</dd>
+            <dt>{t('common.status')}</dt><dd>{t(`integrations.stateKind.${openCall.state}`)} · {t('integrations.attempt')} {openCall.attempt}{openCall.latencyMs === null ? '' : ` · ${openCall.latencyMs} ms`}</dd>
+            {openCall.error && (<><dt>{t('integrations.error')}</dt><dd>{t(`integrations.reasonKind.${openCall.error}`, { defaultValue: openCall.error })}</dd></>)}
+          </dl>
+          <p className="integrations__hint">{openCall.direction === 'inbound' ? t('integrations.whatCameIn') : t('integrations.whatWentOut')}</p>
+          <pre className="integrations__raw" dir="ltr">{openCall.request ? JSON.stringify(openCall.request, null, 2) : t('integrations.noPayload')}</pre>
+          <p className="integrations__hint">{t('integrations.whatCameBack')}</p>
+          <pre className="integrations__raw" dir="ltr">
+            {openCall.responseBody || (openCall.responseStatus === null ? t('integrations.noAnswer') : `${openCall.responseStatus}`)}
+          </pre>
+          <p className="integrations__hint">{t('integrations.rawNote')}</p>
+        </Dialog>
+      )}
 
       {confirmRevoke && (
         <Dialog
