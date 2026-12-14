@@ -100,6 +100,7 @@ export function TypeCanvasPage() {
         }
       />
       <CanvasBoard
+        onRefuse={(message) => toast('error', message)}
         board={board}
         kinds={KINDS}
         kindLabel={kindLabel}
