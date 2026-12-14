@@ -7,7 +7,6 @@ import { PageHeader } from '../../../layout/PageHeader';
 import { queries } from '../../../shared/api/queries';
 import type { AutomationAttempt, AutomationDefinition, AutomationRun, AutomationRunDetail, AutomationStep } from '../../../shared/api/types';
 import { useApiError } from '../../../shared/hooks/useApiError';
-import { appLocale, formatDateTime } from '../../../shared/format';
 import { DateText } from '../../../shared/DateText';
 import { AutomationTabs } from './AutomationTabs';
 import './automation.css';
@@ -235,8 +234,9 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
   const failedStep = steps.find((s) => s.status === 'failed');
   const stoppedAt = deadStep ?? failedStep ?? waitingStep;
 
-  /** The one line that says what happened and what to do about it, without opening anything. */
-  const verdict = (): string => {
+  /** The one line that says what happened and what to do about it, without opening anything. A node,
+   *  so the date a waiting run stands under is its own isolated run inside the sentence. */
+  const verdict = (): ReactNode => {
     const where = stoppedAt ? `${t('automation.runs.step')} ${stoppedAt.seq} · ${nodeLabel(version?.definition ?? null, stoppedAt.nodeId, lang, t('automation.runs.nodeGone'))}` : '';
     const why = stoppedAt ? reasonText(stoppedAt.reasonCode) || (stoppedAt.error ? t('automation.runs.reasonUnknown') : '') : '';
     if (run.status === 'cancelled') {
@@ -249,8 +249,12 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
       return [t('automation.runs.verdictFailed', { where }), why, deadStep ? t('automation.runs.verdictReplay') : ''].filter(Boolean).join(' — ');
     }
     if (run.status === 'waiting') {
-      const until = waitingStep?.waitUntil ? formatDateTime(waitingStep.waitUntil, appLocale(lang)) : '—';
-      return `${t('automation.runs.verdictWaiting', { where })} ${t('automation.runs.verdictWaitingUntil', { until })}`;
+      const until = waitingStep?.waitUntil ?? null;
+      return until ? (
+        <Trans i18nKey="automation.runs.verdictWaiting" values={{ where }} components={{ date: <DateText value={until} withTime /> }} />
+      ) : (
+        t('automation.runs.verdictWaitingNoDate', { where })
+      );
     }
     if (run.status === 'running' || run.status === 'queued') return t('automation.runs.verdictRunning');
     return reasonText(run.reasonCode) || (run.error ? t('automation.runs.reasonUnknown') : '');
