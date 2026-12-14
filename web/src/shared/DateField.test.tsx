@@ -85,4 +85,27 @@ describe('DateField', () => {
     fireEvent.change(native, { target: { value: '2026-09-12' } });
     expect(onChange).toHaveBeenCalledWith('2026-09-12');
   });
+
+  it('shows a typed day in the reader\'s digits, whichever keyboard typed it', async () => {
+    // The paper form showed 14/12/2026 in an Arabic field while the same value rendered ٢١/١٢/٢٠٢٦ when it
+    // came from the server: the field converted only Arabic-Indic input. One screen wired the component and
+    // another did not, so the test lives on the component.
+    await i18n.changeLanguage('ar');
+    const onChange = vi.fn();
+    render(<DateField label="Date" value="" onChange={onChange} />);
+    const input = screen.getByPlaceholderText('يوم/شهر/سنة');
+    fireEvent.change(input, { target: { value: '14/12/2026' } });
+    expect((input as HTMLInputElement).value).toBe('١٤/١٢/٢٠٢٦');
+    expect(onChange).toHaveBeenLastCalledWith('2026-12-14');
+  });
+
+  it('keeps a typed day in Latin digits in English', async () => {
+    await i18n.changeLanguage('en');
+    const onChange = vi.fn();
+    render(<DateField label="Date" value="" onChange={onChange} />);
+    const input = screen.getByPlaceholderText('dd/mm/yyyy');
+    fireEvent.change(input, { target: { value: '14/12/2026' } });
+    expect((input as HTMLInputElement).value).toBe('14/12/2026');
+    expect(onChange).toHaveBeenLastCalledWith('2026-12-14');
+  });
 });
