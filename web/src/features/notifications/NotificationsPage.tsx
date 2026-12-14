@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Badge, Button, Card, Dialog, EmptyState, Input, Pager, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
+import { Badge, Button, Card, Dialog, EmptyState, Input, Pager, QueryError, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -126,7 +126,7 @@ export function NotificationsPage() {
         {query.isLoading ? (
           <SkeletonRows label={t('common.loading')} />
         ) : query.isError || !data ? (
-          <EmptyState tone="error" title={t('errors.unknown')} />
+          <QueryError onRetry={() => void query.refetch()} />
         ) : data.items.length === 0 ? (
           <EmptyState title={t('notifications.empty')} />
         ) : (

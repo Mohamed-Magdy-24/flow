@@ -472,6 +472,7 @@
     "internal": "Something went wrong on our side.",
     "network": "Cannot reach the server.",
     "unknown": "Something went wrong.",
+    "loadFailed": "This screen could not be loaded. Nothing was lost; try again.",
     "field": {
       "required": "This field is required.",
       "invalid": "This value is not valid.",
