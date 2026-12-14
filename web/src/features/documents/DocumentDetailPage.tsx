@@ -313,7 +313,7 @@ export function DocumentDetailPage() {
             <>
               <Button variant="ghost" onClick={close}>{t('common.cancel')}</Button>
               <Button variant="secondary" disabled={!commentOk} loading={run.isPending} onClick={() => run.mutate({ action: 'return', body: { comment: text.trim(), to: 'creator' } })}>{t('actions.returnToWriter')}</Button>
-              <Button variant="danger" disabled={!commentOk} loading={run.isPending} onClick={() => run.mutate({ action: 'return', body: { comment: text.trim(), to: 'accounts_admin' } })}>{t('actions.sendToAdmin')}</Button>
+              <Button variant="secondary" disabled={!commentOk} loading={run.isPending} onClick={() => run.mutate({ action: 'return', body: { comment: text.trim(), to: 'accounts_admin' } })}>{t('actions.sendToAdmin')}</Button>
             </>
           }
         >
