@@ -48,10 +48,30 @@ export const STATUS_NAMES: Readonly<Record<string, { en: string; ar: string }>> 
   CANCELLED: { en: 'Cancelled', ar: 'ملغي' },
 };
 
+/**
+ * The words a status is seeded with, so a fresh install prints words instead of a number. A stage reads
+ * as the review it is; every other code reads as its own name. A code this list does not know is seeded
+ * with no name at all, which leaves it to the synthesised fallback rather than giving it wrong words.
+ */
+export function seededStatusName(code: string, lang: 'en' | 'ar'): string | null {
+  if (/^STAGE_\d+$/.test(code)) return lang === 'ar' ? 'قيد المراجعة' : 'In review';
+  return STATUS_NAMES[code]?.[lang] ?? null;
+}
+
+/**
+ * The words a status is printed with when nobody has named it: the same list for the sheet and the PDF,
+ * so the two artifacts cannot describe one paper two ways. A stage falls back to its number, which is
+ * honest - it says there is no name - and a code with nothing behind it prints as itself.
+ */
+export function statusWords(code: string, lang: 'en' | 'ar'): string {
+  const stage = /^STAGE_(\d+)$/.exec(code);
+  const names = STATUS_NAMES[code] ?? (stage ? { en: `Stage ${stage[1]}`, ar: `المرحلة ${stage[1]}` } : undefined);
+  return names ? names[lang] : code;
+}
+
 /** A status entry with its names filled in, so nothing downstream has to print a bare code. */
 export function namedStatus(entry: StatusEntry, code: string): StatusEntry {
   if (entry.nameEn && entry.nameAr) return entry;
-  // A stage is named by its number, the same words the screen uses for it.
   const stage = /^STAGE_(\d+)$/.exec(code);
   const names = STATUS_NAMES[code] ?? (stage ? { en: `Stage ${stage[1]}`, ar: `المرحلة ${stage[1]}` } : undefined);
   return { ...entry, nameEn: entry.nameEn ?? names?.en ?? null, nameAr: entry.nameAr ?? names?.ar ?? null };
