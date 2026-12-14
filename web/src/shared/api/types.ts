@@ -733,11 +733,9 @@ export interface RuleHistoryEntry {
 export interface RuleExplanationRow {
   code: string;
   effect: 'allow' | 'deny';
-  subjectKind: string;
-  subjectUserId: string | null;
-  subjectRoleCode: string | null;
+  subject: AccessRule['subject'];
   action: string;
-  resourceKind: string;
+  resource: AccessRule['resource'];
   condition: unknown;
   expiresAt: string | null;
   origin: string;
