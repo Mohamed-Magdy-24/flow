@@ -374,12 +374,30 @@ export function parseDefinition(raw: unknown): { definition: AutomationDefinitio
     if (edge.from === edge.to) issues.push({ code: 'edge_invalid', detail: 'self' });
   }
 
+  // Which cards the trigger can reach. A card nothing leads to is one mistake, so it is reported
+  // once, below, rather than also as the missing connector it does not have.
+  const trigger0 = triggers[0];
+  const reached = new Set<string>(trigger0 ? [trigger0.id] : []);
+  if (trigger0) {
+    const queue = [trigger0.id];
+    while (queue.length > 0) {
+      const current = queue.shift()!;
+      for (const edge of outgoing(definition, current)) {
+        if (!reached.has(edge.to)) {
+          reached.add(edge.to);
+          queue.push(edge.to);
+        }
+      }
+    }
+  }
+
   for (const node of definition.nodes) {
     const out = outgoing(definition, node.id);
+    const reachable = reached.has(node.id);
     switch (node.kind) {
       case 'trigger':
         issues.push(...issuesOf(triggerConfigSchema, node.config, node.id, 'trigger_unknown'));
-        if (out.filter((e) => e.when === null).length !== 1) issues.push({ code: 'edge_invalid', nodeId: node.id, detail: 'trigger_out' });
+        if (reachable && out.filter((e) => e.when === null).length !== 1) issues.push({ code: 'edge_invalid', nodeId: node.id, detail: 'trigger_out' });
         break;
       case 'condition':
         issues.push(...issuesOf(z.object({ condition: conditionSchema }).strict(), node.config, node.id, 'definition_invalid'));
@@ -389,11 +407,11 @@ export function parseDefinition(raw: unknown): { definition: AutomationDefinitio
         break;
       case 'action':
         issues.push(...issuesOf(z.object({ config: actionConfigSchema }).strict(), { config: node.config }, node.id, 'action_unknown'));
-        if (out.filter((e) => e.when === null).length !== 1) issues.push({ code: 'edge_invalid', nodeId: node.id, detail: 'action_out' });
+        if (reachable && out.filter((e) => e.when === null).length !== 1) issues.push({ code: 'edge_invalid', nodeId: node.id, detail: 'action_out' });
         break;
       case 'wait':
         issues.push(...issuesOf(waitConfigSchema, node.config, node.id, 'definition_invalid'));
-        if (out.filter((e) => e.when === null).length !== 1) issues.push({ code: 'edge_invalid', nodeId: node.id, detail: 'wait_out' });
+        if (reachable && out.filter((e) => e.when === null).length !== 1) issues.push({ code: 'edge_invalid', nodeId: node.id, detail: 'wait_out' });
         break;
       case 'loop':
         issues.push(...issuesOf(loopConfigSchema, node.config, node.id, 'loop_unbounded'));
@@ -410,24 +428,14 @@ export function parseDefinition(raw: unknown): { definition: AutomationDefinitio
   }
 
   // Every node has to be reachable from the trigger, or it is a card that does nothing.
-  const trigger = triggers[0];
-  if (trigger) {
-    const seen = new Set<string>([trigger.id]);
-    const queue = [trigger.id];
-    while (queue.length > 0) {
-      const current = queue.shift()!;
-      for (const edge of outgoing(definition, current)) {
-        if (!seen.has(edge.to)) {
-          seen.add(edge.to);
-          queue.push(edge.to);
-        }
-      }
-    }
-    for (const node of definition.nodes) if (!seen.has(node.id)) issues.push({ code: 'node_unreachable', nodeId: node.id });
-  }
+  if (trigger0) for (const node of definition.nodes) if (!reached.has(node.id)) issues.push({ code: 'node_unreachable', nodeId: node.id });
 
   issues.push(...loopShapeIssues(definition));
-  return { definition: issues.length === 0 ? definition : null, issues };
+  // The definition comes back whenever it has a shape at all, with the issues alongside it. A draft
+  // is a board somebody is still building: an unfinished card is a reason to refuse it at publish,
+  // never a reason to throw the person's work away when they save. null means the shape itself could
+  // not be read, so there is nothing to keep.
+  return { definition, issues };
 }
 
 /**
