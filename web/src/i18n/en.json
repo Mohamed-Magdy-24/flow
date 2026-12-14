@@ -1756,6 +1756,7 @@
       "route": "the route {{from}} to {{to}}",
       "step": "a stage of a cycle"
     },
-    "codeLabel": "Rule code"
+    "codeLabel": "Rule code",
+    "stageNo": "stage {{n}}"
   }
 }
