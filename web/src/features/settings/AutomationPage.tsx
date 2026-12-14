@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { EmptyState, SkeletonRows } from '../../design-system/components';
+import { EmptyState, QueryError, SkeletonRows } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -24,7 +24,7 @@ export function AutomationPage() {
   const types = useQuery({ queryKey: ['admin-doc-types'], queryFn: queries.adminDocTypes });
   const cycles = useQuery({ queryKey: ['cycles'], queryFn: () => api<{ items: CycleCanvas[] }>('/admin/cycles') });
 
-  if (types.isError || cycles.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (types.isError || cycles.isError) return <QueryError onRetry={() => { void types.refetch(); void cycles.refetch(); }} />;
   if (types.isLoading || cycles.isLoading) return <SkeletonRows label={t('common.loading')} rows={6} />;
 
   const typeList = types.data!.items;

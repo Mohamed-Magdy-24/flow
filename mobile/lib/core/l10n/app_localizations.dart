@@ -6998,6 +6998,46 @@ abstract class AppLocalizations {
   /// **'A cycle needs at least one approval stage.'**
   String get errorsDetailNoApproval;
 
+  /// No description provided for @errorsDetailManagerUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {stage} would reach nobody: the creator’s department has no manager. Ask a GM or CFO to assign one.'**
+  String errorsDetailManagerUnset(String stage);
+
+  /// No description provided for @errorsDetailHolderRuleAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {stage} would reach nobody: the only holder cannot approve {amount} under the rule \"{rule}\". Ask a GM or CFO to review the rule or name another eligible holder.'**
+  String errorsDetailHolderRuleAmount(String stage, String amount, String rule);
+
+  /// No description provided for @errorsDetailHoldersRuleAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {stage} would reach nobody: none of the possible holders can approve {amount}. Blocking rules: {rule}. Ask a GM or CFO to review the rules or name another eligible holder.'**
+  String errorsDetailHoldersRuleAmount(
+    String stage,
+    String amount,
+    String rule,
+  );
+
+  /// No description provided for @errorsDetailHolderRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {stage} would reach nobody: the only holder is blocked by the rule \"{rule}\". Ask a GM or CFO to review the rule or name another eligible holder.'**
+  String errorsDetailHolderRule(String stage, String rule);
+
+  /// No description provided for @errorsDetailHoldersRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {stage} would reach nobody: none of the possible holders can approve this paper. Blocking rules: {rule}. Ask a GM or CFO to review the rules or name another eligible holder.'**
+  String errorsDetailHoldersRule(String stage, String rule);
+
+  /// No description provided for @errorsDetailHoldersIneligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {stage} would reach nobody: none of the configured holders can approve this paper. Ask a GM or CFO to review who holds the stage.'**
+  String errorsDetailHoldersIneligible(String stage);
+
   /// No description provided for @errorsDetailNoHolder.
   ///
   /// In en, this message translates to:
