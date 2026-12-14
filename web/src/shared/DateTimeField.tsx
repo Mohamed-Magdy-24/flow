@@ -7,8 +7,8 @@ import { useTranslation } from 'react-i18next';
  *
  * The same defect as `DateField` and the same fix: a native `<input type="datetime-local">` draws its
  * placeholder from the browser's UI locale, so an Arabic dialog shows `mm/dd/yyyy · --:--` in English
- * whatever the page says. The visible field is therefore ours - dd/mm/yyyy hh:mm, padded, Arabic-Indic
- * digits in Arabic, day first in both languages - and the native input stays, visually hidden, because
+ * whatever the page says. The visible field is therefore ours - dd/mm/yyyy hh:mm, padded, Latin digits
+ * in both languages, day first - and the native input stays, visually hidden, because
  * it is the picker. The value on the wire is the browser's own `YYYY-MM-DDTHH:mm`.
  *
  * Kept separate from `DateField` rather than bolted onto it: a calendar day and an instant are different
@@ -47,13 +47,12 @@ export function isoFromTypedDateTime(text: string): string | null {
   return `${year}-${pad2(month)}-${pad2(day)}T${pad2(hour)}:${pad2(minute)}`;
 }
 
-/** An ISO instant as `dd/mm/yyyy hh:mm`, padded, in Arabic-Indic digits when the reader is in Arabic. */
-export function dateTimeDisplay(iso: string, arabic: boolean): string {
+/** An ISO instant as `dd/mm/yyyy hh:mm`, padded. Latin digits in Arabic too: one numeral system. */
+export function dateTimeDisplay(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso);
   if (!m) return iso;
   const [, year, month, day, hour, minute] = m;
-  const out = `${day}/${month}/${year} ${hour}:${minute}`;
-  return arabic ? out.replace(/[0-9]/g, (c) => String.fromCharCode(0x0660 + Number(c))) : out;
+  return `${day}/${month}/${year} ${hour}:${minute}`;
 }
 
 export function DateTimeField({
@@ -77,8 +76,7 @@ export function DateTimeField({
   const { t, i18n } = useTranslation();
   const nativeRef = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState<string | null>(null);
-  const arabic = i18n.language === 'ar';
-  const formatted = value ? dateTimeDisplay(value, arabic) : '';
+  const formatted = value ? dateTimeDisplay(value) : '';
   const shown = typed ?? formatted;
 
   const commit = (text: string) => {
@@ -91,7 +89,9 @@ export function DateTimeField({
     const iso = isoFromTypedDateTime(text);
     // A complete value commits as it is typed and is shown padded; anything else waits for blur, so half
     // a value never leaves the field and an incomplete one is never rewritten under the reader.
-    setTyped(iso ? dateTimeDisplay(iso, arabic) : text);
+    // Arabic-Indic keystrokes are read as the numbers they are and written back in Latin: one numeral
+    // system, and the field is where a person would otherwise watch the second one appear.
+    setTyped(iso ? dateTimeDisplay(iso) : toAsciiDigits(text));
     if (iso) commit(text);
   };
 
