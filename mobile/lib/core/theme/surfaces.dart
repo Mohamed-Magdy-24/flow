@@ -6,7 +6,12 @@ import 'package:flow_mobile/core/theme/tokens.dart';
 
 /// .card
 class FlowCard extends StatelessWidget {
-  const FlowCard({super.key, required this.child, this.padding = const EdgeInsets.all(Tk.s5), this.onTap});
+  const FlowCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(Tk.s5),
+    this.onTap,
+  });
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
@@ -15,11 +20,19 @@ class FlowCard extends StatelessWidget {
     // A plate is drawn, not floated: a hairline and a small radius, no shadow. What leaves the page
     // (a dialog, a toast) is the only thing that casts one.
     final box = DecoratedBox(
-      decoration: BoxDecoration(color: Palette.surface, border: Border.all(color: Palette.rule), borderRadius: BorderRadius.circular(Tk.rLg)),
+      decoration: BoxDecoration(
+        color: Palette.surface,
+        border: Border.all(color: Palette.rule),
+        borderRadius: BorderRadius.circular(Tk.rLg),
+      ),
       child: Padding(padding: padding, child: child),
     );
     if (onTap == null) return box;
-    return GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: box);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: box,
+    );
   }
 }
 
@@ -28,25 +41,36 @@ class CardTitle extends StatelessWidget {
   const CardTitle(this.text, {super.key, this.icon});
   final String text;
   final IconData? icon;
+
   /// A plate's title is a label with a rule, not a heading: small, tracked, quiet, and the figure
   /// under it is what the eye lands on.
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: Tk.s3),
-        child: Row(children: [
-          if (icon != null) ...[Icon(icon, size: 14, color: Palette.subtle), const SizedBox(width: Tk.s2)],
-          Flexible(
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: flowText(Tk.t2xs, w: FontWeight.w700, color: Palette.subtle, letter: Tk.trackLabel),
+    padding: const EdgeInsets.only(bottom: Tk.s3),
+    child: Row(
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 14, color: Palette.subtle),
+          const SizedBox(width: Tk.s2),
+        ],
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: flowText(
+              Tk.t2xs,
+              w: FontWeight.w700,
+              color: Palette.subtle,
+              letter: Tk.trackLabel,
             ),
           ),
-          const SizedBox(width: Tk.s2),
-          const Expanded(child: Divider(height: 1, thickness: 1)),
-        ]),
-      );
+        ),
+        const SizedBox(width: Tk.s2),
+        const Expanded(child: Divider(height: 1, thickness: 1)),
+      ],
+    ),
+  );
 }
 
 enum Tone { neutral, success, warning, danger, info }
@@ -69,10 +93,30 @@ class FlowBadge extends StatelessWidget {
     return Container(
       height: 20,
       padding: const EdgeInsets.symmetric(horizontal: Tk.s2),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Tk.rXs), border: Border.all(color: Tk.tint(fg, 0.32))),
-      child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-        Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: flowText(11, w: FontWeight.w700, color: fg, height: 1.1, letter: 0.03))),
-      ]),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(Tk.rXs),
+        border: Border.all(color: Tk.tint(fg, 0.32)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: flowText(
+                11,
+                w: FontWeight.w700,
+                color: fg,
+                height: 1.1,
+                letter: 0.03,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -81,36 +125,60 @@ class FlowBadge extends StatelessWidget {
 /// An empty list says what is not there, in the product's own voice, and offers the one action that
 /// fills it when there is one. A plate with a stamp, not a bare sentence on the canvas.
 class FlowEmpty extends StatelessWidget {
-  const FlowEmpty(this.title, {super.key, this.body, this.action, this.icon = LucideIcons.inbox});
+  const FlowEmpty(
+    this.title, {
+    super.key,
+    this.body,
+    this.action,
+    this.icon = LucideIcons.inbox,
+  });
   final String title;
   final String? body;
   final Widget? action;
   final IconData icon;
   @override
   Widget build(BuildContext context) {
-    return FlowCard(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Tk.s4),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          // Squared like every other stamp in the product: a circle here would be the one bubble left.
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: Palette.surfaceMuted,
-              border: Border.all(color: Palette.borderStrong),
-              borderRadius: BorderRadius.circular(Tk.rSm),
-            ),
-            child: Icon(icon, size: 20, color: Palette.subtle),
+    return SizedBox(
+      width: double.infinity,
+      child: FlowCard(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Tk.s4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Squared like every other stamp in the product: a circle here would be the one bubble left.
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Palette.surfaceMuted,
+                  border: Border.all(color: Palette.borderStrong),
+                  borderRadius: BorderRadius.circular(Tk.rSm),
+                ),
+                child: Icon(icon, size: 20, color: Palette.subtle),
+              ),
+              const SizedBox(height: Tk.s3),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: flowText(
+                  Tk.tSm,
+                  w: FontWeight.w600,
+                  color: Palette.text,
+                ),
+              ),
+              if (body != null) ...[
+                const SizedBox(height: Tk.s2),
+                Text(
+                  body!,
+                  textAlign: TextAlign.center,
+                  style: flowText(Tk.tXs, color: Palette.muted, height: 1.5),
+                ),
+              ],
+              if (action != null) ...[const SizedBox(height: Tk.s3), action!],
+            ],
           ),
-          const SizedBox(height: Tk.s3),
-          Text(title, textAlign: TextAlign.center, style: flowText(Tk.tSm, w: FontWeight.w600, color: Palette.text)),
-          if (body != null) ...[
-            const SizedBox(height: Tk.s2),
-            Text(body!, textAlign: TextAlign.center, style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
-          ],
-          if (action != null) ...[const SizedBox(height: Tk.s3), action!],
-        ]),
+        ),
       ),
     );
   }
@@ -119,33 +187,55 @@ class FlowEmpty extends StatelessWidget {
 /// A list that could not load says what happened and offers the way back, instead of a sentence with
 /// nothing to press.
 class FlowFailed extends StatelessWidget {
-  const FlowFailed({super.key, required this.message, this.onRetry, this.retryLabel});
+  const FlowFailed({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.retryLabel,
+  });
   final String message;
   final VoidCallback? onRetry;
   final String? retryLabel;
   @override
   Widget build(BuildContext context) {
-    return FlowCard(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Tk.s4),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: Palette.dangerBg,
-              border: Border.all(color: Palette.danger),
-              borderRadius: BorderRadius.circular(Tk.rSm),
-            ),
-            child: Icon(LucideIcons.triangleAlert, size: 20, color: Palette.danger),
+    return SizedBox(
+      width: double.infinity,
+      child: FlowCard(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Tk.s4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Palette.dangerBg,
+                  border: Border.all(color: Palette.danger),
+                  borderRadius: BorderRadius.circular(Tk.rSm),
+                ),
+                child: Icon(
+                  LucideIcons.triangleAlert,
+                  size: 20,
+                  color: Palette.danger,
+                ),
+              ),
+              const SizedBox(height: Tk.s3),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: flowText(Tk.tSm, color: Palette.text, height: 1.5),
+              ),
+              if (onRetry != null) ...[
+                const SizedBox(height: Tk.s3),
+                OutlinedButton(
+                  onPressed: onRetry,
+                  child: Text(retryLabel ?? ''),
+                ),
+              ],
+            ],
           ),
-          const SizedBox(height: Tk.s3),
-          Text(message, textAlign: TextAlign.center, style: flowText(Tk.tSm, color: Palette.text, height: 1.5)),
-          if (onRetry != null) ...[
-            const SizedBox(height: Tk.s3),
-            OutlinedButton(onPressed: onRetry, child: Text(retryLabel ?? '')),
-          ],
-        ]),
+        ),
       ),
     );
   }
@@ -153,12 +243,12 @@ class FlowFailed extends StatelessWidget {
 
 /// Same tones as StatusBadge.tsx.
 Tone statusTone(String status) => switch (status) {
-      'IN_REVIEW' || 'AT_PURCHASING' => Tone.info,
-      'RETURNED_TO_ADMIN' || 'RETURNED' => Tone.warning,
-      'APPROVED' || 'PAID' => Tone.success,
-      'CANCELLED' => Tone.danger,
-      _ => Tone.neutral,
-    };
+  'IN_REVIEW' || 'AT_PURCHASING' => Tone.info,
+  'RETURNED_TO_ADMIN' || 'RETURNED' => Tone.warning,
+  'APPROVED' || 'PAID' => Tone.success,
+  'CANCELLED' => Tone.danger,
+  _ => Tone.neutral,
+};
 
 /// Loading placeholder with the web's shimmer (1.4s, standard easing).
 class Skeleton extends StatefulWidget {
@@ -169,8 +259,12 @@ class Skeleton extends StatefulWidget {
   State<Skeleton> createState() => _SkeletonState();
 }
 
-class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
+class _SkeletonState extends State<Skeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat();
   @override
   void dispose() {
     _c.dispose();
@@ -179,21 +273,25 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        builder: (context, _) {
-          final p = Tk.ease.transform(_c.value);
-          return Container(
-            height: widget.height,
-            width: widget.width,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Tk.rSm),
-              gradient: LinearGradient(
-                begin: Alignment(-3 + 4 * p, 0),
-                end: Alignment(-1 + 4 * p, 0),
-                colors: [Palette.surfaceHover, Palette.border, Palette.surfaceHover],
-              ),
-            ),
-          );
-        },
+    animation: _c,
+    builder: (context, _) {
+      final p = Tk.ease.transform(_c.value);
+      return Container(
+        height: widget.height,
+        width: widget.width,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Tk.rSm),
+          gradient: LinearGradient(
+            begin: Alignment(-3 + 4 * p, 0),
+            end: Alignment(-1 + 4 * p, 0),
+            colors: [
+              Palette.surfaceHover,
+              Palette.border,
+              Palette.surfaceHover,
+            ],
+          ),
+        ),
       );
+    },
+  );
 }
