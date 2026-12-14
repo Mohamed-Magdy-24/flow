@@ -49,12 +49,12 @@ class _ArchiveListViewState extends State<_ArchiveListView> {
   void _search() => context.read<ArchiveListCubit>().search(ArchiveQuery(text: _q.text, siteId: _site));
 
   Future<void> _addItem() async {
-    final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _AddSheet(sites: w.sites));
+    final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Palette.surface, builder: (_) => _AddSheet(sites: w.sites));
     if (ok == true && mounted) context.read<ArchiveListCubit>().refresh();
   }
 
   Future<void> _bulk() async {
-    final ok = await showModalBottomSheet<String>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _BulkSheet(sites: w.sites));
+    final ok = await showModalBottomSheet<String>(context: context, isScrollControlled: true, backgroundColor: Palette.surface, builder: (_) => _BulkSheet(sites: w.sites));
     if (ok != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok)));
       context.read<ArchiveListCubit>().refresh();
@@ -90,7 +90,7 @@ class _ArchiveListViewState extends State<_ArchiveListView> {
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             Text(t('archive.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
             const SizedBox(height: Tk.s2),
-            Text(t('archive.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text(t('archive.subtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
             FlowField(label: t('searchPlain'), controller: _q, rtlAware: true, hint: t(w.crossSearch ? 'archive.searchPlaceholderCross' : 'archive.searchPlaceholder'), onSubmitted: (_) => _search()),
             if (w.sites.length > 1) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: DropdownButton<String?>(
@@ -107,7 +107,7 @@ class _ArchiveListViewState extends State<_ArchiveListView> {
               if (w.canManage) OutlinedButton(onPressed: _policy, child: Text(t('archive.ruleButton'))),
             ])),
             if (state is ResourceLoading<JsonMap>) const FlowCard(child: Skeleton())
-            else if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)))
+            else if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)))
             else if (items.isEmpty) FlowEmpty(_q.text.trim().isEmpty ? t('archive.empty') : t('archive.noResults'))
             else
               for (final r in items)
@@ -121,9 +121,9 @@ class _ArchiveListViewState extends State<_ArchiveListView> {
                         FlowBadge('${r['typeCode']}', tone: Tone.neutral),
                       ]),
                       const SizedBox(height: Tk.s1),
-                      Text('${r['docDate']} · ${r['siteCode']}${r['referenceNo'] == null ? '' : ' · ${r['referenceNo']}'}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.subtle)),
+                      Text('${r['docDate']} · ${r['siteCode']}${r['referenceNo'] == null ? '' : ' · ${r['referenceNo']}'}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.subtle)),
                       const SizedBox(height: Tk.s1),
-                      Text('${t('archive.files')}: ${r['fileCount']}', style: flowText(Tk.tXs, color: Tk.muted)),
+                      Text('${t('archive.files')}: ${r['fileCount']}', style: flowText(Tk.tXs, color: Palette.muted)),
                     ]),
                   ),
                 ),
@@ -218,13 +218,13 @@ class _ArchiveItemView extends StatelessWidget {
       body: BlocBuilder<ArchiveItemCubit, ResourceState<JsonMap>>(
         builder: (context, state) {
           if (state is ResourceLoading<JsonMap>) return const Padding(padding: EdgeInsets.all(Tk.s4), child: FlowCard(child: Skeleton()));
-          if (state is ResourceFailed<JsonMap>) return Center(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)));
+          if (state is ResourceFailed<JsonMap>) return Center(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)));
           final data = (state as ResourceLoaded<JsonMap>).data;
           final item = data['item'] as JsonMap;
           final files = data.list('files');
           final links = data.list('links');
           Widget row(String k, String v) => Padding(padding: const EdgeInsets.only(bottom: Tk.s2), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(width: 110, child: Text(k, style: flowText(Tk.tXs, color: Tk.muted))),
+                SizedBox(width: 110, child: Text(k, style: flowText(Tk.tXs, color: Palette.muted))),
                 Expanded(child: Text(v, style: flowText(Tk.tSm))),
               ]));
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
@@ -244,12 +244,12 @@ class _ArchiveItemView extends StatelessWidget {
                 if (w.canUpload) TextButton(onPressed: () => _upload(context), child: Text(t('archive.uploadMore'))),
               ]),
               const SizedBox(height: Tk.s2),
-              if (files.isEmpty) Text('-', style: flowText(Tk.tSm, color: Tk.muted)),
+              if (files.isEmpty) Text('-', style: flowText(Tk.tSm, color: Palette.muted)),
               for (final f in files) Padding(padding: const EdgeInsets.only(bottom: Tk.s2), child: Row(children: [
-                const Icon(LucideIcons.paperclip, size: 16, color: Tk.muted),
+                Icon(LucideIcons.paperclip, size: 16, color: Palette.muted),
                 const SizedBox(width: Tk.s2),
                 Expanded(child: Text('${f['fileName']}', maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.ltr, style: flowText(Tk.tSm))),
-                Text(fileSize((f['byteSize'] as num?)?.toInt() ?? 0), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                if (f['byteSize'] case final num bytes) Text(fileSize(bytes.toInt()), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.muted)),
                 IconButton(icon: const Icon(LucideIcons.download, size: 18), tooltip: t('download'), onPressed: () => _download(context, f)),
               ])),
             ])),
@@ -260,14 +260,14 @@ class _ArchiveItemView extends StatelessWidget {
                 if (w.canUpload) TextButton(onPressed: () => _link(context), child: Text(t('archive.link'))),
               ]),
               const SizedBox(height: Tk.s2),
-              if (links.isEmpty) Text(t('archive.noLinks'), style: flowText(Tk.tSm, color: Tk.muted)),
+              if (links.isEmpty) Text(t('archive.noLinks'), style: flowText(Tk.tSm, color: Palette.muted)),
               for (final l in links) Row(children: [
                 Expanded(child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => w.onOpenDoc('${l['documentId']}'),
                   child: Padding(padding: const EdgeInsets.symmetric(vertical: Tk.s2), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${l['number'] ?? '-'}', textDirection: TextDirection.ltr, style: flowText(Tk.tSm, w: FontWeight.w600)),
-                    Text('${l['summary'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tXs, color: Tk.muted)),
+                    Text('${l['summary'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tXs, color: Palette.muted)),
                   ])),
                 )),
                 if (w.canUpload) IconButton(icon: const Icon(LucideIcons.unlink, size: 18), tooltip: t('archive.unlink'), onPressed: () => cubit.unlink('${l['documentId']}')),
@@ -400,7 +400,7 @@ class _BulkFormState extends State<_BulkForm> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(t('archive.bulk'), style: flowText(Tk.tLg, w: FontWeight.w600)),
           const SizedBox(height: Tk.s2),
-          Text(t('archive.bulkHint'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5)),
+          Text(t('archive.bulkHint'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
           const SizedBox(height: Tk.s3),
           if (widget.sites.isNotEmpty) ...[
             DropdownButton<String>(

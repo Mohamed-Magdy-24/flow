@@ -77,14 +77,14 @@ class _SignaturePadState extends State<SignaturePad> {
   Widget build(BuildContext context) {
     final t = widget.t;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(t('actionsSignatureHint'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+      Text(t('actionsSignatureHint'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
       const SizedBox(height: Tk.s2),
       LayoutBuilder(builder: (context, constraints) {
         _size = Size(constraints.maxWidth, widget.height);
         return DecoratedBox(
           decoration: BoxDecoration(
             color: const Color(0xFFFFFFFF),
-            border: Border.all(color: Tk.borderStrong),
+            border: Border.all(color: Palette.borderStrong),
             borderRadius: BorderRadius.circular(Tk.rMd),
           ),
           child: GestureDetector(

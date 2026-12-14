@@ -111,7 +111,7 @@ class _NewDocumentFormState extends State<_NewDocumentForm> {
 
   Widget _dropdown<T>({required String label, required T? value, required List<DropdownMenuItem<T>> items, required ValueChanged<T?> onChanged}) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+        Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted)),
         const SizedBox(height: Tk.s2),
         DropdownButtonFormField<T>(
           initialValue: value,
@@ -122,11 +122,11 @@ class _NewDocumentFormState extends State<_NewDocumentForm> {
           decoration: InputDecoration(
             isDense: true,
             filled: true,
-            fillColor: Tk.surface,
+            fillColor: Palette.surface,
             constraints: const BoxConstraints(minHeight: Tk.control),
             contentPadding: const EdgeInsets.symmetric(horizontal: Tk.s3, vertical: 13),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(Tk.rMd), borderSide: const BorderSide(color: Tk.borderStrong)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Tk.rMd), borderSide: const BorderSide(color: Tk.borderStrong)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(Tk.rMd), borderSide: BorderSide(color: Palette.borderStrong)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Tk.rMd), borderSide: BorderSide(color: Palette.borderStrong)),
           ),
         ),
       ]);
@@ -201,8 +201,8 @@ class _NewDocumentFormState extends State<_NewDocumentForm> {
                     keyboard: f['type'] == 'number' ? const TextInputType.numberWithOptions(decimal: true) : (f['type'] == 'longtext' ? TextInputType.multiline : null),
                   ),
               ],
-              if (needs > 0) Padding(padding: const EdgeInsets.only(top: Tk.s4), child: Text(t('needsAttach').replaceAll('{count}', '$needs'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5))),
-              if (state.errorKey != null) Padding(padding: const EdgeInsets.only(top: Tk.s4), child: Text(t(state.errorKey!), style: flowText(Tk.tSm, color: Tk.danger))),
+              if (needs > 0) Padding(padding: const EdgeInsets.only(top: Tk.s4), child: Text(t('needsAttach').replaceAll('{count}', '$needs'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5))),
+              if (state.errorKey != null) Padding(padding: const EdgeInsets.only(top: Tk.s4), child: Text(t(state.errorKey!), style: flowText(Tk.tSm, color: Palette.danger))),
               const SizedBox(height: Tk.s5),
               Row(children: [
                 Expanded(child: OutlinedButton(onPressed: state.busy ? null : () => _save(false), child: Text(t('saveDraft')))),

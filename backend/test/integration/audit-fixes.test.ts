@@ -62,6 +62,9 @@ describe('a paper that would reach nobody', () => {
     const refused = await h.call('POST', `/documents/${id}/submit`, { token: tokens.employee!, body: { version } });
     expect(refused.status).toBe(422);
     expect(refused.body.error.fields?.step).toBe('no_holder');
+    // The manager really is unset here, so that is the reason the screen reads. Without it the
+    // refusal cannot be told apart from a stage a rule blocked.
+    expect(refused.body.error.fields?.reason).toBe('manager_unset');
 
     // The GM/CFO fix the holder from the UI: the department manager is the person the stage resolves to.
     const set = await h.call('PATCH', `/departments/${departmentId}`, { token: tokens.cfo!, body: { managerUserId: h.ids.deptmanager } });

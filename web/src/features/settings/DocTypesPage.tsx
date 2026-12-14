@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card, EmptyState, SkeletonRows, Table, type Column } from '../../design-system/components';
+import { Badge, Button, Card, EmptyState, QueryError, SkeletonRows, Table, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import type { AdminDocType } from '../../shared/api/types';
@@ -15,7 +15,7 @@ export function DocTypesPage() {
   const list = useQuery({ queryKey: ['admin-doc-types'], queryFn: queries.adminDocTypes, enabled: allowed });
   if (!allowed) return <EmptyState title={t('settings.noAccess')} />;
   if (list.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (list.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (list.isError) return <QueryError onRetry={() => { void list.refetch(); }} />;
   const ar = i18n.language === 'ar';
 
   const columns: Column<AdminDocType>[] = [

@@ -66,7 +66,7 @@ export class AccountService {
 
   updateProfile(
     p: Principal,
-    input: { fullName?: string | undefined; locale?: 'en' | 'ar' | undefined; theme?: 'light' | 'reference' | undefined; jobTitle?: string | null | undefined; phone?: string | null | undefined },
+    input: { fullName?: string | undefined; locale?: 'en' | 'ar' | undefined; theme?: 'light' | 'dark' | 'reference' | undefined; accent?: 'steel' | 'cobalt' | 'clay' | undefined; jobTitle?: string | null | undefined; phone?: string | null | undefined },
   ): Promise<void> {
     return this.profile.updateProfile(p, input);
   }

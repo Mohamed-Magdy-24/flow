@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, Textarea, useToast, type Column } from '../../design-system/components';
+import { Badge, Button, Card, Dialog, EmptyState, Input, QueryError, Select, SkeletonRows, Table, Textarea, type Column, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import type { Integration, IntegrationCall, IntegrationDetail, IntegrationShare } from '../../shared/api/types';
@@ -149,7 +149,7 @@ export function IntegrationsPage() {
   });
 
   if (connections.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (connections.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (connections.isError) return <QueryError onRetry={() => { void connections.refetch(); }} />;
 
   const rows = connections.data!.items;
   const mine = rows.filter((c) => c.mine);
