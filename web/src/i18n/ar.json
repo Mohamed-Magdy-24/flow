@@ -1326,8 +1326,8 @@
     "spawnRequired": "مطلوبة قبل إغلاق هذه الورقة",
     "addSpawn": "إضافة ورقة",
     "branch": {
-      "true": "صحيح",
-      "false": "غير صحيح"
+      "true": "إذا تحقق الشرط",
+      "false": "وإلا"
     },
     "condition": "تفرّع حسب الورقة",
     "conditionField": "الحقل",
