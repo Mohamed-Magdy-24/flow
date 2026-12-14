@@ -279,7 +279,8 @@
     "branchSide": {
       "true": "branch taken",
       "false": "branch not taken"
-    }
+    },
+    "orAnyoneGranted": ", or anyone granted this stage"
   },
   "actions": {
     "submit": "Submit",
@@ -1645,7 +1646,8 @@
       "expiry": "Expires at (optional)",
       "denyIsFinal": "A deny here cannot be overridden by any rule, at any level. It is the strongest thing you can write.",
       "softDeny": "Only stop this rule from granting anything: a more specific rule can still allow it",
-      "softDenyHint": "This is the soft kind of deny. It says \"this rule grants nothing\" rather than \"nobody may do this\", so a rule on one person or one stage can still allow it."
+      "softDenyHint": "This is the soft kind of deny. It says \"this rule grants nothing\" rather than \"nobody may do this\", so a rule on one person or one stage can still allow it.",
+      "stage": "Stage of a cycle"
     },
     "why": {
       "title": "Why",
