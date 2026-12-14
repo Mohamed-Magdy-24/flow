@@ -192,6 +192,10 @@ export class DocumentLifecycleService extends DocumentCore {
       // A paper raised from another paper cannot move until that parent is approved, where the link
       // says it must be. The rule is data, set on the node, not a chain in the code.
       await this.links.assertParentsAllowSubmit(tx, id);
+      // A budget is a limit, not a report: a paper that would take its department past what is left
+      // of its line for the period is refused here, before anything is written, and the refusal says
+      // which line, what it had left and what the paper asks for.
+      await this.budgets.assertAffordable(tx, doc);
       const t = state.submit(toState(doc), wf, p.id);
       // The whole route the paper will take is checked here, branch by branch, against the values the
       // paper carries now: a stage that reaches nobody can never be decided, so a paper is not
@@ -264,6 +268,10 @@ export class DocumentLifecycleService extends DocumentCore {
       const type = await this.typeById(tx, doc.docTypeId);
       const mark = drawn ?? (await this.userSignatures.get(tx, p.id));
       if (this.signatureRequired(type, step) && !mark) throw invalid('This stage needs the approver\u2019s signature; set yours on your account first', { signature: 'required' });
+      // The amount can change between submit and approve, and the budget can change under a paper
+      // already in its cycle. The same reading of the line decides here again: a decision that would
+      // cross the limit is refused, and the paper stays exactly where it was.
+      await this.budgets.assertAffordable(tx, doc);
       // A node can be configured to produce other papers. Those are raised here, in the same
       // transaction as the approval, and linked to this one, so the tree is never half-written.
       await this.spawnFromNode(tx, { doc, stepNo: step.stepNo, approverId: p.id });
