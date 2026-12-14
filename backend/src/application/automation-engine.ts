@@ -20,7 +20,7 @@ import {
   type DefinitionNode,
   type TriggerConfig,
 } from '../domain/automation-definition.js';
-import { evaluateCondition, renderJson, renderText, resolvePath, type AutomationContext } from '../domain/automation-condition.js';
+import { droppedTemplateKeys, evaluateCondition, renderJson, renderText, resolvePath, type AutomationContext } from '../domain/automation-condition.js';
 import { automationBody, mayReadThroughAutomation, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type {
@@ -549,6 +549,9 @@ export class AutomationEngine {
   ): Promise<NodeResult> {
     const url = renderText(config.url, args.context);
     const body = renderJson(config.body, args.context);
+    // What the body did not carry, by name: a hidden field makes a smaller body, and a smaller body has
+    // to say what it left out or an outside system receives an order with no amount and no complaint.
+    const droppedFields = droppedTemplateKeys(config.body, args.context);
     const headers: Record<string, string> = { 'content-type': 'application/json', ...config.headers, 'idempotency-key': args.step.idempotencyKey };
     const secret = this.deps.secrets.open(config.secret ?? null);
     if (secret) headers.authorization = `Bearer ${secret}`;
@@ -564,6 +567,7 @@ export class AutomationEngine {
         stepId: args.step.id,
         outcome: response.ok ? 'succeeded' : response.status >= 500 ? 'failed' : 'refused',
         request: { method: config.method, url, body },
+        droppedFields,
         responseStatus: response.status,
         responseBody: text,
         error: response.ok ? null : `HTTP ${response.status}`,
@@ -582,6 +586,7 @@ export class AutomationEngine {
         stepId: args.step.id,
         outcome: timedOut ? 'timeout' : 'failed',
         request: { method: config.method, url, body },
+        droppedFields,
         responseStatus: null,
         responseBody: null,
         error: messageOf(err),
