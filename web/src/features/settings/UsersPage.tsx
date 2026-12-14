@@ -42,6 +42,17 @@ export function UsersPage() {
   const users = useQuery({ queryKey: ['users-admin'], queryFn: () => api<{ items: UserWithSites[] }>('/users?includeDisabled=1'), enabled: can('manageUserRoles') || can('users.suspend') || can('users.resetPassword') || can('security.sessions') });
   const [confirm, setConfirm] = useState<null | { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions' | 'delete'; user: UserWithSites }>(null);
   const [tempPw, setTempPw] = useState<string | null>(null);
+  /**
+   * Every list of people, not only this page's. The department-manager picker reads ['users'] and the
+   * Account access screen reads ['access-users']; a new account that appears in none of them leaves the
+   * first user unable to pick the person they just created.
+   */
+  const refreshPeople = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['users-admin'] });
+    await queryClient.invalidateQueries({ queryKey: ['users'] });
+    await queryClient.invalidateQueries({ queryKey: ['access-users'] });
+  };
+
   const accountAction = useMutation({
     mutationFn: async (c: { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions' | 'delete'; user: UserWithSites }) => {
       if (c.kind === 'suspend' || c.kind === 'reactivate') return api(`/access/users/${c.user.id}/status`, { method: 'PATCH', body: { status: c.kind === 'suspend' ? 'disabled' : 'active' } });
@@ -53,7 +64,7 @@ export function UsersPage() {
       setConfirm(null);
       if (c.kind === 'reset') setTempPw((r as { temporaryPassword: string }).temporaryPassword);
       else toast('success', t('granular.done'));
-      await queryClient.invalidateQueries({ queryKey: ['users-admin'] });
+      await refreshPeople();
     },
     onError: (e) => { setConfirm(null); toast('error', apiError(e)); },
   });
@@ -81,14 +92,13 @@ export function UsersPage() {
       setSiteIds([]);
       setErrors({});
       toast('success', t('settings.saved'));
-      // The list reads ['users-admin']; invalidating another key left the new account invisible until a reload.
-      await queryClient.invalidateQueries({ queryKey: ['users-admin'] });
+      await refreshPeople();
     },
     onError: (e) => { setErrors(fieldErrors(e)); toast('error', apiError(e)); },
   });
   const saveRoles = useMutation({
     mutationFn: () => api(`/users/${editing!.id}/roles`, { method: 'PUT', body: { roleCodes: editRoles } }),
-    onSuccess: async () => { setEditing(null); toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['users-admin'] }); },
+    onSuccess: async () => { setEditing(null); toast('success', t('settings.saved')); await refreshPeople(); },
     onError: (e) => toast('error', apiError(e)),
   });
 
@@ -180,6 +190,9 @@ export function UsersPage() {
               <div style={{ marginBottom: 'var(--space-2)', fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t('settings.roles')}</div>
               <RoleChecks value={roles} onChange={setRoles} />
             </div>
+            {!createValid && (
+              <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t('settings.createUserNeeds')}</p>
+            )}
             <div>
               <div style={{ marginBottom: 'var(--space-2)', fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t('settings.sites')}</div>
               <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
