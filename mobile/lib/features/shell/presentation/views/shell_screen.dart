@@ -121,11 +121,11 @@ class _ShellViewState extends State<_ShellView> {
               for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: Tk.s3), child: FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 140), SizedBox(height: Tk.s3), Skeleton()]))),
             ]);
           }
-          if (listState is ResourceFailed<List<Map<String, dynamic>>>) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(listState.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)), TextButton(onPressed: _reload, child: Text(t('retry')))]));
+          if (listState is ResourceFailed<List<Map<String, dynamic>>>) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(listState.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)), TextButton(onPressed: _reload, child: Text(t('retry')))]));
           final items = (listState as ResourceLoaded<List<Map<String, dynamic>>>).data;
           final isNotes = _current == ShellView.notifications;
           return RefreshIndicator(
-            color: Tk.inverseBg,
+            color: Palette.inverseBg,
             onRefresh: _cubit.reload,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -227,20 +227,20 @@ class _ShellViewState extends State<_ShellView> {
             child: Container(
               height: Tk.control,
               padding: const EdgeInsets.symmetric(horizontal: Tk.s3),
-              decoration: BoxDecoration(color: active ? Tk.surfaceHover : null, borderRadius: BorderRadius.circular(Tk.rMd)),
+              decoration: BoxDecoration(color: active ? Palette.surfaceHover : null, borderRadius: BorderRadius.circular(Tk.rMd)),
               child: Row(children: [
-                Icon(icon, size: 18, color: active ? Tk.text : Tk.muted),
+                Icon(icon, size: 18, color: active ? Palette.text : Palette.muted),
                 const SizedBox(width: Tk.s3),
-                Expanded(child: Text(label, style: flowText(Tk.tSm, w: active ? FontWeight.w600 : FontWeight.w500, color: active ? Tk.text : Tk.muted))),
+                Expanded(child: Text(label, style: flowText(Tk.tSm, w: active ? FontWeight.w600 : FontWeight.w500, color: active ? Palette.text : Palette.muted))),
                 if (badge != null && badge > 0) CountBadge(badge),
               ]),
             ),
           ),
         );
-    Widget group(String label) => Padding(padding: const EdgeInsets.fromLTRB(Tk.s3, Tk.s4, Tk.s3, Tk.s2), child: Text(label, style: flowText(Tk.tXs, w: FontWeight.w600, color: Tk.subtle)));
+    Widget group(String label) => Padding(padding: const EdgeInsets.fromLTRB(Tk.s3, Tk.s4, Tk.s3, Tk.s2), child: Text(label, style: flowText(Tk.tXs, w: FontWeight.w600, color: Palette.subtle)));
     return Drawer(
       width: 288,
-      backgroundColor: Tk.surface,
+      backgroundColor: Palette.surface,
       shape: const RoundedRectangleBorder(),
       child: SafeArea(
         child: Padding(
@@ -286,7 +286,7 @@ class _ShellViewState extends State<_ShellView> {
             Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, w: FontWeight.w600)),
-                if (roles.isNotEmpty) Text(roles, maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tXs, color: Tk.muted)),
+                if (roles.isNotEmpty) Text(roles, maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tXs, color: Palette.muted)),
               ])),
               const SizedBox(width: Tk.s2),
               RoundIconButton(icon: LucideIcons.logOut, tooltip: t('signOut'), onPressed: () async { final auth = context.read<AuthCubit>(); await _cubit.logout(); auth.signedOutExternally(); }),

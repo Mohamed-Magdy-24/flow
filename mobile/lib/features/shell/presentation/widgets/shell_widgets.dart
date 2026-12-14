@@ -14,7 +14,7 @@ class NewButton extends StatelessWidget {
         message: tooltip,
         child: GestureDetector(
           onTap: onPressed,
-          child: Container(width: Tk.control, height: Tk.control, decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.inverseBg), child: const Icon(LucideIcons.plus, size: 20, color: Tk.inverseText)),
+          child: Container(width: Tk.control, height: Tk.control, decoration: BoxDecoration(shape: BoxShape.circle, color: Palette.inverseBg), child: Icon(LucideIcons.plus, size: 20, color: Palette.inverseText)),
         ),
       );
 }
@@ -28,7 +28,7 @@ class CountBadge extends StatelessWidget {
         height: 20,
         padding: const EdgeInsets.symmetric(horizontal: 6),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: Tk.danger, borderRadius: BorderRadius.circular(Tk.rPill)),
+        decoration: BoxDecoration(color: Palette.danger, borderRadius: BorderRadius.circular(Tk.rPill)),
         child: Text(count > 99 ? '99+' : '$count', textDirection: TextDirection.ltr, style: flowText(11, w: FontWeight.w600, color: Tk.white)),
       );
 }
@@ -88,8 +88,8 @@ class NoteCard extends StatelessWidget {
     return FlowCard(
       onTap: onTap,
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsetsDirectional.only(top: 6, end: Tk.s3), child: Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: unread ? Tk.info : Tk.transparent))),
-        Expanded(child: Text(_text(), style: flowText(Tk.tSm, w: unread ? FontWeight.w600 : FontWeight.w400, color: unread ? Tk.text : Tk.muted, height: 1.5))),
+        Padding(padding: const EdgeInsetsDirectional.only(top: 6, end: Tk.s3), child: Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: unread ? Palette.info : Tk.transparent))),
+        Expanded(child: Text(_text(), style: flowText(Tk.tSm, w: unread ? FontWeight.w600 : FontWeight.w400, color: unread ? Palette.text : Palette.muted, height: 1.5))),
       ]),
     );
   }
@@ -110,13 +110,13 @@ class DocCard extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(doc['number'] as String, textDirection: TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600)),
             const SizedBox(height: Tk.s1),
-            Text('${doc['summary']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text('${doc['summary']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s3),
             FlowBadge(t(status), tone: statusTone(status)),
           ]),
         ),
         const SizedBox(width: Tk.s3),
-        Padding(padding: const EdgeInsets.only(top: 2), child: Icon(t.isAr ? LucideIcons.chevronLeft : LucideIcons.chevronRight, size: 18, color: Tk.subtle)),
+        Padding(padding: const EdgeInsets.only(top: 2), child: Icon(t.isAr ? LucideIcons.chevronLeft : LucideIcons.chevronRight, size: 18, color: Palette.subtle)),
       ]),
     );
   }
