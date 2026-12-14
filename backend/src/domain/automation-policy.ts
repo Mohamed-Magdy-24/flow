@@ -56,6 +56,8 @@ export const AUTOMATION_REASONS = [
   'template_path_unknown',
   'type_unknown',
   'field_unknown',
+  'field_not_writable_in_state',
+  'field_refused_by_rule',
   'stage_unknown',
   'status_unknown',
   'role_unknown',
