@@ -1,98 +1,129 @@
-# What was asked for, and where each piece actually stands
+# What the map says, and where each part stands on main
 
-One line per requirement, grouped by area. "Verified" means I saw it working in a real browser
-(Chrome against the real API and database) and a screenshot went with the report. Everything else is
-covered by automated tests only, or not built yet. Nothing is marked done on the strength of code
-nobody has run.
+One row per section of the business-logic map, in the map's own numbering, so a reader can put the two
+side by side. Every row is about **main at 17d70112**. "Tests" means an automated test proves it and I
+have not watched it in a browser; "seen" means a browser screenshot went with a report. Where a thing is
+only partly true, the row says which part is missing. No row is "done" because a commit exists.
 
-Last updated: 2026-12-14, on branch `feat/audit-block-2` (main carries the branch walk and the first
-audit block at d5c1f6b).
+Last updated 2026-12-14, at 17d70112.
 
-## Themes and settings
+## 1. Entities and their relationships
 
-| Requirement | State | Evidence / gap |
+| What the map says | State on main | Evidence / what is missing |
 | --- | --- | --- |
-| The reference palette is a selectable theme, not a hardcoded one-off | Done | `web/src/design-system/tokens/themes.css` remaps the existing token names under `[data-theme='reference']`; cream, ink, teal and brick come from the screenshots he sent. |
-| The previous look stays available as another theme | Done | `light` stays the default and is unchanged. |
-| Theme picker in settings | Done | `ThemePicker` on the account settings page, one card per theme with a swatch. |
-| Choice kept per account, not per browser | Done | `users.theme` (migration 042), returned by `GET /me`, saved through `PATCH /me`. |
-| Applied app-wide | Done | A theme effect sets `data-theme` on the document root, so every screen reads the same tokens. |
-| Works in Arabic and English | English verified in a browser; Arabic not yet seen | Every new label is translated in both files; the Arabic screenshot is the next thing to capture. |
+| Factories, departments, accounts, document types, cycles, papers, stages, budgets, integrations, rules | Holds | Migrations 001 to 087 build these; I looked for an entity the map names with no table and did not find one. |
+| A paper carries a type, a factory, a department, a creator and a route | Holds | `documents` holds all five; the route is `workflow_id` plus the stage rows. |
+| Relationships that carry a rule (creator, approver, delegate, factory scope) | Holds | They are evaluated in `domain/authorization.ts` and `domain/capabilities.ts`, not read from joins at the edges. |
 
-## Integrations (external systems as configuration)
+## 2. The document state machine
 
-| Requirement | State | Evidence / gap |
+| What the map says | State on main | Evidence / what is missing |
 | --- | --- | --- |
-| An inbound webhook per integration, with a token | Done, tests only | `POST /integrations/webhook/:token`, no session, the token is the credential and is stored only as a hash. Not yet driven from a real external system. |
-| A payload schema and a mapping to a type or a status change | Done, tests only | Required fields per mapping, plus a field map; `create_document` raises a paper, `change_status` moves one. |
-| An idempotency key, so the same event never makes two papers | Done | Unique index on (integration, key) and a delivered check; a test posts the same event twice and finds one document. |
-| An outbound webhook and HTTP action on a node | Done for the stage event | Approving a stage queues a call to every enabled outbound endpoint with the paper on it; body templates use `{{document.id}}`-style placeholders. Per-node endpoint choice is not built yet. |
-| Retry with backoff, then a dead letter, replayable | Done | Backoff 30s to 1h over five attempts, then `state = dead` with the real error and the payload; replay puts it back in the queue. Tested against an unreachable host. |
-| An integration log screen | Built, not yet seen in a browser | Direction, endpoint, state, attempt, latency, related paper and error, filterable, with a replay button. Needs a browser pass and screenshots. |
-| Endpoint secrets stored like every other credential | Done | AES-256-GCM under `INTEGRATION_SECRET_KEY`; never returned by the API; saving a secret with no key configured is refused. |
+| Eleven legal transitions, everything else refused | Holds | `domain/document-statuses.ts` and the approval engine; `cycle-branches`, `approval-chain` and `cancel` suites. Tests only. |
+| The return/resubmit path keeps one open clock | Holds | A resubmission closes the old clock and opens a new one; `returns` suite. |
+| The purchasing path (`AT_PURCHASING`, then `PAID`) | Holds | `document-actions-service.ts`; see the two open defects on the payment gate in section 10. |
+| A stage that requires a signature cannot be approved without one | Holds | INV-18; `signatures` suite. |
 
-## The flow visualisation
+## 3. Authority
 
-| Requirement | State | Evidence / gap |
+| What the map says | State on main | Evidence / what is missing |
 | --- | --- | --- |
-| An advanced flow view of a document | Done | `FlowView` on a new Flow tab of the document page. |
-| Papers move along arrows stage to stage | Done | One card per stage of the document's own cycle, an arrow between cards, and a paper token on the stage the document is at now. |
-| Driven by real workflow data, no mock | Done | Built from `workflowSteps`, `steps`, `currentStep` and `currentStatus` of `GET /documents/:id`; unit tested against a real payload shape. |
-| Smooth motion | Done | CSS transitions on the cards and a paper token that animates in when the stage changes, with a `prefers-reduced-motion` fallback. |
-| Dots that assemble into a shape | Done, needs a visual pass | A dot field behind the view assembles on mount; its count follows the number of stages. I have not judged the shape against the reference by eye yet. |
-| People and stage cards visible | Done | Each card shows the role, the approver and time, and whether the stage needs a signature or returns through Accounts. |
+| One engine: capability, role at a site, department manager, delegation, break-glass | Holds | Every capability check reads `access_rules` through `can()`; `rules-equivalence` proves parity for every role and every seeded account. |
+| One answer to "who can hold this stage" | Fixed at 88d68f1c | `application/stage-holders.ts` is the single resolution - role holders, the resolved department manager, person stage grants, active delegates, minus the creator and prior approvers - and both the submit check and the paper's own panel call it. Before that the check and the panel disagreed (DEFECT-2). |
+| Named-person grants and department-manager stages | **Fixed at `17d70112`.** | Coverage and the approval action apply the same authority check. The regression test submits a paper on the strength of a named grant and approves it as that named person, while refusing self-approval. |
+| Cancel and purchase are checked at the paper's factory | **Missing** | Both call `can(p, 'documents.cancel' / 'documents.purchase')` with no site resource, so a factory-scoped deny does not stop them (`document-actions-service.ts:58,85`). The buttons are hidden correctly; the action is not guarded (DEFECT-4). |
+| Field-level visibility and editability | Holds | A hidden field is absent from the payload, the list, the print sheet, the CSV and the automation body; INV-10. |
+| What a rule cannot do (no waiver of the creator rule, no unknown action) | Holds | INV-7 and INV-8; the creator exclusion is code, not a rule. |
 
-## Document fields and factory names
+## 4. How a cycle is defined, and what it can express
 
-| Requirement | State | Evidence / gap |
+| What the map says | State on main | Evidence / what is missing |
 | --- | --- | --- |
-| Month, year, date, type, number, section fields | Partly done | Shown on the flow view from real data (creation date, type, number, `payload.section`). Not yet fields an admin can place on the document form, and section falls back to a dash when a document has none. |
-| Real factory names in CAPITALS | Partly done | The factory code is capitals on the flow view. The factory's full name is not used there yet, and other screens still show the code. |
-| Profile photo upload | Exists, not re-presented | Upload, replace and remove work today on the account page and serve through `GET /users/:id/avatar`; the new theme does not restyle them yet. |
+| Two layers: the canvas a person draws, the runtime steps the engine walks | Holds | Saving a canvas rewrites `workflow_steps` from the order the links walk, so the picture and the engine cannot disagree. |
+| A stage can name a role, a resolver, an action, a return destination, a signature | Holds | `canvas-service.ts`; the cycle editor exposes all of it. |
+| Conditions and branches on the route | Holds | A branch that would land on a stage nobody holds is refused at submit, resubmit and the decision that sends it there (INV-13). |
+| An approval stage owned by a named account | **Missing** | `deriveSteps` skips any approval node without a role code, so a stage a person drew as one account's silently vanishes from the runtime route (DEFECT-9). The canvas does not say so. |
+| The status list follows the cycle | Holds | `syncTypeStatuses` rewrites the type's statuses from the stages on every save. |
 
-## Rules as data
+## 5. Serials and numbering
 
-| Requirement | State | Evidence / gap |
+| What the map says | State on main | Evidence / what is missing |
 | --- | --- | --- |
-| Types, cycles, fields, attachments, signatures and visibility set by finance, nothing hardcoded | Done | Cycle editor with per-stage role, action, return destination and signature flag; per-type signature rule, attachment minimum, form fields and status list. `DIRECT_RETURN_MAX_STEP` is gone. |
-| Creation only through an explicit per-account grant | Done | `creatable()` reads the account's grants; the normal-user role alone creates nothing. |
-| Paying approver rule | Waiting on him | `documents.pay` is treasury officer, treasury manager and CFO, as FEATURES 39 says. Whether someone who approved a stage may also pay it is his decision; I removed the old blanket ban because it contradicted that line. |
+| A number per (type, factory, year), issued once inside the submit transaction | Holds | INV-5; the concurrency test submits six papers at once and gets ...-00001 to ...-00006. |
+| The configured numbering prefix is what a number starts with | **Missing** | `numbering_prefix` is stored, exported, imported, compared on import - and never read when a number is built (DEFECT-7). |
+| One year boundary per paper | **Missing** | Budgets use the calendar year (`date_part('year', ...)`) while the series counts its own year, so the same paper can belong to two years (DEFECT-12). Which boundary wins is his decision, not mine. |
 
-## Delivery
+## 6. Budgets
 
-| Requirement | State | Evidence / gap |
+| What the map says | State on main | Evidence / what is missing |
 | --- | --- | --- |
-| Serials per type and factory, sequential and gapless | Done | Existing per-type, per-factory, per-year sequence; a new test submits six documents at once and asserts ...-00001 to ...-00006. Pull request 60. |
-| Paper movement factory to factory with receipt | API and tests done; the confirm click not verified in a browser | Pull request 60. |
-| Department budgets: a limit a paper is refused against | Done | Enforced at submit and again at approval, inside the caller's transaction with the budget row locked, so two simultaneous papers cannot both pass a line neither fits in. A refusal names the line, what it had left and what the paper asks for, writes those figures the way the field beside them writes them, and leaves the draft exactly as it was. An unset allocation means no limit; a paper in a different currency from its line is refused; returned papers keep holding budget and cancelled papers release it. The spent figure had been filtered on a status list that excluded PAID, so it read zero while every accepted paper fell into consumed; that is fixed. |
-| CI/CD: on merge, build the backend image, the web build and the Flutter apk, publish a tagged GitHub Release with the files attached and a short changelog | Done | `release-on-merge.yml` merged in pull request 66; the first release is published at build-1.2.0-2 with the api image, the web build and the apk attached, using the repository's own token. |
+| A paper over its department's line is refused at submit and at every approval | Holds | Enforced inside the caller's transaction with the budget row locked, so two papers cannot both pass a line neither fits. |
+| A line with 0 allocated is not a limit; the figures are derived, never stored | Holds | INV-6. |
+| A paper in a different currency from its line is refused | Holds | Same suite. |
+| Returned papers keep holding budget; cancelled papers release it | Holds | Same suite. |
+| The spent figure counts every accepted paper | Fixed | It had been filtered on a status list that excluded `PAID`, so it read zero while papers fell into consumed; the budgets suite covers it now. Tests only, not seen in a browser. |
 
-## The node builder (his five-minute spec, phase 1 of 5)
+## 7. Automation's place in the model
 
-| Requirement | State | Evidence / gap |
+| What the map says | State on main | Evidence / what is missing |
 | --- | --- | --- |
-| One node model for both canvases | Done | `cycle_nodes` / `cycle_edges` and `type_nodes` / `type_edges` in migration 055, with every existing cycle and document type backfilled into a canvas. |
-| The cycle canvas is the paper's route through people | Done | Settings, Approval cycles. Cards for the trigger and each approval, curved links, drag, connect, rename, delete, add; saving rewrites the engine's `workflow_steps` from the order the links walk, so the picture and the engine cannot disagree. |
-| The document type canvas is what the paper carries | Done | Document types, edit, Canvas view. Field groups fold into the form schema, the attachment node into the minimum attachments, the cycle link into the cycle the type walks. |
-| Fields placed on the canvas | Partly done | A field group node edits its fields (key, English and Arabic labels, type, required). Stage-specific fields on an approval node are not built yet. |
-| Both themes and Arabic | Done | Screenshots 20 to 25: the two boards in Studio, in Paper and in Arabic. Seeded node names are translation keys, so no English shows in the Arabic board. |
-| Phases 2 to 5 | Not started | The form rendered to the requester with unlimited attachment slots, signatures and paper deadlines, notifications and per-factory permissions, print rights per node, and monitoring with import/export. |
+| What an automation can change on a paper | Fixed at `f21e5e05` and `9b72923b` | Ordinary fields can change while the paper is open, including on `paper_submitted`. The paper keeps its type’s approval-field selection from creation; those fields can change only in draft. Signed or closed papers and fields forbidden by rules are still refused. |
+| A board the server judges unrunnable is not stored | Fixed at 88d68f1c | A save that fails the structural check answers 422 with the same per-card codes publish uses and writes no version row, so the last valid definition stays (audit C1). |
+| A failure notice carries the reason and the paper number | **Partly** | The paper number is in the sentence now (`automation_run_failed_paper`); the reason code is in the payload but the sentence does not say it (DEFECT-11). |
+| A pending password reset must not block publishing | Fixed earlier | `mustChangePassword` moved out of publish's refusals into `health()`, so it warns instead of refusing (DEFECT-15). |
+| Depth limit, one paper per step, one run per (workflow, event) | Holds | INV-14 and INV-16. |
 
-## Rules and permissions engine (stage a: the model, the migration, the proof)
+## 8. The invariants
 
-His words: a very strong rules system, "nothing gets through without a rule". The model and the
-single documented order are in `docs/ACCESS_RULES.md`.
+INV-1 to INV-22 are the map's list; INV-23 is the one its own review proposed. What changed tonight:
 
-| Requirement | State | Evidence / gap |
+| Invariant | State on main |
+| --- | --- |
+| INV-2 (only a holder who is not the creator decides) | The same stage-authority check is used for coverage and decisions (`17d70112`). It excludes the creator and prior approvers. |
+| INV-4 (never accepted into a route nobody can hold) | Coverage checks role holders, named grants and active delegates against the decision rules at the time of the check (`17d70112`). A later rule or account change can still leave a previously covered stage without a holder. |
+| INV-10 (a field a writer may not set is refused at draft, edit, submit and inbound integration) | Holds; the automation write was the missing writer and is now included. |
+| INV-14 (an automation acts only as its account, through the same services) | **Partly**: `set_field` runs under a paper lock with its own system-write guard. It does not use the person’s edit service or require their post-submit edit capability. |
+| INV-15 (an automation reads and writes through the acting account's field rules) | The acting account’s field rules still apply. The write also checks the paper’s saved field selection, status and signature. |
+| INV-17 (paid only from `APPROVED`, only a monetary voucher, only with `documents.pay`, not by an approver unless the type allows) | Holds as written; the voucher list itself is still two hard-coded type codes (DEFECT-5). |
+| INV-21 (one holder per critical role, per scope) | **Warning at publish, refusal at submit**: publishing a cycle whose role has no holder warns, because a CFO may set it up before the people exist; a paper that would walk into that stage is still refused with `no_holder`. Agreed and recorded. |
+| INV-23 (a retryable failure is `failed` with `next_attempt_at`; only `wait` sets `waiting`) | Holds; the runs screen shows a retrying step as waiting on the external system, and `dead` still says it gave up. |
+
+Three things stay **warnings by design**, by decision: a role with no holder, a general decide the acting
+account may not perform, and chain depth. Refusing them at publish would block real setup work.
+
+## 9. The conflict review of the queued work
+
+| Item | State on main |
+| --- | --- |
+| (a) Publish-time validation, with the three checks that cannot be guaranteed at publish time demoted | Done. Publish refuses on the definition and the installation's stable data; `mustChangePassword` is a health warning. |
+| (b) The failure notice names the paper; the creator can see the run without a wider capability | The paper number is in the notice and `/automation/runs/:id/paper` checks paper visibility. The reason is still not in the notice sentence. |
+| (c) Split the refused-submit reason so a paper that exists is not reported as not created | Done: `paper_submit_refused` exists with its English and Arabic sentence. |
+| (d) Relabel a retryable outbound failure as waiting on the external system | Done as a label only, which is what the review asked for; no status was added. |
+
+## 10. Where the logic is illogical, unsafe or inconsistent
+
+| Finding | Severity in the map | State on main |
 | --- | --- | --- |
-| A rule is (subject, action, resource, condition, effect) | Done, tests only | `access_rules` in migration 066, with the shape of the subject and the resource enforced by the database; `src/domain/rules/`. Nothing on a screen reads it yet. |
-| One documented order: person, role, department, factory, everyone; deny at equal level; a condition beats none | Done, tested | `compareRules`, one case per line of the order in `test/unit/rules-model.test.ts`. |
-| Every existing capability becomes a rule, generated by the migration, behaviour identical | Done, tested | 179 capability rules (159 role, 20 everyone), every per-person override, every paper right and every factory assignment written as rules; `flow_refresh_person_rules` and its triggers keep them true. |
-| Equivalence for every existing role and action | Done, tested | `test/integration/rules-equivalence.test.ts`: every role against every capability at no factory and at each factory, every seeded account, ten override shapes, every paper right, factory and department scope, expiry. |
-| Field-level control: a hidden field is absent from every payload | Done, tested | `visibleFieldKeys` and `maySeeAmount` decide the paper payload, the field list, the print sheet, the list rows the CSV is built from, and the automation body. A hidden amount leaves no `amount` key at all. |
-| Factory and department scope as one mechanism | Model done, wiring not started | `factory`, `ownFactories`, `department`, `ownDepartment` and `route` resources; the equivalence test covers both today. |
-| Time-bound rules and delegation | Model done, tested | `expires_at` stops a rule at the instant; a delegated authority is a rule on the delegate with its own end. |
-| Every evaluation explainable, in both languages, on a screen | Model done, screen not started | `evaluateRules` returns the rules in order with the deciding one marked; `explainDecision` and `refusalOf` return codes and conditions, never prose, so the screen translates them. |
-| Every route reads the rules, refusals name the rule | Done, tested | The principal carries its rules; `can()`, `holdsPaperRight()` and the scope helpers evaluate them, so every capability check and paper right reads the rules. A refusal carries `error.rule` and `error.ruleReason`. |
-| The rules screen, who-can-do-what, the why panel | Done, screenshots 26 to 29 | `/settings/rules`: the rules with a hard deny as its own row, the editor, the why panel, who can do what per person and per paper, and the change log. Arabic verified in a right-to-left render. The condition builder is not in the editor yet. |
-| A hard deny nobody can be allowed around | Done, tested | `hard_deny` on the rule, checked before the documented order; the database refuses a hard deny that is not a deny; the screen marks it. |
+| DEFECT-1 A paper raised by the only person who can hold its first stage can never be decided | Broken | **Fixed at 88d68f1c.** Refused at submit with `creator_is_only_holder` and a sentence that says to delegate the stage or ask for a second holder. Self-approval was not introduced. |
+| DEFECT-2 The route check ignored stage grants and delegations | Broken | **Fixed at `88d68f1c` and `17d70112`.** Coverage and decisions now use the same check for eligible candidates. |
+| DEFECT-3 An automation can rewrite a paper in review and set a field a rule forbids | Broken | **Fixed at `f21e5e05` and `9b72923b`.** Approval fields are protected after draft, ordinary `paper_submitted` writes still work, and field rules still refuse forbidden writes. |
+| DEFECT-4 Cancel and purchase are checked without the factory | Wrong | **Open.** The action path calls `can()` with no site resource. What is left: pass the paper's site as the resource in `document-actions-service.ts`. |
+| DEFECT-5 Payment is limited to two hard-coded type codes | Wrong | **Open.** `['CDV','PCV']` still decides who may be paid, in a product where types are configuration. |
+| DEFECT-6 The creator can pay a voucher; an approver cannot | Wrong | **Partly.** A per-type `allow_self_payment` flag now decides whether a prior approver may pay (default no), which is what INV-17 says. The creator paying their own paper is still not guarded by that flag. |
+| DEFECT-7 The numbering prefix is configured, exported, imported and never used | Wrong | **Open.** Nothing reads it when a number is built. |
+| DEFECT-8 An inbound integration creates a paper by raw SQL, skipping every create rule | Wrong | **Open.** `integration-service.ts:957` still inserts the row itself. |
+| DEFECT-9 An approval stage owned by a named account silently disappears from the route | Wrong | **Open.** `deriveSteps` skips an approval node with no role code. |
+| DEFECT-10 A person grant widens a fixed-role stage but not a department-manager stage | Wrong | **Fixed at `17d70112`.** A winning named grant works for both coverage and approval; the named non-manager completes the approval in the regression test. |
+| DEFECT-11 The failure notice says only the workflow's name | Wrong | **Partly.** The paper number is in the sentence; the reason is not. |
+| DEFECT-12 Two different year boundaries for one paper | Odd | **Open.** Budgets use the calendar year, the series its own. |
+| DEFECT-13 A returned paper holds its budget, and only its creator can let it go | Odd | **Unverified in this pass.** The budget half is by design (returned papers keep their line); the release path was not re-read. |
+| DEFECT-14 A paper can be forwarded to a colleague and never taken back | Odd | **Unverified in this pass.** |
+| DEFECT-15 A pending password reset blocks publishing a workflow | Odd | **Fixed at `935faf57`.** Publish filters this health warning out of its refusals. |
+| DEFECT-16 Two stages held by the same role share one routing across a canvas save | Odd | **Unverified in this pass.** |
+
+Section 11 of the map (where the code is genuinely ambiguous) is not a list of work and is not
+reproduced here.
+
+## What this document does not claim
+
+Browser checks covered the rail, the cycle-board holder line, and saving and reopening an approval-field selection in the type editor. Other rows report what the code and automated tests show; no production installation was checked for this document.
