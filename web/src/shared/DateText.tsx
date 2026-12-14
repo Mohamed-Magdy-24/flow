@@ -41,6 +41,21 @@ export function DateText({ value, withTime = false, className }: { value: string
 }
 
 /**
+ * A time of day on its own: the top bar clock. It has no date order to get wrong, but it has digits,
+ * and a clock in Latin digits beside a date in Arabic-Indic ones is one screen showing two systems.
+ */
+export function TimeText({ value, className }: { value: string | null | undefined; className?: string }) {
+  const { i18n } = useTranslation();
+  if (!value) return null;
+  const text = withoutBidiMarks(new Intl.DateTimeFormat(appLocale(i18n.language), { hour: 'numeric', minute: '2-digit' }).format(new Date(value)));
+  return (
+    <span className={className} dir="ltr" style={run} data-date-run="true">
+      {text}
+    </span>
+  );
+}
+
+/**
  * A date-typed field value on a paper. The payload stores the raw string, which is why a paper showed
  * 2026-12-31 beside a formatted Created date on the same screen. A row cannot format a date it does not
  * know is a date, so this is used where the type's field list says the field is a date.
