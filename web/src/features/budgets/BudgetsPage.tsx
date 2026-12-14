@@ -78,7 +78,10 @@ export function BudgetsPage() {
       groups.set(key, { departmentId: key, name, lines: [line], allocated: line.allocated, spent: line.spent, consumed: line.consumed, remaining: line.remaining, currency: line.currency });
     }
   }
-  const rows = [...groups.values()].filter((g) => g.allocated > 0 || g.spent > 0 || g.consumed > 0);
+  // A budget manager needs the lines with nothing on them as well: the first ceiling of the year is
+  // set on a line that has no money yet, so hiding those leaves no way in. A reader keeps the short
+  // list, because an empty line says nothing about what a department may spend.
+  const rows = [...groups.values()].filter((g) => editable || g.allocated > 0 || g.spent > 0 || g.consumed > 0);
 
   return (
     <>
@@ -132,7 +135,7 @@ export function BudgetsPage() {
                         <span className="budgets__edit">
                           <Input
                             label={t('budgets.setAllocated', { type: lang === 'ar' ? line.typeNameAr : line.typeNameEn })}
-                            value={draft[key] ?? String(line.allocated)}
+                            value={draft[key] ?? (line.allocated > 0 ? String(line.allocated) : '')}
                             onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
                             inputMode="decimal"
                           />
