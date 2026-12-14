@@ -43,7 +43,7 @@ paper will travel on before I send it.
 
 ## What changed in the code
 
-- Migration `066_integration_connections.sql`: an owner on every connection, endpoint and token; the
+- Migration `069_integration_connections.sql`: an owner on every connection, endpoint and token; the
   `integration_shares` table; revocation with a reason; health; and the actor, owner and share on every
   call. A code is unique for one person instead of for the installation.
 - `application/integration-service.ts`: ownership checks on every change, sharing and its revocation, the
