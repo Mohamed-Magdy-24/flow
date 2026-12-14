@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { DateFieldValue, DateText } from './DateText';
+import { DateFieldValue, DateText, TimeText } from './DateText';
 
 /**
  * A date has to be right twice: the string in the reader's language, and the order it lays out in on an
@@ -35,6 +35,16 @@ describe('a rendered date', () => {
     expect(text.textContent).not.toMatch(/[\u200E\u200F]/);
     // The first group the reader meets is the day, not the year.
     expect(text.textContent!.split('/')[0]).toBe('٣١');
+  });
+
+  it('puts the clock on the same digits as the dates', async () => {
+    await i18n.changeLanguage('ar');
+    render(<TimeText value="2026-12-14T11:58:00.000Z" />);
+    const text = screen.getByText(/م/);
+    // Arabic-Indic digits, the same system the dates on the screen use.
+    expect(text.textContent).toMatch(/[\u0660-\u0669]/);
+    expect(text.textContent).not.toMatch(/[0-9]/);
+    expect(text.getAttribute('dir')).toBe('ltr');
   });
 
   it('lays the run out left to right so the bidi algorithm cannot reverse it', async () => {
