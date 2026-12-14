@@ -17,6 +17,7 @@ import type { PaperFacts } from '../domain/rules/condition.js';
 import { can, capabilityRefusal } from '../domain/capabilities.js';
 import { fieldsLeftOut, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
 import { holdsPaperRight, PAPER_PERMISSION, paperRightDecision } from '../domain/paper-permissions.js';
+import { resolveStageHolders, stageGrant } from './stage-holders.js';
 import { hoursLeft, isOverdue } from '../domain/deadline.js';
 import type {
   DocumentRow,
@@ -355,45 +356,18 @@ export class DocumentReadService extends DocumentCore {
    */
   private async pendingHolderNames(doc: DocumentRow, step: { id?: string | null; roleCode: string; resolver: string }): Promise<{ holders: { id: string; name: string; onBehalfOfName?: string }[]; openToOthers: boolean }> {
     const ctx = await this.stepContext(this.pool, doc);
-    const granted = step.id ? await this.stageGrants(step.id) : { roleCode: step.roleCode, personIds: [] as string[] };
-    const holders =
-      step.resolver === 'creator_department_manager'
-        ? ctx.departmentManagerId ? [ctx.departmentManagerId] : []
-        : await this.users.listByRoleAtSite(this.pool, granted.roleCode, doc.siteId);
+    // The same function the route check and the decision use, so the panel cannot name a holder the
+    // submit refuses, or refuse a stage the panel says is covered.
+    const resolved = await resolveStageHolders(this.pool, { users: this.users, delegations: this.delegations }, doc, step, ctx);
     const out: { id: string; name: string; onBehalfOfName?: string }[] = [];
-    const eligible: string[] = [];
-    for (const id of [...new Set([...holders, ...granted.personIds])]) {
-      if (id === doc.creatorId || ctx.priorApproverIds.includes(id)) continue;
-      const name = await this.users.fullName(this.pool, id);
-      if (name) {
-        out.push({ id, name });
-        eligible.push(id);
-      }
+    for (const holder of resolved.holders) {
+      const name = await this.users.fullName(this.pool, holder.id);
+      if (!name) continue;
+      const via = holder.delegatorId ? await this.users.fullName(this.pool, holder.delegatorId) : null;
+      out.push({ id: holder.id, name, ...(via ? { onBehalfOfName: via } : {}) });
     }
-    // Active delegates of those holders can act too (same exclusions as canActOnBehalf).
-    const delegates = await this.delegations.activeDelegatesOf(this.pool, eligible, doc.docTypeId);
-    for (const d of delegates) {
-      if (d.delegateId === doc.creatorId || ctx.priorApproverIds.includes(d.delegateId) || out.some((o) => o.id === d.delegateId)) continue;
-      const name = await this.users.fullName(this.pool, d.delegateId);
-      const via = await this.users.fullName(this.pool, d.delegatorId);
-      if (name) out.push({ id: d.delegateId, name, ...(via ? { onBehalfOfName: via } : {}) });
-    }
+    const granted = await stageGrant(this.pool, step.id);
     return { holders: out.sort((a, b) => a.name.localeCompare(b.name)), openToOthers: granted.personIds.length > 0 };
   }
 
-  /**
-   * Who the stage's rules say may act on it: the role it names, and any person granted it. Read from
-   * access_rules, which is what the route reads, so the screen and the refusal tell one story.
-   */
-  private async stageGrants(stepId: string): Promise<{ roleCode: string; personIds: string[] }> {
-    const r = await this.pool.query(
-      `SELECT subject_kind, subject_role_code, subject_user_id FROM access_rules
-        WHERE resource_step_id = $1 AND action = 'documents.approve' AND effect = 'allow'
-          AND subject_kind IN ('role', 'person') AND (expires_at IS NULL OR expires_at > now())`,
-      [stepId],
-    );
-    const role = r.rows.find((x) => x.subject_kind === 'role')?.subject_role_code as string | undefined;
-    const personIds = r.rows.filter((x) => x.subject_kind === 'person').map((x) => x.subject_user_id as string);
-    return { roleCode: role ?? '', personIds };
-  }
 }
