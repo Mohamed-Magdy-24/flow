@@ -68,6 +68,10 @@ export function automationRoutes(app: FastifyInstance, s: Services): void {
   });
 
   app.get('/automation/runs', guardManage, async (req) => ({ items: await s.automation.runs(requirePrincipal(req), parse(runsQuery, req.query)) }));
+  // One run as the paper's own reader sees it: under automation.read and the paper's own visibility,
+  // never admin.automations, so a creator can read why their paper's automation stopped without also
+  // being able to cancel or replay anyone's run.
+  app.get('/automation/runs/:id/paper', guard, async (req) => s.automation.runForPaper(requirePrincipal(req), parse(id, req.params).id));
   app.get('/automation/runs/:id', guardManage, async (req) => s.automation.runDetail(requirePrincipal(req), parse(id, req.params).id));
   app.post('/automation/runs/:id/cancel', guardManage, async (req, reply) => {
     await s.automationEngine.cancel(requirePrincipal(req), parse(id, req.params).id);

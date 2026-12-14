@@ -423,7 +423,8 @@
       "paper_spawned": "{{type}} {{number}} was raised from {{parentNumber}}",
       "automation_run_failed": "The automation {{workflow}} stopped before it finished",
       "unknownEvent": "A notice about {{type}} {{number}}",
-      "unknownNotice": "A notice about a paper {{number}}"
+      "unknownNotice": "A notice about a paper {{number}}",
+      "automation_run_failed_paper": "The automation {{workflow}} stopped on paper {{number}} before it finished"
     }
   },
   "settings": {
@@ -485,7 +486,7 @@
       "no_type": "A stage is set to raise a paper but names no document type. A GM, the CFO or the Administrator can fix the cycle, then the stage moves.",
       "unknown_type": "A stage is set to raise a paper of a type that does not exist. A GM, the CFO or the Administrator can fix the cycle, then the stage moves.",
       "has_parent": "This paper was raised by another paper and already carries its number. Withdraw it instead of deleting it.",
-    "linked_parent_not_approved": "This paper is linked to {{parentNumber}} ({{parentStatus}}), which is not approved yet.",
+      "linked_parent_not_approved": "This paper is linked to {{parentNumber}} ({{parentStatus}}), which is not approved yet.",
       "bulk_nothing": "None of the selected papers could be approved.",
       "not_yours": "This stage is not yours to decide: it belongs to another position on the cycle.",
       "forbidden": "This right cannot be granted here: it belongs to the CFO, the GM or the Administrator, and only they can hold it.",
@@ -539,7 +540,8 @@
       "webhook_not_for_this_workflow": "This webhook belongs to another workflow, so this workflow did not start.",
       "automation_read_refused": "The account this workflow acts as may not read this paper through automation, so the step did not run.",
       "paper_out_of_reach": "The paper is outside the factories this account can reach, so nothing was run.",
-      "role_taken": "That role was claimed by someone else a moment ago. Choose another role, or ask the Administrator to give it to them."
+      "role_taken": "That role was claimed by someone else a moment ago. Choose another role, or ask the Administrator to give it to them.",
+      "paper_submit_refused": "The paper was raised but could not be sent on: the account this workflow acts as is not allowed to send it."
     }
   },
   "attachments": {
@@ -1924,7 +1926,8 @@
       "failed": "Failed",
       "dead": "Dead",
       "skipped": "Skipped",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "retrying": "Retrying"
     },
     "nodeKind": {
       "trigger": "Starts",

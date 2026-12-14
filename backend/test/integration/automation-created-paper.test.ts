@@ -86,7 +86,7 @@ const paper = (summary: string, submit: boolean) => ({
 });
 
 describe('sending a raised paper on when the installation cannot route it', () => {
-  it('refuses, names the cause, and leaves no draft behind', async () => {
+  it('refuses the send, names the cause, and keeps the paper it raised', async () => {
     const id = await newWorkflow('submit with nobody to route to');
     const saved = await save(
       id,
@@ -100,10 +100,10 @@ describe('sending a raised paper on when the installation cannot route it', () =
     await pumpUntil(h.services.automationEngine, async () => (await runOf(id))[0]?.status === 'failed');
 
     const run = (await runOf(id))[0]!;
-    expect(run.reason_code).toBe('paper_create_refused');
+    expect(run.reason_code).toBe('paper_submit_refused');
     const step = (await stepsOf(run.id)).find((s) => s.node_id === 'c')!;
     expect(step.status).toBe('dead');
-    expect(step.reason_code).toBe('paper_create_refused');
+    expect(step.reason_code).toBe('paper_submit_refused');
     // The message says what is missing and who can fix it, not just "refused".
     expect(step.error ?? '').toContain('department manager');
 
@@ -122,7 +122,7 @@ describe('sending a raised paper on when the installation cannot route it', () =
     );
     expect(told.rows.length).toBeGreaterThan(0);
     const payload = told.rows[0]!.payload;
-    expect(payload.reasonCode).toBe('paper_create_refused');
+    expect(payload.reasonCode).toBe('paper_submit_refused');
     expect(String(payload.detail)).toContain('department manager');
     expect(payload.paperId).toBe(raisedId);
     // A draft may not carry a number yet; when it does, the notice carries it.
@@ -167,4 +167,40 @@ describe('telling the person who created the paper the run raised', () => {
     // The notification lands on the person who created the paper, and on that paper.
     expect(told.rows.map((r) => r.user_id)).toContain(creatorId);
   }, 90_000);
+});
+
+describe('the run a paper came from, seen from that paper', () => {
+  it('lets the paper be read with the run it came from, and refuses everyone else', async () => {
+    const id = await newWorkflow('a run the paper can show');
+    const saved = await save(
+      id,
+      [node('t', 'trigger', { type: 'webhook' }), node('c', 'action', paper('shows its run {{event.name}}', false)), node('e', 'end', {})],
+      [edge('t', 'c'), edge('c', 'e')],
+    );
+    expect(saved.issues).toEqual([]);
+    await publish(id);
+    const whToken = await webhookToken(id);
+    expect((await post(whToken, { name: 'shown' }, 'shown-1')).status).toBe(202);
+    await pumpUntil(h.services.automationEngine, async () => (await runOf(id))[0]?.status === 'succeeded');
+
+    const run = (await runOf(id))[0]!;
+    const raised = await h.pool.query<{ id: string }>("SELECT id FROM documents WHERE summary = 'shows its run shown'");
+    expect(raised.rows.length).toBe(1);
+    const paperId = raised.rows[0]!.id;
+
+    // The creator of the paper (the account the workflow acts as, here) can read the run.
+    const mine = await h.call('GET', `/automation/runs/${run.id}/paper`, { token });
+    expect(mine.status, JSON.stringify(mine.body)).toBe(200);
+    expect(mine.body.paper.id).toBe(paperId);
+    expect(mine.body.status).toBe('succeeded');
+    expect(Array.isArray(mine.body.steps)).toBe(true);
+    // The view is the run and the paper, never the workflow's definition or its grants.
+    expect(JSON.stringify(mine.body)).not.toContain('definition');
+    expect(JSON.stringify(mine.body)).not.toContain('actingUserId');
+
+    // Someone who cannot open that paper gets the same answer as a paper that does not exist.
+    const strangerToken = await h.login('factorymanager2');
+    const stranger = await h.call('GET', `/automation/runs/${run.id}/paper`, { token: strangerToken });
+    expect(stranger.status).toBe(404);
+  }, 120_000);
 });
