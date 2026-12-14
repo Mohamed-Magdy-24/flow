@@ -1,7 +1,8 @@
 /*
  * The account. Two columns: what belongs to the person (their details, their signature) and what
- * belongs to their access (roles, types, factories). The appearance control sits above both, because
- * it is the one setting a person changes and immediately sees.
+ * belongs to their access (roles, types, factories). The person's own column comes first and the
+ * appearance sits under their details, because that is the order a person reads their own account
+ * in: who they are, then how it looks, then what they are allowed to do.
  */
 .account {
   display: grid;
@@ -9,17 +10,12 @@
   gap: var(--space-4);
   align-items: start;
 }
-.account > *:nth-child(1) {
-  grid-area: 1 / 1;
-}
-.account > *:nth-child(2) {
-  grid-area: 2 / 1;
-}
+.account__main,
 .account__side {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  grid-area: 1 / 2 / span 2 / 2;
+  min-inline-size: 0;
 }
 .account__photo {
   display: flex;
@@ -120,13 +116,6 @@
 @media (max-width: 1000px) {
   .account {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .account > *:nth-child(1),
-  .account > *:nth-child(2) {
-    grid-area: auto;
-  }
-  .account__side {
-    grid-area: auto;
   }
   .account__row {
     grid-template-columns: 1fr;
