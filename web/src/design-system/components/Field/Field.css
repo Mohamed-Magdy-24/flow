@@ -1,27 +1,35 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 .field__label {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
 }
 .field__control {
-  height: var(--control-height);
+  height: var(--field-height);
   width: 100%;
   padding-inline: var(--space-3);
   background: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   font: inherit;
-  font-size: var(--text-sm);
-  transition: border-color var(--duration-base) var(--ease-standard);
+  font-size: var(--text-md);
+  font-variant-numeric: var(--numeric);
+  transition: border-color var(--duration-2) var(--ease-standard), box-shadow var(--duration-2) var(--ease-standard);
 }
 .field__control:hover {
   border-color: var(--color-text-subtle);
+}
+.field__control:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 /* Selects get one chevron on the logical end, instead of the browser default arrow. */
 select.field__control {
@@ -30,7 +38,7 @@ select.field__control {
   cursor: pointer;
   padding-inline-end: calc(var(--space-3) * 2 + 0.75rem);
   background-color: var(--color-surface);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235f5f68' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2379818a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right var(--space-3) center;
 }
@@ -42,6 +50,7 @@ textarea.field__control {
   min-height: 6rem;
   padding-block: var(--space-3);
   resize: vertical;
+  line-height: var(--leading-normal);
 }
 .field__control[aria-invalid='true'] {
   border-color: var(--color-danger);
@@ -60,13 +69,13 @@ textarea.field__control {
   align-items: center;
 }
 .field__control--affix {
-  padding-inline-end: calc(var(--control-height) + var(--space-1));
+  padding-inline-end: calc(var(--field-height) + var(--space-1));
 }
 .field__reveal.btn {
   position: absolute;
   inset-block: 1px;
   inset-inline-end: 1px;
-  width: calc(var(--control-height) - 2px);
-  height: calc(var(--control-height) - 2px);
-  border-radius: var(--radius-md);
+  width: calc(var(--field-height) - 2px);
+  height: calc(var(--field-height) - 2px);
+  border-radius: var(--radius-sm);
 }
