@@ -44,19 +44,29 @@ describe('configuring an integration', () => {
     expect(stored.rows[0].secret_cipher).not.toContain('super-secret-value');
   });
 
-  it('refuses a secret when the installation has no key to seal it with', async () => {
-    const other = await startHarness();
+  it('makes its own sealing key when the environment has none, and keeps it for the next start', async () => {
+    const other = await startHarness({ INTEGRATION_SECRET_KEY_FILE: `${process.env.FLOW_TEST_ATTACHMENTS_DIR ?? '/tmp/flow-test-attachments'}/generated-once.key` });
     try {
       const cfo = await other.login('cfo');
+      const me = await other.call('GET', '/me', { token: cfo });
+      expect(me.body.integrations.sealingAvailable).toBe(true);
       const created = await other.call('POST', '/integrations', { token: cfo, body: { code: 'NOKEY', nameEn: 'No key', nameAr: 'بلا مفتاح', enabled: true } });
-      const refused = await other.call('POST', `/integrations/${created.body.id}/endpoints`, {
+      const saved = await other.call('POST', `/integrations/${created.body.id}/endpoints`, {
         token: cfo,
-        body: { direction: 'outbound', url: 'https://nav.example.invalid/hook', method: 'POST', headers: {}, timeoutMs: 2000, secret: 'x' },
+        body: { direction: 'outbound', url: 'https://nav.example.invalid/hook', method: 'POST', headers: {}, timeoutMs: 2000, secret: 'sealed-with-the-generated-key' },
       });
-      expect(refused.status).toBe(422);
-      expect(refused.body.error.fields?.secret).toBe('no_key');
+      expect(saved.status).toBe(201);
     } finally {
       await other.stop();
+    }
+    // A second installation on the same key file opens what the first sealed: the key is not thrown away.
+    const again = await startHarness({ INTEGRATION_SECRET_KEY_FILE: `${process.env.FLOW_TEST_ATTACHMENTS_DIR ?? '/tmp/flow-test-attachments'}/generated-once.key` });
+    try {
+      const cfo = await again.login('cfo');
+      const me = await again.call('GET', '/me', { token: cfo });
+      expect(me.body.integrations.sealingAvailable).toBe(true);
+    } finally {
+      await again.stop();
     }
   }, 180_000);
 });

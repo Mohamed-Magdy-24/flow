@@ -469,13 +469,14 @@ describe('the log of one call', () => {
   });
 });
 
-describe('an installation with no sealing key', () => {
-  it('says so on the summary before a person types a secret', async () => {
-    const bare = await startHarness();
+describe('an installation with no key in its environment', () => {
+  it('makes one on the first boot, so a person can save a secret straight away', async () => {
+    const bare = await startHarness({ INTEGRATION_SECRET_KEY_FILE: `${process.env.FLOW_TEST_ATTACHMENTS_DIR ?? '/tmp/flow-test-attachments'}/no-env-key.key` });
     try {
       const cfo = await bare.login('cfo');
       const me = await bare.call('GET', '/me', { token: cfo });
-      expect(me.body.integrations.sealingAvailable).toBe(false);
+      // The screen only warns where somebody deliberately removed the key; a first boot is not that.
+      expect(me.body.integrations.sealingAvailable).toBe(true);
     } finally {
       await bare.stop();
     }
