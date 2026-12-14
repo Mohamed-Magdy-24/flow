@@ -168,13 +168,46 @@ export function canOnDocumentType(p: Principal, key: string, documentTypeId: str
  * so this is the same question can() asks with the stage named. Only a rule that names the stage
  * counts: an allow for the action in general is not a grant on any stage.
  */
-export function canOnStage(p: Principal, key: string, stepId: string, siteId?: string): boolean {
-  const decision = evaluateRules(
+/** The decision itself, so a refusal can name the rule that made it. */
+export function stageDecision(
+  p: Principal,
+  key: string,
+  stepId: string,
+  paper: { siteId: string; documentTypeId: string; id: string; departmentId: string | null; status: string; creatorId: string; amount: number | null; stepNo: number | null },
+): ReturnType<typeof evaluateRules> {
+  return evaluateRules(
     p,
-    { action: key, resource: { stepId, siteId: siteId ?? null }, now: new Date().toISOString() },
+    {
+      action: key,
+      resource: { stepId, siteId: paper.siteId, documentTypeId: paper.documentTypeId, paperId: paper.id },
+      paper,
+      now: new Date().toISOString(),
+    },
     p.rules,
   );
-  return decision.allowed && decision.decidedBy?.resource.kind === 'step';
+}
+
+export function canOnStage(
+  p: Principal,
+  key: string,
+  stepId: string,
+  paper: { siteId: string; documentTypeId: string; id: string; departmentId: string | null; status: string; creatorId: string; amount: number | null; stepNo: number | null },
+): boolean {
+  // The stage is what the action is on, but the paper has to travel with the question: a rule about
+  // a document type, or a condition on the amount, can only decide if the request carries them.
+  const decision = evaluateRules(
+    p,
+    {
+      action: key,
+      resource: { stepId, siteId: paper.siteId, documentTypeId: paper.documentTypeId, paperId: paper.id },
+      paper,
+      now: new Date().toISOString(),
+    },
+    p.rules,
+  );
+  // The deciding rule has to be about this stage or something narrower than the action in general:
+  // an allow for the action alone is not a grant on any stage.
+  return decision.allowed && (decision.decidedBy?.resource.kind === 'step' || decision.decidedBy?.resource.kind === 'documentType' || decision.decidedBy?.resource.kind === 'paper');
 }
 
 /**

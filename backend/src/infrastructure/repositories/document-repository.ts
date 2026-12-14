@@ -202,7 +202,7 @@ export class DocumentRepository {
   async loadWorkflow(db: Db, workflowId: string): Promise<WorkflowDefinition> {
     const w = await db.query('SELECT code, name, terminal_state FROM workflows WHERE id = $1', [workflowId]);
     const steps = await db.query(
-      'SELECT step_no, role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
+      'SELECT id, step_no, role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
       [workflowId],
     );
     return {
@@ -210,6 +210,7 @@ export class DocumentRepository {
       name: w.rows[0].name,
       terminalState: w.rows[0].terminal_state,
       steps: steps.rows.map((s) => ({
+        id: s.id as string,
         stepNo: s.step_no,
         roleCode: s.role_code,
         resolver: s.resolver,
