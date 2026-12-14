@@ -7,6 +7,7 @@ import { queries } from '../../shared/api/queries';
 import type { Integration, IntegrationCall, IntegrationDetail, IntegrationShare } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
+import { PushRuleCard, SourcesCard } from './NavLinkCards';
 import './IntegrationsPage.css';
 import { DateText } from '../../shared/DateText';
 
@@ -353,11 +354,11 @@ export function IntegrationsPage() {
             </form>
             {mappingTypes.length === 0 && <p className="integrations__hint">{t('integrations.noTypesYet')}</p>}
             {(sites.data?.items ?? []).length === 0 && <p className="integrations__hint">{t('integrations.noFactoriesYet')}</p>}
-            {detailData.mappings.length === 0 ? (
+            {detailData.mappings.filter((m) => m.targetKind !== 'push_document').length === 0 ? (
               <p className="integrations__hint">{t('integrations.noMappings')}</p>
             ) : (
               <ul className="integrations__endpoints">
-                {detailData.mappings.map((m) => (
+                {detailData.mappings.filter((m) => m.targetKind !== 'push_document').map((m) => (
                   <li key={m.id}>
                     <Badge tone="neutral">{t(`integrations.eventKind.${m.targetKind}`, { defaultValue: m.targetKind })}</Badge>
                     <span dir="ltr">
@@ -372,6 +373,10 @@ export function IntegrationsPage() {
               </ul>
             )}
           </Card>
+
+          <SourcesCard integration={detailData} />
+
+          <PushRuleCard integration={detailData} lang={ar ? 'ar' : 'en'} />
 
           <Card title={t('integrations.sharing')}>
             <p className="integrations__hint">{t('integrations.sharingHint')}</p>
