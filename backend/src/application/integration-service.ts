@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type pg from 'pg';
-import { automationBody, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
+import { assertFieldsEditable, automationBody, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { type Principal } from '../domain/authorization.js';
@@ -8,6 +8,7 @@ import { can } from '../domain/capabilities.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { IntegrationSecret } from '../infrastructure/security/integration-secret.js';
+import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 
 type Tx = pg.PoolClient;
 
@@ -85,6 +86,7 @@ export class IntegrationService {
     private readonly pool: pg.Pool,
     private readonly audit: AuditRepository,
     private readonly secrets: IntegrationSecret,
+    private readonly users: UserRepository,
   ) {}
 
   private require(p: Principal): void {
@@ -414,7 +416,7 @@ export class IntegrationService {
     const id = String(mapped.documentId ?? body.documentId ?? '');
     if (!id) throw invalid('A field update needs the paper it applies to', { documentId: 'required' });
     const doc = await this.pool.query(
-      `SELECT d.status, d.payload, d.doc_type_id, t.form_schema
+      `SELECT d.status, d.payload, d.doc_type_id, d.site_id, d.department_id, d.creator_id, d.amount, d.current_step, t.form_schema
        FROM documents d JOIN document_types t ON t.id = d.doc_type_id WHERE d.id = $1`,
       [id],
     );
@@ -427,6 +429,32 @@ export class IntegrationService {
     const refused = Object.keys(fields).filter((k) => !isDraft && !referenceFields.has(k));
     if (refused.length > 0) {
       throw invalid('An integration may only write reference fields on a paper that has left draft', { fields: 'not_reference', refused: refused.join(',') });
+    }
+    // The integration writes as an account, so the field rules read the same as they would if that
+    // person typed the values in: a field the account may not set is refused here, and named.
+    const actorId = (map.created_by_user_id as string | undefined) ?? null;
+    const actor = actorId ? await this.users.loadPrincipal(this.pool, actorId) : null;
+    if (actor) {
+      assertFieldsEditable(
+        actor,
+        {
+          siteId: row.site_id as string,
+          departmentId: (row.department_id as string | null) ?? null,
+          documentTypeId: row.doc_type_id as string,
+          paperId: id,
+          paper: {
+            id,
+            siteId: row.site_id as string,
+            departmentId: (row.department_id as string | null) ?? null,
+            documentTypeId: row.doc_type_id as string,
+            status: row.status as string,
+            creatorId: row.creator_id as string,
+            amount: row.amount === null || row.amount === undefined ? null : Number(row.amount),
+            stepNo: (row.current_step as number | null) ?? null,
+          },
+        },
+        Object.keys(fields),
+      );
     }
     const before = (row.payload ?? {}) as Record<string, unknown>;
     const next = { ...before, ...fields };
@@ -485,7 +513,7 @@ export class IntegrationService {
 
   /** The fields the acting person may see, read once for the paper the event is about. */
   private async automationPayload(documentId: string, actor: Principal, payload: Record<string, unknown>): Promise<Record<string, unknown>> {
-    const r = await this.pool.query('SELECT site_id, doc_type_id, department_id FROM documents WHERE id = $1', [documentId]);
+    const r = await this.pool.query('SELECT site_id, doc_type_id, department_id, status, creator_id, amount, current_step FROM documents WHERE id = $1', [documentId]);
     const row = r.rows[0];
     if (!row) return payload;
     const scope = {
@@ -493,6 +521,16 @@ export class IntegrationService {
       departmentId: (row.department_id as string | null) ?? null,
       documentTypeId: row.doc_type_id as string,
       paperId: documentId,
+      paper: {
+        id: documentId,
+        siteId: row.site_id as string,
+        departmentId: (row.department_id as string | null) ?? null,
+        documentTypeId: row.doc_type_id as string,
+        status: row.status as string,
+        creatorId: row.creator_id as string,
+        amount: row.amount === null || row.amount === undefined ? null : Number(row.amount),
+        stepNo: (row.current_step as number | null) ?? null,
+      },
     };
     const keys = new Set<string>(Object.keys((payload.fields as Record<string, unknown> | undefined) ?? {}));
     const nested = (payload.document as { payload?: Record<string, unknown> } | undefined)?.payload;
