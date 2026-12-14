@@ -206,7 +206,7 @@ export class DocumentLifecycleService extends DocumentCore {
         document: { id: announced.documentId, number: announced.number, type: announced.typeCode, status: announced.status },
         step: announced.stepNo,
         approver: p.id,
-      }, (node.rows[0]?.id as string | undefined) ?? null);
+      }, (node.rows[0]?.id as string | undefined) ?? null, p);
     }
   }
 

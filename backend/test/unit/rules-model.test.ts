@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ACTIONS, CAPABILITY_ACTIONS, isKnownAction, verbOf } from '../../src/domain/rules/actions.js';
 import { conditionHolds, conditionTerms, type Condition } from '../../src/domain/rules/condition.js';
 import { evaluateRules, explainDecision, refusalOf, type AccessRequest } from '../../src/domain/rules/evaluate.js';
+import { automationBody } from '../../src/domain/rules/fields.js';
 import type { ResourceRequest, Rule, RulePrincipal, RuleResource, RuleSubject } from '../../src/domain/rules/rule.js';
 import { compareRules, isLive, resourceMatches, subjectMatches } from '../../src/domain/rules/rule.js';
 import { CAPABILITIES } from '../../src/domain/capabilities.js';
@@ -342,5 +343,28 @@ describe('the one check that had no single meaning', () => {
       .filter((path) => /can\(\s*[A-Za-z_.!]+\s*,\s*'departments\.viewSpecific'/.test(readFileSync(path, 'utf8')))
       .map((path) => path.slice(path.indexOf('/src/')));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('the automation body carries only what the person may see', () => {
+  it('removes a hidden amount and a hidden field wherever they sit in the payload', () => {
+    const payload = {
+      event: 'stage.approved',
+      document: { id: 'd1', amount: '100.00', payload: { payee: 'Acme', purpose: 'x' } },
+      amount: '100.00',
+      fields: { payee: 'Acme', purpose: 'x' },
+    };
+    const body = automationBody(payload, { visibleFields: new Set(['purpose']), amountVisible: false });
+    expect(body.amount).toBeUndefined();
+    expect((body.document as { amount?: string }).amount).toBeUndefined();
+    expect((body.document as { payload: Record<string, unknown> }).payload).toEqual({ purpose: 'x' });
+    expect(body.fields).toEqual({ purpose: 'x' });
+    expect(body.event).toBe('stage.approved');
+  });
+
+  it('leaves the payload alone when the person may see the amount and every field', () => {
+    const payload = { document: { id: 'd1', amount: '5.00', payload: { payee: 'Acme' } } };
+    const body = automationBody(payload, { visibleFields: new Set(['payee']), amountVisible: true });
+    expect(body).toEqual(payload);
   });
 });
