@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Button, Card, EmptyState, IconButton, Input, Select, SkeletonRows, useToast } from '../../design-system/components';
+import { Button, Card, EmptyState, IconButton, Input, QueryError, Select, SkeletonRows, useToast } from '../../design-system/components';
 import { Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
@@ -80,7 +80,7 @@ export function CyclesPage() {
     onError: (e) => toast('error', apiError(e)),
   });
 
-  if (list.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (list.isError) return <QueryError onRetry={() => { void list.refetch(); }} />;
   if (list.isLoading || !board || !active) return <SkeletonRows label={t('common.loading')} rows={6} />;
 
   /** Points one side of a node's branch at a card, or removes that side when nothing is chosen. */
