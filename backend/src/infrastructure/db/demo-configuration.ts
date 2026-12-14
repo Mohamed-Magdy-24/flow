@@ -1,6 +1,6 @@
 import type pg from 'pg';
 import { DEFAULT_WORKFLOWS } from '../../domain/workflow.js';
-import { defaultStatuses, labelStatuses } from '../../domain/document-statuses.js';
+import { defaultStatuses, labelStatuses, seededStatusName } from '../../domain/document-statuses.js';
 import type { FormSchema } from '../../domain/form-schema.js';
 import { withTransaction } from './pool.js';
 import { ROLE } from '../../domain/roles.js';
@@ -156,12 +156,16 @@ export async function seedDemoConfiguration(pool: pg.Pool): Promise<void> {
       const have = await tx.query('SELECT 1 FROM document_type_statuses WHERE doc_type_id = $1 LIMIT 1', [row.id]);
       if (have.rows.length > 0) continue;
       for (const entry of labelStatuses(defaultStatuses((row.step_nos as number[]).map((stepNo) => ({ stepNo }))), [])) {
-        await tx.query('INSERT INTO document_type_statuses (doc_type_id, code, kind, step_no, seq) VALUES ($1, $2, $3, $4, $5)', [
+        // Seeded with words, not with a number: a status named "Stage 2" tells a reader nothing, and an
+        // admin who never renames it would print that on the sheet for the life of the install.
+        await tx.query('INSERT INTO document_type_statuses (doc_type_id, code, kind, step_no, seq, name_en, name_ar) VALUES ($1, $2, $3, $4, $5, $6, $7)', [
           row.id,
           entry.code,
           entry.kind,
           entry.stepNo,
           entry.seq,
+          seededStatusName(entry.code, 'en'),
+          seededStatusName(entry.code, 'ar'),
         ]);
       }
     }
