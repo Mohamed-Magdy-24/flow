@@ -170,6 +170,7 @@
   "home": {
     "greeting": "مرحبًا، {{name}}",
     "subtitle": "{{awaiting}} في انتظار إجرائك. لديك {{mine}} مستند مفتوح.",
+"subtitleUnknown": "تعذّر تحميل أرقامك حالياً.",
     "awaiting": "في انتظارك",
     "inReview": "مستنداتك قيد المراجعة",
     "returned": "مُرتجعة إليك",
