@@ -810,7 +810,9 @@
       "approved": "Approved",
       "returned": "Returned",
       "received": "Received"
-    }
+    },
+    "whoMayPrint": "Printing is granted to a person, per factory, on Paper permissions. The finance manager, the CFO and the GM set it there.",
+    "whereSet": "Open Paper permissions"
   },
   "docadmin": {
     "title": "Document types and approval cycles",
