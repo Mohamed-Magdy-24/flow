@@ -111,8 +111,18 @@ describe('factory-scoped overrides', () => {
   it('a factory-scoped visibility allow opens exactly that factory\u2019s documents', async () => {
     const f2Doc = await createCdv('employee2', h.sites.F2, 'Scoped visibility F2');
     expect((await submit(f2Doc, 'employee2')).status).toBe(204);
+    // A department manager who raises a paper their own stage holds can no longer send it - nobody may
+    // approve a paper they raised - so this stage is given a second holder. The paper still has to be
+    // invisible to the employee until the allow below, which is what this test is about.
+    const cdvStage = (await h.call('GET', '/rules/stages', { token: tokens.cfo! })).body.items.find((s: { typeCodes: string[] }) => s.typeCodes.includes('CDV'));
+    const grant = await h.call('POST', '/rules', {
+      token: tokens.cfo!,
+      body: { subject: { kind: 'person', userId: h.ids.accountant }, action: 'documents.approve', resource: { kind: 'step', stepId: cdvStage.id }, effect: 'allow' },
+    });
+    expect(grant.status, JSON.stringify(grant.body)).toBe(201);
     const f1Doc = await createCdv('deptmanager', h.sites.F1, 'Scoped visibility F1');
     expect((await submit(f1Doc, 'deptmanager')).status).toBe(204);
+    await h.call('DELETE', `/rules/${grant.body.id}`, { token: tokens.cfo! });
     expect(await visibleIds('employee')).not.toContain(f2Doc);
     expect(await visibleIds('employee')).not.toContain(f1Doc);
     expect((await setOv('employee', [{ key: 'visibility.otherFactories', effect: 'allow', siteId: h.sites.F2 }])).status).toBe(204);
