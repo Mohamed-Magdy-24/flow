@@ -38,6 +38,8 @@ import { WorkflowsPage } from './features/settings/automation/WorkflowsPage';
 import { RunsPage } from './features/settings/automation/RunsPage';
 import { WorkflowCanvasPage } from './features/settings/automation/WorkflowCanvasPage';
 import { TypeCanvasPage } from './features/settings/TypeCanvasPage';
+import { EtaSettingsPage } from './features/eta/EtaSettingsPage';
+import { EtaPaperPage } from './features/eta/EtaPaperPage';
 import { AppShell } from './layout/AppShell';
 import { RealtimeSync } from './shared/realtime/RealtimeSync';
 import { useAuth } from './shared/auth/AuthContext';
@@ -122,6 +124,7 @@ export function App() {
           <Route path="new" element={<DocumentFormPage />} />
           <Route path=":id" element={<DocumentDetailPage />} />
           <Route path=":id/edit" element={<DocumentFormPage />} />
+          <Route path=":id/eta" element={<Guard allowed={(a) => a.can('etaInvoice') || a.can('etaSubmit')}><EtaPaperPage /></Guard>} />
         </Route>
         <Route path="approvals" element={<Guard allowed={canApprove}><ApprovalsPage /></Guard>} />
         <Route path="inbox" element={<InboxPage />} />
@@ -153,6 +156,7 @@ export function App() {
         <Route path="settings/automation/runs" element={<Guard allowed={(a) => a.can('admin.automations')}><RunsPage /></Guard>} />
         <Route path="settings/automation/workflows" element={<Guard allowed={(a) => a.can('admin.automations')}><WorkflowsPage /></Guard>} />
         <Route path="settings/automation/workflows/:id" element={<Guard allowed={(a) => a.can('admin.automations')}><WorkflowCanvasPage /></Guard>} />
+        <Route path="settings/e-invoicing" element={<Guard allowed={(a) => a.can('etaSettings')}><EtaSettingsPage /></Guard>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
