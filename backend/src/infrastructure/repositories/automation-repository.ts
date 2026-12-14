@@ -73,6 +73,10 @@ export interface RunRow {
   cancelRequestedAt: Date | null;
   cancelledBy: string | null;
   versionNo: number | null;
+  /** The paper this run stands for, by the number a person quotes; null while it is still a draft. */
+  documentNumber: string | null;
+  /** How many papers the run raised - a loop can raise more than one. */
+  paperCount: number;
   error: string | null;
   reasonCode: string | null;
   startedAt: Date | null;
@@ -120,8 +124,10 @@ export interface AttemptRow {
 const workflowColumns = `id, name_en, name_ar, site_id, owner_user_id, acting_user_id, status, current_version_id, created_by, created_at, updated_at, archived_at`;
 const versionColumns = `id, workflow_id, version_no, definition, status, created_by, created_at, published_at, published_by`;
 const eventColumns = `id, type, document_id, site_id, actor_id, payload, dedupe_key, state, reason_code, occurred_at`;
-const runColumns = `r.id, r.workflow_id, r.version_id, r.event_id, r.document_id, r.status, r.cursor, r.depth, r.parent_run_id, r.cancel_requested_at, r.cancelled_by, v.version_no, r.error, r.reason_code, r.started_at, r.finished_at, r.created_at`;
-const runFrom = `automation_runs r LEFT JOIN automation_versions v ON v.id = r.version_id`;
+const runColumns = `r.id, r.workflow_id, r.version_id, r.event_id, r.document_id, r.status, r.cursor, r.depth, r.parent_run_id, r.cancel_requested_at, r.cancelled_by, v.version_no, d.number AS document_number,
+  (SELECT count(DISTINCT s.output->>'paperId') FROM automation_steps s WHERE s.run_id = r.id AND s.output ? 'paperId') AS paper_count,
+  r.error, r.reason_code, r.started_at, r.finished_at, r.created_at`;
+const runFrom = `automation_runs r LEFT JOIN automation_versions v ON v.id = r.version_id LEFT JOIN documents d ON d.id = r.document_id`;
 const stepColumns = `id, run_id, node_id, node_kind, loop_index, seq, status, attempt, next_attempt_at, locked_until, idempotency_key, input, output, error, reason_code, wait_until, started_at, finished_at, duration_ms`;
 
 const mapWorkflow = (r: Record<string, unknown>): WorkflowRow => ({
@@ -177,6 +183,8 @@ const mapRun = (r: Record<string, unknown>): RunRow => ({
   cancelRequestedAt: (r.cancel_requested_at as Date | null) ?? null,
   cancelledBy: (r.cancelled_by as string | null) ?? null,
   versionNo: (r.version_no as number | null) ?? null,
+  documentNumber: (r.document_number as string | null) ?? null,
+  paperCount: Number(r.paper_count ?? 0),
   error: (r.error as string | null) ?? null,
   reasonCode: (r.reason_code as string | null) ?? null,
   startedAt: (r.started_at as Date | null) ?? null,
