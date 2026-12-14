@@ -268,7 +268,11 @@
     "signature": "Signature",
     "notSigned": "No signature",
     "statusList": "Where this paper stands",
-    "statusNow": "Status now"
+    "statusNow": "Status now",
+    "branchSide": {
+      "true": "branch taken",
+      "false": "branch not taken"
+    }
   },
   "actions": {
     "submit": "Submit",
@@ -766,7 +770,8 @@
     "none": "None",
     "saved": "Access saved",
     "noUsers": "No accounts yet.",
-    "departmentHint": "Needed so the first approval (the department manager) can find the document."
+    "departmentHint": "Needed so the first approval (the department manager) can find the document.",
+    "topRoleLocked": "Not granted here: {{roles}} are claimed at sign-up or given by the Administrator."
   },
   "paper": {
     "title": "Paper permissions",
@@ -816,7 +821,8 @@
       "received": "Received"
     },
     "whoMayPrint": "Printing is granted to a person, per factory, on Paper permissions. The finance manager, the CFO, the GM and the Administrator set it there.",
-    "whereSet": "Open Paper permissions"
+    "whereSet": "Open Paper permissions",
+    "skipped": "skipped (branch)"
   },
   "docadmin": {
     "title": "Document types and approval cycles",
@@ -1147,13 +1153,13 @@
       "relay": "Relayed",
       "withdraw": "Withdrawn"
     },
-    "paperTitle": "Paper original",
+    "paperTitle": "Where the paper is",
     "paperRecord": "Record",
     "paperHolder": "Held by",
-    "paperLocation": "Kept at",
+    "paperLocation": "The paper is at",
     "paperUpdated": "Updated by {{name}} · {{at}}",
-    "paperNone": "Nobody has recorded where the paper original is.",
-    "paperSaved": "Paper original saved",
+    "paperNone": "Nobody has recorded where the paper is.",
+    "paperSaved": "Paper location saved",
     "paperEdit": "Edit",
     "daysOnly": "{{days}}d",
     "movements": "The paper between factories",
@@ -1176,7 +1182,7 @@
     "daysWaited_one": "{{count}} day",
     "daysWaited_other": "{{count}} days",
     "fromFactory": "From {{code}}",
-    "paperFactory": "Factory it is at"
+    "paperFactory": "It belongs to the factory"
   },
   "req": {
     "title": "Access requests",
