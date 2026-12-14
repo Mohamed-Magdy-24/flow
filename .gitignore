@@ -6,3 +6,6 @@ dist
 *.log
 mobile/test/failures/
 coverage/
+
+# Runtime state and generated secrets: the server writes these on first boot, they never go in git.
+backend/data/
