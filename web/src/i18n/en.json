@@ -1509,7 +1509,13 @@
     "amount": "Amount",
     "daysAtStage": "Days at this stage",
     "approvers": "Who has approved",
-    "approvedByNoDate": "Approved by {{name}}"
+    "approvedByNoDate": "Approved by {{name}}",
+    "cycleTitle": "The cycle this paper walks",
+    "stageOf": "Stage {{n}} of {{total}}",
+    "holdingNow": "Holding it now",
+    "signs": "Signs",
+    "returnsToAccounts": "A return taken here goes back to the accounts admin",
+    "returnsShort": "return"
   },
   "theme": {
     "title": "Appearance",
