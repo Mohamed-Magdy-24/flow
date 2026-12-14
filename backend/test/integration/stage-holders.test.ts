@@ -170,6 +170,26 @@ describe('a stage only the paper creator could hold', () => {
     expect(message).toContain('Delegate');
     // Nothing was accepted: the paper is still a draft the person can act on.
     expect((await h.call('GET', `/documents/${id}`, { token: tok.deptmanager! })).body.status).toBe('DRAFT');
+
+    const { rows } = await h.pool.query<{ id: string }>(
+      'SELECT ws.id FROM workflow_steps ws JOIN document_types dt ON dt.workflow_id = ws.workflow_id WHERE dt.id = $1', [made.body.id],
+    );
+    const grant = await h.call('POST', '/rules', { token: tok.cfo!, body: {
+      subject: { kind: 'person', userId: h.ids.accountant }, action: 'documents.approve',
+      resource: { kind: 'step', stepId: rows[0]!.id }, effect: 'allow',
+    } });
+    expect(grant.status, JSON.stringify(grant.body)).toBe(201);
+    // The department manager is the creator. Nobody else can cover this route except the named person.
+    const accepted = await h.call('POST', `/documents/${id}/submit`, { token: tok.deptmanager!, body: { version: d.body.version } });
+    expect(accepted.status, JSON.stringify(accepted.body)).toBe(204);
+    const ready = await h.call('GET', `/documents/${id}`, { token: tok.accountant! });
+    expect(ready.status, JSON.stringify(ready.body)).toBe(200);
+    expect(ready.body.actions.approve).toBe(true);
+    const refusedSelf = await h.call('POST', `/documents/${id}/approve`, { token: tok.deptmanager!, body: { version: ready.body.version } });
+    expect(refusedSelf.status).toBe(403);
+    const decided = await h.call('POST', `/documents/${id}/approve`, { token: tok.accountant!, body: { version: ready.body.version } });
+    expect(decided.status, JSON.stringify(decided.body)).toBe(204);
+    expect((await h.call('GET', `/documents/${id}`, { token: tok.deptmanager! })).body.status).toBe('APPROVED');
   }, 120_000);
 });
 
