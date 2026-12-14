@@ -113,7 +113,8 @@ export function BudgetsPage() {
                 <span><em>{t('budgets.consumed')}</em>{money(group.consumed, group.currency, lang)}</span>
                 <span className={group.allocated > 0 && group.remaining < 0 ? 'budgets__over' : undefined}>
                   <em>{t('budgets.remaining')}</em>
-                  {group.allocated > 0 ? money(group.remaining, group.currency, lang) : <span className="budgets__unset">{t('budgets.notSet')}</span>}
+                  {/* With no ceiling there is no remaining figure to be missing: the two cells say the same thing. */}
+                  {group.allocated > 0 ? money(group.remaining, group.currency, lang) : t('budgets.noLimit')}
                 </span>
               </div>
               <ul className="budgets__lines">
@@ -127,7 +128,7 @@ export function BudgetsPage() {
                       <span className="budgets__bar">
                         <span className={over ? 'budgets__bar-fill budgets__bar-fill--over' : 'budgets__bar-fill'} style={{ inlineSize: `${used}%` }} />
                       </span>
-                      <span className="budgets__used">{line.allocated > 0 ? `${used}%` : t('budgets.notSet')}</span>
+                      <span className="budgets__used">{line.allocated > 0 ? `${used}%` : '\u2014'}</span>
                       <span className="budgets__numbers">
                         {line.allocated > 0 ? `${money(line.spent + line.consumed, line.currency, lang)} / ${money(line.allocated, line.currency, lang)}` : money(line.spent + line.consumed, line.currency, lang)}
                       </span>
