@@ -4,6 +4,7 @@ import { assertUserInScope } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
 import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
+import { revokeConnectionsOwnedBy } from './integration-service.js';
 import { AccountCore } from './account-core.js';
 
 /** Account lifecycle: suspension, deletion (sessions end with both), and your own audit trail. */
@@ -20,7 +21,12 @@ export class AccountLifecycleService extends AccountCore {
       if (top.rows.length) throw forbidden('Top approver accounts cannot be suspended');
       await tx.query('UPDATE users SET status = $2 WHERE id = $1', [userId, status]);
       if (status === 'disabled') await this.refreshTokens.revokeAllForUser(tx, userId, null);
-      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: status === 'disabled' ? 'suspend' : 'reactivate', before: { status: u.rows[0].status }, after: { status } });
+      // A suspended account's own connections stop with it, with the reason on them; the papers those
+      // connections produced stay exactly where they are.
+      const connections = status === 'disabled'
+        ? await revokeConnectionsOwnedBy(tx, userId, 'account_suspended', p.id)
+        : { connections: 0, stoppedCalls: 0 };
+      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: status === 'disabled' ? 'suspend' : 'reactivate', before: { status: u.rows[0].status }, after: { status, ...connections } });
     });
   }
 
@@ -39,8 +45,11 @@ export class AccountLifecycleService extends AccountCore {
       await tx.query('DELETE FROM user_capabilities WHERE user_id = $1', [userId]);
       await tx.query('UPDATE departments SET manager_user_id = NULL WHERE manager_user_id = $1', [userId]);
       await this.refreshTokens.revokeAllForUser(tx, userId, null);
+      // What the person connected stops here; what their connections produced belongs to the company
+      // and stays, with the audit trail still naming whose connection it was.
+      const connections = await revokeConnectionsOwnedBy(tx, userId, 'account_deleted', p.id);
       await tx.query(`UPDATE users SET status = 'deleted', updated_at = now() WHERE id = $1`, [userId]);
-      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: 'delete', before: { status: u.rows[0].status }, after: { status: 'deleted' } });
+      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: 'delete', before: { status: u.rows[0].status }, after: { status: 'deleted', ...connections } });
     });
   }
 

@@ -29,6 +29,8 @@ export interface Profile {
   catalog?: { roles: string[]; stageRoles: string[]; capabilities?: { key: string; area: string; roles: string[]; description: string; enforced: boolean; everyone?: boolean }[] };
   /** What the account may do after per-user overrides, by action name. */
   effective?: Record<string, boolean>;
+  /** Whether this account may connect an account of its own, and how many connections it can use now. */
+  integrations?: { canConnect: boolean; usable: number; sendable: number; sealingAvailable: boolean };
 }
 
 /** A field as the paper carries it: its own labels in both languages, never a bare key. */
@@ -127,6 +129,8 @@ export interface DocumentDetail {
   id: string;
   number: string | null;
   typeCode: string;
+  /** The connections this account could send the paper through: its own, and the ones shared with it. */
+  connections: { id: string; code: string; nameEn: string; nameAr: string; mine: boolean; ownerName: string | null; sharedByName: string | null; health: 'unknown' | 'healthy' | 'unhealthy' }[];
   /** The type's field definitions travel with the paper, so labels never fall back to raw keys. */
   fields: FieldDefinition[];
   siteCode: string;
@@ -636,17 +640,48 @@ export interface DocumentTree {
   children: (DocumentLinkItem & { childId: string; childNumber: string | null; childStatus: DocumentStatus; childSummary: string })[];
 }
 
-/** An integration: the external system, its endpoints, its tokens and the mapping its payload uses. */
+/**
+ * A connection to an outside system. It belongs to the person who made it: `mine` says whether this
+ * account is that person, and `sharedWithMe` says who shared it when it is somebody else's.
+ */
 export interface Integration {
   id: string;
   code: string;
   nameEn: string;
   nameAr: string;
   siteId: string | null;
+  siteNameEn: string | null;
+  siteNameAr: string | null;
   enabled: boolean;
+  mine: boolean;
+  owner: { id: string | null; name: string | null };
+  sharedWithMe: { shareId: string; subject: 'user' | 'role' | 'site'; subjectLabel: string | null; sharedBy: { id: string; name: string } } | null;
+  health: 'unknown' | 'healthy' | 'unhealthy';
+  healthCheckedAt: string | null;
+  healthError: string | null;
   outboundEndpoints: number;
+  sendableEndpoints: number;
   tokens: number;
   mappings: number;
+  revokedAt: string | null;
+  revokedReason: string | null;
+}
+
+/** One share of a connection: a person, a role, or a factory. */
+export interface IntegrationShare {
+  id: string;
+  subjectKind: 'user' | 'role' | 'site';
+  userId: string | null;
+  userName: string | null;
+  role: string | null;
+  siteId: string | null;
+  siteNameEn: string | null;
+  siteNameAr: string | null;
+  sharedByUserId: string;
+  sharedByName: string;
+  note: string | null;
+  createdAt: string;
+  revokedAt: string | null;
 }
 
 export interface IntegrationEndpoint {
@@ -661,14 +696,33 @@ export interface IntegrationEndpoint {
   cycleNodeId: string | null;
 }
 
+/**
+ * One connection in full. The fields of a summary, plus the contents — but only for the person whose
+ * connection it is: anybody else, an administrator included, gets `full: false` and empty contents.
+ */
 export interface IntegrationDetail {
   id: string;
   code: string;
   nameEn: string;
   nameAr: string;
   siteId: string | null;
+  siteNameEn: string | null;
+  siteNameAr: string | null;
   enabled: boolean;
+  mine: boolean;
+  owner: { id: string | null; name: string | null };
+  sharedWithMe: Integration['sharedWithMe'];
+  health: Integration['health'];
+  healthCheckedAt: string | null;
+  healthError: string | null;
+  outboundEndpoints: number;
+  sendableEndpoints: number;
+  revokedAt: string | null;
+  revokedReason: string | null;
+  /** True only for the person whose connection it is. */
+  full: boolean;
   endpoints: IntegrationEndpoint[];
+  shares: IntegrationShare[];
   tokens: { id: string; label: string; createdAt: string; lastUsedAt: string | null; revokedAt: string | null }[];
   mappings: {
     id: string;
@@ -686,6 +740,12 @@ export interface IntegrationDetail {
 export interface IntegrationCall {
   id: string;
   integrationId: string | null;
+  connectionCode: string | null;
+  /** Who used the connection, and whose connection it was: the line an auditor asks for. */
+  actor: { id: string | null; name: string | null };
+  owner: { id: string | null; name: string | null };
+  viaShareId: string | null;
+  mine: boolean;
   direction: 'inbound' | 'outbound';
   event: string | null;
   endpointUrl: string | null;
@@ -693,6 +753,8 @@ export interface IntegrationCall {
   idempotencyKey: string | null;
   request: unknown;
   responseStatus: number | null;
+  /** What the other side answered, for the connection's owner only. */
+  responseBody: string | null;
   latencyMs: number | null;
   attempt: number;
   state: 'pending' | 'delivered' | 'failed' | 'dead';

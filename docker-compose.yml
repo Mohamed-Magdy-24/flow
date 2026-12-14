@@ -68,7 +68,7 @@ services:
     cap_drop: [ALL]
     read_only: true
     tmpfs: [/tmp, /home/node]
-    volumes: [attachments:/data/attachments]
+    volumes: [attachments:/data/attachments, keydata:/data/secrets]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/v1/health"]
       interval: 10s
@@ -98,3 +98,6 @@ services:
 volumes:
   dbdata:
   attachments:
+  # The key that seals integration secrets. Keep it with the database backup: without it every stored
+  # integration secret has to be entered again.
+  keydata:
