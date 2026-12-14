@@ -35,6 +35,15 @@ export class DashboardService {
 
   constructor(private readonly pool: pg.Pool) {}
 
+  /**
+   * Forget every cached summary. A write anywhere can change what a dashboard shows, and a person who
+   * has just submitted a paper must not be shown the numbers from before they submitted it.
+   */
+  invalidate(): void {
+    this.cache.clear();
+    this.inflight.clear();
+  }
+
   async summary(p: Principal, f: DashboardFilters): Promise<DashboardSummary> {
     if (!can(p, 'reports.dashboards') || !can(p, 'reports.view.summary')) throw forbidden('No access to dashboards');
     // Scope: all factories when the account holds visibility.otherFactories; otherwise the factories it can see.
