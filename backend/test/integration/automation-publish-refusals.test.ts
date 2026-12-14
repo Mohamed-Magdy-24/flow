@@ -249,7 +249,7 @@ describe('publishing refuses a board that can only fail on its first run', () =>
       bodyEn: 'Body',
       bodyAr: 'النص',
     };
-    await refusedWith(board({ type: 'webhook' }, notify), 'notification_refused');
+    await refusedWith(board({ type: 'webhook' }, notify), 'notification_refused', 'publish');
   }, 60_000);
 
   it('refuses a start_workflow whose target has never been published', async () => {
