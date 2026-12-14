@@ -2,6 +2,7 @@ import type pg from 'pg';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { type Principal } from '../domain/authorization.js';
+import { readPage } from '../domain/odata-records.js';
 import { can } from '../domain/capabilities.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
@@ -50,6 +51,15 @@ export interface PullResult {
   documents: string[];
 }
 
+/** What a source answered one request: its status, its body, and the failure when it refused. */
+export interface SourceAnswer {
+  url: string;
+  status: number;
+  ok: boolean;
+  body: string;
+  failure: string | null;
+}
+
 export interface WriteBackResult {
   url: string;
   status: number;
@@ -71,7 +81,7 @@ export class ODataSourceService {
   }
 
   async add(p: Principal, integrationId: string, input: SourceInput): Promise<{ id: string }> {
-    this.require(p);
+    await this.integrations.assertOwnerOf(p, integrationId);
     if (input.secret && !this.secrets.available) {
       throw invalid('This installation has no INTEGRATION_SECRET_KEY, so a secret cannot be stored safely', { secret: 'no_key' });
     }
@@ -109,7 +119,7 @@ export class ODataSourceService {
   }
 
   async list(p: Principal, integrationId: string) {
-    this.require(p);
+    await this.integrations.assertOwnerOf(p, integrationId);
     const r = await this.pool.query(
       `SELECT id, kind, name, service_url, entity_set, filter, select_fields, order_by, top_limit, key_field, headers, (secret_cipher IS NOT NULL) AS has_secret
        FROM integration_sources WHERE integration_id = $1 ORDER BY created_at`,
@@ -155,7 +165,7 @@ export class ODataSourceService {
    * guarantee the inbound webhook gives, applied to a pull.
    */
   async pull(p: Principal, integrationId: string, sourceId: string): Promise<PullResult> {
-    this.require(p);
+    await this.integrations.assertOwnerOf(p, integrationId);
     const loaded = await this.load(integrationId, sourceId);
     const mapping = await this.pool.query(
       `SELECT * FROM integration_mappings WHERE integration_id = $1 AND target_kind = 'create_document' ORDER BY created_at LIMIT 1`,
@@ -190,8 +200,8 @@ export class ODataSourceService {
       await this.recordCall(integrationId, url, 'odata.pull', null, { url }, status, 'dead', 'The answer was not JSON', Date.now() - started, text.slice(0, 2000));
       throw conflict('The OData source did not answer with JSON');
     }
-    const value = (body as { value?: unknown }).value;
-    const records = Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
+    // A v4 service answers under `value`, a v3 service (NAV 2015) under `results`; both are the same read.
+    const records = readPage(body).records;
     const created: string[] = [];
     let skipped = 0;
     for (const record of records) {
@@ -232,7 +242,7 @@ export class ODataSourceService {
    * status rather than reported as a success.
    */
   async writeBack(p: Principal, integrationId: string, sourceId: string, input: WriteBackInput): Promise<WriteBackResult> {
-    this.require(p);
+    await this.integrations.assertOwnerOf(p, integrationId);
     const loaded = await this.load(integrationId, sourceId);
     const base = String(loaded.source.service_url).replace(/\/+$/, '');
     const numericKey = /^-?\d+(\.\d+)?$/.test(input.key);
@@ -260,6 +270,58 @@ export class ODataSourceService {
     }
     const callId = await this.recordCall(integrationId, url, 'odata.write', null, { key: input.key, values: input.values }, status || null, failure ? 'dead' : 'delivered', failure, Date.now() - started, text.slice(0, 2000));
     return { url, status, ok: failure === null, body: text.slice(0, 2000), callId };
+  }
+
+  /**
+   * Sends one new record to a source, and answers with what the service really said. This is the push half
+   * of the link: the record set, the fields and the credentials are all configuration. The call row belongs
+   * to the caller, which knows the rule, the attempt and the retry schedule.
+   */
+  async createRecord(integrationId: string, sourceId: string, entitySet: string, values: Record<string, unknown>): Promise<SourceAnswer> {
+    const loaded = await this.load(integrationId, sourceId);
+    return this.send(loaded.source, { url: this.recordSetUrl(loaded.source, entitySet), method: 'POST', values });
+  }
+
+  /** Updates the record a key names, with the method the connection configures (OData v3 wants MERGE). */
+  async updateRecord(integrationId: string, sourceId: string, entitySet: string, key: string, method: 'PATCH' | 'MERGE' | 'PUT', values: Record<string, unknown>): Promise<SourceAnswer> {
+    const loaded = await this.load(integrationId, sourceId);
+    return this.send(loaded.source, { url: this.recordUrl(loaded.source, entitySet, key), method, values });
+  }
+
+  /** The address of a record set on a source. */
+  recordSetUrl(source: Record<string, unknown>, entitySet: string): string {
+    return `${String(source.service_url).replace(/\/+$/, '')}/${entitySet}`;
+  }
+
+  /** The address of one record. A numeric key goes bare; anything else is an OData string literal. */
+  recordUrl(source: Record<string, unknown>, entitySet: string, key: string): string {
+    const numericKey = /^-?\d+(\.\d+)?$/.test(key);
+    return `${this.recordSetUrl(source, entitySet)}(${numericKey ? key : `'${key.replace(/'/g, "''")}'`})`;
+  }
+
+  /** One request to a source, with its real status, body and failure. Nothing is recorded here. */
+  private async send(source: Record<string, unknown>, request: { url: string; method: string; values: Record<string, unknown> }): Promise<SourceAnswer> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20_000);
+    let status = 0;
+    let text = '';
+    let failure: string | null = null;
+    try {
+      const res = await fetch(request.url, {
+        method: request.method,
+        headers: { 'content-type': 'application/json', ...this.headersFor(source) },
+        body: JSON.stringify(request.values),
+        signal: controller.signal,
+      });
+      status = res.status;
+      text = await res.text().catch(() => '');
+      if (status < 200 || status >= 300) failure = `HTTP ${status}: ${text.slice(0, 300)}`;
+    } catch (err) {
+      failure = (err as Error).message;
+    } finally {
+      clearTimeout(timer);
+    }
+    return { url: request.url, status, ok: failure === null, body: text.slice(0, 4000), failure };
   }
 
   private async load(integrationId: string, sourceId: string): Promise<{ source: Record<string, unknown> }> {
