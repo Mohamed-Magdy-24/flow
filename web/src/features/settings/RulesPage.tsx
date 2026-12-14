@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DateText } from '../../shared/DateText';
 import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
@@ -250,7 +251,7 @@ export function RulesPage() {
     {
       key: 'expires',
       header: t('rules.column.expires'),
-      render: (r) => (r.expiresAt ? new Date(r.expiresAt).toLocaleDateString(ar ? 'ar' : 'en') : t('rules.never')),
+      render: (r) => (r.expiresAt ? <DateText value={r.expiresAt} /> : t('rules.never')),
     },
     {
       key: 'edit',

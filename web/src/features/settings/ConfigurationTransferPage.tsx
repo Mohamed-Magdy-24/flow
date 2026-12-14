@@ -8,6 +8,7 @@ import type { ConfigTransferReport, ConfigTransferRow } from '../../shared/api/t
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import './ConfigurationTransferPage.css';
+import { DateText } from '../../shared/DateText';
 
 const ENTITIES = ['factory', 'department', 'cycle', 'document_type', 'account', 'access', 'budget'] as const;
 
@@ -20,7 +21,7 @@ const HISTORY_PAGE_SIZE = 5;
  * would actually be written, and only then is the real import one click away.
  */
 export function ConfigurationTransferPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { can } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
@@ -110,7 +111,7 @@ export function ConfigurationTransferPage() {
   const visibleTransfers = showAllTransfers ? transfers : transfers.slice(0, HISTORY_PAGE_SIZE);
 
   const historyColumns: Column<ConfigTransferRow>[] = [
-    { key: 'at', header: t('configTransfer.when'), render: (row) => new Date(row.at).toLocaleString(i18n.language) },
+    { key: 'at', header: t('configTransfer.when'), render: (row) => <DateText value={row.at} withTime /> },
     { key: 'kind', header: t('configTransfer.kind'), render: (row) => t(`configTransfer.kinds.${row.kind}`) },
     { key: 'status', header: t('common.status'), render: (row) => <Badge tone={row.status === 'applied' ? 'success' : row.status === 'failed' ? 'danger' : 'neutral'}>{t(`configTransfer.statuses.${row.status}`)}</Badge> },
     { key: 'actor', header: t('configTransfer.actor'), render: (row) => row.actorName ?? '—' },
