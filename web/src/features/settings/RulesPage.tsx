@@ -123,7 +123,7 @@ export function RulesPage() {
   // The column names the thing itself - "Purchase Requisition", not "a document type" - because that
   // is what the person reading it is looking for.
   const describeResource = (r: AccessRule) => {
-    if (r.resource.kind === 'route') return `${siteCode(r.resource.siteId)} → ${siteCode(r.resource.counterpartSiteId)}`;
+    if (r.resource.kind === 'route') return `${siteCode(r.resource.siteId)} ${i18n.language === 'ar' ? '←' : '→'} ${siteCode(r.resource.counterpartSiteId)}`;
     if (r.resource.kind === 'factory') return siteCode(r.resource.siteId);
     if (r.resource.kind === 'department') return departmentName(r.resource.departmentId);
     if (r.resource.kind === 'documentType') return typeName(r.resource.documentTypeId);
