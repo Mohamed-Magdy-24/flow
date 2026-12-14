@@ -39,6 +39,7 @@ interface ConfigFile {
     minAttachments: number;
     requiresSignature: boolean;
     allowSelfPayment: boolean;
+    approvalFields?: string[];
     formSchema: { amountRequired: boolean; fields: { key: string; type: string; required: boolean; labelKey: string; labelEn?: string; labelAr?: string }[] };
     statuses: { code: string; kind: string; stepNo: number | null; nameEn: string | null; nameAr: string | null; seq: number }[];
   }[];
@@ -337,4 +338,20 @@ describe('configuration export and import', () => {
     expect((await importFile(await exportConfiguration(), false, tokens.employee!)).status).toBe(403);
     expect((await h.call('GET', '/configuration/transfers', { token: tokens.finance! })).status).toBe(403);
   });
+});
+
+
+it('round-trips a type’s approval fields and preserves them when an older file omits them', async () => {
+  const original = await exportConfiguration();
+  const edited = structuredClone(original);
+  const type = edited.documentTypes.find((item) => item.code === 'CDV')!;
+  expect(type.approvalFields).toEqual(['amount', 'currency', 'summary']);
+  type.approvalFields = ['purpose'];
+  const imported = await importFile(edited);
+  expect(imported.status, JSON.stringify(imported.body)).toBe(200);
+  expect((await exportConfiguration()).documentTypes.find((item) => item.code === 'CDV')?.approvalFields).toEqual(['purpose']);
+  delete type.approvalFields;
+  const legacy = await importFile(edited);
+  expect(legacy.status, JSON.stringify(legacy.body)).toBe(200);
+  expect((await exportConfiguration()).documentTypes.find((item) => item.code === 'CDV')?.approvalFields).toEqual(['purpose']);
 });

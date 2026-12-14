@@ -362,6 +362,7 @@ export interface AdminDocType {
   requiresSignature: boolean;
   /** May someone who approved a stage also record the payment of this type? */
   allowSelfPayment: boolean;
+  approvalFields: string[];
   /** The status list shown to everyone, in the order it is shown. */
   statuses: DocumentStatusEntry[];
   workflowId: string;
