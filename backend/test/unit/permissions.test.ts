@@ -19,8 +19,8 @@ describe('site action roles', () => {
     expect([...ACTION_ROLES.purchase].sort()).toEqual([ROLE.CFO, ROLE.GM, ROLE.PURCHASING_MANAGER].sort());
   });
 
-  it('dashboards are for finance head, CFO and GM and never for managers', () => {
-    expect([...ACTION_ROLES.dashboards].sort()).toEqual([ROLE.CFO, ROLE.FINANCE_MANAGER, ROLE.GM].sort());
+  it('dashboards are for finance head, CFO, GM and the Administrator, and never for managers', () => {
+    expect([...ACTION_ROLES.dashboards].sort()).toEqual([ROLE.ADMINISTRATOR, ROLE.CFO, ROLE.FINANCE_MANAGER, ROLE.GM].sort());
     expect(ACTION_ROLES.dashboards).not.toContain(ROLE.DEPT_MANAGER);
     expect(ACTION_ROLES.dashboards).not.toContain(ROLE.FACTORY_MANAGER);
   });
