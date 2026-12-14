@@ -264,7 +264,17 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
     { key: 'seq', header: '#', render: (s) => String(s.seq) },
     { key: 'node', header: t('automation.runs.columns.node'), render: (s) => nodeLabel(version?.definition ?? null, s.nodeId, lang, t('automation.runs.nodeGone')) },
     { key: 'kind', header: t('automation.runs.columns.kind'), render: (s) => t(`automation.nodeKind.${s.nodeKind}`, { defaultValue: s.nodeKind }) },
-    { key: 'status', header: t('common.status'), render: (s) => <Badge tone={TONE[s.status] ?? 'neutral'}>{t(`automation.stepStatus.${s.status}`)}</Badge> },
+    {
+      key: 'status',
+      header: t('common.status'),
+      render: (s) => {
+        // A step that failed and has a retry scheduled is not waiting on a person: it is waiting on the
+        // external system to answer. The label says so, and the status stays `failed`, because the queue
+        // picks steps in (pending, failed) and a step moved to `waiting` would never run again.
+        const retrying = s.status === 'failed' && s.nextAttemptAt !== null;
+        return <Badge tone={retrying ? 'warning' : TONE[s.status] ?? 'neutral'}>{t(retrying ? 'automation.stepStatus.retrying' : `automation.stepStatus.${s.status}`)}</Badge>;
+      },
+    },
     { key: 'attempt', header: t('automation.runs.columns.attempt'), render: (s) => String(s.attempt) },
     { key: 'why', header: t('automation.runs.columns.why'), render: (s) => reasonText(s.reasonCode) || (s.error ? t('automation.runs.reasonUnknown') : '—') },
     {

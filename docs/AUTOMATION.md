@@ -165,6 +165,13 @@ plus the idempotency header is the guarantee, and every attempt is recorded.
 
 Jitter takes an injected random source, so the tests can assert exact schedules.
 
+**Invariant (INV-23): a retryable failure is `failed` with `next_attempt_at`; only a `wait` node sets
+`waiting` with `wait_until`; a step that gave up is `dead`.** The queue is driven by status, not by
+words: `readySteps` picks steps in `(pending, failed)` and `claimDueWaits` only wakes `waiting` steps
+that carry a `wait_until`. A failed step relabelled into `waiting` would therefore never be retried and
+its run would hang forever. So a step that failed and has a retry scheduled keeps the status `failed`
+and is *labelled* "Retrying" on the runs page; a 4xx refusal and a dead step keep saying they gave up.
+
 ## 8. Failure visibility, the acceptance criterion
 
 Every failure path has three faces, none of them optional:
