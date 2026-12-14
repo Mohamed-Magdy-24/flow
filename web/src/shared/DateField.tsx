@@ -49,25 +49,26 @@ export function isoFromTyped(text: string): string | null {
 }
 
 /**
- * The same day with two-digit day and month, in the digits the person typed. The placeholder promises
- * dd/mm/yyyy, so a value of 12/9/2026 is shown as 12/09/2026: the field should look like the thing it
- * asked for. A value that is not a whole day is left exactly as typed.
+ * The same day with two-digit day and month, in the product's one numeral system. The placeholder
+ * promises dd/mm/yyyy, so a value of 12/9/2026 is shown as 12/09/2026: the field should look like the
+ * thing it asked for. A value that is not a whole day is left exactly as typed.
+ *
+ * Latin digits in both languages, like every other date and amount in the product: a day typed on an
+ * Arabic keyboard with Arabic-Indic digits is read as the day it is and then written back in Latin, so
+ * the field and the paper it belongs to never show two systems.
  */
 export function padDayFirst(text: string): string {
   const iso = isoFromTyped(text);
   if (!iso) return text;
   const [year, month, day] = iso.split('-');
-  const out = `${day}/${month}/${year}`;
-  const arabicIndic = /[\u0660-\u0669\u06F0-\u06F9]/.test(text);
-  return arabicIndic ? out.replace(/[0-9]/g, (c) => String.fromCharCode(0x0660 + Number(c))) : out;
+  return `${day}/${month}/${year}`;
 }
 
-/** An ISO day as dd/mm/yyyy, padded, in Arabic-Indic digits when the reader is in Arabic. */
-export function dayFirstDisplay(iso: string, arabic: boolean): string {
+/** An ISO day as dd/mm/yyyy, padded. Latin digits in Arabic too: one numeral system for the product. */
+export function dayFirstDisplay(iso: string): string {
   const [year, month, day] = iso.split('-');
   if (!year || !month || !day) return iso;
-  const out = `${day}/${month}/${year}`;
-  return arabic ? out.replace(/[0-9]/g, (c) => String.fromCharCode(0x0660 + Number(c))) : out;
+  return `${day}/${month}/${year}`;
 }
 
 export function DateField({
@@ -88,15 +89,15 @@ export function DateField({
   disabled?: boolean | undefined;
   name?: string | undefined;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const nativeRef = useRef<HTMLInputElement>(null);
   // What the reader is typing, kept as typed until it is a whole day or they leave the field. While it is
   // null the field shows the chosen day in the reader's own format, not an ISO string.
   const [typed, setTyped] = useState<string | null>(null);
-  // The field shows the day the way its placeholder promises - dd/mm/yyyy, padded, in the reader's own
-  // digits - whether the day was typed or picked. A placeholder that says two digits and a field that
-  // shows one is the field breaking its own promise.
-  const formatted = value ? dayFirstDisplay(value, i18n.language === 'ar') : '';
+  // The field shows the day the way its placeholder promises - dd/mm/yyyy, padded, in Latin digits -
+  // whether the day was typed or picked. A placeholder that says two digits and a field that shows one
+  // is the field breaking its own promise.
+  const formatted = value ? dayFirstDisplay(value) : '';
   const shown = typed ?? formatted;
 
   const commit = (text: string) => {
@@ -107,13 +108,12 @@ export function DateField({
   const onType = (e: ChangeEvent<HTMLInputElement>) => {
     const text = e.target.value;
     const iso = isoFromTyped(text);
-    // A complete day commits as they type it and is shown padded, in the reader's own digits; anything else
-    // waits for blur, so half a date never leaves the field and an incomplete one is never rewritten under
-    // them. The digits follow the reader, not the keyboard: a Latin 14/12/2026 typed into an Arabic field
-    // reads ١٤/١٢/٢٠٢٦, the same way the stored day does on that field. padDayFirst only converted when the
-    // typed text was already Arabic-Indic, which is why the paper form showed a Latin day in an Arabic field
-    // while the archive dialog, which goes through the same path with Arabic input, looked right.
-    setTyped(iso ? dayFirstDisplay(iso, i18n.language === 'ar') : text);
+    // A complete day commits as they type it and is shown padded; anything else waits for blur, so half a
+    // date never leaves the field and an incomplete one is never rewritten under them. The digits do not
+    // follow the keyboard: Arabic-Indic keystrokes from an Arabic keyboard are read as the numbers they are
+    // and written back in Latin, because the product has one numeral system and the field is where a person
+    // would otherwise see the second one appear under their own hands.
+    setTyped(iso ? dayFirstDisplay(iso) : toAsciiDigits(text));
     if (iso) commit(text);
   };
 
