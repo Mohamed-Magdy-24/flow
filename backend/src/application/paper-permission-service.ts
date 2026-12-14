@@ -97,7 +97,7 @@ export class PaperPermissionService {
         if (ok.rows[0].n !== sites.length) throw notFound('Unknown factory');
       }
       const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})`, [userId]);
-      if (top.rows.length > 0 && !can(p, 'admin.userRoles')) throw forbidden('Only the CFO or GM can change the paper rights of an account that approves');
+      if (top.rows.length > 0 && !can(p, 'admin.userRoles')) throw forbidden('Only the CFO, the GM or the Administrator can change the paper rights of an account that approves');
       const before = await this.repo.listFor(tx, userId);
       await this.repo.replace(tx, userId, grants, p.id);
       await this.audit.append(tx, {
