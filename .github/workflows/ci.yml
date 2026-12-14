@@ -25,6 +25,11 @@ jobs:
       - run: npm test
       - name: Coverage (thresholds enforced)
         run: npm run test:coverage
+      # The thresholds are a floor, not a ratchet: a feature can clear them while dragging the
+      # product backwards. This fails any run that lands below the recorded baseline, so a green
+      # suite cannot arrive with less proof than the last accepted change.
+      - name: Coverage floor (no change may lower it)
+        run: node tool/coverage-floor.mjs
       - name: Coverage summary
         if: always()
         run:  |
