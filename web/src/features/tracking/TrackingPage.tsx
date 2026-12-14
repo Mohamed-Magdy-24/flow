@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Card, EmptyState, Select, SkeletonRows, Table, type Column } from '../../design-system/components';
+import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import type { StuckDocument, HolderLoad } from '../../shared/api/types';
@@ -48,6 +49,7 @@ export function TrackingPage() {
 
   return (
     <>
+      <FactoryScope />
       <PageHeader title={t('tracking.title')} subtitle={t('tracking.subtitle')} />
       <h3 className="card__title" style={{ marginBlock: 'var(--space-3)' }}>{t('tracking.stuckTitle')}</h3>
       <div style={{ maxWidth: '16rem', marginBlockEnd: 'var(--space-3)' }}>
