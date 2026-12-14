@@ -14,7 +14,13 @@ const principal = (over: Partial<Principal> & { roles: RoleCode[] }): Principal 
   ];
   return { id, siteIds, departmentId: null, managedDepartmentIds: [], ...over, rules };
 };
-const ctx = { creatorId: 'c', siteId: 's1', departmentManagerId: 'dm', priorApproverIds: [] as string[] };
+const ctx = {
+  creatorId: 'c',
+  siteId: 's1',
+  departmentManagerId: 'dm',
+  priorApproverIds: [] as string[],
+  paper: { id: 'doc-1', documentTypeId: 'type-1', departmentId: null, status: 'IN_REVIEW', amount: 100, stepNo: 1 },
+};
 
 describe('step authority', () => {
   const fixed = { roleCode: 'accountant' as const, resolver: 'fixed_role' };
@@ -69,7 +75,7 @@ describe('visibility and creation', () => {
 
   it('a rule can open a stage to one person, and still cannot let them approve their own paper', () => {
     const step = { id: 'step-1', roleCode: 'accountant' as const, resolver: 'fixed_role' };
-    const ctx = { creatorId: 'someone-else', siteId: 's1', departmentManagerId: null, priorApproverIds: [] };
+    const ctx = { creatorId: 'someone-else', siteId: 's1', departmentManagerId: null, priorApproverIds: [], paper: { id: 'doc-1', documentTypeId: 'type-1', departmentId: null, status: 'IN_REVIEW', amount: 100, stepNo: 1 } };
     const granted = principal({
       roles: ['accountant'],
       rules: [personRule('p', { action: 'documents.approve', kind: 'step', stepId: 'step-1' })],

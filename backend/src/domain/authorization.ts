@@ -23,6 +23,15 @@ export interface StepContext {
   readonly siteId: string;
   readonly departmentManagerId: string | null;
   readonly priorApproverIds: readonly string[];
+  /** The paper itself, so a rule about its type or its amount can decide the stage. */
+  readonly paper: {
+    readonly id: string;
+    readonly documentTypeId: string;
+    readonly departmentId: string | null;
+    readonly status: string;
+    readonly amount: number | null;
+    readonly stepNo: number | null;
+  };
 }
 
 export const hasRole = (p: Principal, role: RoleCode): boolean => p.roles.includes(role);
@@ -54,7 +63,7 @@ export function canActOnStep(
   // Who holds this stage is a rule on the stage. The step's role is what writes that rule, not what
   // answers the question.
   if (step.id) {
-    if (!canOnStage(p, 'documents.approve', step.id, ctx.siteId)) return false;
+    if (!canOnStage(p, 'documents.approve', step.id, { ...ctx.paper, siteId: ctx.siteId, creatorId: ctx.creatorId })) return false;
   } else if (!hasRole(p, step.roleCode)) {
     return false;
   }
