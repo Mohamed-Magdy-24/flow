@@ -3,10 +3,10 @@ import { AppError, conflict, forbidden, invalid, notFound } from '../shared/erro
 import {
   canActOnBehalf,
   canActOnStep,
-  canCreateType,
   type Principal,
   type StepContext,
 } from '../domain/authorization.js';
+import { canOnDocumentType } from '../domain/capabilities.js';
 import * as state from '../domain/document-state.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type { WorkflowDefinition, WorkflowStep } from '../domain/workflow.js';
@@ -146,9 +146,13 @@ export abstract class DocumentCore {
     return type.requiresSignature || step.requiresSignature;
   }
 
-  /** A type is creatable through its creator roles or through an explicit grant on the account. */
-  protected async creatable(p: Principal, t: DocumentTypeRow, granted: string[]): Promise<boolean> {
-    return (canCreateType(p, t.creatorRoles) || granted.includes(t.id));
+  /**
+   * A type is creatable when a rule allows creating that paper type. The type's creator roles and an
+   * explicit grant on the account are both written as rules on the type by flow_refresh_person_rules,
+   * so the two ways of being granted a type are one answer, and a rule can refuse either.
+   */
+  protected creatable(p: Principal, t: DocumentTypeRow): boolean {
+    return canOnDocumentType(p, 'documents.create', t.id);
   }
 
   protected validatePayload(type: DocumentTypeRow, payload: Record<string, unknown>): Record<string, unknown> {
