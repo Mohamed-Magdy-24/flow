@@ -172,3 +172,35 @@ describe('a stage only the paper creator could hold', () => {
     expect((await h.call('GET', `/documents/${id}`, { token: tok.deptmanager! })).body.status).toBe('DRAFT');
   }, 120_000);
 });
+
+describe('the cycle board says who holds a stage', () => {
+  it('shows the role, then the named person a rule grants, and points at that rule', async () => {
+    // The board used to show only the role, so a stage granted to one person by name looked like a
+    // stage with no holder. The board now reports the same resolution the submit check uses, with the
+    // step's own id, so its link opens the rule that grants it.
+    const code = 'SGB';
+    const { stepId } = await typeWithNobody(code);
+    const rule = await h.call('POST', '/rules', {
+      token: tok.cfo!,
+      body: {
+        subject: { kind: 'person', userId: h.ids['accountant'] },
+        action: 'documents.approve',
+        resource: { kind: 'step', stepId },
+        effect: 'allow',
+      },
+    });
+    expect(rule.status, JSON.stringify(rule.body)).toBe(201);
+
+    const cycles = await h.call('GET', '/admin/cycles', { token: tok.cfo! });
+    const cycle = (cycles.body.items as { id: string; docTypeCode: string | null; nodes: { kind: string; stageGrant: { stepId: string; roleCode: string | null; personIds: string[]; personNames: string[] } | null }[] }[]).find(
+      (c) => c.docTypeCode === code,
+    );
+    expect(cycle, JSON.stringify(cycles.body).slice(0, 400)).toBeTruthy();
+    const stage = cycle!.nodes.find((n) => n.kind === 'approval')!;
+    expect(stage.stageGrant).toBeTruthy();
+    expect(stage.stageGrant!.stepId).toBe(stepId);
+    expect(stage.stageGrant!.roleCode).toBe('purchasing_officer');
+    expect(stage.stageGrant!.personIds).toContain(h.ids['accountant']);
+    expect(stage.stageGrant!.personNames.join(' ')).toContain('Accountant');
+  }, 120_000);
+});
