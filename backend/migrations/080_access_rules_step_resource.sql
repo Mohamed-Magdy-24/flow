@@ -8,6 +8,12 @@
 
 ALTER TABLE access_rules ADD COLUMN resource_step_id uuid REFERENCES workflow_steps(id) ON DELETE CASCADE;
 
+-- The column list of allowed resource kinds lives in the table definition from 068.
+ALTER TABLE access_rules DROP CONSTRAINT access_rules_resource_kind_check;
+ALTER TABLE access_rules ADD CONSTRAINT access_rules_resource_kind_check CHECK (resource_kind IN (
+  'global', 'factory', 'ownFactories', 'department', 'ownDepartment', 'documentType', 'step', 'paper',
+  'field', 'report', 'screen', 'route'));
+
 ALTER TABLE access_rules DROP CONSTRAINT access_rules_resource_shape;
 ALTER TABLE access_rules ADD CONSTRAINT access_rules_resource_shape CHECK (
     (resource_kind IN ('global', 'ownFactories', 'ownDepartment')
