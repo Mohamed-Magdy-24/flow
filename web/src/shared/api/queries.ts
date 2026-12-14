@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessRule, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, ChatMessage, CycleCanvas, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, Integration, IntegrationCall, IntegrationDetail, IntegrationShare, MovementTargets, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PersonAccess, PrintRecord, PrintSheet, RuleActionOption, RuleBody, RuleHistoryEntry, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites, WhyAnswer } from './types';
+import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessRule, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, ChatMessage, CycleCanvas, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, Integration, IntegrationCall, IntegrationDetail, IntegrationShare, IntegrationSource, MovementTargets, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PersonAccess, PrintRecord, PrintSheet, RuleActionOption, RuleBody, RuleHistoryEntry, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites, WhyAnswer } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -37,8 +37,30 @@ export const queries = {
   addIntegrationEndpoint: (id: string, body: { direction: 'inbound' | 'outbound'; url: string | null; method: 'POST'; headers: Record<string, string>; bodyTemplate: string | null; timeoutMs: number; secret: string | null; cycleNodeId: string | null }) =>
     api<{ id: string }>(`/integrations/${id}/endpoints`, { method: 'POST', body }),
   issueIntegrationToken: (id: string, body: { label: string }) => api<{ token: string }>(`/integrations/${id}/tokens`, { method: 'POST', body }),
-  addIntegrationMapping: (id: string, body: { targetKind: 'create_document' | 'change_status'; typeCode?: string | null; siteId?: string | null; statusCode?: string | null; createdByUserId?: string | null; idempotencyField: string; requiredFields: string[]; fieldMap: Record<string, string> }) =>
-    api<{ id: string }>(`/integrations/${id}/mappings`, { method: 'POST', body }),
+  addIntegrationMapping: (id: string, body: {
+    targetKind: 'create_document' | 'change_status' | 'push_document';
+    typeCode?: string | null;
+    siteId?: string | null;
+    statusCode?: string | null;
+    createdByUserId?: string | null;
+    idempotencyField?: string;
+    requiredFields?: string[];
+    fieldMap: Record<string, string>;
+    triggerStatusCode?: string | null;
+    referenceField?: string | null;
+    sourceId?: string | null;
+    targetEntitySet?: string | null;
+    codeResponseField?: string | null;
+    updateMethod?: 'PATCH' | 'MERGE' | 'PUT' | null;
+  }) => api<{ id: string }>(`/integrations/${id}/mappings`, { method: 'POST', body }),
+  integrationSources: (id: string) => api<{ items: IntegrationSource[] }>(`/integrations/${id}/sources`),
+  addIntegrationSource: (
+    id: string,
+    body: { kind: 'odata'; name: string; serviceUrl: string; entitySet: string; filter: string | null; keyField: string; top: number; headers: Record<string, string>; secret: string | null },
+  ) => api<{ id: string }>(`/integrations/${id}/sources`, { method: 'POST', body }),
+  pullIntegrationSource: (id: string, sourceId: string) =>
+    api<{ created: number; updated: number; skipped: number; errors: number }>(`/integrations/${id}/sources/${sourceId}/pull`, { method: 'POST' }),
+  runPush: () => api<{ queuedForPush: number; sent: number; failed: number; dead: number; codes: number }>('/integrations/push/run', { method: 'POST' }),
   removeIntegrationMapping: (id: string, mappingId: string) => api<void>(`/integrations/${id}/mappings/${mappingId}`, { method: 'DELETE' }),
   integrationCalls: (filter: { direction?: string; state?: string; documentId?: string }) => {
     const q = new URLSearchParams(Object.entries(filter).filter(([, v]) => Boolean(v)) as [string, string][]).toString();
