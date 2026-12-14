@@ -124,3 +124,51 @@ describe('who can hold a stage, as the route check asks it', () => {
     expect(holders.find((x) => x.id === h.ids['deptmanager'])?.onBehalfOfName).toBeTruthy();
   }, 120_000);
 });
+
+describe('a stage only the paper creator could hold', () => {
+  it('is refused at submit, in words that say what to do about it', async () => {
+    // A department manager who raises a paper for their own department is the resolved holder of the
+    // first stage, and nobody may approve a paper they raised themselves: accepted, the paper would sit
+    // in front of them forever with nothing on the screen saying why.
+    const made = await h.call('POST', '/admin/document-types', {
+      token: tok.cfo!,
+      body: {
+        code: 'SGC',
+        nameEn: 'Own department paper',
+        nameAr: 'ورقة الإدارة',
+        creatorRoles: ['dept_manager'],
+        amountRequired: false,
+        minAttachments: 0,
+        enabled: true,
+        terminalState: 'APPROVED',
+        fields: [{ key: 'purpose', type: 'text', required: false, labelKey: 'custom.purpose', labelEn: 'Purpose', labelAr: 'الغرض' }],
+        steps: [{ roleCode: 'dept_manager', resolver: 'creator_department_manager', actionKind: 'approve' }],
+      },
+    });
+    expect(made.status, JSON.stringify(made.body)).toBe(201);
+    const me = await h.call('GET', '/me', { token: tok.deptmanager! });
+    await h.call('PUT', `/access/users/${(me.body as { id: string }).id}`, {
+      token: tok.cfo!,
+      body: { typeCodes: ['SGC'], siteIds: [h.sites.F1] },
+    });
+
+    const created = await h.call('POST', '/documents', {
+      token: tok.deptmanager!,
+      body: { typeCode: 'SGC', siteId: h.sites.F1, summary: 'My own department', amount: '10.00', currency: 'EGP', payload: { purpose: 'own' } },
+    });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const id = created.body.id as string;
+    const d = await h.call('GET', `/documents/${id}`, { token: tok.deptmanager! });
+    const submitted = await h.call('POST', `/documents/${id}/submit`, { token: tok.deptmanager!, body: { version: d.body.version } });
+
+    expect(submitted.status, JSON.stringify(submitted.body)).toBe(422);
+    expect(submitted.body.error.fields.step).toBe('creator_is_only_holder');
+    // The sentence names the dead end and the way out of it, not just that something is wrong.
+    const message = String(submitted.body.error.message);
+    expect(message).toContain('held only by you');
+    expect(message).toContain('nobody can approve a paper they raised themselves');
+    expect(message).toContain('Delegate');
+    // Nothing was accepted: the paper is still a draft the person can act on.
+    expect((await h.call('GET', `/documents/${id}`, { token: tok.deptmanager! })).body.status).toBe('DRAFT');
+  }, 120_000);
+});
