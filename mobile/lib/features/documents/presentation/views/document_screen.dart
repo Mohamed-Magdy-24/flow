@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +14,9 @@ import 'package:flow_mobile/core/widgets/dialogs.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/document_cubit.dart';
+import 'package:flow_mobile/features/documents/presentation/views/document_sections.dart';
+import 'package:flow_mobile/core/widgets/signature_pad.dart';
+import 'package:file_picker/file_picker.dart' as fp;
 
 /// One document: status, where it is now, custody (tracking accounts only) and the actions the server allows.
 class DocumentScreen extends StatelessWidget {
@@ -31,12 +36,107 @@ class _DocumentView extends StatelessWidget {
   DocumentCubit _cubit(BuildContext c) => c.read<DocumentCubit>();
   Strings _t(BuildContext c) => c.read<LocaleCubit>().state;
 
+  /// Approving: a stage that requires a signature will not accept one that was not drawn, so the
+  /// pad comes up and the approve button stays disabled until something is on it. A signature drawn
+  /// here is saved to the account first, like the web, and signs every approval after this one.
   Future<void> _approve(BuildContext context, Map<String, dynamic> doc) async {
     final t = _t(context);
     final cubit = _cubit(context);
-    final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(title: Text(t('approveTitle')), content: Text(t('approveBody')), actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('approve')))]));
+    final onFile = doc['signatureOnFile'] == true;
+    final required = doc['signatureRequired'] == true;
+    String? drawn;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, setLocal) => AlertDialog(
+          title: Text(t('actionsApproveTitle')),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(required && !onFile ? t('actionsApproveNeedsSignature') : t('actionsApproveBody'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+              const SizedBox(height: Tk.s3),
+              if (onFile)
+                Text(t('actionsSignatureOnFile'), style: flowText(Tk.tSm, height: 1.5))
+              else
+                SignaturePad(t: t, onChanged: (v) => setLocal(() => drawn = v)),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
+            FilledButton(
+              onPressed: required && !onFile && drawn == null ? null : () => Navigator.pop(c, true),
+              child: Text(t('actionsApprove')),
+            ),
+          ],
+        ),
+      ),
+    );
     if (ok != true) return;
-    await cubit.approve(doc['version']);
+    await cubit.approve(doc['version'], signature: onFile ? null : drawn);
+  }
+
+  /// Sending it back with a reason: to the writer, or to the accounts admin. The reason is required
+  /// and the same length rule as the web applies, so a paper never comes back with nothing on it.
+  Future<void> _return(BuildContext context, Map<String, dynamic> doc) async {
+    final t = _t(context);
+    final cubit = _cubit(context);
+    final comment = TextEditingController();
+    final to = await showDialog<String>(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, setLocal) => AlertDialog(
+          title: Text(t('actionsReturnTitle')),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t('actionsReturnBody'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+              const SizedBox(height: Tk.s3),
+              FlowField(label: t('actionsReturnComment'), hint: t('actionsReturnHint'), controller: comment, maxLines: 4, rtlAware: true, onChanged: (_) => setLocal(() {})),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(t('cancel'))),
+            TextButton(
+              onPressed: _commentOk(comment.text) ? () => Navigator.pop(c, 'creator') : null,
+              child: Text(t('actionsReturnToWriter')),
+            ),
+            FilledButton(
+              onPressed: _commentOk(comment.text) ? () => Navigator.pop(c, 'accounts_admin') : null,
+              child: Text(t('actionsSendToAdmin')),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (to == null) return;
+    await cubit.returnDocument(doc['version'], comment.text.trim(), to);
+  }
+
+  /// The web's rule for a return or a cancel reason: at least 10 characters, at most 2000.
+  static bool _commentOk(String text) {
+    final trimmed = text.trim();
+    return trimmed.length >= 10 && trimmed.length <= 2000;
+  }
+
+  Future<void> _uploadAttachment(BuildContext context) async {
+    final cubit = _cubit(context);
+    fp.PlatformFile? f;
+    try {
+      f = await fp.FilePicker.pickFile();
+    } catch (_) {
+      return; // No picker on this platform.
+    }
+    if (f == null) return;
+    await cubit.uploadAttachment(f.name, await f.readAsBytes());
+  }
+
+  Future<void> _downloadAttachment(BuildContext context, Map<String, dynamic> a) async {
+    final cubit = _cubit(context);
+    final bytes = await cubit.attachmentBytes('${a['id']}');
+    if (bytes == null) return;
+    try {
+      await fp.FilePicker.saveFile(fileName: '${a['fileName']}', bytes: Uint8List.fromList(bytes));
+    } catch (_) {
+      // No save dialog on this platform; the bytes were still fetched.
+    }
   }
 
   Future<void> _forward(BuildContext context) async {
@@ -180,6 +280,21 @@ class _DocumentView extends StatelessWidget {
                 if (d.paper != null && d.eff['tracking.transfer'] == true) ActionTile(icon: LucideIcons.handshake, label: t('g.transfer'), onTap: () => _transfer(context)),
                 if (d.paper != null && d.eff['tracking.reminders'] == true) ActionTile(icon: LucideIcons.bell, label: t('g.remind'), onTap: _cubit(context).remind),
                 if (actions['delete'] == true) ActionTile(icon: LucideIcons.trash2, label: t('g.deleteDraft'), danger: true, onTap: () => _deleteDraft(context, doc)),
+              ])),
+            LinksSection(links: d.links ?? const <String, dynamic>{}, t: t, onOpen: (id) => Navigator.of(context).push(flowRoute((_) => DocumentScreen(id: id)))),
+            FieldsSection(doc: doc, t: t),
+            StatusListSection(doc: doc, t: t),
+            AttachmentsSection(
+              items: d.attachments,
+              t: t,
+              canUpload: d.eff['files.upload'] == true,
+              onDownload: (a) => _downloadAttachment(context, a),
+              onUpload: () => _uploadAttachment(context),
+            ),
+            TimelineSection(doc: doc, t: t, signature: (stepNo, revision) => _cubit(context).signatureBytes(stepNo, revision)),
+            if (actions['return'] == true)
+              FlowCard(child: Column(children: [
+                ActionTile(icon: LucideIcons.undo2, label: t('actionsReturn'), onTap: () => _return(context, doc)),
               ])),
             if (actions['approve'] == true)
               Padding(
