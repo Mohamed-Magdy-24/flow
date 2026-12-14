@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/core/utils/format.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 
 /// The server's lists are read defensively: a field the page does not expect is skipped, never a crash.
@@ -135,7 +136,7 @@ class TimelineSection extends StatelessWidget {
   String _role(int stepNo) {
     final steps = _maps(doc['workflowSteps']);
     for (final s in steps) {
-      if ((s['stepNo'] as num?)?.toInt() == stepNo) return t('${s['roleCode']}');
+      if ((s['stepNo'] as num?)?.toInt() == stepNo) return t('roles.${s['roleCode']}');
     }
     return t('standard_user');
   }
@@ -177,7 +178,7 @@ class TimelineSection extends StatelessWidget {
                   : '${r['assignee_name'] ?? ''}',
               style: flowText(Tk.tSm, color: Tk.muted),
             ),
-            if (r['decided_at'] != null) Text(Strings.ltr('${r['decided_at']}'), style: flowText(Tk.tXs, color: Tk.subtle)),
+            if (r['decided_at'] != null) Text(Strings.ltr(formatTimestamp('${r['decided_at']}')), style: flowText(Tk.tXs, color: Tk.subtle)),
             if (r['comment'] != null && '${r['comment']}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: Tk.s1), child: Text('${r['comment']}', style: flowText(Tk.tSm, height: 1.5))),
             if (r['signed'] == true)
               Padding(
