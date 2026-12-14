@@ -71,6 +71,18 @@ const baseSchema = z.object({
   /** Seals integration endpoint secrets. Without it, saving a secret is refused rather than stored in the clear. */
   INTEGRATION_SECRET_KEY: z.string().min(16).optional(),
   CHAT_EDIT_MINUTES: z.coerce.number().int().positive(),
+  /** The automation engine: how often it looks for work, how much it takes, and how it retries. */
+  AUTOMATION_TICK_MS: z.coerce.number().int().min(1000).max(600_000).default(5_000),
+  AUTOMATION_BATCH: z.coerce.number().int().min(1).max(200).default(10),
+  AUTOMATION_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(20).default(5),
+  AUTOMATION_RETRY_BASE_MS: z.coerce.number().int().min(10).max(600_000).default(2_000),
+  AUTOMATION_RETRY_MAX_MS: z.coerce.number().int().min(50).max(3_600_000).default(300_000),
+  AUTOMATION_LEASE_SECONDS: z.coerce.number().int().min(10).max(3_600).default(120),
+  AUTOMATION_MAX_DEPTH: z.coerce.number().int().min(1).max(20).default(5),
+  AUTOMATION_HTTP_TIMEOUT_MS: z.coerce.number().int().min(50).max(120_000).default(10_000),
+  /** Calls one webhook token may make in a minute, and the largest payload it may carry. */
+  AUTOMATION_WEBHOOK_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(60),
+  AUTOMATION_WEBHOOK_MAX_BYTES: z.coerce.number().int().min(1_024).max(1_048_576).default(65_536),
   // Secure cookies need https. A local install runs over plain http, so the safe default is off and
   // a deployment behind TLS sets it to true.
   COOKIE_SECURE: z.enum(['true', 'false']).default('false'),
@@ -208,6 +220,16 @@ export type AppConfig = Readonly<{
   webUrl: string;
   deadlineWindow: { resubmitHours: number; remindHours: number };
   deadlineSweepMinutes: number;
+  automation: {
+    tickMs: number;
+    batch: number;
+    retry: { maxAttempts: number; baseMs: number; maxMs: number };
+    leaseSeconds: number;
+    maxDepth: number;
+    httpTimeoutMs: number;
+    webhookPerMinute: number;
+    webhookMaxBytes: number;
+  };
   slaRemindHours: number;
   slaEscalateHours: number;
   slaSweepMinutes: number;
@@ -280,6 +302,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     webUrl: e.WEB_URL,
     deadlineWindow: { resubmitHours: e.RETURN_RESUBMIT_HOURS, remindHours: e.RETURN_REMIND_HOURS },
     deadlineSweepMinutes: e.DEADLINE_SWEEP_MINUTES,
+    automation: {
+      tickMs: e.AUTOMATION_TICK_MS,
+      batch: e.AUTOMATION_BATCH,
+      retry: { maxAttempts: e.AUTOMATION_MAX_ATTEMPTS, baseMs: e.AUTOMATION_RETRY_BASE_MS, maxMs: e.AUTOMATION_RETRY_MAX_MS },
+      leaseSeconds: e.AUTOMATION_LEASE_SECONDS,
+      maxDepth: e.AUTOMATION_MAX_DEPTH,
+      httpTimeoutMs: e.AUTOMATION_HTTP_TIMEOUT_MS,
+      webhookPerMinute: e.AUTOMATION_WEBHOOK_PER_MINUTE,
+      webhookMaxBytes: e.AUTOMATION_WEBHOOK_MAX_BYTES,
+    },
     slaRemindHours: e.SLA_REMIND_HOURS,
     slaEscalateHours: e.SLA_ESCALATE_HOURS,
     slaSweepMinutes: e.SLA_SWEEP_MINUTES,
