@@ -37,14 +37,32 @@
   box-shadow: var(--elev-1);
 }
 
+/*
+ * The board wraps instead of running off the screen. Every stage stays reachable and no lane is cut at
+ * the edge: a pipeline you have to drag sideways to read is a pipeline with a stage nobody looks at.
+ * Below the width where four lanes fit, it becomes a snapping row with its scrollbar drawn, because
+ * there the drag is the honest answer.
+ */
 .kanban {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(15rem, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
   gap: var(--space-3);
-  overflow-x: auto;
-  padding-block-end: var(--space-3);
-  scroll-snap-type: x proximity;
+  align-items: start;
+}
+.kanban::-webkit-scrollbar {
+  height: 10px;
+}
+.kanban::-webkit-scrollbar-track {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-pill);
+}
+.kanban::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-surface-muted);
+}
+.kanban::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-subtle);
 }
 .kanban-col {
   display: flex;
@@ -86,12 +104,10 @@
   min-width: 0;
   font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-label);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: var(--leading-snug);
 }
 .kanban-col__count {
   font-size: var(--text-2xs);
@@ -163,12 +179,13 @@
   overflow: hidden;
 }
 .kanban-card__sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
   font-size: var(--text-2xs);
   color: var(--color-text-subtle);
   margin-block-start: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: var(--leading-snug);
 }
 /* The stage strip: one tick per stage, filled up to where the paper is now. */
 .kanban-card__dots {
@@ -310,9 +327,25 @@
 
 @media (max-width: 900px) {
   .kanban {
-    grid-auto-columns: minmax(13rem, 82vw);
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 82vw;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block-end: var(--space-4);
+    scroll-snap-type: x proximity;
+    scrollbar-width: auto;
+    scrollbar-color: var(--color-border-strong) transparent;
     margin-inline: calc(-1 * var(--space-4));
     padding-inline: var(--space-4);
+  }
+  .kanban::-webkit-scrollbar {
+    height: 10px;
+  }
+  .kanban::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: var(--radius-pill);
   }
   .kanban-card__action {
     height: var(--touch-target);
