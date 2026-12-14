@@ -111,3 +111,54 @@ describe('the rules screen', () => {
     expect(creator.actions.find((a: { action: string }) => a.action === 'documents.viewAmount').allowed).toBe(true);
   });
 });
+
+describe('a resource and a condition in one rule', () => {
+  async function paper(typeCode: string, amount: string): Promise<string> {
+    const body =
+      typeCode === 'PR'
+        ? { typeCode, siteId: h.sites.F1, summary: `PR ${amount}`, amount, currency: 'EGP', payload: { description: 'Stationery', requiredBy: '2026-12-31' } }
+        : { typeCode, siteId: h.sites.F1, summary: `CDV ${amount}`, amount, currency: 'EGP', payload: { payee: 'Acme', paymentMethod: 'cash', purpose: 'Test' } };
+    const r = await h.call('POST', '/documents', { token: employee, body });
+    expect(r.status).toBe(201);
+    return r.body.id;
+  }
+
+  it('denies an approval above 500 on purchase requisitions, in one row, and explains both halves', async () => {
+    const types = await h.call('GET', '/document-types', { token: cfo });
+    const pr = types.body.items.find((x: { code: string }) => x.code === 'PR');
+    expect(pr).toBeTruthy();
+    const created = await h.call('POST', '/rules', {
+      token: cfo,
+      body: {
+        subject: { kind: 'everyone' },
+        action: 'documents.approve',
+        resource: { kind: 'documentType', documentTypeId: pr.id },
+        condition: { fact: 'paper.amount', op: 'gt', value: 500 },
+        effect: 'deny',
+        note: 'Purchase requests above 500 need finance',
+      },
+    });
+    expect(created.status).toBe(201);
+
+    const ask = async (documentId: string) =>
+      (await h.call('GET', `/rules/why?userId=${h.ids.employee}&documentId=${documentId}&action=documents.approve`, { token: cfo })).body.rows[0];
+
+    const big = await ask(await paper('PR', '600.00'));
+    expect(big.allowed).toBe(false);
+    expect(big.decidedBy).toBe(created.body.code);
+    expect(big.rules[0].resource.kind).toBe('documentType');
+    expect(big.rules[0].condition).toEqual({ fact: 'paper.amount', op: 'gt', value: 500 });
+
+    // The same type below the limit is allowed, and another type above the limit is allowed: the two
+    // halves of the rule have to hold together for it to apply.
+    expect((await ask(await paper('PR', '400.00'))).allowed).toBe(true);
+    expect((await ask(await paper('CDV', '600.00'))).allowed).toBe(true);
+
+    const list = await h.call('GET', '/rules', { token: cfo });
+    const row = list.body.rules.find((r: { code: string }) => r.code === created.body.code);
+    expect(row.resource.kind).toBe('documentType');
+    expect(row.condition).toEqual({ fact: 'paper.amount', op: 'gt', value: 500 });
+
+    await h.call('DELETE', `/rules/${created.body.id}`, { token: cfo });
+  });
+});
