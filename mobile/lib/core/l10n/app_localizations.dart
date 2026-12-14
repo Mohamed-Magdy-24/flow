@@ -12532,6 +12532,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read-only on the phone: cancelling a run and replaying a step stay on the web.'**
   String get automationReadOnlyRuns;
+
+  /// No description provided for @budgetsReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only on the phone: what is left, what is spent and what is spoken for. Setting an annual allocation stays on the web.'**
+  String get budgetsReadOnly;
+
+  /// No description provided for @dashboardsListOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The figures as a list. The chart and the CSV export are on the web.'**
+  String get dashboardsListOnly;
 }
 
 class _AppLocalizationsDelegate
