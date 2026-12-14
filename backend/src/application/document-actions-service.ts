@@ -160,7 +160,7 @@ export class DocumentActionsService extends DocumentCore {
       const holdsStage = await this.holdsStage(tx, p, doc, step);
       const hasRight = can(p, 'approvals.reassign', doc.siteId);
       if (!holdsStage && !hasRight) throw forbidden('Reassigning is not allowed for your account');
-      const holders = await this.currentStepHolderIds(tx, id);
+      const holders = await this.currentStepHolderIds(tx, id, { ignoreAssignee: true });
       if (!holders || toUserId === p.id || !holders.holderIds.includes(toUserId)) throw invalid('That colleague cannot act on this step', { userId: 'ineligible' });
       // The step moves first. Until the record says the paper is theirs, an audit line and a notice
       // would both be claims about something that did not happen - and a notice about a paper that is
