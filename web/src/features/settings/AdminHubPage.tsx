@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowLeftRight, Factory, FileCog, Network, Plug, ScrollText, ShieldCheck, UserCog, Users, Workflow, type LucideIcon,
+  ArrowLeftRight, Factory, FileCog, Network, Plug, Receipt, ScrollText, ShieldCheck, UserCog, Users, Workflow, type LucideIcon,
 } from 'lucide-react';
 import { Card } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
@@ -25,6 +25,7 @@ const LINKS: { to: string; key: string; desc: string; icon: LucideIcon; allowed:
   { to: '/settings/rules', key: 'nav.rules', desc: 'admin.desc.rules', icon: ShieldCheck, allowed: (a) => a.can('rulesView') || a.can('rulesManage') },
   { to: '/settings/paper-permissions', key: 'nav.paperPermissions', desc: 'admin.desc.paperPermissions', icon: ScrollText, allowed: (a) => a.can('manageAccess') },
   { to: '/settings/access-requests', key: 'nav.accessRequests', desc: 'admin.desc.accessRequests', icon: ShieldCheck, allowed: (a) => a.can('manageAccess') || a.can('manageUserRoles') },
+  { to: '/settings/e-invoicing', key: 'nav.eInvoicing', desc: 'admin.desc.eInvoicing', icon: Receipt, allowed: (a) => a.can('etaSettings') },
   { to: '/settings/integrations', key: 'nav.integrations', desc: 'admin.desc.integrations', icon: Plug, allowed: (a) => a.can('admin.integrations') },
   { to: '/settings/configuration', key: 'nav.configTransfer', desc: 'admin.desc.configTransfer', icon: ArrowLeftRight, allowed: (a) => a.can('configTransfer') },
   { to: '/settings/delegations', key: 'nav.delegations', desc: 'admin.desc.delegations', icon: UserCog, allowed: (a) => a.can('manageDelegations') || a.can('delegations.selfRequest') },
