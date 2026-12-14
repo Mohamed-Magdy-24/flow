@@ -125,7 +125,10 @@ export const queries = {
   archiveAutomationWorkflow: (id: string) => api<void>(`/automation/workflows/${id}`, { method: 'DELETE' }),
   saveAutomationDefinition: (id: string, definition: AutomationDefinition) =>
     api<{ versionId: string; versionNo: number; issues: { code: string; nodeId?: string; detail?: string }[] }>(`/automation/workflows/${id}/definition`, { method: 'PUT', body: { definition } }),
-  publishAutomationWorkflow: (id: string) => api<{ versionId: string; versionNo: number }>(`/automation/workflows/${id}/publish`, { method: 'POST' }),
+  // The version saved a moment ago, named explicitly: what gets published is the board the person
+  // was looking at, not whatever happens to be the latest row by the time the call lands.
+  publishAutomationWorkflow: (id: string, versionId?: string) =>
+    api<{ versionId: string; versionNo: number }>(`/automation/workflows/${id}/publish`, { method: 'POST', ...(versionId ? { body: { versionId } } : {}) }),
   pauseAutomationWorkflow: (id: string) => api<void>(`/automation/workflows/${id}/pause`, { method: 'POST' }),
   resumeAutomationWorkflow: (id: string) => api<void>(`/automation/workflows/${id}/resume`, { method: 'POST' }),
   automationDeliveries: (id: string) => api<{ items: AutomationDelivery[] }>(`/automation/workflows/${id}/deliveries`),
