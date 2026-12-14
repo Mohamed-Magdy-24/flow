@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/error/failure.dart';
+import 'package:flow_mobile/core/utils/format.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
@@ -309,7 +310,8 @@ class _DocumentView extends StatelessWidget {
             const SizedBox(height: Tk.s4),
             FlowCard(child: Column(children: [
               _Row(t('status'), t(status)),
-              _Row(t('amount'), Strings.ltr('${doc['amount']} ${doc['currency']}')),
+              // Grouped the same way the budget screen groups it: one paper must not read as two numbers.
+              _Row(t('amount'), Strings.ltr(formatMoney(doc['amount'], '${doc['currency'] ?? ''}'))),
               _Row(t('creator'), Strings.iso('${doc['creatorName']}')),
               if (doc['currentStep'] != null) _Row(t('stage'), Strings.ltr('${doc['currentStep']} / ${(doc['workflowSteps'] as List?)?.length ?? ''}')),
             ])),
