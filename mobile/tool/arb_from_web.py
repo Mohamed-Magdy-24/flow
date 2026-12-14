@@ -41,19 +41,21 @@ def camel(dotted):
     return out
 
 
-PLACEHOLDER = re.compile(r"\{\{([\w.]+)\}\}")
+PLACEHOLDER = re.compile(r"\{\{([^{}]+)\}\}")
+ASCII_NAME = re.compile(r"[A-Za-z_]\w*")
 
 
 def to_mobile(text):
     """The web's {{name}} becomes the mobile lookup's {name}.
 
-    A name with a dot in it is not a placeholder the phone fills: it is an
-    example a person reads (`{{paper.amount}}`), and the ARB compiler refuses
-    an unescaped brace, so it is ICU-quoted as literal text.
+    A name the phone cannot substitute - a dotted path like {{paper.amount}}, or an Arabic word
+    used as an example for a person to read - is text, not a placeholder. The ARB compiler refuses
+    an unescaped brace and does not accept ICU quoting here, so those read with guillemets, which
+    say the same thing to a person and compile.
     """
     def one(m):
         name = m.group(1)
-        return "{{%s}}" % name if "." in name else "{%s}" % name
+        return "{%s}" % name if ASCII_NAME.fullmatch(name) else "«%s»" % name
     return PLACEHOLDER.sub(one, str(text))
 
 
