@@ -97,7 +97,10 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
     final auth = context.watch<AuthCubit>().state;
     return MaterialApp(
       title: strings('appName'),
-      locale: Locale(strings.code),
+      // Arabic is mounted as ar-EG, not ar: Material formats numbers Western for plain `ar` and
+      // Arabic-Indic for `ar-EG`, and the app's rule is that in Arabic the dates are Arabic-Indic
+      // while quantities stay Western. Same Arabic words either way - only the digits change.
+      locale: strings.isAr ? const Locale.fromSubtags(languageCode: 'ar', countryCode: 'EG') : Locale(strings.code),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
       debugShowCheckedModeBanner: false,
