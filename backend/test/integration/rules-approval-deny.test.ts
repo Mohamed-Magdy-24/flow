@@ -22,18 +22,22 @@ afterAll(async () => {
   await h?.stop();
 });
 
-const paper = async (amount: string) => {
+const paper = async (amount: string, expected = 204) => {
   const made = await h.call('POST', '/documents', {
     token: employee,
     body: { typeCode: 'PR', siteId: h.sites.F1, summary: `PR ${amount}`, amount, currency: 'EGP', payload: { description: 'Stationery', requiredBy: '2026-12-31' } },
   });
   expect(made.status).toBe(201);
-  expect((await h.call('POST', `/documents/${made.body.id}/submit`, { token: employee, body: { version: made.body.version } })).status).toBe(204);
+  const submitted = await h.call('POST', `/documents/${made.body.id}/submit`, { token: employee, body: { version: made.body.version } });
+  expect(submitted.status, JSON.stringify(submitted.body)).toBe(expected);
+  if (expected === 422) expect(submitted.body.error.fields.step).toBe('no_holder');
   return made.body.id as string;
 };
 
 describe('a deny about the paper decides the stage', () => {
   it('refuses an approval above the amount and names the rule, and lets one below through', async () => {
+    // This paper is already in review when the new rule starts applying.
+    const big = await paper('600.00');
     const types = await h.call('GET', '/document-types', { token: cfo });
     const pr = types.body.items.find((t: { code: string }) => t.code === 'PR');
     const rule = await h.call('POST', '/rules', {
@@ -49,7 +53,8 @@ describe('a deny about the paper decides the stage', () => {
     });
     expect(rule.status).toBe(201);
 
-    const big = await paper('600.00');
+    // A new paper cannot be submitted into the same now-uncovered stage.
+    await paper('600.00', 422);
     const before = await h.call('GET', `/documents/${big}`, { token: cfo });
     const refused = await h.call('POST', `/documents/${big}/approve`, { token: approver, body: { version: before.body.version } });
     expect(refused.status).toBe(403);
