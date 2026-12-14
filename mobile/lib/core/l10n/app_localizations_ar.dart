@@ -149,16 +149,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onBehalf => 'نيابة عن';
 
   @override
-  String get paperTitle => 'الأصل الورقي';
-
-  @override
   String get paperHolder => 'لدى';
 
   @override
   String get paperLocation => 'مكان الحفظ';
-
-  @override
-  String get paperNone => 'لم يُسجَّل بعد.';
 
   @override
   String get trail => 'مسار التسليم';
@@ -629,7 +623,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountAccessNote =>
-      'المدير المالي أو المدير المالي التنفيذي أو المدير العام يمنحك الصلاحيات. تستطيع رؤية وإنشاء ما مُنح لحسابك فقط.';
+      'المدير المالي أو المدير المالي التنفيذي أو المدير العام أو المشرف العام يمنحك الصلاحيات. تستطيع رؤية وإنشاء ما مُنح لحسابك فقط.';
 
   @override
   String get accountRoles => 'أدوار الاعتماد';
@@ -1017,12 +1011,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paperRecord => 'تسجيل';
 
   @override
-  String get paperEdit => 'تعديل';
-
-  @override
-  String get paperSaved => 'تم حفظ بيانات الأصل الورقي';
-
-  @override
   String get allFactories => 'كل المصانع';
 
   @override
@@ -1124,7 +1112,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accessSubtitle =>
-      'امنح الحسابات الجديدة أنواع المستندات والمصانع التي تحتاجها. المدير المالي والمدير المالي التنفيذي والمدير العام.';
+      'امنح الحسابات الجديدة أنواع المستندات والمصانع التي تحتاجها. المدير المالي والمدير المالي التنفيذي والمدير العام والمشرف العام.';
 
   @override
   String get accessCanCreate => 'يمكنه إنشاء';
@@ -1164,7 +1152,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsFactoriesSubtitle =>
-      'أنشئ المصانع واربط الأشخاص بها. للمدير المالي التنفيذي فقط.';
+      'أنشئ المصانع واربط الأشخاص بها. للمدير المالي التنفيذي والمشرف العام.';
 
   @override
   String get settingsNewFactory => 'مصنع جديد';
@@ -1223,7 +1211,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get docadminSubtitle =>
-      'حدد كل مستند ومن يستطيع إنشاءه وحقوله ومرفقاته ودورة اعتماده. للمدير المالي العام والمدير العام فقط.';
+      'حدد كل مستند ومن يستطيع إنشاءه وحقوله ومرفقاته ودورة اعتماده. للمدير المالي التنفيذي والمدير العام والمشرف العام.';
 
   @override
   String get docadminEnabled => 'مفعّل';
@@ -1232,13 +1220,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get docadminDisabled => 'معطّل';
 
   @override
-  String get docadminSteps => 'المراحل';
+  String get docadminSteps => 'دورة الاعتماد';
 
   @override
-  String get docadminFields => 'الحقول';
+  String get docadminFields => 'حقول النموذج';
 
   @override
-  String get docadminInFlight => 'قيد التنفيذ';
+  String get docadminInFlight => 'قيد المراجعة';
 
   @override
   String get navAccess => 'صلاحيات الحسابات';
@@ -1702,7 +1690,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reqNeedsTop =>
-      'هذا الطلب يتضمن أدوارًا أو صلاحيات. المدير المالي التنفيذي أو المدير العام فقط يمكنه منحها.';
+      'هذا الطلب يتضمن أدوارًا أو صلاحيات. المدير المالي التنفيذي أو المدير العام أو المشرف العام فقط يمكنه منحها.';
 
   @override
   String reqDecidedBy(String name) {
@@ -2107,4 +2095,5625 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get capabilitiesReadOnlyOff => 'السماح بالكتابة مرة أخرى';
+
+  @override
+  String get accessEdit => 'تحديد الصلاحيات';
+
+  @override
+  String get accessId => 'الرقم';
+
+  @override
+  String get accessJoined => 'تاريخ التسجيل';
+
+  @override
+  String get accessRoles =>
+      'أدوار الاعتماد (للمدير المالي التنفيذي والمدير العام والمشرف العام)';
+
+  @override
+  String get accessRolesLocked =>
+      'هذا الحساب يحمل أدوار اعتماد. المشرف العام وحده يستطيع تغييره.';
+
+  @override
+  String get accessStatus => 'الحالة';
+
+  @override
+  String get accessUser => 'المستخدم';
+
+  @override
+  String get accountLanguage => 'اللغة';
+
+  @override
+  String get accountMobile => 'تطبيق الموبايل';
+
+  @override
+  String get accountMobileText =>
+      'سجّل الدخول إلى تطبيق Flow على الموبايل بنفس البريد وكلمة المرور. رقمك واسمك وصورتك وصلاحياتك هي نفسها هناك.';
+
+  @override
+  String get accountNotifications => 'إعدادات الإشعارات';
+
+  @override
+  String get accountNotificationsHint => 'اختر الأحداث التي تصلك عنها إشعارات.';
+
+  @override
+  String get accountOpenSettings => 'فتح إعدادات الحساب';
+
+  @override
+  String get accountOtherDevice => 'جهاز آخر';
+
+  @override
+  String accountPendingText(Object id) {
+    return 'رقمك في Flow هو $id. أرسله للمدير المالي التنفيذي ليمنحك صلاحية أنواع المستندات والمصنع المطلوبين.';
+  }
+
+  @override
+  String get accountPendingTitle => 'حسابك بلا صلاحيات حتى الآن';
+
+  @override
+  String get accountPreferences => 'التفضيلات';
+
+  @override
+  String get accountSignatureBody =>
+      'ارسمه أو ارفع صورته مرة واحدة. كل اعتماد تصدره يحمله مع اسمك ومعرّفك في Flow، وهو خاص بهذا الحساب وحده.';
+
+  @override
+  String get accountSignatureNone => 'لا يوجد توقيع على حسابك بعد.';
+
+  @override
+  String get accountSignatureOnFile => 'هذا هو التوقيع الذي تحمله اعتماداتك.';
+
+  @override
+  String get accountSignatureRemove => 'إزالة توقيعي';
+
+  @override
+  String get accountSignatureRemoved => 'تمت إزالة التوقيع';
+
+  @override
+  String get accountSignatureSave => 'حفظ توقيعي';
+
+  @override
+  String get accountSignatureSaved => 'تم حفظ التوقيع';
+
+  @override
+  String get accountSignatureTitle => 'توقيعي';
+
+  @override
+  String get actionsApprove => 'اعتماد';
+
+  @override
+  String get actionsApproveBody =>
+      'سينتقل إلى المرحلة التالية ولا يمكنك التراجع.';
+
+  @override
+  String get actionsApproveNeedsSignature =>
+      'المرحلة دي محتاجة توقيعك قبل الاعتماد.';
+
+  @override
+  String get actionsApproveTitle => 'اعتماد هذا المستند؟';
+
+  @override
+  String get actionsCancel => 'إلغاء المستند';
+
+  @override
+  String get actionsCancelBody =>
+      'سيتوقف عن الحركة في المسار ويُغلق كملغي. سيتم إخطار المنشئ بالسبب.';
+
+  @override
+  String get actionsCancelReason => 'السبب الذي سيظهر للمنشئ';
+
+  @override
+  String get actionsCancelTitle => 'إلغاء هذا المستند؟';
+
+  @override
+  String get actionsDone => 'تم';
+
+  @override
+  String get actionsDuplicate => 'نسخ كمستند جديد';
+
+  @override
+  String get actionsEdit => 'تعديل';
+
+  @override
+  String get actionsExportPdf => 'تصدير PDF';
+
+  @override
+  String get actionsPay => 'تسجيل الصرف';
+
+  @override
+  String get actionsPayBody =>
+      'سجّل مرجع الصرف من الخزينة. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get actionsPayNote => 'ملاحظة';
+
+  @override
+  String get actionsPayReference => 'مرجع الصرف';
+
+  @override
+  String get actionsPayTitle => 'تسجيل الصرف';
+
+  @override
+  String get actionsPurchase => 'تأكيد الشراء';
+
+  @override
+  String get actionsPurchaseBody =>
+      'تم شراء المستند وإغلاقه. يمكنك إضافة ملاحظة (المورد، المرجع).';
+
+  @override
+  String get actionsPurchaseNote => 'ملاحظة الشراء';
+
+  @override
+  String get actionsPurchaseTitle => 'تأكيد الشراء';
+
+  @override
+  String get actionsReceive => 'تأكيد الاستلام';
+
+  @override
+  String get actionsRelay => 'تحويل إلى المنشئ';
+
+  @override
+  String get actionsRelayNote => 'ملاحظة إضافية للمنشئ';
+
+  @override
+  String get actionsRelayTitle => 'تحويل هذا المرتجع';
+
+  @override
+  String get actionsReturn => 'إرجاع';
+
+  @override
+  String get actionsReturnBody =>
+      'إلى أين تذهب الورقة؟ في الحالتين يُسجَّل السبب ويراه من يستلمها.';
+
+  @override
+  String get actionsReturnComment => 'تعليق للمنشئ';
+
+  @override
+  String get actionsReturnHint => 'مطلوب. من 10 إلى 2000 حرف.';
+
+  @override
+  String get actionsReturnTitle => 'إرجاع هذا المستند';
+
+  @override
+  String get actionsReturnToWriter => 'إرجاع إلى المحرّر';
+
+  @override
+  String get actionsSendToAdmin => 'إرسال إلى الإدارة';
+
+  @override
+  String get actionsSignature => 'توقيعك';
+
+  @override
+  String get actionsSignatureClear => 'امسح';
+
+  @override
+  String get actionsSignatureDraw => 'ارسم';
+
+  @override
+  String get actionsSignatureHint =>
+      'ارسم بالماوس أو بإصبعك، أو ارفع صورة PNG أو JPEG.';
+
+  @override
+  String actionsSignatureOnFile(Object id, Object name) {
+    return 'توقيعك المحفوظ، $name ($id)، يُطبق على هذا الاعتماد.';
+  }
+
+  @override
+  String get actionsSignatureSaveFirst =>
+      'ارسمه هنا مرة واحدة: يُحفظ على حسابك ويوقّع كل اعتماد بعده.';
+
+  @override
+  String get actionsSignatureTooLarge =>
+      'الصورة كبيرة. خليها أقل من 500 كيلوبايت.';
+
+  @override
+  String get actionsSignatureType => 'التوقيع لازم يكون صورة PNG أو JPEG.';
+
+  @override
+  String get actionsSignatureUpload => 'ارفع صورة';
+
+  @override
+  String get actionsSubmit => 'إرسال';
+
+  @override
+  String get actionsWithdraw => 'سحب';
+
+  @override
+  String get actionsWithdrawBody =>
+      'سيتم إلغاؤه ولن يُعاد استخدام رقمه إن وُجد.';
+
+  @override
+  String get actionsWithdrawTitle => 'سحب هذا المستند؟';
+
+  @override
+  String get appCopyright => '© فلو 2026';
+
+  @override
+  String appDeskTagline(Object site) {
+    return 'مكتب الموافقات · $site';
+  }
+
+  @override
+  String get appDeskTaglineAll => 'مكتب الموافقات · كل المصانع';
+
+  @override
+  String get appNote => 'مكتب الموافقات لكل مصنع وقسم.';
+
+  @override
+  String get appTagline => 'كل مستند، من الطلب إلى الاعتماد';
+
+  @override
+  String get approvalsApproveSelected => 'اعتماد المحدد';
+
+  @override
+  String get approvalsBulkBody =>
+      'يتم التحقق من كل مستند على حدة. أي مستند اتُّخذ إجراء عليه بالفعل سيتم تخطيه والإبلاغ عنه.';
+
+  @override
+  String approvalsBulkDoneFew(Object count) {
+    return 'تم اعتماد $count مستندات';
+  }
+
+  @override
+  String approvalsBulkDoneMany(Object count) {
+    return 'تم اعتماد $count مستندًا';
+  }
+
+  @override
+  String approvalsBulkDoneOne(Object count) {
+    return 'تم اعتماد مستند واحد';
+  }
+
+  @override
+  String approvalsBulkDoneOther(Object count) {
+    return 'تم اعتماد $count مستندًا';
+  }
+
+  @override
+  String approvalsBulkDoneTwo(Object count) {
+    return 'تم اعتماد مستندين';
+  }
+
+  @override
+  String approvalsBulkDoneZero(Object count) {
+    return 'تم اعتماد $count مستندات';
+  }
+
+  @override
+  String approvalsBulkFailedFew(Object count) {
+    return 'تعذر اعتماد $count مستندات (اتُّخذ إجراء عليها أو تغيّرت)';
+  }
+
+  @override
+  String approvalsBulkFailedMany(Object count) {
+    return 'تعذر اعتماد $count مستندًا (اتُّخذ إجراء عليها أو تغيّرت)';
+  }
+
+  @override
+  String approvalsBulkFailedOne(Object count) {
+    return 'تعذر اعتماد مستند واحد (اتُّخذ إجراء عليه أو تغيّر)';
+  }
+
+  @override
+  String approvalsBulkFailedOther(Object count) {
+    return 'تعذر اعتماد $count مستندًا (اتُّخذ إجراء عليها أو تغيّرت)';
+  }
+
+  @override
+  String approvalsBulkFailedTwo(Object count) {
+    return 'تعذر اعتماد مستندين (اتُّخذ إجراء عليهما أو تغيّرا)';
+  }
+
+  @override
+  String approvalsBulkFailedZero(Object count) {
+    return 'تعذر اعتماد $count مستندات (اتُّخذ إجراء عليها أو تغيّرت)';
+  }
+
+  @override
+  String get approvalsBulkSignature =>
+      'كل ورقة في القائمة تحمل توقيع حسابك عند اعتمادها.';
+
+  @override
+  String approvalsBulkTitleFew(Object count) {
+    return 'اعتماد $count مستندات؟';
+  }
+
+  @override
+  String approvalsBulkTitleMany(Object count) {
+    return 'اعتماد $count مستندًا؟';
+  }
+
+  @override
+  String approvalsBulkTitleOne(Object count) {
+    return 'اعتماد مستند واحد؟';
+  }
+
+  @override
+  String approvalsBulkTitleOther(Object count) {
+    return 'اعتماد $count مستندًا؟';
+  }
+
+  @override
+  String approvalsBulkTitleTwo(Object count) {
+    return 'اعتماد مستندين؟';
+  }
+
+  @override
+  String approvalsBulkTitleZero(Object count) {
+    return 'اعتماد $count مستندات؟';
+  }
+
+  @override
+  String get approvalsClearSelection => 'مسح';
+
+  @override
+  String approvalsDueIn(Object age) {
+    return 'متبقي $age';
+  }
+
+  @override
+  String get approvalsEmpty => 'لا شيء في انتظارك.';
+
+  @override
+  String get approvalsFinalNote =>
+      'المستندات التي اجتازت كل المراحل تصل هنا ثم تنتقل إلى الصرف.';
+
+  @override
+  String get approvalsList => 'قائمة';
+
+  @override
+  String get approvalsNoDocs => 'لا توجد مستندات';
+
+  @override
+  String get approvalsNoNumberYet => 'بلا رقم بعد';
+
+  @override
+  String get approvalsOnBehalf => 'نيابة عن مدير';
+
+  @override
+  String get approvalsOpen => 'فتح';
+
+  @override
+  String approvalsOverdue(Object age) {
+    return 'متأخر · $age';
+  }
+
+  @override
+  String approvalsPastDue(Object age) {
+    return 'متأخر بـ $age';
+  }
+
+  @override
+  String get approvalsPipeline => 'المسار';
+
+  @override
+  String get approvalsReadyToPay => 'جاهز للصرف';
+
+  @override
+  String get approvalsRelayTag => 'يحتاج تحويلًا';
+
+  @override
+  String get approvalsReturnedToRelay => 'أوراق عادت إليك لتمريرها';
+
+  @override
+  String get approvalsReturnedToRelayNote =>
+      'أعادها إليك أحد المعتمدين، وهي في انتظارك لتمريرها إلى القسم الذي أنشأها.';
+
+  @override
+  String get approvalsSelectAll => 'تحديد الكل في هذه الصفحة';
+
+  @override
+  String get approvalsSelectRow => 'تحديد المستند';
+
+  @override
+  String approvalsSelectedFew(Object count) {
+    return 'تم تحديد $count مستندات';
+  }
+
+  @override
+  String approvalsSelectedMany(Object count) {
+    return 'تم تحديد $count مستندًا';
+  }
+
+  @override
+  String approvalsSelectedOne(Object count) {
+    return 'تم تحديد مستند واحد';
+  }
+
+  @override
+  String approvalsSelectedOther(Object count) {
+    return 'تم تحديد $count مستندًا';
+  }
+
+  @override
+  String approvalsSelectedTwo(Object count) {
+    return 'تم تحديد مستندين';
+  }
+
+  @override
+  String approvalsSelectedZero(Object count) {
+    return 'تم تحديد $count مستندات';
+  }
+
+  @override
+  String approvalsStepOf(Object n, Object total) {
+    return 'الخطوة $n من $total';
+  }
+
+  @override
+  String get approvalsSubtitle => 'المستندات التي تنتظر قرارك، الأقدم أولًا.';
+
+  @override
+  String get approvalsTitle => 'الموافقات';
+
+  @override
+  String get approvalsViewApproved => 'عرض المعتمد';
+
+  @override
+  String approvalsWaiting(Object age) {
+    return 'ينتظر منذ $age';
+  }
+
+  @override
+  String get archiveAlreadyFiled => 'هذا المستند موجود في الأرشيف بالفعل';
+
+  @override
+  String get archiveCreated => 'تمت إضافة السجل';
+
+  @override
+  String get archiveDay => 'اليوم';
+
+  @override
+  String get archiveDuplicate => 'هذا الملف موجود بالفعل في الأرشيف.';
+
+  @override
+  String get archiveEmptyHint => 'ارفع الملفات القديمة وستصبح قابلة للبحث هنا.';
+
+  @override
+  String archiveFileCountFew(Object count) {
+    return '$count ملفات';
+  }
+
+  @override
+  String archiveFileCountMany(Object count) {
+    return '$count ملفًا';
+  }
+
+  @override
+  String archiveFileCountOne(Object count) {
+    return 'ملف واحد';
+  }
+
+  @override
+  String archiveFileCountOther(Object count) {
+    return '$count ملف';
+  }
+
+  @override
+  String archiveFileCountTwo(Object count) {
+    return 'ملفان';
+  }
+
+  @override
+  String archiveFileCountZero(Object count) {
+    return '$count ملفات';
+  }
+
+  @override
+  String get archiveFileNow => 'أرشفة الآن';
+
+  @override
+  String get archiveFiledNow => 'تمت أرشفة المستند';
+
+  @override
+  String get archiveMonth => 'الشهر';
+
+  @override
+  String get archiveOpenFiles => 'ملفات';
+
+  @override
+  String get archiveRelatedRecords => 'سجلات الأرشيف المرتبطة';
+
+  @override
+  String get archiveTypePlaceholder => 'النوع، مثال CDV';
+
+  @override
+  String get archiveYear => 'السنة';
+
+  @override
+  String get archiveZipHint =>
+      'يُستورد ملف zip كسجل مستقل لكل ملف. أضف ملف manifest.csv (file, title, reference, date, notes) لتحديد بيانات كل ملف، وإلا يكون اسم الملف هو العنوان ويُطبَّق التاريخ أعلاه.';
+
+  @override
+  String get attachmentsDownload => 'تنزيل';
+
+  @override
+  String get attachmentsEmpty =>
+      'لا توجد مرفقات بعد. ارفع الإيصالات أو عروض الأسعار أو المواصفات.';
+
+  @override
+  String get attachmentsUpload => 'رفع ملف';
+
+  @override
+  String get attachmentsUploaded => 'تم رفع الملف';
+
+  @override
+  String get auditColAction => 'الإجراء';
+
+  @override
+  String get auditColDetails => 'التفاصيل';
+
+  @override
+  String get auditColDocument => 'المستند';
+
+  @override
+  String get auditColEntity => 'الكيان';
+
+  @override
+  String get auditColUser => 'المستخدم';
+
+  @override
+  String get auditColWhen => 'الوقت';
+
+  @override
+  String get auditFieldActive => 'نشط';
+
+  @override
+  String get auditFieldAmount => 'المبلغ';
+
+  @override
+  String get auditFieldByteSize => 'الحجم (بايت)';
+
+  @override
+  String get auditFieldCode => 'الرمز';
+
+  @override
+  String get auditFieldComment => 'التعليق';
+
+  @override
+  String get auditFieldCurrency => 'العملة';
+
+  @override
+  String get auditFieldDelegateName => 'المفوَّض';
+
+  @override
+  String get auditFieldDelegatorName => 'المفوِّض';
+
+  @override
+  String get auditFieldDocDate => 'التاريخ';
+
+  @override
+  String get auditFieldDocType => 'النوع';
+
+  @override
+  String get auditFieldDocumentNumber => 'المستند';
+
+  @override
+  String get auditFieldEmail => 'البريد';
+
+  @override
+  String get auditFieldEndsAt => 'إلى';
+
+  @override
+  String get auditFieldFields => 'الحقول المتغيرة';
+
+  @override
+  String get auditFieldFileName => 'الملف';
+
+  @override
+  String get auditFieldFilename => 'الملف';
+
+  @override
+  String get auditFieldHolder => 'لدى';
+
+  @override
+  String get auditFieldLocale => 'اللغة';
+
+  @override
+  String get auditFieldLocation => 'مكان الحفظ';
+
+  @override
+  String get auditFieldName => 'الاسم';
+
+  @override
+  String get auditFieldReason => 'السبب';
+
+  @override
+  String get auditFieldRefNo => 'المرجع';
+
+  @override
+  String get auditFieldReference => 'المرجع';
+
+  @override
+  String get auditFieldRevision => 'النسخة';
+
+  @override
+  String get auditFieldRole => 'الدور';
+
+  @override
+  String get auditFieldRoles => 'الأدوار';
+
+  @override
+  String get auditFieldSites => 'المصانع';
+
+  @override
+  String get auditFieldStartsAt => 'من';
+
+  @override
+  String get auditFieldStatus => 'الحالة';
+
+  @override
+  String get auditFieldStep => 'المرحلة';
+
+  @override
+  String get auditFieldSummary => 'الملخص';
+
+  @override
+  String get auditFieldTitle => 'العنوان';
+
+  @override
+  String get auditFieldTypeCode => 'النوع';
+
+  @override
+  String get auditFieldVersion => 'الإصدار';
+
+  @override
+  String get auditUserFilter => 'تصفية حسب المستخدم (الاسم أو البريد)';
+
+  @override
+  String get authAccessPending =>
+      'الدخول قيد الانتظار. اطلب من المدير المالي أو المشرف العام ربطك بمصنع.';
+
+  @override
+  String get authEmail => 'البريد الإلكتروني';
+
+  @override
+  String get authInvalid => 'البريد أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get authLocked => 'محاولات كثيرة. حاول لاحقًا.';
+
+  @override
+  String get authPassword => 'كلمة المرور';
+
+  @override
+  String get authRememberMe => 'تذكرني على هذا الجهاز';
+
+  @override
+  String get authSubmit => 'دخول';
+
+  @override
+  String get authTitle => 'تسجيل الدخول إلى Flow';
+
+  @override
+  String automationCountOne(Object cycles, Object links, Object types) {
+    return 'نوع مستند واحد ودورة واحدة وورقة واحدة تصدرها المراحل';
+  }
+
+  @override
+  String automationCountOther(Object cycles, Object links, Object types) {
+    return '$types نوع مستند و$cycles دورة و$links ورقة تصدرها المراحل';
+  }
+
+  @override
+  String get automationCycle => 'دورة';
+
+  @override
+  String get automationEmpty =>
+      'لا يوجد شيء بعد. أنشئ نوع مستند ودورة ليظهرا هنا.';
+
+  @override
+  String get automationSubtitle =>
+      'كل ما أنشأته: كل نوع مستند وكل دورة وكل رابط بينها. افتح أي بطاقة للعمل عليها.';
+
+  @override
+  String get automationTitle => 'الأتمتة';
+
+  @override
+  String get automationType => 'نوع مستند';
+
+  @override
+  String get budgetsAllocated => 'المخصص';
+
+  @override
+  String get budgetsConsumed => 'المحجوز';
+
+  @override
+  String get budgetsEmpty => 'مفيش سطور ميزانية للسنة دي لسه';
+
+  @override
+  String get budgetsEmptyHint => 'حدد مبلغ لقسم ونوع مستند عشان يبدأ التتبع.';
+
+  @override
+  String get budgetsNextYear => 'السنة التالية';
+
+  @override
+  String get budgetsNotSet => 'غير محدد';
+
+  @override
+  String get budgetsPreviousYear => 'السنة السابقة';
+
+  @override
+  String get budgetsRemaining => 'المتبقي';
+
+  @override
+  String get budgetsSaved => 'الميزانية اتحفظت';
+
+  @override
+  String budgetsSetAllocated(Object type) {
+    return 'المبلغ المخصص لـ $type';
+  }
+
+  @override
+  String get budgetsSpent => 'المدفوع';
+
+  @override
+  String get budgetsSubtitle =>
+      'كل قسم مسموح له يصرف قد إيه لكل نوع مستند، وصرف فعلاً قد إيه.';
+
+  @override
+  String get budgetsTitle => 'ميزانية الأقسام';
+
+  @override
+  String get canvasAction => 'الإجراء';
+
+  @override
+  String get canvasAdd => 'إضافة';
+
+  @override
+  String get canvasAddSpawn => 'إضافة ورقة';
+
+  @override
+  String get canvasAttachmentHint => 'كل ملف يضيفه مقدم الطلب يفتح خانة أخرى.';
+
+  @override
+  String get canvasAttachmentsLabel => 'المرفقات';
+
+  @override
+  String get canvasBranchFalse => 'وإلا';
+
+  @override
+  String get canvasBranchTrue => 'إذا تحقق الشرط';
+
+  @override
+  String get canvasBranchFull =>
+      'هذه المرحلة لها طرفا القرار مرسومان بالفعل. احذف أحد الخطين قبل إضافة غيره.';
+
+  @override
+  String get canvasBranchNone => 'لا مكان';
+
+  @override
+  String get canvasCancelConnect => 'إلغاء';
+
+  @override
+  String get canvasCondition => 'تفرّع حسب الورقة';
+
+  @override
+  String get canvasConditionAdd => 'إضافة تفرّع';
+
+  @override
+  String get canvasConditionField => 'الحقل';
+
+  @override
+  String get canvasConditionFieldHint => 'amount، أو مفتاح أحد حقول النوع';
+
+  @override
+  String get canvasConditionOp => 'المقارنة';
+
+  @override
+  String get canvasConditionRemove => 'إزالة التفرّع';
+
+  @override
+  String get canvasConditionValue => 'القيمة';
+
+  @override
+  String get canvasConnect => 'ربط';
+
+  @override
+  String get canvasConnectHint => 'اختر البطاقة التي تليها.';
+
+  @override
+  String get canvasCycle => 'دورة الاعتماد';
+
+  @override
+  String get canvasCycleLabel => 'دورة الاعتماد';
+
+  @override
+  String get canvasCycles => 'دورات الاعتماد';
+
+  @override
+  String get canvasCyclesSubtitle =>
+      'كل دورة هي مسار الورقة بين الأشخاص. اسحب البطاقات واربطها، وتسير الاعتمادات بهذا الترتيب.';
+
+  @override
+  String get canvasCyclesTitle => 'دورات الاعتماد';
+
+  @override
+  String get canvasDelete => 'حذف';
+
+  @override
+  String get canvasDeleteEdge => 'حذف هذا الرابط';
+
+  @override
+  String get canvasDiscard => 'لديك تغييرات غير محفوظة. هل تريد تجاهلها؟';
+
+  @override
+  String get canvasEmpty => 'أضف بطاقة للبدء.';
+
+  @override
+  String canvasFieldCount(Object count) {
+    return '$count حقول';
+  }
+
+  @override
+  String get canvasFieldsLabel => 'حقول النموذج';
+
+  @override
+  String get canvasFit => 'ملاءمة';
+
+  @override
+  String get canvasKindAction => 'إجراء';
+
+  @override
+  String get canvasKindApproval => 'اعتماد';
+
+  @override
+  String get canvasKindAttachment => 'المرفقات';
+
+  @override
+  String get canvasKindCycleLink => 'الدورة';
+
+  @override
+  String get canvasKindFieldGroup => 'الحقول';
+
+  @override
+  String get canvasKindTrigger => 'البداية';
+
+  @override
+  String get canvasLabel => 'الاسم';
+
+  @override
+  String canvasMinCount(Object count) {
+    return '$count على الأقل';
+  }
+
+  @override
+  String get canvasNoCycle => 'بدون دورة';
+
+  @override
+  String get canvasNoOwner => 'لا أحد بعد';
+
+  @override
+  String get canvasOpContains => 'يحتوي';
+
+  @override
+  String get canvasOpEq => 'يساوي';
+
+  @override
+  String get canvasOpGt => 'أكبر من';
+
+  @override
+  String get canvasOpGte => 'لا يقل عن';
+
+  @override
+  String get canvasOpLt => 'أقل من';
+
+  @override
+  String get canvasOpLte => 'لا يزيد عن';
+
+  @override
+  String get canvasOpNeq => 'لا يساوي';
+
+  @override
+  String get canvasOpen => 'عرض اللوحة';
+
+  @override
+  String get canvasOwnerRole => 'من يتولاها';
+
+  @override
+  String get canvasRejoin => 'يلتقي الطرفان هنا';
+
+  @override
+  String get canvasRequired => 'مطلوب';
+
+  @override
+  String get canvasReturnTo => 'يعود الرفض إلى';
+
+  @override
+  String get canvasSave => 'حفظ اللوحة';
+
+  @override
+  String get canvasSaved => 'تم حفظ اللوحة';
+
+  @override
+  String get canvasSavedShort => 'محفوظة';
+
+  @override
+  String get canvasSpawnNone => 'بلا';
+
+  @override
+  String get canvasSpawnRequired => 'مطلوبة قبل إغلاق هذه الورقة';
+
+  @override
+  String get canvasSpawnType => 'نوع المستند';
+
+  @override
+  String get canvasSpawns => 'أوراق تصدرها هذه المرحلة';
+
+  @override
+  String canvasStageCount(Object count) {
+    return '$count مراحل';
+  }
+
+  @override
+  String canvasStageNo(Object n) {
+    return 'المرحلة $n';
+  }
+
+  @override
+  String get canvasSuperseded => 'نسخة أقدم';
+
+  @override
+  String get canvasTidy => 'ترتيب';
+
+  @override
+  String get canvasTriggerLabel => 'تم رفع الورقة';
+
+  @override
+  String get canvasTypeHint =>
+      'حفظ اللوحة يحدّث النموذج والدورة التي يراها مقدم الطلب.';
+
+  @override
+  String get canvasTypeSubtitle =>
+      'ما تحمله الورقة: حقولها ومرفقاتها والدورة التي تسلكها.';
+
+  @override
+  String get canvasTypeTitle => 'لوحة الورقة';
+
+  @override
+  String get canvasWhoPrints => 'من يحق له طباعة هذه الورقة';
+
+  @override
+  String get canvasWhoPrintsHint =>
+      'حق الطباعة يُمنح لكل شخص من شاشة صلاحيات الورق.';
+
+  @override
+  String get canvasZoomIn => 'تكبير';
+
+  @override
+  String get canvasZoomOut => 'تصغير';
+
+  @override
+  String capabilitiesExpiresOn(Object date) {
+    return 'حتى $date';
+  }
+
+  @override
+  String get capabilitiesExpiryDay => 'يوم واحد';
+
+  @override
+  String get capabilitiesExpiryMonth => '30 يومًا';
+
+  @override
+  String get capabilitiesExpiryNone => 'حتى الإزالة';
+
+  @override
+  String get capabilitiesExpiryWeek => '7 أيام';
+
+  @override
+  String get chatEdited => 'معدّلة';
+
+  @override
+  String get chatEmpty => 'لا توجد رسائل بعد. ابدأ المحادثة حول هذا المستند.';
+
+  @override
+  String get chatPlaceholder => 'اكتب رسالة';
+
+  @override
+  String get chatSend => 'إرسال';
+
+  @override
+  String get commonActive => 'نشط';
+
+  @override
+  String get commonAdd => 'إضافة';
+
+  @override
+  String get commonAll => 'الكل';
+
+  @override
+  String get commonAmount => 'المبلغ';
+
+  @override
+  String get commonBackHome => 'الرجوع للرئيسية';
+
+  @override
+  String get commonCancel => 'إلغاء';
+
+  @override
+  String get commonChoose => 'اختر…';
+
+  @override
+  String get commonClose => 'إغلاق';
+
+  @override
+  String get commonCode => 'الرمز';
+
+  @override
+  String get commonConfirm => 'تأكيد';
+
+  @override
+  String get commonCreate => 'إنشاء';
+
+  @override
+  String get commonCreator => 'أنشأه';
+
+  @override
+  String get commonCurrency => 'العملة';
+
+  @override
+  String get commonDelete => 'حذف';
+
+  @override
+  String get commonDraftNumber => 'مسودة';
+
+  @override
+  String get commonError => 'حدث خطأ. حاول مرة أخرى.';
+
+  @override
+  String get commonFactory => 'المصنع';
+
+  @override
+  String get commonHidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get commonHolder => 'في انتظار';
+
+  @override
+  String get commonInactive => 'غير نشط';
+
+  @override
+  String get commonLoading => 'جارٍ التحميل';
+
+  @override
+  String get commonName => 'الاسم';
+
+  @override
+  String get commonNext => 'التالي';
+
+  @override
+  String get commonNo => 'لا';
+
+  @override
+  String get commonNoAccessPage => 'ليس لديك صلاحية لفتح هذه الصفحة.';
+
+  @override
+  String get commonNone => 'لا شيء';
+
+  @override
+  String get commonNumber => 'الرقم';
+
+  @override
+  String get commonOptional => 'اختياري';
+
+  @override
+  String commonPageSummary(Object from, Object to, Object total) {
+    return '$from إلى $to من $total';
+  }
+
+  @override
+  String get commonPrevious => 'السابق';
+
+  @override
+  String get commonRetry => 'حاول مرة أخرى';
+
+  @override
+  String get commonSave => 'حفظ';
+
+  @override
+  String get commonSearch => 'بحث';
+
+  @override
+  String get commonShowPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get commonStatus => 'الحالة';
+
+  @override
+  String commonStep(Object step) {
+    return 'المرحلة $step';
+  }
+
+  @override
+  String get commonSummary => 'الملخص';
+
+  @override
+  String get commonType => 'النوع';
+
+  @override
+  String get commonUpdated => 'آخر تحديث';
+
+  @override
+  String get commonVersion => 'النسخة';
+
+  @override
+  String get commonYes => 'نعم';
+
+  @override
+  String get configTransferAccountsBody =>
+      'ملف الإعدادات لا يحمل كلمات مرور، لذلك أُنشئت هذه الحسابات معطّلة. عيّن كلمة مرور لكل منها ثم فعّل الحساب.';
+
+  @override
+  String get configTransferAccountsTitle => 'حسابات أُنشئت بدون كلمة مرور';
+
+  @override
+  String get configTransferActor => 'بواسطة';
+
+  @override
+  String get configTransferApplied => 'تم استيراد الإعدادات';
+
+  @override
+  String get configTransferAppliedBody =>
+      'تم تطبيق الاستيراد وتسجيله في سجل التدقيق.';
+
+  @override
+  String get configTransferAppliedTitle => 'ما غيّره هذا الاستيراد';
+
+  @override
+  String get configTransferApplyAction => 'تطبيق هذا الاستيراد';
+
+  @override
+  String get configTransferApplying => 'جارٍ التطبيق…';
+
+  @override
+  String get configTransferChecking => 'جارٍ فحص الملف…';
+
+  @override
+  String get configTransferChecksum => 'بصمة الملف';
+
+  @override
+  String get configTransferChooseFile => 'ملف الإعدادات';
+
+  @override
+  String configTransferChosen(Object name) {
+    return 'الملف المختار: $name';
+  }
+
+  @override
+  String get configTransferCreated => 'أُنشئ';
+
+  @override
+  String get configTransferEntitiesAccess => 'الصلاحيات والأنواع';
+
+  @override
+  String get configTransferEntitiesAccount => 'الحسابات';
+
+  @override
+  String get configTransferEntitiesBudget => 'الميزانيات';
+
+  @override
+  String get configTransferEntitiesCycle => 'الدورات';
+
+  @override
+  String get configTransferEntitiesDepartment => 'الأقسام';
+
+  @override
+  String get configTransferEntitiesDocumentType => 'أنواع المستندات';
+
+  @override
+  String get configTransferEntitiesFactory => 'المصانع';
+
+  @override
+  String get configTransferEntity => 'الإعداد';
+
+  @override
+  String get configTransferExportAction => 'تصدير الإعدادات';
+
+  @override
+  String get configTransferExportBody =>
+      'ينزّل ملف JSON واحدًا بكل الإعدادات: المصانع والأقسام والدورات ومراحلها، وأنواع المستندات بحقولها وقوائم حالاتها، والحسابات النشطة بأدوارها ومصانعها وأنواعها وصلاحياتها، وميزانيات الأقسام. لا يحمل كلمات مرور ولا مستندات.';
+
+  @override
+  String get configTransferExportTitle => 'التصدير';
+
+  @override
+  String get configTransferExported => 'تم تصدير الإعدادات';
+
+  @override
+  String get configTransferExporting => 'جارٍ التصدير…';
+
+  @override
+  String get configTransferHistoryEmpty => 'لم يُنقل ملف إعدادات بعد.';
+
+  @override
+  String get configTransferHistoryTitle => 'أحدث عمليات النقل';
+
+  @override
+  String get configTransferImportBody =>
+      'اختر ملف الإعدادات. يُفحص أولًا: لا يُكتب شيء حتى تؤكد التغييرات التي يعرضها.';
+
+  @override
+  String get configTransferImportTitle => 'الاستيراد';
+
+  @override
+  String get configTransferKind => 'الاتجاه';
+
+  @override
+  String get configTransferKindsExport => 'تصدير';
+
+  @override
+  String get configTransferKindsImport => 'استيراد';
+
+  @override
+  String get configTransferNotJson => 'هذا الملف ليس JSON.';
+
+  @override
+  String get configTransferPreviewBody =>
+      'لم يُكتب شيء بعد. هذه هي التغييرات التي سيطبقها الاستيراد.';
+
+  @override
+  String get configTransferPreviewTitle => 'ما سيغيّره هذا الاستيراد';
+
+  @override
+  String configTransferShowAll(Object count) {
+    return 'عرض الكل ($count)';
+  }
+
+  @override
+  String get configTransferShowLess => 'عرض أقل';
+
+  @override
+  String get configTransferSkipped => 'تُخطّي';
+
+  @override
+  String get configTransferStatusesApplied => 'مطبَّق';
+
+  @override
+  String get configTransferStatusesFailed => 'فشل';
+
+  @override
+  String get configTransferStatusesPreview => 'معاينة';
+
+  @override
+  String get configTransferSubtitle =>
+      'انقل الإعدادات كلها، من أنواع المستندات والدورات إلى الحسابات والمصانع والميزانيات، في ملف واحد.';
+
+  @override
+  String get configTransferTitle => 'تصدير واستيراد الإعدادات';
+
+  @override
+  String get configTransferUnchanged => 'بلا تغيير';
+
+  @override
+  String get configTransferUpdated => 'حُدِّث';
+
+  @override
+  String get configTransferWarningsTitle => 'ما تُخطّي وسببه';
+
+  @override
+  String get configTransferWhen => 'الوقت';
+
+  @override
+  String get dashboardAvgByStage => 'متوسط وقت الاعتماد حسب المرحلة';
+
+  @override
+  String get dashboardByDepartment => 'حسب القسم';
+
+  @override
+  String get dashboardByMonth => 'المقدَّم شهريًا';
+
+  @override
+  String get dashboardByType => 'حسب نوع المستند';
+
+  @override
+  String get dashboardEmpty => 'لا يوجد ما يعرض بعد.';
+
+  @override
+  String get dashboardExport => 'تصدير';
+
+  @override
+  String dashboardHoursValue(Object hours) {
+    return '$hours ساعة';
+  }
+
+  @override
+  String get dashboardKpiAvgDecision => 'متوسط وقت القرار';
+
+  @override
+  String get dashboardKpiAvgDecisionNote => 'لكل مرحلة، للخطوات المنتهية';
+
+  @override
+  String get dashboardKpiPending => 'بانتظار قرار';
+
+  @override
+  String get dashboardKpiPendingNote => 'عبر كل المراحل';
+
+  @override
+  String get dashboardKpiReturned => 'معدل الإرجاع';
+
+  @override
+  String get dashboardKpiReturnedNote => 'من المستندات المُقدَّمة';
+
+  @override
+  String get dashboardKpiSubmitted => 'المُقدَّمة';
+
+  @override
+  String get dashboardKpiSubmittedNote => 'آخر ٦ شهور';
+
+  @override
+  String get dashboardKpiTotal => 'إجمالي المستندات';
+
+  @override
+  String get dashboardKpiTotalNote => 'في نطاق صلاحياتك';
+
+  @override
+  String get dashboardLessThanHour => 'أقل من ساعة';
+
+  @override
+  String get dashboardMeasureAmount => 'المبلغ';
+
+  @override
+  String get dashboardMeasureCount => 'العدد';
+
+  @override
+  String get dashboardPendingByStage => 'المعلّق حسب المرحلة';
+
+  @override
+  String dashboardReturnedNote(Object returned, Object submitted) {
+    return '$returned من $submitted مستندًا مقدَّمًا أُعيد مرة واحدة على الأقل.';
+  }
+
+  @override
+  String get dashboardReturnedRate => 'نسبة المرتجعات';
+
+  @override
+  String get dashboardStage => 'المرحلة';
+
+  @override
+  String get dashboardSubtitle => 'المستندات في نطاقك، مجمّعة كل خمس دقائق.';
+
+  @override
+  String get delegationEmpty =>
+      'لا توجد تفويضات بعد. أنشئ تفويضًا عندما يغيب مدير.';
+
+  @override
+  String get delegationWindow => 'الفترة';
+
+  @override
+  String detailActingOnBehalf(Object name) {
+    return 'تتصرف نيابة عن $name';
+  }
+
+  @override
+  String get detailColumnsAction => 'الإجراء';
+
+  @override
+  String get detailColumnsBy => 'بواسطة';
+
+  @override
+  String get detailColumnsComment => 'التعليق';
+
+  @override
+  String get detailColumnsDecision => 'القرار';
+
+  @override
+  String get detailColumnsReason => 'السبب';
+
+  @override
+  String get detailColumnsSignature => 'التوقيع';
+
+  @override
+  String get detailColumnsStage => 'المرحلة';
+
+  @override
+  String get detailColumnsWhen => 'الوقت';
+
+  @override
+  String get detailCreatedAt => 'تاريخ الإنشاء';
+
+  @override
+  String detailCreatedBy(Object name) {
+    return 'أنشأه $name';
+  }
+
+  @override
+  String get detailDecisionApproved => 'تم الاعتماد';
+
+  @override
+  String get detailDecisionReturned => 'تم الإرجاع';
+
+  @override
+  String get detailHandoverEmpty => 'لا توجد حركات بعد.';
+
+  @override
+  String detailInStage(Object role, Object step) {
+    return 'في المرحلة $step: $role';
+  }
+
+  @override
+  String get detailKindApprove => 'تم الاعتماد';
+
+  @override
+  String get detailKindCancel => 'أُلغي';
+
+  @override
+  String get detailKindPay => 'صُرف';
+
+  @override
+  String get detailKindPurchase => 'تم الشراء';
+
+  @override
+  String get detailKindReceive => 'تم الاستلام';
+
+  @override
+  String get detailKindRelay => 'تم التحويل إلى المنشئ';
+
+  @override
+  String get detailKindReturn => 'تم الإرجاع';
+
+  @override
+  String get detailKindSubmit => 'تم الإرسال';
+
+  @override
+  String get detailKindWithdraw => 'تم السحب';
+
+  @override
+  String get detailNameSep => '، ';
+
+  @override
+  String get detailNoHolder => 'لا يوجد شخص يشغل هذا الدور حاليًا';
+
+  @override
+  String get detailNotSigned => 'مفيش توقيع';
+
+  @override
+  String detailOnBehalfOf(Object name) {
+    return 'نيابة عن $name';
+  }
+
+  @override
+  String get detailOverview => 'نظرة عامة';
+
+  @override
+  String get detailPaidAt => 'تاريخ الصرف';
+
+  @override
+  String get detailPaidBy => 'صُرف بواسطة';
+
+  @override
+  String get detailPendingDecision => 'قيد الانتظار';
+
+  @override
+  String detailReturnDueAt(Object date) {
+    return 'عدّله وأرسله مرة أخرى قبل $date.';
+  }
+
+  @override
+  String detailReturnOverdue(Object hours) {
+    return 'كان يجب إرجاع هذا المستند منذ $hours ساعة وما زال معك.';
+  }
+
+  @override
+  String get detailReturnedBanner => 'تم الإرجاع مع هذا التعليق';
+
+  @override
+  String detailRevision(Object revision) {
+    return 'النسخة $revision';
+  }
+
+  @override
+  String get detailSignature => 'التوقيع';
+
+  @override
+  String get detailStage => 'المرحلة';
+
+  @override
+  String detailStageDueAt(Object date) {
+    return 'الموعد النهائي $date';
+  }
+
+  @override
+  String detailStageOverdue(Object hours) {
+    return 'تجاوز موعده بـ $hours ساعة';
+  }
+
+  @override
+  String get detailStatusList => 'الورقة واقفة فين';
+
+  @override
+  String get detailStatusNow => 'الحالة دلوقتي';
+
+  @override
+  String get detailTabsAttachments => 'المرفقات';
+
+  @override
+  String get detailTabsChat => 'المحادثة';
+
+  @override
+  String get detailTabsDetails => 'التفاصيل';
+
+  @override
+  String get detailTabsFlow => 'الحركة';
+
+  @override
+  String get detailTabsHandover => 'التسليم';
+
+  @override
+  String get detailTabsTimeline => 'الجدول الزمني';
+
+  @override
+  String get detailTimelineEmpty => 'لا توجد قرارات بعد.';
+
+  @override
+  String get detailWaiting => 'مدة الانتظار';
+
+  @override
+  String detailWaitingFor(Object names) {
+    return 'في انتظار $names';
+  }
+
+  @override
+  String get detailWaitingRelay =>
+      'في انتظار أدمن الحسابات لتحويل هذا المرتجع إلى المنشئ.';
+
+  @override
+  String detailWithPeople(Object names) {
+    return 'عند: $names';
+  }
+
+  @override
+  String get docTypesCDV => 'إذن صرف نقدية';
+
+  @override
+  String get docTypesPCV => 'إذن صرف عهدة';
+
+  @override
+  String get docTypesPR => 'طلب شراء';
+
+  @override
+  String get docadminAllowSelfPayment => 'هل يحق للمعتمد إنه يدفع؟';
+
+  @override
+  String get docadminAllowSelfPaymentHint =>
+      'لما تكون مقفولة، اللي اعتمد مرحلة ميقدرش يسجّل دفع نفس المستند. المدير المالي التنفيذي أو المدير العام أو المشرف العام يحددها لكل نوع مستند.';
+
+  @override
+  String docadminAttachmentsNeededOne(Object count) {
+    return 'أرفق ملفاً واحداً على الأقل قبل الإرسال.';
+  }
+
+  @override
+  String docadminAttachmentsNeededOther(Object count) {
+    return 'أرفق $count ملفاً على الأقل قبل الإرسال.';
+  }
+
+  @override
+  String get docadminDemo => 'نموذج تجريبي وليس نموذجاً حقيقياً';
+
+  @override
+  String docadminNeedsAttachmentsOne(Object count) {
+    return 'هذا النوع يحتاج مرفقاً واحداً. احفظ المسودة وأرفق الملف في صفحة الورقة ثم أرسلها.';
+  }
+
+  @override
+  String docadminNeedsAttachmentsOther(Object count) {
+    return 'هذا النوع يحتاج $count مرفقاً. احفظ المسودة وأرفق الملفات في صفحة الورقة ثم أرسلها.';
+  }
+
+  @override
+  String get docadminRequiresSignature => 'كل اعتماد محتاج توقيع';
+
+  @override
+  String get docadminRequiresSignatureHint =>
+      'لو مفعّل، كل مرحلة في السايكل بتطلب توقيع اللي بيعتمدها.';
+
+  @override
+  String get docadminReturnAccountsAdmin => 'الحسابات الأول، وبعدها اللي كتبها';
+
+  @override
+  String get docadminReturnCreator => 'اللي كتب الورقة';
+
+  @override
+  String get docadminReturnTo => 'الرجوع يروح لمين';
+
+  @override
+  String get docadminStageSignature => 'توقيع مطلوب';
+
+  @override
+  String get docadminStatusOrder => 'الترتيب';
+
+  @override
+  String get docadminStatuses => 'حالات الورقة اللي الكل بيشوفها';
+
+  @override
+  String get docadminStatusesHint =>
+      'سمّي الحالات ورتّبها بالترتيب اللي الناس بتقرا بيه. كل حالة بتفضل في الليستة.';
+
+  @override
+  String get documentsAllTitle => 'كل المستندات';
+
+  @override
+  String get documentsChooseFactory => 'المصنع';
+
+  @override
+  String get documentsChooseType => 'نوع المستند';
+
+  @override
+  String get documentsEmpty => 'لا توجد مستندات تطابق هذه الفلاتر.';
+
+  @override
+  String get documentsEmptyHint => 'أنشئ مستندًا أو غيّر الفلاتر.';
+
+  @override
+  String get documentsFilterDeleted => 'تم حذف الفلتر';
+
+  @override
+  String get documentsFilterName => 'اسم الفلتر';
+
+  @override
+  String get documentsFilterSaved => 'تم حفظ الفلتر';
+
+  @override
+  String documentsFormCode(Object code) {
+    return 'نموذج $code';
+  }
+
+  @override
+  String get documentsMineTitle => 'مستنداتي';
+
+  @override
+  String get documentsNewTitle => 'مستند جديد';
+
+  @override
+  String get documentsNoTypes => 'صلاحياتك لا تسمح بإنشاء مستندات.';
+
+  @override
+  String get documentsSaveAndSubmit => 'حفظ وإرسال';
+
+  @override
+  String get documentsSaveDraft => 'حفظ كمسودة';
+
+  @override
+  String get documentsSaveFilter => 'حفظ الفلتر';
+
+  @override
+  String get documentsSaveFilterTitle => 'حفظ الفلاتر الحالية';
+
+  @override
+  String get documentsSavedFilters => 'الفلاتر المحفوظة';
+
+  @override
+  String get documentsSavedFiltersPlaceholder => 'تطبيق فلتر محفوظ';
+
+  @override
+  String get documentsSearchPlaceholder => 'الرقم أو الملخص';
+
+  @override
+  String get documentsSortLabel => 'الترتيب';
+
+  @override
+  String get documentsSortUpdated => 'الأحدث تحديثًا';
+
+  @override
+  String get documentsSortWaiting => 'الأطول انتظارًا';
+
+  @override
+  String get errorsConflict =>
+      'تغيّر هذا المستند أثناء عرضك له. تم تحميل أحدث نسخة.';
+
+  @override
+  String get errorsDetailBulkNothing => 'لم يُعتمد أي من المستندات المحددة.';
+
+  @override
+  String get errorsDetailHasParent =>
+      'هذا المستند أنشأه مستند آخر ويحمل رقمه بالفعل. اسحبه بدل حذفه.';
+
+  @override
+  String get errorsDetailNoApproval =>
+      'لا يمكن حفظ دورة بلا مرحلة اعتماد واحدة على الأقل.';
+
+  @override
+  String get errorsDetailNoHolder =>
+      'لا يوجد من يستلم هذه المرحلة. عيّن مدير القسم أو من يحمل الدور في المصنع ثم أعد الإرسال.';
+
+  @override
+  String get errorsDetailNoType =>
+      'هناك مرحلة مضبوطة على إنشاء مستند دون تحديد نوعه. يمكن للمدير العام أو المدير المالي التنفيذي أو المشرف العام إصلاح الدورة ثم تتحرك المرحلة.';
+
+  @override
+  String get errorsDetailNotOpen =>
+      'هذه المرحلة لم تعد مفتوحة على المستند، فلم يُسجَّل شيء. أعد تحميل المستند وحاول مرة أخرى.';
+
+  @override
+  String get errorsDetailNotYours =>
+      'هذه المرحلة ليست لك: فهي تخص دوراً آخر في الدورة.';
+
+  @override
+  String get errorsDetailUnknownType =>
+      'هناك مرحلة مضبوطة على إنشاء مستند من نوع غير موجود. يمكن للمدير العام أو المدير المالي التنفيذي أو المشرف العام إصلاح الدورة ثم تتحرك المرحلة.';
+
+  @override
+  String get errorsFieldInvalid => 'هذه القيمة غير صحيحة.';
+
+  @override
+  String get errorsFieldLength => 'الطول خارج النطاق.';
+
+  @override
+  String get errorsFieldRequired => 'هذا الحقل مطلوب.';
+
+  @override
+  String get errorsForbidden => 'غير مسموح لك بهذا الإجراء.';
+
+  @override
+  String get errorsInternal => 'حدث خطأ من جانبنا.';
+
+  @override
+  String get errorsLocked => 'محاولات كثيرة. حاول لاحقًا.';
+
+  @override
+  String get errorsNetwork => 'تعذر الوصول إلى الخادم.';
+
+  @override
+  String get errorsNotFound => 'لم يتم العثور على العنصر.';
+
+  @override
+  String get errorsRateLimited => 'طلبات كثيرة. انتظر قليلًا.';
+
+  @override
+  String get errorsUnauthorized => 'انتهت الجلسة. سجّل الدخول مرة أخرى.';
+
+  @override
+  String get errorsUnknown => 'حدث خطأ ما.';
+
+  @override
+  String get errorsValidationFailed => 'بعض القيم غير صحيحة.';
+
+  @override
+  String get flowAmount => 'المبلغ';
+
+  @override
+  String flowApprovedBy(Object name) {
+    return 'اعتمدها $name';
+  }
+
+  @override
+  String get flowApprovers => 'مين اعتمد';
+
+  @override
+  String get flowDate => 'التاريخ';
+
+  @override
+  String get flowDaysAtStage => 'أيام في المرحلة دي';
+
+  @override
+  String get flowDaysInCycle => 'أيام في الدورة';
+
+  @override
+  String get flowDone => 'خلصت';
+
+  @override
+  String get flowDotsLabel => 'المسار اللي قطعته الورقة، مرحلة بمرحلة';
+
+  @override
+  String get flowEyebrow => 'الورقة واقفة فين';
+
+  @override
+  String get flowGraphLabel => 'المراحل كشبكة';
+
+  @override
+  String get flowMonth => 'الشهر';
+
+  @override
+  String get flowNeedsSignature => 'توقيع';
+
+  @override
+  String get flowNoSection => 'من غير قسم';
+
+  @override
+  String get flowNotReached => 'لسه ما وصلتش';
+
+  @override
+  String get flowNumber => 'الرقم';
+
+  @override
+  String flowOfTotal(Object done, Object total) {
+    return '$done من $total مرحلة';
+  }
+
+  @override
+  String get flowPaper => 'الورقة';
+
+  @override
+  String get flowPause => 'وقّف';
+
+  @override
+  String get flowPlay => 'شغّل المسار';
+
+  @override
+  String get flowProjected => 'الباقي';
+
+  @override
+  String get flowReturned => 'راجعة';
+
+  @override
+  String get flowScrub => 'اتحرك على المسار';
+
+  @override
+  String get flowSection => 'القسم';
+
+  @override
+  String flowStage(Object n) {
+    return 'مرحلة $n';
+  }
+
+  @override
+  String get flowStagesApproved => 'مراحل معتمدة';
+
+  @override
+  String get flowTimelineLabel => 'الورقة ماشية في مراحلها';
+
+  @override
+  String get flowTitle => 'حركة الورقة';
+
+  @override
+  String get flowType => 'النوع';
+
+  @override
+  String get flowViaAccounts => 'الرجوع عن طريق الحسابات';
+
+  @override
+  String get flowWaiting => 'مستنية هنا دلوقتي';
+
+  @override
+  String get flowYear => 'السنة';
+
+  @override
+  String get formsCdvPayee => 'المستفيد';
+
+  @override
+  String get formsCdvPaymentMethod => 'طريقة الدفع';
+
+  @override
+  String get formsCdvPurpose => 'الغرض';
+
+  @override
+  String get formsOptionsCash => 'نقدًا';
+
+  @override
+  String get formsOptionsCheque => 'شيك';
+
+  @override
+  String get formsOptionsTransfer => 'تحويل بنكي';
+
+  @override
+  String get formsPcvPayee => 'المستفيد';
+
+  @override
+  String get formsPcvPurpose => 'الغرض';
+
+  @override
+  String get formsPrDescription => 'المطلوب';
+
+  @override
+  String get formsPrJustification => 'المبررات';
+
+  @override
+  String get formsPrRequiredBy => 'مطلوب قبل';
+
+  @override
+  String get granularActive => 'نشط';
+
+  @override
+  String get granularActivitySubtitle => 'ما فعلته في النظام. أفعالك أنت فقط.';
+
+  @override
+  String get granularActivityTitle => 'نشاطي';
+
+  @override
+  String get granularAllCompany => 'الشركة كلها';
+
+  @override
+  String get granularAnnounce => 'إعلان';
+
+  @override
+  String get granularAnnounceSubject => 'الموضوع';
+
+  @override
+  String get granularAnnounceTitle => 'إرسال إعلان';
+
+  @override
+  String granularAnnounced(Object count) {
+    return 'أُرسل إلى $count أشخاص';
+  }
+
+  @override
+  String get granularAudience => 'الجمهور';
+
+  @override
+  String get granularChoose => 'اختر شخصًا';
+
+  @override
+  String granularConfirmDelete(Object name) {
+    return 'حذف $name؟';
+  }
+
+  @override
+  String granularConfirmReactivate(Object name) {
+    return 'إعادة تفعيل $name؟';
+  }
+
+  @override
+  String granularConfirmReset(Object name) {
+    return 'إعادة تعيين كلمة مرور $name؟';
+  }
+
+  @override
+  String granularConfirmSessions(Object name) {
+    return 'إنهاء كل جلسات $name؟';
+  }
+
+  @override
+  String granularConfirmSuspend(Object name) {
+    return 'إيقاف $name؟';
+  }
+
+  @override
+  String get granularConfirmBodyDelete =>
+      'يُحذف الحساب نهائيًا وتنتهي جلساته فورًا ويتحرر أي دور محجوز. لا يمكن التراجع.';
+
+  @override
+  String get granularConfirmBodyReactivate => 'يستطيع الدخول مرة أخرى.';
+
+  @override
+  String get granularConfirmBodyReset =>
+      'تظهر كلمة مرور مؤقتة مرة واحدة. تنتهي جلساته الآن.';
+
+  @override
+  String get granularConfirmBodySessions =>
+      'يُسجَّل خروجه من كل مكان ويجب أن يدخل من جديد.';
+
+  @override
+  String get granularConfirmBodySuspend =>
+      'لن يستطيع الدخول حتى تعيد تفعيل الحساب. تنتهي جلساته الآن.';
+
+  @override
+  String get granularDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get granularDeleteBody => 'تُحذف المسودة نهائيًا.';
+
+  @override
+  String get granularDeleteDraft => 'حذف المسودة';
+
+  @override
+  String get granularDeleteTitle => 'حذف هذه المسودة؟';
+
+  @override
+  String get granularDeleted => 'تم حذف المسودة';
+
+  @override
+  String get granularDone => 'تم';
+
+  @override
+  String get granularDownloadAll => 'تنزيل الكل (zip)';
+
+  @override
+  String get granularEndSessions => 'إنهاء الجلسات';
+
+  @override
+  String get granularForward => 'مشاركة';
+
+  @override
+  String get granularForwardBody =>
+      'يستطيع الشخص فتح المستند وقراءته ويصله إشعار. لا يتغير شيء آخر.';
+
+  @override
+  String get granularForwardTitle => 'مشاركة هذا المستند';
+
+  @override
+  String get granularForwarded => 'تمت المشاركة';
+
+  @override
+  String get granularGlassBody =>
+      'افتح هذا المستند خارج نطاقك المعتاد. السبب إلزامي ويُسجَّل، ويصل إشعار فوري للرئيس المالي والمدير العام.';
+
+  @override
+  String get granularGlassOpen => 'فتح بوصول طارئ';
+
+  @override
+  String get granularGlassOpened => 'سُجّل الوصول الطارئ';
+
+  @override
+  String get granularGlassTitle => 'وصول طارئ';
+
+  @override
+  String get granularNote => 'الرسالة';
+
+  @override
+  String get granularOnBehalf => 'إنشاء نيابة عن (اختياري)';
+
+  @override
+  String get granularPerson => 'الشخص';
+
+  @override
+  String get granularReactivate => 'إعادة تفعيل';
+
+  @override
+  String get granularReason => 'السبب';
+
+  @override
+  String get granularReasonHint => '10 أحرف على الأقل';
+
+  @override
+  String get granularReassign => 'تحويل إلى زميل';
+
+  @override
+  String get granularReassignBody =>
+      'اختر شخصًا يستطيع العمل على هذه الخطوة. يصله إشعار ويُسجَّل التحويل.';
+
+  @override
+  String get granularReassignTitle => 'تحويل هذه الخطوة إلى زميل';
+
+  @override
+  String get granularReassigned => 'تم التحويل';
+
+  @override
+  String get granularRemind => 'تذكير الحاملين';
+
+  @override
+  String granularReminded(Object count) {
+    return 'أُرسل التذكير إلى $count أشخاص';
+  }
+
+  @override
+  String get granularRequestDelegation => 'طلب تفويض';
+
+  @override
+  String get granularRequestDelegationBody =>
+      'يصل إشعار لمن يستطيع إعداد التفويض. لا يُنشأ شيء حتى ينفذه أحدهم.';
+
+  @override
+  String get granularRequested => 'أُرسل الطلب';
+
+  @override
+  String get granularResetPassword => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get granularSend => 'إرسال';
+
+  @override
+  String get granularSuspend => 'إيقاف';
+
+  @override
+  String get granularSuspended => 'موقوف';
+
+  @override
+  String get granularTempPasswordNote =>
+      'أعطها للشخص الآن. تظهر مرة واحدة فقط.';
+
+  @override
+  String get granularTempPasswordTitle => 'كلمة مرور مؤقتة';
+
+  @override
+  String get granularTransfer => 'تسليم الورق';
+
+  @override
+  String get granularTransferBody =>
+      'يصبح الشخص حامل الأصل المسجّل ويصله إشعار.';
+
+  @override
+  String get granularTransferTitle => 'تسليم الأصل الورقي';
+
+  @override
+  String get granularTransferred => 'تم تسليم الورق';
+
+  @override
+  String homeGreeting(Object name) {
+    return 'مرحبًا، $name';
+  }
+
+  @override
+  String get homeNoSubmittedYet =>
+      'لم يُقدَّم أي مستند بعد، فلا يوجد معدل إرجاع لعرضه.';
+
+  @override
+  String get homeOpen => 'فتح';
+
+  @override
+  String get inboxComposer => 'اكتب رسالة';
+
+  @override
+  String get inboxEmptyHint =>
+      'تبدأ المحادثة عندما يراسلك مدير أو مسؤول، أو عندما تراسل مديرك بخصوص مستند مُرجَع.';
+
+  @override
+  String get inboxNew => 'محادثة جديدة';
+
+  @override
+  String get inboxNoMessages => 'لا توجد رسائل بعد';
+
+  @override
+  String get inboxPick => 'اختر محادثة لقراءتها.';
+
+  @override
+  String get inboxSearch => 'ابحث في الأشخاص أو الرسائل';
+
+  @override
+  String get inboxSearchPeople => 'ابحث في الأشخاص';
+
+  @override
+  String get inboxSend => 'إرسال';
+
+  @override
+  String get inboxSubtitle =>
+      'رسائل مباشرة مع المديرين والمسؤولين بخصوص مستنداتك.';
+
+  @override
+  String inboxUnread(Object count) {
+    return '$count غير مقروءة';
+  }
+
+  @override
+  String get integrationsAttempt => 'المحاولة';
+
+  @override
+  String get integrationsBody => 'قالب المحتوى';
+
+  @override
+  String integrationsCounts(Object endpoints, Object mappings, Object tokens) {
+    return '$endpoints · $tokens · $mappings';
+  }
+
+  @override
+  String get integrationsDirection => 'الاتجاه';
+
+  @override
+  String get integrationsDirectionKindInbound => 'وارد';
+
+  @override
+  String get integrationsDirectionKindOutbound => 'صادر';
+
+  @override
+  String get integrationsEndpoint => 'العنوان';
+
+  @override
+  String integrationsEndpointsOne(Object count) {
+    return 'عنوان واحد';
+  }
+
+  @override
+  String integrationsEndpointsOther(Object count) {
+    return '$count عنوان';
+  }
+
+  @override
+  String get integrationsError => 'الخطأ';
+
+  @override
+  String get integrationsEvent => 'الحدث';
+
+  @override
+  String get integrationsEventKindChangeStatus => 'يغيّر الحالة';
+
+  @override
+  String get integrationsEventKindCreateDocument => 'ينشئ ورقة';
+
+  @override
+  String get integrationsEventKindStageApproved => 'اعتُمدت مرحلة';
+
+  @override
+  String get integrationsHasSecret => 'السر محفوظ';
+
+  @override
+  String get integrationsInbound => 'الوارد من الخارج';
+
+  @override
+  String get integrationsIssueToken => 'إصدار رمز';
+
+  @override
+  String get integrationsLatency => 'الزمن';
+
+  @override
+  String get integrationsList => 'الأنظمة المرتبطة';
+
+  @override
+  String get integrationsLog => 'سجل الاتصالات';
+
+  @override
+  String get integrationsLogSubtitle =>
+      'كل اتصال في الاتجاهين مع الخطأ الحقيقي. ويمكن إعادة إرسال اتصال فاشل.';
+
+  @override
+  String integrationsMappingsOne(Object count) {
+    return 'تحويل واحد';
+  }
+
+  @override
+  String integrationsMappingsOther(Object count) {
+    return '$count تحويل';
+  }
+
+  @override
+  String get integrationsMethod => 'الطريقة';
+
+  @override
+  String get integrationsNew => 'ربط جديد';
+
+  @override
+  String get integrationsNoCalls => 'لا اتصالات بعد.';
+
+  @override
+  String get integrationsNode => 'المرحلة التي تُطلقها';
+
+  @override
+  String get integrationsNodeAny => 'كل المراحل';
+
+  @override
+  String get integrationsNodeHint => 'اتركه فارغاً لتصل كل المراحل.';
+
+  @override
+  String get integrationsNone => 'لا يوجد ربط بعد.';
+
+  @override
+  String get integrationsOneNode => 'مرحلة واحدة';
+
+  @override
+  String get integrationsOutbound => 'الاتصالات الصادرة';
+
+  @override
+  String get integrationsReplay => 'إعادة إرسال';
+
+  @override
+  String get integrationsReplayed => 'أُعيد إلى قائمة الإرسال';
+
+  @override
+  String get integrationsRevoked => 'ملغى';
+
+  @override
+  String get integrationsSecret => 'السر';
+
+  @override
+  String get integrationsSecretHint => 'يُخزَّن مشفَّراً ولا يُعرض مرة أخرى.';
+
+  @override
+  String integrationsStage(Object n) {
+    return 'المرحلة $n';
+  }
+
+  @override
+  String get integrationsStateKindDead => 'توقف';
+
+  @override
+  String get integrationsStateKindDelivered => 'وصل';
+
+  @override
+  String get integrationsStateKindFailed => 'فشل وسيعاد';
+
+  @override
+  String get integrationsStateKindPending => 'في الانتظار';
+
+  @override
+  String get integrationsSubtitle =>
+      'اربط فلو بالأنظمة المحيطة به. كل ربط إعداد: عنوان، ورمز، وما يتحول إليه ما يصل منه.';
+
+  @override
+  String get integrationsTimeout => 'المهلة (مللي ثانية)';
+
+  @override
+  String get integrationsTitle => 'الربط مع الأنظمة';
+
+  @override
+  String get integrationsTokenHint =>
+      'الرمز هو وسيلة التحقق في عنوان الوارد، ويُعرض مرة واحدة.';
+
+  @override
+  String get integrationsTokenOnce => 'انسخه الآن، فلن يُعرض مرة أخرى.';
+
+  @override
+  String integrationsTokensOne(Object count) {
+    return 'رمز واحد';
+  }
+
+  @override
+  String integrationsTokensOther(Object count) {
+    return '$count رمز';
+  }
+
+  @override
+  String get integrationsUrl => 'العنوان';
+
+  @override
+  String get integrationsWhen => 'الوقت';
+
+  @override
+  String get linksFrom => 'هذه الورقة صادرة من';
+
+  @override
+  String get linksInformational => 'للعلم';
+
+  @override
+  String get linksNoNumber => 'بلا رقم بعد';
+
+  @override
+  String get linksProduced => 'أوراق صادرة عن هذه الورقة';
+
+  @override
+  String get linksRequired => 'مطلوبة';
+
+  @override
+  String get linksTitle => 'الأوراق المرتبطة';
+
+  @override
+  String get monitoringCurrencyNote =>
+      'تُعرض المبالغ لكل عملة على حدة ولا تُجمع عملات مختلفة معًا. الورقة المرفوعة بدون مبلغ تُحسب في عدد الأوراق وتُستبعد من المبالغ.';
+
+  @override
+  String get monitoringDecision => 'متوسط القرار';
+
+  @override
+  String get monitoringDecisionHint =>
+      'متوسط الساعات بين وصول الورقة إلى هذا الشخص وقراره فيها.';
+
+  @override
+  String monitoringDecisionHours(Object value) {
+    return '$value ساعة';
+  }
+
+  @override
+  String monitoringDecisionMinutesFew(Object count) {
+    return '$count دقائق';
+  }
+
+  @override
+  String monitoringDecisionMinutesMany(Object count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String monitoringDecisionMinutesOne(Object count) {
+    return 'دقيقة واحدة';
+  }
+
+  @override
+  String monitoringDecisionMinutesOther(Object count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String monitoringDecisionMinutesTwo(Object count) {
+    return 'دقيقتان';
+  }
+
+  @override
+  String get monitoringDecisionMinutesZero => 'أقل من دقيقة';
+
+  @override
+  String get monitoringDefinitionsTitle => 'ماذا يقيس كل عمود';
+
+  @override
+  String get monitoringEmpty => 'لا أوراق لهذه السنة بعد';
+
+  @override
+  String get monitoringEmptyHint => 'بعد رفع الأوراق تظهر أرقام كل شخص هنا.';
+
+  @override
+  String get monitoringLessThanMinute => 'أقل من دقيقة';
+
+  @override
+  String get monitoringNextYear => 'السنة التالية';
+
+  @override
+  String get monitoringNoAmount => 'بدون مبلغ';
+
+  @override
+  String get monitoringNoDecision => 'لا قرار بعد';
+
+  @override
+  String get monitoringOnlyActive =>
+      'تظهر فقط من رفع ورقة هذه السنة أو ينتظر قراره في ورقة.';
+
+  @override
+  String get monitoringPaid => 'الصرف';
+
+  @override
+  String get monitoringPaidHint =>
+      'الأوراق التي رفعها هذا الشخص وسجّلت الخزينة دفعها، أي أن المال خرج.';
+
+  @override
+  String monitoringPaperCountFew(Object count) {
+    return '$count ورقات';
+  }
+
+  @override
+  String monitoringPaperCountMany(Object count) {
+    return '$count ورقة';
+  }
+
+  @override
+  String monitoringPaperCountOne(Object count) {
+    return 'ورقة واحدة';
+  }
+
+  @override
+  String monitoringPaperCountOther(Object count) {
+    return '$count ورقة';
+  }
+
+  @override
+  String monitoringPaperCountTwo(Object count) {
+    return 'ورقتان';
+  }
+
+  @override
+  String get monitoringPaperCountZero => 'لا أوراق';
+
+  @override
+  String get monitoringPerson => 'الشخص';
+
+  @override
+  String get monitoringPreviousYear => 'السنة السابقة';
+
+  @override
+  String get monitoringPurchasing => 'الشراء';
+
+  @override
+  String get monitoringPurchasingHint =>
+      'الأوراق التي رفعها هذا الشخص وتنتهي دورتها عند الشراء ووصلت إلى هذه المرحلة أو تجاوزتها.';
+
+  @override
+  String get monitoringRaised => 'أوراق مرفوعة';
+
+  @override
+  String get monitoringRaisedHint =>
+      'الأوراق التي أنشأها هذا الشخص وأرسلها للاعتماد. المسودة لا تُحسب بعد.';
+
+  @override
+  String get monitoringSubtitle =>
+      'ما رفعه كل شخص وسحبه وصرفه واشتراه، مقروءًا من المستندات نفسها.';
+
+  @override
+  String get monitoringTitle => 'متابعة الأشخاص';
+
+  @override
+  String get monitoringWaiting => 'بانتظار قراره';
+
+  @override
+  String get monitoringWaitingHint => 'الأوراق المنتظرة قرار هذا الشخص الآن.';
+
+  @override
+  String get monitoringWithdrawn => 'السحب';
+
+  @override
+  String get monitoringWithdrawnHint =>
+      'الأوراق التي سحبها هذا الشخص (ألغاها) قبل اعتمادها.';
+
+  @override
+  String get navAllDocuments => 'كل المستندات';
+
+  @override
+  String get navAutomation => 'الأتمتة';
+
+  @override
+  String get navBudgets => 'ميزانية الأقسام';
+
+  @override
+  String get navCollapse => 'تبديل القائمة';
+
+  @override
+  String get navConfigTransfer => 'ملف الإعدادات';
+
+  @override
+  String get navCycles => 'دورات الاعتماد';
+
+  @override
+  String get navDashboards => 'لوحات المتابعة';
+
+  @override
+  String get navInbox => 'الرسائل';
+
+  @override
+  String get navIntegrations => 'الربط مع الأنظمة';
+
+  @override
+  String get navMonitoring => 'متابعة الأشخاص';
+
+  @override
+  String get navMyActivity => 'نشاطي';
+
+  @override
+  String get navMyDocuments => 'مستنداتي';
+
+  @override
+  String get navNew => 'جديد';
+
+  @override
+  String get navNewDocument => 'مستند جديد';
+
+  @override
+  String get navNotificationPrefs => 'تفضيلات الإشعارات';
+
+  @override
+  String get navPaperPermissions => 'صلاحيات الأوراق';
+
+  @override
+  String get navSearch => 'بحث بالرقم أو الملخص';
+
+  @override
+  String get notificationsEmpty => 'لا توجد إشعارات جديدة.';
+
+  @override
+  String notificationsEventsAccessGranted(Object types) {
+    return 'تم تحديث صلاحيات حسابك. يمكنك إنشاء: $types';
+  }
+
+  @override
+  String notificationsEventsAccessRequestApproved(Object note) {
+    return 'تمت الموافقة على طلب الصلاحيات الخاص بك. $note';
+  }
+
+  @override
+  String notificationsEventsAccessRequestRejected(Object note) {
+    return 'تم رفض طلب الصلاحيات الخاص بك. $note';
+  }
+
+  @override
+  String notificationsEventsAccessRequestSubmitted(Object sender) {
+    return '$sender يطلب صلاحية وصول';
+  }
+
+  @override
+  String notificationsEventsAnnouncement(Object title) {
+    return '$title';
+  }
+
+  @override
+  String notificationsEventsApproved(Object type) {
+    return 'تم اعتماد $type الخاص بك';
+  }
+
+  @override
+  String notificationsEventsAtPurchasing(Object type) {
+    return 'وصل $type الخاص بك إلى المشتريات';
+  }
+
+  @override
+  String notificationsEventsAwaitingAction(Object type) {
+    return '$type في انتظار إجرائك';
+  }
+
+  @override
+  String notificationsEventsBreakGlass(Object reason) {
+    return 'وصول طارئ إلى مستند: $reason';
+  }
+
+  @override
+  String notificationsEventsCancelled(Object type) {
+    return 'تم إلغاء $type الخاص بك';
+  }
+
+  @override
+  String notificationsEventsCycleCreated(Object name) {
+    return 'تمت إضافة دورة الاعتماد $name';
+  }
+
+  @override
+  String notificationsEventsDelegationRequested(Object from, Object note) {
+    return '$from طلب تفويضًا: $note';
+  }
+
+  @override
+  String notificationsEventsDelegationStarted(Object endsAt) {
+    return 'فُوِّضت إليك صلاحية الاعتماد حتى $endsAt';
+  }
+
+  @override
+  String notificationsEventsDmMessage(Object excerpt, Object sender) {
+    return '$sender: $excerpt';
+  }
+
+  @override
+  String notificationsEventsDocumentCreated(Object number, Object type) {
+    return 'مستند جديد $number بدأ مساره';
+  }
+
+  @override
+  String notificationsEventsDocumentForwarded(Object type) {
+    return 'شُورك معك مستند $type';
+  }
+
+  @override
+  String notificationsEventsDocumentReassigned(Object type) {
+    return 'حُوّلت إليك خطوة في $type';
+  }
+
+  @override
+  String notificationsEventsDraftCreatedForYou(Object type) {
+    return 'أُنشئت لك مسودة $type';
+  }
+
+  @override
+  String notificationsEventsPaid(Object type) {
+    return 'تم صرف $type الخاص بك';
+  }
+
+  @override
+  String get notificationsEventsPaperTransferred => 'أصبحت تحمل أصلًا ورقيًا';
+
+  @override
+  String notificationsEventsPurchased(Object type) {
+    return 'تم شراء $type الخاص بك';
+  }
+
+  @override
+  String notificationsEventsResubmitDueSoon(Object due, Object type) {
+    return 'مستندك المرتجع $type يجب إرجاعه قبل $due';
+  }
+
+  @override
+  String notificationsEventsResubmitOverdue(Object due, Object type) {
+    return 'مستندك المرتجع $type كان يجب إرجاعه قبل $due وما زال معك';
+  }
+
+  @override
+  String notificationsEventsReturnToRelay(Object type) {
+    return '$type مُرتجع يحتاج تحويلك';
+  }
+
+  @override
+  String notificationsEventsReturned(Object type) {
+    return 'تم إرجاع $type الخاص بك';
+  }
+
+  @override
+  String notificationsEventsStepEscalated(
+    Object hours,
+    Object step,
+    Object type,
+  ) {
+    return '$type متوقف عند المرحلة $step منذ $hours ساعة';
+  }
+
+  @override
+  String notificationsEventsStepReminder(Object hours, Object type) {
+    return '$type في انتظارك منذ $hours ساعة';
+  }
+
+  @override
+  String get notificationsMarkAll => 'تحديد الكل كمقروء';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notifprefsEventAccessRequestApproved =>
+      'الموافقة على طلب الصلاحيات';
+
+  @override
+  String get notifprefsEventAccessRequestRejected => 'رفض طلب الصلاحيات';
+
+  @override
+  String get notifprefsEventAccessRequestSubmitted =>
+      'طلبات صلاحيات للرد عليها';
+
+  @override
+  String get notifprefsEventCycleCreated => 'دورات اعتماد جديدة';
+
+  @override
+  String get notifprefsEventDocumentCreated => 'مستندات جديدة على مساري';
+
+  @override
+  String get notifprefsEventResubmitDueSoon =>
+      'تذكير: موعد إرجاع مستندي المرتجع';
+
+  @override
+  String get notifprefsEventResubmitOverdue => 'مستندي المرتجع تجاوز موعده';
+
+  @override
+  String paperEditFor(Object name) {
+    return 'صلاحيات الأوراق لـ $name';
+  }
+
+  @override
+  String get paperFactories => 'المصانع';
+
+  @override
+  String get paperHint =>
+      'الصلاحية تخص الشخص لا الدور: قد يطبع الحساب في مصنع ولا يطبع في الآخر.';
+
+  @override
+  String get paperKindPapersCreate => 'إنشاء';
+
+  @override
+  String get paperKindPapersPrint => 'طباعة';
+
+  @override
+  String get paperKindPapersReceive => 'استلام';
+
+  @override
+  String get paperKindPapersSend => 'إرسال';
+
+  @override
+  String get paperNoFactory =>
+      'امنح الحساب مصنعًا من شاشة الوصول أولًا، ثم حدّد صلاحيات الأوراق من هنا.';
+
+  @override
+  String get paperNoUsers => 'لا توجد حسابات بعد.';
+
+  @override
+  String get paperPerson => 'الشخص';
+
+  @override
+  String get paperRights => 'الصلاحيات';
+
+  @override
+  String paperSendFrom(Object code) {
+    return 'الإرسال من $code إلى';
+  }
+
+  @override
+  String get paperSubtitle =>
+      'من ينشئ الورقة ويرسلها ويستلمها ويطبعها، مصنعًا مصنعًا. المدير المالي والمدير المالي التنفيذي والمدير العام والمشرف العام.';
+
+  @override
+  String get printAmount => 'المبلغ';
+
+  @override
+  String get printApprovals => 'الاعتمادات';
+
+  @override
+  String get printAt => 'في';
+
+  @override
+  String get printBack => 'رجوع إلى الورقة';
+
+  @override
+  String get printButton => 'طباعة';
+
+  @override
+  String get printCreatedAt => 'تاريخ الإنشاء';
+
+  @override
+  String get printCreatedBy => 'أنشأها';
+
+  @override
+  String get printDecidedBy => 'اعتمدها';
+
+  @override
+  String get printDecision => 'القرار';
+
+  @override
+  String get printDecisionKindApproved => 'معتمد';
+
+  @override
+  String get printDecisionKindReceived => 'مستلم';
+
+  @override
+  String get printDecisionKindReturned => 'مُرتجع';
+
+  @override
+  String get printGenerated => 'أُنشئت بواسطة Flow';
+
+  @override
+  String get printHard => 'طباعة هذه الصفحة';
+
+  @override
+  String get printHardDone => 'أُرسلت إلى الطابعة وسُجّلت';
+
+  @override
+  String get printNotAllowed => 'الطباعة غير مسموحة لحسابك في هذا المصنع.';
+
+  @override
+  String get printPending => 'معلّق';
+
+  @override
+  String get printRecorded => 'كل نسخة تُسحب تُسجَّل باسمك.';
+
+  @override
+  String get printRole => 'الدور';
+
+  @override
+  String get printSignature => 'التوقيع';
+
+  @override
+  String get printSoft => 'نسخة إلكترونية';
+
+  @override
+  String get printStage => 'المرحلة';
+
+  @override
+  String get printSummary => 'البيان';
+
+  @override
+  String get printWhereSet => 'افتح صلاحيات الورق';
+
+  @override
+  String get printWhoMayPrint =>
+      'حق الطباعة يُمنح لكل شخص ولكل مصنع من شاشة صلاحيات الورق، ويضبطه المدير المالي والمدير المالي التنفيذي والمدير العام والمشرف العام.';
+
+  @override
+  String get receiptsBody =>
+      'من فتح هذا المستند ومتى. المدير العام والمدير المالي التنفيذي وفريق المالية يرون إيصالات بعضهم.';
+
+  @override
+  String get receiptsEmpty => 'لم يفتح أحد من هذه المجموعة المستند بعد.';
+
+  @override
+  String receiptsFirst(Object at) {
+    return 'أول فتح $at';
+  }
+
+  @override
+  String receiptsLast(Object at) {
+    return 'آخر فتح $at';
+  }
+
+  @override
+  String get receiptsOpensOne => 'فُتحت مرة واحدة';
+
+  @override
+  String receiptsOpensOther(Object count) {
+    return 'فُتحت $count مرة';
+  }
+
+  @override
+  String get receiptsTitle => 'من فتح المستند';
+
+  @override
+  String get registerActivationCode => 'كود التفعيل';
+
+  @override
+  String get registerActivationCodeHint =>
+      'يظهر مرة واحدة في سجلات api عند أول تشغيل.';
+
+  @override
+  String get registerCodeWrong => 'كود التفعيل مفقود أو غير صحيح.';
+
+  @override
+  String get registerConfirm => 'تأكيد كلمة المرور';
+
+  @override
+  String get registerDepartment => 'القسم';
+
+  @override
+  String get registerDepartmentPlaceholder => 'اختر قسمك';
+
+  @override
+  String get registerDepartmentRequired => 'اختر قسمك';
+
+  @override
+  String get registerExists => 'يوجد حساب بهذا البريد بالفعل.';
+
+  @override
+  String get registerFactory => 'المصنع';
+
+  @override
+  String get registerFactoryPlaceholder => 'اختر المصنع';
+
+  @override
+  String get registerFirstAdminNote =>
+      'لا يوجد مدير نظام في هذا التنصيب بعد، لذلك تم اختيار الدور «مدير النظام». أدخل رمز الإعداد الذي طبعه الخادم عند أول تشغيل.';
+
+  @override
+  String get registerHave => 'لديك حساب؟ سجّل الدخول';
+
+  @override
+  String get registerMismatch => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get registerNew => 'مستخدم جديد؟ أنشئ حسابًا';
+
+  @override
+  String get registerNote =>
+      'الحساب الجديد بلا صلاحيات. المدير المالي التنفيذي يمنحك الصلاحيات بعد ذلك.';
+
+  @override
+  String get registerPosition => 'المنصب';
+
+  @override
+  String get registerPositionRequired => 'أدخل منصبك';
+
+  @override
+  String get registerRole => 'الدور';
+
+  @override
+  String get registerRoleTaken => 'هذا الدور محجوز للتو. اختر دورًا آخر.';
+
+  @override
+  String get registerSubmit => 'إنشاء الحساب';
+
+  @override
+  String get registerTitle => 'أنشئ حسابك في Flow';
+
+  @override
+  String get registerWeak => 'استخدم 8 أحرف على الأقل.';
+
+  @override
+  String get rolesAccountant => 'محاسب';
+
+  @override
+  String get rolesAccountsAdmin => 'أدمن الحسابات';
+
+  @override
+  String get rolesAccountsManager => 'مدير الحسابات';
+
+  @override
+  String get rolesAccountsSupervisor => 'مشرف الحسابات';
+
+  @override
+  String get rolesAdministrator => 'المشرف العام';
+
+  @override
+  String get rolesCfo => 'المدير المالي التنفيذي';
+
+  @override
+  String get rolesDeptManager => 'مدير القسم';
+
+  @override
+  String get rolesFactoryManager => 'مدير المصنع';
+
+  @override
+  String get rolesFinanceManager => 'المدير المالي';
+
+  @override
+  String get rolesGm => 'المدير العام';
+
+  @override
+  String get rolesPurchasingManager => 'مدير المشتريات';
+
+  @override
+  String get rolesPurchasingOfficer => 'مسؤول مشتريات';
+
+  @override
+  String get rolesStandardUser => 'مستخدم';
+
+  @override
+  String get rolesSystemAdmin => 'مسؤول النظام';
+
+  @override
+  String get rolesTreasuryManager => 'مدير الخزينة';
+
+  @override
+  String get rolesTreasuryOfficer => 'مسؤول الخزينة';
+
+  @override
+  String get scopeShowingAll => 'تعرض كل المصانع';
+
+  @override
+  String scopeShowingFactory(Object factory) {
+    return 'تعرض $factory';
+  }
+
+  @override
+  String get settingsChooseFactory => 'اختر المصنع';
+
+  @override
+  String get settingsCreateUserNeeds =>
+      'يحتاج اسمًا وبريدًا صحيحًا وكلمة مرور من ٨ أحرف على الأقل ودورًا واحدًا على الأقل.';
+
+  @override
+  String get settingsDepartmentManager => 'مدير القسم';
+
+  @override
+  String get settingsDepartmentsSubtitle =>
+      'لكل قسم مدير، وهو من تصل إليه ورقة القسم في مرحلتها.';
+
+  @override
+  String get settingsDepartmentsTitle => 'الأقسام';
+
+  @override
+  String get settingsEmail => 'البريد الإلكتروني';
+
+  @override
+  String get settingsFactory => 'المصنع';
+
+  @override
+  String get settingsNewDepartment => 'قسم جديد';
+
+  @override
+  String get settingsNoAccess =>
+      'إدارة المصانع للمدير المالي التنفيذي أو المشرف العام فقط.';
+
+  @override
+  String get settingsNoAccessUsers =>
+      'إدارة المستخدمين وأدوارهم للمدير المالي التنفيذي أو المدير العام أو المشرف العام فقط.';
+
+  @override
+  String get settingsNoDepartments => 'لا توجد أقسام بعد';
+
+  @override
+  String get settingsNoManagerYet => 'بدون مدير بعد';
+
+  @override
+  String get settingsUsersSubtitle => 'حدد المصانع التي يعمل فيها كل شخص.';
+
+  @override
+  String get settingsUsersTitle => 'صلاحية المصانع';
+
+  @override
+  String get statusAPPROVED => 'معتمد';
+
+  @override
+  String get statusATPURCHASING => 'لدى المشتريات';
+
+  @override
+  String get statusCANCELLED => 'ملغي';
+
+  @override
+  String get statusDRAFT => 'مسودة';
+
+  @override
+  String get statusINREVIEW => 'قيد المراجعة';
+
+  @override
+  String get statusPAID => 'مدفوع';
+
+  @override
+  String get statusRETURNED => 'مُرتجع';
+
+  @override
+  String get statusRETURNEDTOADMIN => 'مُرتجع إلى أدمن الحسابات';
+
+  @override
+  String get themeHint => 'الشكل اللي بتشوفه في كل الشاشات، ومحفوظ مع حسابك.';
+
+  @override
+  String get themeNameLight => 'ستوديو';
+
+  @override
+  String get themeNameReference => 'ورق';
+
+  @override
+  String get themeNoteLight => 'الشكل الرمادي النضيف اللي التطبيق بدأ بيه.';
+
+  @override
+  String get themeNoteReference => 'كريمي وحبر وتركواز، بعناوين سيريف.';
+
+  @override
+  String get themeSaved => 'اتحفظ الثيم';
+
+  @override
+  String get themeTitle => 'الثيم';
+
+  @override
+  String get topbarAllFactories => 'كل المصانع';
+
+  @override
+  String get topbarFactory => 'المصنع';
+
+  @override
+  String get topbarLanguage => 'تبديل اللغة';
+
+  @override
+  String get topbarNotifications => 'الإشعارات';
+
+  @override
+  String get topbarSignOut => 'تسجيل الخروج';
+
+  @override
+  String trackingAfterGap(Object waited) {
+    return 'بعد $waited';
+  }
+
+  @override
+  String trackingAtStage(Object role, Object step) {
+    return 'في المرحلة $step: $role';
+  }
+
+  @override
+  String get trackingChooseFactory => 'اختار مصنع';
+
+  @override
+  String get trackingConfirmReceipt => 'تأكيد الاستلام';
+
+  @override
+  String trackingDaysWaitedOne(Object count) {
+    return 'يوم واحد';
+  }
+
+  @override
+  String trackingDaysWaitedOther(Object count) {
+    return '$count أيام';
+  }
+
+  @override
+  String trackingFromFactory(Object code) {
+    return 'من $code';
+  }
+
+  @override
+  String trackingHeldBy(Object names) {
+    return 'لدى $names';
+  }
+
+  @override
+  String trackingHoursWaitedOne(Object count) {
+    return 'ساعة واحدة';
+  }
+
+  @override
+  String trackingHoursWaitedOther(Object count) {
+    return '$count ساعات';
+  }
+
+  @override
+  String get trackingInTransit => 'في الطريق، لسه ما اتستلمتش';
+
+  @override
+  String get trackingJustNow => 'الآن';
+
+  @override
+  String get trackingKindApproved => 'اعتماد';
+
+  @override
+  String get trackingKindArrived => 'وصل إلى المرحلة';
+
+  @override
+  String get trackingKindReceived => 'استلام الورقة';
+
+  @override
+  String get trackingKindRelay => 'إعادة توجيه';
+
+  @override
+  String get trackingKindReturned => 'إرجاع';
+
+  @override
+  String get trackingKindSubmit => 'تقديم';
+
+  @override
+  String get trackingKindWithdraw => 'سحب';
+
+  @override
+  String get trackingMovementNote => 'ملاحظة مع الورقة';
+
+  @override
+  String get trackingMovementReceived => 'اتسجل الاستلام';
+
+  @override
+  String get trackingMovementSent => 'الورقة في الطريق';
+
+  @override
+  String get trackingMovements => 'الورقة بين المصانع';
+
+  @override
+  String get trackingNoMovements => 'الورقة لسه ما خرجتش من مصنعها.';
+
+  @override
+  String get trackingNobody => 'لا يوجد من يملك الإجراء';
+
+  @override
+  String get trackingNumber => 'الرقم';
+
+  @override
+  String get trackingPaperEdit => 'تعديل';
+
+  @override
+  String get trackingPaperFactory => 'تبع مصنع';
+
+  @override
+  String get trackingPaperHolder => 'لدى';
+
+  @override
+  String get trackingPaperLocation => 'الورقة عند';
+
+  @override
+  String get trackingPaperNone => 'لم يسجّل أحد أين الورقة.';
+
+  @override
+  String get trackingPaperRecord => 'تسجيل';
+
+  @override
+  String get trackingPaperSaved => 'حُفظ موضع الورقة';
+
+  @override
+  String get trackingPaperTitle => 'أين الورقة';
+
+  @override
+  String trackingPaperUpdated(Object at, Object name) {
+    return 'حدّثه $name · $at';
+  }
+
+  @override
+  String get trackingPapers => 'المستندات';
+
+  @override
+  String get trackingPerson => 'الشخص';
+
+  @override
+  String trackingReceivedBy(Object at, Object name) {
+    return 'اتستلمت من $name · $at';
+  }
+
+  @override
+  String get trackingSendPaper => 'ابعت الورقة';
+
+  @override
+  String get trackingSendPaperBody =>
+      'الورقة بتفضل في الطريق لحد ما حد في المصنع التاني يستلمها ويأكد.';
+
+  @override
+  String get trackingSendPaperTitle => 'ابعت الورقة لمصنع تاني';
+
+  @override
+  String trackingSentBy(Object at, Object name) {
+    return 'اتبعتت من $name · $at';
+  }
+
+  @override
+  String trackingSinceFor(Object waited) {
+    return 'منذ $waited';
+  }
+
+  @override
+  String get trackingStage => 'المرحلة';
+
+  @override
+  String get trackingSummary => 'الملخص';
+
+  @override
+  String get trackingToFactory => 'المصنع';
+
+  @override
+  String get trackingTrailTitle => 'مسار التسليم';
+
+  @override
+  String get trackingWaiting => 'مدة الانتظار';
+
+  @override
+  String get trackingWhereNow => 'مكانه الآن';
+
+  @override
+  String get workflowsFULL9 => 'اعتماد كامل من تسع مراحل';
+
+  @override
+  String get workflowsPR2 => 'طلب شراء بمرحلتين ثم المشتريات';
+
+  @override
+  String get paperEdit => 'تحديد الصلاحيات';
+
+  @override
+  String get paperNone => 'لا توجد صلاحيات';
+
+  @override
+  String get paperSaved => 'تم حفظ صلاحيات الأوراق';
+
+  @override
+  String get paperTitle => 'صلاحيات الأوراق';
+
+  @override
+  String get attachmentsPickerUnavailable =>
+      'هذا الجهاز لم يفتح منتقي الملفات، فلا يمكن اختيار المرفق من هنا. أضفه من الويب.';
+
+  @override
+  String accessTopRoleLocked(Object roles) {
+    return 'لا تُمنح من هنا: $roles تُطالب عند التسجيل أو يمنحها المشرف العام.';
+  }
+
+  @override
+  String get adminDescAccess =>
+      'أي أوراق وأي مصانع يستخدمها كل حساب، والقسم الذي يُسجَّل تحته.';
+
+  @override
+  String get adminDescAccessRequests =>
+      'طلبات من أشخاص يحتاجون صلاحيات، في انتظار من يبتّ فيها.';
+
+  @override
+  String get adminDescAudit => 'كل تغيير جرى في هذا التنصيب، ومن أجره ومتى.';
+
+  @override
+  String get adminDescAutomation =>
+      'مسارات تعمل على الورقة من تلقاء نفسها، وسجل كل تشغيل.';
+
+  @override
+  String get adminDescConfigTransfer =>
+      'إخراج الإعدادات كلها في ملف، أو إدخال ملف إعدادات.';
+
+  @override
+  String get adminDescCycles =>
+      'مسار الاعتماد لكل ورقة: من يعتمد في كل مرحلة، والفروع.';
+
+  @override
+  String get adminDescDelegations => 'من ينوب عن من أثناء غيابه، وإلى متى.';
+
+  @override
+  String get adminDescDocTypes =>
+      'الأوراق التي يعمل بها المصنع: حقولها ومرفقاتها ومن يستطيع إنشاءها.';
+
+  @override
+  String get adminDescFactories => 'المصانع، والأقسام داخل كل مصنع مع مديريها.';
+
+  @override
+  String get adminDescIntegrations =>
+      'الأنظمة خارج Flow، ونقاط الاتصال التي تناديها، ورموزها، وسجل نداءاتها.';
+
+  @override
+  String get adminDescMyActivity => 'أفعالك أنت، دون بقية التنصيب.';
+
+  @override
+  String get adminDescPaperPermissions =>
+      'من ينشئ الورقة ويرسلها ويستلمها ويطبعها، مصنعًا مصنعًا.';
+
+  @override
+  String get adminDescUsers =>
+      'الأشخاص الذين لهم حساب هنا، وأدوارهم، وحالة دخولهم.';
+
+  @override
+  String get adminSubtitle =>
+      'الشاشات التي تُعِدّ هذا التنصيب: الأشخاص وصلاحياتهم، والمصانع، والأوراق التي يعمل بها المصنع، وما يربطه بالأنظمة الأخرى.';
+
+  @override
+  String get adminTitle => 'الإدارة';
+
+  @override
+  String get detailBranchSideFalse => 'لم يسلك الفرع';
+
+  @override
+  String get detailBranchSideTrue => 'سلك الفرع';
+
+  @override
+  String get navAdministration => 'الإدارة';
+
+  @override
+  String get navGroupAccount => 'حسابك';
+
+  @override
+  String get navGroupAdministration => 'الإدارة';
+
+  @override
+  String get navGroupInsight => 'المؤشرات';
+
+  @override
+  String get navGroupWork => 'العمل';
+
+  @override
+  String get printSkipped => 'تم تجاوزها (فرع)';
+
+  @override
+  String get cycleBoardNote =>
+      'الدورة كما يرسمها الويب. كل مرحلة وفرعها وإلى أين يؤدي كل جانب. تعديل اللوحة يحتاج ماوس، لذا يبقى على الويب.';
+
+  @override
+  String get cycleNeedsSignature => 'يحتاج توقيعًا';
+
+  @override
+  String get integrationsEmpty => 'لا توجد اتصالات بعد.';
+
+  @override
+  String get integrationsPhoneNote =>
+      'الاتصالات وما عبر منها. إضافة نقطة نهاية أو ربط تحتاج الويب، لذا تبقى هناك؛ وإعادة إرسال نداء فاشل تعمل من هنا.';
+
+  @override
+  String get integrationsReceived => 'ما وصل ردًّا';
+
+  @override
+  String get integrationsSent => 'ما أرسله';
+
+  @override
+  String get integrationsStatePending => 'بالانتظار';
+
+  @override
+  String get adminDescRules =>
+      'كل قاعدة تحدد من يفعل ماذا، ولماذا رُفض شخص، ومن غيّر قاعدة.';
+
+  @override
+  String get automationActionAssignStage => 'تعيين حامل المرحلة';
+
+  @override
+  String get automationActionCreatePaper => 'إنشاء ورقة';
+
+  @override
+  String get automationActionDecide => 'اعتماد أو إرجاع';
+
+  @override
+  String get automationActionNotify => 'تبليغ أشخاص';
+
+  @override
+  String get automationActionSetField => 'ضبط حقل';
+
+  @override
+  String get automationActionStartWorkflow => 'بدء مسار آخر';
+
+  @override
+  String get automationActionWebhook => 'نداء نظام خارجي';
+
+  @override
+  String get automationAudienceCreator => 'من كتب الورقة';
+
+  @override
+  String get automationAudienceOwner => 'من يُبلَّغ عند الفشل';
+
+  @override
+  String get automationAudienceRole => 'دور';
+
+  @override
+  String get automationAudienceStepHolder => 'من يحمل المرحلة الآن';
+
+  @override
+  String get automationAudienceUser => 'شخص واحد';
+
+  @override
+  String get automationCanvasActionType => 'ما الذي يفعله';
+
+  @override
+  String get automationCanvasAmount => 'المبلغ';
+
+  @override
+  String get automationCanvasApprove => 'اعتماد';
+
+  @override
+  String get automationCanvasAudience => 'من';
+
+  @override
+  String get automationCanvasBody => 'المحتوى';
+
+  @override
+  String get automationCanvasBodyAr => 'الرسالة بالعربية';
+
+  @override
+  String get automationCanvasBodyEn => 'الرسالة بالإنجليزية';
+
+  @override
+  String get automationCanvasComment => 'تعليق (مطلوب عند الإرجاع)';
+
+  @override
+  String get automationCanvasConditionOptional =>
+      'واختياريًا، فقط عندما يتحقق هذا:';
+
+  @override
+  String get automationCanvasCreatedPaper => 'الورقة التي أنشأها';
+
+  @override
+  String get automationCanvasDailyAt => 'كل يوم الساعة';
+
+  @override
+  String get automationCanvasDecideHint =>
+      'يمر بنفس طريق الشخص: الحساب الذي يعمل باسمه المسار يحتاج الإذن، ويُسجَّل القرار، ويقول سجل التدقيق إنه تصرّف بصفة الأتمتة.';
+
+  @override
+  String get automationCanvasDecision => 'القرار';
+
+  @override
+  String get automationCanvasDocumentType => 'نوع المستند';
+
+  @override
+  String automationCanvasDraftOpen(Object version) {
+    return 'الإصدار $version مفتوح كمسودة';
+  }
+
+  @override
+  String get automationCanvasEveryMinutes => 'كل عدد من الدقائق';
+
+  @override
+  String get automationCanvasField => 'الحقل';
+
+  @override
+  String get automationCanvasKindAction => 'إجراء';
+
+  @override
+  String get automationCanvasKindCondition => 'شرط';
+
+  @override
+  String get automationCanvasKindEnd => 'نهاية';
+
+  @override
+  String get automationCanvasKindLoop => 'تكرار';
+
+  @override
+  String get automationCanvasKindTrigger => 'مُشغِّل';
+
+  @override
+  String get automationCanvasKindWait => 'انتظار';
+
+  @override
+  String get automationCanvasKindHintAction =>
+      'شيء واحد يفعله التشغيل: إنشاء ورقة، ضبط حقل، تعيين مرحلة، اعتماد أو إرجاع، نداء نظام خارجي، أو تبليغ أشخاص.';
+
+  @override
+  String get automationCanvasKindHintCondition =>
+      'مخرجان: الجهة التي تُسلك عند التحقق، والجهة التي تُسلك عند عدمه.';
+
+  @override
+  String get automationCanvasKindHintEnd => 'حيث ينتهي المسار.';
+
+  @override
+  String get automationCanvasKindHintLoop =>
+      'يكرر البطاقات في جسمه، بحد أقصى العدد المضبوط على البطاقة.';
+
+  @override
+  String get automationCanvasKindHintTrigger =>
+      'واحد لكل مسار. يحدد متى يبدأ التشغيل.';
+
+  @override
+  String get automationCanvasKindHintWait =>
+      'يتوقف التشغيل هنا ويكمل عند حلول الوقت، حتى بعد إعادة التشغيل.';
+
+  @override
+  String get automationCanvasLabelAr => 'اسم البطاقة بالعربية';
+
+  @override
+  String get automationCanvasLabelEn => 'اسم البطاقة بالإنجليزية';
+
+  @override
+  String get automationCanvasLoopHint =>
+      'بطاقة التكرار هي الحد. اربط آخر بطاقة في الجسم بها، واربط بطاقة التكرار بما يحدث بعدها.';
+
+  @override
+  String get automationCanvasLoopItems => 'القائمة المكرَّرة';
+
+  @override
+  String get automationCanvasLoopItemsHint =>
+      'اكتب مسار الحقل الذي يتكرّر عليه، مثل مسار حقل الورقة';
+
+  @override
+  String get automationCanvasLoopMax => 'أقصى عدد للتكرار';
+
+  @override
+  String get automationCanvasMethod => 'الطريقة';
+
+  @override
+  String get automationCanvasMinutes => 'الدقائق';
+
+  @override
+  String get automationCanvasNeedsAttention => 'يحتاج مراجعة';
+
+  @override
+  String get automationCanvasNeverPublished => 'لم يُنشر';
+
+  @override
+  String automationCanvasOnVersion(Object version) {
+    return 'يعمل على الإصدار $version';
+  }
+
+  @override
+  String get automationCanvasPublish => 'نشر';
+
+  @override
+  String automationCanvasPublishedVersion(Object version) {
+    return 'نُشر كالإصدار $version';
+  }
+
+  @override
+  String get automationCanvasRefusals => 'لماذا لا يعمل بعد';
+
+  @override
+  String automationCanvasRefusedCount(Object count) {
+    return '$count رفض';
+  }
+
+  @override
+  String get automationCanvasReturn => 'إرجاع';
+
+  @override
+  String get automationCanvasRole => 'الدور';
+
+  @override
+  String get automationCanvasRoleHint =>
+      'الدور الذي يستلم أول حامله في المصنع هذه المرحلة.';
+
+  @override
+  String get automationCanvasSaveDraft => 'حفظ كمسودة';
+
+  @override
+  String get automationCanvasScheduleKind => 'كل كم';
+
+  @override
+  String get automationCanvasStatuses => 'الحالات المحتسبة';
+
+  @override
+  String get automationCanvasStatusesHint =>
+      'أكواد حالات أنواع مستنداتك، مفصولة بفاصلة. النشر يرفض كودًا غير موجود.';
+
+  @override
+  String get automationCanvasSubjectAr => 'العنوان بالعربية';
+
+  @override
+  String get automationCanvasSubjectEn => 'العنوان بالإنجليزية';
+
+  @override
+  String get automationCanvasSubmitIt => 'أرسلها في نفس الخطوة';
+
+  @override
+  String get automationCanvasSubtitle =>
+      'المُشغِّل، والشروط التي يفحصها، وما يفعله. اسحب البطاقات واربطها، والأسهم تُظهر اتجاه سير التشغيل.';
+
+  @override
+  String get automationCanvasSummary => 'الملخص';
+
+  @override
+  String get automationCanvasTarget => 'أي ورقة';
+
+  @override
+  String get automationCanvasTemplateHint =>
+      'استخدم «paper.amount» أو «paper.field.key» لقراءة الورقة.';
+
+  @override
+  String get automationCanvasTime => 'الوقت (سس:دد)';
+
+  @override
+  String get automationCanvasTimeout => 'المهلة بالمللي ثانية';
+
+  @override
+  String get automationCanvasTriggerPaper => 'الورقة التي بدأت التشغيل';
+
+  @override
+  String get automationCanvasTriggerType => 'ما الذي يبدأه';
+
+  @override
+  String get automationCanvasUrl => 'الرابط';
+
+  @override
+  String get automationCanvasValue => 'القيمة';
+
+  @override
+  String get automationCanvasValuesHint =>
+      'قيم الورقة الجديدة. أي شيء بين «قوسين» يُقرأ من المُشغِّل.';
+
+  @override
+  String automationCanvasWaitAt(Object braces) {
+    return 'حتى (تاريخ، أو شيء بين «قوسين»)';
+  }
+
+  @override
+  String get automationCanvasWaitDuration => 'مدة زمنية';
+
+  @override
+  String get automationCanvasWaitKind => 'الانتظار';
+
+  @override
+  String get automationCanvasWaitSeconds => 'الثواني';
+
+  @override
+  String get automationCanvasWaitUntil => 'حتى وقت محدد';
+
+  @override
+  String get automationCanvasWholeWorkflow => 'المسار';
+
+  @override
+  String get automationCanvasWorkflowId => 'معرّف المسار';
+
+  @override
+  String get automationCanvasWorkflowIdHint =>
+      'معرّف مسار آخر يبدأه هذا المسار.';
+
+  @override
+  String get automationCompareContains => 'يحتوي';
+
+  @override
+  String get automationCompareEmpty => 'فارغ';
+
+  @override
+  String get automationCompareEq => 'يساوي';
+
+  @override
+  String get automationCompareGt => 'أكبر من';
+
+  @override
+  String get automationCompareGte => 'على الأقل';
+
+  @override
+  String get automationCompareIn => 'من ضمن';
+
+  @override
+  String get automationCompareLt => 'أقل من';
+
+  @override
+  String get automationCompareLte => 'على الأكثر';
+
+  @override
+  String get automationCompareNeq => 'لا يساوي';
+
+  @override
+  String get automationCompareNotEmpty => 'غير فارغ';
+
+  @override
+  String automationFieldOwnField(Object name) {
+    return 'حقل: $name';
+  }
+
+  @override
+  String get automationFieldPaperAmount => 'المبلغ';
+
+  @override
+  String get automationFieldPaperCurrency => 'العملة';
+
+  @override
+  String get automationFieldPaperNumber => 'رقم الورقة';
+
+  @override
+  String get automationFieldPaperStatus => 'الحالة';
+
+  @override
+  String get automationFieldPaperStep => 'رقم المرحلة';
+
+  @override
+  String get automationFieldPaperSummary => 'الملخص';
+
+  @override
+  String get automationFieldPaperTypeCode => 'نوع المستند';
+
+  @override
+  String get automationNodeKindAction => 'ينفّذ';
+
+  @override
+  String get automationNodeKindCondition => 'يتحقّق';
+
+  @override
+  String get automationNodeKindEnd => 'ينتهي';
+
+  @override
+  String get automationNodeKindLoop => 'يكرّر';
+
+  @override
+  String get automationNodeKindTrigger => 'يبدأ';
+
+  @override
+  String get automationNodeKindWait => 'ينتظر';
+
+  @override
+  String get automationRunStatusCancelled => 'أُوقف';
+
+  @override
+  String get automationRunStatusFailed => 'فشل';
+
+  @override
+  String get automationRunStatusQueued => 'في الطابور';
+
+  @override
+  String get automationRunStatusRunning => 'جارٍ';
+
+  @override
+  String get automationRunStatusSucceeded => 'نجح';
+
+  @override
+  String get automationRunStatusWaiting => 'منتظر';
+
+  @override
+  String get automationRunsActsAs => 'تعمل باسم';
+
+  @override
+  String get automationRunsAnyStatus => 'أي حالة';
+
+  @override
+  String get automationRunsAnyWorkflow => 'أي مسار';
+
+  @override
+  String get automationRunsCancel => 'أوقف هذا التشغيل';
+
+  @override
+  String get automationRunsCancelled => 'أُوقف التشغيل.';
+
+  @override
+  String get automationRunsColumnsAttempt => 'المحاولة';
+
+  @override
+  String get automationRunsColumnsBack => 'عاد (الردّ الخام)';
+
+  @override
+  String get automationRunsColumnsError => 'الخطأ';
+
+  @override
+  String get automationRunsColumnsEvent => 'الحدث';
+
+  @override
+  String get automationRunsColumnsKind => 'النوع';
+
+  @override
+  String get automationRunsColumnsNode => 'الخطوة';
+
+  @override
+  String get automationRunsColumnsPaper => 'الورقة';
+
+  @override
+  String get automationRunsColumnsSent => 'أرسلت';
+
+  @override
+  String get automationRunsColumnsStarted => 'بدأ';
+
+  @override
+  String get automationRunsColumnsTook => 'استغرق';
+
+  @override
+  String get automationRunsColumnsWhy => 'السبب';
+
+  @override
+  String get automationRunsColumnsWorkflow => 'المسار';
+
+  @override
+  String get automationRunsDetailTitle => 'التشغيل';
+
+  @override
+  String get automationRunsDidNothing => 'لم تُرسل شيئًا';
+
+  @override
+  String get automationRunsDidRaisePaper => 'أنشأت ورقة';
+
+  @override
+  String get automationRunsDidStart => 'بدأت التشغيلة';
+
+  @override
+  String automationRunsDidWait(Object until) {
+    return 'انتظرت حتى $until';
+  }
+
+  @override
+  String get automationRunsDidWaitShort => 'انتظرت';
+
+  @override
+  String get automationRunsDraftPaper => 'ورقة مسوّدة';
+
+  @override
+  String automationRunsDurationMinutes(Object value) {
+    return '$value د';
+  }
+
+  @override
+  String automationRunsDurationMs(Object value) {
+    return '$value م.ث';
+  }
+
+  @override
+  String automationRunsDurationSeconds(Object value) {
+    return '$value ث';
+  }
+
+  @override
+  String get automationRunsEmpty => 'لم يجرِ أي تشغيل بعد.';
+
+  @override
+  String automationRunsLeftOut(Object fields) {
+    return 'لم يُرسل: $fields';
+  }
+
+  @override
+  String get automationRunsLeftOutHint =>
+      'هذا الحقل لم يكن في الطلب لأن قاعدة تحجبه عن الحساب الذي تعمل باسمه الأتمتة، أو لأن التشغيلة لم تحمله. الخطوة نُفِّذت مع ذلك.';
+
+  @override
+  String get automationRunsNoSteps => 'لم تُنفَّذ أي خطوة بعد.';
+
+  @override
+  String get automationRunsNodeGone => 'خطوة لم تعد على اللوحة';
+
+  @override
+  String get automationRunsOpen => 'افتح';
+
+  @override
+  String automationRunsPapersRaised(Object count) {
+    return '$count أوراق';
+  }
+
+  @override
+  String get automationRunsReasonUnknown => 'لم يذكر المحرّك السبب.';
+
+  @override
+  String get automationRunsReplay => 'أعد المحاولة';
+
+  @override
+  String get automationRunsReplayed => 'أُعيدت الخطوة إلى الطابور.';
+
+  @override
+  String get automationRunsStep => 'الخطوة';
+
+  @override
+  String get automationRunsSubtitle =>
+      'ما فعلته الأتمتة فعلًا: كل تشغيل، والخطوة التي فشلت ولماذا، وما يمكن عمله بشأنها.';
+
+  @override
+  String get automationRunsVerdictCancelled => 'أُلغيت. لن ينفَّذ شيء آخر.';
+
+  @override
+  String automationRunsVerdictCancelledBy(Object name) {
+    return 'ألغاها $name. لن ينفَّذ شيء آخر.';
+  }
+
+  @override
+  String automationRunsVerdictFailed(Object where) {
+    return 'توقفت عند $where';
+  }
+
+  @override
+  String get automationRunsVerdictReplay =>
+      'أعد تشغيل هذه الخطوة للمحاولة مرة أخرى.';
+
+  @override
+  String get automationRunsVerdictRunning => 'تعمل الآن.';
+
+  @override
+  String get automationRunsVerdictSucceeded =>
+      'انتهت. لا شيء ينتظر هذه التشغيلة.';
+
+  @override
+  String automationRunsVerdictWaiting(Object where) {
+    return 'تنتظر عند $where';
+  }
+
+  @override
+  String automationRunsVerdictWaitingUntil(Object until) {
+    return 'حتى $until.';
+  }
+
+  @override
+  String get automationRunsWorkflowGone => 'سير عمل لم يعد موجودًا';
+
+  @override
+  String get automationStepStatusCancelled => 'أُوقف';
+
+  @override
+  String get automationStepStatusDead => 'متعطّل';
+
+  @override
+  String get automationStepStatusFailed => 'فشل';
+
+  @override
+  String get automationStepStatusPending => 'في الانتظار';
+
+  @override
+  String get automationStepStatusRunning => 'جارٍ';
+
+  @override
+  String get automationStepStatusSkipped => 'تم تجاوزه';
+
+  @override
+  String get automationStepStatusSucceeded => 'نجح';
+
+  @override
+  String get automationStepStatusWaiting => 'منتظر';
+
+  @override
+  String get automationTabsBoard => 'اللوحة';
+
+  @override
+  String get automationTabsRuns => 'التشغيلات';
+
+  @override
+  String get automationTabsWorkflows => 'مسارات الأتمتة';
+
+  @override
+  String get automationTriggerKindDeadlinePassed => 'انتهاء مهلة';
+
+  @override
+  String get automationTriggerKindFieldChanged => 'تغيّر حقل';
+
+  @override
+  String get automationTriggerKindPaperCreated => 'إنشاء ورقة';
+
+  @override
+  String get automationTriggerKindPaperStatus => 'وصول الورقة إلى حالة';
+
+  @override
+  String get automationTriggerKindPaperSubmitted => 'إرسال ورقة';
+
+  @override
+  String get automationTriggerKindSchedule => 'موعد مجدول';
+
+  @override
+  String get automationTriggerKindStageApproved => 'اعتماد مرحلة';
+
+  @override
+  String get automationTriggerKindStageReturned => 'إرجاع مرحلة';
+
+  @override
+  String get automationTriggerKindWebhook => 'وصول نداء خارجي';
+
+  @override
+  String get automationWorkflowsActingAccount => 'يعمل باسم';
+
+  @override
+  String get automationWorkflowsActingHint =>
+      'يعمل المسار باسم هذا الحساب. كل صلاحية وحق ورقي وإذن يملكه هذا الحساب ينطبق عليه، ولا شيء أكثر.';
+
+  @override
+  String get automationWorkflowsAllFactories => 'كل المصانع';
+
+  @override
+  String get automationWorkflowsArchive => 'أرشفة';
+
+  @override
+  String get automationWorkflowsArchived => 'تمت أرشفة المسار';
+
+  @override
+  String get automationWorkflowsCreate => 'إنشاء';
+
+  @override
+  String get automationWorkflowsEmpty => 'لا يوجد مسار أتمتة بعد';
+
+  @override
+  String get automationWorkflowsEmptyBody =>
+      'المسار يبدأ بمُشغِّل - إرسال ورقة، اعتماد مرحلة، نداء خارجي، أو موعد - ثم يفعل شيئًا: ينشئ ورقة، يضبط حقلًا، يعيّن مرحلة، يعتمد أو يُرجع بنفس طريق الشخص، ينادي نظامًا خارجيًا، أو يُبلّغ أشخاصًا. أنشئ مسارًا بالأسفل ثم ابنه على اللوحة.';
+
+  @override
+  String get automationWorkflowsFactory => 'المصنع';
+
+  @override
+  String automationWorkflowsFailedCount(Object count) {
+    return '$count فشل';
+  }
+
+  @override
+  String get automationWorkflowsHealth => 'الجاهزية';
+
+  @override
+  String get automationWorkflowsHealthy => 'جاهز';
+
+  @override
+  String get automationWorkflowsName => 'المسار';
+
+  @override
+  String get automationWorkflowsNameAr => 'الاسم بالعربية';
+
+  @override
+  String get automationWorkflowsNameEn => 'الاسم بالإنجليزية';
+
+  @override
+  String get automationWorkflowsNeverPublished => 'لم يُنشر';
+
+  @override
+  String get automationWorkflowsNew => 'مسار أتمتة جديد';
+
+  @override
+  String get automationWorkflowsOpen => 'فتح';
+
+  @override
+  String automationWorkflowsOverviewDead(Object count) {
+    return '$count خطوة استسلمت';
+  }
+
+  @override
+  String automationWorkflowsOverviewLive(Object count) {
+    return '$count يعمل';
+  }
+
+  @override
+  String automationWorkflowsOverviewRuns(Object count) {
+    return '$count تشغيل اليوم';
+  }
+
+  @override
+  String automationWorkflowsOverviewWorkflows(Object count) {
+    return '$count مسار';
+  }
+
+  @override
+  String get automationWorkflowsOwner => 'من يُبلَّغ عند الفشل';
+
+  @override
+  String get automationWorkflowsPause => 'إيقاف مؤقت';
+
+  @override
+  String get automationWorkflowsPaused => 'تم إيقاف المسار مؤقتًا';
+
+  @override
+  String get automationWorkflowsPublish => 'نشر';
+
+  @override
+  String get automationWorkflowsPublished => 'تم نشر المسار';
+
+  @override
+  String get automationWorkflowsResume => 'استئناف';
+
+  @override
+  String get automationWorkflowsResumed => 'تم استئناف المسار';
+
+  @override
+  String get automationWorkflowsRuns24h => 'تشغيلات اليوم';
+
+  @override
+  String get automationWorkflowsStateDraft => 'مسودة';
+
+  @override
+  String get automationWorkflowsStateLive => 'يعمل';
+
+  @override
+  String get automationWorkflowsStatePaused => 'موقوف';
+
+  @override
+  String get automationWorkflowsSubtitle =>
+      'ما يعمل من تلقاء نفسه: مُشغِّل واحد، والشروط التي يفحصها، وما يفعله. المسار إعدادات لا كود، ولا شيء عن أنواع مستنداتك مكتوب فيه.';
+
+  @override
+  String get automationWorkflowsTitle => 'مسارات الأتمتة';
+
+  @override
+  String get automationWorkflowsTrigger => 'المُشغِّل';
+
+  @override
+  String get automationWorkflowsVersion => 'الإصدار';
+
+  @override
+  String get commonBack => 'رجوع';
+
+  @override
+  String get commonEdit => 'تعديل';
+
+  @override
+  String get detailOrAnyoneGranted => '، أو أي شخص مُنح هذه المرحلة';
+
+  @override
+  String get errorsDetailAccountUnknown => 'حساب يذكره هذا المسار غير موجود.';
+
+  @override
+  String get errorsDetailActingAccountNotAllowed =>
+      'الحساب الذي يعمل باسمه هذا المسار لم يعد يملك ما تحتاجه هذه الخطوة. امنحه إياه، أو وجّه المسار إلى حساب آخر.';
+
+  @override
+  String get errorsDetailActingAccountUnavailable =>
+      'الحساب الذي يعمل باسمه هذا المسار معطّل أو موقوف أو مطالب بتغيير كلمة مروره، لذلك توقفت الخطوة.';
+
+  @override
+  String get errorsDetailActionUnknown =>
+      'بطاقة مضبوطة على فعل غير مكتمل الإعداد.';
+
+  @override
+  String get errorsDetailAssignmentRefused =>
+      'لم تُعيَّن المرحلة: الحساب الذي يعمل باسمه المسار لا يستطيع تسليمها، أو هذا الشخص لا يستطيع حملها.';
+
+  @override
+  String get errorsDetailAttemptExhausted =>
+      'فشلت كل المحاولات، فاستسلمت الخطوة.';
+
+  @override
+  String get errorsDetailAutomationReadRefused =>
+      'الحساب الذي تعمل باسمه هذه الأتمتة لا يملك قراءة هذه الورقة عبر الأتمتة، فلم تُنفَّذ الخطوة.';
+
+  @override
+  String get errorsDetailBranchIncomplete =>
+      'الشرط يحتاج المخرجين: الجهة عند التحقق والجهة عند عدمه.';
+
+  @override
+  String get errorsDetailConditionNotMet => 'الشرط لم يتحقق، فلم يُفعل شيء.';
+
+  @override
+  String get errorsDetailDefinitionInvalid =>
+      'هذا المسار ليس شكلًا يستطيع المحرّك تشغيله. راجع البطاقات والروابط بينها.';
+
+  @override
+  String get errorsDetailEdgeInvalid =>
+      'رابط في هذا المسار غير صالح: لا يشير إلى شيء، أو يعود على نفسه، أو يُغلق دائرة.';
+
+  @override
+  String get errorsDetailEventWriteFailed =>
+      'تعذّر تسجيل الحدث الذي تتبعه هذه التشغيلة، فلم تبدأ.';
+
+  @override
+  String get errorsDetailFieldUnknown =>
+      'حقل يذكره هذا المسار لا يتبع نوع المستند الذي يستخدمه.';
+
+  @override
+  String get errorsDetailForbidden =>
+      'هذا الحق لا يُمنح من هنا: هو للرئيس المالي أو المدير العام أو مسؤول النظام، ولا يمنحه إلا من يملكه.';
+
+  @override
+  String get errorsDetailInternalError =>
+      'حدث فشل داخل المحرّك. الخطأ في السجل.';
+
+  @override
+  String get errorsDetailLoopLimitReached =>
+      'القائمة أطول مما يسمح به التكرار.';
+
+  @override
+  String get errorsDetailLoopNested => 'لا يمكن وضع تكرار داخل تكرار آخر.';
+
+  @override
+  String get errorsDetailLoopUnbounded =>
+      'التكرار يحتاج جسمًا ومخرجًا وطريقًا للعودة إلى نفسه، حتى يكون عدد تكراره محدودًا.';
+
+  @override
+  String get errorsDetailNodeUnknown =>
+      'بطاقة في هذا المسار ليست من نوع يعرفه المحرّك.';
+
+  @override
+  String get errorsDetailNodeUnreachable =>
+      'بطاقة لا يمكن الوصول إليها من المُشغِّل، فلن يشغّلها شيء.';
+
+  @override
+  String get errorsDetailNotificationRefused => 'لم يُوجد أحد لإبلاغه.';
+
+  @override
+  String get errorsDetailOutboundHttpError => 'النظام الخارجي أجاب بخطأ.';
+
+  @override
+  String get errorsDetailOutboundNetworkError =>
+      'تعذّر الوصول إلى النظام الخارجي.';
+
+  @override
+  String get errorsDetailOutboundTimeout =>
+      'النظام الخارجي لم يجب في الوقت المحدد.';
+
+  @override
+  String get errorsDetailPaperCreateRefused =>
+      'لم تُنشأ الورقة: الحساب الذي يعمل باسمه المسار غير مسموح له بإنشائها.';
+
+  @override
+  String get errorsDetailPaperNotDecidable =>
+      'الورقة ليست في مرحلة قابلة للبت فيها.';
+
+  @override
+  String get errorsDetailPaperNotFound =>
+      'الورقة التي تعمل عليها هذه الخطوة غير موجودة.';
+
+  @override
+  String get errorsDetailPayloadInvalid => 'المحتوى ليس ما يتوقعه هذا الطرف.';
+
+  @override
+  String get errorsDetailPayloadTooLarge =>
+      'المحتوى أكبر مما يقبله هذا التنصيب.';
+
+  @override
+  String get errorsDetailRateLimited =>
+      'نداءات كثيرة على هذا الرمز؛ أعد المحاولة بعد دقيقة.';
+
+  @override
+  String get errorsDetailRecursionLimit =>
+      'هذا سيبدأ مسارات متداخلة أكثر من المسموح.';
+
+  @override
+  String get errorsDetailRoleUnknown => 'دور يذكره هذا المسار غير موجود.';
+
+  @override
+  String get errorsDetailRunCancelled => 'أوقف شخص هذا التشغيل.';
+
+  @override
+  String get errorsDetailStageUnknown =>
+      'مرحلة يذكرها هذا المسار لا تتبع الدورة.';
+
+  @override
+  String get errorsDetailStaleLeaseRecovered =>
+      'العملية التي كانت تحمل هذه الخطوة توقفت؛ أُعيد أخذ الخطوة وتشغيلها.';
+
+  @override
+  String get errorsDetailStatusUnknown =>
+      'حالة يذكرها هذا المسار لا تتبع نوع المستند.';
+
+  @override
+  String get errorsDetailStepNotOpen => 'لا توجد مرحلة مفتوحة على الورقة.';
+
+  @override
+  String errorsDetailTemplatePathUnknown(Object braces) {
+    return 'شيء بين «قوسين» يشير إلى قيمة غير موجودة.';
+  }
+
+  @override
+  String get errorsDetailTimeoutOutOfRange => 'المهلة خارج ما يسمح به المحرّك.';
+
+  @override
+  String get errorsDetailTokenUnknown => 'رمز النداء هذا ليس من رموزنا.';
+
+  @override
+  String get errorsDetailTriggerDuplicate => 'للمسار مُشغِّل واحد، لا اثنان.';
+
+  @override
+  String get errorsDetailTriggerMissing => 'المسار يحتاج مُشغِّلًا واحدًا.';
+
+  @override
+  String get errorsDetailTriggerUnknown => 'المُشغِّل ينقصه شيء يحتاجه.';
+
+  @override
+  String get errorsDetailTypeUnknown => 'نوع مستند يذكره هذا المسار غير موجود.';
+
+  @override
+  String get errorsDetailUrlInvalid => 'العنوان ليس رابطًا صالحًا.';
+
+  @override
+  String get errorsDetailVersionNotPublished =>
+      'لا يوجد إصدار منشور لهذا المسار ليعمل.';
+
+  @override
+  String get errorsDetailWaitTooLong => 'الانتظار أطول مما يسمح به المحرّك.';
+
+  @override
+  String get errorsDetailWebhookNotForThisWorkflow =>
+      'هذا النداء يخص مسار أتمتة آخر، فلم يبدأ هذا المسار.';
+
+  @override
+  String get errorsDetailWorkflowArchived => 'هذا المسار مؤرشف.';
+
+  @override
+  String get errorsDetailWorkflowUnknown =>
+      'المسار الذي تبدأه هذه البطاقة غير موجود.';
+
+  @override
+  String get integrationsStateFailed => 'فشل';
+
+  @override
+  String get integrationsStateOk => 'أُرسل';
+
+  @override
+  String get navRules => 'القواعد';
+
+  @override
+  String get rulesChoose => 'اختر';
+
+  @override
+  String get rulesCodeLabel => 'رمز القاعدة';
+
+  @override
+  String get rulesColumnAction => 'الإجراء';
+
+  @override
+  String get rulesColumnEffect => 'الأثر';
+
+  @override
+  String get rulesColumnExpires => 'ينتهي';
+
+  @override
+  String get rulesColumnOrigin => 'مصدرها';
+
+  @override
+  String get rulesColumnPriority => 'الترتيب';
+
+  @override
+  String get rulesColumnResource => 'على ماذا';
+
+  @override
+  String get rulesColumnSubject => 'من';
+
+  @override
+  String get rulesColumnWhen => 'متى';
+
+  @override
+  String get rulesConditionAdd => 'أضف شرطًا';
+
+  @override
+  String get rulesConditionAll => 'كلها';
+
+  @override
+  String get rulesConditionAny => 'أي منها';
+
+  @override
+  String get rulesConditionFact => 'ما يُقرأ';
+
+  @override
+  String get rulesConditionIntro =>
+      'القاعدة بدون شرط تنطبق على كل مستند. الشرط يجعلها عن هذا المستند: مبلغه، نوعه، قسمه، حالته، المرحلة، أو الشخص.';
+
+  @override
+  String get rulesConditionListHint => 'افصل القيم بفاصلة';
+
+  @override
+  String get rulesConditionMode => 'المطابقة';
+
+  @override
+  String get rulesConditionOp => 'مقارنًا بـ';
+
+  @override
+  String get rulesConditionRemove => 'احذف';
+
+  @override
+  String get rulesConditionTitle => 'متى تنطبق';
+
+  @override
+  String get rulesConditionValue => 'القيمة';
+
+  @override
+  String get rulesDeleted => 'تم حذف القاعدة';
+
+  @override
+  String get rulesEdit => 'تعديل القاعدة';
+
+  @override
+  String get rulesEffectAllow => 'سماح';
+
+  @override
+  String get rulesEffectDeny => 'منع';
+
+  @override
+  String get rulesEffectHardDeny => 'منع قاطع';
+
+  @override
+  String get rulesFactNow => 'الوقت الآن';
+
+  @override
+  String get rulesFactPaperAmount => 'المبلغ';
+
+  @override
+  String get rulesFactPaperCreator => 'من أنشأه';
+
+  @override
+  String get rulesFactPaperDepartment => 'قسم المستند';
+
+  @override
+  String get rulesFactPaperFactory => 'مصنع المستند';
+
+  @override
+  String get rulesFactPaperStatus => 'الحالة';
+
+  @override
+  String get rulesFactPaperStep => 'المرحلة';
+
+  @override
+  String get rulesFactPaperType => 'نوع المستند';
+
+  @override
+  String get rulesFactPersonDepartment => 'قسمه';
+
+  @override
+  String get rulesFactPersonFactory => 'مصنعه';
+
+  @override
+  String get rulesFactPersonId => 'الشخص';
+
+  @override
+  String get rulesFactPersonRole => 'دوره';
+
+  @override
+  String get rulesFieldAction => 'الإجراء';
+
+  @override
+  String get rulesFieldDenyIsFinal =>
+      'المنع هنا لا يمكن تجاوزه بأي قاعدة وعلى أي مستوى. وهو أقوى ما يمكن كتابته.';
+
+  @override
+  String get rulesFieldDepartment => 'القسم';
+
+  @override
+  String get rulesFieldEffect => 'سماح أو منع';
+
+  @override
+  String get rulesFieldExpiry => 'ينتهي في (اختياري)';
+
+  @override
+  String get rulesFieldFactory => 'المصنع';
+
+  @override
+  String get rulesFieldFieldName => 'مفتاح الحقل';
+
+  @override
+  String get rulesFieldFrom => 'من مصنع';
+
+  @override
+  String get rulesFieldHardDeny => 'منع قاطع: لا يمكن تجاوزه لأي شخص';
+
+  @override
+  String get rulesFieldHardDenyHint =>
+      'المنع القاطع يُفحص أولًا. لا قاعدة على شخص تتجاوزه، والشاشة تعرضه كنوع مختلف من الصفوف.';
+
+  @override
+  String get rulesFieldNote => 'ملاحظة';
+
+  @override
+  String get rulesFieldPaperId => 'رقم المستند';
+
+  @override
+  String get rulesFieldPerson => 'الشخص';
+
+  @override
+  String get rulesFieldPriority => 'الترتيب بين القواعد المتساوية';
+
+  @override
+  String get rulesFieldResource => 'ماذا تغطي';
+
+  @override
+  String get rulesFieldRole => 'الدور';
+
+  @override
+  String get rulesFieldSoftDeny =>
+      'امنع هذه القاعدة فقط من منح أي شيء: يمكن لقاعدة أكثر تحديدًا أن تسمح به';
+
+  @override
+  String get rulesFieldSoftDenyHint =>
+      'هذا نوع ضعيف من المنع. يقول \"هذه القاعدة لا تمنح شيئًا\" وليس \"لا أحد يستطيع فعل هذا\"، لذلك يمكن لقاعدة على شخص أو مرحلة أن تسمح به.';
+
+  @override
+  String get rulesFieldStage => 'مرحلة من دورة';
+
+  @override
+  String get rulesFieldSubject => 'عن من القاعدة';
+
+  @override
+  String get rulesFieldTo => 'إلى مصنع';
+
+  @override
+  String get rulesFieldType => 'نوع المستند';
+
+  @override
+  String get rulesGeneratedShown => 'أخفِ القواعد التي تكتبها شاشة الصلاحيات';
+
+  @override
+  String rulesGeneratedToggle(Object count) {
+    return 'اعرض $count قاعدة تكتبها شاشة الصلاحيات';
+  }
+
+  @override
+  String rulesHistoryBy(Object name, Object when) {
+    return 'بواسطة $name في $when';
+  }
+
+  @override
+  String rulesHistoryChangedWords(Object after, Object before) {
+    return 'تغيّرت من \"$before\" إلى \"$after\"';
+  }
+
+  @override
+  String get rulesHistoryCreate => 'أُنشئت';
+
+  @override
+  String rulesHistoryCreatedWords(Object sentence) {
+    return 'أُنشئت: $sentence';
+  }
+
+  @override
+  String get rulesHistoryDelete => 'حُذفت';
+
+  @override
+  String get rulesHistoryEmpty => 'لم تتغير أي قاعدة بعد';
+
+  @override
+  String get rulesHistoryIntro => 'كل تغيير على قاعدة، بمن غيّرها ومتى.';
+
+  @override
+  String rulesHistoryRemovedWords(Object sentence) {
+    return 'أُزيلت: $sentence';
+  }
+
+  @override
+  String get rulesHistoryTitle => 'سجل التغييرات';
+
+  @override
+  String get rulesHistoryUpdate => 'تغيرت';
+
+  @override
+  String get rulesIntro => 'كل تحقق في Flow يقرأ قاعدة. لا شيء يمر بدون قاعدة.';
+
+  @override
+  String get rulesListTitle => 'القواعد';
+
+  @override
+  String get rulesManualOnly =>
+      'تُعرض القواعد المكتوبة هنا. لا شيء مكتوب يدويًا بعد.';
+
+  @override
+  String get rulesNever => 'لا ينتهي';
+
+  @override
+  String get rulesNew => 'قاعدة جديدة';
+
+  @override
+  String get rulesOpEq => 'يساوي';
+
+  @override
+  String get rulesOpGt => 'أكثر من';
+
+  @override
+  String get rulesOpGte => 'على الأقل';
+
+  @override
+  String get rulesOpIn => 'واحد من';
+
+  @override
+  String get rulesOpIsNull => 'فارغ';
+
+  @override
+  String get rulesOpLt => 'أقل من';
+
+  @override
+  String get rulesOpLte => 'على الأكثر';
+
+  @override
+  String get rulesOpNeq => 'لا يساوي';
+
+  @override
+  String get rulesOpNotIn => 'ليس أيًا من';
+
+  @override
+  String get rulesOpNotNull => 'غير فارغ';
+
+  @override
+  String get rulesOriginGenerated => 'شاشة الصلاحيات';
+
+  @override
+  String get rulesOriginManual => 'شاشة القواعد';
+
+  @override
+  String get rulesResourceDepartment => 'قسم واحد';
+
+  @override
+  String get rulesResourceDocumentType => 'نوع مستند';
+
+  @override
+  String get rulesResourceFactory => 'مصنع واحد';
+
+  @override
+  String get rulesResourceField => 'حقل واحد';
+
+  @override
+  String get rulesResourceGlobal => 'كل شيء';
+
+  @override
+  String get rulesResourceOwnDepartment => 'قسمهم';
+
+  @override
+  String get rulesResourceOwnFactories => 'مصانعهم';
+
+  @override
+  String get rulesResourcePaper => 'مستند واحد';
+
+  @override
+  String get rulesResourceReport => 'تقرير';
+
+  @override
+  String get rulesResourceRoute => 'مسار بين مصنعين';
+
+  @override
+  String get rulesResourceScreen => 'شاشة';
+
+  @override
+  String get rulesResourceStep => 'مرحلة من دورة';
+
+  @override
+  String get rulesResourceWordAReport => 'تقرير';
+
+  @override
+  String get rulesResourceWordAScreen => 'شاشة';
+
+  @override
+  String get rulesResourceWordEverything => 'كل شيء';
+
+  @override
+  String get rulesResourceWordOneDepartment => 'قسم واحد';
+
+  @override
+  String get rulesResourceWordOneFactory => 'مصنع واحد';
+
+  @override
+  String rulesResourceWordOneField(Object name) {
+    return 'الحقل $name';
+  }
+
+  @override
+  String get rulesResourceWordOnePaper => 'مستند واحد';
+
+  @override
+  String get rulesResourceWordOwnDepartment => 'قسمهم';
+
+  @override
+  String get rulesResourceWordOwnFactories => 'مصانعهم';
+
+  @override
+  String rulesResourceWordRoute(Object from, Object to) {
+    return 'المسار من $from إلى $to';
+  }
+
+  @override
+  String get rulesResourceWordStep => 'مرحلة من دورة';
+
+  @override
+  String rulesResourceWordType(Object name) {
+    return '$name';
+  }
+
+  @override
+  String get rulesSaved => 'تم حفظ القاعدة';
+
+  @override
+  String get rulesSearch => 'ابحث عن قاعدة';
+
+  @override
+  String get rulesSearchHint => 'إجراء أو رمز قاعدة أو ملاحظة';
+
+  @override
+  String rulesSentence(
+    Object action,
+    Object effect,
+    Object resource,
+    Object subject,
+  ) {
+    return '$effect $action على $resource لـ$subject';
+  }
+
+  @override
+  String rulesSentenceWhen(Object condition, Object sentence) {
+    return '$sentence، عندما $condition';
+  }
+
+  @override
+  String rulesStageNo(Object n) {
+    return 'المرحلة $n';
+  }
+
+  @override
+  String get rulesSubjectDepartment => 'قسم';
+
+  @override
+  String get rulesSubjectEveryone => 'الجميع';
+
+  @override
+  String get rulesSubjectFactory => 'مصنع';
+
+  @override
+  String get rulesSubjectPerson => 'شخص واحد';
+
+  @override
+  String get rulesSubjectRole => 'دور';
+
+  @override
+  String rulesSubjectWordDepartment(Object name) {
+    return 'قسم $name';
+  }
+
+  @override
+  String get rulesSubjectWordEveryone => 'الجميع';
+
+  @override
+  String rulesSubjectWordFactory(Object code) {
+    return 'مصنع $code';
+  }
+
+  @override
+  String rulesSubjectWordPerson(Object name) {
+    return '$name';
+  }
+
+  @override
+  String rulesSubjectWordRole(Object role) {
+    return 'دور $role';
+  }
+
+  @override
+  String get rulesTitle => 'القواعد والصلاحيات';
+
+  @override
+  String get rulesWhoAllowed => 'يستطيع';
+
+  @override
+  String get rulesWhoAnswer => 'الجواب';
+
+  @override
+  String get rulesWhoIntro =>
+      'كل إجراء لشخص واحد، مسموحًا أو مرفوضًا، مع القاعدة التي حسمته.';
+
+  @override
+  String get rulesWhoRefused => 'لا يستطيع';
+
+  @override
+  String get rulesWhoTitle => 'من يستطيع فعل ماذا';
+
+  @override
+  String get rulesWhyAction => 'الإجراء';
+
+  @override
+  String get rulesWhyAllowed => 'مسموح';
+
+  @override
+  String get rulesWhyAsk => 'أجب لماذا';
+
+  @override
+  String get rulesWhyDecided => 'حسمت';
+
+  @override
+  String get rulesWhyDecidedBy => 'القاعدة الحاسمة';
+
+  @override
+  String get rulesWhyEmpty => 'لا شيء لشرحه بعد';
+
+  @override
+  String rulesWhyExpired(Object codes) {
+    return 'قواعد انتهت صلاحيتها: $codes';
+  }
+
+  @override
+  String rulesWhyHardDenyNamed(Object sentence) {
+    return 'منع قاطع رفض هذا: $sentence. لا قاعدة على الشخص يمكن أن تتجاوزه.';
+  }
+
+  @override
+  String rulesWhyHardDenySentence(Object code) {
+    return 'منع قاطع رفض هذا: $code. لا قاعدة على الشخص يمكن أن تتجاوزه.';
+  }
+
+  @override
+  String get rulesWhyIntro =>
+      'اسأل عن شخص ومستند: أي القواعد انطبقت، بالترتيب، وأيها حسم الأمر.';
+
+  @override
+  String get rulesWhyNoRule => 'لا قاعدة سمحت به';
+
+  @override
+  String get rulesWhyNoRuleSentence =>
+      'لا قاعدة سمحت بهذا. لا شيء يمر بدون قاعدة، لذلك الجواب لا.';
+
+  @override
+  String get rulesWhyPaper => 'رقم المستند (اختياري)';
+
+  @override
+  String get rulesWhyPaperHint => 'اتركه فارغًا للسؤال عن النظام كله';
+
+  @override
+  String get rulesWhyPerson => 'الشخص';
+
+  @override
+  String get rulesWhyRefused => 'مرفوض';
+
+  @override
+  String rulesWhyRuleSentence(Object code) {
+    return 'القاعدة التي حسمت الأمر: $code.';
+  }
+
+  @override
+  String rulesWhySentenceNamed(Object sentence) {
+    return 'القاعدة التي حسمت الأمر: $sentence';
+  }
+
+  @override
+  String get rulesWhyTitle => 'لماذا';
+
+  @override
+  String get automationReadOnlyWorkflows =>
+      'للقراءة فقط على الهاتف: ترى كل سير عمل وحالته وآخر ما فعله. أما إنشاء سير العمل وتعديله ونشره فتبقى على الويب.';
+
+  @override
+  String get automationReadOnlyRuns =>
+      'للقراءة فقط على الهاتف: إلغاء تشغيل وإعادة خطوة تبقى على الويب.';
+
+  @override
+  String get budgetsReadOnly =>
+      'للقراءة فقط على الهاتف: ما تبقّى، وما أُنفق، وما هو محجوز. أما تحديد التخصيص السنوي فيبقى على الويب.';
+
+  @override
+  String get dashboardsListOnly =>
+      'الأرقام في قائمة. أما الرسم البياني وتصدير CSV فعلى الويب.';
+
+  @override
+  String get adminDescEInvoicing =>
+      'رقم تسجيل المصنع، ونسبه، والفاتورة التي تحملها الورقة.';
+
+  @override
+  String automationRunsVerdictWaitingNoDate(Object where) {
+    return 'تنتظر عند $where.';
+  }
+
+  @override
+  String detailFieldsNotShared(Object fields) {
+    return 'غير متاح لك: $fields';
+  }
+
+  @override
+  String etaAccepted(Object uuid) {
+    return 'قُبل للمعالجة، رقم المستند $uuid';
+  }
+
+  @override
+  String get etaActivityCode => 'كود النشاط';
+
+  @override
+  String get etaActivityCodeHint => 'أربعة أرقام، من التسجيل الضريبي';
+
+  @override
+  String get etaAddLine => 'إضافة بند';
+
+  @override
+  String get etaAddRate => 'إضافة النسبة';
+
+  @override
+  String get etaAttempt => 'المحاولة';
+
+  @override
+  String get etaAttemptsHint =>
+      'كل محاولة محفوظة مع رد المصلحة نفسه. وFlow لا يعيد المحاولة من تلقاء نفسه: الإرسال المطابق خلال عشر دقائق يُعد مكرراً.';
+
+  @override
+  String get etaAttemptsTitle => 'ما أُرسل، وما جاء رده';
+
+  @override
+  String get etaBackToPaper => 'رجوع إلى الورقة';
+
+  @override
+  String get etaBranchId => 'كود الفرع';
+
+  @override
+  String get etaBranchIdHint => 'الفرع المسجل لهذا المصنع';
+
+  @override
+  String get etaBridgeReady =>
+      'جسر التوقيع مضبوط. التوقيع يحدث على الجهاز الذي يحمل التوكن.';
+
+  @override
+  String get etaBuildingNumber => 'رقم المبنى';
+
+  @override
+  String get etaChooseTax => 'اختر النسبة';
+
+  @override
+  String get etaClientId => 'معرّف النظام';
+
+  @override
+  String get etaClientIdHint => 'المعرّف الذي أصدرته المصلحة لنظام هذا المصنع';
+
+  @override
+  String get etaClientSecret => 'كلمة سر النظام';
+
+  @override
+  String get etaClientSecretHint => 'تُكتب مرة واحدة ولا تُعرض بعدها';
+
+  @override
+  String get etaClientSecretStored =>
+      'توجد كلمة سر محفوظة. اترك الخانة فارغة للإبقاء عليها، أو اكتب واحدة جديدة لتبديلها.';
+
+  @override
+  String get etaCode => 'كود الضريبة';
+
+  @override
+  String get etaDiscountRate => 'نسبة الخصم';
+
+  @override
+  String get etaDocumentStatusAccepted => 'مقبول للمعالجة';
+
+  @override
+  String get etaDocumentStatusFailed => 'فشل';
+
+  @override
+  String get etaDocumentStatusGenerated => 'مبني، غير موقّع';
+
+  @override
+  String get etaDocumentStatusInvalid => 'غير صالح';
+
+  @override
+  String get etaDocumentStatusRejected => 'مرفوض';
+
+  @override
+  String get etaDocumentStatusSigned => 'موقّع، غير مُرسل';
+
+  @override
+  String get etaDocumentStatusSubmitted => 'مُرسل، في انتظار الرد';
+
+  @override
+  String get etaEnvironment => 'البيئة';
+
+  @override
+  String get etaEnvironmentHint =>
+      'بيئة الاختبار بوابة تجريبية، وما يُرسل إليها لا يصل إلى المصلحة.';
+
+  @override
+  String get etaEtaUuid => 'معرّف المستند لدى المصلحة';
+
+  @override
+  String get etaFactory => 'المصنع';
+
+  @override
+  String get etaGenerate => 'بناء الفاتورة';
+
+  @override
+  String get etaGenerateHint =>
+      'يبني المستند من هذه الورقة ومن إعدادات المصنع، ويتحقق منه مقابل قواعد المصلحة قبل أي توقيع.';
+
+  @override
+  String etaGenerated(Object total) {
+    return 'تم البناء، الإجمالي $total. لم يُوقّع أو يُرسل شيء بعد.';
+  }
+
+  @override
+  String get etaGovernate => 'المحافظة';
+
+  @override
+  String get etaHash => 'بصمة التوقيع';
+
+  @override
+  String get etaHttpStatus => 'الرد';
+
+  @override
+  String get etaIdentityTitle => 'بيانات المصنع لدى مصلحة الضرائب';
+
+  @override
+  String get etaInvoiceDate => 'تاريخ الفاتورة';
+
+  @override
+  String get etaItemCode => 'كود الصنف';
+
+  @override
+  String get etaItemType => 'نظام التكويد';
+
+  @override
+  String get etaLandmark => 'علامة مميزة';
+
+  @override
+  String get etaLegal =>
+      'Flow يبني الفاتورة ويوقّعها، ومصلحة الضرائب هي التي تقبلها أو ترفضها. قبول المستند لا يعني تقديم الإقرار.';
+
+  @override
+  String get etaLineDescription => 'الوصف';
+
+  @override
+  String etaLinesHint(Object amount) {
+    return 'إجمالي البنود يجب أن يساوي مبلغ الورقة ($amount). أي اختلاف يُرفض، لأن فاتورة تخالف ورقتها خطأ وليست ورقة جديدة.';
+  }
+
+  @override
+  String get etaLinesTitle => 'البنود كما هي في الورقة';
+
+  @override
+  String get etaMessage => 'الرسالة';
+
+  @override
+  String get etaName => 'الاسم';
+
+  @override
+  String get etaNameAr => 'الاسم بالعربية';
+
+  @override
+  String get etaNameEn => 'الاسم بالإنجليزية';
+
+  @override
+  String get etaNoAttempts => 'لم يُرسل شيء بعد';
+
+  @override
+  String get etaNoAttemptsBody =>
+      'لم يخرج أي شيء يخص هذا المستند من Flow. يظهر سطر هنا بعد توقيعه وإرساله، مع رد المصلحة.';
+
+  @override
+  String get etaNoBridge =>
+      'لا يوجد جسر توقيع مضبوط على هذا التنصيب، فلا يمكن التوقيع هنا.';
+
+  @override
+  String get etaNoCredentials =>
+      'لا يوجد لهذا المصنع معرّف نظام وكلمة سر لدى المصلحة بعد، فلا يستطيع Flow إرسال أي شيء من هنا. يُدخلهما المسؤول من شاشة إعدادات الفاتورة الإلكترونية.';
+
+  @override
+  String get etaNoDocument => 'لا يوجد مستند مبني بعد';
+
+  @override
+  String get etaNoDocumentBody =>
+      'املأ بيانات المستلم والبنود، ثم ابنِ الفاتورة لترى بالضبط ما سيُوقّع.';
+
+  @override
+  String get etaNoRates => 'لا توجد نسب بعد';
+
+  @override
+  String get etaNoRatesBody =>
+      'أضف كود الضريبة الذي يحاسب به المصنع ونسبته، قبل أن تُبنى أي فاتورة.';
+
+  @override
+  String etaNotAccepted(Object code) {
+    return 'لم يُقبل: $code';
+  }
+
+  @override
+  String get etaNotConfigured =>
+      'هذا المصنع ليس له بيانات فاتورة إلكترونية بعد';
+
+  @override
+  String get etaNotConfiguredBody =>
+      'يجب أن يدخل المسؤول رقم التسجيل وكود النشاط والعنوان، قبل أن تُبنى فاتورة من هذه الورقة.';
+
+  @override
+  String get etaNotSignedYet =>
+      'تم البناء والفحص، ولم يُوقّع: لم يُرسل، ولم تر المصلحة هذا المستند.';
+
+  @override
+  String get etaOpenOnPaper => 'الفاتورة الإلكترونية للورقة';
+
+  @override
+  String get etaOpenSettings => 'فتح إعدادات الفاتورة الإلكترونية';
+
+  @override
+  String get etaOutcome => 'النتيجة';
+
+  @override
+  String get etaPaperTitle => 'الفاتورة الإلكترونية لهذه الورقة';
+
+  @override
+  String get etaPaymentTerms => 'شروط السداد';
+
+  @override
+  String get etaPostalCode => 'الرمز البريدي';
+
+  @override
+  String get etaPreproduction => 'بيئة الاختبار';
+
+  @override
+  String get etaPreviewTitle => 'المستند قبل إرسال أي شيء';
+
+  @override
+  String get etaProduction => 'بيئة العمل الفعلية';
+
+  @override
+  String get etaQr => 'رمز الاستجابة';
+
+  @override
+  String get etaQrReasonAwaitingEtaUuid =>
+      'يظهر رمز الاستجابة بعد قبول المصلحة للمستند وإعطائه رقماً.';
+
+  @override
+  String get etaQrReasonAwaitingLongId =>
+      'لم تُرجع المصلحة المعرّف الطويل بعد.';
+
+  @override
+  String get etaQrReasonNoTemplate =>
+      'لا يوجد رابط تحقق مضبوط لهذا المصنع، فلا يوجد ما يشير إليه الرمز.';
+
+  @override
+  String get etaQrReasonTemplateInvalid =>
+      'رابط التحقق المضبوط لهذا المصنع لا يحتوي على موضع لرقم المستند.';
+
+  @override
+  String get etaQuantity => 'الكمية';
+
+  @override
+  String get etaRate => 'النسبة';
+
+  @override
+  String get etaRateHint => 'نسبة مئوية، مثل 14';
+
+  @override
+  String get etaRatesHint =>
+      'كل بند في الفاتورة يختار واحدة من هذه. النسبة تأتي من هنا، لا من الورقة.';
+
+  @override
+  String get etaRatesTitle => 'النسب التي يحاسب بها هذا المصنع';
+
+  @override
+  String get etaReceiverB => 'شركة في مصر';
+
+  @override
+  String get etaReceiverF => 'مشترٍ أجنبي';
+
+  @override
+  String get etaReceiverId => 'رقم تسجيل المستلم';
+
+  @override
+  String get etaReceiverIdHint => 'تسعة أرقام للشركة، وأربعة عشر للشخص';
+
+  @override
+  String get etaReceiverName => 'اسم المستلم';
+
+  @override
+  String get etaReceiverP => 'شخص طبيعي';
+
+  @override
+  String get etaReceiverTitle => 'الجهة التي تُفوتر';
+
+  @override
+  String get etaReceiverType => 'نوع المستلم';
+
+  @override
+  String get etaRegionCity => 'المدينة أو المنطقة';
+
+  @override
+  String get etaRegisteredName => 'الاسم المسجل';
+
+  @override
+  String get etaRemoved => 'تم الحذف';
+
+  @override
+  String get etaRin => 'رقم التسجيل';
+
+  @override
+  String get etaRinHint => 'تسعة أرقام، كما هو مسجل لدى المصلحة';
+
+  @override
+  String get etaSaveData => 'حفظ بيانات الفاتورة';
+
+  @override
+  String get etaSaved => 'تم الحفظ';
+
+  @override
+  String get etaSecretStored => 'كلمة السر محفوظة';
+
+  @override
+  String etaSerialPattern(Object code) {
+    return 'Flow يرقّم الورقة بالشكل $code-النوع-السنة-الرقم. والمرجع الذي يُرسل لمصلحة الضرائب هو هذا الرقم، مع البادئة المكتوبة بالأسفل قبله.';
+  }
+
+  @override
+  String get etaSerialPrefix => 'بادئة المسلسل';
+
+  @override
+  String get etaSerialPrefixHint =>
+      'تُكتب قبل رقم الورقة في المرجع الذي تحتفظ به المصلحة. اتركها فارغة ليكون الرقم وحده.';
+
+  @override
+  String get etaSettingsSubtitle =>
+      'ما تعرفه مصلحة الضرائب عن هذا المصنع، والنسب التي يحاسب بها. لا شيء هنا له قيمة افتراضية: بدون رقم تسجيل ونسبة ضريبة لا تصدر فاتورة.';
+
+  @override
+  String get etaSettingsTitle => 'الفاتورة الإلكترونية';
+
+  @override
+  String get etaSign => 'التوقيع بتوكن الشركة';
+
+  @override
+  String get etaSigned => 'تم التوقيع على جهاز المشغّل';
+
+  @override
+  String get etaStatus => 'الحالة';
+
+  @override
+  String get etaStreet => 'الشارع';
+
+  @override
+  String get etaSubmit => 'الإرسال إلى مصلحة الضرائب';
+
+  @override
+  String get etaSubtype => 'النوع الفرعي';
+
+  @override
+  String get etaSubtypeHint => 'من جدول المصلحة، مثل كود البيع العام';
+
+  @override
+  String get etaTaxT1 => 'ضريبة القيمة المضافة';
+
+  @override
+  String get etaTaxT10 => 'رسم المحليات';
+
+  @override
+  String get etaTaxT11 => 'رسم التأمين الصحي';
+
+  @override
+  String get etaTaxT12 => 'رسوم أخرى';
+
+  @override
+  String get etaTaxT2 => 'ضريبة الجدول النسبية';
+
+  @override
+  String get etaTaxT3 => 'ضريبة الجدول النوعية';
+
+  @override
+  String get etaTaxT4 => 'الخصم تحت حساب الضريبة';
+
+  @override
+  String get etaTaxT5 => 'ضريبة الدمغة النسبية';
+
+  @override
+  String get etaTaxT6 => 'ضريبة الدمغة القطعية';
+
+  @override
+  String get etaTaxT7 => 'ضريبة الملاهي';
+
+  @override
+  String get etaTaxT8 => 'رسم تنمية الموارد';
+
+  @override
+  String get etaTaxT9 => 'رسم خدمة';
+
+  @override
+  String get etaTaxLabel => 'النسبة المستخدمة';
+
+  @override
+  String get etaUnitPrice => 'سعر الوحدة';
+
+  @override
+  String get etaUnitType => 'الوحدة';
+
+  @override
+  String get etaVerificationUrl => 'رابط التحقق';
+
+  @override
+  String etaVerificationUrlHint(Object longId, Object uuid) {
+    return 'العنوان الذي يصل إليه من يمسح رمز الاستجابة، ويُضاف إليه معرّف المستند.';
+  }
+
+  @override
+  String get etaWhen => 'الوقت';
+
+  @override
+  String flowApprovedByNoDate(Object name) {
+    return 'اعتمدها $name';
+  }
+
+  @override
+  String get integrationsCallFallback => 'نداء';
+
+  @override
+  String integrationsCallTitle(Object event) {
+    return '$event';
+  }
+
+  @override
+  String get integrationsConnect => 'اربط';
+
+  @override
+  String get integrationsConnectOwn => 'اربط حسابك الخاص';
+
+  @override
+  String get integrationsConnectOwnHint =>
+      'أضف حسابك عند النظام الخارجي. الاتصال ملكك، ولا يُستخدم إلا عندما ترسل ورقة من خلاله، وكل استخدام مكتوب باسمك.';
+
+  @override
+  String get integrationsConnection => 'الاتصال';
+
+  @override
+  String get integrationsConnectionsSubtitle =>
+      'حسابك الخاص عند كل نظام يتكلم معه Flow. السر سرك: لا يستخدمه غيرك إلا إذا شاركته أو سلّمته، ولا يقدر أحد، ولا حتى المشرف العام، أن يقرأه.';
+
+  @override
+  String get integrationsConnectionsTitle => 'اتصالاتي';
+
+  @override
+  String get integrationsCreatedFor => 'تُرفع لـ';
+
+  @override
+  String get integrationsDocumentType => 'نوع المستند';
+
+  @override
+  String integrationsEventCode(Object code) {
+    return 'كود الحدث: $code';
+  }
+
+  @override
+  String get integrationsEventKindConnectionTest => 'تم اختبار الاتصال';
+
+  @override
+  String get integrationsEventKindDocumentSend => 'أُرسلت ورقة من خلال الاتصال';
+
+  @override
+  String get integrationsEventKindSourcePull => 'قُرئت سجلات من الخدمة';
+
+  @override
+  String get integrationsEventKindUpdateFields => 'يملأ حقول الورقة';
+
+  @override
+  String get integrationsEveryConnection => 'كل الاتصالات في التنصيب';
+
+  @override
+  String get integrationsEveryConnectionHint =>
+      'ترى أن الاتصال موجود، وصاحبه، وهل هو سليم. لا تقرأ سره ولا تستخدمه، ولا تقرأ بيانات ورقة من خلاله.';
+
+  @override
+  String get integrationsFactory => 'مصنع';
+
+  @override
+  String get integrationsFieldMap => 'خريطة الحقول';
+
+  @override
+  String get integrationsFieldMapHint => 'سطر لكل حقل، رمز الحمل = حقل الورقة.';
+
+  @override
+  String get integrationsHealthHealthy => 'سليم';
+
+  @override
+  String get integrationsHealthUnhealthy => 'لا يستجيب';
+
+  @override
+  String get integrationsHealthUnknown => 'لم يُختبر';
+
+  @override
+  String get integrationsIdempotencyField => 'حقل منع التكرار';
+
+  @override
+  String get integrationsIdempotencyHint =>
+      'حقل الحمل الذي يقرر أن هذا الحدث وصل قبل ذلك. القيمة نفسها مرتين لا تصنع ورقة ثانية.';
+
+  @override
+  String integrationsKeyedOn(Object field) {
+    return 'المفتاح $field';
+  }
+
+  @override
+  String get integrationsMappingBecomes => 'الحمل يصبح';
+
+  @override
+  String get integrationsMappingRemoved => 'تم حذف التحويل';
+
+  @override
+  String get integrationsMappings => 'ماذا يصبح الحمل الوارد';
+
+  @override
+  String get integrationsMappingsHint =>
+      'كل حمل وارد يتحول إلى ورقة بالتحويل أدناه. لا شيء في شكل الحمل مكتوب في الكود: النوع والمصنع والشخص الذي تُرفع له وخريطة الحقول كلها تُدخل هنا.';
+
+  @override
+  String get integrationsMine => 'اتصالاتي';
+
+  @override
+  String get integrationsMineShort => 'اتصالي';
+
+  @override
+  String get integrationsNoAnswer => 'لم يُسجَّل رد.';
+
+  @override
+  String get integrationsNoConnectionHint =>
+      'الاتصال يُضاف من الحساب الذي يملك حق إعداد التكاملات.';
+
+  @override
+  String get integrationsNoConnectionTitle => 'لا يوجد اتصال بعد';
+
+  @override
+  String get integrationsNoFactoriesYet =>
+      'لا توجد مصانع بعد. المشرف العام ينشئها من شاشة المصانع، والورقة تحتاج مصنعًا.';
+
+  @override
+  String get integrationsNoMappings =>
+      'لا يوجد تحويل بعد، فالحمل الوارد لا شيء يصبح إليه.';
+
+  @override
+  String get integrationsNoPayload => 'لم يُسجَّل حمل.';
+
+  @override
+  String get integrationsNoSealBody =>
+      'لا يوجد مفتاح ختم في بيئة الخادم، فلا يمكن ختم سر ولا حفظ أي شيء يحتاجه. المشرف العام يضع مفتاح الختم في بيئة الخادم ويعيد تشغيل الخدمة؛ المفتاح لا يُدخل في هذه الشاشة أبدًا.';
+
+  @override
+  String get integrationsNoSealHint =>
+      'غير متاح حتى يضع التنصيب مفتاح الختم في بيئة الخادم.';
+
+  @override
+  String get integrationsNoSealTitle => 'هذا التنصيب لا يستطيع تخزين سر بعد';
+
+  @override
+  String get integrationsNoSendable => 'لا يوجد اتصال لك يرسل هذه الورقة بعد.';
+
+  @override
+  String get integrationsNoShares => 'غير مشترك مع أحد.';
+
+  @override
+  String get integrationsNoTypesYet =>
+      'لا توجد أنواع مستندات بعد. المشرف العام ينشئها من شاشة أنواع المستندات، وبعدها يمكن للحمل أن يصبح ورقة من ذلك النوع.';
+
+  @override
+  String get integrationsOwner => 'صاحب الاتصال';
+
+  @override
+  String integrationsOwnerIs(Object name) {
+    return 'صاحبه: $name';
+  }
+
+  @override
+  String get integrationsPerson => 'شخص';
+
+  @override
+  String get integrationsRawNote =>
+      'خام كما سافر بالضبط. لا شيء هنا مترجم أو معاد صياغته.';
+
+  @override
+  String get integrationsReachedAs => 'طريقة الوصول';
+
+  @override
+  String get integrationsReasonKindConnectionDisabled => 'اتصال مغلق';
+
+  @override
+  String get integrationsReasonKindConnectionRevoked => 'اتصال موقوف';
+
+  @override
+  String get integrationsReasonKindShareRevoked => 'مشاركة موقوفة';
+
+  @override
+  String get integrationsReasonKindTokenRevoked => 'رمز ملغى';
+
+  @override
+  String get integrationsRequiredFields => 'حقول مطلوبة';
+
+  @override
+  String get integrationsRequiredHint =>
+      'مفصولة بفاصلة. الحمل الناقص يُرفض ويُذكر الحقل الناقص.';
+
+  @override
+  String get integrationsRevokedNotice => 'تم إيقاف الاتصال';
+
+  @override
+  String get integrationsRole => 'دور';
+
+  @override
+  String get integrationsSend => 'إرسال من خلال اتصال';
+
+  @override
+  String get integrationsSendBody =>
+      'الورقة تسافر على حساب صاحب الاتصال. النداء مكتوب بالاسمين.';
+
+  @override
+  String integrationsSendOwnedBy(Object name) {
+    return 'اتصال $name';
+  }
+
+  @override
+  String integrationsSendThrough(Object name) {
+    return 'أرسل من خلال $name';
+  }
+
+  @override
+  String get integrationsSendTitle => 'إرسال من خلال اتصال';
+
+  @override
+  String get integrationsShare => 'شارك';
+
+  @override
+  String get integrationsShareRevoked => 'تم إيقاف المشاركة';
+
+  @override
+  String get integrationsShareWith => 'شارك مع';
+
+  @override
+  String integrationsSharedBy(Object name) {
+    return 'شاركه $name';
+  }
+
+  @override
+  String get integrationsSharedWithMe => 'مشترك معي';
+
+  @override
+  String get integrationsSharedWithMeHint =>
+      'أحدهم أعطاك اتصاله. تستخدمه على ورقة تستطيع فتحها، وترى صاحبه في كل مرة.';
+
+  @override
+  String get integrationsSharing => 'المشاركة';
+
+  @override
+  String get integrationsSharingHint =>
+      'لا أحد يرى هذا الاتصال حتى تشاركه. المشاركة تُسحب في أي لحظة، والنداءات المنتظرة عليها تتوقف معها.';
+
+  @override
+  String get integrationsStatusCode => 'كود الحالة';
+
+  @override
+  String get integrationsStop => 'أوقف هذا الاتصال';
+
+  @override
+  String get integrationsStopBody =>
+      'رموزه تتوقف، والنداءات المنتظرة تصبح رسائل ميتة تقول السبب، والأوراق التي أنتجها لا تُمس.';
+
+  @override
+  String get integrationsStopHint =>
+      'الإيقاف ينهي رموزه والنداءات المنتظرة عليه، ويخرجه من كل الشاشات. الأوراق التي أنتجها تبقى كما هي.';
+
+  @override
+  String get integrationsStopSharing => 'أوقف المشاركة';
+
+  @override
+  String get integrationsStopTitle => 'إيقاف هذا الاتصال؟';
+
+  @override
+  String get integrationsSubjectKindRole => 'دور';
+
+  @override
+  String get integrationsSubjectKindSite => 'مصنع';
+
+  @override
+  String get integrationsSubjectKindUser => 'شخص';
+
+  @override
+  String get integrationsTest => 'اختبار';
+
+  @override
+  String integrationsTestFailed(Object error) {
+    return 'فشل: $error';
+  }
+
+  @override
+  String integrationsTestOk(Object ms) {
+    return 'رد في $ms مللي ثانية';
+  }
+
+  @override
+  String get integrationsUsedBy => 'استخدمه';
+
+  @override
+  String get integrationsViaOwn => 'اتصالي';
+
+  @override
+  String get integrationsViaShare => 'اتصال مشترك';
+
+  @override
+  String get integrationsWhatCameBack => 'ما جاء في الرد';
+
+  @override
+  String get integrationsWhatCameIn => 'ما وصل';
+
+  @override
+  String get integrationsWhatWentOut => 'ما خرج';
+
+  @override
+  String get navEInvoicing => 'الفاتورة الإلكترونية';
+
+  @override
+  String notificationsEventsAutomationRunFailed(Object workflow) {
+    return 'توقفت الأتمتة $workflow قبل أن تنتهي';
+  }
+
+  @override
+  String get notificationsEventsChatMessage => 'رسالة جديدة على ورقة أنت عليها';
+
+  @override
+  String notificationsEventsPaperSpawned(
+    Object number,
+    Object parentNumber,
+    Object type,
+  ) {
+    return 'أُنشئت $type $number من $parentNumber';
+  }
+
+  @override
+  String notificationsEventsUnknownEvent(Object number, Object type) {
+    return 'إشعار عن $type $number';
+  }
+
+  @override
+  String get workflowsFULLN9 => 'اعتماد كامل من تسع مراحل';
+
+  @override
+  String get workflowsPRN2 => 'طلب شراء بمرحلتين ثم المشتريات';
 }

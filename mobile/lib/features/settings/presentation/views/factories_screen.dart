@@ -94,7 +94,7 @@ class _FactorySheetState extends State<_FactorySheet> {
             Text(widget.site == null ? t('settings.newFactory') : '${widget.site!['code']}', style: flowText(Tk.tLg, w: FontWeight.w600)),
             const SizedBox(height: Tk.s3),
             if (widget.site == null) ...[
-              FlowField(label: t('code'), controller: _code, hint: t('settings.codeHint'), onChanged: (_) => setState(() {})),
+              FlowField(label: t('common.code'), controller: _code, hint: t('settings.codeHint'), onChanged: (_) => setState(() {})),
               const SizedBox(height: Tk.s3),
             ],
             FlowField(label: t('settings.nameEn'), controller: _en, onChanged: (_) => setState(() {})),
