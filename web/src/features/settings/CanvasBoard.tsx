@@ -305,8 +305,15 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
               const wrap = to.posY > from.posY + NODE_H;
               const bend = Math.max(40, Math.abs(x2 - x1) / 2);
               const gapY = (from.posY + NODE_H + to.posY) / 2;
+              // A wrap edge is short and local: it leaves the bottom of the last card of the row, crosses
+              // the gap between the rows, and comes down into the top of the first card of the next row.
+              // Routed across the whole board it read as a frame around the picture, not a connector.
+              const wrapX1 = from.posX + NODE_W / 2;
+              const wrapX2 = to.posX + NODE_W / 2;
+              const wrapY1 = from.posY + NODE_H;
+              const wrapY2 = to.posY - 10; // stop short of the card so the arrowhead is not hidden under it
               const d = wrap
-                ? `M ${x1} ${y1} H ${x1 + 32} V ${gapY} H ${x2 - 40} V ${y2} H ${x2}`
+                ? `M ${wrapX1} ${wrapY1} V ${gapY} H ${wrapX2} V ${wrapY2}`
                 : `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
               // The two sides of a branch are drawn as two sides: one labelled for each outcome, so the
               // person wiring the cycle can see which way a paper goes without opening anything.
