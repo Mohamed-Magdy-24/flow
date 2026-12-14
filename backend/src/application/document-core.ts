@@ -26,6 +26,7 @@ import type { DocumentSignatureRepository } from '../infrastructure/repositories
 import type { UserSignatureRepository } from '../infrastructure/repositories/user-signature-repository.js';
 import type { DeadlineRepository } from '../infrastructure/repositories/deadline-repository.js';
 import type { DocumentLinkService } from './document-link-service.js';
+import type { BudgetService } from './budget-service.js';
 import type { IntegrationService } from './integration-service.js';
 import { dueAt, type DeadlineWindow } from '../domain/deadline.js';
 import type { CreationNoticeService } from './creation-notice-service.js';
@@ -69,6 +70,8 @@ export interface DocumentCoreDeps {
   readonly deadlines: DeadlineRepository;
   readonly links: DocumentLinkService;
   readonly notices: CreationNoticeService;
+  /** What each department may spend: the limit a paper is judged against at submit and at approval. */
+  readonly budgets: BudgetService;
   readonly limits: { signatureMaxBytes: number };
   readonly deadlineWindow: DeadlineWindow;
   /** Outbound integrations: a stage that completes is an event other systems can hear about. */
@@ -94,6 +97,7 @@ export abstract class DocumentCore {
   protected readonly deadlines: DeadlineRepository;
   protected readonly links: DocumentLinkService;
   protected readonly notices: CreationNoticeService;
+  protected readonly budgets: BudgetService;
   protected readonly limits: { signatureMaxBytes: number };
   protected readonly deadlineWindow: DeadlineWindow;
   protected readonly integrations: IntegrationService | null;
@@ -112,6 +116,7 @@ export abstract class DocumentCore {
     this.deadlines = deps.deadlines;
     this.links = deps.links;
     this.notices = deps.notices;
+    this.budgets = deps.budgets;
     this.limits = deps.limits;
     this.deadlineWindow = deps.deadlineWindow;
     this.integrations = deps.integrations ?? null;
