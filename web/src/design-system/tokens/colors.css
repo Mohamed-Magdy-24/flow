@@ -1,42 +1,77 @@
+/*
+ * Semantic roles, light theme ("Paper"). A component asks for a role, never for a colour: the theme
+ * decides what that role is worth. Legacy names (bg, surface, text, border) are kept so every screen
+ * written before the system existed keeps working; the roles beside them are what new work uses.
+ */
 :root {
-  --color-bg: #f5f5f6;
-  --color-sidebar-bg: #ffffff;
-  --color-surface: #ffffff;
-  --color-surface-raised: #ffffff;
-  --color-surface-hover: #f0f0f2;
-  --color-border: #e4e4e7;
-  --color-border-strong: #d1d1d6;
-  --color-text: #0f0f11;
-  --color-text-muted: #5f5f68;
-  --color-text-subtle: #8a8a93;
-  --color-inverse-bg: #0f0f11;
-  --color-inverse-text: #fafafa;
-  --color-focus: #18181b;
-  --color-accent-start: #e4e4e7;
-  --color-accent-end: #18181b;
-  --color-active-text: #fafafa;
-  --color-success: #15803d;
-  --color-success-bg: rgba(21, 128, 61, 0.1);
-  --color-on-success: #08130c;
-  --color-warning: #b45309;
-  --color-warning-bg: rgba(180, 83, 9, 0.1);
-  --color-danger: #b91c1c;
-  --color-danger-bg: rgba(185, 28, 28, 0.08);
-  --color-surface-muted: #f3f4f6;
-  --color-info: #1d4ed8;
-  --color-info-bg: rgba(29, 78, 216, 0.08);
-  --color-overlay: rgba(15, 15, 17, 0.4);
   color-scheme: light;
-}
 
-:root {
-  --color-hero-bg: #101013;
-  --color-hero-text: #f4f4f5;
-  --color-hero-muted: #a2a2ac;
-  --color-hero-border: #2a2a2e;
-  --color-metal-start: rgba(16, 16, 19, 0.85);
-  --color-metal-end: rgba(16, 16, 19, 0.45);
-  --color-tile-highlight: linear-gradient(135deg, #ffffff 0%, #e6e6ea 70%);
-  --color-chip-bg: rgba(16, 16, 19, 0.92);
-  --color-chip-text: #fafafa;
+  /* Surfaces */
+  --color-bg: var(--ramp-paper-100);
+  --color-canvas: var(--ramp-paper-100);
+  --color-surface: var(--ramp-paper-50);
+  --color-surface-raised: #ffffff;
+  --color-surface-muted: var(--ramp-paper-200);
+  --color-surface-hover: var(--ramp-paper-300);
+  --color-sidebar-bg: var(--ramp-paper-50);
+
+  /* Rules. A hairline is the structure of this product: plates are drawn, not floated. */
+  --color-border: var(--ramp-paper-400);
+  --color-rule: var(--ramp-paper-400);
+  --color-rule-soft: var(--ramp-paper-300);
+  --color-border-strong: var(--ramp-paper-500);
+
+  /* Text */
+  --color-text: var(--ramp-ink-900);
+  --color-text-muted: var(--ramp-ink-500);
+  --color-text-subtle: var(--ramp-ink-400);
+  --color-inverse-bg: var(--ramp-ink-900);
+  --color-inverse-text: var(--ramp-paper-100);
+  --color-focus: var(--color-accent);
+
+  /* Accent, default "steel". themes.css remaps these for the other accents. */
+  --color-accent: var(--ramp-steel-700);
+  --color-accent-strong: var(--ramp-steel-800);
+  --color-accent-ink: #f6fbfa;
+  --color-accent-soft: rgba(15, 81, 75, 0.1);
+  --color-accent-line: rgba(15, 81, 75, 0.32);
+  /* Kept for the gradient-era rules: one accent means start and end are the same value. */
+  --color-accent-start: var(--color-accent);
+  --color-accent-end: var(--color-accent);
+  --color-active-text: var(--color-accent-ink);
+
+  /* Meaning */
+  --color-success: var(--ramp-green-500);
+  --color-success-bg: rgba(27, 127, 75, 0.1);
+  --color-on-success: #ffffff;
+  --color-warning: var(--ramp-amber-500);
+  --color-warning-bg: rgba(178, 107, 0, 0.12);
+  --color-danger: var(--ramp-red-500);
+  --color-danger-bg: rgba(179, 38, 30, 0.09);
+  --color-info: var(--ramp-blue-500);
+  --color-info-bg: rgba(30, 90, 168, 0.09);
+  --color-live: var(--ramp-amber-500);
+  --color-live-bg: rgba(178, 107, 0, 0.12);
+  --color-overlay: rgba(11, 14, 16, 0.44);
+
+  /* The control plate: the one dark surface a light screen may carry (the throughput panel). */
+  --color-hero-bg: var(--ramp-ink-900);
+  --color-hero-text: var(--ramp-paper-100);
+  --color-hero-muted: var(--ramp-ink-300);
+  --color-hero-border: var(--ramp-ink-700);
+  --color-hero-rule: rgba(246, 246, 243, 0.12);
+  --color-hero-grid: rgba(246, 246, 243, 0.1);
+  --color-metal-start: rgba(17, 21, 26, 0.92);
+  --color-metal-end: rgba(17, 21, 26, 0.55);
+  --color-tile-highlight: linear-gradient(180deg, #ffffff 0%, var(--ramp-paper-100) 100%);
+  --color-chip-bg: var(--color-accent);
+  --color-chip-text: var(--color-accent-ink);
+
+  /* Charts read these, so a chart follows the theme without knowing which theme it is in. */
+  --chart-grid: var(--color-rule-soft);
+  --chart-axis: var(--color-text-subtle);
+  --chart-line: var(--color-accent);
+  --chart-line-soft: var(--color-text-subtle);
+  --chart-fill-top: var(--color-accent);
+  --chart-compare: var(--color-text-subtle);
 }

@@ -11,6 +11,7 @@ export { Tabs, type TabItem } from './Tabs/Tabs';
 export { ToastProvider, useToast } from './Toast/Toast';
 export { PieChart, type PieSlice } from './Chart/PieChart';
 export { BarChart, type BarRow } from './Chart/BarChart';
+export { ColumnChart, type ColumnRow } from './Chart/ColumnChart';
 export { AreaChart } from './Chart/AreaChart';
 export { Sparkline } from './Chart/Sparkline';
 export { ProgressRow } from './Chart/ProgressRow';

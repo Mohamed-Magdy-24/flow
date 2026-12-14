@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AreaChart, Avatar, Badge, EmptyState, ProgressRow, Skeleton, Sparkline } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
+import { appLocale } from '../../shared/format';
 import { useAuth } from '../../shared/auth/AuthContext';
 import './HomePage.css';
 
@@ -18,7 +19,7 @@ export function HomePage() {
   const { profile, can, activeSite } = useAuth();
   const approver = can('documents.approve');
   const canDash = can('dashboards');
-  const locale = i18n.language === 'ar' ? 'ar-EG' : 'en-GB';
+  const locale = appLocale(i18n.language);
 
   const awaiting = useQuery({ queryKey: ['inbox-count', activeSite], queryFn: () => queries.inbox(one(), activeSite), enabled: approver });
   const review = useQuery({ queryKey: ['home-review', activeSite], queryFn: () => queries.documents(new URLSearchParams({ status: 'IN_REVIEW', scope: 'mine', page: '1', page_size: '1' }), activeSite) });
@@ -71,11 +72,14 @@ export function HomePage() {
         </div>
       </header>
 
+      {/* The throughput plate and the stage mix are the aggregate view: a person without the dashboards
+          right gets their own desk instead of an empty instrument. Nothing is invented to fill it. */}
+      {canDash && (
       <div className="home__grid">
         <section className="hero">
           <div className="hero__top">
             <div>
-              <div className="hero__label">{t('home.throughput')}</div>
+              <div className="hero__label eyebrow">{t('home.throughput')}</div>
               <div className="hero__number">
                 {thisMonth ? thisMonth.submitted : '-'}
                 <span className="hero__unit">{t('home.thisMonth')}</span>
@@ -105,6 +109,8 @@ export function HomePage() {
           {byMonth.length > 1 ? (
             <AreaChart
               tone="light"
+              height={236}
+              formatValue={(v) => new Intl.NumberFormat(locale).format(v)}
               points={byMonth.map((m) => ({ label: monthLabel(m.month, locale), value: m.submitted, compare: m.approved }))}
               compareLabel={t('home.chartApproved')}
             />
@@ -145,6 +151,7 @@ export function HomePage() {
           </footer>
         </section>
       </div>
+      )}
 
       <div className="tiles">
         {[
@@ -196,7 +203,7 @@ export function HomePage() {
                   <div className="recent__meta">
                     <div className="recent__title">{d.summary}</div>
                     <div className="recent__sub">
-                      {d.number ?? t(`status.${d.status}`)} · {new Intl.RelativeTimeFormat(i18n.language === 'ar' ? 'ar' : 'en', { numeric: 'auto' }).format(-Math.max(1, Math.round((Date.now() - new Date(d.updatedAt).getTime()) / 86_400_000)), 'day')}
+                      {d.number ?? t(`status.${d.status}`)} · {new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-Math.max(1, Math.round((Date.now() - new Date(d.updatedAt).getTime()) / 86_400_000)), 'day')}
                     </div>
                   </div>
                   <Badge tone={(d.status === 'APPROVED' || d.status === 'PAID') ? 'success' : d.status.startsWith('RETURNED') ? 'danger' : 'neutral'}>{t(`status.${d.status}`)}</Badge>
