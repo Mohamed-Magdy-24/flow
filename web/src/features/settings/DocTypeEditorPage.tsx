@@ -163,6 +163,7 @@ export function DocTypeEditorPage() {
         fields: s.fields.map((f) => ({
           key: f.key, type: f.type, required: f.required, labelKey: f.labelKey || `custom.${f.key}`, labelEn: f.labelEn?.trim(), labelAr: f.labelAr?.trim(),
           ...(f.type === 'select' ? { options: f.options ?? [] } : {}), ...(f.maxLength ? { maxLength: f.maxLength } : {}),
+          ...(f.reference ? { reference: true } : {}),
         })),
         steps: s.steps,
         statuses: s.statuses.map((x) => ({ code: x.code, nameEn: x.nameEn?.trim() || null, nameAr: x.nameAr?.trim() || null })),
@@ -342,7 +343,16 @@ export function DocTypeEditorPage() {
                 <Select label={t('docadmin.fieldType')} value={f.type} onChange={(e) => setField(i, { type: e.target.value as FormField['type'] })}>
                   {FIELD_TYPES.map((x) => <option key={x} value={x}>{t(`docadmin.type.${x}`)}</option>)}
                 </Select>
-                <Select label={t('docadmin.required')} value={f.required ? '1' : '0'} onChange={(e) => setField(i, { required: e.target.value === '1' })}>
+                <Select
+                  label={t('docadmin.fieldRole')}
+                  hint={t('docadmin.fieldRoleHint')}
+                  value={f.reference ? 'reference' : 'approver'}
+                  onChange={(e) => setField(i, e.target.value === 'reference' ? { reference: true, required: false } : { reference: false })}
+                >
+                  <option value="approver">{t('docadmin.roleApprover')}</option>
+                  <option value="reference">{t('docadmin.roleReference')}</option>
+                </Select>
+                <Select label={t('docadmin.required')} disabled={f.reference === true} value={f.required ? '1' : '0'} onChange={(e) => setField(i, { required: e.target.value === '1' })}>
                   <option value="1">{t('common.yes')}</option>
                   <option value="0">{t('common.no')}</option>
                 </Select>

@@ -7,6 +7,7 @@ import { queries } from '../../shared/api/queries';
 import type { Integration, IntegrationCall, IntegrationDetail, IntegrationShare } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
+import { PushRuleCard, SourcesCard } from './NavLinkCards';
 import './IntegrationsPage.css';
 import { DateText } from '../../shared/DateText';
 
@@ -372,6 +373,10 @@ export function IntegrationsPage() {
               </ul>
             )}
           </Card>
+
+          <SourcesCard integration={detailData} />
+
+          <PushRuleCard integration={detailData} lang={ar ? 'ar' : 'en'} />
 
           <Card title={t('integrations.sharing')}>
             <p className="integrations__hint">{t('integrations.sharingHint')}</p>
