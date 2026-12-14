@@ -26,7 +26,7 @@ class AccessScreen extends StatelessWidget {
         body: BlocBuilder<AccessCubit, ResourceState<AccessData>>(
           builder: (context, state) {
             if (state is ResourceLoading<AccessData>) return const Padding(padding: EdgeInsets.all(Tk.s4), child: FlowCard(child: Skeleton()));
-            if (state is ResourceFailed<AccessData>) return Center(child: Text(failureText(t, state.failure), style: flowText(Tk.tSm, color: Tk.muted)));
+            if (state is ResourceFailed<AccessData>) return Padding(padding: const EdgeInsets.all(Tk.s4), child: FlowFailed(message: failureText(t, state.failure), onRetry: () => context.read<AccessCubit>().reload(), retryLabel: t('retry')));
             final data = (state as ResourceLoaded<AccessData>).data;
             final users = ((data.users['items'] as List<dynamic>?) ?? const []).cast<Map<String, dynamic>>();
             return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
@@ -39,14 +39,14 @@ class AccessScreen extends StatelessWidget {
                   child: FlowCard(
                     onTap: () async {
                       final cubit = context.read<AccessCubit>();
-                      final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => _AccessSheet(user: u, options: data.options, cubit: cubit));
+                      final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Palette.surface, builder: (_) => _AccessSheet(user: u, options: data.options, cubit: cubit));
                       if (ok == true && context.mounted) cubit.reload();
                     },
                     child: Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('${u['fullName']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
-                        Text('${u['email']}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
-                        Text('${t('access.canCreate')}: ${((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty ? t('access.none') : (u['typeCodes'] as List).join(' · ')}', style: flowText(Tk.tXs, color: Tk.muted)),
+                        Text('${u['email']}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.muted)),
+                        Text('${t('access.canCreate')}: ${((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty ? t('access.none') : (u['typeCodes'] as List).join(' · ')}', style: flowText(Tk.tXs, color: Palette.muted)),
                       ])),
                       FlowBadge(((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty ? t('access.pending') : t('access.active'), tone: ((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty ? Tone.warning : Tone.success),
                     ]),
@@ -93,7 +93,7 @@ class _AccessSheetState extends State<_AccessSheet> {
   }
 
   Widget _checks(String label, List<Map<String, dynamic>> items, Set<String> selected, String Function(Map<String, dynamic>) idOf, String Function(Map<String, dynamic>) nameOf) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+        Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted)),
         for (final it in items)
           CheckboxListTile(
             dense: true,
@@ -126,7 +126,7 @@ class _AccessSheetState extends State<_AccessSheet> {
             items: [for (final d in depts) DropdownMenuItem(value: '${d['id']}', child: Text(t.isAr ? '${d['nameAr']}' : '${d['nameEn']}'))],
             onChanged: (v) => setState(() => _dept = v),
           ),
-          Text(t('access.departmentHint'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5)),
+          Text(t('access.departmentHint'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
           const SizedBox(height: Tk.s4),
           Row(children: [
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),

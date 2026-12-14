@@ -170,6 +170,8 @@
   "home": {
     "greeting": "Hello, {{name}}",
     "subtitle": "{{awaiting}} waiting for your action. {{mine}} documents of yours are open.",
+    "subtitleMine": "{{mine}} documents of yours are open.",
+    "subtitleUnknown": "Your counts could not be loaded just now.",
     "awaiting": "Waiting for you",
     "inReview": "Your documents in review",
     "returned": "Returned to you",
@@ -472,6 +474,7 @@
     "internal": "Something went wrong on our side.",
     "network": "Cannot reach the server.",
     "unknown": "Something went wrong.",
+    "loadFailed": "This screen could not be loaded. Nothing was lost; try again.",
     "field": {
       "required": "This field is required.",
       "invalid": "This value is not valid.",
@@ -479,6 +482,12 @@
     },
     "detail": {
       "no_approval": "A cycle needs at least one approval stage.",
+      "manager_unset": "Stage {{stage}} would reach nobody: the creator’s department has no manager. Ask a GM or CFO to assign one.",
+      "holder_rule_amount": "Stage {{stage}} would reach nobody: the only holder cannot approve {{amount}} under the rule \"{{rule}}\". Ask a GM or CFO to review the rule or name another eligible holder.",
+      "holders_rule_amount": "Stage {{stage}} would reach nobody: none of the possible holders can approve {{amount}}. Blocking rules: {{rule}}. Ask a GM or CFO to review the rules or name another eligible holder.",
+      "holder_rule": "Stage {{stage}} would reach nobody: the only holder is blocked by the rule \"{{rule}}\". Ask a GM or CFO to review the rule or name another eligible holder.",
+      "holders_rule": "Stage {{stage}} would reach nobody: none of the possible holders can approve this paper. Blocking rules: {{rule}}. Ask a GM or CFO to review the rules or name another eligible holder.",
+      "holders_ineligible": "Stage {{stage}} would reach nobody: none of the configured holders can approve this paper. Ask a GM or CFO to review who holds the stage.",
       "no_holder": "Nobody would receive this stage. Set the department manager, or who holds the position at the factory, then send it again.",
       "not_open": "This stage is no longer open on the paper, so nothing was recorded. Reload the paper and try again.",
       "over_budget": "This paper asks for {{amount}} {{currency}}, and the {{budgetTypeNameEn}} budget for {{budgetDepartmentEn}} in {{budgetYear}} has {{remaining}} {{currency}} left. Raise the budget, or lower the amount, then send it again.",
@@ -910,8 +919,6 @@
     "noTypes": "No document types",
     "noSites": "No factories",
     "accessNote": "The finance manager, the CFO, the GM or the Administrator gives you access. You can see and create only what your account has been granted.",
-    "mobile": "Mobile app",
-    "mobileText": "Sign in to the Flow mobile app with this email and password. Your ID, name, photo and permissions are the same there.",
     "roles": "Approval roles",
     "types": "Can create",
     "sites": "Factories",
@@ -1509,19 +1516,35 @@
     "amount": "Amount",
     "daysAtStage": "Days at this stage",
     "approvers": "Who has approved",
-    "approvedByNoDate": "Approved by {{name}}"
+    "approvedByNoDate": "Approved by {{name}}",
+    "cycleTitle": "The cycle this paper walks",
+    "stageOf": "Stage {{n}} of {{total}}",
+    "holdingNow": "Holding it now",
+    "signs": "Signs",
+    "returnsToAccounts": "A return taken here goes back to the accounts admin",
+    "returnsShort": "return"
   },
   "theme": {
-    "title": "Theme",
-    "hint": "The look you see on every screen. It follows your account.",
-    "saved": "Theme saved",
+    "title": "Appearance",
+    "hint": "The look you see on every screen. It follows your account, on the web and on the phone.",
+    "saved": "Appearance saved",
+    "appearance": "Theme",
+    "accent": "Accent",
+    "accentHint": "The one colour the product uses for what is live: the active tab, the button a screen exists for, the paper moving on its cycle.",
     "name": {
-      "light": "Studio",
-      "reference": "Paper"
+      "light": "Paper",
+      "dark": "Nightshift",
+      "reference": "Cream"
     },
     "note": {
-      "light": "The clean grey look the app started with.",
-      "reference": "Cream, ink and teal, with serif headings."
+      "light": "Warm white sheets, ink text, drawn rules.",
+      "dark": "Graphite canvas for a night shift or a dark room.",
+      "reference": "The cream, ink and teal palette from the earlier review."
+    },
+    "accentName": {
+      "steel": "Steel",
+      "cobalt": "Cobalt",
+      "clay": "Clay"
     }
   },
   "budgets": {

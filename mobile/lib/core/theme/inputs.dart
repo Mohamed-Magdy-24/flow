@@ -36,7 +36,7 @@ class _FlowFieldState extends State<FlowField> {
     final canReveal = f.obscure && f.showLabel != null && f.hideLabel != null;
     OutlineInputBorder b(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(Tk.rMd), borderSide: BorderSide(color: c, width: w));
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(f.label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+      Text(f.label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted)),
       const SizedBox(height: Tk.s2),
       TextField(
         controller: f.controller,
@@ -48,25 +48,25 @@ class _FlowFieldState extends State<FlowField> {
         textDirection: f.rtlAware ? null : TextDirection.ltr,
         textAlign: f.textAlign ?? TextAlign.start,
         style: flowText(Tk.tSm),
-        cursorColor: Tk.focus,
+        cursorColor: Palette.accent,
         decoration: InputDecoration(
           hintText: f.hint,
-          hintStyle: flowText(Tk.tSm, color: Tk.subtle),
+          hintStyle: flowText(Tk.tSm, color: Palette.subtle),
           isDense: true,
           filled: true,
-          fillColor: Tk.surface,
+          fillColor: Palette.surface,
           constraints: const BoxConstraints(minHeight: Tk.control),
           contentPadding: const EdgeInsets.symmetric(horizontal: Tk.s3, vertical: 13),
           suffixIcon: canReveal
               ? IconButton(
                   tooltip: _visible ? f.hideLabel : f.showLabel,
-                  icon: Icon(_visible ? Icons.visibility_off : Icons.visibility, size: 18, color: Tk.muted),
+                  icon: Icon(_visible ? Icons.visibility_off : Icons.visibility, size: 18, color: Palette.muted),
                   onPressed: () => setState(() => _visible = !_visible),
                 )
               : null,
-          border: b(Tk.borderStrong),
-          enabledBorder: b(Tk.borderStrong),
-          focusedBorder: b(Tk.focus, 1.5),
+          border: b(Palette.borderStrong),
+          enabledBorder: b(Palette.borderStrong),
+          focusedBorder: b(Palette.accent, 1.5),
         ),
       ),
     ]);
@@ -86,7 +86,7 @@ class FlowPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+      Text(label, style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted)),
       const SizedBox(height: Tk.s2),
       InkWell(
         borderRadius: BorderRadius.circular(Tk.rMd),
@@ -95,7 +95,7 @@ class FlowPicker extends StatelessWidget {
                 if (!context.mounted) return;
                 final picked = await showModalBottomSheet<String>(
                   context: context,
-                  backgroundColor: Tk.surface,
+                  backgroundColor: Palette.surface,
                   builder: (ctx) => SafeArea(
                     child: ListView(shrinkWrap: true, children: [
                       for (final e in options().entries) ListTile(title: Text(e.value, style: flowText(Tk.tSm)), selected: e.key == value, onTap: () => Navigator.of(ctx).pop(e.key)),
@@ -107,10 +107,10 @@ class FlowPicker extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: Tk.control),
           padding: const EdgeInsets.symmetric(horizontal: Tk.s3),
-          decoration: BoxDecoration(color: Tk.surface, borderRadius: BorderRadius.circular(Tk.rMd), border: Border.all(color: Tk.borderStrong)),
+          decoration: BoxDecoration(color: Palette.surface, borderRadius: BorderRadius.circular(Tk.rMd), border: Border.all(color: Palette.borderStrong)),
           child: Row(children: [
-            Expanded(child: Text(value == null ? placeholder : (options()[value] ?? placeholder), style: flowText(Tk.tSm, color: value == null ? Tk.subtle : Tk.text))),
-            const Icon(LucideIcons.chevronDown, size: 16, color: Tk.subtle),
+            Expanded(child: Text(value == null ? placeholder : (options()[value] ?? placeholder), style: flowText(Tk.tSm, color: value == null ? Palette.subtle : Palette.text))),
+            Icon(LucideIcons.chevronDown, size: 16, color: Palette.subtle),
           ]),
         ),
       ),
