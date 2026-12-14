@@ -1,4 +1,8 @@
-/* The administration hub: a plain list of the screens that set the installation up. */
+/* The administration hub: one row per screen, with what the screen is for under its name. */
 .admin-hub { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-.admin-hub__link { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); }
+.admin-hub__link { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border); }
 .admin-hub__link:hover { background: var(--color-surface-muted); }
+.admin-hub__icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--radius-md); background: var(--color-surface-muted); color: var(--color-text-muted); flex: none; }
+.admin-hub__text { display: grid; gap: 2px; }
+.admin-hub__name { font-weight: 600; }
+.admin-hub__desc { font-size: var(--text-sm); color: var(--color-text-muted); }
