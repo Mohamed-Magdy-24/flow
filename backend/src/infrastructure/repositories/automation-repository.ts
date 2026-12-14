@@ -71,6 +71,8 @@ export interface RunRow {
   depth: number;
   parentRunId: string | null;
   cancelRequestedAt: Date | null;
+  cancelledBy: string | null;
+  versionNo: number | null;
   error: string | null;
   reasonCode: string | null;
   startedAt: Date | null;
@@ -118,7 +120,8 @@ export interface AttemptRow {
 const workflowColumns = `id, name_en, name_ar, site_id, owner_user_id, acting_user_id, status, current_version_id, created_by, created_at, updated_at, archived_at`;
 const versionColumns = `id, workflow_id, version_no, definition, status, created_by, created_at, published_at, published_by`;
 const eventColumns = `id, type, document_id, site_id, actor_id, payload, dedupe_key, state, reason_code, occurred_at`;
-const runColumns = `id, workflow_id, version_id, event_id, document_id, status, cursor, depth, parent_run_id, cancel_requested_at, error, reason_code, started_at, finished_at, created_at`;
+const runColumns = `r.id, r.workflow_id, r.version_id, r.event_id, r.document_id, r.status, r.cursor, r.depth, r.parent_run_id, r.cancel_requested_at, r.cancelled_by, v.version_no, r.error, r.reason_code, r.started_at, r.finished_at, r.created_at`;
+const runFrom = `automation_runs r LEFT JOIN automation_versions v ON v.id = r.version_id`;
 const stepColumns = `id, run_id, node_id, node_kind, loop_index, seq, status, attempt, next_attempt_at, locked_until, idempotency_key, input, output, error, reason_code, wait_until, started_at, finished_at, duration_ms`;
 
 const mapWorkflow = (r: Record<string, unknown>): WorkflowRow => ({
@@ -172,6 +175,8 @@ const mapRun = (r: Record<string, unknown>): RunRow => ({
   depth: r.depth as number,
   parentRunId: (r.parent_run_id as string | null) ?? null,
   cancelRequestedAt: (r.cancel_requested_at as Date | null) ?? null,
+  cancelledBy: (r.cancelled_by as string | null) ?? null,
+  versionNo: (r.version_no as number | null) ?? null,
   error: (r.error as string | null) ?? null,
   reasonCode: (r.reason_code as string | null) ?? null,
   startedAt: (r.started_at as Date | null) ?? null,
@@ -387,7 +392,7 @@ export class AutomationRepository {
   }
 
   async run(db: Db, id: string): Promise<RunRow | null> {
-    const r = await db.query(`SELECT ${runColumns} FROM automation_runs WHERE id = $1`, [id]);
+    const r = await db.query(`SELECT ${runColumns} FROM ${runFrom} WHERE r.id = $1`, [id]);
     return r.rows[0] ? mapRun(r.rows[0]) : null;
   }
 
@@ -396,14 +401,19 @@ export class AutomationRepository {
     filter: { workflowId?: string; status?: string; documentId?: string; limit: number },
   ): Promise<RunRow[]> {
     const r = await db.query(
-      `SELECT ${runColumns} FROM automation_runs
-        WHERE ($1::uuid IS NULL OR workflow_id = $1)
-          AND ($2::text IS NULL OR status = $2)
-          AND ($3::uuid IS NULL OR document_id = $3)
-        ORDER BY created_at DESC LIMIT $4`,
+      `SELECT ${runColumns} FROM ${runFrom}
+        WHERE ($1::uuid IS NULL OR r.workflow_id = $1)
+          AND ($2::text IS NULL OR r.status = $2)
+          AND ($3::uuid IS NULL OR r.document_id = $3)
+        ORDER BY r.created_at DESC LIMIT $4`,
       [filter.workflowId ?? null, filter.status ?? null, filter.documentId ?? null, filter.limit],
     );
     return r.rows.map(mapRun);
+  }
+
+  /** The paper this run raised, so the run row itself names it instead of only the cursor's vars. */
+  async setRunDocument(db: Db, id: string, documentId: string): Promise<void> {
+    await db.query('UPDATE automation_runs SET document_id = $2 WHERE id = $1 AND document_id IS NULL', [id, documentId]);
   }
 
   async setRunCursor(db: Db, id: string, cursor: RunCursor): Promise<void> {
@@ -421,8 +431,8 @@ export class AutomationRepository {
     await db.query(`UPDATE automation_runs SET status = $2 WHERE id = $1 AND status NOT IN ('succeeded','failed','cancelled')`, [id, status]);
   }
 
-  async requestCancel(db: Db, id: string): Promise<void> {
-    await db.query('UPDATE automation_runs SET cancel_requested_at = now() WHERE id = $1', [id]);
+  async requestCancel(db: Db, id: string, by: string): Promise<void> {
+    await db.query('UPDATE automation_runs SET cancel_requested_at = now(), cancelled_by = $2 WHERE id = $1', [id, by]);
   }
 
   // ---------------------------------------------------------------- steps
@@ -619,7 +629,7 @@ export class AutomationRepository {
 
   /** Locks one run for the short transaction that records a step and writes the next one. */
   async lockRun(db: Db, id: string): Promise<RunRow | null> {
-    const r = await db.query(`SELECT ${runColumns} FROM automation_runs WHERE id = $1 FOR UPDATE`, [id]);
+    const r = await db.query(`SELECT ${runColumns} FROM ${runFrom} WHERE r.id = $1 FOR UPDATE OF r`, [id]);
     return r.rows[0] ? mapRun(r.rows[0]) : null;
   }
 
@@ -738,6 +748,12 @@ export class AutomationRepository {
       nameAr: row.name_ar as string,
       formSchema: row.form_schema,
     };
+  }
+
+  /** A person's name for the record, including an account that has since been disabled. */
+  async userName(db: Db, id: string): Promise<string | null> {
+    const r = await db.query('SELECT full_name FROM users WHERE id = $1', [id]);
+    return (r.rows[0]?.full_name as string | undefined) ?? null;
   }
 
   async documentById(

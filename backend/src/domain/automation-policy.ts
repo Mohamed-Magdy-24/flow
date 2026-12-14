@@ -44,6 +44,7 @@ export const AUTOMATION_REASONS = [
   'trigger_missing',
   'trigger_duplicate',
   'trigger_unknown',
+  'webhook_not_for_this_workflow',
   'node_unknown',
   'node_unreachable',
   'edge_invalid',
