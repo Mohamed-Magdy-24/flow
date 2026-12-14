@@ -79,7 +79,7 @@ export function AutomationPage() {
           onChange={() => undefined}
         />
       )}
-      <p className="cycles__link">{t('automation.count', { types: typeList.length, cycles: cycleList.length, links: spawned })}</p>
+      <p className="cycles__link">{t('automation.count', { count: typeList.length + cycleList.length + spawned, types: typeList.length, cycles: cycleList.length, links: spawned })}</p>
       <div className="cycles__link">
         {typeList.map((ty) => (
           <button key={ty.id} type="button" className="cboard__cancel" onClick={() => navigate(`/settings/document-types/${ty.id}`)}>
