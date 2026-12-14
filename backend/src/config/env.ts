@@ -71,7 +71,10 @@ const baseSchema = z.object({
   /** Seals integration endpoint secrets. Without it, saving a secret is refused rather than stored in the clear. */
   INTEGRATION_SECRET_KEY: z.string().min(16).optional(),
   // Where a generated sealing key is kept when no key is set in the environment.
-  INTEGRATION_SECRET_KEY_FILE: z.string().min(1).default('/data/secrets/integration-secret.key'),
+  // The key file lives inside the installation's own directory by default, so a fresh checkout can
+  // start without a writable /data - the container sets this to /data/secrets explicitly (see
+  // docker-compose.yml), where the volume is mounted and the image has already made the directory.
+  INTEGRATION_SECRET_KEY_FILE: z.string().min(1).default('./data/secrets/integration-secret.key'),
   CHAT_EDIT_MINUTES: z.coerce.number().int().positive(),
   /** The automation engine: how often it looks for work, how much it takes, and how it retries. */
   AUTOMATION_TICK_MS: z.coerce.number().int().min(1000).max(600_000).default(5_000),
