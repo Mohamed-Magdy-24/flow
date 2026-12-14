@@ -26,7 +26,7 @@ import { PersonSelect } from './PersonSelect';
 import { SignaturePad, type SignatureValue } from './SignaturePad';
 import { OpenReceiptsCard } from './OpenReceiptsCard';
 
-type Dialogs = null | 'approve' | 'return' | 'relay' | 'purchase' | 'pay' | 'withdraw' | 'cancel' | 'forward' | 'reassign' | 'delete';
+type Dialogs = null | 'approve' | 'return' | 'relay' | 'purchase' | 'pay' | 'withdraw' | 'cancel' | 'forward' | 'reassign' | 'delete' | 'send';
 const COMMENT_MIN = 10;
 const COMMENT_MAX = 2000;
 
@@ -45,6 +45,20 @@ export function DocumentDetailPage() {
   const [text, setText] = useState('');
   const [refText, setRefText] = useState('');
   const [signature, setSignature] = useState<SignatureValue | null>(null);
+  const [connectionId, setConnectionId] = useState('');
+
+  // Sending the paper through a connection: it travels on that person's account, and the call records
+  // both names. The control only exists when the paper carries a connection this account can use.
+  const send = useMutation({
+    mutationFn: () => queries.sendThroughConnection(id, connectionId),
+    onSuccess: async () => {
+      setDialog(null);
+      setConnectionId('');
+      toast('success', t('integrations.sent'));
+      await queryClient.invalidateQueries({ queryKey: ['document', id] });
+    },
+    onError: (e) => toast('error', apiError(e)),
+  });
 
   const query = useQuery({ queryKey: ['document', id], queryFn: () => queries.detail(id) });
   const doc = query.data;
@@ -173,6 +187,9 @@ export function DocumentDetailPage() {
             {doc.actions.pay && <Button onClick={() => setDialog('pay')}>{t('actions.pay')}</Button>}
             {can('archiveManage') && (doc.status === 'APPROVED' || doc.status === 'PAID') && (
               <Button variant="secondary" loading={archiveNow.isPending} onClick={() => archiveNow.mutate()}>{t('archive.fileNow')}</Button>
+            )}
+            {doc.connections.length > 0 && (
+              <Button variant="secondary" onClick={() => { setConnectionId(doc.connections.length === 1 ? doc.connections[0]!.id : ''); setDialog('send'); }}>{t('integrations.send')}</Button>
             )}
             {doc.actions.exportPdf !== false && <Button variant="secondary" onClick={() => void downloadFile(`/documents/${id}/pdf?lang=${i18n.language === 'ar' ? 'ar' : 'en'}`, `${doc.number ?? id}.pdf`).catch((e) => toast('error', apiError(e)))}>{t('actions.exportPdf')}</Button>}
             {doc.actions.print === true && <Button variant="secondary" onClick={() => navigate(`/documents/${id}/print`)}>{t('print.button')}</Button>}
@@ -305,6 +322,34 @@ export function DocumentDetailPage() {
         <Dialog title={t('actions.purchaseTitle')} onClose={close} actions={<><Button variant="ghost" onClick={close}>{t('common.cancel')}</Button><Button loading={run.isPending} onClick={() => run.mutate({ action: 'purchase', body: text.trim() ? { note: text.trim() } : {} })}>{t('actions.purchase')}</Button></>}>
           <p>{t('actions.purchaseBody')}</p>
           <Textarea label={t('actions.purchaseNote')} hint={t('common.optional')} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
+        </Dialog>
+      )}
+      {dialog === 'send' && (
+        <Dialog
+          title={t('integrations.sendTitle')}
+          onClose={close}
+          actions={
+            <>
+              <Button variant="ghost" onClick={close}>{t('common.cancel')}</Button>
+              <Button loading={send.isPending} disabled={!connectionId} onClick={() => send.mutate()}>{t('integrations.send')}</Button>
+            </>
+          }
+        >
+          <p>{t('integrations.sendBody')}</p>
+          <ul className="detail-connections">
+            {doc.connections.map((c) => (
+              <li key={c.id}>
+                <label className="detail-connections__row">
+                  <input type="radio" name="connection" value={c.id} checked={connectionId === c.id} onChange={() => setConnectionId(c.id)} />
+                  <span>{i18n.language === 'ar' ? c.nameAr : c.nameEn}</span>
+                  <span className="detail-connections__owner">
+                    {c.mine ? t('integrations.mineShort') : t('integrations.sendOwnedBy', { name: c.ownerName ?? c.sharedByName ?? '' })}
+                  </span>
+                  <Badge tone={c.health === 'healthy' ? 'success' : c.health === 'unhealthy' ? 'danger' : 'neutral'}>{t(`integrations.health.${c.health}`)}</Badge>
+                </label>
+              </li>
+            ))}
+          </ul>
         </Dialog>
       )}
       {dialog === 'pay' && (

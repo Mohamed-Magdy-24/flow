@@ -159,6 +159,18 @@ export class DocumentReadService extends DocumentCore {
       deadline,
       minAttachments: docType.minAttachments,
       onBehalfOfName,
+      // The connections this account could send the paper through: its own, and the ones shared with
+      // it. Empty means no connection, so the screen offers no button at all rather than a dead one.
+      connections: (this.integrations ? await this.integrations.sendable(p) : []).map((c) => ({
+        id: c.id,
+        code: c.code,
+        nameEn: c.nameEn,
+        nameAr: c.nameAr,
+        mine: c.mine,
+        ownerName: c.owner.name,
+        sharedByName: c.sharedWithMe?.sharedBy.name ?? null,
+        health: c.health,
+      })),
       actions: {
         approve: mayAct,
         receive: mayAct && step !== null && step.actionKind === 'receive_and_approve' && !(await this.docs.currentStepReceived(this.pool, id, step.stepNo, doc.revision)),
