@@ -554,3 +554,6 @@
     padding-right: max(var(--space-4), env(safe-area-inset-right));
   }
 }
+
+/* The factory and its switch, at the top of the sidebar. */
+.sidebar__site { margin-top: 2px; width: 100%; max-width: 180px; font-size: var(--text-sm); background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: inherit; padding: 2px 4px; }
