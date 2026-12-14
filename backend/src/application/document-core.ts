@@ -29,6 +29,7 @@ import type { DocumentLinkService } from './document-link-service.js';
 import type { IntegrationService } from './integration-service.js';
 import { dueAt, type DeadlineWindow } from '../domain/deadline.js';
 import type { CreationNoticeService } from './creation-notice-service.js';
+import type { AutomationEvents, AutomationEventInput, PaperSnapshot } from './automation-events.js';
 
 export interface DraftInput {
   typeCode: string;
@@ -38,6 +39,8 @@ export interface DraftInput {
   currency?: string | null | undefined;
   payload: Record<string, unknown>;
   onBehalfOfId?: string | undefined;
+  /** Set when an automation raises the paper: one paper per step, whatever happens to the process. */
+  automationStepId?: string | undefined;
 }
 
 export interface Page {
@@ -70,6 +73,8 @@ export interface DocumentCoreDeps {
   readonly deadlineWindow: DeadlineWindow;
   /** Outbound integrations: a stage that completes is an event other systems can hear about. */
   readonly integrations?: IntegrationService | undefined;
+  /** The automation engine: a change to a paper is an event an automation can hear about. */
+  readonly automation?: AutomationEvents | undefined;
 }
 
 /**
@@ -92,6 +97,7 @@ export abstract class DocumentCore {
   protected readonly limits: { signatureMaxBytes: number };
   protected readonly deadlineWindow: DeadlineWindow;
   protected readonly integrations: IntegrationService | null;
+  protected readonly automation: AutomationEvents | null;
 
   constructor(deps: DocumentCoreDeps) {
     this.pool = deps.pool;
@@ -109,6 +115,35 @@ export abstract class DocumentCore {
     this.limits = deps.limits;
     this.deadlineWindow = deps.deadlineWindow;
     this.integrations = deps.integrations ?? null;
+    this.automation = deps.automation ?? null;
+  }
+
+  /**
+   * Tells the automation engine what just happened, inside the caller's transaction, so an event can
+   * never describe a change that rolled back. Nothing listens, or the write fails: the paper change
+   * still commits, and the failure is logged with its own reason code.
+   */
+  protected async emitAutomation(tx: Tx, input: AutomationEventInput): Promise<void> {
+    if (!this.automation) return;
+    await this.automation.emit(tx, input);
+  }
+
+  /** A paper as the engine sees it: what a condition and a template can read. */
+  protected automationSnapshot(doc: DocumentRow, typeCode: string | null): PaperSnapshot {
+    return {
+      id: doc.id,
+      number: doc.number,
+      typeCode,
+      status: doc.status,
+      step: doc.currentStep,
+      amount: doc.amount,
+      currency: doc.currency,
+      siteId: doc.siteId,
+      departmentId: doc.departmentId,
+      creatorId: doc.creatorId,
+      summary: doc.summary,
+      fields: doc.payload ?? {},
+    };
   }
 
   /**
