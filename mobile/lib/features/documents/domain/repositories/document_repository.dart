@@ -8,7 +8,10 @@ abstract interface class DocumentRepository {
   Future<JsonMap?> paper(String id);
   Future<List<dynamic>?> trail(String id);
 
-  Future<void> approve(String id, Object? version);
+  /// Approving, with the signature drawn here when the stage needs one. The picture is saved to the
+  /// account first, exactly like the web, so the same signature signs every approval after it.
+  Future<void> approve(String id, Object? version, {String? signature});
+  Future<void> setMySignature(String signature);
   Future<void> forward(String id, String userId);
   Future<void> reassign(String id, Object? version, String userId);
   Future<void> deleteDraft(String id, Object? version);
@@ -19,6 +22,18 @@ abstract interface class DocumentRepository {
   Future<int> remind(String id);
   Future<void> savePaper(String id, {String? holder, String? location});
   Future<List<int>> attachmentsZip(String id);
+  Future<List<dynamic>> attachments(String id);
+  Future<void> uploadAttachment(String id, String fileName, List<int> bytes);
+  Future<List<int>> attachmentBytes(String fileId);
+
+  /// The paper's place in the tree: the papers it came from and the papers it produced.
+  Future<JsonMap> links(String id);
+
+  /// The picture one stage's approver gave, for the timeline.
+  Future<List<int>> signatureBytes(String id, int stepNo, int revision);
+
+  /// Sends it back with a reason, to the writer or to the accounts admin.
+  Future<void> returnDocument(String id, Object? version, String comment, String to);
 
   /// Creates a draft and returns it (id and version).
   Future<JsonMap> create(JsonMap draft);
