@@ -2732,5 +2732,15 @@
   "notificationsEventsPaperSpawned": "أُنشئت {type} {number} من {parentNumber}",
   "notificationsEventsUnknownEvent": "إشعار عن {type} {number}",
   "workflowsFULLN9": "اعتماد كامل من تسع مراحل",
-  "workflowsPRN2": "طلب شراء بمرحلتين ثم المشتريات"
+  "workflowsPRN2": "طلب شراء بمرحلتين ثم المشتريات",
+  "auditActionPublish": "نشر المسار",
+  "auditActionSaveDefinition": "حفظ تعريف المسار",
+  "auditActionPause": "أوقف المسار مؤقتًا",
+  "auditActionResume": "استأنف المسار",
+  "auditActionArchive": "أرشف المسار",
+  "auditActionIssueToken": "أصدر مفتاح المسار",
+  "auditActionReplay": "أعاد تشغيل الخطوة",
+  "auditEntityAutomationWorkflow": "مسار أتمتة",
+  "auditEntityAutomationRun": "تشغيل أتمتة",
+  "auditEntityAutomationStep": "خطوة أتمتة"
 }

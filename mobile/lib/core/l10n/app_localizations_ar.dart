@@ -7716,4 +7716,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get workflowsPRN2 => 'طلب شراء بمرحلتين ثم المشتريات';
+
+  @override
+  String get auditActionPublish => 'نشر المسار';
+
+  @override
+  String get auditActionSaveDefinition => 'حفظ تعريف المسار';
+
+  @override
+  String get auditActionPause => 'أوقف المسار مؤقتًا';
+
+  @override
+  String get auditActionResume => 'استأنف المسار';
+
+  @override
+  String get auditActionArchive => 'أرشف المسار';
+
+  @override
+  String get auditActionIssueToken => 'أصدر مفتاح المسار';
+
+  @override
+  String get auditActionReplay => 'أعاد تشغيل الخطوة';
+
+  @override
+  String get auditEntityAutomationWorkflow => 'مسار أتمتة';
+
+  @override
+  String get auditEntityAutomationRun => 'تشغيل أتمتة';
+
+  @override
+  String get auditEntityAutomationStep => 'خطوة أتمتة';
 }
