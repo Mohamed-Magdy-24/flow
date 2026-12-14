@@ -102,7 +102,8 @@ class _TrackingView extends StatelessWidget {
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${r['name']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
                   const SizedBox(height: Tk.s1),
-                  Text('${t('tracking.oldest')}: ${r['oldestNumber'] ?? '-'} · ${waitedText(t, (r['oldestHours'] as num?)?.toInt() ?? 0)}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.subtle)),
+                  if (r['oldestNumber'] != null || r['oldestHours'] is num)
+                    Text('${t('tracking.oldest')}: ${[if (r['oldestNumber'] case final String number) number, if (r['oldestHours'] case final num hours) waitedText(t, hours.toInt())].join(' · ')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.subtle)),
                 ])),
                 FlowBadge('${r['count']}', tone: Tone.info),
               ]),
