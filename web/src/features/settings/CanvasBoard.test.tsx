@@ -55,7 +55,43 @@ describe('CanvasBoard', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Department manager' }));
     const next = onChange.mock.calls.at(-1)![0] as Board;
     expect(next.edges).toHaveLength(1);
-    expect(next.edges[0]).toEqual({ from: 'a', to: 'b' });
+    expect(next.edges[0]).toEqual({ from: 'a', to: 'b', branch: null });
+  });
+
+  it('gives the second edge from a decision the side still free, labelled as it lands', async () => {
+    const onChange = vi.fn();
+    const drawn = {
+      ...board(),
+      nodes: [...board().nodes, node('c', 'action', 'Pay', 600, 40)],
+      edges: [
+        { from: 'a', to: 'b', branch: null },
+        { from: 'b', to: 'c', branch: 'true' as const },
+      ],
+    };
+    render(<CanvasBoard board={drawn} kinds={['trigger', 'approval', 'action']} onChange={onChange} {...labels} />);
+    await userEvent.click(within(screen.getByRole('button', { name: 'Department manager' })).getByRole('button', { name: 'Connect' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Submitted' }));
+    const next = onChange.mock.calls.at(-1)![0] as Board;
+    expect(next.edges.find((e) => e.from === 'b' && e.to === 'a')).toEqual({ from: 'b', to: 'a', branch: 'false' });
+  });
+
+  it('refuses a third edge from a decision that already has both sides', async () => {
+    const onChange = vi.fn();
+    const onRefuse = vi.fn();
+    const both = {
+      ...board(),
+      nodes: [...board().nodes, node('c', 'action', 'Pay', 600, 40), node('d', 'action', 'Close', 600, 200)],
+      edges: [
+        { from: 'a', to: 'b', branch: null },
+        { from: 'b', to: 'c', branch: 'true' as const },
+        { from: 'b', to: 'd', branch: 'false' as const },
+      ],
+    };
+    render(<CanvasBoard board={both} kinds={['trigger', 'approval', 'action']} onChange={onChange} onRefuse={onRefuse} {...labels} />);
+    await userEvent.click(within(screen.getByRole('button', { name: 'Department manager' })).getByRole('button', { name: 'Connect' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Submitted' }));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onRefuse).toHaveBeenCalledOnce();
   });
 
   it('deletes a node and the links that touched it', async () => {
