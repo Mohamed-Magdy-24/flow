@@ -362,7 +362,7 @@ export function IntegrationsPage() {
                     <Badge tone="neutral">{t(`integrations.eventKind.${m.targetKind}`, { defaultValue: m.targetKind })}</Badge>
                     <span dir="ltr">
                       {m.targetKind === 'create_document'
-                        ? `${m.typeCode ?? ''} → ${(sites.data?.items ?? []).find((s) => s.id === m.siteId) ? (ar ? (sites.data!.items.find((s) => s.id === m.siteId)!.nameAr) : sites.data!.items.find((s) => s.id === m.siteId)!.nameEn) : (m.siteId ?? '')}`
+                        ? `${m.typeCode ?? ''} ${ar ? '←' : '→'} ${(sites.data?.items ?? []).find((s) => s.id === m.siteId) ? (ar ? (sites.data!.items.find((s) => s.id === m.siteId)!.nameAr) : sites.data!.items.find((s) => s.id === m.siteId)!.nameEn) : (m.siteId ?? '')}`
                         : (m.statusCode ?? '')}
                     </span>
                     <span className="integrations__code">{t('integrations.keyedOn', { field: m.idempotencyField })}</span>
