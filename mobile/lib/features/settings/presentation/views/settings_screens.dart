@@ -353,7 +353,7 @@ class _DelegationsView extends StatelessWidget {
             Align(alignment: AlignmentDirectional.centerStart, child: screen.canManage ? FilledButton(onPressed: () => _create(context), child: Text(t('delegation.new'))) : FilledButton.icon(onPressed: () => delegationRequest(context), icon: const Icon(LucideIcons.userCheck, size: 16), label: Text(t('g.requestDelegation')))),
             const SizedBox(height: Tk.s4),
             if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
-            else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted))),
+            else if (state is ResourceFailed<List<JsonMap>>) FlowFailed(message: state.failure.sentence(t), onRetry: () => context.read<DelegationsCubit>().reload(), retryLabel: t('retry')),
             for (final d in items)
               Padding(
                 padding: const EdgeInsets.only(bottom: Tk.s3),
