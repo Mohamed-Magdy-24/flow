@@ -551,6 +551,9 @@ export interface Canvas {
 export interface CycleCanvas extends Canvas {
   code: string;
   name: string;
+  /** The cycle's name in both languages, resolved from the document type it runs. */
+  nameEn: string;
+  nameAr: string;
   terminalState: string;
   stepCount: number;
 }
