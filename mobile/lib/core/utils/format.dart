@@ -15,21 +15,30 @@ String formatTimestamp(String? iso, {String? fallback, bool isAr = false}) {
 }
 
 /// The rule for the whole app, so no new date field has to re-decide it: **in Arabic, dates are
-/// Arabic-Indic and quantities are Western.** A paper shows ١٤/١٢/٢٠٢٦ with Western amounts beside
-/// it, and the home screen's counts are Western. Material's Arabic localizations already format
-/// dates this way; the one place that broke it was the date picker's day grid, which formats through
-/// `formatDecimal` and came out Western under an Arabic-Indic header. Fixing that grid is the only
-/// outstanding piece of this rule.
+/// Arabic-Indic and day first; in English they are en-GB medium; quantities stay Western in both.**
+/// A paper shows ١٤/١٢/٢٠٢٦ with Western amounts beside it.
+///
+/// Neither function puts a direction mark in the string. Direction belongs to the widget that draws
+/// it - a date is a number and its container says so - because a string that carries invisible
+/// characters is a string that compares unequal to itself in a test, breaks a search, and cannot be
+/// pasted into anything.
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const _arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+
+String _arDigits(String text) => text.split('').map((c) => '0123456789'.contains(c) ? _arabicDigits[int.parse(c)] : c).join();
+
+/// A calendar day: `14 Dec 2026` in English, `١٤/١٢/٢٠٢٦` in Arabic.
+String formatDate(DateTime d, {bool isAr = false}) =>
+    isAr ? _arDigits('${d.day}/${d.month}/${d.year}') : '${d.day} ${_months[d.month - 1]} ${d.year}';
+
+/// A calendar day and a clock time: `14 Dec 2026, 04:35:12` and `١٤/١٢/٢٠٢٦، ٤:٣٥:١٢ م`.
 String formatDateTime(DateTime d, {bool isAr = false}) {
   String two(int n) => n.toString().padLeft(2, '0');
-  if (!isAr) return '${two(d.day)}/${two(d.month)}/${d.year}, ${two(d.hour)}:${two(d.minute)}:${two(d.second)}';
-  // Arabic-Egypt writes the day first, the hour on a twelve-hour clock, and its own digits.
-  const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
-  String ar(String text) => text.split('').map((c) => '0123456789'.contains(c) ? arabicDigits[int.parse(c)] : c).join();
+  if (!isAr) return '${formatDate(d)}, ${two(d.hour)}:${two(d.minute)}:${two(d.second)}';
+  // Arabic-Egypt writes the hour on a twelve-hour clock, and its own digits.
   final hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
-  // The date and the hour are numbers, and numbers read left to right even inside Arabic. Without the
-  // isolate the slashes and the comma take the paragraph's direction and the date comes out scrambled.
-  return '\u2066${ar('${d.day}/${d.month}/${d.year}، $hour:${two(d.minute)}:${two(d.second)} ${d.hour < 12 ? 'ص' : 'م'}')}\u2069';
+  return _arDigits('${d.day}/${d.month}/${d.year}، $hour:${two(d.minute)}:${two(d.second)} ${d.hour < 12 ? 'ص' : 'م'}');
 }
 
 /// Money as a person reads it: thousands grouped, two decimals, the currency beside it. The digits
