@@ -107,12 +107,26 @@ describe('sending a raised paper on when the installation cannot route it', () =
     // The message says what is missing and who can fix it, not just "refused".
     expect(step.error ?? '').toContain('department manager');
 
-    // Deliberately not asserted here: on this build the refused submit leaves the raised paper as a
-    // DRAFT (count 1 for this summary). Whether a run that cannot send a paper should leave a draft
-    // behind, or create-and-submit atomically, is a product decision reported to the lead rather than
-    // settled by a test that would enshrine either answer.
-    const leftover = await h.pool.query<{ n: string; status: string }>("SELECT count(*) AS n, min(status) AS status FROM documents WHERE summary = 'refused submit refused'");
-    expect(['0', '1']).toContain(String(leftover.rows[0]!.n));
+    // The successful half stays visible: exactly one DRAFT, not deleted to keep the run tidy.
+    const leftover = await h.pool.query<{ n: string; id: string; status: string; number: string }>(
+      "SELECT count(*) OVER () AS n, id, status, number FROM documents WHERE summary = 'refused submit refused'",
+    );
+    expect(String(leftover.rows[0]?.n)).toBe('1');
+    expect(leftover.rows[0]!.status).toBe('DRAFT');
+    const raisedId = leftover.rows[0]!.id;
+
+    // And a human is told: the reason, the fix and the paper's number, on that paper.
+    const told = await h.pool.query<{ user_id: string; payload: Record<string, unknown> }>(
+      "SELECT user_id, payload FROM notifications WHERE document_id = $1 AND event = 'automation_run_failed'",
+      [raisedId],
+    );
+    expect(told.rows.length).toBeGreaterThan(0);
+    const payload = told.rows[0]!.payload;
+    expect(payload.reasonCode).toBe('paper_create_refused');
+    expect(String(payload.detail)).toContain('department manager');
+    expect(payload.paperId).toBe(raisedId);
+    // A draft may not carry a number yet; when it does, the notice carries it.
+    if (leftover.rows[0]!.number) expect(payload.paperNumber).toBe(leftover.rows[0]!.number);
   }, 90_000);
 });
 
