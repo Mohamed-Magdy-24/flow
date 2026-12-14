@@ -1,5 +1,7 @@
+/* A table is the primary object in this product, so it is drawn as a ruled sheet with a held head. */
 .table-wrap {
-  overflow-x: auto;
+  overflow: auto;
+  max-block-size: none;
 }
 .table {
   width: 100%;
@@ -7,35 +9,48 @@
   font-size: var(--text-sm);
 }
 .table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   text-align: start;
-  font-weight: var(--weight-medium);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   color: var(--color-text-subtle);
-  padding: var(--space-3) var(--space-4);
-  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--color-rule);
   white-space: nowrap;
 }
 .table td {
-  padding: var(--space-3) var(--space-4);
-  border-block-end: 1px solid var(--color-border);
+  padding: var(--space-3);
+  border-block-end: 1px solid var(--color-rule-soft);
   vertical-align: middle;
+  font-variant-numeric: var(--numeric);
 }
 .table tbody tr:last-child td {
   border-block-end: 0;
 }
 .table tbody tr[data-clickable='true'] {
   cursor: pointer;
+  transition: background var(--duration-1) var(--ease-standard);
 }
 .table tbody tr[data-clickable='true']:hover {
   background: var(--color-surface-hover);
+}
+.table tbody tr[data-clickable='true']:hover td:first-child {
+  box-shadow: inset 2px 0 0 var(--color-accent);
 }
 .pager {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: var(--space-3) var(--space-4);
-  border-block-start: 1px solid var(--color-border);
+  border-block-start: 1px solid var(--color-rule);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric);
 }
 .pager__buttons {
   display: flex;
