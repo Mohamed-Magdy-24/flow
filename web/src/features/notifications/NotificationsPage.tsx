@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useState, type ReactNode } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Badge, Button, Card, Dialog, EmptyState, Input, Pager, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
@@ -8,7 +9,57 @@ import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { formatDateTime } from '../../shared/format';
+import type { NotificationItem } from '../../shared/api/types';
+import { DateText } from '../../shared/DateText';
+
+/**
+ * What a notice says, in words a person can read. A notice whose type has a sentence gets it; an
+ * automation's own notice carries the words the workflow wrote, in the reader's language; and a type
+ * nobody has written a sentence for still says what happened and to which paper rather than showing
+ * a key or an empty card.
+ */
+function noticeBody(n: NotificationItem, t: TFunction, lang: string): ReactNode {
+  const payload = (n.payload ?? {}) as Record<string, unknown>;
+  const key = `notifications.events.${n.event}`;
+  const type = t(`docTypes.${String(payload.typeCode ?? '')}`, { defaultValue: String(payload.typeCode ?? '') });
+  const number = String(payload.number ?? payload.paperNumber ?? '');
+  if (n.event === 'automation_notify') {
+    // The automation wrote its own subject and body in both languages; those are the words to show.
+    const subject = String((lang === 'ar' ? payload.subjectAr : payload.subjectEn) ?? payload.subjectEn ?? payload.subjectAr ?? '');
+    const body = String((lang === 'ar' ? payload.bodyAr : payload.bodyEn) ?? payload.bodyEn ?? payload.bodyAr ?? '');
+    if (subject || body) return <>{[subject, body].filter(Boolean).join(' — ')}</>;
+  }
+  if (n.event === 'automation_run_failed') {
+    const workflow = String((lang === 'ar' ? payload.workflowNameAr : payload.workflowNameEn) ?? payload.workflowNameEn ?? payload.workflowNameAr ?? '');
+    return <Trans i18nKey="notifications.events.automation_run_failed" values={{ workflow }} />;
+  }
+  if (t(key, { defaultValue: '' }) !== '') {
+    return (
+      <Trans
+        i18nKey={key}
+        values={{
+          type,
+          sender: String(payload.senderName ?? ''),
+          types: ((payload.typeCodes as string[] | undefined) ?? []).map((c) => t(`docTypes.${c}`, { defaultValue: c })).join(', '),
+          excerpt: String(payload.excerpt ?? ''),
+          hours: String(payload.hours ?? ''),
+          step: String(payload.step ?? ''),
+          note: String(payload.note ?? ''),
+          title: String(payload.title ?? ''),
+          from: String(payload.from ?? ''),
+          reason: String(payload.reason ?? ''),
+          name: String(payload.name ?? ''),
+          code: String(payload.code ?? ''),
+          number,
+          steps: String(payload.steps ?? ''),
+          parentNumber: String(payload.parentNumber ?? ''),
+        }}
+        components={{ date: payload.dueAt ? <DateText value={String(payload.dueAt)} withTime /> : <span /> }}
+      />
+    );
+  }
+  return <Trans i18nKey="notifications.events.unknownEvent" values={{ type, number }} />;
+}
 
 export function NotificationsPage() {
   const { t, i18n } = useTranslation();
@@ -78,24 +129,8 @@ export function NotificationsPage() {
                     }}
                   >
                     <span>
-                      {t(`notifications.events.${n.event}`, {
-                        type: t(`docTypes.${n.payload.typeCode ?? ''}`, { defaultValue: n.payload.typeCode ?? '' }),
-                        sender: String(n.payload.senderName ?? ''),
-                        types: ((n.payload.typeCodes as string[] | undefined) ?? []).map((c) => t(`docTypes.${c}`, { defaultValue: c })).join(', '),
-                        excerpt: String(n.payload.excerpt ?? ''),
-                        hours: String(n.payload.hours ?? ''),
-                        step: String(n.payload.step ?? ''),
-                        note: String(n.payload.note ?? ''),
-                        title: String(n.payload.title ?? ''),
-                        from: String(n.payload.from ?? ''),
-                        reason: String(n.payload.reason ?? ''),
-                        due: n.payload.dueAt ? formatDateTime(String(n.payload.dueAt), i18n.language) : '',
-                        name: String(n.payload.name ?? ''),
-                        code: String(n.payload.code ?? ''),
-                        number: String(n.payload.number ?? ''),
-                        steps: String(n.payload.steps ?? ''),
-                      })}
-                      <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}>{formatDateTime(n.createdAt, i18n.language)}</span>
+                      {noticeBody(n, t, i18n.language)}
+                      <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}><DateText value={n.createdAt} withTime /></span>
                     </span>
                     {!n.readAt && <Badge tone="info">{t('home.open')}</Badge>}
                   </button>

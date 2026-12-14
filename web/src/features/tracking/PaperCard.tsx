@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
+import { DateText } from '../../shared/DateText';
 import { Link } from 'react-router-dom';
 import { Button, Card, Dialog, Input, useToast } from '../../design-system/components';
 import { iso } from '../../shared/bidi';
@@ -11,7 +12,7 @@ import { api } from '../../shared/api/client';
 import { useApiError } from '../../shared/hooks/useApiError';
 
 /** Who holds the paper original and where it is kept. Visible with tracking.view, editable with tracking.paper. */
-export function PaperCard({ documentId, lang }: { documentId: string; lang: string }) {
+export function PaperCard({ documentId }: { documentId: string }) {
   const { t } = useTranslation();
   const { can } = useAuth();
   const toast = useToast();
@@ -63,7 +64,7 @@ export function PaperCard({ documentId, lang }: { documentId: string; lang: stri
           <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
             {t('canvas.whoPrints')} · <Link to="/settings/paper-permissions">{t('canvas.whoPrintsHint')}</Link>
           </span>
-          {paper.updatedAt && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('tracking.paperUpdated', { name: iso(paper.updatedByName ?? ''), at: new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(paper.updatedAt)) })}</span>}
+          {paper.updatedAt && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}><Trans i18nKey="tracking.paperUpdated" values={{ name: iso(paper.updatedByName ?? '') }} components={{ date: <DateText value={paper.updatedAt} withTime /> }} /></span>}
         </div>
       ) : (
         <p style={{ margin: 'var(--space-2) 0 0', color: 'var(--color-text-muted)' }}>{t('tracking.paperNone')}</p>
