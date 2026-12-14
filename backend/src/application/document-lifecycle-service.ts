@@ -10,6 +10,7 @@ import type { DocumentRow } from '../infrastructure/repositories/document-reposi
 
 type Tx = pg.PoolClient;
 import { decodeSignature, type SignaturePayload } from '../domain/signature.js';
+import type { AutomationVia } from '../domain/automation-policy.js';
 import { DocumentCore, toState, type DraftInput } from './document-core.js';
 
 /** One item of a bulk approval: what happened to it, and the reason when it was refused. */
@@ -53,9 +54,19 @@ export class DocumentLifecycleService extends DocumentCore {
         currency: input.currency ?? null,
         summary: input.summary,
         payload,
+        automationStepId: input.automationStepId,
       });
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: doc.id, action: 'create_draft', before: null, after: { type: type.code, ...(owner.id !== p.id ? { onBehalfOf: owner.id } : {}) } });
       if (owner.id !== p.id) await this.notifications.insertMany(tx, [{ userId: owner.id, documentId: doc.id, event: 'draft_created_for_you', payload: { typeCode: type.code } }]);
+      await this.emitAutomation(tx, {
+        type: 'paper_created',
+        documentId: doc.id,
+        siteId: doc.siteId,
+        actorId: p.id,
+        paper: this.automationSnapshot(doc, type.code),
+        trigger: { kind: 'created' },
+        dedupeKey: `paper_created:${doc.id}`,
+      });
       return doc;
     });
   }
@@ -85,6 +96,21 @@ export class DocumentLifecycleService extends DocumentCore {
         payload,
       });
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: afterSubmit ? 'edit_after_submit' : 'update_content', before: { version: doc.version }, after: { version: doc.version + 1 } });
+      // A field that changed is an event of its own, one per key, so a workflow can listen for exactly
+      // the field it cares about instead of for "the paper was edited".
+      for (const [key, value] of Object.entries(payload)) {
+        const before = doc.payload[key];
+        if (JSON.stringify(before ?? null) === JSON.stringify(value ?? null)) continue;
+        await this.emitAutomation(tx, {
+          type: 'field_changed',
+          documentId: id,
+          siteId: doc.siteId,
+          actorId: p.id,
+          paper: this.automationSnapshot({ ...doc, payload }, type.code),
+          trigger: { field: key, value: value === null || value === undefined ? '' : String(value), from: before === null || before === undefined ? '' : String(before) },
+          dedupeKey: `field_changed:${id}:${doc.version + 1}:${key}`,
+        });
+      }
     });
   }
 
@@ -125,6 +151,25 @@ export class DocumentLifecycleService extends DocumentCore {
       await this.notifyStepHolders(tx, { ...doc, revision: t.revision }, wf, t.currentStep!, type.code, stepDueAt ? { dueAt: stepDueAt.toISOString() } : {});
       // A paper enters the world once, when it first leaves the writer's hands.
       if (firstSubmit) await this.notices.paperCreated(tx, { doc: { ...doc, number }, wf, typeCode: type.code, firstStepNo: t.currentStep! });
+      const after = { ...doc, number, status: t.status, currentStep: t.currentStep };
+      await this.emitAutomation(tx, {
+        type: 'paper_submitted',
+        documentId: id,
+        siteId: doc.siteId,
+        actorId: p.id,
+        paper: this.automationSnapshot(after, type.code),
+        trigger: { fromStatus: doc.status, toStatus: t.status, step: t.currentStep },
+        dedupeKey: `paper_submitted:${id}:${t.revision}`,
+      });
+      await this.emitAutomation(tx, {
+        type: 'paper_status',
+        documentId: id,
+        siteId: doc.siteId,
+        actorId: p.id,
+        paper: this.automationSnapshot(after, type.code),
+        trigger: { fromStatus: doc.status, toStatus: t.status, step: t.currentStep },
+        dedupeKey: `paper_status:${id}:${t.revision}:${t.status}`,
+      });
     });
   }
 
@@ -144,7 +189,7 @@ export class DocumentLifecycleService extends DocumentCore {
    * signature is applied: the picture they set once on their account, or the one drawn in this
    * request. The mark is stamped with their name, Flow ID and position at that moment.
    */
-  async approve(p: Principal, id: string, version: number, signature?: SignaturePayload | null): Promise<void> {
+  async approve(p: Principal, id: string, version: number, signature?: SignaturePayload | null, via?: AutomationVia): Promise<void> {
     const drawn = decodeSignature(signature, this.limits.signatureMaxBytes);
     // What other systems are told once the approval has committed, so a queued call never describes a
     // decision that rolled back.
@@ -194,7 +239,33 @@ export class DocumentLifecycleService extends DocumentCore {
       } else {
         await this.notifyCreator(tx, doc, t.status === 'APPROVED' ? 'approved' : 'at_purchasing', type.code);
       }
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'approve', before: { step: step.stepNo }, after: { status: t.status, step: t.currentStep, signed: Boolean(mark), signedFrom: drawn ? 'request' : mark ? 'account' : null } });
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'document',
+        entityId: id,
+        action: 'approve',
+        before: { step: step.stepNo },
+        after: { status: t.status, step: t.currentStep, signed: Boolean(mark), signedFrom: drawn ? 'request' : mark ? 'account' : null, ...(via ? { viaAutomation: via } : {}) },
+      });
+      const approved = { ...doc, status: t.status, currentStep: t.currentStep };
+      await this.emitAutomation(tx, {
+        type: 'stage_approved',
+        documentId: id,
+        siteId: doc.siteId,
+        actorId: p.id,
+        paper: this.automationSnapshot(approved, type.code),
+        trigger: { step: step.stepNo, fromStatus: doc.status, toStatus: t.status, actorId: p.id },
+        dedupeKey: `stage_approved:${id}:${doc.revision}:${step.stepNo}`,
+      });
+      await this.emitAutomation(tx, {
+        type: 'paper_status',
+        documentId: id,
+        siteId: doc.siteId,
+        actorId: p.id,
+        paper: this.automationSnapshot(approved, type.code),
+        trigger: { step: t.currentStep, fromStatus: doc.status, toStatus: t.status, actorId: p.id },
+        dedupeKey: `paper_status:${id}:${doc.revision}:${t.status}`,
+      });
       announcement.value = { documentId: id, number: doc.number, typeCode: type.code, stepNo: step.stepNo, status: t.status, workflowId: doc.workflowId };
     });
     // A completed stage is an event another system can be told about; the queue is written after the
@@ -210,7 +281,7 @@ export class DocumentLifecycleService extends DocumentCore {
     }
   }
 
-  async returnDocument(p: Principal, id: string, version: number, comment: string, to?: 'creator' | 'accounts_admin'): Promise<void> {
+  async returnDocument(p: Principal, id: string, version: number, comment: string, to?: 'creator' | 'accounts_admin', via?: AutomationVia): Promise<void> {
     const clean = state.validateReturnComment(comment);
     await withTransaction(this.pool, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
@@ -230,7 +301,33 @@ export class DocumentLifecycleService extends DocumentCore {
       } else {
         await this.notifyRole(tx, doc, ROLE.ACCOUNTS_ADMIN, 'return_to_relay', type.code, due);
       }
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'return', before: { step: step.stepNo }, after: { status: t.status } });
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'document',
+        entityId: id,
+        action: 'return',
+        before: { step: step.stepNo },
+        after: { status: t.status, ...(via ? { viaAutomation: via } : {}) },
+      });
+      const returned = { ...doc, status: t.status, currentStep: t.currentStep };
+      await this.emitAutomation(tx, {
+        type: 'stage_returned',
+        documentId: id,
+        siteId: doc.siteId,
+        actorId: p.id,
+        paper: this.automationSnapshot(returned, type.code),
+        trigger: { step: step.stepNo, fromStatus: doc.status, toStatus: t.status, actorId: p.id },
+        dedupeKey: `stage_returned:${id}:${doc.revision}:${step.stepNo}`,
+      });
+      await this.emitAutomation(tx, {
+        type: 'paper_status',
+        documentId: id,
+        siteId: doc.siteId,
+        actorId: p.id,
+        paper: this.automationSnapshot(returned, type.code),
+        trigger: { step: t.currentStep, fromStatus: doc.status, toStatus: t.status, actorId: p.id },
+        dedupeKey: `paper_status:${id}:${doc.revision}:${t.status}`,
+      });
     });
   }
 
@@ -242,6 +339,16 @@ export class DocumentLifecycleService extends DocumentCore {
       await this.deadlines.closeAllOpen(tx, id, 'superseded');
       await this.docs.logHandover(tx, { documentId: id, stepNo: null, kind: 'withdraw', actorId: p.id });
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'withdraw', before: { status: doc.status }, after: { status: t.status } });
+      const type = await this.typeById(tx, doc.docTypeId);
+      await this.emitAutomation(tx, {
+        type: 'paper_status',
+        documentId: id,
+        siteId: doc.siteId,
+        actorId: p.id,
+        paper: this.automationSnapshot({ ...doc, status: t.status, currentStep: t.currentStep }, type.code),
+        trigger: { fromStatus: doc.status, toStatus: t.status, actorId: p.id },
+        dedupeKey: `paper_status:${id}:${doc.revision}:${t.status}`,
+      });
     });
   }
 
