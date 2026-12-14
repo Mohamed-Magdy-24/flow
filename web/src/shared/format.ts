@@ -7,6 +7,10 @@ export const appLocale = (language: string): string => (language === 'ar' ? 'ar-
 export const formatDateTime = (iso: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
+/** A calendar day with no clock: a deadline, a date-typed field, an invoice date. */
+export const formatDate = (iso: string, locale: string): string =>
+  new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
+
 export const formatAmount = (amount: string | null, currency: string | null, locale: string): string => {
   if (amount === null) return '';
   const n = Number(amount);
