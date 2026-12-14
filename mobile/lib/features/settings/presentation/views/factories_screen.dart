@@ -40,7 +40,7 @@ class FactoriesScreen extends StatelessWidget {
               )),
               const SizedBox(height: Tk.s4),
               if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
-              else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(failureText(t, state.failure), style: flowText(Tk.tSm, color: Palette.muted))),
+              else if (state is ResourceFailed<List<JsonMap>>) FlowFailed(message: failureText(t, state.failure), onRetry: () => context.read<FactoriesCubit>().reload(), retryLabel: t('retry')),
               for (final si in items)
                 Padding(
                   padding: const EdgeInsets.only(bottom: Tk.s3),
