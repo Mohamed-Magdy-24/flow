@@ -1854,7 +1854,7 @@
       "stage.approved": "A stage was approved"
     },
     "connectionsTitle": "My connections",
-    "connectionsSubtitle": "Your own account at each system Flow talks to. The secret is yours: nobody else uses it unless you share it, and no one, not even an administrator, can read it.",
+    "connectionsSubtitle": "Your own account at each system Flow talks to. The secret is yours: nobody else uses it unless you share it or hand it on, and no one, not even an administrator, can read it.",
     "connectOwn": "Connect your own account",
     "connectOwnHint": "Add your own account at the outside system. It belongs to you, it is used only when you send a paper through it, and every use is written down with your name on it.",
     "connect": "Connect",
