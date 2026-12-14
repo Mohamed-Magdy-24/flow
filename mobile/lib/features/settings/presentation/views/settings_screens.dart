@@ -360,7 +360,15 @@ class _DelegationsView extends StatelessWidget {
                 child: FlowCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Expanded(child: Text('${d['delegatorName']} → ${d['delegateName']}', style: flowText(Tk.tMd, w: FontWeight.w600))),
+                      // Two names with an arrow between them, and both names are usually Latin even on an
+                      // Arabic screen. Laid out left to right, an Arabic reader takes the rightmost name
+                      // first and reads the delegation backwards. The row follows the reader's direction,
+                      // and each name is its own run so a Latin name keeps its own order inside it.
+                      Expanded(child: Row(textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, children: [
+                        Flexible(child: Text('${d['delegatorName']}', textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600))),
+                        Text(t.isAr ? ' ← ' : ' → ', style: flowText(Tk.tMd, color: Tk.muted)),
+                        Flexible(child: Text('${d['delegateName']}', textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600))),
+                      ])),
                       Builder(builder: (_) {
                         final s = DateTime.tryParse('${d['startsAt']}'), e = DateTime.tryParse('${d['endsAt']}');
                         final active = s != null && e != null && !s.isAfter(now) && now.isBefore(e);
@@ -379,7 +387,8 @@ class _DelegationsView extends StatelessWidget {
                     // stay in order - day, then the clock, then ص or م.
                     Row(mainAxisSize: MainAxisSize.min, textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, children: [
                       Text(_when(context, '${d['startsAt']}'), textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
-                      Text(' → ', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                      // A directional glyph points the way the reader travels, so it mirrors in Arabic.
+                      Text(t.isAr ? ' ← ' : ' → ', style: flowText(Tk.tXs, color: Tk.muted)),
                       Text(_when(context, '${d['endsAt']}'), textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
                     ]),
                     Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => cubit.delete('${d['id']}'), child: Text(t('delete')))),
