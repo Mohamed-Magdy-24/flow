@@ -74,6 +74,9 @@ flutter:
     - family: Manrope
       fonts:
         - asset: assets/fonts/Manrope-Variable.ttf
+    - family: Mono
+      fonts:
+        - asset: assets/fonts/LiberationMono-Regular.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:
