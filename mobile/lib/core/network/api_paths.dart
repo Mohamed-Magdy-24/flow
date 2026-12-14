@@ -35,8 +35,10 @@ abstract final class ApiPaths {
   static const String notificationPrefs = '/notification-prefs';
 
   // Audit log, delegations, contacts
+  // The audit list takes only its filters: the route rejects an unknown key
+  // outright (422 unrecognized_keys), so paging is not a query parameter here.
   static String auditLog({required int page, String? document}) =>
-      '/audit-log?page=$page${document == null || document.isEmpty ? '' : '&document=${Uri.encodeQueryComponent(document)}'}';
+      '/audit-log${document == null || document.isEmpty ? '' : '?document=${Uri.encodeQueryComponent(document)}'}';
   static const String delegations = '/delegations';
   static String delegation(String id) => '/delegations/$id';
   static const String delegationRequest = '/delegations/request';
