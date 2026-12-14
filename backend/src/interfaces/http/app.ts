@@ -33,7 +33,8 @@ import { printRoutes } from './routes/print-routes.js';
 import { canvasRoutes } from './routes/canvas-routes.js';
 import { monitoringRoutes } from './routes/monitoring-routes.js';
 import { configurationRoutes } from './routes/configuration-routes.js';
-import { integrationRoutes } from './routes/integration-routes.js';import { realtimeRoutes } from './routes/realtime-routes.js';
+import { integrationRoutes } from './routes/integration-routes.js';
+import { automationRoutes } from './routes/automation-routes.js';import { realtimeRoutes } from './routes/realtime-routes.js';
 import { API_PREFIX, RATE_LIMIT_WINDOW, REALTIME_CHANNEL, REALTIME_MAX_CLIENT_PAYLOAD_BYTES } from '../../shared/constants.js';
 import { DbListener } from '../../infrastructure/realtime/db-listener.js';
 
@@ -84,7 +85,9 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       canvasRoutes(api, s);
       monitoringRoutes(api, s);
       configurationRoutes(api, s);
-      integrationRoutes(api, s);      accountRoutes(api, s);
+      integrationRoutes(api, s);
+      automationRoutes(api, s);
+      accountRoutes(api, s);
       accessRequestRoutes(api, s);
       paperPermissionRoutes(api, s);
       printRoutes(api, s);
