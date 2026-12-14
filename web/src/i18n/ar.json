@@ -268,7 +268,11 @@
     "signature": "التوقيع",
     "notSigned": "مفيش توقيع",
     "statusList": "الورقة واقفة فين",
-    "statusNow": "الحالة دلوقتي"
+    "statusNow": "الحالة دلوقتي",
+    "branchSide": {
+      "true": "سلك الفرع",
+      "false": "لم يسلك الفرع"
+    }
   },
   "actions": {
     "submit": "إرسال",
