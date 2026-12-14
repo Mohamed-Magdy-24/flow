@@ -6,7 +6,7 @@ import {
   type Principal,
   type StepContext,
 } from '../domain/authorization.js';
-import { canOnDocumentType } from '../domain/capabilities.js';
+import { canOnDocumentType, stageDecision } from '../domain/capabilities.js';
 import * as state from '../domain/document-state.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type { WorkflowDefinition, WorkflowStep } from '../domain/workflow.js';
@@ -233,6 +233,16 @@ export abstract class DocumentCore {
       siteId: doc.siteId,
       departmentManagerId: await this.docs.departmentManagerId(db, doc.departmentId),
       priorApproverIds: await this.docs.priorApproverIds(db, doc.id, doc.revision),
+      // The paper travels with every step decision: a rule about its type or its amount has to be
+      // able to decide, and a question without the paper is a question no such rule can answer.
+      paper: {
+        id: doc.id,
+        documentTypeId: doc.docTypeId,
+        departmentId: doc.departmentId,
+        status: doc.status,
+        amount: doc.amount === null || doc.amount === undefined ? null : Number(doc.amount),
+        stepNo: doc.currentStep ?? null,
+      },
     };
   }
 
@@ -243,7 +253,13 @@ export abstract class DocumentCore {
     const ctx = await this.stepContext(tx, doc);
     if (canActOnStep(p, step, ctx)) return null;
     const delegatorIds = await this.delegations.activeDelegatorIds(tx, p.id, doc.docTypeId);
-    if (delegatorIds.length === 0) throw new AppError('forbidden', 'You cannot act on this step', { step: 'not_yours' });
+    if (delegatorIds.length === 0) {
+      // The refusal names the rule that decided it, so the person is told why rather than that they are not.
+      const decision = step.id
+        ? stageDecision(p, 'documents.approve', step.id, { ...ctx.paper, siteId: ctx.siteId, creatorId: ctx.creatorId })
+        : null;
+      throw new AppError('forbidden', 'You cannot act on this step', { step: 'not_yours' }, decision?.decidedBy?.code ?? undefined);
+    }
     const delegators: Principal[] = [];
     for (const id of delegatorIds) {
       const dp = await this.users.loadPrincipal(tx, id);
