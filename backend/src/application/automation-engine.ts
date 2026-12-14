@@ -614,14 +614,20 @@ export class AutomationEngine {
     config: Extract<ReturnType<typeof actionConfigSchema.parse>, { action: 'notify' }>,
   ): Promise<NodeResult> {
     const paperId = args.run.documentId;
+    // A paper this run raised is the run's own paper: it has no trigger paper, so the creator and the
+    // step holder have to be read from the paper the run created rather than from a trigger that never
+    // existed. "Nobody was found to notify" was the engine withholding an answer it already held.
+    const createdPaperId = String(args.run.cursor.vars?.createdPaperId ?? '');
+    const targetPaperId = paperId ?? (createdPaperId || null);
     const recipients = new Set<string>();
     if (config.audience === 'owner') recipients.add(args.workflow.ownerUserId);
     if (config.audience === 'creator') {
-      const creator = String(args.context.paper?.creatorId ?? '');
+      const fromContext = String(args.context.paper?.creatorId ?? '');
+      const creator = fromContext || (createdPaperId ? String((await this.repo.documentById(this.pool, createdPaperId))?.creatorId ?? '') : '');
       if (creator) recipients.add(creator);
     }
-    if (config.audience === 'step_holder' && paperId) {
-      const holder = await this.repo.currentStepHolder(this.pool, paperId);
+    if (config.audience === 'step_holder' && targetPaperId) {
+      const holder = await this.repo.currentStepHolder(this.pool, targetPaperId);
       if (holder) recipients.add(holder);
     }
     if (config.audience === 'user' && config.userId) recipients.add(config.userId);
@@ -645,7 +651,7 @@ export class AutomationEngine {
     };
     await this.deps.notifications.insertMany(
       this.pool,
-      [...recipients].map((userId) => ({ userId, documentId: paperId, event: 'automation_notify', payload })),
+      [...recipients].map((userId) => ({ userId, documentId: targetPaperId, event: 'automation_notify', payload })),
     );
     return { kind: 'continue', output: { notified: [...recipients] }, dropped: [...new Set([...en.missing, ...ar.missing])] };
   }
