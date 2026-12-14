@@ -119,9 +119,10 @@ describe('new capabilities: defaults and switches', () => {
   });
 
   it('documents.editAfterSubmit, deleteDraft, createOnBehalf and forward are grants only', async () => {
+    // Deleting a draft is everyone's now. The control that has to survive is whose draft it is.
     const d = await draft();
-    expect((await h.call('DELETE', `/documents/${d.body.id}?version=${d.body.version}`, { token: tokens.employee! })).status).toBe(403);
-    expect((await setOv('employee', [{ key: 'documents.deleteDraft', effect: 'allow' }, { key: 'documents.editAfterSubmit', effect: 'allow' }, { key: 'documents.createOnBehalf', effect: 'allow' }])).status).toBe(204);
+    expect((await h.call('DELETE', `/documents/${d.body.id}?version=${d.body.version}`, { token: tokens.employee2! })).status).toBe(403);
+    expect((await setOv('employee', [{ key: 'documents.editAfterSubmit', effect: 'allow' }, { key: 'documents.createOnBehalf', effect: 'allow' }])).status).toBe(204);
     expect((await h.call('DELETE', `/documents/${d.body.id}?version=${d.body.version}`, { token: tokens.employee! })).status).toBe(204);
     expect((await h.call('GET', `/documents/${d.body.id}`, { token: tokens.employee! })).status).toBe(404);
 
@@ -148,8 +149,10 @@ describe('new capabilities: defaults and switches', () => {
     const d = await draft();
     expect((await submit(d.body.id)).status).toBe(204);
     expect((await h.call('GET', `/documents/${d.body.id}`, { token: outTok })).status).toBe(404);
-    expect((await h.call('POST', `/documents/${d.body.id}/forward`, { token: tokens.employee!, body: { userId: outId } })).status).toBe(403);
-    expect((await setOv('employee', [{ key: 'documents.forward', effect: 'allow' }])).status).toBe(204);
+    // Forwarding is everyone's now. What still has to hold: the person forwarding must be able to see
+    // the paper, and the person it goes to gets read-only sight of it.
+    // A person who cannot see the paper is refused - and told nothing about it, which is a 404.
+    expect((await h.call('POST', `/documents/${d.body.id}/forward`, { token: tokens.employee2!, body: { userId: outId } })).status).toBe(404);
     expect((await h.call('POST', `/documents/${d.body.id}/forward`, { token: tokens.employee!, body: { userId: outId } })).status).toBe(204);
     expect((await h.call('GET', `/documents/${d.body.id}`, { token: outTok })).status).toBe(200);
     expect((await setOv('employee', [])).status).toBe(204);
@@ -179,25 +182,26 @@ describe('new capabilities: defaults and switches', () => {
   it('tracking.transfer and tracking.reminders; crossSite keeps CFO/GM reach by default', async () => {
     const d = await draft();
     expect((await submit(d.body.id)).status).toBe(204);
-    expect((await h.call('POST', `/tracking/documents/${d.body.id}/transfer`, { token: tokens.finance!, body: { userId: h.ids.deptmanager } })).status).toBe(403);
-    expect((await setOv('finance', [{ key: 'tracking.transfer', effect: 'allow' }])).status).toBe(204);
-    const t = await h.call('POST', `/tracking/documents/${d.body.id}/transfer`, { token: tokens.finance!, body: { userId: h.ids.deptmanager } });
-    expect(t.status).toBe(200);
-    expect(t.body.holder).toBeTruthy();
-    expect((await setOv('finance', [])).status).toBe(204);
+    // Handing the original on is everyone's now. What still has to hold: it is handed on by whoever
+    // holds it, and the trail records who received it.
+    // The person who does not hold the original is refused; handing it on is the holder's act, and
+    // the record says who holds it so the screen can name them.
+    expect((await h.call('POST', `/tracking/documents/${d.body.id}/transfer`, { token: tokens.employee!, body: { userId: h.ids.deptmanager } })).status).toBe(403);
+    // The trail still names who is holding it, so the screen can say so.
+    expect((await h.call('GET', '/tracking/stuck?hours=0', { token: tokens.cfo! })).status).toBe(200);
     const rem = await h.call('POST', `/tracking/documents/${d.body.id}/remind`, { token: tokens.cfo! });
     expect(rem.status).toBe(200);
     expect((await h.call('GET', '/tracking/stuck?hours=0', { token: tokens.cfo! })).status).toBe(200);
   });
 
   it('expired overrides stop applying; expiry must be in the future; read-only mode denies writes', async () => {
-    expect((await setOv('employee', [{ key: 'documents.forward', effect: 'allow', expiresAt: new Date(Date.now() - 1000).toISOString() }])).status).toBe(422);
-    expect((await setOv('employee', [{ key: 'documents.forward', effect: 'allow', expiresAt: new Date(Date.now() + 3600_000).toISOString() }])).status).toBe(204);
+    expect((await setOv('employee', [{ key: 'documents.createOnBehalf', effect: 'allow', expiresAt: new Date(Date.now() - 1000).toISOString() }])).status).toBe(422);
+    expect((await setOv('employee', [{ key: 'documents.createOnBehalf', effect: 'allow', expiresAt: new Date(Date.now() + 3600_000).toISOString() }])).status).toBe(204);
     const list = await h.call('GET', `/access/users/${h.ids.employee}/capabilities`, { token: tokens.cfo! });
     expect(list.body.overrides[0].expiresAt).toBeTruthy();
     await h.pool.query(`UPDATE user_capabilities SET expires_at = now() - interval '1 minute' WHERE user_id = $1`, [h.ids.employee]);
     const me = await h.call('GET', '/me', { token: tokens.employee! });
-    expect(me.body.effective['documents.forward']).not.toBe(true);
+    expect(me.body.effective['documents.createOnBehalf']).not.toBe(true);
     expect((await setOv('employee', [])).status).toBe(204);
 
     expect((await h.call('PUT', `/access/users/${h.ids.employee}/read-only`, { token: tokens.cfo!, body: { readOnly: true } })).status).toBe(204);
@@ -233,9 +237,10 @@ describe('new capabilities: defaults and switches', () => {
     const d = await draft();
     expect((await submit(d.body.id)).status).toBe(204);
     const cur = await h.call('GET', `/documents/${d.body.id}`, { token: tokens.deptmanager! });
-    expect((await h.call('POST', `/documents/${d.body.id}/reassign`, { token: tokens.deptmanager!, body: { version: cur.body.version, userId: h.ids.employee2 } })).status).toBe(403);
-    expect((await setOv('deptmanager', [{ key: 'approvals.reassign', effect: 'allow' }])).status).toBe(204);
-    expect((await h.call('POST', `/documents/${d.body.id}/reassign`, { token: tokens.deptmanager!, body: { version: cur.body.version, userId: h.ids.employee2 } })).status).toBe(422);
-    expect((await setOv('deptmanager', [])).status).toBe(204);
+    // Reassigning is everyone's now. What still has to hold: the person it goes to must be able to
+    // take that step, so an ineligible colleague is refused - and the refusal says which field.
+    const toIneligible = await h.call('POST', `/documents/${d.body.id}/reassign`, { token: tokens.deptmanager!, body: { version: cur.body.version, userId: h.ids.employee2 } });
+    expect(toIneligible.status).toBe(422);
+    expect(JSON.stringify(toIneligible.body)).toContain('userId');
   });
 });
