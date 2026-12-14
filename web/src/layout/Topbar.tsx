@@ -2,6 +2,7 @@ import { Bell, Menu, Plus } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TimeText } from '../shared/DateText';
 import { Link, useLocation } from 'react-router-dom';
 import { IconButton } from '../design-system/components';
 import type { Language } from '../i18n';
@@ -35,9 +36,8 @@ function useClock(locale: string) {
     const id = setInterval(() => setNow(new Date()), CLOCK_REFRESH_MS);
     return () => clearInterval(id);
   }, []);
-  const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(now);
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(now);
-  return { time, weekday };
+  return { at: now.toISOString(), weekday };
 }
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
@@ -77,7 +77,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
       )}
       <span className="topbar__status">
         <span className="topbar__dot" aria-hidden="true" />
-        {clock.time}
+        <TimeText value={clock.at} />
         <span className="topbar__sep">·</span>
         {clock.weekday}
       </span>
