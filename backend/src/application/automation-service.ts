@@ -178,7 +178,14 @@ export class AutomationService {
     const version = versionId ? await this.repo.version(this.pool, versionId) : await this.repo.latestVersion(this.pool, id);
     if (!version || version.workflowId !== id) throw notFound('Version not found');
     if (version.status === 'published') return { versionId: version.id, versionNo: version.versionNo };
-    const issues = await this.validate(version.definition, workflow);
+    // The canvas refuses a board that is not runnable yet and names each refusal on a card. Publish
+    // asks the same question of the stored definition and refuses with the same names: a save that
+    // reported refusals must not be publishable, or the toast says "published" over a workflow that
+    // can only do nothing. Structure first - a trigger, one way out of every card, every card
+    // reachable - and then the installation's own types, fields, stages and accounts.
+    const structural = parseDefinition(version.definition);
+    const issues: DefinitionIssue[] = [...structural.issues];
+    if (structural.definition) issues.push(...(await this.validate(structural.definition, workflow)));
     if (issues.length > 0) {
       throw invalid(
         'This workflow cannot be published yet',
