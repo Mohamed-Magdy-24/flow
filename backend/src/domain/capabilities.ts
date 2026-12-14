@@ -1,6 +1,8 @@
 import { ACTION_ROLES } from './permissions.js';
 import { ROLE, type RoleCode } from './roles.js';
 import type { Principal } from './authorization.js';
+import { evaluateRules, type AccessDecision } from './rules/evaluate.js';
+import { forbidden, type AppError } from '../shared/errors.js';
 
 /**
  * The capability catalog: one entry per thing the system lets a person do.
@@ -128,17 +130,30 @@ export function defaultRolesOf(key: CapabilityKey): readonly RoleCode[] {
 export { FINANCE_LEADERSHIP };
 
 /**
+ * The decision behind a capability check, with the rules that produced it, so a refusal can name
+ * the rule that refused and a screen can say why.
+ */
+export function capabilityDecision(p: Principal, key: string, siteId?: string, now = new Date().toISOString()): AccessDecision {
+  return evaluateRules(p, { action: key, resource: siteId === undefined ? {} : { siteId }, now }, p.rules);
+}
+
+/**
  * Does the principal hold the capability? The single check every endpoint uses.
- * With a siteId, an override scoped to that factory wins over the global one;
- * without one only the global override counts.
+ * It reads the rules on the account: a rule on the person beats a rule on a role, and a rule
+ * scoped to one factory covers that factory only. Without a siteId only the rules that name no
+ * factory are read, so a grant for one factory never answers a question about the whole company.
  */
 export function can(p: Principal, key: CapabilityKey, siteId?: string): boolean {
-  const ovs = (p.capabilityOverrides ?? []).filter((o) => o.key === key);
-  const scoped = siteId !== undefined ? ovs.find((o) => o.siteId === siteId) : undefined;
-  const effect = (scoped ?? ovs.find((o) => o.siteId === null))?.effect;
-  if (effect === 'deny') return false;
-  if (effect === 'allow') return true;
-  return capabilityMap.get(key)?.everyone === true || defaultRolesOf(key).some((r) => p.roles.includes(r));
+  return capabilityDecision(p, key, siteId).allowed;
+}
+
+/**
+ * The refusal for a capability the account does not hold, carrying the code of the rule that refused
+ * it (or no code when no rule allowed it at all), so the person is told which rule stopped them.
+ */
+export function capabilityRefusal(p: Principal, key: string, message: string, siteId?: string): AppError {
+  const decision = capabilityDecision(p, key, siteId);
+  return forbidden(message, decision.decidedBy?.code, decision.reason);
 }
 
 /** The UI's action names mapped to the capability that decides them. */

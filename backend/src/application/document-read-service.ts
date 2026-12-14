@@ -12,8 +12,9 @@ import * as state from '../domain/document-state.js';
 import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { statusCodeOf } from '../domain/document-statuses.js';
 import { labelKeyOf } from '../domain/form-schema.js';
-import { can } from '../domain/capabilities.js';
-import { holdsPaperRight, PAPER_PERMISSION } from '../domain/paper-permissions.js';
+import { can, capabilityRefusal } from '../domain/capabilities.js';
+import { maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
+import { holdsPaperRight, PAPER_PERMISSION, paperRightDecision } from '../domain/paper-permissions.js';
 import { hoursLeft, isOverdue } from '../domain/deadline.js';
 import type {
   DocumentRow,
@@ -109,10 +110,18 @@ export class DocumentReadService extends DocumentCore {
     const names = can(p, 'documents.viewHandlers');
     const hide = (v: string | null | undefined) => (names ? v ?? null : null);
     const masked = this.maskNames(p, { ...doc, creatorUserId: doc.creatorId });
+    // Field-level control: a field this account may not see is taken out of the payload, not blanked,
+    // so it cannot be read from the response, the print sheet or anything built from this detail.
+    const scope = { siteId: doc.siteId, departmentId: doc.departmentId, documentTypeId: doc.docTypeId, paperId: doc.id };
+    const { amount: paperAmount, payload: paperPayload, ...visibleDoc } = masked;
+    const visibleFields = visibleFieldKeys(p, scope, (docType.formSchema.fields ?? []).map((f) => f.key));
+    const payload = Object.fromEntries(Object.entries(paperPayload ?? {}).filter(([key]) => visibleFields.has(key)));
     return {
-      ...masked,
+      ...visibleDoc,
+      ...(maySeeAmount(p, scope) ? { amount: paperAmount } : {}),
+      payload,
       // The paper's own field labels travel with it, so a screen never has to guess a translation key.
-      fields: (docType.formSchema.fields ?? []).map((f) => ({
+      fields: (docType.formSchema.fields ?? []).filter((f) => visibleFields.has(f.key)).map((f) => ({
         key: f.key,
         labelKey: labelKeyOf(f),
         labelEn: f.labelEn ?? null,
@@ -174,7 +183,7 @@ export class DocumentReadService extends DocumentCore {
   /** Data for the printable voucher / PDF export (spec 8.4), with every signature given so far. */
   async voucher(p: Principal, id: string) {
     const data = await this.voucherData(p, id);
-    if (!can(p, 'documents.exportPdf', data.detail.siteId)) throw forbidden('PDF export is not allowed for your account');
+    if (!can(p, 'documents.exportPdf', data.detail.siteId)) throw capabilityRefusal(p, 'documents.exportPdf', 'PDF export is not allowed for your account', data.detail.siteId);
     return data;
   }
 
@@ -184,7 +193,9 @@ export class DocumentReadService extends DocumentCore {
    */
   async printSheet(p: Principal, id: string) {
     const data = await this.voucherData(p, id);
-    if (!holdsPaperRight(p, PAPER_PERMISSION.print, data.detail.siteId)) throw forbidden('Printing is not allowed for your account in this factory');
+    if (!holdsPaperRight(p, PAPER_PERMISSION.print, data.detail.siteId)) {
+      throw forbidden('Printing is not allowed for your account in this factory', paperRightDecision(p, PAPER_PERMISSION.print, data.detail.siteId).decidedBy?.code);
+    }
     return data;
   }
 
@@ -206,8 +217,10 @@ export class DocumentReadService extends DocumentCore {
         });
       }
     }
-    // The sheet prints the field labels the type was built with, never the stored keys.
-    const fields = (type.formSchema.fields ?? []).map((f) => ({
+    // The sheet prints the field labels the type was built with, never the stored keys, and only
+    // the fields the reader may see.
+    const visible = new Set(detail.fields.map((f) => f.key));
+    const fields = (type.formSchema.fields ?? []).filter((f) => visible.has(f.key)).map((f) => ({
       key: f.key,
       labelKey: labelKeyOf(f),
       labelEn: f.labelEn ?? null,

@@ -14,7 +14,7 @@ export function registerErrorHandler(app: FastifyInstance): void {
 
   app.setErrorHandler((err: FastifyError | AppError | (Error & { code?: string }), req, reply) => {
     if (err instanceof AppError) {
-      return reply.status(err.httpStatus).send({ error: { code: err.code, message: err.message, fields: err.fields } });
+      return reply.status(err.httpStatus).send({ error: { code: err.code, message: err.message, fields: err.fields, ...(err.rule ? { rule: err.rule } : {}), ...(err.ruleReason ? { ruleReason: err.ruleReason } : {}) } });
     }
     const code = (err as { code?: string }).code;
     if (code === PG_FOREIGN_KEY || code === PG_CHECK) {
