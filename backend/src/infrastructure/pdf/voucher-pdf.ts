@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import QRCode from 'qrcode-generator';
+import { optionName } from '../../domain/form-schema.js';
 import { ROLE_NAMES, type RoleCode } from '../../domain/roles.js';
 
 const execFileAsync = promisify(execFile);
@@ -25,7 +26,7 @@ const L = {
   },
   ar: {
     voucher: 'قسيمة اعتماد', status: 'الحالة', summary: 'البيان', amount: 'المبلغ', factory: 'المصنع',
-    createdBy: 'أنشئ بواسطة', revision: 'المراجعة', approvals: 'الاعتمادات', stage: 'المرحلة', role: 'الدور',
+    createdBy: 'أُنشئ بواسطة', revision: 'المراجعة', approvals: 'الاعتمادات', stage: 'المرحلة', role: 'الدور',
     decidedBy: 'اعتمد بواسطة', decision: 'القرار', at: 'في', paid: 'مدفوع', paidBy: 'صُرف بواسطة', paidAt: 'تاريخ الصرف',
     note: 'ملاحظة', generated: 'أُنشئ بواسطة Flow', pending: 'معلّق', doc: 'مستند', signature: 'التوقيع',
     approved: 'معتمد', returned: 'مُرتجع',
@@ -48,7 +49,7 @@ export interface VoucherData {
   revision: number;
   payload: Record<string, unknown>;
   /** The type's own field labels, so a row prints the word the form used and not the stored key. */
-  fields?: readonly { key: string; labelEn: string | null; labelAr: string | null; labelKey?: string }[];
+  fields?: readonly { key: string; labelEn: string | null; labelAr: string | null; labelKey?: string; options?: readonly string[] }[];
   payment: { reference: string; note: string | null; paidByName: string; paidAt: Date | string } | null;
   steps: readonly { step_no: number; revision: number; decision: string | null; assignee_name: string | null; decided_at: string | null; signed?: boolean; signer_name?: string | null; signer_public_id?: string | null }[];
   workflowSteps: readonly { stepNo: number; roleCode: string }[];
@@ -89,8 +90,16 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
     if (!field) return key;
     return (lang === 'ar' ? field.labelAr ?? field.labelEn : field.labelEn ?? field.labelAr) ?? key;
   };
+  // A configured option prints its name, never the stored token: "cash" is not a word a supplier reads,
+  // and it is Latin in an Arabic document. An option nobody has named prints a dash, which says there is
+  // no word for it rather than quietly leaking the internal value.
+  const valueOf = (key: string, v: unknown): string => {
+    const field = d.fields?.find((f) => f.key === key);
+    if (!field?.options?.length || typeof v !== 'string') return String(v);
+    return optionName(v, lang) ?? '—';
+  };
   const rows = Object.entries(d.payload)
-    .map(([k, v]) => `<tr><th>${esc(labelOf(k))}</th><td>${esc(v)}</td></tr>`)
+    .map(([k, v]) => `<tr><th>${esc(labelOf(k))}</th><td>${esc(valueOf(k, v))}</td></tr>`)
     .join('');
   const signatureOf = (stepNo: number, revision: number) => d.signatures.find((s) => s.stepNo === stepNo && s.revision === revision) ?? null;
   const stamps = decided
