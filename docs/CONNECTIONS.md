@@ -57,6 +57,25 @@ paper will travel on before I send it.
 - Web: "My connections" replaces the installation-wide Integrations screen, the menu entry and the page
   follow the same rule as the API, and the send action on a paper names whose account it will use.
 
+## The link to a system of record
+
+A connection can carry a source and a push rule, so a paper that reaches a status the person chose is
+written to the other system and the code it answers with comes back onto the paper.
+
+- Migration `087_nav_link.sql`: `push_document` as a mapping kind, with the trigger status, the reference
+  field, the source, the record set, the field the code comes back in and the update verb; the
+  `document_reference_values` table, one row per paper and field; `document_system_events`; and the
+  status list a paper passed through.
+- A reference field is declared on the document type (`reference: true`) and lives beside the paper, never
+  inside the payload an approver read. The same code twice is written once; a different code for a field
+  that already has one is refused.
+- `application/paper-push-service.ts` queues the papers a rule names, sends them through the source,
+  retries with backoff, gives up into a dead letter and replays. A revoked connection is skipped.
+- `application/odata-source-service.ts` reads a page, creates a record and updates one; every write checks
+  the connection's current owner on the server.
+- Web: the field role in the document type editor, the source and push-rule cards on the connection, the
+  code and the waiting state on the paper, and what the system did on the paper's timeline.
+
 ## Reason codes
 
 | Code | Where it appears | What it means |
