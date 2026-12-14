@@ -71,7 +71,7 @@ class _AccountViewState extends State<_AccountView> {
     if (ok) { _cur.clear(); _new.clear(); _conf.clear(); }
   }
 
-  String _when(String? iso) => formatTimestamp(iso, fallback: '-');
+  String _when(String? iso) => formatTimestamp(iso, fallback: '-', isAr: t.isAr);
 
   Widget _chips(List<dynamic> items, String empty) => items.isEmpty
       ? Text(empty, style: flowText(Tk.tXs, color: Tk.muted))
@@ -137,7 +137,7 @@ class _AccountViewState extends State<_AccountView> {
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('account.myAccess'), style: flowText(Tk.tMd, w: FontWeight.w600)),
                 _label(t('account.roles')),
-                _chips(((me['roles'] as List<dynamic>?) ?? const []).map((r) => t('role.$r')).toList(), t('account.noRoles')),
+                _chips(((me['roles'] as List<dynamic>?) ?? const []).map((r) => t('roles.$r')).toList(), t('account.noRoles')),
                 _label(t('account.types')),
                 _chips((me['typeCodes'] as List<dynamic>?) ?? const [], t('account.noTypes')),
                 _label(t('account.sites')),
@@ -170,8 +170,8 @@ class _AccountViewState extends State<_AccountView> {
                     child: Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(s['current'] == true ? t('account.thisDevice') : t('account.sessions'), style: flowText(Tk.tSm, w: FontWeight.w500)),
-                        Text('${t('account.startedAt')}: ${_when(s['startedAt'] as String?)}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
-                        Text('${t('account.lastActive')}: ${_when(s['lastActiveAt'] as String?)}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                        Text('${t('account.startedAt')}: ${_when(s['startedAt'] as String?)}', style: flowText(Tk.tXs, color: Tk.muted)),
+                        Text('${t('account.lastActive')}: ${_when(s['lastActiveAt'] as String?)}', style: flowText(Tk.tXs, color: Tk.muted)),
                       ])),
                       if (s['current'] != true) TextButton(onPressed: () => cubit.endSession('${s['id']}'), child: Text(t('account.endSession'))),
                     ]),
@@ -210,7 +210,7 @@ class _NotificationPrefsView extends StatelessWidget {
         return Scaffold(
           appBar: _backBar(t, context),
           body: muted == null
-              ? Center(child: state is! ResourceFailed<Set<String>> ? const CircularProgressIndicator() : Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)))
+              ? Center(child: state is! ResourceFailed<Set<String>> ? const CircularProgressIndicator() : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)))
               : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
                   Text(t('notifprefs.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
                   const SizedBox(height: Tk.s2),
@@ -260,7 +260,7 @@ class _AuditViewState extends State<_AuditView> {
     return v == '$prefix.$key' ? key : v;
   }
 
-  String _when(String iso) => formatTimestamp(iso);
+  String _when(String iso) => formatTimestamp(iso, isAr: t.isAr);
 
   @override
   Widget build(BuildContext context) => BlocBuilder<AuditCubit, AuditState>(builder: (context, state) => _page(context, state));
@@ -317,7 +317,8 @@ class _DelegationsView extends StatelessWidget {
   const _DelegationsView({required this.screen});
   final DelegationsScreen screen;
 
-  String _when(String iso) => formatTimestamp(iso);
+  String _when(BuildContext context, String iso) =>
+      formatTimestamp(iso, isAr: context.read<LocaleCubit>().state.isAr);
 
   Future<void> _create(BuildContext context) async {
     final cubit = context.read<DelegationsCubit>();
@@ -350,7 +351,7 @@ class _DelegationsView extends StatelessWidget {
             Align(alignment: AlignmentDirectional.centerStart, child: screen.canManage ? FilledButton(onPressed: () => _create(context), child: Text(t('delegation.new'))) : FilledButton.icon(onPressed: () => delegationRequest(context), icon: const Icon(LucideIcons.userCheck, size: 16), label: Text(t('g.requestDelegation')))),
             const SizedBox(height: Tk.s4),
             if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
-            else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted))),
+            else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted))),
             for (final d in items)
               Padding(
                 padding: const EdgeInsets.only(bottom: Tk.s3),
@@ -365,7 +366,7 @@ class _DelegationsView extends StatelessWidget {
                       }),
                     ]),
                     const SizedBox(height: Tk.s1),
-                    Text('${_when('${d['startsAt']}')} → ${_when('${d['endsAt']}')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                    Text('${_when(context, '${d['startsAt']}')} → ${_when(context, '${d['endsAt']}')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
                     Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => cubit.delete('${d['id']}'), child: Text(t('delete')))),
                   ]),
                 ),
@@ -413,7 +414,7 @@ class _DelegationFormState extends State<_DelegationForm> {
     return DateTime(d.year, d.month, d.day, tm.hour, tm.minute);
   }
 
-  String _fmt(DateTime? d) => d == null ? '-' : formatDateTime(d);
+  String _fmt(DateTime? d) => d == null ? '-' : formatDateTime(d, isAr: t.isAr);
 
   bool get _valid => _delegate != null && _start != null && _end != null && _end!.isAfter(_start!);
 

@@ -102,7 +102,7 @@ class UsersScreen extends StatelessWidget {
                       ]),
                       Text('${u['email']}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
                       const SizedBox(height: Tk.s2),
-                      Wrap(spacing: Tk.s1, runSpacing: Tk.s1, children: [for (final r in (u['roleCodes'] as List? ?? const [])) FlowBadge(t('role.$r'), tone: Tone.neutral)]),
+                      Wrap(spacing: Tk.s1, runSpacing: Tk.s1, children: [for (final r in (u['roleCodes'] as List? ?? const [])) FlowBadge(t('roles.$r'), tone: Tone.neutral)]),
                       if (eff['manageUserRoles'] == true)
                         Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                           TextButton(onPressed: () => Navigator.of(context).push(flowRoute((_) => CapabilitiesScreen(user: u))), child: Text(t('capabilities.button'))),
@@ -147,7 +147,7 @@ class _RolesSheetState extends State<_RolesSheet> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t('settings.editRolesFor').replaceAll('{name}', '${widget.user['fullName']}'), style: flowText(Tk.tLg, w: FontWeight.w600)),
             for (final r in widget.roles)
-              CheckboxListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(t('role.$r'), style: flowText(Tk.tSm)), value: _sel.contains(r), onChanged: (v) => setState(() => v == true ? _sel.add(r) : _sel.remove(r))),
+              CheckboxListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(t('roles.$r'), style: flowText(Tk.tSm)), value: _sel.contains(r), onChanged: (v) => setState(() => v == true ? _sel.add(r) : _sel.remove(r))),
             const SizedBox(height: Tk.s3),
             Row(children: [
               TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
@@ -253,7 +253,7 @@ class _UserCreateSheetState extends State<_UserCreateSheet> {
             const SizedBox(height: Tk.s3),
             Text(t('settings.roles'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
             Wrap(spacing: Tk.s2, children: [
-              for (final r in widget.roles) FilterChip(label: Text(t('role.$r')), selected: _roles.contains(r), onSelected: (v) => setState(() => v ? _roles.add(r) : _roles.remove(r))),
+              for (final r in widget.roles) FilterChip(label: Text(t('roles.$r')), selected: _roles.contains(r), onSelected: (v) => setState(() => v ? _roles.add(r) : _roles.remove(r))),
             ]),
             const SizedBox(height: Tk.s3),
             Text(t('settings.sites'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
