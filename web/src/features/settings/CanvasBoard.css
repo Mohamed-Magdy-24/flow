@@ -62,7 +62,9 @@
 .cboard__viewport {
   /* A canvas is a work surface, so it occupies the page: the pane takes the page height, the board
      sits at its top-left corner, and a taller cycle scrolls inside it. */
-  flex: 1 1 auto;
+  /* Beside the inspector, not under it: the board keeps a floor width so the two share a row on a normal
+     screen, and wraps to one column when there is genuinely no room. */
+  flex: 1 1 460px;
   min-width: 0;
   height: clamp(420px, calc(100vh - 240px), 1200px);
   overflow: auto;
@@ -336,10 +338,9 @@
 }
 
 .cboard__inspector {
-  flex: 1 1 300px;
-  width: auto;
-  min-width: 280px;
-  max-width: 380px;
+  flex: 0 0 280px;
+  width: 280px;
+  max-width: 280px;
   position: sticky;
   top: 0;
   display: flex;
