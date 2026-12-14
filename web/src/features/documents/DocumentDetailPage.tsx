@@ -191,6 +191,7 @@ export function DocumentDetailPage() {
             {doc.connections.length > 0 && (
               <Button variant="secondary" onClick={() => { setConnectionId(doc.connections.length === 1 ? doc.connections[0]!.id : ''); setDialog('send'); }}>{t('integrations.send')}</Button>
             )}
+            {can('etaInvoice') && <Button variant="secondary" onClick={() => navigate(`/documents/${id}/eta`)}>{t('eta.openOnPaper')}</Button>}
             {doc.actions.exportPdf !== false && <Button variant="secondary" onClick={() => void downloadFile(`/documents/${id}/pdf?lang=${i18n.language === 'ar' ? 'ar' : 'en'}`, `${doc.number ?? id}.pdf`).catch((e) => toast('error', apiError(e)))}>{t('actions.exportPdf')}</Button>}
             {doc.actions.print === true && <Button variant="secondary" onClick={() => navigate(`/documents/${id}/print`)}>{t('print.button')}</Button>}
           </div>
