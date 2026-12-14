@@ -16,7 +16,7 @@ abstract interface class ShellRepository {
   Future<ShellCounts> counts({required bool approver, required bool manageRequests});
 
   /// Items of one list. [query] filters the document lists only.
-  Future<List<JsonMap>> list(ShellView view, {String query = ''});
+  Future<List<JsonMap>> list(ShellView view, {String query = '', String status = '', String type = '', String sort = ''});
   Future<void> markNotificationRead(String id);
   Future<void> markAllNotificationsRead();
   Future<void> logout();

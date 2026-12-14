@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/network/api_client.dart';
 import 'package:flow_mobile/features/access_requests/data/repositories/access_request_repository_impl.dart';
+import 'package:flow_mobile/features/automation/data/repositories/automation_repository_impl.dart';
+import 'package:flow_mobile/features/automation/domain/repositories/automation_repository.dart';
+import 'package:flow_mobile/features/insight/data/repositories/insight_repository_impl.dart';
+import 'package:flow_mobile/features/insight/domain/repositories/insight_repository.dart';
 import 'package:flow_mobile/features/archive/data/repositories/archive_repository_impl.dart';
 import 'package:flow_mobile/features/settings/data/repositories/profile_repository_impl.dart';
 import 'package:flow_mobile/features/access_requests/domain/repositories/access_request_repository.dart';
@@ -30,6 +34,7 @@ import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/auth/presentation/views/login_screen.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/l10n/app_localizations.dart';
+import 'package:flow_mobile/core/l10n/delegates.dart';
 import 'package:flow_mobile/core/app/app_shell.dart';
 import 'package:flow_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
@@ -48,6 +53,8 @@ class AppProviders extends StatelessWidget {
           RepositoryProvider<AuthRepository>(create: (_) => AuthRepositoryImpl(api)),
           RepositoryProvider<ArchiveRepository>(create: (_) => ArchiveRepositoryImpl(api)),
           RepositoryProvider<AccessRequestRepository>(create: (_) => AccessRequestRepositoryImpl(api)),
+          RepositoryProvider<AutomationRepository>(create: (_) => AutomationRepositoryImpl(api)),
+          RepositoryProvider<InsightRepository>(create: (_) => InsightRepositoryImpl(api)),
           RepositoryProvider<ProfileRepository>(create: (_) => ProfileRepositoryImpl(api)),
           RepositoryProvider<CollaborationRepository>(create: (_) => CollaborationRepositoryImpl(api)),
           RepositoryProvider<MessagingRepository>(create: (_) => MessagingRepositoryImpl(api)),
@@ -96,9 +103,22 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
     final auth = context.watch<AuthCubit>().state;
     return MaterialApp(
       title: strings('appName'),
-      locale: Locale(strings.code),
+      // Arabic is mounted as ar-EG, not ar: Material formats numbers Western for plain `ar` and
+      // Arabic-Indic for `ar-EG`, and the app's rule is that in Arabic the dates are Arabic-Indic
+      // while quantities stay Western. Same Arabic words either way - only the digits change.
+      //
+      // Do not "tidy" this into Locale.fromSubtags(languageCode: 'ar', scriptCode: 'Arab',
+      // countryCode: 'EG'). Adding the script code loses the numbering again - measured: that
+      // locale formats 14, not ١٤ - so the date picker's grid goes back to Western digits under an
+      // Arabic-Indic header. The country code alone is what carries the digits.
+      locale: strings.isAr ? const Locale.fromSubtags(languageCode: 'ar', countryCode: 'EG') : Locale(strings.code),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Take the requested locale as it stands. Without this, resolution matches `ar-EG` against
+      // the supported `ar` and hands the tree plain `ar`, which formats numbers Western and puts
+      // the Western day grid back under an Arabic-Indic header.
+      localeListResolutionCallback: (locales, supported) =>
+          locales != null && locales.isNotEmpty ? locales.first : const Locale('en'),
+      localizationsDelegates: appLocalizationsDelegates,
       debugShowCheckedModeBanner: false,
       theme: flowTheme(),
       builder: flowAppBuilder,

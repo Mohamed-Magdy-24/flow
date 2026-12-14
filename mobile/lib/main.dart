@@ -1,6 +1,11 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:flow_mobile/core/l10n/prepare.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
 import 'package:flow_mobile/core/app/flow_app.dart';
 
-void main() => runApp(FlowApp(api: ApiClient()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await prepareLocaleData();
+  runApp(FlowApp(api: ApiClient()));
+}
