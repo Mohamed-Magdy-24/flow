@@ -1623,7 +1623,14 @@
     "rejoin": "يلتقي الطرفان هنا",
     "field": {
       "amount": "المبلغ"
-    }
+    },
+    "heldBy": "يحملها",
+    "heldByRole": "{{role}}",
+    "heldByNamed": "وأيضًا ممنوحة لـ {{names}}",
+    "heldByNobody": "لا يوجد من يحملها بعد",
+    "grantOnePerson": "أعطِ هذه المرحلة لشخص محدد",
+    "openGrantRule": "افتح القاعدة التي تمنحها",
+    "nameSeparator": "، "
   },
   "workflows": {
     "FULL_9": "اعتماد كامل من تسع مراحل",
