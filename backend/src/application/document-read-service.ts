@@ -122,12 +122,23 @@ export class DocumentReadService extends DocumentCore {
     // code says so, and says whether it has been sent and is waiting or has not been sent at all.
     const written = this.referenceValues ? await this.referenceValues.byField(id) : null;
     const lastPush = await this.pool.query(
-      `SELECT state, error, created_at FROM integration_calls
-       WHERE document_id = $1 AND event = 'paper.push' ORDER BY created_at DESC LIMIT 1`,
+      `SELECT c.state, c.error, c.created_at, i.code, i.name_en, i.name_ar
+       FROM integration_calls c LEFT JOIN integrations i ON i.id = c.integration_id
+       WHERE c.document_id = $1 AND c.event = 'paper.push' ORDER BY c.created_at DESC LIMIT 1`,
       [id],
     );
+    // The connection travels with the send, so a paper waiting on a code can say where it went.
     const push = lastPush.rows[0]
-      ? { state: lastPush.rows[0].state as string, error: (lastPush.rows[0].error as string | null) ?? null, at: (lastPush.rows[0].created_at as Date).toISOString() }
+      ? {
+          state: lastPush.rows[0].state as string,
+          error: (lastPush.rows[0].error as string | null) ?? null,
+          at: (lastPush.rows[0].created_at as Date).toISOString(),
+          connection: {
+            code: (lastPush.rows[0].code as string | null) ?? null,
+            nameEn: (lastPush.rows[0].name_en as string | null) ?? null,
+            nameAr: (lastPush.rows[0].name_ar as string | null) ?? null,
+          },
+        }
       : null;
     const references = referenceFields(docType.formSchema).map((f) => {
       const value = written?.get(f.key);
