@@ -2,10 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { Badge, Button, Card, EmptyState, Input, Select, SkeletonRows, Table, Textarea, useToast, type Column } from '../../design-system/components';
+import { Badge, Button, Card, EmptyState, Input, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import type { EtaInvoiceState, EtaProfile, EtaSubmission, EtaTaxCode } from '../../shared/api/types';
+import { EtaAttemptsTable } from './EtaAttemptsTable';
+import { InvoiceDateField } from './InvoiceDateField';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import './EtaPages.css';
@@ -186,20 +188,6 @@ export function EtaPaperPage() {
   const sendBlocked = noCredentials || noBridge;
   const payloadText = document ? JSON.stringify(document.payload, null, 2) : '';
 
-  const attemptColumns: Column<EtaSubmission>[] = [
-    { key: 'attempt', header: t('eta.attempt'), render: (r) => <span dir="ltr">#{r.attempt}</span> },
-    { key: 'when', header: t('eta.when'), render: (r) => <span dir="ltr">{new Date(r.requestedAt).toISOString().replace('T', ' ').slice(0, 19)}</span> },
-    { key: 'environment', header: t('eta.environment'), render: (r) => (r.environment === 'production' ? t('eta.production') : t('eta.preproduction')) },
-    { key: 'status', header: t('eta.httpStatus'), render: (r) => <span dir="ltr">{r.httpStatus ?? '—'}</span> },
-    {
-      key: 'outcome',
-      header: t('eta.outcomeLabel'),
-      render: (r) => <Badge tone={r.outcome === 'accepted' ? 'success' : r.outcome === 'rejected' ? 'danger' : 'neutral'}>{t(`eta.outcome.${r.outcome}`)}</Badge>,
-    },
-    { key: 'eta', header: t('eta.etaUuid'), render: (r) => <span dir="ltr">{r.etaUuid ?? r.errorCode ?? '—'}</span> },
-    { key: 'message', header: t('eta.message'), render: (r) => r.errorMessage ?? '—' },
-  ];
-
   return (
     <>
       <PageHeader
@@ -229,7 +217,7 @@ export function EtaPaperPage() {
           </Select>
           <Input label={t('eta.receiverId')} hint={t('eta.receiverIdHint')} value={receiver.id} onChange={(e) => setReceiver({ ...receiver, id: e.target.value })} maxLength={30} disabled={!canEdit} dir="ltr" error={errors['receiver.id']} />
           <Input label={t('eta.receiverName')} value={receiver.name} onChange={(e) => setReceiver({ ...receiver, name: e.target.value })} maxLength={200} disabled={!canEdit} error={errors['receiver.name']} />
-          <Input label={t('eta.invoiceDate')} type="date" value={receiver.invoiceDate} onChange={(e) => setReceiver({ ...receiver, invoiceDate: e.target.value })} disabled={!canEdit} dir="ltr" error={errors.invoiceDate} />
+          <InvoiceDateField label={t('eta.invoiceDate')} value={receiver.invoiceDate} onChange={(value) => setReceiver({ ...receiver, invoiceDate: value })} disabled={!canEdit} error={errors.invoiceDate} />
           <Input label={t('eta.governate')} value={receiver.address.governate ?? ''} onChange={(e) => setReceiver({ ...receiver, address: { ...receiver.address, governate: e.target.value } })} maxLength={100} disabled={!canEdit} />
           <Input label={t('eta.regionCity')} value={receiver.address.regionCity ?? ''} onChange={(e) => setReceiver({ ...receiver, address: { ...receiver.address, regionCity: e.target.value } })} maxLength={100} disabled={!canEdit} />
           <Input label={t('eta.street')} value={receiver.address.street ?? ''} onChange={(e) => setReceiver({ ...receiver, address: { ...receiver.address, street: e.target.value } })} maxLength={200} disabled={!canEdit} />
@@ -357,7 +345,7 @@ export function EtaPaperPage() {
         <Card title={t('eta.attemptsTitle')}>
           <p className="eta__hint">{t('eta.attemptsHint')}</p>
           {attempts.data && attempts.data.length > 0 ? (
-            <Table columns={attemptColumns} rows={attempts.data} rowKey={(r) => String(r.attempt)} />
+            <EtaAttemptsTable rows={attempts.data} />
           ) : (
             <EmptyState title={t('eta.noAttempts')} body={t('eta.noAttemptsBody')} />
           )}
