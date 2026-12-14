@@ -39,6 +39,8 @@ import { AutomationRepository } from './infrastructure/repositories/automation-r
 import { FixedWindowLimiter } from './infrastructure/jobs/fixed-window-limiter.js';
 import { jsonLogger, type Logger } from './application/ports.js';
 import { ODataSourceService } from './application/odata-source-service.js';
+import { PaperPushService } from './application/paper-push-service.js';
+import { ReferenceService } from './application/reference-service.js';
 import { IntegrationSecret } from './infrastructure/security/integration-secret.js';
 import { resolveIntegrationKey } from './infrastructure/security/integration-key.js';
 import { EtaRepository } from './infrastructure/repositories/eta-repository.js';
@@ -110,8 +112,10 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     console.info(`[flow] no INTEGRATION_SECRET_KEY was set, so one was generated and kept at ${resolvedKey.path}; it is reused on every start`);
   }
   const secrets = new IntegrationSecret(resolvedKey.key);
-  const integrations = new IntegrationService(pool, audit, secrets, users, documentsRepo);
+  const references = new ReferenceService(pool, audit);
+  const integrations = new IntegrationService(pool, audit, secrets, users, documentsRepo, references);
   const odataSources = new ODataSourceService(pool, audit, secrets, integrations);
+  const paperPush = new PaperPushService(pool, odataSources, references);
   const etaRepo = new EtaRepository();
   const etaSettings = new EtaSettingsService(pool, etaRepo, audit, secrets);
   const etaSigning = new EtaSigningService(
@@ -157,6 +161,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     limits: { signatureMaxBytes: config.signatureMaxBytes },
     deadlineWindow: config.deadlineWindow,
     integrations,
+    references,
     automation: automationEvents,
   };
   const documentLifecycle = new DocumentLifecycleService(documentDeps);
@@ -234,6 +239,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     automationEngine,
     automationEvents,
     odataSources,
+    paperPush,
     accounts: accountsSvc,
     etaSettings,
     etaInvoices,
