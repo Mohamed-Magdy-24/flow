@@ -49,6 +49,16 @@ describe('the Arabic voucher prints the product’s digits', () => {
     expect(html).not.toContain('2026-12-31');
   });
 
+  it('prints the figure first and the code after it, in its own isolated run', () => {
+    // Every screen writes 1,500.50 EGP. The sheet wrote the same string, but a bare amount inside an
+    // Arabic cell is a neutral run the bidi algorithm reorders, so the page read EGP 1,500.50.
+    for (const lang of ['ar', 'en'] as const) {
+      const html = renderVoucherHtml(voucher(), lang, 'https://flow.example/documents/1');
+      expect(html).toContain('<td><span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">1,500.50 EGP</span></td>');
+      expect(html).not.toContain('EGP 1,500.50');
+    }
+  });
+
   it('writes the same day in English day-first, with the same grouped amount', () => {
     const html = renderVoucherHtml(voucher(), 'en', 'https://flow.example/documents/1');
     expect(html).toContain('13 Dec 2026');
