@@ -496,7 +496,10 @@ export class AutomationEngine {
         try {
           await this.deps.lifecycle.submit(args.principal, documentId, doc.version);
         } catch (err) {
-          throw refusal(err, 'paper_create_refused');
+          // The paper exists, carries a number and stays on the run: what was refused is the sending,
+          // not the creation, and a notice that says "the paper could not be created" sends the person
+          // looking for a paper that is sitting in their drafts.
+          throw refusal(err, 'paper_submit_refused');
         }
       }
     }
