@@ -1642,7 +1642,10 @@
       "hardDenyHint": "A hard deny is checked first. No rule on a person can override it, and the screen marks it as its own kind of row.",
       "priority": "Order among equal rules",
       "note": "Note",
-      "expiry": "Expires at (optional)"
+      "expiry": "Expires at (optional)",
+      "denyIsFinal": "A deny here cannot be overridden by any rule, at any level. It is the strongest thing you can write.",
+      "softDeny": "Only stop this rule from granting anything: a more specific rule can still allow it",
+      "softDenyHint": "This is the soft kind of deny. It says \"this rule grants nothing\" rather than \"nobody may do this\", so a rule on one person or one stage can still allow it."
     },
     "why": {
       "title": "Why",
@@ -1747,7 +1750,8 @@
       "oneField": "the field {{name}}",
       "aReport": "a report",
       "aScreen": "a screen",
-      "route": "the route {{from}} to {{to}}"
+      "route": "the route {{from}} to {{to}}",
+      "step": "a stage of a cycle"
     },
     "codeLabel": "Rule code"
   }
