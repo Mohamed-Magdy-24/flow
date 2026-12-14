@@ -113,6 +113,22 @@ every(60_000, () =>
   ),
 );
 
+// The automation engine: one pass per tick, under one lock for the whole cluster. A pass takes back the
+// steps a stopped process left, opens the slots the clock has reached, turns events into runs and runs
+// the steps that are due. Nothing is held in memory, so a restart resumes where the rows say.
+every(config.automation.tickMs, () =>
+  runExclusive(pool, JOB_LOCK.automationDispatch, async () => {
+    try {
+      await services.automationEvents.sweepDeadlines();
+      await services.automationEvents.sweepSchedules();
+      const r = await services.automationEngine.tick();
+      if (r.expanded + r.executed + r.recovered + r.dead > 0) app.log.info(r, 'automation tick');
+    } catch (err) {
+      app.log.error({ err }, 'automation tick failed');
+    }
+  }),
+);
+
 // Expired sign-in sessions and idle login-attempt rows are deleted in batches; repeated runs are harmless.
 every(config.retention.sweepMinutes * MS_PER_MINUTE, () =>
   runExclusive(pool, JOB_LOCK.retentionPurge, () =>
