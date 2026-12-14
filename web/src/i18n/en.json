@@ -39,7 +39,12 @@
     "monitoring": "Per-person monitoring",
     "configTransfer": "Configuration file",
     "automation": "Automation",
-    "integrations": "Integrations"
+    "integrations": "Integrations",
+    "groupWork": "Work",
+    "groupInsight": "Insight",
+    "groupAdministration": "Administration",
+    "groupAccount": "Your account",
+    "administration": "Administration"
   },
   "topbar": {
     "factory": "Factory",
@@ -1540,5 +1545,9 @@
   "scope": {
     "showingFactory": "Showing {{factory}}",
     "showingAll": "Showing every factory"
+  },
+  "admin": {
+    "title": "Administration",
+    "subtitle": "The screens that set this installation up: people and their access, factories, the papers the factory runs on, and what connects it to other systems."
   }
 }
