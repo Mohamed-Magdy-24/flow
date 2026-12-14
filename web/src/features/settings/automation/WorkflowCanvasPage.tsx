@@ -82,7 +82,7 @@ export function WorkflowCanvasPage() {
         config: node.config,
         condition: null,
       })),
-      edges: definition.edges.map((edge) => ({ from: edge.from, to: edge.to, when: edge.when, branch: edge.when === 'true' || edge.when === 'false' ? edge.when : null })),
+      edges: definition.edges.map((edge) => ({ from: edge.from, to: edge.to, branch: edge.when ?? null })),
     });
     setLoaded(true);
   }, [detail.data, loaded, source]);
@@ -98,7 +98,7 @@ export function WorkflowCanvasPage() {
       y: node.posY,
       config: node.config,
     })),
-    edges: board.edges.map<AutomationDefinitionEdge>((edge) => ({ from: edge.from, to: edge.to, when: edge.when ?? null })),
+    edges: board.edges.map<AutomationDefinitionEdge>((edge) => ({ from: edge.from, to: edge.to, when: (edge.branch ?? null) as AutomationDefinitionEdge['when'] })),
   });
 
   const save = useMutation({
