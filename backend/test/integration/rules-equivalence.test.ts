@@ -136,8 +136,10 @@ describe('the migration writes today\'s behaviour as rules', () => {
     // applies. A rule on one person - a grant on a paper type, a factory, a paper right - is a grant,
     // not a catalog entry, and is not in this set.
     const capabilityRules = stored.filter((r) => r.subject.kind !== 'person' && CAPABILITIES.some((c) => c.key === r.action));
+    // A capability held by nobody on purpose still needs a rule, so its refusal can name one.
+    const CLOSED_BY_DEFAULT = ['documents.editAfterSubmit'];
     const expected = CAPABILITIES.flatMap((c) => [
-      ...(c.everyone ? [`cap:${c.key}:everyone`] : []),
+      ...(c.everyone || CLOSED_BY_DEFAULT.includes(c.key) ? [`cap:${c.key}:everyone`] : []),
       ...c.roles.map((role) => `cap:${c.key}:role:${role}`),
     ]).sort();
     expect(capabilityRules.map((r) => r.code).sort()).toEqual(expected);
