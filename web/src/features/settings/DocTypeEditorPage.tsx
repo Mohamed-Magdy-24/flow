@@ -44,6 +44,7 @@ interface State {
   minAttachments: number;
   requiresSignature: boolean;
   allowSelfPayment: boolean;
+  approvalFields: string[];
   terminalState: 'APPROVED' | 'AT_PURCHASING';
   creatorRoles: string[];
   steps: AdminStep[];
@@ -55,8 +56,10 @@ const EMPTY_STEP: AdminStep = { roleCode: 'dept_manager', resolver: 'creator_dep
 
 const defaultStatuses = (stages: number): StatusLabel[] => statusCodesFor(stages).map((code) => ({ code, nameEn: null, nameAr: null }));
 
+const CORE_APPROVAL_KEYS = ['amount', 'currency', 'summary'];
+
 const EMPTY: State = {
-  code: '', nameEn: '', nameAr: '', enabled: true, amountRequired: false, minAttachments: 0, requiresSignature: false, allowSelfPayment: false, terminalState: 'APPROVED',
+  code: '', nameEn: '', nameAr: '', enabled: true, amountRequired: false, minAttachments: 0, requiresSignature: false, allowSelfPayment: false, approvalFields: [...CORE_APPROVAL_KEYS], terminalState: 'APPROVED',
   creatorRoles: ['standard_user'], steps: [EMPTY_STEP], fields: [], statuses: defaultStatuses(1),
 };
 
@@ -78,7 +81,7 @@ const reconcileStatuses = (current: StatusLabel[], stages: number): StatusLabel[
 function fromType(d: AdminDocType): State {
   return {
     code: d.code, nameEn: d.nameEn, nameAr: d.nameAr, enabled: d.enabled, amountRequired: d.formSchema.amountRequired, minAttachments: d.minAttachments,
-    requiresSignature: d.requiresSignature, allowSelfPayment: d.allowSelfPayment, terminalState: d.terminalState, creatorRoles: d.creatorRoles,
+    requiresSignature: d.requiresSignature, allowSelfPayment: d.allowSelfPayment, approvalFields: d.approvalFields, terminalState: d.terminalState, creatorRoles: d.creatorRoles,
     steps: d.steps.map((s) => ({ roleCode: s.roleCode, resolver: s.resolver, actionKind: s.actionKind, returnTo: s.returnTo, requiresSignature: s.requiresSignature })),
     // Built-in fields only carry a translation key, so their labels are filled in from the translations and become editable.
     fields: d.formSchema.fields.map((f) => ({
@@ -160,6 +163,7 @@ export function DocTypeEditorPage() {
       const body = {
         nameEn: s.nameEn.trim(), nameAr: s.nameAr.trim(), creatorRoles: s.creatorRoles, amountRequired: s.amountRequired, minAttachments: s.minAttachments,
         enabled: s.enabled, terminalState: s.terminalState, requiresSignature: s.requiresSignature, allowSelfPayment: s.allowSelfPayment,
+        approvalFields: s.approvalFields.filter((key) => CORE_APPROVAL_KEYS.includes(key) || s.fields.some((f) => f.key === key && !f.reference)),
         fields: s.fields.map((f) => ({
           key: f.key, type: f.type, required: f.required, labelKey: f.labelKey || `custom.${f.key}`, labelEn: f.labelEn?.trim(), labelAr: f.labelAr?.trim(),
           ...(f.type === 'select' ? { options: f.options ?? [] } : {}), ...(f.maxLength ? { maxLength: f.maxLength } : {}),
@@ -185,7 +189,10 @@ export function DocTypeEditorPage() {
   const set = (patch: Partial<State>) => setState({ ...state, ...patch });
   const setSteps = (steps: AdminStep[]) => set({ steps, statuses: reconcileStatuses(state.statuses, steps.length) });
   const setStep = (i: number, patch: Partial<AdminStep>) => set({ steps: state.steps.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
-  const setField = (i: number, patch: Partial<EditorField>) => set({ fields: state.fields.map((f, k) => (k === i ? { ...f, ...patch } : f)) });
+  const setField = (i: number, patch: Partial<EditorField>) => set({
+    fields: state.fields.map((f, k) => (k === i ? { ...f, ...patch } : f)),
+    ...(patch.key !== undefined && state.fields[i]?.key ? { approvalFields: state.approvalFields.map((key) => key === state.fields[i]?.key ? patch.key! : key) } : {}),
+  });
   /** A label edit carries the key with it until somebody types a key of their own. */
   const labelPatch = (patch: Partial<EditorField>, f: EditorField): Partial<EditorField> => {
     if (f.keyManual) return patch;
@@ -251,6 +258,21 @@ export function DocTypeEditorPage() {
             </Select>
           </div>
           <p className="field__hint docedit__note">{t('docadmin.requiresSignatureHint')}</p>
+          <fieldset className="docedit__sub">
+            <legend className="field__label">{t('docadmin.approvalFields')}</legend>
+            <div className="docedit__checks">
+              {[
+                ...CORE_APPROVAL_KEYS.map((key) => ({ key, label: t(`common.${key}`) })),
+                ...state.fields.filter((f) => f.key && !f.reference && !CORE_APPROVAL_KEYS.includes(f.key)).map((f) => ({ key: f.key, label: i18n.language === 'ar' ? f.labelAr : f.labelEn })),
+              ].map(({ key, label }, i) => (
+                <label key={`${key}:${i}`} className="docedit__check">
+                  <input type="checkbox" checked={state.approvalFields.includes(key)} onChange={(e) => set({ approvalFields: e.target.checked ? [...state.approvalFields, key] : state.approvalFields.filter((x) => x !== key) })} />
+                  {label || t('docadmin.unnamedApprovalField')}
+                </label>
+              ))}
+            </div>
+            <span className="field__hint">{t('docadmin.approvalFieldsHint')}</span>
+          </fieldset>
           <div className="docedit__sub">
             <div className="field__label">{t('docadmin.creators')}</div>
             <div className="docedit__checks">
