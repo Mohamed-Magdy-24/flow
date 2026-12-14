@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, useToast } from '../../design-system/components';
+import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import './DocumentListPage.css';
 import { queries } from '../../shared/api/queries';
@@ -101,6 +102,7 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
 
   return (
     <>
+      <FactoryScope />
       <PageHeader
         title={scope === 'mine' ? t('documents.mineTitle') : t('documents.allTitle')}
         actions={
