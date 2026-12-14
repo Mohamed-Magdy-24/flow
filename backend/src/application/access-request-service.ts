@@ -252,6 +252,12 @@ export class AccessRequestService {
       const capabilityKeys = edit.capabilityKeys ?? req.capabilityKeys;
       if ((roleCodes?.length || capabilityKeys.length) && !can(p, 'admin.userRoles')) throw forbidden('Only a top approver can grant roles and capabilities');
       if (capabilityKeys.some((k) => !ENFORCED_CAPABILITIES.has(k))) throw invalid('Unknown or not yet enforced capability', { capabilityKeys: 'unknown' });
+      // A request that grants create without naming a type can never be granted: the rule the grant builds
+      // has to name the type it creates in, and the guard that enforces that fires inside the transaction,
+      // which surfaced as a 500 with the whole approval rolled back. Refused here, in the guard's own words.
+      if (capabilityKeys.includes('documents.create') && typeCodes.length === 0) {
+        throw invalid('Creating a document must name its type: a rule that grants create without naming a type grants nothing.', { typeCodes: 'required' });
+      }
       assertSitesInScope(p, siteIds);
       await this.accounts.applyAccess(tx, p, req.userId, { typeCodes, siteIds, ...(roleCodes ? { roleCodes } : {}) });
       if (capabilityKeys.length) {
