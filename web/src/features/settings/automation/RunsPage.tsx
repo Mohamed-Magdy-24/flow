@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Card, Dialog, EmptyState, SkeletonRows, Table, useToast, type Column } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
@@ -42,7 +42,11 @@ function duration(run: AutomationRun, t: (k: string, o?: Record<string, unknown>
  * What a step did, in a person's words. A call shows the whole address it called; a wait says what it
  * waited for; a step that touched a paper says so. A machine's own payload never reaches this column.
  */
-function didLine(step: AutomationStep, attempt: AutomationAttempt | undefined, t: (k: string, o?: Record<string, unknown>) => string, lang: string): string {
+function didLine(
+  step: AutomationStep,
+  attempt: AutomationAttempt | undefined,
+  t: (k: string, o?: Record<string, unknown>) => string,
+): { node: ReactNode; title: string | undefined; isCall: boolean } {
   const request = (attempt?.request ?? null) as Record<string, unknown> | null;
   const method = request && typeof request.method === 'string' ? request.method : '';
   const url = request && typeof request.url === 'string' ? request.url : '';
@@ -50,15 +54,22 @@ function didLine(step: AutomationStep, attempt: AutomationAttempt | undefined, t
   // person checking an automation against an outside system needs both on the same line.
   if (method || url) {
     const body = request && request.body !== undefined ? ` ${JSON.stringify(request.body)}` : '';
-    return `${method} ${url}${body}`.trim();
+    const wire = `${method} ${url}${body}`.trim();
+    return { node: wire, title: wire, isCall: true };
   }
   if (step.nodeKind === 'wait') {
     const until = (request && typeof request.until === 'string' ? request.until : null) ?? step.waitUntil;
-    return String(until ? t('automation.runs.didWait', { until: formatDateTime(until, appLocale(lang)) }) : t('automation.runs.didWaitShort'));
+    if (!until) return { node: String(t('automation.runs.didWaitShort')), title: undefined, isCall: false };
+    // The sentence keeps its own order and the date arrives as a run, not as words inside it.
+    return {
+      node: <Trans i18nKey="automation.runs.didWait" components={{ date: <DateText value={until} withTime /> }} />,
+      title: undefined,
+      isCall: false,
+    };
   }
-  if (step.output && typeof step.output.paperId === 'string') return String(t('automation.runs.didRaisePaper'));
-  if (step.nodeKind === 'trigger') return String(t('automation.runs.didStart'));
-  return String(t('automation.runs.didNothing'));
+  if (step.output && typeof step.output.paperId === 'string') return { node: String(t('automation.runs.didRaisePaper')), title: undefined, isCall: false };
+  if (step.nodeKind === 'trigger') return { node: String(t('automation.runs.didStart')), title: undefined, isCall: false };
+  return { node: String(t('automation.runs.didNothing')), title: undefined, isCall: false };
 }
 
 /** What came back: the status and the first of the body, or the failure the call ended on. */
@@ -256,12 +267,14 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
       key: 'sent',
       header: t('automation.runs.columns.sent'),
       render: (s) => {
-        const did = didLine(s, lastAttempt(s), (k, o) => String(o ? t(k, o) : t(k)), lang);
-        const call = /^(POST|PUT|PATCH|GET|DELETE) /.test(did);
+        const did = didLine(s, lastAttempt(s), (k, o) => String(o ? t(k, o) : t(k)));
+        const call = did.isCall;
         const dropped = lastAttempt(s)?.droppedFields ?? [];
         return (
           <span className="automation-run__sent">
-            <span className={call ? 'automation-run__wire automation-run__wire--call' : 'automation-run__did'} dir={call ? 'ltr' : undefined} title={did}>{did}</span>
+            <span className={call ? 'automation-run__wire automation-run__wire--call' : 'automation-run__did'} dir={call ? 'ltr' : undefined} title={did.title}>
+              {did.node}
+            </span>
             {dropped.length > 0 ? (
               // The field names are the body's own keys, left in Latin on purpose: the reader matches
               // this line against the JSON above it, and translating them would break the match.

@@ -1754,7 +1754,7 @@
       "verdictWaiting": "Waiting at {{where}}",
       "verdictWaitingUntil": "until {{until}}.",
       "verdictRunning": "Running now.",
-      "didWait": "waited until {{until}}",
+      "didWait": "waited until <date/>",
       "didWaitShort": "waited",
       "didRaisePaper": "raised a paper",
       "didStart": "started the run",
