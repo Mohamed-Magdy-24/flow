@@ -1972,7 +1972,7 @@
     "written": "written by {{connection}} on {{when}}",
     "notYet": "No code yet. Nothing has been sent for it.",
     "waiting": "Sent through {{connection}} on {{when}}. Waiting for the code.",
-    "pushFailed": "The send did not go through: {{error}}. It will be tried again, or replayed from the connection.",
+    "pushFailed": "The send did not go through: {{error}} ({{when}}). It will be tried again, or replayed from the connection.",
     "pushFailedUnknown": "no answer",
     "systemUpdates": "What the system did",
     "systemNotDecision": "Written by another system. These are not decisions on the paper.",
@@ -2037,6 +2037,7 @@
     "mappings_one": "{{count}} mapping",
     "mappings_other": "{{count}} mappings",
     "eventKind": {
+      "push_document": "Sends the paper and takes its code",
       "create_document": "Creates a paper",
       "change_status": "Changes a status",
       "stage.approved": "A stage was approved",
