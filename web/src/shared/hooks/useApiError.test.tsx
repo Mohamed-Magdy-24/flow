@@ -33,6 +33,21 @@ describe('a refusal reads as something a person can act on', () => {
     expect(/[\u0600-\u06FF]/.test(message)).toBe(true);
   });
 
+  it('says why the access screen refused a role, instead of "some values are not valid"', async () => {
+    // The server refuses with { roleCodes: 'forbidden' }. That code had no text, so the dialog
+    // showed the generic sentence and the person was left to guess which value was wrong.
+    await i18n.changeLanguage('en');
+    const { result } = renderHook(() => useApiError(), { wrapper: wrap() });
+    const message = result.current(new ApiError(422, 'validation_failed', { roleCodes: 'forbidden' }));
+    expect(message).toBe(i18n.t('errors.detail.forbidden'));
+    expect(message).not.toBe(i18n.t('errors.validation_failed'));
+
+    await i18n.changeLanguage('ar');
+    const arabic = result.current(new ApiError(422, 'validation_failed', { roleCodes: 'forbidden' }));
+    expect(arabic).toBe(i18n.t('errors.detail.forbidden'));
+    expect(/[\u0600-\u06FF]/.test(arabic)).toBe(true);
+  });
+
   it('falls back to a sentence, never a code, when the reason has no text of its own', async () => {
     await i18n.changeLanguage('en');
     const { result } = renderHook(() => useApiError(), { wrapper: wrap() });
