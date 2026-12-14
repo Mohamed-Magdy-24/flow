@@ -190,7 +190,7 @@ class TimelineSection extends StatelessWidget {
                   : '${r['assignee_name'] ?? ''}',
               style: flowText(Tk.tSm, color: Tk.muted),
             ),
-            if (r['decided_at'] != null) Text(t.isAr ? formatTimestamp('${r['decided_at']}', isAr: true) : Strings.ltr(formatTimestamp('${r['decided_at']}')), style: flowText(Tk.tXs, color: Tk.subtle)),
+            if (r['decided_at'] != null) Text(formatTimestamp('${r['decided_at']}', isAr: t.isAr), textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.subtle)),
             if (r['comment'] != null && '${r['comment']}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: Tk.s1), child: Text('${r['comment']}', style: flowText(Tk.tSm, height: 1.5))),
             if (r['signed'] == true)
               Padding(
