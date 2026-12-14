@@ -6991,4 +6991,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulesWhyTitle => 'Why';
+
+  @override
+  String get automationReadOnlyWorkflows =>
+      'Read-only on the phone: you see every workflow, its state and what it last did. Building, editing and publishing a workflow stay on the web.';
+
+  @override
+  String get automationReadOnlyRuns =>
+      'Read-only on the phone: cancelling a run and replaying a step stay on the web.';
 }
