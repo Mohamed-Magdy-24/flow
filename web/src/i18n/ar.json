@@ -19,7 +19,7 @@
     "notifications": "الإشعارات",
     "factories": "المصانع",
     "collapse": "تبديل القائمة",
-    "search": "بحث بالرقم أو الملخص",
+    "search": "ابحث في الأوراق",
     "dashboards": "لوحات المتابعة",
     "new": "جديد",
     "inbox": "الرسائل",
@@ -44,7 +44,7 @@
     "groupInsight": "المؤشرات",
     "groupAdministration": "الإدارة",
     "groupAccount": "حسابك",
-    "administration": "الإدارة",
+    "administration": "الإعدادات",
     "rules": "القواعد",
     "eInvoicing": "الفاتورة الإلكترونية"
   },
