@@ -75,6 +75,8 @@ export function rulesRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(204).send();
   });
 
+  app.get('/rules/stages', guardRead, async (req) => ({ items: await s.rules.stages(requirePrincipal(req)) }));
+
   app.get('/rules/history', guardRead, async (req) => ({
     entries: await s.rules.history(requirePrincipal(req), (req.query as { code?: string }).code),
   }));
