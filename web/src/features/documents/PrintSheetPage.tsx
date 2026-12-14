@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, SkeletonRows, useToast } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
-import { formatAmount } from '../../shared/format';
+import { appLocale, formatAmount } from '../../shared/format';
 import './PrintSheetPage.css';
 import { DateText } from '../../shared/DateText';
 
@@ -92,7 +92,7 @@ export function PrintSheetPage() {
           <div><dt>{t('print.summary')}</dt><dd>{detail.summary}</dd></div>
           <div><dt>{t('print.createdBy')}</dt><dd>{detail.creatorName}</dd></div>
           <div><dt>{t('print.createdAt')}</dt><dd><DateText value={detail.createdAt} withTime /></dd></div>
-          <div><dt>{t('print.amount')}</dt><dd>{detail.amount ? formatAmount(detail.amount, detail.currency, i18n.language) : '—'}</dd></div>
+          <div><dt>{t('print.amount')}</dt><dd>{detail.amount ? formatAmount(detail.amount, detail.currency, appLocale(i18n.language)) : '—'}</dd></div>
         </dl>
 
         {fields.length > 0 && (

@@ -41,6 +41,12 @@ export const formatDate = (iso: string, locale: string): string =>
  * puts the code before the figure in one locale and after it in the other, which is how the same screen
  * ends up with two shapes for the same amount. One formatter, one shape, both languages.
  */
+/**
+ * The currency an installation writes when a figure carries none of its own. It is the one literal
+ * currency code allowed in the source, and it lives here so a screen cannot introduce another.
+ */
+export const DEFAULT_CURRENCY = 'EGP';
+
 export const formatAmount = (amount: string | null, currency: string | null, locale: string): string => {
   if (amount === null) return '';
   const n = Number(amount);

@@ -6,13 +6,14 @@ import { Button, Card, EmptyState, Input, Select, SkeletonRows, Textarea, useToa
 import { PersonSelect } from './PersonSelect';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
+import { DEFAULT_CURRENCY } from '../../shared/format';
 import { queries } from '../../shared/api/queries';
 import type { DocumentDetail, FormField } from '../../shared/api/types';
 import { ALL_SITES, useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 import { DateField } from '../../shared/DateField';
 
-const DEFAULT_CURRENCY = 'EGP';
+
 
 /** The draft was saved but the submit step was refused. */
 class DraftSavedError extends Error {
