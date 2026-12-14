@@ -1728,7 +1728,7 @@
         "event": "Event",
         "error": "Error",
         "sent": "Sent",
-        "back": "Came back"
+        "back": "Came back (raw)"
       },
       "step": "Step",
       "actsAs": "Acts as",
@@ -1739,7 +1739,14 @@
       "verdictCancelledBy": "Cancelled by {{name}}. Nothing else will run.",
       "verdictWaiting": "Waiting at {{where}}",
       "verdictWaitingUntil": "until {{until}}.",
-      "verdictRunning": "Running now."
+      "verdictRunning": "Running now.",
+      "didWait": "waited until {{until}}",
+      "didWaitShort": "waited",
+      "didRaisePaper": "raised a paper",
+      "didStart": "started the run",
+      "didNothing": "nothing sent",
+      "draftPaper": "Draft paper",
+      "papersRaised": "{{count}} papers"
     },
     "runStatus": {
       "queued": "Queued",
@@ -1760,12 +1767,12 @@
       "cancelled": "Cancelled"
     },
     "nodeKind": {
-      "trigger": "Trigger",
-      "condition": "Condition",
-      "action": "Action",
-      "wait": "Wait",
-      "loop": "Loop",
-      "end": "End"
+      "trigger": "Starts",
+      "condition": "Checks",
+      "action": "Acts",
+      "wait": "Waits",
+      "loop": "Repeats",
+      "end": "Ends"
     }
   },
   "integrations": {

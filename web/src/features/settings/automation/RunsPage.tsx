@@ -49,6 +49,24 @@ function sentLine(attempt: AutomationAttempt | undefined): string {
   return `${method} ${url}${body}`.trim();
 }
 
+/**
+ * What a step did, in a person's words. A call shows the whole address it called; a wait says what it
+ * waited for; a step that touched a paper says so. A machine's own payload never reaches this column.
+ */
+function didLine(step: AutomationStep, attempt: AutomationAttempt | undefined, t: (k: string, o?: Record<string, unknown>) => string): string {
+  const request = (attempt?.request ?? null) as Record<string, unknown> | null;
+  const method = request && typeof request.method === 'string' ? request.method : '';
+  const url = request && typeof request.url === 'string' ? request.url : '';
+  if (method || url) return `${method} ${url}`.trim();
+  if (step.nodeKind === 'wait') {
+    const until = (request && typeof request.until === 'string' ? request.until : null) ?? step.waitUntil;
+    return String(until ? t('automation.runs.didWait', { until: formatDateTime(until, 'en') }) : t('automation.runs.didWaitShort'));
+  }
+  if (step.output && typeof step.output.paperId === 'string') return String(t('automation.runs.didRaisePaper'));
+  if (step.nodeKind === 'trigger') return String(t('automation.runs.didStart'));
+  return String(t('automation.runs.didNothing'));
+}
+
 /** What came back: the status and the first of the body, or the failure the call ended on. */
 function returnedLine(attempt: AutomationAttempt | undefined): string {
   if (!attempt) return '—';
@@ -110,7 +128,7 @@ export function RunsPage() {
     { key: 'workflow', header: t('automation.runs.columns.workflow'), render: (r) => workflowName(r.workflowId) },
     { key: 'version', header: t('automation.workflows.version'), render: (r) => (r.versionNo ? `v${r.versionNo}` : '—') },
     { key: 'status', header: t('common.status'), render: (r) => <Badge tone={TONE[r.status] ?? 'neutral'}>{t(`automation.runStatus.${r.status}`)}</Badge> },
-    { key: 'paper', header: t('automation.runs.columns.paper'), render: (r) => (r.documentId ? <Link className="doc-number-link" to={`/documents/${r.documentId}`}>{r.documentId.slice(0, 8)}</Link> : '—') },
+    { key: 'paper', header: t('automation.runs.columns.paper'), render: (r) => <PaperCell run={r} /> },
     { key: 'why', header: t('automation.runs.columns.why'), render: (r) => reasonText(r.reasonCode) || (r.error ? short(r.error, 60) : '—') },
     { key: 'took', header: t('automation.runs.columns.took'), render: (r) => duration(r) },
     {
@@ -175,6 +193,18 @@ export function RunsPage() {
   );
 }
 
+/** The paper a run stands for: its number, opening the paper, and how many it raised. */
+function PaperCell({ run }: { run: AutomationRun }) {
+  const { t } = useTranslation();
+  if (!run.documentId) return <>—</>;
+  return (
+    <span className="automation-run__paper">
+      <Link className="doc-number-link" to={`/documents/${run.documentId}`}>{run.documentNumber ?? t('automation.runs.draftPaper')}</Link>
+      {run.paperCount > 1 ? <span className="automation-run__paperMore">{t('automation.runs.papersRaised', { count: run.paperCount })}</span> : null}
+    </span>
+  );
+}
+
 /** The card's name on the canvas, so a step reads as what it did rather than as an id. */
 function nodeLabel(definition: AutomationDefinition | null, nodeId: string, lang: string): string {
   const node = definition?.nodes.find((n) => n.id === nodeId);
@@ -228,8 +258,16 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
     { key: 'status', header: t('common.status'), render: (s) => <Badge tone={TONE[s.status] ?? 'neutral'}>{t(`automation.stepStatus.${s.status}`)}</Badge> },
     { key: 'attempt', header: t('automation.runs.columns.attempt'), render: (s) => String(s.attempt) },
     { key: 'why', header: t('automation.runs.columns.why'), render: (s) => reasonText(s.reasonCode) || (s.error ? short(s.error, 80) : '—') },
-    { key: 'sent', header: t('automation.runs.columns.sent'), render: (s) => <span className="automation-run__wire" dir="ltr" title={sentLine(lastAttempt(s))}>{sentLine(lastAttempt(s))}</span> },
-    { key: 'back', header: t('automation.runs.columns.back'), render: (s) => <span className="automation-run__wire" dir="ltr" title={returnedLine(lastAttempt(s))}>{returnedLine(lastAttempt(s))}</span> },
+    {
+      key: 'sent',
+      header: t('automation.runs.columns.sent'),
+      render: (s) => {
+        const did = didLine(s, lastAttempt(s), (k, o) => String(o ? t(k, o) : t(k)));
+        const call = /^(POST|PUT|PATCH|GET|DELETE) /.test(did);
+        return <span className={call ? 'automation-run__wire automation-run__wire--call' : 'automation-run__did'} dir={call ? 'ltr' : undefined} title={did}>{did}</span>;
+      },
+    },
+    { key: 'back', header: t('automation.runs.columns.back'), render: (s) => <span className="automation-run__wire automation-run__wire--raw" dir="ltr" title={returnedLine(lastAttempt(s))}>{returnedLine(lastAttempt(s))}</span> },
     {
       key: 'act',
       header: '',
@@ -254,7 +292,7 @@ function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling, repla
         <div><dt>{t('common.status')}</dt><dd><Badge tone={TONE[run.status] ?? 'neutral'}>{t(`automation.runStatus.${run.status}`)}</Badge></dd></div>
         <div>
           <dt>{t('automation.runs.columns.paper')}</dt>
-          <dd>{paper ? <Link to={`/documents/${paper.id}`}>{paper.number ?? paper.id.slice(0, 8)}</Link> : '—'}</dd>
+          <dd>{paper ? <Link to={`/documents/${paper.id}`}>{paper.number ?? t('automation.runs.draftPaper')}</Link> : '—'}{run.paperCount > 1 ? ` · ${t('automation.runs.papersRaised', { count: run.paperCount })}` : ''}</dd>
         </div>
         <div><dt>{t('automation.runs.actsAs')}</dt><dd>{actorName ?? '—'}</dd></div>
         <div><dt>{t('automation.runs.columns.started')}</dt><dd>{run.startedAt ? formatDateTime(run.startedAt, lang) : formatDateTime(run.createdAt, lang)}</dd></div>

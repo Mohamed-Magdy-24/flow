@@ -116,3 +116,9 @@
 .automation-run__eventHead { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
 .automation-run__eventBody { margin: var(--space-1) 0 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .automation-run__wire { display: inline-block; max-width: 30ch; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--text-xs, 12px); vertical-align: bottom; }
+.automation-run__paper { display: inline-flex; flex-direction: column; gap: 2px; }
+.automation-run__paperMore { font-size: var(--text-xs, 12px); color: var(--color-text-muted); }
+.automation-run__did { color: var(--color-text); }
+/* The whole address has to be readable: it wraps instead of being cut at the column edge. */
+.automation-run__wire--call { max-width: 34ch; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+.automation-run__wire--raw { color: var(--color-text-muted); font-style: italic; }
