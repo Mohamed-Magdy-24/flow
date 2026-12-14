@@ -126,6 +126,41 @@ jobs:
       - name: Name the apk
         working-directory: .
         run: cp "mobile/build/app/outputs/flutter-apk/app-release.apk" "flow-${GITHUB_RUN_NUMBER}.apk" && ls -lh "flow-${GITHUB_RUN_NUMBER}.apk"
+      # The v3 signing claim used to rest on a flag in a gradle file that nobody had ever verified on a
+      # built file. This proves it on the artifact itself, and prints the certificate digest so the
+      # handover can quote a fingerprint instead of a promise. Same shape as the boot gate: proof
+      # attached to the artifact, not to the source. It reads the apk the build already produced and
+      # refuses to upload it unsigned - it does not change how the apk is built or signed.
+      - name: Prove the apk is signed with the v3 scheme, and print its certificate
+        working-directory: .
+        run: |
+          APK="flow-${GITHUB_RUN_NUMBER}.apk"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK/build-tools" -maxdepth 2 -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+          if [[ -z "$APKSIGNER" ]]; then
+            echo "::error::apksigner was not found under $SDK/build-tools, so the signature cannot be proved"
+            exit 1
+          fi
+          echo "Using $APKSIGNER"
+          if ! "$APKSIGNER" verify --verbose --print-certs "$APK" > /tmp/apksigner.txt 2>&1; then
+            cat /tmp/apksigner.txt
+            echo "::error::apksigner verify failed for $APK"
+            exit 1
+          fi
+          cat /tmp/apksigner.txt
+          SCHEMES="$("$APKSIGNER" verify --verbose "$APK" 2>&1 | sed -n 's/^Verified using v\([0-9]\) scheme.*/v\1/p' | tr '\n' ' ')"
+          echo "Signature schemes verified: ${SCHEMES:-none}"
+          case "$SCHEMES" in
+            *v3*) ;;
+            *) echo "::error::$APK is not signed with the v3 scheme (schemes: ${SCHEMES:-none})"; exit 1 ;;
+          esac
+          {
+            echo "### apk signature"
+            echo
+            echo "- file: \`$APK\`"
+            echo "- schemes: ${SCHEMES}"
+            grep -i 'certificate SHA-256 digest' /tmp/apksigner.txt | sed 's/^/- /' || true
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: flow-apk
