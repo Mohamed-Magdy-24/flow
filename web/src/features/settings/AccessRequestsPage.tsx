@@ -8,7 +8,8 @@ import { queries } from '../../shared/api/queries';
 import type { AccessRequestItem } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { formatDateTime } from '../../shared/format';
+
+import { DateText } from '../../shared/DateText';
 
 function Checks({ items, value, onChange }: { items: { key: string; label: string }[]; value: string[]; onChange: (v: string[]) => void }) {
   return (
@@ -101,7 +102,7 @@ export function AccessRequestsPage() {
                   {[u.jobTitle, u.departmentId ? (ar ? u.departmentNameAr : u.departmentNameEn) : null, u.siteCodes.join(', ') || null, u.email].filter(Boolean).join(' · ')}
                 </div>
               </div>
-              <span style={{ marginInlineStart: 'auto', color: 'var(--color-text-subtle)', fontSize: 'var(--text-xs)' }}>{formatDateTime(r.createdAt, i18n.language)}</span>
+              <span style={{ marginInlineStart: 'auto', color: 'var(--color-text-subtle)', fontSize: 'var(--text-xs)' }}><DateText value={r.createdAt} withTime /></span>
             </div>
             <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
               <div className="field__label">{t('req.current')}</div>
@@ -132,7 +133,7 @@ export function AccessRequestsPage() {
                   <span>{r.requester!.fullName}</span>
                   <Badge tone={r.status === 'approved' ? 'success' : r.status === 'rejected' ? 'danger' : 'neutral'}>{t(`req.${r.status === 'cancelled' ? 'withdrawn' : r.status}`)}</Badge>
                   {r.decidedByName && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>{t('req.decidedBy', { name: r.decidedByName })}</span>}
-                  <span style={{ marginInlineStart: 'auto', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}>{formatDateTime(r.createdAt, i18n.language)}</span>
+                  <span style={{ marginInlineStart: 'auto', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}><DateText value={r.createdAt} withTime /></span>
                 </span>
                 {askedBadges(r)}
                 {r.decisionNote && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>{r.decisionNote}</span>}

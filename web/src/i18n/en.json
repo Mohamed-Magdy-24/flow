@@ -226,9 +226,9 @@
       "flow": "Flow"
     },
     "returnedBanner": "Returned with this comment",
-    "returnDueAt": "Fix it and send it back by {{date}}.",
+    "returnDueAt": "Fix it and send it back by <date/>.",
     "returnOverdue": "This paper was due back {{hours}} hours ago and is still with you.",
-    "stageDueAt": "Due {{date}}",
+    "stageDueAt": "Due <date/>",
     "stageOverdue": "Past its date by {{hours}} hours",
     "fieldsNotShared": "Not shared with you: {{fields}}",
     "createdBy": "Created by {{name}}",
@@ -414,8 +414,12 @@
       "paper_transferred": "You now hold a paper original",
       "document_created": "New {{type}} {{number}} started its route",
       "cycle_created": "The approval cycle {{name}} was added",
-      "resubmit_due_soon": "Your returned {{type}} is due back on {{due}}",
-      "resubmit_overdue": "Your returned {{type}} was due back on {{due}} and is still with you"
+      "resubmit_due_soon": "Your returned {{type}} is due back on <date/>",
+      "resubmit_overdue": "Your returned {{type}} was due back on <date/> and is still with you",
+      "chat_message": "A new message on a paper you are on",
+      "paper_spawned": "{{type}} {{number}} was raised from {{parentNumber}}",
+      "automation_run_failed": "The automation {{workflow}} stopped before it finished",
+      "unknownEvent": "A notice about {{type}} {{number}}"
     }
   },
   "settings": {
@@ -1043,7 +1047,6 @@
     "expiryDay": "1 day",
     "expiryWeek": "7 days",
     "expiryMonth": "30 days",
-    "expiresOn": "until {{date}}",
     "departments": "Departments this person can see",
     "readOnly": "Read-only mode",
     "readOnlyHint": "Turns every write action off for this account. Reading stays as it is.",
@@ -1218,7 +1221,7 @@
     "paperRecord": "Record",
     "paperHolder": "Held by",
     "paperLocation": "The paper is at",
-    "paperUpdated": "Updated by {{name}} · {{at}}",
+    "paperUpdated": "Updated by {{name}} · <date/>",
     "paperNone": "Nobody has recorded where the paper is.",
     "paperSaved": "Paper location saved",
     "paperEdit": "Edit",
@@ -1232,8 +1235,8 @@
     "movementNote": "Note with the paper",
     "noMovements": "The paper has not left its factory yet.",
     "inTransit": "On its way, not signed for yet",
-    "sentBy": "Sent by {{name}} · {{at}}",
-    "receivedBy": "Received by {{name}} · {{at}}",
+    "sentBy": "Sent by {{name}} · <date/>",
+    "receivedBy": "Received by {{name}} · <date/>",
     "movementSent": "The paper is on its way",
     "movementReceived": "Receipt recorded",
     "confirmReceipt": "Confirm receipt",
@@ -1289,7 +1292,7 @@
     "section": "Section",
     "noSection": "No section",
     "stage": "Stage {{n}}",
-    "approvedBy": "Approved by {{name}}",
+    "approvedBy": "Approved by {{name}} on <date/>",
     "returned": "Returned",
     "waiting": "Waiting here now",
     "notReached": "Not reached yet",
@@ -1309,7 +1312,8 @@
     "daysInCycle": "Days in the cycle",
     "amount": "Amount",
     "daysAtStage": "Days at this stage",
-    "approvers": "Who has approved"
+    "approvers": "Who has approved",
+    "approvedByNoDate": "Approved by {{name}}"
   },
   "theme": {
     "title": "Theme",
@@ -1427,8 +1431,8 @@
     "title": "Opened by",
     "body": "Who opened this paper and when. The GM, the CFO and the finance team see each other’s receipts.",
     "empty": "No one in the leadership group has opened this paper yet.",
-    "first": "First opened {{at}}",
-    "last": "Last opened {{at}}",
+    "first": "First opened <date/>",
+    "last": "Last opened <date/>",
     "opens_one": "Opened once",
     "opens_other": "Opened {{count}} times"
   },
@@ -1751,10 +1755,9 @@
       "verdictReplay": "Replay that step to try again.",
       "verdictCancelled": "Cancelled. Nothing else will run.",
       "verdictCancelledBy": "Cancelled by {{name}}. Nothing else will run.",
-      "verdictWaiting": "Waiting at {{where}}",
-      "verdictWaitingUntil": "until {{until}}.",
+      "verdictWaiting": "Waiting at {{where}} <date/>.",
       "verdictRunning": "Running now.",
-      "didWait": "waited until {{until}}",
+      "didWait": "waited until <date/>",
       "didWaitShort": "waited",
       "didRaisePaper": "raised a paper",
       "didStart": "started the run",
@@ -1768,7 +1771,8 @@
       "nodeGone": "A step that is no longer on the canvas",
       "durationMs": "{{value}} ms",
       "durationSeconds": "{{value}} s",
-      "durationMinutes": "{{value}} min"
+      "durationMinutes": "{{value}} min",
+      "verdictWaitingNoDate": "Waiting at {{where}}."
     },
     "runStatus": {
       "queued": "Queued",
@@ -2089,7 +2093,7 @@
       "createdWords": "Created: {{sentence}}",
       "removedWords": "Removed: {{sentence}}",
       "changedWords": "Changed from \"{{before}}\" to \"{{after}}\"",
-      "by": "by {{name}} on {{when}}"
+      "by": "by {{name}} on <date/>"
     },
     "searchHint": "An action, a rule code or a note",
     "generatedToggle": "Show the {{count}} rules the access screen writes",

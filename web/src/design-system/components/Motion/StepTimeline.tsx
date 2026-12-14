@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import './Motion.css';
 
@@ -9,8 +10,9 @@ export interface TimelineStep {
   /** Where the run stands after this step, as a percentage of the whole cycle. */
   percent: number;
   state: TimelineState;
-  /** Who decided it and when, for the step the reader is looking at. */
-  caption?: string;
+  /** Who decided it and when, for the step the reader is looking at. A node, so a date in it can be
+   *  its own isolated run rather than words inside the sentence. */
+  caption?: ReactNode;
 }
 
 interface Props {
