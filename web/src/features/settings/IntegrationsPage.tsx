@@ -120,7 +120,13 @@ export function IntegrationsPage() {
                 <button type="button" className={`integrations__item${i.id === selectedId ? ' is-active' : ''}`} onClick={() => { setSelectedId(i.id); setIssuedToken(null); }}>
                   <span>{ar ? i.nameAr : i.nameEn}</span>
                   <span className="integrations__code">{i.code}</span>
-                  <span className="integrations__counts">{t('integrations.counts', { endpoints: i.outboundEndpoints, tokens: i.tokens, mappings: i.mappings })}</span>
+                  <span className="integrations__counts">
+                    {t('integrations.counts', {
+                      endpoints: t('integrations.endpoints', { count: i.outboundEndpoints }),
+                      tokens: t('integrations.tokens', { count: i.tokens }),
+                      mappings: t('integrations.mappings', { count: i.mappings }),
+                    })}
+                  </span>
                 </button>
               </li>
             ))}
