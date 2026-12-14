@@ -43,7 +43,7 @@ class UsersScreen extends StatelessWidget {
         await showDialog<void>(context: context, builder: (c) => AlertDialog(
           title: Row(children: [const Icon(LucideIcons.keyRound, size: 18), const SizedBox(width: Tk.s2), Expanded(child: Text(t('g.tempPasswordTitle'), style: flowText(Tk.tLg, w: FontWeight.w600)))]),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t('g.tempPasswordNote'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text(t('g.tempPasswordNote'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s3),
             SelectableText(temp!, textDirection: TextDirection.ltr, style: flowText(Tk.tLg, w: FontWeight.w600)),
           ]),
@@ -59,7 +59,7 @@ class UsersScreen extends StatelessWidget {
 
   Future<void> _open(BuildContext context, Widget sheet) async {
     final users = context.read<UsersCubit>();
-    final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Tk.surface, builder: (_) => sheet);
+    final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, backgroundColor: Palette.surface, builder: (_) => sheet);
     if (ok == true) users.reload();
   }
 
@@ -90,7 +90,7 @@ class UsersScreen extends StatelessWidget {
                 const SizedBox(height: Tk.s4),
               ],
               if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
-              else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(failureText(t, state.failure), style: flowText(Tk.tSm, color: Tk.muted))),
+              else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(failureText(t, state.failure), style: flowText(Tk.tSm, color: Palette.muted))),
               for (final u in users)
                 Padding(
                   padding: const EdgeInsets.only(bottom: Tk.s3),
@@ -100,7 +100,7 @@ class UsersScreen extends StatelessWidget {
                         Expanded(child: Text('${u['fullName']}', style: flowText(Tk.tMd, w: FontWeight.w600))),
                         if (u['status'] != null) FlowBadge(u['status'] == 'disabled' ? t('g.suspended') : t('g.active'), tone: u['status'] == 'disabled' ? Tone.danger : Tone.success),
                       ]),
-                      Text('${u['email']}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                      Text('${u['email']}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.muted)),
                       const SizedBox(height: Tk.s2),
                       Wrap(spacing: Tk.s1, runSpacing: Tk.s1, children: [for (final r in (u['roleCodes'] as List? ?? const [])) FlowBadge(t('roles.$r'), tone: Tone.neutral)]),
                       if (eff['manageUserRoles'] == true)
@@ -251,12 +251,12 @@ class _UserCreateSheetState extends State<_UserCreateSheet> {
             const SizedBox(height: Tk.s3),
             FlowField(label: t('settings.password'), controller: _password, obscure: true, showLabel: t('showPassword'), hideLabel: t('hidePassword'), hint: t('settings.passwordHint'), onChanged: (_) => setState(() {})),
             const SizedBox(height: Tk.s3),
-            Text(t('settings.roles'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+            Text(t('settings.roles'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted)),
             Wrap(spacing: Tk.s2, children: [
               for (final r in widget.roles) FilterChip(label: Text(t('roles.$r')), selected: _roles.contains(r), onSelected: (v) => setState(() => v ? _roles.add(r) : _roles.remove(r))),
             ]),
             const SizedBox(height: Tk.s3),
-            Text(t('settings.sites'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Tk.muted)),
+            Text(t('settings.sites'), style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted)),
             Wrap(spacing: Tk.s2, children: [
               for (final si in widget.sites) FilterChip(label: Text('${si['code']}'), selected: _sites.contains('${si['id']}'), onSelected: (v) => setState(() => v ? _sites.add('${si['id']}') : _sites.remove('${si['id']}'))),
             ]),

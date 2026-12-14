@@ -50,7 +50,7 @@ String _when(Strings t, Object? iso) => formatTimestamp('${iso ?? ''}', isAr: t.
 Widget _fact(Strings t, String label, String value, {bool mono = false, bool ltr = false}) => Padding(
       padding: const EdgeInsets.only(bottom: Tk.s2),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 112, child: Text(label, style: flowText(Tk.tXs, color: Tk.muted))),
+        SizedBox(width: 112, child: Text(label, style: flowText(Tk.tXs, color: Palette.muted))),
         Expanded(
           child: Text(
             value,
@@ -85,14 +85,14 @@ class _WorkflowsView extends StatelessWidget {
           body: ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             Text(t('automationTitle'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
             const SizedBox(height: Tk.s2),
-            Text(t('automationReadOnlyWorkflows'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text(t('automationReadOnlyWorkflows'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
-            if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted))),
+            if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Palette.muted))),
             if (state is! ResourceLoading<List<JsonMap>> && state is! ResourceFailed<List<JsonMap>> && rows.isEmpty)
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('automationWorkflowsEmpty'), style: flowText(Tk.tSm, w: FontWeight.w600)),
                 const SizedBox(height: Tk.s2),
-                Text(t('automationWorkflowsEmptyBody'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.5)),
+                Text(t('automationWorkflowsEmptyBody'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
               ])),
             for (final w in rows) ...[
               FlowCard(child: _WorkflowCard(t: t, workflow: w)),
@@ -129,7 +129,7 @@ class _WorkflowCard extends StatelessWidget {
       const SizedBox(height: Tk.s2),
       Text(
         '${versionNo.isEmpty ? t('automationWorkflowsNeverPublished') : 'v$versionNo'} · ${triggerName(t, triggerType)}',
-        style: flowText(Tk.tXs, color: Tk.muted),
+        style: flowText(Tk.tXs, color: Palette.muted),
       ),
       if (failed > 0 || dead > 0) ...[
         const SizedBox(height: Tk.s2),
@@ -166,11 +166,11 @@ class _RunsView extends StatelessWidget {
           body: ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             Text(t('automationTabsRuns'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
             const SizedBox(height: Tk.s2),
-            Text(t('automationRunsSubtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text(t('automationRunsSubtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
-            if (state is ResourceFailed<RunsData>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted))),
+            if (state is ResourceFailed<RunsData>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Palette.muted))),
             if (state is ResourceLoading<RunsData>) const FlowCard(child: Skeleton()),
-            if (data != null && data.runs.isEmpty) FlowCard(child: Text(t('automationRunsEmpty'), style: flowText(Tk.tSm, color: Tk.muted))),
+            if (data != null && data.runs.isEmpty) FlowCard(child: Text(t('automationRunsEmpty'), style: flowText(Tk.tSm, color: Palette.muted))),
             for (final run in data?.runs ?? const <JsonMap>[]) ...[
               FlowCard(
                 onTap: () => Navigator.of(context).push(flowRoute((_) => AutomationRunScreen(runId: '${run['id']}'))),
@@ -201,7 +201,7 @@ class _RunCard extends StatelessWidget {
       Row(children: [
         FlowBadge(_sentence(t, 'automation.runStatus', status), tone: _tone(status)),
         const Spacer(),
-        Text(_when(t, run['startedAt'] ?? run['createdAt']), style: flowText(Tk.tXs, color: Tk.muted)),
+        Text(_when(t, run['startedAt'] ?? run['createdAt']), style: flowText(Tk.tXs, color: Palette.muted)),
       ]),
       const SizedBox(height: Tk.s2),
       Text(name, style: flowText(Tk.tMd, w: FontWeight.w600)),
@@ -212,11 +212,11 @@ class _RunCard extends StatelessWidget {
           if ('${run['versionNo'] ?? ''}'.trim().isNotEmpty) 'v${run['versionNo']}',
           '${t('automationRunsColumnsTook')} ${durationLine(t, run)}',
         ].join(' · '),
-        style: flowText(Tk.tXs, color: Tk.muted),
+        style: flowText(Tk.tXs, color: Palette.muted),
       ),
       if (why.isNotEmpty) ...[
         const SizedBox(height: Tk.s2),
-        Text(why, style: flowText(Tk.tXs, color: Tk.danger, height: 1.4)),
+        Text(why, style: flowText(Tk.tXs, color: Palette.danger, height: 1.4)),
       ],
     ]);
   }
@@ -247,9 +247,9 @@ class _RunView extends StatelessWidget {
           body: ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             Text(t('automationRunsDetailTitle'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
             const SizedBox(height: Tk.s2),
-            Text(t('automationReadOnlyRuns'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text(t('automationReadOnlyRuns'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
-            if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted))),
+            if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Palette.muted))),
             if (state is ResourceLoading<JsonMap>) const FlowCard(child: Skeleton()),
             if (detail != null) ...[
               FlowCard(child: Text(verdictLine(t, detail), style: flowText(Tk.tSm, w: FontWeight.w600, height: 1.5))),
@@ -341,7 +341,7 @@ class _Steps extends StatelessWidget {
   Widget build(BuildContext context) {
     final version = detail['version'] as JsonMap?;
     final steps = ((detail['steps'] as List<dynamic>?) ?? const []).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
-    if (steps.isEmpty) return FlowCard(child: Text(t('automationRunsNoSteps'), style: flowText(Tk.tSm, color: Tk.muted)));
+    if (steps.isEmpty) return FlowCard(child: Text(t('automationRunsNoSteps'), style: flowText(Tk.tSm, color: Palette.muted)));
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (final step in steps) ...[
         _StepCard(t: t, version: version, step: step),
@@ -380,24 +380,24 @@ class _StepCard extends StatelessWidget {
         const SizedBox(height: Tk.s2),
         Text(
           '${_sentence(t, 'automation.nodeKind', step['nodeKind'])} · ${t('automationRunsColumnsAttempt')} ${step['attempt']}',
-          style: flowText(Tk.tXs, color: Tk.muted),
+          style: flowText(Tk.tXs, color: Palette.muted),
         ),
         if (why.isNotEmpty) ...[
           const SizedBox(height: Tk.s2),
-          Text(why, style: flowText(Tk.tXs, color: Tk.danger, height: 1.4)),
+          Text(why, style: flowText(Tk.tXs, color: Palette.danger, height: 1.4)),
         ],
         const SizedBox(height: Tk.s3),
-        Text(t('automationRunsColumnsSent'), style: flowText(Tk.tXs, color: Tk.muted)),
+        Text(t('automationRunsColumnsSent'), style: flowText(Tk.tXs, color: Palette.muted)),
         const SizedBox(height: Tk.s1),
         Text(did, textDirection: isCall ? TextDirection.ltr : null, style: isCall ? flowMono(Tk.tXs, height: 1.45) : flowText(Tk.tXs, height: 1.45)),
         if (leftOut.isNotEmpty) ...[
           const SizedBox(height: Tk.s2),
-          Text(leftOut, textDirection: TextDirection.ltr, style: flowMono(Tk.tXs, color: Tk.warning, height: 1.45)),
+          Text(leftOut, textDirection: TextDirection.ltr, style: flowMono(Tk.tXs, color: Palette.warning, height: 1.45)),
           const SizedBox(height: Tk.s1),
-          Text(t('automationRunsLeftOutHint'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.4)),
+          Text(t('automationRunsLeftOutHint'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.4)),
         ],
         const SizedBox(height: Tk.s3),
-        Text(t('automationRunsColumnsBack'), style: flowText(Tk.tXs, color: Tk.muted)),
+        Text(t('automationRunsColumnsBack'), style: flowText(Tk.tXs, color: Palette.muted)),
         const SizedBox(height: Tk.s1),
         Text(back, textDirection: TextDirection.ltr, style: flowMono(Tk.tXs, height: 1.45)),
       ]),

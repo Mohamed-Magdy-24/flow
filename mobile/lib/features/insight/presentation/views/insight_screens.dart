@@ -61,9 +61,9 @@ class _BudgetsView extends StatelessWidget {
           body: ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             Text(t('budgetsTitle'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
             const SizedBox(height: Tk.s2),
-            Text(t('budgetsSubtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text(t('budgetsSubtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s2),
-            Text(t('budgetsReadOnly'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text(t('budgetsReadOnly'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
             Row(children: [
               RoundIconButton(icon: LucideIcons.chevronRight, tooltip: t('budgetsPreviousYear'), onPressed: () => cubit.moveYear(-1)),
@@ -71,9 +71,9 @@ class _BudgetsView extends StatelessWidget {
               RoundIconButton(icon: LucideIcons.chevronLeft, tooltip: t('budgetsNextYear'), onPressed: () => cubit.moveYear(1)),
             ]),
             const SizedBox(height: Tk.s4),
-            if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted))),
+            if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Palette.muted))),
             if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton()),
-            if (state is ResourceLoaded<List<JsonMap>> && rows.isEmpty) FlowCard(child: Text(t('budgetsEmpty'), style: flowText(Tk.tSm, color: Tk.muted))),
+            if (state is ResourceLoaded<List<JsonMap>> && rows.isEmpty) FlowCard(child: Text(t('budgetsEmpty'), style: flowText(Tk.tSm, color: Palette.muted))),
             for (final line in rows) ...[
               FlowCard(child: _BudgetCard(t: t, line: line)),
               const SizedBox(height: Tk.s3),
@@ -98,7 +98,7 @@ class _BudgetCard extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(_name(t, line, 'type'), style: flowText(Tk.tMd, w: FontWeight.w600)),
       const SizedBox(height: Tk.s1),
-      Text(_name(t, line, 'department'), style: flowText(Tk.tXs, color: Tk.muted)),
+      Text(_name(t, line, 'department'), style: flowText(Tk.tXs, color: Palette.muted)),
       const SizedBox(height: Tk.s3),
       Row(children: [
         Expanded(child: _figure(t, t('budgetsAllocated'), allocated == 0 ? t('budgetsNotSet') : _money(t, allocated, currency))),
@@ -117,9 +117,9 @@ class _BudgetCard extends StatelessWidget {
   Widget _figure(Strings t, String label, String value, {bool danger = false}) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: flowText(Tk.tXs, color: Tk.muted)),
+          Text(label, style: flowText(Tk.tXs, color: Palette.muted)),
           const SizedBox(height: Tk.s1),
-          Text(value, style: flowText(Tk.tSm, w: FontWeight.w600, color: danger ? Tk.danger : Tk.text)),
+          Text(value, style: flowText(Tk.tSm, w: FontWeight.w600, color: danger ? Palette.danger : Palette.text)),
         ],
       );
 }
@@ -148,20 +148,20 @@ class _DepartmentsView extends StatelessWidget {
           body: ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             Text(t('navDashboards'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
             const SizedBox(height: Tk.s2),
-            Text(t('dashboardByDepartment'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text(t('dashboardByDepartment'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s2),
-            Text(t('dashboardsListOnly'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+            Text(t('dashboardsListOnly'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
-            if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted))),
+            if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Palette.muted))),
             if (state is ResourceLoading<JsonMap>) const FlowCard(child: Skeleton()),
-            if (state is ResourceLoaded<JsonMap> && rows.isEmpty) FlowCard(child: Text(t('dashboardEmpty'), style: flowText(Tk.tSm, color: Tk.muted))),
+            if (state is ResourceLoaded<JsonMap> && rows.isEmpty) FlowCard(child: Text(t('dashboardEmpty'), style: flowText(Tk.tSm, color: Palette.muted))),
             if (rows.isNotEmpty) FlowCard(child: Column(children: [
               for (final row in rows) ...[
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: Tk.s2),
                   child: Row(children: [
                     Expanded(child: Text(_name(t, row, 'department').isEmpty ? t('dashboardByDepartment') : _name(t, row, 'department'), style: flowText(Tk.tSm, w: FontWeight.w600))),
-                    Text('${_count(t, row['count'])} · ${_money(t, row['amount'], 'EGP')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                    Text('${_count(t, row['count'])} · ${_money(t, row['amount'], 'EGP')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.muted)),
                   ]),
                 ),
                 if (row != rows.last) const Divider(height: Tk.s4),
