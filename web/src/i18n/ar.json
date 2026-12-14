@@ -229,6 +229,7 @@
     "returnOverdue": "كان يجب إرجاع هذا المستند منذ {{hours}} ساعة وما زال معك.",
     "stageDueAt": "الموعد النهائي {{date}}",
     "stageOverdue": "تجاوز موعده بـ {{hours}} ساعة",
+    "fieldsNotShared": "غير متاح لك: {{fields}}",
     "createdBy": "أنشأه {{name}}",
     "inStage": "في المرحلة {{step}}: {{role}}",
     "withPeople": "عند: {{names}}",

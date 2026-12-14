@@ -2,6 +2,7 @@ import { iso } from '../../shared/bidi';
 import { PaperCard } from '../tracking/PaperCard';
 import { MovementsCard } from '../tracking/MovementsCard';
 import { FlowView } from './FlowView';
+import { FieldsNotShared } from './FieldsNotShared';
 import { LinkedPapersCard } from './LinkedPapersCard';
 import { useWaited } from '../tracking/TrackingPage';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -221,7 +222,7 @@ export function DocumentDetailPage() {
         ]}
       />
       {tab === 'flow' && <FlowView doc={doc} lang={i18n.language} />}
-      {tab === 'details' && <Details doc={doc} lang={i18n.language} fields={fields} />}
+      {tab === 'details' && <Details doc={doc} lang={i18n.language} fields={fields} allFields={(types.data?.items.find((x) => x.code === doc.typeCode)?.formSchema.fields ?? []).map((f) => ({ ...f, labelKey: f.labelKey ?? `custom.${f.key}`, labelEn: f.labelEn ?? null, labelAr: f.labelAr ?? null, options: f.options ?? [] }))} />}
       {tab === 'details' && <LinkedPapersCard documentId={doc.id} />}
       {tab === 'details' && doc.where && <WhereNow where={doc.where} />}
       {tab === 'details' && can('documents.openReceipts') && <OpenReceiptsCard documentId={doc.id} lang={i18n.language} />}
@@ -329,7 +330,7 @@ export function DocumentDetailPage() {
   );
 }
 
-function Details({ doc, lang, fields }: { doc: DocumentDetail; lang: string; fields: FieldDefinition[] }) {
+function Details({ doc, lang, fields, allFields }: { doc: DocumentDetail; lang: string; fields: FieldDefinition[]; allFields: FieldDefinition[] }) {
   const { t } = useTranslation();
   // A field label comes from the document type's own field, in the reader's language. The i18n key is
   // only a fallback for the seeded fields; a key nobody translated never reaches the screen.
@@ -377,6 +378,15 @@ function Details({ doc, lang, fields }: { doc: DocumentDetail; lang: string; fie
             </div>
           ))}
         </dl>
+        {/* A field a rule hides is absent from the payload, which reads like a field nobody filled in.
+            The paper says which ones were withheld, by the name a person knows them by. */}
+        <FieldsNotShared
+          names={(doc.fieldsLeftOut ?? []).map((key) => {
+            const own = allFields.find((f) => f.key === key);
+            const label = own ? (lang === 'ar' ? own.labelAr ?? own.labelEn : own.labelEn ?? own.labelAr) : undefined;
+            return label ?? fieldLabel(key);
+          })}
+        />
       </Card>
       <Card title={t('detail.statusList')}>
         <ol className="status-flow">
