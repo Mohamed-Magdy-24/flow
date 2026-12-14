@@ -281,6 +281,12 @@ export class AutomationRepository {
     return r.rows[0] ? mapVersion(r.rows[0]) : null;
   }
 
+  /** Whether this revision of the paper carries a signature, which freezes what the fields say. */
+  async hasSignatureOnRevision(db: Db, documentId: string, revision: number): Promise<boolean> {
+    const r = await db.query('SELECT 1 FROM document_signatures WHERE document_id = $1 AND revision = $2 LIMIT 1', [documentId, revision]);
+    return (r.rowCount ?? 0) > 0;
+  }
+
   async latestVersion(db: Db, workflowId: string): Promise<VersionRow | null> {
     const r = await db.query(`SELECT ${versionColumns} FROM automation_versions WHERE workflow_id = $1 ORDER BY version_no DESC LIMIT 1`, [workflowId]);
     return r.rows[0] ? mapVersion(r.rows[0]) : null;
