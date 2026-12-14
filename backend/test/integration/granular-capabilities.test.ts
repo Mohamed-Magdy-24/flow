@@ -237,8 +237,9 @@ describe('new capabilities: defaults and switches', () => {
     const d = await draft();
     expect((await submit(d.body.id)).status).toBe(204);
     const cur = await h.call('GET', `/documents/${d.body.id}`, { token: tokens.deptmanager! });
-    // Reassigning is everyone's now. What still has to hold: the person it goes to must be able to
-    // take that step, so an ineligible colleague is refused - and the refusal says which field.
+    // Reassigning is a right, not a default: an administrator holds it, and a stage's own holders
+    // hand their stage on without it. What still has to hold either way: the person it goes to must
+    // be able to take that step, so an ineligible colleague is refused - and the refusal names it.
     const toIneligible = await h.call('POST', `/documents/${d.body.id}/reassign`, { token: tokens.deptmanager!, body: { version: cur.body.version, userId: h.ids.employee2 } });
     expect(toIneligible.status).toBe(422);
     expect(JSON.stringify(toIneligible.body)).toContain('userId');
