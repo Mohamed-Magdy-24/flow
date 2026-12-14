@@ -81,13 +81,14 @@ export function UsersPage() {
       setSiteIds([]);
       setErrors({});
       toast('success', t('settings.saved'));
-      await queryClient.invalidateQueries({ queryKey: ['users'] });
+      // The list reads ['users-admin']; invalidating another key left the new account invisible until a reload.
+      await queryClient.invalidateQueries({ queryKey: ['users-admin'] });
     },
     onError: (e) => { setErrors(fieldErrors(e)); toast('error', apiError(e)); },
   });
   const saveRoles = useMutation({
     mutationFn: () => api(`/users/${editing!.id}/roles`, { method: 'PUT', body: { roleCodes: editRoles } }),
-    onSuccess: async () => { setEditing(null); toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['users'] }); },
+    onSuccess: async () => { setEditing(null); toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['users-admin'] }); },
     onError: (e) => toast('error', apiError(e)),
   });
 
