@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { EmptyState, Pager, Table, type Column } from '../../design-system/components';
 import type { DocumentListItem, Paged } from '../../shared/api/types';
-import { formatAmount } from '../../shared/format';
+import { appLocale, formatAmount } from '../../shared/format';
 import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
 import './DocumentTable.css';
@@ -71,7 +71,7 @@ export function DocumentTable({ data, emptyTitle, emptyBody, onPage, selection }
         t(`docTypes.${d.typeCode}`, { defaultValue: d.typeCode }),
     },
     { key: 'summary', header: t('common.summary'), render: (d) => d.summary },
-    { key: 'amount', header: t('common.amount'), render: (d) => formatAmount(d.amount, d.currency, i18n.language) },
+    { key: 'amount', header: t('common.amount'), render: (d) => formatAmount(d.amount, d.currency, appLocale(i18n.language)) },
     { key: 'status', header: t('common.status'), render: (d) => <StatusBadge status={d.status} /> },
     {
       key: 'holder',

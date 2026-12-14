@@ -7,10 +7,11 @@ import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import type { PersonMonitoring } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
+import { appLocale, formatAmount } from '../../shared/format';
 import './MonitoringPage.css';
 
-const money = (value: number, currency: string, lang: string): string =>
-  new Intl.NumberFormat(lang, { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
+// The product's one money formatter: figure first, ISO code after it.
+const money = (value: number, currency: string, lang: string): string => formatAmount(String(value), currency, lang);
 
 /** The four things the screen measures, each with its own plain-language definition. */
 type Measure = 'raised' | 'withdrawn' | 'paid' | 'purchasing';
@@ -25,7 +26,7 @@ const MEASURES: readonly Measure[] = ['raised', 'withdrawn', 'paid', 'purchasing
 export function MonitoringPage() {
   const { t, i18n } = useTranslation();
   const { can, activeSite } = useAuth();
-  const lang = i18n.language;
+  const lang = appLocale(i18n.language);
   const [year, setYear] = useState(() => new Date().getFullYear());
   const allowed = can('monitoring');
 

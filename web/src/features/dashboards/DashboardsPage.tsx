@@ -9,7 +9,7 @@ import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { appLocale, formatAmount } from '../../shared/format';
+import { appLocale, DEFAULT_CURRENCY, formatAmount } from '../../shared/format';
 import './DashboardsPage.css';
 
 export function DashboardsPage() {
@@ -115,8 +115,8 @@ export function DashboardsPage() {
           {deptSlices.length ? (
             <PieChart
               slices={deptSlices}
-              formatValue={measure === 'count' ? figure : (v) => formatAmount(String(v), 'EGP', lang)}
-              centerLabel={measure === 'count' ? undefined : formatAmount(String(deptSlices.reduce((a, s) => a + s.value, 0)), 'EGP', lang)}
+              formatValue={measure === 'count' ? figure : (v) => formatAmount(String(v), DEFAULT_CURRENCY, lang)}
+              centerLabel={measure === 'count' ? undefined : formatAmount(String(deptSlices.reduce((a, s) => a + s.value, 0)), DEFAULT_CURRENCY, lang)}
             />
           ) : (
             <EmptyState title={t('dashboard.empty')} />
