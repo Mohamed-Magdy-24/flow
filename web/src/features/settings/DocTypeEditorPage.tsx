@@ -29,6 +29,12 @@ interface StatusLabel {
   nameAr: string | null;
 }
 
+/**
+ * A field as the editor holds it. `keyManual` is editor state, never sent: once someone types a key by
+ * hand the English label stops driving it, because a person who has chosen a key has chosen it.
+ */
+type EditorField = FormField & { keyManual?: boolean };
+
 interface State {
   code: string;
   nameEn: string;
@@ -41,7 +47,7 @@ interface State {
   terminalState: 'APPROVED' | 'AT_PURCHASING';
   creatorRoles: string[];
   steps: AdminStep[];
-  fields: FormField[];
+  fields: EditorField[];
   statuses: StatusLabel[];
 }
 
@@ -82,6 +88,30 @@ function fromType(d: AdminDocType): State {
     })),
     statuses: d.statuses.map((s) => ({ code: s.code, nameEn: s.nameEn, nameAr: s.nameAr })),
   };
+}
+
+/** First letters of an Arabic label, so a label typed only in Arabic still yields a usable key. */
+const ARABIC_LATIN: Record<string, string> = {
+  ا: 'a', أ: 'a', إ: 'i', آ: 'a', ب: 'b', ت: 't', ث: 'th', ج: 'j', ح: 'h', خ: 'kh', د: 'd', ذ: 'dh',
+  ر: 'r', ز: 'z', س: 's', ش: 'sh', ص: 's', ض: 'd', ط: 't', ظ: 'z', ع: 'a', غ: 'gh', ف: 'f', ق: 'q',
+  ك: 'k', ل: 'l', م: 'm', ن: 'n', ه: 'h', و: 'w', ي: 'y', ى: 'a', ة: 'h', ء: 'a',
+};
+const LATIN = /[A-Za-z]/;
+
+/**
+ * The key a field label suggests: camelCase, starting with a lowercase letter, which is the rule the field
+ * key input enforces. A person should never have to know that rule to add a field, so the English label
+ * drives the key until somebody types one of their own; a label only in Arabic goes through the first
+ * letter's Latin equivalent rather than being refused.
+ */
+export function keyFromLabel(label: string): string {
+  const latin = label.normalize('NFKD').replace(/[^\p{Letter}\p{Number}\s]/gu, ' ').trim();
+  const words = latin.split(/\s+/).filter(Boolean).map((w) => (LATIN.test(w) ? w : (ARABIC_LATIN[w[0]!] ?? '') + w.slice(1)));
+  if (words.length === 0) return '';
+  const camel = words.map((w, i) => (i === 0 ? w.toLowerCase() : w[0]!.toUpperCase() + w.slice(1).toLowerCase())).join('');
+  // A key starts with a letter: "1st approver" loses its leading digit rather than producing 1stApprover.
+  const ascii = camel.replace(/[^a-zA-Z0-9]/g, '').replace(/^[^a-zA-Z]+/, '');
+  return ascii ? ascii[0]!.toLowerCase() + ascii.slice(1) : '';
 }
 
 export function DocTypeEditorPage() {
@@ -138,11 +168,33 @@ export function DocTypeEditorPage() {
   const set = (patch: Partial<State>) => setState({ ...state, ...patch });
   const setSteps = (steps: AdminStep[]) => set({ steps, statuses: reconcileStatuses(state.statuses, steps.length) });
   const setStep = (i: number, patch: Partial<AdminStep>) => set({ steps: state.steps.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
-  const setField = (i: number, patch: Partial<FormField>) => set({ fields: state.fields.map((f, k) => (k === i ? { ...f, ...patch } : f)) });
+  const setField = (i: number, patch: Partial<EditorField>) => set({ fields: state.fields.map((f, k) => (k === i ? { ...f, ...patch } : f)) });
+  /** A label edit carries the key with it until somebody types a key of their own. */
+  const labelPatch = (patch: Partial<EditorField>, f: EditorField): Partial<EditorField> => {
+    if (f.keyManual) return patch;
+    const key = keyFromLabel(patch.labelEn ?? f.labelEn ?? '') || keyFromLabel(f.labelAr ?? '') || f.key;
+    return { ...patch, key, labelKey: `custom.${key}` };
+  };
+  const keyLocked = (f: EditorField): boolean => Boolean(f.labelKey && !f.labelKey.startsWith('custom.') && !creating && existing?.formSchema.fields.some((x) => x.key === f.key));
+  const keyOk = (f: EditorField): boolean => /^[a-z][a-zA-Z0-9]*$/.test(f.key);
   const setStatus = (i: number, patch: Partial<StatusLabel>) => set({ statuses: state.statuses.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
   const keys = state.fields.map((f) => f.key);
-  const fieldsValid = state.fields.every((f) => /^[a-z][a-zA-Z0-9]*$/.test(f.key) && f.labelEn?.trim() && f.labelAr?.trim() && (f.type !== 'select' || (f.options?.length ?? 0) > 0)) && new Set(keys).size === keys.length;
-  const valid = (!creating || /^[A-Z]{2,6}$/.test(state.code)) && state.nameEn.trim().length >= 2 && state.nameAr.trim().length >= 2 && state.steps.length > 0 && state.creatorRoles.length > 0 && fieldsValid;
+  // Why the button is disabled, in the reader's words. A disabled button whose reasons only appear in the
+  // submit handler it gates is a closed loop: the page refuses the input and then hides why, which is how
+  // a field key nobody was told the rule for can stop a save for ever.
+  const reasons: string[] = [];
+  if (creating && !/^[A-Z]{2,6}$/.test(state.code)) reasons.push(t('docadmin.reason.code'));
+  if (state.nameEn.trim().length < 2) reasons.push(t('docadmin.reason.nameEn'));
+  if (state.nameAr.trim().length < 2) reasons.push(t('docadmin.reason.nameAr'));
+  if (state.steps.length === 0) reasons.push(t('docadmin.reason.steps'));
+  if (state.creatorRoles.length === 0) reasons.push(t('docadmin.reason.roles'));
+  state.fields.forEach((f, i) => {
+    if (!keyOk(f)) reasons.push(t('docadmin.reason.fieldKey', { n: i + 1 }));
+    else if (!f.labelEn?.trim() || !f.labelAr?.trim()) reasons.push(t('docadmin.reason.fieldLabels', { n: i + 1 }));
+    else if (f.type === 'select' && (f.options?.length ?? 0) === 0) reasons.push(t('docadmin.reason.fieldSelect', { n: i + 1 }));
+  });
+  if (new Set(keys).size !== keys.length) reasons.push(t('docadmin.reason.duplicateKey'));
+  const valid = reasons.length === 0;
 
   return (
     <>
@@ -259,9 +311,17 @@ export function DocTypeEditorPage() {
           <ol className="docedit__list">
             {state.fields.map((f, i) => (
               <li key={i} className="docedit__row docedit__row--field">
-                <Input label={t('docadmin.fieldKey')} value={f.key} disabled={Boolean(f.labelKey && !f.labelKey.startsWith('custom.') && !creating && existing?.formSchema.fields.some((x) => x.key === f.key))} onChange={(e) => setField(i, { key: e.target.value, ...((f.labelKey ?? '').startsWith('custom.') || !f.labelKey ? { labelKey: `custom.${e.target.value}` } : {}) })} maxLength={40} />
-                <Input label={t('docadmin.labelEn')} value={f.labelEn ?? ''} onChange={(e) => setField(i, { labelEn: e.target.value })} maxLength={80} />
-                <Input label={t('docadmin.labelAr')} value={f.labelAr ?? ''} dir="rtl" onChange={(e) => setField(i, { labelAr: e.target.value })} maxLength={80} />
+                <Input
+                  label={t('docadmin.fieldKey')}
+                  value={f.key}
+                  disabled={keyLocked(f)}
+                  hint={f.keyManual || keyLocked(f) ? t('docadmin.fieldKeyHint') : undefined}
+                  error={keyOk(f) ? undefined : t('docadmin.fieldKeyInvalid')}
+                  onChange={(e) => setField(i, { key: e.target.value, keyManual: true, ...((f.labelKey ?? '').startsWith('custom.') || !f.labelKey ? { labelKey: `custom.${e.target.value}` } : {}) })}
+                  maxLength={40}
+                />
+                <Input label={t('docadmin.labelEn')} value={f.labelEn ?? ''} onChange={(e) => setField(i, labelPatch({ labelEn: e.target.value }, f))} maxLength={80} />
+                <Input label={t('docadmin.labelAr')} value={f.labelAr ?? ''} dir="rtl" onChange={(e) => setField(i, labelPatch({ labelAr: e.target.value }, f))} maxLength={80} />
                 <Select label={t('docadmin.fieldType')} value={f.type} onChange={(e) => setField(i, { type: e.target.value as FormField['type'] })}>
                   {FIELD_TYPES.map((x) => <option key={x} value={x}>{t(`docadmin.type.${x}`)}</option>)}
                 </Select>
@@ -284,6 +344,11 @@ export function DocTypeEditorPage() {
         </Card>
 
         <div className="docedit__save">
+          {!valid && (
+            <p className="field__hint" role="status" data-save-reasons="true">
+              {t('docadmin.reason.title')}: {reasons.join(' · ')}
+            </p>
+          )}
           <Button disabled={!valid} loading={save.isPending} onClick={() => { setErrors({}); save.mutate(); }}>{creating ? t('docadmin.create') : t('docadmin.save')}</Button>
         </div>
       </div>
