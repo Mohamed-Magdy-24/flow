@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
 import { Download, FileText, Hourglass, Send, Undo2 } from 'lucide-react';
 import { BarChart, Button, Card, EmptyState, PieChart, SkeletonRows, Tabs } from '../../design-system/components';
+import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -71,6 +72,7 @@ export function DashboardsPage() {
 
   return (
     <>
+      <FactoryScope />
       <PageHeader
         title={t('nav.dashboards')}
         subtitle={t('dashboard.subtitle')}
