@@ -2,16 +2,26 @@ import 'package:flow_mobile/core/utils/json.dart';
 
 /// What the home page shows: the account's counts, the dashboard numbers it may see and its recent documents.
 class HomeSummary {
-  const HomeSummary({required this.awaiting, required this.review, required this.returned, required this.dashboard, required this.recent});
+  const HomeSummary({
+    required this.awaiting,
+    required this.review,
+    required this.returned,
+    required this.dashboard,
+    required this.recent,
+  });
   final int awaiting, review, returned;
   final JsonMap? dashboard;
   final List<JsonMap> recent;
 
   List<JsonMap> get byMonth => dashboard.listOf('byMonth');
   List<JsonMap> get pendingByStage => dashboard.listOf('pendingByStage');
-  int get submitted => ((dashboard?['returnedRate'] as Map<String, dynamic>?)?['submitted'] as num?)?.toInt() ?? 0;
-  int get returnedPercent {
-    if (submitted <= 0) return 0;
+  int? get submitted =>
+      ((dashboard?['returnedRate'] as Map<String, dynamic>?)?['submitted']
+              as num?)
+          ?.toInt();
+  int? get returnedPercent {
+    final submitted = this.submitted;
+    if (submitted == null || submitted <= 0) return null;
     final rate = dashboard!['returnedRate'] as Map<String, dynamic>;
     return ((rate['returned'] as num) / submitted * 100).round();
   }
@@ -26,10 +36,15 @@ class HomeSummary {
     return last > 0 ? ((now - last) / last * 100).round() : null;
   }
 
-  int get pendingTotal => pendingByStage.fold<int>(0, (a, s) => a + (s['count'] as num).toInt());
-  int get maxPending => pendingByStage.fold<int>(1, (a, s) => (s['count'] as num).toInt() > a ? (s['count'] as num).toInt() : a);
+  int get pendingTotal =>
+      pendingByStage.fold<int>(0, (a, s) => a + (s['count'] as num).toInt());
+  int get maxPending => pendingByStage.fold<int>(
+    1,
+    (a, s) => (s['count'] as num).toInt() > a ? (s['count'] as num).toInt() : a,
+  );
 }
 
 extension on JsonMap? {
-  List<JsonMap> listOf(String key) => ((this?[key] as List<dynamic>?) ?? const []).cast<JsonMap>();
+  List<JsonMap> listOf(String key) =>
+      ((this?[key] as List<dynamic>?) ?? const []).cast<JsonMap>();
 }
