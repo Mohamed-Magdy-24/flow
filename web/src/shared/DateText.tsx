@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { appLocale, formatDate, formatDateTime } from '../shared/format';
+import { appLocale, formatDate, formatDateTime, formatDateTimeSeconds } from '../shared/format';
 
 /**
  * A date, rendered so it reads the same way in both languages.
@@ -28,11 +28,11 @@ const run: CSSProperties = { direction: 'ltr', unicodeBidi: 'isolate', whiteSpac
  */
 const withoutBidiMarks = (text: string): string => text.replace(/[\u200E\u200F]/g, '');
 
-export function DateText({ value, withTime = false, className }: { value: string | null | undefined; withTime?: boolean; className?: string }) {
+export function DateText({ value, withTime = false, seconds = false, className }: { value: string | null | undefined; withTime?: boolean; seconds?: boolean; className?: string }) {
   const { i18n } = useTranslation();
   if (!value) return null;
   const locale = appLocale(i18n.language);
-  const text = withoutBidiMarks(withTime ? formatDateTime(value, locale) : formatDate(value, locale));
+  const text = withoutBidiMarks(withTime ? (seconds ? formatDateTimeSeconds(value, locale) : formatDateTime(value, locale)) : formatDate(value, locale));
   return (
     <span className={className} dir="ltr" style={run} data-date-run="true">
       {text}

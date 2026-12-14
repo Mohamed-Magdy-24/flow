@@ -12,8 +12,12 @@ const ALLOWED = new Set([
   'zip', 'manifest', 'csv', 'file', 'title', 'reference', 'date', 'notes', 'amount', 'api',
 ]);
 
-/** A code or an acronym is an identifier, not a word: CDV, NAV, PDF, and file names like manifest.csv. */
-const isIdentifier = (word: string): boolean => /^[A-Z]{2,6}[0-9]*$/.test(word) || /^[a-z]+\.[a-z]+$/.test(word);
+/**
+ * A code or an acronym is an identifier, not a word: CDV, NAV, PDF, file names like manifest.csv, and the
+ * key paths a person types into a template, paper.field.key. None of them are prose, so none of them are
+ * translated - they stay Latin in both languages on purpose.
+ */
+const isIdentifier = (word: string): boolean => /^[A-Z]{2,6}[0-9]*$/.test(word) || /^[a-z]+(\.[a-z]+)+$/.test(word);
 
 function strings(node: unknown, path = ''): { path: string; value: string }[] {
   if (typeof node === 'string') return [{ path, value: node }];
