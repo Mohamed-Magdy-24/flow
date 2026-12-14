@@ -40,9 +40,16 @@
   border: 0;
   padding: 0;
   font: inherit;
-  color: var(--color-accent-start);
+  font-weight: 600;
+  /* A live row reads like the rest of the page; only a genuinely inactive row may look inactive. */
+  color: var(--color-text);
   cursor: pointer;
   text-align: start;
+}
+
+.automation__link:hover {
+  color: var(--color-accent-start);
+  text-decoration: underline;
 }
 
 .automation__canvasHead {
@@ -74,4 +81,10 @@
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-sm);
+}
+
+/* The board keeps its own height, but on this page the inspector has to stay reachable, so the work
+   surface is shorter here and the panel follows it in the page instead of hiding under it. */
+.automation__canvas .cboard__viewport {
+  height: clamp(320px, 46vh, 560px);
 }
