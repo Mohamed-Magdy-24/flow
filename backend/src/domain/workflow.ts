@@ -10,6 +10,8 @@ export type ReturnTarget = 'creator' | 'accounts_admin';
 export const RETURN_TARGETS: readonly ReturnTarget[] = ['creator', 'accounts_admin'];
 
 export interface WorkflowStep {
+  /** The stage's own row. A rule about this stage names it, so a step without it cannot be decided by rules. */
+  readonly id?: string | null;
   readonly stepNo: number;
   readonly roleCode: RoleCode;
   readonly resolver: Resolver;
