@@ -1,9 +1,9 @@
 import { useMemo, type ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import type { DocumentDetail } from '../../shared/api/types';
 import { iso } from '../../shared/bidi';
-import { appLocale, formatDateTime } from '../../shared/format';
+import { appLocale } from '../../shared/format';
 import { DateText } from '../../shared/DateText';
 
 import { DotMatrix, NetworkGraph, StatCards, StepTimeline, type DotCell, type GraphNode, type TimelineStep } from '../../design-system/components';
@@ -88,9 +88,11 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
   const timelineSteps: TimelineStep[] = stages.map((stage, i) => {
     const decision = decisions.get(stage.stepNo);
     const caption =
-      decision?.decision === 'approved'
-        ? [decision.name ? t('flow.approvedBy', { name: iso(decision.name) }) : null, decision.at ? formatDateTime(decision.at, lang) : null].filter(Boolean).join(' · ')
-        : decision?.decision === 'returned'
+      decision?.decision === 'approved' && decision.at
+        ? <Trans i18nKey="flow.approvedBy" values={{ name: iso(decision.name ?? '') }} components={{ date: <DateText value={decision.at} withTime /> }} />
+        : decision?.decision === 'approved'
+          ? t('flow.approvedByNoDate', { name: iso(decision.name ?? '') })
+          : decision?.decision === 'returned'
           ? t('flow.returned')
           : states[i] === 'current'
             ? t('flow.waiting')

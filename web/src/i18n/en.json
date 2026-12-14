@@ -1289,7 +1289,7 @@
     "section": "Section",
     "noSection": "No section",
     "stage": "Stage {{n}}",
-    "approvedBy": "Approved by {{name}}",
+    "approvedBy": "Approved by {{name}} on <date/>",
     "returned": "Returned",
     "waiting": "Waiting here now",
     "notReached": "Not reached yet",
@@ -1309,7 +1309,8 @@
     "daysInCycle": "Days in the cycle",
     "amount": "Amount",
     "daysAtStage": "Days at this stage",
-    "approvers": "Who has approved"
+    "approvers": "Who has approved",
+    "approvedByNoDate": "Approved by {{name}}"
   },
   "theme": {
     "title": "Theme",
