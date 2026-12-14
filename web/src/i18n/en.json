@@ -415,7 +415,11 @@
       "document_created": "New {{type}} {{number}} started its route",
       "cycle_created": "The approval cycle {{name}} was added",
       "resubmit_due_soon": "Your returned {{type}} is due back on <date/>",
-      "resubmit_overdue": "Your returned {{type}} was due back on <date/> and is still with you"
+      "resubmit_overdue": "Your returned {{type}} was due back on <date/> and is still with you",
+      "chat_message": "A new message on a paper you are on",
+      "paper_spawned": "{{type}} {{number}} was raised from {{parentNumber}}",
+      "automation_run_failed": "The automation {{workflow}} stopped before it finished",
+      "unknownEvent": "A notice about {{type}} {{number}}"
     }
   },
   "settings": {
