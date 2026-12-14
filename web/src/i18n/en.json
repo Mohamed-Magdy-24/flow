@@ -180,7 +180,8 @@
     "noPending": "Nothing is waiting in the pipeline.",
     "cleanRate": "{{pct}}% of submitted documents were never returned.",
     "viewAll": "View all",
-    "chartApproved": "Approved"
+    "chartApproved": "Approved",
+    "noSubmittedYet": "Nothing submitted yet, so there is no return rate to show."
   },
   "documents": {
     "mineTitle": "My Documents",
@@ -1351,7 +1352,8 @@
     "empty": "No one in the leadership group has opened this paper yet.",
     "first": "First opened {{at}}",
     "last": "Last opened {{at}}",
-    "opens": "Opened {{count}} time(s)"
+    "opens_one": "Opened once",
+    "opens_other": "Opened {{count}} times"
   },
   "monitoring": {
     "title": "Per-person monitoring",
@@ -1472,7 +1474,7 @@
     "new": "New integration",
     "list": "Integrations",
     "none": "No integrations yet.",
-    "counts": "{{endpoints}} endpoints, {{tokens}} tokens, {{mappings}} mappings",
+    "counts": "{{endpoints}} · {{tokens}} · {{mappings}}",
     "outbound": "Outbound calls",
     "url": "URL",
     "method": "Method",
@@ -1512,6 +1514,12 @@
     "nodeHint": "Leave empty to be told about every stage.",
     "nodeAny": "Every stage",
     "oneNode": "One stage",
-    "stage": "Stage {{n}}"
+    "stage": "Stage {{n}}",
+    "endpoints_one": "{{count}} endpoint",
+    "endpoints_other": "{{count}} endpoints",
+    "tokens_one": "{{count}} token",
+    "tokens_other": "{{count}} tokens",
+    "mappings_one": "{{count}} mapping",
+    "mappings_other": "{{count}} mappings"
   }
 }
