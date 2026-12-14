@@ -119,7 +119,9 @@
     "RETURNED": "Returned",
     "APPROVED": "Approved",
     "PAID": "Paid",
-    "CANCELLED": "Cancelled"
+    "CANCELLED": "Cancelled",
+    "stage_holder": "Stage holder",
+    "reassignment_right": "Reassignment right"
   },
   "roles": {
     "standard_user": "Standard User",
@@ -675,6 +677,7 @@
       "fields": "Changed fields",
       "status": "Status",
       "step": "Stage",
+      "via": "Via",
       "title": "Title",
       "docType": "Type",
       "docDate": "Date",
