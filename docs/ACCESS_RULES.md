@@ -198,3 +198,15 @@ refuses to commit a capability with no rule (so the migration fails and names th
 trigger refuses any rule that names an action the catalog does not know. The server: on boot it
 compares the catalog with the rules in both directions and refuses to start when they disagree,
 naming what is missing or unknown.
+
+## Two traps worth knowing
+
+A BEFORE trigger that returns `NULL` cancels the row it was fired for, silently. The first version
+of the rule check was a BEFORE INSERT trigger that ended `RETURN NULL`, and it dropped every rule
+insert in the installation with no error and no log; a test that counted rules caught it. A BEFORE
+trigger returns `NEW`. An AFTER trigger returns `NULL`.
+
+A capability held by nobody on purpose still needs a rule. Without one, refusing it says "no
+matching rule", which reads like the person did something wrong. `documents.editAfterSubmit` is the
+one capability nobody holds by default: it carries a generated deny for everyone whose note says it
+is a controlled exception granted to one person on the access screen.
