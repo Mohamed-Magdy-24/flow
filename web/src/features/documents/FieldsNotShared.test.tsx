@@ -24,6 +24,12 @@ describe('the line under a paper that left fields out', () => {
     expect(screen.getByText('غير متاح لك: المبرر')).toBeInTheDocument();
   });
 
+  it('joins two Arabic names with the Arabic comma, not a Latin one', async () => {
+    await i18n.changeLanguage('ar');
+    render(<FieldsNotShared names={['المبرر', 'مركز التكلفة']} />);
+    expect(screen.getByText('غير متاح لك: المبرر، مركز التكلفة')).toBeInTheDocument();
+  });
+
   it('shows no line at all when nothing was withheld', async () => {
     await i18n.changeLanguage('en');
     const { container } = render(<FieldsNotShared names={[]} />);
