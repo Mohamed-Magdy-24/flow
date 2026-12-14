@@ -3,6 +3,7 @@ import type { Principal } from '../domain/authorization.js';
 import { hasSiteAccess, visibleSiteIds } from '../domain/authorization.js';
 import { assertCanReceive, assertCanSend, cleanMovementNote } from '../domain/movement.js';
 import { can } from '../domain/capabilities.js';
+import type { PaperFacts } from '../domain/rules/condition.js';
 import { holdsPaperRight, PAPER_PERMISSION, paperRouteTargets } from '../domain/paper-permissions.js';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { STUCK_DOCUMENTS_LIMIT } from '../shared/constants.js';
@@ -274,10 +275,30 @@ export class TrackingService {
       : { ...tracked, holder: null, location: null, updatedByName: null, updatedAt: null };
   }
 
+  /** The paper's own values, so a rule about its type, its amount or its stage can decide. */
+  private async paperFacts(documentId: string): Promise<PaperFacts | null> {
+    const r = await this.pool.query(
+      'SELECT id, site_id, department_id, doc_type_id, status, creator_id, amount, current_step FROM documents WHERE id = $1',
+      [documentId],
+    );
+    const d = r.rows[0];
+    if (!d) return null;
+    return {
+      id: d.id as string,
+      siteId: d.site_id as string,
+      departmentId: d.department_id as string | null,
+      documentTypeId: d.doc_type_id as string,
+      status: d.status as string,
+      creatorId: d.creator_id as string,
+      amount: d.amount === null || d.amount === undefined ? null : Number(d.amount),
+      stepNo: d.current_step as number | null,
+    };
+  }
+
   /** Hand the paper original to a named colleague: recorded as the holder, they are told, the trail shows it. */
   async transferPaper(p: Principal, documentId: string, toUserId: string): Promise<PaperState> {
     const siteId = await this.visibleDocSite(p, documentId);
-    if (!can(p, 'tracking.transfer', siteId)) throw forbidden('Handing over the paper original is not enabled for your account');
+    if (!can(p, 'tracking.transfer', siteId, await this.paperFacts(documentId))) throw forbidden('Handing over the paper original is not enabled for your account');
     const to = await this.users.fullName(this.pool, toUserId);
     if (!to || toUserId === p.id) throw invalid('Choose another colleague', { userId: 'unknown' });
     await withTransaction(this.pool, async (tx) => {
@@ -296,7 +317,7 @@ export class TrackingService {
   /** Nudge the people who hold the current step. Needs tracking.reminders. */
   async remind(p: Principal, documentId: string): Promise<{ sent: number }> {
     const siteId = await this.visibleDocSite(p, documentId);
-    if (!can(p, 'tracking.reminders', siteId)) throw forbidden('Sending reminders is not enabled for your account');
+    if (!can(p, 'tracking.reminders', siteId, await this.paperFacts(documentId))) throw forbidden('Sending reminders is not enabled for your account');
     const h = await this.documents.currentStepHolderIds(this.pool, documentId);
     if (!h || h.holderIds.length === 0) throw invalid('Nobody is holding this document now');
     await withTransaction(this.pool, async (tx) => {
@@ -309,7 +330,7 @@ export class TrackingService {
   /** Record who holds the paper original and where it is. Needs tracking.paper and sight of the factory. */
   async setPaper(p: Principal, documentId: string, input: { holder: string | null; location: string | null }): Promise<PaperState> {
     const siteId = await this.visibleDocSite(p, documentId);
-    if (!can(p, 'tracking.paper', siteId)) throw forbidden('Recording the paper original is not enabled for your account');
+    if (!can(p, 'tracking.paper', siteId, await this.paperFacts(documentId))) throw forbidden('Recording the paper original is not enabled for your account');
     const holder = input.holder?.trim() || null;
     const location = input.location?.trim() || null;
     if (!holder && !location) throw invalid('Say who holds the paper or where it is kept');
