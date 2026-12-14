@@ -438,6 +438,7 @@ export function WorkflowCanvasPage() {
         </Card>
       ) : null}
 
+      <div className="automation__canvas">
       <CanvasBoard
         board={board}
         kinds={[...KINDS]}
@@ -450,6 +451,7 @@ export function WorkflowCanvasPage() {
         nodeNote={(node) => (issueFor(node.id) ? t('automation.canvas.needsAttention') : null)}
         onRefuse={(message) => toast('error', message)}
       />
+      </div>
     </>
   );
 }
