@@ -1,3 +1,4 @@
+import { DEFAULT_APPROVAL_FIELDS, approvalFieldsSchema, invalidApprovalField } from '../domain/approval-fields.js';
 import type pg from 'pg';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
@@ -48,6 +49,11 @@ export const typeInput = z
     requiresSignature: z.boolean().default(false),
     /** May someone who approved a stage also record the payment? Off by default. */
     allowSelfPayment: z.boolean().default(false),
+    /**
+     * Which of this type's fields an approver is signing - what an automation may not change once the
+     * paper has left draft. Declared by the type, because only the type knows what its paper is about.
+     */
+    approvalFields: approvalFieldsSchema.optional(),
     fields: z.array(fieldSchema).max(30),
     terminalState: z.enum(['APPROVED', 'AT_PURCHASING']),
     steps: z.array(stepInput).min(1).max(15),
@@ -78,6 +84,8 @@ export interface AdminType {
   minAttachments: number;
   requiresSignature: boolean;
   allowSelfPayment: boolean;
+  /** Field keys an approver signs; an automation may set them only while the paper is a draft. */
+  approvalFields: string[];
   formSchema: FormSchema;
   workflowId: string;
   terminalState: string;
@@ -131,6 +139,7 @@ export class DocumentAdminService {
       minAttachments: x.min_attachments,
       requiresSignature: x.requires_signature,
       allowSelfPayment: x.allow_self_payment,
+      approvalFields: x.approval_fields as string[],
       formSchema: x.form_schema,
       workflowId: x.workflow_id,
       terminalState: x.terminal_state,
@@ -147,6 +156,9 @@ export class DocumentAdminService {
       if (keys.has(f.key)) throw invalid('Duplicate field key', { fields: 'duplicate' });
       keys.add(f.key);
       if (f.type === 'select' && (f.options ?? []).length === 0) throw invalid('A select field needs options', { fields: 'options' });
+    }
+    if (input.approvalFields && invalidApprovalField(input.approvalFields, input.fields)) {
+      throw invalid('Approval fields must name fields on this type', { approvalFields: 'unknown_field' });
     }
     input.steps.forEach((s) => {
       if (s.resolver === 'creator_department_manager' && s.roleCode !== 'dept_manager') throw invalid('Department-manager routing needs the dept_manager role', { steps: 'resolver' });
@@ -169,9 +181,9 @@ export class DocumentAdminService {
       if (exists.rows.length) throw conflict('A document type with this code already exists');
       const wfId = await this.insertWorkflow(tx, `${input.code}_1`, input.nameEn, input);
       const r = await tx.query(
-        `INSERT INTO document_types (code, name_en, name_ar, numbering_prefix, workflow_id, creator_roles, form_schema, enabled, min_attachments, requires_signature, allow_self_payment)
-         VALUES ($1,$2,$3,$1,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
-        [input.code, input.nameEn, input.nameAr, wfId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments, input.requiresSignature, input.allowSelfPayment],
+        `INSERT INTO document_types (code, name_en, name_ar, numbering_prefix, workflow_id, creator_roles, form_schema, enabled, min_attachments, requires_signature, allow_self_payment, approval_fields)
+         VALUES ($1,$2,$3,$1,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+        [input.code, input.nameEn, input.nameAr, wfId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments, input.requiresSignature, input.allowSelfPayment, input.approvalFields ?? DEFAULT_APPROVAL_FIELDS],
       );
       await this.statuses.replace(tx, r.rows[0].id, statusList);
       // The people whose work the new cycle describes hear about it once, when it is added.
@@ -194,6 +206,8 @@ export class DocumentAdminService {
     return withTransaction(this.pool, async (tx) => {
       const [current] = await this.load(tx, id);
       if (!current) throw notFound('Document type not found');
+      const approvalFields = input.approvalFields ?? current.approvalFields;
+      if (invalidApprovalField(approvalFields, input.fields)) throw invalid('Approval fields must name fields on this type', { approvalFields: 'unknown_field' });
       const same =
         current.terminalState === input.terminalState &&
         current.steps.length === input.steps.length &&
@@ -212,8 +226,8 @@ export class DocumentAdminService {
         workflowId = await this.insertWorkflow(tx, `${current.code}_${n + 1}_${Date.now().toString(36)}`, input.nameEn, input);
       }
       await tx.query(
-        `UPDATE document_types SET name_en=$2, name_ar=$3, workflow_id=$4, creator_roles=$5, form_schema=$6, enabled=$7, min_attachments=$8, requires_signature=$9, allow_self_payment=$10 WHERE id=$1`,
-        [id, input.nameEn, input.nameAr, workflowId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments, input.requiresSignature, input.allowSelfPayment],
+        `UPDATE document_types SET name_en=$2, name_ar=$3, workflow_id=$4, creator_roles=$5, form_schema=$6, enabled=$7, min_attachments=$8, requires_signature=$9, allow_self_payment=$10, approval_fields=$11 WHERE id=$1`,
+        [id, input.nameEn, input.nameAr, workflowId, input.creatorRoles, JSON.stringify({ amountRequired: input.amountRequired, fields: input.fields }), input.enabled, input.minAttachments, input.requiresSignature, input.allowSelfPayment, approvalFields],
       );
       await this.statuses.replace(tx, id, statusList);
       if (!same) await this.notices.cycleCreated(tx, { code: current.code, name: input.nameEn, steps: input.steps });
@@ -222,8 +236,8 @@ export class DocumentAdminService {
         entity: 'document_type',
         entityId: id,
         action: 'update',
-        before: { steps: current.steps.map((s) => s.roleCode), enabled: current.enabled, creatorRoles: current.creatorRoles, minAttachments: current.minAttachments, requiresSignature: current.requiresSignature, allowSelfPayment: current.allowSelfPayment },
-        after: { steps: input.steps.map((s) => s.roleCode), enabled: input.enabled, creatorRoles: input.creatorRoles, minAttachments: input.minAttachments, requiresSignature: input.requiresSignature, allowSelfPayment: input.allowSelfPayment },
+        before: { steps: current.steps.map((s) => s.roleCode), enabled: current.enabled, creatorRoles: current.creatorRoles, minAttachments: current.minAttachments, requiresSignature: current.requiresSignature, allowSelfPayment: current.allowSelfPayment, approvalFields: current.approvalFields },
+        after: { steps: input.steps.map((s) => s.roleCode), enabled: input.enabled, creatorRoles: input.creatorRoles, minAttachments: input.minAttachments, requiresSignature: input.requiresSignature, allowSelfPayment: input.allowSelfPayment, approvalFields },
       });
       return { newWorkflowVersion: !same };
     });
