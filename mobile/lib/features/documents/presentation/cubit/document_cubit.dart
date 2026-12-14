@@ -9,12 +9,16 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 /// Everything the document page draws: the document, custody data (only for accounts that hold tracking) and the account's capabilities.
 class DocumentDetail {
-  const DocumentDetail(this.doc, this.paper, this.trail, this.canPaper, this.eff);
+  const DocumentDetail(this.doc, this.paper, this.trail, this.canPaper, this.eff, this.attachments, this.links);
   final JsonMap doc;
   final JsonMap? paper;
   final List<dynamic>? trail;
   final bool canPaper;
   final JsonMap eff;
+  final List<dynamic> attachments;
+
+  /// Parents and children in the paper tree; empty when it stands alone.
+  final JsonMap? links;
 }
 
 class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
@@ -43,15 +47,29 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
         paper = await _docs.paper(id);
         trail = await _docs.trail(id);
       }
-      if (!isClosed) emit(ResourceLoaded(DocumentDetail(doc, paper, trail, eff['trackingPaper'] == true, eff)));
+      // The panel and the tree are additions to the page: when the server refuses one, the paper
+      // still opens and says nothing it cannot back up, instead of showing an empty card.
+      List<dynamic> attachments = const [];
+      JsonMap? links;
+      try {
+        attachments = await _docs.attachments(id);
+      } catch (_) {
+        attachments = const [];
+      }
+      try {
+        links = await _docs.links(id);
+      } catch (_) {
+        links = null;
+      }
+      if (!isClosed) emit(ResourceLoaded(DocumentDetail(doc, paper, trail, eff['trackingPaper'] == true, eff, attachments, links)));
     } catch (e) {
       if (!isClosed) emit(ResourceFailed(Failure.from(e)));
     }
   }
 
-  Future<void> approve(Object? version) async {
+  Future<void> approve(Object? version, {String? signature}) async {
     try {
-      await _docs.approve(id, version);
+      await _docs.approve(id, version, signature: signature);
       _notice.show('approved');
     } catch (e) {
       _notice.show(e is ApiException && e.status == 409 ? 'changed' : Failure.from(e).messageKey);
@@ -70,6 +88,39 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
     }
     if (!isClosed) await reload();
     return false;
+  }
+
+  /// Sends the paper back with a reason: to its writer, or to the accounts admin.
+  Future<void> returnDocument(Object? version, String comment, String to) =>
+      _run(() => _docs.returnDocument(id, version, comment, to), 'g.returned');
+
+  /// Adds one file to the paper, then refreshes so the list shows it.
+  Future<void> uploadAttachment(String fileName, List<int> bytes) async {
+    try {
+      await _docs.uploadAttachment(id, fileName, bytes);
+      _notice.show('attachmentsUploaded');
+    } catch (e) {
+      _notice.fail(e);
+    }
+    if (!isClosed) await reload();
+  }
+
+  /// One attachment's bytes, or null (reason shown) when the download failed.
+  Future<List<int>?> attachmentBytes(String fileId) async {
+    try {
+      return await _docs.attachmentBytes(fileId);
+    } catch (e) {
+      _notice.fail(e);
+      return null;
+    }
+  }
+
+  Future<List<int>?> signatureBytes(int stepNo, int revision) async {
+    try {
+      return await _docs.signatureBytes(id, stepNo, revision);
+    } on ApiException {
+      return null;
+    }
   }
 
   Future<void> forward(String userId) => _run(() => _docs.forward(id, userId), 'g.forwarded');

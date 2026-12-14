@@ -35,6 +35,8 @@ class Tk {
   static const control = 44.0; // phone touch target
   // typography.css (phone sizes)
   static const fontFamily = 'Manrope';
+  /// The machine's own text: a wire body, a response, a field name.
+  static const monoFamily = 'Mono';
   static const tMd = 15.0, tSm = 14.0, tXs = 14.0, tLg = 18.0, tXl = 24.0, tDisplay = 34.0;
   // shadows.css
   static final shadowCard = [

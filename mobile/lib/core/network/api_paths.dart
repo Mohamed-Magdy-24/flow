@@ -34,9 +34,28 @@ abstract final class ApiPaths {
   static String userAvatar(String id, int version) => '/users/$id/avatar?v=$version';
   static const String notificationPrefs = '/notification-prefs';
 
+  // Budgets and the dashboard summary: the figures, never the settings.
+  static String budgets(int year) => '/budgets?year=$year';
+
+  // Automation, read-only on the phone. The runs list takes the same three filters the web sends
+  // and nothing else: this route validates its query, so an extra key is a refusal, not a hint.
+  static const String automationWorkflows = '/automation/workflows';
+  static const String automationOverview = '/automation/overview';
+  static String automationRuns({String? status, String? workflowId}) {
+    final query = <String>[
+      if (status != null && status.isNotEmpty) 'status=${Uri.encodeQueryComponent(status)}',
+      if (workflowId != null && workflowId.isNotEmpty) 'workflowId=${Uri.encodeQueryComponent(workflowId)}',
+      'limit=100',
+    ].join('&');
+    return '/automation/runs?$query';
+  }
+  static String automationRun(String id) => '/automation/runs/$id';
+
   // Audit log, delegations, contacts
+  // The audit list takes only its filters: the route rejects an unknown key
+  // outright (422 unrecognized_keys), so paging is not a query parameter here.
   static String auditLog({required int page, String? document}) =>
-      '/audit-log?page=$page${document == null || document.isEmpty ? '' : '&document=${Uri.encodeQueryComponent(document)}'}';
+      '/audit-log${document == null || document.isEmpty ? '' : '?document=${Uri.encodeQueryComponent(document)}'}';
   static const String delegations = '/delegations';
   static String delegation(String id) => '/delegations/$id';
   static const String delegationRequest = '/delegations/request';
@@ -63,12 +82,26 @@ abstract final class ApiPaths {
   static String trackingWorkload(String? siteId) => '/tracking/workload${siteId == null ? '' : '?siteId=${Uri.encodeQueryComponent(siteId)}'}';
   static const String documents = '/documents';
   static String documentSubmit(String id) => '/documents/$id/submit';
+  static String documentAttachments(String id) => '/documents/$id/attachments';
+  static String attachmentDownload(String fileId) => '/attachments/$fileId/download';
+  static String documentLinks(String id) => '/documents/$id/links';
+  static String documentSignature(String id, int stepNo, int revision) => '/documents/$id/signatures/$stepNo?revision=$revision';
+  static const String mySignature = '/me/signature';
   static const String inboxCount = '/inbox?page=1&page_size=1';
   static const String dashboardSummary = '/dashboards/summary?months=12';
   static const String recentMine = '/documents?scope=mine&page=1&page_size=5';
   static String mineCount(String status) => '/documents?status=$status&scope=mine&page=1&page_size=1';
   static const String adminDocumentTypes = '/admin/document-types';
   static String adminDocumentType(String id) => '/admin/document-types/$id';
+  static String adminTypeCanvas(String id) => '/admin/document-types/$id/canvas';
+  static const String adminCycles = '/admin/cycles';
+  static const String integrations = '/integrations';
+  static String integrationCalls({String direction = '', String state = ''}) =>
+      '/integrations/calls?${[
+        if (direction.isNotEmpty) 'direction=$direction',
+        if (state.isNotEmpty) 'state=$state',
+      ].join('&')}';
+  static String integrationCallReplay(String id) => '/integrations/calls/$id/replay';
   static const String accessUsers = '/access/users';
   static const String accessOptions = '/access/options';
   static String accessUser(String id) => '/access/users/$id';
