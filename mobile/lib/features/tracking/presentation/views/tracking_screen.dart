@@ -40,7 +40,7 @@ class _TrackingView extends StatelessWidget {
 
   Widget _section(Strings t, ResourceState<List<JsonMap>> state, String empty, Widget Function(JsonMap) row) => switch (state) {
         ResourceLoading<List<JsonMap>>() => const FlowCard(child: Skeleton()),
-        ResourceFailed<List<JsonMap>>(:final failure) => FlowCard(child: Text(failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted))),
+        ResourceFailed<List<JsonMap>>(:final failure) => FlowCard(child: Text(failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted))),
         ResourceLoaded<List<JsonMap>>(:final data) => data.isEmpty ? FlowEmpty(empty) : Column(children: [for (final r in data) Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: row(r))]),
       };
 
@@ -55,7 +55,7 @@ class _TrackingView extends StatelessWidget {
       body: ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
         Text(t('tracking.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
         const SizedBox(height: Tk.s2),
-        Text(t('tracking.subtitle'), style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+        Text(t('tracking.subtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
         const SizedBox(height: Tk.s5),
         if (sites.length > 1) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: DropdownButton<String?>(
           isExpanded: true,
@@ -66,7 +66,7 @@ class _TrackingView extends StatelessWidget {
         )),
         Text(t('tracking.stuckTitle'), style: flowText(Tk.tMd, w: FontWeight.w600)),
         const SizedBox(height: Tk.s3),
-        Text(t('tracking.waitingAtLeast'), style: flowText(Tk.tXs, color: Tk.muted)),
+        Text(t('tracking.waitingAtLeast'), style: flowText(Tk.tXs, color: Palette.muted)),
         const SizedBox(height: Tk.s2),
         Wrap(spacing: Tk.s2, runSpacing: Tk.s2, children: [
           for (final h in TrackingCubit.hourChoices)
@@ -87,9 +87,9 @@ class _TrackingView extends StatelessWidget {
                 FlowBadge(waitedText(t, (r['hours'] as num?)?.toInt() ?? 0), tone: Tone.warning),
               ]),
               const SizedBox(height: Tk.s1),
-              Text('${r['summary'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, color: Tk.muted, height: 1.5)),
+              Text('${r['summary'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
               const SizedBox(height: Tk.s1),
-              Text('${r['typeCode'] ?? ''} · ${r['siteCode'] ?? ''} · ${t('tracking.stepN').replaceAll('{step}', '${r['step']}')}${role.isEmpty ? '' : ' · ${t('roles.$role')}'}', style: flowText(Tk.tXs, color: Tk.subtle)),
+              Text('${r['typeCode'] ?? ''} · ${r['siteCode'] ?? ''} · ${t('tracking.stepN').replaceAll('{step}', '${r['step']}')}${role.isEmpty ? '' : ' · ${t('roles.$role')}'}', style: flowText(Tk.tXs, color: Palette.subtle)),
             ]),
           );
         }),
@@ -102,7 +102,8 @@ class _TrackingView extends StatelessWidget {
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${r['name']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
                   const SizedBox(height: Tk.s1),
-                  Text('${t('tracking.oldest')}: ${r['oldestNumber'] ?? '-'} · ${waitedText(t, (r['oldestHours'] as num?)?.toInt() ?? 0)}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.subtle)),
+                  if (r['oldestNumber'] != null || r['oldestHours'] is num)
+                    Text('${t('tracking.oldest')}: ${[if (r['oldestNumber'] case final String number) number, if (r['oldestHours'] case final num hours) waitedText(t, hours.toInt())].join(' · ')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.subtle)),
                 ])),
                 FlowBadge('${r['count']}', tone: Tone.info),
               ]),

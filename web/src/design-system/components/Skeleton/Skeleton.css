@@ -1,10 +1,10 @@
 .skeleton {
   display: block;
   height: 1rem;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, var(--color-surface-hover), var(--color-border), var(--color-surface-hover));
+  border-radius: var(--radius-xs);
+  background: linear-gradient(90deg, var(--color-surface-muted), var(--color-surface-hover), var(--color-surface-muted));
   background-size: 200% 100%;
-  animation: skeleton-shimmer 1.4s var(--ease-standard) infinite;
+  animation: skeleton-shimmer 1.6s var(--ease-standard) infinite;
 }
 @keyframes skeleton-shimmer {
   to {
