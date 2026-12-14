@@ -5487,11 +5487,5 @@ class AppLocalizationsAr extends AppLocalizations {
   String get integrationsSent => 'ما أرسله';
 
   @override
-  String get integrationsStateFailed => 'فشل';
-
-  @override
-  String get integrationsStateOk => 'أُرسل';
-
-  @override
   String get integrationsStatePending => 'بالانتظار';
 }
