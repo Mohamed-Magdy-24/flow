@@ -101,6 +101,10 @@ export const automationReasonIsKnown = (code: string): code is AutomationReason 
  * What a notification says where a value is not there for the account the workflow acts as. One phrase
  * per language, used by the notification text and by nothing else, so the same words appear wherever a
  * value is withheld.
+ *
+ * This is a value withheld from this reader, not a paper that has none: monitoring's "no amount" says
+ * the paper carries no amount at all, and using it here would tell the reader the opposite of the truth.
+ * The words are a deliberate absence, never an error, so they render muted and without an icon.
  */
 export const WITHHELD_TEXT: Readonly<Record<'en' | 'ar', string>> = { en: 'not shared', ar: 'غير متاح' };
 
