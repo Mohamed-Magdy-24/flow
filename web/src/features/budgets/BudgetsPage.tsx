@@ -8,6 +8,7 @@ import { api } from '../../shared/api/client';
 import type { BudgetLine } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
+import { appLocale, formatAmount } from '../../shared/format';
 import './BudgetsPage.css';
 
 interface Group {
@@ -21,8 +22,9 @@ interface Group {
   currency: string;
 }
 
-const money = (value: number, currency: string, lang: string): string =>
-  new Intl.NumberFormat(lang, { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
+// The same formatter the rest of the product uses, so a budget line and an approval card cannot write
+// the same amount two ways.
+const money = (value: number, currency: string, lang: string): string => formatAmount(String(value), currency, lang);
 
 /**
  * What each department may spend per document type this year, and what it has actually used. The
@@ -34,7 +36,7 @@ export function BudgetsPage() {
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const lang = i18n.language;
+  const lang = appLocale(i18n.language);
   const [year, setYear] = useState(() => new Date().getFullYear());
   const [draft, setDraft] = useState<Record<string, string>>({});
   const editable = can('budgets');
