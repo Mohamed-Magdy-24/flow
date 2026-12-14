@@ -19,6 +19,11 @@ export interface BoardNode {
   stepNo: number | null;
   config: Record<string, unknown>;
   condition: Record<string, unknown> | null;
+  /**
+   * Who the rules say can hold this stage, when the server sent it. The board shows it and links to the
+   * rule; it never edits it, and a node the client invents has none.
+   */
+  stageGrant?: { stepId: string; roleCode: string | null; personIds: string[]; personNames: string[] } | null;
 }
 
 export interface BoardEdge {

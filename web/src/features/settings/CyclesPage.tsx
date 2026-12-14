@@ -183,6 +183,27 @@ export function CyclesPage() {
                     ))}
                   </Select>
                 )}
+                {node.kind === 'approval' && node.stageGrant && (
+                  // A stage can be held by a role, or granted to one named person through a rule. The board
+                  // shows which of the two is in force and links to that rule; it does not grant anything
+                  // itself, so there is one mechanism and not two.
+                  <div className="cboard__holder">
+                    <span className="cboard__holder-label">{t('canvas.heldBy')}</span>
+                    {node.stageGrant.roleCode && (
+                      <span className="cboard__holder-state">{t('canvas.heldByRole', { role: roleName(node.stageGrant.roleCode) })}</span>
+                    )}
+                    {node.stageGrant.personNames.length > 0 ? (
+                      <span className="cboard__holder-state cboard__holder-state--named">
+                        {t('canvas.heldByNamed', { names: node.stageGrant.personNames.join(t('canvas.nameSeparator')) })}
+                      </span>
+                    ) : (
+                      !node.stageGrant.roleCode && <span className="cboard__holder-state">{t('canvas.heldByNobody')}</span>
+                    )}
+                    <Link className="cboard__holder-link" to={`/settings/rules?stepId=${node.stageGrant.stepId}`}>
+                      {node.stageGrant.personNames.length > 0 ? t('canvas.openGrantRule') : t('canvas.grantOnePerson')}
+                    </Link>
+                  </div>
+                )}
                 {node.kind === 'approval' && (
                   <>
                     <Select
