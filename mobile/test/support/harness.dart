@@ -8,13 +8,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Wraps a screen in the same providers the app uses, in the given language.
-Widget flowTestApp(ApiClient api, Strings s, Widget home, {void Function()? onSignedIn, bool themed = false, bool debugBanner = true}) => AppProviders(
+Widget flowTestApp(ApiClient api, Strings s, Widget home, {void Function()? onSignedIn, bool themed = false, bool debugBanner = true, Locale? locale, List<LocalizationsDelegate<dynamic>>? delegates}) => AppProviders(
       api: api,
       deviceLanguage: s.code,
       child: BlocListener<AuthCubit, AuthStatus>(
         listener: (_, state) {
           if (state == AuthStatus.signedIn) onSignedIn?.call();
         },
-        child: MaterialApp(theme: themed ? flowTheme() : null, debugShowCheckedModeBanner: debugBanner, builder: flowAppBuilder, home: home),
+        child: MaterialApp(
+          theme: themed ? flowTheme() : null,
+          debugShowCheckedModeBanner: debugBanner,
+          builder: flowAppBuilder,
+          locale: locale,
+          localizationsDelegates: delegates,
+          supportedLocales: delegates == null ? const <Locale>[Locale('en')] : const <Locale>[Locale('ar'), Locale('en')],
+          home: home,
+        ),
       ),
     );
