@@ -51,6 +51,11 @@ beforeAll(async () => {
     body: { direction: 'outbound', url: 'https://nav.example.invalid/hook', method: 'POST', headers: {}, bodyTemplate: '{"document":"{{document.id}}"}', timeoutMs: 1000, secret: 'nav-secret' },
   });
   expect(second.status).toBe(201);
+  const third = await h.call('POST', `/integrations/${connections.cfo}/endpoints`, {
+    token: tokens.cfo!,
+    body: { direction: 'outbound', url: 'https://nav.example.invalid/cfo-hook', method: 'POST', headers: {}, bodyTemplate: '{"document":"{{document.id}}"}', timeoutMs: 1000 },
+  });
+  expect(third.status).toBe(201);
   // A paper the ordinary user owns, to send through somebody else's shared connection.
   const paper = await h.call('POST', '/documents', {
     token: tokens.employee!,
@@ -71,7 +76,9 @@ afterAll(async () => {
 describe('a person who has not connected anything', () => {
   it('is not shown the screen, cannot open it, and is not offered a connection on a paper', async () => {
     const me = await h.call('GET', '/me', { token: tokens.employee! });
-    expect(me.body.integrations).toEqual({ canConnect: false, usable: 0, sendable: 0 });
+    expect(me.body.integrations).toMatchObject({ canConnect: false, usable: 0, sendable: 0 });
+    // The installation has a sealing key, so the screen has nothing to warn about.
+    expect(me.body.integrations.sealingAvailable).toBe(true);
 
     const usable = await h.call('GET', '/integrations/usable', { token: tokens.employee! });
     expect(usable.status).toBe(200);
@@ -153,7 +160,7 @@ describe('a connection shared with one person', () => {
     shareId = shared.body.id as string;
 
     const me = await h.call('GET', '/me', { token: tokens.employee! });
-    expect(me.body.integrations).toEqual({ canConnect: false, usable: 1, sendable: 1 });
+    expect(me.body.integrations).toMatchObject({ canConnect: false, usable: 1, sendable: 1 });
 
     const usable = await h.call('GET', '/integrations/usable', { token: tokens.employee! });
     expect(usable.body.items).toHaveLength(1);
@@ -401,4 +408,76 @@ describe('stopping a connection', () => {
     const paper = await h.call('GET', `/documents/${paperId}`, { token: tokens.employee! });
     expect(paper.status).toBe(200);
   });
+});
+
+describe('what an incoming payload becomes', () => {
+  it('is entered on the connection, counted, and can be taken away', async () => {
+    const created = await h.call('POST', `/integrations/${connections.cfo}/mappings`, {
+      token: tokens.cfo!,
+      body: { targetKind: 'create_document', typeCode: 'PR', siteId: h.sites.F1, createdByUserId: h.ids.employee!, idempotencyField: 'eventId', requiredFields: ['eventId'], fieldMap: { summary: 'summary' } },
+    });
+    expect(created.status).toBe(201);
+    const mappingId = created.body.id as string;
+
+    const detail = await h.call('GET', `/integrations/${connections.cfo}`, { token: tokens.cfo! });
+    expect(detail.body.mappings).toHaveLength(1);
+    expect(detail.body.mappings[0]).toMatchObject({ targetKind: 'create_document', typeCode: 'PR', idempotencyField: 'eventId' });
+
+    // The same mapping twice is a second mapping the webhook would never read.
+    const twin = await h.call('POST', `/integrations/${connections.cfo}/mappings`, {
+      token: tokens.cfo!,
+      body: { targetKind: 'create_document', typeCode: 'PR', siteId: h.sites.F1, createdByUserId: h.ids.employee!, idempotencyField: 'other', requiredFields: [], fieldMap: {} },
+    });
+    expect(twin.status).toBe(409);
+    // The count the card shows is the count the editor holds.
+    const list = await h.call('GET', '/integrations', { token: tokens.cfo! });
+    expect(list.body.items.find((i: { id: string }) => i.id === connections.cfo).mappings).toBe(1);
+
+    // Somebody else cannot take it away.
+    const refused = await h.call('DELETE', `/integrations/${connections.cfo}/mappings/${mappingId}`, { token: tokens.gm! });
+    expect(refused.status).toBe(403);
+
+    const gone = await h.call('DELETE', `/integrations/${connections.cfo}/mappings/${mappingId}`, { token: tokens.cfo! });
+    expect(gone.status).toBe(204);
+    const after = await h.call('GET', `/integrations/${connections.cfo}`, { token: tokens.cfo! });
+    expect(after.body.mappings).toEqual([]);
+    const again = await h.call('DELETE', `/integrations/${connections.cfo}/mappings/${mappingId}`, { token: tokens.cfo! });
+    expect(again.status).toBe(404);
+  });
+});
+
+describe('the log of one call', () => {
+  it('shows the owner the payload and the answer, and shows an administrator neither', async () => {
+    const principal = (await h.services.users.loadPrincipal(h.pool, h.ids.cfo!)) as Principal;
+    const queued = await h.services.integrations.enqueue(principal, 'document.approved', paperId, { document: { id: paperId }, note: 'payload-marker' }, { integrationId: connections.cfo });
+    expect(queued).toBe(1);
+
+    const mine = await h.call('GET', `/integrations/calls?integrationId=${connections.cfo}`, { token: tokens.cfo! });
+    const row = mine.body.items.find((c: { event: string }) => c.event === 'document.approved');
+    expect(row).toBeTruthy();
+    expect(JSON.stringify(row.request)).toContain(paperId);
+    expect(row).toHaveProperty('responseBody');
+
+    // An administrator sees the line, not the paper's data inside it.
+    const admin = await h.call('GET', `/integrations/calls?integrationId=${connections.cfo}`, { token: tokens.gm! });
+    const foreign = admin.body.items.find((c: { id: string }) => c.id === row.id);
+    expect(foreign).toBeTruthy();
+    expect(foreign.mine).toBe(false);
+    expect(foreign.request).toBeNull();
+    expect(foreign.responseBody).toBeNull();
+    expect(foreign.actor.name).toBe('Chadi CFO');
+  });
+});
+
+describe('an installation with no sealing key', () => {
+  it('says so on the summary before a person types a secret', async () => {
+    const bare = await startHarness();
+    try {
+      const cfo = await bare.login('cfo');
+      const me = await bare.call('GET', '/me', { token: cfo });
+      expect(me.body.integrations.sealingAvailable).toBe(false);
+    } finally {
+      await bare.stop();
+    }
+  }, 180_000);
 });
