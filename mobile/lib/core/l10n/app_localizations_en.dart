@@ -7785,4 +7785,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get workflowsPRN2 =>
       'Purchase requisition, two stages then purchasing';
+
+  @override
+  String get auditActionPublish => 'Published the workflow';
+
+  @override
+  String get auditActionSaveDefinition => 'Saved the workflow definition';
+
+  @override
+  String get auditActionPause => 'Paused the workflow';
+
+  @override
+  String get auditActionResume => 'Resumed the workflow';
+
+  @override
+  String get auditActionArchive => 'Archived the workflow';
+
+  @override
+  String get auditActionIssueToken => 'Issued a workflow token';
+
+  @override
+  String get auditActionReplay => 'Replayed the failed step';
+
+  @override
+  String get auditEntityAutomationWorkflow => 'Automation workflow';
+
+  @override
+  String get auditEntityAutomationRun => 'Automation run';
+
+  @override
+  String get auditEntityAutomationStep => 'Automation step';
 }

@@ -194,6 +194,16 @@ class MyActivityScreen extends StatelessWidget {
       );
 }
 
+/// The audit log's own words, resolved the way the settings log resolves them: an action or an entity
+/// with a label reads as a sentence, and a code with none keeps the code rather than a blank. This screen
+/// printed the code straight from the row, so an automation entry read `publish` on an Arabic page while
+/// the same entry in settings read its sentence.
+String _auditName(String Function(String) t, String prefix, String key) {
+  if (key.isEmpty) return '';
+  final v = t('$prefix.$key');
+  return v == '$prefix.$key' ? key : v;
+}
+
 class _MyActivityView extends StatelessWidget {
   const _MyActivityView();
   @override
@@ -220,8 +230,8 @@ class _MyActivityView extends StatelessWidget {
                     const Icon(LucideIcons.history, size: 16, color: Tk.muted),
                     const SizedBox(width: Tk.s3),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('${r['action']}', style: flowText(Tk.tSm, w: FontWeight.w600), textDirection: TextDirection.ltr),
-                      Text('${r['entity'] ?? ''} · ${'${r['at']}'.split('T').first}', style: flowText(Tk.tXs, color: Tk.muted), textDirection: TextDirection.ltr),
+                      Text(_auditName(t.call, 'audit.action', '${r['action']}'), style: flowText(Tk.tSm, w: FontWeight.w600)),
+                      Text('${_auditName(t.call, 'audit.entity', '${r['entity'] ?? ''}')} · ${'${r['at']}'.split('T').first}', style: flowText(Tk.tXs, color: Tk.muted)),
                     ])),
                   ]),
                 ),
