@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Button, Card, EmptyState, Input, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
+import { Button, Card, EmptyState, Input, QueryError, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
 import { PersonSelect } from './PersonSelect';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
@@ -124,7 +124,7 @@ export function DocumentFormPage() {
   });
 
   if (types.isLoading || (editing && existing.isLoading)) return <SkeletonRows label={t('common.loading')} />;
-  if (types.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (types.isError) return <QueryError onRetry={() => { void types.refetch(); }} />;
   if (!editing && types.data!.items.length === 0) return <EmptyState title={t('documents.noTypes')} />;
 
   const onSubmit = (e: FormEvent) => {

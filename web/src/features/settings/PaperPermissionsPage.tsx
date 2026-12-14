@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Badge, Button, Card, Dialog, EmptyState, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
+import { Avatar, Badge, Button, Card, Dialog, EmptyState, QueryError, SkeletonRows, Table, type Column, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import type { PaperGrant, PaperPermissionPerson } from '../../shared/api/types';
@@ -50,7 +50,7 @@ export function PaperPermissionsPage() {
   });
 
   if (overview.isLoading) return <SkeletonRows label={t('common.loading')} />;
-  if (overview.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
+  if (overview.isError) return <QueryError onRetry={() => { void overview.refetch(); }} />;
 
   const data = overview.data!;
   const siteCode = (id: string) => data.sites.find((s) => s.id === id)?.code ?? '?';
