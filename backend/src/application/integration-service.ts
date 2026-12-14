@@ -1,6 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import { assertFieldsEditable, automationBody, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
+import { formSchemaDef } from '../domain/form-schema.js';
+import { findReferenceField } from '../domain/reference-fields.js';
+import { backoffSeconds, givesUpAfter } from '../domain/integration-retry.js';
+import type { ReferenceService } from './reference-service.js';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { hasSiteAccess, type Principal } from '../domain/authorization.js';
@@ -43,7 +47,7 @@ export const endpointInput = z
 export const mappingInput = z
   .object({
     // change_status is accepted only so it can be refused with a reason; an inbound integration never moves a paper.
-    targetKind: z.enum(['create_document', 'update_fields', 'change_status']),
+    targetKind: z.enum(['create_document', 'update_fields', 'change_status', 'push_document']),
     typeCode: z.string().max(20).nullable().optional(),
     siteId: z.string().uuid().nullable().optional(),
     statusCode: z.string().max(30).nullable().optional(),
@@ -51,6 +55,18 @@ export const mappingInput = z
     idempotencyField: z.string().trim().min(1).max(60).default('id'),
     requiredFields: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
     fieldMap: z.record(z.string(), z.string().max(60)).default({}),
+    /** The external source a push writes to, which must belong to the same connection. */
+    sourceId: z.string().uuid().nullable().optional(),
+    /** The status the person chose that sends a paper. Never a status the code names itself. */
+    triggerStatusCode: z.string().trim().max(30).nullable().optional(),
+    /** The reference field the answer's code is written to. */
+    referenceField: z.string().trim().max(40).nullable().optional(),
+    /** The record set a paper is written to, which is not always the one Flow reads. */
+    targetEntitySet: z.string().trim().max(120).nullable().optional(),
+    /** Where the code sits in the answer, as a dotted path such as No or value.0.No. */
+    codeResponseField: z.string().trim().max(200).nullable().optional(),
+    /** How an existing record is updated once the paper carries a code; OData v3 wants MERGE. */
+    updateMethod: z.enum(['PATCH', 'MERGE', 'PUT']).default('PATCH'),
   })
   .strict();
 
@@ -72,7 +88,6 @@ export type ShareInput = z.infer<typeof shareInput>;
 
 /** A call that failed its last attempt is retried on this schedule, then given up on. */
 const MAX_ATTEMPTS = 5;
-const BACKOFF_SECONDS = [30, 120, 600, 1800, 3600];
 
 /**
  * Why a connection stopped, and why a call stopped. These are the reason codes an auditor reads: a
@@ -194,6 +209,8 @@ export class IntegrationService {
     private readonly secrets: IntegrationSecret,
     private readonly users: UserRepository,
     private readonly docs: DocumentRepository,
+    /** The values an external system writes onto papers: held beside the paper, never in its payload. */
+    private readonly references?: ReferenceService,
   ) {}
 
   /** Who may connect an account of their own: the people who administer integrations. */
@@ -223,6 +240,16 @@ export class IntegrationService {
 
   private assertOwner(p: Principal, row: ConnectionRow): void {
     if (row.owner_user_id !== p.id) throw forbidden('Only the person whose connection this is can change it');
+  }
+
+  /**
+   * The owner of one connection, for the parts of the link that act on it outside this service: a source is
+   * added to a connection, and a rule is written on it, only by the person whose connection it is.
+   */
+  async assertOwnerOf(p: Principal, integrationId: string): Promise<void> {
+    const row = await this.loadConnection(integrationId);
+    this.assertOwner(p, row);
+    this.assertLive(row);
   }
 
   private assertLive(row: ConnectionRow): void {
@@ -537,6 +564,7 @@ export class IntegrationService {
     if (input.targetKind === 'change_status' && !input.statusCode) {
       throw invalid('Changing a status needs the status', { statusCode: 'required' });
     }
+    if (input.targetKind === 'push_document') await this.assertPushRule(integrationId, input);
     return withTransaction(this.pool, async (tx) => {
       // The same payload turned into the same thing twice is a second mapping nobody reads: the webhook
       // takes the first. Refusing it keeps the count on the card honest.
@@ -544,13 +572,17 @@ export class IntegrationService {
         `SELECT 1 FROM integration_mappings
          WHERE integration_id = $1 AND target_kind = $2
            AND ($3::text IS NULL OR type_code = $3) AND ($4::uuid IS NULL OR site_id = $4)
-           AND ($5::text IS NULL OR status_code = $5)`,
-        [integrationId, input.targetKind, input.typeCode ?? null, input.siteId ?? null, input.statusCode ?? null],
+           AND ($5::text IS NULL OR status_code = $5)
+           AND ($6::text IS NULL OR trigger_status_code = $6)
+           AND ($7::text IS NULL OR reference_field = $7)`,
+        [integrationId, input.targetKind, input.typeCode ?? null, input.siteId ?? null, input.statusCode ?? null, input.triggerStatusCode ?? null, input.referenceField ?? null],
       );
       if (twin.rows.length) throw conflict('This connection already turns that payload into that');
       const r = await tx.query(
-        `INSERT INTO integration_mappings (integration_id, target_kind, type_code, site_id, status_code, created_by_user_id, idempotency_field, required_fields, field_map)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+        `INSERT INTO integration_mappings (integration_id, target_kind, type_code, site_id, status_code, created_by_user_id,
+                                           idempotency_field, required_fields, field_map, source_id, trigger_status_code,
+                                           reference_field, target_entity_set, code_response_field, update_method)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
         [
           integrationId,
           input.targetKind,
@@ -561,11 +593,41 @@ export class IntegrationService {
           input.idempotencyField,
           input.requiredFields,
           JSON.stringify(input.fieldMap),
+          input.sourceId ?? null,
+          input.triggerStatusCode ?? null,
+          input.referenceField ?? null,
+          input.targetEntitySet ?? null,
+          input.codeResponseField ?? null,
+          input.updateMethod,
         ],
       );
       await this.audit.append(tx, { actorId: p.id, entity: 'integration', entityId: integrationId, action: 'add_mapping', before: null, after: input });
       return { id: r.rows[0].id as string };
     });
+  }
+
+  /**
+   * What a push rule must name before it is accepted: a status the type really has, a field the type really
+   * declares as a reference field, and a source that belongs to this connection. A rule that pointed at a
+   * form field would write a code into something an approver decided on.
+   */
+  private async assertPushRule(integrationId: string, input: MappingInput): Promise<void> {
+    if (!input.typeCode) throw invalid('A push needs the document type it sends', { typeCode: 'required' });
+    if (!input.triggerStatusCode) throw invalid('A push needs the status that sends the paper', { triggerStatusCode: 'required' });
+    if (!input.referenceField) throw invalid('A push needs the reference field its code is written to', { referenceField: 'required' });
+    if (!input.targetEntitySet) throw invalid('A push needs the record set it writes to', { targetEntitySet: 'required' });
+    if (Object.keys(input.fieldMap).length === 0) throw invalid('A push needs the fields it sends', { fieldMap: 'required' });
+    if (!input.sourceId) throw invalid('A push needs the external source it writes to', { sourceId: 'required' });
+    const source = await this.pool.query('SELECT 1 FROM integration_sources WHERE id = $1 AND integration_id = $2', [input.sourceId, integrationId]);
+    if (source.rowCount === 0) throw notFound('Source not found on this connection');
+    const type = await this.pool.query('SELECT id, form_schema FROM document_types WHERE code = $1', [input.typeCode]);
+    const row = type.rows[0];
+    if (!row) throw invalid('That document type does not exist', { typeCode: 'unknown' });
+    const status = await this.pool.query('SELECT 1 FROM document_type_statuses WHERE doc_type_id = $1 AND code = $2', [row.id, input.triggerStatusCode]);
+    if (status.rowCount === 0) throw invalid('That status does not belong to this document type', { triggerStatusCode: 'unknown' });
+    if (!findReferenceField(formSchemaDef.parse(row.form_schema), input.referenceField)) {
+      throw invalid('That field is not declared as a reference field on this document type', { referenceField: 'not_reference' });
+    }
   }
 
   /** Takes a mapping away. The owner's, and audited, because it decides what an incoming payload becomes. */
@@ -795,7 +857,9 @@ export class IntegrationService {
     if (connection.token_revoked_at) throw conflict('This token has been revoked', { reason: 'token_revoked' });
     if (!connection.enabled) throw conflict('This connection is turned off', { reason: 'connection_disabled' });
     const mapping = await this.pool.query(
-      `SELECT * FROM integration_mappings WHERE integration_id = $1 ORDER BY created_at LIMIT 1`,
+      `SELECT * FROM integration_mappings
+       WHERE integration_id = $1 AND target_kind <> 'push_document'
+       ORDER BY created_at LIMIT 1`,
       [integrationId],
     );
     if (mapping.rowCount === 0) throw invalid('This connection has no mapping, so there is nothing to do with the payload', { mapping: 'missing' });
@@ -859,19 +923,21 @@ export class IntegrationService {
    * pull has no webhook token, so the record names the integration and no token.
    */
   async applyInbound(map: Record<string, unknown>, body: Record<string, unknown>, integrationId: string): Promise<string | null> {
-    return this.applyMapping(map, body, '', integrationId);
+    return this.applyMapping(map, body, '', integrationId, null);
   }
 
-  private async applyMapping(map: Record<string, unknown>, body: Record<string, unknown>, tokenId: string, integrationId: string): Promise<string | null> {
+  private async applyMapping(map: Record<string, unknown>, body: Record<string, unknown>, tokenId: string, integrationId: string, callId: string | null = null): Promise<string | null> {
     const fieldMap = (map.field_map as Record<string, string>) ?? {};
     const mapped: Record<string, unknown> = {};
     for (const [from, to] of Object.entries(fieldMap)) {
       // A target written as payload.<field> fills one field of the paper's form, so an external record maps onto
       // the fields the document type defines instead of only onto the summary.
-      if (to.startsWith('payload.')) {
+      if (to.startsWith('payload.') || to.startsWith('fields.')) {
+        const prefix = to.startsWith('payload.') ? 'payload.' : 'fields.';
         const form = (mapped.payload as Record<string, unknown> | undefined) ?? {};
-        form[to.slice('payload.'.length)] = body[from];
+        form[to.slice(prefix.length)] = body[from];
         mapped.payload = form;
+        mapped.fields = { ...((mapped.fields as Record<string, unknown> | undefined) ?? {}), [to.slice(prefix.length)]: body[from] };
         continue;
       }
       mapped[to] = body[from];
@@ -954,10 +1020,27 @@ export class IntegrationService {
         Object.keys(fields),
       );
     }
+    // A reference field is held beside the paper, never inside it: the code a system writes onto a paper
+    // that has already been decided must not change the payload an approver read.
+    const written = Object.keys(fields).filter((k) => referenceFields.has(k));
+    if (written.length > 0) {
+      if (!this.references) throw invalid('This installation has no reference writer, so a code cannot be written', { referenceField: 'no_writer' });
+      for (const key of written) {
+        await this.references.write({
+          documentId: id,
+          fieldKey: key,
+          value: String(fields[key] ?? ''),
+          integrationId,
+          callId,
+        });
+      }
+    }
+    const payloadFields = Object.fromEntries(Object.entries(fields).filter(([k]) => !referenceFields.has(k)));
+    if (Object.keys(payloadFields).length === 0) return id;
     const before = (row.payload ?? {}) as Record<string, unknown>;
-    const next = { ...before, ...fields };
+    const next = { ...before, ...payloadFields };
     await this.pool.query('UPDATE documents SET payload = $2, updated_at = now() WHERE id = $1', [id, JSON.stringify(next)]);
-    for (const key of Object.keys(fields)) {
+    for (const key of Object.keys(payloadFields)) {
       // The audit row names the account the integration acts as, the token, and what changed.
       await this.audit.append(this.pool, {
         actorId: (map.created_by_user_id as string | undefined) ?? null,
@@ -1153,7 +1236,7 @@ export class IntegrationService {
        FROM integration_calls c
        LEFT JOIN integration_endpoints e ON e.id = c.endpoint_id
        JOIN integrations i ON i.id = c.integration_id
-       WHERE c.direction = 'outbound' AND c.state IN ('pending', 'failed')
+       WHERE c.direction = 'outbound' AND c.state IN ('pending', 'failed') AND c.endpoint_id IS NOT NULL
          AND i.enabled AND i.revoked_at IS NULL
          AND (c.next_attempt_at IS NULL OR c.next_attempt_at <= now())
        ORDER BY c.created_at LIMIT $1`,
@@ -1183,7 +1266,7 @@ export class IntegrationService {
         await this.recordHealth(row.integration_id as string, true, null);
       } else {
         const nextAttempt = attempt + 1;
-        const giveUp = nextAttempt > MAX_ATTEMPTS;
+        const giveUp = givesUpAfter(attempt);
         if (giveUp) dead += 1;
         else failed += 1;
         await this.pool.query(
@@ -1191,7 +1274,7 @@ export class IntegrationService {
              next_attempt_at = CASE WHEN $2 = 'dead' THEN NULL ELSE now() + ($6 || ' seconds')::interval END,
              updated_at = now()
            WHERE id = $1`,
-          [row.id, giveUp ? 'dead' : 'failed', nextAttempt, (result.error ?? 'unknown').slice(0, 2000), result.latencyMs, String(BACKOFF_SECONDS[Math.min(attempt, BACKOFF_SECONDS.length - 1)])],
+          [row.id, giveUp ? 'dead' : 'failed', nextAttempt, (result.error ?? 'unknown').slice(0, 2000), result.latencyMs, String(backoffSeconds(attempt))],
         );
         await this.recordHealth(row.integration_id as string, false, result.error);
       }

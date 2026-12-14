@@ -116,9 +116,12 @@ describe('an inbound integration writing fields', () => {
     await h.call('POST', `/documents/${id}/submit`, { token: tokens.employee!, body: { version: d.body.version } });
     const attempt = await h.call('POST', `/integrations/webhook/${fieldsToken}`, { body: { eventId: 'rf-1', documentId: id, fields: { navCode: 'NAV-9911' } } });
     expect(attempt.status).toBe(202);
+    // The code is held beside the paper, not inside the payload an approver read.
     const payload = await h.pool.query('SELECT payload FROM documents WHERE id = $1', [id]);
-    expect(payload.rows[0].payload.navCode).toBe('NAV-9911');
+    expect(payload.rows[0].payload.navCode).toBeUndefined();
     expect(payload.rows[0].payload.purpose).toBe('keep me');
+    const held = await h.pool.query('SELECT value FROM document_reference_values WHERE document_id = $1 AND field_key = $2', [id, 'navCode']);
+    expect(held.rows[0].value).toBe('NAV-9911');
     const audit = await h.pool.query(`SELECT count(*)::int AS n FROM audit_log WHERE entity = 'document' AND entity_id = $1 AND action = 'reference_updated'`, [id]);
     expect(audit.rows[0].n).toBe(1);
   }, 60_000);
