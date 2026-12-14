@@ -900,6 +900,12 @@ export class AutomationRepository {
     );
   }
 
+  /** The id of a document type by its code, so a capability can be asked about that type and not the company. */
+  async typeIdByCode(db: Db, code: string): Promise<string | null> {
+    const r = await db.query('SELECT id FROM document_types WHERE code = $1', [code]);
+    return (r.rows[0]?.id as string | undefined) ?? null;
+  }
+
   async allTypeCodes(db: Db): Promise<{ code: string; formSchema: unknown }[]> {
     const r = await db.query('SELECT code, form_schema FROM document_types ORDER BY code');
     return r.rows.map((x) => ({ code: x.code as string, formSchema: x.form_schema }));
