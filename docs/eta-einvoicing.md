@@ -4,6 +4,38 @@ What this build does, what it does not do, and how each claim can be checked. Ev
 below was read from ETA's own published documentation on 2026-12-14; the links are in
 [Sources](#sources).
 
+## The screen
+
+The backend above is reachable from two screens in Flow, in English and in Arabic.
+
+**Administration -> E-invoicing** (`/settings/e-invoicing`, capability `admin.eta`) is where a
+factory's identity is entered, and it is the only place a tax rate comes from: the registration
+number, the registered name, the activity code, the branch id, the serial prefix that goes in front
+of the paper's number, the address, the environment (preproduction or production), the system client
+id, the client secret (write-only: the screen shows whether one is stored, never the value) and the
+verification link for the QR. Below them sits the table of rates this factory charges, with the form
+that adds one.
+
+**A paper -> The e-invoice on this paper** (`/documents/:id/eta`, capabilities `documents.etaInvoice`
+and `documents.etaSubmit`) types the receiver and the lines exactly as they appear on the paper,
+shows the document Flow would sign before anything is signed, and keeps the record of every
+submission with ETA's own answer.
+
+The screen is built to say what has not happened, because a button that looks ready and fails is
+worse than a button that explains itself:
+
+- with no client id or secret stored, both send controls are disabled and a sentence says the factory
+  has none yet and that an administrator enters them on the settings screen;
+- with credentials but no signing bridge, the sentence names the missing bridge instead;
+- a document that is built and unsigned says it is built and checked, not signed, and that the Tax
+  Authority has not seen it;
+- the QR, when ETA has not yet assigned a document id, says why it is absent rather than showing a
+  placeholder code;
+- the submission record says "Nothing sent yet" and that nothing for this document has left Flow.
+
+Nothing on either screen calls the Tax Authority. The submission client has never called the live
+portal, because that needs the company's own client id and secret.
+
 ## The four parts
 
 ### 1. The document, built from a paper
@@ -14,7 +46,7 @@ inputs and nothing else:
 - **the paper**: receiver identity and address, invoice date, payment terms, and the line items
   (description, item code, unit, quantity, unit price, discount);
 - **the company's own configuration**: the factory's registration number (RIN), registered name,
-  activity code, branch id and address, plus the tax code and rate that factory charges.
+  activity code, branch id, serial prefix and address, plus the tax code and rate that factory charges.
 
 There is no default anywhere: a fresh installation has no issuer profile and no tax codes, and
 generating an invoice is refused until an administrator enters them. The build refuses rather than
