@@ -41,6 +41,8 @@ export interface FieldDefinition {
   labelAr: string | null;
   type: 'text' | 'longtext' | 'number' | 'date' | 'select';
   options: string[];
+  /** A field a system outside Flow writes, never the person filling the form. */
+  reference?: boolean;
 }
 
 export interface FormField {
@@ -53,6 +55,8 @@ export interface FormField {
   labelAr?: string;
   options?: string[];
   maxLength?: number;
+  /** Declared as written by a system outside Flow, so it is never part of what an approver fills in. */
+  reference?: boolean;
 }
 
 export interface DocumentType {
@@ -157,6 +161,10 @@ export interface DocumentDetail {
   amount: string | null;
   currency: string | null;
   payload: Record<string, unknown>;
+  /** The codes a system outside Flow wrote onto this paper, and the fields still waiting for one. */
+  references: DocumentReference[];
+  /** What systems did to the paper, for the timeline. Never among the decisions. */
+  systemEvents: DocumentSystemEvent[];
   /** The field keys this reader was not given, by name: the paper says what it left out. */
   fieldsLeftOut?: string[];
   version: number;
@@ -730,7 +738,7 @@ export interface IntegrationDetail {
   tokens: { id: string; label: string; createdAt: string; lastUsedAt: string | null; revokedAt: string | null }[];
   mappings: {
     id: string;
-    targetKind: 'create_document' | 'change_status';
+    targetKind: 'create_document' | 'change_status' | 'push_document';
     typeCode: string | null;
     siteId: string | null;
     statusCode: string | null;
@@ -738,7 +746,57 @@ export interface IntegrationDetail {
     idempotencyField: string;
     requiredFields: string[];
     fieldMap: Record<string, string>;
+    /** A push rule: the status a paper must reach, the field its code is written to, and where it goes. */
+    triggerStatusCode?: string | null;
+    referenceField?: string | null;
+    sourceId?: string | null;
+    targetEntitySet?: string | null;
+    codeResponseField?: string | null;
+    updateMethod?: 'PATCH' | 'MERGE' | 'PUT' | null;
   }[];
+}
+
+/**
+ * Where an outside system lives, described as data: the address, the entity set, the key, the filter.
+ * Nothing about the other system is built in, so a different installation is a different row here.
+ */
+export interface IntegrationSource {
+  id: string;
+  kind: string;
+  name: string;
+  serviceUrl: string;
+  entitySet: string;
+  filter: string | null;
+  selectFields: string | null;
+  orderBy: string | null;
+  top: number;
+  keyField: string;
+  headers: Record<string, string>;
+  hasSecret: boolean;
+}
+
+/** A code a system outside Flow wrote onto a paper, and what became of the push that should have brought one. */
+export interface DocumentReference {
+  fieldKey: string;
+  labelKey: string;
+  labelEn: string | null;
+  labelAr: string | null;
+  value: string | null;
+  writtenAt: string | null;
+  connection: { code: string | null; nameEn: string | null; nameAr: string | null } | null;
+  /** Null once a code has arrived. Otherwise the last push, so the paper can say it is waiting. */
+  push: { state: string; error: string | null; at: string; connection?: { code: string | null; nameEn: string | null; nameAr: string | null } | null } | null;
+}
+
+/** What a system did to a paper. Kept apart from the steps: it is not a decision. */
+export interface DocumentSystemEvent {
+  kind: string;
+  fieldKey: string | null;
+  value: string | null;
+  connectionCode: string | null;
+  connectionNameEn: string | null;
+  connectionNameAr: string | null;
+  at: string;
 }
 
 export interface IntegrationCall {

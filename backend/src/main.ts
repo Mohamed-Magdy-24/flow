@@ -105,12 +105,15 @@ every(config.deadlineSweepMinutes * MS_PER_MINUTE, () =>
 // Outbound integration calls that are due: one attempt per call per pass, with backoff and a dead letter
 // after the last attempt. The lock keeps two replicas from sending the same call twice.
 every(60_000, () =>
-  runExclusive(pool, JOB_LOCK.integrationDispatch, () =>
-    services.integrations
-      .dispatchDue()
-      .then((r) => { if (r.sent + r.failed + r.dead > 0) app.log.info(r, 'integration dispatch'); })
-      .catch((err: unknown) => app.log.error({ err }, 'integration dispatch failed')),
-  ),
+  runExclusive(pool, JOB_LOCK.integrationDispatch, async () => {
+    // The configured endpoints first, then the papers a rule sends to a system of record: a paper that reached
+    // the chosen status is queued, and each queued push is attempted once with the same backoff and dead letter.
+    const endpoints = await services.integrations.dispatchDue();
+    if (endpoints.sent + endpoints.failed + endpoints.dead > 0) app.log.info(endpoints, 'integration dispatch');
+    const queued = await services.paperPush.queueDue();
+    const pushes = await services.paperPush.dispatchDue();
+    if (queued + pushes.sent + pushes.failed + pushes.dead > 0) app.log.info({ queuedForPush: queued, ...pushes }, 'paper push');
+  }).catch((err: unknown) => app.log.error({ err }, 'integration dispatch failed')),
 );
 
 // The automation engine: one pass per tick, under one lock for the whole cluster. A pass takes back the
