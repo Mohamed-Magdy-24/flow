@@ -30,9 +30,9 @@ export const DEMO_TYPES: TypeSeed[] = [
     schema: {
       amountRequired: false,
       fields: [
-        { key: 'description', type: 'longtext', required: true, labelKey: 'forms.pr.description' },
-        { key: 'requiredBy', type: 'date', required: true, labelKey: 'forms.pr.requiredBy' },
-        { key: 'justification', type: 'longtext', required: false, labelKey: 'forms.pr.justification' },
+        { key: 'description', type: 'longtext', required: true, labelKey: 'forms.pr.description', labelEn: 'What is needed', labelAr: 'المطلوب' },
+        { key: 'requiredBy', type: 'date', required: true, labelKey: 'forms.pr.requiredBy', labelEn: 'Required by', labelAr: 'مطلوب قبل' },
+        { key: 'justification', type: 'longtext', required: false, labelKey: 'forms.pr.justification', labelEn: 'Justification', labelAr: 'المبررات' },
       ],
     },
   },
@@ -45,9 +45,9 @@ export const DEMO_TYPES: TypeSeed[] = [
     schema: {
       amountRequired: true,
       fields: [
-        { key: 'payee', type: 'text', required: true, labelKey: 'forms.cdv.payee', maxLength: 200 },
-        { key: 'paymentMethod', type: 'select', required: true, labelKey: 'forms.cdv.paymentMethod', options: ['cash', 'cheque', 'transfer'] },
-        { key: 'purpose', type: 'longtext', required: true, labelKey: 'forms.cdv.purpose' },
+        { key: 'payee', type: 'text', required: true, labelKey: 'forms.cdv.payee', labelEn: 'Payee', labelAr: 'المورد', maxLength: 200 },
+        { key: 'paymentMethod', type: 'select', required: true, labelKey: 'forms.cdv.paymentMethod', labelEn: 'Payment method', labelAr: 'طريقة الصرف', options: ['cash', 'cheque', 'transfer'] },
+        { key: 'purpose', type: 'longtext', required: true, labelKey: 'forms.cdv.purpose', labelEn: 'Purpose', labelAr: 'الوصف' },
       ],
     },
   },
@@ -60,8 +60,8 @@ export const DEMO_TYPES: TypeSeed[] = [
     schema: {
       amountRequired: true,
       fields: [
-        { key: 'payee', type: 'text', required: true, labelKey: 'forms.pcv.payee', maxLength: 200 },
-        { key: 'purpose', type: 'longtext', required: true, labelKey: 'forms.pcv.purpose' },
+        { key: 'payee', type: 'text', required: true, labelKey: 'forms.pcv.payee', labelEn: 'Payee', labelAr: 'المورد', maxLength: 200 },
+        { key: 'purpose', type: 'longtext', required: true, labelKey: 'forms.pcv.purpose', labelEn: 'Purpose', labelAr: 'الوصف' },
       ],
     },
   },
