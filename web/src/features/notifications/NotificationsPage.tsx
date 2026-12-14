@@ -30,8 +30,17 @@ function noticeBody(n: NotificationItem, t: TFunction, lang: string): ReactNode 
     if (subject || body) return <>{[subject, body].filter(Boolean).join(' — ')}</>;
   }
   if (n.event === 'automation_run_failed') {
+    // The notice carries the reason and the paper, and said neither: a person was told only that
+    // something stopped, while the sentence explaining it and the number of the paper sat unread in
+    // the payload.
     const workflow = String((lang === 'ar' ? payload.workflowNameAr : payload.workflowNameEn) ?? payload.workflowNameEn ?? payload.workflowNameAr ?? '');
-    return <Trans i18nKey="notifications.events.automation_run_failed" values={{ workflow }} />;
+    const paper = String(payload.paperNumber ?? payload.number ?? '');
+    const reasonCode = String(payload.reasonCode ?? payload.reason ?? '');
+    const reason = reasonCode ? t(`errors.detail.${reasonCode}`, { defaultValue: '' }) : '';
+    const head = paper
+      ? t('notifications.events.automation_run_failed_paper', { workflow, number: paper })
+      : t('notifications.events.automation_run_failed', { workflow });
+    return <>{reason ? `${head}: ${reason}` : head}</>;
   }
   if (t(key, { defaultValue: '' }) !== '') {
     return (
