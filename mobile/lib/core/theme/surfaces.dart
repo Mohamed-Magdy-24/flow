@@ -12,8 +12,10 @@ class FlowCard extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
+    // A plate is drawn, not floated: a hairline and a small radius, no shadow. What leaves the page
+    // (a dialog, a toast) is the only thing that casts one.
     final box = DecoratedBox(
-      decoration: BoxDecoration(color: Palette.surface, border: Border.all(color: Palette.border), borderRadius: BorderRadius.circular(Tk.rLg), boxShadow: Palette.shadowCard),
+      decoration: BoxDecoration(color: Palette.surface, border: Border.all(color: Palette.rule), borderRadius: BorderRadius.circular(Tk.rLg)),
       child: Padding(padding: padding, child: child),
     );
     if (onTap == null) return box;
@@ -26,12 +28,23 @@ class CardTitle extends StatelessWidget {
   const CardTitle(this.text, {super.key, this.icon});
   final String text;
   final IconData? icon;
+  /// A plate's title is a label with a rule, not a heading: small, tracked, quiet, and the figure
+  /// under it is what the eye lands on.
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: Tk.s3),
         child: Row(children: [
-          if (icon != null) ...[Icon(icon, size: 16, color: Palette.muted), const SizedBox(width: Tk.s2)],
-          Flexible(child: Text(text, style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted))),
+          if (icon != null) ...[Icon(icon, size: 14, color: Palette.subtle), const SizedBox(width: Tk.s2)],
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: flowText(Tk.t2xs, w: FontWeight.w700, color: Palette.subtle, letter: Tk.trackLabel),
+            ),
+          ),
+          const SizedBox(width: Tk.s2),
+          const Expanded(child: Divider(height: 1, thickness: 1)),
         ]),
       );
 }
@@ -52,12 +65,13 @@ class FlowBadge extends StatelessWidget {
       Tone.info => (Tk.tint(Palette.info, 0.08), Palette.info),
       Tone.neutral => (Palette.surfaceHover, Palette.muted),
     };
+    // A status is a stamp: squared, small, tracked, and never the loudest thing on the row.
     return Container(
-      height: 24,
-      padding: const EdgeInsets.symmetric(horizontal: Tk.s3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Tk.rPill)),
+      height: 20,
+      padding: const EdgeInsets.symmetric(horizontal: Tk.s2),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Tk.rXs), border: Border.all(color: Tk.tint(fg, 0.32))),
       child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-        Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: flowText(Tk.tXs, w: FontWeight.w500, color: fg, height: 1.1))),
+        Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: flowText(11, w: FontWeight.w700, color: fg, height: 1.1, letter: 0.03))),
       ]),
     );
   }
