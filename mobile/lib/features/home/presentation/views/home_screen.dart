@@ -94,8 +94,6 @@ class _HomeBody extends StatelessWidget {
                       const SizedBox(height: Tk.s2),
                       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Text('${thisMonth?['submitted'] ?? '-'}', textDirection: TextDirection.ltr, style: flowText(40, w: FontWeight.w600, color: Tk.inverseText, height: 1.1)),
-                        const SizedBox(width: Tk.s2),
-                        Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t('home.thisMonth'), style: flowText(Tk.tSm, color: Tk.tint(Tk.inverseText, 0.7)))),
                       ]),
                       if (delta != null) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text('${delta >= 0 ? '+' : '-'}${delta.abs()}% ${t('home.vsLastMonth')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.tint(Tk.inverseText, 0.8)))),
                       const SizedBox(height: Tk.s4),
@@ -104,7 +102,9 @@ class _HomeBody extends StatelessWidget {
                         _Kpi('$returnedPct%', t('home.returnedRate')),
                         _Kpi('${thisMonth?['approved'] ?? 0}', t('home.approvedMonth')),
                       ]),
-                      if (byMonth.length > 1) ...[
+                      // A line needs a history to draw. One month of data, or a run of empty months,
+                      // is a straight diagonal that means nothing, so nothing is drawn instead.
+                      if (byMonth.where((m) => (m['submitted'] as num) > 0).length > 1) ...[
                         const SizedBox(height: Tk.s4),
                         SizedBox(height: 90, width: double.infinity, child: CustomPaint(painter: _LinePainter([for (final m in byMonth) (m['submitted'] as num).toDouble()], [for (final m in byMonth) (m['approved'] as num).toDouble()]))),
                       ],
@@ -124,7 +124,7 @@ class _HomeBody extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: Tk.s3),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [
-                              Expanded(child: Text('${t('home.stage').replaceAll('{n}', '${s['stepNo']}')}  ·  ${t('role.${s['roleCode']}')}', style: flowText(Tk.tSm, color: Tk.muted))),
+                              Expanded(child: Text('${t('home.stage').replaceAll('{n}', '${s['stepNo']}')}  ·  ${t('roles.${s['roleCode']}')}', style: flowText(Tk.tSm, color: Tk.muted))),
                               Text('${s['count']}', textDirection: TextDirection.ltr, style: flowText(Tk.tSm, w: FontWeight.w600)),
                             ]),
                             const SizedBox(height: 6),
@@ -138,13 +138,15 @@ class _HomeBody extends StatelessWidget {
               ],
               const SizedBox(height: Tk.s4),
               PageIn(
-                child: Row(children: [
-                  if (approver) Expanded(child: _Tile(label: t('home.awaiting'), value: d?.awaiting, highlight: true, onTap: () => onGo('approvals'))),
-                  if (approver) const SizedBox(width: Tk.s3),
-                  Expanded(child: _Tile(label: t('home.returned'), value: d?.returned, onTap: () => onGo('mine'))),
-                  const SizedBox(width: Tk.s3),
-                  Expanded(child: _Tile(label: t('home.inReview'), value: d?.review, onTap: () => onGo('mine'))),
-                ]),
+                child: LayoutBuilder(builder: (context, box) {
+                  final half = (box.maxWidth - Tk.s3) / 2;
+                  Widget tile(Widget child) => SizedBox(width: half, child: child);
+                  return Wrap(spacing: Tk.s3, runSpacing: Tk.s3, children: [
+                    if (approver) tile(_Tile(label: t('home.awaiting'), value: d?.awaiting, highlight: true, onTap: () => onGo('approvals'))),
+                    tile(_Tile(label: t('home.returned'), value: d?.returned, onTap: () => onGo('mine'))),
+                    tile(_Tile(label: t('home.inReview'), value: d?.review, onTap: () => onGo('mine'))),
+                  ]);
+                }),
               ),
               const SizedBox(height: Tk.s4),
               PageIn(

@@ -4,7 +4,9 @@ import 'package:flow_mobile/core/error/failure.dart';
 
 /// A short message for the person: a key of the string table. [serial] makes two equal messages in a row distinct events.
 class Notice {
-  const Notice(this.messageKey, this.serial, [this.args = const {}]);
+  const Notice(this.messageKey, this.serial, [this.args = const {}, this.failure]);
+  /// When the notice came from a refused request, the failure carries the reason the server named.
+  final Failure? failure;
   final String messageKey;
   final int serial;
 
@@ -20,5 +22,5 @@ class NoticeCubit extends Cubit<Notice?> {
   void show(String messageKey, {Map<String, String> args = const {}}) => emit(Notice(messageKey, ++_serial, args));
 
   /// Turns any error into its own sentence: network, rate limit, server problem or refusal.
-  void fail(Object error) => show(Failure.from(error).messageKey);
+  void fail(Object error) => emit(Notice(Failure.from(error).messageKey, ++_serial, const {}, Failure.from(error)));
 }
