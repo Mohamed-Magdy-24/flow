@@ -110,6 +110,29 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/flutter.tar.xz" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
           tar xf "$RUNNER_TEMP/flutter.tar.xz" -C "$HOME"
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      # Without this the release apk is signed with the debug key, and a debug-signed release cannot be
+      # upgraded by a properly signed one - the person installing it has to uninstall first. The message
+      # names all four variables, because whoever reads it will be reading it under time pressure.
+      - name: Set up release signing
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          missing=""
+          [[ -z "$KS_B64" ]] && missing="$missing ANDROID_KEYSTORE_BASE64"
+          [[ -z "$KS_PASS" ]] && missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [[ -z "$KEY_PASS" ]] && missing="$missing ANDROID_KEY_PASSWORD"
+          [[ -z "$KEY_ALIAS" ]] && missing="$missing ANDROID_KEY_ALIAS"
+          if [[ -n "$missing" ]]; then
+            echo "No release signing secrets, so this build would be debug-signed:$missing"
+            echo "::warning::debug-signed build: the verification step below will fail it unless the secrets are set"
+            exit 0
+          fi
+          echo "$KS_B64" | base64 -d > android/app/release.jks
+          printf 'storeFile=app/release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KS_PASS" "$KEY_ALIAS" "$KEY_PASS" > android/key.properties
+          echo "Release signing material written for alias $KEY_ALIAS"
       - run: flutter pub get
       - name: Build the release apk
         run: |
@@ -126,6 +149,61 @@ jobs:
       - name: Name the apk
         working-directory: .
         run: cp "mobile/build/app/outputs/flutter-apk/app-release.apk" "flow-${GITHUB_RUN_NUMBER}.apk" && ls -lh "flow-${GITHUB_RUN_NUMBER}.apk"
+      # The v3 signing claim used to rest on a flag in a gradle file that nobody had ever verified on a
+      # built file. This proves it on the artifact itself, and prints the certificate digest so the
+      # handover can quote a fingerprint instead of a promise. Same shape as the boot gate: proof
+      # attached to the artifact, not to the source. It reads the apk the build already produced and
+      # refuses to upload it unsigned - it does not change how the apk is built or signed.
+      - name: Prove the apk is signed with the v3 scheme, and print its certificate
+        working-directory: .
+        run: |
+          APK="flow-${GITHUB_RUN_NUMBER}.apk"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK/build-tools" -maxdepth 2 -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+          if [[ -z "$APKSIGNER" ]]; then
+            echo "::error::apksigner was not found under $SDK/build-tools, so the signature cannot be proved"
+            exit 1
+          fi
+          echo "Using $APKSIGNER"
+          if ! "$APKSIGNER" verify --verbose --print-certs "$APK" > /tmp/apksigner.txt 2>&1; then
+            cat /tmp/apksigner.txt
+            echo "::error::apksigner verify failed for $APK"
+            exit 1
+          fi
+          cat /tmp/apksigner.txt
+          # Read the boolean each scheme reports, not just its name: the line "Verified using v3 scheme
+          # (APK Signature Scheme v3): false" contains the text v3, and a check that greps for the name
+          # would pass on an apk that is not v3-signed. That is exactly what happened on the first run
+          # of this step - it passed on a v2-only apk.
+          VERBOSE="$("$APKSIGNER" verify --verbose "$APK" 2>&1)"
+          printf '%s\n' "$VERBOSE" | grep -E '^Verified using' || true
+          SCHEMES="$(printf '%s\n' "$VERBOSE" | sed -n 's/^Verified using \(v[0-9.]*\) scheme.*: true$/\1/p' | tr '\n' ' ')"
+          echo "Signature schemes verified: ${SCHEMES:-none}"
+          # Two separate questions, both answered here. The DN says whose key signed it; the scheme list
+          # says what a later build can be upgraded over. A debug-signed apk can carry v3 and a
+          # release-signed apk can lack it, so neither check implies the other. Both run on every ref,
+          # because a dispatch with no secrets produces a debug-signed apk that no filename distinguishes.
+          DN="$(grep -m1 -i 'certificate DN' /tmp/apksigner.txt | sed 's/.*certificate DN: //')"
+          echo "Signing certificate DN: ${DN:-none}"
+          failed=0
+          case " $SCHEMES " in
+            *" v3 "*|*" v3.1 "*) ;;
+            *) echo "::error::$APK is not signed with the v3 scheme (verified schemes: ${SCHEMES:-none})"; failed=1 ;;
+          esac
+          if [[ "$DN" != *CN=Flow* ]]; then
+            echo "::error::$APK is not signed by the Flow release key (DN: ${DN:-none})"; failed=1
+          fi
+          if [[ "$DN" == *CN=Android\ Debug* ]]; then
+            echo "::error::$APK is signed with the debug key, which cannot be upgraded over by a release build"; failed=1
+          fi
+          if [[ $failed -ne 0 ]]; then exit 1; fi
+          {
+            echo "### apk signature"
+            echo
+            echo "- file: \`$APK\`"
+            echo "- schemes: ${SCHEMES}"
+            grep -i 'certificate SHA-256 digest' /tmp/apksigner.txt | sed 's/^/- /' || true
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: flow-apk
