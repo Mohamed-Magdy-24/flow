@@ -10,7 +10,8 @@ import { downloadFile } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { ArchiveItem } from '../../shared/api/types';
 import { ALL_SITES, useAuth } from '../../shared/auth/AuthContext';
-import { formatDateTime } from '../../shared/format';
+
+import { DateFieldValue, DateText } from '../../shared/DateText';
 import { useApiError } from '../../shared/hooks/useApiError';
 import './ArchivePage.css';
 
@@ -22,7 +23,7 @@ const formatSize = (bytes: number): string => {
 
 /** The archive: legacy files uploaded as searchable records, outside the approval workflow. */
 export function ArchivePage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { profile, can, activeSite } = useAuth();
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
@@ -45,10 +46,9 @@ export function ArchivePage() {
     setParams(next);
   };
 
-  const fmtDay = (d: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(`${d}T00:00:00`));
 
   const columns: Column<ArchiveItem>[] = [
-    { key: 'date', header: t('archive.date'), render: (r) => fmtDay(r.docDate) },
+    { key: 'date', header: t('archive.date'), render: (r) => <DateFieldValue value={r.docDate} /> },
     { key: 'type', header: t('common.type'), render: (r) => r.typeCode },
     { key: 'title', header: t('archive.fieldTitle'), render: (r) => r.title },
     { key: 'ref', header: t('archive.reference'), render: (r) => r.referenceNo ?? '' },
@@ -270,7 +270,7 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => voi
 }
 
 function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => void }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { can } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
@@ -314,7 +314,6 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
   const item = query.data?.item;
   const files = query.data?.files ?? [];
   const links = query.data?.links ?? [];
-  const fmtDay = (d: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(`${d}T00:00:00`));
 
   return (
     <Dialog
@@ -337,7 +336,7 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
       ) : (
         <>
           <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>
-            {[item.siteCode, item.typeCode, fmtDay(item.docDate), item.referenceNo, item.createdByName]
+            {[item.siteCode, item.typeCode, <DateFieldValue key="d" value={item.docDate} />, item.referenceNo, item.createdByName]
               .filter(Boolean)
               .map((part, i) => (
                 <span key={i}>{i > 0 ? ' · ' : ''}<bdi>{part}</bdi></span>
@@ -368,7 +367,7 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
                   <Paperclip size={16} aria-hidden />
                   <span className="archive-files__name">{f.fileName}</span>
                   <span className="archive-files__meta">
-                    <bdi>{formatSize(f.byteSize)}</bdi> · <bdi>{f.uploadedByName}</bdi> · <bdi>{formatDateTime(f.createdAt, i18n.language)}</bdi>
+                    <bdi>{formatSize(f.byteSize)}</bdi> · <bdi>{f.uploadedByName}</bdi> · <DateText value={f.createdAt} withTime />
                   </span>
                   {can('files.download') && can('archive.download') && (
                     <Button variant="ghost" size="sm" aria-label={t('attachments.download')} loading={download.isPending && download.variables?.id === f.id} onClick={() => download.mutate(f)}>
