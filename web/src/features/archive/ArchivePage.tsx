@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button, Card, Dialog, EmptyState, Input, Pager, Select, SkeletonRows, Table, Textarea, useToast, type Column } from '../../design-system/components';
+import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { downloadFile } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -60,6 +61,7 @@ export function ArchivePage() {
 
   return (
     <>
+      <FactoryScope />
       <PageHeader
         title={t('archive.title')}
         subtitle={t('archive.subtitle')}
