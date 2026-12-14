@@ -24,9 +24,13 @@ export interface BoardNode {
 export interface BoardEdge {
   from: string;
   to: string;
-  branch?: 'true' | 'false' | null;
-  /** The side a link leaves by, for boards that have more than two: a loop's body and its exit. */
-  when?: 'true' | 'false' | 'body' | 'done' | null;
+  /**
+   * Which side a link leaves its card by. A decision has two: the side taken when its condition holds
+   * and the side taken otherwise. A loop has two of a different kind: the body it repeats and the exit
+   * it takes afterwards. One property, because an edge leaves by one side; the board labels it from
+   * the kind of the card it comes from.
+   */
+  branch?: string | null;
 }
 
 export interface Board {
@@ -208,20 +212,18 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
     const from = at(pendingFrom);
     const outgoing = board.edges.filter((e) => e.from === pendingFrom);
     const sides = from ? sideKinds?.[from.kind] : undefined;
-    let branch: 'true' | 'false' | null = null;
-    let when: BoardEdge['when'] = null;
+    let branch: string | null = null;
     if (sides && sides.length > 0) {
       // Every link out of such a card takes the first side still free, so the first link drawn is the
       // first side and a third link is refused rather than drawn without a meaning.
-      const taken: string[] = outgoing.map((e) => String(e.when ?? e.branch ?? ''));
+      const taken = outgoing.map((e) => e.branch ?? '');
       const free = sides.find((side) => !taken.includes(side));
       if (!free) {
         onRefuse?.(t('canvas.branchFull'));
         setPendingFrom(null);
         return;
       }
-      when = free as NonNullable<BoardEdge['when']>;
-      if (free === 'true' || free === 'false') branch = free;
+      branch = free;
     } else if (from?.kind === 'approval' && outgoing.length > 0) {
       const taken = outgoing.map((e) => e.branch ?? null);
       if (!taken.includes('true')) branch = 'true';
@@ -232,7 +234,9 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
         return;
       }
     }
-    onChange({ ...board, edges: [...board.edges, { from: pendingFrom, to, branch, when }] });
+    // An edge carries a side and nothing else: the endpoint that stores a cycle accepts exactly this,
+    // so what the board draws and what the server keeps cannot drift apart.
+    onChange({ ...board, edges: [...board.edges, { from: pendingFrom, to, branch }] });
     setPendingFrom(null);
   };
 
@@ -385,20 +389,19 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                 : `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
               // The two sides of a branch are drawn as two sides: one labelled for each outcome, so the
               // person wiring the cycle can see which way a paper goes without opening anything.
-              const branch = edge.branch ?? null;
-              const side = edge.when ?? branch;
+              const side = edge.branch ?? null;
               return (
                 <g key={`${edge.from}-${edge.to}-${index}`}>
                   <path
                     d={d}
                     pathLength={1}
-                    className={`cboard__edge${branch ? ` cboard__edge--${branch}` : ''}${selectedEdge === index ? ' cboard__edge--active' : ''}`}
+                    className={`cboard__edge${side ? ` cboard__edge--${side}` : ''}${selectedEdge === index ? ' cboard__edge--active' : ''}`}
                     markerEnd="url(#cboard-arrow)"
                     onClick={() => setSelectedEdge(index)}
                   />
                   {side && (
                     <text
-                      className={`cboard__branch cboard__branch--${branch ?? 'true'}`}
+                      className={`cboard__branch cboard__branch--${side === 'false' ? 'false' : 'true'}`}
                       x={(x1 + x2) / 2}
                       y={wrap ? gapY - 8 : (y1 + y2) / 2 - 6}
                       textAnchor="middle"
