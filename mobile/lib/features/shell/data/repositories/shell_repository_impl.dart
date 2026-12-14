@@ -34,8 +34,14 @@ class ShellRepositoryImpl implements ShellRepository {
       );
 
   @override
-  Future<List<JsonMap>> list(ShellView view, {String query = ''}) async {
-    final q = query.isEmpty ? '' : '&q=${Uri.encodeQueryComponent(query)}';
+  Future<List<JsonMap>> list(ShellView view, {String query = '', String status = '', String type = '', String sort = ''}) async {
+    final parts = [
+      if (query.isNotEmpty) 'q=${Uri.encodeQueryComponent(query)}',
+      if (status.isNotEmpty) 'status=${Uri.encodeQueryComponent(status)}',
+      if (type.isNotEmpty) 'type=${Uri.encodeQueryComponent(type)}',
+      if (sort.isNotEmpty) 'sort=${Uri.encodeQueryComponent(sort)}',
+    ];
+    final q = parts.isEmpty ? '' : '&${parts.join('&')}';
     final path = switch (view) {
       ShellView.home => ApiPaths.mineList(''),
       ShellView.mine => ApiPaths.mineList(q),
