@@ -365,7 +365,7 @@ describe('acting on a paper that is not open', () => {
 
   it('refuses to move a draft to another stage, and says no stage is open', async () => {
     const id = await newWorkflow('move a draft');
-    await save(
+    const saved = await save(
       id,
       [
         node('t', 'trigger', { type: 'webhook' }),
