@@ -294,11 +294,16 @@ export class AutomationService {
     const namedTypes = new Set<string>();
     for (const node of definition.nodes) {
       const config = node.config as Record<string, unknown>;
-      if (node.kind === 'trigger') for (const code of (config.typeCodes as string[] | undefined) ?? []) namedTypes.add(code);
-      if (node.kind === 'action' && config.action === 'create_paper' && typeof config.typeCode === 'string') namedTypes.add(config.typeCode);
-    }
-    for (const code of namedTypes) {
-      if (!typeByCode.has(code)) issues.push({ code: 'type_unknown', detail: code });
+      if (node.kind === 'trigger') {
+        for (const code of (config.typeCodes as string[] | undefined) ?? []) {
+          namedTypes.add(code);
+          if (!typeByCode.has(code)) issues.push({ code: 'type_unknown', nodeId: node.id, detail: code });
+        }
+      }
+      if (node.kind === 'action' && config.action === 'create_paper' && typeof config.typeCode === 'string') {
+        namedTypes.add(config.typeCode);
+        if (!typeByCode.has(config.typeCode)) issues.push({ code: 'type_unknown', nodeId: node.id, detail: config.typeCode });
+      }
     }
 
     // Every template path has to be one the engine can read.
@@ -316,7 +321,9 @@ export class AutomationService {
       for (const field of schema.fields ?? []) knownFields.add(field.key);
     }
     for (const key of referencedFieldKeys(definition)) {
-      if (!knownFields.has(key)) issues.push({ code: 'field_unknown', detail: key });
+      if (knownFields.has(key)) continue;
+      const owner = definition.nodes.find((node) => JSON.stringify(node.config).includes(key));
+      issues.push({ code: 'field_unknown', ...(owner ? { nodeId: owner.id } : {}), detail: key });
     }
 
     const statuses = new Set(await this.repo.statusCodes(this.pool));
