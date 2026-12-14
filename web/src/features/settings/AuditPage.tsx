@@ -35,6 +35,8 @@ function detailsOf(row: AuditEntry, t: TFunction, lang: string): ReactNode {
     return /^\d{4}-\d{2}-\d{2}T/.test(text) ? formatDateTime(text, lang) : t(`status.${text}`, { defaultValue: text });
   };
   const pairs = Object.entries(src).filter(([k, v]) => v !== null && !HIDDEN_KEY.test(k));
+  // Every value was null or hidden: the line is empty, not a crash on a pair that is not there.
+  if (pairs.length === 0) return '';
   const kept: typeof pairs = [];
   let length = 0;
   for (const [k, v] of pairs) {
