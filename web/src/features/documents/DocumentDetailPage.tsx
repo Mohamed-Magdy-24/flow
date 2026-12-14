@@ -27,6 +27,7 @@ import { ChatPanel } from './ChatPanel';
 import { PersonSelect } from './PersonSelect';
 import { SignaturePad, type SignatureValue } from './SignaturePad';
 import { OpenReceiptsCard } from './OpenReceiptsCard';
+import { ReferencesCard, SystemUpdates } from './ReferenceCard';
 
 type Dialogs = null | 'approve' | 'return' | 'relay' | 'purchase' | 'pay' | 'withdraw' | 'cancel' | 'forward' | 'reassign' | 'delete' | 'send';
 const COMMENT_MIN = 10;
@@ -242,6 +243,7 @@ export function DocumentDetailPage() {
       />
       {tab === 'flow' && <FlowView doc={doc} lang={i18n.language} />}
       {tab === 'details' && <Details doc={doc} lang={i18n.language} fields={fields} allFields={(types.data?.items.find((x) => x.code === doc.typeCode)?.formSchema.fields ?? []).map((f) => ({ ...f, labelKey: f.labelKey ?? `custom.${f.key}`, labelEn: f.labelEn ?? null, labelAr: f.labelAr ?? null, options: f.options ?? [] }))} />}
+      {tab === 'details' && doc.references.length > 0 && <ReferencesCard doc={doc} lang={i18n.language} />}
       {tab === 'details' && <LinkedPapersCard documentId={doc.id} />}
       {tab === 'details' && doc.where && <WhereNow where={doc.where} />}
       {tab === 'details' && can('documents.openReceipts') && <OpenReceiptsCard documentId={doc.id} />}
@@ -252,6 +254,7 @@ export function DocumentDetailPage() {
       {doc.actions.submit && (doc.minAttachments ?? 0) > 0 && <div className="field__hint" style={{ marginBlock: 'var(--space-2)' }}>{t('docadmin.attachmentsNeeded', { count: doc.minAttachments })}</div>}
       {tab === 'attachments' && <AttachmentsPanel documentId={id} />}
       {tab === 'chat' && doc.actions.chat !== false && <ChatPanel documentId={id} />}
+      {tab === 'timeline' && doc.systemEvents.length > 0 && <SystemUpdates doc={doc} lang={i18n.language} />}
       {tab === 'timeline' && <Timeline doc={doc} />}
       {tab === 'handover' && <Handover doc={doc} />}
 
