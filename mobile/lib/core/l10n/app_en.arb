@@ -2732,5 +2732,15 @@
   "notificationsEventsPaperSpawned": "{type} {number} was raised from {parentNumber}",
   "notificationsEventsUnknownEvent": "A notice about {type} {number}",
   "workflowsFULLN9": "Full nine-stage approval",
-  "workflowsPRN2": "Purchase requisition, two stages then purchasing"
+  "workflowsPRN2": "Purchase requisition, two stages then purchasing",
+  "auditActionPublish": "Published the workflow",
+  "auditActionSaveDefinition": "Saved the workflow definition",
+  "auditActionPause": "Paused the workflow",
+  "auditActionResume": "Resumed the workflow",
+  "auditActionArchive": "Archived the workflow",
+  "auditActionIssueToken": "Issued a workflow token",
+  "auditActionReplay": "Replayed the failed step",
+  "auditEntityAutomationWorkflow": "Automation workflow",
+  "auditEntityAutomationRun": "Automation run",
+  "auditEntityAutomationStep": "Automation step"
 }
