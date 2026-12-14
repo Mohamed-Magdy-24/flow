@@ -10,6 +10,7 @@ import { queries } from '../../shared/api/queries';
 import type { DocumentDetail, FormField } from '../../shared/api/types';
 import { ALL_SITES, useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
+import { DateField } from '../../shared/DateField';
 
 const DEFAULT_CURRENCY = 'EGP';
 
@@ -197,7 +198,11 @@ export function DocumentFormPage() {
                       ))}
                     </Select>
                   );
-                return <Input key={f.key} {...common} type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} maxLength={f.maxLength} onChange={(e) => set(e.target.value)} />;
+                // A date field on a paper is a calendar day, so it is the app's own field: a native date
+                // input draws the browser's placeholder and digit order, which reads as an English control
+                // on an Arabic form.
+                if (f.type === 'date') return <DateField key={f.key} {...common} onChange={(iso) => set(iso)} />;
+                return <Input key={f.key} {...common} type={f.type === 'number' ? 'number' : 'text'} maxLength={f.maxLength} onChange={(e) => set(e.target.value)} />;
               })}
               <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
                 <Button type="submit" variant="secondary" loading={save.isPending}>
