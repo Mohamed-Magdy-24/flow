@@ -5,6 +5,7 @@ import { can } from '../domain/capabilities.js';
 import type { Principal } from '../domain/authorization.js';
 import {
   AUTOMATION_LIMITS,
+  WITHHELD_TEXT,
   backoffDelayMs,
   stepIdempotencyKey,
   type AutomationReason,
@@ -20,7 +21,7 @@ import {
   type DefinitionNode,
   type TriggerConfig,
 } from '../domain/automation-definition.js';
-import { droppedTemplateKeys, evaluateCondition, renderJson, renderText, resolvePath, type AutomationContext } from '../domain/automation-condition.js';
+import { droppedTemplateKeys, evaluateCondition, renderJson, renderText, renderTextMarking, resolvePath, type AutomationContext } from '../domain/automation-condition.js';
 import { automationBody, mayReadThroughAutomation, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type {
@@ -77,7 +78,14 @@ export interface TickResult {
 }
 
 type NodeResult =
-  | { kind: 'continue'; output: Record<string, unknown>; branch?: boolean; vars?: Record<string, unknown> }
+  | {
+      kind: 'continue';
+      output: Record<string, unknown>;
+      branch?: boolean;
+      vars?: Record<string, unknown>;
+      /** Keys a message left out of itself, so the record says which even when nothing left the building. */
+      dropped?: readonly string[];
+    }
   | { kind: 'wait'; until: Date; output: Record<string, unknown> };
 
 /** A refusal the engine understands: its reason code, and whether trying again could help. */
@@ -303,6 +311,7 @@ export class AutomationEngine {
           stepId: step.id,
           outcome: 'succeeded',
           request: { node: node.id, action: actionNameOf(node) },
+          droppedFields: result.kind === 'continue' ? result.dropped : undefined,
           responseStatus: null,
           responseBody: null,
           error: null,
@@ -620,21 +629,25 @@ export class AutomationEngine {
       for (const id of await this.repo.accountsWithRole(this.pool, config.role, String(args.context.paper?.siteId ?? '') || null)) recipients.add(id);
     }
     if (recipients.size === 0) throw new StepFailure('notification_refused', false, 'nobody was found to notify');
+    // A notification names a hidden field with the withheld phrase instead of a blank, and the fields it
+    // had to do that for go in the same left-out list the outbound body uses.
+    const en = renderTextMarking(`${config.subjectEn}\n${config.bodyEn}`, args.context, WITHHELD_TEXT.en);
+    const ar = renderTextMarking(`${config.subjectAr}\n${config.bodyAr}`, args.context, WITHHELD_TEXT.ar);
     const payload = {
       workflowId: args.workflow.id,
       workflowNameEn: args.workflow.nameEn,
       workflowNameAr: args.workflow.nameAr,
       runId: args.run.id,
-      subjectEn: renderText(config.subjectEn, args.context),
-      subjectAr: renderText(config.subjectAr, args.context),
-      bodyEn: renderText(config.bodyEn, args.context),
-      bodyAr: renderText(config.bodyAr, args.context),
+      subjectEn: en.text.split('\n')[0] ?? '',
+      subjectAr: ar.text.split('\n')[0] ?? '',
+      bodyEn: en.text.split('\n').slice(1).join('\n'),
+      bodyAr: ar.text.split('\n').slice(1).join('\n'),
     };
     await this.deps.notifications.insertMany(
       this.pool,
       [...recipients].map((userId) => ({ userId, documentId: paperId, event: 'automation_notify', payload })),
     );
-    return { kind: 'continue', output: { notified: [...recipients] } };
+    return { kind: 'continue', output: { notified: [...recipients] }, dropped: [...new Set([...en.missing, ...ar.missing])] };
   }
 
   private async startWorkflow(
