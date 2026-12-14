@@ -1340,7 +1340,10 @@
       "neq": "not equal to",
       "contains": "contains"
     },
-    "superseded": "Older version"
+    "superseded": "Older version",
+    "branchFull": "This stage already has both sides of its decision drawn. Remove one edge before adding another.",
+    "whoPrints": "Who may print this paper",
+    "whoPrintsHint": "Printing is granted per person on Paper permissions."
   },
   "workflows": {
     "FULL_9": "Full nine-stage approval",
