@@ -7,13 +7,18 @@ import { can } from '../../../domain/capabilities.js';
 import { forbidden } from '../../../shared/errors.js';
 import { parse } from '../validation.js';
 
-const query = z.object({ months: z.coerce.number().int().min(1).max(24).default(6), download: z.enum(['1']).optional() });
+const query = z.object({
+  months: z.coerce.number().int().min(1).max(24).default(6),
+  download: z.enum(['1']).optional(),
+  /** The viewer's zone, so a month bucket is the month they are living in. */
+  tz: z.string().regex(/^[A-Za-z][A-Za-z_+-]*\/[A-Za-z0-9_+\-/]+$/).max(60).optional(),
+});
 
 export function dashboardRoutes(app: FastifyInstance, s: Services): void {
   app.get('/dashboards/summary', { preHandler: authenticate(s) }, async (req) => {
     const q = parse(query, req.query);
     const siteId = activeSite(req);
     if (q.download && !can(requirePrincipal(req), 'reports.download.summary')) throw forbidden('Downloading this report is not allowed for your account');
-    return s.dashboards.summary(requirePrincipal(req), { siteId, months: q.months });
+    return s.dashboards.summary(requirePrincipal(req), { siteId, months: q.months, timeZone: q.tz });
   });
 }

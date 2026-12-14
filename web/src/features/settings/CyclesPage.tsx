@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Button, Card, EmptyState, IconButton, Input, Select, SkeletonRows, useToast } from '../../design-system/components';
 import { Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '../../layout/PageHeader';
@@ -140,6 +141,7 @@ export function CyclesPage() {
 
         <div className="cycles__board">
           <CanvasBoard
+            onRefuse={(message) => toast('error', message)}
             board={board}
             kinds={KINDS}
             kindLabel={kindLabel}
@@ -152,6 +154,13 @@ export function CyclesPage() {
             }}
             inspector={(node) => (
               <div className="cboard__fields">
+                {node.kind === 'approval' && (
+                  // The node describes the route; who may print is an entitlement of a person, so the node
+                  // points at the screen that decides it instead of pretending to own it.
+                  <p className="cboard__hint">
+                    {t('canvas.whoPrints')} · <Link to="/settings/paper-permissions">{t('canvas.whoPrintsHint')}</Link>
+                  </p>
+                )}
                 <Input label={t('canvas.label')} value={labelOf(node)} maxLength={80} onChange={(e) => nodeUpdate(node.id, { label: e.target.value })} />
                 {node.kind !== 'trigger' && (
                   <Select
