@@ -345,7 +345,8 @@ export function DocTypeEditorPage() {
                 </Select>
                 <Select
                   label={t('docadmin.fieldRole')}
-                  hint={t('docadmin.fieldRoleHint')}
+                  // The words about a reference field belong to a field that is one, and nowhere else.
+                  hint={f.reference === true ? t('docadmin.fieldRoleHint') : undefined}
                   value={f.reference ? 'reference' : 'approver'}
                   onChange={(e) => setField(i, e.target.value === 'reference' ? { reference: true, required: false } : { reference: false })}
                 >
