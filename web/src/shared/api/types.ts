@@ -697,3 +697,92 @@ export interface IntegrationCall {
   error: string | null;
   createdAt: string;
 }
+
+/** A rule as the rules screen reads it: who, what, on what, when, and allow or deny. */
+export interface AccessRule {
+  id: string;
+  code: string;
+  subject: { kind: 'person' | 'role' | 'department' | 'factory' | 'everyone'; userId: string | null; roleCode: string | null; siteId: string | null; departmentId: string | null };
+  action: string;
+  verb: string;
+  resource: { kind: string; siteId: string | null; departmentId: string | null; documentTypeId: string | null; paperId: string | null; name: string | null; counterpartSiteId: string | null };
+  condition: unknown;
+  effect: 'allow' | 'deny';
+  hardDeny: boolean;
+  priority: number;
+  expiresAt: string | null;
+  origin: 'generated' | 'manual';
+  note: string | null;
+}
+
+export interface RuleActionOption {
+  code: string;
+  verb: string;
+  area: string;
+  description: string;
+}
+
+export interface RuleHistoryEntry {
+  at: string;
+  actorName: string | null;
+  action: string;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+}
+
+export interface RuleExplanationRow {
+  code: string;
+  effect: 'allow' | 'deny';
+  subjectKind: string;
+  subjectUserId: string | null;
+  subjectRoleCode: string | null;
+  action: string;
+  resourceKind: string;
+  condition: unknown;
+  expiresAt: string | null;
+  origin: string;
+  note: string | null;
+  decided: boolean;
+  hardDeny: boolean;
+}
+
+export interface WhyRow {
+  action: string;
+  verb: string;
+  allowed: boolean;
+  reason: 'rule' | 'hard-deny' | 'no-matching-rule';
+  decidedBy: string | null;
+  rules: RuleExplanationRow[];
+  expired: string[];
+}
+
+export interface WhyAnswer {
+  person: { id: string; name: string; roles: string[] };
+  paper: { id: string; number: string | null; typeCode: string; siteCode: string } | null;
+  rows: WhyRow[];
+}
+
+export interface PersonAccessRow {
+  action: string;
+  verb: string;
+  allowed: boolean;
+  ruleCode: string | null;
+  hardDeny: boolean;
+}
+
+export interface PersonAccess {
+  person: { id: string; name: string; roles: string[]; siteCodes: string[] };
+  rows: PersonAccessRow[];
+}
+
+/** What the rules screen sends to create or change a rule. */
+export interface RuleBody {
+  subject: { kind: AccessRule['subject']['kind']; userId?: string | null; roleCode?: string | null; siteId?: string | null; departmentId?: string | null };
+  action: string;
+  resource: { kind: string; siteId?: string | null; departmentId?: string | null; documentTypeId?: string | null; paperId?: string | null; name?: string | null; counterpartSiteId?: string | null };
+  effect: 'allow' | 'deny';
+  hardDeny?: boolean;
+  priority?: number;
+  expiresAt?: string | null;
+  note?: string | null;
+}
