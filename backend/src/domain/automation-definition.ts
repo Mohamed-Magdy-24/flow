@@ -427,6 +427,27 @@ export function parseDefinition(raw: unknown): { definition: AutomationDefinitio
     }
   }
 
+  // What the trigger can never supply, refused here rather than at three in the morning: a board that
+  // names a factory, a creator or a paper the event cannot carry always fails on its first run, and
+  // nothing outside the definition can make it work. A webhook and a schedule carry no actor and no
+  // paper; a deadline carries the paper but no actor.
+  const triggerType = trigger0 ? ((trigger0.config ?? {}) as { type?: string }).type : undefined;
+  const carriesActor = triggerType !== 'webhook' && triggerType !== 'schedule' && triggerType !== 'deadline_passed';
+  const carriesPaper = triggerType !== 'webhook' && triggerType !== 'schedule';
+  for (const node of definition.nodes) {
+    if (node.kind !== 'action') continue;
+    const config = (node.config ?? {}) as Record<string, unknown>;
+    if (config.action === 'create_paper') {
+      if (config.siteFrom === 'fixed' && !config.siteId) issues.push({ code: 'definition_invalid', nodeId: node.id, detail: 'site' });
+      if (config.creatorFrom === 'fixed' && !config.creatorId) issues.push({ code: 'definition_invalid', nodeId: node.id, detail: 'creator' });
+      if (config.creatorFrom === 'trigger_actor' && !carriesActor) issues.push({ code: 'account_unknown', nodeId: node.id, detail: 'trigger_actor' });
+      if (config.siteFrom === 'trigger' && !carriesPaper) issues.push({ code: 'definition_invalid', nodeId: node.id, detail: 'trigger_paper' });
+    }
+    const usesTriggerPaper =
+      (config.action === 'set_field' || config.action === 'assign_stage' || config.action === 'decide') && config.target === 'trigger_paper';
+    if (usesTriggerPaper && !carriesPaper) issues.push({ code: 'paper_not_found', nodeId: node.id, detail: 'trigger' });
+  }
+
   // Every node has to be reachable from the trigger, or it is a card that does nothing.
   if (trigger0) for (const node of definition.nodes) if (!reached.has(node.id)) issues.push({ code: 'node_unreachable', nodeId: node.id });
 
