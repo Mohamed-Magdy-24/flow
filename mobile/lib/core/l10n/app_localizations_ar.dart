@@ -5472,4 +5472,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cycleNeedsSignature => 'يحتاج توقيعًا';
+
+  @override
+  String get integrationsEmpty => 'لا توجد اتصالات بعد.';
+
+  @override
+  String get integrationsPhoneNote =>
+      'الاتصالات وما عبر منها. إضافة نقطة نهاية أو ربط تحتاج الويب، لذا تبقى هناك؛ وإعادة إرسال نداء فاشل تعمل من هنا.';
+
+  @override
+  String get integrationsReceived => 'ما وصل ردًّا';
+
+  @override
+  String get integrationsSent => 'ما أرسله';
+
+  @override
+  String get integrationsStateFailed => 'فشل';
+
+  @override
+  String get integrationsStateOk => 'أُرسل';
+
+  @override
+  String get integrationsStatePending => 'بالانتظار';
 }

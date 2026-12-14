@@ -10,6 +10,11 @@ abstract interface class AdminRepository {
   /// signature, and the branch with its condition and where each side goes.
   Future<List<JsonMap>> cycles();
 
+  /// The connections this installation has, and the log of what crossed them.
+  Future<List<JsonMap>> integrations();
+  Future<List<JsonMap>> integrationCalls({String direction = '', String state = ''});
+  Future<void> replayIntegrationCall(String id);
+
   /// Raw access pages: the server decides who appears. Options carry the departments, types and factories to offer.
   Future<JsonMap> accessUsers();
   Future<JsonMap> accessOptions();
