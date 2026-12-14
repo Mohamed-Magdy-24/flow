@@ -2732,5 +2732,6 @@
   "notificationsEventsPaperSpawned": "{type} {number} was raised from {parentNumber}",
   "notificationsEventsUnknownEvent": "A notice about {type} {number}",
   "workflowsFULLN9": "Full nine-stage approval",
-  "workflowsPRN2": "Purchase requisition, two stages then purchasing"
+  "workflowsPRN2": "Purchase requisition, two stages then purchasing",
+  "aKey-With-Hyphens-The-Generator-Refuses": "The refusal that hid 227 strings"
 }
