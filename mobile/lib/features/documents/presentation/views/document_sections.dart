@@ -244,7 +244,7 @@ class AttachmentsSection extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${a['fileName']}', style: flowText(Tk.tSm, w: FontWeight.w500), maxLines: 2, overflow: TextOverflow.ellipsis),
-                    Text('${size((a['byteSize'] as num?)?.toInt() ?? 0)} · ${Strings.iso('${a['uploadedByName'] ?? ''}')}', style: flowText(Tk.tXs, color: Palette.muted)),
+                    Text([if (a['byteSize'] case final num bytes) size(bytes.toInt()), if (a['uploadedByName'] case final String name) Strings.iso(name)].join(' · '), style: flowText(Tk.tXs, color: Palette.muted)),
                   ]),
                 ),
                 IconButton(tooltip: t('attachmentsDownload'), icon: const Icon(LucideIcons.download, size: 16), onPressed: () => onDownload(a)),

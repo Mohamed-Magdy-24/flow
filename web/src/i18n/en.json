@@ -170,7 +170,8 @@
   "home": {
     "greeting": "Hello, {{name}}",
     "subtitle": "{{awaiting}} waiting for your action. {{mine}} documents of yours are open.",
-"subtitleUnknown": "Your counts could not be loaded just now.",
+    "subtitleMine": "{{mine}} documents of yours are open.",
+    "subtitleUnknown": "Your counts could not be loaded just now.",
     "awaiting": "Waiting for you",
     "inReview": "Your documents in review",
     "returned": "Returned to you",

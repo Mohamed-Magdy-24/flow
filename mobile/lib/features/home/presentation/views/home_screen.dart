@@ -77,11 +77,11 @@ class _HomeBody extends StatelessWidget {
     final dash = d?.dashboard;
     final byMonth = d?.byMonth ?? const <Map<String, dynamic>>[];
     final pending = d?.pendingByStage ?? const <Map<String, dynamic>>[];
-    final submitted = d?.submitted ?? 0;
-    final returnedPct = d?.returnedPercent ?? 0;
+    final submitted = d?.submitted;
+    final returnedPct = d?.returnedPercent;
     final thisMonth = d?.thisMonth;
     final delta = d?.monthDelta;
-    final pendingTotal = d?.pendingTotal ?? 0;
+    final pendingTotal = d?.pendingTotal;
     final maxCount = d?.maxPending ?? 1;
     // Without this the page printed the greeting and then "0 waiting" over numbers it never got.
     if (state is ResourceFailed<HomeSummary>) {
@@ -142,18 +142,17 @@ class _HomeBody extends StatelessWidget {
                 style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.2),
               ),
             ),
-            const SizedBox(height: Tk.s2),
-            PageIn(
-              child: Text(
-                t('home.subtitle')
-                    .replaceAll('{awaiting}', '${d?.awaiting ?? 0}')
-                    .replaceAll(
-                      '{mine}',
-                      '${(d?.review ?? 0) + (d?.returned ?? 0)}',
-                    ),
-                style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
+            if (d != null && approver) ...[
+              const SizedBox(height: Tk.s2),
+              PageIn(
+                child: Text(
+                  t('home.subtitle')
+                      .replaceAll('{awaiting}', '${d.awaiting}')
+                      .replaceAll('{mine}', '${d.review + d.returned}'),
+                  style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: Tk.s4),
             if (approver)
               PageIn(
@@ -181,23 +180,25 @@ class _HomeBody extends StatelessWidget {
                             color: Palette.accentInk,
                           ),
                         ),
-                        const SizedBox(width: Tk.s2),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          decoration: BoxDecoration(
-                            color: Tk.tint(Palette.accentInk, 0.22),
-                            borderRadius: BorderRadius.circular(Tk.rXs),
-                          ),
-                          child: Text(
-                            '${d?.awaiting ?? 0}',
-                            textDirection: TextDirection.ltr,
-                            style: flowText(
-                              Tk.t2xs,
-                              w: FontWeight.w700,
-                              color: Palette.accentInk,
+                        if (d != null) ...[
+                          const SizedBox(width: Tk.s2),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            decoration: BoxDecoration(
+                              color: Tk.tint(Palette.accentInk, 0.22),
+                              borderRadius: BorderRadius.circular(Tk.rXs),
+                            ),
+                            child: Text(
+                              '${d.awaiting}',
+                              textDirection: TextDirection.ltr,
+                              style: flowText(
+                                Tk.t2xs,
+                                w: FontWeight.w700,
+                                color: Palette.accentInk,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -229,17 +230,18 @@ class _HomeBody extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(
-                            '${thisMonth?['submitted'] ?? '-'}',
-                            textDirection: TextDirection.ltr,
-                            style: flowText(
-                              Tk.tHero,
-                              w: FontWeight.w700,
-                              color: Palette.heroText,
-                              height: 1.0,
-                              letter: -0.03,
+                          if (thisMonth?['submitted'] case final num count)
+                            Text(
+                              '$count',
+                              textDirection: TextDirection.ltr,
+                              style: flowText(
+                                Tk.tHero,
+                                w: FontWeight.w700,
+                                color: Palette.heroText,
+                                height: 1.0,
+                                letter: -0.03,
+                              ),
                             ),
-                          ),
                           const SizedBox(width: Tk.s2),
                           Padding(
                             padding: const EdgeInsets.only(bottom: 4),
@@ -277,11 +279,10 @@ class _HomeBody extends StatelessWidget {
                       Row(
                         children: [
                           _Kpi('$pendingTotal', t('home.pendingNow')),
-                          _Kpi('$returnedPct%', t('home.returnedRate')),
-                          _Kpi(
-                            '${thisMonth?['approved'] ?? 0}',
-                            t('home.approvedMonth'),
-                          ),
+                          if (returnedPct != null)
+                            _Kpi('$returnedPct%', t('home.returnedRate')),
+                          if (thisMonth?['approved'] case final num count)
+                            _Kpi('$count', t('home.approvedMonth')),
                         ],
                       ),
                       // A line needs a history to draw. One month of data, or a run of empty months,
@@ -371,17 +372,18 @@ class _HomeBody extends StatelessWidget {
                             ],
                           ),
                         ),
-                      Text(
-                        t('home.cleanRate').replaceAll(
-                          '{pct}',
-                          '${submitted > 0 ? 100 - returnedPct : 100}',
+                      if (submitted != null &&
+                          submitted > 0 &&
+                          returnedPct != null)
+                        Text(
+                          t('home.cleanRate')
+                              .replaceAll('{pct}', '${100 - returnedPct}'),
+                          style: flowText(
+                            Tk.tXs,
+                            color: Palette.muted,
+                            height: 1.5,
+                          ),
                         ),
-                        style: flowText(
-                          Tk.tXs,
-                          color: Palette.muted,
-                          height: 1.5,
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -582,17 +584,18 @@ class _Tile extends StatelessWidget {
               letter: Tk.trackLabel,
             ),
           ),
-          const SizedBox(height: Tk.s2),
-          Text(
-            value == null ? '-' : '$value',
-            textDirection: TextDirection.ltr,
-            style: flowText(
-              Tk.t2xl,
-              w: FontWeight.w700,
-              color: Palette.text,
-              letter: -0.03,
+          if (value != null) const SizedBox(height: Tk.s2),
+          if (value != null)
+            Text(
+              '$value',
+              textDirection: TextDirection.ltr,
+              style: flowText(
+                Tk.t2xl,
+                w: FontWeight.w700,
+                color: Palette.text,
+                letter: -0.03,
+              ),
             ),
-          ),
         ],
       ),
     ),
