@@ -9924,18 +9924,6 @@ abstract class AppLocalizations {
   /// **'What it sent'**
   String get integrationsSent;
 
-  /// No description provided for @integrationsStateFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed'**
-  String get integrationsStateFailed;
-
-  /// No description provided for @integrationsStateOk.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent'**
-  String get integrationsStateOk;
-
   /// No description provided for @integrationsStatePending.
   ///
   /// In en, this message translates to:

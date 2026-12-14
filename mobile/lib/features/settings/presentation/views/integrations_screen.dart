@@ -63,6 +63,27 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
     await _load();
   }
 
+  /// The web's own words for a call's state and the tone it gives it; a code the catalogue does not
+  /// know is shown as it is rather than under a made-up label.
+  String _stateLabel(Strings t, Object? state) {
+    final code = '$state';
+    final key = 'integrations.stateKind.$code';
+    final label = t(key);
+    return label == key ? code : label;
+  }
+
+  Tone _stateTone(Object? state) =>
+      state == 'delivered' ? Tone.success : state == 'dead' ? Tone.danger : Tone.warning;
+
+  /// The web translates the event code too, and falls back to the code when it has no wording.
+  String _eventLabel(Strings t, JsonMap call) {
+    final event = '${call['event'] ?? ''}';
+    if (event.isEmpty) return '${call['endpointUrl'] ?? '-'}';
+    final key = 'integrations.eventKind.$event';
+    final label = t(key);
+    return label == key ? event : label;
+  }
+
   String _json(Object? value) {
     try {
       return const JsonEncoder.withIndent('  ').convert(value);
@@ -80,7 +101,7 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
         child: Padding(
           padding: const EdgeInsets.all(Tk.s4),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${call['event'] ?? call['direction']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
+            Text(_eventLabel(t, call), style: flowText(Tk.tMd, w: FontWeight.w600)),
             const SizedBox(height: Tk.s2),
             Text('${call['endpointUrl'] ?? ''}', style: flowText(Tk.tXs, color: Tk.muted), textDirection: TextDirection.ltr),
             const SizedBox(height: Tk.s3),
@@ -98,7 +119,7 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
               style: flowText(Tk.tSm, height: 1.5),
               textDirection: call['error'] != null ? null : TextDirection.ltr,
             ),
-            if (widget.canManage && call['state'] != 'ok')
+            if (widget.canManage && call['direction'] == 'outbound' && (call['state'] == 'dead' || call['state'] == 'failed'))
               Padding(
                 padding: const EdgeInsets.only(top: Tk.s4),
                 child: FilledButton(onPressed: () { Navigator.of(ctx).pop(); _replay(call); }, child: Text(t('integrations.replay'))),
@@ -166,7 +187,13 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                         label: t('common.status'),
                         placeholder: t('common.all'),
                         value: _state.isEmpty ? null : _state,
-                        options: () => {'': t('common.all'), 'ok': t('integrations.state.ok'), 'failed': t('integrations.state.failed'), 'pending': t('integrations.state.pending')},
+                        options: () => {
+                          '': t('common.all'),
+                          'pending': t('integrations.stateKind.pending'),
+                          'delivered': t('integrations.stateKind.delivered'),
+                          'failed': t('integrations.stateKind.failed'),
+                          'dead': t('integrations.stateKind.dead'),
+                        },
                         onChanged: (v) { setState(() => _state = v); _load(); },
                       )),
                     ]),
@@ -185,7 +212,7 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                             const SizedBox(width: Tk.s3),
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text('${call['event'] ?? call['endpointUrl'] ?? '-'}', style: flowText(Tk.tSm, w: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis),
+                                Text(_eventLabel(t, call), style: flowText(Tk.tSm, w: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis),
                                 Text(
                                   '${formatTimestamp('${call['createdAt']}')} · ${call['responseStatus'] ?? '-'} · ${call['latencyMs'] ?? '-'} ms',
                                   style: flowText(Tk.tXs, color: Tk.muted),
@@ -193,7 +220,7 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                                 ),
                               ]),
                             ),
-                            FlowBadge('${call['state']}', tone: call['state'] == 'ok' ? Tone.success : call['state'] == 'failed' ? Tone.danger : Tone.warning),
+                            FlowBadge(_stateLabel(t, call['state']), tone: _stateTone(call['state'])),
                           ]),
                         ),
                       ),
