@@ -151,6 +151,18 @@ export function can(p: Principal, key: CapabilityKey, siteId?: string): boolean 
 }
 
 /**
+ * Does the principal hold a capability on one paper type? The type's creator roles and a grant made
+ * to the person are both written as rules on that type, so this is the same question can() asks,
+ * with the type named.
+ */
+export function canOnDocumentType(p: Principal, key: string, documentTypeId: string): boolean {
+  const decision = evaluateRules(p, { action: key, resource: { documentTypeId }, now: new Date().toISOString() }, p.rules);
+  // A grant on a paper type is a rule that names the type. An allow for the action in general is not
+  // a grant on any type, so the rule that decided has to be the one about this type.
+  return decision.allowed && decision.decidedBy?.resource.kind === 'documentType';
+}
+
+/**
  * The refusal for a capability the account does not hold, carrying the code of the rule that refused
  * it (or no code when no rule allowed it at all), so the person is told which rule stopped them.
  */
