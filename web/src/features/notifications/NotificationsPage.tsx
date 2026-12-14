@@ -9,6 +9,7 @@ import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { formatDateTime } from '../../shared/format';
+import { DateText } from '../../shared/DateText';
 
 export function NotificationsPage() {
   const { t, i18n } = useTranslation();
@@ -95,7 +96,7 @@ export function NotificationsPage() {
                         number: String(n.payload.number ?? ''),
                         steps: String(n.payload.steps ?? ''),
                       })}
-                      <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}>{formatDateTime(n.createdAt, i18n.language)}</span>
+                      <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}><DateText value={n.createdAt} withTime /></span>
                     </span>
                     {!n.readAt && <Badge tone="info">{t('home.open')}</Badge>}
                   </button>

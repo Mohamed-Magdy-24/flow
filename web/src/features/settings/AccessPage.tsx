@@ -8,7 +8,8 @@ import { queries } from '../../shared/api/queries';
 import type { AccessUser } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { formatDateTime } from '../../shared/format';
+
+import { DateText } from '../../shared/DateText';
 
 function Checks({
   items,
@@ -115,7 +116,7 @@ export function AccessPage() {
       render: (u) => (u.typeCodes.length ? <span style={{ display: 'flex', gap: 'var(--space-1)', flexWrap: 'wrap' }}>{u.typeCodes.map((c) => <Badge key={c} tone="neutral">{typeLabel(c)}</Badge>)}</span> : '—'),
     },
     { key: 'sites', header: t('settings.sites'), render: (u) => u.siteIds.map(siteCode).join(', ') || '—' },
-    { key: 'joined', header: t('access.joined'), render: (u) => formatDateTime(u.createdAt, i18n.language) },
+    { key: 'joined', header: t('access.joined'), render: (u) => <DateText value={u.createdAt} withTime /> },
     { key: 'act', header: '', render: (u) => <Button size="sm" variant="secondary" onClick={() => open(u)}>{t('access.edit')}</Button> },
   ];
 
