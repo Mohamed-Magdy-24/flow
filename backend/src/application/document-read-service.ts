@@ -12,6 +12,7 @@ import * as state from '../domain/document-state.js';
 import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { namedStatus, statusCodeOf } from '../domain/document-statuses.js';
 import { labelKeyOf } from '../domain/form-schema.js';
+import { referenceFields } from '../domain/reference-fields.js';
 import type { PaperFacts } from '../domain/rules/condition.js';
 import { can, capabilityRefusal } from '../domain/capabilities.js';
 import { fieldsLeftOut, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
@@ -117,6 +118,32 @@ export class DocumentReadService extends DocumentCore {
     const timeline = await this.docs.timeline(this.pool, id);
     const payment = await this.docs.payment(this.pool, id);
     const docType = await this.typeById(this.pool, doc.docTypeId);
+    // The codes a system outside Flow wrote, and the reference fields still waiting for one. A paper with no
+    // code says so, and says whether it has been sent and is waiting or has not been sent at all.
+    const written = this.referenceValues ? await this.referenceValues.byField(id) : null;
+    const lastPush = await this.pool.query(
+      `SELECT state, error, created_at FROM integration_calls
+       WHERE document_id = $1 AND event = 'paper.push' ORDER BY created_at DESC LIMIT 1`,
+      [id],
+    );
+    const push = lastPush.rows[0]
+      ? { state: lastPush.rows[0].state as string, error: (lastPush.rows[0].error as string | null) ?? null, at: (lastPush.rows[0].created_at as Date).toISOString() }
+      : null;
+    const references = referenceFields(docType.formSchema).map((f) => {
+      const value = written?.get(f.key);
+      return {
+        fieldKey: f.key,
+        labelKey: labelKeyOf(f),
+        labelEn: f.labelEn ?? null,
+        labelAr: f.labelAr ?? null,
+        value: value?.value ?? null,
+        writtenAt: value?.writtenAt ?? null,
+        connection: value ? { code: value.connectionCode, nameEn: value.connectionNameEn, nameAr: value.connectionNameAr } : null,
+        // What became of the push, so a paper can say it is waiting on a code rather than showing nothing.
+        push: value ? null : push,
+      };
+    });
+    const systemEvents = this.referenceValues ? await this.referenceValues.events(id) : [];
     // Every entry carries words, so the sheet, the PDF and the screen never print the bare code.
     const statuses = (await this.statuses.forType(this.pool, doc.docTypeId)).map((entry) => namedStatus(entry, entry.code));
     const pending = step && doc.status === 'IN_REVIEW' ? await this.pendingHolderNames(doc, step) : { holders: [], openToOthers: false };
@@ -163,14 +190,19 @@ export class DocumentReadService extends DocumentCore {
       fieldsLeftOut: amountVisible ? leftOut : [...leftOut, 'amount'].sort(),
       payload,
       // The paper's own field labels travel with it, so a screen never has to guess a translation key.
-      fields: (docType.formSchema.fields ?? []).filter((f) => visibleFields.has(f.key)).map((f) => ({
+      // A reference field is written by a system and read from its own table, so the field rules that hide a
+      // form field from a reader do not hide a code the paper carries.
+      fields: (docType.formSchema.fields ?? []).filter((f) => visibleFields.has(f.key) || f.reference === true).map((f) => ({
         key: f.key,
         labelKey: labelKeyOf(f),
         labelEn: f.labelEn ?? null,
         labelAr: f.labelAr ?? null,
         type: f.type,
         options: f.options ?? [],
+        reference: f.reference === true,
       })),
+      references,
+      systemEvents,
       pendingHolders: names ? pendingHolders : pendingHolders.map((h) => ({ id: h.id, name: '' })),
       // True when the stage is open to someone a rule granted it to, so the screen can say so.
       pendingHoldersOpen: pending.openToOthers,
