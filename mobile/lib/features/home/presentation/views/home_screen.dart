@@ -102,7 +102,9 @@ class _HomeBody extends StatelessWidget {
                         _Kpi('$returnedPct%', t('home.returnedRate')),
                         _Kpi('${thisMonth?['approved'] ?? 0}', t('home.approvedMonth')),
                       ]),
-                      if (byMonth.length > 1) ...[
+                      // A line needs a history to draw. One month of data, or a run of empty months,
+                      // is a straight diagonal that means nothing, so nothing is drawn instead.
+                      if (byMonth.where((m) => (m['submitted'] as num) > 0).length > 1) ...[
                         const SizedBox(height: Tk.s4),
                         SizedBox(height: 90, width: double.infinity, child: CustomPaint(painter: _LinePainter([for (final m in byMonth) (m['submitted'] as num).toDouble()], [for (final m in byMonth) (m['approved'] as num).toDouble()]))),
                       ],
