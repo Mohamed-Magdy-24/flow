@@ -33,6 +33,23 @@ describe('a refusal reads as something a person can act on', () => {
     expect(/[\u0600-\u06FF]/.test(message)).toBe(true);
   });
 
+  it('says a role went to someone else, not that the document changed elsewhere', async () => {
+    // The cause was a claim race. "This document changed while you were looking at it" sent the person
+    // looking for a second editor who did not exist, and re-ticking the same role hit the same wall.
+    await i18n.changeLanguage('en');
+    const en = renderHook(() => useApiError(), { wrapper: wrap() });
+    const english = en.result.current(new ApiError(409, 'conflict', { roleCode: 'role_taken' }));
+    expect(english).toBe(i18n.t('errors.detail.role_taken'));
+    expect(english.toLowerCase()).toContain('claimed by someone else');
+    expect(english.toLowerCase()).not.toContain('changed while you were looking');
+    await i18n.changeLanguage('ar');
+    const ar = renderHook(() => useApiError(), { wrapper: wrap() });
+    const arabic = ar.result.current(new ApiError(409, 'conflict', { roleCode: 'role_taken' }));
+    expect(arabic).toBe(i18n.t('errors.detail.role_taken'));
+    expect(arabic).not.toContain('role_taken');
+    expect(/[\u0600-\u06FF]/.test(arabic)).toBe(true);
+  });
+
   it('says why the access screen refused a role, instead of "some values are not valid"', async () => {
     // The server refuses with { roleCodes: 'forbidden' }. That code had no text, so the dialog
     // showed the generic sentence and the person was left to guess which value was wrong.
