@@ -37,7 +37,8 @@ export const endpointInput = z
 
 export const mappingInput = z
   .object({
-    targetKind: z.enum(['create_document', 'change_status']),
+    // change_status is accepted only so it can be refused with a reason; an inbound integration never moves a paper.
+    targetKind: z.enum(['create_document', 'update_fields', 'change_status']),
     typeCode: z.string().max(20).nullable().optional(),
     siteId: z.string().uuid().nullable().optional(),
     statusCode: z.string().max(30).nullable().optional(),
@@ -182,7 +183,7 @@ export class IntegrationService {
       })),
       mappings: mappings.rows.map((m) => ({
         id: m.id as string,
-        targetKind: m.target_kind as 'create_document' | 'change_status',
+        targetKind: m.target_kind as 'create_document' | 'update_fields' | 'change_status',
         typeCode: (m.type_code as string | null) ?? null,
         siteId: (m.site_id as string | null) ?? null,
         statusCode: (m.status_code as string | null) ?? null,
@@ -337,7 +338,7 @@ export class IntegrationService {
     );
     const callId = call.rows[0].id as string;
     try {
-      const documentId = await this.applyMapping(map, body);
+      const documentId = await this.applyMapping(map, body, found.rows[0].token_id as string, integrationId);
       await this.pool.query(
         `UPDATE integration_calls SET state = 'delivered', response_status = 200, document_id = $2, latency_ms = $3, updated_at = now() WHERE id = $1`,
         [callId, documentId, Date.now() - started],
@@ -354,11 +355,34 @@ export class IntegrationService {
     }
   }
 
-  /** What an inbound payload becomes. Written as data: a paper of a type, or a status change. */
-  private async applyMapping(map: Record<string, unknown>, body: Record<string, unknown>): Promise<string | null> {
+  /**
+   * What an inbound payload becomes. An integration may open a draft, and may fill a draft's fields.
+   * It may never move a paper: no status, no stage. The only thing it may write on a paper that has
+   * left draft is a field the type declares as a reference (a code from another system), and every
+   * such write is recorded with the token that made it.
+   */
+  /**
+   * The same inbound mapping an external system gets, for a source that pulls the records itself: a
+   * pull has no webhook token, so the record names the integration and no token.
+   */
+  async applyInbound(map: Record<string, unknown>, body: Record<string, unknown>, integrationId: string): Promise<string | null> {
+    return this.applyMapping(map, body, '', integrationId);
+  }
+
+  private async applyMapping(map: Record<string, unknown>, body: Record<string, unknown>, tokenId: string, integrationId: string): Promise<string | null> {
     const fieldMap = (map.field_map as Record<string, string>) ?? {};
     const mapped: Record<string, unknown> = {};
-    for (const [from, to] of Object.entries(fieldMap)) mapped[to] = body[from];
+    for (const [from, to] of Object.entries(fieldMap)) {
+      // A target written as payload.<field> fills one field of the paper's form, so an external record maps onto
+      // the fields the document type defines instead of only onto the summary.
+      if (to.startsWith('payload.')) {
+        const form = (mapped.payload as Record<string, unknown> | undefined) ?? {};
+        form[to.slice('payload.'.length)] = body[from];
+        mapped.payload = form;
+        continue;
+      }
+      mapped[to] = body[from];
+    }
     if (map.target_kind === 'create_document') {
       const type = await this.pool.query('SELECT id, workflow_id FROM document_types t WHERE t.code = $1', [map.type_code as string]);
       if (type.rowCount === 0) throw invalid('The mapped document type does not exist', { typeCode: 'unknown' });
@@ -380,10 +404,43 @@ export class IntegrationService {
       );
       return r.rows[0].id as string;
     }
+    if (map.target_kind === 'change_status') {
+      // The old behaviour, refused: an outside system could set APPROVED or PAID on a paper nobody
+      // approved. Status moves only through submit, approve, return, withdraw, pay, purchase and cancel.
+      throw invalid('An inbound integration cannot change the status of a paper', { targetKind: 'not_allowed' });
+    }
+    if (map.target_kind !== 'update_fields') throw invalid('Unknown inbound target', { targetKind: 'unknown' });
     const id = String(mapped.documentId ?? body.documentId ?? '');
-    if (!id) throw invalid('A status change needs the paper it applies to', { documentId: 'required' });
-    const r = await this.pool.query('UPDATE documents SET status = $2, updated_at = now() WHERE id = $1 RETURNING id', [id, map.status_code as string]);
-    if (r.rowCount === 0) throw notFound('Document not found');
+    if (!id) throw invalid('A field update needs the paper it applies to', { documentId: 'required' });
+    const doc = await this.pool.query(
+      `SELECT d.status, d.payload, d.doc_type_id, t.form_schema
+       FROM documents d JOIN document_types t ON t.id = d.doc_type_id WHERE d.id = $1`,
+      [id],
+    );
+    if (doc.rowCount === 0) throw notFound('Document not found');
+    const row = doc.rows[0];
+    const isDraft = row.status === 'DRAFT';
+    const schema = (row.form_schema ?? {}) as { fields?: { key?: string; reference?: boolean }[] };
+    const referenceFields = new Set((schema.fields ?? []).filter((f) => f.reference === true && typeof f.key === 'string').map((f) => f.key as string));
+    const fields = (mapped.fields ?? mapped.payload ?? {}) as Record<string, unknown>;
+    const refused = Object.keys(fields).filter((k) => !isDraft && !referenceFields.has(k));
+    if (refused.length > 0) {
+      throw invalid('An integration may only write reference fields on a paper that has left draft', { fields: 'not_reference', refused: refused.join(',') });
+    }
+    const before = (row.payload ?? {}) as Record<string, unknown>;
+    const next = { ...before, ...fields };
+    await this.pool.query('UPDATE documents SET payload = $2, updated_at = now() WHERE id = $1', [id, JSON.stringify(next)]);
+    for (const key of Object.keys(fields)) {
+      // The audit row names the account the integration acts as, the token, and what changed.
+      await this.audit.append(this.pool, {
+        actorId: (map.created_by_user_id as string | undefined) ?? null,
+        entity: 'document',
+        entityId: id,
+        action: 'reference_updated',
+        before: { field: key, value: before[key] ?? null },
+        after: { field: key, value: fields[key] ?? null, tokenId, integrationId },
+      });
+    }
     return id;
   }
 
