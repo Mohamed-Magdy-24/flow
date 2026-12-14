@@ -1,6 +1,5 @@
-import 'package:flow_mobile/core/l10n/app_localizations.dart';
+import 'package:flow_mobile/core/l10n/delegates.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/auth/presentation/views/login_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,9 +11,13 @@ import 'support/harness.dart';
 /// with the Arabic locale and its localization delegates. The shared harness does not set a locale,
 /// so every other test in this suite lays out left to right and cannot see a right-to-left defect.
 ///
-/// Known defect, which is why the Arabic case is skipped rather than deleted: with the Arabic locale
-/// the first field measures 100000 pixels tall instead of 47, on the web target it paints as a grey
-/// block that pushes the password field, Remember me, Sign in and the language link off the screen.
+/// The screen is mounted with the app's own delegate list, not a second MaterialApp wrapped around
+/// it: a nested app would let the Arabic case borrow English localizations from the outer scope and
+/// measure a screen that has none, which is how this test once went green while the app was broken.
+///
+/// It also asserts the localizations are there before it measures anything, so a delegate that
+/// quietly stops coming from `material_ui` fails here as a missing localizations, not as a tall
+/// field - the tall field is the symptom, the missing delegate is the defect.
 void main() {
   for (final lang in ['en', 'ar']) {
     testWidgets(
@@ -27,15 +30,19 @@ void main() {
         await tester.pumpWidget(flowTestApp(
           api,
           Strings(lang),
-          MaterialApp(
-            theme: flowTheme(),
-            locale: Locale(lang),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            home: const LoginScreen(),
-          ),
+          const LoginScreen(),
+          themed: true,
+          locale: Locale(lang),
+          delegates: appLocalizationsDelegates,
         ));
         await tester.pumpAndSettle();
+        final screen = tester.element(find.byType(LoginScreen));
+        expect(
+          Localizations.of<MaterialLocalizations>(screen, MaterialLocalizations),
+          isNotNull,
+          reason: '$lang: no MaterialLocalizations in the tree at the sign-in screen, so Material '
+              'is speaking English or nothing at all on this screen',
+        );
         final fields = find.byType(TextField);
         expect(fields, findsNWidgets(3));
         for (final element in fields.evaluate()) {
