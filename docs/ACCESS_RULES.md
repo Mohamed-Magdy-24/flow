@@ -184,3 +184,17 @@ considered for the engine and left as it is: an announcement's recipients are a 
 permission - nobody is allowed or refused anything by it - and putting a send list under the
 engine would make every visibility rule start deciding who receives a notice. If a rule is ever
 wanted over announcements, it belongs on the sending action, not on the recipient query.
+
+## Adding a capability
+
+A capability is three things written in one act: the catalog entry in `capabilities.ts`, its verb in
+`domain/rules/actions.ts`, and its rules in the same migration that adds it. Skip the third and the
+capability is silently dead - the engine reads `access_rules` and nothing else, so the capability is
+refused to everyone, including the roles that hold it, and the refusal says "no matching rule", which
+reads like the person did something wrong.
+
+Two things enforce it. The database: `access_actions` holds the catalog, a deferred constraint trigger
+refuses to commit a capability with no rule (so the migration fails and names the capability), and a
+trigger refuses any rule that names an action the catalog does not know. The server: on boot it
+compares the catalog with the rules in both directions and refuses to start when they disagree,
+naming what is missing or unknown.
