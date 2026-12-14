@@ -7,6 +7,7 @@ import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { AdminDocType, CycleCanvas } from '../../shared/api/types';
 import { CanvasBoard, emptyNode, type Board } from './CanvasBoard';
+import { AutomationTabs } from './automation/AutomationTabs';
 import './CyclesPage.css';
 
 const COL = 360;
@@ -70,6 +71,7 @@ export function AutomationPage() {
   return (
     <>
       <PageHeader title={t('automation.title')} subtitle={t('automation.subtitle')} />
+      <AutomationTabs active="board" />
       {nodes.length === 0 ? (
         <EmptyState title={t('automation.empty')} />
       ) : (
