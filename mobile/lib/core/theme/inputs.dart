@@ -7,7 +7,7 @@ import 'package:flow_mobile/core/theme/tokens.dart';
 /// .field: label above, 44px control, 12px radius, strong border.
 /// For password fields (obscure), [showLabel] and [hideLabel] enable the show/hide icon at the end of the field.
 class FlowField extends StatefulWidget {
-  const FlowField({super.key, required this.label, required this.controller, this.hint, this.obscure = false, this.showLabel, this.hideLabel, this.keyboard, this.onSubmitted, this.onChanged, this.rtlAware = false});
+  const FlowField({super.key, required this.label, required this.controller, this.hint, this.obscure = false, this.showLabel, this.hideLabel, this.keyboard, this.onSubmitted, this.onChanged, this.rtlAware = false, this.maxLines = 1});
   final ValueChanged<String>? onChanged;
   final bool rtlAware;
   final String label;
@@ -18,6 +18,8 @@ class FlowField extends StatefulWidget {
   final String? hideLabel;
   final TextInputType? keyboard;
   final ValueChanged<String>? onSubmitted;
+  /// 1 for a single line, more (or null) for a comment the person writes across lines.
+  final int? maxLines;
   @override
   State<FlowField> createState() => _FlowFieldState();
 }
@@ -36,6 +38,7 @@ class _FlowFieldState extends State<FlowField> {
         controller: f.controller,
         obscureText: f.obscure && !_visible,
         keyboardType: f.keyboard,
+        maxLines: f.maxLines,
         onSubmitted: f.onSubmitted,
         onChanged: f.onChanged,
         textDirection: f.rtlAware ? null : TextDirection.ltr,
