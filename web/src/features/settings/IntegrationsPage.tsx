@@ -350,6 +350,8 @@ export function IntegrationsPage() {
               <Textarea label={t('integrations.fieldMap')} hint={t('integrations.fieldMapHint')} value={mapping.fieldMap} onChange={(e) => setMapping({ ...mapping, fieldMap: e.target.value })} rows={3} dir="ltr" />
               <Button type="submit" loading={addMapping.isPending}>{t('common.add')}</Button>
             </form>
+            {mappingTypes.length === 0 && <p className="integrations__hint">{t('integrations.noTypesYet')}</p>}
+            {(sites.data?.items ?? []).length === 0 && <p className="integrations__hint">{t('integrations.noFactoriesYet')}</p>}
             {detailData.mappings.length === 0 ? (
               <p className="integrations__hint">{t('integrations.noMappings')}</p>
             ) : (
@@ -454,10 +456,12 @@ export function IntegrationsPage() {
 
       {openCall && (
         <Dialog
-          title={t('integrations.callTitle', { event: t(`integrations.eventKind.${openCall.event ?? ''}`, { defaultValue: openCall.event ?? '' }) })}
+          title={t(`integrations.eventKind.${openCall.event ?? ''}`, { defaultValue: t('integrations.callFallback') })}
           onClose={() => setOpenCall(null)}
           actions={<Button variant="ghost" onClick={() => setOpenCall(null)}>{t('common.cancel')}</Button>}
         >
+          {/* The code underneath, for tracing, in a size that does not read as a title. */}
+          <p className="integrations__code">{t('integrations.eventCode', { code: openCall.event ?? '—' })}</p>
           <dl className="integrations__call">
             <dt>{t('integrations.when')}</dt><dd>{new Date(openCall.createdAt).toLocaleString(ar ? 'ar-EG' : 'en-GB')}</dd>
             <dt>{t('integrations.direction')}</dt><dd>{t(`integrations.directionKind.${openCall.direction}`)}</dd>
