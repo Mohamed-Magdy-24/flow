@@ -5,6 +5,7 @@
 ### Fixes
 - Reassigning a stage now moves the stage itself: the paper appears in the new holder's approvals, leaves the first holder's, and the audit line and the notice follow the move instead of announcing it before it happened.
 - A stage that has been handed to one person can still be handed on by the others who could hold it, so a paper never strands when its holder is away. Someone whose only power over the paper is the reassignment right can also hand it on, and the audit line records which of the two grounds was used, so an administrative hand-over reads differently from a colleague's.
+- `approvals.reassign` is a right again, held by administrators by default and by anyone the access screen grants it to. It had been granted to every signed-in account, which made "the stage's holder or the reassignment right" describe nobody in particular and made every hand-over record the right as its ground, including a stage holder passing their own stage on. A stage's own holders still hand their stage on without the right, and the screen offers the control to whichever of the two grounds applies.
 - A person can only hand on a paper they can reach. Without that condition the reassignment right alone was enough, and a colleague who had been given the paper read-only could move its stage, as could an account in another factory. The right decides whether you may hand the paper on, not whether you may reach it at all.
 
 ## 1.3.0
