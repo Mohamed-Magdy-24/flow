@@ -211,7 +211,7 @@ export class ODataSourceService {
       const callId = await this.recordCall(integrationId, url, 'odata.pull', key, { url, record }, null, 'pending', null, null, null);
       const recordStarted = Date.now();
       try {
-        const documentId = await this.integrations.applyMapping(map, payload);
+        const documentId = await this.integrations.applyInbound(map, payload, integrationId);
         await this.pool.query(
           `UPDATE integration_calls SET state = 'delivered', response_status = 200, document_id = $2, latency_ms = $3, response_body = $4, updated_at = now() WHERE id = $1`,
           [callId, documentId, Date.now() - recordStarted, JSON.stringify(record).slice(0, 4000)],
