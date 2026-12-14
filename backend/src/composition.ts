@@ -137,6 +137,9 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     etaSettings,
     new EtaApiClient({ timeoutMs: config.eta.requestTimeoutMs, ...(etaEndpoints ? { endpoints: etaEndpoints } : {}) }),
   );
+  // One budget reader for both the report and the paper path: the figures a screen shows and the
+  // limit a submit is judged against are the same reading of the same papers.
+  const budgetSvc = new BudgetService(pool, audit);
   const documentDeps = {
     pool,
     docs: documentsRepo,
@@ -150,6 +153,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     deadlines: deadlineRepo,
     links: documentLinks,
     notices,
+    budgets: budgetSvc,
     limits: { signatureMaxBytes: config.signatureMaxBytes },
     deadlineWindow: config.deadlineWindow,
     integrations,
@@ -215,7 +219,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit, statusRepo, notices, new CanvasService(pool, statusRepo, audit)),
-    budgets: new BudgetService(pool, audit),
+    budgets: budgetSvc,
     paperPermissions: new PaperPermissionService(pool, audit),
     rules: new RulesService(pool, audit),
     prints: new PrintService(pool, documentReads, audit),
