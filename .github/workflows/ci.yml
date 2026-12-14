@@ -119,6 +119,14 @@ jobs:
           tar xf "$RUNNER_TEMP/flutter.tar.xz" -C "$HOME"
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get
+      # `flutter pub get` and every build run gen-l10n, which rewrites the generated localizations.
+      # A hand edit there looks like a fix on the machine that made it and is gone in the next build,
+      # which is exactly how the Arabic sign-in stayed broken through a green test. This step fails
+      # the build instead of letting a generated file drift from what the generator produces.
+      - name: Generated localizations match the generator
+        run: |
+          flutter gen-l10n
+          git diff --exit-code -- lib/core/l10n/app_localizations.dart lib/core/l10n/app_localizations_en.dart lib/core/l10n/app_localizations_ar.dart
       - run: flutter analyze
       - run: flutter test
       - name: Coverage report
