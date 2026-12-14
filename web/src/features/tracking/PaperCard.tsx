@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Button, Card, Dialog, Input, useToast } from '../../design-system/components';
 import { iso } from '../../shared/bidi';
 import { queries } from '../../shared/api/queries';
@@ -59,6 +60,9 @@ export function PaperCard({ documentId, lang }: { documentId: string; lang: stri
           {paper.holder && <span>{t('tracking.paperHolder')}: <strong>{iso(paper.holder)}</strong></span>}
           {paper.currentSiteCode && <span>{t('tracking.paperFactory')}: <strong>{iso(paper.currentSiteCode)}</strong></span>}
           {paper.location && <span>{t('tracking.paperLocation')}: <strong>{iso(paper.location)}</strong></span>}
+          <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
+            {t('canvas.whoPrints')} · <Link to="/settings/paper-permissions">{t('canvas.whoPrintsHint')}</Link>
+          </span>
           {paper.updatedAt && <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>{t('tracking.paperUpdated', { name: iso(paper.updatedByName ?? ''), at: new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(paper.updatedAt)) })}</span>}
         </div>
       ) : (
