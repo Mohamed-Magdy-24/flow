@@ -70,6 +70,23 @@ describe('the audit details line', () => {
     expect(camel).not.toContain('stoppedCallsLastWeek');
   });
 
+  it('says on what authority a stage was handed on, in both languages', async () => {
+    // Reassignment writes why it was allowed, so an auditor can tell a colleague handing their own
+    // stage on from an administrator moving a stage nobody could reach. The ground reads as words,
+    // never as the code it was stored as.
+    const row = { action: 'reassign', after: { step: 2, assigneeId: '11111111-2222-3333-4444-555555555555', via: 'reassignment_right' } };
+    const en = render1(row, 'en');
+    expect(en).toContain('Via: Reassignment right');
+    expect(en).not.toContain('reassignment_right');
+    expect(en).not.toContain('1111');
+    const ar = render1(row, 'ar');
+    expect(ar).toContain('حق إعادة الإسناد');
+    expect(ar).not.toContain('reassignment_right');
+    const peer = render1({ action: 'reassign', after: { step: 2, via: 'stage_holder' } }, 'en');
+    expect(peer).toContain('Via: Stage holder');
+    expect(peer).not.toContain('stage_holder');
+  });
+
   it('keeps the ninety-character line by dropping whole pairs, never cutting a date', async () => {
     const text = render1({ after: { note: 'x'.repeat(200), status: 'APPROVED' } });
     expect(text.length).toBeLessThanOrEqual(91);
