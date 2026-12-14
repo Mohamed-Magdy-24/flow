@@ -368,7 +368,20 @@ class _DelegationsView extends StatelessWidget {
                       }),
                     ]),
                     const SizedBox(height: Tk.s1),
-                    Text('${_when(context, '${d['startsAt']}')} → ${_when(context, '${d['endsAt']}')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                    // Two dates in one string, with an arrow between them, is a bidi trap: the arrow is a
+                    // neutral between two number runs, so it resolves to right-to-left and the whole line
+                    // reverses - the end date lands where the start date belongs. Each date is its own
+                    // left-to-right run inside a left-to-right row, which is how the web isolates them, so
+                    // the start stays on the left and the arrow points at the end.
+                    // The pair runs left to right so the start stays on the left of the arrow, and each
+                    // date runs in its own language's direction so its own parts stay in order: in Arabic
+                    // the day comes first and the clock's ٤:٣٥ م ends on the left, and forcing that group
+                    // left-to-right would put the time before the date it belongs to.
+                    Row(mainAxisSize: MainAxisSize.min, textDirection: TextDirection.ltr, children: [
+                      Text(_when(context, '${d['startsAt']}'), textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                      Text(' → ', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                      Text(_when(context, '${d['endsAt']}'), textDirection: t.isAr ? TextDirection.rtl : TextDirection.ltr, style: flowText(Tk.tXs, color: Tk.muted)),
+                    ]),
                     Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => cubit.delete('${d['id']}'), child: Text(t('delete')))),
                   ]),
                 ),
