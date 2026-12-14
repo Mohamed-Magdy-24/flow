@@ -77,14 +77,25 @@ exists, the server generates a one-time setup code:
 Then, in the web app:
 
 1. Open the sign-up page.
-2. Fill in name, email, password and job title, and enter the setup code in the setup field.
-3. That account becomes the Administrator, and the code is consumed for good.
+2. Fill in name, email, password and job title.
+3. Choose the Administrator role. The setup code field only appears once you do, because the code is
+   what proves you are the person building this installation.
+4. Enter the setup code in that field. That account becomes the Administrator, and the code is
+   consumed for good.
 
-The Administrator then creates the installation from inside the app: a factory (Settings →
-Factories), a department with its manager on the same page, accounts and their access, then document
-types and their cycles. Until a document type exists, a requester has no form to fill; until a
-department has a manager, a paper cannot be filed into its first stage (the app refuses with the
-reason and the paper stays a draft).
+The Administrator then creates the installation from inside the app, in this order, because each step
+needs the one before it:
+
+1. The factory: Settings → Factories.
+2. The accounts: Settings → Users, one per person, and their access on Settings → Account access.
+   The department form asks for a manager, and its manager picker is empty until accounts exist, so
+   accounts come before departments.
+3. The departments with their managers: Settings → Factories, on the factory you just created.
+4. The document types and their approval cycles: Settings → Document types and Settings → Cycles.
+
+Until a document type exists, a requester has no form to fill; until a department has a manager, a
+paper cannot be filed into its first stage (the app refuses with the reason and the paper stays a
+draft).
 
 ## 4. Checking it is up
 
