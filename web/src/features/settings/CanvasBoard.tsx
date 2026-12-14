@@ -39,6 +39,8 @@ const NODE_H = 92;
 /** Distance from a card's top to its port, so links meet the card whatever its height grows to. */
 const PORT_Y = 31;
 const MIN_ZOOM = 0.25;
+/** Fit stops here: below this a card cannot be read, and panning is better than shrinking. */
+const FIT_FLOOR = 0.7;
 const READABLE_ZOOM = 0.6;
 const COL_STEP = 340;
 const ROW_STEP = 200;
@@ -286,7 +288,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
       const byWidth = (pane.clientWidth - 8) / width;
       const byHeight = (pane.clientHeight - 8) / height;
       const ratio = whole ? Math.min(byWidth, byHeight) : byWidth;
-      const next = Math.min(1, Math.max(whole ? MIN_ZOOM : READABLE_ZOOM, ratio));
+      const next = Math.min(1, Math.max(whole ? FIT_FLOOR : READABLE_ZOOM, ratio));
       setZoom(Number(next.toFixed(2)));
     },
     [width, height],
