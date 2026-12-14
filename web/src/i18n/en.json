@@ -1696,6 +1696,49 @@
       "paper.typeCode": "Document type",
       "paper.summary": "Summary",
       "ownField": "Field: {{name}}"
+    },
+    "runs": {
+      "subtitle": "What the automations actually did: every run, the step that failed and why, and what can be done about it.",
+      "anyStatus": "Any status",
+      "anyWorkflow": "Any workflow",
+      "open": "Open",
+      "empty": "No run has happened yet.",
+      "detailTitle": "Run",
+      "cancel": "Cancel this run",
+      "cancelled": "The run was cancelled.",
+      "replay": "Replay",
+      "replayed": "The step was queued again.",
+      "noSteps": "No step has run yet.",
+      "columns": {
+        "started": "Started",
+        "workflow": "Workflow",
+        "paper": "Paper",
+        "why": "Why",
+        "took": "Took",
+        "node": "Step",
+        "kind": "Kind",
+        "attempt": "Attempt",
+        "event": "Event",
+        "error": "Error"
+      }
+    },
+    "runStatus": {
+      "queued": "Queued",
+      "running": "Running",
+      "waiting": "Waiting",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "stepStatus": {
+      "pending": "Pending",
+      "running": "Running",
+      "waiting": "Waiting",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "dead": "Dead",
+      "skipped": "Skipped",
+      "cancelled": "Cancelled"
     }
   },
   "integrations": {

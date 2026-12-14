@@ -1706,6 +1706,49 @@
       "paper.typeCode": "نوع المستند",
       "paper.summary": "الملخص",
       "ownField": "حقل: {{name}}"
+    },
+    "runs": {
+      "subtitle": "ما فعلته الأتمتة فعلًا: كل تشغيل، والخطوة التي فشلت ولماذا، وما يمكن عمله بشأنها.",
+      "anyStatus": "أي حالة",
+      "anyWorkflow": "أي مسار",
+      "open": "افتح",
+      "empty": "لم يجرِ أي تشغيل بعد.",
+      "detailTitle": "التشغيل",
+      "cancel": "أوقف هذا التشغيل",
+      "cancelled": "أُوقف التشغيل.",
+      "replay": "أعد المحاولة",
+      "replayed": "أُعيدت الخطوة إلى الطابور.",
+      "noSteps": "لم تُنفَّذ أي خطوة بعد.",
+      "columns": {
+        "started": "بدأ",
+        "workflow": "المسار",
+        "paper": "الورقة",
+        "why": "السبب",
+        "took": "استغرق",
+        "node": "الخطوة",
+        "kind": "النوع",
+        "attempt": "المحاولة",
+        "event": "الحدث",
+        "error": "الخطأ"
+      }
+    },
+    "runStatus": {
+      "queued": "في الطابور",
+      "running": "جارٍ",
+      "waiting": "منتظر",
+      "succeeded": "نجح",
+      "failed": "فشل",
+      "cancelled": "أُوقف"
+    },
+    "stepStatus": {
+      "pending": "في الانتظار",
+      "running": "جارٍ",
+      "waiting": "منتظر",
+      "succeeded": "نجح",
+      "failed": "فشل",
+      "dead": "ميت",
+      "skipped": "تم تجاوزه",
+      "cancelled": "أُوقف"
     }
   },
   "integrations": {
