@@ -110,7 +110,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     console.info(`[flow] no INTEGRATION_SECRET_KEY was set, so one was generated and kept at ${resolvedKey.path}; it is reused on every start`);
   }
   const secrets = new IntegrationSecret(resolvedKey.key);
-  const integrations = new IntegrationService(pool, audit, secrets);
+  const integrations = new IntegrationService(pool, audit, secrets, users, documentsRepo);
   const odataSources = new ODataSourceService(pool, audit, secrets, integrations);
   const etaRepo = new EtaRepository();
   const etaSettings = new EtaSettingsService(pool, etaRepo, audit, secrets);
