@@ -394,23 +394,23 @@ export abstract class DocumentCore {
    * creator and never someone who already decided this revision. An empty list means the paper
    * would sit in front of nobody, so callers refuse rather than file it.
    */
-  protected async stepHolderIds(db: pg.Pool | Tx, doc: DocumentRow, step: WorkflowStep): Promise<string[]> {
+  protected async stepHolderIds(db: pg.Pool | Tx, doc: DocumentRow, step: WorkflowStep, ignoreAssignee = false): Promise<string[]> {
     const ctx = await this.stepContext(db, { ...doc, status: 'IN_REVIEW', currentStep: step.stepNo });
     // The same resolution the decision itself applies: role holders, the resolved department manager,
     // the people a rule granted the stage by name, and their active delegates - minus the creator and
     // anyone who already decided this revision. The route check and the act cannot disagree, because
     // they now ask one function.
-    return resolveStageHolderIds(db, { users: this.users, delegations: this.delegations }, doc, step, ctx);
+    return resolveStageHolderIds(db, { users: this.users, delegations: this.delegations }, doc, step, ignoreAssignee ? { ...ctx, assigneeId: null } : ctx);
   }
 
   /** People who can act on the document's current step now, for reminders and escalation. */
-  async currentStepHolderIds(db: pg.Pool | Tx, documentId: string): Promise<{ doc: DocumentRow; typeCode: string; holderIds: string[] } | null> {
+  async currentStepHolderIds(db: pg.Pool | Tx, documentId: string, options: { ignoreAssignee?: boolean } = {}): Promise<{ doc: DocumentRow; typeCode: string; holderIds: string[] } | null> {
     const doc = await this.docs.detail(db, documentId);
     if (!doc || doc.status !== 'IN_REVIEW' || doc.currentStep === null) return null;
     const wf = await this.docs.loadWorkflow(db, doc.workflowId);
     const step = wf.steps.find((s) => s.stepNo === doc.currentStep);
     if (!step) return null;
-    const holders = await this.stepHolderIds(db, doc, step);
+    const holders = await this.stepHolderIds(db, doc, step, options.ignoreAssignee);
     return { doc, typeCode: doc.typeCode, holderIds: holders };
   }
 
