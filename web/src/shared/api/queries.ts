@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, MovementTargets, Integration, IntegrationCall, IntegrationDetail, CycleCanvas, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PrintRecord, PrintSheet, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites } from './types';
+import type { AccessOptions, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, AccessRequestItem, AccessRequestOptions, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, ChatMessage, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, MovementTargets, Integration, IntegrationCall, IntegrationDetail, CycleCanvas, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PrintRecord, PrintSheet, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -10,6 +10,29 @@ export const queries = {
   users: () => api<{ items: UserWithSites[] }>('/users'),
   departments: () => api<{ items: Department[] }>('/departments'),
   adminCycles: () => api<{ items: CycleCanvas[] }>('/admin/cycles'),
+  automationOverview: () => api<AutomationOverview>('/automation/overview'),
+  automationWorkflows: () => api<{ items: AutomationWorkflow[] }>('/automation/workflows'),
+  automationWorkflow: (id: string) => api<AutomationWorkflowDetail>(`/automation/workflows/${id}`),
+  createAutomationWorkflow: (body: { nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string }) =>
+    api<{ id: string }>('/automation/workflows', { method: 'POST', body }),
+  updateAutomationWorkflow: (id: string, body: { nameEn?: string; nameAr?: string; siteId?: string | null; ownerUserId?: string; actingUserId?: string }) =>
+    api<void>(`/automation/workflows/${id}`, { method: 'PATCH', body }),
+  archiveAutomationWorkflow: (id: string) => api<void>(`/automation/workflows/${id}`, { method: 'DELETE' }),
+  saveAutomationDefinition: (id: string, definition: AutomationDefinition) =>
+    api<{ versionId: string; versionNo: number; issues: { code: string; nodeId?: string; detail?: string }[] }>(`/automation/workflows/${id}/definition`, { method: 'PUT', body: { definition } }),
+  publishAutomationWorkflow: (id: string) => api<{ versionId: string; versionNo: number }>(`/automation/workflows/${id}/publish`, { method: 'POST' }),
+  pauseAutomationWorkflow: (id: string) => api<void>(`/automation/workflows/${id}/pause`, { method: 'POST' }),
+  resumeAutomationWorkflow: (id: string) => api<void>(`/automation/workflows/${id}/resume`, { method: 'POST' }),
+  automationDeliveries: (id: string) => api<{ items: AutomationDelivery[] }>(`/automation/workflows/${id}/deliveries`),
+  issueAutomationToken: (id: string, label: string) => api<{ token: string }>(`/automation/workflows/${id}/tokens`, { method: 'POST', body: { label } }),
+  revokeAutomationToken: (id: string, tokenId: string) => api<void>(`/automation/workflows/${id}/tokens/${tokenId}`, { method: 'DELETE' }),
+  automationRuns: (filter: { workflowId?: string; status?: string; documentId?: string; limit?: number }) => {
+    const q = new URLSearchParams(Object.entries(filter).filter(([, v]) => v !== undefined && v !== '') as [string, string][]).toString();
+    return api<{ items: AutomationRun[] }>(`/automation/runs${q ? `?${q}` : ''}`);
+  },
+  automationRun: (id: string) => api<AutomationRunDetail>(`/automation/runs/${id}`),
+  cancelAutomationRun: (id: string) => api<void>(`/automation/runs/${id}/cancel`, { method: 'POST' }),
+  replayAutomationStep: (id: string) => api<void>(`/automation/steps/${id}/replay`, { method: 'POST' }),
   integrations: () => api<{ items: Integration[] }>('/integrations'),
   integration: (id: string) => api<IntegrationDetail>(`/integrations/${id}`),
   createIntegration: (body: { code: string; nameEn: string; nameAr: string; enabled: boolean }) => api<{ id: string }>('/integrations', { method: 'POST', body }),
