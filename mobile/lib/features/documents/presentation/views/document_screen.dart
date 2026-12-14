@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,8 +58,20 @@ class _DocumentView extends StatelessWidget {
               const SizedBox(height: Tk.s3),
               if (onFile)
                 Text(t('actionsSignatureOnFile'), style: flowText(Tk.tSm, height: 1.5))
-              else
+              else ...[
                 SignaturePad(t: t, onChanged: (v) => setLocal(() => drawn = v)),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () async {
+                      final bytes = await _pickSignaturePicture(c);
+                      if (bytes != null) setLocal(() => drawn = bytes);
+                    },
+                    icon: const Icon(LucideIcons.upload, size: 16),
+                    label: Text(t('actionsSignatureUpload')),
+                  ),
+                ),
+              ],
             ]),
           ),
           actions: [
@@ -109,6 +122,31 @@ class _DocumentView extends StatelessWidget {
     );
     if (to == null) return;
     await cubit.returnDocument(doc['version'], comment.text.trim(), to);
+  }
+
+  /// A picture of a signature instead of drawing one. The server takes PNG or JPEG under 1 MB and
+  /// checks the bytes against the declared type, so the picture is sent as it was chosen.
+  Future<String?> _pickSignaturePicture(BuildContext context) async {
+    final notice = _notice(context);
+    fp.PlatformFile? f;
+    try {
+      f = await fp.FilePicker.pickFile(type: fp.FileType.image);
+    } catch (_) {
+      notice.show('attachments.pickerUnavailable');
+      return null;
+    }
+    if (f == null) return null;
+    final bytes = await f.readAsBytes();
+    if (bytes.length > 500 * 1024) {
+      notice.show('actionsSignatureTooLarge');
+      return null;
+    }
+    final name = f.name.toLowerCase();
+    if (!(name.endsWith('.png') || name.endsWith('.jpg') || name.endsWith('.jpeg'))) {
+      notice.show('actionsSignatureType');
+      return null;
+    }
+    return base64Encode(bytes);
   }
 
   /// The web's rule for a return or a cancel reason: at least 10 characters, at most 2000.
