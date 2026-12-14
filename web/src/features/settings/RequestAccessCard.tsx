@@ -131,7 +131,18 @@ export function RequestAccessCard() {
             </div>
             <div>
               <div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.caps')}</div>
-              <Checks items={opt.capabilities.map((c) => ({ key: c.key, label: t(`capabilities.name.${c.key}`, { defaultValue: c.key }) }))} value={capabilityKeys} onChange={setCapabilityKeys} />
+              {/* documents.create is not offered: no approval of it can succeed, because the grant it builds
+                  cannot name the type it creates in. Create comes with a document type, which this dialog
+                  already lets a person ask for - so offering the tick would be a control that cannot succeed,
+                  and a person would only find out when an admin tried to grant it. It stays in the capability
+                  table, where the permission system reads it. */}
+              <Checks
+                items={(opt.capabilities ?? [])
+                  .filter((c) => c.key !== 'documents.create')
+                  .map((c) => ({ key: c.key, label: t(`capabilities.name.${c.key}`, { defaultValue: c.key }) }))}
+                value={capabilityKeys}
+                onChange={setCapabilityKeys}
+              />
             </div>
             {chosen === 0 && <div className="field__hint">{t('req.nothingChosen')}</div>}
             {createNeedsType && <div className="field__hint" role="status" data-create-needs-type="true">{t('req.createNeedsType')}</div>}
