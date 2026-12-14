@@ -107,6 +107,21 @@ export function renderText(template: string, context: AutomationContext): string
 }
 
 /**
+ * The keys a JSON body would have carried but did not, because the value behind them was not there -
+ * a rule hid it from the account the workflow acts as, or the run never held it. Named so the record
+ * can say "this step sent three fields instead of four" without pretending it was an error.
+ */
+export function droppedTemplateKeys(template: string, context: AutomationContext): string[] {
+  const dropped: string[] = [];
+  for (const match of template.matchAll(/"([A-Za-z0-9_]+)"\s*:\s*"\{\{\s*([\w.]+)\s*\}\}"/g)) {
+    const [, key, path] = match;
+    const value = resolvePath(context, path as string);
+    if (key && (value === null || value === undefined)) dropped.push(key);
+  }
+  return dropped;
+}
+
+/**
  * Fills {{path}} inside a JSON document, keeping numbers and booleans typed when the whole value is one.
  *
  * A key whose whole value is one {{path}} the run does not hold is removed rather than sent empty: when
