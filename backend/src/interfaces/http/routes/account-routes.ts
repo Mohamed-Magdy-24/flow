@@ -24,11 +24,6 @@ const accessBody = z
     siteIds: z.array(z.string().uuid()).max(50),
     roleCodes: z.array(z.string().min(1).max(60)).max(20).optional(),
     departmentId: z.string().uuid().nullable().optional(),
-    /** The paper rights to set with the access grant; omitted means the defaults for the granted factories. */
-    paperPermissions: z
-      .array(z.object({ permission: z.string().min(1).max(60), siteId: z.string().uuid(), counterpartSiteId: z.string().uuid().nullish() }).strict())
-      .max(500)
-      .optional(),
   })
   .strict();
 
@@ -86,6 +81,11 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(204).send();
   });
   app.put('/access/users/:id', { preHandler: authenticateWith(s, 'admin.access') }, async (req, reply) => {
+    // Paper rights travel on their own endpoint. Accepting them here and dropping them was a silent
+    // failure: the screen would report success and the grants would stay empty.
+    if (req.body && typeof req.body === 'object' && 'paperPermissions' in (req.body as Record<string, unknown>)) {
+      throw invalid('Paper rights are set on PUT /access/users/:id/paper-permissions', { paperPermissions: 'separate_endpoint' });
+    }
     await s.accounts.setAccess(requirePrincipal(req), parse(idParam, req.params).id, parse(accessBody, req.body));
     return reply.status(204).send();
   });
