@@ -122,6 +122,21 @@ const baseSchema = z.object({
   RETENTION_LOGIN_ATTEMPT_HOURS: z.coerce.number().int().positive().default(24),
   RETENTION_SWEEP_MINUTES: z.coerce.number().positive().default(60),
   RETENTION_BATCH_SIZE: z.coerce.number().int().positive().default(1000),
+  /**
+   * ETA signing bridge: the loopback address of the program an operator runs on the machine that
+   * holds the company's USB token, and the token it was started with. Both unset means this
+   * installation cannot sign, which is the honest default: Flow has no key of its own.
+   */
+  ETA_SIGNING_BRIDGE_URL: z.string().url().optional(),
+  ETA_SIGNING_BRIDGE_TOKEN: z.string().min(16).optional(),
+  /**
+   * Optional overrides for ETA's published hosts. Only for a stand-in server in a test or a
+   * deployment behind a proxy: leaving them unset uses the addresses ETA publishes.
+   */
+  ETA_IDENTITY_BASE_URL: z.string().url().optional(),
+  ETA_API_BASE_URL: z.string().url().optional(),
+  /** How long one call to ETA or to the bridge may take. */
+  ETA_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(30_000),
   SESSION_LIST_LIMIT: z.coerce.number().int().positive().default(50),
   WEB_URL: z.string().min(1).default('http://localhost:5100'),
 });
@@ -218,6 +233,7 @@ export type AppConfig = Readonly<{
   retention: { refreshDays: number; loginAttemptHours: number; sweepMinutes: number; batchSize: number };
   sessionListLimit: number;
   uploads: { blockedMimeTypes: string[]; blockedExtensions: string[] };
+  eta: { signingBridgeUrl: string | null; signingBridgeToken: string | null; requestTimeoutMs: number; identityBaseUrl: string | null; apiBaseUrl: string | null };
 }>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -296,6 +312,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     uploads: {
       blockedMimeTypes: e.UPLOAD_BLOCKED_MIME_TYPES.split(',').map((t) => t.trim()).filter(Boolean),
       blockedExtensions: e.UPLOAD_BLOCKED_EXTENSIONS.split(',').map((t) => t.trim()).filter(Boolean),
+    },
+    eta: {
+      signingBridgeUrl: e.ETA_SIGNING_BRIDGE_URL ?? null,
+      signingBridgeToken: e.ETA_SIGNING_BRIDGE_TOKEN ?? null,
+      requestTimeoutMs: e.ETA_REQUEST_TIMEOUT_MS,
+      identityBaseUrl: e.ETA_IDENTITY_BASE_URL ?? null,
+      apiBaseUrl: e.ETA_API_BASE_URL ?? null,
     },
   };
 }
