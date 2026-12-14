@@ -268,7 +268,11 @@
     "signature": "Signature",
     "notSigned": "No signature",
     "statusList": "Where this paper stands",
-    "statusNow": "Status now"
+    "statusNow": "Status now",
+    "branchSide": {
+      "true": "branch taken",
+      "false": "branch not taken"
+    }
   },
   "actions": {
     "submit": "Submit",
