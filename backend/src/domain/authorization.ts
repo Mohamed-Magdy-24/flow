@@ -38,12 +38,6 @@ export function hasSiteAccess(p: Principal, siteId: string): boolean {
   return capabilityDecision(p, 'factory.access', siteId).allowed || can(p, 'visibility.otherFactories', siteId);
 }
 
-export function canCreateType(p: Principal, creatorRoles: readonly string[]): boolean {
-  // The normal-user role never creates on its own: a new account starts with zero access and
-  // every creation right comes from an approver's explicit type grant (or a higher role).
-  return p.roles.some((r) => r !== ROLE.STANDARD_USER && creatorRoles.includes(r));
-}
-
 /**
  * Who may act on a step (spec 2.3, 4.1). Segregation of duties: not the creator,
  * and nobody who already approved the same document at another stage.
@@ -61,7 +55,7 @@ export function canActOnStep(
 }
 
 export function canRelay(p: Principal, siteId: string): boolean {
-  return hasRole(p, ROLE.ACCOUNTS_ADMIN) && hasSiteAccess(p, siteId);
+  return can(p, 'documents.relay', siteId) && hasSiteAccess(p, siteId);
 }
 
 /**
