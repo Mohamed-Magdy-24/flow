@@ -47,6 +47,8 @@ export interface VoucherData {
   creatorName: string;
   revision: number;
   payload: Record<string, unknown>;
+  /** The type's own field labels, so a row prints the word the form used and not the stored key. */
+  fields?: readonly { key: string; labelEn: string | null; labelAr: string | null; labelKey?: string }[];
   payment: { reference: string; note: string | null; paidByName: string; paidAt: Date | string } | null;
   steps: readonly { step_no: number; revision: number; decision: string | null; assignee_name: string | null; decided_at: string | null; signed?: boolean; signer_name?: string | null; signer_public_id?: string | null }[];
   workflowSteps: readonly { stepNo: number; roleCode: string }[];
@@ -80,8 +82,15 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
   // Positions and decisions print in the sheet's language, the same words the screen uses.
   const roleNameOf = (code: string) => ROLE_NAMES[code as RoleCode]?.[lang] ?? code;
   const decisionOf = (code: string | null) => (code === 'approved' ? t.approved : code === 'returned' ? t.returned : code ?? '');
+  // A field prints its own label in the sheet's language. The stored key is a fallback for a field the
+  // type no longer declares, never the first choice.
+  const labelOf = (key: string): string => {
+    const field = d.fields?.find((f) => f.key === key);
+    if (!field) return key;
+    return (lang === 'ar' ? field.labelAr ?? field.labelEn : field.labelEn ?? field.labelAr) ?? key;
+  };
   const rows = Object.entries(d.payload)
-    .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`)
+    .map(([k, v]) => `<tr><th>${esc(labelOf(k))}</th><td>${esc(v)}</td></tr>`)
     .join('');
   const signatureOf = (stepNo: number, revision: number) => d.signatures.find((s) => s.stepNo === stepNo && s.revision === revision) ?? null;
   const stamps = decided
