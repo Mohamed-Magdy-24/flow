@@ -481,7 +481,17 @@ function Timeline({ doc, lang }: { doc: DocumentDetail; lang: string }) {
   const rows: DocumentDetail['steps'] = [...decided, ...pending];
   const columns: Column<(typeof rows)[number]>[] = [
     { key: 'stage', header: t('detail.columns.stage'), render: (r) => `${r.step_no} · ${t(`roles.${roleOf(r.step_no) ?? 'standard_user'}`)}` },
-    { key: 'decision', header: t('detail.columns.decision'), render: (r) => (r.decision ? t(`detail.decision.${r.decision}`) : t('detail.pendingDecision')) },
+    {
+      key: 'decision',
+      header: t('detail.columns.decision'),
+      // Which side of the branch the paper took belongs on the decision line: without it a reader
+      // cannot tell why the next stage is the one it is.
+      render: (r) => {
+        const side = (r as { branch_side?: 'true' | 'false' | null }).branch_side;
+        const decision = r.decision ? t(`detail.decision.${r.decision}`) : t('detail.pendingDecision');
+        return side ? `${decision} · ${t(`detail.branchSide.${side}`)}` : decision;
+      },
+    },
     { key: 'by', header: t('detail.columns.by'), render: (r) => (!r.decision ? (r.assignee_name ? t('detail.waitingFor', { names: r.assignee_name }) : t('detail.noHolder')) : r.on_behalf_name ? `${iso(r.assignee_name ?? '')} (${t('detail.onBehalfOf', { name: iso(r.on_behalf_name) })})` : r.assignee_name ? iso(r.assignee_name) : '') },
     { key: 'when', header: t('detail.columns.when'), render: (r) => (r.decided_at ? formatDateTime(r.decided_at, lang) : '') },
     { key: 'comment', header: t('detail.columns.comment'), render: (r) => r.comment ?? '' },
