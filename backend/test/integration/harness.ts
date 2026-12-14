@@ -63,6 +63,7 @@ export function testEnv(databaseUrl: string, overrides: Record<string, string> =
     PAGE_SIZE_DEFAULT: '25',
     PAGE_SIZE_MAX: '100',
     ATTACHMENTS_DIR: process.env.FLOW_TEST_ATTACHMENTS_DIR ?? '/tmp/flow-test-attachments',
+    INTEGRATION_SECRET_KEY_FILE: process.env.FLOW_TEST_SECRET_KEY_FILE ?? '/tmp/flow-test-attachments/integration-secret.key',
     ATTACHMENT_MAX_BYTES: '10485760',
     CHAT_EDIT_MINUTES: '5',
     CHROME_PATH,
