@@ -8,11 +8,14 @@ import { useTranslation } from 'react-i18next';
  * see it". A paper with nothing withheld shows no line at all, not an empty one.
  */
 export function FieldsNotShared({ names }: { names: string[] }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (names.length === 0) return null;
+  // Arabic lists are joined with the Arabic comma; a Latin comma inside an Arabic sentence reads as a
+  // sentence that was assembled rather than written.
+  const separator = i18n.language === 'ar' ? '، ' : ', ';
   return (
     <p className="detail-withheld" style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)', marginTop: 'var(--space-3)' }}>
-      {t('detail.fieldsNotShared', { fields: names.join(', ') })}
+      {t('detail.fieldsNotShared', { fields: names.join(separator) })}
     </p>
   );
 }
