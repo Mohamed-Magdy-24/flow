@@ -7,6 +7,13 @@ export const appLocale = (language: string): string => (language === 'ar' ? 'ar-
 export const formatDateTime = (iso: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
+/**
+ * A time with seconds, for the one screen where two events can share a minute: the audit log. It is the
+ * record people read to tell which of two things happened first, so the minute alone is not enough.
+ */
+export const formatDateTimeSeconds = (iso: string, locale: string): string =>
+  new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(iso));
+
 /** A bare day, as a date-typed field or a paper's date stores it: "2026-12-31". */
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 

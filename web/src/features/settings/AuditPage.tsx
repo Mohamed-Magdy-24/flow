@@ -94,7 +94,8 @@ export function AuditPage() {
   if (!allowed) return <EmptyState title={t('errors.forbidden', { defaultValue: 'Not allowed' })} />;
 
   const columns: Column<AuditEntry>[] = [
-    { key: 'when', header: t('audit.colWhen'), render: (r) => <DateText value={r.at} withTime /> },
+    // Seconds here and nowhere else: the audit log is the record where two events share a minute.
+    { key: 'when', header: t('audit.colWhen'), render: (r) => <DateText value={r.at} withTime seconds /> },
     {
       key: 'user',
       header: t('audit.colUser'),
