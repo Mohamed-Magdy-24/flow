@@ -186,4 +186,41 @@ describe('what a workflow may write to a paper', () => {
     expect(untouched.body.status).toBe('CANCELLED');
     expect((untouched.body.payload as Record<string, unknown>).purpose).toBe('original');
   }, 180_000);
+
+  it('refuses the amount on a paper that has left draft, so nobody approves a number they did not read', async () => {
+    // The original DEFECT-3: an automation could change the amount while the paper sat at the CFO's
+    // stage. That stays refused; what changed in #144 is that an ordinary field is not caught by it.
+    const id = await newWorkflow('set the amount of a submitted paper');
+    const saved = await save(
+      id,
+      [
+        node('t', 'trigger', { type: 'paper_submitted' }),
+        node('f', 'action', { action: 'set_field', target: 'trigger_paper', field: 'amount', value: '999.00' }),
+        node('e', 'end', {}),
+      ],
+      [edge('t', 'f'), edge('f', 'e')],
+    );
+    expect(saved.issues).toEqual([]);
+    await publish(id);
+
+    const employee = await h.login('employee');
+    const created = await h.call('POST', '/documents', {
+      token: employee,
+      body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'amount under review', amount: '10.00', currency: 'EGP', payload: { payee: 'x', paymentMethod: 'cash', purpose: 'keep' } },
+    });
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const docId = created.body.id as string;
+    const d = await h.call('GET', `/documents/${docId}`, { token: employee });
+    expect((await h.call('POST', `/documents/${docId}/submit`, { token: employee, body: { version: d.body.version } })).status).toBe(204);
+
+    await pumpUntil(h.services.automationEngine, async () => (await runOf(id))[0]?.status === 'failed');
+    const run = (await runOf(id))[0]!;
+    const step = (await stepsOf(run.id)).find((s) => s.node_id === 'f')!;
+    expect(step.status).toBe('dead');
+    expect(step.reason_code).toBe('field_not_writable_in_state');
+    expect(step.error).toContain('approved on');
+
+    const untouched = await h.call('GET', `/documents/${docId}`, { token: employee });
+    expect(String(untouched.body.amount)).toBe('10.00');
+  }, 120_000);
 });
