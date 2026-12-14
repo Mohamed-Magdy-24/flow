@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DateText } from '../../shared/DateText';
 import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, Textarea, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
@@ -8,10 +9,10 @@ import { queries } from '../../shared/api/queries';
 import type { Delegation } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { formatDateTime } from '../../shared/format';
+
 
 export function DelegationsPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { profile, can } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
@@ -60,7 +61,9 @@ export function DelegationsPage() {
     {
       key: 'window',
       header: t('delegation.window'),
-      render: (d) => `${formatDateTime(d.startsAt, i18n.language)} → ${formatDateTime(d.endsAt, i18n.language)}`,
+      // A window reads from its start to its end in both languages: in an RTL line the sequence itself is
+      // reversed, so the pair is laid out left to right and the arrow keeps pointing the way it reads.
+      render: (d) => <span dir="ltr" style={{ display: 'inline-flex', gap: 'var(--space-1)' }}><DateText value={d.startsAt} withTime /> {'→'} <DateText value={d.endsAt} withTime /></span>,
     },
     {
       key: 'state',
