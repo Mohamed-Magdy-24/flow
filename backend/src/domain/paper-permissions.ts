@@ -1,5 +1,6 @@
 import { invalid } from '../shared/errors.js';
 import type { Principal } from './authorization.js';
+import { evaluateRules, type AccessDecision } from './rules/evaluate.js';
 
 /**
  * Paper permissions: the rights that decide who may create a paper in a factory, send the paper
@@ -52,6 +53,17 @@ export function directionOf(permission: string): PaperDirection | null {
   return PAPER_PERMISSION_KINDS.find((k) => k.code === permission)?.direction ?? null;
 }
 
+/** The decision behind a paper right, with the rule that produced it. */
+export function paperRightDecision(
+  p: Principal,
+  permission: PaperPermissionKey,
+  siteId: string,
+  counterpartSiteId: string | null = null,
+  now = new Date().toISOString(),
+): AccessDecision {
+  return evaluateRules(p, { action: permission, resource: { siteId, counterpartSiteId }, now }, p.rules);
+}
+
 /** Does this account hold the right at that factory, on that route? */
 export function holdsPaperRight(
   p: Principal,
@@ -59,9 +71,23 @@ export function holdsPaperRight(
   siteId: string,
   counterpartSiteId: string | null = null,
 ): boolean {
-  return (p.paperPermissions ?? []).some(
-    (g) => g.permission === permission && g.siteId === siteId && (g.counterpartSiteId ?? null) === counterpartSiteId,
-  );
+  return paperRightDecision(p, permission, siteId, counterpartSiteId).allowed;
+}
+
+/** The factories a paper can be sent on to from this one: the routes a rule gives the account. */
+export function paperRouteTargets(p: Principal, fromSiteId: string): string[] {
+  const targets = (p.rules)
+    .filter(
+      (r) =>
+        r.subject.kind === 'person' &&
+        r.action === PAPER_PERMISSION.send &&
+        r.effect === 'allow' &&
+        r.resource.kind === 'route' &&
+        r.resource.siteId === fromSiteId &&
+        r.resource.counterpartSiteId !== null,
+    )
+    .map((r) => r.resource.counterpartSiteId as string);
+  return [...new Set(targets)];
 }
 
 /** A right as the access screen sends it: the counterpart is optional on a site right. */

@@ -12,8 +12,10 @@ import * as state from '../domain/document-state.js';
 import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { statusCodeOf } from '../domain/document-statuses.js';
 import { labelKeyOf } from '../domain/form-schema.js';
-import { can } from '../domain/capabilities.js';
-import { holdsPaperRight, PAPER_PERMISSION } from '../domain/paper-permissions.js';
+import type { PaperFacts } from '../domain/rules/condition.js';
+import { can, capabilityRefusal } from '../domain/capabilities.js';
+import { maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
+import { holdsPaperRight, PAPER_PERMISSION, paperRightDecision } from '../domain/paper-permissions.js';
 import { hoursLeft, isOverdue } from '../domain/deadline.js';
 import type {
   DocumentRow,
@@ -28,11 +30,23 @@ import { DocumentCore, toState, type Page } from './document-core.js';
  * its per-account actions, the printable voucher, and break-glass emergency
  * read. Also exposes currentStepHolderIds for reminders and escalation.
  */
+/** The paper's own values, in the shape a rule's condition reads. */
+const paperFactsOf = (doc: { id: string; siteId: string; departmentId: string | null; docTypeId: string; status: string; creatorId: string; amount?: string | null; currentStep?: number | null }): PaperFacts => ({
+  id: doc.id,
+  siteId: doc.siteId,
+  departmentId: doc.departmentId,
+  documentTypeId: doc.docTypeId,
+  status: doc.status,
+  creatorId: doc.creatorId,
+  amount: doc.amount === null || doc.amount === undefined ? null : Number(doc.amount),
+  stepNo: doc.currentStep ?? null,
+});
+
 export class DocumentReadService extends DocumentCore {
   async listTypes(p: Principal): Promise<DocumentTypeRow[]> {
-    const [all, granted] = await Promise.all([this.docs.listTypes(this.pool), this.docs.grantedTypeIds(this.pool, p.id)]);
+    const all = await this.docs.listTypes(this.pool);
     const out: DocumentTypeRow[] = [];
-    for (const t of all) if (await this.creatable(p, t, granted)) out.push(t);
+    for (const t of all) if (this.creatable(p, t)) out.push(t);
     return out;
   }
 
@@ -42,16 +56,23 @@ export class DocumentReadService extends DocumentCore {
     return { ...item, creatorName: '', creatorPublicId: '', creatorHasAvatar: false };
   }
 
+  /** A list row carries no amount the reader may not see: the CSV export is built from these rows. */
+  private maskFields<T extends { id: string; siteId: string; docTypeId: string; departmentId: string | null; amount: string | null }>(p: Principal, item: T): T {
+    if (maySeeAmount(p, { siteId: item.siteId, departmentId: item.departmentId, documentTypeId: item.docTypeId, paperId: item.id })) return item;
+    const { amount: _hidden, ...rest } = item;
+    return rest as T;
+  }
+
   list(p: Principal, f: ListFilters, page: Page, mineOnly: boolean): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
     if (f.activeSiteId && !hasSiteAccess(p, f.activeSiteId)) throw forbidden('No access to this factory');
-    return this.docs.list(this.pool, p, f, page, mineOnly).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
+    return this.docs.list(this.pool, p, f, page, mineOnly).then((r) => ({ ...r, items: r.items.map((i) => this.maskFields(p, this.maskNames(p, i))) }));
   }
 
   inbox(p: Principal, activeSiteId: string | undefined, page: Page): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
     // Per-account switch for the approval queue; default shows exactly what the roles show.
     if (!can(p, 'visibility.pipeline')) throw forbidden('The approval pipeline is disabled for this account');
     if (activeSiteId && !hasSiteAccess(p, activeSiteId)) throw forbidden('No access to this factory');
-    return this.docs.inbox(this.pool, p, activeSiteId, page).then((r) => ({ ...r, items: r.items.map((i) => this.maskNames(p, i)) }));
+    return this.docs.inbox(this.pool, p, activeSiteId, page).then((r) => ({ ...r, items: r.items.map((i) => this.maskFields(p, this.maskNames(p, i))) }));
   }
 
   async detail(p: Principal, id: string, bypassView = false) {
@@ -78,7 +99,8 @@ export class DocumentReadService extends DocumentCore {
       }
     }
     // The step is theirs to act on only while the approval switch is on for this factory; seeing the document does not depend on it.
-    const mayAct = actionable && can(p, 'documents.approve', doc.siteId);
+    const facts = paperFactsOf(doc);
+    const mayAct = actionable && can(p, 'documents.approve', doc.siteId, facts);
     const relayable = doc.status === 'RETURNED_TO_ADMIN' && canRelay(p, doc.siteId);
     const shared = !bypassView && !canView(p, doc) && !actionable && !relayable ? (await this.pool.query('SELECT 1 FROM document_shares WHERE document_id = $1 AND user_id = $2', [id, p.id])).rows.length > 0 : false;
     if (!bypassView && !canView(p, doc) && !actionable && !relayable && !shared) throw notFound('Document not found');
@@ -86,7 +108,8 @@ export class DocumentReadService extends DocumentCore {
     const payment = await this.docs.payment(this.pool, id);
     const docType = await this.typeById(this.pool, doc.docTypeId);
     const statuses = await this.statuses.forType(this.pool, doc.docTypeId);
-    const pendingHolders = step && doc.status === 'IN_REVIEW' ? await this.pendingHolderNames(doc, step) : [];
+    const pending = step && doc.status === 'IN_REVIEW' ? await this.pendingHolderNames(doc, step) : { holders: [], openToOthers: false };
+    const pendingHolders = pending.holders;
     // The date the paper stands under: the return deadline while it is back with its writer, the stage deadline while it waits.
     const deadlineRow = await this.deadlines.current(this.pool, id);
     const now = new Date();
@@ -101,18 +124,26 @@ export class DocumentReadService extends DocumentCore {
       : null;
     // "Where is it now": only for accounts holding the tracking capability.
     let where: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null = null;
-    if (can(p, 'tracking.view') && step && doc.status === 'IN_REVIEW') {
+    if (can(p, 'tracking.view', undefined, paperFactsOf(doc)) && step && doc.status === 'IN_REVIEW') {
       const cur = timeline.steps.find((x) => x.step_no === step.stepNo && x.revision === doc.revision && x.decided_at === null) as { assigned_at?: Date } | undefined;
       const since = cur?.assigned_at ?? doc.createdAt;
       if (since) where = { step: step.stepNo, roleCode: step.roleCode, since: new Date(since).toISOString(), hours: Math.max(0, Math.floor((Date.now() - new Date(since).getTime()) / 3_600_000)), holders: pendingHolders };
     }
-    const names = can(p, 'documents.viewHandlers');
+    const names = can(p, 'documents.viewHandlers', undefined, paperFactsOf(doc));
     const hide = (v: string | null | undefined) => (names ? v ?? null : null);
     const masked = this.maskNames(p, { ...doc, creatorUserId: doc.creatorId });
+    // Field-level control: a field this account may not see is taken out of the payload, not blanked,
+    // so it cannot be read from the response, the print sheet or anything built from this detail.
+    const scope = { siteId: doc.siteId, departmentId: doc.departmentId, documentTypeId: doc.docTypeId, paperId: doc.id };
+    const { amount: paperAmount, payload: paperPayload, ...visibleDoc } = masked;
+    const visibleFields = visibleFieldKeys(p, scope, (docType.formSchema.fields ?? []).map((f) => f.key));
+    const payload = Object.fromEntries(Object.entries(paperPayload ?? {}).filter(([key]) => visibleFields.has(key)));
     return {
-      ...masked,
+      ...visibleDoc,
+      ...(maySeeAmount(p, scope) ? { amount: paperAmount } : {}),
+      payload,
       // The paper's own field labels travel with it, so a screen never has to guess a translation key.
-      fields: (docType.formSchema.fields ?? []).map((f) => ({
+      fields: (docType.formSchema.fields ?? []).filter((f) => visibleFields.has(f.key)).map((f) => ({
         key: f.key,
         labelKey: labelKeyOf(f),
         labelEn: f.labelEn ?? null,
@@ -121,6 +152,8 @@ export class DocumentReadService extends DocumentCore {
         options: f.options ?? [],
       })),
       pendingHolders: names ? pendingHolders : pendingHolders.map((h) => ({ id: h.id, name: '' })),
+      // True when the stage is open to someone a rule granted it to, so the screen can say so.
+      pendingHoldersOpen: pending.openToOthers,
       where: where && !names ? { ...where, holders: where.holders.map((h) => ({ id: h.id, name: '' })) } : where,
       payment,
       deadline,
@@ -131,23 +164,24 @@ export class DocumentReadService extends DocumentCore {
         receive: mayAct && step !== null && step.actionKind === 'receive_and_approve' && !(await this.docs.currentStepReceived(this.pool, id, step.stepNo, doc.revision)),
         return: mayAct,
         relay: relayable,
-        edit: state.canEdit(toState(doc), p.id) || (doc.status === 'IN_REVIEW' && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId)),
-        delete: doc.status === 'DRAFT' && doc.creatorId === p.id && can(p, 'documents.deleteDraft', doc.siteId),
-        forward: doc.status !== 'DRAFT' && can(p, 'documents.forward', doc.siteId),
-        reassign: actionable && can(p, 'approvals.reassign', doc.siteId),
+        // Every one of these is a question about this paper, so the paper goes with it.
+        edit: state.canEdit(toState(doc), p.id) || (doc.status === 'IN_REVIEW' && doc.creatorId === p.id && can(p, 'documents.editAfterSubmit', doc.siteId, facts)),
+        delete: doc.status === 'DRAFT' && doc.creatorId === p.id && can(p, 'documents.deleteDraft', doc.siteId, facts),
+        forward: doc.status !== 'DRAFT' && can(p, 'documents.forward', doc.siteId, facts),
+        reassign: actionable && can(p, 'approvals.reassign', doc.siteId, facts),
         submit: state.canEdit(toState(doc), p.id),
         withdraw: state.canEdit(toState(doc), p.id),
-        cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel') && hasSiteAccess(p, doc.siteId),
-        purchase: doc.status === 'AT_PURCHASING' && can(p, 'documents.purchase') && hasSiteAccess(p, doc.siteId),
-        exportPdf: can(p, 'documents.exportPdf', doc.siteId),
+        cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel', undefined, facts) && hasSiteAccess(p, doc.siteId),
+        purchase: doc.status === 'AT_PURCHASING' && can(p, 'documents.purchase', undefined, facts) && hasSiteAccess(p, doc.siteId),
+        exportPdf: can(p, 'documents.exportPdf', doc.siteId, facts),
         print: holdsPaperRight(p, PAPER_PERMISSION.print, doc.siteId),
-        chat: can(p, 'communication.chat', doc.siteId),
+        chat: can(p, 'communication.chat', doc.siteId, facts),
         pay:
           doc.status === 'APPROVED' &&
           ['CDV', 'PCV'].includes(docType.code) &&
           !payment &&
           (docType.allowSelfPayment || !(await this.docs.priorApproverIds(this.pool, id, doc.revision)).includes(p.id)) &&
-          can(p, 'documents.pay', doc.siteId) &&
+          can(p, 'documents.pay', doc.siteId, facts) &&
           hasSiteAccess(p, doc.siteId),
       },
       steps: names ? timeline.steps : timeline.steps.map((x) => ({ ...x, assignee_name: hide(x.assignee_name as string | null), on_behalf_name: hide(x.on_behalf_name as string | null) })),
@@ -174,7 +208,8 @@ export class DocumentReadService extends DocumentCore {
   /** Data for the printable voucher / PDF export (spec 8.4), with every signature given so far. */
   async voucher(p: Principal, id: string) {
     const data = await this.voucherData(p, id);
-    if (!can(p, 'documents.exportPdf', data.detail.siteId)) throw forbidden('PDF export is not allowed for your account');
+    const pdfFacts = { id: data.detail.id, siteId: data.detail.siteId, departmentId: data.detail.departmentId ?? null, documentTypeId: data.detail.docTypeId ?? '', status: data.detail.status, creatorId: data.detail.creatorId ?? '', amount: data.detail.amount === undefined ? null : Number(data.detail.amount), stepNo: data.detail.currentStep ?? null };
+    if (!can(p, 'documents.exportPdf', data.detail.siteId, pdfFacts)) throw capabilityRefusal(p, 'documents.exportPdf', 'PDF export is not allowed for your account', data.detail.siteId);
     return data;
   }
 
@@ -184,7 +219,9 @@ export class DocumentReadService extends DocumentCore {
    */
   async printSheet(p: Principal, id: string) {
     const data = await this.voucherData(p, id);
-    if (!holdsPaperRight(p, PAPER_PERMISSION.print, data.detail.siteId)) throw forbidden('Printing is not allowed for your account in this factory');
+    if (!holdsPaperRight(p, PAPER_PERMISSION.print, data.detail.siteId)) {
+      throw forbidden('Printing is not allowed for your account in this factory', paperRightDecision(p, PAPER_PERMISSION.print, data.detail.siteId).decidedBy?.code);
+    }
     return data;
   }
 
@@ -206,8 +243,10 @@ export class DocumentReadService extends DocumentCore {
         });
       }
     }
-    // The sheet prints the field labels the type was built with, never the stored keys.
-    const fields = (type.formSchema.fields ?? []).map((f) => ({
+    // The sheet prints the field labels the type was built with, never the stored keys, and only
+    // the fields the reader may see.
+    const visible = new Set(detail.fields.map((f) => f.key));
+    const fields = (type.formSchema.fields ?? []).filter((f) => visible.has(f.key)).map((f) => ({
       key: f.key,
       labelKey: labelKeyOf(f),
       labelEn: f.labelEn ?? null,
@@ -232,16 +271,21 @@ export class DocumentReadService extends DocumentCore {
     return this.detail(p, id, true);
   }
 
-  /** Names of the people who can act on the current step now (same rules as canActOnStep). */
-  private async pendingHolderNames(doc: DocumentRow, step: { roleCode: string; resolver: string }): Promise<{ id: string; name: string; onBehalfOfName?: string }[]> {
+  /**
+   * Names of the people who can act on the current step now. Read from the same rules the route reads,
+   * so the screen cannot say "held by Gamal" while the rules let someone else approve: the stage's rule
+   * names the authority, and any person granted the stage is listed with it.
+   */
+  private async pendingHolderNames(doc: DocumentRow, step: { id?: string | null; roleCode: string; resolver: string }): Promise<{ holders: { id: string; name: string; onBehalfOfName?: string }[]; openToOthers: boolean }> {
     const ctx = await this.stepContext(this.pool, doc);
+    const granted = step.id ? await this.stageGrants(step.id) : { roleCode: step.roleCode, personIds: [] as string[] };
     const holders =
       step.resolver === 'creator_department_manager'
         ? ctx.departmentManagerId ? [ctx.departmentManagerId] : []
-        : await this.users.listByRoleAtSite(this.pool, step.roleCode, doc.siteId);
+        : await this.users.listByRoleAtSite(this.pool, granted.roleCode, doc.siteId);
     const out: { id: string; name: string; onBehalfOfName?: string }[] = [];
     const eligible: string[] = [];
-    for (const id of holders) {
+    for (const id of [...new Set([...holders, ...granted.personIds])]) {
       if (id === doc.creatorId || ctx.priorApproverIds.includes(id)) continue;
       const name = await this.users.fullName(this.pool, id);
       if (name) {
@@ -257,6 +301,22 @@ export class DocumentReadService extends DocumentCore {
       const via = await this.users.fullName(this.pool, d.delegatorId);
       if (name) out.push({ id: d.delegateId, name, ...(via ? { onBehalfOfName: via } : {}) });
     }
-    return out.sort((a, b) => a.name.localeCompare(b.name));
+    return { holders: out.sort((a, b) => a.name.localeCompare(b.name)), openToOthers: granted.personIds.length > 0 };
+  }
+
+  /**
+   * Who the stage's rules say may act on it: the role it names, and any person granted it. Read from
+   * access_rules, which is what the route reads, so the screen and the refusal tell one story.
+   */
+  private async stageGrants(stepId: string): Promise<{ roleCode: string; personIds: string[] }> {
+    const r = await this.pool.query(
+      `SELECT subject_kind, subject_role_code, subject_user_id FROM access_rules
+        WHERE resource_step_id = $1 AND action = 'documents.approve' AND effect = 'allow'
+          AND subject_kind IN ('role', 'person') AND (expires_at IS NULL OR expires_at > now())`,
+      [stepId],
+    );
+    const role = r.rows.find((x) => x.subject_kind === 'role')?.subject_role_code as string | undefined;
+    const personIds = r.rows.filter((x) => x.subject_kind === 'person').map((x) => x.subject_user_id as string);
+    return { roleCode: role ?? '', personIds };
   }
 }
