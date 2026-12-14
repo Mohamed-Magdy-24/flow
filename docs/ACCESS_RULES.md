@@ -165,9 +165,14 @@ cannot be overridden.
   reader may not see, and an outbound automation body carries only the fields the person who caused
   the event may see (`automationBody`).
 
-### What the screen does not do yet
+### What the screen does
 
-- A rule's condition can be written through the API but not yet built in the editor, so the editor
-  writes rules without a condition and the amount-limit style rule is set through the API.
+- The condition builder: what to read (the amount, the type, the department, the factory, the status,
+  the stage, who created it, the person's role, department or factory, the time), the comparison, the
+  value, several terms joined by all/any. The why panel prints the condition that put a rule in play.
+- Expiry on the rule, set in the editor, which is what the Expires column reads.
+- The list opens on the rules a person can act on; the rules the access screen writes sit behind a
+  toggle that says how many there are and where they come from.
+- A hard deny is its own kind of row, in the danger tone, sorted above the ordinary denies.
 - Editing a rule written from the access screen is refused on purpose: those are changed on the access
   screen, and the rules screen says so.

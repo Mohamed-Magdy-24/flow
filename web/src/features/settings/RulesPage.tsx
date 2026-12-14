@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
-import type { AccessRule, PersonAccessRow, RuleBody, WhyRow } from '../../shared/api/types';
+import type { AccessRule, PersonAccessRow, RuleBody, RuleCondition, WhyRow } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import './RulesPage.css';
@@ -16,6 +16,45 @@ const ROLE_CODES = [
 ];
 
 const SUBJECT_KINDS = ['person', 'role', 'department', 'factory', 'everyone'] as const;
+const FACTS = ['paper.amount', 'paper.type', 'paper.department', 'paper.factory', 'paper.status', 'paper.creator', 'paper.step', 'person.role', 'person.department', 'person.factory', 'now'] as const;
+const OPS = ['eq', 'neq', 'lt', 'lte', 'gt', 'gte', 'in', 'notIn', 'isNull', 'notNull'] as const;
+const NO_VALUE_OPS = new Set(['isNull', 'notNull']);
+const LIST_OPS = new Set(['in', 'notIn']);
+
+interface Term { fact: string; op: string; value: string }
+
+/** What the editor holds for a condition: the terms, and whether they must all hold or any of them. */
+interface ConditionDraft { mode: 'all' | 'any'; terms: Term[] }
+
+const emptyCondition = (): ConditionDraft => ({ mode: 'all', terms: [] });
+
+function termsOf(condition: unknown): ConditionDraft {
+  if (!condition || typeof condition !== 'object') return emptyCondition();
+  const c = condition as Record<string, unknown>;
+  const mode: 'all' | 'any' = Array.isArray(c.any) ? 'any' : 'all';
+  const list = (Array.isArray(c.all) ? c.all : Array.isArray(c.any) ? c.any : [c]) as Record<string, unknown>[];
+  const terms = list
+    .filter((t) => typeof t.fact === 'string')
+    .map((t) => ({ fact: String(t.fact), op: String(t.op ?? 'eq'), value: Array.isArray(t.value) ? t.value.join(', ') : t.value === undefined ? '' : String(t.value) }));
+  return { mode, terms };
+}
+
+function toCondition(draft: ConditionDraft): RuleCondition | null {
+  const leaves = draft.terms
+    .filter((t) => t.fact && t.op)
+    .map((t) => {
+      if (NO_VALUE_OPS.has(t.op)) return { fact: t.fact, op: t.op };
+      const numeric = t.fact === 'paper.amount' || t.fact === 'paper.step';
+      if (LIST_OPS.has(t.op)) {
+        const parts = t.value.split(',').map((v) => v.trim()).filter(Boolean);
+        return { fact: t.fact, op: t.op, value: numeric ? parts.map(Number) : parts };
+      }
+      return { fact: t.fact, op: t.op, value: numeric && t.value !== '' ? Number(t.value) : t.value };
+    });
+  if (leaves.length === 0) return null;
+  if (leaves.length === 1) return leaves[0] as RuleCondition;
+  return draft.mode === 'any' ? { any: leaves as RuleCondition[] } : { all: leaves as RuleCondition[] };
+}
 const RESOURCE_KINDS = ['global', 'factory', 'ownFactories', 'department', 'ownDepartment', 'documentType', 'paper', 'field', 'route'] as const;
 
 const emptyDraft = (): RuleBody => ({ subject: { kind: 'everyone' }, action: 'documents.viewAmount', resource: { kind: 'global' }, effect: 'deny' });
@@ -42,7 +81,9 @@ export function RulesPage() {
   const history = useQuery({ queryKey: ['rules-history'], queryFn: () => queries.ruleHistory() });
 
   const [filter, setFilter] = useState('');
+  const [showGenerated, setShowGenerated] = useState(false);
   const [draft, setDraft] = useState<RuleBody | null>(null);
+  const [condition, setCondition] = useState<ConditionDraft>(emptyCondition());
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const [whyUser, setWhyUser] = useState('');
@@ -88,11 +129,19 @@ export function RulesPage() {
     return kind;
   };
 
+  const setTerm = (index: number, patch: Partial<Term>) =>
+    setCondition((c) => ({ ...c, terms: c.terms.map((term, i) => (i === index ? { ...term, ...patch } : term)) }));
+
   const save = useMutation({
     mutationFn: async () => {
       if (!draft) return;
-      if (editingId) await queries.updateRule(editingId, draft);
-      else await queries.createRule(draft);
+      const body: RuleBody = {
+        ...draft,
+        condition: toCondition(condition),
+        expiresAt: draft.expiresAt ? new Date(draft.expiresAt).toISOString() : null,
+      };
+      if (editingId) await queries.updateRule(editingId, body);
+      else await queries.createRule(body);
     },
     onSuccess: async () => {
       setDraft(null);
@@ -126,12 +175,16 @@ export function RulesPage() {
     enabled: Boolean(whoUser),
   });
 
+  // The list opens on the rules a person can act on. The rules the access screen writes are many and
+  // are all "allow", so they sit behind a toggle that says how many there are.
+  const manual = useMemo(() => (catalog.data?.rules ?? []).filter((r) => r.origin === 'manual'), [catalog.data]);
+  const generatedCount = (catalog.data?.rules.length ?? 0) - manual.length;
   const rules = useMemo(() => {
-    const all = catalog.data?.rules ?? [];
+    const all = showGenerated ? (catalog.data?.rules ?? []) : manual;
     if (!filter.trim()) return all;
     const needle = filter.trim().toLowerCase();
     return all.filter((r) => r.action.toLowerCase().includes(needle) || r.code.toLowerCase().includes(needle) || (r.note ?? '').toLowerCase().includes(needle));
-  }, [catalog.data, filter]);
+  }, [catalog.data, manual, showGenerated, filter]);
 
   if (catalog.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (catalog.isError) return <EmptyState tone="error" title={t('errors.unknown')} />;
@@ -163,7 +216,7 @@ export function RulesPage() {
       render: (r) =>
         mayWrite && r.origin === 'manual' ? (
           <span className="rule-actions">
-            <Button variant="ghost" onClick={() => { setEditingId(r.id); setDraft(toDraft(r)); }}>{t('common.edit')}</Button>
+            <Button variant="ghost" onClick={() => { setEditingId(r.id); setDraft(toDraft(r)); setCondition(termsOf(r.condition)); }}>{t('common.edit')}</Button>
             <Button variant="ghost" onClick={() => remove.mutate(r.id)}>{t('common.delete')}</Button>
           </span>
         ) : null,
@@ -186,9 +239,15 @@ export function RulesPage() {
 
       <Card title={t('rules.listTitle')}>
         <div className="rules__row">
-          <Input label={t('rules.search')} value={filter} onChange={(e) => setFilter(e.target.value)} />
-          {mayWrite ? <Button variant="primary" onClick={() => { setEditingId(null); setDraft(emptyDraft()); }}>{t('rules.new')}</Button> : null}
+          <Input label={t('rules.search')} placeholder={t('rules.searchHint')} value={filter} onChange={(e) => setFilter(e.target.value)} />
+          <Button variant="secondary" onClick={() => setShowGenerated((v) => !v)}>
+            {showGenerated ? t('rules.generatedShown') : t('rules.generatedToggle', { count: generatedCount })}
+          </Button>
+          {mayWrite ? (
+            <Button variant="primary" onClick={() => { setEditingId(null); setDraft(emptyDraft()); setCondition(emptyCondition()); }}>{t('rules.new')}</Button>
+          ) : null}
         </div>
+        {!showGenerated && manual.length === 0 ? <p className="rules__hint">{t('rules.manualOnly')}</p> : null}
         <Table columns={columns} rows={rules} rowKey={(r) => r.id} />
       </Card>
 
@@ -232,6 +291,7 @@ export function RulesPage() {
                         <span dir="ltr" className="rule-code">{line.code}</span>
                         <span>{t(`rules.subject.${line.subjectKind}`)}</span>
                         <span>{t(`rules.resource.${line.resourceKind}`)}</span>
+                        {line.condition ? <span className="why__condition">{describeCondition(line.condition, t)}</span> : null}
                         {line.hardDeny ? <Badge tone="danger">{t('rules.effect.hardDeny')}</Badge> : <Badge tone={line.effect === 'allow' ? 'success' : 'warning'}>{t(`rules.effect.${line.effect}`)}</Badge>}
                         {line.decided ? <Badge tone="info">{t('rules.why.decided')}</Badge> : null}
                       </li>
@@ -412,6 +472,55 @@ export function RulesPage() {
               <span>{t('rules.field.hardDeny')}</span>
             </label>
             <p className="rules__hint">{t('rules.field.hardDenyHint')}</p>
+
+            <div className="rules__condition">
+              <h4 className="rules__conditionTitle">{t('rules.condition.title')}</h4>
+              <p className="rules__hint">{t('rules.condition.intro')}</p>
+              {condition.terms.length > 1 ? (
+                <Select label={t('rules.condition.mode')} value={condition.mode} onChange={(e) => setCondition({ ...condition, mode: e.target.value as 'all' | 'any' })}>
+                  <option value="all">{t('rules.condition.all')}</option>
+                  <option value="any">{t('rules.condition.any')}</option>
+                </Select>
+              ) : null}
+              {condition.terms.map((term, index) => (
+                <div className="rules__term" key={`term-${index}`}>
+                  <Select label={t('rules.condition.fact')} value={term.fact} onChange={(e) => setTerm(index, { fact: e.target.value })}>
+                    {FACTS.map((f) => (
+                      <option key={f} value={f}>{t(`rules.fact.${f}`)}</option>
+                    ))}
+                  </Select>
+                  <Select label={t('rules.condition.op')} value={term.op} onChange={(e) => setTerm(index, { op: e.target.value })}>
+                    {OPS.map((o) => (
+                      <option key={o} value={o}>{t(`rules.op.${o}`)}</option>
+                    ))}
+                  </Select>
+                  {NO_VALUE_OPS.has(term.op) ? null : (
+                    <Input
+                      label={t('rules.condition.value')}
+                      type={term.fact === 'paper.amount' || term.fact === 'paper.step' ? 'number' : 'text'}
+                      value={term.value}
+                      onChange={(e) => setTerm(index, { value: e.target.value })}
+                    />
+                  )}
+                  <Button variant="ghost" onClick={() => setCondition({ ...condition, terms: condition.terms.filter((_, i) => i !== index) })}>
+                    {t('rules.condition.remove')}
+                  </Button>
+                </div>
+              ))}
+              <Button
+                variant="secondary"
+                onClick={() => setCondition({ ...condition, terms: [...condition.terms, { fact: 'paper.amount', op: 'gt', value: '' }] })}
+              >
+                {t('rules.condition.add')}
+              </Button>
+            </div>
+
+            <Input
+              label={t('rules.field.expiry')}
+              type="datetime-local"
+              value={draft.expiresAt ?? ''}
+              onChange={(e) => setDraft({ ...draft, expiresAt: e.target.value })}
+            />
             <Input label={t('rules.field.priority')} type="number" value={String(draft.priority ?? 0)} onChange={(e) => setDraft({ ...draft, priority: Number(e.target.value) })} />
             <Input label={t('rules.field.note')} value={draft.note ?? ''} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
           </div>
@@ -419,6 +528,19 @@ export function RulesPage() {
       ) : null}
     </div>
   );
+}
+
+/** The condition a rule carried, in words, so the why panel says why that rule was in play at all. */
+function describeCondition(condition: unknown, t: (key: string) => string): string {
+  const draft = termsOf(condition);
+  const joiner = draft.mode === 'any' ? ' or ' : ' and ';
+  return draft.terms
+    .map((term) => {
+      const fact = t(`rules.fact.${term.fact}`);
+      const op = t(`rules.op.${term.op}`);
+      return NO_VALUE_OPS.has(term.op) ? `${fact} ${op}` : `${fact} ${op} ${term.value}`;
+    })
+    .join(joiner);
 }
 
 function toDraft(r: AccessRule): RuleBody {
@@ -430,6 +552,7 @@ function toDraft(r: AccessRule): RuleBody {
     hardDeny: r.hardDeny,
     priority: r.priority,
     note: r.note ?? '',
-    ...(r.expiresAt ? { expiresAt: r.expiresAt } : {}),
+    // The input wants a local wall-clock value; the API takes an instant.
+    expiresAt: r.expiresAt ? new Date(new Date(r.expiresAt).getTime() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : null,
   };
 }

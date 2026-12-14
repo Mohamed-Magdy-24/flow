@@ -1640,7 +1640,8 @@
       "hardDeny": "Hard deny: nobody can be allowed around it",
       "hardDenyHint": "A hard deny is checked first. No rule on a person can override it, and the screen marks it as its own kind of row.",
       "priority": "Order among equal rules",
-      "note": "Note"
+      "note": "Note",
+      "expiry": "Expires at (optional)"
     },
     "why": {
       "title": "Why",
@@ -1675,6 +1676,49 @@
       "create": "Created",
       "update": "Changed",
       "delete": "Removed"
+    },
+    "searchHint": "An action, a rule code or a note",
+    "generatedToggle": "Show the {{count}} rules the access screen writes",
+    "generatedShown": "Hide the rules the access screen writes",
+    "manualOnly": "Showing the rules written here. Nothing written by hand yet.",
+    "condition": {
+      "title": "When it applies",
+      "intro": "A rule without a condition applies to every paper. A condition makes it about this paper: its amount, its type, its department, its status, the stage, or the person.",
+      "add": "Add a condition",
+      "mode": "Match",
+      "all": "all of them",
+      "any": "any of them",
+      "remove": "Remove",
+      "fact": "What to read",
+      "op": "Compared with",
+      "value": "Value",
+      "listHint": "Separate values with a comma"
+    },
+    "fact": {
+      "paper.amount": "The amount",
+      "paper.type": "The document type",
+      "paper.department": "The department of the paper",
+      "paper.factory": "The factory of the paper",
+      "paper.status": "The status",
+      "paper.creator": "Who created it",
+      "paper.step": "The stage",
+      "person.id": "The person",
+      "person.role": "Their role",
+      "person.department": "Their department",
+      "person.factory": "Their factory",
+      "now": "The time now"
+    },
+    "op": {
+      "eq": "is",
+      "neq": "is not",
+      "lt": "is less than",
+      "lte": "is at most",
+      "gt": "is more than",
+      "gte": "is at least",
+      "in": "is one of",
+      "notIn": "is none of",
+      "isNull": "is empty",
+      "notNull": "is not empty"
     }
   }
 }
