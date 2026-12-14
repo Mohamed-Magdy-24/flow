@@ -2077,6 +2077,8 @@ String? appStringLookup(AppLocalizations l, String arbKey) => switch (arbKey) {
       'rulesWhyRuleSentence' => l.rulesWhyRuleSentence('{code}'),
       'rulesWhySentenceNamed' => l.rulesWhySentenceNamed('{sentence}'),
       'rulesWhyTitle' => l.rulesWhyTitle,
+      'automationReadOnlyWorkflows' => l.automationReadOnlyWorkflows,
+      'automationReadOnlyRuns' => l.automationReadOnlyRuns,
       _ => null,
     };
 
@@ -2567,6 +2569,8 @@ const Set<String> appEnOriginalKeys = {
   'automationNodeKindLoop',
   'automationNodeKindTrigger',
   'automationNodeKindWait',
+  'automationReadOnlyRuns',
+  'automationReadOnlyWorkflows',
   'automationRunStatusCancelled',
   'automationRunStatusFailed',
   'automationRunStatusQueued',
@@ -4640,6 +4644,8 @@ const Set<String> appArOriginalKeys = {
   'automationNodeKindLoop',
   'automationNodeKindTrigger',
   'automationNodeKindWait',
+  'automationReadOnlyRuns',
+  'automationReadOnlyWorkflows',
   'automationRunStatusCancelled',
   'automationRunStatusFailed',
   'automationRunStatusQueued',

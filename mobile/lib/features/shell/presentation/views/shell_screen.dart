@@ -22,6 +22,7 @@ import 'package:flow_mobile/features/settings/presentation/views/doc_types_scree
 import 'package:flow_mobile/features/settings/presentation/views/integrations_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/factories_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/users_screen.dart';
+import 'package:flow_mobile/features/automation/presentation/views/automation_screens.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens.dart';
 import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
@@ -263,6 +264,11 @@ class _ShellViewState extends State<_ShellView> {
                 if (_me?['effective']?['manageSites'] == true) item(LucideIcons.factory, t('navFactories'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const FactoriesScreen()))),
                 if (_me?['effective']?['manageDocuments'] == true) item(LucideIcons.fileCog, t('navDocTypes'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const DocTypesScreen()))),
                 if (_me?['effective']?['admin.integrations'] == true) item(LucideIcons.plug, t('navIntegrations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => IntegrationsScreen(canManage: _me?['effective']?['admin.integrations'] == true)))),
+                if (_me?['effective']?['admin.automations'] == true) ...[
+                  group(t('automationTitle')),
+                  item(LucideIcons.workflow, t('automationTabsWorkflows'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AutomationWorkflowsScreen()))),
+                  item(LucideIcons.playCircle, t('automationTabsRuns'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AutomationRunsScreen()))),
+                ],
                 group(t('navSupport')),
                 if (_me?['effective']?['communication.dm'] != false) item(LucideIcons.mail, t('inboxTitle'), badge: counts.messages, active: _current == ShellView.messages, onTap: () => _open(ShellView.messages)),
                 item(LucideIcons.bell, t('navNotifications'), badge: counts.unread, active: _current == ShellView.notifications, onTap: () => _open(ShellView.notifications)),
