@@ -8,13 +8,14 @@
  *   - an SLO breach: per-operation p95 latency above the budgets in docs/LOAD_SLO.md
  *     (notifications 500 ms, documents/inbox 750 ms, dashboards 1000 ms, anything
  *     else 1000 ms), or an error rate above tolerance (0% for reads, <= 1% for writes);
- *   - memory degradation: the least-squares slope of heapUsed (or RSS) over the
- *     post-warm-up run exceeds SOAK_MAX_HEAP_GROWTH_MB_PER_MIN (default 1 MB/min)
- *     / SOAK_MAX_RSS_GROWTH_MB_PER_MIN (default 2 MB/min) AND the second half of
- *     the samples averages materially higher than the first half (heap +20 MB,
- *     RSS +50 MB). Both conditions are required: a short-window slope alone is
- *     GC noise (the heap sawtooths as the collector runs), so a breach needs a
- *     sustained trend plus real growth.
+ *   - memory degradation: the heap the process still holds after the load stops,
+ *     a collection is forced and the runtime settles (the quiesced floor) has
+ *     grown by more than SOAK_MAX_RETAINED_MB (default 20 MB) over the quiesced
+ *     floor read just before the measured window. Retention is the leak signal;
+ *     the MB/min slope is printed beside it as information only, because growth
+ *     over a fixed window tracks how much work the run did, not how much it kept
+ *     (a run that does four times the operations shows roughly four times the
+ *     slope with nothing retained).
  *   - pool pressure: clients waiting for a pool connection in more than
  *     SOAK_MAX_POOL_WAITING_FRACTION (default 5%) of samples.
  *
@@ -30,10 +31,16 @@
  *   SOAK_SAMPLE_SECONDS (default 10) — memory/pool sampling interval.
  *   SOAK_DOCS (default 20000) — seeded documents.
  *   SOAK_MAX_P95_MS — caps every p95 budget (set to 1 to prove the gate fails).
- *   SOAK_MAX_HEAP_GROWTH_MB_PER_MIN / SOAK_MAX_RSS_GROWTH_MB_PER_MIN /
- *     SOAK_MAX_POOL_WAITING_FRACTION — gate thresholds above.
- *   SOAK_WARMUP_SECONDS (default 60) — samples from the first minute are excluded
- *     from the memory-slope regression: JIT / allocator ramp-up is not a leak.
+ *   SOAK_MAX_RETAINED_MB (default 20) — how much heap may survive the closing
+ *     quiesce above the opening one before the run fails.
+ *   SOAK_LEAK_MB — deliberate-breach proof: retains that many megabytes after the
+ *     load stops, so the retention gate must fail. Unset in every real run.
+ *   SOAK_MAX_POOL_WAITING_FRACTION — gate threshold above.
+ *   SOAK_MAX_HEAP_GROWTH_MB_PER_MIN / SOAK_MAX_RSS_GROWTH_MB_PER_MIN — reported
+ *     slope ceilings. Informational: they no longer fail a run.
+ *   SOAK_WARMUP_SECONDS (default 60) — load run before the measured window, so the
+ *     opening quiesced floor is read after JIT / allocator ramp-up, which is not a
+ *     leak. Operations from the warm-up are not counted in the latency percentiles.
  *
  * Auth note: the harness issues access tokens with a 900 s TTL by default, which a
  * 15-minute soak would outlive, so this test starts the harness with a 3600 s TTL
@@ -49,6 +56,8 @@
  * directory is owned by another user in your sandbox, point the variable at a
  * writable directory. Baseline results: docs/SOAK_BASELINE.md.
  */
+import v8 from 'node:v8';
+import vm from 'node:vm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from '../integration/harness.js';
 
@@ -67,13 +76,19 @@ const SAMPLE_SECONDS = Math.max(1, envNum(process.env.SOAK_SAMPLE_SECONDS, 10));
 const SEED_DOCS = Math.floor(envNum(process.env.SOAK_DOCS, 20_000));
 /** When set, caps every per-operation p95 budget (deliberate-breach proof: set to 1). */
 const P95_CAP = process.env.SOAK_MAX_P95_MS === undefined ? undefined : envNum(process.env.SOAK_MAX_P95_MS, 0);
-/** Max sustained heap growth, MB per minute, before the run fails. */
+/** Reported slope ceilings, MB per minute. Informational: the gate reads retention, not slope. */
 const MAX_HEAP_GROWTH_MB_PER_MIN = envNum(process.env.SOAK_MAX_HEAP_GROWTH_MB_PER_MIN, 1);
-/** Max sustained RSS growth, MB per minute, before the run fails. */
 const MAX_RSS_GROWTH_MB_PER_MIN = envNum(process.env.SOAK_MAX_RSS_GROWTH_MB_PER_MIN, 2);
+/** Heap that may survive the closing quiesce above the opening one, MB. */
+const MAX_RETAINED_MB = envNum(process.env.SOAK_MAX_RETAINED_MB, 20);
+/** Deliberate-breach proof: megabytes retained after the load stops. Unset in real runs. */
+const LEAK_MB = envNum(process.env.SOAK_LEAK_MB, 0);
+/** Collection rounds in a quiesce, and the settle time after each. */
+const QUIESCE_ROUNDS = 3;
+const QUIESCE_SETTLE_MS = 500;
 /** Max fraction of memory/pool samples with a client waiting for a connection. */
 const MAX_POOL_WAITING_FRACTION = envNum(process.env.SOAK_MAX_POOL_WAITING_FRACTION, 0.05);
-/** Warm-up excluded from the memory-slope regression (JIT / allocator ramp-up). */
+/** Load run before the measured window, so the opening floor is read after JIT / allocator ramp-up. */
 const WARMUP_SECONDS = envNum(process.env.SOAK_WARMUP_SECONDS, 60);
 
 const P95_BUDGETS: ReadonlyArray<{ match: RegExp; p95Ms: number }> = [
@@ -127,6 +142,25 @@ let rssGrowthMB = 0;
 let waitingFraction = 0;
 let elapsedMin = 0;
 let steadySampleCount = 0;
+/** Quiesced heap before the measured window, after it, and the peak seen during it. */
+let heapBaselineMB = 0;
+let heapAfterQuiesceMB = 0;
+let peakHeapMB = 0;
+let retainedMB = 0;
+/** Whether the quiesce could actually force a collection; an unforced read measures nothing. */
+let gcForced = false;
+/** Held only when SOAK_LEAK_MB asks for a deliberate retention proof. */
+const retained: unknown[] = [];
+
+/**
+ * Heap objects of roughly `mb` megabytes, held for the rest of the run. A Buffer would not do: its
+ * bytes live outside the V8 heap, so it would prove nothing about the number the gate reads.
+ */
+function makeRetainedHeap(mb: number): unknown[] {
+  const rowBytes = 256;
+  const rows = Math.ceil((mb * 1_048_576) / rowBytes);
+  return Array.from({ length: rows }, (_, i) => ({ i, text: `retained-${i}`.padEnd(rowBytes, 'x') }));
+}
 
 function record(label: string, maxErrorRate: number, ms: number, ok: boolean): void {
   let s = ops.get(label);
@@ -140,6 +174,39 @@ function record(label: string, maxErrorRate: number, ms: number, ok: boolean): v
 }
 
 const pct = (sorted: number[], q: number): number => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]!;
+
+/**
+ * The collector. `--expose-gc` reaches the forked worker through the soak config; when a runner drops it,
+ * the flag is set at runtime and the collector is taken from a fresh context, which is the documented way
+ * to expose it after start. If neither works the run fails rather than reporting an unforced read.
+ */
+function gcFn(): (() => void) | null {
+  const direct = (globalThis as { gc?: () => void }).gc;
+  if (typeof direct === 'function') return direct;
+  try {
+    v8.setFlagsFromString('--expose-gc');
+    const late = vm.runInNewContext('gc') as unknown;
+    if (typeof late === 'function') return late as () => void;
+  } catch {
+    /* fall through: the gate reports the missing collector */
+  }
+  return null;
+}
+
+/**
+ * Stop the workload, force a collection, let the runtime settle, then read the heap. What survives this
+ * is what the process retains; the peak during the load is mostly working set, and the slope over the
+ * window mostly measures how much work the run got through.
+ */
+async function quiesce(): Promise<{ heapMB: number; rssMB: number; gcForced: boolean }> {
+  const gc = gcFn();
+  for (let i = 0; i < QUIESCE_ROUNDS; i++) {
+    gc?.();
+    await sleep(QUIESCE_SETTLE_MS);
+  }
+  const m = process.memoryUsage();
+  return { heapMB: m.heapUsed / 1_048_576, rssMB: m.rss / 1_048_576, gcForced: gc !== null };
+}
 
 /** Least-squares slope of y over x, expressed per minute (x is already in minutes). */
 function slopePerMin(xs: number[], ys: number[]): number {
@@ -327,6 +394,17 @@ describe('soak', () => {
   });
 
   it(`sustains load for ${SOAK_MINUTES} minutes over the hot flows`, async () => {
+    // 1. Warm-up load: the JIT and the allocator ramp up here, so the opening floor is read after it.
+    //    Its operations are not counted: a cold first second is not a latency regression.
+    await Promise.all(Array.from({ length: WORKERS }, (_, w) => worker(Date.now() + WARMUP_SECONDS * 1000, w)));
+    ops.clear();
+
+    // 2. The opening settled floor: load stopped, collection forced, runtime given time to settle.
+    const baseline = await quiesce();
+    heapBaselineMB = baseline.heapMB;
+    gcForced = baseline.gcForced;
+
+    // 3. The measured window.
     const durationMs = SOAK_MINUTES * 60_000;
     const deadline = Date.now() + durationMs;
     runStartedAt = Date.now();
@@ -337,6 +415,15 @@ describe('soak', () => {
     runEndedAt = Date.now();
     sampling = false;
     await samplingDone;
+
+    // 4. Deliberate retention, when asked for: the proof that the gate can still go red.
+    if (LEAK_MB > 0) retained.push(makeRetainedHeap(LEAK_MB));
+
+    // 5. The closing settled floor. This read, against the opening one, is the leak signal.
+    const after = await quiesce();
+    heapAfterQuiesceMB = after.heapMB;
+    retainedMB = heapAfterQuiesceMB - heapBaselineMB;
+    peakHeapMB = samples.length > 0 ? Math.max(...samples.map((s) => s.heapMB)) : heapAfterQuiesceMB;
 
     const totalOps = [...ops.values()].reduce((a, s) => a + s.total, 0);
     const totalErrors = [...ops.values()].reduce((a, s) => a + s.unexpected, 0);
@@ -351,27 +438,27 @@ describe('soak', () => {
     if (samples.length > 0) {
       const first = samples[0]!;
       const last = samples[samples.length - 1]!;
-      // Slopes use post-warm-up samples only: JIT / allocator ramp-up is not a leak.
-      const steady = samples.filter((s) => s.tMin * 60 >= WARMUP_SECONDS);
-      const slopeSamples = steady.length >= 2 ? steady : samples;
+      // Every sample is post-warm-up: the sampler starts with the measured window.
+      const slopeSamples = samples;
       heapSlope = slopePerMin(slopeSamples.map((s) => s.tMin), slopeSamples.map((s) => s.heapMB));
       rssSlope = slopePerMin(slopeSamples.map((s) => s.tMin), slopeSamples.map((s) => s.rssMB));
-      // Material growth: mean of the second half of post-warm-up samples minus the
-      // mean of the first half. A slope alone is GC noise on short windows.
+      // Material growth: mean of the second half of the samples minus the mean of the first half.
+      // Reported beside the slope; the gate reads the quiesced floors instead.
       const halfMean = (ys: number[]): number => {
         const half = Math.max(1, Math.floor(ys.length / 2));
-        const first = ys.slice(0, half).reduce((a, b) => a + b, 0) / half;
-        const second = ys.slice(-half).reduce((a, b) => a + b, 0) / half;
-        return second - first;
+        const firstHalf = ys.slice(0, half).reduce((a, b) => a + b, 0) / half;
+        const secondHalf = ys.slice(-half).reduce((a, b) => a + b, 0) / half;
+        return secondHalf - firstHalf;
       };
       heapGrowthMB = halfMean(slopeSamples.map((s) => s.heapMB));
       rssGrowthMB = halfMean(slopeSamples.map((s) => s.rssMB));
       const waitingSamples = samples.filter((s) => s.poolWaiting > 0).length;
       const maxPoolTotal = Math.max(...samples.map((s) => s.poolTotal));
-      reportRows.push(`memory: ${samples.length} samples (${steady.length} post-warm-up) — heap ${first.heapMB.toFixed(0)} -> ${last.heapMB.toFixed(0)} MB (slope ${heapSlope.toFixed(2)} MB/min), RSS ${first.rssMB.toFixed(0)} -> ${last.rssMB.toFixed(0)} MB (slope ${rssSlope.toFixed(2)} MB/min)`);
+      reportRows.push(`memory: ${samples.length} samples over ${elapsedMin.toFixed(1)} min — heap during run ${first.heapMB.toFixed(0)} -> ${last.heapMB.toFixed(0)} MB, peak ${peakHeapMB.toFixed(0)} MB; quiesced ${heapBaselineMB.toFixed(0)} -> ${heapAfterQuiesceMB.toFixed(0)} MB (retained ${retainedMB >= 0 ? '+' : ''}${retainedMB.toFixed(1)} MB)`);
+      reportRows.push(`memory slope (information, tracks throughput not retention): heap ${heapSlope.toFixed(2)} MB/min, RSS ${rssSlope.toFixed(2)} MB/min; RSS ${first.rssMB.toFixed(0)} -> ${last.rssMB.toFixed(0)} MB; collection forced: ${gcForced ? 'yes' : 'NO'}`);
       reportRows.push(`pool: max total ${maxPoolTotal} (cap 20), waiting>0 in ${waitingSamples}/${samples.length} samples`);
       waitingFraction = waitingSamples / samples.length;
-      steadySampleCount = steady.length;
+      steadySampleCount = slopeSamples.length;
     }
   }, 3_600_000);
 
@@ -393,20 +480,25 @@ describe('soak', () => {
       if (!okRate) violations.push(`${s.label}: error rate ${(rate * 100).toFixed(2)}% exceeds ceiling ${(s.maxErrorRate * 100).toFixed(0)}% (${s.unexpected}/${s.total} unexpected statuses)`);
     }
     if (steadySampleCount >= 2) {
-      // A breach needs both a sustained upward slope AND material growth: the heap
-      // sawtooths with GC, so a slope alone false-positives on short windows.
-      const heapOk = heapSlope <= MAX_HEAP_GROWTH_MB_PER_MIN || heapGrowthMB <= 20;
-      const rssOk = rssSlope <= MAX_RSS_GROWTH_MB_PER_MIN || rssGrowthMB <= 50;
+      // The gate reads the settled floors, not the slope. Heap growth over a fixed window tracks how
+      // much work the run got through (a faster runner does more operations and allocates more), so a
+      // slope breach says "this run was fast", not "this process leaks". What survives a forced
+      // collection at both ends of the same window is what was actually retained.
+      const retainedOk = retainedMB <= MAX_RETAINED_MB;
       const poolOk = waitingFraction <= MAX_POOL_WAITING_FRACTION;
-      sloRows.push(`${'heap growth slope'.padEnd(44)} ${heapSlope.toFixed(2)} MB/min (half-mean +${heapGrowthMB.toFixed(1)} MB) ceiling=${MAX_HEAP_GROWTH_MB_PER_MIN} MB/min ${heapOk ? 'OK' : 'BREACH'}`);
-      sloRows.push(`${'RSS growth slope'.padEnd(44)} ${rssSlope.toFixed(2)} MB/min (half-mean +${rssGrowthMB.toFixed(1)} MB) ceiling=${MAX_RSS_GROWTH_MB_PER_MIN} MB/min ${rssOk ? 'OK' : 'BREACH'}`);
+      sloRows.push(`${'heap retained (quiesced)'.padEnd(44)} ${retainedMB >= 0 ? '+' : ''}${retainedMB.toFixed(1)} MB (settled ${heapBaselineMB.toFixed(0)} -> ${heapAfterQuiesceMB.toFixed(0)} MB, peak ${peakHeapMB.toFixed(0)} MB) ceiling=+${MAX_RETAINED_MB} MB ${retainedOk ? 'OK' : 'BREACH'}`);
+      sloRows.push(`${'heap growth slope (information)'.padEnd(44)} ${heapSlope.toFixed(2)} MB/min (half-mean +${heapGrowthMB.toFixed(1)} MB) ceiling=${MAX_HEAP_GROWTH_MB_PER_MIN} MB/min ${heapSlope <= MAX_HEAP_GROWTH_MB_PER_MIN ? 'OK' : 'over (not a breach)'}`);
+      sloRows.push(`${'RSS growth slope (information)'.padEnd(44)} ${rssSlope.toFixed(2)} MB/min (half-mean +${rssGrowthMB.toFixed(1)} MB) ceiling=${MAX_RSS_GROWTH_MB_PER_MIN} MB/min ${rssSlope <= MAX_RSS_GROWTH_MB_PER_MIN ? 'OK' : 'over (not a breach)'}`);
       sloRows.push(`${'pool waiting fraction'.padEnd(44)} ${(waitingFraction * 100).toFixed(1)}% ceiling=${(MAX_POOL_WAITING_FRACTION * 100).toFixed(0)}% ${poolOk ? 'OK' : 'BREACH'}`);
-      if (!heapOk) violations.push(`heap grew ${heapSlope.toFixed(2)} MB/min with +${heapGrowthMB.toFixed(1)} MB half-mean growth, ceiling ${MAX_HEAP_GROWTH_MB_PER_MIN} MB/min — memory degradation`);
-      if (!rssOk) violations.push(`RSS grew ${rssSlope.toFixed(2)} MB/min with +${rssGrowthMB.toFixed(1)} MB half-mean growth, ceiling ${MAX_RSS_GROWTH_MB_PER_MIN} MB/min — memory degradation`);
+      if (!retainedOk) {
+        violations.push(`heap retained +${retainedMB.toFixed(1)} MB after a forced collection (settled floor ${heapBaselineMB.toFixed(0)} -> ${heapAfterQuiesceMB.toFixed(0)} MB), ceiling +${MAX_RETAINED_MB} MB — memory degradation`);
+      }
       if (!poolOk) violations.push(`pool clients waited in ${(waitingFraction * 100).toFixed(1)}% of samples, ceiling ${(MAX_POOL_WAITING_FRACTION * 100).toFixed(0)}%`);
     } else {
-      violations.push(`only ${steadySampleCount} post-warm-up memory/pool samples collected — sampling failed (run longer or sample faster)`);
+      violations.push(`only ${steadySampleCount} memory/pool samples collected — sampling failed (run longer or sample faster)`);
     }
+    // An unforced read measures working set, not retention: say so rather than passing quietly.
+    if (!gcForced) violations.push('the quiesce could not force a collection (--expose-gc is missing from the soak config), so retention was not measured');
     console.log('\nSoak SLO summary:\n' + sloRows.join('\n'));
     expect(violations, `Soak SLO breaches:\n${violations.join('\n')}`).toEqual([]);
   });
