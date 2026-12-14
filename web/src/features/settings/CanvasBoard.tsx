@@ -130,6 +130,25 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
 
   const selected = board.nodes.find((n) => n.id === selectedId) ?? null;
 
+  /**
+   * What a branch side says. The false side says "Otherwise"; the true side says the condition itself -
+   * the amount and the comparison - because a branch with one labelled side and one silent side is half a
+   * branch, and "Condition met" tells a reader nothing about what the condition is.
+   */
+  const branchLabel = (edge: BoardEdge, side: string): string => {
+    if (side !== 'true') return t(`canvas.side.${side}`, { defaultValue: t(`canvas.branch.${side}`, { defaultValue: side }) });
+    const source = board.nodes.find((n) => n.id === edge.from);
+    const condition = source?.condition as { field?: unknown; op?: unknown; value?: unknown } | null | undefined;
+    if (!condition || typeof condition.field !== 'string' || typeof condition.op !== 'string') {
+      return t(`canvas.side.${side}`, { defaultValue: t(`canvas.branch.${side}`, { defaultValue: side }) });
+    }
+    return t('canvas.branch.condition', {
+      field: t(`canvas.field.${condition.field}`, { defaultValue: condition.field }),
+      op: t(`canvas.op.${condition.op}`, { defaultValue: condition.op }),
+      value: String(condition.value ?? ''),
+    });
+  };
+
   const update = useCallback(
     (id: string, patch: Partial<BoardNode>) => {
       onChange({ ...board, nodes: board.nodes.map((n) => (n.id === id ? { ...n, ...patch } : n)) });
@@ -286,13 +305,15 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
   // A board opens on Fit: the whole path is visible without touching the zoom, in both directions,
   // and the zoom buttons take over from there.
   const fit = useCallback(
-    (whole = true) => {
+    (whole = true, floor = whole ? FIT_FLOOR : READABLE_ZOOM) => {
       const pane = viewport.current;
       if (!pane) return;
       const byWidth = (pane.clientWidth - 8) / width;
       const byHeight = (pane.clientHeight - 8) / height;
       const ratio = whole ? Math.min(byWidth, byHeight) : byWidth;
-      const next = Math.min(1, Math.max(whole ? FIT_FLOOR : READABLE_ZOOM, ratio));
+      // The floor stops a board shrinking to nothing when it is read at a glance, but a board that clips a
+      // column because of its floor is worse than a small board: with the inspector open the floor gives way.
+      const next = Math.min(1, Math.max(floor, ratio));
       setZoom(Number(next.toFixed(2)));
     },
     [width, height],
@@ -302,6 +323,15 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
     // Only when a different board is opened, not on every drag.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [board.nodes.length === 0]);
+
+  // The inspector takes a third of the width when it opens and gives it back when it closes, so the board
+  // refits with it. Nobody presses Fit after selecting a card, and a board that clips its right-hand column
+  // is a board that is quietly lying about how many stages the route has.
+  const inspectorOpen = selectedId !== null;
+  useLayoutEffect(() => {
+    fit(true, MIN_ZOOM);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inspectorOpen]);
 
   return (
     <div className="cboard">
@@ -383,13 +413,23 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
               const wrapX1 = from.posX + NODE_W / 2;
               const wrapX2 = to.posX + NODE_W / 2;
               const wrapY1 = from.posY + NODE_H;
-              const wrapY2 = to.posY - 10; // stop short of the card so the arrowhead is not hidden under it
-              const d = wrap
-                ? `M ${wrapX1} ${wrapY1} V ${gapY} H ${wrapX2} V ${wrapY2}`
-                : `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
+              // The wrap edge lands on the card's top edge rather than ten pixels above it: a short gap
+              // between an arrowhead and the card it points at reads as an unfinished connector, and the
+              // marker's own body already sits outside the card so nothing is hidden under it.
+              const wrapY2 = to.posY;
               // The two sides of a branch are drawn as two sides: one labelled for each outcome, so the
               // person wiring the cycle can see which way a paper goes without opening anything.
               const side = edge.branch ?? null;
+              // A branch that skips the cards in between bows over the row. Running it parallel to the
+              // chain was the one arrangement a reader cannot parse: two straight lines between the same
+              // pair of cards look like the normal path drawn twice.
+              const bypass = side !== null && !wrap && Math.abs(to.posY - from.posY) < NODE_H;
+              const lift = 58;
+              const d = bypass
+                ? `M ${x1} ${y1} C ${x1 + bend} ${y1 - lift}, ${x2 - bend} ${y2 - lift}, ${x2} ${y2}`
+                : wrap
+                  ? `M ${wrapX1} ${wrapY1} V ${gapY} H ${wrapX2} V ${wrapY2}`
+                  : `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
               return (
                 <g key={`${edge.from}-${edge.to}-${index}`}>
                   <path
@@ -399,6 +439,9 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                     markerEnd="url(#cboard-arrow)"
                     onClick={() => setSelectedEdge(index)}
                   />
+                  {/* No pathLength here: the travelling dash is measured in pixels, so it looks the same on
+                      a short edge and a long one. */}
+                  <path d={d} className={`cboard__pulse${side === 'false' ? ' cboard__pulse--back' : ''}`} />
                   {side && (
                     <text
                       className={`cboard__branch cboard__branch--${side === 'false' ? 'false' : 'true'}`}
@@ -406,7 +449,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                       y={wrap ? gapY - 8 : (y1 + y2) / 2 - 6}
                       textAnchor="middle"
                     >
-                      {t(`canvas.side.${side}`, { defaultValue: t(`canvas.branch.${side}`, { defaultValue: side }) })}
+                      {branchLabel(edge, side)}
                     </text>
                   )}
                 </g>
@@ -428,6 +471,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                     className="cboard__edge cboard__edge--rejoin"
                     markerEnd="url(#cboard-arrow)"
                   />
+                  <path d={`M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`} className="cboard__pulse" />
                   <text className="cboard__branch" x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 6} textAnchor="middle">
                     {t('canvas.rejoin')}
                   </text>
