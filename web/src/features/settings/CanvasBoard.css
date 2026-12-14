@@ -56,9 +56,11 @@
 }
 
 .cboard__viewport {
-  flex: 0 0 auto;
+  /* A canvas is a work surface, so it occupies the page: the pane takes the page height, the board
+     sits at its top-left corner, and a taller cycle scrolls inside it. */
+  flex: 1 1 auto;
   min-width: 0;
-  max-height: 620px;
+  height: clamp(420px, calc(100vh - 240px), 1200px);
   overflow: auto;
   border-radius: var(--radius-lg, 20px);
 }
