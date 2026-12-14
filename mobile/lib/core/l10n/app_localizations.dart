@@ -10353,7 +10353,7 @@ abstract class AppLocalizations {
   /// No description provided for @automationCanvasTemplateHint.
   ///
   /// In en, this message translates to:
-  /// **'Use \'\'«\'\'paper.amount\'\'»\'\' or \'\'«\'\'paper.field.key\'\'»\'\' to read the paper.'**
+  /// **'Use «paper.amount» or «paper.field.key» to read the paper.'**
   String get automationCanvasTemplateHint;
 
   /// No description provided for @automationCanvasTime.
@@ -10395,7 +10395,7 @@ abstract class AppLocalizations {
   /// No description provided for @automationCanvasValuesHint.
   ///
   /// In en, this message translates to:
-  /// **'Values for the new paper. Anything in \'\'«\'\'braces\'\'»\'\' is read from the trigger.'**
+  /// **'Values for the new paper. Anything in «braces» is read from the trigger.'**
   String get automationCanvasValuesHint;
 
   /// No description provided for @automationCanvasWaitAt.
@@ -12544,6 +12544,1372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The figures as a list. The chart and the CSV export are on the web.'**
   String get dashboardsListOnly;
+
+  /// No description provided for @adminDescEInvoicing.
+  ///
+  /// In en, this message translates to:
+  /// **'The factory\'s registration number, its rates, and the invoice a paper carries.'**
+  String get adminDescEInvoicing;
+
+  /// No description provided for @automationRunsVerdictWaitingNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting at {where}.'**
+  String automationRunsVerdictWaitingNoDate(Object where);
+
+  /// No description provided for @detailFieldsNotShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shared with you: {fields}'**
+  String detailFieldsNotShared(Object fields);
+
+  /// No description provided for @etaAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted for processing, document id {uuid}'**
+  String etaAccepted(Object uuid);
+
+  /// No description provided for @etaActivityCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity code'**
+  String get etaActivityCode;
+
+  /// No description provided for @etaActivityCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Four digits, from the tax registration'**
+  String get etaActivityCodeHint;
+
+  /// No description provided for @etaAddLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a line'**
+  String get etaAddLine;
+
+  /// No description provided for @etaAddRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the rate'**
+  String get etaAddRate;
+
+  /// No description provided for @etaAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt'**
+  String get etaAttempt;
+
+  /// No description provided for @etaAttemptsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every call is kept, with the Tax Authority\'s own answer. Flow never retries on its own: an identical submission inside ten minutes is treated as a duplicate.'**
+  String get etaAttemptsHint;
+
+  /// No description provided for @etaAttemptsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What was sent, and what came back'**
+  String get etaAttemptsTitle;
+
+  /// No description provided for @etaBackToPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the paper'**
+  String get etaBackToPaper;
+
+  /// No description provided for @etaBranchId.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch code'**
+  String get etaBranchId;
+
+  /// No description provided for @etaBranchIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The branch registered for this factory'**
+  String get etaBranchIdHint;
+
+  /// No description provided for @etaBridgeReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The signing bridge is configured. Signing happens on the machine that holds the token.'**
+  String get etaBridgeReady;
+
+  /// No description provided for @etaBuildingNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Building number'**
+  String get etaBuildingNumber;
+
+  /// No description provided for @etaChooseTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a rate'**
+  String get etaChooseTax;
+
+  /// No description provided for @etaClientId.
+  ///
+  /// In en, this message translates to:
+  /// **'System client id'**
+  String get etaClientId;
+
+  /// No description provided for @etaClientIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The id the Tax Authority issued for this factory\'s system'**
+  String get etaClientIdHint;
+
+  /// No description provided for @etaClientSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'System client secret'**
+  String get etaClientSecret;
+
+  /// No description provided for @etaClientSecretHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Written once and never shown again'**
+  String get etaClientSecretHint;
+
+  /// No description provided for @etaClientSecretStored.
+  ///
+  /// In en, this message translates to:
+  /// **'A secret is stored. Leave this empty to keep it, or type a new one to replace it.'**
+  String get etaClientSecretStored;
+
+  /// No description provided for @etaCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax code'**
+  String get etaCode;
+
+  /// No description provided for @etaDiscountRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount %'**
+  String get etaDiscountRate;
+
+  /// No description provided for @etaDocumentStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted for processing'**
+  String get etaDocumentStatusAccepted;
+
+  /// No description provided for @etaDocumentStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get etaDocumentStatusFailed;
+
+  /// No description provided for @etaDocumentStatusGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'Built, not signed'**
+  String get etaDocumentStatusGenerated;
+
+  /// No description provided for @etaDocumentStatusInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid'**
+  String get etaDocumentStatusInvalid;
+
+  /// No description provided for @etaDocumentStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get etaDocumentStatusRejected;
+
+  /// No description provided for @etaDocumentStatusSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed, not sent'**
+  String get etaDocumentStatusSigned;
+
+  /// No description provided for @etaDocumentStatusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent, waiting'**
+  String get etaDocumentStatusSubmitted;
+
+  /// No description provided for @etaEnvironment.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get etaEnvironment;
+
+  /// No description provided for @etaEnvironmentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Preproduction is the test portal. Nothing sent there reaches the Tax Authority.'**
+  String get etaEnvironmentHint;
+
+  /// No description provided for @etaEtaUuid.
+  ///
+  /// In en, this message translates to:
+  /// **'ETA document id'**
+  String get etaEtaUuid;
+
+  /// No description provided for @etaFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Factory'**
+  String get etaFactory;
+
+  /// No description provided for @etaGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Build the invoice'**
+  String get etaGenerate;
+
+  /// No description provided for @etaGenerateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Builds the document from this paper and the factory\'s own settings, and checks it against the Tax Authority\'s rules before anything is signed.'**
+  String get etaGenerateHint;
+
+  /// No description provided for @etaGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'Built, total {total}. Nothing has been signed or sent.'**
+  String etaGenerated(Object total);
+
+  /// No description provided for @etaGovernate.
+  ///
+  /// In en, this message translates to:
+  /// **'Governorate'**
+  String get etaGovernate;
+
+  /// No description provided for @etaHash.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed hash'**
+  String get etaHash;
+
+  /// No description provided for @etaHttpStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get etaHttpStatus;
+
+  /// No description provided for @etaIdentityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The factory at the Tax Authority'**
+  String get etaIdentityTitle;
+
+  /// No description provided for @etaInvoiceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice date'**
+  String get etaInvoiceDate;
+
+  /// No description provided for @etaItemCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Item code'**
+  String get etaItemCode;
+
+  /// No description provided for @etaItemType.
+  ///
+  /// In en, this message translates to:
+  /// **'Code scheme'**
+  String get etaItemType;
+
+  /// No description provided for @etaLandmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Landmark'**
+  String get etaLandmark;
+
+  /// No description provided for @etaLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow builds and signs the invoice; the Tax Authority accepts or rejects it. An accepted document is not a filed return.'**
+  String get etaLegal;
+
+  /// No description provided for @etaLineDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get etaLineDescription;
+
+  /// No description provided for @etaLinesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The total built from these lines has to equal the paper\'s amount ({amount}). Anything else is refused, because an invoice that disagrees with its paper is a mistake.'**
+  String etaLinesHint(Object amount);
+
+  /// No description provided for @etaLinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The lines, as they are on the paper'**
+  String get etaLinesTitle;
+
+  /// No description provided for @etaMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get etaMessage;
+
+  /// No description provided for @etaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get etaName;
+
+  /// No description provided for @etaNameAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in Arabic'**
+  String get etaNameAr;
+
+  /// No description provided for @etaNameEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in English'**
+  String get etaNameEn;
+
+  /// No description provided for @etaNoAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing sent yet'**
+  String get etaNoAttempts;
+
+  /// No description provided for @etaNoAttemptsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing for this document has left Flow. A row appears here after it is signed and sent, with what the Tax Authority answered.'**
+  String get etaNoAttemptsBody;
+
+  /// No description provided for @etaNoBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'No signing bridge is configured on this installation, so nothing can be signed here.'**
+  String get etaNoBridge;
+
+  /// No description provided for @etaNoCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'This factory has no Tax Authority client id and secret yet, so Flow cannot send anything from here. An administrator enters them on the E-invoicing settings screen.'**
+  String get etaNoCredentials;
+
+  /// No description provided for @etaNoDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'No document built yet'**
+  String get etaNoDocument;
+
+  /// No description provided for @etaNoDocumentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the receiver and the lines, then build the invoice to see exactly what would be signed.'**
+  String get etaNoDocumentBody;
+
+  /// No description provided for @etaNoRates.
+  ///
+  /// In en, this message translates to:
+  /// **'No rates yet'**
+  String get etaNoRates;
+
+  /// No description provided for @etaNoRatesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the tax code this factory charges, with its own rate, before an invoice can be built.'**
+  String get etaNoRatesBody;
+
+  /// No description provided for @etaNotAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted: {code}'**
+  String etaNotAccepted(Object code);
+
+  /// No description provided for @etaNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'This factory has no e-invoice identity yet'**
+  String get etaNotConfigured;
+
+  /// No description provided for @etaNotConfiguredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An administrator has to enter the registration number, the activity code and the address before an invoice can be built from this paper.'**
+  String get etaNotConfiguredBody;
+
+  /// No description provided for @etaNotSignedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Built and checked, not signed: it has not been sent, and the Tax Authority has not seen it.'**
+  String get etaNotSignedYet;
+
+  /// No description provided for @etaOpenOnPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'E-invoice on this paper'**
+  String get etaOpenOnPaper;
+
+  /// No description provided for @etaOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the e-invoicing settings'**
+  String get etaOpenSettings;
+
+  /// No description provided for @etaOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome'**
+  String get etaOutcome;
+
+  /// No description provided for @etaPaperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The e-invoice on this paper'**
+  String get etaPaperTitle;
+
+  /// No description provided for @etaPaymentTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment terms'**
+  String get etaPaymentTerms;
+
+  /// No description provided for @etaPostalCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code'**
+  String get etaPostalCode;
+
+  /// No description provided for @etaPreproduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Preproduction'**
+  String get etaPreproduction;
+
+  /// No description provided for @etaPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The document, before anything is sent'**
+  String get etaPreviewTitle;
+
+  /// No description provided for @etaProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Production'**
+  String get etaProduction;
+
+  /// No description provided for @etaQr.
+  ///
+  /// In en, this message translates to:
+  /// **'QR'**
+  String get etaQr;
+
+  /// No description provided for @etaQrReasonAwaitingEtaUuid.
+  ///
+  /// In en, this message translates to:
+  /// **'The QR appears after the Tax Authority accepts the document and assigns it an id.'**
+  String get etaQrReasonAwaitingEtaUuid;
+
+  /// No description provided for @etaQrReasonAwaitingLongId.
+  ///
+  /// In en, this message translates to:
+  /// **'The Tax Authority has not returned the long id yet.'**
+  String get etaQrReasonAwaitingLongId;
+
+  /// No description provided for @etaQrReasonNoTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'No verification link is set for this factory yet, so there is nothing for the QR to point at.'**
+  String get etaQrReasonNoTemplate;
+
+  /// No description provided for @etaQrReasonTemplateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The verification link set for this factory has no document id placeholder.'**
+  String get etaQrReasonTemplateInvalid;
+
+  /// No description provided for @etaQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get etaQuantity;
+
+  /// No description provided for @etaRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get etaRate;
+
+  /// No description provided for @etaRateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A percentage, e.g. 14'**
+  String get etaRateHint;
+
+  /// No description provided for @etaRatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every line on an invoice picks one of these. The rate comes from here, never from the paper.'**
+  String get etaRatesHint;
+
+  /// No description provided for @etaRatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The rates this factory charges'**
+  String get etaRatesTitle;
+
+  /// No description provided for @etaReceiverB.
+  ///
+  /// In en, this message translates to:
+  /// **'A business in Egypt'**
+  String get etaReceiverB;
+
+  /// No description provided for @etaReceiverF.
+  ///
+  /// In en, this message translates to:
+  /// **'A foreign buyer'**
+  String get etaReceiverF;
+
+  /// No description provided for @etaReceiverId.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver registration number'**
+  String get etaReceiverId;
+
+  /// No description provided for @etaReceiverIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nine digits for a business, fourteen for a person'**
+  String get etaReceiverIdHint;
+
+  /// No description provided for @etaReceiverName.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver name'**
+  String get etaReceiverName;
+
+  /// No description provided for @etaReceiverP.
+  ///
+  /// In en, this message translates to:
+  /// **'A person'**
+  String get etaReceiverP;
+
+  /// No description provided for @etaReceiverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who the paper invoices'**
+  String get etaReceiverTitle;
+
+  /// No description provided for @etaReceiverType.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver type'**
+  String get etaReceiverType;
+
+  /// No description provided for @etaRegionCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City or region'**
+  String get etaRegionCity;
+
+  /// No description provided for @etaRegisteredName.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered name'**
+  String get etaRegisteredName;
+
+  /// No description provided for @etaRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get etaRemoved;
+
+  /// No description provided for @etaRin.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration number'**
+  String get etaRin;
+
+  /// No description provided for @etaRinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nine digits, as registered with the Tax Authority'**
+  String get etaRinHint;
+
+  /// No description provided for @etaSaveData.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the invoice data'**
+  String get etaSaveData;
+
+  /// No description provided for @etaSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get etaSaved;
+
+  /// No description provided for @etaSecretStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret stored'**
+  String get etaSecretStored;
+
+  /// No description provided for @etaSerialPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow numbers a paper as {code}-TYPE-YEAR-NUMBER. The reference sent to ETA is that number, with the prefix set below in front of it.'**
+  String etaSerialPattern(Object code);
+
+  /// No description provided for @etaSerialPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial prefix'**
+  String get etaSerialPrefix;
+
+  /// No description provided for @etaSerialPrefixHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Put in front of the paper\'s number in the reference ETA keeps. Empty means the number alone.'**
+  String get etaSerialPrefixHint;
+
+  /// No description provided for @etaSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the Egyptian Tax Authority knows about this factory, and the rates it charges. Nothing here has a default: without a registration number and a rate, no invoice can be issued.'**
+  String get etaSettingsSubtitle;
+
+  /// No description provided for @etaSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'E-invoicing'**
+  String get etaSettingsTitle;
+
+  /// No description provided for @etaSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign with the company\'s token'**
+  String get etaSign;
+
+  /// No description provided for @etaSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed on the operator\'s machine'**
+  String get etaSigned;
+
+  /// No description provided for @etaStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get etaStatus;
+
+  /// No description provided for @etaStreet.
+  ///
+  /// In en, this message translates to:
+  /// **'Street'**
+  String get etaStreet;
+
+  /// No description provided for @etaSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to the Tax Authority'**
+  String get etaSubmit;
+
+  /// No description provided for @etaSubtype.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtype'**
+  String get etaSubtype;
+
+  /// No description provided for @etaSubtypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From the Tax Authority\'s table, e.g. V009 for a general sale'**
+  String get etaSubtypeHint;
+
+  /// No description provided for @etaTaxT1.
+  ///
+  /// In en, this message translates to:
+  /// **'Value added tax'**
+  String get etaTaxT1;
+
+  /// No description provided for @etaTaxT10.
+  ///
+  /// In en, this message translates to:
+  /// **'Municipality fees'**
+  String get etaTaxT10;
+
+  /// No description provided for @etaTaxT11.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical insurance fee'**
+  String get etaTaxT11;
+
+  /// No description provided for @etaTaxT12.
+  ///
+  /// In en, this message translates to:
+  /// **'Other fees'**
+  String get etaTaxT12;
+
+  /// No description provided for @etaTaxT2.
+  ///
+  /// In en, this message translates to:
+  /// **'Table tax, percentage'**
+  String get etaTaxT2;
+
+  /// No description provided for @etaTaxT3.
+  ///
+  /// In en, this message translates to:
+  /// **'Table tax, fixed amount'**
+  String get etaTaxT3;
+
+  /// No description provided for @etaTaxT4.
+  ///
+  /// In en, this message translates to:
+  /// **'Withholding tax'**
+  String get etaTaxT4;
+
+  /// No description provided for @etaTaxT5.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamping tax, percentage'**
+  String get etaTaxT5;
+
+  /// No description provided for @etaTaxT6.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamping tax, fixed amount'**
+  String get etaTaxT6;
+
+  /// No description provided for @etaTaxT7.
+  ///
+  /// In en, this message translates to:
+  /// **'Entertainment tax'**
+  String get etaTaxT7;
+
+  /// No description provided for @etaTaxT8.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource development fee'**
+  String get etaTaxT8;
+
+  /// No description provided for @etaTaxT9.
+  ///
+  /// In en, this message translates to:
+  /// **'Service charges'**
+  String get etaTaxT9;
+
+  /// No description provided for @etaTaxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate used'**
+  String get etaTaxLabel;
+
+  /// No description provided for @etaUnitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get etaUnitPrice;
+
+  /// No description provided for @etaUnitType.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get etaUnitType;
+
+  /// No description provided for @etaVerificationUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification link'**
+  String get etaVerificationUrl;
+
+  /// No description provided for @etaVerificationUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The address a reader reaches when scanning the QR. It must contain {uuid} and may contain {longId}.'**
+  String etaVerificationUrlHint(Object longId, Object uuid);
+
+  /// No description provided for @etaWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get etaWhen;
+
+  /// No description provided for @flowApprovedByNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved by {name}'**
+  String flowApprovedByNoDate(Object name);
+
+  /// No description provided for @integrationsCallFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'A call'**
+  String get integrationsCallFallback;
+
+  /// No description provided for @integrationsCallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{event}'**
+  String integrationsCallTitle(Object event);
+
+  /// No description provided for @integrationsConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get integrationsConnect;
+
+  /// No description provided for @integrationsConnectOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your own account'**
+  String get integrationsConnectOwn;
+
+  /// No description provided for @integrationsConnectOwnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own account at the outside system. It belongs to you, it is used only when you send a paper through it, and every use is written down with your name on it.'**
+  String get integrationsConnectOwnHint;
+
+  /// No description provided for @integrationsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get integrationsConnection;
+
+  /// No description provided for @integrationsConnectionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own account at each system Flow talks to. The secret is yours: nobody else uses it unless you share it or hand it on, and no one, not even an administrator, can read it.'**
+  String get integrationsConnectionsSubtitle;
+
+  /// No description provided for @integrationsConnectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My connections'**
+  String get integrationsConnectionsTitle;
+
+  /// No description provided for @integrationsCreatedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Raised for'**
+  String get integrationsCreatedFor;
+
+  /// No description provided for @integrationsDocumentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Document type'**
+  String get integrationsDocumentType;
+
+  /// No description provided for @integrationsEventCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Event code: {code}'**
+  String integrationsEventCode(Object code);
+
+  /// No description provided for @integrationsEventKindConnectionTest.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was tested'**
+  String get integrationsEventKindConnectionTest;
+
+  /// No description provided for @integrationsEventKindDocumentSend.
+  ///
+  /// In en, this message translates to:
+  /// **'A paper was sent through the connection'**
+  String get integrationsEventKindDocumentSend;
+
+  /// No description provided for @integrationsEventKindSourcePull.
+  ///
+  /// In en, this message translates to:
+  /// **'Records were read from the service'**
+  String get integrationsEventKindSourcePull;
+
+  /// No description provided for @integrationsEventKindUpdateFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills the paper\'s fields'**
+  String get integrationsEventKindUpdateFields;
+
+  /// No description provided for @integrationsEveryConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Every connection in the installation'**
+  String get integrationsEveryConnection;
+
+  /// No description provided for @integrationsEveryConnectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can see that a connection exists, who owns it and whether it is healthy. You cannot read or use its secret, and you cannot read a paper\'s data through it.'**
+  String get integrationsEveryConnectionHint;
+
+  /// No description provided for @integrationsFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Factory'**
+  String get integrationsFactory;
+
+  /// No description provided for @integrationsFieldMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Field map'**
+  String get integrationsFieldMap;
+
+  /// No description provided for @integrationsFieldMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One per line, payload token = paper field. Example: invoiceNumber = invoiceNo'**
+  String get integrationsFieldMapHint;
+
+  /// No description provided for @integrationsHealthHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy'**
+  String get integrationsHealthHealthy;
+
+  /// No description provided for @integrationsHealthUnhealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answering'**
+  String get integrationsHealthUnhealthy;
+
+  /// No description provided for @integrationsHealthUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tested'**
+  String get integrationsHealthUnknown;
+
+  /// No description provided for @integrationsIdempotencyField.
+  ///
+  /// In en, this message translates to:
+  /// **'Idempotency field'**
+  String get integrationsIdempotencyField;
+
+  /// No description provided for @integrationsIdempotencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The payload field that decides whether this event was already received. The same value twice never makes a second paper.'**
+  String get integrationsIdempotencyHint;
+
+  /// No description provided for @integrationsKeyedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'keyed on {field}'**
+  String integrationsKeyedOn(Object field);
+
+  /// No description provided for @integrationsMappingBecomes.
+  ///
+  /// In en, this message translates to:
+  /// **'The payload becomes'**
+  String get integrationsMappingBecomes;
+
+  /// No description provided for @integrationsMappingRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The mapping is gone'**
+  String get integrationsMappingRemoved;
+
+  /// No description provided for @integrationsMappings.
+  ///
+  /// In en, this message translates to:
+  /// **'What an incoming payload becomes'**
+  String get integrationsMappings;
+
+  /// No description provided for @integrationsMappingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every inbound payload is turned into a paper by the mapping below. Nothing about the payload\'s shape is written in code: the type, the factory, the person it is raised for and the field map are entered here.'**
+  String get integrationsMappingsHint;
+
+  /// No description provided for @integrationsMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My connections'**
+  String get integrationsMine;
+
+  /// No description provided for @integrationsMineShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get integrationsMineShort;
+
+  /// No description provided for @integrationsNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer was recorded.'**
+  String get integrationsNoAnswer;
+
+  /// No description provided for @integrationsNoConnectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A connection is added from the account that has the right to configure integrations.'**
+  String get integrationsNoConnectionHint;
+
+  /// No description provided for @integrationsNoConnectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no connection yet'**
+  String get integrationsNoConnectionTitle;
+
+  /// No description provided for @integrationsNoFactoriesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No factories yet. An administrator creates them on the Factories screen, and a paper needs one.'**
+  String get integrationsNoFactoriesYet;
+
+  /// No description provided for @integrationsNoMappings.
+  ///
+  /// In en, this message translates to:
+  /// **'No mapping yet, so an incoming payload has nothing to become.'**
+  String get integrationsNoMappings;
+
+  /// No description provided for @integrationsNoPayload.
+  ///
+  /// In en, this message translates to:
+  /// **'No payload was recorded.'**
+  String get integrationsNoPayload;
+
+  /// No description provided for @integrationsNoSealBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no INTEGRATION_SECRET_KEY in the server environment, so a secret cannot be sealed and nothing that needs one can be saved. An administrator sets that key in the server environment and restarts the API; the key is never entered on this screen.'**
+  String get integrationsNoSealBody;
+
+  /// No description provided for @integrationsNoSealHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available until the installation has INTEGRATION_SECRET_KEY.'**
+  String get integrationsNoSealHint;
+
+  /// No description provided for @integrationsNoSealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This installation cannot store a secret yet'**
+  String get integrationsNoSealTitle;
+
+  /// No description provided for @integrationsNoSendable.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection of yours can send this paper yet.'**
+  String get integrationsNoSendable;
+
+  /// No description provided for @integrationsNoShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shared with anybody.'**
+  String get integrationsNoShares;
+
+  /// No description provided for @integrationsNoTypesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No document types yet. An administrator creates them on the Document types screen, then a payload can become a paper of that type.'**
+  String get integrationsNoTypesYet;
+
+  /// No description provided for @integrationsOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get integrationsOwner;
+
+  /// No description provided for @integrationsOwnerIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner: {name}'**
+  String integrationsOwnerIs(Object name);
+
+  /// No description provided for @integrationsPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get integrationsPerson;
+
+  /// No description provided for @integrationsRawNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw, exactly as it travelled. Nothing here is translated or rewritten.'**
+  String get integrationsRawNote;
+
+  /// No description provided for @integrationsReachedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached as'**
+  String get integrationsReachedAs;
+
+  /// No description provided for @integrationsReasonKindConnectionDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection turned off'**
+  String get integrationsReasonKindConnectionDisabled;
+
+  /// No description provided for @integrationsReasonKindConnectionRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped connection'**
+  String get integrationsReasonKindConnectionRevoked;
+
+  /// No description provided for @integrationsReasonKindShareRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped share'**
+  String get integrationsReasonKindShareRevoked;
+
+  /// No description provided for @integrationsReasonKindTokenRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked token'**
+  String get integrationsReasonKindTokenRevoked;
+
+  /// No description provided for @integrationsRequiredFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Required fields'**
+  String get integrationsRequiredFields;
+
+  /// No description provided for @integrationsRequiredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma separated. A payload missing one is refused with the field named.'**
+  String get integrationsRequiredHint;
+
+  /// No description provided for @integrationsRevokedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection is stopped'**
+  String get integrationsRevokedNotice;
+
+  /// No description provided for @integrationsRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get integrationsRole;
+
+  /// No description provided for @integrationsSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send through a connection'**
+  String get integrationsSend;
+
+  /// No description provided for @integrationsSendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper travels on that person\'s account. The call is written down with both names on it.'**
+  String get integrationsSendBody;
+
+  /// No description provided for @integrationsSendOwnedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s connection'**
+  String integrationsSendOwnedBy(Object name);
+
+  /// No description provided for @integrationsSendThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Send through {name}'**
+  String integrationsSendThrough(Object name);
+
+  /// No description provided for @integrationsSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send through a connection'**
+  String get integrationsSendTitle;
+
+  /// No description provided for @integrationsShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get integrationsShare;
+
+  /// No description provided for @integrationsShareRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'The share is stopped'**
+  String get integrationsShareRevoked;
+
+  /// No description provided for @integrationsShareWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with'**
+  String get integrationsShareWith;
+
+  /// No description provided for @integrationsSharedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared by {name}'**
+  String integrationsSharedBy(Object name);
+
+  /// No description provided for @integrationsSharedWithMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with me'**
+  String get integrationsSharedWithMe;
+
+  /// No description provided for @integrationsSharedWithMeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody gave you their connection. You can use it on a paper you can open, and you see whose it is every time.'**
+  String get integrationsSharedWithMeHint;
+
+  /// No description provided for @integrationsSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing'**
+  String get integrationsSharing;
+
+  /// No description provided for @integrationsSharingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody sees this connection until you share it. A share can be taken back at any moment, and the calls waiting on it stop with it.'**
+  String get integrationsSharingHint;
+
+  /// No description provided for @integrationsStatusCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Status code'**
+  String get integrationsStatusCode;
+
+  /// No description provided for @integrationsStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this connection'**
+  String get integrationsStop;
+
+  /// No description provided for @integrationsStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its tokens stop working, the calls still waiting become dead letters that say why, and the papers it produced are untouched.'**
+  String get integrationsStopBody;
+
+  /// No description provided for @integrationsStopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping ends its tokens and the calls waiting on it, and takes it out of every screen. The papers it produced stay where they are.'**
+  String get integrationsStopHint;
+
+  /// No description provided for @integrationsStopSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get integrationsStopSharing;
+
+  /// No description provided for @integrationsStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this connection?'**
+  String get integrationsStopTitle;
+
+  /// No description provided for @integrationsSubjectKindRole.
+  ///
+  /// In en, this message translates to:
+  /// **'A role'**
+  String get integrationsSubjectKindRole;
+
+  /// No description provided for @integrationsSubjectKindSite.
+  ///
+  /// In en, this message translates to:
+  /// **'A factory'**
+  String get integrationsSubjectKindSite;
+
+  /// No description provided for @integrationsSubjectKindUser.
+  ///
+  /// In en, this message translates to:
+  /// **'A person'**
+  String get integrationsSubjectKindUser;
+
+  /// No description provided for @integrationsTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get integrationsTest;
+
+  /// No description provided for @integrationsTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {error}'**
+  String integrationsTestFailed(Object error);
+
+  /// No description provided for @integrationsTestOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered in {ms} ms'**
+  String integrationsTestOk(Object ms);
+
+  /// No description provided for @integrationsUsedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by'**
+  String get integrationsUsedBy;
+
+  /// No description provided for @integrationsViaOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Own connection'**
+  String get integrationsViaOwn;
+
+  /// No description provided for @integrationsViaShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared connection'**
+  String get integrationsViaShare;
+
+  /// No description provided for @integrationsWhatCameBack.
+  ///
+  /// In en, this message translates to:
+  /// **'What came back'**
+  String get integrationsWhatCameBack;
+
+  /// No description provided for @integrationsWhatCameIn.
+  ///
+  /// In en, this message translates to:
+  /// **'What came in'**
+  String get integrationsWhatCameIn;
+
+  /// No description provided for @integrationsWhatWentOut.
+  ///
+  /// In en, this message translates to:
+  /// **'What went out'**
+  String get integrationsWhatWentOut;
+
+  /// No description provided for @navEInvoicing.
+  ///
+  /// In en, this message translates to:
+  /// **'E-invoicing'**
+  String get navEInvoicing;
+
+  /// No description provided for @notificationsEventsAutomationRunFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The automation {workflow} stopped before it finished'**
+  String notificationsEventsAutomationRunFailed(Object workflow);
+
+  /// No description provided for @notificationsEventsChatMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A new message on a paper you are on'**
+  String get notificationsEventsChatMessage;
+
+  /// No description provided for @notificationsEventsPaperSpawned.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} {number} was raised from {parentNumber}'**
+  String notificationsEventsPaperSpawned(
+    Object number,
+    Object parentNumber,
+    Object type,
+  );
+
+  /// No description provided for @notificationsEventsUnknownEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'A notice about {type} {number}'**
+  String notificationsEventsUnknownEvent(Object number, Object type);
+
+  /// No description provided for @workflowsFULLN9.
+  ///
+  /// In en, this message translates to:
+  /// **'Full nine-stage approval'**
+  String get workflowsFULLN9;
+
+  /// No description provided for @workflowsPRN2.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase requisition, two stages then purchasing'**
+  String get workflowsPRN2;
 }
 
 class _AppLocalizationsDelegate

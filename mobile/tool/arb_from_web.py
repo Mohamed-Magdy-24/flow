@@ -31,13 +31,21 @@ def flatten(node, prefix=""):
 
 
 def camel(dotted):
-    """actions.approveTitle -> actionsApproveTitle; detail.tabs.flow -> detailTabsFlow."""
+    """actions.approveTitle -> actionsApproveTitle; detail.tabs.flow -> detailTabsFlow.
+
+    A web key may carry a character Dart does not allow in a name - `qrReason.Awaiting-eta-uuid`
+    does - and one such key stops gen-l10n generating the whole file, which is how 225 keys can be
+    in the ARB and absent from the app. Every run of separators is a word break, and anything that
+    is still not a letter or a digit is dropped.
+    """
     out = ""
-    for part in dotted.split("."):
-        for piece in part.split("_"):
-            if not piece:
-                continue
-            out += piece[0].upper() + piece[1:] if out else piece[0].lower() + piece[1:]
+    for part in re.split(r"[._\-\s]+", dotted):
+        piece = re.sub(r"[^A-Za-z0-9]", "", part)
+        if not piece:
+            continue
+        if piece[0].isdigit():
+            piece = "n" + piece
+        out += piece[0].upper() + piece[1:] if out else piece[0].lower() + piece[1:]
     return out
 
 
