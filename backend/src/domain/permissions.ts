@@ -8,7 +8,7 @@ import { ROLE } from './roles.js';
 export const ACTION_ROLES = {
   /** Recording the disbursement of an approved voucher: the treasury officer, the treasury manager or the CFO (FEATURES 39). */
   pay: [ROLE.TREASURY_OFFICER, ROLE.TREASURY_MANAGER, ROLE.CFO],
-  budgets: [ROLE.CFO, ROLE.GM],
+  budgets: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR],
   /** Purchasing closes a PR that is at purchasing. */
   purchase: [ROLE.PURCHASING_MANAGER, ROLE.CFO, ROLE.GM],
   /** Only CFO and GM may cancel a document that is in review. */
@@ -16,7 +16,7 @@ export const ACTION_ROLES = {
   /** Audit log is for CFO, GM and the Administrator. */
   viewAudit: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR],
   /** Dashboards are for finance head, CFO and GM only (requirements section 4). */
-  dashboards: [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM],
+  dashboards: [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR],
   /** Factories are managed by the CFO and the Administrator. */
   manageSites: [ROLE.CFO, ROLE.ADMINISTRATOR],
   /** User accounts and their roles: CFO, GM and the Administrator. Critical roles still follow the claim rules. */
