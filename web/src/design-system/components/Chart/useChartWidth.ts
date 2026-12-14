@@ -10,6 +10,8 @@ export function useChartWidth<T extends HTMLElement>(fallback = 560) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // No observer (an older engine, or a test renderer): the fallback width draws a correct chart.
+    if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver((entries) => {
       const next = Math.round(entries[0]?.contentRect.width ?? 0);
       if (next > 0) setWidth(next);
