@@ -8,6 +8,7 @@ import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
+import { appLocale, formatAmount } from '../../shared/format';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import type { DocumentListItem } from '../../shared/api/types';
@@ -28,7 +29,7 @@ function StepDots({ step, total }: { step: number | null; total: number }) {
 }
 
 function DocCard({ doc, stageTotal, typeName }: { doc: DocumentListItem; stageTotal: number; typeName: (code: string) => string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <article className="kanban-card">
       <div className="kanban-card__head">
@@ -49,7 +50,7 @@ function DocCard({ doc, stageTotal, typeName }: { doc: DocumentListItem; stageTo
       <StepDots step={doc.currentStep} total={doc.stepTotal ?? stageTotal} />
       <div className="kanban-card__count">
         {t('approvals.stepOf', { n: doc.currentStep ?? 0, total: doc.stepTotal ?? stageTotal })}
-        {doc.amount ? ` · ${doc.amount} ${doc.currency ?? ''}` : ''}
+        {doc.amount ? ` · ${formatAmount(doc.amount, doc.currency ?? null, appLocale(i18n.language))}` : ''}
       </div>
       <StepAge item={doc} />
       <Link to={`/documents/${doc.id}`} className="kanban-card__action">

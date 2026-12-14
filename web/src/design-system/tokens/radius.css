@@ -1,6 +1,12 @@
+/*
+ * Small radii on purpose. A plate in this product is a sheet of paper on a desk, not a bubble: 7px on a
+ * card, 5px on a control, and a pill only where a status has to read as one object.
+ */
 :root {
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1.25rem;
+  --radius-xs: 0.1875rem;
+  --radius-sm: 0.3125rem;
+  --radius-md: 0.4375rem;
+  --radius-lg: 0.6875rem;
+  --radius-xl: 1rem;
   --radius-pill: 999px;
 }
