@@ -20,11 +20,19 @@ import { appLocale, formatDate, formatDateTime } from '../shared/format';
  */
 const run: CSSProperties = { direction: 'ltr', unicodeBidi: 'isolate', whiteSpace: 'nowrap' };
 
+/**
+ * ar-EG separates the parts of a date with a right-to-left mark (U+200F). Inside the left-to-right run
+ * that mark orders the groups right to left, so the screen shows ٢٠٢٦/١٢/٣١ for a string that reads
+ * ٣١/١٢/٢٠٢٦: year first, the very reversal the run exists to prevent. The container already says which
+ * way the run goes, so the marks are dropped instead of being left to fight it.
+ */
+const withoutBidiMarks = (text: string): string => text.replace(/[\u200E\u200F]/g, '');
+
 export function DateText({ value, withTime = false, className }: { value: string | null | undefined; withTime?: boolean; className?: string }) {
   const { i18n } = useTranslation();
   if (!value) return null;
   const locale = appLocale(i18n.language);
-  const text = withTime ? formatDateTime(value, locale) : formatDate(value, locale);
+  const text = withoutBidiMarks(withTime ? formatDateTime(value, locale) : formatDate(value, locale));
   return (
     <span className={className} dir="ltr" style={run} data-date-run="true">
       {text}

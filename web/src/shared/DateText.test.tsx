@@ -27,6 +27,16 @@ describe('a rendered date', () => {
     expect(text.textContent).toMatch(/١٢/);
   });
 
+  it('drops the marks that would put the year first inside the run', async () => {
+    await i18n.changeLanguage('ar');
+    render(<DateText value="2026-12-31T00:00:00.000Z" />);
+    const text = screen.getByText(/٢٠٢٦/);
+    // No right-to-left mark survives: inside a left-to-right run it reorders the groups.
+    expect(text.textContent).not.toMatch(/[\u200E\u200F]/);
+    // The first group the reader meets is the day, not the year.
+    expect(text.textContent!.split('/')[0]).toBe('٣١');
+  });
+
   it('lays the run out left to right so the bidi algorithm cannot reverse it', async () => {
     await i18n.changeLanguage('ar');
     render(<DateText value="2026-12-14T09:00:00.000Z" />);
