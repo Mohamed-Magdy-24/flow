@@ -23,7 +23,6 @@ import {
 } from '../domain/automation-definition.js';
 import { droppedTemplateKeys, evaluateCondition, renderJson, renderText, renderTextMarking, resolvePath, type AutomationContext } from '../domain/automation-condition.js';
 import { assertFieldsEditable, automationBody, mayReadThroughAutomation, maySeeAmount, visibleFieldKeys } from '../domain/rules/fields.js';
-import * as documentState from '../domain/document-state.js';
 import { hasSiteAccess } from '../domain/authorization.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type {
