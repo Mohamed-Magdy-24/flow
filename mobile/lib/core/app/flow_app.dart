@@ -100,8 +100,18 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
       // Arabic is mounted as ar-EG, not ar: Material formats numbers Western for plain `ar` and
       // Arabic-Indic for `ar-EG`, and the app's rule is that in Arabic the dates are Arabic-Indic
       // while quantities stay Western. Same Arabic words either way - only the digits change.
+      //
+      // Do not "tidy" this into Locale.fromSubtags(languageCode: 'ar', scriptCode: 'Arab',
+      // countryCode: 'EG'). Adding the script code loses the numbering again - measured: that
+      // locale formats 14, not ١٤ - so the date picker's grid goes back to Western digits under an
+      // Arabic-Indic header. The country code alone is what carries the digits.
       locale: strings.isAr ? const Locale.fromSubtags(languageCode: 'ar', countryCode: 'EG') : Locale(strings.code),
       supportedLocales: AppLocalizations.supportedLocales,
+      // Take the requested locale as it stands. Without this, resolution matches `ar-EG` against
+      // the supported `ar` and hands the tree plain `ar`, which formats numbers Western and puts
+      // the Western day grid back under an Arabic-Indic header.
+      localeListResolutionCallback: (locales, supported) =>
+          locales != null && locales.isNotEmpty ? locales.first : const Locale('en'),
       localizationsDelegates: appLocalizationsDelegates,
       debugShowCheckedModeBanner: false,
       theme: flowTheme(),
