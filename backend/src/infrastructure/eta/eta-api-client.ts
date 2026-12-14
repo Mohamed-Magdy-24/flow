@@ -164,14 +164,24 @@ export class EtaApiClient implements EtaApiPort {
       message: typeof d.error?.message === 'string' ? redactSecrets(d.error.message, secrets) : null,
     }));
 
+    // A 2xx that carries no submission is not an acceptance. ETA documents a submissionUUID on every
+    // accepted call, so anything else (a proxy page, an HTML error page, a truncated body) is a
+    // failure that has to be written down as one rather than left looking like a submission.
+    const unreadable = response.ok && typeof body?.submissionUUID !== 'string';
+    const errorCode = unreadable ? 'unreadable-response' : response.errorCode;
+    const errorMessage = unreadable
+      ? redactSecrets(`ETA answered HTTP ${response.status} with no submission: the response could not be read`, secrets)
+      : (response.errorMessage ??
+        (response.ok ? null : redactSecrets(`ETA answered HTTP ${response.status} with no readable error`, secrets)));
+
     return {
       httpStatus: response.status,
       submissionUuid: typeof body?.submissionUUID === 'string' ? body.submissionUUID : null,
       accepted,
       rejected,
       correlationId: response.correlationId,
-      errorCode: response.errorCode,
-      errorMessage: response.errorMessage,
+      errorCode,
+      errorMessage,
     };
   }
 }
