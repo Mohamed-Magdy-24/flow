@@ -59,6 +59,8 @@ const fiscalYear = (column: string): string => `date_part('year', ${column})::in
 /** The columns a refusal names: the line, what it had left and what the paper asked for. */
 interface LineFacts {
   typeCode: string;
+  typeNameEn: string;
+  typeNameAr: string;
   departmentNameEn: string;
   departmentNameAr: string;
   fiscalYear: number;
@@ -130,7 +132,8 @@ export class BudgetService {
     if (!paper.departmentId) return;
     const line = await tx.query(
       `SELECT b.allocated, b.currency, b.fiscal_year,
-              dep.name_en AS department_name_en, dep.name_ar AS department_name_ar, t.code AS type_code
+              dep.name_en AS department_name_en, dep.name_ar AS department_name_ar,
+              t.code AS type_code, t.name_en AS type_name_en, t.name_ar AS type_name_ar
        FROM documents d
        JOIN department_budgets b ON b.department_id = d.department_id
                                 AND b.doc_type_id = d.doc_type_id
@@ -147,6 +150,8 @@ export class BudgetService {
     if (!isLimit(allocated)) return;
     const facts: LineFacts = {
       typeCode: row.type_code as string,
+      typeNameEn: row.type_name_en as string,
+      typeNameAr: row.type_name_ar as string,
       departmentNameEn: row.department_name_en as string,
       departmentNameAr: row.department_name_ar as string,
       fiscalYear: Number(row.fiscal_year),
@@ -180,6 +185,8 @@ export class BudgetService {
     const fields: Record<string, string> = {
       budget: reason,
       budgetType: line.typeCode,
+      budgetTypeNameEn: line.typeNameEn,
+      budgetTypeNameAr: line.typeNameAr,
       budgetYear: String(line.fiscalYear),
       budgetDepartmentEn: line.departmentNameEn,
       budgetDepartmentAr: line.departmentNameAr,
