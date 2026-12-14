@@ -1,8 +1,9 @@
 import type pg from 'pg';
-import { canActOnBehalf, canActOnStep, creatorWouldHoldStep, type Principal, type StageAuthorityStep, type StepContext } from '../domain/authorization.js';
+import { canActOnBehalf, stepAuthorityDecision, creatorWouldHoldStep, type Principal, type StageAuthorityStep, type StepContext } from '../domain/authorization.js';
 import type { DocumentRow } from '../infrastructure/repositories/document-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { DelegationRepository } from '../infrastructure/repositories/delegation-repository.js';
+import type { Condition } from '../domain/rules/condition.js';
 
 /**
  * Who can hold a stage of a paper, in one place.
@@ -20,6 +21,17 @@ export interface StageHolder {
   readonly id: string;
   /** Set when the person holds the stage as somebody's delegate, so a screen can say whose. */
   readonly delegatorId?: string;
+}
+
+/**
+ * A rule that refused every candidate for a stage, named the way the rules screen names it. The
+ * refusal has to say which rule turned the paper away, or the person is told to set a manager who
+ * is already set and the paper stays where it is.
+ */
+export interface BlockingRule {
+  readonly name: string;
+  /** True when the rule compares the paper's amount, so the refusal may quote the figure. */
+  readonly amountCondition: boolean;
 }
 
 export interface StageHolderDeps {
@@ -54,7 +66,13 @@ export async function resolveStageHolders(
   doc: DocumentRow,
   step: StageAuthorityStep,
   ctx: StepContext,
-): Promise<{ holders: StageHolder[]; onlyCreatorHolds: boolean }> {
+): Promise<{
+  holders: StageHolder[];
+  onlyCreatorHolds: boolean;
+  /** Accounts other than the paper's creator that the stage resolves to, whether or not they may act. */
+  candidateCount: number;
+  blockingRules: BlockingRule[];
+}> {
   const grant = await stageGrant(db, step.id);
   const roles = [...new Set([step.roleCode, ...grant.roleCodes])];
   const usual = step.resolver === 'creator_department_manager'
@@ -69,9 +87,21 @@ export async function resolveStageHolders(
     return cache.get(id) ?? null;
   };
   const direct: Principal[] = [];
+  const blockingRules: BlockingRule[] = [];
   for (const id of ids) {
     const account = await load(id);
-    if (account && canActOnStep(account, step, ctx)) direct.push(account);
+    if (!account) continue;
+    const decision = stepAuthorityDecision(account, step, ctx);
+    if (decision.allowed) {
+      direct.push(account);
+      continue;
+    }
+    // A generated rule is the product's own scaffolding, not something a person wrote or can fix,
+    // so it is never quoted back as the rule that turned the paper away.
+    const rule = decision.deniedBy;
+    if (rule && rule.origin !== 'generated') {
+      blockingRules.push({ name: rule.note?.trim() || rule.code, amountCondition: readsAmount(rule.condition) });
+    }
   }
   const holders: StageHolder[] = direct.map(({ id }) => ({ id }));
   const byId = new Map(direct.map((p) => [p.id, p]));
@@ -83,7 +113,18 @@ export async function resolveStageHolders(
   const creator = ids.includes(doc.creatorId) ? await load(doc.creatorId) : null;
   const onlyCreatorHolds = holders.length === 0 && creator !== null
     && creatorWouldHoldStep(creator, step, ctx);
-  return { holders, onlyCreatorHolds };
+  // The creator can never approve their own paper, so they are not a holder a message can count:
+  // a stage whose only candidate is the creator is answered by onlyCreatorHolds below.
+  const candidateCount = ids.filter((id) => id !== doc.creatorId).length;
+  return { holders, onlyCreatorHolds, candidateCount, blockingRules };
+}
+
+/** Whether a rule's condition reads the paper's amount, so a refusal only quotes a figure it is about. */
+function readsAmount(condition: Condition | null): boolean {
+  if (!condition) return false;
+  if ('all' in condition) return condition.all.some(readsAmount);
+  if ('any' in condition) return condition.any.some(readsAmount);
+  return condition.fact === 'paper.amount';
 }
 
 /** The ids only, for the callers that just need to know whether anyone is there. */
