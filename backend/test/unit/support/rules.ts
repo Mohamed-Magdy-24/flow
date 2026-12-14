@@ -8,6 +8,7 @@ export interface RuleInput {
   readonly kind?: ResourceKind;
   readonly siteId?: string | null;
   readonly departmentId?: string | null;
+  readonly stepId?: string | null;
   readonly counterpartSiteId?: string | null;
   readonly hardDeny?: boolean;
   readonly expiresAt?: string | null;
@@ -28,6 +29,7 @@ export function personRule(userId: string, input: RuleInput): Rule {
       siteId: input.siteId ?? null,
       departmentId: input.departmentId ?? null,
       documentTypeId: null,
+      stepId: input.stepId ?? null,
       paperId: null,
       name: null,
       counterpartSiteId: input.counterpartSiteId ?? null,
@@ -60,7 +62,7 @@ export function catalogRules(): Rule[] {
         code: `cap:${capability.key}:everyone`,
         subject: { kind: 'everyone', userId: null, roleCode: null, siteId: null, departmentId: null },
         action: capability.key,
-        resource: { kind: 'global', siteId: null, departmentId: null, documentTypeId: null, paperId: null, name: null, counterpartSiteId: null },
+        resource: { kind: 'global', siteId: null, departmentId: null, documentTypeId: null, stepId: null, paperId: null, name: null, counterpartSiteId: null },
         condition: null,
         effect: 'allow',
         hardDeny: false,
@@ -76,7 +78,7 @@ export function catalogRules(): Rule[] {
         code: `cap:${capability.key}:role:${role}`,
         subject: { kind: 'role', userId: null, roleCode: role, siteId: null, departmentId: null },
         action: capability.key,
-        resource: { kind: 'global', siteId: null, departmentId: null, documentTypeId: null, paperId: null, name: null, counterpartSiteId: null },
+        resource: { kind: 'global', siteId: null, departmentId: null, documentTypeId: null, stepId: null, paperId: null, name: null, counterpartSiteId: null },
         condition: null,
         effect: 'allow',
         hardDeny: false,

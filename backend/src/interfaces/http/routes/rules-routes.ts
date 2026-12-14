@@ -22,10 +22,11 @@ const subject = z
 
 const resource = z
   .object({
-    kind: z.enum(['global', 'factory', 'ownFactories', 'department', 'ownDepartment', 'documentType', 'paper', 'field', 'report', 'screen', 'route']),
+    kind: z.enum(['global', 'factory', 'ownFactories', 'department', 'ownDepartment', 'documentType', 'step', 'paper', 'field', 'report', 'screen', 'route']),
     siteId: z.string().uuid().nullish(),
     departmentId: z.string().uuid().nullish(),
     documentTypeId: z.string().uuid().nullish(),
+    stepId: z.string().uuid().nullish(),
     paperId: z.string().uuid().nullish(),
     name: z.string().min(1).max(80).nullish(),
     counterpartSiteId: z.string().uuid().nullish(),

@@ -705,7 +705,7 @@ export interface AccessRule {
   subject: { kind: 'person' | 'role' | 'department' | 'factory' | 'everyone'; userId: string | null; roleCode: string | null; siteId: string | null; departmentId: string | null };
   action: string;
   verb: string;
-  resource: { kind: string; siteId: string | null; departmentId: string | null; documentTypeId: string | null; paperId: string | null; name: string | null; counterpartSiteId: string | null };
+  resource: { kind: string; siteId: string | null; departmentId: string | null; documentTypeId: string | null; stepId: string | null; paperId: string | null; name: string | null; counterpartSiteId: string | null };
   condition: unknown;
   effect: 'allow' | 'deny';
   hardDeny: boolean;
@@ -777,7 +777,7 @@ export interface PersonAccess {
 export interface RuleBody {
   subject: { kind: AccessRule['subject']['kind']; userId?: string | null; roleCode?: string | null; siteId?: string | null; departmentId?: string | null };
   action: string;
-  resource: { kind: string; siteId?: string | null; departmentId?: string | null; documentTypeId?: string | null; paperId?: string | null; name?: string | null; counterpartSiteId?: string | null };
+  resource: { kind: string; siteId?: string | null; departmentId?: string | null; documentTypeId?: string | null; stepId?: string | null; paperId?: string | null; name?: string | null; counterpartSiteId?: string | null };
   condition?: RuleCondition | null;
   effect: 'allow' | 'deny';
   hardDeny?: boolean;

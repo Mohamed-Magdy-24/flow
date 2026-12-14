@@ -19,6 +19,7 @@ export interface RuleInput {
     siteId?: string | null;
     departmentId?: string | null;
     documentTypeId?: string | null;
+    stepId?: string | null;
     paperId?: string | null;
     name?: string | null;
     counterpartSiteId?: string | null;
@@ -103,14 +104,14 @@ export class RulesService {
             AND subject_site_id IS NOT DISTINCT FROM $4 AND subject_department_id IS NOT DISTINCT FROM $5
             AND action = $6 AND resource_kind = $7 AND resource_site_id IS NOT DISTINCT FROM $8
             AND resource_department_id IS NOT DISTINCT FROM $9 AND resource_document_type_id IS NOT DISTINCT FROM $10
-            AND resource_paper_id IS NOT DISTINCT FROM $11 AND resource_name IS NOT DISTINCT FROM $12
-            AND resource_counterpart_site_id IS NOT DISTINCT FROM $13 AND condition IS NOT DISTINCT FROM $14::jsonb
-            AND effect = $15 AND hard_deny = $16
+            AND resource_step_id IS NOT DISTINCT FROM $11 AND resource_paper_id IS NOT DISTINCT FROM $12
+            AND resource_name IS NOT DISTINCT FROM $13 AND resource_counterpart_site_id IS NOT DISTINCT FROM $14
+            AND condition IS NOT DISTINCT FROM $15::jsonb AND effect = $16 AND hard_deny = $17
           LIMIT 1`,
         [
           columns.subject_kind, columns.subject_user_id, columns.subject_role_code, columns.subject_site_id, columns.subject_department_id,
           columns.action, columns.resource_kind, columns.resource_site_id, columns.resource_department_id, columns.resource_document_type_id,
-          columns.resource_paper_id, columns.resource_name, columns.resource_counterpart_site_id,
+          columns.resource_step_id, columns.resource_paper_id, columns.resource_name, columns.resource_counterpart_site_id,
           columns.condition === null ? null : JSON.stringify(columns.condition),
           columns.effect, columns.hard_deny,
         ],
@@ -118,14 +119,15 @@ export class RulesService {
       if (twin.rows.length > 0) throw invalid('A rule like this already exists');
       const r = await tx.query(
         `INSERT INTO access_rules (code, subject_kind, subject_user_id, subject_role_code, subject_site_id, subject_department_id,
-           action, resource_kind, resource_site_id, resource_department_id, resource_document_type_id, resource_paper_id,
-           resource_name, resource_counterpart_site_id, condition, effect, hard_deny, priority, expires_at, origin, note, created_by)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,'manual',$20,$21)
+           action, resource_kind, resource_site_id, resource_department_id, resource_document_type_id, resource_step_id,
+           resource_paper_id, resource_name, resource_counterpart_site_id, condition, effect, hard_deny, priority, expires_at,
+           origin, note, created_by)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,'manual',$21,$22)
          RETURNING id`,
         [
           code, columns.subject_kind, columns.subject_user_id, columns.subject_role_code, columns.subject_site_id, columns.subject_department_id,
           columns.action, columns.resource_kind, columns.resource_site_id, columns.resource_department_id, columns.resource_document_type_id,
-          columns.resource_paper_id, columns.resource_name, columns.resource_counterpart_site_id,
+          columns.resource_step_id, columns.resource_paper_id, columns.resource_name, columns.resource_counterpart_site_id,
           columns.condition === null ? null : JSON.stringify(columns.condition),
           columns.effect, columns.hard_deny, columns.priority, columns.expires_at, columns.note, p.id,
         ],
@@ -147,13 +149,13 @@ export class RulesService {
       await tx.query(
         `UPDATE access_rules SET subject_kind=$2, subject_user_id=$3, subject_role_code=$4, subject_site_id=$5, subject_department_id=$6,
            action=$7, resource_kind=$8, resource_site_id=$9, resource_department_id=$10, resource_document_type_id=$11,
-           resource_paper_id=$12, resource_name=$13, resource_counterpart_site_id=$14, condition=$15, effect=$16, hard_deny=$17,
-           priority=$18, expires_at=$19, note=$20, updated_at=now()
+           resource_step_id=$12, resource_paper_id=$13, resource_name=$14, resource_counterpart_site_id=$15, condition=$16,
+           effect=$17, hard_deny=$18, priority=$19, expires_at=$20, note=$21, updated_at=now()
          WHERE id = $1`,
         [
           id, columns.subject_kind, columns.subject_user_id, columns.subject_role_code, columns.subject_site_id, columns.subject_department_id,
           columns.action, columns.resource_kind, columns.resource_site_id, columns.resource_department_id, columns.resource_document_type_id,
-          columns.resource_paper_id, columns.resource_name, columns.resource_counterpart_site_id,
+          columns.resource_step_id, columns.resource_paper_id, columns.resource_name, columns.resource_counterpart_site_id,
           columns.condition === null ? null : JSON.stringify(columns.condition),
           columns.effect, columns.hard_deny, columns.priority, columns.expires_at, columns.note,
         ],
@@ -382,6 +384,7 @@ export class RulesService {
     resource_site_id: string | null;
     resource_department_id: string | null;
     resource_document_type_id: string | null;
+    resource_step_id: string | null;
     resource_paper_id: string | null;
     resource_name: string | null;
     resource_counterpart_site_id: string | null;
@@ -403,7 +406,7 @@ export class RulesService {
       if (subject.userId || subject.roleCode || subject.siteId || subject.departmentId) throw invalid('A rule on everyone names nobody', { subject: 'shape' });
     } else if (!subject[needed]) throw invalid('The subject is missing', { subject: 'shape' });
     const resourceNeeds: Partial<Record<ResourceKind, keyof RuleInput['resource']>> = {
-      factory: 'siteId', department: 'departmentId', documentType: 'documentTypeId', paper: 'paperId',
+      factory: 'siteId', department: 'departmentId', documentType: 'documentTypeId', step: 'stepId', paper: 'paperId',
       field: 'name', report: 'name', screen: 'name', route: 'siteId',
     };
     const resourceNeeded = resourceNeeds[resource.kind];
@@ -430,6 +433,7 @@ export class RulesService {
       resource_site_id: single('factory', 'siteId') ?? single('route', 'siteId'),
       resource_department_id: single('department', 'departmentId'),
       resource_document_type_id: single('documentType', 'documentTypeId'),
+      resource_step_id: single('step', 'stepId'),
       resource_paper_id: single('paper', 'paperId'),
       resource_name: single('field', 'name') ?? single('report', 'name') ?? single('screen', 'name'),
       resource_counterpart_site_id: single('route', 'counterpartSiteId'),
@@ -478,6 +482,7 @@ function snapshotOfRow(row: Record<string, unknown>): Record<string, unknown> {
       siteId: row.resource_site_id,
       departmentId: row.resource_department_id,
       documentTypeId: row.resource_document_type_id,
+      stepId: row.resource_step_id,
       paperId: row.resource_paper_id,
       name: row.resource_name,
       counterpartSiteId: row.resource_counterpart_site_id,
@@ -508,6 +513,7 @@ function toView(rule: Rule): RuleView {
       siteId: rule.resource.siteId,
       departmentId: rule.resource.departmentId,
       documentTypeId: rule.resource.documentTypeId,
+      stepId: rule.resource.stepId,
       paperId: rule.resource.paperId,
       name: rule.resource.name,
       counterpartSiteId: rule.resource.counterpartSiteId,
