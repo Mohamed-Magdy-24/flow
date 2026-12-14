@@ -37,6 +37,7 @@ const resource = (over: Partial<RuleResource> = {}): RuleResource => ({
   siteId: null,
   departmentId: null,
   documentTypeId: null,
+  stepId: null,
   paperId: null,
   name: null,
   counterpartSiteId: null,
@@ -368,5 +369,29 @@ describe('the automation body carries only what the person may see', () => {
     const payload = { document: { id: 'd1', amount: '5.00', payload: { payee: 'Acme' } } };
     const body = automationBody(payload, { visibleFields: new Set(['payee']), amountVisible: true });
     expect(body).toEqual(payload);
+  });
+});
+
+describe('a rule about one stage of a cycle', () => {
+  it('matches only that stage, and beats a rule about the paper type it belongs to', () => {
+    const who = person();
+    const stage = resource({ kind: 'step', stepId: 'step-3' });
+    const type = resource({ kind: 'documentType', documentTypeId: 'type-pr' });
+
+    // The stage rule is the one that answers when the paper is at that stage.
+    expect(resourceMatches(stage, { stepId: 'step-3' }, who)).toBe(true);
+    expect(resourceMatches(stage, { stepId: 'step-4' }, who)).toBe(false);
+    expect(resourceMatches(stage, { documentTypeId: 'type-pr' }, who)).toBe(false);
+
+    // A stage is narrower than the paper type, so an allow on the stage outranks a deny on the type.
+    const onStage = rule({ action: 'documents.approve', resource: stage, effect: 'allow' });
+    const onType = rule({ action: 'documents.approve', resource: type, effect: 'deny' });
+    const decision = evaluateRules(who, { action: 'documents.approve', resource: { stepId: 'step-3', documentTypeId: 'type-pr' }, now: NOW }, [onType, onStage]);
+    expect(decision.allowed).toBe(true);
+    expect(decision.decidedBy?.resource.kind).toBe('step');
+
+    // A deny that has to bite whatever stage the paper is at is a hard deny, and it is checked first.
+    const hard = rule({ action: 'documents.approve', resource: type, effect: 'deny', hardDeny: true });
+    expect(evaluateRules(who, { action: 'documents.approve', resource: { stepId: 'step-3', documentTypeId: 'type-pr' }, now: NOW }, [hard, onStage]).allowed).toBe(false);
   });
 });
