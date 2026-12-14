@@ -1,6 +1,7 @@
 import type pg from 'pg';
-import { conflict, forbidden } from '../shared/errors.js';
-import { can } from '../domain/capabilities.js';
+import { conflict, notFound } from '../shared/errors.js';
+import { can, capabilityRefusal } from '../domain/capabilities.js';
+import type { PaperFacts } from '../domain/rules/condition.js';
 import { hasSiteAccess, type Principal } from '../domain/authorization.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
@@ -34,6 +35,19 @@ export function signedDocument(payload: string, signatureBase64: string): string
  * automatically: ETA treats an identical submission within ten minutes as a duplicate and starts
  * throttling, so the decision to send again belongs to a person.
  */
+
+/** The paper, in the shape a rule's condition reads. */
+const factsOf = (row: { id: string; siteId: string; departmentId: string | null; docTypeId: string; status: string; creatorId: string; amount?: string | null; currentStep?: number | null }): PaperFacts => ({
+  id: row.id,
+  siteId: row.siteId,
+  departmentId: row.departmentId,
+  documentTypeId: row.docTypeId,
+  status: row.status,
+  creatorId: row.creatorId,
+  amount: row.amount === null || row.amount === undefined ? null : Number(row.amount),
+  stepNo: row.currentStep ?? null,
+});
+
 export class EtaSubmissionService {
   constructor(
     private readonly pool: pg.Pool,
@@ -45,10 +59,12 @@ export class EtaSubmissionService {
   ) {}
 
   async submit(p: Principal, documentId: string) {
-    if (!can(p, 'documents.etaSubmit')) throw forbidden('Only finance and administration can sign and submit an e-invoice');
     const paper = await this.documents.get(this.pool, documentId);
-    if (!paper) throw conflict('Document not found');
-    if (!hasSiteAccess(p, paper.siteId)) throw forbidden('That factory is not one this account can reach');
+    if (!paper) throw notFound('Document not found');
+    if (!hasSiteAccess(p, paper.siteId)) throw notFound('Document not found');
+    if (!can(p, 'documents.etaSubmit', paper.siteId, factsOf(paper))) {
+      throw capabilityRefusal(p, 'documents.etaSubmit', 'Only finance and administration can sign and submit an e-invoice', paper.siteId, factsOf(paper));
+    }
 
     const document = await this.eta.document(this.pool, documentId);
     if (!document) throw conflict('There is no invoice document for this paper yet');
@@ -167,10 +183,12 @@ export class EtaSubmissionService {
   }
 
   async attempts(p: Principal, documentId: string) {
-    if (!can(p, 'documents.etaInvoice')) throw forbidden('Not allowed to read e-invoice attempts');
     const paper = await this.documents.get(this.pool, documentId);
-    if (!paper) throw conflict('Document not found');
-    if (!hasSiteAccess(p, paper.siteId)) throw forbidden('That factory is not one this account can reach');
+    if (!paper) throw notFound('Document not found');
+    if (!hasSiteAccess(p, paper.siteId)) throw notFound('Document not found');
+    if (!can(p, 'documents.etaInvoice', paper.siteId, factsOf(paper))) {
+      throw capabilityRefusal(p, 'documents.etaInvoice', 'Not allowed to read e-invoice attempts', paper.siteId, factsOf(paper));
+    }
     return this.eta.submissions(this.pool, documentId);
   }
 }
