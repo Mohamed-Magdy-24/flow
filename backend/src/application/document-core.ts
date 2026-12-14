@@ -233,6 +233,7 @@ export abstract class DocumentCore {
       siteId: doc.siteId,
       departmentManagerId: await this.docs.departmentManagerId(db, doc.departmentId),
       priorApproverIds: await this.docs.priorApproverIds(db, doc.id, doc.revision),
+      assigneeId: doc.currentStep === null ? null : await this.docs.openStepAssignee(db, doc.id, doc.currentStep, doc.revision),
       // The paper travels with every step decision: a rule about its type or its amount has to be
       // able to decide, and a question without the paper is a question no such rule can answer.
       paper: {
