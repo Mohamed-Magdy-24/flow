@@ -137,10 +137,23 @@ account held grants for several departments, so it had no single meaning. The ru
 per-department question, and the equivalence test compares `visibleDepartmentIds` with the rules
 department by department instead. No code calls the old form, and a test keeps it that way.
 
+## A hard deny
+
+A hard deny is a rule nobody can be allowed around. It is checked before the documented order, so a
+rule on the person cannot buy past it (`hard_deny`, migration 068). It is for the few things that
+must never be allowed: a cost field, another department's papers, an export without a named
+permission. The why panel shows it as its own kind of row, so a person can see which of their rules
+cannot be overridden.
+
 ## Where this stands
 
-- Stage a (this change): the model, the migration that writes today's behaviour, the equivalence
-  test, the docs. Nothing visible changes and no route reads the rules yet.
-- Stage b: every route reads the rules; field-level control on every payload, print sheet and export;
-  refusals that name the rule.
+- Stage a: the model, the migration that wrote today's behaviour as rules, the equivalence test.
+- Stage b, in place: the principal carries its rules, and every capability check, paper right,
+  factory and department scope decision reads them - one implementation, no second system. Field
+  control reaches the paper payload and the print sheet: a hidden field and a hidden amount are
+  absent, not blanked. A refusal carries the rule that refused it and, when no rule allowed the
+  action, says exactly that. The hard deny is in the model, enforced and tested.
+- Stage b, still to do: the CSV export and the automation body do not yet read field rules, and the
+  service-level refusals that are not capability checks (segregation of duties, step authority) keep
+  their own messages.
 - Stage c: the rules screen, the per-person and per-paper "who can do what" views, and the why panel.
