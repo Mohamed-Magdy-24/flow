@@ -48,7 +48,6 @@ describe('creating a document names its type', () => {
     const employee = await h.login('employee');
     const types = await h.call('GET', '/document-types', { token: cfo });
     const cdv = types.body.items.find((t: { code: string }) => t.code === 'CDV');
-    const pr = types.body.items.find((t: { code: string }) => t.code === 'PR');
 
     // Start from nothing, then grant one type to this person.
     await h.pool.query('DELETE FROM user_type_grants WHERE user_id = $1', [h.ids.employee]);
