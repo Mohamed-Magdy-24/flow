@@ -1,6 +1,5 @@
 -- A connection to an outside system belongs to one person, not to the installation.
--- Numbered 070: 066 and 067 landed with the integration field and pull-source work, 068 is the rules
--- model, 069 is ETA e-invoicing.
+-- The number on this file is provisional: the lead assigns the final number at merge.
 --
 -- Before this migration an integration was installation-wide: one NAV endpoint and one ETA endpoint
 -- served everybody, so every paper that came in or went out travelled on the same account. That is not
