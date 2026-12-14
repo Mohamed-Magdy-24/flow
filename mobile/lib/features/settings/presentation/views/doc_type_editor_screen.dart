@@ -194,6 +194,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                   label: t('docadmin.minAttachments'),
                   controller: _minAttachmentsCtl,
                   keyboard: TextInputType.number,
+                  textAlign: t.isAr ? TextAlign.right : TextAlign.left,
                   onChanged: (v) => setState(() => _minAttachments = (int.tryParse(v.trim()) ?? 0).clamp(0, 20)),
                 ),
                 Padding(
@@ -203,15 +204,25 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                 _label(t('docadmin.creators'), t('docadmin.creatorsHint')),
                 // The web lists the roles as a column of checkboxes, one per line, so the phone does
                 // too: twelve chips wrapping into a staircase of different widths was hard to scan.
-                for (final r in _roles)
-                  Material(type: MaterialType.transparency, child: CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    controlAffinity: ListTileControlAffinity.trailing,
-                    title: Text(t('roles.$r'), style: flowText(Tk.tSm)),
-                    value: _creatorRoles.contains(r),
-                    onChanged: (v) => setState(() => v == true ? _creatorRoles.add(r) : _creatorRoles.remove(r)),
-                  )),
+                // The web lays these out as a grid - three columns above 900px, two below - so at
+                // phone width it is two columns, not the one-per-row column I had.
+                LayoutBuilder(builder: (context, box) {
+                  final columnWidth = (box.maxWidth - Tk.s2) / 2;
+                  return Wrap(spacing: Tk.s2, children: [
+                    for (final r in _roles)
+                      SizedBox(
+                        width: columnWidth,
+                        child: Material(type: MaterialType.transparency, child: CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          controlAffinity: ListTileControlAffinity.trailing,
+                          title: Text(t('roles.$r'), style: flowText(Tk.tSm), maxLines: 2, overflow: TextOverflow.ellipsis),
+                          value: _creatorRoles.contains(r),
+                          onChanged: (v) => setState(() => v == true ? _creatorRoles.add(r) : _creatorRoles.remove(r)),
+                        )),
+                      ),
+                  ]);
+                }),
               ])),
               if (!_creating) ...[
                 const SizedBox(height: Tk.s3),

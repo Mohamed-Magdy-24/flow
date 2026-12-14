@@ -7,9 +7,13 @@ import 'package:flow_mobile/core/theme/tokens.dart';
 /// .field: label above, 44px control, 12px radius, strong border.
 /// For password fields (obscure), [showLabel] and [hideLabel] enable the show/hide icon at the end of the field.
 class FlowField extends StatefulWidget {
-  const FlowField({super.key, required this.label, required this.controller, this.hint, this.obscure = false, this.showLabel, this.hideLabel, this.keyboard, this.onSubmitted, this.onChanged, this.rtlAware = false, this.maxLines = 1});
+  const FlowField({super.key, required this.label, required this.controller, this.hint, this.obscure = false, this.showLabel, this.hideLabel, this.keyboard, this.onSubmitted, this.onChanged, this.rtlAware = false, this.maxLines = 1, this.textAlign});
   final ValueChanged<String>? onChanged;
   final bool rtlAware;
+  /// Where the text sits inside the field. A number belongs on the same edge as the web's: the
+  /// right in Arabic, the left in English. Left unset, a field follows its own direction, which put
+  /// a count on the left edge of a right-to-left form.
+  final TextAlign? textAlign;
   final String label;
   final TextEditingController controller;
   final String? hint;
@@ -42,6 +46,7 @@ class _FlowFieldState extends State<FlowField> {
         onSubmitted: f.onSubmitted,
         onChanged: f.onChanged,
         textDirection: f.rtlAware ? null : TextDirection.ltr,
+        textAlign: f.textAlign ?? TextAlign.start,
         style: flowText(Tk.tSm),
         cursorColor: Tk.focus,
         decoration: InputDecoration(
