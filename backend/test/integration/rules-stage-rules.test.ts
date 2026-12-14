@@ -71,6 +71,34 @@ describe('a stage of an approval cycle', () => {
     }
   });
 
+  it('lets a person write a rule about one stage, which is what the screen offers', async () => {
+    const cfo = await h.login('cfo');
+    const stages = await h.call('GET', '/rules/stages', { token: cfo });
+    expect(stages.status).toBe(200);
+    expect(stages.body.items.length).toBeGreaterThan(0);
+    const stage = stages.body.items[0];
+
+    const made = await h.call('POST', '/rules', {
+      token: cfo,
+      body: {
+        subject: { kind: 'person', userId: h.ids.employee },
+        action: 'documents.approve',
+        resource: { kind: 'step', stepId: stage.id },
+        effect: 'deny',
+      },
+    });
+    expect(made.status).toBe(201);
+
+    const list = await h.call('GET', '/rules', { token: cfo });
+    const row = list.body.rules.find((r: { code: string }) => r.code === made.body.code);
+    expect(row.resource.kind).toBe('step');
+    expect(row.resource.stepId).toBe(stage.id);
+    // A deny written on the screen is a hard deny: the word the person used does the thing they meant.
+    expect(row.hardDeny).toBe(true);
+
+    await h.call('DELETE', `/rules/${made.body.id}`, { token: cfo });
+  });
+
   it('keeps the rules true when a stage is added to a cycle', async () => {
     const wf = await h.pool.query('SELECT id FROM workflows ORDER BY code LIMIT 1');
     const workflowId = wf.rows[0].id as string;
