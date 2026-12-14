@@ -141,8 +141,14 @@ export class DocumentActionsService extends DocumentCore {
       await this.requireStepAuthority(tx, p, doc, step);
       const holders = await this.currentStepHolderIds(tx, id);
       if (!holders || toUserId === p.id || !holders.holderIds.includes(toUserId)) throw invalid('That colleague cannot act on this step', { userId: 'ineligible' });
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'reassign', before: { step: step.stepNo }, after: { toUserId } });
-      await this.notifications.insertMany(tx, [{ userId: toUserId, documentId: id, event: 'document_reassigned', payload: { typeCode: holders.typeCode } }]);
+      // The step moves first. Until the record says the paper is theirs, an audit line and a notice
+      // would both be claims about something that did not happen - and a notice about a paper that is
+      // not theirs sends someone looking for it.
+      const from = await this.docs.openStepAssignee(tx, id, step.stepNo, doc.revision);
+      const moved = await this.docs.setStepAssignee(tx, id, step.stepNo, doc.revision, toUserId);
+      if (!moved) throw conflict('This stage is not open on the paper any more, so it was not reassigned');
+      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'reassign', before: { step: step.stepNo, assigneeId: from }, after: { step: step.stepNo, assigneeId: toUserId } });
+      await this.notifications.insertMany(tx, [{ userId: toUserId, documentId: id, event: 'document_reassigned', payload: { typeCode: holders.typeCode, step: step.stepNo } }]);
     });
   }
 }
