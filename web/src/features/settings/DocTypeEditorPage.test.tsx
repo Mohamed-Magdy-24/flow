@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keyFromLabel } from './DocTypeEditorPage';
+import { keyFromLabel, uniqueKey } from './DocTypeEditorPage';
 
 /**
  * The rule that stood between a person and Save.
@@ -23,9 +23,21 @@ describe('keyFromLabel', () => {
     }
   });
 
-  it('gives an Arabic-only label a Latin first letter instead of refusing it', () => {
-    expect(keyFromLabel('إجمالي المبلغ')).toMatch(/^[a-z]/);
-    expect(keyFromLabel('تاريخ التسليم')).toMatch(/^[a-z]/);
+  it('transliterates an Arabic-only label into a key of its own, not one letter', () => {
+    // One letter per word would make every Arabic date field collide on the same key, and the duplicate
+    // rule would then kill Save with the same silence in a new place.
+    const delivery = keyFromLabel('تاريخ التسليم');
+    const total = keyFromLabel('إجمالي المبلغ');
+    expect(delivery).toMatch(/^[a-z][a-zA-Z0-9]*$/);
+    expect(total).toMatch(/^[a-z][a-zA-Z0-9]*$/);
+    expect(delivery).not.toBe(total);
+    expect(delivery.length).toBeGreaterThan(4);
+  });
+
+  it('makes a repeated key unique instead of leaving the form unsavable', () => {
+    expect(uniqueKey('deliveryDate', [])).toBe('deliveryDate');
+    expect(uniqueKey('deliveryDate', ['deliveryDate'])).toBe('deliveryDate2');
+    expect(uniqueKey('deliveryDate', ['deliveryDate', 'deliveryDate2'])).toBe('deliveryDate3');
   });
 
   it('returns nothing when there is nothing to derive from', () => {
