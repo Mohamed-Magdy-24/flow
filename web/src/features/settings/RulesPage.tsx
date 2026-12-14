@@ -154,6 +154,13 @@ export function RulesPage() {
   };
 
   // One sentence for a rule: who it is about, what it covers, what it does, and when it applies.
+  const wordsOf = (snapshot: Record<string, unknown> | null) => {
+    if (!snapshot) return '';
+    const r = snapshot as unknown as { subject?: AccessRule['subject']; resource?: AccessRule['resource']; action?: string; effect?: 'allow' | 'deny'; condition?: unknown };
+    if (!r.subject || !r.resource || !r.action) return (snapshot.code as string) ?? '';
+    return sentenceOf({ subject: r.subject, resource: r.resource, action: r.action, effect: r.effect ?? 'allow', condition: r.condition ?? null });
+  };
+
   const sentenceOf = (rule: { subject: AccessRule['subject']; action: string; resource: AccessRule['resource']; effect: 'allow' | 'deny'; condition: unknown }) => {
     const base = t('rules.sentence', {
       effect: t(`rules.effect.${rule.effect}`),
@@ -365,10 +372,17 @@ export function RulesPage() {
           <ul className="rules__history">
             {(history.data?.entries ?? []).map((e, index) => (
               <li key={`${e.at}-${index}`}>
-                <span className="rule-code" dir="ltr">{(e.after?.code as string) ?? (e.before?.code as string) ?? ''}</span>
-                <span>{t(`rules.history.${e.action}`)}</span>
-                <span>{e.actorName ?? ''}</span>
-                <span>{new Date(e.at).toLocaleString(ar ? 'ar' : 'en')}</span>
+                <span className="rules__history__what">
+                  {e.action === 'delete'
+                    ? t('rules.history.removedWords', { sentence: wordsOf(e.before) })
+                    : e.action === 'update'
+                      ? t('rules.history.changedWords', { before: wordsOf(e.before), after: wordsOf(e.after) })
+                      : t('rules.history.createdWords', { sentence: wordsOf(e.after) })}
+                </span>
+                <span className="rules__history__who">
+                  {t('rules.history.by', { name: e.actorName ?? '', when: new Date(e.at).toLocaleString(ar ? 'ar' : 'en') })}
+                </span>
+                <span className="rule-code why__code" dir="ltr">{(e.after?.code as string) ?? (e.before?.code as string) ?? ''}</span>
               </li>
             ))}
           </ul>

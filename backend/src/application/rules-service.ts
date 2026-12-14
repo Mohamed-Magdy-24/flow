@@ -97,6 +97,25 @@ export class RulesService {
     const columns = this.normalise(input);
     const code = `manual:${columns.action}:${columns.subject_kind}:${randomUUID().slice(0, 8)}`;
     return withTransaction(this.pool, async (tx) => {
+      const twin = await tx.query(
+        `SELECT code FROM access_rules
+          WHERE subject_kind = $1 AND subject_user_id IS NOT DISTINCT FROM $2 AND subject_role_code IS NOT DISTINCT FROM $3
+            AND subject_site_id IS NOT DISTINCT FROM $4 AND subject_department_id IS NOT DISTINCT FROM $5
+            AND action = $6 AND resource_kind = $7 AND resource_site_id IS NOT DISTINCT FROM $8
+            AND resource_department_id IS NOT DISTINCT FROM $9 AND resource_document_type_id IS NOT DISTINCT FROM $10
+            AND resource_paper_id IS NOT DISTINCT FROM $11 AND resource_name IS NOT DISTINCT FROM $12
+            AND resource_counterpart_site_id IS NOT DISTINCT FROM $13 AND condition IS NOT DISTINCT FROM $14::jsonb
+            AND effect = $15 AND hard_deny = $16
+          LIMIT 1`,
+        [
+          columns.subject_kind, columns.subject_user_id, columns.subject_role_code, columns.subject_site_id, columns.subject_department_id,
+          columns.action, columns.resource_kind, columns.resource_site_id, columns.resource_department_id, columns.resource_document_type_id,
+          columns.resource_paper_id, columns.resource_name, columns.resource_counterpart_site_id,
+          columns.condition === null ? null : JSON.stringify(columns.condition),
+          columns.effect, columns.hard_deny,
+        ],
+      );
+      if (twin.rows.length > 0) throw invalid('A rule like this already exists');
       const r = await tx.query(
         `INSERT INTO access_rules (code, subject_kind, subject_user_id, subject_role_code, subject_site_id, subject_department_id,
            action, resource_kind, resource_site_id, resource_department_id, resource_document_type_id, resource_paper_id,
@@ -112,7 +131,7 @@ export class RulesService {
         ],
       );
       const id = r.rows[0].id as string;
-      await this.audit.append(tx, { actorId: p.id, entity: 'access_rule', entityId: id, action: 'create', before: null, after: { code, ...input } as unknown as Record<string, unknown> });
+      await this.audit.append(tx, { actorId: p.id, entity: 'access_rule', entityId: id, action: 'create', before: null, after: snapshotOfInput(code, input) });
       return { id, code };
     });
   }
@@ -141,8 +160,8 @@ export class RulesService {
       );
       await this.audit.append(tx, {
         actorId: p.id, entity: 'access_rule', entityId: id, action: 'update',
-        before: { code: row.code, action: row.action, effect: row.effect, hardDeny: row.hard_deny, priority: row.priority } as unknown as Record<string, unknown>,
-        after: { code: row.code, ...input } as unknown as Record<string, unknown>,
+        before: snapshotOfRow(row),
+        after: snapshotOfInput(row.code as string, input),
       });
     });
   }
@@ -158,7 +177,7 @@ export class RulesService {
       await tx.query('DELETE FROM access_rules WHERE id = $1', [id]);
       await this.audit.append(tx, {
         actorId: p.id, entity: 'access_rule', entityId: id, action: 'delete',
-        before: { code: row.code, action: row.action, effect: row.effect, subject: row.subject_kind, resource: row.resource_kind } as unknown as Record<string, unknown>,
+        before: snapshotOfRow(row),
         after: null,
       });
     });
@@ -422,6 +441,53 @@ export class RulesService {
       note: input.note ?? null,
     };
   }
+}
+
+/**
+ * A rule exactly as it stood, kept in the change log. The log is the only place a removed rule
+ * survives, so it has to hold enough to say the rule in words after it is gone: who, what it
+ * covers, what it did and when.
+ */
+function snapshotOfInput(code: string, input: RuleInput): Record<string, unknown> {
+  return {
+    code,
+    subject: input.subject,
+    action: input.action,
+    resource: input.resource,
+    condition: input.condition ?? null,
+    effect: input.effect,
+    hardDeny: input.hardDeny ?? false,
+    priority: input.priority ?? 0,
+    expiresAt: input.expiresAt ?? null,
+  };
+}
+
+function snapshotOfRow(row: Record<string, unknown>): Record<string, unknown> {
+  return {
+    code: row.code,
+    subject: {
+      kind: row.subject_kind,
+      userId: row.subject_user_id,
+      roleCode: row.subject_role_code,
+      siteId: row.subject_site_id,
+      departmentId: row.subject_department_id,
+    },
+    action: row.action,
+    resource: {
+      kind: row.resource_kind,
+      siteId: row.resource_site_id,
+      departmentId: row.resource_department_id,
+      documentTypeId: row.resource_document_type_id,
+      paperId: row.resource_paper_id,
+      name: row.resource_name,
+      counterpartSiteId: row.resource_counterpart_site_id,
+    },
+    condition: row.condition ?? null,
+    effect: row.effect,
+    hardDeny: row.hard_deny,
+    priority: row.priority,
+    expiresAt: row.expires_at,
+  };
 }
 
 function toView(rule: Rule): RuleView {
