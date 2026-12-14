@@ -210,7 +210,7 @@ class _NotificationPrefsView extends StatelessWidget {
         return Scaffold(
           appBar: _backBar(t, context),
           body: muted == null
-              ? Center(child: state is! ResourceFailed<Set<String>> ? const CircularProgressIndicator() : Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)))
+              ? Center(child: state is! ResourceFailed<Set<String>> ? const CircularProgressIndicator() : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)))
               : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
                   Text(t('notifprefs.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
                   const SizedBox(height: Tk.s2),
@@ -350,7 +350,7 @@ class _DelegationsView extends StatelessWidget {
             Align(alignment: AlignmentDirectional.centerStart, child: screen.canManage ? FilledButton(onPressed: () => _create(context), child: Text(t('delegation.new'))) : FilledButton.icon(onPressed: () => delegationRequest(context), icon: const Icon(LucideIcons.userCheck, size: 16), label: Text(t('g.requestDelegation')))),
             const SizedBox(height: Tk.s4),
             if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
-            else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted))),
+            else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted))),
             for (final d in items)
               Padding(
                 padding: const EdgeInsets.only(bottom: Tk.s3),
