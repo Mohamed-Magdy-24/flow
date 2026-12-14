@@ -1152,13 +1152,13 @@
       "relay": "إعادة توجيه",
       "withdraw": "سحب"
     },
-    "paperTitle": "الأصل الورقي",
+    "paperTitle": "أين الورقة",
     "paperRecord": "تسجيل",
     "paperHolder": "لدى",
-    "paperLocation": "مكان الحفظ",
+    "paperLocation": "الورقة عند",
     "paperUpdated": "حدّثه {{name}} · {{at}}",
-    "paperNone": "لم يسجّل أحد مكان الأصل الورقي.",
-    "paperSaved": "تم حفظ بيانات الأصل الورقي",
+    "paperNone": "لم يسجّل أحد أين الورقة.",
+    "paperSaved": "حُفظ موضع الورقة",
     "paperEdit": "تعديل",
     "daysOnly": "{{days}} يوم",
     "movements": "الورقة بين المصانع",
@@ -1181,7 +1181,7 @@
     "daysWaited_one": "يوم واحد",
     "daysWaited_other": "{{count}} أيام",
     "fromFactory": "من {{code}}",
-    "paperFactory": "المصنع الموجود فيه"
+    "paperFactory": "تبع مصنع"
   },
   "req": {
     "title": "طلبات الصلاحيات",
