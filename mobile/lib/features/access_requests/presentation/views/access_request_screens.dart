@@ -240,7 +240,7 @@ class _AccessRequestsViewState extends State<_AccessRequestsView> {
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
       body: BlocBuilder<AccessRequestsCubit, ResourceState<ApprovalInbox>>(
         builder: (context, state) {
-          if (state is ResourceFailed<ApprovalInbox>) return Center(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)));
+          if (state is ResourceFailed<ApprovalInbox>) return Center(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)));
           if (state is! ResourceLoaded<ApprovalInbox>) return const Center(child: CircularProgressIndicator());
           final items = state.data.items;
           final opts = state.data.options;
