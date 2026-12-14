@@ -1956,7 +1956,15 @@
     "eventCode": "Event code: {{code}}",
     "noTypesYet": "No document types yet. An administrator creates them on the Document types screen, then a payload can become a paper of that type.",
     "noFactoriesYet": "No factories yet. An administrator creates them on the Factories screen, and a paper needs one.",
-    "callFallback": "A call"
+    "callFallback": "A call",
+    "phoneNote": "The connections and what crossed them. Adding an endpoint or a mapping needs the web, so it stays there; replaying a failed call works here.",
+    "empty": "No connections yet.",
+    "state": {
+      "ok": "Sent",
+      "failed": "Failed",
+      "pending": "Waiting"
+    },
+    "received": "What came back"
   },
   "scope": {
     "showingFactory": "Showing {{factory}}",
