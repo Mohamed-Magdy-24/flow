@@ -795,6 +795,8 @@ export interface AutomationRun {
   cancelRequestedAt: string | null;
   cancelledBy: string | null;
   versionNo: number | null;
+  documentNumber: string | null;
+  paperCount: number;
   error: string | null;
   reasonCode: string | null;
   startedAt: string | null;
