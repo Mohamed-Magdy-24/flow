@@ -43,7 +43,13 @@ void i18n.use(initReactI18next).init({
   lng: storedLanguage(),
   fallbackLng: DEFAULT_LANGUAGE,
   interpolation: { escapeValue: false },
-  parseMissingKeyHandler: (key, defaultValue) => missingKeyHandler(i18n.languages as string[], 'translation', key) ?? defaultValue,
+  // A caller that passes a defaultValue has already said what to show - a humanised field name, for
+  // instance - and that is better than a dash. Only a key with nothing behind it falls back to the
+  // neutral phrase.
+  parseMissingKeyHandler: (key, defaultValue) =>
+    typeof defaultValue === 'string' && defaultValue.length > 0
+      ? defaultValue
+      : missingKeyHandler(i18n.languages as string[], 'translation', key),
 });
 
 export default i18n;
