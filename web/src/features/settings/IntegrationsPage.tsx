@@ -354,11 +354,11 @@ export function IntegrationsPage() {
             </form>
             {mappingTypes.length === 0 && <p className="integrations__hint">{t('integrations.noTypesYet')}</p>}
             {(sites.data?.items ?? []).length === 0 && <p className="integrations__hint">{t('integrations.noFactoriesYet')}</p>}
-            {detailData.mappings.length === 0 ? (
+            {detailData.mappings.filter((m) => m.targetKind !== 'push_document').length === 0 ? (
               <p className="integrations__hint">{t('integrations.noMappings')}</p>
             ) : (
               <ul className="integrations__endpoints">
-                {detailData.mappings.map((m) => (
+                {detailData.mappings.filter((m) => m.targetKind !== 'push_document').map((m) => (
                   <li key={m.id}>
                     <Badge tone="neutral">{t(`integrations.eventKind.${m.targetKind}`, { defaultValue: m.targetKind })}</Badge>
                     <span dir="ltr">
