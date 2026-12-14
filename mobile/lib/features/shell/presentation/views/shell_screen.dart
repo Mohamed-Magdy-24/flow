@@ -19,8 +19,11 @@ import 'package:flow_mobile/features/home/presentation/views/home_screen.dart';
 import 'package:flow_mobile/features/messages/presentation/views/messages_screens.dart';
 import 'package:flow_mobile/features/settings/presentation/views/access_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/doc_types_screen.dart';
+import 'package:flow_mobile/features/settings/presentation/views/integrations_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/factories_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/users_screen.dart';
+import 'package:flow_mobile/features/automation/presentation/views/automation_screens.dart';
+import 'package:flow_mobile/features/insight/presentation/views/insight_screens.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens.dart';
 import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
@@ -118,7 +121,7 @@ class _ShellViewState extends State<_ShellView> {
               for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: Tk.s3), child: FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 140), SizedBox(height: Tk.s3), Skeleton()]))),
             ]);
           }
-          if (listState is ResourceFailed<List<Map<String, dynamic>>>) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(t(listState.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)), TextButton(onPressed: _reload, child: Text(t('retry')))]));
+          if (listState is ResourceFailed<List<Map<String, dynamic>>>) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(listState.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)), TextButton(onPressed: _reload, child: Text(t('retry')))]));
           final items = (listState as ResourceLoaded<List<Map<String, dynamic>>>).data;
           final isNotes = _current == ShellView.notifications;
           return RefreshIndicator(
@@ -137,8 +140,47 @@ class _ShellViewState extends State<_ShellView> {
                     items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in _sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
                     onChanged: (v) { _cubit.activeSite = v; _reload(); },
                   ))),
-                if (_current == ShellView.mine || _current == ShellView.all)
-                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: FlowField(label: t('search'), controller: _search, rtlAware: true, onSubmitted: _cubit.search))),
+                if (_current == ShellView.mine || _current == ShellView.all) ...[
+                  PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: FlowField(label: t('search'), controller: _search, rtlAware: true, onSubmitted: _cubit.search))),
+                  // The same three filters the web's list offers beside its search: a status, a
+                  // document type and a sort. Each one re-reads the list from the server.
+                  PageIn(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Tk.s4),
+                      child: Row(children: [
+                        Expanded(child: FlowPicker(
+                          label: t('common.status'),
+                          placeholder: t('common.all'),
+                          value: _st.status.isEmpty ? null : _st.status,
+                          options: () => {'': t('common.all'), for (final c in const ['DRAFT', 'IN_REVIEW', 'RETURNED', 'RETURNED_TO_ADMIN', 'AT_PURCHASING', 'APPROVED', 'PAID', 'CANCELLED']) c: t(c)},
+                          onChanged: (v) => _cubit.filter(status: v),
+                        )),
+                        const SizedBox(width: Tk.s3),
+                        Expanded(child: FlowPicker(
+                          label: t('common.type'),
+                          placeholder: t('common.all'),
+                          value: _st.type.isEmpty ? null : _st.type,
+                          options: () => {'': t('common.all'), for (final ty in _types) '${ty['code']}': '${t.isAr ? ty['nameAr'] ?? ty['nameEn'] : ty['nameEn'] ?? ty['nameAr'] ?? ty['code']}'},
+                          onChanged: (v) => _cubit.filter(type: v),
+                        )),
+                      ]),
+                    ),
+                  ),
+                  PageIn(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Tk.s4),
+                      child: Row(children: [
+                        Expanded(child: FlowPicker(
+                          label: t('documents.sortLabel'),
+                          placeholder: t('documents.sortUpdated'),
+                          value: _st.sort.isEmpty ? null : _st.sort,
+                          options: () => {'updated': t('documents.sortUpdated'), 'waiting': t('documents.sortWaiting')},
+                          onChanged: (v) => _cubit.filter(sort: v),
+                        )),
+                      ]),
+                    ),
+                  ),
+                ],
                 if (isNotes && _me?['effective']?['communication.announce'] == true)
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton.icon(onPressed: () => announceSheet(context), icon: const Icon(LucideIcons.megaphone, size: 16), label: Text(t('g.announce')))))),
                 if (_current == ShellView.messages)
@@ -176,7 +218,7 @@ class _ShellViewState extends State<_ShellView> {
   Widget _drawer(Strings t, ShellState state) {
     final counts = state.counts;
     final name = '${_me?['fullName'] ?? ''}';
-    final roles = ((_me?['roles'] as List<dynamic>?) ?? const []).map((r) => t('role.$r')).join(' · ');
+    final roles = ((_me?['roles'] as List<dynamic>?) ?? const []).map((r) => t('roles.$r')).join(' · ');
     Widget item(IconData icon, String label, {int? badge, required bool active, required VoidCallback onTap}) => Padding(
           padding: const EdgeInsets.only(bottom: Tk.s1),
           child: GestureDetector(
@@ -222,6 +264,14 @@ class _ShellViewState extends State<_ShellView> {
                 if (_me?['effective']?['manageUserRoles'] == true || _me?['effective']?['users.suspend'] == true || _me?['effective']?['users.resetPassword'] == true || _me?['effective']?['security.sessions'] == true) item(LucideIcons.users, t('navUsers'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => UsersScreen(myId: _me?['id'] as String?, eff: (_me?['effective'] as Map<String, dynamic>?) ?? const {}, roleCatalog: (((_me?['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? AppConfig.fallbackRoles).cast<String>())))),
                 if (_me?['effective']?['manageSites'] == true) item(LucideIcons.factory, t('navFactories'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const FactoriesScreen()))),
                 if (_me?['effective']?['manageDocuments'] == true) item(LucideIcons.fileCog, t('navDocTypes'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const DocTypesScreen()))),
+                if (_me?['effective']?['admin.integrations'] == true) item(LucideIcons.plug, t('navIntegrations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => IntegrationsScreen(canManage: _me?['effective']?['admin.integrations'] == true)))),
+                if (_me?['effective']?['dashboards'] == true) item(LucideIcons.chartColumn, t('navDashboards'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const DepartmentsScreen()))),
+                if (_me?['effective']?['budgets'] == true || _me?['effective']?['dashboards'] == true) item(LucideIcons.wallet, t('budgetsTitle'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const BudgetsScreen()))),
+                if (_me?['effective']?['admin.automations'] == true) ...[
+                  group(t('automationTitle')),
+                  item(LucideIcons.workflow, t('automationTabsWorkflows'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AutomationWorkflowsScreen()))),
+                  item(LucideIcons.playCircle, t('automationTabsRuns'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AutomationRunsScreen()))),
+                ],
                 group(t('navSupport')),
                 if (_me?['effective']?['communication.dm'] != false) item(LucideIcons.mail, t('inboxTitle'), badge: counts.messages, active: _current == ShellView.messages, onTap: () => _open(ShellView.messages)),
                 item(LucideIcons.bell, t('navNotifications'), badge: counts.unread, active: _current == ShellView.notifications, onTap: () => _open(ShellView.notifications)),

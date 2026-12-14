@@ -40,7 +40,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('CDV-F1-2026-00002'), findsOneWidget);
       expect(find.text(s('whereNow')), findsNothing);
-      expect(find.text(s('paperTitle')), findsNothing);
+      expect(find.text(s('trackingPaperTitle')), findsNothing);
       expect(find.text(s('trail')), findsNothing);
       expect(find.text(s('approve')), findsNothing);
       expect(calls.any((c) => c.contains('/tracking/')), isFalse, reason: 'never even asks for tracking data');
@@ -55,7 +55,7 @@ void main() {
       await tester.pumpWidget(_app(DocumentScreen(id: 'd1'), s));
       await tester.pumpAndSettle();
       expect(find.text(s('whereNow')), findsOneWidget);
-      expect(find.text(s('paperTitle')), findsOneWidget);
+      expect(find.text(s('trackingPaperTitle')), findsOneWidget);
       expect(find.text(s('trail')), findsOneWidget);
       expect(find.text(s('approve')), findsOneWidget);
     });
@@ -71,7 +71,8 @@ void main() {
       await tester.pumpWidget(_app(DocumentScreen(id: 'd1'), s));
       await tester.pumpAndSettle();
       expect(find.text('\u20663 / 3\u2069'), findsOneWidget);
-      expect(find.text('\u206612500.00 EGP\u2069'), findsOneWidget);
+      // Grouped: 12500 reads 12,500.00 on the paper, the same figure the budget screen shows.
+      expect(find.text('\u206612,500.00 EGP\u2069'), findsOneWidget);
     });
   }
 
@@ -267,8 +268,8 @@ void main() {
     const s = Strings('en');
     await tester.pumpWidget(_app(DocumentScreen(id: 'd1'), s));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text(s('paperEdit')), 200, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text(s('paperEdit')));
+    await tester.scrollUntilVisible(find.text(s('trackingPaperEdit')), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text(s('trackingPaperEdit')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Warehouse keeper');
     await tester.tap(find.text(s('save')));

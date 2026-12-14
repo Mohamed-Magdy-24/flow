@@ -7,10 +7,12 @@ import 'package:flow_mobile/features/settings/domain/repositories/admin_reposito
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/core/widgets/dialogs.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/doc_type_editor_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen.dart';
 
 /// One editable form field row.
 class _F {
@@ -61,6 +63,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
   final _nameAr = TextEditingController();
   bool _enabled = true, _amountRequired = false;
   int _minAttachments = 0;
+  final _minAttachmentsCtl = TextEditingController();
   String _terminal = 'APPROVED';
   final Set<String> _creatorRoles = {'standard_user'};
   List<Map<String, String>> _steps = [
@@ -83,6 +86,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
     _enabled = d['enabled'] != false;
     _amountRequired = (d['formSchema'] as Map<String, dynamic>?)?['amountRequired'] == true;
     _minAttachments = (d['minAttachments'] as num?)?.toInt() ?? 0;
+    _minAttachmentsCtl.text = '$_minAttachments';
     _terminal = '${d['terminalState'] ?? 'APPROVED'}';
     _creatorRoles
       ..clear()
@@ -173,9 +177,9 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
     return Scaffold(
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
       body: state is! ResourceLoaded<DocTypeEditorData>
-          ? Center(child: state is! ResourceFailed<DocTypeEditorData> ? const CircularProgressIndicator() : Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Tk.muted)))
+          ? Center(child: state is! ResourceFailed<DocTypeEditorData> ? const CircularProgressIndicator() : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Tk.muted)))
           : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
-              Text(_creating ? t('docadmin.new') : '${_code.text} · ${_nameEn.text}', style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
+              Text(_creating ? t('docadmin.new') : '${_code.text} · ${t.isAr ? (_nameAr.text.trim().isEmpty ? _nameEn.text : _nameAr.text) : (_nameEn.text.trim().isEmpty ? _nameAr.text : _nameEn.text)}', style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
               const SizedBox(height: Tk.s4),
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 if (_creating) FlowField(label: t('docadmin.code'), controller: _code, hint: t('docadmin.codeHint'), onChanged: (_) => setState(() {})),
@@ -184,13 +188,54 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                 FlowField(label: t('docadmin.nameAr'), controller: _nameAr, rtlAware: true, onChanged: (_) => setState(() {})),
                 Material(type: MaterialType.transparency, child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t('docadmin.enabled'), style: flowText(Tk.tSm)), value: _enabled, onChanged: (v) => setState(() => _enabled = v))),
                 Material(type: MaterialType.transparency, child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t('docadmin.amountRequired'), style: flowText(Tk.tSm)), value: _amountRequired, onChanged: (v) => setState(() => _amountRequired = v))),
-                _label(t('docadmin.minAttachments'), t('docadmin.minAttachmentsHint')),
-                Slider(value: _minAttachments.toDouble(), min: 0, max: 20, divisions: 20, label: '$_minAttachments', onChanged: (v) => setState(() => _minAttachments = v.round())),
+                // The web asks for this as a number between 0 and 20, so the phone asks the same way:
+                // a slider with no visible value left the person unable to read what they had set.
+                FlowField(
+                  label: t('docadmin.minAttachments'),
+                  controller: _minAttachmentsCtl,
+                  keyboard: TextInputType.number,
+                  textAlign: t.isAr ? TextAlign.right : TextAlign.left,
+                  onChanged: (v) => setState(() => _minAttachments = (int.tryParse(v.trim()) ?? 0).clamp(0, 20)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: Tk.s1),
+                  child: Text(t('docadmin.minAttachmentsHint'), style: flowText(Tk.tXs, color: Tk.muted, height: 1.4)),
+                ),
                 _label(t('docadmin.creators'), t('docadmin.creatorsHint')),
-                Wrap(spacing: Tk.s2, children: [
-                  for (final r in _roles) FilterChip(label: Text(t('role.$r')), selected: _creatorRoles.contains(r), onSelected: (v) => setState(() => v ? _creatorRoles.add(r) : _creatorRoles.remove(r))),
-                ]),
+                // The web lists the roles as a column of checkboxes, one per line, so the phone does
+                // too: twelve chips wrapping into a staircase of different widths was hard to scan.
+                // The web lays these out as a grid - three columns above 900px, two below - so at
+                // phone width it is two columns, not the one-per-row column I had.
+                LayoutBuilder(builder: (context, box) {
+                  final columnWidth = (box.maxWidth - Tk.s2) / 2;
+                  return Wrap(spacing: Tk.s2, children: [
+                    for (final r in _roles)
+                      SizedBox(
+                        width: columnWidth,
+                        child: Material(type: MaterialType.transparency, child: CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          // The tick sits against the row's right edge, as it does on the web;
+                          // in RTL that is the leading edge, so this stays `leading`.
+                          controlAffinity: ListTileControlAffinity.leading,
+                          title: Text(t('roles.$r'), style: flowText(Tk.tSm), maxLines: 2, overflow: TextOverflow.ellipsis),
+                          value: _creatorRoles.contains(r),
+                          onChanged: (v) => setState(() => v == true ? _creatorRoles.add(r) : _creatorRoles.remove(r)),
+                        )),
+                      ),
+                  ]);
+                }),
               ])),
+              if (!_creating) ...[
+                const SizedBox(height: Tk.s3),
+                FlowCard(
+                  child: ActionTile(
+                    icon: LucideIcons.workflow,
+                    label: t('canvas.cycles'),
+                    onTap: () => Navigator.of(context).push(flowRoute((_) => CycleBoardScreen(typeCode: _code.text, title: '${_code.text} · ${t.isAr ? _nameAr.text : _nameEn.text}'))),
+                  ),
+                ),
+              ],
               const SizedBox(height: Tk.s3),
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('docadmin.steps'), style: flowText(Tk.tMd, w: FontWeight.w600)),
@@ -206,7 +251,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                         RoundIconButton(icon: LucideIcons.arrowDown, tooltip: t('docadmin.down'), onPressed: () => setState(() => _steps = _move(_steps, i, 1))),
                         RoundIconButton(icon: LucideIcons.trash2, tooltip: t('docadmin.remove'), onPressed: _steps.length == 1 ? () {} : () => setState(() => _steps.removeAt(i))),
                       ]),
-                      _dropdown(t('docadmin.role'), _steps[i]['roleCode']!, [for (final r in _roles) (r, t('role.$r'))], (v) => setState(() => _steps[i]['roleCode'] = v)),
+                      _dropdown(t('docadmin.role'), _steps[i]['roleCode']!, [for (final r in _roles) (r, t('roles.$r'))], (v) => setState(() => _steps[i]['roleCode'] = v)),
                       _dropdown(t('docadmin.action'), _steps[i]['actionKind']!, [('approve', t('docadmin.approve')), ('receive_and_approve', t('docadmin.receiveApprove'))], (v) => setState(() => _steps[i]['actionKind'] = v)),
                     ]),
                   ),
