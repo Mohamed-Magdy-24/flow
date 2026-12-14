@@ -1,0 +1,166 @@
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rules__filter {
+  max-width: 320px;
+  margin-block-end: var(--space-3);
+}
+
+.rules__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+}
+
+.rules__row > * {
+  min-width: 200px;
+}
+
+.rules__hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin-block: var(--space-1) var(--space-3);
+}
+
+.rules__form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.rules__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.rules__history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.rules__history li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  font-size: var(--text-sm);
+  border-block-end: 1px solid var(--color-border);
+  padding-block-end: var(--space-2);
+}
+
+.rule-code {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  word-break: break-all;
+}
+
+.rule-action {
+  font-weight: 600;
+}
+
+.rule-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* A hard deny is not another deny: it is the one row nobody can be allowed around. */
+.why__rule--decided {
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.why {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.why__headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-2);
+}
+
+.why__reason {
+  font-size: var(--text-sm);
+}
+
+.why__rules {
+  list-style: none;
+  counter-reset: rule;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.why__rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  padding: var(--space-1) var(--space-2);
+}
+
+.why__rule::before {
+  counter-increment: rule;
+  content: counter(rule) '.';
+  color: var(--color-text-muted);
+}
+
+.rules__condition {
+  display: grid;
+  gap: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.rules__conditionTitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.rules__term {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.rules__term > * {
+  min-width: 150px;
+}
+
+.why__condition {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+}
+
+.why__sentence {
+  flex: 1 1 320px;
+}
+
+.why__code {
+  flex-basis: 100%;
+  opacity: 0.75;
+}
+
+.rules__history__what { flex: 1 1 auto; }
+.rules__history__who { color: var(--muted); white-space: nowrap; }
