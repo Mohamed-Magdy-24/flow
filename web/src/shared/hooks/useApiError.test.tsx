@@ -66,6 +66,24 @@ describe('a refusal reads as something a person can act on', () => {
     expect(/[\u0600-\u06FF]/.test(arabic)).toBe(true);
   });
 
+  it('names the parent paper that is holding a submission up, instead of saying the person may not submit', async () => {
+    // The refusal is a 403 that carries the parent's number and state. Mapped to errors.forbidden it told
+    // someone they lacked a permission they already had, and sent them to ask for it.
+    await i18n.changeLanguage('en');
+    const { result } = renderHook(() => useApiError(), { wrapper: wrap() });
+    const refusal = { link: 'linked_parent_not_approved', parentNumber: 'PR-BNF-2026-00003', parentStatus: 'IN_REVIEW' };
+    const message = result.current(new ApiError(403, 'forbidden', refusal));
+    expect(message).toBe(i18n.t('errors.detail.linked_parent_not_approved', refusal));
+    expect(message).toContain('PR-BNF-2026-00003');
+    expect(message).not.toBe(i18n.t('errors.forbidden'));
+
+    await i18n.changeLanguage('ar');
+    const arabic = result.current(new ApiError(403, 'forbidden', refusal));
+    expect(arabic).toContain('PR-BNF-2026-00003');
+    expect(arabic).not.toBe(i18n.t('errors.forbidden'));
+    expect(/[\u0600-\u06FF]/.test(arabic)).toBe(true);
+  });
+
   it('writes the money in a budget refusal the way the field beside it writes the same figure', async () => {
     // The refusal carries the server's stored figures (5000.00, 100.00). A sentence that says 5000.00
     // while the Amount field says 5,000.00 makes the person decide which number is the real one.
