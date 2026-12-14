@@ -74,6 +74,12 @@ describe('papers that depend on papers', () => {
     await fill(childId);
     const blocked = await h.call('POST', `/documents/${childId}/submit`, { token: tokens.employee!, body: { version: await version(childId, 'employee') } });
     expect(blocked.status).toBe(403);
+    // The refusal names the parent and its state, so the screen can say which paper is holding this one up
+    // rather than "You are not allowed to do that", which sends the person to ask for a right they hold.
+    expect(blocked.body.error.fields.link).toBe('linked_parent_not_approved');
+    expect(blocked.body.error.fields.parentStatus).toBe('IN_REVIEW');
+    expect(blocked.body.error.fields.parentNumber).toMatch(/^[A-Z]+-/);
+    expect(blocked.body.error.message).toContain(blocked.body.error.fields.parentNumber);
   });
 
   it('lets the child through when the link is informational', async () => {
