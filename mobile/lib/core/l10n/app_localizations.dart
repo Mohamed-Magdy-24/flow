@@ -13910,6 +13910,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Purchase requisition, two stages then purchasing'**
   String get workflowsPRN2;
+
+  /// No description provided for @auditActionPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Published the workflow'**
+  String get auditActionPublish;
+
+  /// No description provided for @auditActionSaveDefinition.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved the workflow definition'**
+  String get auditActionSaveDefinition;
+
+  /// No description provided for @auditActionPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused the workflow'**
+  String get auditActionPause;
+
+  /// No description provided for @auditActionResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resumed the workflow'**
+  String get auditActionResume;
+
+  /// No description provided for @auditActionArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived the workflow'**
+  String get auditActionArchive;
+
+  /// No description provided for @auditActionIssueToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued a workflow token'**
+  String get auditActionIssueToken;
+
+  /// No description provided for @auditActionReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replayed the failed step'**
+  String get auditActionReplay;
+
+  /// No description provided for @auditEntityAutomationWorkflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation workflow'**
+  String get auditEntityAutomationWorkflow;
+
+  /// No description provided for @auditEntityAutomationRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation run'**
+  String get auditEntityAutomationRun;
+
+  /// No description provided for @auditEntityAutomationStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation step'**
+  String get auditEntityAutomationStep;
 }
 
 class _AppLocalizationsDelegate
