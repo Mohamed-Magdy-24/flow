@@ -36,17 +36,17 @@ export const formatDate = (iso: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', ...(DAY_ONLY.test(iso) ? { timeZone: 'UTC' } : {}) }).format(new Date(iso));
 
 /**
- * Money always carries its ISO code in Latin letters after the figure ("175,800.00 EGP"), in both
- * languages: the code is what a reader checks against a bank line, and a currency symbol in Arabic
- * would put a different glyph where the number is read from.
+ * Money: the grouped figure, then the ISO code, always in that order and always in Latin letters
+ * ("175,800.00 EGP"). It is built here rather than left to Intl's currency style, because that style
+ * puts the code before the figure in one locale and after it in the other, which is how the same screen
+ * ends up with two shapes for the same amount. One formatter, one shape, both languages.
  */
 export const formatAmount = (amount: string | null, currency: string | null, locale: string): string => {
   if (amount === null) return '';
   const n = Number(amount);
   if (!Number.isFinite(n)) return '';
-  return currency
-    ? new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'code' }).format(n)
-    : new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  const figure = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  return currency ? `${figure} ${currency}` : figure;
 };
 
 /**
