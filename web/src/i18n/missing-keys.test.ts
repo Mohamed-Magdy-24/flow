@@ -59,3 +59,23 @@ describe('a missing key', () => {
     }
   });
 });
+
+/**
+ * A missing key with a defaultValue keeps it. The audit line passes a humanised field name as the
+ * defaultValue for a field nobody has labelled, and a fallback that returns its neutral phrase for
+ * every missing key turns that name into a dash - which is how "Handover window" became "Not available"
+ * on the merged tree. Only a key with nothing behind it goes neutral.
+ */
+describe('a missing key that arrives with a defaultValue', () => {
+  it.each(['en', 'ar'] as const)('keeps the defaultValue in %s', async (lng) => {
+    await i18n.changeLanguage(lng);
+    expect(i18n.t('audit.field.aFieldNobodyHasLabelled', { defaultValue: 'Handover window' })).toBe('Handover window');
+  });
+
+  it.each(['en', 'ar'] as const)('goes neutral when there is nothing behind it in %s', async (lng) => {
+    await i18n.changeLanguage(lng);
+    const text = i18n.t('audit.field.aFieldNobodyHasLabelledAndNoDefault');
+    expect(text).not.toContain('audit.field');
+    expect(text.trim().length).toBeGreaterThan(0);
+  });
+});
