@@ -15,9 +15,12 @@ npm run test:soak            # canonical: 15 minutes, 4 workers, 20,000 seeded d
 Knobs (environment): `SOAK_MINUTES` (default 15; 15–30 per #47), `SOAK_WORKERS`
 (default 4), `SOAK_SAMPLE_SECONDS` (default 10), `SOAK_DOCS` (default 20000),
 `SOAK_MAX_P95_MS` (caps every p95 budget — set to `1` to prove the gate fails),
-`SOAK_MAX_HEAP_GROWTH_MB_PER_MIN` (default 1), `SOAK_MAX_RSS_GROWTH_MB_PER_MIN`
-(default 2), `SOAK_MAX_POOL_WAITING_FRACTION` (default 0.05),
-`SOAK_WARMUP_SECONDS` (default 60, excluded from the memory-slope regression).
+`SOAK_MAX_RETAINED_MB` (default 20), `SOAK_LEAK_MB` (deliberate-breach proof: retains
+that many megabytes after the load stops, so the retention gate must fail),
+`SOAK_MAX_POOL_WAITING_FRACTION` (default 0.05), `SOAK_WARMUP_SECONDS` (default 60,
+load run before the measured window so the opening floor is read after JIT and
+allocator ramp-up). `SOAK_MAX_HEAP_GROWTH_MB_PER_MIN` (default 1) and
+`SOAK_MAX_RSS_GROWTH_MB_PER_MIN` (default 2) are still printed, as information.
 
 CI runs the same test as a 5-minute gate on every PR and push to main (job `soak`
 in `.github/workflows/ci.yml`); the canonical 15-minute run is local / on demand
@@ -37,8 +40,8 @@ unaffected (their `/tmp` is disk-backed).
 | p95 per hot-flow operation | Same budgets as `LOAD_SLO.md` (notifications ≤ 500 ms, documents/inbox ≤ 750 ms, dashboards ≤ 1000 ms, anything else ≤ 1000 ms) |
 | Error rate, reads | 0% unexpected statuses |
 | Error rate, writes (create / approve chain / attachment flow) | ≤ 1% |
-| Heap growth (post-warm-up slope + half-mean growth) | Slope ≤ 1 MB/min AND half-mean growth > 20 MB to breach |
-| RSS growth (post-warm-up slope + half-mean growth) | Slope ≤ 2 MB/min AND half-mean growth > 50 MB to breach |
+| Heap retained after a forced collection (quiesced floor, closing minus opening) | ≤ +20 MB (`SOAK_MAX_RETAINED_MB`) |
+| Heap / RSS growth slope | Printed as information, not gated: over a fixed window it tracks how many operations the run got through, not what the process kept |
 | DB pool waiting | Clients waiting in ≤ 5% of samples |
 
 A breach needs both a sustained upward slope and material growth: the heap
