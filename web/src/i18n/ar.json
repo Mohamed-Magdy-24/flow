@@ -1551,5 +1551,9 @@
       "change_status": "يغيّر الحالة",
       "stage.approved": "اعتُمدت مرحلة"
     }
+  },
+  "scope": {
+    "showingFactory": "تعرض {{factory}}",
+    "showingAll": "تعرض كل المصانع"
   }
 }
