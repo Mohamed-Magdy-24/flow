@@ -70,8 +70,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
       - run: npm ci
+      # Ten minutes sampling every two seconds: the half-mean is computed over five times the marks it
+      # had at five minutes and ten, so a single allocation spike cannot move it by thirteen megabytes.
+      # The 20 MB threshold is unchanged - this widens the window, it does not loosen the gate.
       - run: npm run test:soak
-        env: { SOAK_MINUTES: '5' }
+        env: { SOAK_MINUTES: '10', SOAK_SAMPLE_SECONDS: '2' }
   web:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: web } }
