@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Badge, Button, Card, EmptyState, Input, Select, SkeletonRows, Textarea, useToast } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
+import { ApiError } from '../../../shared/api/client';
 import { queries } from '../../../shared/api/queries';
 import type { AutomationDefinition, AutomationDefinitionEdge, AutomationDefinitionNode, DocumentType } from '../../../shared/api/types';
 import { useAuth } from '../../../shared/auth/AuthContext';
@@ -121,7 +122,19 @@ export function WorkflowCanvasPage() {
       await queryClient.invalidateQueries({ queryKey: ['automation-workflow', id] });
       await queryClient.invalidateQueries({ queryKey: ['automation-workflows'] });
     },
-    onError: (e) => toast('error', apiError(e)),
+    onError: (e) => {
+      // A refusal names the card it belongs to, so the list and the card note say the same thing.
+      if (e instanceof ApiError && e.fields) {
+        const parsed = Object.entries(e.fields)
+          .filter(([key]) => key.startsWith('definition.'))
+          .map(([, value]) => {
+            const [code = 'definition_invalid', nodeId] = value.split('@');
+            return { code, ...(nodeId ? { nodeId } : {}) };
+          });
+        if (parsed.length > 0) setIssues(parsed);
+      }
+      toast('error', apiError(e));
+    },
   });
 
   const fieldOptions = useMemo(() => {
