@@ -137,10 +137,76 @@ account held grants for several departments, so it had no single meaning. The ru
 per-department question, and the equivalence test compares `visibleDepartmentIds` with the rules
 department by department instead. No code calls the old form, and a test keeps it that way.
 
+## A hard deny
+
+A hard deny is a rule nobody can be allowed around. It is checked before the documented order, so a
+rule on the person cannot buy past it (`hard_deny`, migration 068). It is for the few things that
+must never be allowed: a cost field, another department's papers, an export without a named
+permission. The why panel shows it as its own kind of row, so a person can see which of their rules
+cannot be overridden.
+
 ## Where this stands
 
-- Stage a (this change): the model, the migration that writes today's behaviour, the equivalence
-  test, the docs. Nothing visible changes and no route reads the rules yet.
-- Stage b: every route reads the rules; field-level control on every payload, print sheet and export;
-  refusals that name the rule.
-- Stage c: the rules screen, the per-person and per-paper "who can do what" views, and the why panel.
+- Stage a: the model, the migration that wrote today's behaviour as rules, the equivalence test.
+- Stage b, in place: the principal carries its rules, and every capability check, paper right,
+  factory and department scope decision reads them - one implementation, no second system. Field
+  control reaches the paper payload and the print sheet: a hidden field and a hidden amount are
+  absent, not blanked. A refusal carries the rule that refused it and, when no rule allowed the
+  action, says exactly that. The hard deny is in the model, enforced and tested.
+- Stage b, still to do: the CSV export and the automation body do not yet read field rules, and the
+  service-level refusals that are not capability checks (segregation of duties, step authority) keep
+  their own messages.
+- Stage c, in place: the rules screen (`/settings/rules`) with the rule editor, a hard deny shown as its
+  own kind of row, the why panel that answers in order for one person and one paper (and says in words
+  when no rule allowed the action), who-can-do-what for a person and for a paper, and the change log
+  with who changed which rule and when. Reading needs `access.rules.view`, writing `access.rules.manage`;
+  both are rules themselves, written by migration 069.
+- The CSV export and the automation body now read the field rules: a list row carries no amount the
+  reader may not see, and an outbound automation body carries only the fields the person who caused
+  the event may see (`automationBody`).
+
+### What the screen does
+
+- The condition builder: what to read (the amount, the type, the department, the factory, the status,
+  the stage, who created it, the person's role, department or factory, the time), the comparison, the
+  value, several terms joined by all/any. The why panel prints the condition that put a rule in play.
+- Expiry on the rule, set in the editor, which is what the Expires column reads.
+- The list opens on the rules a person can act on; the rules the access screen writes sit behind a
+  toggle that says how many there are and where they come from.
+- A hard deny is its own kind of row, in the danger tone, sorted above the ordinary denies.
+- Editing a rule written from the access screen is refused on purpose: those are changed on the access
+  screen, and the rules screen says so.
+
+## What is deliberately not a rule
+
+`account-communication-service.ts` chooses announcement recipients from a role list. It was
+considered for the engine and left as it is: an announcement's recipients are a send list, not a
+permission - nobody is allowed or refused anything by it - and putting a send list under the
+engine would make every visibility rule start deciding who receives a notice. If a rule is ever
+wanted over announcements, it belongs on the sending action, not on the recipient query.
+
+## Adding a capability
+
+A capability is three things written in one act: the catalog entry in `capabilities.ts`, its verb in
+`domain/rules/actions.ts`, and its rules in the same migration that adds it. Skip the third and the
+capability is silently dead - the engine reads `access_rules` and nothing else, so the capability is
+refused to everyone, including the roles that hold it, and the refusal says "no matching rule", which
+reads like the person did something wrong.
+
+Two things enforce it. The database: `access_actions` holds the catalog, a deferred constraint trigger
+refuses to commit a capability with no rule (so the migration fails and names the capability), and a
+trigger refuses any rule that names an action the catalog does not know. The server: on boot it
+compares the catalog with the rules in both directions and refuses to start when they disagree,
+naming what is missing or unknown.
+
+## Two traps worth knowing
+
+A BEFORE trigger that returns `NULL` cancels the row it was fired for, silently. The first version
+of the rule check was a BEFORE INSERT trigger that ended `RETURN NULL`, and it dropped every rule
+insert in the installation with no error and no log; a test that counted rules caught it. A BEFORE
+trigger returns `NEW`. An AFTER trigger returns `NULL`.
+
+A capability held by nobody on purpose still needs a rule. Without one, refusing it says "no
+matching rule", which reads like the person did something wrong. `documents.editAfterSubmit` is the
+one capability nobody holds by default: it carries a generated deny for everyone whose note says it
+is a controlled exception granted to one person on the access screen.
