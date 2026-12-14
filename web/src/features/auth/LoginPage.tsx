@@ -37,7 +37,13 @@ export function LoginPage() {
   useEffect(() => {
     if (mode !== 'register' || options) return;
     api<RegistrationOptions>('/auth/registration-options', { anonymous: true })
-      .then(setOptions)
+      .then((o) => {
+        setOptions(o);
+        // A brand-new installation has no Administrator yet, and the person holding the setup code is that
+        // Administrator. Choose it for them and say why, instead of leaving them to register as a standard
+        // user and then find every settings page closed.
+        if (o.administratorNeedsCode) setRoleCode('administrator');
+      })
       .catch(() => setOptions(null));
   }, [mode, options]);
 
@@ -105,6 +111,9 @@ export function LoginPage() {
                 </option>
               ))}
             </Select>
+          )}
+          {mode === 'register' && options?.administratorNeedsCode && (
+            <p className="login__note">{t('register.firstAdminNote')}</p>
           )}
           {mode === 'register' && needsDepartment && (
             <Select label={t('register.department')} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} required>
