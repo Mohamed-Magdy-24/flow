@@ -311,8 +311,6 @@ class _DocumentView extends StatelessWidget {
                 if (d.paper!['holder'] != null) Text('${t('paperHolder')}: ${Strings.iso(d.paper!['holder'] as String)}', style: flowText(Tk.tSm, height: 1.6)),
                 if (d.paper!['location'] != null) Text('${t('paperLocation')}: ${Strings.iso(d.paper!['location'] as String)}', style: flowText(Tk.tSm, height: 1.6)),
               ]),
-            if (d.trail != null)
-              _Section(t('trail'), LucideIcons.history, [for (final e in d.trail!) Padding(padding: const EdgeInsets.only(bottom: Tk.s1), child: Text('${t('kind.${(e as Map<String, dynamic>)['kind']}')} · ${t('stageN')} ${e['step']}', style: flowText(Tk.tSm, height: 1.5)))]),
             if (d.eff['documents.forward'] == true || actions['forward'] == true || actions['reassign'] == true || actions['delete'] == true || (d.eff['files.downloadBulk'] == true && d.eff['files.download'] == true) || (d.paper != null && (d.eff['tracking.transfer'] == true || d.eff['tracking.reminders'] == true)))
               FlowCard(child: Column(children: [
                 if (actions['forward'] == true) ActionTile(icon: LucideIcons.share2, label: t('g.forward'), onTap: () => _forward(context)),
@@ -333,6 +331,8 @@ class _DocumentView extends StatelessWidget {
               onUpload: () => _uploadAttachment(context),
             ),
             TimelineSection(doc: doc, t: t, signature: (stepNo, revision) => _cubit(context).signatureBytes(stepNo, revision)),
+            if (d.trail != null)
+              _Section(t('trail'), LucideIcons.history, [for (final e in d.trail!) Padding(padding: const EdgeInsets.only(bottom: Tk.s1), child: Text('${t('kind.${(e as Map<String, dynamic>)['kind']}')} · ${t('stageN')} ${e['step']}', style: flowText(Tk.tSm, height: 1.5)))]),
             if (actions['return'] == true)
               FlowCard(child: Column(children: [
                 ActionTile(icon: LucideIcons.undo2, label: t('actionsReturn'), onTap: () => _return(context, doc)),
