@@ -95,6 +95,8 @@ interface Props {
   ownerLabel: (node: BoardNode) => string | null;
   /** Small chip under the label, such as the stage number. */
   nodeNote?: (node: BoardNode) => string | null;
+  /** A refusal the page shows as it shows any other message. */
+  onRefuse?: (message: string) => void;
   readOnly?: boolean;
 }
 
@@ -102,7 +104,7 @@ interface Props {
  * The node canvas. Nodes are cards with an icon, a label, an owner and a state; edges are curved lines
  * that draw themselves in. Dragging moves a card, the out port starts a connection, Delete removes.
  */
-export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labelOf, ownerLabel, nodeNote, readOnly }: Props) {
+export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labelOf, ownerLabel, nodeNote, onRefuse, readOnly }: Props) {
   const { t } = useTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pendingFrom, setPendingFrom] = useState<string | null>(null);
@@ -186,7 +188,27 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
       return;
     }
     const exists = board.edges.some((e) => e.from === pendingFrom && e.to === to);
-    if (!exists) onChange({ ...board, edges: [...board.edges, { from: pendingFrom, to }] });
+    if (exists) {
+      setPendingFrom(null);
+      return;
+    }
+    // A decision has two sides. The first edge drawn from a node is the route itself; a second takes the
+    // side still free and is labelled the moment it lands, so nobody has to open a panel to find out what
+    // they just drew. A third edge from the same node has no side left to take.
+    const from = at(pendingFrom);
+    const outgoing = board.edges.filter((e) => e.from === pendingFrom);
+    let branch: 'true' | 'false' | null = null;
+    if (from?.kind === 'approval' && outgoing.length > 0) {
+      const taken = outgoing.map((e) => e.branch ?? null);
+      if (!taken.includes('true')) branch = 'true';
+      else if (!taken.includes('false')) branch = 'false';
+      else {
+        onRefuse?.(t('canvas.branchFull'));
+        setPendingFrom(null);
+        return;
+      }
+    }
+    onChange({ ...board, edges: [...board.edges, { from: pendingFrom, to, branch }] });
     setPendingFrom(null);
   };
 
