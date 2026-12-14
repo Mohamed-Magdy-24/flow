@@ -409,6 +409,9 @@ export class RulesService {
       factory: 'siteId', department: 'departmentId', documentType: 'documentTypeId', step: 'stepId', paper: 'paperId',
       field: 'name', report: 'name', screen: 'name', route: 'siteId',
     };
+    if (input.effect === 'allow' && input.action === 'documents.create' && resource.kind !== 'documentType') {
+      throw invalid('Creating a document must name its type: a rule that grants create without naming a type grants nothing.', { resource: 'documentType' });
+    }
     const resourceNeeded = resourceNeeds[resource.kind];
     if (resourceNeeded && !resource[resourceNeeded]) throw invalid('The resource is missing', { resource: 'shape' });
     if (resource.kind === 'route' && (!resource.counterpartSiteId || resource.counterpartSiteId === resource.siteId)) {

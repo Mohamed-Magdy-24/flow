@@ -1,4 +1,4 @@
-import { can, capabilityDecision } from './capabilities.js';
+import { can, canOnStage, capabilityDecision } from './capabilities.js';
 import type { Rule } from './rules/rule.js';
 import { ROLE, SITE_WIDE_VIEW_ROLES, type RoleCode } from './roles.js';
 
@@ -44,12 +44,20 @@ export function hasSiteAccess(p: Principal, siteId: string): boolean {
  */
 export function canActOnStep(
   p: Principal,
-  step: { roleCode: RoleCode; resolver: string },
+  step: { id?: string | null; roleCode: RoleCode; resolver: string },
   ctx: StepContext,
 ): boolean {
+  // Segregation of duties is a condition on the paper, not a grant: nothing below, and no rule
+  // anywhere, can let a person approve their own paper or a stage they already approved.
   if (p.id === ctx.creatorId) return false;
   if (ctx.priorApproverIds.includes(p.id)) return false;
-  if (!hasRole(p, step.roleCode)) return false;
+  // Who holds this stage is a rule on the stage. The step's role is what writes that rule, not what
+  // answers the question.
+  if (step.id) {
+    if (!canOnStage(p, 'documents.approve', step.id, ctx.siteId)) return false;
+  } else if (!hasRole(p, step.roleCode)) {
+    return false;
+  }
   if (step.resolver === 'creator_department_manager') return ctx.departmentManagerId === p.id;
   return hasSiteAccess(p, ctx.siteId);
 }
