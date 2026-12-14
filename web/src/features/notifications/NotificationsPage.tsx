@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Badge, Button, Card, Dialog, EmptyState, Input, Pager, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
@@ -8,7 +8,6 @@ import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
-import { formatDateTime } from '../../shared/format';
 import { DateText } from '../../shared/DateText';
 
 export function NotificationsPage() {
@@ -79,23 +78,27 @@ export function NotificationsPage() {
                     }}
                   >
                     <span>
-                      {t(`notifications.events.${n.event}`, {
-                        type: t(`docTypes.${n.payload.typeCode ?? ''}`, { defaultValue: n.payload.typeCode ?? '' }),
-                        sender: String(n.payload.senderName ?? ''),
-                        types: ((n.payload.typeCodes as string[] | undefined) ?? []).map((c) => t(`docTypes.${c}`, { defaultValue: c })).join(', '),
-                        excerpt: String(n.payload.excerpt ?? ''),
-                        hours: String(n.payload.hours ?? ''),
-                        step: String(n.payload.step ?? ''),
-                        note: String(n.payload.note ?? ''),
-                        title: String(n.payload.title ?? ''),
-                        from: String(n.payload.from ?? ''),
-                        reason: String(n.payload.reason ?? ''),
-                        due: n.payload.dueAt ? formatDateTime(String(n.payload.dueAt), i18n.language) : '',
-                        name: String(n.payload.name ?? ''),
-                        code: String(n.payload.code ?? ''),
-                        number: String(n.payload.number ?? ''),
-                        steps: String(n.payload.steps ?? ''),
-                      })}
+                      <Trans
+                        i18nKey={`notifications.events.${n.event}`}
+                        values={{
+                          type: t(`docTypes.${n.payload.typeCode ?? ''}`, { defaultValue: n.payload.typeCode ?? '' }),
+                          sender: String(n.payload.senderName ?? ''),
+                          types: ((n.payload.typeCodes as string[] | undefined) ?? []).map((c) => t(`docTypes.${c}`, { defaultValue: c })).join(', '),
+                          excerpt: String(n.payload.excerpt ?? ''),
+                          hours: String(n.payload.hours ?? ''),
+                          step: String(n.payload.step ?? ''),
+                          note: String(n.payload.note ?? ''),
+                          title: String(n.payload.title ?? ''),
+                          from: String(n.payload.from ?? ''),
+                          reason: String(n.payload.reason ?? ''),
+                          name: String(n.payload.name ?? ''),
+                          code: String(n.payload.code ?? ''),
+                          number: String(n.payload.number ?? ''),
+                          steps: String(n.payload.steps ?? ''),
+                        }}
+                        // The due date is a run of its own, not a string inside the sentence.
+                        components={{ date: n.payload.dueAt ? <DateText value={String(n.payload.dueAt)} withTime /> : <span /> }}
+                      />
                       <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}><DateText value={n.createdAt} withTime /></span>
                     </span>
                     {!n.readAt && <Badge tone="info">{t('home.open')}</Badge>}
