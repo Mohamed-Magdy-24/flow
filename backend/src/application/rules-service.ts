@@ -93,6 +93,28 @@ export class RulesService {
     return { rules, actions: ACTIONS.map((a) => ({ code: a.code, verb: a.verb, area: a.area, description: a.description })) };
   }
 
+  /** The stages a rule can be about, so a person can name one on the screen. */
+  async stages(p: Principal): Promise<{ id: string; label: string; cycle: string; stepNo: number; roleCode: string; typeCodes: string[] }[]> {
+    this.assertReader(p);
+    const r = await this.pool.query(
+      `SELECT ws.id, ws.step_no, ws.role_code, w.code AS cycle,
+              COALESCE(array_agg(t.code ORDER BY t.code) FILTER (WHERE t.code IS NOT NULL), '{}') AS type_codes
+         FROM workflow_steps ws
+         JOIN workflows w ON w.id = ws.workflow_id
+         LEFT JOIN document_types t ON t.workflow_id = w.id
+        GROUP BY ws.id, ws.step_no, ws.role_code, w.code
+        ORDER BY w.code, ws.step_no`,
+    );
+    return r.rows.map((x) => ({
+      id: x.id as string,
+      cycle: x.cycle as string,
+      stepNo: x.step_no as number,
+      roleCode: x.role_code as string,
+      typeCodes: x.type_codes as string[],
+      label: `${(x.type_codes as string[]).join('/') || x.cycle} · stage ${x.step_no as number} · ${x.role_code as string}`,
+    }));
+  }
+
   async create(p: Principal, input: RuleInput): Promise<{ id: string; code: string }> {
     this.assertWriter(p);
     const columns = this.normalise(input);
@@ -398,7 +420,9 @@ export class RulesService {
     const { subject, resource } = input;
     if (input.action !== '*' && !isKnownAction(input.action)) throw invalid('Unknown action', { action: 'unknown' });
     if (input.effect !== 'allow' && input.effect !== 'deny') throw invalid('Effect must be allow or deny', { effect: 'unknown' });
-    const hardDeny = input.hardDeny === true;
+    // A deny means deny: unless the caller explicitly asks for the softer kind, a deny is one no
+    // rule can override. The screen offers the soft kind as its own choice, labelled as such.
+    const hardDeny = input.hardDeny ?? input.effect === 'deny';
     if (hardDeny && input.effect !== 'deny') throw invalid('A hard deny is always a deny', { hardDeny: 'effect' });
     const needs: Record<SubjectKind, keyof RuleInput['subject'] | null> = { person: 'userId', role: 'roleCode', department: 'departmentId', factory: 'siteId', everyone: null };
     const needed = needs[subject.kind];

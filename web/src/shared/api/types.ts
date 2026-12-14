@@ -160,6 +160,8 @@ export interface DocumentDetail {
   /** The date the paper stands under: a return deadline while it is back with its writer, a stage deadline while it waits. */
   deadline: { kind: 'resubmit' | 'step'; stepNo: number | null; dueAt: string; hoursLeft: number; overdue: boolean } | null;
   pendingHolders: { id: string; name: string; onBehalfOfName?: string }[];
+  /** True when the stage is open to someone a rule granted it to, so the line says so. */
+  pendingHoldersOpen?: boolean;
   /** Only present for accounts holding paper tracking. */
   where?: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null;
   steps: { step_no: number; revision: number; decision: string | null; comment: string | null; decided_at: string | null; assignee_name: string | null; on_behalf_name: string | null; signed?: boolean; signed_at?: string | null; signer_name?: string | null; signer_public_id?: string | null; signer_role_code?: string | null }[];
