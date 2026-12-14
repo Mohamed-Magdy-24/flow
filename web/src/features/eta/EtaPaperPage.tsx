@@ -8,6 +8,7 @@ import { api } from '../../shared/api/client';
 import type { EtaInvoiceState, EtaProfile, EtaSubmission, EtaTaxCode } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
+import { DateText } from '../../shared/DateText';
 import './EtaPages.css';
 
 interface LineDraft {
@@ -188,7 +189,7 @@ export function EtaPaperPage() {
 
   const attemptColumns: Column<EtaSubmission>[] = [
     { key: 'attempt', header: t('eta.attempt'), render: (r) => <span dir="ltr">#{r.attempt}</span> },
-    { key: 'when', header: t('eta.when'), render: (r) => <span dir="ltr">{new Date(r.requestedAt).toISOString().replace('T', ' ').slice(0, 19)}</span> },
+    { key: 'when', header: t('eta.when'), render: (r) => <DateText value={r.requestedAt} withTime /> },
     { key: 'environment', header: t('eta.environment'), render: (r) => (r.environment === 'production' ? t('eta.production') : t('eta.preproduction')) },
     { key: 'status', header: t('eta.httpStatus'), render: (r) => <span dir="ltr">{r.httpStatus ?? '—'}</span> },
     {

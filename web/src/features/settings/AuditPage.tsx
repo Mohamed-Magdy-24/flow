@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -9,25 +9,64 @@ import { queries } from '../../shared/api/queries';
 import type { AuditEntry } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { formatDateTime } from '../../shared/format';
+import { DateText } from '../../shared/DateText';
 
 const HIDDEN_KEY = /(^id$|Id$|Ids$|sha256|hash|checksum|By$)/;
 
-function detailsOf(row: AuditEntry, t: TFunction, lang: string): string {
+/**
+ * What changed, field by field, as nodes: a date value becomes its own run inside the line instead of
+ * words in a string. The ninety-character cap is applied to the text the line carries, and the line is
+ * shortened by dropping whole pairs rather than by cutting a date in half.
+ */
+function detailsOf(row: AuditEntry, t: TFunction, lang: string): ReactNode {
   const src = row.after ?? row.before;
   if (!src) return '';
-  const show = (v: unknown): string => {
-    if (Array.isArray(v)) return v.map((x) => (typeof x === 'string' ? t(`audit.field.${x}`, { defaultValue: x }) : show(x))).join('، ');
+  const show = (v: unknown): ReactNode => {
+    if (Array.isArray(v)) return v.map((x, i) => (typeof x === 'string' ? t(`audit.field.${x}`, { defaultValue: x }) : <span key={i}>{show(x)}</span>));
     if (v && typeof v === 'object') return JSON.stringify(v);
     const text = String(v);
-    if (/^\d{4}-\d{2}-\d{2}T/.test(text)) return formatDateTime(text, lang);
+    if (/^\d{4}-\d{2}-\d{2}T/.test(text)) return <DateText value={text} withTime />;
     return t(`status.${text}`, { defaultValue: text });
   };
-  const pairs = Object.entries(src)
-    .filter(([k, v]) => v !== null && !HIDDEN_KEY.test(k))
-    .slice(0, 4)
-    .map(([k, v]) => `${t(`audit.field.${k}`, { defaultValue: k })}: ${show(v)}`);
-  const text = pairs.join(' · ');
-  return text.length > 90 ? `${text.slice(0, 90)}…` : text;
+  const textOf = (v: unknown): string => {
+    if (Array.isArray(v)) return v.map((x) => (typeof x === 'string' ? t(`audit.field.${x}`, { defaultValue: x }) : textOf(x))).join('، ');
+    if (v && typeof v === 'object') return JSON.stringify(v);
+    const text = String(v);
+    return /^\d{4}-\d{2}-\d{2}T/.test(text) ? formatDateTime(text, lang) : t(`status.${text}`, { defaultValue: text });
+  };
+  const pairs = Object.entries(src).filter(([k, v]) => v !== null && !HIDDEN_KEY.test(k));
+  // Every value was null or hidden: the line is empty, not a crash on a pair that is not there.
+  if (pairs.length === 0) return '';
+  const kept: typeof pairs = [];
+  let length = 0;
+  for (const [k, v] of pairs) {
+    const label = t(`audit.field.${k}`, { defaultValue: k });
+    const piece = `${label}: ${textOf(v)}`;
+    const next = length === 0 ? piece.length : length + 3 + piece.length;
+    if (next > 90) break;
+    kept.push([k, v]);
+    length = next;
+  }
+  if (kept.length === 0) {
+    // One pair longer than the cap on its own. A date is never cut: it is short, and a cut date is the
+    // defect this whole pass removes. Anything else is trimmed as text, which is what a long note wants.
+    const [k, v] = pairs[0]!;
+    const label = t(`audit.field.${k}`, { defaultValue: k });
+    const isDate = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v);
+    if (isDate) return <>{label}: {show(v)}</>;
+    return `${label}: ${textOf(v).slice(0, Math.max(1, 90 - label.length - 2))}…`;
+  }
+  return (
+    <>
+      {kept.map(([k, v], i) => (
+        <span key={k}>
+          {i > 0 ? ' · ' : ''}
+          {t(`audit.field.${k}`, { defaultValue: k })}: {show(v)}
+        </span>
+      ))}
+      {kept.length < pairs.length ? '…' : ''}
+    </>
+  );
 }
 
 export function AuditPage() {
@@ -55,7 +94,7 @@ export function AuditPage() {
   if (!allowed) return <EmptyState title={t('errors.forbidden', { defaultValue: 'Not allowed' })} />;
 
   const columns: Column<AuditEntry>[] = [
-    { key: 'when', header: t('audit.colWhen'), render: (r) => formatDateTime(r.at, i18n.language) },
+    { key: 'when', header: t('audit.colWhen'), render: (r) => <DateText value={r.at} withTime /> },
     {
       key: 'user',
       header: t('audit.colUser'),

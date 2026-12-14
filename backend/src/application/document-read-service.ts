@@ -10,7 +10,7 @@ import {
 } from '../domain/authorization.js';
 import * as state from '../domain/document-state.js';
 import { TOP_APPROVER_SQL } from '../domain/roles.js';
-import { statusCodeOf } from '../domain/document-statuses.js';
+import { namedStatus, statusCodeOf } from '../domain/document-statuses.js';
 import { labelKeyOf } from '../domain/form-schema.js';
 import type { PaperFacts } from '../domain/rules/condition.js';
 import { can, capabilityRefusal } from '../domain/capabilities.js';
@@ -112,7 +112,8 @@ export class DocumentReadService extends DocumentCore {
     const timeline = await this.docs.timeline(this.pool, id);
     const payment = await this.docs.payment(this.pool, id);
     const docType = await this.typeById(this.pool, doc.docTypeId);
-    const statuses = await this.statuses.forType(this.pool, doc.docTypeId);
+    // Every entry carries words, so the sheet, the PDF and the screen never print the bare code.
+    const statuses = (await this.statuses.forType(this.pool, doc.docTypeId)).map((entry) => namedStatus(entry, entry.code));
     const pending = step && doc.status === 'IN_REVIEW' ? await this.pendingHolderNames(doc, step) : { holders: [], openToOthers: false };
     const pendingHolders = pending.holders;
     // The date the paper stands under: the return deadline while it is back with its writer, the stage deadline while it waits.
