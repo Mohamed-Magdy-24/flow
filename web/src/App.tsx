@@ -142,7 +142,7 @@ export function App() {
         <Route path="settings/access" element={<Guard allowed={(a) => a.can('manageAccess')}><AccessPage /></Guard>} />
         <Route path="settings/paper-permissions" element={<Guard allowed={(a) => a.can('manageAccess')}><PaperPermissionsPage /></Guard>} />
         <Route path="settings/rules" element={<Guard allowed={(a) => a.can('rulesView') || a.can('rulesManage')}><RulesPage /></Guard>} />
-        <Route path="settings/integrations" element={<Guard allowed={(a) => a.can('configTransfer')}><IntegrationsPage /></Guard>} />
+        <Route path="settings/integrations" element={<Guard allowed={(a) => a.can('admin.integrations') || (a.profile?.integrations?.usable ?? 0) > 0}><IntegrationsPage /></Guard>}
         <Route path="settings/access-requests" element={<Guard allowed={(a) => a.can('manageAccess') || a.can('manageUserRoles')}><AccessRequestsPage /></Guard>} />
         <Route path="settings/configuration" element={<Guard allowed={(a) => a.can('configTransfer')}><ConfigurationTransferPage /></Guard>} />
         <Route path="settings/document-types" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypesPage /></Guard>} />
