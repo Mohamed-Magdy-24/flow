@@ -6,6 +6,7 @@ import * as state from '../domain/document-state.js';
 import { ROLE } from '../domain/roles.js';
 import { can } from '../domain/capabilities.js';
 import { holdsPaperRight, PAPER_PERMISSION } from '../domain/paper-permissions.js';
+import { assertFieldsEditable, type FieldScope } from '../domain/rules/fields.js';
 import type { DocumentRow } from '../infrastructure/repositories/document-repository.js';
 
 type Tx = pg.PoolClient;
@@ -27,6 +28,38 @@ export interface BulkApprovalResult {
  * Every write here moves a document through domain/document-state transitions.
  */
 export class DocumentLifecycleService extends DocumentCore {
+  /**
+   * The paper as a field rule reads it. A field rule may carry a condition on the amount, the status,
+   * the stage or the writer, so the paper's own values travel with the question about its fields.
+   */
+  private fieldScope(doc: {
+    id: string;
+    siteId: string;
+    departmentId: string | null;
+    docTypeId: string;
+    status: string;
+    creatorId: string;
+    amount: string | null;
+    currentStep: number | null;
+  }): FieldScope {
+    return {
+      siteId: doc.siteId,
+      departmentId: doc.departmentId,
+      documentTypeId: doc.docTypeId,
+      paperId: doc.id,
+      paper: {
+        id: doc.id,
+        siteId: doc.siteId,
+        departmentId: doc.departmentId,
+        documentTypeId: doc.docTypeId,
+        status: doc.status,
+        creatorId: doc.creatorId,
+        amount: doc.amount === null ? null : Number(doc.amount),
+        stepNo: doc.currentStep ?? null,
+      },
+    };
+  }
+
   async createDraft(p: Principal, input: DraftInput): Promise<DocumentRow> {
     const type = await this.requireType(input.typeCode);
     if (!this.creatable(p, type)) throw forbidden('Your account cannot create this document type');
@@ -44,6 +77,28 @@ export class DocumentLifecycleService extends DocumentCore {
       if (!this.creatable(target, type)) throw invalid('That person cannot create this document type', { onBehalfOfId: 'type' });
       owner = target;
     }
+    // A field this account may not set is refused when the draft is written, so a forbidden value
+    // cannot enter the paper and be carried by it afterwards.
+    assertFieldsEditable(
+      p,
+      {
+        siteId: input.siteId,
+        departmentId: owner.departmentId,
+        documentTypeId: type.id,
+        paperId: '',
+        paper: {
+          id: '',
+          siteId: input.siteId,
+          departmentId: owner.departmentId,
+          documentTypeId: type.id,
+          status: 'DRAFT',
+          creatorId: owner.id,
+          amount: input.amount === undefined || input.amount === null ? null : Number(input.amount),
+          stepNo: null,
+        },
+      },
+      Object.keys(payload),
+    );
     return withTransaction(this.pool, async (tx) => {
       const doc = await this.docs.insertDraft(tx, {
         type,
@@ -83,6 +138,12 @@ export class DocumentLifecycleService extends DocumentCore {
       if (!state.canEdit(toState(doc), p.id) && !afterSubmit) throw forbidden('Document is not editable');
       const type = await this.typeById(tx, doc.docTypeId);
       const payload = this.validatePayload(type, input.payload);
+      // Only what this edit changes is asked about: a rule that forbids a field stops the write that
+      // sets it, and names the field, rather than refusing an edit that never touched it.
+      const before = (doc.payload ?? {}) as Record<string, unknown>;
+      const changed = Object.keys(payload).filter((key) => JSON.stringify(payload[key] ?? null) !== JSON.stringify(before[key] ?? null));
+      if ((input.amount ?? null) !== (doc.amount ?? null)) changed.push('amount');
+      assertFieldsEditable(p, this.fieldScope(doc), changed);
       // An edit can change the side of a branch the paper takes, so the route it is on is checked
       // again against the values it now carries.
       if (doc.status === 'IN_REVIEW' && doc.currentStep !== null) {
@@ -120,6 +181,9 @@ export class DocumentLifecycleService extends DocumentCore {
       const wf = await this.docs.loadWorkflow(tx, doc.workflowId);
       const type = await this.typeById(tx, doc.docTypeId);
       this.validatePayload(type, doc.payload);
+      // A submit carries the draft's values into the approval route. A field this account may not set
+      // stops it here and names the field, so a rule written after the draft still holds the paper.
+      assertFieldsEditable(p, this.fieldScope(doc), Object.keys(doc.payload ?? {}));
       if (type.formSchema.amountRequired && !doc.amount) throw invalid('Amount is required', { amount: 'required' });
       if (type.minAttachments > 0) {
         const have = Number((await tx.query('SELECT count(*) AS n FROM attachments WHERE document_id = $1', [id])).rows[0].n);

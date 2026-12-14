@@ -968,6 +968,18 @@ export class AutomationEngine {
       departmentId: doc.departmentId ?? null,
       documentTypeId: doc.docTypeId,
       paperId,
+      // The paper travels with the question, so a field rule whose condition reads the amount, the
+      // status, the stage or the writer is decided rather than quietly never matching.
+      paper: {
+        id: paperId,
+        siteId: doc.siteId,
+        departmentId: doc.departmentId ?? null,
+        documentTypeId: doc.docTypeId,
+        status: doc.status,
+        creatorId: doc.creatorId,
+        amount: doc.amount === null || doc.amount === undefined ? null : Number(doc.amount),
+        stepNo: doc.currentStep ?? null,
+      },
     };
     if (!mayReadThroughAutomation(principal, scope)) {
       throw new StepFailure('automation_read_refused', false, 'the account this workflow acts as may not read this paper through automation');
