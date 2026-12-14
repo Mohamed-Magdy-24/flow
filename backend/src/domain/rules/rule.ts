@@ -62,6 +62,11 @@ export interface Rule {
   readonly resource: RuleResource;
   readonly condition: Condition | null;
   readonly effect: RuleEffect;
+  /**
+   * A hard deny cannot be overridden at any level: it is checked before the order below, and no
+   * person rule can buy around it. Used for the few things that must never be allowed.
+   */
+  readonly hardDeny: boolean;
   /** Lower runs first among rules that are otherwise equal. Never the only thing that decides. */
   readonly priority: number;
   /** ISO timestamp. A rule stops applying at this instant; null means it does not expire. */

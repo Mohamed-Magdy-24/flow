@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import type { Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
-import { can, CAPABILITIES } from '../domain/capabilities.js';
+import { can, capabilityRefusal, CAPABILITIES } from '../domain/capabilities.js';
 import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { GLOBAL_SITE } from '../shared/constants.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -12,7 +12,7 @@ import { AccountCore, WRITE_CAPS, type CapabilityOverrideInput, type StoredOverr
 export class AccountCapabilityService extends AccountCore {
   /** Per-user capability overrides. Managed by whoever holds admin.userRoles (CFO and GM by default). */
   async listCapabilityOverrides(p: Principal, userId: string): Promise<StoredOverride[]> {
-    if (!can(p, 'admin.userRoles')) throw forbidden('Only a top approver can manage capabilities');
+    if (!can(p, 'admin.userRoles')) throw capabilityRefusal(p, 'admin.userRoles', 'Only a top approver can manage capabilities');
     await assertUserInScope(this.pool, p, userId);
     const r = await this.pool.query('SELECT capability, effect, site_id, department_id, expires_at FROM user_capabilities WHERE user_id = $1 ORDER BY capability, site_id, department_id', [userId]);
     return r.rows.map((x) => ({ key: x.capability, effect: x.effect, siteId: x.site_id === GLOBAL_SITE ? null : x.site_id, departmentId: x.department_id === GLOBAL_SITE ? null : x.department_id, expiresAt: x.expires_at ? (x.expires_at as Date).toISOString() : null }));
@@ -25,7 +25,7 @@ export class AccountCapabilityService extends AccountCore {
 
   /** The override replace itself, inside the caller's transaction, so an access-request decision and its grant commit together. */
   async applyCapabilityOverrides(tx: pg.PoolClient, p: Principal, userId: string, overrides: CapabilityOverrideInput[]): Promise<void> {
-    if (!can(p, 'admin.userRoles')) throw forbidden('Only a top approver can manage capabilities');
+    if (!can(p, 'admin.userRoles')) throw capabilityRefusal(p, 'admin.userRoles', 'Only a top approver can manage capabilities');
     if (userId === p.id) throw forbidden('You cannot change your own capabilities');
     // users.delete belongs to the Administrator alone: it can never be handed out as an override.
     const NEVER_OVERRIDABLE = new Set(['users.delete']);
@@ -71,7 +71,7 @@ export class AccountCapabilityService extends AccountCore {
 
   /** Read-only mode: denies every write capability to the user via global deny overrides, restoring when switched off. */
   async setReadOnly(p: Principal, userId: string, on: boolean): Promise<void> {
-    if (!can(p, 'admin.userRoles')) throw forbidden('Only a top approver can manage capabilities');
+    if (!can(p, 'admin.userRoles')) throw capabilityRefusal(p, 'admin.userRoles', 'Only a top approver can manage capabilities');
     const keep = (await this.listStored(this.pool, userId)).filter((o) => !(o.effect === 'deny' && !o.siteId && !o.departmentId && WRITE_CAPS.includes(o.key)));
     const next: CapabilityOverrideInput[] = keep.map((o) => ({ key: o.key, effect: o.effect, ...(o.siteId ? { siteId: o.siteId } : {}), ...(o.departmentId ? { departmentId: o.departmentId } : {}), ...(o.expiresAt ? { expiresAt: o.expiresAt } : {}) }));
     if (on) for (const k of WRITE_CAPS) next.push({ key: k, effect: 'deny' });
