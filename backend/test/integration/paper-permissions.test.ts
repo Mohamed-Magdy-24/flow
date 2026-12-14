@@ -225,3 +225,17 @@ describe('who may set the rights', () => {
     expect((audit.rows[0].before as { grants: unknown[] }).grants.length).toBeGreaterThan(0);
   });
 });
+
+describe('paper rights sent to the access endpoint', () => {
+  // The field used to be accepted and dropped, so a screen could report success while the grants
+  // stayed empty. It is now refused with the field named.
+  it('are refused with the field named instead of silently dropped', async () => {
+    const employee = await idOf('employee');
+    const r = await h.call('PUT', `/access/users/${employee}`, {
+      token: tokens.cfo!,
+      body: { typeCodes: [], siteIds: [h.sites.F1], paperPermissions: [{ permission: 'create', siteId: h.sites.F1 }] },
+    });
+    expect(r.status).toBe(422);
+    expect(JSON.stringify(r.body)).toContain('paperPermissions');
+  });
+});

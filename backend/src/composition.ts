@@ -31,6 +31,7 @@ import { PaperPermissionService } from './application/paper-permission-service.j
 import { PrintService } from './application/print-service.js';
 import { CanvasService } from './application/canvas-service.js';
 import { IntegrationService } from './application/integration-service.js';
+import { ODataSourceService } from './application/odata-source-service.js';
 import { IntegrationSecret, secretKeyFrom } from './infrastructure/security/integration-secret.js';
 import { MonitoringService } from './application/monitoring-service.js';
 import { ConfigurationExportService } from './application/configuration-export-service.js';
@@ -83,7 +84,9 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
   const deadlineRepo = new DeadlineRepository();
   const documentLinks = new DocumentLinkService(pool);
   const notices = new CreationNoticeService(documentsRepo, users, notifications);
-  const integrations = new IntegrationService(pool, audit, new IntegrationSecret(secretKeyFrom(config.integrationSecretKey)));
+  const integrationSecrets = new IntegrationSecret(secretKeyFrom(config.integrationSecretKey));
+  const integrations = new IntegrationService(pool, audit, integrationSecrets);
+  const odataSources = new ODataSourceService(pool, audit, integrationSecrets, integrations);
   const documentDeps = {
     pool,
     docs: documentsRepo,
@@ -132,17 +135,19 @@ export function composeServices(pool: pg.Pool, config: AppConfig): Services {
     retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, config.retention),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
-    documentAdmin: new DocumentAdminService(pool, audit, statusRepo, notices, new CanvasService(pool, statusRepo)),
+    documentAdmin: new DocumentAdminService(pool, audit, statusRepo, notices, new CanvasService(pool, statusRepo, audit)),
     budgets: new BudgetService(pool, audit),
     paperPermissions: new PaperPermissionService(pool, audit),
     prints: new PrintService(pool, documentReads, audit),
-    canvases: new CanvasService(pool, statusRepo),
+    canvases: new CanvasService(pool, statusRepo, audit),
     documentLinks,
     monitoring: new MonitoringService(pool),
     configExport: new ConfigurationExportService(pool, audit, statusRepo, configTransfers),
     configImport: new ConfigurationImportService(pool, audit, statusRepo, roleClaims, passwordHasher, configTransfers),
     configHistory: new ConfigurationHistoryService(pool, configTransfers),
-    integrations,    accounts: accountsSvc,
+    integrations,
+    odataSources,
+    accounts: accountsSvc,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
     sites: new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads),
