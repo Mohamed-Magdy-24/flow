@@ -4,14 +4,17 @@ import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { authenticate, authenticateWith } from '../auth-hooks.js';
 import { parse } from '../validation.js';
-import { endpointInput, integrationInput, mappingInput } from '../../../application/integration-service.js';
+import { REVOKE_REASONS, endpointInput, integrationInput, mappingInput, shareInput } from '../../../application/integration-service.js';
 import { sourceInput, writeBackInput } from '../../../application/odata-source-service.js';
 
 const id = z.object({ id: z.string().uuid() });
 const twoIds = z.object({ id: z.string().uuid(), tokenId: z.string().uuid() });
 const sourceParams = z.object({ id: z.string().uuid(), sourceId: z.string().uuid() });
+const shareParams = z.object({ id: z.string().uuid(), shareId: z.string().uuid() });
+const mappingParams = z.object({ id: z.string().uuid(), mappingId: z.string().uuid() });
 const tokenBody = z.object({ label: z.string().trim().min(1).max(80) }).strict();
 const webhookParams = z.object({ token: z.string().min(10).max(200) });
+const revokeBody = z.object({ reason: z.enum(REVOKE_REASONS).optional() }).strict();
 const callsQuery = z.object({
   direction: z.enum(['inbound', 'outbound']).optional(),
   state: z.enum(['pending', 'delivered', 'failed', 'dead']).optional(),
@@ -21,35 +24,47 @@ const callsQuery = z.object({
 });
 
 /**
- * Integrations: the configuration surface for anything outside Flow, the public endpoint an external
- * system posts to, and the log of every call in both directions.
+ * Integrations: the connections a person makes to the systems outside Flow, the public endpoint an
+ * external system posts to, and the log of every use in both directions.
+ *
+ * A connection belongs to the person who made it. The routes that change one are the owner's; the
+ * routes that only say a connection exists are for whoever can see it; and no route returns a secret to
+ * anybody, an administrator included.
  */
 export function integrationRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
   // Named so the route-guard test sees the guard on every management route it covers.
   const guardManage = { preHandler: authenticateWith(s, 'admin.integrations') };
 
+  // What this account can reach right now: its own connections and the ones shared with it.
+  app.get('/integrations/usable', guard, async (req) => ({ items: await s.integrations.usable(requirePrincipal(req)) }));
+  app.get('/integrations/summary', guard, async (req) => s.integrations.summaryFor(requirePrincipal(req)));
   app.get('/integrations', guard, async (req) => ({ items: await s.integrations.list(requirePrincipal(req)) }));
   app.post('/integrations', guardManage, async (req, reply) => reply.status(201).send(await s.integrations.create(requirePrincipal(req), parse(integrationInput, req.body))));
   app.get('/integrations/:id', guard, async (req) => s.integrations.detail(requirePrincipal(req), parse(id, req.params).id));
-  app.patch('/integrations/:id', guardManage, async (req, reply) => {
+  app.patch('/integrations/:id', guard, async (req, reply) => {
     await s.integrations.update(requirePrincipal(req), parse(id, req.params).id, parse(integrationInput.partial(), req.body));
     return reply.status(204).send();
   });
-  app.post('/integrations/:id/endpoints', guardManage, async (req, reply) =>
+  app.post('/integrations/:id/endpoints', guard, async (req, reply) =>
     reply.status(201).send(await s.integrations.addEndpoint(requirePrincipal(req), parse(id, req.params).id, parse(endpointInput, req.body))),
   );
-  app.post('/integrations/:id/tokens', guardManage, async (req, reply) =>
+  app.post('/integrations/:id/tokens', guard, async (req, reply) =>
     reply.status(201).send(await s.integrations.issueToken(requirePrincipal(req), parse(id, req.params).id, parse(tokenBody, req.body).label)),
   );
-  app.delete('/integrations/:id/tokens/:tokenId', guardManage, async (req, reply) => {
+  app.delete('/integrations/:id/tokens/:tokenId', guard, async (req, reply) => {
     const p = parse(twoIds, req.params);
     await s.integrations.revokeToken(requirePrincipal(req), p.id, p.tokenId);
     return reply.status(204).send();
   });
-  app.post('/integrations/:id/mappings', guardManage, async (req, reply) =>
+  app.post('/integrations/:id/mappings', guard, async (req, reply) =>
     reply.status(201).send(await s.integrations.addMapping(requirePrincipal(req), parse(id, req.params).id, parse(mappingInput, req.body))),
   );
+  app.delete('/integrations/:id/mappings/:mappingId', guard, async (req, reply) => {
+    const p = parse(mappingParams, req.params);
+    await s.integrations.deleteMapping(requirePrincipal(req), p.id, p.mappingId);
+    return reply.status(204).send();
+  });
 
 
   // A pull source: an external system Flow reads from (OData v4 today), described as data like every other
@@ -68,8 +83,29 @@ export function integrationRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(201).send(await s.odataSources.writeBack(requirePrincipal(req), p.id, p.sourceId, parse(writeBackInput, req.body)));
   });
 
+  // Health: the owner's own probe. It uses the owner's sealed secret on the server and returns the
+  // outcome, never the secret.
+  app.post('/integrations/:id/test', guard, async (req) => s.integrations.test(requirePrincipal(req), parse(id, req.params).id));
+
+  // Sharing: named people, a role, or a factory. The owner shares and the owner takes it back.
+  app.get('/integrations/:id/shares', guard, async (req) => ({ items: await s.integrations.shares(requirePrincipal(req), parse(id, req.params).id) }));
+  app.post('/integrations/:id/shares', guard, async (req, reply) =>
+    reply.status(201).send(await s.integrations.share(requirePrincipal(req), parse(id, req.params).id, parse(shareInput, req.body))),
+  );
+  app.delete('/integrations/:id/shares/:shareId', guard, async (req, reply) => {
+    const p = parse(shareParams, req.params);
+    const result = await s.integrations.revokeShare(requirePrincipal(req), p.id, p.shareId);
+    return reply.status(200).send(result);
+  });
+
+  // Stopping a connection: its owner, or an administrator cutting off a compromised account.
+  app.post('/integrations/:id/revoke', guard, async (req) => {
+    const body = parse(revokeBody, req.body ?? {});
+    return s.integrations.revoke(requirePrincipal(req), parse(id, req.params).id, body.reason);
+  });
+
   app.get('/integrations/calls', guard, async (req) => ({ items: await s.integrations.calls(requirePrincipal(req), parse(callsQuery, req.query)) }));
-  app.post('/integrations/calls/:id/replay', guardManage, async (req, reply) => {
+  app.post('/integrations/calls/:id/replay', guard, async (req, reply) => {
     await s.integrations.replay(requirePrincipal(req), parse(id, req.params).id);
     return reply.status(204).send();
   });
