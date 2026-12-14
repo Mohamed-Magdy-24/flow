@@ -60,6 +60,10 @@ export function RequestAccessCard() {
   const typeLabel = (code: string) => t(`docTypes.${code}`, { defaultValue: opt?.types.find((x) => x.code === code)?.[ar ? 'nameAr' : 'nameEn'] ?? code });
   const siteLabel = (id: string) => opt?.sites.find((s) => s.id === id)?.code ?? id;
   const chosen = roleCodes.length + typeCodes.length + siteIds.length + capabilityKeys.length;
+  // The domain refuses to grant documents.create without a type: a rule that grants create and names no
+  // type grants nothing, and the approval rolls back. Offering the tick on its own let a person send a
+  // request that could never be approved, so the request cannot leave in that state.
+  const createNeedsType = capabilityKeys.includes('documents.create') && typeCodes.length === 0;
 
   const asked = (r: AccessRequestItem) => (
     <div style={{ display: 'flex', gap: 'var(--space-1)', flexWrap: 'wrap' }}>
@@ -105,7 +109,7 @@ export function RequestAccessCard() {
           actions={
             <>
               <Button variant="ghost" onClick={() => setOpen(false)}>{t('common.cancel')}</Button>
-              <Button disabled={reason.trim().length < 3 || chosen === 0} loading={submit.isPending} onClick={() => submit.mutate()}>{t('req.send')}</Button>
+              <Button disabled={reason.trim().length < 3 || chosen === 0 || createNeedsType} loading={submit.isPending} onClick={() => submit.mutate()}>{t('req.send')}</Button>
             </>
           }
         >
@@ -130,6 +134,7 @@ export function RequestAccessCard() {
               <Checks items={opt.capabilities.map((c) => ({ key: c.key, label: t(`capabilities.name.${c.key}`, { defaultValue: c.key }) }))} value={capabilityKeys} onChange={setCapabilityKeys} />
             </div>
             {chosen === 0 && <div className="field__hint">{t('req.nothingChosen')}</div>}
+            {createNeedsType && <div className="field__hint" role="status" data-create-needs-type="true">{t('req.createNeedsType')}</div>}
           </div>
         </Dialog>
       )}
