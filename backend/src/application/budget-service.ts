@@ -1,8 +1,9 @@
 import type pg from 'pg';
 import { z } from 'zod';
-import { forbidden, notFound } from '../shared/errors.js';
+import { AppError, forbidden, notFound } from '../shared/errors.js';
 import { hasSiteAccess, type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
+import { BUDGET_HOLDING_STATUSES, PAID_STATUS, chargeRefusal, figures, isLimit, money, type ChargeRefusal } from '../domain/budget.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 
@@ -39,12 +40,36 @@ export const budgetInput = z
 
 export type BudgetInput = z.infer<typeof budgetInput>;
 
-const money = (value: unknown): number => Math.round(Number(value ?? 0) * 100) / 100;
+/** The paper a budget is asked about: enough of it to know which line it belongs to and what it asks for. */
+export interface BudgetPaper {
+  id: string;
+  departmentId: string | null;
+  docTypeId: string;
+  amount: string | null;
+  currency: string | null;
+}
+
+/**
+ * The period a budget line covers, read from the paper itself: the fiscal year it was raised in. The
+ * same expression decides what the report adds up and what a submit or an approval is judged against,
+ * so a paper can never count towards one year on a screen and another on its way in.
+ */
+const fiscalYear = (column: string): string => `date_part('year', ${column})::int`;
+
+/** The columns a refusal names: the line, what it had left and what the paper asked for. */
+interface LineFacts {
+  typeCode: string;
+  departmentNameEn: string;
+  departmentNameAr: string;
+  fiscalYear: number;
+  currency: string;
+}
 
 /**
  * Department budgets: what each department may spend per document type, and what it has spent or
  * committed. The money comes from the documents themselves, so the numbers can never drift from
- * what is actually on the paper.
+ * what is actually on the paper, and the same reading of them refuses a paper that would cross the
+ * line at submit and again at every approval.
  */
 export class BudgetService {
   constructor(
@@ -53,32 +78,30 @@ export class BudgetService {
   ) {}
 
   /** Every budget line for one fiscal year, limited to the factories the account can open. */
-  async list(p: Principal, fiscalYear: number): Promise<BudgetLine[]> {
+  async list(p: Principal, fiscalYearNumber: number): Promise<BudgetLine[]> {
     if (!can(p, 'reports.dashboards') && !can(p, 'admin.budgets')) throw forbidden('Budgets are for the finance team');
     const r = await this.pool.query(
       `SELECT dep.id AS department_id, dep.name_en AS department_name_en, dep.name_ar AS department_name_ar, dep.site_id,
               t.id AS doc_type_id, t.code AS type_code, t.name_en AS type_name_en, t.name_ar AS type_name_ar,
               COALESCE(b.allocated, 0) AS allocated,
               COALESCE(b.currency, 'EGP') AS currency,
-              COALESCE(SUM(d.amount) FILTER (WHERE d.status = 'PAID'), 0) AS spent,
-              COALESCE(SUM(d.amount) FILTER (WHERE d.status <> 'PAID'), 0) AS consumed
+              COALESCE(SUM(d.amount) FILTER (WHERE d.status = $2), 0) AS paid,
+              COALESCE(SUM(d.amount), 0) AS holding
        FROM departments dep
        CROSS JOIN document_types t
        LEFT JOIN department_budgets b ON b.department_id = dep.id AND b.doc_type_id = t.id AND b.fiscal_year = $1
        LEFT JOIN documents d ON d.department_id = dep.id AND d.doc_type_id = t.id
-            AND d.status IN ('IN_REVIEW', 'RETURNED', 'RETURNED_TO_ADMIN', 'AT_PURCHASING', 'APPROVED', 'PAID')
-            AND date_part('year', d.created_at) = $1
+            AND d.status = ANY($3::text[])
+            AND ${fiscalYear('d.created_at')} = $1
        WHERE t.enabled AND (t.form_schema ->> 'amountRequired')::boolean IS TRUE
        GROUP BY dep.id, dep.name_en, dep.name_ar, dep.site_id, t.id, t.code, t.name_en, t.name_ar, b.allocated, b.currency
        ORDER BY dep.name_en, t.code`,
-      [fiscalYear],
+      [fiscalYearNumber, PAID_STATUS, BUDGET_HOLDING_STATUSES],
     );
     return r.rows
       .filter((row) => hasSiteAccess(p, row.site_id as string))
       .map((row) => {
-        const allocated = money(row.allocated);
-        const spent = money(row.spent);
-        const consumed = money(row.consumed);
+        const shown = figures(money(row.allocated), money(row.paid), money(row.holding));
         return {
           departmentId: row.department_id as string,
           departmentNameEn: row.department_name_en as string,
@@ -87,14 +110,96 @@ export class BudgetService {
           typeCode: row.type_code as string,
           typeNameEn: row.type_name_en as string,
           typeNameAr: row.type_name_ar as string,
-          fiscalYear,
+          fiscalYear: fiscalYearNumber,
           currency: row.currency as string,
-          allocated,
-          spent,
-          consumed,
-          remaining: money(allocated - spent - consumed),
+          ...shown,
         };
       });
+  }
+
+  /**
+   * Refuses a paper that would take its department past what is left of its budget for the period.
+   *
+   * Read inside the caller's transaction, on the row the paper is about to change, so a refused
+   * submit writes nothing and a refused approval leaves the paper exactly where it was. The budget
+   * line is locked for the length of the transaction: two papers submitted at the same moment are
+   * judged one after the other, so the pair can never both slip past a line neither of them fits in.
+   * A department with no line for the period, or a line with nothing set aside, is no limit at all.
+   */
+  async assertAffordable(tx: pg.PoolClient, paper: BudgetPaper): Promise<void> {
+    if (!paper.departmentId) return;
+    const line = await tx.query(
+      `SELECT b.allocated, b.currency, b.fiscal_year,
+              dep.name_en AS department_name_en, dep.name_ar AS department_name_ar, t.code AS type_code
+       FROM documents d
+       JOIN department_budgets b ON b.department_id = d.department_id
+                                AND b.doc_type_id = d.doc_type_id
+                                AND b.fiscal_year = ${fiscalYear('d.created_at')}
+       JOIN departments dep ON dep.id = b.department_id
+       JOIN document_types t ON t.id = b.doc_type_id
+       WHERE d.id = $1
+       FOR UPDATE OF b`,
+      [paper.id],
+    );
+    const row = line.rows[0];
+    if (!row) return;
+    const allocated = money(row.allocated);
+    if (!isLimit(allocated)) return;
+    const facts: LineFacts = {
+      typeCode: row.type_code as string,
+      departmentNameEn: row.department_name_en as string,
+      departmentNameAr: row.department_name_ar as string,
+      fiscalYear: Number(row.fiscal_year),
+      currency: String(row.currency),
+    };
+    // What the papers already holding this line add up to, the paper being judged left out: it may
+    // already be counted, and a paper is never judged against itself.
+    const held = await tx.query(
+      `SELECT COALESCE(SUM(amount), 0) AS committed
+       FROM documents
+       WHERE department_id = $1 AND doc_type_id = $2 AND id <> $3
+         AND status = ANY($4::text[])
+         AND ${fiscalYear('created_at')} = $5`,
+      [paper.departmentId, paper.docTypeId, paper.id, BUDGET_HOLDING_STATUSES, facts.fiscalYear],
+    );
+    const committed = money(held.rows[0].committed);
+    const amount = money(paper.amount);
+    const refusal = chargeRefusal({ allocated, committed, amount, currency: facts.currency, paperCurrency: paper.currency });
+    if (!refusal) return;
+    throw this.refuse(refusal, facts, { amount, committed, remaining: money(allocated - committed), paperCurrency: paper.currency });
+  }
+
+  /** The refusal a person can act on: which line, what it had left, and what the paper asks for. */
+  private refuse(
+    reason: ChargeRefusal,
+    line: LineFacts,
+    request: { amount: number; committed: number; remaining: number; paperCurrency: string | null },
+  ): AppError {
+    const where = `The ${line.typeCode} budget for ${line.departmentNameEn} in ${line.fiscalYear}`;
+    const who = 'A GM, the CFO or the Administrator can raise it';
+    const fields: Record<string, string> = {
+      budget: reason,
+      budgetType: line.typeCode,
+      budgetYear: String(line.fiscalYear),
+      budgetDepartmentEn: line.departmentNameEn,
+      budgetDepartmentAr: line.departmentNameAr,
+      currency: line.currency,
+      amount: request.amount.toFixed(2),
+      remaining: request.remaining.toFixed(2),
+      ...(request.paperCurrency ? { paperCurrency: request.paperCurrency } : {}),
+    };
+    if (reason === 'budget_currency') {
+      return new AppError(
+        'validation_failed',
+        `${where} is kept in ${line.currency}, and this paper is in ${request.paperCurrency}. The two amounts cannot be compared: set the paper's currency to ${line.currency}, or keep the budget in ${request.paperCurrency}.`,
+        fields,
+      );
+    }
+    return new AppError(
+      'validation_failed',
+      `${where} has ${request.remaining.toFixed(2)} ${line.currency} left, and this paper asks for ${request.amount.toFixed(2)} ${line.currency}. ${who}, or the amount can be lowered, then the paper is sent again.`,
+      fields,
+    );
   }
 
   /** The CFO or GM sets what a department may spend on one type for the year. */
