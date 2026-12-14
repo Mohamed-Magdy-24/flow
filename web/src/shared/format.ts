@@ -1,3 +1,9 @@
+/**
+ * The locale the product formats for. Arabic is ar-EG so a date reads with Arabic-Indic digits, and
+ * English is en-GB so it reads day first: the two shapes the rest of the product already uses.
+ */
+export const appLocale = (language: string): string => (language === 'ar' ? 'ar-EG' : 'en-GB');
+
 export const formatDateTime = (iso: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 

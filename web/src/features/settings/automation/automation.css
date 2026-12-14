@@ -1,0 +1,126 @@
+.automation__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin: var(--space-3) 0;
+}
+
+.automation__name {
+  font-weight: 600;
+}
+
+.automation__actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+.automation__warning {
+  color: var(--color-warning);
+  font-size: var(--text-sm);
+}
+
+.automation__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.automation__hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin-top: var(--space-2);
+}
+
+.automation__link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  /* A live row reads like the rest of the page; only a genuinely inactive row may look inactive. */
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: start;
+}
+
+.automation__link:hover {
+  color: var(--color-accent-start);
+  text-decoration: underline;
+}
+
+.automation__canvasHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+.automation__grow {
+  flex: 1;
+}
+
+.automation__inspector {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.automation__issues {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.automation__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* The board keeps its own height, but on this page the inspector has to stay reachable, so the work
+   surface is shorter here and the panel follows it in the page instead of hiding under it. */
+.automation__canvas .cboard__viewport {
+  height: clamp(320px, 46vh, 560px);
+}
+
+/* The runs screen: two filters, then the record of what each run did. */
+.automation-filters { display: flex; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); flex-wrap: wrap; }
+.automation-filters label { display: grid; gap: var(--space-1); min-width: 200px; }
+.automation-run__meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); margin: 0 0 var(--space-4); }
+.automation-run__meta dt { font-size: var(--text-sm); color: var(--color-text-muted); }
+.automation-run__meta dd { margin: 2px 0 0; }
+.automation-run__actions { margin-bottom: var(--space-3); }
+
+/* The run page answers in order: the verdict first, then what woke the run, then each step's wire. */
+.automation-run__verdict {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.automation-run__event {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.automation-run__eventHead { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.automation-run__eventBody { margin: var(--space-1) 0 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.automation-run__wire { display: inline-block; max-width: 30ch; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--text-xs, 12px); vertical-align: bottom; }
+.automation-run__paper { display: inline-flex; flex-direction: column; gap: 2px; }
+.automation-run__paperMore { font-size: var(--text-xs, 12px); color: var(--color-text-muted); }
+.automation-run__did { color: var(--color-text); }
+/* The whole address has to be readable: it wraps instead of being cut at the column edge. */
+.automation-run__wire--call { max-width: 34ch; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+.automation-run__wire--raw { color: var(--color-text-muted); font-style: italic; }
+.automation-run__sent { display: inline-flex; flex-direction: column; gap: 2px; }
+.automation-run__dropped { font-size: var(--text-xs, 12px); color: var(--color-text-muted); }
