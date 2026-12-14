@@ -46,6 +46,9 @@ def to_mobile(text):
 
 def main():
     write = "--write" in sys.argv
+    # The web is where the rules and the capabilities are corrected, so where the two already
+    # disagree the web wins. --reconcile writes that decision; without it the script only reports.
+    reconcile = "--reconcile" in sys.argv
     en_web = dict(flatten(json.loads((WEB / "en.json").read_text(encoding="utf-8"))))
     ar_web = dict(flatten(json.loads((WEB / "ar.json").read_text(encoding="utf-8"))))
     # Both locales must gain the same keys, so the files keep identical key sets (the app's own
@@ -60,6 +63,8 @@ def main():
             if key in data:
                 if data[key] != texts[name]:
                     differing.append((name, key, dotted, data[key], texts[name]))
+                    if reconcile:
+                        data[key] = texts[name]
                 continue
         if any(key in data for data in files.values()):
             continue
