@@ -2125,4 +2125,3298 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get capabilitiesReadOnlyOff => 'Allow writing again';
+
+  @override
+  String get accessEdit => 'Set access';
+
+  @override
+  String get accessId => 'ID';
+
+  @override
+  String get accessJoined => 'Registered';
+
+  @override
+  String get accessRoles => 'Approval roles (CFO, GM and Administrator)';
+
+  @override
+  String get accessRolesLocked =>
+      'This account holds approval roles. Only the Administrator can change it.';
+
+  @override
+  String get accessStatus => 'Status';
+
+  @override
+  String get accessUser => 'User';
+
+  @override
+  String get accountLanguage => 'Language';
+
+  @override
+  String get accountMobile => 'Mobile app';
+
+  @override
+  String get accountMobileText =>
+      'Sign in to the Flow mobile app with this email and password. Your ID, name, photo and permissions are the same there.';
+
+  @override
+  String get accountNotifications => 'Notification settings';
+
+  @override
+  String get accountNotificationsHint => 'Choose which events notify you.';
+
+  @override
+  String get accountOpenSettings => 'Open account settings';
+
+  @override
+  String get accountOtherDevice => 'Other device';
+
+  @override
+  String accountPendingText(Object id) {
+    return 'Your Flow ID is $id. Send it to the finance manager so they can give you access to the document types and factory you need.';
+  }
+
+  @override
+  String get accountPendingTitle => 'Your account has no permissions yet';
+
+  @override
+  String get accountPreferences => 'Preferences';
+
+  @override
+  String get accountSignatureBody =>
+      'Draw or upload it once. Every approval you give carries it, stamped with your name and Flow ID, and it belongs to this account alone.';
+
+  @override
+  String get accountSignatureNone => 'No signature on your account yet.';
+
+  @override
+  String get accountSignatureOnFile =>
+      'This is the signature your approvals carry.';
+
+  @override
+  String get accountSignatureRemove => 'Remove my signature';
+
+  @override
+  String get accountSignatureRemoved => 'Signature removed';
+
+  @override
+  String get accountSignatureSave => 'Save my signature';
+
+  @override
+  String get accountSignatureSaved => 'Signature saved';
+
+  @override
+  String get accountSignatureTitle => 'My signature';
+
+  @override
+  String get actionsApprove => 'Approve';
+
+  @override
+  String get actionsApproveBody =>
+      'It moves to the next stage and cannot be undone by you.';
+
+  @override
+  String get actionsApproveNeedsSignature =>
+      'This stage needs your signature before it can be approved.';
+
+  @override
+  String get actionsApproveTitle => 'Approve this document?';
+
+  @override
+  String get actionsCancel => 'Cancel document';
+
+  @override
+  String get actionsCancelBody =>
+      'It stops moving through the pipeline and closes as cancelled. The creator is notified with your reason.';
+
+  @override
+  String get actionsCancelReason => 'Reason shown to the creator';
+
+  @override
+  String get actionsCancelTitle => 'Cancel this document?';
+
+  @override
+  String get actionsDone => 'Done';
+
+  @override
+  String get actionsDuplicate => 'Duplicate';
+
+  @override
+  String get actionsEdit => 'Edit';
+
+  @override
+  String get actionsExportPdf => 'Export PDF';
+
+  @override
+  String get actionsPay => 'Mark paid';
+
+  @override
+  String get actionsPayBody =>
+      'Record the treasury disbursement reference. This cannot be undone.';
+
+  @override
+  String get actionsPayNote => 'Note';
+
+  @override
+  String get actionsPayReference => 'Payment reference';
+
+  @override
+  String get actionsPayTitle => 'Mark as paid';
+
+  @override
+  String get actionsPurchase => 'Mark purchased';
+
+  @override
+  String get actionsPurchaseBody =>
+      'The requisition is bought and closed. You can add a note (supplier, reference).';
+
+  @override
+  String get actionsPurchaseNote => 'Purchasing note';
+
+  @override
+  String get actionsPurchaseTitle => 'Mark as purchased';
+
+  @override
+  String get actionsReceive => 'Mark as received';
+
+  @override
+  String get actionsRelay => 'Relay to creator';
+
+  @override
+  String get actionsRelayNote => 'Extra note for the creator';
+
+  @override
+  String get actionsRelayTitle => 'Relay this return';
+
+  @override
+  String get actionsReturn => 'Return';
+
+  @override
+  String get actionsReturnBody =>
+      'Where should the paper go? Either way the reason is recorded and the person who receives it sees it.';
+
+  @override
+  String get actionsReturnComment => 'Comment for the creator';
+
+  @override
+  String get actionsReturnHint => 'Required. 10 to 2000 characters.';
+
+  @override
+  String get actionsReturnTitle => 'Return this document';
+
+  @override
+  String get actionsReturnToWriter => 'Return to the writer';
+
+  @override
+  String get actionsSendToAdmin => 'Send to admin';
+
+  @override
+  String get actionsSignature => 'Your signature';
+
+  @override
+  String get actionsSignatureClear => 'Clear';
+
+  @override
+  String get actionsSignatureDraw => 'Draw';
+
+  @override
+  String get actionsSignatureHint =>
+      'Draw with the mouse or a finger, or upload a PNG or JPEG picture.';
+
+  @override
+  String actionsSignatureOnFile(Object id, Object name) {
+    return 'Your signature on file, $name ($id), is applied to this approval.';
+  }
+
+  @override
+  String get actionsSignatureSaveFirst =>
+      'Draw it once here: it is saved to your account and signs every approval after this one.';
+
+  @override
+  String get actionsSignatureTooLarge =>
+      'That picture is too large. Use one under 500 KB.';
+
+  @override
+  String get actionsSignatureType =>
+      'A signature has to be a PNG or JPEG picture.';
+
+  @override
+  String get actionsSignatureUpload => 'Upload a picture';
+
+  @override
+  String get actionsSubmit => 'Submit';
+
+  @override
+  String get actionsWithdraw => 'Withdraw';
+
+  @override
+  String get actionsWithdrawBody =>
+      'It will be cancelled and its number, if any, is not reused.';
+
+  @override
+  String get actionsWithdrawTitle => 'Withdraw this document?';
+
+  @override
+  String get appCopyright => '© Flow 2026';
+
+  @override
+  String appDeskTagline(Object site) {
+    return 'Approval desk · $site';
+  }
+
+  @override
+  String get appDeskTaglineAll => 'Approval desk · All factories';
+
+  @override
+  String get appNote => 'The approval desk for every factory and department.';
+
+  @override
+  String get appTagline => 'Every document, from request to approval';
+
+  @override
+  String get approvalsApproveSelected => 'Approve selected';
+
+  @override
+  String get approvalsBulkBody =>
+      'Each document is validated on its own. Anything already actioned by someone else is skipped and reported.';
+
+  @override
+  String approvalsBulkDoneFew(Object count) {
+    return 'Approved $count documents';
+  }
+
+  @override
+  String approvalsBulkDoneMany(Object count) {
+    return 'Approved $count documents';
+  }
+
+  @override
+  String approvalsBulkDoneOne(Object count) {
+    return 'Approved $count document';
+  }
+
+  @override
+  String approvalsBulkDoneOther(Object count) {
+    return 'Approved $count documents';
+  }
+
+  @override
+  String approvalsBulkDoneTwo(Object count) {
+    return 'Approved $count documents';
+  }
+
+  @override
+  String approvalsBulkDoneZero(Object count) {
+    return 'Approved $count documents';
+  }
+
+  @override
+  String approvalsBulkFailedFew(Object count) {
+    return '$count documents could not be approved (already actioned or changed)';
+  }
+
+  @override
+  String approvalsBulkFailedMany(Object count) {
+    return '$count documents could not be approved (already actioned or changed)';
+  }
+
+  @override
+  String approvalsBulkFailedOne(Object count) {
+    return '$count document could not be approved (already actioned or changed)';
+  }
+
+  @override
+  String approvalsBulkFailedOther(Object count) {
+    return '$count documents could not be approved (already actioned or changed)';
+  }
+
+  @override
+  String approvalsBulkFailedTwo(Object count) {
+    return '$count documents could not be approved (already actioned or changed)';
+  }
+
+  @override
+  String approvalsBulkFailedZero(Object count) {
+    return '$count documents could not be approved (already actioned or changed)';
+  }
+
+  @override
+  String get approvalsBulkSignature =>
+      'Each paper listed here takes your account signature when you approve it.';
+
+  @override
+  String approvalsBulkTitleFew(Object count) {
+    return 'Approve $count documents?';
+  }
+
+  @override
+  String approvalsBulkTitleMany(Object count) {
+    return 'Approve $count documents?';
+  }
+
+  @override
+  String approvalsBulkTitleOne(Object count) {
+    return 'Approve $count document?';
+  }
+
+  @override
+  String approvalsBulkTitleOther(Object count) {
+    return 'Approve $count documents?';
+  }
+
+  @override
+  String approvalsBulkTitleTwo(Object count) {
+    return 'Approve $count documents?';
+  }
+
+  @override
+  String approvalsBulkTitleZero(Object count) {
+    return 'Approve $count documents?';
+  }
+
+  @override
+  String get approvalsClearSelection => 'Clear';
+
+  @override
+  String approvalsDueIn(Object age) {
+    return 'Due in $age';
+  }
+
+  @override
+  String get approvalsEmpty => 'Nothing is waiting for you.';
+
+  @override
+  String get approvalsFinalNote =>
+      'Documents that cleared every stage land here and move on to payment.';
+
+  @override
+  String get approvalsList => 'List';
+
+  @override
+  String get approvalsNoDocs => 'No documents';
+
+  @override
+  String get approvalsNoNumberYet => 'No number yet';
+
+  @override
+  String get approvalsOnBehalf => 'On behalf of';
+
+  @override
+  String get approvalsOpen => 'Open';
+
+  @override
+  String approvalsOverdue(Object age) {
+    return 'Overdue · $age';
+  }
+
+  @override
+  String approvalsPastDue(Object age) {
+    return 'Past due by $age';
+  }
+
+  @override
+  String get approvalsPipeline => 'Pipeline';
+
+  @override
+  String get approvalsReadyToPay => 'Ready for payment';
+
+  @override
+  String get approvalsRelayTag => 'Needs relay';
+
+  @override
+  String get approvalsReturnedToRelay => 'Returned to you to relay';
+
+  @override
+  String get approvalsReturnedToRelayNote =>
+      'An approver sent these back. They are waiting on you to send them on to the department that raised them.';
+
+  @override
+  String get approvalsSelectAll => 'Select all on this page';
+
+  @override
+  String get approvalsSelectRow => 'Select document';
+
+  @override
+  String approvalsSelectedFew(Object count) {
+    return '$count selected';
+  }
+
+  @override
+  String approvalsSelectedMany(Object count) {
+    return '$count selected';
+  }
+
+  @override
+  String approvalsSelectedOne(Object count) {
+    return '$count selected';
+  }
+
+  @override
+  String approvalsSelectedOther(Object count) {
+    return '$count selected';
+  }
+
+  @override
+  String approvalsSelectedTwo(Object count) {
+    return '$count selected';
+  }
+
+  @override
+  String approvalsSelectedZero(Object count) {
+    return '$count selected';
+  }
+
+  @override
+  String approvalsStepOf(Object n, Object total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get approvalsSubtitle =>
+      'Documents waiting for your decision, oldest first.';
+
+  @override
+  String get approvalsTitle => 'Approvals';
+
+  @override
+  String get approvalsViewApproved => 'View approved';
+
+  @override
+  String approvalsWaiting(Object age) {
+    return 'Waiting $age';
+  }
+
+  @override
+  String get archiveAlreadyFiled => 'This document is already in the archive';
+
+  @override
+  String get archiveCreated => 'Record added';
+
+  @override
+  String get archiveDay => 'Day';
+
+  @override
+  String get archiveDuplicate => 'This exact file is already archived.';
+
+  @override
+  String get archiveEmptyHint =>
+      'Upload the old files and they become searchable here.';
+
+  @override
+  String archiveFileCountFew(Object count) {
+    return '$count files';
+  }
+
+  @override
+  String archiveFileCountMany(Object count) {
+    return '$count files';
+  }
+
+  @override
+  String archiveFileCountOne(Object count) {
+    return '$count file';
+  }
+
+  @override
+  String archiveFileCountOther(Object count) {
+    return '$count files';
+  }
+
+  @override
+  String archiveFileCountTwo(Object count) {
+    return '$count files';
+  }
+
+  @override
+  String archiveFileCountZero(Object count) {
+    return '$count files';
+  }
+
+  @override
+  String get archiveFileNow => 'Archive now';
+
+  @override
+  String get archiveFiledNow => 'Document archived';
+
+  @override
+  String get archiveMonth => 'Month';
+
+  @override
+  String get archiveOpenFiles => 'files';
+
+  @override
+  String get archiveRelatedRecords => 'Related archive records';
+
+  @override
+  String get archiveTypePlaceholder => 'Type, for example CDV';
+
+  @override
+  String get archiveYear => 'Year';
+
+  @override
+  String get archiveZipHint =>
+      'A zip file is imported as one record per file. Add a manifest.csv (file, title, reference, date, notes) to set details per file; otherwise the file name is the title and the date above applies.';
+
+  @override
+  String get attachmentsDownload => 'Download';
+
+  @override
+  String get attachmentsEmpty =>
+      'No attachments yet. Upload receipts, quotations or specifications.';
+
+  @override
+  String get attachmentsUpload => 'Upload';
+
+  @override
+  String get attachmentsUploaded => 'File uploaded';
+
+  @override
+  String get auditColAction => 'Action';
+
+  @override
+  String get auditColDetails => 'Details';
+
+  @override
+  String get auditColDocument => 'Document';
+
+  @override
+  String get auditColEntity => 'Entity';
+
+  @override
+  String get auditColUser => 'User';
+
+  @override
+  String get auditColWhen => 'When';
+
+  @override
+  String get auditFieldActive => 'Active';
+
+  @override
+  String get auditFieldAmount => 'Amount';
+
+  @override
+  String get auditFieldByteSize => 'Size (bytes)';
+
+  @override
+  String get auditFieldCode => 'Code';
+
+  @override
+  String get auditFieldComment => 'Comment';
+
+  @override
+  String get auditFieldCurrency => 'Currency';
+
+  @override
+  String get auditFieldDelegateName => 'Delegate';
+
+  @override
+  String get auditFieldDelegatorName => 'Delegator';
+
+  @override
+  String get auditFieldDocDate => 'Date';
+
+  @override
+  String get auditFieldDocType => 'Type';
+
+  @override
+  String get auditFieldDocumentNumber => 'Document';
+
+  @override
+  String get auditFieldEmail => 'Email';
+
+  @override
+  String get auditFieldEndsAt => 'Until';
+
+  @override
+  String get auditFieldFields => 'Changed fields';
+
+  @override
+  String get auditFieldFileName => 'File';
+
+  @override
+  String get auditFieldFilename => 'File';
+
+  @override
+  String get auditFieldHolder => 'Held by';
+
+  @override
+  String get auditFieldLocale => 'Language';
+
+  @override
+  String get auditFieldLocation => 'Kept at';
+
+  @override
+  String get auditFieldName => 'Name';
+
+  @override
+  String get auditFieldReason => 'Reason';
+
+  @override
+  String get auditFieldRefNo => 'Reference';
+
+  @override
+  String get auditFieldReference => 'Reference';
+
+  @override
+  String get auditFieldRevision => 'Revision';
+
+  @override
+  String get auditFieldRole => 'Role';
+
+  @override
+  String get auditFieldRoles => 'Roles';
+
+  @override
+  String get auditFieldSites => 'Factories';
+
+  @override
+  String get auditFieldStartsAt => 'From';
+
+  @override
+  String get auditFieldStatus => 'Status';
+
+  @override
+  String get auditFieldStep => 'Stage';
+
+  @override
+  String get auditFieldSummary => 'Summary';
+
+  @override
+  String get auditFieldTitle => 'Title';
+
+  @override
+  String get auditFieldTypeCode => 'Type';
+
+  @override
+  String get auditFieldVersion => 'Version';
+
+  @override
+  String get auditUserFilter => 'Filter by user (name or email)';
+
+  @override
+  String get authAccessPending =>
+      'Access pending. Ask the finance manager or the Administrator to assign you to a factory.';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authInvalid => 'Email or password is incorrect.';
+
+  @override
+  String get authLocked => 'Too many attempts. Try again later.';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authRememberMe => 'Remember me on this device';
+
+  @override
+  String get authSubmit => 'Sign in';
+
+  @override
+  String get authTitle => 'Sign in to Flow';
+
+  @override
+  String automationCountOne(Object cycles, Object links, Object types) {
+    return '$types document types, $cycles cycles, $links paper raised by a stage';
+  }
+
+  @override
+  String automationCountOther(Object cycles, Object links, Object types) {
+    return '$types document types, $cycles cycles, $links papers raised by a stage';
+  }
+
+  @override
+  String get automationCycle => 'Cycle';
+
+  @override
+  String get automationEmpty =>
+      'Nothing is configured yet. Create a document type and a cycle, and they appear here.';
+
+  @override
+  String get automationSubtitle =>
+      'Everything you built: every document type, every cycle, and every link between them. Open any card to work on it.';
+
+  @override
+  String get automationTitle => 'Automation';
+
+  @override
+  String get automationType => 'Document type';
+
+  @override
+  String get budgetsAllocated => 'Allocated';
+
+  @override
+  String get budgetsConsumed => 'Committed';
+
+  @override
+  String get budgetsEmpty => 'No budget lines for this year yet';
+
+  @override
+  String get budgetsEmptyHint =>
+      'Set an amount on a department and type to start tracking it.';
+
+  @override
+  String get budgetsNextYear => 'Next year';
+
+  @override
+  String get budgetsNotSet => 'Not set';
+
+  @override
+  String get budgetsPreviousYear => 'Previous year';
+
+  @override
+  String get budgetsRemaining => 'Remaining';
+
+  @override
+  String get budgetsSaved => 'Budget saved';
+
+  @override
+  String budgetsSetAllocated(Object type) {
+    return 'Allocated amount for $type';
+  }
+
+  @override
+  String get budgetsSpent => 'Paid out';
+
+  @override
+  String get budgetsSubtitle =>
+      'What each department may spend per document type, and what it has used.';
+
+  @override
+  String get budgetsTitle => 'Department budgets';
+
+  @override
+  String get canvasAction => 'Action';
+
+  @override
+  String get canvasAdd => 'Add';
+
+  @override
+  String get canvasAddSpawn => 'Add a paper';
+
+  @override
+  String get canvasAttachmentHint =>
+      'Each file the requester adds opens another slot.';
+
+  @override
+  String get canvasAttachmentsLabel => 'Attachments';
+
+  @override
+  String get canvasBranchFalse => 'Otherwise';
+
+  @override
+  String get canvasBranchTrue => 'Condition met';
+
+  @override
+  String get canvasBranchFull =>
+      'This stage already has both sides of its decision drawn. Remove one edge before adding another.';
+
+  @override
+  String get canvasBranchNone => 'Nowhere';
+
+  @override
+  String get canvasCancelConnect => 'Cancel';
+
+  @override
+  String get canvasCondition => 'Branch on the paper';
+
+  @override
+  String get canvasConditionAdd => 'Add a branch';
+
+  @override
+  String get canvasConditionField => 'Field';
+
+  @override
+  String get canvasConditionFieldHint =>
+      'amount, or the key of one of the type’s fields';
+
+  @override
+  String get canvasConditionOp => 'Is';
+
+  @override
+  String get canvasConditionRemove => 'Remove the branch';
+
+  @override
+  String get canvasConditionValue => 'Value';
+
+  @override
+  String get canvasConnect => 'Connect';
+
+  @override
+  String get canvasConnectHint => 'Now pick the card this one leads to.';
+
+  @override
+  String get canvasCycle => 'Approval cycle';
+
+  @override
+  String get canvasCycleLabel => 'Approval cycle';
+
+  @override
+  String get canvasCycles => 'Approval cycles';
+
+  @override
+  String get canvasCyclesSubtitle =>
+      'Each cycle is the paper\'s route through people. Drag the cards, connect them, and the approvals run in that order.';
+
+  @override
+  String get canvasCyclesTitle => 'Approval cycles';
+
+  @override
+  String get canvasDelete => 'Delete';
+
+  @override
+  String get canvasDeleteEdge => 'Delete this link';
+
+  @override
+  String get canvasDiscard => 'You have unsaved changes. Discard them?';
+
+  @override
+  String get canvasEmpty => 'Add a card to start.';
+
+  @override
+  String canvasFieldCount(Object count) {
+    return '$count fields';
+  }
+
+  @override
+  String get canvasFieldsLabel => 'Form fields';
+
+  @override
+  String get canvasFit => 'Fit';
+
+  @override
+  String get canvasKindAction => 'Action';
+
+  @override
+  String get canvasKindApproval => 'Approval';
+
+  @override
+  String get canvasKindAttachment => 'Attachments';
+
+  @override
+  String get canvasKindCycleLink => 'Cycle';
+
+  @override
+  String get canvasKindFieldGroup => 'Fields';
+
+  @override
+  String get canvasKindTrigger => 'Trigger';
+
+  @override
+  String get canvasLabel => 'Name';
+
+  @override
+  String canvasMinCount(Object count) {
+    return 'at least $count';
+  }
+
+  @override
+  String get canvasNoCycle => 'No cycle';
+
+  @override
+  String get canvasNoOwner => 'Nobody yet';
+
+  @override
+  String get canvasOpContains => 'contains';
+
+  @override
+  String get canvasOpEq => 'equal to';
+
+  @override
+  String get canvasOpGt => 'greater than';
+
+  @override
+  String get canvasOpGte => 'at least';
+
+  @override
+  String get canvasOpLt => 'less than';
+
+  @override
+  String get canvasOpLte => 'at most';
+
+  @override
+  String get canvasOpNeq => 'not equal to';
+
+  @override
+  String get canvasOpen => 'Canvas view';
+
+  @override
+  String get canvasOwnerRole => 'Who handles it';
+
+  @override
+  String get canvasRejoin => 'Both sides meet here';
+
+  @override
+  String get canvasRequired => 'Required';
+
+  @override
+  String get canvasReturnTo => 'A rejection goes to';
+
+  @override
+  String get canvasSave => 'Save canvas';
+
+  @override
+  String get canvasSaved => 'Canvas saved';
+
+  @override
+  String get canvasSavedShort => 'Saved';
+
+  @override
+  String get canvasSpawnNone => 'None';
+
+  @override
+  String get canvasSpawnRequired => 'Required before this paper can close';
+
+  @override
+  String get canvasSpawnType => 'Document type';
+
+  @override
+  String get canvasSpawns => 'Papers this node raises';
+
+  @override
+  String canvasStageCount(Object count) {
+    return '$count stages';
+  }
+
+  @override
+  String canvasStageNo(Object n) {
+    return 'Stage $n';
+  }
+
+  @override
+  String get canvasSuperseded => 'Older version';
+
+  @override
+  String get canvasTidy => 'Tidy';
+
+  @override
+  String get canvasTriggerLabel => 'Paper raised';
+
+  @override
+  String get canvasTypeHint =>
+      'Saving this canvas updates the form and the cycle the requester sees.';
+
+  @override
+  String get canvasTypeSubtitle =>
+      'What the document carries: its fields, its attachments and the cycle it walks.';
+
+  @override
+  String get canvasTypeTitle => 'Paper canvas';
+
+  @override
+  String get canvasWhoPrints => 'Who may print this paper';
+
+  @override
+  String get canvasWhoPrintsHint =>
+      'Printing is granted per person on Paper permissions.';
+
+  @override
+  String get canvasZoomIn => 'Zoom in';
+
+  @override
+  String get canvasZoomOut => 'Zoom out';
+
+  @override
+  String capabilitiesExpiresOn(Object date) {
+    return 'until $date';
+  }
+
+  @override
+  String get capabilitiesExpiryDay => '1 day';
+
+  @override
+  String get capabilitiesExpiryMonth => '30 days';
+
+  @override
+  String get capabilitiesExpiryNone => 'Until removed';
+
+  @override
+  String get capabilitiesExpiryWeek => '7 days';
+
+  @override
+  String get chatEdited => 'edited';
+
+  @override
+  String get chatEmpty =>
+      'No messages yet. Start the conversation about this document.';
+
+  @override
+  String get chatPlaceholder => 'Write a message';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get commonActive => 'Active';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get commonAll => 'All';
+
+  @override
+  String get commonAmount => 'Amount';
+
+  @override
+  String get commonBackHome => 'Back to home';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonChoose => 'Choose…';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonCode => 'Code';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get commonCreate => 'Create';
+
+  @override
+  String get commonCreator => 'Created by';
+
+  @override
+  String get commonCurrency => 'Currency';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonDraftNumber => 'Draft';
+
+  @override
+  String get commonError => 'Something went wrong. Try again.';
+
+  @override
+  String get commonFactory => 'Factory';
+
+  @override
+  String get commonHidePassword => 'Hide password';
+
+  @override
+  String get commonHolder => 'Waiting for';
+
+  @override
+  String get commonInactive => 'Inactive';
+
+  @override
+  String get commonLoading => 'Loading';
+
+  @override
+  String get commonName => 'Name';
+
+  @override
+  String get commonNext => 'Next';
+
+  @override
+  String get commonNo => 'No';
+
+  @override
+  String get commonNoAccessPage => 'You do not have access to this page.';
+
+  @override
+  String get commonNone => 'None';
+
+  @override
+  String get commonNumber => 'Number';
+
+  @override
+  String get commonOptional => 'Optional';
+
+  @override
+  String commonPageSummary(Object from, Object to, Object total) {
+    return '$from to $to of $total';
+  }
+
+  @override
+  String get commonPrevious => 'Previous';
+
+  @override
+  String get commonRetry => 'Try again';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonSearch => 'Search';
+
+  @override
+  String get commonShowPassword => 'Show password';
+
+  @override
+  String get commonStatus => 'Status';
+
+  @override
+  String commonStep(Object step) {
+    return 'Stage $step';
+  }
+
+  @override
+  String get commonSummary => 'Summary';
+
+  @override
+  String get commonType => 'Type';
+
+  @override
+  String get commonUpdated => 'Updated';
+
+  @override
+  String get commonVersion => 'Version';
+
+  @override
+  String get commonYes => 'Yes';
+
+  @override
+  String get configTransferAccountsBody =>
+      'A configuration file carries no passwords, so these accounts were created disabled. Set a password for each of them, then enable the account.';
+
+  @override
+  String get configTransferAccountsTitle =>
+      'Accounts created without a password';
+
+  @override
+  String get configTransferActor => 'By';
+
+  @override
+  String get configTransferApplied => 'Configuration imported';
+
+  @override
+  String get configTransferAppliedBody =>
+      'The import has been applied and recorded in the audit log.';
+
+  @override
+  String get configTransferAppliedTitle => 'What this import changed';
+
+  @override
+  String get configTransferApplyAction => 'Apply this import';
+
+  @override
+  String get configTransferApplying => 'Applying…';
+
+  @override
+  String get configTransferChecking => 'Checking the file…';
+
+  @override
+  String get configTransferChecksum => 'File checksum';
+
+  @override
+  String get configTransferChooseFile => 'Configuration file';
+
+  @override
+  String configTransferChosen(Object name) {
+    return 'Chosen file: $name';
+  }
+
+  @override
+  String get configTransferCreated => 'Created';
+
+  @override
+  String get configTransferEntitiesAccess => 'Grants and permissions';
+
+  @override
+  String get configTransferEntitiesAccount => 'Accounts';
+
+  @override
+  String get configTransferEntitiesBudget => 'Budgets';
+
+  @override
+  String get configTransferEntitiesCycle => 'Cycles';
+
+  @override
+  String get configTransferEntitiesDepartment => 'Departments';
+
+  @override
+  String get configTransferEntitiesDocumentType => 'Document types';
+
+  @override
+  String get configTransferEntitiesFactory => 'Factories';
+
+  @override
+  String get configTransferEntity => 'Setting';
+
+  @override
+  String get configTransferExportAction => 'Export configuration';
+
+  @override
+  String get configTransferExportBody =>
+      'Downloads one JSON file with every setting: factories, departments, cycles and their stages, document types with their fields and status lists, active accounts with their roles, factories, document types and permissions, and the department budgets. It carries no passwords and no documents.';
+
+  @override
+  String get configTransferExportTitle => 'Export';
+
+  @override
+  String get configTransferExported => 'Configuration exported';
+
+  @override
+  String get configTransferExporting => 'Exporting…';
+
+  @override
+  String get configTransferHistoryEmpty =>
+      'No configuration file has been moved yet.';
+
+  @override
+  String get configTransferHistoryTitle => 'Recent transfers';
+
+  @override
+  String get configTransferImportBody =>
+      'Choose a configuration file. It is checked first: nothing is written until you confirm the change set it shows.';
+
+  @override
+  String get configTransferImportTitle => 'Import';
+
+  @override
+  String get configTransferKind => 'Direction';
+
+  @override
+  String get configTransferKindsExport => 'Export';
+
+  @override
+  String get configTransferKindsImport => 'Import';
+
+  @override
+  String get configTransferNotJson => 'That file is not JSON.';
+
+  @override
+  String get configTransferPreviewBody =>
+      'Nothing has been written yet. This is the change set the import would apply.';
+
+  @override
+  String get configTransferPreviewTitle => 'What this import would change';
+
+  @override
+  String configTransferShowAll(Object count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get configTransferShowLess => 'Show fewer';
+
+  @override
+  String get configTransferSkipped => 'Skipped';
+
+  @override
+  String get configTransferStatusesApplied => 'Applied';
+
+  @override
+  String get configTransferStatusesFailed => 'Failed';
+
+  @override
+  String get configTransferStatusesPreview => 'Preview';
+
+  @override
+  String get configTransferSubtitle =>
+      'Move the whole configuration, from document types and cycles to accounts, factories and budgets, as one file.';
+
+  @override
+  String get configTransferTitle => 'Configuration import and export';
+
+  @override
+  String get configTransferUnchanged => 'Unchanged';
+
+  @override
+  String get configTransferUpdated => 'Updated';
+
+  @override
+  String get configTransferWarningsTitle => 'What was skipped, and why';
+
+  @override
+  String get configTransferWhen => 'When';
+
+  @override
+  String get dashboardAvgByStage => 'Avg approval time by stage';
+
+  @override
+  String get dashboardByDepartment => 'By department';
+
+  @override
+  String get dashboardByMonth => 'Submitted per month';
+
+  @override
+  String get dashboardByType => 'By document type';
+
+  @override
+  String get dashboardEmpty => 'Nothing to show yet.';
+
+  @override
+  String get dashboardExport => 'Export';
+
+  @override
+  String dashboardHoursValue(Object hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String get dashboardKpiAvgDecision => 'Avg decision time';
+
+  @override
+  String get dashboardKpiAvgDecisionNote => 'per step, decided steps';
+
+  @override
+  String get dashboardKpiPending => 'Waiting for a decision';
+
+  @override
+  String get dashboardKpiPendingNote => 'across all stages';
+
+  @override
+  String get dashboardKpiReturned => 'Returned rate';
+
+  @override
+  String get dashboardKpiReturnedNote => 'of submitted documents';
+
+  @override
+  String get dashboardKpiSubmitted => 'Submitted';
+
+  @override
+  String get dashboardKpiSubmittedNote => 'last 6 months';
+
+  @override
+  String get dashboardKpiTotal => 'Total documents';
+
+  @override
+  String get dashboardKpiTotalNote => 'across your scope';
+
+  @override
+  String get dashboardLessThanHour => '<1h';
+
+  @override
+  String get dashboardMeasureAmount => 'Amount';
+
+  @override
+  String get dashboardMeasureCount => 'Count';
+
+  @override
+  String get dashboardPendingByStage => 'Pending by stage';
+
+  @override
+  String dashboardReturnedNote(Object returned, Object submitted) {
+    return '$returned of $submitted submitted documents were returned at least once.';
+  }
+
+  @override
+  String get dashboardReturnedRate => 'Returned rate';
+
+  @override
+  String get dashboardStage => 'Stage';
+
+  @override
+  String get dashboardSubtitle =>
+      'Documents across your scope, aggregated every five minutes.';
+
+  @override
+  String get delegationEmpty =>
+      'No delegations yet. Create one when a manager will be away.';
+
+  @override
+  String get delegationWindow => 'Period';
+
+  @override
+  String detailActingOnBehalf(Object name) {
+    return 'Acting on behalf of $name';
+  }
+
+  @override
+  String get detailColumnsAction => 'Action';
+
+  @override
+  String get detailColumnsBy => 'By';
+
+  @override
+  String get detailColumnsComment => 'Comment';
+
+  @override
+  String get detailColumnsDecision => 'Decision';
+
+  @override
+  String get detailColumnsReason => 'Reason';
+
+  @override
+  String get detailColumnsSignature => 'Signature';
+
+  @override
+  String get detailColumnsStage => 'Stage';
+
+  @override
+  String get detailColumnsWhen => 'When';
+
+  @override
+  String get detailCreatedAt => 'Created';
+
+  @override
+  String detailCreatedBy(Object name) {
+    return 'Created by $name';
+  }
+
+  @override
+  String get detailDecisionApproved => 'Approved';
+
+  @override
+  String get detailDecisionReturned => 'Returned';
+
+  @override
+  String get detailHandoverEmpty => 'No movements yet.';
+
+  @override
+  String detailInStage(Object role, Object step) {
+    return 'At stage $step: $role';
+  }
+
+  @override
+  String get detailKindApprove => 'Approved';
+
+  @override
+  String get detailKindCancel => 'Cancelled';
+
+  @override
+  String get detailKindPay => 'Paid';
+
+  @override
+  String get detailKindPurchase => 'Purchased';
+
+  @override
+  String get detailKindReceive => 'Received';
+
+  @override
+  String get detailKindRelay => 'Relayed to creator';
+
+  @override
+  String get detailKindReturn => 'Returned';
+
+  @override
+  String get detailKindSubmit => 'Submitted';
+
+  @override
+  String get detailKindWithdraw => 'Withdrawn';
+
+  @override
+  String get detailNameSep => ', ';
+
+  @override
+  String get detailNoHolder => 'No one currently holds this role';
+
+  @override
+  String get detailNotSigned => 'No signature';
+
+  @override
+  String detailOnBehalfOf(Object name) {
+    return 'on behalf of $name';
+  }
+
+  @override
+  String get detailOverview => 'Overview';
+
+  @override
+  String get detailPaidAt => 'Paid at';
+
+  @override
+  String get detailPaidBy => 'Paid by';
+
+  @override
+  String get detailPendingDecision => 'Pending';
+
+  @override
+  String detailReturnDueAt(Object date) {
+    return 'Fix it and send it back by $date.';
+  }
+
+  @override
+  String detailReturnOverdue(Object hours) {
+    return 'This paper was due back $hours hours ago and is still with you.';
+  }
+
+  @override
+  String get detailReturnedBanner => 'Returned with this comment';
+
+  @override
+  String detailRevision(Object revision) {
+    return 'Version $revision';
+  }
+
+  @override
+  String get detailSignature => 'Signature';
+
+  @override
+  String get detailStage => 'Stage';
+
+  @override
+  String detailStageDueAt(Object date) {
+    return 'Due $date';
+  }
+
+  @override
+  String detailStageOverdue(Object hours) {
+    return 'Past its date by $hours hours';
+  }
+
+  @override
+  String get detailStatusList => 'Where this paper stands';
+
+  @override
+  String get detailStatusNow => 'Status now';
+
+  @override
+  String get detailTabsAttachments => 'Attachments';
+
+  @override
+  String get detailTabsChat => 'Chat';
+
+  @override
+  String get detailTabsDetails => 'Details';
+
+  @override
+  String get detailTabsFlow => 'Flow';
+
+  @override
+  String get detailTabsHandover => 'Handover';
+
+  @override
+  String get detailTabsTimeline => 'Timeline';
+
+  @override
+  String get detailTimelineEmpty => 'No decisions yet.';
+
+  @override
+  String get detailWaiting => 'Waiting';
+
+  @override
+  String detailWaitingFor(Object names) {
+    return 'Waiting for $names';
+  }
+
+  @override
+  String get detailWaitingRelay =>
+      'Waiting for Accounts Admin to relay this return to the creator.';
+
+  @override
+  String detailWithPeople(Object names) {
+    return 'With: $names';
+  }
+
+  @override
+  String get docTypesCDV => 'Cash Disbursement Voucher';
+
+  @override
+  String get docTypesPCV => 'Petty Cash Voucher';
+
+  @override
+  String get docTypesPR => 'Purchase Requisition';
+
+  @override
+  String get docadminAllowSelfPayment => 'May the approver also pay?';
+
+  @override
+  String get docadminAllowSelfPaymentHint =>
+      'When off, someone who approved a stage cannot record the payment of the same document. The CFO, the GM or the Administrator sets this per document type.';
+
+  @override
+  String docadminAttachmentsNeededOne(Object count) {
+    return 'Attach at least $count file before you submit.';
+  }
+
+  @override
+  String docadminAttachmentsNeededOther(Object count) {
+    return 'Attach at least $count files before you submit.';
+  }
+
+  @override
+  String get docadminDemo => 'Demo, not a real form';
+
+  @override
+  String docadminNeedsAttachmentsOne(Object count) {
+    return 'This type needs $count attachment. Save the draft, attach the file on the document page, then submit.';
+  }
+
+  @override
+  String docadminNeedsAttachmentsOther(Object count) {
+    return 'This type needs $count attachments. Save the draft, attach the files on the document page, then submit.';
+  }
+
+  @override
+  String get docadminRequiresSignature => 'Every approval needs a signature';
+
+  @override
+  String get docadminRequiresSignatureHint =>
+      'When on, every stage of the cycle asks its approver for a signature.';
+
+  @override
+  String get docadminReturnAccountsAdmin => 'Accounts Admin, then the writer';
+
+  @override
+  String get docadminReturnCreator => 'The person who wrote it';
+
+  @override
+  String get docadminReturnTo => 'A return goes to';
+
+  @override
+  String get docadminStageSignature => 'Signature needed';
+
+  @override
+  String get docadminStatusOrder => 'Order';
+
+  @override
+  String get docadminStatuses => 'Status list everyone sees';
+
+  @override
+  String get docadminStatusesHint =>
+      'Rename the statuses and put them in the order people read them. Every status stays in the list.';
+
+  @override
+  String get documentsAllTitle => 'All Documents';
+
+  @override
+  String get documentsChooseFactory => 'Factory';
+
+  @override
+  String get documentsChooseType => 'Document type';
+
+  @override
+  String get documentsEmpty => 'No documents match these filters.';
+
+  @override
+  String get documentsEmptyHint => 'Create a document or change the filters.';
+
+  @override
+  String get documentsFilterDeleted => 'Filter deleted';
+
+  @override
+  String get documentsFilterName => 'Filter name';
+
+  @override
+  String get documentsFilterSaved => 'Filter saved';
+
+  @override
+  String documentsFormCode(Object code) {
+    return 'Form $code';
+  }
+
+  @override
+  String get documentsMineTitle => 'My Documents';
+
+  @override
+  String get documentsNewTitle => 'New Document';
+
+  @override
+  String get documentsNoTypes => 'Your roles cannot create documents.';
+
+  @override
+  String get documentsSaveAndSubmit => 'Save and submit';
+
+  @override
+  String get documentsSaveDraft => 'Save draft';
+
+  @override
+  String get documentsSaveFilter => 'Save filter';
+
+  @override
+  String get documentsSaveFilterTitle => 'Save current filters';
+
+  @override
+  String get documentsSavedFilters => 'Saved filters';
+
+  @override
+  String get documentsSavedFiltersPlaceholder => 'Apply a saved filter';
+
+  @override
+  String get documentsSearchPlaceholder => 'Number or summary';
+
+  @override
+  String get documentsSortLabel => 'Sort';
+
+  @override
+  String get documentsSortUpdated => 'Recently updated';
+
+  @override
+  String get documentsSortWaiting => 'Waiting longest';
+
+  @override
+  String get errorsConflict =>
+      'This document changed while you were looking at it. Reloaded the latest version.';
+
+  @override
+  String get errorsDetailBulkNothing =>
+      'None of the selected papers could be approved.';
+
+  @override
+  String get errorsDetailHasParent =>
+      'This paper was raised by another paper and already carries its number. Withdraw it instead of deleting it.';
+
+  @override
+  String get errorsDetailNoApproval =>
+      'A cycle needs at least one approval stage.';
+
+  @override
+  String get errorsDetailNoHolder =>
+      'Nobody would receive this stage. Set the department manager, or who holds the position at the factory, then send it again.';
+
+  @override
+  String get errorsDetailNoType =>
+      'A stage is set to raise a paper but names no document type. A GM, the CFO or the Administrator can fix the cycle, then the stage moves.';
+
+  @override
+  String get errorsDetailNotOpen =>
+      'This stage is no longer open on the paper, so nothing was recorded. Reload the paper and try again.';
+
+  @override
+  String get errorsDetailNotYours =>
+      'This stage is not yours to decide: it belongs to another position on the cycle.';
+
+  @override
+  String get errorsDetailUnknownType =>
+      'A stage is set to raise a paper of a type that does not exist. A GM, the CFO or the Administrator can fix the cycle, then the stage moves.';
+
+  @override
+  String get errorsFieldInvalid => 'This value is not valid.';
+
+  @override
+  String get errorsFieldLength => 'The length is out of range.';
+
+  @override
+  String get errorsFieldRequired => 'This field is required.';
+
+  @override
+  String get errorsForbidden => 'You are not allowed to do that.';
+
+  @override
+  String get errorsInternal => 'Something went wrong on our side.';
+
+  @override
+  String get errorsLocked => 'Too many attempts. Try again later.';
+
+  @override
+  String get errorsNetwork => 'Cannot reach the server.';
+
+  @override
+  String get errorsNotFound => 'This item was not found.';
+
+  @override
+  String get errorsRateLimited => 'Too many requests. Wait a moment.';
+
+  @override
+  String get errorsUnauthorized => 'Your session ended. Sign in again.';
+
+  @override
+  String get errorsUnknown => 'Something went wrong.';
+
+  @override
+  String get errorsValidationFailed => 'Some values are not valid.';
+
+  @override
+  String get flowAmount => 'Amount';
+
+  @override
+  String flowApprovedBy(Object name) {
+    return 'Approved by $name';
+  }
+
+  @override
+  String get flowApprovers => 'Who has approved';
+
+  @override
+  String get flowDate => 'Date';
+
+  @override
+  String get flowDaysAtStage => 'Days at this stage';
+
+  @override
+  String get flowDaysInCycle => 'Days in the cycle';
+
+  @override
+  String get flowDone => 'Done';
+
+  @override
+  String get flowDotsLabel => 'The path the paper has covered, stage by stage';
+
+  @override
+  String get flowEyebrow => 'Where this paper is';
+
+  @override
+  String get flowGraphLabel => 'The stages as a network';
+
+  @override
+  String get flowMonth => 'Month';
+
+  @override
+  String get flowNeedsSignature => 'Signature';
+
+  @override
+  String get flowNoSection => 'No section';
+
+  @override
+  String get flowNotReached => 'Not reached yet';
+
+  @override
+  String get flowNumber => 'Number';
+
+  @override
+  String flowOfTotal(Object done, Object total) {
+    return '$done of $total stages';
+  }
+
+  @override
+  String get flowPaper => 'Paper';
+
+  @override
+  String get flowPause => 'Stop';
+
+  @override
+  String get flowPlay => 'Play the run';
+
+  @override
+  String get flowProjected => 'Still to come';
+
+  @override
+  String get flowReturned => 'Returned';
+
+  @override
+  String get flowScrub => 'Move along the run';
+
+  @override
+  String get flowSection => 'Section';
+
+  @override
+  String flowStage(Object n) {
+    return 'Stage $n';
+  }
+
+  @override
+  String get flowStagesApproved => 'Stages approved';
+
+  @override
+  String get flowTimelineLabel => 'The paper walking its stages';
+
+  @override
+  String get flowTitle => 'The flow';
+
+  @override
+  String get flowType => 'Type';
+
+  @override
+  String get flowViaAccounts => 'Returns via Accounts';
+
+  @override
+  String get flowWaiting => 'Waiting here now';
+
+  @override
+  String get flowYear => 'Year';
+
+  @override
+  String get formsCdvPayee => 'Payee';
+
+  @override
+  String get formsCdvPaymentMethod => 'Payment method';
+
+  @override
+  String get formsCdvPurpose => 'Purpose';
+
+  @override
+  String get formsOptionsCash => 'Cash';
+
+  @override
+  String get formsOptionsCheque => 'Cheque';
+
+  @override
+  String get formsOptionsTransfer => 'Bank transfer';
+
+  @override
+  String get formsPcvPayee => 'Payee';
+
+  @override
+  String get formsPcvPurpose => 'Purpose';
+
+  @override
+  String get formsPrDescription => 'What is needed';
+
+  @override
+  String get formsPrJustification => 'Justification';
+
+  @override
+  String get formsPrRequiredBy => 'Required by';
+
+  @override
+  String get granularActive => 'Active';
+
+  @override
+  String get granularActivitySubtitle =>
+      'What you did in the system. Only your own actions.';
+
+  @override
+  String get granularActivityTitle => 'My activity';
+
+  @override
+  String get granularAllCompany => 'Whole company';
+
+  @override
+  String get granularAnnounce => 'Announce';
+
+  @override
+  String get granularAnnounceSubject => 'Subject';
+
+  @override
+  String get granularAnnounceTitle => 'Send an announcement';
+
+  @override
+  String granularAnnounced(Object count) {
+    return 'Sent to $count people';
+  }
+
+  @override
+  String get granularAudience => 'Audience';
+
+  @override
+  String get granularChoose => 'Choose a person';
+
+  @override
+  String granularConfirmDelete(Object name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String granularConfirmReactivate(Object name) {
+    return 'Reactivate $name?';
+  }
+
+  @override
+  String granularConfirmReset(Object name) {
+    return 'Reset password for $name?';
+  }
+
+  @override
+  String granularConfirmSessions(Object name) {
+    return 'End all sessions for $name?';
+  }
+
+  @override
+  String granularConfirmSuspend(Object name) {
+    return 'Suspend $name?';
+  }
+
+  @override
+  String get granularConfirmBodyDelete =>
+      'The account is removed for good, its sessions end now, and any claimed role is freed. This cannot be undone.';
+
+  @override
+  String get granularConfirmBodyReactivate => 'They can sign in again.';
+
+  @override
+  String get granularConfirmBodyReset =>
+      'A temporary password is shown once. Their sessions end now.';
+
+  @override
+  String get granularConfirmBodySessions =>
+      'They are signed out everywhere and must sign in again.';
+
+  @override
+  String get granularConfirmBodySuspend =>
+      'They cannot sign in until you reactivate the account. Their sessions end now.';
+
+  @override
+  String get granularDeleteAccount => 'Delete account';
+
+  @override
+  String get granularDeleteBody => 'The draft is removed for good.';
+
+  @override
+  String get granularDeleteDraft => 'Delete draft';
+
+  @override
+  String get granularDeleteTitle => 'Delete this draft?';
+
+  @override
+  String get granularDeleted => 'Draft deleted';
+
+  @override
+  String get granularDone => 'Done';
+
+  @override
+  String get granularDownloadAll => 'Download all (zip)';
+
+  @override
+  String get granularEndSessions => 'End sessions';
+
+  @override
+  String get granularForward => 'Share';
+
+  @override
+  String get granularForwardBody =>
+      'The person can open and read this document. They get a notice. Nothing else changes.';
+
+  @override
+  String get granularForwardTitle => 'Share this document';
+
+  @override
+  String get granularForwarded => 'Shared';
+
+  @override
+  String get granularGlassBody =>
+      'Open this document outside your normal scope. The reason is required, it is logged, and the CFO and GM are told at once.';
+
+  @override
+  String get granularGlassOpen => 'Open with emergency access';
+
+  @override
+  String get granularGlassOpened => 'Emergency access logged';
+
+  @override
+  String get granularGlassTitle => 'Emergency access';
+
+  @override
+  String get granularNote => 'Message';
+
+  @override
+  String get granularOnBehalf => 'Create on behalf of (optional)';
+
+  @override
+  String get granularPerson => 'Person';
+
+  @override
+  String get granularReactivate => 'Reactivate';
+
+  @override
+  String get granularReason => 'Reason';
+
+  @override
+  String get granularReasonHint => 'At least 10 characters';
+
+  @override
+  String get granularReassign => 'Hand to colleague';
+
+  @override
+  String get granularReassignBody =>
+      'Choose someone who can act on this step. They get a notice and the move is recorded.';
+
+  @override
+  String get granularReassignTitle => 'Hand this step to a colleague';
+
+  @override
+  String get granularReassigned => 'Handed over';
+
+  @override
+  String get granularRemind => 'Remind holders';
+
+  @override
+  String granularReminded(Object count) {
+    return 'Reminder sent to $count people';
+  }
+
+  @override
+  String get granularRequestDelegation => 'Ask for a delegation';
+
+  @override
+  String get granularRequestDelegationBody =>
+      'The people who can set up delegations are told. Nothing is created until one of them does it.';
+
+  @override
+  String get granularRequested => 'Request sent';
+
+  @override
+  String get granularResetPassword => 'Reset password';
+
+  @override
+  String get granularSend => 'Send';
+
+  @override
+  String get granularSuspend => 'Suspend';
+
+  @override
+  String get granularSuspended => 'Suspended';
+
+  @override
+  String get granularTempPasswordNote =>
+      'Give this to the person now. It is shown only once.';
+
+  @override
+  String get granularTempPasswordTitle => 'Temporary password';
+
+  @override
+  String get granularTransfer => 'Hand over paper';
+
+  @override
+  String get granularTransferBody =>
+      'The person becomes the recorded holder and gets a notice.';
+
+  @override
+  String get granularTransferTitle => 'Hand over the paper original';
+
+  @override
+  String get granularTransferred => 'Paper handed over';
+
+  @override
+  String homeGreeting(Object name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get homeNoSubmittedYet =>
+      'Nothing submitted yet, so there is no return rate to show.';
+
+  @override
+  String get homeOpen => 'Open';
+
+  @override
+  String get inboxComposer => 'Write a message';
+
+  @override
+  String get inboxEmptyHint =>
+      'A conversation starts when a manager or admin messages you, or when you message your manager about a returned paper.';
+
+  @override
+  String get inboxNew => 'New conversation';
+
+  @override
+  String get inboxNoMessages => 'No messages yet';
+
+  @override
+  String get inboxPick => 'Pick a conversation to read it.';
+
+  @override
+  String get inboxSearch => 'Search people or messages';
+
+  @override
+  String get inboxSearchPeople => 'Search people';
+
+  @override
+  String get inboxSend => 'Send';
+
+  @override
+  String get inboxSubtitle =>
+      'Direct messages with managers and admins about your documents.';
+
+  @override
+  String inboxUnread(Object count) {
+    return '$count unread';
+  }
+
+  @override
+  String get integrationsAttempt => 'Attempt';
+
+  @override
+  String get integrationsBody => 'Body template';
+
+  @override
+  String integrationsCounts(Object endpoints, Object mappings, Object tokens) {
+    return '$endpoints · $tokens · $mappings';
+  }
+
+  @override
+  String get integrationsDirection => 'Direction';
+
+  @override
+  String get integrationsDirectionKindInbound => 'Inbound';
+
+  @override
+  String get integrationsDirectionKindOutbound => 'Outbound';
+
+  @override
+  String get integrationsEndpoint => 'Endpoint';
+
+  @override
+  String integrationsEndpointsOne(Object count) {
+    return '$count endpoint';
+  }
+
+  @override
+  String integrationsEndpointsOther(Object count) {
+    return '$count endpoints';
+  }
+
+  @override
+  String get integrationsError => 'Error';
+
+  @override
+  String get integrationsEvent => 'Event';
+
+  @override
+  String get integrationsEventKindChangeStatus => 'Changes a status';
+
+  @override
+  String get integrationsEventKindCreateDocument => 'Creates a paper';
+
+  @override
+  String get integrationsEventKindStageApproved => 'A stage was approved';
+
+  @override
+  String get integrationsHasSecret => 'Secret set';
+
+  @override
+  String get integrationsInbound => 'Inbound webhook';
+
+  @override
+  String get integrationsIssueToken => 'Issue a token';
+
+  @override
+  String get integrationsLatency => 'Latency';
+
+  @override
+  String get integrationsList => 'Integrations';
+
+  @override
+  String get integrationsLog => 'Integration log';
+
+  @override
+  String get integrationsLogSubtitle =>
+      'Every call in both directions, with the real error. A dead call can be replayed.';
+
+  @override
+  String integrationsMappingsOne(Object count) {
+    return '$count mapping';
+  }
+
+  @override
+  String integrationsMappingsOther(Object count) {
+    return '$count mappings';
+  }
+
+  @override
+  String get integrationsMethod => 'Method';
+
+  @override
+  String get integrationsNew => 'New integration';
+
+  @override
+  String get integrationsNoCalls => 'No calls yet.';
+
+  @override
+  String get integrationsNode => 'Stage that fires it';
+
+  @override
+  String get integrationsNodeAny => 'Every stage';
+
+  @override
+  String get integrationsNodeHint =>
+      'Leave empty to be told about every stage.';
+
+  @override
+  String get integrationsNone => 'No integrations yet.';
+
+  @override
+  String get integrationsOneNode => 'One stage';
+
+  @override
+  String get integrationsOutbound => 'Outbound calls';
+
+  @override
+  String get integrationsReplay => 'Replay';
+
+  @override
+  String get integrationsReplayed => 'Queued again';
+
+  @override
+  String get integrationsRevoked => 'Revoked';
+
+  @override
+  String get integrationsSecret => 'Secret';
+
+  @override
+  String get integrationsSecretHint => 'Stored sealed, never shown again.';
+
+  @override
+  String integrationsStage(Object n) {
+    return 'Stage $n';
+  }
+
+  @override
+  String get integrationsStateKindDead => 'Gave up';
+
+  @override
+  String get integrationsStateKindDelivered => 'Delivered';
+
+  @override
+  String get integrationsStateKindFailed => 'Failed, will retry';
+
+  @override
+  String get integrationsStateKindPending => 'Pending';
+
+  @override
+  String get integrationsSubtitle =>
+      'Connect Flow to the systems around it. Each one is configuration: an endpoint, a token, and what its payload becomes.';
+
+  @override
+  String get integrationsTimeout => 'Timeout (ms)';
+
+  @override
+  String get integrationsTitle => 'Integrations';
+
+  @override
+  String get integrationsTokenHint =>
+      'The token is the credential in the webhook URL. It is shown once.';
+
+  @override
+  String get integrationsTokenOnce => 'Copy it now: it cannot be shown again.';
+
+  @override
+  String integrationsTokensOne(Object count) {
+    return '$count token';
+  }
+
+  @override
+  String integrationsTokensOther(Object count) {
+    return '$count tokens';
+  }
+
+  @override
+  String get integrationsUrl => 'URL';
+
+  @override
+  String get integrationsWhen => 'When';
+
+  @override
+  String get linksFrom => 'This paper came from';
+
+  @override
+  String get linksInformational => 'Informational';
+
+  @override
+  String get linksNoNumber => 'No number yet';
+
+  @override
+  String get linksProduced => 'Papers raised from this one';
+
+  @override
+  String get linksRequired => 'Required';
+
+  @override
+  String get linksTitle => 'Linked papers';
+
+  @override
+  String get monitoringCurrencyNote =>
+      'Amounts are shown per currency and are never added together across currencies. A paper raised with no amount is counted in the paper count and left out of the money.';
+
+  @override
+  String get monitoringDecision => 'Average decision';
+
+  @override
+  String get monitoringDecisionHint =>
+      'The average hours between a paper reaching this person and their decision on it.';
+
+  @override
+  String monitoringDecisionHours(Object value) {
+    return '$value h';
+  }
+
+  @override
+  String monitoringDecisionMinutesFew(Object count) {
+    return '$count minutes';
+  }
+
+  @override
+  String monitoringDecisionMinutesMany(Object count) {
+    return '$count minutes';
+  }
+
+  @override
+  String monitoringDecisionMinutesOne(Object count) {
+    return '$count minute';
+  }
+
+  @override
+  String monitoringDecisionMinutesOther(Object count) {
+    return '$count minutes';
+  }
+
+  @override
+  String monitoringDecisionMinutesTwo(Object count) {
+    return '$count minutes';
+  }
+
+  @override
+  String get monitoringDecisionMinutesZero => 'less than a minute';
+
+  @override
+  String get monitoringDefinitionsTitle => 'What each column measures';
+
+  @override
+  String get monitoringEmpty => 'No papers for this year yet';
+
+  @override
+  String get monitoringEmptyHint =>
+      'Once papers are raised, each person\'s figures appear here.';
+
+  @override
+  String get monitoringLessThanMinute => 'less than a minute';
+
+  @override
+  String get monitoringNextYear => 'Next year';
+
+  @override
+  String get monitoringNoAmount => 'no amount';
+
+  @override
+  String get monitoringNoDecision => 'no decision yet';
+
+  @override
+  String get monitoringOnlyActive =>
+      'Only people who raised a paper this year, or who are waiting on one, are listed.';
+
+  @override
+  String get monitoringPaid => 'Spending';
+
+  @override
+  String get monitoringPaidHint =>
+      'The papers this person raised that the treasury recorded as paid, so the money has left.';
+
+  @override
+  String monitoringPaperCountFew(Object count) {
+    return '$count papers';
+  }
+
+  @override
+  String monitoringPaperCountMany(Object count) {
+    return '$count papers';
+  }
+
+  @override
+  String monitoringPaperCountOne(Object count) {
+    return '$count paper';
+  }
+
+  @override
+  String monitoringPaperCountOther(Object count) {
+    return '$count papers';
+  }
+
+  @override
+  String monitoringPaperCountTwo(Object count) {
+    return '$count papers';
+  }
+
+  @override
+  String get monitoringPaperCountZero => 'no papers';
+
+  @override
+  String get monitoringPerson => 'Person';
+
+  @override
+  String get monitoringPreviousYear => 'Previous year';
+
+  @override
+  String get monitoringPurchasing => 'Purchasing';
+
+  @override
+  String get monitoringPurchasingHint =>
+      'The papers this person raised whose cycle ends at purchasing and that reached that point or past it.';
+
+  @override
+  String get monitoringRaised => 'Papers raised';
+
+  @override
+  String get monitoringRaisedHint =>
+      'The papers this person created that were submitted for approval. A draft is not counted yet.';
+
+  @override
+  String get monitoringSubtitle =>
+      'What each person raised, withdrew, spent and bought, read from the documents themselves.';
+
+  @override
+  String get monitoringTitle => 'Per-person monitoring';
+
+  @override
+  String get monitoringWaiting => 'Waiting on them';
+
+  @override
+  String get monitoringWaitingHint =>
+      'Papers waiting for this person\'s decision right now.';
+
+  @override
+  String get monitoringWithdrawn => 'Withdrawal';
+
+  @override
+  String get monitoringWithdrawnHint =>
+      'The papers this person withdrew (cancelled) before they were approved.';
+
+  @override
+  String get navAllDocuments => 'All Documents';
+
+  @override
+  String get navAutomation => 'Automation';
+
+  @override
+  String get navBudgets => 'Budgets';
+
+  @override
+  String get navCollapse => 'Toggle navigation';
+
+  @override
+  String get navConfigTransfer => 'Configuration file';
+
+  @override
+  String get navCycles => 'Approval cycles';
+
+  @override
+  String get navDashboards => 'Dashboards';
+
+  @override
+  String get navInbox => 'Inbox';
+
+  @override
+  String get navIntegrations => 'Integrations';
+
+  @override
+  String get navMonitoring => 'Per-person monitoring';
+
+  @override
+  String get navMyActivity => 'My activity';
+
+  @override
+  String get navMyDocuments => 'My Documents';
+
+  @override
+  String get navNew => 'New';
+
+  @override
+  String get navNewDocument => 'New Document';
+
+  @override
+  String get navNotificationPrefs => 'Notification preferences';
+
+  @override
+  String get navPaperPermissions => 'Paper permissions';
+
+  @override
+  String get navSearch => 'Search by number or summary';
+
+  @override
+  String get notificationsEmpty => 'You are all caught up.';
+
+  @override
+  String notificationsEventsAccessGranted(Object types) {
+    return 'Your account access was updated. You can create: $types';
+  }
+
+  @override
+  String notificationsEventsAccessRequestApproved(Object note) {
+    return 'Your access request was approved. $note';
+  }
+
+  @override
+  String notificationsEventsAccessRequestRejected(Object note) {
+    return 'Your access request was rejected. $note';
+  }
+
+  @override
+  String notificationsEventsAccessRequestSubmitted(Object sender) {
+    return '$sender asked for access';
+  }
+
+  @override
+  String notificationsEventsAnnouncement(Object title) {
+    return '$title';
+  }
+
+  @override
+  String notificationsEventsApproved(Object type) {
+    return 'Your $type was approved';
+  }
+
+  @override
+  String notificationsEventsAtPurchasing(Object type) {
+    return 'Your $type reached Purchasing';
+  }
+
+  @override
+  String notificationsEventsAwaitingAction(Object type) {
+    return '$type is waiting for your action';
+  }
+
+  @override
+  String notificationsEventsBreakGlass(Object reason) {
+    return 'Emergency access to a document: $reason';
+  }
+
+  @override
+  String notificationsEventsCancelled(Object type) {
+    return 'Your $type was cancelled';
+  }
+
+  @override
+  String notificationsEventsCycleCreated(Object name) {
+    return 'The approval cycle $name was added';
+  }
+
+  @override
+  String notificationsEventsDelegationRequested(Object from, Object note) {
+    return '$from asked for a delegation: $note';
+  }
+
+  @override
+  String notificationsEventsDelegationStarted(Object endsAt) {
+    return 'You were delegated approval authority until $endsAt';
+  }
+
+  @override
+  String notificationsEventsDmMessage(Object excerpt, Object sender) {
+    return '$sender: $excerpt';
+  }
+
+  @override
+  String notificationsEventsDocumentCreated(Object number, Object type) {
+    return 'New $type $number started its route';
+  }
+
+  @override
+  String notificationsEventsDocumentForwarded(Object type) {
+    return 'A $type was shared with you';
+  }
+
+  @override
+  String notificationsEventsDocumentReassigned(Object type) {
+    return 'A $type step was handed to you';
+  }
+
+  @override
+  String notificationsEventsDraftCreatedForYou(Object type) {
+    return 'A $type draft was created for you';
+  }
+
+  @override
+  String notificationsEventsPaid(Object type) {
+    return 'Your $type was paid';
+  }
+
+  @override
+  String get notificationsEventsPaperTransferred =>
+      'You now hold a paper original';
+
+  @override
+  String notificationsEventsPurchased(Object type) {
+    return 'Your $type was purchased';
+  }
+
+  @override
+  String notificationsEventsResubmitDueSoon(Object due, Object type) {
+    return 'Your returned $type is due back on $due';
+  }
+
+  @override
+  String notificationsEventsResubmitOverdue(Object due, Object type) {
+    return 'Your returned $type was due back on $due and is still with you';
+  }
+
+  @override
+  String notificationsEventsReturnToRelay(Object type) {
+    return 'A returned $type needs your relay';
+  }
+
+  @override
+  String notificationsEventsReturned(Object type) {
+    return 'Your $type was returned';
+  }
+
+  @override
+  String notificationsEventsStepEscalated(
+    Object hours,
+    Object step,
+    Object type,
+  ) {
+    return '$type has been stuck at stage $step for $hours hours';
+  }
+
+  @override
+  String notificationsEventsStepReminder(Object hours, Object type) {
+    return '$type has been waiting for you for $hours hours';
+  }
+
+  @override
+  String get notificationsMarkAll => 'Mark all as read';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notifprefsEventAccessRequestApproved =>
+      'My access request approved';
+
+  @override
+  String get notifprefsEventAccessRequestRejected =>
+      'My access request rejected';
+
+  @override
+  String get notifprefsEventAccessRequestSubmitted =>
+      'Access requests to answer';
+
+  @override
+  String get notifprefsEventCycleCreated => 'New approval cycles';
+
+  @override
+  String get notifprefsEventDocumentCreated => 'New papers on my route';
+
+  @override
+  String get notifprefsEventResubmitDueSoon =>
+      'Reminder: my returned paper is due back';
+
+  @override
+  String get notifprefsEventResubmitOverdue =>
+      'My returned paper is past its date';
+
+  @override
+  String paperEditFor(Object name) {
+    return 'Paper rights for $name';
+  }
+
+  @override
+  String get paperFactories => 'Factories';
+
+  @override
+  String get paperHint =>
+      'A right belongs to the person, not to the role: one account can print in one factory and not in the other.';
+
+  @override
+  String get paperKindPapersCreate => 'Create';
+
+  @override
+  String get paperKindPapersPrint => 'Print';
+
+  @override
+  String get paperKindPapersReceive => 'Receive';
+
+  @override
+  String get paperKindPapersSend => 'Send';
+
+  @override
+  String get paperNoFactory =>
+      'Give the account a factory on the access screen first, then set its paper rights here.';
+
+  @override
+  String get paperNoUsers => 'No accounts yet.';
+
+  @override
+  String get paperPerson => 'Person';
+
+  @override
+  String get paperRights => 'Rights';
+
+  @override
+  String paperSendFrom(Object code) {
+    return 'Send from $code to';
+  }
+
+  @override
+  String get paperSubtitle =>
+      'Who may create, send, receive and print a paper, factory by factory. Finance manager, CFO, GM and Administrator.';
+
+  @override
+  String get printAmount => 'Amount';
+
+  @override
+  String get printApprovals => 'Approvals';
+
+  @override
+  String get printAt => 'At';
+
+  @override
+  String get printBack => 'Back to the paper';
+
+  @override
+  String get printButton => 'Print';
+
+  @override
+  String get printCreatedAt => 'Created';
+
+  @override
+  String get printCreatedBy => 'Created by';
+
+  @override
+  String get printDecidedBy => 'Decided by';
+
+  @override
+  String get printDecision => 'Decision';
+
+  @override
+  String get printDecisionKindApproved => 'Approved';
+
+  @override
+  String get printDecisionKindReceived => 'Received';
+
+  @override
+  String get printDecisionKindReturned => 'Returned';
+
+  @override
+  String get printGenerated => 'Generated by Flow';
+
+  @override
+  String get printHard => 'Print this page';
+
+  @override
+  String get printHardDone => 'Sent to the printer and recorded';
+
+  @override
+  String get printNotAllowed =>
+      'Printing is not allowed for your account in this factory.';
+
+  @override
+  String get printPending => 'Pending';
+
+  @override
+  String get printRecorded => 'Every copy taken is recorded with your name.';
+
+  @override
+  String get printRole => 'Role';
+
+  @override
+  String get printSignature => 'Signature';
+
+  @override
+  String get printSoft => 'Soft copy';
+
+  @override
+  String get printStage => 'Stage';
+
+  @override
+  String get printSummary => 'Summary';
+
+  @override
+  String get printWhereSet => 'Open Paper permissions';
+
+  @override
+  String get printWhoMayPrint =>
+      'Printing is granted to a person, per factory, on Paper permissions. The finance manager, the CFO, the GM and the Administrator set it there.';
+
+  @override
+  String get receiptsBody =>
+      'Who opened this paper and when. The GM, the CFO and the finance team see each other’s receipts.';
+
+  @override
+  String get receiptsEmpty =>
+      'No one in the leadership group has opened this paper yet.';
+
+  @override
+  String receiptsFirst(Object at) {
+    return 'First opened $at';
+  }
+
+  @override
+  String receiptsLast(Object at) {
+    return 'Last opened $at';
+  }
+
+  @override
+  String get receiptsOpensOne => 'Opened once';
+
+  @override
+  String receiptsOpensOther(Object count) {
+    return 'Opened $count times';
+  }
+
+  @override
+  String get receiptsTitle => 'Opened by';
+
+  @override
+  String get registerActivationCode => 'Setup code';
+
+  @override
+  String get registerActivationCodeHint =>
+      'Shown once in the api logs on first run.';
+
+  @override
+  String get registerCodeWrong => 'The setup code is missing or wrong.';
+
+  @override
+  String get registerConfirm => 'Confirm password';
+
+  @override
+  String get registerDepartment => 'Department';
+
+  @override
+  String get registerDepartmentPlaceholder => 'Pick your department';
+
+  @override
+  String get registerDepartmentRequired => 'Pick your department';
+
+  @override
+  String get registerExists => 'An account with this email already exists.';
+
+  @override
+  String get registerFactory => 'Factory';
+
+  @override
+  String get registerFactoryPlaceholder => 'Pick the factory';
+
+  @override
+  String get registerFirstAdminNote =>
+      'This installation has no Administrator yet, so the role is set to Administrator. Enter the setup code the server printed on its first start.';
+
+  @override
+  String get registerHave => 'Already have an account? Sign in';
+
+  @override
+  String get registerMismatch => 'Passwords do not match.';
+
+  @override
+  String get registerNew => 'New here? Create an account';
+
+  @override
+  String get registerNote =>
+      'A new account has no permissions. The finance manager gives you access afterwards.';
+
+  @override
+  String get registerPosition => 'Position';
+
+  @override
+  String get registerPositionRequired => 'Enter your position';
+
+  @override
+  String get registerRole => 'Role';
+
+  @override
+  String get registerRoleTaken =>
+      'This role was just claimed. Pick another one.';
+
+  @override
+  String get registerSubmit => 'Create account';
+
+  @override
+  String get registerTitle => 'Create your Flow account';
+
+  @override
+  String get registerWeak => 'Use at least 8 characters.';
+
+  @override
+  String get rolesAccountant => 'Accountant';
+
+  @override
+  String get rolesAccountsAdmin => 'Accounts Admin';
+
+  @override
+  String get rolesAccountsManager => 'Accounts Manager';
+
+  @override
+  String get rolesAccountsSupervisor => 'Accounts Supervisor';
+
+  @override
+  String get rolesAdministrator => 'Administrator';
+
+  @override
+  String get rolesCfo => 'CFO';
+
+  @override
+  String get rolesDeptManager => 'Department Manager';
+
+  @override
+  String get rolesFactoryManager => 'Factory Manager';
+
+  @override
+  String get rolesFinanceManager => 'Finance Manager';
+
+  @override
+  String get rolesGm => 'General Manager';
+
+  @override
+  String get rolesPurchasingManager => 'Purchasing Manager';
+
+  @override
+  String get rolesPurchasingOfficer => 'Purchasing Officer';
+
+  @override
+  String get rolesStandardUser => 'Standard User';
+
+  @override
+  String get rolesSystemAdmin => 'System Admin';
+
+  @override
+  String get rolesTreasuryManager => 'Treasury Manager';
+
+  @override
+  String get rolesTreasuryOfficer => 'Treasury Officer';
+
+  @override
+  String get scopeShowingAll => 'Showing every factory';
+
+  @override
+  String scopeShowingFactory(Object factory) {
+    return 'Showing $factory';
+  }
+
+  @override
+  String get settingsChooseFactory => 'Choose a factory';
+
+  @override
+  String get settingsCreateUserNeeds =>
+      'Needs a name, a valid email, a password of at least 8 characters, and at least one role.';
+
+  @override
+  String get settingsDepartmentManager => 'Department manager';
+
+  @override
+  String get settingsDepartmentsSubtitle =>
+      'Each department has a manager, and that is who a stage of its papers reaches.';
+
+  @override
+  String get settingsDepartmentsTitle => 'Departments';
+
+  @override
+  String get settingsEmail => 'Email';
+
+  @override
+  String get settingsFactory => 'Factory';
+
+  @override
+  String get settingsNewDepartment => 'New department';
+
+  @override
+  String get settingsNoAccess =>
+      'Only the CFO or the Administrator can manage factories.';
+
+  @override
+  String get settingsNoAccessUsers =>
+      'Only the CFO, the GM or the Administrator can manage users and their roles.';
+
+  @override
+  String get settingsNoDepartments => 'No departments yet';
+
+  @override
+  String get settingsNoManagerYet => 'No manager yet';
+
+  @override
+  String get settingsUsersSubtitle =>
+      'Choose which factories each person can work in.';
+
+  @override
+  String get settingsUsersTitle => 'Factory access';
+
+  @override
+  String get statusAPPROVED => 'Approved';
+
+  @override
+  String get statusATPURCHASING => 'At purchasing';
+
+  @override
+  String get statusCANCELLED => 'Cancelled';
+
+  @override
+  String get statusDRAFT => 'Draft';
+
+  @override
+  String get statusINREVIEW => 'In review';
+
+  @override
+  String get statusPAID => 'Paid';
+
+  @override
+  String get statusRETURNED => 'Returned';
+
+  @override
+  String get statusRETURNEDTOADMIN => 'Returned to Accounts Admin';
+
+  @override
+  String get themeHint =>
+      'The look you see on every screen. It follows your account.';
+
+  @override
+  String get themeNameLight => 'Studio';
+
+  @override
+  String get themeNameReference => 'Paper';
+
+  @override
+  String get themeNoteLight => 'The clean grey look the app started with.';
+
+  @override
+  String get themeNoteReference => 'Cream, ink and teal, with serif headings.';
+
+  @override
+  String get themeSaved => 'Theme saved';
+
+  @override
+  String get themeTitle => 'Theme';
+
+  @override
+  String get topbarAllFactories => 'All factories';
+
+  @override
+  String get topbarFactory => 'Factory';
+
+  @override
+  String get topbarLanguage => 'Switch language';
+
+  @override
+  String get topbarNotifications => 'Notifications';
+
+  @override
+  String get topbarSignOut => 'Sign out';
+
+  @override
+  String trackingAfterGap(Object waited) {
+    return 'after $waited';
+  }
+
+  @override
+  String trackingAtStage(Object role, Object step) {
+    return 'At stage $step: $role';
+  }
+
+  @override
+  String get trackingChooseFactory => 'Choose a factory';
+
+  @override
+  String get trackingConfirmReceipt => 'Confirm receipt';
+
+  @override
+  String trackingDaysWaitedOne(Object count) {
+    return '$count day';
+  }
+
+  @override
+  String trackingDaysWaitedOther(Object count) {
+    return '$count days';
+  }
+
+  @override
+  String trackingFromFactory(Object code) {
+    return 'From $code';
+  }
+
+  @override
+  String trackingHeldBy(Object names) {
+    return 'Held by $names';
+  }
+
+  @override
+  String trackingHoursWaitedOne(Object count) {
+    return '$count hour';
+  }
+
+  @override
+  String trackingHoursWaitedOther(Object count) {
+    return '$count hours';
+  }
+
+  @override
+  String get trackingInTransit => 'On its way, not signed for yet';
+
+  @override
+  String get trackingJustNow => 'Just now';
+
+  @override
+  String get trackingKindApproved => 'Approved';
+
+  @override
+  String get trackingKindArrived => 'Reached the stage';
+
+  @override
+  String get trackingKindReceived => 'Paper received';
+
+  @override
+  String get trackingKindRelay => 'Relayed';
+
+  @override
+  String get trackingKindReturned => 'Returned';
+
+  @override
+  String get trackingKindSubmit => 'Submitted';
+
+  @override
+  String get trackingKindWithdraw => 'Withdrawn';
+
+  @override
+  String get trackingMovementNote => 'Note with the paper';
+
+  @override
+  String get trackingMovementReceived => 'Receipt recorded';
+
+  @override
+  String get trackingMovementSent => 'The paper is on its way';
+
+  @override
+  String get trackingMovements => 'The paper between factories';
+
+  @override
+  String get trackingNoMovements => 'The paper has not left its factory yet.';
+
+  @override
+  String get trackingNobody => 'No eligible holder found';
+
+  @override
+  String get trackingNumber => 'Number';
+
+  @override
+  String get trackingPaperEdit => 'Edit';
+
+  @override
+  String get trackingPaperFactory => 'Factory it is at';
+
+  @override
+  String get trackingPaperHolder => 'Held by';
+
+  @override
+  String get trackingPaperLocation => 'Kept at';
+
+  @override
+  String get trackingPaperNone =>
+      'Nobody has recorded where the paper original is.';
+
+  @override
+  String get trackingPaperRecord => 'Record';
+
+  @override
+  String get trackingPaperSaved => 'Paper original saved';
+
+  @override
+  String get trackingPaperTitle => 'Paper original';
+
+  @override
+  String trackingPaperUpdated(Object at, Object name) {
+    return 'Updated by $name · $at';
+  }
+
+  @override
+  String get trackingPapers => 'Documents';
+
+  @override
+  String get trackingPerson => 'Person';
+
+  @override
+  String trackingReceivedBy(Object at, Object name) {
+    return 'Received by $name · $at';
+  }
+
+  @override
+  String get trackingSendPaper => 'Send the paper';
+
+  @override
+  String get trackingSendPaperBody =>
+      'The paper counts as on its way until someone at the other factory signs for it.';
+
+  @override
+  String get trackingSendPaperTitle => 'Send the paper to another factory';
+
+  @override
+  String trackingSentBy(Object at, Object name) {
+    return 'Sent by $name · $at';
+  }
+
+  @override
+  String trackingSinceFor(Object waited) {
+    return 'For $waited';
+  }
+
+  @override
+  String get trackingStage => 'Stage';
+
+  @override
+  String get trackingSummary => 'Summary';
+
+  @override
+  String get trackingToFactory => 'Factory';
+
+  @override
+  String get trackingTrailTitle => 'Custody trail';
+
+  @override
+  String get trackingWaiting => 'Waiting';
+
+  @override
+  String get trackingWhereNow => 'Where it is now';
+
+  @override
+  String get workflowsFULL9 => 'Full nine-stage approval';
+
+  @override
+  String get workflowsPR2 => 'Purchase requisition, two stages then purchasing';
 }
