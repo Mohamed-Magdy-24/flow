@@ -8,6 +8,7 @@ export interface EtaProfileRow {
   name: string;
   activityCode: string;
   branchId: string;
+  serialPrefix: string | null;
   country: string;
   governate: string;
   regionCity: string;
@@ -110,7 +111,7 @@ const iso = (value: Date | string | null): string | null =>
 export class EtaRepository {
   async profile(db: Db, siteId: string): Promise<EtaProfileRow | null> {
     const r = await db.query(
-      `SELECT site_id, taxpayer_rin, taxpayer_name, taxpayer_activity_code, branch_id, country, governate,
+      `SELECT site_id, taxpayer_rin, taxpayer_name, taxpayer_activity_code, branch_id, serial_prefix, country, governate,
               region_city, street, building_number, postal_code, floor, room, landmark, additional_information,
               client_id, client_secret_sealed, environment, verification_url_template, updated_at
        FROM eta_issuer_profiles WHERE site_id = $1`,
@@ -124,6 +125,7 @@ export class EtaRepository {
       name: row.taxpayer_name as string,
       activityCode: row.taxpayer_activity_code as string,
       branchId: row.branch_id as string,
+      serialPrefix: (row.serial_prefix as string | null) ?? null,
       country: row.country as string,
       governate: row.governate as string,
       regionCity: row.region_city as string,
@@ -145,15 +147,16 @@ export class EtaRepository {
   async saveProfile(tx: Db, siteId: string, input: Omit<EtaProfileRow, 'siteId' | 'updatedAt'>, updatedBy: string): Promise<void> {
     await tx.query(
       `INSERT INTO eta_issuer_profiles (
-         site_id, taxpayer_rin, taxpayer_name, taxpayer_activity_code, branch_id, country, governate, region_city,
+         site_id, taxpayer_rin, taxpayer_name, taxpayer_activity_code, branch_id, serial_prefix, country, governate, region_city,
          street, building_number, postal_code, floor, room, landmark, additional_information, client_id,
          client_secret_sealed, environment, verification_url_template, updated_by)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
        ON CONFLICT (site_id) DO UPDATE SET
          taxpayer_rin = EXCLUDED.taxpayer_rin,
          taxpayer_name = EXCLUDED.taxpayer_name,
          taxpayer_activity_code = EXCLUDED.taxpayer_activity_code,
          branch_id = EXCLUDED.branch_id,
+         serial_prefix = EXCLUDED.serial_prefix,
          country = EXCLUDED.country,
          governate = EXCLUDED.governate,
          region_city = EXCLUDED.region_city,
@@ -176,6 +179,7 @@ export class EtaRepository {
         input.name,
         input.activityCode,
         input.branchId,
+        input.serialPrefix,
         input.country,
         input.governate,
         input.regionCity,
