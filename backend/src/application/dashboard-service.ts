@@ -9,6 +9,8 @@ import { LruCache } from '../shared/lru-cache.js';
 export interface DashboardFilters {
   siteId?: string | undefined;
   months: number;
+  /** The viewer's IANA zone. Month buckets are the viewer's months, not the database's. */
+  timeZone?: string | undefined;
 }
 
 export interface DashboardSummary {
@@ -64,6 +66,8 @@ export class DashboardService {
     else if (siteIds) { params.push(siteIds); where.push(`d.site_id = ANY($${params.length})`); }
     if (deptIds) { params.push(deptIds.length ? deptIds : [NO_MATCH_ID]); where.push(`d.department_id = ANY($${params.length})`); }
     const cond = where.join(' AND ');
+    // The viewer's zone, never the database's: a paper submitted at 00:10 in Cairo belongs to Cairo's month.
+    const zone = f.timeZone && f.timeZone !== 'UTC' ? f.timeZone : 'UTC';
 
     const [byDepartment, pendingByStage, byTypeMonth, byMonth, returned, avgByStage] = await Promise.all([
       this.pool.query(
@@ -80,21 +84,21 @@ export class DashboardService {
         params,
       ),
       this.pool.query(
-        `SELECT to_char(date_trunc('month', d.submitted_at), 'YYYY-MM') AS month, dt.code AS "typeCode", count(*)::int AS count
+        `SELECT to_char(date_trunc('month', d.submitted_at AT TIME ZONE $${params.length + 2}), 'YYYY-MM') AS month, dt.code AS "typeCode", count(*)::int AS count
          FROM documents d JOIN document_types dt ON dt.id = d.doc_type_id
-         WHERE ${cond} AND d.submitted_at >= date_trunc('month', now()) - ($${params.length + 1} || ' months')::interval
+         WHERE ${cond} AND d.submitted_at >= (date_trunc('month', now() AT TIME ZONE $${params.length + 2}) - ($${params.length + 1} || ' months')::interval) AT TIME ZONE $${params.length + 2}
          GROUP BY 1, 2 ORDER BY 1`,
-        [...params, String(f.months - 1)],
+        [...params, String(f.months - 1), zone],
       ),
       this.pool.query(
         `SELECT to_char(m.month, 'YYYY-MM') AS month,
                 coalesce(s.submitted, 0)::int AS submitted,
                 coalesce(a.approved, 0)::int AS approved
-         FROM generate_series(date_trunc('month', now()) - ($${params.length + 1} || ' months')::interval, date_trunc('month', now()), '1 month') AS m(month)
-         LEFT JOIN (SELECT date_trunc('month', d.submitted_at) AS month, count(*) AS submitted FROM documents d WHERE ${cond} AND d.submitted_at IS NOT NULL GROUP BY 1) s ON s.month = m.month
-         LEFT JOIN (SELECT date_trunc('month', d.updated_at) AS month, count(*) AS approved FROM documents d WHERE ${cond} AND d.status IN ('APPROVED', 'PAID') GROUP BY 1) a ON a.month = m.month
+         FROM generate_series(date_trunc('month', now() AT TIME ZONE $${params.length + 2}) - ($${params.length + 1} || ' months')::interval, date_trunc('month', now() AT TIME ZONE $${params.length + 2}), '1 month') AS m(month)
+         LEFT JOIN (SELECT date_trunc('month', d.submitted_at AT TIME ZONE $${params.length + 2}) AS month, count(*) AS submitted FROM documents d WHERE ${cond} AND d.submitted_at IS NOT NULL GROUP BY 1) s ON s.month = m.month
+         LEFT JOIN (SELECT date_trunc('month', d.updated_at AT TIME ZONE $${params.length + 2}) AS month, count(*) AS approved FROM documents d WHERE ${cond} AND d.status IN ('APPROVED', 'PAID') GROUP BY 1) a ON a.month = m.month
          ORDER BY m.month`,
-        [...params, String(f.months - 1)],
+        [...params, String(f.months - 1), zone],
       ),
       this.pool.query(
         `SELECT count(*) FILTER (WHERE d.submitted_at IS NOT NULL)::int AS submitted,
