@@ -1322,8 +1322,8 @@
     "spawnRequired": "Required before this paper can close",
     "addSpawn": "Add a paper",
     "branch": {
-      "true": "True",
-      "false": "False"
+      "true": "Condition met",
+      "false": "Otherwise"
     },
     "condition": "Branch on the paper",
     "conditionField": "Field",
