@@ -6941,4 +6941,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get automationReadOnlyRuns =>
       'للقراءة فقط على الهاتف: إلغاء تشغيل وإعادة خطوة تبقى على الويب.';
+
+  @override
+  String get budgetsReadOnly =>
+      'للقراءة فقط على الهاتف: ما تبقّى، وما أُنفق، وما هو محجوز. أما تحديد التخصيص السنوي فيبقى على الويب.';
+
+  @override
+  String get dashboardsListOnly =>
+      'الأرقام في قائمة. أما الرسم البياني وتصدير CSV فعلى الويب.';
 }
