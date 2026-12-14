@@ -146,15 +146,17 @@ Classified, so a reader does not have to re-derive it:
 | `budget-service.ts` | 57, 102 | `reports.dashboards`, `admin.budgets` | screens | correct. |
 | `dashboard-service.ts` | 48 | `reports.dashboards`, `reports.view.summary` | screens | correct. |
 | `monitoring-service.ts` | 99 | `reports.monitoring` | a screen | correct. The question of **who appears in that screen** is a query filter, not a capability question, and is not covered by this document. |
-| `eta-invoice-service.ts` | 104, 116 | `documents.etaInvoice`, `documents.etaSubmit` | **this e-invoice paper** | classified as about a paper and **not yet fixed**: the capability is checked before the paper is loaded, so carrying the paper means loading it first and changing which refusal comes first. Left for a deliberate change rather than a quiet one. |
-| `eta-submission-service.ts` | 48, 170 | `documents.etaSubmit`, `documents.etaInvoice` | **this e-invoice paper** | same as above. |
-| `eta-signing-service.ts` | 31 | `documents.etaSubmit` | **this e-invoice paper** | same as above. |
+| `eta-invoice-service.ts` | `load` | `documents.etaInvoice` | **this e-invoice paper** | **was wrong** - a factory only, and the check ran before the paper was read. Fixed: reads the paper first, 404 when it is out of reach, then the capability with the paper. |
+| `eta-submission-service.ts` | `submit`, `attempts` | `documents.etaSubmit`, `documents.etaInvoice` | **this e-invoice paper** | **was wrong** - same fix. |
+| `eta-signing-service.ts` | `loadForSigning` | `documents.etaSubmit` | **this e-invoice paper** | **was wrong** - same fix. |
 | `eta-settings-service.ts` | 85, 90 | `admin.eta`, `documents.etaInvoice` | the installation's e-invoicing settings | correct: a configuration screen, not a paper. |
 
-**Could not classify, and why:** the three ETA services above are classified as paper questions but not
-converted, because in each the check happens before the document is read. Reordering would change
-which refusal a person sees first (403 before 404), which is a decision about the product's voice, not
-a mechanical fix. They are listed here so the next person makes that decision deliberately.
+**Why a paper a person cannot see is a 404 and not a 403.** A 403 before the 404 does not only confirm
+that this one paper exists: it confirms existence for any paper id someone tries, which turns every
+endpoint that answers it into an enumeration oracle - walk the ids, learn which are real, and the
+refusal itself becomes the leak. So the order everywhere is: read the paper, if it is out of reach say
+it does not exist, and only then ask the capability. The forward path already worked this way; the ETA
+services now do too, and a person who can see the paper but is refused by a rule gets a 403 naming it.
 
 ## Still to enumerate
 
