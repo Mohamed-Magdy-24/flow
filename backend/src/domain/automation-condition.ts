@@ -122,6 +122,28 @@ export function droppedTemplateKeys(template: string, context: AutomationContext
 }
 
 /**
+ * Fills {{path}} in a text, putting a marker where the run does not hold the value, and naming the
+ * fields it had to mark. A notification that names a hidden field says "Amount: not shared" rather than
+ * "Amount: ", which reads as a broken message and sends the reader to ask someone.
+ */
+export function renderTextMarking(
+  template: string,
+  context: AutomationContext,
+  marker: string,
+): { text: string; missing: string[] } {
+  const missing = new Set<string>();
+  const text = template.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_m, path: string) => {
+    const value = resolvePath(context, path);
+    if (value === null || value === undefined) {
+      missing.add(path.split('.').pop() ?? path);
+      return marker;
+    }
+    return String(value);
+  });
+  return { text, missing: [...missing] };
+}
+
+/**
  * Fills {{path}} inside a JSON document, keeping numbers and booleans typed when the whole value is one.
  *
  * A key whose whole value is one {{path}} the run does not hold is removed rather than sent empty: when

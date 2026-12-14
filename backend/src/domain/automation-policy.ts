@@ -97,6 +97,13 @@ export type AutomationReason = (typeof AUTOMATION_REASONS)[number];
 export const automationReasonIsKnown = (code: string): code is AutomationReason =>
   (AUTOMATION_REASONS as readonly string[]).includes(code);
 
+/**
+ * What a notification says where a value is not there for the account the workflow acts as. One phrase
+ * per language, used by the notification text and by nothing else, so the same words appear wherever a
+ * value is withheld.
+ */
+export const WITHHELD_TEXT: Readonly<Record<'en' | 'ar', string>> = { en: 'not shared', ar: 'غير متاح' };
+
 export interface RetryPolicy {
   /** Total attempts, the first one included. */
   readonly maxAttempts: number;
