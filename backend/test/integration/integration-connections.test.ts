@@ -261,7 +261,7 @@ describe('a person leaving', () => {
     expect(papersBefore).toBeGreaterThan(0);
 
     const principal = (await h.services.users.loadPrincipal(h.pool, h.ids.accountsadmin!)) as Principal;
-    const queued = await h.services.integrations.enqueue(principal, 'document.approved', null, { document: { id: paperId } }, { integrationId: connections.accountsadmin });
+    const queued = await h.services.integrations.enqueue('document.approved', connections.accountsadmin!, null, { document: { id: paperId } }, null, principal);
     expect(queued).toBe(1);
 
     // The account is suspended: their connection stops in the same transaction.
@@ -295,7 +295,10 @@ describe('a person leaving', () => {
   });
 
   it('revokes a deleted account connections with its own reason, and keeps the papers', async () => {
-    const admin: Principal = { id: h.ids.cfo!, roles: ['administrator'], siteIds: [], departmentId: null, managedDepartmentIds: [] };
+    // Deleting an account is the Administrator's own right, so the actor here really is one: the role is
+    // granted to a spare account and the principal is read back with the rules that come with it.
+    await h.pool.query(`INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = 'administrator' ON CONFLICT DO NOTHING`, [h.ids.employee2]);
+    const admin = (await h.services.users.loadPrincipal(h.pool, h.ids.employee2!)) as Principal;
     const created = await h.call('POST', '/integrations', { token: tokens.cfo!, body: { code: 'M365', nameEn: 'Microsoft 365', nameAr: 'مايكروسوفت', enabled: true } });
     expect(created.status).toBe(201);
     const owned = created.body.id as string;
@@ -381,11 +384,12 @@ describe('the secret', () => {
 describe('stopping a connection', () => {
   it('is the owner decision, keeps the papers it produced, and says the reason on every waiting call', async () => {
     const queued = await h.services.integrations.enqueue(
-      (await h.services.users.loadPrincipal(h.pool, h.ids.accountant!)) as Principal,
       'document.approved',
+      connections.accountant!,
       paperId,
       { document: { id: paperId } },
-      { integrationId: connections.accountant },
+      null,
+      (await h.services.users.loadPrincipal(h.pool, h.ids.accountant!)) as Principal,
     );
     expect(queued).toBe(1);
 
@@ -449,7 +453,7 @@ describe('what an incoming payload becomes', () => {
 describe('the log of one call', () => {
   it('shows the owner the payload and the answer, and shows an administrator neither', async () => {
     const principal = (await h.services.users.loadPrincipal(h.pool, h.ids.cfo!)) as Principal;
-    const queued = await h.services.integrations.enqueue(principal, 'document.approved', paperId, { document: { id: paperId }, note: 'payload-marker' }, { integrationId: connections.cfo });
+    const queued = await h.services.integrations.enqueue('document.approved', connections.cfo!, paperId, { document: { id: paperId }, note: 'payload-marker' }, null, principal);
     expect(queued).toBe(1);
 
     const mine = await h.call('GET', `/integrations/calls?integrationId=${connections.cfo}`, { token: tokens.cfo! });
