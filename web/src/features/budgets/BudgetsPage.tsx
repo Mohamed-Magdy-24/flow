@@ -100,7 +100,12 @@ export function BudgetsPage() {
           {rows.map((group) => (
             <Card key={group.departmentId} title={group.name}>
               <div className="budgets__totals">
-                <span><em>{t('budgets.allocated')}</em>{money(group.allocated, group.currency, lang)}</span>
+                {/* Zero is not an amount here: a line with nothing set aside refuses nothing, so it reads as
+                    no limit rather than as 0.00, which is the number a finance manager would read as "nothing". */}
+                <span title={group.allocated > 0 ? undefined : t('budgets.noLimitHint')}>
+                  <em>{t('budgets.allocated')}</em>
+                  {group.allocated > 0 ? money(group.allocated, group.currency, lang) : t('budgets.noLimit')}
+                </span>
                 <span><em>{t('budgets.spent')}</em>{money(group.spent, group.currency, lang)}</span>
                 <span><em>{t('budgets.consumed')}</em>{money(group.consumed, group.currency, lang)}</span>
                 <span className={group.allocated > 0 && group.remaining < 0 ? 'budgets__over' : undefined}>
