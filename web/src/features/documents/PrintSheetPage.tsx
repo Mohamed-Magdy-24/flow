@@ -42,6 +42,13 @@ export function PrintSheetPage() {
   const siteName = ar ? detail.siteNameAr : detail.siteNameEn;
   const roleOf = (stepNo: number) => detail.workflowSteps.find((w) => w.stepNo === stepNo)?.roleCode ?? '';
   const decidedAt = (stepNo: number) => [...detail.steps].filter((s) => s.step_no === stepNo).sort((a, b) => b.revision - a.revision)[0];
+  // A printed voucher must not promise approvals that will never happen. Only the stages the paper
+  // actually entered are printed; a stage a branch routed around is printed as skipped, and a stage
+  // the paper never reached is left out entirely.
+  const entered = new Set(detail.steps.map((s) => s.step_no));
+  if (detail.currentStep !== null) entered.add(detail.currentStep);
+  const lastEntered = entered.size ? Math.max(...entered) : 0;
+  const printedSteps = detail.workflowSteps.filter((w) => entered.has(w.stepNo) || (w.stepNo < lastEntered && w.stepNo > 0));
   const signatureOf = (stepNo: number) => signatures.find((s) => s.stepNo === stepNo)?.dataUrl ?? null;
   // The label comes from the type's own field definition in the reader's language, so a sheet never
   // prints a stored key.
@@ -110,15 +117,16 @@ export function PrintSheetPage() {
             </tr>
           </thead>
           <tbody>
-            {detail.workflowSteps.map((w) => {
+            {printedSteps.map((w) => {
               const done = decidedAt(w.stepNo);
               const image = signatureOf(w.stepNo);
+              const skipped = !entered.has(w.stepNo);
               return (
-                <tr key={w.stepNo}>
+                <tr key={w.stepNo} className={skipped ? 'is-skipped' : undefined}>
                   <td>{w.stepNo}</td>
                   <td>{t(`roles.${roleOf(w.stepNo)}`, { defaultValue: roleOf(w.stepNo) })}</td>
-                  <td>{done?.assignee_name ?? '—'}</td>
-                  <td>{done?.decision ? t(`print.decisionKind.${done.decision}`, { defaultValue: done.decision }) : t('print.pending')}</td>
+                  <td>{skipped ? '—' : (done?.assignee_name ?? '—')}</td>
+                  <td>{skipped ? t('print.skipped') : done?.decision ? t(`print.decisionKind.${done.decision}`, { defaultValue: done.decision }) : t('print.pending')}</td>
                   <td>{done?.decided_at ? formatDateTime(done.decided_at, i18n.language) : '—'}</td>
                   <td className="sheet__sign">{image ? <img src={image} alt={t('print.signature')} /> : null}</td>
                 </tr>
