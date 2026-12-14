@@ -1,6 +1,9 @@
 import { ACTION_ROLES } from './permissions.js';
 import { ROLE, type RoleCode } from './roles.js';
 import type { Principal } from './authorization.js';
+import type { PaperFacts } from './rules/condition.js';
+import { evaluateRules, type AccessDecision } from './rules/evaluate.js';
+import { forbidden, type AppError } from '../shared/errors.js';
 
 /**
  * The capability catalog: one entry per thing the system lets a person do.
@@ -33,6 +36,7 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'documents.approve', area: 'documents', roles: [], description: 'Act on approval steps whose role the account holds (approve, return, mark received).', enforced: true, everyone: true },
   { key: 'documents.pay', area: 'documents', roles: ACTION_ROLES.pay, description: 'Record payment on an approved document.', enforced: true },
   { key: 'documents.purchase', area: 'documents', roles: ACTION_ROLES.purchase, description: 'Close a purchase requisition that is at purchasing.', enforced: true },
+  { key: 'documents.relay', area: 'documents', roles: [ROLE.ACCOUNTS_ADMIN], description: 'Relay a paper that came back to the accounts office.', enforced: true },
   { key: 'documents.cancel', area: 'documents', roles: ACTION_ROLES.cancel, description: 'Cancel a document that is in review.', enforced: true },
   { key: 'documents.exportPdf', area: 'documents', roles: [], description: 'Export a document the account can see as PDF.', enforced: true, everyone: true },
   { key: 'documents.etaInvoice', area: 'documents', roles: [], description: 'Enter the receiver and the line items of an e-invoice on a paper, and read the ETA document built from it.', enforced: true, everyone: true },
@@ -72,8 +76,8 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'archive.delete', area: 'archive', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Remove an archive record (soft delete).', enforced: true },
   { key: 'archive.manage', area: 'archive', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM], description: 'Set after how many days approved documents are archived, and archive a document now.', enforced: true },
 { key: 'departments.viewOwn', area: 'visibility', roles: [], description: 'See the documents of the department the account manages.', enforced: true, everyone: true },
-  { key: 'departments.viewSpecific', area: 'visibility', roles: [], description: 'See the documents of specific other departments in the account\u2019s factories (granted department by department).', enforced: true },
-  { key: 'departments.viewAll', area: 'visibility', roles: [], description: 'See every department\u2019s documents in the account\u2019s factories.', enforced: true },
+  { key: 'departments.viewSpecific', area: 'visibility', roles: [ROLE.DEPT_MANAGER], description: 'See the documents of specific other departments in the account\u2019s factories (granted department by department).', enforced: true },
+  { key: 'departments.viewAll', area: 'visibility', roles: [ROLE.FACTORY_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'See every department\u2019s documents in the account\u2019s factories.', enforced: true },
   // Reports, one by one: view, download, and hiding one report from one person
   { key: 'reports.view.summary', area: 'reports', roles: ACTION_ROLES.dashboards, everyone: true, description: 'Open the summary dashboard report.', enforced: true },
   { key: 'reports.download.summary', area: 'reports', roles: ACTION_ROLES.dashboards, everyone: true, description: 'Download the summary report as CSV.', enforced: true },
@@ -81,18 +85,18 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'documents.viewCreator', area: 'documents', roles: [], description: 'See who created a document.', enforced: true, everyone: true },
   { key: 'documents.viewHandlers', area: 'documents', roles: [], description: 'See who handled each step of a document.', enforced: true, everyone: true },
   // Document actions, separately grantable
-  { key: 'documents.editAfterSubmit', area: 'documents', roles: [], description: 'Edit the content of a document while it is in review.', enforced: true },
-  { key: 'documents.deleteDraft', area: 'documents', roles: [], description: 'Delete your own draft documents.', enforced: true },
-  { key: 'documents.createOnBehalf', area: 'documents', roles: [], description: 'Create a document in another person\u2019s name (recorded in the audit log).', enforced: true },
-  { key: 'documents.forward', area: 'documents', roles: [], description: 'Share a document with one person in scope for viewing.', enforced: true },
-  { key: 'files.downloadBulk', area: 'files', roles: [], description: 'Download all attachments of a document in one file.', enforced: true },
+  { key: 'documents.editAfterSubmit', area: 'documents', roles: [], description: 'Edit the content of a document while it is in review. Nobody holds it by default: it is a controlled exception, granted to one person and recorded.', enforced: true },
+  { key: 'documents.deleteDraft', area: 'documents', roles: [], everyone: true, description: 'Delete your own draft documents.', enforced: true },
+  { key: 'documents.createOnBehalf', area: 'documents', roles: [ROLE.DEPT_MANAGER, ROLE.FACTORY_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Create a document in another person\u2019s name (recorded in the audit log).', enforced: true },
+  { key: 'documents.forward', area: 'documents', roles: [], everyone: true, description: 'Share a document with one person in scope for viewing.', enforced: true },
+  { key: 'files.downloadBulk', area: 'files', roles: [ROLE.DEPT_MANAGER, ROLE.FACTORY_MANAGER, ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Download all attachments of a document in one file.', enforced: true },
   // Approvals
-  { key: 'approvals.reassign', area: 'approvals', roles: [], description: 'Assign the current step of a document to another person who holds the step\u2019s role.', enforced: true },
+  { key: 'approvals.reassign', area: 'approvals', roles: [], everyone: true, description: 'Assign the current step of a document to another person who holds the step\u2019s role.', enforced: true },
   { key: 'approvals.bulkApprove', area: 'approvals', everyone: true, roles: [], description: 'Approve several documents in one action (every document still checks the account\u2019s own rights).', enforced: true },
   // Archive
   { key: 'archive.download', area: 'archive', everyone: true, roles: [ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTANT, ROLE.ACCOUNTS_SUPERVISOR, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER, ROLE.TREASURY_MANAGER, ROLE.TREASURY_OFFICER, ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Download archive files (separate from viewing them).', enforced: true },
   // Paper tracking
-  { key: 'tracking.transfer', area: 'tracking', roles: [], description: 'Hand the paper original of a document to another person, recorded in the trail.', enforced: true },
+  { key: 'tracking.transfer', area: 'tracking', roles: [], everyone: true, description: 'Hand the paper original of a document to another person, recorded in the trail.', enforced: true },
   { key: 'tracking.crossSite', area: 'tracking', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM], description: 'Track paper in factories the account is not assigned to.', enforced: true },
   { key: 'tracking.reminders', area: 'tracking', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN, ROLE.ACCOUNTS_ADMIN, ROLE.ACCOUNTS_MANAGER, ROLE.FINANCE_MANAGER], description: 'Send a reminder to the current holders of a document.', enforced: true },
   // Users and security
@@ -109,6 +113,9 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'delegations.selfRequest', area: 'delegations', roles: [], description: 'Ask for a delegation to be set up (an approver still creates it).', enforced: true, everyone: true },
   // Per-person monitoring and moving the whole configuration between installations
   { key: 'reports.monitoring', area: 'reports', roles: [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'See what each person raised, withdrew, spent and bought, read from the documents themselves.', enforced: true },
+  // The rules screen is itself a permission: reading it, and changing what it says.
+  { key: 'access.rules.view', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Open the rules screen, the why panel and the who-can-do-what views.', enforced: true },
+  { key: 'access.rules.manage', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Create, edit, disable and order rules, and read the change log.', enforced: true },
   { key: 'admin.integrations', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Configure integrations: endpoints, webhook tokens and mappings, and replay failed calls.', enforced: true },
   { key: 'admin.eta', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Enter a factory\u2019s ETA identity, its client id and secret, and the tax codes and rates it charges.', enforced: true },
   { key: 'admin.configTransfer', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Export the whole configuration as a file and import one back (types, cycles, accounts and their grants, factories, budgets).', enforced: true },
@@ -128,17 +135,106 @@ export function defaultRolesOf(key: CapabilityKey): readonly RoleCode[] {
 export { FINANCE_LEADERSHIP };
 
 /**
- * Does the principal hold the capability? The single check every endpoint uses.
- * With a siteId, an override scoped to that factory wins over the global one;
- * without one only the global override counts.
+ * The decision behind a capability check, with the rules that produced it, so a refusal can name
+ * the rule that refused and a screen can say why.
  */
-export function can(p: Principal, key: CapabilityKey, siteId?: string): boolean {
-  const ovs = (p.capabilityOverrides ?? []).filter((o) => o.key === key);
-  const scoped = siteId !== undefined ? ovs.find((o) => o.siteId === siteId) : undefined;
-  const effect = (scoped ?? ovs.find((o) => o.siteId === null))?.effect;
-  if (effect === 'deny') return false;
-  if (effect === 'allow') return true;
-  return capabilityMap.get(key)?.everyone === true || defaultRolesOf(key).some((r) => p.roles.includes(r));
+export function capabilityDecision(
+  p: Principal,
+  key: string,
+  siteId?: string,
+  now = new Date().toISOString(),
+  paper?: PaperFacts | null,
+): AccessDecision {
+  // The paper travels with the question when there is one: a rule about a type, an amount or a stage
+  // can only decide if the request carries them. A capability that is about a screen passes none.
+  return evaluateRules(
+    p,
+    {
+      action: key,
+      resource: siteId === undefined && !paper ? {} : { siteId: siteId ?? paper?.siteId ?? null, ...(paper ? { documentTypeId: paper.documentTypeId, paperId: paper.id } : {}) },
+      ...(paper ? { paper } : {}),
+      now,
+    },
+    p.rules,
+  );
+}
+
+/**
+ * Does the principal hold the capability? The single check every endpoint uses.
+ * It reads the rules on the account: a rule on the person beats a rule on a role, and a rule
+ * scoped to one factory covers that factory only. Without a siteId only the rules that name no
+ * factory are read, so a grant for one factory never answers a question about the whole company.
+ */
+export function can(p: Principal, key: CapabilityKey, siteId?: string, paper?: PaperFacts | null): boolean {
+  return capabilityDecision(p, key, siteId, undefined, paper).allowed;
+}
+
+/**
+ * Does the principal hold a capability on one paper type? The type's creator roles and a grant made
+ * to the person are both written as rules on that type, so this is the same question can() asks,
+ * with the type named.
+ */
+export function canOnDocumentType(p: Principal, key: string, documentTypeId: string): boolean {
+  const decision = evaluateRules(p, { action: key, resource: { documentTypeId }, now: new Date().toISOString() }, p.rules);
+  // A grant on a paper type is a rule that names the type. An allow for the action in general is not
+  // a grant on any type, so the rule that decided has to be the one about this type.
+  return decision.allowed && decision.decidedBy?.resource.kind === 'documentType';
+}
+
+/**
+ * Does the principal hold an action on one stage of a cycle? The stage's role is a rule on the stage,
+ * so this is the same question can() asks with the stage named. Only a rule that names the stage
+ * counts: an allow for the action in general is not a grant on any stage.
+ */
+/** The decision itself, so a refusal can name the rule that made it. */
+export function stageDecision(
+  p: Principal,
+  key: string,
+  stepId: string,
+  paper: { siteId: string; documentTypeId: string; id: string; departmentId: string | null; status: string; creatorId: string; amount: number | null; stepNo: number | null },
+): ReturnType<typeof evaluateRules> {
+  return evaluateRules(
+    p,
+    {
+      action: key,
+      resource: { stepId, siteId: paper.siteId, documentTypeId: paper.documentTypeId, paperId: paper.id },
+      paper,
+      now: new Date().toISOString(),
+    },
+    p.rules,
+  );
+}
+
+export function canOnStage(
+  p: Principal,
+  key: string,
+  stepId: string,
+  paper: { siteId: string; documentTypeId: string; id: string; departmentId: string | null; status: string; creatorId: string; amount: number | null; stepNo: number | null },
+): boolean {
+  // The stage is what the action is on, but the paper has to travel with the question: a rule about
+  // a document type, or a condition on the amount, can only decide if the request carries them.
+  const decision = evaluateRules(
+    p,
+    {
+      action: key,
+      resource: { stepId, siteId: paper.siteId, documentTypeId: paper.documentTypeId, paperId: paper.id },
+      paper,
+      now: new Date().toISOString(),
+    },
+    p.rules,
+  );
+  // The deciding rule has to be about this stage or something narrower than the action in general:
+  // an allow for the action alone is not a grant on any stage.
+  return decision.allowed && (decision.decidedBy?.resource.kind === 'step' || decision.decidedBy?.resource.kind === 'documentType' || decision.decidedBy?.resource.kind === 'paper');
+}
+
+/**
+ * The refusal for a capability the account does not hold, carrying the code of the rule that refused
+ * it (or no code when no rule allowed it at all), so the person is told which rule stopped them.
+ */
+export function capabilityRefusal(p: Principal, key: string, message: string, siteId?: string): AppError {
+  const decision = capabilityDecision(p, key, siteId);
+  return forbidden(message, decision.decidedBy?.code, decision.reason);
 }
 
 /** The UI's action names mapped to the capability that decides them. */
@@ -146,5 +242,5 @@ export const ACTION_CAPABILITY: Readonly<Record<string, CapabilityKey>> = {
   pay: 'documents.pay', purchase: 'documents.purchase', cancel: 'documents.cancel', viewAudit: 'admin.audit',
   dashboards: 'reports.dashboards', manageSites: 'admin.factories', manageUserRoles: 'admin.userRoles',
   manageDocuments: 'admin.documentTypes', manageAccess: 'admin.access', manageDelegations: 'admin.delegations', budgets: 'admin.budgets',
-  monitoring: 'reports.monitoring', configTransfer: 'admin.configTransfer', tracking: 'tracking.view', trackingPaper: 'tracking.paper', archive: 'archive.view', archiveUpload: 'archive.upload', archiveDelete: 'archive.delete', archiveCrossSearch: 'archive.crossSearch', archiveManage: 'archive.manage',
+  monitoring: 'reports.monitoring', rulesView: 'access.rules.view', rulesManage: 'access.rules.manage', configTransfer: 'admin.configTransfer', tracking: 'tracking.view', trackingPaper: 'tracking.paper', archive: 'archive.view', archiveUpload: 'archive.upload', archiveDelete: 'archive.delete', archiveCrossSearch: 'archive.crossSearch', archiveManage: 'archive.manage',
 };

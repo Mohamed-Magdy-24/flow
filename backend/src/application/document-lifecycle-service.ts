@@ -28,7 +28,7 @@ export interface BulkApprovalResult {
 export class DocumentLifecycleService extends DocumentCore {
   async createDraft(p: Principal, input: DraftInput): Promise<DocumentRow> {
     const type = await this.requireType(input.typeCode);
-    if (!(await this.creatable(p, type, await this.docs.grantedTypeIds(this.pool, p.id)))) throw forbidden('Your account cannot create this document type');
+    if (!this.creatable(p, type)) throw forbidden('Your account cannot create this document type');
     if (!p.siteIds.includes(input.siteId)) throw forbidden('No access to this factory');
     // Per-account switch on top of type and factory grants; default allows exactly what the grants allow.
     if (!can(p, 'documents.create', input.siteId)) throw forbidden('Creating documents is disabled for this account');
@@ -40,7 +40,7 @@ export class DocumentLifecycleService extends DocumentCore {
       if (!can(p, 'documents.createOnBehalf', input.siteId)) throw forbidden('Creating documents on behalf of someone is not allowed for your account');
       const target = await this.users.loadPrincipal(this.pool, input.onBehalfOfId);
       if (!target || !target.siteIds.includes(input.siteId)) throw invalid('That person does not work at this factory', { onBehalfOfId: 'unknown' });
-      if (!(await this.creatable(target, type, await this.docs.grantedTypeIds(this.pool, target.id)))) throw invalid('That person cannot create this document type', { onBehalfOfId: 'type' });
+      if (!this.creatable(target, type)) throw invalid('That person cannot create this document type', { onBehalfOfId: 'type' });
       owner = target;
     }
     return withTransaction(this.pool, async (tx) => {
@@ -206,7 +206,7 @@ export class DocumentLifecycleService extends DocumentCore {
         document: { id: announced.documentId, number: announced.number, type: announced.typeCode, status: announced.status },
         step: announced.stepNo,
         approver: p.id,
-      }, (node.rows[0]?.id as string | undefined) ?? null);
+      }, (node.rows[0]?.id as string | undefined) ?? null, p);
     }
   }
 

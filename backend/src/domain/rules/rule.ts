@@ -17,6 +17,7 @@ export type ResourceKind =
   | 'department'
   | 'ownDepartment'
   | 'documentType'
+  | 'step'
   | 'paper'
   | 'field'
   | 'report'
@@ -46,6 +47,8 @@ export interface RuleResource {
   readonly siteId: string | null;
   readonly departmentId: string | null;
   readonly documentTypeId: string | null;
+  /** The approval stage a rule is about, when the resource is a stage of a cycle. */
+  readonly stepId: string | null;
   readonly paperId: string | null;
   /** The field key, the report key or the screen key, when the resource is one of those. */
   readonly name: string | null;
@@ -62,6 +65,11 @@ export interface Rule {
   readonly resource: RuleResource;
   readonly condition: Condition | null;
   readonly effect: RuleEffect;
+  /**
+   * A hard deny cannot be overridden at any level: it is checked before the order below, and no
+   * person rule can buy around it. Used for the few things that must never be allowed.
+   */
+  readonly hardDeny: boolean;
   /** Lower runs first among rules that are otherwise equal. Never the only thing that decides. */
   readonly priority: number;
   /** ISO timestamp. A rule stops applying at this instant; null means it does not expire. */
@@ -84,11 +92,12 @@ export const SUBJECT_RANK: Readonly<Record<SubjectKind, number>> = {
 };
 
 /**
- * How narrow a resource is. A rule about one field beats a rule about one paper, which beats a rule
- * about a document type, which beats a rule about a route, a department or a factory, which beats a
+ * How narrow a resource is. A rule about one stage of a cycle beats a rule about one field, which
+ * beats a rule about one paper, which beats a rule about a document type, which beats a rule about a route, a department or a factory, which beats a
  * rule that names no resource at all.
  */
 export const RESOURCE_NARROWNESS: Readonly<Record<ResourceKind, number>> = {
+  step: 10,
   field: 9,
   paper: 8,
   documentType: 7,
@@ -148,6 +157,7 @@ export interface ResourceRequest {
   readonly siteId?: string | null;
   readonly departmentId?: string | null;
   readonly documentTypeId?: string | null;
+  readonly stepId?: string | null;
   readonly paperId?: string | null;
   /** The field key, report key or screen key the action is about. */
   readonly name?: string | null;
@@ -175,6 +185,8 @@ export function resourceMatches(resource: RuleResource, request: ResourceRequest
       return departmentId !== null && person.departmentId === departmentId;
     case 'documentType':
       return request.documentTypeId != null && resource.documentTypeId === request.documentTypeId;
+    case 'step':
+      return request.stepId != null && resource.stepId === request.stepId;
     case 'paper':
       return request.paperId != null && resource.paperId === request.paperId;
     case 'field':

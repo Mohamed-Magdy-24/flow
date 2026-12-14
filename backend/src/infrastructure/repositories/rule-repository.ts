@@ -17,11 +17,13 @@ interface RuleRow {
   resource_site_id: string | null;
   resource_department_id: string | null;
   resource_document_type_id: string | null;
+  resource_step_id: string | null;
   resource_paper_id: string | null;
   resource_name: string | null;
   resource_counterpart_site_id: string | null;
   condition: Condition | null;
   effect: RuleEffect;
+  hard_deny: boolean;
   priority: number;
   expires_at: Date | null;
   origin: 'generated' | 'manual';
@@ -29,8 +31,9 @@ interface RuleRow {
 }
 
 const COLUMNS = `id, code, subject_kind, subject_user_id, subject_role_code, subject_site_id, subject_department_id,
-  action, resource_kind, resource_site_id, resource_department_id, resource_document_type_id, resource_paper_id,
-  resource_name, resource_counterpart_site_id, condition, effect, priority, expires_at, origin, note`;
+  action, resource_kind, resource_site_id, resource_department_id, resource_document_type_id, resource_step_id,
+  resource_paper_id, resource_name, resource_counterpart_site_id, condition, effect, hard_deny, priority, expires_at,
+  origin, note`;
 
 function toRule(row: RuleRow): Rule {
   return {
@@ -49,12 +52,14 @@ function toRule(row: RuleRow): Rule {
       siteId: row.resource_site_id,
       departmentId: row.resource_department_id,
       documentTypeId: row.resource_document_type_id,
+      stepId: row.resource_step_id,
       paperId: row.resource_paper_id,
       name: row.resource_name,
       counterpartSiteId: row.resource_counterpart_site_id,
     },
     condition: row.condition,
     effect: row.effect,
+    hardDeny: row.hard_deny,
     priority: row.priority,
     expiresAt: row.expires_at ? row.expires_at.toISOString() : null,
     origin: row.origin,

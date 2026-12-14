@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ACTIONS, CAPABILITY_ACTIONS, isKnownAction, verbOf } from '../../src/domain/rules/actions.js';
 import { conditionHolds, conditionTerms, type Condition } from '../../src/domain/rules/condition.js';
 import { evaluateRules, explainDecision, refusalOf, type AccessRequest } from '../../src/domain/rules/evaluate.js';
+import { automationBody } from '../../src/domain/rules/fields.js';
 import type { ResourceRequest, Rule, RulePrincipal, RuleResource, RuleSubject } from '../../src/domain/rules/rule.js';
 import { compareRules, isLive, resourceMatches, subjectMatches } from '../../src/domain/rules/rule.js';
 import { CAPABILITIES } from '../../src/domain/capabilities.js';
@@ -36,6 +37,7 @@ const resource = (over: Partial<RuleResource> = {}): RuleResource => ({
   siteId: null,
   departmentId: null,
   documentTypeId: null,
+  stepId: null,
   paperId: null,
   name: null,
   counterpartSiteId: null,
@@ -49,6 +51,7 @@ function rule(over: Partial<Rule> & { code: string; action: string }): Rule {
     resource: resource(),
     condition: null,
     effect: 'allow',
+    hardDeny: false,
     priority: 0,
     expiresAt: null,
     origin: 'manual',
@@ -219,7 +222,9 @@ describe('every evaluation is explainable', () => {
     const lines = explainDecision(d);
     expect(lines.map((l) => l.code)).toEqual(['person-deny', 'role-allow', 'everyone-allow']);
     expect(lines.map((l) => l.decided)).toEqual([true, false, false]);
-    expect(lines[0]).toMatchObject({ effect: 'deny', subjectKind: 'person', action: 'documents.view', resourceKind: 'global' });
+    expect(lines[0]).toMatchObject({ effect: 'deny', action: 'documents.view' });
+    expect(lines[0]?.subject.kind).toBe('person');
+    expect(lines[0]?.resource.kind).toBe('global');
   });
 
   it('shows a rule that had expired as expired, not as a rule that applied', () => {
@@ -341,5 +346,52 @@ describe('the one check that had no single meaning', () => {
       .filter((path) => /can\(\s*[A-Za-z_.!]+\s*,\s*'departments\.viewSpecific'/.test(readFileSync(path, 'utf8')))
       .map((path) => path.slice(path.indexOf('/src/')));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('the automation body carries only what the person may see', () => {
+  it('removes a hidden amount and a hidden field wherever they sit in the payload', () => {
+    const payload = {
+      event: 'stage.approved',
+      document: { id: 'd1', amount: '100.00', payload: { payee: 'Acme', purpose: 'x' } },
+      amount: '100.00',
+      fields: { payee: 'Acme', purpose: 'x' },
+    };
+    const body = automationBody(payload, { visibleFields: new Set(['purpose']), amountVisible: false });
+    expect(body.amount).toBeUndefined();
+    expect((body.document as { amount?: string }).amount).toBeUndefined();
+    expect((body.document as { payload: Record<string, unknown> }).payload).toEqual({ purpose: 'x' });
+    expect(body.fields).toEqual({ purpose: 'x' });
+    expect(body.event).toBe('stage.approved');
+  });
+
+  it('leaves the payload alone when the person may see the amount and every field', () => {
+    const payload = { document: { id: 'd1', amount: '5.00', payload: { payee: 'Acme' } } };
+    const body = automationBody(payload, { visibleFields: new Set(['payee']), amountVisible: true });
+    expect(body).toEqual(payload);
+  });
+});
+
+describe('a rule about one stage of a cycle', () => {
+  it('matches only that stage, and beats a rule about the paper type it belongs to', () => {
+    const who = person();
+    const stage = resource({ kind: 'step', stepId: 'step-3' });
+    const type = resource({ kind: 'documentType', documentTypeId: 'type-pr' });
+
+    // The stage rule is the one that answers when the paper is at that stage.
+    expect(resourceMatches(stage, { stepId: 'step-3' }, who)).toBe(true);
+    expect(resourceMatches(stage, { stepId: 'step-4' }, who)).toBe(false);
+    expect(resourceMatches(stage, { documentTypeId: 'type-pr' }, who)).toBe(false);
+
+    // A stage is narrower than the paper type, so an allow on the stage outranks a deny on the type.
+    const onStage = rule({ code: 'step:allow', action: 'documents.approve', resource: stage, effect: 'allow' });
+    const onType = rule({ code: 'type:deny', action: 'documents.approve', resource: type, effect: 'deny' });
+    const decision = evaluateRules(who, { action: 'documents.approve', resource: { stepId: 'step-3', documentTypeId: 'type-pr' }, now: NOW }, [onType, onStage]);
+    expect(decision.allowed).toBe(true);
+    expect(decision.decidedBy?.resource.kind).toBe('step');
+
+    // A deny that has to bite whatever stage the paper is at is a hard deny, and it is checked first.
+    const hard = rule({ code: 'type:hard', action: 'documents.approve', resource: type, effect: 'deny', hardDeny: true });
+    expect(evaluateRules(who, { action: 'documents.approve', resource: { stepId: 'step-3', documentTypeId: 'type-pr' }, now: NOW }, [hard, onStage]).allowed).toBe(false);
   });
 });
