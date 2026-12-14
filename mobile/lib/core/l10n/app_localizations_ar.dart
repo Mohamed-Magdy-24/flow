@@ -149,16 +149,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onBehalf => 'نيابة عن';
 
   @override
-  String get paperTitle => 'الأصل الورقي';
-
-  @override
   String get paperHolder => 'لدى';
 
   @override
   String get paperLocation => 'مكان الحفظ';
-
-  @override
-  String get paperNone => 'لم يُسجَّل بعد.';
 
   @override
   String get trail => 'مسار التسليم';
@@ -629,7 +623,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountAccessNote =>
-      'المدير المالي أو المدير المالي التنفيذي أو المدير العام يمنحك الصلاحيات. تستطيع رؤية وإنشاء ما مُنح لحسابك فقط.';
+      'المدير المالي أو المدير المالي التنفيذي أو المدير العام أو المشرف العام يمنحك الصلاحيات. تستطيع رؤية وإنشاء ما مُنح لحسابك فقط.';
 
   @override
   String get accountRoles => 'أدوار الاعتماد';
@@ -1017,12 +1011,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paperRecord => 'تسجيل';
 
   @override
-  String get paperEdit => 'تعديل';
-
-  @override
-  String get paperSaved => 'تم حفظ بيانات الأصل الورقي';
-
-  @override
   String get allFactories => 'كل المصانع';
 
   @override
@@ -1124,7 +1112,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accessSubtitle =>
-      'امنح الحسابات الجديدة أنواع المستندات والمصانع التي تحتاجها. المدير المالي والمدير المالي التنفيذي والمدير العام.';
+      'امنح الحسابات الجديدة أنواع المستندات والمصانع التي تحتاجها. المدير المالي والمدير المالي التنفيذي والمدير العام والمشرف العام.';
 
   @override
   String get accessCanCreate => 'يمكنه إنشاء';
@@ -1164,7 +1152,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsFactoriesSubtitle =>
-      'أنشئ المصانع واربط الأشخاص بها. للمدير المالي التنفيذي فقط.';
+      'أنشئ المصانع واربط الأشخاص بها. للمدير المالي التنفيذي والمشرف العام.';
 
   @override
   String get settingsNewFactory => 'مصنع جديد';
@@ -1223,7 +1211,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get docadminSubtitle =>
-      'حدد كل مستند ومن يستطيع إنشاءه وحقوله ومرفقاته ودورة اعتماده. للمدير المالي العام والمدير العام فقط.';
+      'حدد كل مستند ومن يستطيع إنشاءه وحقوله ومرفقاته ودورة اعتماده. للمدير المالي التنفيذي والمدير العام والمشرف العام.';
 
   @override
   String get docadminEnabled => 'مفعّل';
@@ -1232,13 +1220,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get docadminDisabled => 'معطّل';
 
   @override
-  String get docadminSteps => 'المراحل';
+  String get docadminSteps => 'دورة الاعتماد';
 
   @override
-  String get docadminFields => 'الحقول';
+  String get docadminFields => 'حقول النموذج';
 
   @override
-  String get docadminInFlight => 'قيد التنفيذ';
+  String get docadminInFlight => 'قيد المراجعة';
 
   @override
   String get navAccess => 'صلاحيات الحسابات';
@@ -1702,7 +1690,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reqNeedsTop =>
-      'هذا الطلب يتضمن أدوارًا أو صلاحيات. المدير المالي التنفيذي أو المدير العام فقط يمكنه منحها.';
+      'هذا الطلب يتضمن أدوارًا أو صلاحيات. المدير المالي التنفيذي أو المدير العام أو المشرف العام فقط يمكنه منحها.';
 
   @override
   String reqDecidedBy(String name) {
@@ -5377,4 +5365,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get workflowsPR2 => 'طلب شراء بمرحلتين ثم المشتريات';
+
+  @override
+  String get paperEdit => 'تحديد الصلاحيات';
+
+  @override
+  String get paperNone => 'لا توجد صلاحيات';
+
+  @override
+  String get paperSaved => 'تم حفظ صلاحيات الأوراق';
+
+  @override
+  String get paperTitle => 'صلاحيات الأوراق';
+
+  @override
+  String get attachmentsPickerUnavailable =>
+      'هذا الجهاز لم يفتح منتقي الملفات، فلا يمكن اختيار المرفق من هنا. أضفه من الويب.';
 }

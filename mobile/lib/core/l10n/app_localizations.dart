@@ -374,12 +374,6 @@ abstract class AppLocalizations {
   /// **'on behalf of'**
   String get onBehalf;
 
-  /// No description provided for @paperTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Paper original'**
-  String get paperTitle;
-
   /// No description provided for @paperHolder.
   ///
   /// In en, this message translates to:
@@ -391,12 +385,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Kept at'**
   String get paperLocation;
-
-  /// No description provided for @paperNone.
-  ///
-  /// In en, this message translates to:
-  /// **'Not recorded yet.'**
-  String get paperNone;
 
   /// No description provided for @trail.
   ///
@@ -1235,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountAccessNote.
   ///
   /// In en, this message translates to:
-  /// **'The finance manager, CFO or GM gives you access. You can see and create only what your account has been granted.'**
+  /// **'The finance manager, the CFO, the GM or the Administrator gives you access. You can see and create only what your account has been granted.'**
   String get accountAccessNote;
 
   /// No description provided for @accountRoles.
@@ -1988,18 +1976,6 @@ abstract class AppLocalizations {
   /// **'Record'**
   String get paperRecord;
 
-  /// No description provided for @paperEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get paperEdit;
-
-  /// No description provided for @paperSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Paper original saved'**
-  String get paperSaved;
-
   /// No description provided for @allFactories.
   ///
   /// In en, this message translates to:
@@ -2189,7 +2165,7 @@ abstract class AppLocalizations {
   /// No description provided for @accessSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Give new accounts the document types and factories they need. Finance manager, CFO and GM.'**
+  /// **'Give new accounts the document types and factories they need. Finance manager, CFO, GM and Administrator.'**
   String get accessSubtitle;
 
   /// No description provided for @accessCanCreate.
@@ -2261,7 +2237,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsFactoriesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Create factories and assign people to them. CFO only.'**
+  /// **'Create factories and assign people to them. CFO and Administrator.'**
   String get settingsFactoriesSubtitle;
 
   /// No description provided for @settingsNewFactory.
@@ -2369,7 +2345,7 @@ abstract class AppLocalizations {
   /// No description provided for @docadminSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Define each document, who may create it, its fields, attachments and the approval cycle. CFO and GM only.'**
+  /// **'Define each document, who may create it, its fields, attachments and the approval cycle. CFO, GM and Administrator.'**
   String get docadminSubtitle;
 
   /// No description provided for @docadminEnabled.
@@ -2387,19 +2363,19 @@ abstract class AppLocalizations {
   /// No description provided for @docadminSteps.
   ///
   /// In en, this message translates to:
-  /// **'Steps'**
+  /// **'Approval cycle'**
   String get docadminSteps;
 
   /// No description provided for @docadminFields.
   ///
   /// In en, this message translates to:
-  /// **'Fields'**
+  /// **'Form fields'**
   String get docadminFields;
 
   /// No description provided for @docadminInFlight.
   ///
   /// In en, this message translates to:
-  /// **'In flight'**
+  /// **'In review'**
   String get docadminInFlight;
 
   /// No description provided for @navAccess.
@@ -3233,7 +3209,7 @@ abstract class AppLocalizations {
   /// No description provided for @reqNeedsTop.
   ///
   /// In en, this message translates to:
-  /// **'This request includes roles or capabilities. Only the CFO or GM can grant those.'**
+  /// **'This request includes roles or capabilities. Only the CFO, the GM or the Administrator can grant those.'**
   String get reqNeedsTop;
 
   /// No description provided for @reqDecidedBy.
@@ -9737,6 +9713,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Purchase requisition, two stages then purchasing'**
   String get workflowsPR2;
+
+  /// No description provided for @paperEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set rights'**
+  String get paperEdit;
+
+  /// No description provided for @paperNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No rights'**
+  String get paperNone;
+
+  /// No description provided for @paperSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper rights saved'**
+  String get paperSaved;
+
+  /// No description provided for @paperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper permissions'**
+  String get paperTitle;
+
+  /// No description provided for @attachmentsPickerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This device did not open a file picker, so the attachment cannot be chosen here. Add it from the web.'**
+  String get attachmentsPickerUnavailable;
 }
 
 class _AppLocalizationsDelegate
