@@ -508,7 +508,9 @@
       "payload_too_large": "The payload is larger than this installation accepts.",
       "payload_invalid": "The payload is not what this endpoint expects.",
       "rate_limited": "Too many calls on this token; try again in a minute.",
-      "internal_error": "Something failed inside the engine. The error is in the log."
+      "internal_error": "Something failed inside the engine. The error is in the log.",
+      "event_write_failed": "The event this run belongs to could not be recorded, so the run was not started.",
+      "webhook_not_for_this_workflow": "This webhook belongs to another workflow, so this workflow did not start."
     }
   },
   "attachments": {
@@ -1724,8 +1726,20 @@
         "kind": "Kind",
         "attempt": "Attempt",
         "event": "Event",
-        "error": "Error"
-      }
+        "error": "Error",
+        "sent": "Sent",
+        "back": "Came back"
+      },
+      "step": "Step",
+      "actsAs": "Acts as",
+      "verdictSucceeded": "Finished. Nothing is waiting on this run.",
+      "verdictFailed": "Stopped at {{where}}",
+      "verdictReplay": "Replay that step to try again.",
+      "verdictCancelled": "Cancelled. Nothing else will run.",
+      "verdictCancelledBy": "Cancelled by {{name}}. Nothing else will run.",
+      "verdictWaiting": "Waiting at {{where}}",
+      "verdictWaitingUntil": "until {{until}}.",
+      "verdictRunning": "Running now."
     },
     "runStatus": {
       "queued": "Queued",
@@ -1744,6 +1758,14 @@
       "dead": "Dead",
       "skipped": "Skipped",
       "cancelled": "Cancelled"
+    },
+    "nodeKind": {
+      "trigger": "Trigger",
+      "condition": "Condition",
+      "action": "Action",
+      "wait": "Wait",
+      "loop": "Loop",
+      "end": "End"
     }
   },
   "integrations": {
