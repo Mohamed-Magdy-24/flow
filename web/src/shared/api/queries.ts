@@ -35,7 +35,12 @@ export const queries = {
   removeMySignature: () => api<void>('/me/signature', { method: 'DELETE' }),
   attachments: (id: string) => api<{ items: AttachmentItem[] }>(`/documents/${id}/attachments`),
   messages: (id: string) => api<{ items: ChatMessage[] }>(`/documents/${id}/messages`),
-  dashboard: (params: URLSearchParams, activeSite: string) => api<DashboardSummary>(`/dashboards/summary?${params.toString()}`, { siteId: siteOf(activeSite) }),
+  // The month buckets are the viewer's months, so the zone travels with the request.
+  dashboard: (params: URLSearchParams, activeSite: string) => {
+    const withZone = new URLSearchParams(params);
+    if (!withZone.has('tz')) withZone.set('tz', Intl.DateTimeFormat().resolvedOptions().timeZone);
+    return api<DashboardSummary>(`/dashboards/summary?${withZone.toString()}`, { siteId: siteOf(activeSite) });
+  },
   notifications: (params: URLSearchParams) => api<Paged<NotificationItem> & { unread: number }>(`/notifications?${params.toString()}`),
   dmList: () => api<{ items: DmConversation[]; unreadTotal: number }>('/dm/conversations'),
   dmContacts: () => api<{ items: DmContact[] }>('/dm/contacts'),
