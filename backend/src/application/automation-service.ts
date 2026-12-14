@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound, tooBusy } from '../shared/errors.js';
-import { can } from '../domain/capabilities.js';
+import { can, canOnDocumentType } from '../domain/capabilities.js';
 import type { Principal } from '../domain/authorization.js';
 import {
   AUTOMATION_LIMITS,
@@ -385,7 +385,11 @@ export class AutomationService {
         const config = node.config as Record<string, unknown>;
         if (node.kind !== 'action' || config.action !== 'create_paper') continue;
         const code = String(config.typeCode ?? '');
-        if (code && !granted.has(code) && !can(principal, 'documents.createOnBehalf')) {
+        // Asked about the type, not about the company: a grant on one type has to answer for that type,
+        // and a question with no type in it can only ever be answered by a rule that names none.
+        const typeId = code ? await this.repo.typeIdByCode(this.pool, code) : null;
+        const mayCreate = typeId ? canOnDocumentType(principal, 'documents.createOnBehalf', typeId) : false;
+        if (code && !granted.has(code) && !mayCreate) {
           issues.push({ code: 'acting_account_not_allowed', detail: code });
         }
       }
