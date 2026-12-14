@@ -32,6 +32,33 @@ const LIFECYCLE: readonly { code: string; kind: StatusKind }[] = [
 
 export const stageStatusCode = (stepNo: number): string => `STAGE_${stepNo}`;
 
+/**
+ * The words a status is printed with when the type's own list carries no name. They live here, in the
+ * domain that owns the codes, so the sheet, the PDF and the screen read one list: the web dictionary
+ * repeats them only because a browser cannot import this file, and a test holds the two together.
+ */
+export const STATUS_NAMES: Readonly<Record<string, { en: string; ar: string }>> = {
+  DRAFT: { en: 'Draft', ar: 'مسودة' },
+  IN_REVIEW: { en: 'In review', ar: 'قيد المراجعة' },
+  AT_PURCHASING: { en: 'At purchasing', ar: 'لدى المشتريات' },
+  RETURNED_TO_ADMIN: { en: 'Returned to Accounts Admin', ar: 'مُرتجع إلى أدمن الحسابات' },
+  RETURNED: { en: 'Returned', ar: 'مُرتجع' },
+  APPROVED: { en: 'Approved', ar: 'معتمد' },
+  PAID: { en: 'Paid', ar: 'مدفوع' },
+  CANCELLED: { en: 'Cancelled', ar: 'ملغي' },
+};
+
+/** A status entry with its names filled in, so nothing downstream has to print a bare code. */
+export function namedStatus(entry: StatusEntry, code: string): StatusEntry {
+  if (entry.nameEn && entry.nameAr) return entry;
+  // A stage is named by its number, the same words the screen uses for it.
+  const stage = /^STAGE_(\d+)$/.exec(code);
+  const names = STATUS_NAMES[code] ?? (stage ? { en: `Stage ${stage[1]}`, ar: `المرحلة ${stage[1]}` } : undefined);
+  return { ...entry, nameEn: entry.nameEn ?? names?.en ?? null, nameAr: entry.nameAr ?? names?.ar ?? null };
+}
+
+
+
 /** The list a type starts with: the draft, one status per stage, then the states a document can end in. */
 export function defaultStatuses(steps: readonly { stepNo: number }[]): StatusDefinition[] {
   const ordered = [...steps].sort((a, b) => a.stepNo - b.stepNo);
