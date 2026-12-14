@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Badge, Card, EmptyState, QueryError, SkeletonRows, useToast } from '../../design-system/components';
+import { Badge, Card, QueryError, SkeletonRows, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import { useApiError } from '../../shared/hooks/useApiError';

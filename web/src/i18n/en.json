@@ -482,6 +482,12 @@
     },
     "detail": {
       "no_approval": "A cycle needs at least one approval stage.",
+      "manager_unset": "Stage {{stage}} would reach nobody: the creator’s department has no manager. Ask a GM or CFO to assign one.",
+      "holder_rule_amount": "Stage {{stage}} would reach nobody: the only holder cannot approve {{amount}} under the rule \"{{rule}}\". Ask a GM or CFO to review the rule or name another eligible holder.",
+      "holders_rule_amount": "Stage {{stage}} would reach nobody: none of the possible holders can approve {{amount}}. Blocking rules: {{rule}}. Ask a GM or CFO to review the rules or name another eligible holder.",
+      "holder_rule": "Stage {{stage}} would reach nobody: the only holder is blocked by the rule \"{{rule}}\". Ask a GM or CFO to review the rule or name another eligible holder.",
+      "holders_rule": "Stage {{stage}} would reach nobody: none of the possible holders can approve this paper. Blocking rules: {{rule}}. Ask a GM or CFO to review the rules or name another eligible holder.",
+      "holders_ineligible": "Stage {{stage}} would reach nobody: none of the configured holders can approve this paper. Ask a GM or CFO to review who holds the stage.",
       "no_holder": "Nobody would receive this stage. Set the department manager, or who holds the position at the factory, then send it again.",
       "not_open": "This stage is no longer open on the paper, so nothing was recorded. Reload the paper and try again.",
       "over_budget": "This paper asks for {{amount}} {{currency}}, and the {{budgetTypeNameEn}} budget for {{budgetDepartmentEn}} in {{budgetYear}} has {{remaining}} {{currency}} left. Raise the budget, or lower the amount, then send it again.",
