@@ -1029,8 +1029,8 @@ export class IntegrationService {
     if (!usable) throw forbidden('This connection is not yours and has not been shared with you');
     if (!row.enabled) throw conflict('This connection is turned off', { reason: 'connection_disabled' });
     const queued = await this.enqueue(
-      p,
       'document.send',
+      integrationId,
       paper.id,
       {
         document: {
@@ -1046,7 +1046,8 @@ export class IntegrationService {
         sentBy: p.id,
         connection: row.code,
       },
-      { integrationId },
+      null,
+      p,
     );
     if (queued === 0) throw invalid('This connection has no outbound address to send through', { integrationId: 'no_endpoint' });
     await this.audit.append(this.pool, {
