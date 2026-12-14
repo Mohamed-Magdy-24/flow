@@ -216,7 +216,7 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                                 Text(
                                   '${formatTimestamp('${call['createdAt']}', isAr: t.isAr)} · ${call['responseStatus'] ?? '-'} · ${call['latencyMs'] ?? '-'} ms',
                                   style: flowText(Tk.tXs, color: Tk.muted),
-                                  textDirection: t.isAr ? null : TextDirection.ltr,
+                                  textDirection: TextDirection.ltr,
                                 ),
                               ]),
                             ),
