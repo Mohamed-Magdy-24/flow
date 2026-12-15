@@ -6,7 +6,7 @@ import { Button, Card, EmptyState, SkeletonRows, useToast } from '../../design-s
 import { useAuth } from '../../shared/auth/AuthContext';
 import { downloadFile, uploadFile } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
-import type { AttachmentItem } from '../../shared/api/types';
+import type { AttachmentItem, AttachmentSlot } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
 
 import './AttachmentsPanel.css';
@@ -18,17 +18,20 @@ const formatSize = (bytes: number): string => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-export function AttachmentsPanel({ documentId }: { documentId: string }) {
-  const { t } = useTranslation();
+export function AttachmentsPanel({ documentId, slots = [] }: { documentId: string; slots?: AttachmentSlot[] }) {
+  const { t, i18n } = useTranslation();
   const { can } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
+  const slotRef = useRef<string | null>(null);
+  const pickFor = (slot: string | null) => { slotRef.current = slot; inputRef.current?.click(); };
   const query = useQuery({ queryKey: ['attachments', documentId], queryFn: () => queries.attachments(documentId) });
 
   const upload = useMutation({
-    mutationFn: (file: File) => uploadFile<AttachmentItem>(`/documents/${documentId}/attachments`, file),
+    mutationFn: ({ file, slot }: { file: File; slot: string | null }) =>
+      uploadFile<AttachmentItem>(`/documents/${documentId}/attachments${slot ? `?slot=${encodeURIComponent(slot)}` : ''}`, file),
     onSuccess: async () => {
       toast('success', t('attachments.uploaded'));
       await queryClient.invalidateQueries({ queryKey: ['attachments', documentId] });
@@ -55,7 +58,7 @@ export function AttachmentsPanel({ documentId }: { documentId: string }) {
             </Button>
           )}
           {can('files.upload') && (
-            <Button variant="secondary" size="sm" loading={upload.isPending} onClick={() => inputRef.current?.click()}>
+            <Button variant="secondary" size="sm" loading={upload.isPending} onClick={() => pickFor(null)}>
               <Upload size={16} /> {t('attachments.upload')}
             </Button>
           )}
@@ -66,11 +69,32 @@ export function AttachmentsPanel({ documentId }: { documentId: string }) {
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) upload.mutate(file);
+            if (file) upload.mutate({ file, slot: slotRef.current });
             e.target.value = '';
           }}
         />
       </div>
+      {slots.length > 0 && (
+        <ul className="attachment-list" style={{ marginBottom: 'var(--space-4)' }}>
+          {slots.map((slot) => {
+            const filled = items.some((a) => a.slotKey === slot.key);
+            return (
+              <li key={slot.key} className="attachment-list__item">
+                <Paperclip size={16} aria-hidden />
+                <span className="attachment-list__name">{i18n.language === 'ar' ? slot.nameAr : slot.nameEn}</span>
+                <span className="attachment-list__meta">
+                  {slot.required ? t('attachments.slotRequired') : t('attachments.slotOptional')} · {filled ? t('attachments.slotFilled') : t('attachments.slotMissing')}
+                </span>
+                {can('files.upload') && (
+                  <Button variant="secondary" size="sm" loading={upload.isPending} onClick={() => pickFor(slot.key)}>
+                    <Upload size={14} /> {t('attachments.uploadToSlot')}
+                  </Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {items.length === 0 ? (
         <EmptyState title={t('attachments.empty')} />
       ) : (

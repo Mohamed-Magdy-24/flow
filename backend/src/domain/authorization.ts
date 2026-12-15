@@ -59,7 +59,7 @@ export function hasSiteAccess(p: Principal, siteId: string): boolean {
  * Who may act on a step (spec 2.3, 4.1). Segregation of duties: not the creator,
  * and nobody who already approved the same document at another stage.
  */
-export type StageAuthorityStep = { id?: string | null; roleCode: string; resolver: string };
+export type StageAuthorityStep = { id?: string | null; roleCode: string | null; resolver: string; assigneeUserId?: string | null };
 
 const approvalFacts = (ctx: StepContext) => ({ ...ctx.paper, siteId: ctx.siteId, creatorId: ctx.creatorId });
 
@@ -84,6 +84,12 @@ export function stepAuthorityDecision(p: Principal, step: StageAuthorityStep, ct
       || (ctx.assigneeId && ctx.assigneeId !== p.id)) return { allowed: false };
   const general = capabilityDecision(p, 'documents.approve', ctx.siteId, undefined, approvalFacts(ctx));
   if (!general.allowed) return { allowed: false, ...(general.decidedBy ? { deniedBy: general.decidedBy } : {}) };
+  // A stage the cycle gives to one named employee is theirs alone: no role, rule
+  // or resolver opens it to anybody else (a delegate still acts for them, through
+  // canActOnBehalf, which asks this same question of the named holder).
+  if (step.assigneeUserId) {
+    return { allowed: p.id === step.assigneeUserId && hasSiteAccess(p, ctx.siteId) };
+  }
   if (step.id) {
     const decision = stageDecision(p, 'documents.approve', step.id, approvalFacts(ctx));
     const rule = decision.decidedBy;
