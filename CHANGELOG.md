@@ -6,6 +6,10 @@
 - Document lists can now be narrowed by creation-day range, amount range and currency, creator, current handler and factory, on web and mobile, under one strict filter schema: an unknown or malformed filter is refused instead of silently returning the unfiltered list. Filtering by another creator or handler needs the matching view capability, and an amount range is refused for accounts a rule withholds amounts from, so a filter cannot read what the screens mask.
 - Saved filters can be renamed, edited to the current filter set, and shared with one person, one role or one factory. A shared filter is read-only for its recipients and grants no document access: applying it still passes through the list's own visibility rules.
 
+### Added
+- Navision sources sign in the way NAV's credential type demands: Windows (NTLM), NavUserPassword (username + web-service access key), Bearer or none, with a Test sign-in button that names what answered. Archive gains a Navision tab that reads papers live through the reader's own connection, so NAV decides what the account sees, plus date-range, filed-by-me, creator, with-files and ordering filters.
+- A Portal screen: sign in with a Tax Portal user, read that company's papers, open, print or download the PDF. The sign-in is sealed per person and company and every use is audit-logged. Built against a mock Tax Portal; the screen says so until the live test in docs/INTEGRATIONS_LIVE_TEST.md passes.
+
 ### Fixes
 - Reassigning a stage now moves the stage itself: the paper appears in the new holder's approvals, leaves the first holder's, and the audit line and the notice follow the move instead of announcing it before it happened.
 - A stage that has been handed to one person can still be handed on by the others who could hold it, so a paper never strands when its holder is away. Someone whose only power over the paper is the reassignment right can also hand it on, and the audit line records which of the two grounds was used, so an administrative hand-over reads differently from a colleague's.

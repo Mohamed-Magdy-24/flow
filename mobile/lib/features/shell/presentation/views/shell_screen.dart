@@ -11,6 +11,7 @@ import 'package:flow_mobile/features/access_requests/presentation/views/access_r
 import 'package:flow_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/features/archive/presentation/views/archive_screens.dart';
+import 'package:flow_mobile/features/portal/presentation/views/portal_screen.dart';
 import 'package:flow_mobile/core/widgets/dialogs.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen.dart';
@@ -273,6 +274,7 @@ class _ShellViewState extends State<_ShellView> {
                 if (_approver) item(LucideIcons.files, t('navAll'), active: _current == ShellView.all, onTap: () => _open(ShellView.all)),
                 if (_me?['effective']?['tracking'] == true) item(LucideIcons.route, t('navTracking'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => TrackingScreen(onOpenDoc: _openDoc, sites: _sites)))),
                 if (_me?['effective']?['archive'] == true) item(LucideIcons.archive, t('navArchive'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => ArchiveScreen(crossSearch: _me?['effective']?['archiveCrossSearch'] == true, onOpenDoc: _openDoc, sites: _sites, canUpload: _me?['effective']?['archiveUpload'] == true, canManage: _me?['effective']?['archiveManage'] == true, canDelete: _me?['effective']?['archiveDelete'] == true)))),
+                if (_me?['effective']?['etaInvoice'] == true) item(LucideIcons.landmark, t('nav.portal'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const PortalScreen()))),
                 if (_me?['effective']?['viewAudit'] == true) item(LucideIcons.scrollText, t('navAudit'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AuditScreen()))),
                 if (_me?['effective']?['manageDelegations'] == true || _me?['effective']?['delegations.selfRequest'] == true) item(LucideIcons.userCheck, t('navDelegations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => DelegationsScreen(myId: _me?['id'] as String?, myName: '${_me?['fullName'] ?? ''}', canManage: _me?['effective']?['manageDelegations'] == true)))),
                 if (_me?['effective']?['security.ownAudit'] == true) item(LucideIcons.history, t('g.navActivity'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const MyActivityScreen()))),
