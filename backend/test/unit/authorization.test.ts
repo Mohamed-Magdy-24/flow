@@ -3,6 +3,16 @@ import { canActOnStep, canRelay, canView, viewScopes, type Principal } from '../
 import type { RoleCode } from '../../src/domain/roles.js';
 import { personRule, rulesForRoles } from './support/rules.js';
 
+/** The flags migration 091 seeds for the system roles, folded as loadPrincipal folds them. */
+const SITE_WIDE = new Set(['factory_manager', 'accounts_admin', 'accountant', 'accounts_supervisor', 'accounts_manager', 'finance_manager', 'treasury_manager', 'treasury_officer', 'cfo', 'gm', 'purchasing_manager', 'purchasing_officer', 'administrator']);
+const ALL_SITES = new Set(['cfo', 'gm', 'administrator']);
+const TOP = new Set(['cfo', 'gm']);
+const flagsOf = (roles: readonly string[]) => ({
+  allSites: roles.some((r) => ALL_SITES.has(r)),
+  siteWideView: roles.some((r) => SITE_WIDE.has(r)),
+  topApprover: roles.some((r) => TOP.has(r)),
+});
+
 const principal = (over: Partial<Principal> & { roles: RoleCode[] }): Principal => {
   const siteIds = over.siteIds ?? ['s1'];
   const id = over.id ?? 'p';
@@ -12,7 +22,7 @@ const principal = (over: Partial<Principal> & { roles: RoleCode[] }): Principal 
     ...siteIds.map((siteId) => personRule(id, { action: 'factory.access', kind: 'factory', siteId })),
     ...(over.rules ?? []),
   ];
-  return { id, siteIds, departmentId: null, managedDepartmentIds: [], ...over, rules };
+  return { id, siteIds, departmentId: null, managedDepartmentIds: [], roleFlags: flagsOf(over.roles), ...over, rules };
 };
 const ctx = {
   creatorId: 'c',

@@ -1,4 +1,3 @@
-import { TOP_APPROVER_SQL } from '../../domain/roles.js';
 import type { Db } from '../db/pool.js';
 import type { Principal } from '../../domain/authorization.js';
 import { isLive } from '../../domain/rules/rule.js';
@@ -123,7 +122,10 @@ export class UserRepository {
   async loadPrincipal(db: Db, userId: string): Promise<Principal | null> {
     const r = await db.query(
       `SELECT u.id, u.department_id, u.status, u.must_change_password,
-         COALESCE((SELECT array_agg(r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS roles,
+         COALESCE((SELECT array_agg(r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active), '{}') AS roles,
+         EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active AND r.all_sites) AS flag_all_sites,
+         EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active AND r.site_wide_view) AS flag_site_wide_view,
+         EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active AND r.top_approver) AS flag_top_approver,
          COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids,
          COALESCE((SELECT array_agg(d.id) FROM departments d WHERE d.manager_user_id = u.id), '{}') AS managed
        FROM users u WHERE u.id = $1`,
@@ -138,6 +140,7 @@ export class UserRepository {
     return {
       id: row.id,
       roles: row.roles,
+      roleFlags: { allSites: row.flag_all_sites === true, siteWideView: row.flag_site_wide_view === true, topApprover: row.flag_top_approver === true },
       siteIds: row.site_ids,
       departmentId: row.department_id,
       managedDepartmentIds: row.managed,
@@ -151,7 +154,7 @@ export class UserRepository {
     const row = u.rows[0];
     if (!row) return null;
     const roles = await db.query(
-      'SELECT r.code FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 ORDER BY r.code',
+      'SELECT r.code FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.active ORDER BY r.code',
       [userId],
     );
     const sites = await db.query(
@@ -184,13 +187,24 @@ export class UserRepository {
     await db.query('UPDATE users SET locale = $2, updated_at = now() WHERE id = $1', [userId, locale]);
   }
 
+  /** Holders of a top-approver role (catalogue flag), wherever they sit. */
+  async listTopApprovers(db: Db): Promise<string[]> {
+    const r = await db.query(
+      `SELECT DISTINCT u.id FROM users u
+       JOIN user_roles ur ON ur.user_id = u.id
+       JOIN roles r ON r.id = ur.role_id AND r.top_approver AND r.active
+       WHERE u.status = 'active'`,
+    );
+    return r.rows.map((x) => x.id);
+  }
+
   async listByRoleAtSite(db: Db, roleCode: string, siteId: string): Promise<string[]> {
     const r = await db.query(
       `SELECT DISTINCT u.id FROM users u
        JOIN user_roles ur ON ur.user_id = u.id
        JOIN roles r ON r.id = ur.role_id AND r.code = $1
        WHERE u.status = 'active'
-         AND (r.code IN (${TOP_APPROVER_SQL}) OR EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = u.id AND us.site_id = $2))`,
+         AND (r.top_approver AND r.active OR EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = u.id AND us.site_id = $2))`,
       [roleCode, siteId],
     );
     return r.rows.map((x) => x.id);

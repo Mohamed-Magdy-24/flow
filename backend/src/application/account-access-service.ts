@@ -4,8 +4,8 @@ import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
 import { DEFAULT_SITE_RIGHTS, normaliseGrants, type PaperGrantInput } from '../domain/paper-permissions.js';
-import { ALL_ROLES, ROLE, TOP_APPROVER_SQL, type RoleCode } from '../domain/roles.js';
-import { claimScopeFor, isClaimedRole } from '../domain/role-claims.js';
+import { claimScopeFor, isClaimedScope } from '../domain/role-claims.js';
+import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { PasswordHasher } from './ports.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
@@ -79,8 +79,9 @@ export class AccountAccessService extends AccountCore {
   async applyAccess(tx: pg.PoolClient, p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined; paperPermissions?: PaperGrantInput[] | undefined }): Promise<void> {
     this.requireAccess(p);
     if (input.roleCodes && !can(p, 'admin.userRoles')) throw forbidden('Only a top approver can change approval roles');
-    if (input.roleCodes && !input.roleCodes.every((r) => (ALL_ROLES as string[]).includes(r))) throw invalid('Unknown role code', { roleCodes: 'unknown' });
-    if (input.roleCodes?.some((r) => r === ROLE.CFO || r === ROLE.GM || r === ROLE.ADMINISTRATOR)) throw invalid('Top approval roles cannot be granted', { roleCodes: 'forbidden' });
+    const catalogue = input.roleCodes ? await new RoleRepository().mapByCodes(tx, input.roleCodes) : new Map();
+    if (input.roleCodes && !input.roleCodes.every((r) => catalogue.get(r)?.active)) throw invalid('Unknown role code', { roleCodes: 'unknown' });
+    if (input.roleCodes?.some((r) => catalogue.get(r)?.adminGrantOnly)) throw invalid('Top approval roles cannot be granted', { roleCodes: 'forbidden' });
     {
       const u = await tx.query(`SELECT department_id FROM users WHERE id = $1 AND status = 'active'`, [userId]);
       if (!u.rows.length) throw notFound('User not found');
@@ -89,12 +90,12 @@ export class AccountAccessService extends AccountCore {
       assertSitesInScope(p, input.siteIds);
       if (input.roleCodes) {
         // Replacing roles drops every role not listed, so CFO and GM holders cannot be touched here (this also keeps the last one in place).
-        const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})`, [userId]);
+        const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.top_approver AND r.active`, [userId]);
         if (top.rows.length) throw forbidden('Top approval roles cannot be changed here; the last active holder must stay in place');
       }
       if (!can(p, 'admin.userRoles')) {
         // The finance manager sets up ordinary accounts only; people who already approve are managed by the CFO or GM.
-        const held = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code <> 'standard_user'`, [userId]);
+        const held = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND NOT r.is_default`, [userId]);
         if (held.rows.length) throw forbidden('Only a top approver can change accounts that hold approval roles');
       }
       const types = await tx.query('SELECT id, code FROM document_types WHERE code = ANY($1) AND enabled', [input.typeCodes]);
@@ -139,17 +140,17 @@ export class AccountAccessService extends AccountCore {
         // Replacing roles drops every role not listed, so claimed roles are released and re-claimed
         // in the same transaction; the unique indexes decide any race for a just-freed claim.
         const beforeRoles = ((await tx.query('SELECT r.code AS code FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1', [userId])).rows as { code: string }[]).map((x) => x.code);
-        const freed = beforeRoles.filter((r) => isClaimedRole(r) && !input.roleCodes!.includes(r));
+        const beforeCatalogue = await new RoleRepository().mapByCodes(tx, beforeRoles);
+        const freed = beforeRoles.filter((r) => { const role = beforeCatalogue.get(r); return role !== undefined && isClaimedScope(role.claimScope) && !input.roleCodes!.includes(r); });
         if (freed.length > 0) await this.roleClaims.release(tx, userId, freed);
         const effectiveDepartment = input.departmentId !== undefined ? input.departmentId : currentDepartmentId;
         for (const code of new Set(input.roleCodes)) {
-          if (isClaimedRole(code) && !beforeRoles.includes(code)) {
-            const scope =
-              code === ROLE.FACTORY_MANAGER
-                ? claimScopeFor(code, { siteId: siteIds.length === 1 ? siteIds[0] : undefined })
-                : code === ROLE.DEPT_MANAGER
-                  ? claimScopeFor(code, { departmentId: effectiveDepartment ?? undefined })
-                  : claimScopeFor(code as RoleCode, {});
+          const role = catalogue.get(code)!;
+          if (isClaimedScope(role.claimScope) && !beforeRoles.includes(code)) {
+            const scope = claimScopeFor(role.claimScope, {
+              siteId: siteIds.length === 1 ? siteIds[0] : undefined,
+              departmentId: effectiveDepartment ?? undefined,
+            });
             await this.roleClaims.claim(tx, { roleCode: code, userId, scope: scope ?? {} });
           }
         }
