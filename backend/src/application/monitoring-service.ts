@@ -2,7 +2,6 @@ import type pg from 'pg';
 import { z } from 'zod';
 import { forbidden } from '../shared/errors.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
-import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { can } from '../domain/capabilities.js';
 import { MONITORING_PEOPLE_LIMIT, NO_MATCH_ID } from '../shared/constants.js';
 
@@ -219,7 +218,7 @@ export class MonitoringService {
          JOIN user_roles ur ON ur.role_id = r.id
          JOIN users u ON u.id = ur.user_id AND u.status = 'active'
          WHERE o.resolver <> 'creator_department_manager'
-           AND (r.code IN (${TOP_APPROVER_SQL}) OR EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = u.id AND us.site_id = o.site_id))
+           AND (r.top_approver AND r.active OR EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = u.id AND us.site_id = o.site_id))
        ), waiting AS (
          SELECT user_id, count(DISTINCT document_id)::int AS waiting FROM holders GROUP BY 1
        ), decided AS (

@@ -9,6 +9,30 @@ export interface Site {
   active: boolean;
 }
 
+/** One role from the catalogue (migration 091): identity, names and the flags that carry its semantics. */
+export interface RoleDetail {
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  isSystem: boolean;
+  allSites: boolean;
+  siteWideView: boolean;
+  topApprover: boolean;
+  adminGrantOnly: boolean;
+  signupOffered: boolean;
+  claimScope: 'none' | 'global' | 'factory' | 'department';
+}
+
+/** A catalogue row as the roles screen reads it: the detail plus bundle and holder count. */
+export interface RoleRecord extends RoleDetail {
+  id: string;
+  active: boolean;
+  isDefault: boolean;
+  sortOrder: number;
+  capabilities: string[];
+  holderCount: number;
+}
+
 export interface Profile {
   id: string;
   email: string;
@@ -28,7 +52,13 @@ export interface Profile {
   /** Role codes allowed per action, from the server (single source of truth for button and link visibility). */
   actions?: { dashboards: string[]; [action: string]: string[] };
   /** Role codes and the nine-stage approval order, served by the API so the web never hardcodes them. */
-  catalog?: { roles: string[]; stageRoles: string[]; capabilities?: { key: string; area: string; roles: string[]; description: string; enforced: boolean; everyone?: boolean }[] };
+  catalog?: {
+    roles: string[];
+    /** The role catalogue as data: names and flags per role, so screens never hardcode a role list. */
+    roleDetails?: RoleDetail[];
+    stageRoles: string[];
+    capabilities?: { key: string; area: string; roles: string[]; description: string; enforced: boolean; everyone?: boolean }[];
+  };
   /** What the account may do after per-user overrides, by action name. */
   effective?: Record<string, boolean>;
   /** Whether this account may connect an account of its own, and how many connections it can use now. */
@@ -781,8 +811,6 @@ export interface IntegrationSource {
   keyField: string;
   headers: Record<string, string>;
   hasSecret: boolean;
-  /** The outbound-address policy's word on this source: a LAN or plain-http address, or a refused one. */
-  urlWarning: string | null;
 }
 
 /** A code a system outside Flow wrote onto a paper, and what became of the push that should have brought one. */

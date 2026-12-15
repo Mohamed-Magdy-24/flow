@@ -9,7 +9,7 @@ import { AppError, forbidden, notFound, unauthorized } from '../../../shared/err
 import { hasCsrfHeader, readCookie, refreshCookieClear, sessionCookies, REMEMBER_COOKIE, REFRESH_COOKIE } from '../refresh-cookie.js';
 import type { TokenPair } from '../../../application/auth-service.js';
 import { ACTION_ROLES } from '../../../domain/permissions.js';
-import { ALL_ROLES } from '../../../domain/roles.js';
+import { RoleRepository } from '../../../infrastructure/repositories/role-repository.js';
 import { FULL_9 } from '../../../domain/workflow.js';
 import { ACTION_CAPABILITY, CAPABILITIES, can } from '../../../domain/capabilities.js';
 import { RATE_LIMIT_WINDOW, SECONDS_PER_DAY } from '../../../shared/constants.js';
@@ -119,7 +119,19 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
       actions,
       // What this account may do after per-user overrides, keyed by the same action names the UI asks about.
       effective: { ...Object.fromEntries(Object.entries(ACTION_CAPABILITY).map(([a, k]) => [a, can(principal, k)])), ...Object.fromEntries(CAPABILITIES.filter((c) => c.enforced).map((c) => [c.key, can(principal, c.key)])) },
-      catalog: { roles: ALL_ROLES, stageRoles: FULL_9.steps.map((s) => s.roleCode), capabilities: can(principal, 'admin.userRoles') ? CAPABILITIES : [] },
+      catalog: await (async () => {
+        const catalogue = await new RoleRepository().listActive(s.pool);
+        return {
+          roles: catalogue.map((r) => r.code),
+          roleDetails: catalogue.map((r) => ({
+            code: r.code, nameEn: r.nameEn, nameAr: r.nameAr, isSystem: r.isSystem,
+            allSites: r.allSites, siteWideView: r.siteWideView, topApprover: r.topApprover,
+            adminGrantOnly: r.adminGrantOnly, signupOffered: r.signupOffered, claimScope: r.claimScope,
+          })),
+          stageRoles: FULL_9.steps.map((s) => s.roleCode),
+          capabilities: can(principal, 'admin.userRoles') ? CAPABILITIES : [],
+        };
+      })(),
       // Whether this account may connect an account of its own, and how many connections it can use:
       // the menus and screens stay away when both are empty, and an invitation appears when the first is true.
       integrations: await s.integrations.summaryFor(principal),
