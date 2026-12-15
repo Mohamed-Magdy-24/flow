@@ -25,27 +25,35 @@
 /* ------------------------------------------------------------------ nightshift (dark) */
 [data-theme='dark'] {
   color-scheme: dark;
+  /* Measured ladder (WCAG luminance ratios): canvas 1.00, muted well 1.04, sidebar 1.20,
+     surface 1.42, hover 1.61, raised 1.74 — every adjacent pair at least ~1.15:1, where the
+     old values sat 1.00-1.07:1 apart and sidebar/muted were the identical #0e1214. Muted is
+     the recessed well just above canvas, mirroring paper (muted darker than canvas there);
+     it reads against sidebar (1.16:1), surface (1.37:1) and hover (1.55:1) as a sunken chip.
+     Rules land at 1.60:1 (soft) and 1.90:1 against the sidebar so hairlines draw structure. */
   --color-bg: var(--ramp-ink-950);
   --color-canvas: var(--ramp-ink-950);
-  --color-surface: #12171a;
-  --color-surface-raised: #171d20;
-  --color-surface-muted: #0e1214;
-  --color-surface-hover: #1b2226;
-  --color-sidebar-bg: #0e1214;
-  --color-border: #232b30;
-  --color-rule: #232b30;
-  --color-rule-soft: #1a2125;
-  --color-border-strong: #354046;
+  --color-surface: var(--ramp-ink-685);
+  --color-surface-raised: var(--ramp-ink-590);
+  --color-surface-muted: var(--ramp-ink-925);
+  --color-surface-hover: var(--ramp-ink-660);
+  --color-sidebar-bg: var(--ramp-ink-775);
+  --color-border: var(--ramp-ink-550);
+  --color-rule: var(--ramp-ink-550);
+  --color-rule-soft: var(--ramp-ink-575);
+  --color-border-strong: var(--ramp-ink-475);
+  /* Text lifted with the surfaces so every role keeps >= 4.5:1 on every surface it sits on,
+     raised included; the old subtle #79848b fell to 4.21:1 on the new sidebar. */
   --color-text: #e9ecee;
-  --color-text-muted: #9ba5ac;
-  --color-text-subtle: #79848b;
+  --color-text-muted: #b3bcc3;
+  --color-text-subtle: #9ea9b1;
   --color-inverse-bg: #e9ecee;
   --color-inverse-text: #0b0e10;
 
   --color-accent: var(--ramp-steel-300);
   --color-accent-strong: var(--ramp-steel-200);
   --color-accent-ink: #06211f;
-  --color-accent-soft: rgba(107, 186, 178, 0.16);
+  --color-accent-soft: rgba(107, 186, 178, 0.2);
   --color-accent-line: rgba(107, 186, 178, 0.4);
 
   --color-success: var(--ramp-green-300);
@@ -61,22 +69,22 @@
   --color-live-bg: rgba(231, 176, 82, 0.16);
   --color-overlay: rgba(4, 6, 7, 0.6);
 
-  --color-hero-bg: #10161a;
+  --color-hero-bg: var(--ramp-ink-685);
   --color-hero-text: #eef1f2;
   --color-hero-muted: #8d979e;
-  --color-hero-border: #232b30;
+  --color-hero-border: var(--ramp-ink-550);
   --color-hero-rule: rgba(233, 236, 238, 0.1);
   --color-hero-grid: rgba(233, 236, 238, 0.08);
   --color-metal-start: rgba(233, 236, 238, 0.1);
   --color-metal-end: rgba(233, 236, 238, 0.03);
-  --color-tile-highlight: linear-gradient(180deg, #171d20 0%, #12171a 100%);
+  --color-tile-highlight: linear-gradient(180deg, var(--ramp-ink-590) 0%, var(--ramp-ink-685) 100%);
 
-  --chart-grid: #222a2f;
-  --chart-axis: #79848b;
+  --chart-grid: var(--ramp-ink-575);
+  --chart-axis: #9ea9b1;
   --chart-line: var(--color-accent);
-  --chart-line-soft: #79848b;
+  --chart-line-soft: #9ea9b1;
   --chart-fill-top: var(--color-accent);
-  --chart-compare: #79848b;
+  --chart-compare: #9ea9b1;
 }
 
 /* ------------------------------------------------------------------ reference (kept) */
@@ -149,7 +157,7 @@
   --color-accent: var(--ramp-cobalt-300);
   --color-accent-strong: var(--ramp-cobalt-200);
   --color-accent-ink: #071432;
-  --color-accent-soft: rgba(123, 162, 238, 0.16);
+  --color-accent-soft: rgba(123, 162, 238, 0.2);
   --color-accent-line: rgba(123, 162, 238, 0.4);
 }
 [data-accent='clay'] {
@@ -163,7 +171,7 @@
   --color-accent: var(--ramp-clay-300);
   --color-accent-strong: var(--ramp-clay-200);
   --color-accent-ink: #2a1008;
-  --color-accent-soft: rgba(232, 149, 114, 0.16);
+  --color-accent-soft: rgba(232, 149, 114, 0.2);
   --color-accent-line: rgba(232, 149, 114, 0.4);
 }
 /* The cream palette carries its own ink and brick: an accent over it would fight the palette. */
