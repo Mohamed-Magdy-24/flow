@@ -81,9 +81,24 @@ class ApiClient {
     return (await getMap(ApiPaths.registrationOptions))['departments'] as List<dynamic>;
   }
 
-  Future<void> login(String server, String email, String password, {bool rememberMe = true}) async {
+  /// Signs in with email and password. Returns a challenge token when the account still owes a
+  /// second-factor code (nothing is signed in yet), or null when the session is complete.
+  Future<String?> login(String server, String email, String password, {bool rememberMe = true}) async {
     await useServer(server);
     final res = await _http.post(_uri(ApiPaths.login), headers: {'content-type': 'application/json'}, body: jsonEncode({'email': email, 'password': password, 'rememberMe': rememberMe}));
+    if (res.statusCode == 200) {
+      final body = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+      if (body['twoFactorRequired'] == true) return body['challengeToken'] as String?;
+    }
+    await _takeSession(res, persist: rememberMe);
+    return null;
+  }
+
+  /// The second half of sign-in: a TOTP code, or a single-use recovery code, against the challenge.
+  Future<void> verifyTotp(String challengeToken, String code, {bool rememberMe = true}) async {
+    final res = await _http.post(_uri(ApiPaths.loginTotp),
+        headers: {'content-type': 'application/json'},
+        body: jsonEncode({'challengeToken': challengeToken, 'code': code, 'rememberMe': rememberMe}));
     await _takeSession(res, persist: rememberMe);
   }
 
