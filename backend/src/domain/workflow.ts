@@ -13,7 +13,10 @@ export interface WorkflowStep {
   /** The stage's own row. A rule about this stage names it, so a step without it cannot be decided by rules. */
   readonly id?: string | null;
   readonly stepNo: number;
-  readonly roleCode: RoleCode;
+  /** The role that holds the stage, or null when the stage is given to one named employee. */
+  readonly roleCode: RoleCode | null;
+  /** The one employee who holds this stage, when the cycle names a person instead of a role. */
+  readonly assigneeUserId?: string | null;
   readonly resolver: Resolver;
   readonly actionKind: ActionKind;
   readonly returnTo: ReturnTarget;

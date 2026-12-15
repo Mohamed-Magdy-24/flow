@@ -113,7 +113,7 @@ class _CycleBoardScreenState extends State<CycleBoardScreen> {
     final config = (node['config'] as Map?) ?? const {};
     final condition = (node['condition'] as Map?);
     final stepNo = (node['stepNo'] as num?)?.toInt();
-    final role = _text(config['resolver']).isEmpty ? _text(node['ownerRole']) : _text(config['resolver']);
+    final holder = _text(node['ownerName']).isNotEmpty ? Strings.iso(_text(node['ownerName'])) : t('roles.${_text(node['ownerRole'])}');
     String targetOf(String branch) {
       final edge = edges.where((e) => _text(e['from']) == id && _text(e['branch']) == branch).firstOrNull;
       if (edge == null) return '';
@@ -130,7 +130,7 @@ class _CycleBoardScreenState extends State<CycleBoardScreen> {
         child: FlowCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text('${stepNo ?? '-'} · ${t('roles.$role')}', style: flowText(Tk.tMd, w: FontWeight.w600))),
+              Expanded(child: Text('${stepNo ?? '-'} · $holder', style: flowText(Tk.tMd, w: FontWeight.w600))),
               if (config['requiresSignature'] == true) FlowBadge(t('cycleNeedsSignature'), tone: Tone.warning),
             ]),
             const SizedBox(height: Tk.s1),
