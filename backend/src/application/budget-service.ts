@@ -4,6 +4,7 @@ import { AppError, forbidden, notFound } from '../shared/errors.js';
 import { hasSiteAccess, type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import { BUDGET_HOLDING_STATUSES, PAID_STATUS, chargeRefusal, figures, isLimit, money, type ChargeRefusal } from '../domain/budget.js';
+import { DEFAULT_INSTALLATION_CURRENCY } from '../domain/currency.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 
@@ -77,6 +78,8 @@ export class BudgetService {
   constructor(
     private readonly pool: pg.Pool,
     private readonly audit: AuditRepository,
+    /** Shown for a department with no budget line yet; a line's own currency is data and wins. */
+    private readonly installationCurrency: string = DEFAULT_INSTALLATION_CURRENCY,
   ) {}
 
   /** Every budget line for one fiscal year, limited to the factories the account can open. */
@@ -86,7 +89,7 @@ export class BudgetService {
       `SELECT dep.id AS department_id, dep.name_en AS department_name_en, dep.name_ar AS department_name_ar, dep.site_id,
               t.id AS doc_type_id, t.code AS type_code, t.name_en AS type_name_en, t.name_ar AS type_name_ar,
               COALESCE(b.allocated, 0) AS allocated,
-              COALESCE(b.currency, 'EGP') AS currency,
+              COALESCE(b.currency, $4) AS currency,
               COALESCE(SUM(d.amount) FILTER (WHERE d.status = $2), 0) AS paid,
               COALESCE(SUM(d.amount), 0) AS holding
        FROM departments dep
@@ -98,7 +101,7 @@ export class BudgetService {
        WHERE t.enabled AND (t.form_schema ->> 'amountRequired')::boolean IS TRUE
        GROUP BY dep.id, dep.name_en, dep.name_ar, dep.site_id, t.id, t.code, t.name_en, t.name_ar, b.allocated, b.currency
        ORDER BY dep.name_en, t.code`,
-      [fiscalYearNumber, PAID_STATUS, BUDGET_HOLDING_STATUSES],
+      [fiscalYearNumber, PAID_STATUS, BUDGET_HOLDING_STATUSES, this.installationCurrency],
     );
     return r.rows
       .filter((row) => hasSiteAccess(p, row.site_id as string))
