@@ -10,6 +10,7 @@ import { checkInvoice } from '../domain/eta/checks.js';
 import { formatDecimal, parseDecimal } from '../domain/eta/decimal.js';
 import { buildEtaInvoice, type InvoiceLineInput, type ReceiverInput } from '../domain/eta/invoice.js';
 import { qrPayload } from '../domain/eta/qr.js';
+import { DEFAULT_INSTALLATION_CURRENCY } from '../domain/currency.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { DocumentRepository, DocumentRow } from '../infrastructure/repositories/document-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
@@ -112,6 +113,8 @@ export class EtaInvoiceService {
     private readonly eta: EtaRepository,
     private readonly documents: DocumentRepository,
     private readonly audit: AuditRepository,
+    /** Written on every invoice line; see INSTALLATION_CURRENCY for why ETA keeps the default. */
+    private readonly installationCurrency: string = DEFAULT_INSTALLATION_CURRENCY,
   ) {}
 
   /**
@@ -315,6 +318,7 @@ export class EtaInvoiceService {
     if (Number.isNaN(issuedAt.getTime())) throw invalid('The invoice date is not a date');
 
     const built = buildEtaInvoice({
+      currency: this.installationCurrency,
       issuer: {
         rin: profile.rin,
         name: profile.name,
@@ -342,7 +346,7 @@ export class EtaInvoiceService {
       paymentTerms: party.paymentTerms,
     });
 
-    const violations = checkInvoice(built.invoice, { now });
+    const violations = checkInvoice(built.invoice, { now, currency: this.installationCurrency });
     if (violations.length > 0) {
       throw invalid('The invoice does not pass ETA\u2019s rules yet', Object.fromEntries(violations.map((v) => [v.field, v.message])));
     }
