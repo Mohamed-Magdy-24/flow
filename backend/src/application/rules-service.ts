@@ -97,21 +97,22 @@ export class RulesService {
   async stages(p: Principal): Promise<{ id: string; label: string; cycle: string; stepNo: number; roleCode: string; typeCodes: string[] }[]> {
     this.assertReader(p);
     const r = await this.pool.query(
-      `SELECT ws.id, ws.step_no, ws.role_code, w.code AS cycle,
+      `SELECT ws.id, ws.step_no, ws.role_code, au.full_name AS assignee_name, w.code AS cycle,
               COALESCE(array_agg(t.code ORDER BY t.code) FILTER (WHERE t.code IS NOT NULL), '{}') AS type_codes
          FROM workflow_steps ws
          JOIN workflows w ON w.id = ws.workflow_id
          LEFT JOIN document_types t ON t.workflow_id = w.id
-        GROUP BY ws.id, ws.step_no, ws.role_code, w.code
+         LEFT JOIN users au ON au.id = ws.assignee_user_id
+        GROUP BY ws.id, ws.step_no, ws.role_code, au.full_name, w.code
         ORDER BY w.code, ws.step_no`,
     );
     return r.rows.map((x) => ({
       id: x.id as string,
       cycle: x.cycle as string,
       stepNo: x.step_no as number,
-      roleCode: x.role_code as string,
+      roleCode: (x.role_code as string | null) ?? '',
       typeCodes: x.type_codes as string[],
-      label: `${(x.type_codes as string[]).join('/') || x.cycle} · stage ${x.step_no as number} · ${x.role_code as string}`,
+      label: `${(x.type_codes as string[]).join('/') || x.cycle} · stage ${x.step_no as number} · ${(x.role_code as string | null) ?? (x.assignee_name as string | null) ?? ''}`,
     }));
   }
 

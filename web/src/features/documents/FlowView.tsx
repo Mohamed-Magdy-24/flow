@@ -47,7 +47,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
     [t('flow.section'), sectionName],
   ];
 
-  const roleName = (roleCode: string) => t(`roles.${roleCode}`, { defaultValue: roleCode });
+  const roleName = (stage: { roleCode: string | null; assigneeName?: string | null }) => stage.assigneeName ?? (stage.roleCode ? t(`roles.${stage.roleCode}`, { defaultValue: stage.roleCode }) : '');
   const stageState = (index: number): 'done' | 'current' | 'todo' => {
     const decision = decisions.get(stages[index]!.stepNo);
     if (decision?.decision === 'approved') return 'done';
@@ -102,7 +102,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
             : t('flow.notReached');
     return {
       id: String(stage.stepNo),
-      label: `${t('flow.stage', { n: stage.stepNo })} · ${roleName(stage.roleCode)}`,
+      label: `${t('flow.stage', { n: stage.stepNo })} · ${roleName(stage)}`,
       percent: Math.round(((i + 1) / Math.max(1, total)) * 100),
       state: states[i]!,
       caption,
@@ -193,7 +193,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
             <li key={stage.stepNo} className={`flow__stage flow__stage--${state}`}>
               <div className="flow__card">
                 <span className="flow__stage-no">{t('flow.stage', { n: stage.stepNo })}</span>
-                <strong className="flow__role">{roleName(stage.roleCode)}</strong>
+                <strong className="flow__role">{roleName(stage)}</strong>
                 {done && decision?.name ? (
                   <span className="flow__who">
                     {t('flow.approvedByNoDate', { name: iso(decision.name) })}
