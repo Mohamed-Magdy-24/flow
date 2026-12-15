@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CURRENCY_CODE, DEFAULT_INSTALLATION_CURRENCY, normalizeCurrencyCode } from '../domain/currency.js';
 
 const PLACEHOLDER_FRAGMENTS = ['change-me', 'changeme', 'replace-with', 'placeholder', 'example', 'secret', 'password'];
 
@@ -56,9 +57,25 @@ const baseSchema = z.object({
    * can send the same token at the same moment; without this window the second one would end the whole sign-in. 0 turns it off.
    */
   REFRESH_REUSE_GRACE_SECONDS: z.coerce.number().int().min(0).default(30),
-  /** Requests per minute per client address, across all routes. The counters live in this process (see the deployment note in .env.example). */
+  /**
+   * The currency a paper, budget line or invoice falls back to when none was entered. Data on the
+   * record itself always wins; this only replaces the old built-in assumption. ETA e-invoicing
+   * needs this to stay the default: ETA settles in that currency and foreign-currency lines need
+   * exchange-rate fields this build does not send.
+   */
+  INSTALLATION_CURRENCY: z.string().trim().regex(CURRENCY_CODE).transform(normalizeCurrencyCode).default(DEFAULT_INSTALLATION_CURRENCY),
+  /**
+   * Where the rate-limit counters live. Unset: in this process, which is correct for the bundled
+   * single-container deployment. Set to a redis:// (or rediss://) address when several API
+   * replicas run, so every replica counts against the same limit instead of each allowing its own.
+   * If Redis stops answering, counting falls back to this process rather than refusing requests.
+   */
+  REDIS_URL: z.string().url().refine((v) => v.startsWith('redis://') || v.startsWith('rediss://'), 'must be a redis:// or rediss:// address').optional(),
+  /** Prefix for the rate-limit keys in Redis, so one Redis can serve several installations. */
+  RATE_LIMIT_KEY_PREFIX: z.string().min(1).max(64).default('flow:rl:'),
+  /** Requests per minute per client address, across all routes. Counted per process, or in Redis when REDIS_URL is set. */
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(LIMIT_DEFAULTS.rateLimitPerMinute),
-  /** Sign-in, sign-up and password-change attempts per minute per client address. Also in-process. */
+  /** Sign-in, sign-up and password-change attempts per minute per client address. Counted with the same store as above. */
   LOGIN_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(LIMIT_DEFAULTS.loginRateLimitPerMinute),
   PAGE_SIZE_DEFAULT: z.coerce.number().int().positive(),
   PAGE_SIZE_MAX: z.coerce.number().int().positive(),
@@ -213,6 +230,10 @@ export type AppConfig = Readonly<{
   refreshReuseGraceSeconds: number;
   rateLimitPerMinute: number;
   loginRateLimitPerMinute: number;
+  installationCurrency: string;
+  /** Null means count rate limits in this process; an address means count them in that Redis. */
+  redisUrl: string | null;
+  rateLimitKeyPrefix: string;
   pageSizeDefault: number;
   pageSizeMax: number;
   listTotalCap: number;
@@ -291,6 +312,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     refreshReuseGraceSeconds: e.REFRESH_REUSE_GRACE_SECONDS,
     rateLimitPerMinute: e.RATE_LIMIT_PER_MINUTE,
     loginRateLimitPerMinute: e.LOGIN_RATE_LIMIT_PER_MINUTE,
+    installationCurrency: e.INSTALLATION_CURRENCY,
+    redisUrl: e.REDIS_URL ?? null,
+    rateLimitKeyPrefix: e.RATE_LIMIT_KEY_PREFIX,
     pageSizeDefault: e.PAGE_SIZE_DEFAULT,
     pageSizeMax: e.PAGE_SIZE_MAX,
     listTotalCap: e.LIST_TOTAL_CAP,
