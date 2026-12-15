@@ -96,10 +96,15 @@ machine text.
 | `--text-sm` | 13px | secondary text, table body |
 | `--text-md` | 14px | body — the base |
 | `--text-lg` | 17px | lead paragraph, dialog title |
-| `--text-xl` | 22px | a figure inside a card |
-| `--text-2xl` | 28px | a counter |
-| `--text-display` | 36px | page title |
-| `--text-hero` | 48px | the one figure on a control plate |
+| `--text-xl` | 20-22px fluid | a figure inside a card |
+| `--text-2xl` | 24-28px fluid | a counter |
+| `--text-display` | 28-36px fluid | page title |
+| `--text-hero` | 36-48px fluid | the one figure on a control plate |
+
+The figure steps are fluid (`clamp()`): they ease between the phone and desktop measures with
+the viewport and land exactly on the steps above at both ends, instead of snapping at a
+breakpoint. The label and body steps stay fixed; on a phone the two label steps come up so
+nothing reads smaller than 12px.
 
 Weights 400 / 500 / 600 / 700 only. Tracking: `--tracking-tight` (-0.022em) for titles,
 `--tracking-label` (0.09em) for the tracked labels, `--tracking-figure` (-0.03em) for large numbers.
@@ -108,8 +113,14 @@ Every figure in the product is `tabular-nums`, so a column of numbers lines up.
 ### 2.4 Spacing, radii, elevation, motion
 
 - **Spacing**: a 4px base — `--space-1` 4, `2` 8, `3` 12, `4` 16, `5` 20, `6` 24, `7` 28, `8` 32, `10` 40,
-  `12` 48, `16` 64. Frame sizes: rail 15rem, top bar 3.5rem, content max 88rem, control 2.25rem, touch
-  target 2.75rem.
+  `12` 48, `16` 64. Frame sizes: rail `clamp(13.5rem, 16vw, 15rem)` (it gives width back on a
+  small laptop), top bar 3.5rem, content max 88rem, control 2.25rem, touch target 2.75rem.
+  Frame spacing is fluid too: `--page-pad-inline` 16-24, `--page-pad-block` 20-28, `--page-gap`
+  and `--card-pad` 16-20, one ramp from phone to wide monitor.
+- **Breakpoints** (written out in each query; custom properties cannot be read there): 480 small
+  phone, 640 phone, 900 drawer + touch, 1100 columns collapse. A screen adds a local breakpoint
+  only where its own grid genuinely breaks elsewhere. Touch sizing keys off `(pointer: coarse)`
+  as well as width, so a landscape tablet or touch laptop gets the 44px target at any width.
 - **Radii**: `xs` 3, `sm` 5, `md` 7, `lg` 11, `xl` 16, `pill` 999. A plate is `lg`, a control is `sm`, and
   a pill exists only for a status dot or a count.
 - **Elevation**: `--elev-1` for a hovered plate, `--elev-2` for a card that lifts, `--elev-3` for a dialog,
@@ -183,9 +194,16 @@ screen says it is not set, and does not print a number that reads as a real zero
   item is a soft accent plate with a 2px accent bar on the rail edge — a filed tab, not a gradient pill.
 - **Bar** (`Topbar`): crumbs, factory scope, clock in mono with a live dot, language, bell, and one accent
   button.
-- **Content**: max 88rem, 28px/24px padding, 20px gap, and a page header that ends in a rule.
+- **Content**: max 88rem, fluid padding and gap (above), and a page header that ends in a rule;
+  on a phone its actions take the full row under the title. Tables tighten in the shared Table
+  component on small screens and scroll inside their plate; the pager wraps.
 - **Phone**: the rail becomes a drawer (84vw, overlay + scrim), controls grow to the 44px touch target,
-  the two label steps come up to 12px, and nothing depends on hover.
+  the two label steps come up to 12px, and nothing depends on hover. Heights use `dvh` and insets
+  respect the safe area, so browser chrome and notches never cover the frame.
+- **Phone client**: the same frame in Dart - compact / medium (600) / expanded (840) steps, page
+  padding 16/24/32, content centred at 880 on an expanded frame, drawer at most 84% of the width,
+  and the system text size honoured within 0.85-1.3 so drawn plates do not break apart. The dark
+  palette mirrors the web's widened nightshift ladder value for value.
 
 ## 6. What is not done yet
 
