@@ -6,6 +6,7 @@ import type { DocumentLifecycleService } from '../../application/document-lifecy
 import type { DocumentActionsService } from '../../application/document-actions-service.js';
 import type { DocumentReadService } from '../../application/document-read-service.js';
 import type { SiteService } from '../../application/site-service.js';
+import type { RoleService } from '../../application/role-service.js';
 import type { AttachmentService } from '../../application/attachment-service.js';
 import type { ArchiveService } from '../../application/archive-service.js';
 import type { ChatService } from '../../application/chat-service.js';
@@ -65,6 +66,7 @@ export interface Services {
   signatures: SignatureService;
   receipts: DocumentReceiptService;
   sites: SiteService;
+  roles: RoleService;
   attachments: AttachmentService;
   archive: ArchiveService;
   chat: ChatService;

@@ -23,6 +23,8 @@ function voucher(overrides: Partial<VoucherData> = {}): VoucherData {
       { step_no: 1, revision: 1, decision: 'approved', assignee_name: 'Dina Department Manager', decided_at: '2026-12-13T10:00:00.000Z', signed: true, signer_name: 'Dina Department Manager', signer_public_id: 'FL-7' },
     ],
     workflowSteps: [{ stepNo: 1, roleCode: 'dept_manager' }],
+    // As the PDF route supplies them: the catalogue names keyed by code (migration 091).
+    roleNames: { dept_manager: { en: 'Department Manager', ar: 'مدير القسم' } },
     signatures: [{ stepNo: 1, revision: 1, signerName: 'Dina Department Manager', signerPublicId: 'FL-7', signerRoleCode: 'dept_manager', dataUrl: PNG_DATA_URL }],
     ...overrides,
   };
