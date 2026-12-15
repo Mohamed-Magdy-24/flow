@@ -38,7 +38,8 @@ import { AutomationService } from './application/automation-service.js';
 import { AutomationEngine } from './application/automation-engine.js';
 import { AutomationEvents } from './application/automation-events.js';
 import { AutomationRepository } from './infrastructure/repositories/automation-repository.js';
-import { FixedWindowLimiter } from './infrastructure/jobs/fixed-window-limiter.js';
+import { CounterRateLimiter } from './infrastructure/jobs/fixed-window-limiter.js';
+import { createRateLimitCounter } from './infrastructure/rate-limit/rate-limit-store.js';
 import { jsonLogger, type Logger } from './application/ports.js';
 import { ODataSourceService } from './application/odata-source-service.js';
 import { PaperPushService } from './application/paper-push-service.js';
@@ -115,7 +116,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
   }
   const secrets = new IntegrationSecret(resolvedKey.key);
   const references = new ReferenceService(pool, audit);
-  const integrations = new IntegrationService(pool, audit, secrets, users, documentsRepo, references);
+  const integrations = new IntegrationService(pool, audit, secrets, users, documentsRepo, references, config.installationCurrency);
   const odataSources = new ODataSourceService(pool, audit, secrets, integrations);
   const paperPush = new PaperPushService(pool, odataSources, references);
   const etaRepo = new EtaRepository();
@@ -127,7 +128,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     audit,
     new HttpSigningBridge({ url: config.eta.signingBridgeUrl, token: config.eta.signingBridgeToken, timeoutMs: config.eta.requestTimeoutMs }),
   );
-  const etaInvoices = new EtaInvoiceService(pool, etaRepo, documentsRepo, audit);
+  const etaInvoices = new EtaInvoiceService(pool, etaRepo, documentsRepo, audit, config.installationCurrency);
   const etaEndpoints =
     config.eta.identityBaseUrl && config.eta.apiBaseUrl
       ? {
@@ -145,7 +146,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
   );
   // One budget reader for both the report and the paper path: the figures a screen shows and the
   // limit a submit is judged against are the same reading of the same papers.
-  const budgetSvc = new BudgetService(pool, audit);
+  const budgetSvc = new BudgetService(pool, audit, config.installationCurrency);
   const documentDeps = {
     pool,
     docs: documentsRepo,
@@ -187,6 +188,9 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     },
     log,
   });
+  // One counter for every rate limit: this process's memory, or the shared Redis when REDIS_URL
+  // is set, so a multi-replica deployment counts each limit once instead of once per replica.
+  const rateLimitCounter = createRateLimitCounter(config);
   const automation = new AutomationService(
     pool,
     automationRepo,
@@ -195,7 +199,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     secrets,
     automationEngine,
     documentsRepo,
-    new FixedWindowLimiter(config.automation.webhookPerMinute, 60_000),
+    new CounterRateLimiter(rateLimitCounter, config.automation.webhookPerMinute, 60_000, 'webhook:'),
     config.automation.webhookMaxBytes,
   );
   const passwordHasher = createPasswordHasher(config.argon2);
@@ -256,6 +260,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
     dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),
     dashboards: new DashboardService(pool),
+    rateLimitCounter,
     tracking: new TrackingService(pool, documentReads, users, audit, new DocumentMovementRepository()),
   };
 }

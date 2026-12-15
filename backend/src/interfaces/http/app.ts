@@ -40,6 +40,7 @@ import { etaRoutes } from './routes/eta-routes.js';
 import { rulesRoutes } from './routes/rules-routes.js';import { realtimeRoutes } from './routes/realtime-routes.js';
 import { API_PREFIX, RATE_LIMIT_WINDOW, REALTIME_CHANNEL, REALTIME_MAX_CLIENT_PAYLOAD_BYTES } from '../../shared/constants.js';
 import { DbListener } from '../../infrastructure/realtime/db-listener.js';
+import { rateLimitStoreClass } from '../../infrastructure/rate-limit/rate-limit-store.js';
 
 const BODY_LIMIT_BYTES = 1_048_576;
 
@@ -57,10 +58,11 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
 
   await app.register(helmet);
   await app.register(cors, { origin: s.config.corsOrigins, credentials: true, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['authorization', 'content-type', 'x-active-site', 'x-requested-with'] });
-  // In-memory per process: correct for the single-container compose deployment. A multi-replica
-  // deployment needs a shared (database/Redis) store here to make the limit global; this is a deployment follow-up.
-  // The limits themselves come from RATE_LIMIT_PER_MINUTE and LOGIN_RATE_LIMIT_PER_MINUTE (see .env.example).
-  await app.register(rateLimit, { max: s.config.rateLimitPerMinute, timeWindow: RATE_LIMIT_WINDOW });
+  // Counted through the installation's rate-limit counter: this process's memory for the bundled
+  // single-container deployment, or the shared Redis when REDIS_URL is set, so several replicas
+  // count one limit between them. The limits themselves come from RATE_LIMIT_PER_MINUTE and
+  // LOGIN_RATE_LIMIT_PER_MINUTE (see .env.example).
+  await app.register(rateLimit, { max: s.config.rateLimitPerMinute, timeWindow: RATE_LIMIT_WINDOW, store: rateLimitStoreClass(s.rateLimitCounter) });
   await app.register(multipart);
   await app.register(websocket, { options: { maxPayload: REALTIME_MAX_CLIENT_PAYLOAD_BYTES } });
   registerErrorHandler(app);
@@ -143,6 +145,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   app.addHook('onClose', async () => {
     clearInterval(heartbeat);
     await listener.stop();
+    await s.rateLimitCounter.close();
   });
   await listener.start();
 
