@@ -8657,4 +8657,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusStageHolder => 'Stage holder';
+
+  @override
+  String get documentsMoreFilters => 'More filters';
+
+  @override
+  String get documentsApply => 'Apply';
+
+  @override
+  String get documentsCreatedFrom => 'Created from';
+
+  @override
+  String get documentsCreatedTo => 'Created to';
+
+  @override
+  String get documentsAmountMin => 'Amount from';
+
+  @override
+  String get documentsAmountMax => 'Amount to';
+
+  @override
+  String get documentsCurrency => 'Currency';
+
+  @override
+  String get documentsCreator => 'Creator';
+
+  @override
+  String get documentsHandler => 'Current handler';
+
+  @override
+  String get documentsFactory => 'Factory';
+
+  @override
+  String get documentsAllFactories => 'All factories';
+
+  @override
+  String get documentsAnyPerson => 'Anyone';
+
+  @override
+  String get documentsClearFilters => 'Clear filters';
+
+  @override
+  String get documentsRenameFilter => 'Rename';
+
+  @override
+  String get documentsEditFilter => 'Update to current filters';
+
+  @override
+  String get documentsShareFilter => 'Share';
+
+  @override
+  String get documentsShareFilterTitle => 'Share this filter';
+
+  @override
+  String get documentsShareWithPerson => 'A person';
+
+  @override
+  String get documentsShareWithRole => 'A role';
+
+  @override
+  String get documentsShareWithFactory => 'A factory';
+
+  @override
+  String documentsSharedBy(String name) {
+    return 'Shared by $name';
+  }
+
+  @override
+  String get documentsFilterUpdated => 'Filter updated';
+
+  @override
+  String get documentsFilterShared => 'Filter shared';
+
+  @override
+  String get documentsFilterUnshared => 'Share removed';
+
+  @override
+  String get documentsNoShares => 'Not shared with anyone yet.';
+
+  @override
+  String get documentsShareHint =>
+      'They can apply this filter. It gives them no document access of their own.';
 }

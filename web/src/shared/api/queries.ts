@@ -96,6 +96,11 @@ export const queries = {
   dmRead: (id: string) => api<void>(`/dm/conversations/${id}/read`, { method: 'POST', body: {} }),
   savedFilters: () => api<{ items: SavedFilter[] }>('/saved-filters'),
   savedFilterCreate: (name: string, params: SavedFilter['params']) => api<SavedFilter>('/saved-filters', { method: 'POST', body: { name, params } }),
+  savedFilterUpdate: (id: string, body: { name?: string; params?: SavedFilter['params'] }) =>
+    api<SavedFilter>(`/saved-filters/${id}`, { method: 'PATCH', body }),
+  savedFilterShare: (id: string, body: { subjectKind: 'user' | 'role' | 'site'; userId?: string; role?: string; siteId?: string }) =>
+    api<SavedFilter>(`/saved-filters/${id}/shares`, { method: 'POST', body }),
+  savedFilterUnshare: (id: string, shareId: string) => api<SavedFilter>(`/saved-filters/${id}/shares/${shareId}`, { method: 'DELETE' }),
   savedFilterRemove: (id: string) => api<void>(`/saved-filters/${id}`, { method: 'DELETE' }),
   auditLog: (params: URLSearchParams) => api<Paged<AuditEntry>>(`/audit-log?${params.toString()}`),
   adminDocTypes: () => api<{ items: AdminDocType[] }>('/admin/document-types'),

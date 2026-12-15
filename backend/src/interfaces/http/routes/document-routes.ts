@@ -1,6 +1,7 @@
 import { safeDownloadStem } from '../download-headers.js';
 import { can } from '../../../domain/capabilities.js';
 import { statusWords } from '../../../domain/document-statuses.js';
+import { checkFilterRanges, documentFilterShape } from '../../../domain/document-filters.js';
 import { forbidden } from '../../../shared/errors.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -41,13 +42,18 @@ const returnBody = z
 const relayBody = z.object({ version: z.number().int().positive(), note: z.string().max(2000).optional() }).strict();
 const payBody = z.object({ version: z.number().int().positive(), reference: z.string().min(2).max(120), note: z.string().max(2000).optional() }).strict();
 const cancelBody = z.object({ version: z.number().int().positive(), reason: z.string().max(5000) }).strict();
-const listQuery = z.object({
-  status: z.string().max(30).optional(),
-  type: z.string().max(10).optional(),
-  q: z.string().max(100).optional(),
-  scope: z.enum(['mine', 'visible']).optional(),
-  sort: z.enum(['updated', 'waiting']).optional(),
-});
+// The list speaks the saved-filter vocabulary exactly, plus its own paging words. Strict, so a
+// misspelled filter is refused instead of silently returning the unfiltered list.
+const listQuery = z
+  .object({
+    ...documentFilterShape,
+    scope: z.enum(['mine', 'visible']).optional(),
+    page: z.string().max(20).optional(),
+    page_size: z.string().max(20).optional(),
+    export: z.string().max(2).optional(),
+  })
+  .strict()
+  .superRefine(checkFilterRanges);
 
 export function documentRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
@@ -60,7 +66,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     const page = pageParams(s.config, req.query as Record<string, unknown>);
     const res = await s.documentReads.list(
       requirePrincipal(req),
-      { status: q.status, typeCode: q.type, q: q.q, activeSiteId: activeSite(req), sort: q.sort },
+      { status: q.status, typeCode: q.type, q: q.q, activeSiteId: activeSite(req), sort: q.sort, createdFrom: q.createdFrom, createdTo: q.createdTo, amountMin: q.amountMin, amountMax: q.amountMax, currency: q.currency, creatorId: q.creatorId, handlerId: q.handlerId, siteId: q.siteId },
       page,
       q.scope !== 'visible',
     );
