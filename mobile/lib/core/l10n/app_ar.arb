@@ -3116,5 +3116,12 @@
   "portalPrint": "طباعة",
   "portalEmpty": "لا أوراق مطابقة.",
   "portalSelectConnection": "تسجيل دخول الشركة",
-  "navPortal": "البوابة"
+  "navPortal": "البوابة",
+  "auditActionBrowseNavArchive": "تصفّح أرشيف نافيجن",
+  "auditActionPortalConnect": "سجّل الدخول إلى بوابة الضرائب",
+  "auditActionPortalDisconnect": "قطع اتصال بوابة الضرائب",
+  "auditActionPortalListPapers": "عرض أوراق بوابة الضرائب",
+  "auditActionPortalOpenPdf": "فتح ملف PDF من بوابة الضرائب",
+  "auditActionTestSource": "اختبر مصدر نافيجن",
+  "auditEntityPortalConnection": "اتصال بوابة الضرائب"
 }

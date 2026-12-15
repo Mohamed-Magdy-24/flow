@@ -1,7 +1,7 @@
 {
-  "_comment": "The coverage the product has actually reached, as totals. tool/coverage-floor.mjs fails any run that lands below one of these numbers. Measured 2026-12-14 on the automation coverage branch. Raise these in the change that earns the raise; never lower one to make a run green.",
-  "lines": 92.07,
-  "statements": 86.75,
-  "functions": 91.58,
-  "branches": 72.9
+  "_comment": "The coverage the product has actually reached, as totals. tool/coverage-floor.mjs fails any run that lands below one of these numbers. Measured 2026-12-15 on the acceptance-integrations branch (local run; the two Chromium PDF tests skip locally and run in CI, so CI measures at least this). Raise these in the change that earns the raise; never lower one to make a run green.",
+  "lines": 93,
+  "statements": 88.05,
+  "functions": 92.75,
+  "branches": 75.28
 }
