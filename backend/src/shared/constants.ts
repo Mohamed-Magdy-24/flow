@@ -19,6 +19,7 @@ export const MS_PER_SECOND = 1_000;
 export const MS_PER_MINUTE = 60_000;
 export const MS_PER_DAY = 86_400_000;
 export const SECONDS_PER_DAY = 86_400;
+export const SECONDS_PER_MINUTE = 60;
 /** The window of every per-address request limit (see RATE_LIMIT_PER_MINUTE and LOGIN_RATE_LIMIT_PER_MINUTE). */
 export const RATE_LIMIT_WINDOW = '1 minute';
 /** Largest message a live-update socket client may send. The server only listens, so this is small. */

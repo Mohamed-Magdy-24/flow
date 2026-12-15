@@ -2,6 +2,7 @@ import type pg from 'pg';
 import type { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
 import type { AccessRevocationRepository } from '../infrastructure/repositories/access-revocation-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
+import type { TotpRepository } from '../infrastructure/repositories/totp-repository.js';
 
 export type RetentionPolicy = {
   /** Expired or revoked refresh tokens are deleted this many days after they stopped being usable. */
@@ -12,7 +13,7 @@ export type RetentionPolicy = {
   batchSize: number;
 };
 
-export type PurgeResult = { refreshTokens: number; loginAttempts: number; revokedAccessTokens: number };
+export type PurgeResult = { refreshTokens: number; loginAttempts: number; revokedAccessTokens: number; totpChallenges: number };
 
 /** Removes rows that can no longer be used so the auth tables do not grow without limit. Safe to repeat. */
 export class RetentionService {
@@ -21,6 +22,7 @@ export class RetentionService {
     private readonly refreshTokens: RefreshTokenRepository,
     private readonly users: UserRepository,
     private readonly accessRevocations: AccessRevocationRepository,
+    private readonly totp: TotpRepository,
     private readonly policy: RetentionPolicy,
   ) {}
 
@@ -29,6 +31,7 @@ export class RetentionService {
     let refreshTokens = 0;
     let loginAttempts = 0;
     let revokedAccessTokens = 0;
+    let totpChallenges = 0;
     for (;;) {
       const n = await this.accessRevocations.purgeExpired(this.pool, batchSize, new Date());
       revokedAccessTokens += n;
@@ -44,6 +47,11 @@ export class RetentionService {
       loginAttempts += n;
       if (n < batchSize) break;
     }
-    return { refreshTokens, loginAttempts, revokedAccessTokens };
+    for (;;) {
+      const n = await this.totp.purgeExpiredChallenges(this.pool, batchSize);
+      totpChallenges += n;
+      if (n < batchSize) break;
+    }
+    return { refreshTokens, loginAttempts, revokedAccessTokens, totpChallenges };
   }
 }
