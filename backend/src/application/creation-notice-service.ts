@@ -37,10 +37,11 @@ export class CreationNoticeService {
     const waitingOn = new Set<string>();
     const concerned = new Set<string>();
     for (const step of wf.steps) {
-      const holders =
-        step.resolver === 'creator_department_manager'
+      const holders = step.assigneeUserId
+        ? [step.assigneeUserId]
+        : step.resolver === 'creator_department_manager'
           ? departmentManagerId ? [departmentManagerId] : []
-          : await this.users.listByRoleAtSite(tx, step.roleCode, doc.siteId);
+          : step.roleCode ? await this.users.listByRoleAtSite(tx, step.roleCode, doc.siteId) : [];
       for (const id of holders) {
         if (step.stepNo === paper.firstStepNo) waitingOn.add(id);
         else concerned.add(id);
@@ -64,14 +65,15 @@ export class CreationNoticeService {
    * top approvers who own the cycle definitions. Nobody is asked to act: the notice is how the
    * people whose work changes learn that it changed.
    */
-  async cycleCreated(tx: pg.PoolClient, cycle: { code: string; name: string; steps: readonly { roleCode: string }[] }): Promise<number> {
-    const roleCodes = [...new Set(cycle.steps.map((s) => s.roleCode))];
+  async cycleCreated(tx: pg.PoolClient, cycle: { code: string; name: string; steps: readonly { roleCode: string | null; assigneeUserId?: string | null }[] }): Promise<number> {
+    const roleCodes = [...new Set(cycle.steps.map((s) => s.roleCode).filter((c): c is string => c !== null))];
+    const namedPeople = [...new Set(cycle.steps.map((s) => s.assigneeUserId).filter((id): id is string => Boolean(id)))];
     const r = await tx.query<{ id: string }>(
       `SELECT DISTINCT u.id FROM users u
        JOIN user_roles ur ON ur.user_id = u.id
        JOIN roles r ON r.id = ur.role_id
-       WHERE u.status = 'active' AND r.active AND (r.code = ANY($1::text[]) OR r.top_approver)`,
-      [roleCodes],
+       WHERE u.status = 'active' AND ((r.active AND (r.code = ANY($1::text[]) OR r.top_approver)) OR u.id = ANY($2::uuid[]))`,
+      [roleCodes, namedPeople],
     );
     const recipients = r.rows.map((x) => x.id);
     await this.notifications.insertMany(

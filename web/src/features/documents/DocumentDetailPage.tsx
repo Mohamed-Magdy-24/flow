@@ -258,7 +258,7 @@ export function DocumentDetailPage() {
       {tab === 'details' && can('tracking') && <TrailCard documentId={doc.id} />}
       {tab === 'details' && can('archive') && <ArchiveLinks documentId={doc.id} />}
       {doc.actions.submit && (doc.minAttachments ?? 0) > 0 && <div className="field__hint" style={{ marginBlock: 'var(--space-2)' }}>{t('docadmin.attachmentsNeeded', { count: doc.minAttachments })}</div>}
-      {tab === 'attachments' && <AttachmentsPanel documentId={id} />}
+      {tab === 'attachments' && <AttachmentsPanel documentId={id} slots={doc.attachmentSlots ?? []} />}
       {tab === 'chat' && doc.actions.chat !== false && <ChatPanel documentId={id} />}
       {tab === 'timeline' && doc.systemEvents.length > 0 && <SystemUpdates doc={doc} lang={i18n.language} />}
       {tab === 'timeline' && <Timeline doc={doc} />}
