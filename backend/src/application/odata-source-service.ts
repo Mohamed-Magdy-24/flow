@@ -1,8 +1,11 @@
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import type pg from 'pg';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { type Principal } from '../domain/authorization.js';
 import { readPage } from '../domain/odata-records.js';
+import { isBlockedAddress, judgeOutboundUrl } from '../domain/outbound-url.js';
 import { can } from '../domain/capabilities.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
@@ -13,13 +16,25 @@ import type { IntegrationService } from './integration-service.js';
  * A pull source: an external system Flow reads from on demand, and writes a single value back to when the
  * service allows it. OData v4 is the kind that matters for an ERP such as NAV. Everything about the source
  * (address, record set, filter, key, mapping) is configuration, so the same code serves any OData service.
+ *
+ * The address is the one piece of configuration that makes the server call out, so it is judged by the
+ * outbound-address policy (domain/outbound-url.ts) twice: when it is saved, and again before every
+ * request — including each redirect hop and each address the hostname resolves to. A LAN address is
+ * allowed and warned about, because that is where NAV lives; a cloud metadata address never is.
  */
 
 export const sourceInput = z
   .object({
     kind: z.literal('odata').default('odata'),
     name: z.string().trim().min(1).max(120),
-    serviceUrl: z.string().url().max(2000),
+    serviceUrl: z
+      .string()
+      .url()
+      .max(2000)
+      .superRefine((value, ctx) => {
+        const verdict = judgeOutboundUrl(value);
+        if (!verdict.ok) ctx.addIssue({ code: z.ZodIssueCode.custom, message: verdict.reason });
+      }),
     entitySet: z.string().trim().regex(/^[A-Za-z][A-Za-z0-9_]{0,80}$/),
     filter: z.string().max(2000).nullable().optional(),
     selectFields: z.string().max(1000).nullable().optional(),
@@ -74,14 +89,72 @@ export class ODataSourceService {
     private readonly audit: AuditRepository,
     private readonly secrets: IntegrationSecret,
     private readonly integrations: IntegrationService,
+    /** Seams for tests: how a hostname is resolved before a call, and the call itself. */
+    private readonly net: {
+      resolveHost?: (hostname: string) => Promise<readonly string[]>;
+      fetchImpl?: typeof fetch;
+    } = {},
   ) {}
+
+  /**
+   * One call to a source, under the outbound-address policy. The address as written was judged when
+   * it was saved; here the hostname is also resolved and every answer judged, so a name that points
+   * at a metadata address is refused even though the name itself looks harmless. Redirects are
+   * followed by hand (at most three) so each hop is judged the same way, and the saved secret is
+   * dropped when a redirect crosses to another origin: a source may send the server elsewhere, but
+   * it may not take its credential with it.
+   */
+  private async callSource(url: string, init: { method?: string; headers: Record<string, string>; body?: string }, signal: AbortSignal): Promise<Response> {
+    const resolveHost =
+      this.net.resolveHost ?? (async (hostname: string) => (await lookup(hostname, { all: true, verbatim: true })).map((a) => a.address));
+    const fetchImpl = this.net.fetchImpl ?? fetch;
+    let current = url;
+    let method = init.method ?? 'GET';
+    let body = init.body;
+    let headers = { ...init.headers };
+    for (let hop = 0; ; hop += 1) {
+      const verdict = judgeOutboundUrl(current);
+      if (!verdict.ok) throw new Error(verdict.reason);
+      const host = verdict.url.hostname.replace(/^\[|\]$/g, '');
+      if (!isIP(host)) {
+        let addresses: readonly string[];
+        try {
+          addresses = await resolveHost(host);
+        } catch {
+          throw new Error(`The source address ${host} could not be resolved`);
+        }
+        if (addresses.length === 0 || addresses.some((a) => isBlockedAddress(a))) {
+          throw new Error('This source resolves to an address no source may point at');
+        }
+      }
+      const res = await fetchImpl(current, { method, headers, ...(body === undefined ? {} : { body }), signal, redirect: 'manual' });
+      const location = res.headers.get('location');
+      if (![301, 302, 303, 307, 308].includes(res.status) || !location) return res;
+      await res.body?.cancel().catch(() => undefined);
+      if (hop >= 3) throw new Error('The source redirected too many times');
+      const next = new URL(location, current);
+      if (next.origin !== verdict.url.origin) {
+        headers = Object.fromEntries(Object.entries(headers).filter(([name]) => name.toLowerCase() !== 'authorization'));
+      }
+      if (res.status === 303 || ((res.status === 301 || res.status === 302) && method === 'POST')) {
+        method = 'GET';
+        body = undefined;
+        headers = Object.fromEntries(Object.entries(headers).filter(([name]) => name.toLowerCase() !== 'content-type'));
+      }
+      current = next.toString();
+    }
+  }
 
   private require(p: Principal): void {
     if (!can(p, 'admin.integrations')) throw forbidden('Only the CFO, GM or administrator can configure integrations');
   }
 
-  async add(p: Principal, integrationId: string, input: SourceInput): Promise<{ id: string }> {
+  async add(p: Principal, integrationId: string, input: SourceInput): Promise<{ id: string; warning: string | null }> {
     await this.integrations.assertOwnerOf(p, integrationId);
+    // Judged again here, not only in the input schema: this service is the boundary, and a caller
+    // that skips the schema must not be able to save an address the policy refuses.
+    const verdict = judgeOutboundUrl(input.serviceUrl);
+    if (!verdict.ok) throw invalid(verdict.reason, { serviceUrl: 'blocked' });
     if (input.secret && !this.secrets.available) {
       throw invalid('This installation has no INTEGRATION_SECRET_KEY, so a secret cannot be stored safely', { secret: 'no_key' });
     }
@@ -114,7 +187,7 @@ export class ODataSourceService {
         before: null,
         after: { kind: input.kind, name: input.name, serviceUrl: input.serviceUrl, entitySet: input.entitySet, hasSecret: Boolean(input.secret) },
       });
-      return { id: r.rows[0].id as string };
+      return { id: r.rows[0].id as string, warning: verdict.warning };
     });
   }
 
@@ -138,6 +211,12 @@ export class ODataSourceService {
       keyField: x.key_field as string,
       headers: (x.headers as Record<string, string>) ?? {},
       hasSecret: x.has_secret as boolean,
+      // Said on every read, not only at save time: a source saved before this policy existed, or by
+      // someone else, still shows the administrator what the server will call.
+      urlWarning: (() => {
+        const verdict = judgeOutboundUrl(x.service_url as string);
+        return verdict.ok ? verdict.warning : `This address is refused by the outbound-address policy: ${verdict.reason}`;
+      })(),
     }));
   }
 
@@ -180,7 +259,7 @@ export class ODataSourceService {
     let status = 0;
     let text = '';
     try {
-      const res = await fetch(url, { headers: this.headersFor(loaded.source), signal: controller.signal });
+      const res = await this.callSource(url, { headers: this.headersFor(loaded.source) }, controller.signal);
       status = res.status;
       text = await res.text();
     } catch (err) {
@@ -254,12 +333,11 @@ export class ODataSourceService {
     let text = '';
     let failure: string | null = null;
     try {
-      const res = await fetch(url, {
-        method: 'PATCH',
-        headers: { 'content-type': 'application/json', ...this.headersFor(loaded.source) },
-        body: JSON.stringify(input.values),
-        signal: controller.signal,
-      });
+      const res = await this.callSource(
+        url,
+        { method: 'PATCH', headers: { 'content-type': 'application/json', ...this.headersFor(loaded.source) }, body: JSON.stringify(input.values) },
+        controller.signal,
+      );
       status = res.status;
       text = await res.text().catch(() => '');
       if (res.status < 200 || res.status >= 300) failure = `HTTP ${status}: ${text.slice(0, 300)}`;
@@ -307,12 +385,11 @@ export class ODataSourceService {
     let text = '';
     let failure: string | null = null;
     try {
-      const res = await fetch(request.url, {
-        method: request.method,
-        headers: { 'content-type': 'application/json', ...this.headersFor(source) },
-        body: JSON.stringify(request.values),
-        signal: controller.signal,
-      });
+      const res = await this.callSource(
+        request.url,
+        { method: request.method, headers: { 'content-type': 'application/json', ...this.headersFor(source) }, body: JSON.stringify(request.values) },
+        controller.signal,
+      );
       status = res.status;
       text = await res.text().catch(() => '');
       if (status < 200 || status >= 300) failure = `HTTP ${status}: ${text.slice(0, 300)}`;
