@@ -11,6 +11,8 @@ export interface PoolOptions {
   idleTimeoutMs: number;
   /** Longest one statement may run. Left unset for migrations, whose index builds can take long. */
   statementTimeoutMs?: number;
+  /** Longest a caller waits for a free connection. Without it, an exhausted pool queues requests forever. */
+  connectTimeoutMs?: number;
 }
 
 export function createPool(connectionString: string, options: PoolOptions = { max: POOL_DEFAULTS.max, idleTimeoutMs: POOL_DEFAULTS.idleTimeoutMs }): pg.Pool {
@@ -18,6 +20,7 @@ export function createPool(connectionString: string, options: PoolOptions = { ma
     connectionString,
     max: options.max,
     idleTimeoutMillis: options.idleTimeoutMs,
+    connectionTimeoutMillis: options.connectTimeoutMs ?? POOL_DEFAULTS.connectTimeoutMs,
     ...(options.statementTimeoutMs !== undefined ? { statement_timeout: options.statementTimeoutMs } : {}),
   });
   // An idle client can fail (database restart, network drop). Without a listener Node would
