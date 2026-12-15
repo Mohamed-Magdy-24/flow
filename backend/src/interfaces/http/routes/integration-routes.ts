@@ -74,6 +74,10 @@ export function integrationRoutes(app: FastifyInstance, s: Services): void {
   app.post('/integrations/:id/sources', guardManage, async (req, reply) =>
     reply.status(201).send(await s.odataSources.add(requirePrincipal(req), parse(id, req.params).id, parse(sourceInput, req.body))),
   );
+  app.post('/integrations/:id/sources/:sourceId/test', guard, async (req) => {
+    const p = parse(sourceParams, req.params);
+    return s.odataSources.test(requirePrincipal(req), p.id, p.sourceId);
+  });
   app.post('/integrations/:id/sources/:sourceId/pull', guardManage, async (req, reply) => {
     const p = parse(sourceParams, req.params);
     return reply.status(201).send(await s.odataSources.pull(requirePrincipal(req), p.id, p.sourceId));

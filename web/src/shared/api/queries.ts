@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessRule, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, ChatMessage, CycleCanvas, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, Integration, IntegrationCall, IntegrationDetail, IntegrationShare, IntegrationSource, MovementTargets, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PersonAccess, PrintRecord, PrintSheet, RuleActionOption, RuleBody, RuleHistoryEntry, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites, WhyAnswer } from './types';
+import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessRule, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, ChatMessage, CycleCanvas, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, Integration, IntegrationCall, IntegrationDetail, IntegrationShare, IntegrationSource, MovementTargets, NavArchivePaper, NavArchiveSource, PortalConnection, PortalPaper, SourceTestResult, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PersonAccess, PrintRecord, PrintSheet, RuleActionOption, RuleBody, RuleHistoryEntry, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites, WhyAnswer } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -56,10 +56,30 @@ export const queries = {
   integrationSources: (id: string) => api<{ items: IntegrationSource[] }>(`/integrations/${id}/sources`),
   addIntegrationSource: (
     id: string,
-    body: { kind: 'odata'; name: string; serviceUrl: string; entitySet: string; filter: string | null; keyField: string; top: number; headers: Record<string, string>; secret: string | null },
+    body: {
+      kind: 'odata'; name: string; serviceUrl: string; entitySet: string; filter: string | null; keyField: string; top: number;
+      headers: Record<string, string>; secret: string | null;
+      authMode: 'none' | 'bearer' | 'basic' | 'ntlm'; authUsername: string | null; authDomain: string | null;
+      archiveTitleField: string | null; archiveDateField: string | null; archiveTypeField: string | null;
+    },
   ) => api<{ id: string; warning: string | null }>(`/integrations/${id}/sources`, { method: 'POST', body }),
   pullIntegrationSource: (id: string, sourceId: string) =>
     api<{ created: number; updated: number; skipped: number; errors: number }>(`/integrations/${id}/sources/${sourceId}/pull`, { method: 'POST' }),
+  testIntegrationSource: (id: string, sourceId: string) =>
+    api<SourceTestResult>(`/integrations/${id}/sources/${sourceId}/test`, { method: 'POST' }),
+  navArchiveSources: () => api<{ items: NavArchiveSource[] }>('/archive/navision/sources'),
+  navArchivePapers: (integrationId: string, sourceId: string, params: URLSearchParams) =>
+    api<{ items: NavArchivePaper[]; total: number; truncated: boolean; mine: boolean; ownerName: string | null; page: number; pageSize: number }>(
+      `/archive/navision/${integrationId}/${sourceId}/papers?${params.toString()}`,
+    ),
+  portalConnections: () => api<{ items: PortalConnection[] }>('/portal/connections'),
+  portalConnect: (body: { username: string; password: string; environment: 'preproduction' | 'production'; siteId: string | null }) =>
+    api<PortalConnection>('/portal/connections', { method: 'POST', body }),
+  portalDisconnect: (id: string) => api<void>(`/portal/connections/${id}`, { method: 'DELETE' }),
+  portalPapers: (id: string, params: URLSearchParams) =>
+    api<{ items: PortalPaper[]; total: number; companyName: string | null; taxRegistrationNo: string | null; page: number; pageSize: number }>(
+      `/portal/connections/${id}/papers?${params.toString()}`,
+    ),
   runPush: () => api<{ queuedForPush: number; sent: number; failed: number; dead: number; codes: number }>('/integrations/push/run', { method: 'POST' }),
   removeIntegrationMapping: (id: string, mappingId: string) => api<void>(`/integrations/${id}/mappings/${mappingId}`, { method: 'DELETE' }),
   integrationCalls: (filter: { direction?: string; state?: string; documentId?: string }) => {
