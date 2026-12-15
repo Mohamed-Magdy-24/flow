@@ -48,6 +48,7 @@ import type { AuditRepository } from '../../infrastructure/repositories/audit-re
 import type { RealtimeHub } from '../../infrastructure/realtime/hub.js';
 import type { AccessRevocationRepository } from '../../infrastructure/repositories/access-revocation-repository.js';
 import type { WsTicketStore } from '../../infrastructure/realtime/tickets.js';
+import type { RateLimitCounter } from '../../infrastructure/rate-limit/rate-limit-store.js';
 import type { UserRepository } from '../../infrastructure/repositories/user-repository.js';
 import type { RoleClaimRepository, SetupCodeRepository } from '../../infrastructure/repositories/role-claim-repository.js';
 import type { TokenService } from '../../infrastructure/security/tokens.js';
@@ -106,6 +107,8 @@ export interface Services {
   audit: AuditRepository;
   hub: RealtimeHub;
   wsTickets: WsTicketStore;
+  /** Where every rate limit counts: memory, or the shared Redis when REDIS_URL is set. */
+  rateLimitCounter: RateLimitCounter;
 }
 
 declare module 'fastify' {
