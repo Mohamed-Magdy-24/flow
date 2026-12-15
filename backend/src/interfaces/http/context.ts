@@ -6,6 +6,7 @@ import type { DocumentLifecycleService } from '../../application/document-lifecy
 import type { DocumentActionsService } from '../../application/document-actions-service.js';
 import type { DocumentReadService } from '../../application/document-read-service.js';
 import type { SiteService } from '../../application/site-service.js';
+import type { RoleService } from '../../application/role-service.js';
 import type { AttachmentService } from '../../application/attachment-service.js';
 import type { ArchiveService } from '../../application/archive-service.js';
 import type { ChatService } from '../../application/chat-service.js';
@@ -47,7 +48,6 @@ import type { AuditRepository } from '../../infrastructure/repositories/audit-re
 import type { RealtimeHub } from '../../infrastructure/realtime/hub.js';
 import type { AccessRevocationRepository } from '../../infrastructure/repositories/access-revocation-repository.js';
 import type { WsTicketStore } from '../../infrastructure/realtime/tickets.js';
-import type { RateLimitCounter } from '../../infrastructure/rate-limit/rate-limit-store.js';
 import type { UserRepository } from '../../infrastructure/repositories/user-repository.js';
 import type { RoleClaimRepository, SetupCodeRepository } from '../../infrastructure/repositories/role-claim-repository.js';
 import type { TokenService } from '../../infrastructure/security/tokens.js';
@@ -65,6 +65,7 @@ export interface Services {
   signatures: SignatureService;
   receipts: DocumentReceiptService;
   sites: SiteService;
+  roles: RoleService;
   attachments: AttachmentService;
   archive: ArchiveService;
   chat: ChatService;
@@ -105,8 +106,6 @@ export interface Services {
   audit: AuditRepository;
   hub: RealtimeHub;
   wsTickets: WsTicketStore;
-  /** Where every rate limit counts: memory, or the shared Redis when REDIS_URL is set. */
-  rateLimitCounter: RateLimitCounter;
 }
 
 declare module 'fastify' {

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
-import { ALL_ROLES } from '../domain/roles.js';
+import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
 import { fieldSchema, type FormSchema } from '../domain/form-schema.js';
 import { defaultStatuses, labelStatuses, type StatusEntry } from '../domain/document-statuses.js';
 import { RETURN_TARGETS } from '../domain/workflow.js';
@@ -14,7 +14,8 @@ import { withTransaction } from '../infrastructure/db/pool.js';
 import type { CreationNoticeService } from './creation-notice-service.js';
 import type { CanvasService } from './canvas-service.js';
 
-const roleCode = z.string().refine((r) => (ALL_ROLES as string[]).includes(r), 'unknown role');
+/** A catalogue code's shape; existence is checked against the roles table where the type is saved. */
+const roleCode = z.string().regex(/^[a-z][a-z0-9_]{1,59}$/, 'unknown role');
 const statusName = z.string().trim().max(80).nullable().optional();
 
 export const stepInput = z
@@ -150,6 +151,13 @@ export class DocumentAdminService {
     }));
   }
 
+  /** Step and creator roles must be active catalogue roles (migration 091), not merely well-formed codes. */
+  private async checkRoles(input: TypeInput): Promise<void> {
+    const codes = [...new Set([...input.creatorRoles, ...input.steps.map((s) => s.roleCode)])];
+    const catalogue = await new RoleRepository().mapByCodes(this.pool, codes);
+    if (!codes.every((c) => catalogue.get(c)?.active)) throw invalid('Unknown role code', { steps: 'unknown_role' });
+  }
+
   private checkContent(input: TypeInput): void {
     const keys = new Set<string>();
     for (const f of input.fields) {
@@ -175,6 +183,7 @@ export class DocumentAdminService {
   async create(p: Principal, input: z.infer<typeof createTypeInput>): Promise<{ id: string }> {
     this.require(p);
     this.checkContent(input);
+    await this.checkRoles(input);
     const statusList = this.statusList(input);
     const made = await withTransaction(this.pool, async (tx) => {
       const exists = await tx.query('SELECT 1 FROM document_types WHERE code = $1', [input.code]);
@@ -203,6 +212,7 @@ export class DocumentAdminService {
   async update(p: Principal, id: string, input: TypeInput): Promise<{ newWorkflowVersion: boolean }> {
     this.require(p);
     this.checkContent(input);
+    await this.checkRoles(input);
     return withTransaction(this.pool, async (tx) => {
       const [current] = await this.load(tx, id);
       if (!current) throw notFound('Document type not found');
