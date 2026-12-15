@@ -348,11 +348,45 @@ export interface DmContact {
   site_ids: string[];
 }
 
+/** The document-list filter vocabulary, shared by the list URL and a saved filter. */
+export interface DocumentFilterParams {
+  q?: string;
+  status?: string;
+  type?: string;
+  sort?: 'updated' | 'waiting';
+  createdFrom?: string;
+  createdTo?: string;
+  amountMin?: string;
+  amountMax?: string;
+  currency?: string;
+  creatorId?: string;
+  handlerId?: string;
+  siteId?: string;
+}
+
+export interface SavedFilterShare {
+  id: string;
+  subjectKind: 'user' | 'role' | 'site';
+  subjectUserId: string | null;
+  subjectUserName: string | null;
+  subjectRole: string | null;
+  subjectSiteId: string | null;
+  subjectSiteCode: string | null;
+  createdAt: string;
+}
+
 export interface SavedFilter {
   id: string;
   name: string;
-  params: { q?: string; status?: string; type?: string; sort?: 'updated' | 'waiting' };
+  params: DocumentFilterParams;
   createdAt: string;
+  updatedAt: string;
+  /** True when the reader owns it; a shared filter is read-only for everyone else. */
+  mine: boolean;
+  ownerId: string;
+  ownerName: string;
+  /** Who the owner shared it with; only the owner is shown the list. */
+  shares: SavedFilterShare[];
 }
 
 export interface AuditEntry {
