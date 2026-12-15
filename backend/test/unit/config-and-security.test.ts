@@ -31,9 +31,9 @@ describe('configuration', () => {
   });
 
   it('reads database pool limits and the statement timeout from the environment, with safe defaults', () => {
-    expect(loadConfig(env).db).toEqual({ poolMax: 20, idleTimeoutMs: 30_000, statementTimeoutMs: 30_000 });
-    const c = loadConfig({ ...env, DB_POOL_MAX: '50', DB_IDLE_TIMEOUT_MS: '5000', DB_STATEMENT_TIMEOUT_MS: '8000', LIST_TOTAL_CAP: '500' });
-    expect(c.db).toEqual({ poolMax: 50, idleTimeoutMs: 5000, statementTimeoutMs: 8000 });
+    expect(loadConfig(env).db).toEqual({ poolMax: 20, idleTimeoutMs: 30_000, statementTimeoutMs: 30_000, connectTimeoutMs: 10_000 });
+    const c = loadConfig({ ...env, DB_POOL_MAX: '50', DB_IDLE_TIMEOUT_MS: '5000', DB_STATEMENT_TIMEOUT_MS: '8000', DB_CONNECT_TIMEOUT_MS: '4000', LIST_TOTAL_CAP: '500' });
+    expect(c.db).toEqual({ poolMax: 50, idleTimeoutMs: 5000, statementTimeoutMs: 8000, connectTimeoutMs: 4000 });
     expect(c.listTotalCap).toBe(500);
   });
 

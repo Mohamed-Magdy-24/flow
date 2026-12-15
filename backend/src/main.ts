@@ -14,7 +14,7 @@ import { assertCapabilityCoverage } from './domain/rules/coverage.js';
 loadDotEnv();
 
 const config = loadConfig();
-const pool = createPool(config.databaseUrl, { max: config.db.poolMax, idleTimeoutMs: config.db.idleTimeoutMs, statementTimeoutMs: config.db.statementTimeoutMs });
+const pool = createPool(config.databaseUrl, { max: config.db.poolMax, idleTimeoutMs: config.db.idleTimeoutMs, statementTimeoutMs: config.db.statementTimeoutMs, connectTimeoutMs: config.db.connectTimeoutMs });
 const services = composeServices(pool, config);
 // The catalog and the rules must agree before the server answers one request: a capability with no
 // rule is a right nobody can hold, and a rule naming nothing can never match.
