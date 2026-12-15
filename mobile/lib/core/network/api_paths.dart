@@ -81,6 +81,10 @@ abstract final class ApiPaths {
   static String trackingStuck(int hours, String? siteId) => '/tracking/stuck?hours=$hours${siteId == null ? '' : '&siteId=${Uri.encodeQueryComponent(siteId)}'}';
   static String trackingWorkload(String? siteId) => '/tracking/workload${siteId == null ? '' : '?siteId=${Uri.encodeQueryComponent(siteId)}'}';
   static const String documents = '/documents';
+  static const String savedFilters = '/saved-filters';
+  static String savedFilter(String id) => '/saved-filters/$id';
+  static String savedFilterShares(String id) => '/saved-filters/$id/shares';
+  static String savedFilterShare(String id, String shareId) => '/saved-filters/$id/shares/$shareId';
   static String documentSubmit(String id) => '/documents/$id/submit';
   static String documentAttachments(String id) => '/documents/$id/attachments';
   static String attachmentDownload(String fileId) => '/attachments/$fileId/download';

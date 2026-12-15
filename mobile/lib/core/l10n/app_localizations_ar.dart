@@ -8578,4 +8578,85 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statusStageHolder => 'حامل المرحلة';
+
+  @override
+  String get documentsMoreFilters => 'فلاتر إضافية';
+
+  @override
+  String get documentsApply => 'تطبيق';
+
+  @override
+  String get documentsCreatedFrom => 'أُنشئ من';
+
+  @override
+  String get documentsCreatedTo => 'أُنشئ إلى';
+
+  @override
+  String get documentsAmountMin => 'المبلغ من';
+
+  @override
+  String get documentsAmountMax => 'المبلغ إلى';
+
+  @override
+  String get documentsCurrency => 'العملة';
+
+  @override
+  String get documentsCreator => 'المنشئ';
+
+  @override
+  String get documentsHandler => 'المسؤول الحالي';
+
+  @override
+  String get documentsFactory => 'المصنع';
+
+  @override
+  String get documentsAllFactories => 'كل المصانع';
+
+  @override
+  String get documentsAnyPerson => 'أي شخص';
+
+  @override
+  String get documentsClearFilters => 'مسح الفلاتر';
+
+  @override
+  String get documentsRenameFilter => 'إعادة تسمية';
+
+  @override
+  String get documentsEditFilter => 'تحديث بالفلاتر الحالية';
+
+  @override
+  String get documentsShareFilter => 'مشاركة';
+
+  @override
+  String get documentsShareFilterTitle => 'مشاركة هذا الفلتر';
+
+  @override
+  String get documentsShareWithPerson => 'شخص';
+
+  @override
+  String get documentsShareWithRole => 'دور';
+
+  @override
+  String get documentsShareWithFactory => 'مصنع';
+
+  @override
+  String documentsSharedBy(String name) {
+    return 'شاركه $name';
+  }
+
+  @override
+  String get documentsFilterUpdated => 'تم تحديث الفلتر';
+
+  @override
+  String get documentsFilterShared => 'تمت مشاركة الفلتر';
+
+  @override
+  String get documentsFilterUnshared => 'أُزيلت المشاركة';
+
+  @override
+  String get documentsNoShares => 'غير مشترك مع أحد بعد.';
+
+  @override
+  String get documentsShareHint =>
+      'يمكنهم تطبيق هذا الفلتر. لا يمنحهم أي صلاحية وصول للمستندات.';
 }
