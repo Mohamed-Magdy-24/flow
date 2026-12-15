@@ -60,10 +60,10 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     can('manageSites') || can('manageUserRoles') || can('manageDocuments') || can('manageAccess') ||
     can('admin.integrations') || can('configTransfer') || can('viewAudit') || can('security.ownAudit') ||
     can('manageDelegations') || can('delegations.selfRequest') || can('users.suspend') ||
-    can('users.resetPassword') || can('security.sessions');
+    can('users.resetPassword') || can('security.sessions') || can('security.resetTwoFactor');
   // The same capabilities the route itself checks, so the entry only appears for someone who can use
   // the screen behind it.
-  const canSeeUsers = can('manageUserRoles') || can('users.suspend') || can('users.resetPassword') || can('security.sessions');
+  const canSeeUsers = can('manageUserRoles') || can('users.suspend') || can('users.resetPassword') || can('security.sessions') || can('security.resetTwoFactor');
   const administration: NavEntry[] = canAdminister
     ? [
         { to: '/settings', label: t('nav.administration'), icon: <ShieldCheck size={ICON} /> },

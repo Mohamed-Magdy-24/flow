@@ -98,6 +98,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rememberMe => 'Remember me on this device';
 
   @override
+  String get twoFactorTitle => 'Two-step verification';
+
+  @override
+  String get twoFactorHint =>
+      'Enter the 6-digit code from your authenticator app. Lost your phone? Enter a recovery code instead.';
+
+  @override
+  String get twoFactorCode => 'Verification code';
+
+  @override
+  String get twoFactorSubmit => 'Verify and sign in';
+
+  @override
+  String get twoFactorInvalid =>
+      'That code is not right, or it has expired. Try the current code from your app.';
+
+  @override
+  String get twoFactorBack => 'Back to sign in';
+
+  @override
   String get network => 'Could not reach the server.';
 
   @override
@@ -1819,6 +1839,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get capabilitiesNameSecuritySessions => 'End someone\'s sessions';
+
+  @override
+  String get capabilitiesNameSecurityResetTwoFactor =>
+      'Reset someone\'s two-step verification';
 
   @override
   String get capabilitiesNameSecurityOwnAudit => 'Read my own audit trail';
