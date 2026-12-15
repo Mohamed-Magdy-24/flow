@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flow_mobile/core/error/error_reporting.dart';
 
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/collaboration_repository.dart';
@@ -22,7 +23,7 @@ class DelegationFormCubit extends Cubit<DelegationFormState> {
     try {
       final users = await _repo.users();
       if (!isClosed) emit(DelegationFormState(users: users));
-    } catch (_) {}
+    } catch (e, st) { FlowErrorLog.swallowed('delegationform', e, st); }
   }
 
   Future<bool> save({required String delegateId, String? delegatorId, required DateTime start, required DateTime end}) async {
