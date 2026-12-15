@@ -1,6 +1,7 @@
 import { forbidden, invalid } from '../shared/errors.js';
-import { ROLE, ROLE_NAMES, type RoleCode } from '../domain/roles.js';
-import { claimScopeFor, SETUP_CODE_ROLE, SIGNUP_ROLES, GLOBAL_CLAIMED_ROLES } from '../domain/role-claims.js';
+import { ROLE } from '../domain/roles.js';
+import { claimScopeFor, SETUP_CODE_ROLE } from '../domain/role-claims.js';
+import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { passwordProblems } from '../domain/password-policy.js';
 import { AccountCore } from './account-core.js';
@@ -14,12 +15,15 @@ export class AccountRegistrationService extends AccountCore {
   /** Returns null when the email already has an account. The caller answers the same way either way, so the response does not reveal which emails exist. */
   async register(input: { fullName: string; email: string; password: string; departmentId?: string | undefined; jobTitle: string; locale?: 'en' | 'ar' | undefined; roleCode?: string | undefined; siteId?: string | undefined; activationCode?: string | undefined }): Promise<{ id: string; publicId: string } | null> {
     const email = input.email.trim().toLowerCase();
-    const role = (input.roleCode ?? ROLE.STANDARD_USER) as RoleCode;
-    if (!SIGNUP_ROLES.includes(role)) throw invalid('This role cannot be claimed at sign-up', { roleCode: 'forbidden' });
-    const scope = claimScopeFor(role, { siteId: input.siteId, departmentId: input.departmentId });
-    if (role === ROLE.STANDARD_USER && !input.departmentId) throw invalid('Pick a department', { departmentId: 'required' });
+    const role = input.roleCode ?? ROLE.STANDARD_USER;
+    // The password is judged before any database work: the catalogue lookup below is a query now
+    // that roles are data, and a weak password must still be refused without touching the database.
     const problems = passwordProblems(input.password, { email, fullName: input.fullName });
     if (problems.length) throw invalid('The password is not strong enough', { password: problems[0] ?? 'weak' });
+    const catalogue = await new RoleRepository().byCode(this.pool, role);
+    if (!catalogue || !catalogue.active || !catalogue.signupOffered) throw invalid('This role cannot be claimed at sign-up', { roleCode: 'forbidden' });
+    const scope = claimScopeFor(catalogue.claimScope, { siteId: input.siteId, departmentId: input.departmentId });
+    if (role === ROLE.STANDARD_USER && !input.departmentId) throw invalid('Pick a department', { departmentId: 'required' });
     const hash = await this.hasher.hash(input.password);
     try {
       return await withTransaction(this.pool, async (tx) => {
@@ -76,12 +80,13 @@ export class AccountRegistrationService extends AccountCore {
     ]);
     const freeSite = (sites.rows as { id: string }[]).some((x) => !claims.takenSiteIds.includes(x.id));
     const freeDepartment = (dep.rows as { id: string }[]).some((x) => !claims.takenDepartmentIds.includes(x.id));
-    const roles = SIGNUP_ROLES.filter((code) => {
-      if (code === ROLE.STANDARD_USER) return true;
-      if ((GLOBAL_CLAIMED_ROLES as readonly string[]).includes(code)) return !claims.takenGlobal.includes(code);
-      if (code === ROLE.FACTORY_MANAGER) return freeSite;
+    const offered = (await new RoleRepository().listActive(this.pool)).filter((role) => role.signupOffered);
+    const roles = offered.filter((role) => {
+      if (role.claimScope === 'none') return true;
+      if (role.claimScope === 'global') return !claims.takenGlobal.includes(role.code);
+      if (role.claimScope === 'factory') return freeSite;
       return freeDepartment;
-    }).map((code) => ({ code, nameEn: ROLE_NAMES[code].en, nameAr: ROLE_NAMES[code].ar }));
+    }).map((role) => ({ code: role.code, nameEn: role.nameEn, nameAr: role.nameAr }));
     return {
       departments: dep.rows.map((x) => ({ id: x.id, siteId: x.site_id, siteCode: x.site_code, nameEn: x.name_en, nameAr: x.name_ar })),
       sites: sites.rows.map((x) => ({ id: x.id, code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),

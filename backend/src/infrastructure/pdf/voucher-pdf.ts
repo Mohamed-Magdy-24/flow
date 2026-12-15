@@ -6,7 +6,6 @@ import { promisify } from 'node:util';
 import QRCode from 'qrcode-generator';
 import { optionName } from '../../domain/form-schema.js';
 import { formatAmountText, formatDateTimeText, formatDayText } from '../../domain/locale.js';
-import { ROLE_NAMES, type RoleCode } from '../../domain/roles.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -54,6 +53,10 @@ export interface VoucherData {
   payment: { reference: string; note: string | null; paidByName: string; paidAt: Date | string } | null;
   steps: readonly { step_no: number; revision: number; decision: string | null; assignee_name: string | null; decided_at: string | null; signed?: boolean; signer_name?: string | null; signer_public_id?: string | null }[];
   workflowSteps: readonly { stepNo: number; roleCode: string }[];
+  /** Role names from the catalogue (migration 091), keyed by code. Required, like statusName, so a
+      caller cannot forget them and put a bare code on the paper; a code the catalogue no longer
+      holds still prints as itself rather than blank. */
+  roleNames: Readonly<Record<string, { en: string; ar: string }>>;
   /** The signature given at each decided stage, as image data, with the identity it was signed under. */
   signatures: readonly { stepNo: number; revision: number; signerName: string; signerPublicId: string; signerRoleCode: string | null; dataUrl: string }[];
 }
@@ -97,7 +100,7 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
   const decided = d.steps.filter((s) => s.decision);
   const roleOf = (n: number) => d.workflowSteps.find((w) => w.stepNo === n)?.roleCode ?? '';
   // Positions and decisions print in the sheet's language, the same words the screen uses.
-  const roleNameOf = (code: string) => ROLE_NAMES[code as RoleCode]?.[lang] ?? code;
+  const roleNameOf = (code: string) => d.roleNames[code]?.[lang] ?? code;
   const decisionOf = (code: string | null) => (code === 'approved' ? t.approved : code === 'returned' ? t.returned : code ?? '');
   // A field prints its own label in the sheet's language. The stored key is a fallback for a field the
   // type no longer declares, never the first choice.

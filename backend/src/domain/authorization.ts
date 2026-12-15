@@ -1,10 +1,16 @@
 import { can, stageDecision, capabilityDecision } from './capabilities.js';
 import type { Rule } from './rules/rule.js';
-import { ROLE, SITE_WIDE_VIEW_ROLES, type RoleCode } from './roles.js';
+import { ROLE, type PrincipalRoleFlags, type RoleCode } from './roles.js';
 
 export interface Principal {
   readonly id: string;
   readonly roles: readonly RoleCode[];
+  /**
+   * The catalogue flags of the roles this account holds, folded together when the principal is
+   * read (migration 091): all-factories reach, site-wide view, top approver. Checks that mean
+   * "any role with this property" read these instead of naming roles.
+   */
+  readonly roleFlags?: PrincipalRoleFlags;
   readonly siteIds: readonly string[];
   readonly departmentId: string | null;
   readonly managedDepartmentIds: readonly string[];
@@ -158,7 +164,7 @@ export function viewScopes(p: Principal): ViewScope[] {
     if (hasAllDepartments(p, siteId)) scopes.push({ kind: 'site', siteIds: [siteId] });
   }
   const globalVis = can(p, 'visibility.otherFactories');
-  const siteWide = hasRole(p, ROLE.FACTORY_MANAGER) || hasAnyRole(p, SITE_WIDE_VIEW_ROLES);
+  const siteWide = p.roleFlags?.siteWideView === true;
   const vis = visibleSiteIds(p);
   if (globalVis) {
     scopes.push({ kind: 'site', siteIds: 'all' });
