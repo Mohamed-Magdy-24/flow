@@ -6,6 +6,7 @@ import { Button, Card, PasswordInput, useToast } from '../../design-system/compo
 import { api } from '../../shared/api/client';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { tokenStore } from '../../shared/auth/token-store';
+import { TwoFactorCard } from './TwoFactorCard';
 
 interface SessionRow {
   id: string;
@@ -91,6 +92,7 @@ export function SecurityCard() {
           <div><Button variant="ghost" size="sm" loading={endOthers.isPending} onClick={() => endOthers.mutate()}>{t('account.endOthers')}</Button></div>
         )}
       </div>
+      <TwoFactorCard />
     </Card>
   );
 }

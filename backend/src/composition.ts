@@ -75,6 +75,7 @@ import { DeadlineRepository } from './infrastructure/repositories/deadline-repos
 import { DmRepository } from './infrastructure/repositories/dm-repository.js';
 import { NotificationRepository } from './infrastructure/repositories/notification-repository.js';
 import { RefreshTokenRepository } from './infrastructure/repositories/refresh-token-repository.js';
+import { TotpRepository } from './infrastructure/repositories/totp-repository.js';
 import { AccessRevocationRepository } from './infrastructure/repositories/access-revocation-repository.js';
 import { RoleClaimRepository, SetupCodeRepository } from './infrastructure/repositories/role-claim-repository.js';
 import { SiteRepository } from './infrastructure/repositories/site-repository.js';
@@ -219,7 +220,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     audit,
     hub: new RealtimeHub({ socketsPerUser: config.realtime.socketsPerUser }),
     wsTickets: new WsTicketStore(config.realtimeTicket),
-    auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec),
+    auth: new AuthService(pool, config, tokens, users, new RefreshTokenRepository(), audit, passwordHasher, refreshTokenCodec, new TotpRepository(), secrets),
     documentLifecycle,
     documentActions,
     documentReads,
@@ -227,7 +228,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     receipts: new DocumentReceiptService(pool, documentsRepo, new DocumentOpenRepository()),
     sla: new SlaService(pool, documentReads, users, notifications, audit),
     deadlines: new DeadlineService(pool, deadlineRepo, users, notifications, audit, config.deadlineWindow),
-    retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, config.retention),
+    retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, new TotpRepository(), config.retention),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit, statusRepo, notices, new CanvasService(pool, statusRepo, audit)),

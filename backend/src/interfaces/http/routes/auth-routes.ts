@@ -65,7 +65,30 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   app.post('/auth/login', loginLimit, async (req, reply) => {
     requireJson(req.headers);
     const body = parse(loginBody, req.body);
-    return sendSession(reply, await s.auth.login(body.email, body.password, req.ip), body.rememberMe === true);
+    const outcome = await s.auth.login(body.email, body.password, req.ip);
+    // The password was right and a code is still owed. No cookie is set and no session exists
+    // until the code arrives; the challenge token alone grants nothing.
+    if (outcome.kind === 'two_factor') {
+      reply.header('Cache-Control', 'no-store');
+      return { twoFactorRequired: true, challengeToken: outcome.challengeToken, expiresIn: outcome.expiresIn };
+    }
+    return sendSession(reply, outcome.pair, body.rememberMe === true);
+  });
+
+  const twoFactorBody = z
+    .object({
+      challengeToken: z.string().min(16).max(256),
+      // A TOTP code, or a recovery code in its grouped form.
+      code: z.string().trim().min(6).max(32),
+      rememberMe: z.boolean().optional(),
+    })
+    .strict();
+
+  // The second half of sign-in, in the same rate-limit class as the password step.
+  app.post('/auth/login/totp', loginLimit, async (req, reply) => {
+    requireJson(req.headers);
+    const body = parse(twoFactorBody, req.body);
+    return sendSession(reply, await s.auth.verifyTwoFactor(body.challengeToken, body.code, req.ip), body.rememberMe === true);
   });
 
   app.post('/auth/register', loginLimit, async (req, reply) => {
@@ -79,7 +102,10 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
       await s.auth.burnPasswordCheck(body.password);
       return reply.status(201).send(sendSession(reply, decoyPair(s.config.jwtAccessTtlSeconds), rememberMe));
     }
-    return reply.status(201).send(sendSession(reply, await s.auth.login(body.email, body.password, req.ip), rememberMe));
+    const outcome = await s.auth.login(body.email, body.password, req.ip);
+    // A brand-new account has no second factor, so this is always a session.
+    if (outcome.kind !== 'session') throw unauthorized('Invalid credentials');
+    return reply.status(201).send(sendSession(reply, outcome.pair, rememberMe));
   });
 
   // Public: the registration form offers the departments a new account can join.
@@ -163,5 +189,45 @@ export function authRoutes(app: FastifyInstance, s: Services): void {
   app.post('/me/sessions/revoke-others', { preHandler: guard }, async (req, reply) => {
     await s.auth.endOtherSessions(requirePrincipal(req).id, readCookie(req.headers.cookie, REFRESH_COOKIE) ?? null);
     return reply.status(204).send();
+  });
+
+  // Two-factor authentication. Every step that checks a password or a code sits in the sign-in
+  // rate-limit class, and every answer that carries a secret or recovery codes is no-store.
+  const totpPasswordBody = z.object({ password: z.string().min(1).max(256) }).strict();
+  const totpCodeBody = z.object({ code: z.string().trim().min(6).max(32) }).strict();
+  const totpPasswordCodeBody = z
+    .object({ password: z.string().min(1).max(256), code: z.string().trim().min(6).max(32) })
+    .strict();
+  const guardedTotpLimit = { preHandler: guard, ...loginLimit, config: { ...loginLimit.config } };
+
+  app.get('/me/totp', { preHandler: guard }, async (req) => s.auth.totpStatus(requirePrincipal(req).id));
+
+  app.post('/me/totp/enroll', guardedTotpLimit, async (req, reply) => {
+    const body = parse(totpPasswordBody, req.body);
+    reply.header('Cache-Control', 'no-store');
+    return s.auth.beginTotpEnrollment(requirePrincipal(req).id, body.password);
+  });
+
+  app.post('/me/totp/confirm', guardedTotpLimit, async (req, reply) => {
+    const body = parse(totpCodeBody, req.body);
+    reply.header('Cache-Control', 'no-store');
+    return s.auth.confirmTotpEnrollment(requirePrincipal(req).id, body.code);
+  });
+
+  app.post('/me/totp/disable', guardedTotpLimit, async (req, reply) => {
+    const body = parse(totpPasswordCodeBody, req.body);
+    await s.auth.disableTotp(
+      requirePrincipal(req).id,
+      body.password,
+      body.code,
+      readCookie(req.headers.cookie, REFRESH_COOKIE) ?? null,
+    );
+    return reply.status(204).send();
+  });
+
+  app.post('/me/totp/recovery-codes', guardedTotpLimit, async (req, reply) => {
+    const body = parse(totpPasswordCodeBody, req.body);
+    reply.header('Cache-Control', 'no-store');
+    return s.auth.regenerateRecoveryCodes(requirePrincipal(req).id, body.password, body.code);
   });
 }
