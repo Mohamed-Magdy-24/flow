@@ -12,6 +12,7 @@ const auth = vi.hoisted(() => ({
     loading: false,
     restoring: false,
     signIn: vi.fn(),
+    verifyTwoFactor: vi.fn(),
     register: vi.fn(),
     signOut: vi.fn(),
     hasRole: () => false,
@@ -53,7 +54,8 @@ const registrationOptions = {
 beforeEach(() => {
   vi.clearAllMocks();
   auth.value.profile = null;
-  auth.value.signIn.mockResolvedValue(undefined);
+  auth.value.signIn.mockResolvedValue(null);
+  auth.value.verifyTwoFactor.mockResolvedValue(undefined);
   auth.value.register.mockResolvedValue(undefined);
   apiMock.mockResolvedValue(registrationOptions);
 });
@@ -106,6 +108,33 @@ describe('LoginPage (sign in)', () => {
     await user.type(screen.getByLabelText('Password'), 'secret-123');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts. Try again later.');
+  });
+
+  it('asks for the second-factor code when the password step returns a challenge', async () => {
+    const user = userEvent.setup();
+    auth.value.signIn.mockResolvedValue('challenge-token-1');
+    renderLogin();
+    await user.type(screen.getByLabelText('Email'), 'user@example.com');
+    await user.type(screen.getByLabelText('Password'), 'secret-123');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('heading', { name: 'Two-step verification' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText('Verification code'), '123456');
+    await user.click(screen.getByRole('button', { name: 'Verify and sign in' }));
+    await waitFor(() => expect(auth.value.verifyTwoFactor).toHaveBeenCalledWith('challenge-token-1', '123456', true));
+  });
+
+  it('shows the code message, not the password message, when the code is refused', async () => {
+    const user = userEvent.setup();
+    auth.value.signIn.mockResolvedValue('challenge-token-1');
+    auth.value.verifyTwoFactor.mockRejectedValue(new ApiError(401, 'unauthorized'));
+    renderLogin();
+    await user.type(screen.getByLabelText('Email'), 'user@example.com');
+    await user.type(screen.getByLabelText('Password'), 'secret-123');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await user.type(await screen.findByLabelText('Verification code'), '000000');
+    await user.click(screen.getByRole('button', { name: 'Verify and sign in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/That code is not right/);
   });
 
   it('redirects home when a profile is already present', () => {

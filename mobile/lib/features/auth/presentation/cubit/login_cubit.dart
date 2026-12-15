@@ -7,7 +7,7 @@ import 'package:flow_mobile/features/auth/domain/repositories/auth_repository.da
 
 /// What the sign-in and sign-up form needs to draw itself. [errorKey] is a key of the string table; the screen translates it.
 class LoginState {
-  const LoginState({this.registering = false, this.busy = false, this.rememberMe = true, this.errorKey, this.departments = const [], this.factory, this.departmentId, this.signedIn = false});
+  const LoginState({this.registering = false, this.busy = false, this.rememberMe = true, this.errorKey, this.departments = const [], this.factory, this.departmentId, this.signedIn = false, this.challengeToken});
 
   final bool registering;
   final bool busy;
@@ -17,11 +17,14 @@ class LoginState {
   final String? factory;
   final String? departmentId;
   final bool signedIn;
+  /// Set when the password was right and a second-factor code is still owed.
+  final String? challengeToken;
+  bool get awaitingCode => challengeToken != null;
 
   List<String> get factories => ({for (final d in departments) d.siteCode}.toList()..sort());
   List<Department> get factoryDepartments => [for (final d in departments) if (d.siteCode == factory) d];
 
-  LoginState copyWith({bool? registering, bool? busy, bool? rememberMe, String? Function()? errorKey, List<Department>? departments, String? Function()? factory, String? Function()? departmentId, bool? signedIn}) => LoginState(
+  LoginState copyWith({bool? registering, bool? busy, bool? rememberMe, String? Function()? errorKey, List<Department>? departments, String? Function()? factory, String? Function()? departmentId, bool? signedIn, String? Function()? challengeToken}) => LoginState(
         registering: registering ?? this.registering,
         busy: busy ?? this.busy,
         rememberMe: rememberMe ?? this.rememberMe,
@@ -30,6 +33,7 @@ class LoginState {
         factory: factory != null ? factory() : this.factory,
         departmentId: departmentId != null ? departmentId() : this.departmentId,
         signedIn: signedIn ?? this.signedIn,
+        challengeToken: challengeToken != null ? challengeToken() : this.challengeToken,
       );
 }
 
@@ -86,7 +90,12 @@ class LoginCubit extends Cubit<LoginState> {
       if (state.registering) {
         await _auth.register(server: f.server, fullName: f.name.trim(), email: f.email.trim(), password: f.password, departmentId: state.departmentId!, jobTitle: f.position, locale: languageCode);
       } else {
-        await _auth.signIn(server: f.server, email: f.email.trim(), password: f.password, rememberMe: state.rememberMe);
+        final challenge = await _auth.signIn(server: f.server, email: f.email.trim(), password: f.password, rememberMe: state.rememberMe);
+        if (challenge != null) {
+          // The password was right; the code step follows and nothing is signed in yet.
+          emit(state.copyWith(challengeToken: () => challenge));
+          return;
+        }
       }
       emit(state.copyWith(signedIn: true));
     } catch (e) {
@@ -95,4 +104,22 @@ class LoginCubit extends Cubit<LoginState> {
       if (!isClosed) emit(state.copyWith(busy: false));
     }
   }
+
+  /// Presents the code against the challenge. A refusal reads as a wrong code, never as a wrong password.
+  Future<void> submitCode(String code) async {
+    final challenge = state.challengeToken;
+    if (challenge == null || code.trim().isEmpty) return;
+    emit(state.copyWith(busy: true, errorKey: () => null));
+    try {
+      await _auth.verifyTwoFactor(challengeToken: challenge, code: code.trim(), rememberMe: state.rememberMe);
+      emit(state.copyWith(signedIn: true, challengeToken: () => null));
+    } catch (e) {
+      final failure = Failure.from(e);
+      emit(state.copyWith(errorKey: () => failure.isRefusal ? 'twoFactorInvalid' : failure.messageKey));
+    } finally {
+      if (!isClosed) emit(state.copyWith(busy: false));
+    }
+  }
+
+  void cancelCode() => emit(state.copyWith(challengeToken: () => null, errorKey: () => null));
 }
