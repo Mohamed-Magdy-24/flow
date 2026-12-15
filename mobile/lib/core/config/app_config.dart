@@ -32,6 +32,28 @@ abstract final class AppConfig {
     return emulator && uri.scheme == 'http' && emulatorHosts.contains(uri.host);
   }
 
-  /// The roles to offer when the server does not send its catalog. Same list the server seeds.
-  static const List<String> fallbackRoles = ['standard_user', 'dept_manager', 'factory_manager', 'accounts_admin', 'accountant', 'accounts_supervisor', 'accounts_manager', 'treasury_officer', 'finance_manager', 'treasury_manager', 'purchasing_manager', 'purchasing_officer', 'system_admin'];
+  /// The roles to offer when the server does not send its catalog. Same list the server seeds
+  /// (migration 091), flags included: a missing catalog must neither hide a stage role nor
+  /// offer an administrator-grant-only one. The server's roleDetails replace this wholesale
+  /// whenever /me carries them, so a role created in settings needs no app release.
+  static const List<Map<String, dynamic>> fallbackRoleDetails = [
+    {'code': 'standard_user', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'dept_manager', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'factory_manager', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'accounts_admin', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'accountant', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'accounts_supervisor', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'accounts_manager', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'finance_manager', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'treasury_manager', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'treasury_officer', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'cfo', 'adminGrantOnly': true, 'topApprover': true},
+    {'code': 'gm', 'adminGrantOnly': true, 'topApprover': true},
+    {'code': 'purchasing_manager', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'purchasing_officer', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'system_admin', 'adminGrantOnly': false, 'topApprover': false},
+    {'code': 'administrator', 'adminGrantOnly': true, 'topApprover': false},
+  ];
+
+  static List<String> get fallbackRoles => [for (final r in fallbackRoleDetails) r['code'] as String];
 }
