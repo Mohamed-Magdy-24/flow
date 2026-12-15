@@ -13,7 +13,9 @@ interface AuthValue {
   loading: boolean;
   /** True while a page load tries to restore the session from the refresh cookie. */
   restoring: boolean;
-  signIn: (email: string, password: string, rememberMe: boolean) => Promise<void>;
+  /** Resolves with a challenge token when the account still owes a second-factor code, else null. */
+  signIn: (email: string, password: string, rememberMe: boolean) => Promise<string | null>;
+  verifyTwoFactor: (challengeToken: string, code: string, rememberMe: boolean) => Promise<void>;
   register: (fullName: string, email: string, password: string, departmentId: string, jobTitle: string, locale: 'en' | 'ar', extras?: { roleCode?: string; siteId?: string; activationCode?: string }) => Promise<void>;
   signOut: () => Promise<void>;
   hasRole: (role: string) => boolean;
@@ -101,8 +103,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signIn = useCallback(
-    async (email: string, password: string, rememberMe: boolean) => {
-      const session = await api<{ accessToken: string }>('/auth/login', { method: 'POST', body: { email, password, rememberMe }, anonymous: true, withCookies: true });
+    async (email: string, password: string, rememberMe: boolean): Promise<string | null> => {
+      const session = await api<{ accessToken?: string; twoFactorRequired?: boolean; challengeToken?: string }>('/auth/login', { method: 'POST', body: { email, password, rememberMe }, anonymous: true, withCookies: true });
+      // The password was right and a code is still owed: nothing is signed in yet.
+      if (session.twoFactorRequired && session.challengeToken) return session.challengeToken;
+      if (session.accessToken) tokenStore.set(session.accessToken);
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      return null;
+    },
+    [queryClient],
+  );
+
+  const verifyTwoFactor = useCallback(
+    async (challengeToken: string, code: string, rememberMe: boolean) => {
+      const session = await api<{ accessToken: string }>('/auth/login/totp', { method: 'POST', body: { challengeToken, code, rememberMe }, anonymous: true, withCookies: true });
       tokenStore.set(session.accessToken);
       await queryClient.invalidateQueries({ queryKey: ['me'] });
     },
@@ -132,6 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading: Boolean(token) && profileQuery.isLoading,
       restoring,
       signIn,
+      verifyTwoFactor,
       register,
       signOut,
       hasRole: (role) => profile?.roles.includes(role) ?? false,
@@ -141,7 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setActiveSite,
       canSeeAllSites: holdsAction(profile, 'allSites') || (profile?.sites.length ?? 0) > 1,
     }),
-    [profile, token, profileQuery.isLoading, restoring, signIn, register, signOut, activeSite, setActiveSite, setLanguage],
+    [profile, token, profileQuery.isLoading, restoring, signIn, verifyTwoFactor, register, signOut, activeSite, setActiveSite, setLanguage],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
