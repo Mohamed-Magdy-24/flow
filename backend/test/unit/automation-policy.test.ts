@@ -145,14 +145,14 @@ describe('schedules', () => {
 });
 
 describe('the per-token limit on the public route', () => {
-  it('allows up to the limit in a window and refuses the next, then allows again', () => {
+  it('allows up to the limit in a window and refuses the next, then allows again', async () => {
     let now = 0;
     const limiter = new FixedWindowLimiter(2, 60_000, () => now);
-    expect(limiter.allow('a')).toBe(true);
-    expect(limiter.allow('a')).toBe(true);
-    expect(limiter.allow('a')).toBe(false);
-    expect(limiter.allow('b')).toBe(true);
+    expect(await limiter.allow('a')).toBe(true);
+    expect(await limiter.allow('a')).toBe(true);
+    expect(await limiter.allow('a')).toBe(false);
+    expect(await limiter.allow('b')).toBe(true);
     now = 60_001;
-    expect(limiter.allow('a')).toBe(true);
+    expect(await limiter.allow('a')).toBe(true);
   });
 });
