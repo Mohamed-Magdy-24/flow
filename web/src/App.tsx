@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ApprovalsPage } from './features/approvals/ApprovalsPage';
 import { TrackingPage } from './features/tracking/TrackingPage';
 import { ArchivePage } from './features/archive/ArchivePage';
+import { PortalPage } from './features/portal/PortalPage';
 import { BudgetsPage } from './features/budgets/BudgetsPage';
 import { MonitoringPage } from './features/monitoring/MonitoringPage';
 import { AdminHubPage } from './features/settings/AdminHubPage';
@@ -132,6 +133,7 @@ export function App() {
         <Route path="dashboards" element={<Guard allowed={(a) => a.can('dashboards')}><DashboardsPage /></Guard>} />
         <Route path="tracking" element={<Guard allowed={(a) => a.can('tracking')}><TrackingPage /></Guard>} />
         <Route path="archive" element={<Guard allowed={(a) => a.can('archive')}><ArchivePage /></Guard>} />
+        <Route path="portal" element={<Guard allowed={(a) => a.can('etaInvoice')}><PortalPage /></Guard>} />
         <Route path="budgets" element={<Guard allowed={(a) => a.can('budgets') || a.can('dashboards')}><BudgetsPage /></Guard>} />
         <Route path="monitoring" element={<Guard allowed={(a) => a.can('monitoring')}><MonitoringPage /></Guard>} />
         <Route path="notifications" element={<NotificationsPage />} />
