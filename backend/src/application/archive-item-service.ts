@@ -32,7 +32,7 @@ export class ArchiveItemService extends ArchiveCore {
 
   async search(
     p: Principal,
-    f: { q?: string; typeCode?: string; siteId?: string; year?: number; month?: number; day?: number; limit: number; offset: number; totalCap: number },
+    f: { q?: string; typeCode?: string; siteId?: string; year?: number; month?: number; day?: number; dateFrom?: string; dateTo?: string; createdFrom?: string; createdTo?: string; creatorId?: string; mine?: boolean; hasFiles?: boolean; sort?: 'docDate' | 'created' | 'title'; limit: number; offset: number; totalCap: number },
   ): Promise<{ items: ArchiveItemRow[]; total: number; totalCapped: boolean }> {
     const siteIds = await this.readableSiteIds(p);
     if (siteIds.length === 0) return { items: [], total: 0, totalCapped: false };
@@ -42,7 +42,8 @@ export class ArchiveItemService extends ArchiveCore {
       const vis = visibleSiteIds(p);
       linkedSiteIds = vis === 'all' ? (await this.pool.query('SELECT id FROM sites')).rows.map((r) => r.id as string) : [...vis];
     }
-    return this.repo.search(this.pool, { ...f, siteIds, ...(linkedSiteIds ? { linkedSiteIds } : {}) });
+    const { mine, ...rest } = f;
+    return this.repo.search(this.pool, { ...rest, ...(mine ? { creatorId: p.id } : {}), siteIds, ...(linkedSiteIds ? { linkedSiteIds } : {}) });
   }
 
   async detail(p: Principal, id: string): Promise<{ item: ArchiveItemRow; files: ArchiveFileRow[]; links: LinkedDocument[] }> {
