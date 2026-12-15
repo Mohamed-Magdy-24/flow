@@ -8,9 +8,10 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 /// What the editor opens with: the roles to choose from and, when editing, the current definition.
 class DocTypeEditorData {
-  const DocTypeEditorData(this.roles, this.definition);
+  const DocTypeEditorData(this.roles, this.definition, [this.people = const []]);
   final List<String> roles;
   final JsonMap? definition;
+  final List<JsonMap> people;
 }
 
 class DocTypeEditorCubit extends ResourceCubit<DocTypeEditorData> {
@@ -31,7 +32,13 @@ class DocTypeEditorCubit extends ResourceCubit<DocTypeEditorData> {
       final items = await admin.documentTypes();
       definition = items.firstWhere((x) => x['id'] == typeId, orElse: () => throw ApiException(404));
     }
-    return DocTypeEditorData(roles, definition);
+    var people = const <JsonMap>[];
+    try {
+      people = await admin.users();
+    } catch (_) {
+      people = const [];
+    }
+    return DocTypeEditorData(roles, definition, people);
   }
 
   /// Saves the whole definition. Returns true when the server accepted it.
