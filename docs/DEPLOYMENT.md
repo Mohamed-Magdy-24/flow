@@ -74,9 +74,12 @@ database backup instead.
 
 ## Operational notes
 
-- Run exactly one `api` container with the bundled compose file: request
-  and sign-in limits are counted in memory per API process. Several API
-  replicas need a shared store first (see `.env.example`).
+- With the bundled compose file, run one `api` container: request and
+  sign-in limits are counted in that process's memory. To run several API
+  replicas, set `REDIS_URL` so every replica counts against the same
+  limits (see `.env.example` and `docs/SECURITY.md`); the rest of the
+  scale-out work (shared attachment storage, realtime fan-out) still
+  applies.
 - Keep `COOKIE_SECURE=true` unless the site is temporarily served over
   plain HTTP on a LAN address.
 - The `compose-smoke` workflow runs the same full-stack check on every
