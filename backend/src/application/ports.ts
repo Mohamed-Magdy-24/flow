@@ -79,5 +79,6 @@ export const jsonLogger: Logger = {
 
 /** A per-key limit on how often something may happen in a window, for the public webhook route. */
 export interface RateLimiter {
-  allow(key: string): boolean;
+  /** Async because the counter may live in a shared store (Redis) rather than this process. */
+  allow(key: string): Promise<boolean>;
 }
