@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,11 +28,17 @@ const queriesMock = vi.hoisted(() => ({
   documentTypes: vi.fn(),
   savedFilters: vi.fn(),
   savedFilterCreate: vi.fn(),
+  savedFilterUpdate: vi.fn(),
+  savedFilterShare: vi.fn(),
+  savedFilterUnshare: vi.fn(),
   savedFilterRemove: vi.fn(),
 }));
 
 vi.mock('../../shared/auth/AuthContext', () => ({ useAuth: () => auth.value }));
 vi.mock('../../shared/api/queries', () => ({ queries: queriesMock }));
+vi.mock('../../shared/api/client', () => ({
+  api: vi.fn(async () => ({ items: [{ id: 'u2', fullName: 'Omar Employee' }] })),
+}));
 
 const doc = (over: Partial<DocumentListItem> = {}): DocumentListItem => ({
   id: 'd1',
@@ -156,6 +162,69 @@ describe('DocumentListPage', () => {
       const calls = queriesMock.documents.mock.calls;
       expect(calls[calls.length - 1]![0].get('q')).toBe('chairs');
     });
+  });
+
+  it('refetches with date, amount and creator filters', async () => {
+    const user = userEvent.setup();
+    queriesMock.documents.mockResolvedValue(paged([doc()]));
+    renderPage();
+    await screen.findByText('Office chairs for HQ');
+
+    fireEvent.change(screen.getByLabelText('Created from'), { target: { value: '2026-12-01' } });
+    await user.type(screen.getByLabelText('Amount from'), '1000');
+    await user.tab();
+    await user.selectOptions(screen.getByLabelText('Creator'), 'u2');
+    await waitFor(() => {
+      const calls = queriesMock.documents.mock.calls;
+      const last = calls[calls.length - 1]![0];
+      expect(last.get('createdFrom')).toBe('2026-12-01');
+      expect(last.get('amountMin')).toBe('1000');
+      expect(last.get('creatorId')).toBe('u2');
+    });
+  });
+
+  it('applies a shared saved filter and offers no editing for it', async () => {
+    const user = userEvent.setup();
+    queriesMock.documents.mockResolvedValue(paged([doc()]));
+    queriesMock.savedFilters.mockResolvedValue({
+      items: [
+        {
+          id: 'f1', name: 'Big papers', params: { amountMin: '5000' }, createdAt: '2026-12-01T00:00:00Z',
+          updatedAt: '2026-12-01T00:00:00Z', mine: false, ownerId: 'u9', ownerName: 'Mona Ali', shares: [],
+        },
+      ],
+    });
+    renderPage();
+    await screen.findByText('Office chairs for HQ');
+
+    await user.selectOptions(screen.getByLabelText('Saved filters'), 'f1');
+    await waitFor(() => {
+      const calls = queriesMock.documents.mock.calls;
+      expect(calls[calls.length - 1]![0].get('amountMin')).toBe('5000');
+    });
+    expect(screen.queryByRole('button', { name: 'Rename' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Share' })).not.toBeInTheDocument();
+  });
+
+  it('renames an owned saved filter', async () => {
+    const user = userEvent.setup();
+    queriesMock.documents.mockResolvedValue(paged([doc()]));
+    queriesMock.savedFilters.mockResolvedValue({
+      items: [
+        {
+          id: 'f1', name: 'Big papers', params: {}, createdAt: '2026-12-01T00:00:00Z',
+          updatedAt: '2026-12-01T00:00:00Z', mine: true, ownerId: 'u1', ownerName: 'Me', shares: [],
+        },
+      ],
+    });
+    queriesMock.savedFilterUpdate.mockResolvedValue({ id: 'f1', name: 'Huge papers' });
+    renderPage();
+    await screen.findByText('Office chairs for HQ');
+
+    await user.click(await screen.findByRole('button', { name: 'Rename' }));
+    fireEvent.change(screen.getByLabelText('Filter name'), { target: { value: 'Huge papers' } });
+    await user.click(screen.getByRole('button', { name: /^Save$/ }));
+    await waitFor(() => expect(queriesMock.savedFilterUpdate).toHaveBeenCalledWith('f1', { name: 'Huge papers' }));
   });
 
   it('hides the export action without the reports.export capability', async () => {
