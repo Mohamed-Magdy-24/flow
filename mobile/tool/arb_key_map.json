@@ -551,6 +551,7 @@
   "capabilitiesNameUsersSuspend": "capabilities.name.users.suspend",
   "capabilitiesNameUsersResetPassword": "capabilities.name.users.resetPassword",
   "capabilitiesNameSecuritySessions": "capabilities.name.security.sessions",
+  "capabilitiesNameSecurityResetTwoFactor": "capabilities.name.security.resetTwoFactor",
   "capabilitiesNameSecurityOwnAudit": "capabilities.name.security.ownAudit",
   "capabilitiesNameSecurityBreakGlass": "capabilities.name.security.breakGlass",
   "capabilitiesNameCommunicationAnnounce": "capabilities.name.communication.announce",
