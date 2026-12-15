@@ -1,6 +1,3 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
@@ -13,20 +10,13 @@ class AccessData {
 }
 
 /// Account access list: loads people and options together, reloads after a save.
-class AccessCubit extends Cubit<ResourceState<AccessData>> {
-  AccessCubit(this._repo) : super(const ResourceLoading()) {
-    reload();
-  }
+class AccessCubit extends ResourceCubit<AccessData> {
+  AccessCubit(AdminRepository repo) : _repo = repo, super(() => _load(repo));
   final AdminRepository _repo;
 
-  Future<void> reload() async {
-    emit(const ResourceLoading());
-    try {
-      final r = await Future.wait([_repo.accessUsers(), _repo.accessOptions()]);
-      if (!isClosed) emit(ResourceLoaded(AccessData(r[0], r[1])));
-    } catch (e) {
-      if (!isClosed) emit(ResourceFailed(Failure.from(e)));
-    }
+  static Future<AccessData> _load(AdminRepository repo) async {
+    final r = await Future.wait([repo.accessUsers(), repo.accessOptions()]);
+    return AccessData(r[0], r[1]);
   }
 
   /// Saves one person's types, factories and department. Throws so the sheet can say why.

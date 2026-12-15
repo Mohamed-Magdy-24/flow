@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flow_mobile/core/error/error_reporting.dart';
 
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/utils/json.dart';
@@ -54,11 +55,11 @@ class ShellCubit extends Cubit<ShellState> {
     try {
       final me = await _profile.me();
       if (!isClosed) emit(state.copy(me: me));
-    } catch (_) {}
+    } catch (e, st) { FlowErrorLog.swallowed('shell', e, st); }
     try {
       final types = await _shell.documentTypes();
       if (!isClosed) emit(state.copy(types: types));
-    } catch (_) {}
+    } catch (e, st) { FlowErrorLog.swallowed('shell', e, st); }
     await _loadCounts();
   }
 
@@ -99,7 +100,7 @@ class ShellCubit extends Cubit<ShellState> {
     if (note['readAt'] == null) {
       try {
         await _shell.markNotificationRead('${note['id']}');
-      } catch (_) {}
+      } catch (e, st) { FlowErrorLog.swallowed('shell', e, st); }
     }
     if ('${note['event']}'.startsWith('access_')) _loadMe();
   }
@@ -107,7 +108,7 @@ class ShellCubit extends Cubit<ShellState> {
   Future<void> markAllRead() async {
     try {
       await _shell.markAllNotificationsRead();
-    } catch (_) {}
+    } catch (e, st) { FlowErrorLog.swallowed('shell', e, st); }
     await reload();
   }
 
