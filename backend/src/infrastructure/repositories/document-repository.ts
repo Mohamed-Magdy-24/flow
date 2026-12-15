@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { readAttachmentSlots, readSignaturePlacements, type AttachmentSlot, type SignaturePlacement } from '../../domain/paper-form.js';
 import type { Db } from '../db/pool.js';
 import { conflict } from '../../shared/errors.js';
 import {
@@ -30,6 +31,10 @@ export interface DocumentTypeRow {
   requiresSignature: boolean;
   /** Whether someone who approved a stage may also record the payment of this type. */
   allowSelfPayment: boolean;
+  /** The named attachment slots this type declares; a required one must carry a file before submit. */
+  attachmentSlots: AttachmentSlot[];
+  /** Where each signature prints on this type's form. */
+  signaturePlacements: SignaturePlacement[];
 }
 
 export interface DocumentRow {
@@ -224,7 +229,7 @@ export class DocumentRepository {
   async loadWorkflow(db: Db, workflowId: string): Promise<WorkflowDefinition> {
     const w = await db.query('SELECT code, name, terminal_state FROM workflows WHERE id = $1', [workflowId]);
     const steps = await db.query(
-      'SELECT id, step_no, role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
+      'SELECT id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
       [workflowId],
     );
     return {
@@ -235,6 +240,7 @@ export class DocumentRepository {
         id: s.id as string,
         stepNo: s.step_no,
         roleCode: s.role_code,
+        assigneeUserId: s.assignee_user_id ?? null,
         resolver: s.resolver,
         actionKind: s.action_kind,
         returnTo: s.return_to,
@@ -690,7 +696,7 @@ export class DocumentRepository {
       : '';
     const candidates = await db.query(
       `SELECT d.id, d.doc_type_id, d.site_id, d.department_id, d.creator_id, d.status, d.current_step,
-              d.amount, ws.id AS step_id, ws.role_code, ws.resolver, dep.manager_user_id,
+              d.amount, ws.id AS step_id, ws.role_code, ws.assignee_user_id, ws.resolver, dep.manager_user_id,
               open_si.assignee_id,
               COALESCE((SELECT array_agg(DISTINCT si.assignee_id) FROM step_instances si
                          WHERE si.document_id = d.id AND si.revision = d.revision
@@ -706,12 +712,12 @@ export class DocumentRepository {
           ${extra.length ? `AND ${extra.join(' AND ')}` : ''}
           AND (
             (d.status = 'IN_REVIEW' AND ws.id IS NOT NULL
-             AND (ws.role_code = ANY(${roles}::text[]) OR open_si.assignee_id = ${me}
+             AND (ws.role_code = ANY(${roles}::text[]) OR ws.assignee_user_id = ${me} OR open_si.assignee_id = ${me}
                   OR dep.manager_user_id = ${me} OR ws.id = ANY(${stepIds}::uuid[])
                   OR d.doc_type_id = ANY(${typeIds}::uuid[]) OR d.id = ANY(${paperIds}::uuid[])
                   ${delegationCandidate})
              AND (${all}::boolean OR d.site_id = ANY(${sites}::uuid[])
-                  OR ws.id = ANY(${personStepIds}::uuid[]) OR d.id = ANY(${paperIds}::uuid[])
+                  OR ws.id = ANY(${personStepIds}::uuid[]) OR ws.assignee_user_id = ${me} OR d.id = ANY(${paperIds}::uuid[])
                   OR open_si.assignee_id = ${me} OR dep.manager_user_id = ${me}
                   ${hasDelegation ? `OR ws.role_code = ANY(${dRoles}::text[]) OR ws.id = ANY(${dStepIds}::uuid[])
                   OR d.doc_type_id = ANY(${dTypeIds}::uuid[]) OR d.id = ANY(${dPaperIds}::uuid[])
@@ -729,7 +735,7 @@ export class DocumentRepository {
         if (canRelay(p, row.site_id)) held.push({ id: row.id, onBehalf: false });
         continue;
       }
-      const step = { id: row.step_id as string, roleCode: row.role_code as string, resolver: row.resolver as string };
+      const step = { id: row.step_id as string, roleCode: row.role_code as string | null, assigneeUserId: (row.assignee_user_id as string | null) ?? null, resolver: row.resolver as string };
       const ctx: StepContext = {
         creatorId: row.creator_id,
         siteId: row.site_id,
@@ -847,5 +853,7 @@ function mapType(r: pg.QueryResultRow): DocumentTypeRow {
     minAttachments: r.min_attachments ?? 0,
     requiresSignature: r.requires_signature ?? false,
     allowSelfPayment: r.allow_self_payment ?? false,
+    attachmentSlots: readAttachmentSlots(r.attachment_slots),
+    signaturePlacements: readSignaturePlacements(r.signature_placements),
   };
 }
