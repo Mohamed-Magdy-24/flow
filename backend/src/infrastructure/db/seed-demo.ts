@@ -1,9 +1,6 @@
 import type pg from 'pg';
 import { hashPassword } from '../security/password.js';
 import { withTransaction } from './pool.js';
-import { DEPARTMENT_CLAIMED_ROLE, FACTORY_CLAIMED_ROLE, GLOBAL_CLAIMED_ROLES } from '../../domain/role-claims.js';
-
-const CLAIMED_ROLE_CODES: readonly string[] = [...GLOBAL_CLAIMED_ROLES, FACTORY_CLAIMED_ROLE, DEPARTMENT_CLAIMED_ROLE];
 
 export interface DemoUser {
   key: string;
@@ -108,13 +105,13 @@ export async function seedDemo(pool: pg.Pool, password: string, emailDomain: str
     for (const u of DEMO_USERS) {
       await tx.query(
         `INSERT INTO role_claims (role_code, user_id, site_id, department_id)
-         SELECT code, $1,
-                CASE WHEN code = 'factory_manager' THEN (SELECT us.site_id FROM user_sites us WHERE us.user_id = $1 AND us.is_default) END,
-                CASE WHEN code = 'dept_manager' THEN (SELECT department_id FROM users WHERE id = $1) END
-         FROM unnest($2::text[]) AS code
-         WHERE code = ANY($3::text[])
+         SELECT r.code, $1,
+                CASE WHEN r.claim_scope = 'factory' THEN (SELECT us.site_id FROM user_sites us WHERE us.user_id = $1 AND us.is_default) END,
+                CASE WHEN r.claim_scope = 'department' THEN (SELECT department_id FROM users WHERE id = $1) END
+         FROM roles r
+         WHERE r.code = ANY($2::text[]) AND r.claim_scope <> 'none'
          ON CONFLICT DO NOTHING`,
-        [ids[u.key], u.roles, CLAIMED_ROLE_CODES],
+        [ids[u.key], u.roles],
       );
     }
   });
