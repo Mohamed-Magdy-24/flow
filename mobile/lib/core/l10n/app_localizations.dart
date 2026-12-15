@@ -15473,6 +15473,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stage holder'**
   String get statusStageHolder;
+
+  /// No description provided for @documentsMoreFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'More filters'**
+  String get documentsMoreFilters;
+
+  /// No description provided for @documentsApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get documentsApply;
+
+  /// No description provided for @documentsCreatedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Created from'**
+  String get documentsCreatedFrom;
+
+  /// No description provided for @documentsCreatedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Created to'**
+  String get documentsCreatedTo;
+
+  /// No description provided for @documentsAmountMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount from'**
+  String get documentsAmountMin;
+
+  /// No description provided for @documentsAmountMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount to'**
+  String get documentsAmountMax;
+
+  /// No description provided for @documentsCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get documentsCurrency;
+
+  /// No description provided for @documentsCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator'**
+  String get documentsCreator;
+
+  /// No description provided for @documentsHandler.
+  ///
+  /// In en, this message translates to:
+  /// **'Current handler'**
+  String get documentsHandler;
+
+  /// No description provided for @documentsFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Factory'**
+  String get documentsFactory;
+
+  /// No description provided for @documentsAllFactories.
+  ///
+  /// In en, this message translates to:
+  /// **'All factories'**
+  String get documentsAllFactories;
+
+  /// No description provided for @documentsAnyPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone'**
+  String get documentsAnyPerson;
+
+  /// No description provided for @documentsClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get documentsClearFilters;
+
+  /// No description provided for @documentsRenameFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get documentsRenameFilter;
+
+  /// No description provided for @documentsEditFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to current filters'**
+  String get documentsEditFilter;
+
+  /// No description provided for @documentsShareFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get documentsShareFilter;
+
+  /// No description provided for @documentsShareFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this filter'**
+  String get documentsShareFilterTitle;
+
+  /// No description provided for @documentsShareWithPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'A person'**
+  String get documentsShareWithPerson;
+
+  /// No description provided for @documentsShareWithRole.
+  ///
+  /// In en, this message translates to:
+  /// **'A role'**
+  String get documentsShareWithRole;
+
+  /// No description provided for @documentsShareWithFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'A factory'**
+  String get documentsShareWithFactory;
+
+  /// No description provided for @documentsSharedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared by {name}'**
+  String documentsSharedBy(String name);
+
+  /// No description provided for @documentsFilterUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter updated'**
+  String get documentsFilterUpdated;
+
+  /// No description provided for @documentsFilterShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter shared'**
+  String get documentsFilterShared;
+
+  /// No description provided for @documentsFilterUnshared.
+  ///
+  /// In en, this message translates to:
+  /// **'Share removed'**
+  String get documentsFilterUnshared;
+
+  /// No description provided for @documentsNoShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shared with anyone yet.'**
+  String get documentsNoShares;
+
+  /// No description provided for @documentsShareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They can apply this filter. It gives them no document access of their own.'**
+  String get documentsShareHint;
 }
 
 class _AppLocalizationsDelegate
