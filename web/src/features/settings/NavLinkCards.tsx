@@ -51,9 +51,9 @@ export function SourcesCard({ integration }: { integration: IntegrationDetail })
         headers: {},
         secret: form.secret || null,
       }),
-    onSuccess: async () => {
+    onSuccess: async (saved) => {
       setForm({ name: '', serviceUrl: '', entitySet: '', filter: '', keyField: 'No', top: '100', secret: '' });
-      toast('success', t('settings.saved'));
+      toast('success', saved.warning ?? t('settings.saved'));
       await queryClient.invalidateQueries({ queryKey: ['integration-sources', integration.id] });
       await queryClient.invalidateQueries({ queryKey: ['integration', integration.id] });
     },
@@ -74,6 +74,7 @@ export function SourcesCard({ integration }: { integration: IntegrationDetail })
               <span dir="ltr" className="integrations__code">{`${s.serviceUrl}/${s.entitySet}`}</span>
               <span className="integrations__code">{t('link.keyedOn', { field: s.keyField })}</span>
               {s.hasSecret && <Badge tone="info">{t('integrations.hasSecret')}</Badge>}
+              {s.urlWarning && <span className="integrations__hint">{s.urlWarning}</span>}
             </li>
           ))}
         </ul>
