@@ -342,7 +342,7 @@ export class AutomationService {
     const found = await this.repo.tokenWorkflow(this.pool, hash);
     if (!found) throw notFound('Unknown webhook token');
     if (!found.enabled) throw conflict('This workflow is not live', { workflow: 'workflow_archived' });
-    if (!this.throttle.allow(hash)) throw tooBusy('Too many calls on this token; try again in a minute');
+    if (!(await this.throttle.allow(hash))) throw tooBusy('Too many calls on this token; try again in a minute');
     const body = (payload ?? {}) as Record<string, unknown>;
     if (typeof body !== 'object' || Array.isArray(body)) throw invalid('The payload must be a JSON object', { payload: 'payload_invalid' });
     const key = String(body.idempotencyKey ?? headers['idempotency-key'] ?? '').slice(0, 200) || null;

@@ -1,5 +1,6 @@
 import { add, parseDecimal, percentOf, subtract, sum } from './decimal.js';
 import { ETA_TAX_TYPES, type EtaInvoice, type EtaInvoiceLine } from './invoice.js';
+import { DEFAULT_INSTALLATION_CURRENCY } from '../currency.js';
 
 /**
  * ETA's published rules for an invoice, applied to a document before it is signed
@@ -32,7 +33,7 @@ function absolute(value: bigint): bigint {
   return value < 0n ? -value : value;
 }
 
-function checkLine(line: EtaInvoiceLine, index: number, out: Violation[]): void {
+function checkLine(line: EtaInvoiceLine, index: number, currency: string, out: Violation[]): void {
   const at = `invoiceLines[${index}]`;
   const fail = (code: string, field: string, message: string) => out.push({ code, field: `${at}.${field}`, message });
 
@@ -52,7 +53,7 @@ function checkLine(line: EtaInvoiceLine, index: number, out: Violation[]): void 
   for (const [field, value] of amounts) {
     if (decimalPlaces(value) > 5) fail('line.decimals.exceeded', field, `${field} has more than five decimal places`);
   }
-  if (line.unitValue.currencySold !== 'EGP') fail('line.currency.unsupported', 'unitValue.currencySold', 'This build issues EGP invoices only');
+  if (line.unitValue.currencySold !== currency) fail('line.currency.unsupported', 'unitValue.currencySold', `This installation issues ${currency} invoices only`);
 
   const seen = new Set<string>();
   for (const [i, item] of line.taxableItems.entries()) {
@@ -91,7 +92,7 @@ function checkLine(line: EtaInvoiceLine, index: number, out: Violation[]): void 
   if (absolute(expectedTotal - dec(line.total, 'total')) > TOLERANCE) fail('line.total.mismatch', 'total', 'Line total does not follow from the net total and its tax items');
 }
 
-export function checkInvoice(invoice: EtaInvoice, options: { now: Date }): Violation[] {
+export function checkInvoice(invoice: EtaInvoice, options: { now: Date; currency?: string }): Violation[] {
   const out: Violation[] = [];
   const fail = (code: string, field: string, message: string) => out.push({ code, field, message });
 
@@ -119,7 +120,7 @@ export function checkInvoice(invoice: EtaInvoice, options: { now: Date }): Viola
   if (invoice.internalID.trim().length === 0) fail('internalID.empty', 'internalID', 'The document needs the ERP reference ETA maps back');
 
   if (invoice.invoiceLines.length === 0) fail('invoiceLines.empty', 'invoiceLines', 'An invoice needs at least one line');
-  invoice.invoiceLines.forEach((line, index) => checkLine(line, index, out));
+  invoice.invoiceLines.forEach((line, index) => checkLine(line, index, options.currency ?? DEFAULT_INSTALLATION_CURRENCY, out));
 
   const lineTotals = invoice.invoiceLines.map((l) => dec(l.total, 'total'));
   const taxByType = new Map<string, bigint>();
