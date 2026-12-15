@@ -11,11 +11,16 @@ import { CapabilitiesDialog } from './CapabilitiesDialog';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 
 function RoleChecks({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { profile, can } = useAuth();
-  // Top roles (CFO, GM, Administrator) are claimed at sign-up; only the Administrator can assign them.
-  const TOP = ['cfo', 'gm', 'administrator'];
-  const ROLE_CODES = (profile?.catalog?.roles ?? []).filter((r) => can('users.delete') || !TOP.includes(r));
+  // Administrator-grant-only roles are claimed at sign-up; only the Administrator can assign them.
+  // Which roles those are is catalogue data, served with the profile.
+  const details = profile?.catalog?.roleDetails ?? [];
+  const ROLE_CODES = details.filter((r) => can('users.delete') || !r.adminGrantOnly).map((r) => r.code);
+  const roleName = (code: string) => {
+    const detail = details.find((r) => r.code === code);
+    return t(`roles.${code}`, { defaultValue: detail ? (i18n.language === 'ar' ? detail.nameAr : detail.nameEn) : code });
+  };
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-2)' }}>
       {ROLE_CODES.map((code) => (
@@ -25,7 +30,7 @@ function RoleChecks({ value, onChange }: { value: string[]; onChange: (next: str
             checked={value.includes(code)}
             onChange={(e) => onChange(e.target.checked ? [...value, code] : value.filter((x) => x !== code))}
           />
-          {t(`roles.${code}`, { defaultValue: code })}
+          {roleName(code)}
         </label>
       ))}
     </div>
@@ -112,6 +117,10 @@ export function UsersPage() {
   const deptRows = departments.data?.items ?? [];
   const deptName = (d: Department) => (i18n.language === 'ar' ? d.nameAr : d.nameEn);
 
+  // Accounts holding a top-approver role are not suspended, reset or deleted from this screen.
+  const topApproverCodes = new Set((profile?.catalog?.roleDetails ?? []).filter((r) => r.topApprover).map((r) => r.code));
+  const holdsTopApprover = (u: UserWithSites) => u.roleCodes.some((r) => topApproverCodes.has(r));
+
   const columns: Column<UserWithSites>[] = [
     { key: 'name', header: t('common.name'), render: (u) => u.fullName },
     { key: 'email', header: t('settings.email'), render: (u) => u.email },
@@ -136,10 +145,10 @@ export function UsersPage() {
               {t('settings.editRoles')}
             </Button>
           )}
-          {admin && !u.roleCodes.includes('cfo') && !u.roleCodes.includes('gm') && u.id !== profile?.id && (
+          {admin && !holdsTopApprover(u) && u.id !== profile?.id && (
             <Button size="sm" variant="secondary" onClick={() => setCapsFor(u)}>{t('capabilities.button')}</Button>
           )}
-          {!u.roleCodes.includes('cfo') && !u.roleCodes.includes('gm') && u.id !== profile?.id && (
+          {!holdsTopApprover(u) && u.id !== profile?.id && (
             <>
               {can('users.suspend') && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: u.status === 'disabled' ? 'reactivate' : 'suspend', user: u })}>{t(u.status === 'disabled' ? 'granular.reactivate' : 'granular.suspend')}</Button>}
               {can('users.resetPassword') && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: 'reset', user: u })}>{t('granular.resetPassword')}</Button>}

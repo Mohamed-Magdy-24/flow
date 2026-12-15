@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Db } from '../db/pool.js';
-import { GLOBAL_CLAIMED_ROLES, roleTakenError, type ClaimScope } from '../../domain/role-claims.js';
+import { roleTakenError, type ClaimScope } from '../../domain/role-claims.js';
 
 /**
  * Claim storage. Every role grant that involves a critical role goes through claim() in the
@@ -39,7 +39,7 @@ export class RoleClaimRepository {
     const takenSiteIds: string[] = [];
     const takenDepartmentIds: string[] = [];
     for (const row of r.rows as { role_code: string; site_id: string | null; department_id: string | null }[]) {
-      if ((GLOBAL_CLAIMED_ROLES as readonly string[]).includes(row.role_code)) takenGlobal.push(row.role_code);
+      if (!row.site_id && !row.department_id) takenGlobal.push(row.role_code);
       else if (row.site_id) takenSiteIds.push(row.site_id);
       else if (row.department_id) takenDepartmentIds.push(row.department_id);
     }

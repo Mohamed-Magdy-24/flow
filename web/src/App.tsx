@@ -22,6 +22,7 @@ import { FactoriesPage } from './features/settings/FactoriesPage';
 import { MyActivityPage } from './features/settings/MyActivityPage';
 import { DelegationsPage } from './features/settings/DelegationsPage';
 import { UsersPage } from './features/settings/UsersPage';
+import { RolesPage } from './features/settings/RolesPage';
 import { AuditPage } from './features/settings/AuditPage';
 import { NotificationPrefsPage } from './features/settings/NotificationPrefsPage';
 import { AccountPage } from './features/account/AccountPage';
@@ -137,6 +138,7 @@ export function App() {
         <Route path="settings" element={<Guard allowed={(a) => a.can('manageSites') || a.can('manageUserRoles') || a.can('manageDocuments') || a.can('manageAccess') || a.can('admin.integrations') || a.can('configTransfer') || a.can('viewAudit') || a.can('security.ownAudit') || a.can('manageDelegations') || a.can('delegations.selfRequest') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions')}><AdminHubPage /></Guard>} />
         <Route path="settings/factories" element={<Guard allowed={(a) => a.can('manageSites')}><FactoriesPage /></Guard>} />
         <Route path="settings/users" element={<Guard allowed={(a) => a.can('manageUserRoles') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions')}><UsersPage /></Guard>} />
+        <Route path="settings/roles" element={<Guard allowed={(a) => a.can('manageUserRoles')}><RolesPage /></Guard>} />
         <Route path="settings/my-activity" element={<Guard allowed={(a) => a.can('security.ownAudit')}><MyActivityPage /></Guard>} />
         <Route path="settings/delegations" element={<Guard allowed={(a) => a.can('manageDelegations') || a.can('delegations.selfRequest')}><DelegationsPage /></Guard>} />
         <Route path="settings/audit" element={<Guard allowed={(a) => a.can('viewAudit')}><AuditPage /></Guard>} />

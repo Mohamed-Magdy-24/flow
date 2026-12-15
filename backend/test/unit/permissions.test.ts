@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ACTION_ROLES } from '../../src/domain/permissions.js';
-import { ALL_ROLES, ROLE, ROLE_NAMES } from '../../src/domain/roles.js';
+import { ROLE } from '../../src/domain/roles.js';
 import { FULL_9 } from '../../src/domain/workflow.js';
 import { LruCache } from '../../src/shared/lru-cache.js';
 
@@ -27,7 +27,7 @@ describe('site action roles', () => {
 
   it('every role referenced by the permission map exists in the role catalogue', () => {
     for (const roles of Object.values(ACTION_ROLES)) {
-      for (const r of roles) expect(ALL_ROLES).toContain(r);
+      for (const r of roles) expect(Object.values(ROLE)).toContain(r);
     }
   });
 });
@@ -39,12 +39,7 @@ describe('approval chain roles', () => {
     expect(FULL_9.steps.filter((s) => s.roleCode === ROLE.FINANCE_MANAGER)).toHaveLength(0);
   });
 
-  it('new roles have bilingual names', () => {
-    expect(ROLE_NAMES.accounts_manager.en).toBeTruthy();
-    expect(ROLE_NAMES.accounts_manager.ar).toBeTruthy();
-    expect(ROLE_NAMES.treasury_officer.en).toBeTruthy();
-    expect(ROLE_NAMES.treasury_officer.ar).toBeTruthy();
-  });
+  // Bilingual role names are catalogue data now; the roles-catalogue integration test reads them from the table.
 });
 
 describe('LruCache', () => {

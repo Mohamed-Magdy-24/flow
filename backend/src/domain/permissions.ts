@@ -28,7 +28,7 @@ export const ACTION_ROLES = {
   manageDocuments: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR],
   /** Give a new account its document permissions and factories: finance manager, CFO, GM. */
   manageAccess: [ROLE.FINANCE_MANAGER, ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR],
-  /** Site-wide view across all factories (same roles as ALL_SITE_ROLES). */
+  /** Site-wide view across all factories (the all_sites catalogue flag). */
   allSites: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR],
   /** Deleting accounts (which frees their role claims) is the Administrator alone. */
   deleteUsers: [ROLE.ADMINISTRATOR],
