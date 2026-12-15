@@ -15,6 +15,16 @@ import type { WorkflowStep } from '../domain/workflow.js';
  * purchasing close-out, cancellation, relaying returns, and colleague sharing.
  */
 export class DocumentActionsService extends DocumentCore {
+  /** The paper as a rule reads it, so a cancel/purchase grant for one factory or one type decides. */
+  private paperFacts(doc: DocumentRow) {
+    return {
+      id: doc.id, siteId: doc.siteId, departmentId: doc.departmentId, documentTypeId: doc.docTypeId,
+      status: doc.status, creatorId: doc.creatorId,
+      amount: doc.amount === null || doc.amount === undefined ? null : Number(doc.amount),
+      stepNo: doc.currentStep ?? null,
+    };
+  }
+
   /** Treasury marks an approved monetary voucher (CDV/PCV) as paid with a reference. */
   async pay(p: Principal, id: string, version: number, reference: string, note: string | undefined): Promise<void> {
     const ref = reference.trim();
@@ -55,7 +65,7 @@ export class DocumentActionsService extends DocumentCore {
       const doc = await this.docs.lock(tx, id);
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
-      if (!can(p, 'documents.purchase')) throw capabilityRefusal(p, 'documents.purchase', 'Only purchasing can mark purchased');
+      if (!can(p, 'documents.purchase', doc.siteId, this.paperFacts(doc))) throw capabilityRefusal(p, 'documents.purchase', 'Only purchasing can mark purchased', doc.siteId);
       if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
       const t = state.purchase(toState(doc));
       await this.docs.applyTransition(tx, id, t);
@@ -75,14 +85,14 @@ export class DocumentActionsService extends DocumentCore {
     });
   }
 
-  /** CFO/GM cancels an in-review document with a mandatory reason; the creator is notified. */
+  /** Whoever holds documents.cancel for this factory and paper cancels it in review, with a mandatory reason; the creator is notified. */
   async cancel(p: Principal, id: string, version: number, reason: string): Promise<void> {
     const clean = state.validateReturnComment(reason);
     await withTransaction(this.pool, async (tx) => {
       const doc = await this.docs.lock(tx, id);
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
-      if (!can(p, 'documents.cancel')) throw forbidden('Only finance leadership can cancel a document in review');
+      if (!can(p, 'documents.cancel', doc.siteId, this.paperFacts(doc))) throw forbidden('Cancelling a document in review is not allowed for your account');
       if (!hasSiteAccess(p, doc.siteId)) throw forbidden('No access to this factory');
       const t = state.cancel(toState(doc));
       await this.docs.applyTransition(tx, id, t, { returnedComment: clean });

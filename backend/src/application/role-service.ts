@@ -67,7 +67,7 @@ export class RoleService {
         [code, input.nameEn.trim(), input.nameAr.trim(), input.allSites, input.siteWideView,
          input.topApprover, input.adminGrantOnly, input.signupOffered, input.claimScope, p.id],
       );
-      await this.writeBundle(tx, code, capabilities);
+      await this.writeBundle(tx, code, this.bundleFor(input, capabilities));
       const role = (await this.roles.byCode(tx, code))!;
       await this.audit.append(tx, { actorId: p.id, entity: 'role', entityId: inserted.rows[0]!.id, action: 'create', before: null, after: auditView(role) });
       return role;
@@ -90,7 +90,7 @@ export class RoleService {
         [code, input.nameEn.trim(), input.nameAr.trim(), input.active, input.allSites, input.siteWideView,
          input.topApprover, input.adminGrantOnly, input.signupOffered, input.claimScope],
       );
-      await this.writeBundle(tx, code, capabilities);
+      await this.writeBundle(tx, code, this.bundleFor(input, capabilities));
       const after = (await this.roles.byCode(tx, code))!;
       await this.audit.append(tx, { actorId: p.id, entity: 'role', entityId: before.id, action: 'update', before: auditView(before), after: auditView(after) });
       return after;
@@ -121,6 +121,17 @@ export class RoleService {
          FROM unnest($2::text[]) AS cap`,
       [code, [...capabilities]],
     );
+  }
+
+  /**
+   * An all-factories role reaches both factories through the visibility
+   * capability; the flag alone granted nothing, so the bundle always carries it
+   * while the flag is on, whatever the checkboxes said.
+   */
+  private bundleFor(input: RoleInput | RoleUpdate, capabilities: readonly string[]): string[] {
+    return input.allSites && !capabilities.includes('visibility.otherFactories')
+      ? [...capabilities, 'visibility.otherFactories'].sort()
+      : [...capabilities];
   }
 
   private checkedCapabilities(keys: readonly string[]): string[] {

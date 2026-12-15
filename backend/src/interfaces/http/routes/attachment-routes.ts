@@ -17,10 +17,12 @@ export function attachmentRoutes(app: FastifyInstance, s: Services): void {
     const { id } = parse(idParam, req.params);
     const file = await req.file({ limits: { fileSize: s.config.attachmentMaxBytes + 1, files: 1 } });
     if (!file) throw invalid('A file is required');
+    const slot = parse(z.object({ slot: z.string().regex(/^[a-z][a-z0-9_]{0,39}$/).optional() }), req.query).slot ?? null;
     const row = await s.attachments.upload(requirePrincipal(req), id, {
       fileName: file.filename,
       mimeType: file.mimetype,
       data: file.file,
+      slotKey: slot,
     });
     return reply.status(201).send(row);
   });
