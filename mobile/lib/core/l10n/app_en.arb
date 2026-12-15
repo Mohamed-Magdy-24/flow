@@ -3116,5 +3116,12 @@
   "portalPrint": "Print",
   "portalEmpty": "No papers match.",
   "portalSelectConnection": "Company sign-in",
-  "navPortal": "Portal"
+  "navPortal": "Portal",
+  "auditActionBrowseNavArchive": "Browsed the Navision archive",
+  "auditActionPortalConnect": "Connected to the Tax Portal",
+  "auditActionPortalDisconnect": "Disconnected from the Tax Portal",
+  "auditActionPortalListPapers": "Listed Tax Portal papers",
+  "auditActionPortalOpenPdf": "Opened a Tax Portal PDF",
+  "auditActionTestSource": "Tested a Navision source",
+  "auditEntityPortalConnection": "Tax Portal connection"
 }
