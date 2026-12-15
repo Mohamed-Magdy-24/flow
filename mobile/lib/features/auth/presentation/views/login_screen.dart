@@ -33,16 +33,19 @@ class _LoginViewState extends State<_LoginView> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+  final _code = TextEditingController();
 
   @override
   void dispose() {
-    for (final c in [_server, _name, _position, _email, _password, _confirm]) {
+    for (final c in [_server, _name, _position, _email, _password, _confirm, _code]) {
       c.dispose();
     }
     super.dispose();
   }
 
-  void _submit(LoginCubit cubit) => cubit.submit(LoginForm(server: _server.text, email: _email.text, password: _password.text, confirm: _confirm.text, name: _name.text, position: _position.text));
+  void _submit(LoginCubit cubit) => cubit.state.awaitingCode
+      ? cubit.submitCode(_code.text)
+      : cubit.submit(LoginForm(server: _server.text, email: _email.text, password: _password.text, confirm: _confirm.text, name: _name.text, position: _position.text));
 
   @override
   Widget build(BuildContext context) {
@@ -69,15 +72,19 @@ class _LoginViewState extends State<_LoginView> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     const Center(child: FlowLogo(size: 56)),
                     const SizedBox(height: Tk.s3),
-                    Text(t(state.registering ? 'regTitle' : 'title'), textAlign: TextAlign.center, style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.5)),
+                    Text(t(state.awaitingCode ? 'twoFactorTitle' : state.registering ? 'regTitle' : 'title'), textAlign: TextAlign.center, style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.5)),
                     const SizedBox(height: Tk.s3),
-                    Text(t(state.registering ? 'regNote' : 'tagline'), textAlign: TextAlign.center, style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
+                    Text(t(state.awaitingCode ? 'twoFactorHint' : state.registering ? 'regNote' : 'tagline'), textAlign: TextAlign.center, style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
                     const SizedBox(height: Tk.s6),
-                    if (!AppConfig.serverIsCompiled) ...[
+                    if (state.awaitingCode) ...[
+                      FlowField(label: t('twoFactorCode'), controller: _code, keyboard: TextInputType.text, onSubmitted: (_) => _submit(cubit)),
+                      const SizedBox(height: Tk.s4),
+                    ],
+                    if (!state.awaitingCode && !AppConfig.serverIsCompiled) ...[
                       FlowField(label: t('server'), controller: _server, hint: t('serverHint'), keyboard: TextInputType.url),
                       const SizedBox(height: Tk.s4),
                     ],
-                    if (state.registering) ...[
+                    if (!state.awaitingCode && state.registering) ...[
                       FlowField(label: t('fullName'), controller: _name, keyboard: TextInputType.name, rtlAware: true),
                       const SizedBox(height: Tk.s4),
                       FlowPicker(label: t('factory'), placeholder: t('factoryPick'), value: state.factory, options: () => {for (final f in cubit.state.factories) f: f}, onBeforeOpen: () => cubit.loadDepartments(_server.text), onChanged: cubit.pickFactory),
@@ -87,14 +94,16 @@ class _LoginViewState extends State<_LoginView> {
                       FlowField(label: t('position'), controller: _position, rtlAware: true),
                       const SizedBox(height: Tk.s4),
                     ],
-                    FlowField(label: t('email'), controller: _email, keyboard: TextInputType.emailAddress),
-                    const SizedBox(height: Tk.s4),
-                    FlowField(label: t('password'), controller: _password, obscure: true, showLabel: t('showPassword'), hideLabel: t('hidePassword'), onSubmitted: state.registering ? null : (_) => _submit(cubit)),
-                    if (state.registering) ...[
+                    if (!state.awaitingCode) ...[
+                      FlowField(label: t('email'), controller: _email, keyboard: TextInputType.emailAddress),
+                      const SizedBox(height: Tk.s4),
+                      FlowField(label: t('password'), controller: _password, obscure: true, showLabel: t('showPassword'), hideLabel: t('hidePassword'), onSubmitted: state.registering ? null : (_) => _submit(cubit)),
+                    ],
+                    if (!state.awaitingCode && state.registering) ...[
                       const SizedBox(height: Tk.s4),
                       FlowField(label: t('confirmPassword'), controller: _confirm, obscure: true, showLabel: t('showPassword'), hideLabel: t('hidePassword'), onSubmitted: (_) => _submit(cubit)),
                     ],
-                    if (!state.registering) ...[
+                    if (!state.awaitingCode && !state.registering) ...[
                       const SizedBox(height: Tk.s3),
                       InkWell(
                         onTap: () => cubit.setRememberMe(!state.rememberMe),
@@ -113,10 +122,13 @@ class _LoginViewState extends State<_LoginView> {
                     const SizedBox(height: Tk.s4),
                     DecoratedBox(
                       decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.rMd), boxShadow: state.busy ? null : Palette.shadowPill),
-                      child: FilledButton(onPressed: state.busy ? null : () => _submit(cubit), child: state.busy ? SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Palette.inverseText)) : Text(t(state.registering ? 'regSubmit' : 'signIn'))),
+                      child: FilledButton(onPressed: state.busy ? null : () => _submit(cubit), child: state.busy ? SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Palette.inverseText)) : Text(t(state.awaitingCode ? 'twoFactorSubmit' : state.registering ? 'regSubmit' : 'signIn'))),
                     ),
                     const SizedBox(height: Tk.s3),
-                    Center(child: TextButton(onPressed: () => cubit.toggleMode(_server.text), child: Text(t(state.registering ? 'haveAccount' : 'newHere')))),
+                    if (state.awaitingCode)
+                      Center(child: TextButton(onPressed: cubit.cancelCode, child: Text(t('twoFactorBack'))))
+                    else
+                      Center(child: TextButton(onPressed: () => cubit.toggleMode(_server.text), child: Text(t(state.registering ? 'haveAccount' : 'newHere')))),
                     Center(child: TextButton(onPressed: context.read<LocaleCubit>().toggle, child: Text(t('language')))),
                   ]),
                 ),

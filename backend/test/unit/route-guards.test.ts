@@ -7,6 +7,8 @@ const ROUTES = join(__dirname, '../../src/interfaces/http/routes');
 /** The only endpoints that answer without a signed-in session. Anything new here needs a reason. */
 const PUBLIC = new Set([
   'post /auth/login',
+  // The second half of sign-in: the single-use challenge token from the password step is the credential.
+  'post /auth/login/totp',
   'post /auth/register',
   'get /auth/registration-options',
   'post /auth/refresh',

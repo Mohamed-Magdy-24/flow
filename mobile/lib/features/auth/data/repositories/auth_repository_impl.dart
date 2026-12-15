@@ -10,8 +10,12 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<bool> restore() => _api.restore();
 
   @override
-  Future<void> signIn({required String server, required String email, required String password, required bool rememberMe}) =>
+  Future<String?> signIn({required String server, required String email, required String password, required bool rememberMe}) =>
       _api.login(server, email, password, rememberMe: rememberMe);
+
+  @override
+  Future<void> verifyTwoFactor({required String challengeToken, required String code, required bool rememberMe}) =>
+      _api.verifyTotp(challengeToken, code, rememberMe: rememberMe);
 
   @override
   Future<void> register({required String server, required String fullName, required String email, required String password, required String departmentId, required String jobTitle, required String locale}) =>

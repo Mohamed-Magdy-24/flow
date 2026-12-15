@@ -18,7 +18,7 @@ interface RegistrationOptions {
 
 export function LoginPage() {
   const { t, i18n } = useTranslation();
-  const { profile, signIn, register } = useAuth();
+  const { profile, signIn, verifyTwoFactor, register } = useAuth();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [fullName, setFullName] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -33,6 +33,9 @@ export function LoginPage() {
   const [siteId, setSiteId] = useState('');
   const [activationCode, setActivationCode] = useState('');
   const [options, setOptions] = useState<RegistrationOptions | null>(null);
+  // Set when the password was right and the account still owes a second-factor code.
+  const [challenge, setChallenge] = useState<string | null>(null);
+  const [code, setCode] = useState('');
 
   useEffect(() => {
     if (mode !== 'register' || options) return;
@@ -70,8 +73,14 @@ export function LoginPage() {
           siteId: roleCode === 'factory_manager' ? siteId : undefined,
           activationCode: roleCode === 'administrator' ? activationCode.trim() : undefined,
         });
+      } else if (challenge) {
+        await verifyTwoFactor(challenge, code.trim(), rememberMe);
       } else {
-        await signIn(email.trim(), password, rememberMe);
+        const pending = await signIn(email.trim(), password, rememberMe);
+        if (pending) {
+          setChallenge(pending);
+          setPassword('');
+        }
       }
     } catch (err) {
       if (mode === 'register') {
@@ -80,7 +89,13 @@ export function LoginPage() {
         setError(t('errors.unknown'));
         return;
       }
-      setError(err instanceof ApiError && err.code === 'locked' ? t('auth.locked') : t('auth.invalid'));
+      setError(
+        err instanceof ApiError && err.code === 'locked'
+          ? t('auth.locked')
+          : challenge
+            ? t('auth.twoFactorInvalid')
+            : t('auth.invalid'),
+      );
     } finally {
       setBusy(false);
     }
@@ -90,13 +105,25 @@ export function LoginPage() {
     <div className="login">
       <Card className="login__card">
         <img src="/favicon.svg" alt="" className="login__logo" />
-        <h1 className="login__title">{mode === 'register' ? t('register.title') : t('auth.title')}</h1>
-        <p className="login__tagline">{mode === 'register' ? t('register.note') : t('app.tagline')}</p>
+        <h1 className="login__title">{challenge ? t('auth.twoFactorTitle') : mode === 'register' ? t('register.title') : t('auth.title')}</h1>
+        <p className="login__tagline">{challenge ? t('auth.twoFactorHint') : mode === 'register' ? t('register.note') : t('app.tagline')}</p>
         <form onSubmit={onSubmit} className="login__form">
-          {mode === 'register' && <Input label={t('account.fullName')} autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} required minLength={2} maxLength={120} />}
-          <Input label={t('auth.email')} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} />
-          <PasswordInput label={t('auth.password')} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} required error={mode === 'register' && confirm ? undefined : (error ?? undefined)} />
-          {mode === 'login' && (
+          {challenge && (
+            <Input
+              label={t('auth.twoFactorCode')}
+              autoComplete="one-time-code"
+              autoFocus
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              required
+              maxLength={32}
+              error={error ?? undefined}
+            />
+          )}
+          {!challenge && mode === 'register' && <Input label={t('account.fullName')} autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} required minLength={2} maxLength={120} />}
+          {!challenge && <Input label={t('auth.email')} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} />}
+          {!challenge && <PasswordInput label={t('auth.password')} showLabel={t('common.showPassword')} hideLabel={t('common.hidePassword')} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} required error={mode === 'register' && confirm ? undefined : (error ?? undefined)} />}
+          {!challenge && mode === 'login' && (
             <label className="login__remember">
               <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
               <span>{t('auth.rememberMe')}</span>
@@ -143,11 +170,17 @@ export function LoginPage() {
             <Input label={t('register.activationCode')} hint={t('register.activationCodeHint')} autoComplete="off" value={activationCode} onChange={(e) => setActivationCode(e.target.value)} required maxLength={20} />
           )}
           {mode === 'register' && <Input label={t('register.position')} autoComplete="organization-title" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} required minLength={2} maxLength={80} />}
-          <Button type="submit" fullWidth loading={busy}>{mode === 'register' ? t('register.submit') : t('auth.submit')}</Button>
+          <Button type="submit" fullWidth loading={busy}>{challenge ? t('auth.twoFactorSubmit') : mode === 'register' ? t('register.submit') : t('auth.submit')}</Button>
         </form>
-        <Button variant="ghost" size="sm" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(null); }}>
-          {mode === 'login' ? t('register.new') : t('register.have')}
-        </Button>
+        {challenge ? (
+          <Button variant="ghost" size="sm" onClick={() => { setChallenge(null); setCode(''); setError(null); }}>
+            {t('auth.twoFactorBack')}
+          </Button>
+        ) : (
+          <Button variant="ghost" size="sm" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(null); }}>
+            {mode === 'login' ? t('register.new') : t('register.have')}
+          </Button>
+        )}
         <Button variant="ghost" size="sm" onClick={() => applyLanguage(i18n.language === 'ar' ? 'en' : 'ar')}>
           {i18n.language === 'ar' ? 'English' : 'العربية'}
         </Button>
