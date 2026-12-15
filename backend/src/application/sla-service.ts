@@ -1,4 +1,3 @@
-import { ROLE } from '../domain/roles.js';
 import type pg from 'pg';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
@@ -56,7 +55,7 @@ export class SlaService {
           const payload = { typeCode: info.typeCode, step: row.step_no, hours };
           let recipients = info.holderIds;
           if (kind === 'escalation') {
-            const senior = [...(await this.users.listByRoleAtSite(tx, ROLE.CFO, info.doc.siteId)), ...(await this.users.listByRoleAtSite(tx, ROLE.GM, info.doc.siteId))];
+            const senior = await this.users.listTopApprovers(tx);
             recipients = [...new Set([...recipients, ...senior])];
           }
           await this.notifications.insertMany(
