@@ -27,6 +27,7 @@ import 'package:flow_mobile/features/insight/presentation/views/insight_screens.
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens.dart';
 import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
+import 'package:flow_mobile/features/shell/presentation/views/document_filters_sheet.dart';
 import 'package:flow_mobile/features/shell/presentation/widgets/shell_widgets.dart';
 
 /// The app shell, same structure as the web phone shell: topbar with menu, bell and language, a drawer with the desk and support groups, a user box and sign-out.
@@ -177,6 +178,22 @@ class _ShellViewState extends State<_ShellView> {
                           options: () => {'updated': t('documents.sortUpdated'), 'waiting': t('documents.sortWaiting')},
                           onChanged: (v) => _cubit.filter(sort: v),
                         )),
+                      ]),
+                    ),
+                  ),
+                  PageIn(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Tk.s4),
+                      child: Row(children: [
+                        OutlinedButton.icon(
+                          onPressed: () => documentFiltersSheet(context),
+                          icon: const Icon(LucideIcons.slidersHorizontal, size: 16),
+                          label: Text(t('documents.moreFilters')),
+                        ),
+                        if (_st.filters.values.any((v) => v.isNotEmpty)) ...[
+                          const SizedBox(width: Tk.s3),
+                          TextButton(onPressed: _cubit.clearFilters, child: Text(t('documents.clearFilters'))),
+                        ],
                       ]),
                     ),
                   ),
