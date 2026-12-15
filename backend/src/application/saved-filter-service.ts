@@ -160,7 +160,7 @@ export class SavedFilterService {
     );
     if (!r.rows[0]) throw notFound('Share not found');
     const row = await this.one(p, id);
-    await this.audit.append(this.pool, { actorId: p.id, entity: 'saved_filter', entityId: id, action: 'unshare', before, after: row });
+    await this.audit.append(this.pool, { actorId: p.id, entity: 'saved_filter', entityId: id, action: 'revoke_share', before, after: row });
     return row;
   }
 
