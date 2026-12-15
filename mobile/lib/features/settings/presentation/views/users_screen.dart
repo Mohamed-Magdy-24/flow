@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/core/config/app_config.dart';
 import 'package:flow_mobile/core/widgets/dialogs.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/users_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/views/capabilities_screen.dart';
@@ -15,12 +16,19 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 
-/// Users: create people, edit their roles and factories. admin.userRoles only. CFO and GM roles are never offered, same as the web.
+/// Users: create people, edit their roles and factories. admin.userRoles only.
+/// Administrator-grant-only roles are offered only to an account holding users.delete,
+/// the same catalogue-flag rule the web applies — never a hardcoded role list, so a
+/// role flagged in settings is hidden here without an app release.
 class UsersScreen extends StatelessWidget {
-  const UsersScreen({super.key, required this.roleCatalog, this.eff = const {}, this.myId});
+  const UsersScreen({super.key, required this.roleCatalog, this.roleDetails = const [], this.eff = const {}, this.myId});
   final Map<String, dynamic> eff;
   final String? myId;
   final List<String> roleCatalog;
+
+  /// The catalogue rows behind [roleCatalog] (code + flags) from /me; empty in tests
+  /// and offline, where the seeded fallback flags answer instead.
+  final List<Map<String, dynamic>> roleDetails;
 
   Future<void> _account(BuildContext context, Map<String, dynamic> u, String kind) async {
     final t = context.read<LocaleCubit>().state;
@@ -66,7 +74,9 @@ class UsersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.read<LocaleCubit>().state;
-    final roles = roleCatalog.where((r) => r != 'cfo' && r != 'gm').toList();
+    final details = roleDetails.isNotEmpty ? roleDetails : AppConfig.fallbackRoleDetails;
+    final grantOnly = {for (final r in details) if (r['adminGrantOnly'] == true) '${r['code']}'};
+    final roles = roleCatalog.where((r) => eff['users.delete'] == true || !grantOnly.contains(r)).toList();
     return BlocProvider(
       create: (context) => UsersCubit(context.read<AdminRepository>(), includeDisabled: eff['users.suspend'] == true),
       child: Scaffold(
