@@ -811,6 +811,8 @@ export interface IntegrationSource {
   keyField: string;
   headers: Record<string, string>;
   hasSecret: boolean;
+  /** The outbound-address policy's word on this source: a LAN or plain-http address, or a refused one. */
+  urlWarning: string | null;
 }
 
 /** A code a system outside Flow wrote onto a paper, and what became of the push that should have brought one. */
