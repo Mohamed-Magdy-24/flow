@@ -154,6 +154,8 @@ describe('ending a session records its live access tokens', () => {
       {} as never,
       {} as never,
       { generate: () => 'new-token', digest: (v: string) => v } as never,
+      {} as never,
+      {} as never,
     );
     await svc.refresh('old-token');
     expect(inserted).toHaveLength(1);
@@ -175,9 +177,10 @@ describe('retention keeps the revocation list short', () => {
       { purgeOld: async () => 0 } as never,
       { purgeStaleLoginAttempts: async () => 0 } as never,
       revocations as never,
+      { purgeExpiredChallenges: async () => 0 } as never,
       { refreshDays: 30, loginAttemptHours: 24, batchSize: 3 },
     );
-    expect(await svc.purgeOnce()).toEqual({ refreshTokens: 0, loginAttempts: 0, revokedAccessTokens: 3 });
+    expect(await svc.purgeOnce()).toEqual({ refreshTokens: 0, loginAttempts: 0, revokedAccessTokens: 3, totpChallenges: 0 });
     expect(calls).toEqual([3, 3]);
   });
 });
