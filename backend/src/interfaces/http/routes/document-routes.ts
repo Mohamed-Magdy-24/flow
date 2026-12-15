@@ -189,7 +189,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
   app.get('/documents/:id/pdf', guard, async (req, reply) => {
     const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
     const { lang } = parse(z.object({ lang: z.enum(['en', 'ar']).default('en') }), req.query ?? {});
-    const { detail, typeNameEn, typeNameAr, signatures, fields } = await s.documentReads.voucher(requirePrincipal(req), id);
+    const { detail, typeNameEn, typeNameAr, signatures, fields, signaturePlacements } = await s.documentReads.voucher(requirePrincipal(req), id);
     // The sheet prints the status in its own language, never the bare code. The fallback is the domain's
     // own list - the same words the printed sheet falls back to - so one paper cannot be described two
     // ways by its two artifacts.
@@ -220,6 +220,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
         workflowSteps: detail.workflowSteps,
         roleNames,
         signatures,
+        signaturePlacements,
       },
       lang,
       link,

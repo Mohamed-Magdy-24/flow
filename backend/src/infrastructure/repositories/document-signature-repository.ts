@@ -15,6 +15,7 @@ export interface SignatureRecord {
 }
 
 export interface SignatureMark {
+  signerId: string;
   stepNo: number;
   revision: number;
   signerName: string;
@@ -53,7 +54,7 @@ export class DocumentSignatureRepository {
   /** Who signed which stage of the document, with the identity they signed under, newest revision last. */
   async marks(db: Db, documentId: string): Promise<SignatureMark[]> {
     const r = await db.query(
-      `SELECT sig.step_no, sig.revision, COALESCE(sig.signer_name, u.full_name) AS signer_name,
+      `SELECT sig.step_no, sig.revision, sig.signer_id, COALESCE(sig.signer_name, u.full_name) AS signer_name,
               COALESCE(sig.signer_public_id, u.public_id) AS signer_public_id, sig.signer_role_code,
               ou.full_name AS on_behalf_name, sig.signed_at
        FROM document_signatures sig
@@ -63,6 +64,7 @@ export class DocumentSignatureRepository {
       [documentId],
     );
     return r.rows.map((x) => ({
+      signerId: x.signer_id,
       stepNo: x.step_no,
       revision: x.revision,
       signerName: x.signer_name,
