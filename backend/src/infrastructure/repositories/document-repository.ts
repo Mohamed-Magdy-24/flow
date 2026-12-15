@@ -1,8 +1,16 @@
 import type pg from 'pg';
 import type { Db } from '../db/pool.js';
 import { conflict } from '../../shared/errors.js';
-import { viewScopes, visibleSiteIds, type Principal } from '../../domain/authorization.js';
-import { ALL_SITE_ROLES, ROLE } from '../../domain/roles.js';
+import {
+  canActOnBehalf,
+  canRelay,
+  stepAuthorityDecision,
+  viewScopes,
+  visibleSiteIds,
+  type Principal,
+  type StepContext,
+} from '../../domain/authorization.js';
+import { UserRepository } from './user-repository.js';
 import type { DocumentStatus, Transition } from '../../domain/document-state.js';
 import type { FormSchema } from '../../domain/form-schema.js';
 import type { WorkflowDefinition } from '../../domain/workflow.js';
@@ -407,7 +415,7 @@ export class DocumentRepository {
     );
   }
 
-  private visibility(p: Principal, params: unknown[]): string {
+  private visibility(p: Principal, params: unknown[], holderIds: readonly string[] = []): string {
     const parts: string[] = [];
     for (const scope of viewScopes(p)) {
       if (scope.kind === 'own') {
@@ -423,6 +431,10 @@ export class DocumentRepository {
         parts.push(`d.site_id = ANY($${params.length}::uuid[])`);
       }
     }
+    if (holderIds.length > 0) {
+      params.push(holderIds);
+      parts.push(`d.id = ANY($${params.length}::uuid[])`);
+    }
     params.push(p.id);
     return `(${parts.join(' OR ')}) AND (d.status <> 'DRAFT' OR d.creator_id = $${params.length})`;
   }
@@ -434,7 +446,12 @@ export class DocumentRepository {
       params.push(p.id);
       where.push(`d.creator_id = $${params.length}`);
     } else {
-      where.push(this.visibility(p, params));
+      // Holding the current stage (or relaying a return) opens a paper, so it also lists it:
+      // the same exact holder resolution the inbox uses, bounded by this list's own filters.
+      const holderIds = !f.status || f.status === 'IN_REVIEW' || f.status === 'RETURNED_TO_ADMIN'
+        ? (await this.holderRows(db, p, { activeSiteId: f.activeSiteId, typeCode: f.typeCode, q: f.q })).map((r) => r.id)
+        : [];
+      where.push(this.visibility(p, params, holderIds));
     }
     if (f.status) {
       params.push(f.status);
@@ -474,74 +491,182 @@ export class DocumentRepository {
     return { items: r.rows.map(mapItem), total, totalCapped: total >= page.totalCap };
   }
 
-  /** Documents waiting on this user at their step, plus returns waiting for Accounts Admin to relay (spec 4.4, 6). */
-  async inbox(db: Db, p: Principal, activeSiteId: string | undefined, page: { limit: number; offset: number; totalCap: number }): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
+  /**
+   * Papers this account currently holds, relay returns included, in inbox order.
+   *
+   * SQL only finds candidates; who holds a stage is decided by stepAuthorityDecision /
+   * canActOnBehalf / canRelay — the same predicates the approve endpoint, the detail screen
+   * and resolveStageHolders use. The old inbox SQL answered that question itself (role +
+   * factory only), so a person granted a stage by name in access_rules never saw the paper
+   * in their queue, and a role holder refused by a deny rule or an amount condition saw a
+   * paper they could not act on. Candidates are a superset built from the rules already
+   * loaded on the principal (step / type / paper allow ids), the stage role, the assignee,
+   * the department manager and active delegations, so the exact filter runs in memory over
+   * one narrow query — no per-row lookups. Delegator principals are loaded once (a handful
+   * at most), never per paper.
+   */
+  private async holderRows(
+    db: Db,
+    p: Principal,
+    opts: { activeSiteId?: string | undefined; typeCode?: string | undefined; q?: string | undefined },
+  ): Promise<{ id: string; onBehalf: boolean }[]> {
+    const allowIds = (principal: Principal) => {
+      const stepIds: string[] = [];
+      const personStepIds: string[] = [];
+      const typeIds: string[] = [];
+      const paperIds: string[] = [];
+      for (const r of principal.rules) {
+        if (r.effect !== 'allow' || (r.action !== 'documents.approve' && r.action !== '*')) continue;
+        if (r.resource.kind === 'step' && r.resource.stepId) {
+          stepIds.push(r.resource.stepId);
+          if (r.subject.kind === 'person') personStepIds.push(r.resource.stepId);
+        } else if (r.resource.kind === 'documentType' && r.resource.documentTypeId) typeIds.push(r.resource.documentTypeId);
+        else if (r.resource.kind === 'paper' && r.resource.paperId) paperIds.push(r.resource.paperId);
+      }
+      return { stepIds, personStepIds, typeIds, paperIds };
+    };
+    const mine = allowIds(p);
     const vis = visibleSiteIds(p);
     const allSites = vis === 'all';
-    const isAdmin = p.roles.includes(ROLE.ACCOUNTS_ADMIN);
-    const base: unknown[] = [p.id, p.roles, allSites ? [] : vis, allSites, isAdmin, activeSiteId ?? null, ALL_SITE_ROLES];
-    // Delegations are rare: when this user is nobody's active delegate, run without the delegation
-    // branch. The OR-ed EXISTS has to be evaluated for every pending row, which roughly tripled the
-    // inbox cost in load tests. The pre-check is one indexed lookup and keeps the results identical.
-    const hasDelegation = await db.query('SELECT EXISTS (SELECT 1 FROM delegations WHERE delegate_id = $1 AND starts_at <= now() AND ends_at > now()) AS has', [p.id]);
-    const delegationBranch = hasDelegation.rows[0].has
-      ? ` OR (d.status = 'IN_REVIEW' AND EXISTS (
-               SELECT 1 FROM delegations del
-               WHERE del.delegate_id = $1 AND del.starts_at <= now() AND del.ends_at > now()
-                 AND (del.doc_type_ids IS NULL OR d.doc_type_id = ANY(del.doc_type_ids))
-                 AND ws.role_code IN (SELECT ro.code FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = del.delegator_id)
-                 AND (CASE WHEN ws.resolver = 'creator_department_manager' THEN dep.manager_user_id = del.delegator_id
-                           ELSE (d.site_id IN (SELECT us2.site_id FROM user_sites us2 WHERE us2.user_id = del.delegator_id)
-                                 OR EXISTS (SELECT 1 FROM user_roles ur3 JOIN roles ro3 ON ro3.id = ur3.role_id
-                                            WHERE ur3.user_id = del.delegator_id AND ro3.code = ANY($7::text[]))) END)
-                 AND NOT EXISTS (
-                   SELECT 1 FROM step_instances si2
-                   WHERE si2.document_id = d.id AND si2.revision = d.revision AND si2.decision = 'approved' AND si2.assignee_id = $1)))`
+    // Factories a manual factory.access allow opens count for holding too (hasSiteAccess),
+    // even though visibleSiteIds does not name them.
+    const siteIds = allSites ? [] : [...new Set([
+      ...vis,
+      ...p.rules
+        .filter((r) => r.effect === 'allow' && r.action === 'factory.access' && r.resource.kind === 'factory' && r.resource.siteId)
+        .map((r) => r.resource.siteId as string),
+    ])];
+    const relayPossible = p.rules.some((r) => r.effect === 'allow' && (r.action === 'documents.relay' || r.action === '*'));
+
+    const delegationRows = (await db.query(
+      'SELECT delegator_id, doc_type_ids FROM delegations WHERE delegate_id = $1 AND starts_at <= now() AND ends_at > now()',
+      [p.id],
+    )).rows as { delegator_id: string; doc_type_ids: string[] | null }[];
+    const users = new UserRepository();
+    const delegators = new Map<string, Principal>();
+    await Promise.all(delegationRows.map(async ({ delegator_id }) => {
+      const principal = await users.loadPrincipal(db, delegator_id);
+      if (principal) delegators.set(delegator_id, principal);
+    }));
+    const delegatorAllow = [...delegators.values()].map(allowIds);
+    const delegatorRoles = [...new Set([...delegators.values()].flatMap((d) => d.roles))];
+    const delegatorIds = [...delegators.keys()];
+
+    const params: unknown[] = [];
+    const bind = (v: unknown) => { params.push(v); return `$${params.length}`; };
+    const me = bind(p.id);
+    const roles = bind([...p.roles]);
+    const stepIds = bind(mine.stepIds);
+    const personStepIds = bind(mine.personStepIds);
+    const typeIds = bind(mine.typeIds);
+    const paperIds = bind(mine.paperIds);
+    const sites = bind(siteIds);
+    const all = bind(allSites);
+    // PostgreSQL rejects bind parameters the query text never references, so the delegation
+    // arrays are only bound when a delegation branch will actually be emitted.
+    const hasDelegation = delegatorIds.length > 0;
+    const dRoles = hasDelegation ? bind(delegatorRoles) : '';
+    const dStepIds = hasDelegation ? bind(delegatorAllow.flatMap((a) => a.stepIds)) : '';
+    const dTypeIds = hasDelegation ? bind(delegatorAllow.flatMap((a) => a.typeIds)) : '';
+    const dPaperIds = hasDelegation ? bind(delegatorAllow.flatMap((a) => a.paperIds)) : '';
+    const dIds = hasDelegation ? bind(delegatorIds) : '';
+    const priorIds = bind([p.id, ...delegatorIds]);
+    const extra: string[] = [];
+    if (opts.activeSiteId) extra.push(`d.site_id = ${bind(opts.activeSiteId)}`);
+    if (opts.typeCode) extra.push(`t.code = ${bind(opts.typeCode)}`);
+    if (opts.q) {
+      const pattern = bind(containsPattern(opts.q));
+      extra.push(`(d.number ILIKE ${pattern} OR d.summary ILIKE ${pattern})`);
+    }
+    const delegationCandidate = hasDelegation
+      ? `OR ws.role_code = ANY(${dRoles}::text[]) OR ws.id = ANY(${dStepIds}::uuid[])
+         OR d.doc_type_id = ANY(${dTypeIds}::uuid[]) OR d.id = ANY(${dPaperIds}::uuid[])
+         OR open_si.assignee_id = ANY(${dIds}::uuid[]) OR dep.manager_user_id = ANY(${dIds}::uuid[])`
       : '';
-    // A stage handed to one person is in that person's approvals and nobody else's, whether or not they
-    // hold the stage's role. The join is on the open stage of the current revision, so a stage that has
-    // already been decided never matches.
-    const filtered = `FROM documents d
-       LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step
-       LEFT JOIN departments dep ON dep.id = d.department_id
-       LEFT JOIN step_instances open_si
-         ON open_si.document_id = d.id AND open_si.revision = d.revision
-        AND open_si.step_no = d.current_step AND open_si.decided_at IS NULL
-       WHERE d.creator_id <> $1
-           AND d.status IN ('IN_REVIEW', 'RETURNED_TO_ADMIN')
-           AND ($6::uuid IS NULL OR d.site_id = $6)
-           AND (
-             (d.status = 'IN_REVIEW'
-               AND (ws.role_code = ANY($2::text[]) OR open_si.assignee_id = $1)
-               AND (open_si.assignee_id IS NULL OR open_si.assignee_id = $1)
-               AND (CASE WHEN ws.resolver = 'creator_department_manager' THEN dep.manager_user_id = $1
-                         ELSE ($4::boolean OR d.site_id = ANY($3::uuid[])) END)
-               AND NOT EXISTS (
-                 SELECT 1 FROM step_instances si
-                 WHERE si.document_id = d.id AND si.revision = d.revision AND si.decision = 'approved' AND si.assignee_id = $1))
-             OR (d.status = 'RETURNED_TO_ADMIN' AND $5::boolean AND ($4::boolean OR d.site_id = ANY($3::uuid[])))${delegationBranch}
-           )`;
-    // The delegation branch is the only user of $7 (ALL_SITE_ROLES), and PostgreSQL rejects bind
-    // parameters the query text never references, so without the branch the tail shifts down one.
-    const tailBase = hasDelegation.rows[0].has ? base : base.slice(0, 6);
-    const limIdx = hasDelegation.rows[0].has ? 8 : 7;
-    const counted = await db.query(`SELECT count(*)::int AS n FROM (SELECT 1 ${filtered} LIMIT $${limIdx}) c`, [...tailBase, page.totalCap]);
-    const total: number = counted.rows[0].n;
-    if (page.offset >= total) return { items: [], total, totalCapped: total >= page.totalCap };
-    const ids = await db.query(`SELECT d.id ${filtered} ORDER BY d.updated_at ASC, d.id LIMIT $${limIdx} OFFSET $${limIdx + 1}`, [...tailBase, page.limit, page.offset]);
-    const r = await db.query(
-      `${LIST_SELECT.replace(', count(*) OVER ()::int AS total', '').replace(
-        'SELECT d.id,',
-        `SELECT EXISTS (
-          SELECT 1 FROM delegations del2
-          WHERE del2.delegate_id = $1 AND del2.starts_at <= now() AND del2.ends_at > now()
-            AND (del2.doc_type_ids IS NULL OR d.doc_type_id = ANY(del2.doc_type_ids))
-            AND ws.role_code IN (SELECT ro4.code FROM user_roles ur4 JOIN roles ro4 ON ro4.id = ur4.role_id WHERE ur4.user_id = del2.delegator_id)
-        ) AS on_behalf, d.id,`,
-      )} WHERE d.id = ANY($2::uuid[]) ORDER BY d.updated_at ASC, d.id`,
-      [p.id, ids.rows.map((x) => x.id)],
+    const candidates = await db.query(
+      `SELECT d.id, d.doc_type_id, d.site_id, d.department_id, d.creator_id, d.status, d.current_step,
+              d.amount, ws.id AS step_id, ws.role_code, ws.resolver, dep.manager_user_id,
+              open_si.assignee_id,
+              COALESCE((SELECT array_agg(DISTINCT si.assignee_id) FROM step_instances si
+                         WHERE si.document_id = d.id AND si.revision = d.revision
+                           AND si.decision = 'approved' AND si.assignee_id = ANY(${priorIds}::uuid[])), '{}') AS prior_approver_ids
+         FROM documents d
+         JOIN document_types t ON t.id = d.doc_type_id
+         LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step
+         LEFT JOIN departments dep ON dep.id = d.department_id
+         LEFT JOIN step_instances open_si
+           ON open_si.document_id = d.id AND open_si.revision = d.revision
+          AND open_si.step_no = d.current_step AND open_si.decided_at IS NULL
+        WHERE d.creator_id <> ${me}
+          ${extra.length ? `AND ${extra.join(' AND ')}` : ''}
+          AND (
+            (d.status = 'IN_REVIEW' AND ws.id IS NOT NULL
+             AND (ws.role_code = ANY(${roles}::text[]) OR open_si.assignee_id = ${me}
+                  OR dep.manager_user_id = ${me} OR ws.id = ANY(${stepIds}::uuid[])
+                  OR d.doc_type_id = ANY(${typeIds}::uuid[]) OR d.id = ANY(${paperIds}::uuid[])
+                  ${delegationCandidate})
+             AND (${all}::boolean OR d.site_id = ANY(${sites}::uuid[])
+                  OR ws.id = ANY(${personStepIds}::uuid[]) OR d.id = ANY(${paperIds}::uuid[])
+                  OR open_si.assignee_id = ${me} OR dep.manager_user_id = ${me}
+                  ${hasDelegation ? `OR ws.role_code = ANY(${dRoles}::text[]) OR ws.id = ANY(${dStepIds}::uuid[])
+                  OR d.doc_type_id = ANY(${dTypeIds}::uuid[]) OR d.id = ANY(${dPaperIds}::uuid[])
+                  OR dep.manager_user_id = ANY(${dIds}::uuid[]) OR open_si.assignee_id = ANY(${dIds}::uuid[])` : ''}))
+            OR (d.status = 'RETURNED_TO_ADMIN' AND ${bind(relayPossible)}::boolean
+                AND (${all}::boolean OR d.site_id = ANY(${sites}::uuid[])))
+          )
+        ORDER BY d.updated_at ASC, d.id`,
+      params,
     );
-    return { items: r.rows.map(mapItem), total, totalCapped: total >= page.totalCap };
+
+    const held: { id: string; onBehalf: boolean }[] = [];
+    for (const row of candidates.rows) {
+      if (row.status === 'RETURNED_TO_ADMIN') {
+        if (canRelay(p, row.site_id)) held.push({ id: row.id, onBehalf: false });
+        continue;
+      }
+      const step = { id: row.step_id as string, roleCode: row.role_code as string, resolver: row.resolver as string };
+      const ctx: StepContext = {
+        creatorId: row.creator_id,
+        siteId: row.site_id,
+        departmentManagerId: row.manager_user_id ?? null,
+        priorApproverIds: row.prior_approver_ids ?? [],
+        assigneeId: row.assignee_id ?? null,
+        paper: {
+          id: row.id,
+          documentTypeId: row.doc_type_id,
+          departmentId: row.department_id ?? null,
+          status: row.status,
+          amount: row.amount === null || row.amount === undefined ? null : Number(row.amount),
+          stepNo: row.current_step ?? null,
+        },
+      };
+      const direct = stepAuthorityDecision(p, step, ctx).allowed;
+      const eligible = delegationRows
+        .filter((d) => d.doc_type_ids === null || d.doc_type_ids.includes(row.doc_type_id))
+        .map((d) => delegators.get(d.delegator_id))
+        .filter((d): d is Principal => d !== undefined);
+      const onBehalf = eligible.length > 0 && canActOnBehalf(p, eligible, step, ctx) !== null;
+      if (direct || onBehalf) held.push({ id: row.id, onBehalf });
+    }
+    return held;
+  }
+
+  /** Documents waiting on this user at their step, plus returns waiting for Accounts Admin to relay (spec 4.4, 6). */
+  async inbox(db: Db, p: Principal, activeSiteId: string | undefined, page: { limit: number; offset: number; totalCap: number }): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
+    const held = await this.holderRows(db, p, { activeSiteId });
+    const total = Math.min(held.length, page.totalCap);
+    const slice = held.slice(page.offset, page.offset + page.limit);
+    if (slice.length === 0) return { items: [], total, totalCapped: held.length >= page.totalCap };
+    const onBehalf = new Map(slice.map((r) => [r.id, r.onBehalf]));
+    const r = await db.query(
+      `${LIST_SELECT.replace(', count(*) OVER ()::int AS total', '')} WHERE d.id = ANY($1::uuid[]) ORDER BY d.updated_at ASC, d.id`,
+      [slice.map((x) => x.id)],
+    );
+    return {
+      items: r.rows.map((row) => ({ ...mapItem(row), onBehalf: onBehalf.get(row.id) ?? false })),
+      total,
+      totalCapped: held.length >= page.totalCap,
+    };
   }
 
   async timeline(db: Db, documentId: string): Promise<{
