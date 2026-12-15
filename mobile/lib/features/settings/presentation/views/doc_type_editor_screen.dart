@@ -61,13 +61,18 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
   final _code = TextEditingController();
   final _nameEn = TextEditingController();
   final _nameAr = TextEditingController();
-  bool _enabled = true, _amountRequired = false;
+  bool _enabled = true, _amountRequired = false, _requiresSignature = false, _allowSelfPayment = false;
+  List<String> _approvalFields = const ['amount', 'currency', 'summary'];
+  List<dynamic> _statuses = const [];
+  List<dynamic> _signaturePlacements = const [];
+  List<Map<String, dynamic>> _slots = [];
+  List<Map<String, dynamic>> _people = [];
   int _minAttachments = 0;
   final _minAttachmentsCtl = TextEditingController();
   String _terminal = 'APPROVED';
   final Set<String> _creatorRoles = {'standard_user'};
-  List<Map<String, String>> _steps = [
-    {'roleCode': 'dept_manager', 'actionKind': 'approve'},
+  List<Map<String, dynamic>> _steps = [
+    {'roleCode': 'dept_manager', 'actionKind': 'approve', 'returnTo': 'creator', 'requiresSignature': false},
   ];
   List<_F> _fields = [];
   bool _saving = false;
@@ -78,6 +83,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
   /// Fills the form from the definition the cubit loaded (once).
   void _apply(DocTypeEditorData data) {
     _roles = data.roles;
+    _people = data.people;
     final d = data.definition;
     if (d == null) return;
     _code.text = '${d['code']}';
@@ -91,7 +97,24 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
     _creatorRoles
       ..clear()
       ..addAll(((d['creatorRoles'] as List?) ?? const []).cast<String>());
-    _steps = [for (final s in (d['steps'] as List? ?? const [])) {'roleCode': '${(s as Map)['roleCode']}', 'actionKind': '${s['actionKind']}'}];
+    _requiresSignature = d['requiresSignature'] == true;
+    _allowSelfPayment = d['allowSelfPayment'] == true;
+    _approvalFields = ((d['approvalFields'] as List?) ?? const ['amount', 'currency', 'summary']).cast<String>();
+    _statuses = (d['statuses'] as List?) ?? const [];
+    _signaturePlacements = (d['signaturePlacements'] as List?) ?? const [];
+    _slots = [for (final x in (d['attachmentSlots'] as List? ?? const [])) Map<String, dynamic>.from(x as Map)];
+    _steps = [
+      for (final raw in (d['steps'] as List? ?? const []))
+        {
+          'roleCode': (raw as Map)['roleCode'],
+          'assigneeUserId': raw['assigneeUserId'],
+          'assigneeName': raw['assigneeName'],
+          'resolver': raw['resolver'] ?? 'fixed_role',
+          'actionKind': '${raw['actionKind']}',
+          'returnTo': '${raw['returnTo'] ?? 'creator'}',
+          'requiresSignature': raw['requiresSignature'] == true,
+        }
+    ];
     _fields = [for (final f in (((d['formSchema'] as Map?)?['fields'] as List?) ?? const [])) _F((f as Map).cast<String, dynamic>())];
     _inFlight = (d['inFlight'] as num?)?.toInt() ?? 0;
   }
@@ -121,6 +144,15 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
       'minAttachments': _minAttachments,
       'enabled': _enabled,
       'terminalState': _terminal,
+      'requiresSignature': _requiresSignature,
+      'allowSelfPayment': _allowSelfPayment,
+      'approvalFields': _approvalFields,
+      'attachmentSlots': _slots,
+      'signaturePlacements': _signaturePlacements,
+      'statuses': [
+        for (final x in _statuses)
+          if (x is Map) {'code': x['code'], 'nameEn': x['nameEn'], 'nameAr': x['nameAr']}
+      ],
       'fields': [
         for (final f in _fields)
           {
@@ -134,7 +166,17 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
             if (f.maxLength != null) 'maxLength': f.maxLength,
           },
       ],
-      'steps': [for (final s in _steps) {'roleCode': s['roleCode'], 'resolver': _resolver(s['roleCode']!), 'actionKind': s['actionKind']}],
+      'steps': [
+        for (final s in _steps)
+          {
+            'roleCode': s['assigneeUserId'] == null ? s['roleCode'] : null,
+            'assigneeUserId': s['assigneeUserId'],
+            'resolver': s['assigneeUserId'] == null ? _resolver('${s['roleCode']}') : 'fixed_role',
+            'actionKind': s['actionKind'],
+            'returnTo': s['returnTo'] ?? 'creator',
+            'requiresSignature': s['requiresSignature'] == true,
+          }
+      ],
     };
     final ok = await context.read<DocTypeEditorCubit>().save(body, code: _code.text.trim());
     if (!mounted) return;
@@ -188,6 +230,8 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                 FlowField(label: t('docadmin.nameAr'), controller: _nameAr, rtlAware: true, onChanged: (_) => setState(() {})),
                 Material(type: MaterialType.transparency, child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t('docadmin.enabled'), style: flowText(Tk.tSm)), value: _enabled, onChanged: (v) => setState(() => _enabled = v))),
                 Material(type: MaterialType.transparency, child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t('docadmin.amountRequired'), style: flowText(Tk.tSm)), value: _amountRequired, onChanged: (v) => setState(() => _amountRequired = v))),
+                Material(type: MaterialType.transparency, child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t('docadmin.requiresSignature'), style: flowText(Tk.tSm)), value: _requiresSignature, onChanged: (v) => setState(() => _requiresSignature = v))),
+                Material(type: MaterialType.transparency, child: SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t('docadmin.allowSelfPayment'), style: flowText(Tk.tSm)), value: _allowSelfPayment, onChanged: (v) => setState(() => _allowSelfPayment = v))),
                 // The web asks for this as a number between 0 and 20, so the phone asks the same way:
                 // a slider with no visible value left the person unable to read what they had set.
                 FlowField(
@@ -202,6 +246,11 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                   child: Text(t('docadmin.minAttachmentsHint'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.4)),
                 ),
                 _label(t('docadmin.creators'), t('docadmin.creatorsHint')),
+                if (_creatorRoles.contains('standard_user'))
+                  Padding(
+                    padding: const EdgeInsets.only(top: Tk.s1),
+                    child: Text(t('docadmin.standardCreatorHint'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.4)),
+                  ),
                 // The web lists the roles as a column of checkboxes, one per line, so the phone does
                 // too: twelve chips wrapping into a staircase of different widths was hard to scan.
                 // The web lays these out as a grid - three columns above 900px, two below - so at
@@ -251,16 +300,89 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                         RoundIconButton(icon: LucideIcons.arrowDown, tooltip: t('docadmin.down'), onPressed: () => setState(() => _steps = _move(_steps, i, 1))),
                         RoundIconButton(icon: LucideIcons.trash2, tooltip: t('docadmin.remove'), onPressed: _steps.length == 1 ? () {} : () => setState(() => _steps.removeAt(i))),
                       ]),
-                      _dropdown(t('docadmin.role'), _steps[i]['roleCode']!, [for (final r in _roles) (r, t('roles.$r'))], (v) => setState(() => _steps[i]['roleCode'] = v)),
-                      _dropdown(t('docadmin.action'), _steps[i]['actionKind']!, [('approve', t('docadmin.approve')), ('receive_and_approve', t('docadmin.receiveApprove'))], (v) => setState(() => _steps[i]['actionKind'] = v)),
+                      _dropdown(t('docadmin.holder'), _steps[i]['assigneeUserId'] == null ? 'role' : 'person',
+                          [('role', t('docadmin.holderRole')), ('person', t('docadmin.holderPerson'))], (v) => setState(() {
+                                if (v == 'person') {
+                                  _steps[i]['assigneeUserId'] = _people.isEmpty ? null : _people.first['id'];
+                                  _steps[i]['assigneeName'] = _people.isEmpty ? null : _people.first['fullName'];
+                                  _steps[i]['roleCode'] = null;
+                                } else {
+                                  _steps[i]['assigneeUserId'] = null;
+                                  _steps[i]['roleCode'] = 'accounts_manager';
+                                }
+                              })),
+                      if (_steps[i]['assigneeUserId'] != null)
+                        _dropdown(
+                            t('docadmin.person'),
+                            '${_steps[i]['assigneeUserId']}',
+                            [
+                              if (!_people.any((u) => '${u['id']}' == '${_steps[i]['assigneeUserId']}'))
+                                ('${_steps[i]['assigneeUserId']}', '${_steps[i]['assigneeName'] ?? _steps[i]['assigneeUserId']}'),
+                              for (final u in _people) ('${u['id']}', '${u['fullName']}')
+                            ],
+                            (v) => setState(() {
+                                  _steps[i]['assigneeUserId'] = v;
+                                  _steps[i]['assigneeName'] = _people.where((u) => '${u['id']}' == v).map((u) => u['fullName']).firstOrNull;
+                                }))
+                      else
+                        _dropdown(t('docadmin.role'), '${_steps[i]['roleCode']}', [for (final r in _roles) (r, t('roles.$r'))], (v) => setState(() => _steps[i]['roleCode'] = v)),
+                      _dropdown(t('docadmin.action'), '${_steps[i]['actionKind']}', [('approve', t('docadmin.approve')), ('receive_and_approve', t('docadmin.receiveApprove'))], (v) => setState(() => _steps[i]['actionKind'] = v)),
+                      _dropdown(t('docadmin.returnTo'), '${_steps[i]['returnTo'] ?? 'creator'}',
+                          [('creator', t('docadmin.returnCreator')), ('accounts_admin', t('docadmin.returnAccountsAdmin'))],
+                          (v) => setState(() => _steps[i]['returnTo'] = v)),
+                      Material(
+                          type: MaterialType.transparency,
+                          child: SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(t('docadmin.stageSignature'), style: flowText(Tk.tSm)),
+                              value: _steps[i]['requiresSignature'] == true,
+                              onChanged: (v) => setState(() => _steps[i]['requiresSignature'] = v))),
                     ]),
                   ),
                 const SizedBox(height: Tk.s3),
                 Row(children: [
-                  TextButton(onPressed: _steps.length >= 15 ? null : () => setState(() => _steps.add({'roleCode': 'accounts_manager', 'actionKind': 'approve'})), child: Text(t('docadmin.addStage'))),
+                  TextButton(onPressed: _steps.length >= 15 ? null : () => setState(() => _steps.add({'roleCode': 'accounts_manager', 'actionKind': 'approve', 'returnTo': 'creator', 'requiresSignature': false})), child: Text(t('docadmin.addStage'))),
                   const Spacer(),
                   Expanded(child: _dropdown(t('docadmin.terminal'), _terminal, [('APPROVED', t('docadmin.terminalApproved')), ('AT_PURCHASING', t('docadmin.terminalPurchasing'))], (v) => setState(() => _terminal = v))),
                 ]),
+              ])),
+
+              const SizedBox(height: Tk.s3),
+              FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t('docadmin.slots'), style: flowText(Tk.tMd, w: FontWeight.w600)),
+                Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('docadmin.slotsHint'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5))),
+                if (_slots.isEmpty) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('docadmin.noSlots'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5))),
+                for (var i = 0; i < _slots.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Tk.s3),
+                    child: Container(
+                      padding: const EdgeInsets.all(Tk.s3),
+                      decoration: BoxDecoration(border: Border.all(color: Palette.border), borderRadius: BorderRadius.circular(Tk.rMd)),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Expanded(child: FlowField(label: t('docadmin.slotKey'), controller: TextEditingController(text: '${_slots[i]['key'] ?? ''}'), onChanged: (v) => _slots[i]['key'] = v.trim().toLowerCase())),
+                          RoundIconButton(icon: LucideIcons.trash2, tooltip: t('docadmin.remove'), onPressed: () => setState(() => _slots.removeAt(i))),
+                        ]),
+                        const SizedBox(height: Tk.s2),
+                        FlowField(label: t('docadmin.labelEn'), controller: TextEditingController(text: '${_slots[i]['nameEn'] ?? ''}'), onChanged: (v) => _slots[i]['nameEn'] = v),
+                        const SizedBox(height: Tk.s2),
+                        FlowField(label: t('docadmin.labelAr'), controller: TextEditingController(text: '${_slots[i]['nameAr'] ?? ''}'), rtlAware: true, onChanged: (v) => _slots[i]['nameAr'] = v),
+                        Material(
+                            type: MaterialType.transparency,
+                            child: SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(t('docadmin.slotRequired'), style: flowText(Tk.tSm)),
+                                value: _slots[i]['required'] == true,
+                                onChanged: (v) => setState(() => _slots[i]['required'] = v))),
+                      ]),
+                    ),
+                  ),
+                const SizedBox(height: Tk.s3),
+                Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                        onPressed: _slots.length >= 20 ? null : () => setState(() => _slots.add({'key': 'slot_${_slots.length + 1}', 'nameEn': '', 'nameAr': '', 'required': true})),
+                        child: Text(t('docadmin.addSlot')))),
               ])),
               const SizedBox(height: Tk.s3),
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

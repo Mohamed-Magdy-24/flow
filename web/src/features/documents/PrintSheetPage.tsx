@@ -38,10 +38,10 @@ export function PrintSheetPage() {
     );
   }
 
-  const { detail, typeNameEn, typeNameAr, fields: definitions, signatures } = sheet.data!;
+  const { detail, typeNameEn, typeNameAr, fields: definitions, signatures, signaturePlacements = [] } = sheet.data!;
   const typeName = ar ? typeNameAr : typeNameEn;
   const siteName = ar ? detail.siteNameAr : detail.siteNameEn;
-  const roleOf = (stepNo: number) => detail.workflowSteps.find((w) => w.stepNo === stepNo)?.roleCode ?? '';
+  const roleOf = (stepNo: number) => { const w = detail.workflowSteps.find((x) => x.stepNo === stepNo); return w?.assigneeName ?? w?.roleCode ?? ''; };
   const decidedAt = (stepNo: number) => [...detail.steps].filter((s) => s.step_no === stepNo).sort((a, b) => b.revision - a.revision)[0];
   // A printed voucher must not promise approvals that will never happen. Only the stages the paper
   // actually entered are printed; a stage a branch routed around is printed as skipped, and a stage
@@ -50,7 +50,21 @@ export function PrintSheetPage() {
   if (detail.currentStep !== null) entered.add(detail.currentStep);
   const lastEntered = entered.size ? Math.max(...entered) : 0;
   const printedSteps = detail.workflowSteps.filter((w) => entered.has(w.stepNo) || (w.stepNo < lastEntered && w.stepNo > 0));
-  const signatureOf = (stepNo: number) => signatures.find((s) => s.stepNo === stepNo)?.dataUrl ?? null;
+  const anchorOf = (sig: (typeof signatures)[number]): string =>
+    signaturePlacements.find((pl) => pl.subjectKind === 'person' && pl.userId === sig.signerUserId)?.anchor ??
+    signaturePlacements.find((pl) => pl.subjectKind === 'role' && pl.roleCode === sig.signerRoleCode)?.anchor ??
+    'approvals';
+  const placedAt = (anchor: string) => signatures.filter((sig) => anchorOf(sig) === anchor);
+  const signatureOf = (stepNo: number) => {
+    const sig = signatures.find((s) => s.stepNo === stepNo);
+    return sig && anchorOf(sig) === 'approvals' ? sig.dataUrl : null;
+  };
+  const placedMarks = (anchor: string) => placedAt(anchor).map((sig) => (
+    <figure key={`${sig.stepNo}-${sig.revision}`} className="sheet__sign" style={{ display: 'inline-block', marginInlineStart: 'var(--space-3)' }}>
+      <img src={sig.dataUrl} alt={sig.signerName ?? t('print.signature')} />
+      <figcaption>{[sig.signerName, sig.signerPublicId].filter(Boolean).join(' · ')}</figcaption>
+    </figure>
+  ));
   // The label comes from the type's own field definition in the reader's language, so a sheet never
   // prints a stored key.
   const fields = Object.entries(detail.payload).map(([key, value]) => {
@@ -87,6 +101,7 @@ export function PrintSheetPage() {
             <div className="sheet__status">{(ar ? detail.currentStatus?.nameAr : detail.currentStatus?.nameEn) ?? t(`status.${detail.status}`, { defaultValue: detail.status })}</div>
           </div>
         </header>
+        {placedAt('header').length > 0 && <div>{placedMarks('header')}</div>}
 
         <dl className="sheet__meta">
           <div><dt>{t('print.summary')}</dt><dd>{detail.summary}</dd></div>
@@ -99,7 +114,7 @@ export function PrintSheetPage() {
           <table className="sheet__table">
             <tbody>
               {fields.map((f) => (
-                <tr key={f.key}><th scope="row">{f.label}</th><td>{f.value}</td></tr>
+                <tr key={f.key}><th scope="row">{f.label}</th><td>{f.value}{placedMarks(f.key)}</td></tr>
               ))}
             </tbody>
           </table>
@@ -136,6 +151,7 @@ export function PrintSheetPage() {
           </tbody>
         </table>
 
+        {placedAt('footer').length > 0 && <div>{placedMarks('footer')}</div>}
         <footer className="sheet__foot">
           <span>{t('print.generated')}</span>
           <span>{detail.number ?? detail.id}</span>
