@@ -2,7 +2,6 @@ import { conflict, forbidden, notFound } from '../shared/errors.js';
 import type { Principal } from '../domain/authorization.js';
 import { assertUserInScope } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
-import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { revokeConnectionsOwnedBy } from './integration-service.js';
 import { AccountCore } from './account-core.js';
@@ -17,7 +16,7 @@ export class AccountLifecycleService extends AccountCore {
       const u = await tx.query('SELECT status FROM users WHERE id = $1', [userId]);
       if (!u.rows.length) throw notFound('User not found');
       await assertUserInScope(tx, p, userId);
-      const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})`, [userId]);
+      const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.top_approver AND r.active`, [userId]);
       if (top.rows.length) throw forbidden('Top approver accounts cannot be suspended');
       await tx.query('UPDATE users SET status = $2 WHERE id = $1', [userId, status]);
       if (status === 'disabled') await this.refreshTokens.revokeAllForUser(tx, userId, null);

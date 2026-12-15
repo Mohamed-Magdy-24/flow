@@ -4,8 +4,9 @@ import type pg from 'pg';
 import { z } from 'zod';
 import { forbidden, invalid } from '../shared/errors.js';
 import { can, capabilityMap } from '../domain/capabilities.js';
-import { ROLE, type RoleCode } from '../domain/roles.js';
-import { claimScopeFor, isClaimedRole } from '../domain/role-claims.js';
+import { ROLE } from '../domain/roles.js';
+import { claimScopeFor, isClaimedScope } from '../domain/role-claims.js';
+import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
 import type { Principal } from '../domain/authorization.js';
 import { defaultStatuses, labelStatuses, statusesForCycle, type StatusEntry } from '../domain/document-statuses.js';
 import {
@@ -518,20 +519,27 @@ export class ConfigurationImportService {
   ): Promise<void> {
     const held = new Set(((await tx.query('SELECT r.code FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1', [userId])).rows as { code: string }[]).map((x) => x.code));
     const wanted = account.roleCodes.length > 0 ? [...new Set(account.roleCodes)] : held.size > 0 ? [] : [ROLE.STANDARD_USER];
+    const catalogue = await new RoleRepository().mapByCodes(tx, wanted);
     for (const code of wanted) {
       if (held.has(code)) {
         record('access', `${account.email} role ${code}`, 'unchanged');
         continue;
       }
-      if (!ctx.canTopRoles && (code === ROLE.CFO || code === ROLE.GM || code === ROLE.ADMINISTRATOR)) {
+      const role = catalogue.get(code);
+      if (!role || !role.active) {
+        warnings.push(`${account.email}: the role ${code} is not in this installation's role catalogue, so it was not granted`);
+        record('access', `${account.email} role ${code}`, 'skipped', { reason: 'unknown role' });
+        continue;
+      }
+      if (!ctx.canTopRoles && role.adminGrantOnly) {
         warnings.push(`${account.email}: the top approval role ${code} was not granted, because only the Administrator grants it`);
         record('access', `${account.email} role ${code}`, 'skipped', { reason: 'top role' });
         continue;
       }
-      if (isClaimedRole(code)) {
+      if (isClaimedScope(role.claimScope)) {
         let scope;
         try {
-          scope = claimScopeFor(code as RoleCode, { siteId: ctx.siteIds.length === 1 ? ctx.siteIds[0] : undefined, departmentId: ctx.departmentId ?? undefined });
+          scope = claimScopeFor(role.claimScope, { siteId: ctx.siteIds.length === 1 ? ctx.siteIds[0] : undefined, departmentId: ctx.departmentId ?? undefined });
         } catch (err) {
           warnings.push(`${account.email}: the role ${code} needs a factory or a department the file does not give, so it was not granted`);
           record('access', `${account.email} role ${code}`, 'skipped', { reason: (err as Error).message });
