@@ -1,5 +1,3 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:flow_mobile/core/config/app_config.dart';
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/utils/json.dart';
@@ -15,30 +13,25 @@ class DocTypeEditorData {
   final JsonMap? definition;
 }
 
-class DocTypeEditorCubit extends Cubit<ResourceState<DocTypeEditorData>> {
-  DocTypeEditorCubit(this._admin, this._profile, this._notice, this.typeId) : super(const ResourceLoading()) {
-    _load();
-  }
+class DocTypeEditorCubit extends ResourceCubit<DocTypeEditorData> {
+  DocTypeEditorCubit(AdminRepository admin, ProfileRepository profile, this._notice, this.typeId)
+      : _admin = admin,
+        super(() => _load(admin, profile, typeId));
   final AdminRepository _admin;
-  final ProfileRepository _profile;
   final NoticeCubit _notice;
   final String? typeId;
   bool get creating => typeId == null;
 
-  Future<void> _load() async {
-    try {
-      final me = await _profile.me();
-      var roles = (((me['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? const []).cast<String>();
-      if (roles.isEmpty) roles = AppConfig.fallbackRoles;
-      JsonMap? definition;
-      if (!creating) {
-        final items = await _admin.documentTypes();
-        definition = items.firstWhere((x) => x['id'] == typeId, orElse: () => throw ApiException(404));
-      }
-      if (!isClosed) emit(ResourceLoaded(DocTypeEditorData(roles, definition)));
-    } catch (e) {
-      if (!isClosed) emit(ResourceFailed(Failure.from(e)));
+  static Future<DocTypeEditorData> _load(AdminRepository admin, ProfileRepository profile, String? typeId) async {
+    final me = await profile.me();
+    var roles = (((me['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? const []).cast<String>();
+    if (roles.isEmpty) roles = AppConfig.fallbackRoles;
+    JsonMap? definition;
+    if (typeId != null) {
+      final items = await admin.documentTypes();
+      definition = items.firstWhere((x) => x['id'] == typeId, orElse: () => throw ApiException(404));
     }
+    return DocTypeEditorData(roles, definition);
   }
 
   /// Saves the whole definition. Returns true when the server accepted it.

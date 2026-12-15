@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flow_mobile/core/error/error_reporting.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -55,14 +56,14 @@ class AccountCubit extends Cubit<AccountState> {
     try {
       final bytes = await _repo.avatar('${me['id']}');
       if (!isClosed) emit(state.copyWith(avatar: bytes));
-    } catch (_) {}
+    } catch (e, st) { FlowErrorLog.swallowed('account', e, st); }
   }
 
   Future<void> _loadSessions() async {
     try {
       final items = await _repo.sessions();
       if (!isClosed) emit(state.copyWith(sessions: items));
-    } catch (_) {}
+    } catch (e, st) { FlowErrorLog.swallowed('account', e, st); }
   }
 
   Future<void> uploadPhoto(String filename, List<int> bytes) async {

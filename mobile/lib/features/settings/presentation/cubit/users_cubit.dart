@@ -1,31 +1,28 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:flow_mobile/core/error/failure.dart';
+import 'package:flow_mobile/core/error/error_reporting.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 /// Users list. Sites and departments load alongside, each falling back to empty, and are awaited only when a sheet opens.
-class UsersCubit extends Cubit<ResourceState<List<JsonMap>>> {
-  UsersCubit(this._repo, {required this.includeDisabled}) : super(const ResourceLoading()) {
-    sites = _repo.sites().catchError((_) => <JsonMap>[]);
-    depts = _repo.accessOptions().then((m) => m.list('departments')).catchError((_) => <JsonMap>[]);
-    reload();
+class UsersCubit extends ResourceCubit<List<JsonMap>> {
+  UsersCubit(AdminRepository repo, {required this.includeDisabled})
+      : _repo = repo,
+        super(() => repo.users(includeDisabled: includeDisabled)) {
+    // A failed side list must not block the users list, but it is logged:
+    // an empty picker with no trace is indistinguishable from no sites.
+    sites = _repo.sites().catchError((Object e, StackTrace st) {
+      FlowErrorLog.swallowed('users:sites', e, st);
+      return <JsonMap>[];
+    });
+    depts = _repo.accessOptions().then((m) => m.list('departments')).catchError((Object e, StackTrace st) {
+      FlowErrorLog.swallowed('users:departments', e, st);
+      return <JsonMap>[];
+    });
   }
   final AdminRepository _repo;
   final bool includeDisabled;
   late final Future<List<JsonMap>> sites;
   late final Future<List<JsonMap>> depts;
-
-  Future<void> reload() async {
-    emit(const ResourceLoading());
-    try {
-      final users = await _repo.users(includeDisabled: includeDisabled);
-      if (!isClosed) emit(ResourceLoaded(users));
-    } catch (e) {
-      if (!isClosed) emit(ResourceFailed(Failure.from(e)));
-    }
-  }
 
   Future<void> createUser(JsonMap user) => _repo.createUser(user);
 
