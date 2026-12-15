@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flow_mobile/core/error/error_reporting.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/network/api_client.dart';
@@ -109,7 +110,12 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
     api.getMap(ApiPaths.me).then((me) {
       if (!mounted) return;
       themes.apply(me['theme'] as String?, me['accent'] as String?);
-    }).catchError((Object _) {});
+    }).catchError((Object e, StackTrace st) {
+      // Non-blocking by design (the default theme stays), and no notice:
+      // the person did not ask for this read. Logged so a broken /me or a
+      // malformed theme value leaves a trace instead of vanishing.
+      FlowErrorLog.swallowed('flowApp:followAccount', e, st);
+    });
   }
 
   @override
