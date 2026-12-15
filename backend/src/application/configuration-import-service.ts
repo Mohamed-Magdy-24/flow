@@ -61,6 +61,7 @@ const sameSteps = (a: readonly ConfigCycle['steps'][number][], b: readonly Confi
     (s, i) =>
       s.stepNo === b[i]!.stepNo &&
       s.roleCode === b[i]!.roleCode &&
+      (s.assigneeEmail ?? null) === (b[i]!.assigneeEmail ?? null) &&
       s.resolver === b[i]!.resolver &&
       s.actionKind === b[i]!.actionKind &&
       s.returnTo === b[i]!.returnTo &&
@@ -289,10 +290,11 @@ export class ConfigurationImportService {
       workflows.set(x.code as string, { id: x.id as string, name: x.name as string, terminalState: x.terminal_state as string, steps: [] });
       steps.set(x.id as string, []);
     }
-    for (const x of (await tx.query('SELECT workflow_id, step_no, role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps ORDER BY workflow_id, step_no')).rows) {
+    for (const x of (await tx.query('SELECT ws.workflow_id, ws.step_no, ws.role_code, u.email AS assignee_email, ws.resolver, ws.action_kind, ws.return_to, ws.requires_signature FROM workflow_steps ws LEFT JOIN users u ON u.id = ws.assignee_user_id ORDER BY ws.workflow_id, ws.step_no')).rows) {
       steps.get(x.workflow_id as string)?.push({
         stepNo: x.step_no as number,
-        roleCode: x.role_code as string,
+        roleCode: (x.role_code as string | null) ?? null,
+        assigneeEmail: (x.assignee_email as string | null) ?? null,
         resolver: x.resolver as ConfigCycle['steps'][number]['resolver'],
         actionKind: x.action_kind as ConfigCycle['steps'][number]['actionKind'],
         returnTo: x.return_to as ConfigCycle['steps'][number]['returnTo'],
@@ -334,13 +336,26 @@ export class ConfigurationImportService {
     return target;
   }
 
+  /** The account an email names, created disabled when the file's accounts have not been read yet. */
+  private async userIdForEmail(tx: pg.PoolClient, email: string): Promise<string> {
+    const found = await tx.query('SELECT id FROM users WHERE lower(email) = $1', [email]);
+    if (found.rows.length) return found.rows[0].id as string;
+    const passwordHash = await this.hasher.hash(randomBytes(32).toString('base64url'));
+    const made = await tx.query(
+      `INSERT INTO users (email, full_name, password_hash, locale, status) VALUES ($1, $1, $2, 'en', 'disabled') RETURNING id`,
+      [email, passwordHash],
+    );
+    return made.rows[0].id as string;
+  }
+
   private async insertCycle(tx: pg.PoolClient, code: string, name: string, cycle: ConfigCycle): Promise<string> {
     const w = await tx.query('INSERT INTO workflows (code, name, terminal_state) VALUES ($1, $2, $3) RETURNING id', [code, name, cycle.terminalState]);
     const id = w.rows[0].id as string;
     for (const step of cycle.steps) {
+      const assigneeUserId = step.assigneeEmail ? await this.userIdForEmail(tx, step.assigneeEmail) : null;
       await tx.query(
-        'INSERT INTO workflow_steps (workflow_id, step_no, role_code, resolver, action_kind, return_to, requires_signature) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-        [id, step.stepNo, step.roleCode, step.resolver, step.actionKind, step.returnTo, step.requiresSignature],
+        'INSERT INTO workflow_steps (workflow_id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+        [id, step.stepNo, assigneeUserId ? null : step.roleCode, assigneeUserId, step.resolver, step.actionKind, step.returnTo, step.requiresSignature],
       );
     }
     return id;
@@ -353,8 +368,8 @@ export class ConfigurationImportService {
     record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void,
     warnings: string[],
   ): Promise<Map<string, string>> {
-    const existing = new Map<string, { id: string; workflowId: string; nameEn: string; nameAr: string; prefix: string; enabled: boolean; creatorRoles: string[]; minAttachments: number; requiresSignature: boolean; allowSelfPayment: boolean; approvalFields: string[]; formSchema: unknown }>();
-    for (const x of (await tx.query('SELECT id, code, workflow_id, name_en, name_ar, numbering_prefix, enabled, creator_roles, min_attachments, requires_signature, allow_self_payment, approval_fields, form_schema FROM document_types')).rows) {
+    const existing = new Map<string, { id: string; workflowId: string; nameEn: string; nameAr: string; prefix: string; enabled: boolean; creatorRoles: string[]; minAttachments: number; requiresSignature: boolean; allowSelfPayment: boolean; approvalFields: string[]; attachmentSlots: unknown; signaturePlacements: unknown; formSchema: unknown }>();
+    for (const x of (await tx.query('SELECT id, code, workflow_id, name_en, name_ar, numbering_prefix, enabled, creator_roles, min_attachments, requires_signature, allow_self_payment, approval_fields, attachment_slots, signature_placements, form_schema FROM document_types')).rows) {
       existing.set(x.code as string, {
         id: x.id as string,
         workflowId: x.workflow_id as string,
@@ -367,6 +382,8 @@ export class ConfigurationImportService {
         requiresSignature: x.requires_signature as boolean,
         allowSelfPayment: x.allow_self_payment as boolean,
         approvalFields: x.approval_fields as string[],
+        attachmentSlots: x.attachment_slots ?? [],
+        signaturePlacements: x.signature_placements ?? [],
         formSchema: x.form_schema,
       });
     }
@@ -385,14 +402,23 @@ export class ConfigurationImportService {
       const formSchema = JSON.stringify(type.formSchema);
       const current = existing.get(type.code);
       const approvalFields = type.approvalFields ?? current?.approvalFields ?? DEFAULT_APPROVAL_FIELDS;
+      const attachmentSlots = type.attachmentSlots ?? current?.attachmentSlots ?? [];
+      const signaturePlacements = type.signaturePlacements
+        ? await Promise.all(type.signaturePlacements.map(async (pl) => ({
+            subjectKind: pl.subjectKind,
+            roleCode: pl.roleCode,
+            userId: pl.userEmail ? await this.userIdForEmail(tx, pl.userEmail) : null,
+            anchor: pl.anchor,
+          })))
+        : (current?.signaturePlacements ?? []);
       if (invalidApprovalField(approvalFields, type.formSchema.fields)) {
         throw invalid('Approval fields must name fields on this type', { approvalFields: 'unknown_field' });
       }
       if (!current) {
         const r = await tx.query(
-          `INSERT INTO document_types (code, name_en, name_ar, numbering_prefix, workflow_id, creator_roles, form_schema, enabled, min_attachments, requires_signature, allow_self_payment, approval_fields)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
-          [type.code, type.nameEn, type.nameAr, type.numberingPrefix, workflowId, type.creatorRoles, formSchema, type.enabled, type.minAttachments, type.requiresSignature, type.allowSelfPayment, approvalFields],
+          `INSERT INTO document_types (code, name_en, name_ar, numbering_prefix, workflow_id, creator_roles, form_schema, enabled, min_attachments, requires_signature, allow_self_payment, approval_fields, attachment_slots, signature_placements)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id`,
+          [type.code, type.nameEn, type.nameAr, type.numberingPrefix, workflowId, type.creatorRoles, formSchema, type.enabled, type.minAttachments, type.requiresSignature, type.allowSelfPayment, approvalFields, JSON.stringify(attachmentSlots), JSON.stringify(signaturePlacements)],
         );
         const id = r.rows[0].id as string;
         await this.statuses.replace(tx, id, statusList);
@@ -413,6 +439,8 @@ export class ConfigurationImportService {
       if (current.requiresSignature !== type.requiresSignature) fields.push('requiresSignature');
       if (current.allowSelfPayment !== type.allowSelfPayment) fields.push('allowSelfPayment');
       if (current.approvalFields.join(',') !== [...approvalFields].join(',')) fields.push('approvalFields');
+      if (canonicalJson(current.attachmentSlots) !== canonicalJson(attachmentSlots)) fields.push('attachmentSlots');
+      if (canonicalJson(current.signaturePlacements) !== canonicalJson(signaturePlacements)) fields.push('signaturePlacements');
       if (canonicalJson(current.formSchema) !== canonicalJson(type.formSchema)) fields.push('fields');
       if (statusesChanged) fields.push('statuses');
       if (fields.length === 0) {
@@ -421,8 +449,9 @@ export class ConfigurationImportService {
       }
       await tx.query(
         `UPDATE document_types SET name_en = $2, name_ar = $3, numbering_prefix = $4, workflow_id = $5, creator_roles = $6, form_schema = $7,
-           enabled = $8, min_attachments = $9, requires_signature = $10, allow_self_payment = $11, approval_fields = $12 WHERE id = $1`,
-        [current.id, type.nameEn, type.nameAr, type.numberingPrefix, workflowId, type.creatorRoles, formSchema, type.enabled, type.minAttachments, type.requiresSignature, type.allowSelfPayment, approvalFields],
+           enabled = $8, min_attachments = $9, requires_signature = $10, allow_self_payment = $11, approval_fields = $12,
+           attachment_slots = $13, signature_placements = $14 WHERE id = $1`,
+        [current.id, type.nameEn, type.nameAr, type.numberingPrefix, workflowId, type.creatorRoles, formSchema, type.enabled, type.minAttachments, type.requiresSignature, type.allowSelfPayment, approvalFields, JSON.stringify(attachmentSlots), JSON.stringify(signaturePlacements)],
       );
       if (statusesChanged) await this.statuses.replace(tx, current.id, statusList);
       record('document_type', type.code, 'updated', { fields });
