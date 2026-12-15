@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flow_mobile/core/error/error_reporting.dart';
 
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/utils/json.dart';
@@ -53,12 +54,14 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
       JsonMap? links;
       try {
         attachments = await _docs.attachments(id);
-      } catch (_) {
+      } catch (e, st) {
+        FlowErrorLog.swallowed('document:attachments', e, st);
         attachments = const [];
       }
       try {
         links = await _docs.links(id);
-      } catch (_) {
+      } catch (e, st) {
+        FlowErrorLog.swallowed('document:links', e, st);
         links = null;
       }
       if (!isClosed) emit(ResourceLoaded(DocumentDetail(doc, paper, trail, eff['trackingPaper'] == true, eff, attachments, links)));
