@@ -1,6 +1,3 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/archive/domain/repositories/archive_repository.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
@@ -14,10 +11,10 @@ class ArchiveQuery {
 }
 
 /// The archive list: search text and factory filter drive one request; every change shows the loading state again.
-class ArchiveListCubit extends Cubit<ResourceState<JsonMap>> {
-  ArchiveListCubit(this._repo, this._notice) : super(const ResourceLoading()) {
-    search(const ArchiveQuery());
-  }
+class ArchiveListCubit extends ResourceCubit<JsonMap> {
+  ArchiveListCubit(ArchiveRepository repo, this._notice)
+      : _repo = repo,
+        super(() => repo.search(query: '', siteId: null));
   final ArchiveRepository _repo;
   final NoticeCubit _notice;
   ArchiveQuery _query = const ArchiveQuery();
@@ -26,13 +23,8 @@ class ArchiveListCubit extends Cubit<ResourceState<JsonMap>> {
 
   Future<void> search(ArchiveQuery query) async {
     _query = query;
-    emit(const ResourceLoading());
-    try {
-      final data = await _repo.search(query: query.text.trim(), siteId: query.siteId);
-      if (!isClosed) emit(ResourceLoaded(data));
-    } catch (e) {
-      if (!isClosed) emit(ResourceFailed(Failure.from(e)));
-    }
+    retarget(() => _repo.search(query: query.text.trim(), siteId: query.siteId));
+    await reload();
   }
 
   Future<void> refresh() => search(_query);
