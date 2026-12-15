@@ -13,6 +13,7 @@
   --duration-base: var(--duration-3);
   --duration-slow: var(--duration-4);
   --duration-reveal: 520ms;
+  --duration-draw: 900ms;
   --duration-flow: 2600ms;
   --stagger: 34ms;
 
@@ -29,6 +30,7 @@
     --duration-3: 0ms;
     --duration-4: 0ms;
     --duration-reveal: 0ms;
+    --duration-draw: 0ms;
     --duration-flow: 0ms;
     --stagger: 0ms;
   }
