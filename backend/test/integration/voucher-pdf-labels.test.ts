@@ -39,6 +39,9 @@ describe('the voucher the PDF is drawn from', () => {
     const data = await h.services.documentReads.voucher(principal!, id);
     const statusEntry = data.detail.currentStatus as { nameEn: string; nameAr: string } | null;
     expect(statusEntry, 'the detail carries the status entry the sheet prints').toBeTruthy();
+    // The catalogue names the PDF route reads for the sheet, keyed by code (migration 091).
+    const roleRows = await h.pool.query<{ code: string; name_en: string; name_ar: string }>('SELECT code, name_en, name_ar FROM roles');
+    const roleNames = Object.fromEntries(roleRows.rows.map((r) => [r.code, { en: r.name_en, ar: r.name_ar }]));
 
     const html = (lang: 'en' | 'ar') =>
       renderVoucherHtml(
@@ -60,6 +63,7 @@ describe('the voucher the PDF is drawn from', () => {
           payment: null,
           steps: [],
           workflowSteps: data.detail.workflowSteps,
+          roleNames,
           signatures: [],
         },
         lang,

@@ -16,12 +16,14 @@ export class AccountRegistrationService extends AccountCore {
   async register(input: { fullName: string; email: string; password: string; departmentId?: string | undefined; jobTitle: string; locale?: 'en' | 'ar' | undefined; roleCode?: string | undefined; siteId?: string | undefined; activationCode?: string | undefined }): Promise<{ id: string; publicId: string } | null> {
     const email = input.email.trim().toLowerCase();
     const role = input.roleCode ?? ROLE.STANDARD_USER;
+    // The password is judged before any database work: the catalogue lookup below is a query now
+    // that roles are data, and a weak password must still be refused without touching the database.
+    const problems = passwordProblems(input.password, { email, fullName: input.fullName });
+    if (problems.length) throw invalid('The password is not strong enough', { password: problems[0] ?? 'weak' });
     const catalogue = await new RoleRepository().byCode(this.pool, role);
     if (!catalogue || !catalogue.active || !catalogue.signupOffered) throw invalid('This role cannot be claimed at sign-up', { roleCode: 'forbidden' });
     const scope = claimScopeFor(catalogue.claimScope, { siteId: input.siteId, departmentId: input.departmentId });
     if (role === ROLE.STANDARD_USER && !input.departmentId) throw invalid('Pick a department', { departmentId: 'required' });
-    const problems = passwordProblems(input.password, { email, fullName: input.fullName });
-    if (problems.length) throw invalid('The password is not strong enough', { password: problems[0] ?? 'weak' });
     const hash = await this.hasher.hash(input.password);
     try {
       return await withTransaction(this.pool, async (tx) => {
