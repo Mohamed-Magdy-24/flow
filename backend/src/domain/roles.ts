@@ -1,3 +1,15 @@
+/**
+ * Position roles are data, not code (migration 091). The catalogue lives in the roles table:
+ * each row carries the semantics that used to be lists here — all-factories access, site-wide
+ * view, top approver, administrator-only grant, sign-up offering, claim scope — and
+ * role_capabilities carries each role's default capability bundle. An administrator creates
+ * and edits roles from the settings screen; no role list is enumerated in code.
+ *
+ * What remains here is only the names of the system roles that individual checks refer to by
+ * meaning (for example the Administrator who consumes the setup code, or the standard role a
+ * new account falls back to). A check that means "any role with this property" reads the flag
+ * from the catalogue instead of naming roles.
+ */
 export const ROLE = {
   STANDARD_USER: 'standard_user',
   DEPT_MANAGER: 'dept_manager',
@@ -17,49 +29,49 @@ export const ROLE = {
   ADMINISTRATOR: 'administrator',
 } as const;
 
-export type RoleCode = (typeof ROLE)[keyof typeof ROLE];
+/** A role code from the catalogue. Any code an administrator creates is a valid RoleCode. */
+export type RoleCode = string;
 
-export const ALL_ROLES: readonly RoleCode[] = Object.values(ROLE);
+/** Where a role is claimed: once for the company, once per factory, once per department, or freely held. */
+export type ClaimScopeKind = 'none' | 'global' | 'factory' | 'department';
 
-/** Roles that always have access to every factory (spec 2.3). */
-export const ALL_SITE_ROLES: readonly RoleCode[] = [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR];
+/** The catalogue semantics of one role, as stored on its roles row. */
+export interface RoleFlags {
+  /** Seeded by migration 091; cannot be deactivated and its code cannot change. */
+  readonly isSystem: boolean;
+  /** Inactive roles are not offered or assignable, and stop counting for their holders. */
+  readonly active: boolean;
+  /** Holders reach every factory, assigned or not. */
+  readonly allSites: boolean;
+  /** Holders see every document of the factories they can access. */
+  readonly siteWideView: boolean;
+  /** Holders approve at the top of any factory's chain. */
+  readonly topApprover: boolean;
+  /** Only an administrator (users.delete) may grant this role; lower admins cannot. */
+  readonly adminGrantOnly: boolean;
+  /** Offered on the sign-up form while its claim is free. */
+  readonly signupOffered: boolean;
+  /** The role a new account gets when none is named. At most one role carries it. */
+  readonly isDefault: boolean;
+  readonly claimScope: ClaimScopeKind;
+}
 
-/** Roles allowed to see every document of the factories they can access (spec 2.3). */
-export const SITE_WIDE_VIEW_ROLES: readonly RoleCode[] = [
-  ROLE.ACCOUNTS_ADMIN,
-  ROLE.ACCOUNTANT,
-  ROLE.ACCOUNTS_SUPERVISOR,
-  ROLE.ACCOUNTS_MANAGER,
-  ROLE.FINANCE_MANAGER,
-  ROLE.TREASURY_MANAGER,
-  ROLE.TREASURY_OFFICER,
-  ROLE.CFO,
-  ROLE.GM,
-  ROLE.PURCHASING_MANAGER,
-  ROLE.PURCHASING_OFFICER,
-  ROLE.ADMINISTRATOR,
-];
+/** One catalogue row: identity, names, flags and the default capability bundle. */
+export interface RoleRecord extends RoleFlags {
+  readonly id: string;
+  readonly code: RoleCode;
+  readonly nameEn: string;
+  readonly nameAr: string;
+  readonly sortOrder: number;
+  readonly capabilities: readonly string[];
+  readonly holderCount: number;
+}
 
-export const ROLE_NAMES: Record<RoleCode, { en: string; ar: string }> = {
-  standard_user: { en: 'Standard User', ar: 'مستخدم' },
-  dept_manager: { en: 'Department Manager', ar: 'مدير القسم' },
-  factory_manager: { en: 'Factory Manager', ar: 'مدير المصنع' },
-  accounts_admin: { en: 'Accounts Admin', ar: 'أدمن الحسابات' },
-  accountant: { en: 'Accountant', ar: 'محاسب' },
-  accounts_supervisor: { en: 'Accounts Supervisor', ar: 'مشرف الحسابات' },
-  accounts_manager: { en: 'Accounts Manager', ar: 'مدير الحسابات' },
-  finance_manager: { en: 'Finance Manager', ar: 'المدير المالي' },
-  treasury_manager: { en: 'Treasury Manager', ar: 'مدير الخزينة' },
-  treasury_officer: { en: 'Treasury Officer', ar: 'مسؤول الخزينة' },
-  cfo: { en: 'CFO', ar: 'المدير المالي التنفيذي' },
-  gm: { en: 'General Manager', ar: 'المدير العام' },
-  purchasing_manager: { en: 'Purchasing Manager', ar: 'مدير المشتريات' },
-  purchasing_officer: { en: 'Purchasing Officer', ar: 'مسؤول مشتريات' },
-  system_admin: { en: 'System Admin', ar: 'مسؤول النظام' },
-  administrator: { en: 'Administrator', ar: 'المشرف العام' },
-};
+/** The flags of the roles one account holds, folded together for the principal. */
+export interface PrincipalRoleFlags {
+  readonly allSites: boolean;
+  readonly siteWideView: boolean;
+  readonly topApprover: boolean;
+}
 
-/** Roles that can approve at the top of any site's chain: the same set in every check that asks for a top approver. */
-export const TOP_APPROVER_ROLES: readonly RoleCode[] = [ROLE.CFO, ROLE.GM];
-/** The same list as SQL text. Built only from the role constants above, never from input. */
-export const TOP_APPROVER_SQL = TOP_APPROVER_ROLES.map((r) => `'${r}'`).join(', ');
+export const NO_ROLE_FLAGS: PrincipalRoleFlags = { allSites: false, siteWideView: false, topApprover: false };
