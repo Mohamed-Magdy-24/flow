@@ -1,29 +1,16 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/archive/domain/repositories/archive_repository.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 /// One archive record with its files and linked documents, and everything a person can do to it.
-class ArchiveItemCubit extends Cubit<ResourceState<JsonMap>> {
-  ArchiveItemCubit(this._repo, this._notice, this.id) : super(const ResourceLoading()) {
-    reload();
-  }
+class ArchiveItemCubit extends ResourceCubit<JsonMap> {
+  ArchiveItemCubit(ArchiveRepository repo, this._notice, this.id)
+      : _repo = repo,
+        super(() => repo.item(id));
   final ArchiveRepository _repo;
   final NoticeCubit _notice;
   final String id;
-
-  Future<void> reload() async {
-    emit(const ResourceLoading());
-    try {
-      final data = await _repo.item(id);
-      if (!isClosed) emit(ResourceLoaded(data));
-    } catch (e) {
-      if (!isClosed) emit(ResourceFailed(Failure.from(e)));
-    }
-  }
 
   /// Runs one change, then refreshes. A failure is shown and leaves the record as it was.
   Future<bool> _change(Future<void> Function() action, {String? done, bool refresh = true}) async {

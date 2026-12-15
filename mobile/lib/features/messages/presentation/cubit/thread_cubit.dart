@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flow_mobile/core/error/error_reporting.dart';
 
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/utils/json.dart';
@@ -35,11 +36,11 @@ class ThreadCubit extends Cubit<ThreadState> {
     try {
       try {
         _me = (await _profile.me())['id'] as String?;
-      } catch (_) {}
+      } catch (e, st) { FlowErrorLog.swallowed('thread', e, st); }
       final items = await _messages.messages(id);
       try {
         await _messages.markRead(id);
-      } catch (_) {}
+      } catch (e, st) { FlowErrorLog.swallowed('thread', e, st); }
       if (!isClosed) emit(ThreadState(data: ResourceLoaded(ThreadData(items, _me))));
     } catch (e) {
       if (!isClosed) emit(ThreadState(data: ResourceFailed(Failure.from(e))));
