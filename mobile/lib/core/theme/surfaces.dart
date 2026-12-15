@@ -272,6 +272,17 @@ class _SkeletonState extends State<Skeleton>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reduced motion: the placeholder stands still instead of shimmering forever.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _c,
     builder: (context, _) {

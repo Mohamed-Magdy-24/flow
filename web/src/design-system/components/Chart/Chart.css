@@ -332,3 +332,11 @@
     inline-size: 7rem;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .chart__compare,
+  .chart__area,
+  .sparkline {
+    animation-delay: 0ms;
+  }
+}
