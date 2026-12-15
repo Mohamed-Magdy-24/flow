@@ -2,7 +2,9 @@ import 'package:flow_mobile/core/utils/json.dart';
 
 /// The legacy archive. The server scopes every call to the account's factories.
 abstract interface class ArchiveRepository {
-  Future<JsonMap> search({String? query, String? siteId});
+  Future<JsonMap> search({String? query, String? siteId, String? type, String? dateFrom, String? dateTo, bool mine = false, String? sort});
+  Future<JsonMap> navSources();
+  Future<JsonMap> navPapers(String integrationId, String sourceId, {String? query, String? type, String? from, String? to});
   Future<JsonMap> item(String id);
   Future<int> autoArchiveDays();
   Future<void> setAutoArchiveDays(int days);

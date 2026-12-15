@@ -54,6 +54,15 @@ export interface ArchiveSearch {
   year?: number;
   month?: number;
   day?: number;
+  /** Inclusive document-date range (YYYY-MM-DD). */
+  dateFrom?: string;
+  dateTo?: string;
+  /** Inclusive filed-on range, as whole UTC days. */
+  createdFrom?: string;
+  createdTo?: string;
+  creatorId?: string;
+  hasFiles?: boolean;
+  sort?: 'docDate' | 'created' | 'title';
   limit: number;
   offset: number;
   /** Matches are counted only up to this many rows, so one search stays fast however large the archive grows. */
@@ -128,6 +137,9 @@ export class ArchiveRepository {
     if (s.q) {
       params.push(containsPattern(s.q));
       where.push(`(i.title ILIKE $${params.length} OR i.reference_no ILIKE $${params.length} OR i.notes ILIKE $${params.length}
+        OR i.type_code ILIKE $${params.length} OR i.doc_date::text ILIKE $${params.length}
+        OR EXISTS (SELECT 1 FROM sites qs WHERE qs.id = i.site_id AND qs.code ILIKE $${params.length})
+        OR EXISTS (SELECT 1 FROM users qu WHERE qu.id = i.created_by AND qu.full_name ILIKE $${params.length})
         OR EXISTS (SELECT 1 FROM archive_files af WHERE af.item_id = i.id AND (af.file_name ILIKE $${params.length} OR af.content_text ILIKE $${params.length}))`
         + (s.linkedSiteIds
           ? ` OR EXISTS (SELECT 1 FROM archive_item_documents l JOIN documents ld ON ld.id = l.document_id
@@ -137,14 +149,29 @@ export class ArchiveRepository {
         + ')');
     }
     if (s.siteId) { params.push(s.siteId); where.push(`i.site_id = $${params.length}`); }
-    if (s.typeCode) { params.push(s.typeCode); where.push(`i.type_code ILIKE $${params.length}`); }
+    // Exact type, case aside: a type code is a code, and '_' in it is not a wildcard.
+    if (s.typeCode) { params.push(s.typeCode); where.push(`lower(i.type_code) = lower($${params.length})`); }
+    if (s.dateFrom) { params.push(s.dateFrom); where.push(`i.doc_date >= $${params.length}::date`); }
+    if (s.dateTo) { params.push(s.dateTo); where.push(`i.doc_date <= $${params.length}::date`); }
+    if (s.createdFrom) { params.push(s.createdFrom); where.push(`i.created_at >= $${params.length}::date`); }
+    if (s.createdTo) { params.push(s.createdTo); where.push(`i.created_at < ($${params.length}::date + interval '1 day')`); }
+    if (s.creatorId) { params.push(s.creatorId); where.push(`i.created_by = $${params.length}`); }
+    if (s.hasFiles !== undefined) {
+      where.push(`${s.hasFiles ? 'EXISTS' : 'NOT EXISTS'} (SELECT 1 FROM archive_files hf WHERE hf.item_id = i.id)`);
+    }
     if (s.year) { params.push(s.year); where.push(`EXTRACT(YEAR FROM i.doc_date) = $${params.length}`); }
     if (s.month) { params.push(s.month); where.push(`EXTRACT(MONTH FROM i.doc_date) = $${params.length}`); }
     if (s.day) { params.push(s.day); where.push(`EXTRACT(DAY FROM i.doc_date) = $${params.length}`); }
     const cond = where.join(' AND ');
     const total = (await db.query(`SELECT count(*)::int AS c FROM (SELECT 1 FROM archive_items i WHERE ${cond} LIMIT $${params.length + 1}) capped`, [...params, s.totalCap])).rows[0].c as number;
     params.push(s.limit, s.offset);
-    const r = await db.query(`${ITEM_SELECT} WHERE ${cond} ORDER BY i.doc_date DESC, i.created_at DESC LIMIT $${params.length - 1} OFFSET $${params.length}`, params);
+    const order =
+      s.sort === 'created'
+        ? 'i.created_at DESC'
+        : s.sort === 'title'
+          ? 'lower(i.title) ASC, i.doc_date DESC'
+          : 'i.doc_date DESC, i.created_at DESC';
+    const r = await db.query(`${ITEM_SELECT} WHERE ${cond} ORDER BY ${order} LIMIT $${params.length - 1} OFFSET $${params.length}`, params);
     return { items: r.rows, total, totalCapped: total >= s.totalCap };
   }
 
