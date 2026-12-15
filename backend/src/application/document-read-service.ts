@@ -189,7 +189,7 @@ export class DocumentReadService extends DocumentCore {
         }
       : null;
     // "Where is it now": only for accounts holding the tracking capability.
-    let where: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null = null;
+    let where: { step: number; roleCode: string | null; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null = null;
     if (can(p, 'tracking.view', undefined, paperFactsOf(doc)) && step && doc.status === 'IN_REVIEW') {
       const cur = timeline.steps.find((x) => x.step_no === step.stepNo && x.revision === doc.revision && x.decided_at === null) as { assigned_at?: Date } | undefined;
       const since = cur?.assigned_at ?? doc.createdAt;
@@ -238,6 +238,8 @@ export class DocumentReadService extends DocumentCore {
       payment,
       deadline,
       minAttachments: docType.minAttachments,
+      attachmentSlots: docType.attachmentSlots,
+      signaturePlacements: docType.signaturePlacements,
       onBehalfOfName,
       // The connections this account could send the paper through: its own, and the ones shared with
       // it. Empty means no connection, so the screen offers no button at all rather than a dead one.
@@ -265,8 +267,8 @@ export class DocumentReadService extends DocumentCore {
         reassign: (couldHoldStep || can(p, 'approvals.reassign', doc.siteId, facts)) && canView(p, doc),
         submit: state.canEdit(toState(doc), p.id),
         withdraw: state.canEdit(toState(doc), p.id),
-        cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel', undefined, facts) && hasSiteAccess(p, doc.siteId),
-        purchase: doc.status === 'AT_PURCHASING' && can(p, 'documents.purchase', undefined, facts) && hasSiteAccess(p, doc.siteId),
+        cancel: doc.status === 'IN_REVIEW' && can(p, 'documents.cancel', doc.siteId, facts) && hasSiteAccess(p, doc.siteId),
+        purchase: doc.status === 'AT_PURCHASING' && can(p, 'documents.purchase', doc.siteId, facts) && hasSiteAccess(p, doc.siteId),
         exportPdf: can(p, 'documents.exportPdf', doc.siteId, facts),
         print: holdsPaperRight(p, PAPER_PERMISSION.print, doc.siteId),
         chat: can(p, 'communication.chat', doc.siteId, facts),
@@ -280,7 +282,10 @@ export class DocumentReadService extends DocumentCore {
       },
       steps: names ? timeline.steps : timeline.steps.map((x) => ({ ...x, assignee_name: hide(x.assignee_name as string | null), on_behalf_name: hide(x.on_behalf_name as string | null) })),
       handover: names ? timeline.handover : timeline.handover.map((x) => ({ ...x, actor_name: '', reason: null })),
-      workflowSteps: wf.steps,
+      workflowSteps: await Promise.all(wf.steps.map(async (s) => ({
+        ...s,
+        assigneeName: s.assigneeUserId ? await this.users.fullName(this.pool, s.assigneeUserId) : null,
+      }))),
       statuses,
       currentStatus: statuses.find((x) => x.code === statusCodeOf(doc)) ?? null,
       signatureRequired: step ? this.signatureRequired(docType, step) : false,
@@ -323,13 +328,14 @@ export class DocumentReadService extends DocumentCore {
   private async voucherData(p: Principal, id: string) {
     const detail = await this.detail(p, id);
     const type = await this.typeById(this.pool, detail.docTypeId);
-    const signatures: { stepNo: number; revision: number; signerName: string; signerPublicId: string; signerRoleCode: string | null; dataUrl: string }[] = [];
+    const signatures: { stepNo: number; revision: number; signerUserId: string; signerName: string; signerPublicId: string; signerRoleCode: string | null; dataUrl: string }[] = [];
     for (const mark of await this.signatures.marks(this.pool, id)) {
       const image = await this.signatures.image(this.pool, id, mark.stepNo, mark.revision);
       if (image) {
         signatures.push({
           stepNo: mark.stepNo,
           revision: mark.revision,
+          signerUserId: mark.signerId,
           signerName: mark.signerName,
           signerPublicId: mark.signerPublicId,
           signerRoleCode: mark.signerRoleCode,
@@ -348,7 +354,7 @@ export class DocumentReadService extends DocumentCore {
       type: f.type,
       options: f.options ?? [],
     }));
-    return { detail, typeNameEn: type.nameEn, typeNameAr: type.nameAr, fields, signatures };
+    return { detail, typeNameEn: type.nameEn, typeNameAr: type.nameAr, fields, signatures, signaturePlacements: type.signaturePlacements };
   }
 
   /** Emergency read of any document: CFO only, reason required, logged and announced to the CFO and GM. */
@@ -370,7 +376,7 @@ export class DocumentReadService extends DocumentCore {
    * so the screen cannot say "held by Gamal" while the rules let someone else approve: the stage's rule
    * names the authority, and any person granted the stage is listed with it.
    */
-  private async pendingHolderNames(doc: DocumentRow, step: { id?: string | null; roleCode: string; resolver: string }): Promise<{ holders: { id: string; name: string; onBehalfOfName?: string }[]; openToOthers: boolean }> {
+  private async pendingHolderNames(doc: DocumentRow, step: { id?: string | null; roleCode: string | null; resolver: string; assigneeUserId?: string | null }): Promise<{ holders: { id: string; name: string; onBehalfOfName?: string }[]; openToOthers: boolean }> {
     const ctx = await this.stepContext(this.pool, doc);
     // The same function the route check and the decision use, so the panel cannot name a holder the
     // submit refuses, or refuse a stage the panel says is covered.
