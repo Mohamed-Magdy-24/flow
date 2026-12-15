@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flow_mobile/core/error/error_reporting.dart';
 
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
@@ -84,10 +85,10 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       List<JsonMap> deptList = const [];
       try {
         sites = await _admin.sites();
-      } catch (_) {}
+      } catch (e, st) { FlowErrorLog.swallowed('capabilities', e, st); }
       try {
         deptList = (await _admin.accessOptions()).list('departments');
-      } catch (_) {}
+      } catch (e, st) { FlowErrorLog.swallowed('capabilities', e, st); }
       final cur = await _admin.capabilities(userId);
       final depts = <String>{};
       final values = <String, Map<String, String>>{};
