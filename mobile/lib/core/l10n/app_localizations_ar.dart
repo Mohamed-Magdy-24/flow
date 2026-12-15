@@ -98,6 +98,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rememberMe => 'تذكرني على هذا الجهاز';
 
   @override
+  String get twoFactorTitle => 'التحقق بخطوتين';
+
+  @override
+  String get twoFactorHint =>
+      'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة. فقدت هاتفك؟ أدخل رمز استرداد بدلًا من ذلك.';
+
+  @override
+  String get twoFactorCode => 'رمز التحقق';
+
+  @override
+  String get twoFactorSubmit => 'تحقق وسجّل الدخول';
+
+  @override
+  String get twoFactorInvalid =>
+      'هذا الرمز غير صحيح أو انتهت صلاحيته. جرّب الرمز الحالي من التطبيق.';
+
+  @override
+  String get twoFactorBack => 'عودة إلى تسجيل الدخول';
+
+  @override
   String get network => 'تعذر الوصول إلى الخادم.';
 
   @override
@@ -1804,6 +1824,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get capabilitiesNameSecuritySessions => 'إنهاء جلسات شخص';
+
+  @override
+  String get capabilitiesNameSecurityResetTwoFactor =>
+      'إعادة تعيين التحقق بخطوتين لشخص';
 
   @override
   String get capabilitiesNameSecurityOwnAudit => 'قراءة سجل نشاطي';

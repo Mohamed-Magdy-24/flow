@@ -45,7 +45,7 @@ The product surface is 45 documented business features across three clients
 
 - 16 built-in roles (standard user through CFO, GM, and Administrator),
   assigned per factory, with an "all factories" view for cross-site roles.
-- 70 enforced capabilities across 12 areas, granted per role and adjustable
+- 71 enforced capabilities across 12 areas, granted per role and adjustable
   per person, plus a rules engine for document-type, stage, and
   amount-conditioned grants and denials, access requests, and per-paper
   permissions.
@@ -53,7 +53,9 @@ The product surface is 45 documented business features across three clients
   screen for the people allowed to see it.
 - Sign-in with short-lived access tokens (kept in memory on web), rotating
   refresh tokens in an HttpOnly cookie, Argon2 password hashing, login
-  lockout, and token revocation on sign-out.
+  lockout, and token revocation on sign-out. Optional TOTP two-step
+  verification (authenticator app, single-use recovery codes, administrator
+  reset behind its own capability) can be enrolled per account.
 
 ### Archive
 
@@ -101,7 +103,7 @@ The product surface is 45 documented business features across three clients
 
 ### Not built yet
 
-- Two-factor authentication and SSO (sign-in is password-only today).
+- SSO (sign-in is password plus optional TOTP two-step verification).
 - Push notifications (notifications are in-app and realtime while signed in).
 - A supplier/customer portal.
 - Excel import and bulk user import/invites.
@@ -114,7 +116,7 @@ The product surface is 45 documented business features across three clients
 | Backend API | Node 20+, TypeScript, Fastify 5, Zod, PostgreSQL 16 | `backend/` |
 | Web app | React 18, TypeScript, Vite, React Query, i18next | `web/` |
 | Mobile app | Flutter, flutter_bloc (Cubits), ARB localization | `mobile/` |
-| Database | PostgreSQL; 88 migrations in `backend/migrations/` | — |
+| Database | PostgreSQL; 91 migrations in `backend/migrations/` | — |
 | Deployment | One host, Docker Compose (db, migrate, api, web/nginx) | `docker-compose.yml` |
 
 The backend is layered — `domain/` (roles, capabilities, rules, workflow,

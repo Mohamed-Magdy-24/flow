@@ -109,6 +109,7 @@ export const CAPABILITIES: readonly Capability[] = [
   { key: 'users.delete', area: 'users', roles: ACTION_ROLES.deleteUsers, description: 'Delete an account, end its sessions and free its role claims.', enforced: true },
   { key: 'users.resetPassword', area: 'users', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Reset another person\u2019s password (ends their sessions).', enforced: true },
   { key: 'security.sessions', area: 'security', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'End another person\u2019s signed-in sessions.', enforced: true },
+  { key: 'security.resetTwoFactor', area: 'security', roles: [ROLE.CFO, ROLE.ADMINISTRATOR, ROLE.GM, ROLE.SYSTEM_ADMIN], description: 'Clear another person\u2019s two-factor authentication when they lose their authenticator (ends their sessions).', enforced: true },
   { key: 'security.ownAudit', area: 'security', roles: [], description: 'Read the audit entries for the account\u2019s own actions.', enforced: true, everyone: true },
   { key: 'security.breakGlass', area: 'security', roles: [ROLE.CFO, ROLE.ADMINISTRATOR], description: 'Emergency access to one document outside the account\u2019s scope, with a mandatory reason, a prominent audit entry and an instant notice to the CFO and GM.', enforced: true },
   // Communication and delegations
