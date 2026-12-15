@@ -15869,6 +15869,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Named person'**
   String get canvasPersonLabel;
+
   /// No description provided for @archiveDateFrom.
   ///
   /// In en, this message translates to:
@@ -16198,6 +16199,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Portal'**
   String get navPortal;
+
+  /// No description provided for @auditActionBrowseNavArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Browsed the Navision archive'**
+  String get auditActionBrowseNavArchive;
+
+  /// No description provided for @auditActionPortalConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to the Tax Portal'**
+  String get auditActionPortalConnect;
+
+  /// No description provided for @auditActionPortalDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected from the Tax Portal'**
+  String get auditActionPortalDisconnect;
+
+  /// No description provided for @auditActionPortalListPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed Tax Portal papers'**
+  String get auditActionPortalListPapers;
+
+  /// No description provided for @auditActionPortalOpenPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened a Tax Portal PDF'**
+  String get auditActionPortalOpenPdf;
+
+  /// No description provided for @auditActionTestSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Tested a Navision source'**
+  String get auditActionTestSource;
+
+  /// No description provided for @auditEntityPortalConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Portal connection'**
+  String get auditEntityPortalConnection;
 }
 
 class _AppLocalizationsDelegate

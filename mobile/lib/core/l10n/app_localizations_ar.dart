@@ -8787,6 +8787,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get canvasPersonLabel => 'شخص مسمّى';
+
+  @override
   String get archiveDateFrom => 'من تاريخ';
 
   @override
@@ -8956,4 +8958,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navPortal => 'البوابة';
+
+  @override
+  String get auditActionBrowseNavArchive => 'تصفّح أرشيف نافيجن';
+
+  @override
+  String get auditActionPortalConnect => 'سجّل الدخول إلى بوابة الضرائب';
+
+  @override
+  String get auditActionPortalDisconnect => 'قطع اتصال بوابة الضرائب';
+
+  @override
+  String get auditActionPortalListPapers => 'عرض أوراق بوابة الضرائب';
+
+  @override
+  String get auditActionPortalOpenPdf => 'فتح ملف PDF من بوابة الضرائب';
+
+  @override
+  String get auditActionTestSource => 'اختبر مصدر نافيجن';
+
+  @override
+  String get auditEntityPortalConnection => 'اتصال بوابة الضرائب';
 }
