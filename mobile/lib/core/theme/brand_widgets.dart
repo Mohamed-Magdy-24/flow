@@ -40,7 +40,9 @@ class PageIn extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: Tk.dSlow,
+        // Somebody who asked their system for less movement gets the page at once,
+        // the same promise the web's reduced-motion tokens keep.
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Tk.dSlow,
         curve: Tk.ease,
         child: child,
         builder: (context, v, c) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 10 * (1 - v)), child: c)),
