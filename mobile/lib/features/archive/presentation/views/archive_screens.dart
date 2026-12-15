@@ -49,7 +49,9 @@ class _ArchiveListViewState extends State<_ArchiveListView> {
   String? _dateFrom;
   String? _dateTo;
   bool _mine = false;
+  bool? _hasFiles;
   String? _sort;
+  bool _filtersOpen = false;
   ArchiveScreen get w => widget.screen;
 
   void _search() => context.read<ArchiveListCubit>().search(ArchiveQuery(
@@ -59,6 +61,7 @@ class _ArchiveListViewState extends State<_ArchiveListView> {
         dateFrom: _dateFrom,
         dateTo: _dateTo,
         mine: _mine,
+        hasFiles: _hasFiles,
         sort: _sort,
       ));
 
@@ -115,40 +118,68 @@ class _ArchiveListViewState extends State<_ArchiveListView> {
             Text(t('archive.subtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
             FlowField(label: t('searchPlain'), controller: _q, rtlAware: true, hint: t(w.crossSearch ? 'archive.searchPlaceholderCross' : 'archive.searchPlaceholder'), onSubmitted: (_) => _search()),
-            FlowField(label: t('archive.navType'), controller: _type, rtlAware: true, hint: t('archive.typePlaceholder'), onSubmitted: (_) => _search()),
-            Wrap(spacing: Tk.s2, children: [
-              OutlinedButton(onPressed: () => _pickDate(true), child: Text('${t('archive.dateFrom')}${_dateFrom == null ? '' : ' $_dateFrom'}')),
-              OutlinedButton(onPressed: () => _pickDate(false), child: Text('${t('archive.dateTo')}${_dateTo == null ? '' : ' $_dateTo'}')),
-              FilterChip(
-                label: Text(t('archive.mineOnly')),
-                selected: _mine,
-                onSelected: (v) {
-                  setState(() => _mine = v);
+            // The extra filters stay folded away until asked for, the way the documents list
+            // folds its own: spread out, they pushed the records and the actions below the
+            // fold on a phone, so the archive opened on a form instead of its papers.
+            Padding(
+              padding: const EdgeInsets.only(bottom: Tk.s4),
+              child: Wrap(spacing: Tk.s2, runSpacing: Tk.s2, children: [
+                OutlinedButton.icon(
+                  onPressed: () => setState(() => _filtersOpen = !_filtersOpen),
+                  icon: const Icon(LucideIcons.slidersHorizontal, size: 16),
+                  label: Text(t('documents.moreFilters')),
+                ),
+                OutlinedButton(
+                  onPressed: () => Navigator.of(context).push(flowRoute((_) => const NavisionArchiveScreen())),
+                  child: Text(t('archive.tabNavision')),
+                ),
+              ]),
+            ),
+            if (_filtersOpen) ...[
+              FlowField(label: t('archive.navType'), controller: _type, rtlAware: true, hint: t('archive.typePlaceholder'), onSubmitted: (_) => _search()),
+              Wrap(spacing: Tk.s2, runSpacing: Tk.s2, children: [
+                OutlinedButton(onPressed: () => _pickDate(true), child: Text('${t('archive.dateFrom')}${_dateFrom == null ? '' : ' $_dateFrom'}')),
+                OutlinedButton(onPressed: () => _pickDate(false), child: Text('${t('archive.dateTo')}${_dateTo == null ? '' : ' $_dateTo'}')),
+                FilterChip(
+                  label: Text(t('archive.mineOnly')),
+                  selected: _mine,
+                  onSelected: (v) {
+                    setState(() => _mine = v);
+                    _search();
+                  },
+                ),
+                FilterChip(
+                  label: Text(t('archive.hasFiles')),
+                  selected: _hasFiles == true,
+                  onSelected: (v) {
+                    setState(() => _hasFiles = v ? true : null);
+                    _search();
+                  },
+                ),
+                FilterChip(
+                  label: Text(t('archive.noFiles')),
+                  selected: _hasFiles == false,
+                  onSelected: (v) {
+                    setState(() => _hasFiles = v ? false : null);
+                    _search();
+                  },
+                ),
+              ]),
+              DropdownButton<String?>(
+                isExpanded: true,
+                value: _sort,
+                hint: Text(t('archive.sort')),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(t('archive.sortDocDate'))),
+                  DropdownMenuItem(value: 'created', child: Text(t('archive.sortCreated'))),
+                  DropdownMenuItem(value: 'title', child: Text(t('archive.sortTitle'))),
+                ],
+                onChanged: (v) {
+                  setState(() => _sort = v);
                   _search();
                 },
               ),
-            ]),
-            DropdownButton<String?>(
-              isExpanded: true,
-              value: _sort,
-              hint: Text(t('archive.sort')),
-              items: [
-                DropdownMenuItem(value: null, child: Text(t('archive.sortDocDate'))),
-                DropdownMenuItem(value: 'created', child: Text(t('archive.sortCreated'))),
-                DropdownMenuItem(value: 'title', child: Text(t('archive.sortTitle'))),
-              ],
-              onChanged: (v) {
-                setState(() => _sort = v);
-                _search();
-              },
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: Tk.s4),
-              child: OutlinedButton(
-                onPressed: () => Navigator.of(context).push(flowRoute((_) => const NavisionArchiveScreen())),
-                child: Text(t('archive.tabNavision')),
-              ),
-            ),
+            ],
             if (w.sites.length > 1) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: DropdownButton<String?>(
               isExpanded: true,
               value: _site,
