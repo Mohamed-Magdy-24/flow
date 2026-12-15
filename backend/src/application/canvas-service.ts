@@ -8,6 +8,7 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { DocumentStatusRepository } from '../infrastructure/repositories/document-status-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { stageGrant } from './stage-holders.js';
+import { attachmentSlotsSchema } from '../domain/paper-form.js';
 
 /** A node on either canvas: a soft card with an icon, a label, a position and an owner. */
 export interface CanvasNode {
@@ -19,6 +20,8 @@ export interface CanvasNode {
   posY: number;
   ownerKind: 'account' | 'role' | 'none';
   ownerUserId: string | null;
+  /** The named employee's name, when the node is a person node, so the board can label it. */
+  ownerName?: string | null;
   ownerRole: string | null;
   stepNo: number | null;
   config: Record<string, unknown>;
@@ -66,6 +69,7 @@ const nodeInput = z
     // Server-computed and ignored on save: a client that loads a board and sends it back carries it,
     // and the holder is never something the board decides.
     stageGrant: z.unknown().optional(),
+    ownerName: z.string().nullable().optional(),
   })
   .strict();
 
@@ -161,6 +165,13 @@ export class CanvasService {
     if (input.nodes.filter((n) => n.kind === 'approval').length === 0) {
       throw invalid('A cycle needs at least one approval stage', { nodes: 'no_approval' });
     }
+    // Every approval node names its holder: a role, or one employee. A node with
+    // neither would derive no stage and the paper would silently skip it.
+    for (const node of input.nodes) {
+      if (node.kind !== 'approval') continue;
+      const role = node.ownerRole ?? (node.config.roleCode as string | undefined);
+      if (!role && !node.ownerUserId) throw invalid('An approval node needs a role or a named person', { nodes: 'no_holder' });
+    }
     return withTransaction(this.pool, async (tx) => {
       const wf = await tx.query('SELECT id, code, name, terminal_state FROM workflows WHERE id = $1', [workflowId]);
       if (wf.rowCount === 0) throw notFound('Cycle not found');
@@ -197,10 +208,10 @@ export class CanvasService {
   /** The route a paper walks: the stage order and the routing of each stage. */
   private async stepsSignature(tx: pg.PoolClient, workflowId: string): Promise<string> {
     const r = await tx.query(
-      'SELECT step_no, role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
+      'SELECT step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
       [workflowId],
     );
-    return r.rows.map((x) => [x.step_no, x.role_code, x.resolver, x.action_kind, x.return_to, x.requires_signature].join(':')).join('|');
+    return r.rows.map((x) => [x.step_no, x.role_code, x.assignee_user_id, x.resolver, x.action_kind, x.return_to, x.requires_signature].join(':')).join('|');
   }
 
   /**
@@ -229,7 +240,7 @@ export class CanvasService {
   async ensureTypeCanvas(docTypeId: string): Promise<void> {
     const have = await this.pool.query('SELECT 1 FROM type_nodes WHERE doc_type_id = $1 LIMIT 1', [docTypeId]);
     if ((have.rowCount ?? 0) > 0) return;
-    const t = await this.pool.query('SELECT form_schema, min_attachments, workflow_id FROM document_types WHERE id = $1', [docTypeId]);
+    const t = await this.pool.query('SELECT form_schema, min_attachments, attachment_slots, workflow_id FROM document_types WHERE id = $1', [docTypeId]);
     const row = t.rows[0];
     if (!row) return;
     await withTransaction(this.pool, async (tx) => {
@@ -262,7 +273,7 @@ export class CanvasService {
   async ensureCycleCanvas(workflowId: string): Promise<void> {
     const have = await this.pool.query('SELECT 1 FROM cycle_nodes WHERE workflow_id = $1 LIMIT 1', [workflowId]);
     if ((have.rowCount ?? 0) > 0) return;
-    const steps = await this.pool.query('SELECT step_no, role_code FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no', [workflowId]);
+    const steps = await this.pool.query('SELECT ws.step_no, ws.role_code, ws.assignee_user_id, u.full_name AS assignee_name FROM workflow_steps ws LEFT JOIN users u ON u.id = ws.assignee_user_id WHERE ws.workflow_id = $1 ORDER BY ws.step_no', [workflowId]);
     if (steps.rowCount === 0) return;
     await withTransaction(this.pool, async (tx) => {
       let previous = (
@@ -272,11 +283,17 @@ export class CanvasService {
         )
       ).rows[0].id as string;
       for (const [index, step] of steps.rows.entries()) {
-        const card = await tx.query(
-          `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_role, step_no)
-           VALUES ($1, 'approval', $2, 'check', $3, $4, 'role', $2, $5) RETURNING id`,
-          [workflowId, step.role_code as string, 340 + (index % 3) * 320, 40 + Math.floor(index / 3) * 160, step.step_no as number],
-        );
+        const card = step.assignee_user_id
+          ? await tx.query(
+              `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_user_id, step_no)
+               VALUES ($1, 'approval', $2, 'user', $3, $4, 'account', $5, $6) RETURNING id`,
+              [workflowId, (step.assignee_name as string | null) ?? 'canvas.personLabel', 340 + (index % 3) * 320, 40 + Math.floor(index / 3) * 160, step.assignee_user_id as string, step.step_no as number],
+            )
+          : await tx.query(
+              `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_role, step_no)
+               VALUES ($1, 'approval', $2, 'check', $3, $4, 'role', $2, $5) RETURNING id`,
+              [workflowId, step.role_code as string, 340 + (index % 3) * 320, 40 + Math.floor(index / 3) * 160, step.step_no as number],
+            );
         await tx.query('INSERT INTO cycle_edges (workflow_id, from_node, to_node) VALUES ($1,$2,$3)', [workflowId, previous, card.rows[0].id]);
         previous = card.rows[0].id as string;
       }
@@ -369,7 +386,7 @@ export class CanvasService {
    * trigger, falling back to their position on the canvas when the edges do not form a single line.
    */
   private async deriveSteps(tx: pg.PoolClient, workflowId: string): Promise<void> {
-    const nodes = (await tx.query('SELECT id, kind, owner_role, step_no, config, pos_x, pos_y FROM cycle_nodes WHERE workflow_id = $1', [workflowId])).rows;
+    const nodes = (await tx.query('SELECT id, kind, owner_role, owner_user_id, step_no, config, pos_x, pos_y FROM cycle_nodes WHERE workflow_id = $1', [workflowId])).rows;
     const edges = (await tx.query('SELECT from_node, to_node FROM cycle_edges WHERE workflow_id = $1', [workflowId])).rows;
     const next = new Map<string, string>();
     for (const edge of edges) next.set(edge.from_node as string, edge.to_node as string);
@@ -397,23 +414,26 @@ export class CanvasService {
     order.push(...leftovers);
     // A stage keeps the routing it already had: the resolver lives with the runtime step, so a save
     // that only moves cards must never quietly turn a routed stage into a fixed-role one.
-    const existing = (await tx.query('SELECT role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1', [workflowId])).rows;
-    const routing = new Map(existing.map((r) => [r.role_code as string, r]));
+    const existing = (await tx.query('SELECT role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1', [workflowId])).rows;
+    const routing = new Map(existing.map((r) => [(r.assignee_user_id as string | null) ?? (r.role_code as string), r]));
     await tx.query('DELETE FROM workflow_steps WHERE workflow_id = $1', [workflowId]);
     // Stage numbers are unique per cycle, so they are cleared before the new order is written;
     // otherwise renumbering a board collides with the number a stage still holds.
     await tx.query('UPDATE cycle_nodes SET step_no = NULL WHERE workflow_id = $1', [workflowId]);
     for (const [index, node] of order.entries()) {
       const config = (node.config ?? {}) as { resolver?: string; actionKind?: string; returnTo?: string; requiresSignature?: boolean; roleCode?: string };
-      const roleCode = (node.owner_role as string | null) ?? config.roleCode;
-      if (!roleCode) continue;
-      const kept = routing.get(roleCode);
+      // A person node derives a stage held by that employee alone; a role node
+      // derives the role stage it always did. The node is the cycle, either way.
+      const assigneeUserId = (node.owner_user_id as string | null) ?? null;
+      const roleCode = assigneeUserId ? null : ((node.owner_role as string | null) ?? config.roleCode ?? null);
+      if (!roleCode && !assigneeUserId) continue;
+      const kept = routing.get(assigneeUserId ?? roleCode!);
       await tx.query(
-        `INSERT INTO workflow_steps (workflow_id, step_no, role_code, resolver, action_kind, return_to, requires_signature)
-         VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+        `INSERT INTO workflow_steps (workflow_id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
         [
-          workflowId, index + 1, roleCode,
-          config.resolver ?? (kept?.resolver as string | undefined) ?? 'fixed_role',
+          workflowId, index + 1, roleCode, assigneeUserId,
+          assigneeUserId ? 'fixed_role' : (config.resolver ?? (kept?.resolver as string | undefined) ?? 'fixed_role'),
           config.actionKind ?? (kept?.action_kind as string | undefined) ?? 'approve',
           config.returnTo ?? (kept?.return_to as string | undefined) ?? 'creator',
           config.requiresSignature === true || kept?.requires_signature === true,
@@ -446,24 +466,31 @@ export class CanvasService {
     const fields: unknown[] = [];
     let amountRequired = false;
     let minAttachments: number | null = null;
+    let attachmentSlots: unknown = null;
     let workflowId: string | null = null;
     for (const node of nodes) {
-      const config = (node.config ?? {}) as { fields?: unknown[]; amountRequired?: boolean; minAttachments?: number; workflowId?: string };
+      const config = (node.config ?? {}) as { fields?: unknown[]; amountRequired?: boolean; minAttachments?: number; attachmentSlots?: unknown; workflowId?: string };
       if (node.kind === 'field_group') {
         if (Array.isArray(config.fields)) fields.push(...config.fields);
         if (config.amountRequired === true) amountRequired = true;
       }
       if (node.kind === 'attachment' && typeof config.minAttachments === 'number') minAttachments = config.minAttachments;
+      if (node.kind === 'attachment' && config.attachmentSlots !== undefined) {
+        const parsed = attachmentSlotsSchema.safeParse(config.attachmentSlots);
+        if (!parsed.success) throw invalid('Attachment slots are not valid', { attachmentSlots: 'invalid' });
+        attachmentSlots = parsed.data;
+      }
       if (node.kind === 'cycle_link' && typeof config.workflowId === 'string') workflowId = config.workflowId;
     }
     await tx.query(
-      `UPDATE document_types SET form_schema = $2, min_attachments = COALESCE($3, min_attachments), workflow_id = COALESCE($4, workflow_id) WHERE id = $1`,
-      [docTypeId, JSON.stringify({ amountRequired, fields }), minAttachments, workflowId],
+      `UPDATE document_types SET form_schema = $2, min_attachments = COALESCE($3, min_attachments), workflow_id = COALESCE($4, workflow_id),
+              attachment_slots = COALESCE($5::jsonb, attachment_slots) WHERE id = $1`,
+      [docTypeId, JSON.stringify({ amountRequired, fields }), minAttachments, workflowId, attachmentSlots === null ? null : JSON.stringify(attachmentSlots)],
     );
   }
 
   private async loadCycle(db: pg.Pool | pg.PoolClient, workflowId: string): Promise<Canvas> {
-    const nodes = await db.query('SELECT * FROM cycle_nodes WHERE workflow_id = $1 ORDER BY pos_x, pos_y', [workflowId]);
+    const nodes = await db.query('SELECT cn.*, u.full_name AS owner_name FROM cycle_nodes cn LEFT JOIN users u ON u.id = cn.owner_user_id WHERE cn.workflow_id = $1 ORDER BY cn.pos_x, cn.pos_y', [workflowId]);
     const edges = await db.query('SELECT from_node, to_node, branch FROM cycle_edges WHERE workflow_id = $1', [workflowId]);
     const runtimeSteps = await db.query<{ id: string; step_no: number }>('SELECT id, step_no FROM workflow_steps WHERE workflow_id = $1', [workflowId]);
     const stepByNo = new Map(runtimeSteps.rows.map((r) => [r.step_no, r.id]));
@@ -478,6 +505,7 @@ export class CanvasService {
         posY: Number(n.pos_y),
         ownerKind: n.owner_kind as CanvasNode['ownerKind'],
         ownerUserId: (n.owner_user_id as string | null) ?? null,
+        ownerName: (n.owner_name as string | null) ?? null,
         ownerRole: (n.owner_role as string | null) ?? null,
         stepNo: (n.step_no as number | null) ?? null,
         // The papers a stage raises come back from the column the engine reads, so the panel shows
