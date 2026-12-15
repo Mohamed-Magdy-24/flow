@@ -13,7 +13,7 @@ export function isWeakSecret(value: string): boolean {
 }
 
 /** Argon2id cost settings. These defaults meet the OWASP minimum for interactive sign-in and are the only place they are written. */
-export const POOL_DEFAULTS = { max: 20, idleTimeoutMs: 30_000, statementTimeoutMs: 30_000 } as const;
+export const POOL_DEFAULTS = { max: 20, idleTimeoutMs: 30_000, statementTimeoutMs: 30_000, connectTimeoutMs: 10_000 } as const;
 export const ARGON2_DEFAULTS = { memoryKib: 19_456, timeCost: 2, parallelism: 1 } as const;
 /** Sign-in lockout and request limits. Used when the matching variable is not set; the example env file sets the same values. */
 export const LIMIT_DEFAULTS = { loginMaxFailures: 5, loginLockMinutes: 15, rateLimitPerMinute: 300, loginRateLimitPerMinute: 10 } as const;
@@ -32,6 +32,8 @@ const baseSchema = z.object({
   DB_IDLE_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.idleTimeoutMs),
   /** Longest one database statement may run for the API server. */
   DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.statementTimeoutMs),
+  /** Longest a request waits for a free pooled connection before failing fast instead of queueing without bound. */
+  DB_CONNECT_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.connectTimeoutMs),
   JWT_ACCESS_SECRET: z.string().min(32),
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive(),
   REFRESH_TTL_DAYS: z.coerce.number().int().positive(),
@@ -199,7 +201,7 @@ export type AppConfig = Readonly<{
   port: number;
   host: string;
   databaseUrl: string;
-  db: { poolMax: number; idleTimeoutMs: number; statementTimeoutMs: number };
+  db: { poolMax: number; idleTimeoutMs: number; statementTimeoutMs: number; connectTimeoutMs: number };
   jwtAccessSecret: string;
   jwtAccessTtlSeconds: number;
   refreshTtlDays: number;
@@ -277,7 +279,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     host: e.HOST,
     databaseUrl: withDbPassword(e.DATABASE_URL, e.DB_PASSWORD),
     setupCodeFile: e.SETUP_CODE_FILE ?? null,
-    db: { poolMax: e.DB_POOL_MAX, idleTimeoutMs: e.DB_IDLE_TIMEOUT_MS, statementTimeoutMs: e.DB_STATEMENT_TIMEOUT_MS },
+    db: { poolMax: e.DB_POOL_MAX, idleTimeoutMs: e.DB_IDLE_TIMEOUT_MS, statementTimeoutMs: e.DB_STATEMENT_TIMEOUT_MS, connectTimeoutMs: e.DB_CONNECT_TIMEOUT_MS },
     jwtAccessSecret: e.JWT_ACCESS_SECRET,
     jwtAccessTtlSeconds: e.JWT_ACCESS_TTL_SECONDS,
     refreshTtlDays: e.REFRESH_TTL_DAYS,
