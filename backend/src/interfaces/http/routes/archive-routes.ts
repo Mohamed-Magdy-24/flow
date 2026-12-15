@@ -22,14 +22,27 @@ const createBody = z.object({
 
 const policyBody = z.object({ autoArchiveDays: z.number().int().min(0).max(3650) });
 
-const searchQuery = z.object({
-  q: z.string().trim().max(100).optional(),
-  type: z.string().trim().max(40).optional(),
-  site_id: z.string().uuid().optional(),
-  year: z.coerce.number().int().min(1900).max(2100).optional(),
-  month: z.coerce.number().int().min(1).max(12).optional(),
-  day: z.coerce.number().int().min(1).max(31).optional(),
-});
+const calendarDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const searchQuery = z
+  .object({
+    q: z.string().trim().max(100).optional(),
+    type: z.string().trim().max(40).optional(),
+    site_id: z.string().uuid().optional(),
+    year: z.coerce.number().int().min(1900).max(2100).optional(),
+    month: z.coerce.number().int().min(1).max(12).optional(),
+    day: z.coerce.number().int().min(1).max(31).optional(),
+    /** Document-date range and filed-on range, each inclusive. */
+    date_from: calendarDay.optional(),
+    date_to: calendarDay.optional(),
+    created_from: calendarDay.optional(),
+    created_to: calendarDay.optional(),
+    creator_id: z.string().uuid().optional(),
+    mine: z.enum(['0', '1']).optional(),
+    has_files: z.enum(['0', '1']).optional(),
+    sort: z.enum(['docDate', 'created', 'title']).optional(),
+  })
+  .refine((v) => !v.date_from || !v.date_to || v.date_from <= v.date_to, { message: 'The first date is after the last date' })
+  .refine((v) => !v.created_from || !v.created_to || v.created_from <= v.created_to, { message: 'The first date is after the last date' });
 
 export function archiveRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
@@ -60,7 +73,8 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
   });
 
   app.get('/archive/items', guard, async (req) => {
-    const q = parse(searchQuery, req.query);
+    const { page: _page, page_size: _pageSize, ...filterQuery } = req.query as Record<string, unknown>;
+    const q = parse(searchQuery, filterQuery);
     const page = pageParams(s.config, req.query as Record<string, unknown>);
     const res = await s.archive.search(requirePrincipal(req), {
       q: q.q,
@@ -69,6 +83,14 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
       year: q.year,
       month: q.month,
       day: q.day,
+      dateFrom: q.date_from,
+      dateTo: q.date_to,
+      createdFrom: q.created_from,
+      createdTo: q.created_to,
+      creatorId: q.creator_id,
+      mine: q.mine === '1',
+      hasFiles: q.has_files === undefined ? undefined : q.has_files === '1',
+      sort: q.sort,
       limit: page.limit,
       offset: page.offset,
       totalCap: page.totalCap,
@@ -131,6 +153,37 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
     const { id } = parse(idParam, req.params);
     await s.archive.remove(requirePrincipal(req), id);
     return reply.status(204).send();
+  });
+
+  // The Navision archive: sources this person may read through, and the papers
+  // NAV shows that connection's account, read live and stored nowhere.
+  app.get('/archive/navision/sources', guard, async (req) => ({ items: await s.odataSources.usableSources(requirePrincipal(req)) }));
+
+  app.get('/archive/navision/:integrationId/:sourceId/papers', guard, async (req) => {
+    const { integrationId, sourceId } = parse(z.object({ integrationId: z.string().uuid(), sourceId: z.string().uuid() }), req.params);
+    const { page: _p, page_size: _ps, ...filterQuery } = req.query as Record<string, unknown>;
+    const q = parse(
+      z
+        .object({
+          q: z.string().trim().max(100).optional(),
+          type: z.string().trim().max(80).optional(),
+          from: calendarDay.optional(),
+          to: calendarDay.optional(),
+        })
+        .strict()
+        .refine((v) => !v.from || !v.to || v.from <= v.to, { message: 'The first date is after the last date' }),
+      filterQuery,
+    );
+    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    const res = await s.odataSources.browseArchive(requirePrincipal(req), integrationId, sourceId, {
+      q: q.q,
+      type: q.type,
+      from: q.from,
+      to: q.to,
+      limit: page.limit,
+      offset: page.offset,
+    });
+    return { ...res, page: page.page, pageSize: page.pageSize };
   });
 
   app.get('/archive/policy', guard, async (req) => s.archive.getPolicy(requirePrincipal(req)));
