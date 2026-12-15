@@ -71,6 +71,23 @@ export class DocumentReadService extends DocumentCore {
 
   list(p: Principal, f: ListFilters, page: Page, mineOnly: boolean): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> {
     if (f.activeSiteId && !hasSiteAccess(p, f.activeSiteId)) throw forbidden('No access to this factory');
+    if (f.siteId && !hasSiteAccess(p, f.siteId)) throw forbidden('No access to this factory');
+    // A filter is a question about the papers it matches, so it may not ask about what the
+    // reader may not see: filtering by another creator or handler would name them through the
+    // results, and an amount range would read amounts the field rules withhold, one bound at a
+    // time. Filtering by yourself asks nothing you do not already know.
+    if (f.creatorId && f.creatorId !== p.id && !can(p, 'documents.viewCreator')) {
+      throw forbidden('Filtering by creator is not allowed for your account');
+    }
+    if (f.handlerId && f.handlerId !== p.id && !can(p, 'documents.viewHandlers')) {
+      throw forbidden('Filtering by current handler is not allowed for your account');
+    }
+    if (
+      (f.amountMin || f.amountMax) &&
+      p.rules.some((r) => r.effect === 'deny' && (r.action === 'documents.viewAmount' || (r.action === 'documents.viewField' && r.resource.name === 'amount')))
+    ) {
+      throw forbidden('Filtering by amount is not allowed for your account');
+    }
     return this.docs.list(this.pool, p, f, page, mineOnly).then((r) => ({ ...r, items: r.items.map((i) => this.maskFields(p, this.maskNames(p, i))) }));
   }
 

@@ -34,12 +34,14 @@ class ShellRepositoryImpl implements ShellRepository {
       );
 
   @override
-  Future<List<JsonMap>> list(ShellView view, {String query = '', String status = '', String type = '', String sort = ''}) async {
+  Future<List<JsonMap>> list(ShellView view, {String query = '', String status = '', String type = '', String sort = '', Map<String, String> filters = const {}}) async {
     final parts = [
       if (query.isNotEmpty) 'q=${Uri.encodeQueryComponent(query)}',
       if (status.isNotEmpty) 'status=${Uri.encodeQueryComponent(status)}',
       if (type.isNotEmpty) 'type=${Uri.encodeQueryComponent(type)}',
       if (sort.isNotEmpty) 'sort=${Uri.encodeQueryComponent(sort)}',
+      for (final e in filters.entries)
+        if (e.value.isNotEmpty) '${e.key}=${Uri.encodeQueryComponent(e.value)}',
     ];
     final q = parts.isEmpty ? '' : '&${parts.join('&')}';
     final path = switch (view) {
@@ -52,6 +54,29 @@ class ShellRepositoryImpl implements ShellRepository {
     };
     return (await _api.getMap(path)).list('items');
   }
+
+  @override
+  Future<List<JsonMap>> directory() async => (await _api.getMap(ApiPaths.directory)).list('items');
+
+  @override
+  Future<List<JsonMap>> savedFilters() async => (await _api.getMap(ApiPaths.savedFilters)).list('items');
+
+  @override
+  Future<void> createSavedFilter(String name, Map<String, String> params) =>
+      _api.post(ApiPaths.savedFilters, {'name': name, 'params': params});
+
+  @override
+  Future<void> updateSavedFilter(String id, {String? name, Map<String, String>? params}) =>
+      _api.patch(ApiPaths.savedFilter(id), {'name': ?name, 'params': ?params});
+
+  @override
+  Future<void> shareSavedFilter(String id, Map<String, String> body) => _api.post(ApiPaths.savedFilterShares(id), body);
+
+  @override
+  Future<void> unshareSavedFilter(String id, String shareId) => _api.delete(ApiPaths.savedFilterShare(id, shareId));
+
+  @override
+  Future<void> deleteSavedFilter(String id) => _api.delete(ApiPaths.savedFilter(id));
 
   @override
   Future<void> markNotificationRead(String id) => _api.post(ApiPaths.notificationRead(id), {});
