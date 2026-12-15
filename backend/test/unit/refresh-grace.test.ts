@@ -45,6 +45,8 @@ function build(opts: { revokedMsAgo: number | null; graceSeconds: number; family
     {} as never,
     {} as never,
     codec as never,
+    {} as never,
+    {} as never,
   );
   return { svc, revokedFamilies, inserted };
 }

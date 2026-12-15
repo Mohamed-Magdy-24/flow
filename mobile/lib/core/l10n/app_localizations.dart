@@ -272,6 +272,42 @@ abstract class AppLocalizations {
   /// **'Remember me on this device'**
   String get rememberMe;
 
+  /// No description provided for @twoFactorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-step verification'**
+  String get twoFactorTitle;
+
+  /// No description provided for @twoFactorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code from your authenticator app. Lost your phone? Enter a recovery code instead.'**
+  String get twoFactorHint;
+
+  /// No description provided for @twoFactorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get twoFactorCode;
+
+  /// No description provided for @twoFactorSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify and sign in'**
+  String get twoFactorSubmit;
+
+  /// No description provided for @twoFactorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not right, or it has expired. Try the current code from your app.'**
+  String get twoFactorInvalid;
+
+  /// No description provided for @twoFactorBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get twoFactorBack;
+
   /// No description provided for @network.
   ///
   /// In en, this message translates to:
@@ -3409,6 +3445,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End someone\'s sessions'**
   String get capabilitiesNameSecuritySessions;
+
+  /// No description provided for @capabilitiesNameSecurityResetTwoFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset someone\'s two-step verification'**
+  String get capabilitiesNameSecurityResetTwoFactor;
 
   /// No description provided for @capabilitiesNameSecurityOwnAudit.
   ///
