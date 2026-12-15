@@ -8866,6 +8866,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get canvasPersonLabel => 'Named person';
+
+  @override
   String get archiveDateFrom => 'From date';
 
   @override
@@ -9035,4 +9037,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navPortal => 'Portal';
+
+  @override
+  String get auditActionBrowseNavArchive => 'Browsed the Navision archive';
+
+  @override
+  String get auditActionPortalConnect => 'Connected to the Tax Portal';
+
+  @override
+  String get auditActionPortalDisconnect => 'Disconnected from the Tax Portal';
+
+  @override
+  String get auditActionPortalListPapers => 'Listed Tax Portal papers';
+
+  @override
+  String get auditActionPortalOpenPdf => 'Opened a Tax Portal PDF';
+
+  @override
+  String get auditActionTestSource => 'Tested a Navision source';
+
+  @override
+  String get auditEntityPortalConnection => 'Tax Portal connection';
 }

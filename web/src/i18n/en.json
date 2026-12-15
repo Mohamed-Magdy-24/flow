@@ -796,7 +796,13 @@
       "sign": "Signed",
       "spawned_from_parent": "Raised from a parent paper",
       "use": "Used",
-      "version": "Saved a version"
+      "version": "Saved a version",
+      "browse_nav_archive": "Browsed the Navision archive",
+      "portal_connect": "Connected to the Tax Portal",
+      "portal_disconnect": "Disconnected from the Tax Portal",
+      "portal_list_papers": "Listed Tax Portal papers",
+      "portal_open_pdf": "Opened a Tax Portal PDF",
+      "test_source": "Tested a Navision source"
     },
     "entity": {
       "archive_item": "Archive record",
@@ -832,7 +838,8 @@
       "integration_call": "Integration call",
       "role": "Role",
       "user_paper_permissions": "Paper permissions",
-      "workflow": "Cycle"
+      "workflow": "Cycle",
+      "portal_connection": "Tax Portal connection"
     },
     "field": {
       "fields": "Changed fields",

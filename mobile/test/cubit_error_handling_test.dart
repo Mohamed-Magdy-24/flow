@@ -263,7 +263,7 @@ class _Profile implements ProfileRepository {
 class _Archive implements ArchiveRepository {
   final queries = <(String?, String?)>[];
   @override
-  Future<JsonMap> search({String? query, String? siteId, String? type, String? dateFrom, String? dateTo, bool mine = false, String? sort}) async {
+  Future<JsonMap> search({String? query, String? siteId, String? type, String? dateFrom, String? dateTo, bool mine = false, bool? hasFiles, String? sort}) async {
     queries.add((query, siteId));
     return {'items': []};
   }
