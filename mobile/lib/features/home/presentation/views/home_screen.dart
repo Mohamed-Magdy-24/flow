@@ -341,7 +341,7 @@ class _HomeBody extends StatelessWidget {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      '${t('home.stage').replaceAll('{n}', '${s['stepNo']}')}  ·  ${t('roles.${s['roleCode']}')}',
+                                      '${t('home.stage').replaceAll('{n}', '${s['stepNo']}')}  ·  ${t('roles.${s['roleCode']}') == 'roles.${s['roleCode']}' ? Strings.iso('${s['roleCode']}') : t('roles.${s['roleCode']}')}',
                                       style: flowText(
                                         Tk.tSm,
                                         color: Palette.muted,

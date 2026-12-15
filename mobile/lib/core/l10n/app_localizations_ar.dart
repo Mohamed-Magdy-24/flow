@@ -1290,6 +1290,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يمكن أيضًا منح هذا النوع لحسابات بعينها من شاشة الصلاحيات.';
 
   @override
+  String get docadminStandardCreatorHint =>
+      'الدور القياسي وحده لا يمنح الإنشاء أبداً: امنح هذا النوع لكل حساب من شاشة الصلاحيات، أو سمِّ دوراً وظيفياً أعلاه.';
+
+  @override
   String get docadminAmountRequired => 'المبلغ مطلوب';
 
   @override
@@ -8683,4 +8687,104 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get documentsShareHint =>
       'يمكنهم تطبيق هذا الفلتر. لا يمنحهم أي صلاحية وصول للمستندات.';
+
+  @override
+  String get docadminSlots => 'خانات المرفقات';
+
+  @override
+  String get docadminSlotsHint =>
+      'سمِّ الملفات التي يجب أن يحملها هذا المستند. الخانة المطلوبة لا تُملأ إلا بملف يُرفع فيها، والخانة الاختيارية مكان مسمّى قد يبقى فارغاً.';
+
+  @override
+  String get docadminSlotKey => 'مفتاح الخانة';
+
+  @override
+  String get docadminSlotRequired => 'مطلوبة';
+
+  @override
+  String get docadminAddSlot => 'إضافة خانة';
+
+  @override
+  String get docadminNoSlots =>
+      'لا خانات مسمّاة. العدد أعلاه هو قاعدة المرفقات الوحيدة.';
+
+  @override
+  String get docadminPlacements => 'موضع التوقيع';
+
+  @override
+  String get docadminPlacementsHint =>
+      'أين يُطبع كل توقيع على هذا النموذج: لدور أو لشخص مسمّى، في الترويسة أو التذييل أو عند حقل أو في جدول الاعتمادات. موضع الشخص يتقدّم على موضع دوره.';
+
+  @override
+  String get docadminPlacementSubject => 'توقيع';
+
+  @override
+  String get docadminPlacementRole => 'دور';
+
+  @override
+  String get docadminPlacementPerson => 'شخص مسمّى';
+
+  @override
+  String get docadminPlacementAnchor => 'يُطبع عند';
+
+  @override
+  String get docadminAnchorHeader => 'الترويسة';
+
+  @override
+  String get docadminAnchorFooter => 'التذييل';
+
+  @override
+  String get docadminAnchorApprovals => 'جدول الاعتمادات';
+
+  @override
+  String get docadminAddPlacement => 'إضافة موضع';
+
+  @override
+  String get docadminNoPlacements =>
+      'لا موضع محدد. كل توقيع يُطبع في جدول الاعتمادات.';
+
+  @override
+  String get docadminHolder => 'صاحب المرحلة';
+
+  @override
+  String get docadminHolderRole => 'دور';
+
+  @override
+  String get docadminHolderPerson => 'شخص مسمّى';
+
+  @override
+  String get docadminPerson => 'الشخص';
+
+  @override
+  String get docadminChoosePerson => 'اختر شخصاً';
+
+  @override
+  String get attachmentsSlotRequired => 'مطلوب';
+
+  @override
+  String get attachmentsSlotOptional => 'اختياري';
+
+  @override
+  String get attachmentsSlotMissing => 'ما زال مطلوباً';
+
+  @override
+  String get attachmentsSlotFilled => 'مرفق';
+
+  @override
+  String get attachmentsUploadToSlot => 'رفع';
+
+  @override
+  String get attachmentsGeneral => 'ملفات أخرى';
+
+  @override
+  String get canvasOwnerKind => 'صاحب المرحلة';
+
+  @override
+  String get canvasOwnerPerson => 'شخص مسمّى';
+
+  @override
+  String get canvasChoosePerson => 'اختر شخصاً';
+
+  @override
+  String get canvasPersonLabel => 'شخص مسمّى';
 }

@@ -15,6 +15,7 @@ export interface BoardNode {
   posY: number;
   ownerKind: 'account' | 'role' | 'none';
   ownerUserId: string | null;
+  ownerName?: string | null;
   ownerRole: string | null;
   stepNo: number | null;
   config: Record<string, unknown>;

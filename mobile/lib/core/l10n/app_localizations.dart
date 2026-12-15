@@ -2492,6 +2492,12 @@ abstract class AppLocalizations {
   /// **'Accounts can also be granted this type one by one on the access screen.'**
   String get docadminCreatorsHint;
 
+  /// No description provided for @docadminStandardCreatorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The standard role alone never grants creation: grant this type to each account on the access screen, or name a position role above.'**
+  String get docadminStandardCreatorHint;
+
   /// No description provided for @docadminAmountRequired.
   ///
   /// In en, this message translates to:
@@ -15671,6 +15677,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'They can apply this filter. It gives them no document access of their own.'**
   String get documentsShareHint;
+
+  /// No description provided for @docadminSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment slots'**
+  String get docadminSlots;
+
+  /// No description provided for @docadminSlotsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the files this paper must carry. A required slot is filled only by a file uploaded into it; an optional slot is a named place that may stay empty.'**
+  String get docadminSlotsHint;
+
+  /// No description provided for @docadminSlotKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot key'**
+  String get docadminSlotKey;
+
+  /// No description provided for @docadminSlotRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get docadminSlotRequired;
+
+  /// No description provided for @docadminAddSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Add slot'**
+  String get docadminAddSlot;
+
+  /// No description provided for @docadminNoSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'No named slots. The count above is the only attachment rule.'**
+  String get docadminNoSlots;
+
+  /// No description provided for @docadminPlacements.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature placement'**
+  String get docadminPlacements;
+
+  /// No description provided for @docadminPlacementsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where each signature prints on this form: for a role or for one named person, at the header, the footer, a field, or the approvals table. A person\'s placement beats their role\'s.'**
+  String get docadminPlacementsHint;
+
+  /// No description provided for @docadminPlacementSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature of'**
+  String get docadminPlacementSubject;
+
+  /// No description provided for @docadminPlacementRole.
+  ///
+  /// In en, this message translates to:
+  /// **'A role'**
+  String get docadminPlacementRole;
+
+  /// No description provided for @docadminPlacementPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'A named person'**
+  String get docadminPlacementPerson;
+
+  /// No description provided for @docadminPlacementAnchor.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed at'**
+  String get docadminPlacementAnchor;
+
+  /// No description provided for @docadminAnchorHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get docadminAnchorHeader;
+
+  /// No description provided for @docadminAnchorFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Footer'**
+  String get docadminAnchorFooter;
+
+  /// No description provided for @docadminAnchorApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals table'**
+  String get docadminAnchorApprovals;
+
+  /// No description provided for @docadminAddPlacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Add placement'**
+  String get docadminAddPlacement;
+
+  /// No description provided for @docadminNoPlacements.
+  ///
+  /// In en, this message translates to:
+  /// **'No placement set. Every signature prints in the approvals table.'**
+  String get docadminNoPlacements;
+
+  /// No description provided for @docadminHolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage holder'**
+  String get docadminHolder;
+
+  /// No description provided for @docadminHolderRole.
+  ///
+  /// In en, this message translates to:
+  /// **'A role'**
+  String get docadminHolderRole;
+
+  /// No description provided for @docadminHolderPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'A named person'**
+  String get docadminHolderPerson;
+
+  /// No description provided for @docadminPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get docadminPerson;
+
+  /// No description provided for @docadminChoosePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a person'**
+  String get docadminChoosePerson;
+
+  /// No description provided for @attachmentsSlotRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get attachmentsSlotRequired;
+
+  /// No description provided for @attachmentsSlotOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get attachmentsSlotOptional;
+
+  /// No description provided for @attachmentsSlotMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needed'**
+  String get attachmentsSlotMissing;
+
+  /// No description provided for @attachmentsSlotFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Attached'**
+  String get attachmentsSlotFilled;
+
+  /// No description provided for @attachmentsUploadToSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get attachmentsUploadToSlot;
+
+  /// No description provided for @attachmentsGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Other files'**
+  String get attachmentsGeneral;
+
+  /// No description provided for @canvasOwnerKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage holder'**
+  String get canvasOwnerKind;
+
+  /// No description provided for @canvasOwnerPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Named person'**
+  String get canvasOwnerPerson;
+
+  /// No description provided for @canvasChoosePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a person'**
+  String get canvasChoosePerson;
+
+  /// No description provided for @canvasPersonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Named person'**
+  String get canvasPersonLabel;
 }
 
 class _AppLocalizationsDelegate

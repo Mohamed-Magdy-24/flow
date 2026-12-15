@@ -68,7 +68,8 @@ class DocumentRepositoryImpl implements DocumentRepository {
   Future<List<dynamic>> attachments(String id) async => ((await _api.getMap(ApiPaths.documentAttachments(id)))['items'] as List<dynamic>?) ?? const [];
 
   @override
-  Future<void> uploadAttachment(String id, String fileName, List<int> bytes) => _api.uploadMap(ApiPaths.documentAttachments(id), fileName, bytes);
+  Future<void> uploadAttachment(String id, String fileName, List<int> bytes, {String? slotKey}) =>
+      _api.uploadMap('${ApiPaths.documentAttachments(id)}${slotKey == null ? '' : '?slot=${Uri.encodeQueryComponent(slotKey)}'}', fileName, bytes);
 
   @override
   Future<List<int>> attachmentBytes(String fileId) => _api.download(ApiPaths.attachmentDownload(fileId));

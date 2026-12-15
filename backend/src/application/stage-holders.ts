@@ -74,13 +74,17 @@ export async function resolveStageHolders(
   blockingRules: BlockingRule[];
 }> {
   const grant = await stageGrant(db, step.id);
-  const roles = [...new Set([step.roleCode, ...grant.roleCodes])];
-  const usual = step.resolver === 'creator_department_manager'
-    ? (ctx.departmentManagerId ? [ctx.departmentManagerId] : [])
-    : (await Promise.all(roles.map((role) => deps.users.listByRoleAtSite(db, role, doc.siteId)))).flat();
+  const roles = [...new Set([step.roleCode, ...grant.roleCodes].filter((r): r is string => r !== null))];
+  // A stage given to one named employee resolves to that employee, whatever any
+  // rule also says: the canvas put a person on the node, and that is the holder.
+  const usual = step.assigneeUserId
+    ? [step.assigneeUserId]
+    : step.resolver === 'creator_department_manager'
+      ? (ctx.departmentManagerId ? [ctx.departmentManagerId] : [])
+      : (await Promise.all(roles.map((role) => deps.users.listByRoleAtSite(db, role, doc.siteId)))).flat();
   // SQL only finds candidates. Rules, conditions, and segregation are decided by the same
   // predicate as the approval endpoint. Never count a grant simply because a row exists.
-  const ids = [...new Set([...usual, ...grant.personIds, ...(ctx.assigneeId ? [ctx.assigneeId] : [])])];
+  const ids = [...new Set(step.assigneeUserId ? [...usual, ...(ctx.assigneeId ? [ctx.assigneeId] : [])] : [...usual, ...grant.personIds, ...(ctx.assigneeId ? [ctx.assigneeId] : [])])];
   const cache = new Map<string, Principal | null>();
   const load = async (id: string) => {
     if (!cache.has(id)) cache.set(id, await deps.users.loadPrincipal(db, id));

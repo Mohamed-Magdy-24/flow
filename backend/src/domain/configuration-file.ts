@@ -2,6 +2,7 @@ import { approvalFieldsSchema, invalidApprovalField } from './approval-fields.js
 import { z } from 'zod';
 import { formSchemaDef } from './form-schema.js';
 import { RETURN_TARGETS } from './workflow.js';
+import { attachmentSlotsSchema } from './paper-form.js';
 
 /**
  * The configuration file: everything an administrator sets up, in one file that can be read into
@@ -22,13 +23,17 @@ const label = z.string().trim().min(1).max(80);
 export const configStep = z
   .object({
     stepNo: z.number().int().min(1).max(15),
-    roleCode,
+    /** Null when the stage is held by the named person instead of a role. */
+    roleCode: roleCode.nullable().default(null),
+    /** The named holder of this stage, by email: ids mean nothing across installations. */
+    assigneeEmail: z.string().trim().toLowerCase().email().max(254).nullable().default(null),
     resolver: z.enum(['creator_department_manager', 'creator_factory_manager', 'fixed_role']),
     actionKind: z.enum(['approve', 'receive_and_approve']),
     returnTo: z.enum(RETURN_TARGETS as unknown as [string, ...string[]]),
     requiresSignature: z.boolean(),
   })
-  .strict();
+  .strict()
+  .refine((s) => s.roleCode !== null || s.assigneeEmail !== null, 'holder');
 
 export const configStatus = z
   .object({
@@ -76,6 +81,15 @@ export const configDocumentType = z
     allowSelfPayment: z.boolean(),
     /** Which of its fields this type's approvers sign. Optional so older files leave existing selections alone. */
     approvalFields: approvalFieldsSchema.optional(),
+    /** Named attachment slots. Optional so older files leave existing slots alone. */
+    attachmentSlots: attachmentSlotsSchema.optional(),
+    /** Where each signature prints, per role or per named person (by email). */
+    signaturePlacements: z.array(z.object({
+      subjectKind: z.enum(['role', 'person']),
+      roleCode: roleCode.nullable().default(null),
+      userEmail: z.string().trim().toLowerCase().email().max(254).nullable().default(null),
+      anchor: z.string().trim().min(1).max(40),
+    }).strict()).max(30).optional(),
     formSchema: formSchemaDef,
     statuses: z.array(configStatus).min(1).max(40),
   })

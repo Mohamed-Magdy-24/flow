@@ -87,8 +87,9 @@ export class DashboardService {
         params,
       ),
       this.pool.query(
-        `SELECT d.current_step AS "stepNo", ws.role_code AS "roleCode", count(*)::int AS count
+        `SELECT d.current_step AS "stepNo", coalesce(ws.role_code, au.full_name, '') AS "roleCode", count(*)::int AS count
          FROM documents d JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step
+         LEFT JOIN users au ON au.id = ws.assignee_user_id
          WHERE ${cond} AND d.status = 'IN_REVIEW' GROUP BY 1, 2 ORDER BY 1`,
         params,
       ),
@@ -116,12 +117,13 @@ export class DashboardService {
         params,
       ),
       this.pool.query(
-        `SELECT si.step_no AS "stepNo", ws.role_code AS "roleCode",
+        `SELECT si.step_no AS "stepNo", coalesce(ws.role_code, au.full_name, '') AS "roleCode",
                 round(avg(EXTRACT(EPOCH FROM (si.decided_at - si.assigned_at)) / 3600)::numeric, 1)::float AS "avgHours",
                 count(*)::int AS count
          FROM step_instances si
          JOIN documents d ON d.id = si.document_id
          JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = si.step_no
+         LEFT JOIN users au ON au.id = ws.assignee_user_id
          WHERE ${cond} AND si.assigned_at IS NOT NULL AND si.decided_at IS NOT NULL
          GROUP BY 1, 2 ORDER BY 1`,
         params,

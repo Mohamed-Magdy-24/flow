@@ -193,7 +193,7 @@ class _DocumentView extends StatelessWidget {
     return trimmed.length >= 10 && trimmed.length <= 2000;
   }
 
-  Future<void> _uploadAttachment(BuildContext context) async {
+  Future<void> _uploadAttachment(BuildContext context, {String? slotKey}) async {
     final cubit = _cubit(context);
     final notice = _notice(context);
     fp.PlatformFile? f;
@@ -204,7 +204,7 @@ class _DocumentView extends StatelessWidget {
       return;
     }
     if (f == null) return; // Nothing chosen: that is a cancel, not a failure.
-    await cubit.uploadAttachment(f.name, await f.readAsBytes());
+    await cubit.uploadAttachment(f.name, await f.readAsBytes(), slotKey: slotKey);
   }
 
   Future<void> _downloadAttachment(BuildContext context, Map<String, dynamic> a) async {
@@ -377,10 +377,11 @@ class _DocumentView extends StatelessWidget {
             StatusListSection(doc: doc, t: t),
             AttachmentsSection(
               items: d.attachments,
+              slots: (doc['attachmentSlots'] as List?) ?? const [],
               t: t,
               canUpload: d.eff['files.upload'] == true,
               onDownload: (a) => _downloadAttachment(context, a),
-              onUpload: () => _uploadAttachment(context),
+              onUpload: (slotKey) => _uploadAttachment(context, slotKey: slotKey),
             ),
             TimelineSection(doc: doc, t: t, signature: (stepNo, revision) => _cubit(context).signatureBytes(stepNo, revision)),
             if (d.trail != null)

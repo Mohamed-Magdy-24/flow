@@ -178,13 +178,14 @@ export class TrackingService {
     const sites = this.scope(p);
     const r = await this.pool.query(
       `SELECT d.id, d.number, t.code AS "typeCode", d.summary, d.site_id AS "siteId", s.code AS "siteCode",
-              d.current_step AS step, ws.role_code AS "roleCode",
+              d.current_step AS step, coalesce(ws.role_code, au.full_name, '') AS "roleCode",
               EXTRACT(EPOCH FROM (now() - si.assigned_at)) / 3600 AS hours
        FROM documents d
        JOIN step_instances si ON si.document_id = d.id AND si.step_no = d.current_step AND si.revision = d.revision AND si.decided_at IS NULL
        JOIN document_types t ON t.id = d.doc_type_id
        JOIN sites s ON s.id = d.site_id
        LEFT JOIN workflow_steps ws ON ws.workflow_id = d.workflow_id AND ws.step_no = d.current_step
+       LEFT JOIN users au ON au.id = ws.assignee_user_id
        WHERE d.status = 'IN_REVIEW'
          AND ($1::uuid[] IS NULL OR d.site_id = ANY($1))
          AND ($2::uuid IS NULL OR d.site_id = $2)

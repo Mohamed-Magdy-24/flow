@@ -11,6 +11,7 @@ import type { DocumentRow } from '../infrastructure/repositories/document-reposi
 
 type Tx = pg.PoolClient;
 import { decodeSignature, type SignaturePayload } from '../domain/signature.js';
+import { missingRequiredSlots } from '../domain/paper-form.js';
 import type { AutomationVia } from '../domain/automation-policy.js';
 import { DocumentCore, toState, type DraftInput } from './document-core.js';
 
@@ -185,9 +186,17 @@ export class DocumentLifecycleService extends DocumentCore {
       // stops it here and names the field, so a rule written after the draft still holds the paper.
       assertFieldsEditable(p, this.fieldScope(doc), Object.keys(doc.payload ?? {}));
       if (type.formSchema.amountRequired && !doc.amount) throw invalid('Amount is required', { amount: 'required' });
-      if (type.minAttachments > 0) {
-        const have = Number((await tx.query('SELECT count(*) AS n FROM attachments WHERE document_id = $1', [id])).rows[0].n);
-        if (have < type.minAttachments) throw invalid(`This document type needs at least ${type.minAttachments} attachment(s)`, { attachments: 'required' });
+      if (type.minAttachments > 0 || type.attachmentSlots.some((slot) => slot.required)) {
+        const files = (await tx.query('SELECT slot_key FROM attachments WHERE document_id = $1', [id])).rows;
+        if (files.length < type.minAttachments) throw invalid(`This document type needs at least ${type.minAttachments} attachment(s)`, { attachments: 'required' });
+        // A required slot is a named paper the type must carry; any other file does not fill it.
+        const missing = missingRequiredSlots(type.attachmentSlots, files.map((f) => f.slot_key as string | null));
+        if (missing.length > 0) {
+          throw invalid(`This document type needs a file for: ${missing.map((slot) => slot.nameEn).join(', ')}`, {
+            attachments: 'slot_required',
+            slot: missing[0]!.key,
+          });
+        }
       }
       // A paper raised from another paper cannot move until that parent is approved, where the link
       // says it must be. The rule is data, set on the node, not a chain in the code.
@@ -297,7 +306,7 @@ export class DocumentLifecycleService extends DocumentCore {
           bytes: mark.bytes,
           signerName: signer?.fullName ?? '',
           signerPublicId: signer?.publicId ?? '',
-          signerRoleCode: step.roleCode,
+          signerRoleCode: step.roleCode ?? p.roles[0] ?? 'standard_user',
         });
       }
       await this.docs.applyTransition(tx, id, t);
