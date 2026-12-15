@@ -1,4 +1,5 @@
 import { add, multiply, parseDecimal, percentOf, subtract, sum, toJsonNumber } from './decimal.js';
+import { DEFAULT_INSTALLATION_CURRENCY } from '../currency.js';
 
 /**
  * The ETA invoice document, version 1.0, as ETA publishes it
@@ -12,7 +13,6 @@ import { add, multiply, parseDecimal, percentOf, subtract, sum, toJsonNumber } f
 
 export const ETA_DOCUMENT_TYPE = 'I';
 export const ETA_DOCUMENT_VERSION = '1.0';
-export const ETA_CURRENCY = 'EGP';
 
 export interface EtaAddress {
   branchID?: string;
@@ -148,6 +148,13 @@ export interface InvoiceLineInput {
 }
 
 export interface InvoiceInput {
+  /**
+   * The installation currency, written as each line's currencySold. ETA settles in its own
+   * currency (the amountEGP field is ETA's schema name for the unit price); a foreign-currency
+   * line would also need amountSold and an exchange rate, which this build does not send, so an
+   * installation that issues ETA invoices keeps the default. See INSTALLATION_CURRENCY.
+   */
+  currency?: string;
   issuer: IssuerProfile;
   receiver: ReceiverInput;
   issuedAt: Date;
@@ -203,7 +210,7 @@ function addressOf(source: Omit<EtaAddress, 'branchID'>, branchID?: string): Eta
  * Builds one invoice line: sales total, discount, net total, the tax on the line, and the line
  * total. The arithmetic is the exact arithmetic ETA documents, done on integers of 1/100000.
  */
-export function buildLine(input: InvoiceLineInput, lineNo: number): BuiltLine {
+export function buildLine(input: InvoiceLineInput, lineNo: number, currency: string = DEFAULT_INSTALLATION_CURRENCY): BuiltLine {
   const rule = taxTypeRule(input.taxCode);
   const quantity = parseDecimal(input.quantity, `line ${lineNo} quantity`);
   const unitPrice = parseDecimal(input.unitPrice, `line ${lineNo} unit price`);
@@ -248,7 +255,7 @@ export function buildLine(input: InvoiceLineInput, lineNo: number): BuiltLine {
     unitType: input.unitType.trim(),
     quantity: toJsonNumber(quantity),
     ...(optional(input.internalCode) ? { internalCode: optional(input.internalCode) as string } : {}),
-    unitValue: { currencySold: ETA_CURRENCY, amountEGP: toJsonNumber(unitPrice) },
+    unitValue: { currencySold: currency, amountEGP: toJsonNumber(unitPrice) },
     salesTotal: toJsonNumber(salesTotal),
     discount: { rate: toJsonNumber(discountRate ?? 0n), amount: toJsonNumber(discountAmount) },
     netTotal: toJsonNumber(netTotal),
@@ -282,7 +289,7 @@ export interface BuiltInvoice {
 export function buildEtaInvoice(input: InvoiceInput): BuiltInvoice {
   if (input.lines.length === 0) throw new Error('An invoice needs at least one line');
 
-  const built = input.lines.map((line, index) => buildLine(line, index + 1));
+  const built = input.lines.map((line, index) => buildLine(line, index + 1, input.currency ?? DEFAULT_INSTALLATION_CURRENCY));
   const taxByType = new Map<string, bigint>();
   for (const item of built) {
     for (const [code, amount] of item.taxAmounts) taxByType.set(code, add(taxByType.get(code) ?? 0n, amount));
