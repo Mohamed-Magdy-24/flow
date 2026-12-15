@@ -4,8 +4,7 @@ import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { GLOBAL_SITE } from '../shared/constants.js';
 import { can, CAPABILITIES } from '../domain/capabilities.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
-import { ALL_ROLES, TOP_APPROVER_SQL } from '../domain/roles.js';
-import { isClaimedRole } from '../domain/role-claims.js';
+import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
@@ -36,10 +35,10 @@ export interface AccessRequestView {
   decidedByName?: string | null;
 }
 
-/** Roles nobody can ever ask for or grant through a request: every claimed (single-instance) role.
-    Those are claimed at sign-up, or assigned by a top approver who can see the claim is free. */
-const UNGRANTABLE: readonly string[] = ALL_ROLES.filter((r) => isClaimedRole(r));
-const REQUESTABLE_ROLES: readonly string[] = ALL_ROLES.filter((r) => !UNGRANTABLE.includes(r));
+/** Roles nobody can ask for or grant through a request: every claimed (single-instance) role.
+    Those are claimed at sign-up, or assigned by a top approver who can see the claim is free.
+    Which roles are claimed is catalogue data (roles.claim_scope), read per request. */
+const roleCatalogue = new RoleRepository();
 const ENFORCED_CAPABILITIES = new Set(CAPABILITIES.filter((c) => c.enforced).map((c) => c.key as string));
 
 const toView = (x: Record<string, unknown>): AccessRequestView => ({
@@ -95,7 +94,7 @@ export class AccessRequestService {
     const t = await this.pool.query('SELECT code, name_en, name_ar FROM document_types WHERE enabled ORDER BY code');
     const s = await this.pool.query('SELECT id, code, name_en, name_ar FROM sites WHERE active ORDER BY code');
     return {
-      roles: [...REQUESTABLE_ROLES],
+      roles: (await roleCatalogue.listActive(this.pool)).filter((r) => r.claimScope === 'none').map((r) => r.code),
       types: t.rows.map((x) => ({ code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),
       sites: s.rows.map((x) => ({ id: x.id, code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),
       capabilities: CAPABILITIES.filter((c) => c.enforced).map((c) => ({ key: c.key, area: c.area })),
@@ -103,7 +102,11 @@ export class AccessRequestService {
   }
 
   private async validateAsk(input: AccessRequestInput): Promise<void> {
-    if (input.roleCodes.some((r) => !REQUESTABLE_ROLES.includes(r))) throw invalid('This role cannot be requested', { roleCodes: 'forbidden' });
+    if (input.roleCodes.length) {
+      const catalogue = await roleCatalogue.mapByCodes(this.pool, input.roleCodes);
+      if (input.roleCodes.some((r) => { const role = catalogue.get(r); return !role || !role.active || role.claimScope !== 'none'; }))
+        throw invalid('This role cannot be requested', { roleCodes: 'forbidden' });
+    }
     if (input.capabilityKeys.some((k) => !ENFORCED_CAPABILITIES.has(k))) throw invalid('Unknown or not yet enforced capability', { capabilityKeys: 'unknown' });
     if (!input.roleCodes.length && !input.typeCodes.length && !input.siteIds.length && !input.capabilityKeys.length) throw invalid('Choose at least one role, factory, document type or capability', { request: 'empty' });
     if (input.typeCodes.length) {
@@ -136,7 +139,7 @@ export class AccessRequestService {
                       WHERE ur.user_id = u.id AND ro.code = ANY('{finance_manager,cfo,gm}'))
               OR EXISTS (SELECT 1 FROM user_capabilities uc WHERE uc.user_id = u.id AND uc.effect = 'allow' AND uc.capability IN ('admin.access', 'admin.userRoles')))
          AND ($1::bool OR cardinality($2::uuid[]) = 0
-              OR EXISTS (SELECT 1 FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = u.id AND ro.code IN (${TOP_APPROVER_SQL}))
+              OR EXISTS (SELECT 1 FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = u.id AND ro.top_approver AND ro.active)
               OR EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = u.id AND us.site_id = ANY($2::uuid[]))
               OR EXISTS (SELECT 1 FROM user_capabilities uc WHERE uc.user_id = u.id AND uc.effect = 'allow' AND uc.capability = 'visibility.otherFactories'))`,
       [siteIds.length === 0, siteIds],

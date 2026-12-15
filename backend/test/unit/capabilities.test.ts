@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CAPABILITIES, can, defaultRolesOf } from '../../src/domain/capabilities.js';
 import { ACTION_ROLES } from '../../src/domain/permissions.js';
-import { ALL_ROLES, ROLE } from '../../src/domain/roles.js';
+import { ROLE } from '../../src/domain/roles.js';
 import type { Principal } from '../../src/domain/authorization.js';
 import { personRule, rulesForRoles } from './support/rules.js';
 
@@ -27,7 +27,7 @@ describe('capability catalog', () => {
   it('has unique keys and only known roles', () => {
     const keys = CAPABILITIES.map((c) => c.key);
     expect(new Set(keys).size).toBe(keys.length);
-    for (const c of CAPABILITIES) for (const r of c.roles) expect(ALL_ROLES).toContain(r);
+    for (const c of CAPABILITIES) for (const r of c.roles) expect(Object.values(ROLE)).toContain(r);
   });
 
   it('matches the role map the UI reads, so server and UI cannot drift', () => {

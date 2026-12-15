@@ -1,7 +1,6 @@
 import { approvalFieldsSchema, invalidApprovalField } from './approval-fields.js';
 import { z } from 'zod';
 import { formSchemaDef } from './form-schema.js';
-import { ALL_ROLES } from './roles.js';
 import { RETURN_TARGETS } from './workflow.js';
 
 /**
@@ -13,7 +12,8 @@ import { RETURN_TARGETS } from './workflow.js';
 export const CONFIG_FORMAT = 'flow.configuration';
 export const CONFIG_VERSION = 1;
 
-const roleCode = z.string().refine((r) => (ALL_ROLES as string[]).includes(r), 'unknown role');
+/** A catalogue code's shape; the import checks the code exists in this installation's catalogue. */
+const roleCode = z.string().regex(/^[a-z][a-z0-9_]{1,59}$/, 'unknown role');
 const siteCode = z.string().regex(/^[A-Z0-9]{1,8}$/);
 const typeCode = z.string().regex(/^[A-Z]{2,6}$/);
 const departmentName = z.string().trim().min(1).max(80);
