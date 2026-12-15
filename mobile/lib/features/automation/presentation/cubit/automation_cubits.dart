@@ -1,7 +1,4 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
-import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/automation/domain/repositories/automation_repository.dart';
 
@@ -21,30 +18,24 @@ class RunsData {
 }
 
 /// The runs, and the status filter the web puts above them.
-class RunsCubit extends Cubit<ResourceState<RunsData>> {
-  RunsCubit(this._repo) : super(const ResourceLoading()) {
-    reload();
-  }
+class RunsCubit extends ResourceCubit<RunsData> {
+  RunsCubit(AutomationRepository repo)
+      : _repo = repo,
+        super(() => _load(repo, ''));
   final AutomationRepository _repo;
 
   /// Empty means every status, which is the web's "any status".
   String status = '';
 
-  Future<void> reload() async {
-    emit(const ResourceLoading());
-    try {
-      final workflows = await _repo.workflows();
-      final runs = await _repo.runs(status: status);
-      if (!isClosed) {
-        emit(ResourceLoaded(RunsData(runs, {for (final w in workflows) '${w['id']}': w})));
-      }
-    } catch (e) {
-      if (!isClosed) emit(ResourceFailed(Failure.from(e)));
-    }
+  static Future<RunsData> _load(AutomationRepository repo, String status) async {
+    final workflows = await repo.workflows();
+    final runs = await repo.runs(status: status);
+    return RunsData(runs, {for (final w in workflows) '${w['id']}': w});
   }
 
   Future<void> filter(String value) async {
     status = value;
+    retarget(() => _load(_repo, status));
     await reload();
   }
 }

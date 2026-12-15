@@ -1,6 +1,3 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/features/access_requests/domain/entities/access_options.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/access_requests/domain/repositories/access_request_repository.dart';
@@ -14,22 +11,17 @@ class MyRequests {
   final AccessOptions options;
 }
 
-class RequestAccessCubit extends Cubit<ResourceState<MyRequests>> {
-  RequestAccessCubit(this._repo, this._notice) : super(const ResourceLoading()) {
-    reload();
-  }
+class RequestAccessCubit extends ResourceCubit<MyRequests> {
+  RequestAccessCubit(AccessRequestRepository repo, this._notice)
+      : _repo = repo,
+        super(() => _load(repo));
   final AccessRequestRepository _repo;
   final NoticeCubit _notice;
 
-  Future<void> reload() async {
-    emit(const ResourceLoading());
-    try {
-      final items = await _repo.mine();
-      final options = await _repo.options();
-      if (!isClosed) emit(ResourceLoaded(MyRequests(items, options)));
-    } catch (e) {
-      if (!isClosed) emit(ResourceFailed(Failure.from(e)));
-    }
+  static Future<MyRequests> _load(AccessRequestRepository repo) async {
+    final items = await repo.mine();
+    final options = await repo.options();
+    return MyRequests(items, options);
   }
 
   Future<void> cancel(String id) async {
