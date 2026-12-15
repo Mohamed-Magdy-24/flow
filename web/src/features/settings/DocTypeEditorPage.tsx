@@ -7,7 +7,7 @@ import { Button, Card, EmptyState, IconButton, Input, QueryError, Select, Skelet
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
-import type { AdminDocType, AdminStep, FormField } from '../../shared/api/types';
+import type { AdminDocType, AdminStep, AttachmentSlot, FormField, SignaturePlacement } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 import i18next from '../../i18n';
@@ -47,6 +47,8 @@ interface State {
   approvalFields: string[];
   terminalState: 'APPROVED' | 'AT_PURCHASING';
   creatorRoles: string[];
+  attachmentSlots: AttachmentSlot[];
+  signaturePlacements: SignaturePlacement[];
   steps: AdminStep[];
   fields: EditorField[];
   statuses: StatusLabel[];
@@ -60,7 +62,7 @@ const CORE_APPROVAL_KEYS = ['amount', 'currency', 'summary'];
 
 const EMPTY: State = {
   code: '', nameEn: '', nameAr: '', enabled: true, amountRequired: false, minAttachments: 0, requiresSignature: false, allowSelfPayment: false, approvalFields: [...CORE_APPROVAL_KEYS], terminalState: 'APPROVED',
-  creatorRoles: ['standard_user'], steps: [EMPTY_STEP], fields: [], statuses: defaultStatuses(1),
+  creatorRoles: ['standard_user'], attachmentSlots: [], signaturePlacements: [], steps: [EMPTY_STEP], fields: [], statuses: defaultStatuses(1),
 };
 
 const move = <T,>(arr: T[], i: number, d: number): T[] => {
@@ -82,7 +84,9 @@ function fromType(d: AdminDocType): State {
   return {
     code: d.code, nameEn: d.nameEn, nameAr: d.nameAr, enabled: d.enabled, amountRequired: d.formSchema.amountRequired, minAttachments: d.minAttachments,
     requiresSignature: d.requiresSignature, allowSelfPayment: d.allowSelfPayment, approvalFields: d.approvalFields, terminalState: d.terminalState, creatorRoles: d.creatorRoles,
-    steps: d.steps.map((s) => ({ roleCode: s.roleCode, resolver: s.resolver, actionKind: s.actionKind, returnTo: s.returnTo, requiresSignature: s.requiresSignature })),
+    attachmentSlots: d.attachmentSlots ?? [],
+    signaturePlacements: d.signaturePlacements ?? [],
+    steps: d.steps.map((s) => ({ roleCode: s.roleCode, assigneeUserId: s.assigneeUserId ?? null, assigneeName: s.assigneeName ?? null, resolver: s.resolver, actionKind: s.actionKind, returnTo: s.returnTo, requiresSignature: s.requiresSignature })),
     // Built-in fields only carry a translation key, so their labels are filled in from the translations and become editable.
     fields: d.formSchema.fields.map((f) => ({
       ...f,
@@ -151,6 +155,8 @@ export function DocTypeEditorPage() {
   if (!creating && existing && !state) setState(fromType(existing));
 
   const roles = profile?.catalog?.roles ?? [];
+  const directory = useQuery({ queryKey: ['directory'], queryFn: () => api<{ items: { id: string; fullName: string }[] }>('/directory'), enabled: allowed });
+  const people = directory.data?.items ?? [];
   const roleName = (r: string) => t(`roles.${r}`, { defaultValue: r });
   const statusName = (code: string) => {
     const stepNo = code.startsWith('STAGE_') ? Number(code.slice('STAGE_'.length)) : null;
@@ -169,7 +175,14 @@ export function DocTypeEditorPage() {
           ...(f.type === 'select' ? { options: f.options ?? [] } : {}), ...(f.maxLength ? { maxLength: f.maxLength } : {}),
           ...(f.reference ? { reference: true } : {}),
         })),
-        steps: s.steps,
+        attachmentSlots: s.attachmentSlots.map((slot) => ({ key: slot.key.trim(), nameEn: slot.nameEn.trim(), nameAr: slot.nameAr.trim(), required: slot.required })),
+        signaturePlacements: s.signaturePlacements,
+        steps: s.steps.map((step) => ({
+          roleCode: step.assigneeUserId ? null : step.roleCode,
+          assigneeUserId: step.assigneeUserId ?? null,
+          resolver: step.assigneeUserId ? 'fixed_role' : step.resolver,
+          actionKind: step.actionKind, returnTo: step.returnTo, requiresSignature: step.requiresSignature,
+        })),
         statuses: s.statuses.map((x) => ({ code: x.code, nameEn: x.nameEn?.trim() || null, nameAr: x.nameAr?.trim() || null })),
       };
       return creating ? api('/admin/document-types', { method: 'POST', body: { ...body, code: s.code } }) : api(`/admin/document-types/${id}`, { method: 'PUT', body });
@@ -284,6 +297,7 @@ export function DocTypeEditorPage() {
               ))}
             </div>
             <span className="field__hint">{t('docadmin.creatorsHint')}</span>
+            {state.creatorRoles.includes('standard_user') && <span className="field__hint">{t('docadmin.standardCreatorHint')}</span>}
           </div>
         </Card>
 
@@ -294,9 +308,23 @@ export function DocTypeEditorPage() {
             {state.steps.map((s, i) => (
               <li key={i} className="docedit__row docedit__row--stage">
                 <span className="docedit__num">{t('docadmin.stage', { n: i + 1 })}</span>
-                <Select label={t('docadmin.role')} value={s.roleCode} onChange={(e) => setStep(i, { roleCode: e.target.value, resolver: resolverFor(e.target.value) })}>
-                  {roles.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
+                <Select label={t('docadmin.holder')} value={s.assigneeUserId ? 'person' : 'role'} onChange={(e) => setStep(i, e.target.value === 'person'
+                  ? { assigneeUserId: people[0]?.id ?? '', roleCode: null, resolver: 'fixed_role' }
+                  : { assigneeUserId: null, roleCode: 'accounts_manager', resolver: 'fixed_role' })}>
+                  <option value="role">{t('docadmin.holderRole')}</option>
+                  <option value="person">{t('docadmin.holderPerson')}</option>
                 </Select>
+                {s.assigneeUserId ? (
+                  <Select label={t('docadmin.person')} value={s.assigneeUserId} onChange={(e) => setStep(i, { assigneeUserId: e.target.value })}>
+                    <option value="">{t('docadmin.choosePerson')}</option>
+                    {s.assigneeUserId && !people.some((u) => u.id === s.assigneeUserId) && <option value={s.assigneeUserId}>{s.assigneeName ?? s.assigneeUserId}</option>}
+                    {people.map((u) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
+                  </Select>
+                ) : (
+                  <Select label={t('docadmin.role')} value={s.roleCode ?? ''} onChange={(e) => setStep(i, { roleCode: e.target.value, resolver: resolverFor(e.target.value) })}>
+                    {roles.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
+                  </Select>
+                )}
                 <Select label={t('docadmin.action')} value={s.actionKind} onChange={(e) => setStep(i, { actionKind: e.target.value as AdminStep['actionKind'] })}>
                   <option value="approve">{t('docadmin.approve')}</option>
                   <option value="receive_and_approve">{t('docadmin.receiveApprove')}</option>
@@ -323,6 +351,89 @@ export function DocTypeEditorPage() {
               <option value="APPROVED">{t('docadmin.terminalApproved')}</option>
               <option value="AT_PURCHASING">{t('docadmin.terminalPurchasing')}</option>
             </Select>
+          </div>
+        </Card>
+
+
+        <Card>
+          <h3 className="card__title">{t('docadmin.slots')}</h3>
+          <p className="field__hint docedit__note">{t('docadmin.slotsHint')}</p>
+          {state.attachmentSlots.length === 0 && <p className="field__hint">{t('docadmin.noSlots')}</p>}
+          <ol className="docedit__list">
+            {state.attachmentSlots.map((slot, i) => (
+              <li key={i} className="docedit__row docedit__row--field">
+                <Input label={t('docadmin.slotKey')} value={slot.key} maxLength={40}
+                  onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x, k) => (k === i ? { ...x, key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') } : x)) })} />
+                <Input label={t('docadmin.labelEn')} value={slot.nameEn} maxLength={80}
+                  onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x, k) => (k === i ? { ...x, nameEn: e.target.value } : x)) })} />
+                <Input label={t('docadmin.labelAr')} value={slot.nameAr} dir="rtl" maxLength={80}
+                  onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x, k) => (k === i ? { ...x, nameAr: e.target.value } : x)) })} />
+                <label className="docedit__check">
+                  <input type="checkbox" checked={slot.required}
+                    onChange={(e) => set({ attachmentSlots: state.attachmentSlots.map((x, k) => (k === i ? { ...x, required: e.target.checked } : x)) })} />
+                  {t('docadmin.slotRequired')}
+                </label>
+                <span className="docedit__tools">
+                  <IconButton label={t('docadmin.remove')} variant="ghost" onClick={() => set({ attachmentSlots: state.attachmentSlots.filter((_, k) => k !== i) })}><Trash2 size={15} /></IconButton>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="docedit__foot">
+            <Button variant="secondary" size="sm" disabled={state.attachmentSlots.length >= 20}
+              onClick={() => set({ attachmentSlots: [...state.attachmentSlots, { key: `slot_${state.attachmentSlots.length + 1}`, nameEn: '', nameAr: '', required: true }] })}>
+              {t('docadmin.addSlot')}
+            </Button>
+          </div>
+        </Card>
+
+        <Card>
+          <h3 className="card__title">{t('docadmin.placements')}</h3>
+          <p className="field__hint docedit__note">{t('docadmin.placementsHint')}</p>
+          {state.signaturePlacements.length === 0 && <p className="field__hint">{t('docadmin.noPlacements')}</p>}
+          <ol className="docedit__list">
+            {state.signaturePlacements.map((pl, i) => {
+              const setPl = (patch: Partial<SignaturePlacement>) =>
+                set({ signaturePlacements: state.signaturePlacements.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
+              return (
+                <li key={i} className="docedit__row docedit__row--field">
+                  <Select label={t('docadmin.placementSubject')} value={pl.subjectKind}
+                    onChange={(e) => setPl(e.target.value === 'person'
+                      ? { subjectKind: 'person', roleCode: null, userId: people[0]?.id ?? null }
+                      : { subjectKind: 'role', userId: null, roleCode: roles[0] ?? 'cfo' })}>
+                    <option value="role">{t('docadmin.placementRole')}</option>
+                    <option value="person">{t('docadmin.placementPerson')}</option>
+                  </Select>
+                  {pl.subjectKind === 'person' ? (
+                    <Select label={t('docadmin.person')} value={pl.userId ?? ''} onChange={(e) => setPl({ userId: e.target.value || null })}>
+                      <option value="">{t('docadmin.choosePerson')}</option>
+                      {people.map((u) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
+                    </Select>
+                  ) : (
+                    <Select label={t('docadmin.role')} value={pl.roleCode ?? ''} onChange={(e) => setPl({ roleCode: e.target.value })}>
+                      {roles.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
+                    </Select>
+                  )}
+                  <Select label={t('docadmin.placementAnchor')} value={pl.anchor} onChange={(e) => setPl({ anchor: e.target.value })}>
+                    <option value="header">{t('docadmin.anchorHeader')}</option>
+                    <option value="footer">{t('docadmin.anchorFooter')}</option>
+                    <option value="approvals">{t('docadmin.anchorApprovals')}</option>
+                    {state.fields.filter((f) => f.key).map((f) => (
+                      <option key={f.key} value={f.key}>{(i18n.language === 'ar' ? f.labelAr : f.labelEn) || f.key}</option>
+                    ))}
+                  </Select>
+                  <span className="docedit__tools">
+                    <IconButton label={t('docadmin.remove')} variant="ghost" onClick={() => set({ signaturePlacements: state.signaturePlacements.filter((_, k) => k !== i) })}><Trash2 size={15} /></IconButton>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="docedit__foot">
+            <Button variant="secondary" size="sm" disabled={state.signaturePlacements.length >= 30}
+              onClick={() => set({ signaturePlacements: [...state.signaturePlacements, { subjectKind: 'role', roleCode: roles[0] ?? 'cfo', userId: null, anchor: 'footer' }] })}>
+              {t('docadmin.addPlacement')}
+            </Button>
           </div>
         </Card>
 
