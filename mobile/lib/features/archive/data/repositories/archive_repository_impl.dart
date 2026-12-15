@@ -8,7 +8,15 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
   final ApiClient _api;
 
   @override
-  Future<JsonMap> search({String? query, String? siteId}) => _api.getMap(ApiPaths.archiveSearch(query: query, siteId: siteId));
+  Future<JsonMap> search({String? query, String? siteId, String? type, String? dateFrom, String? dateTo, bool mine = false, String? sort}) =>
+      _api.getMap(ApiPaths.archiveSearch(query: query, siteId: siteId, type: type, dateFrom: dateFrom, dateTo: dateTo, mine: mine, sort: sort));
+
+  @override
+  Future<JsonMap> navSources() => _api.getMap(ApiPaths.navArchiveSources);
+
+  @override
+  Future<JsonMap> navPapers(String integrationId, String sourceId, {String? query, String? type, String? from, String? to}) =>
+      _api.getMap(ApiPaths.navArchivePapers(integrationId, sourceId, query: query, type: type, from: from, to: to));
 
   @override
   Future<JsonMap> item(String id) => _api.getMap(ApiPaths.archiveItem(id));
