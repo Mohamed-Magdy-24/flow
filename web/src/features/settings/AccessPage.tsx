@@ -47,8 +47,6 @@ function Checks({
   );
 }
 
-/** Claimed at sign-up or given by the Administrator, never granted from this dialog. */
-const TOP_ROLES = new Set(['cfo', 'gm', 'administrator']);
 
 export function AccessPage() {
   const { t, i18n } = useTranslation();
@@ -92,7 +90,12 @@ export function AccessPage() {
   const opt = options.data!;
   const typeLabel = (code: string) => t(`docTypes.${code}`, { defaultValue: opt.types.find((x) => x.code === code)?.[ar ? 'nameAr' : 'nameEn'] ?? code });
   const siteCode = (id: string) => opt.sites.find((s) => s.id === id)?.code ?? '?';
-  const roleCatalog = (profile?.catalog?.roles ?? []).filter((r) => r !== 'cfo' && r !== 'gm');
+  // Top-approver roles are never granted from this dialog; administrator-grant-only roles are
+  // shown locked. Both sets are catalogue flags, not a list in this file.
+  const roleDetails = profile?.catalog?.roleDetails ?? [];
+  const roleCatalog = roleDetails.filter((r) => !r.topApprover);
+  const lockedRoles = roleDetails.filter((r) => r.adminGrantOnly);
+  const roleName = (r: (typeof roleDetails)[number]) => t(`roles.${r.code}`, { defaultValue: ar ? r.nameAr : r.nameEn });
   const holdsApprovalRole = (u: AccessUser) => u.roleCodes.some((r) => r !== 'standard_user');
   const locked = editing ? holdsApprovalRole(editing) && !canRoles : false;
 
@@ -157,10 +160,10 @@ export function AccessPage() {
                 <div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('access.roles')}</div>
                 {refusal && <div className="field__error" role="alert" style={{ marginBottom: 'var(--space-2)' }}>{refusal}</div>}
                 <Checks
-                  items={roleCatalog.map((r) => ({ key: r, label: t(`roles.${r}`, { defaultValue: r }), locked: TOP_ROLES.has(r) }))}
+                  items={roleCatalog.map((r) => ({ key: r.code, label: roleName(r), locked: r.adminGrantOnly }))}
                   value={roleCodes}
                   onChange={setRoleCodes}
-                  lockedReason={t('access.topRoleLocked', { roles: [...TOP_ROLES].map((r) => t(`roles.${r}`, { defaultValue: r })).join(', ') })}
+                  lockedReason={t('access.topRoleLocked', { roles: lockedRoles.map(roleName).join(', ') })}
                 />
               </div>
             )}

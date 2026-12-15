@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { mkdtemp } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,14 +10,23 @@ import { runMigrations } from '../../src/infrastructure/db/migrate.js';
 const MIGRATIONS = path.resolve('migrations');
 const FIRST_EMAIL_MIGRATION = '031_users_email_case_insensitive.sql';
 
-/** Copy of the migrations folder that stops just before the case-insensitive email migration. */
+/**
+ * Copy of the migrations folder that stops just before the case-insensitive email migration.
+ * Only migrations before it are copied: a later migration may depend on one of the migrations
+ * being held back (091 rebuilds the role_claims indexes 035 creates), so copying everything
+ * except a named few runs the held-back migrations' dependents out of order.
+ */
 function migrationsBefore(): string {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'flow-mig-email-'));
-  cpSync(MIGRATIONS, dir, { recursive: true });
-  for (const f of ['031_users_email_case_insensitive.sql', '032_role_code_checks.sql', '033_capability_scope_no_sentinel_default.sql', '035_role_claims_administrator_setup.sql']) {
-    rmSync(path.join(dir, f));
+  for (const f of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql') && f < FIRST_EMAIL_MIGRATION)) {
+    cpSync(path.join(MIGRATIONS, f), path.join(dir, f));
   }
   return dir;
+}
+
+/** Every migration from the email one on, in the order runMigrations applies them. */
+function migrationsFromEmail(): string[] {
+  return readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql') && f >= FIRST_EMAIL_MIGRATION).sort();
 }
 
 async function withPostgres(fn: (pool: ReturnType<typeof createPool>) => Promise<void>): Promise<void> {
@@ -48,7 +57,7 @@ it('keeps existing accounts, then rejects a new account whose email differs only
       await insertUser(pool, 'other.person@flow.test');
 
       const applied = await runMigrations(pool, MIGRATIONS);
-      expect(applied).toEqual(['031_users_email_case_insensitive.sql', '032_role_code_checks.sql', '033_capability_scope_no_sentinel_default.sql', '035_role_claims_administrator_setup.sql']);
+      expect(applied).toEqual(migrationsFromEmail());
 
       const rows = (await pool.query<{ email: string }>('SELECT email FROM users ORDER BY email')).rows.map((r) => r.email);
       expect(rows).toEqual(['Carol.Lee@Flow.test', 'mohamed.magdy@flow.test', 'other.person@flow.test']);
