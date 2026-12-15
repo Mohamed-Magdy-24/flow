@@ -787,6 +787,7 @@
       "eta_tax_code": "Tax code",
       "integration": "Integration",
       "integration_call": "Integration call",
+      "role": "Role",
       "user_paper_permissions": "Paper permissions",
       "workflow": "Cycle"
     },
