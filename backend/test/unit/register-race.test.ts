@@ -5,20 +5,30 @@ import { AccountService } from '../../src/application/account-service.js';
 // The unique index then rejects the insert (23505), and the answer must be the same as for an existing email.
 function fakePool(insertError: { code: string } | null) {
   const calls: string[] = [];
-  const client = {
-    query: async (sql: string) => {
-      calls.push(sql.trim().split(/\s+/)[0] ?? '');
-      if (sql.startsWith('SELECT id FROM users')) return { rows: [] };
-      if (sql.startsWith('SELECT 1 FROM departments')) return { rows: [{ '?column?': 1 }] };
-      if (sql.startsWith('INSERT INTO users')) {
-        if (insertError) throw Object.assign(new Error('duplicate key'), insertError);
-        return { rows: [{ id: 'u1', public_id: 'p1' }] };
-      }
-      return { rows: [] };
-    },
-    release: () => undefined,
+  const query = async (sql: string) => {
+    calls.push(sql.trim().split(/\s+/)[0] ?? '');
+    // The role catalogue (migration 091): registration reads the standard role's row from the
+    // pool before the transaction, with the flags migration 091 seeds for it.
+    if (sql.includes('FROM roles r WHERE r.code')) {
+      return {
+        rows: [{
+          id: 'r1', code: 'standard_user', name_en: 'Standard User', name_ar: 'مستخدم',
+          is_system: true, active: true, all_sites: false, site_wide_view: false,
+          top_approver: false, admin_grant_only: false, signup_offered: true,
+          is_default: true, claim_scope: 'none', sort_order: 10, capabilities: [], holder_count: 0,
+        }],
+      };
+    }
+    if (sql.startsWith('SELECT id FROM users')) return { rows: [] };
+    if (sql.startsWith('SELECT 1 FROM departments')) return { rows: [{ '?column?': 1 }] };
+    if (sql.startsWith('INSERT INTO users')) {
+      if (insertError) throw Object.assign(new Error('duplicate key'), insertError);
+      return { rows: [{ id: 'u1', public_id: 'p1' }] };
+    }
+    return { rows: [] };
   };
-  return { pool: { connect: async () => client } as never, calls };
+  const client = { query, release: () => undefined };
+  return { pool: { connect: async () => client, query } as never, calls };
 }
 
 const hasher = { hash: async (p: string) => `h:${p}`, verify: async () => false };

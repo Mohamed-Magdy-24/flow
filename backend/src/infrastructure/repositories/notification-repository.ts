@@ -1,4 +1,3 @@
-import { TOP_APPROVER_SQL } from '../../domain/roles.js';
 import type { Db } from '../db/pool.js';
 import { REALTIME_CHANNEL } from '../../shared/constants.js';
 
@@ -17,7 +16,7 @@ export interface NotificationRow {
  * `userRef` and `docRef` are SQL column or parameter references.
  */
 export const canSeeDocumentSql = (userRef: string, docRef: string): string => `(
-  EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${userRef} AND r.code IN (${TOP_APPROVER_SQL}))
+  EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${userRef} AND r.top_approver AND r.active)
   OR EXISTS (SELECT 1 FROM user_sites us JOIN documents d ON d.site_id = us.site_id WHERE us.user_id = ${userRef} AND d.id = ${docRef}))`;
 
 /** Ids per pg_notify message: 100 uuids stay far under the 8000-byte payload limit. */
@@ -74,7 +73,7 @@ export class NotificationRepository {
     const r = await db.query(
       `WITH scope AS (
          SELECT EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id
-                         WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})) AS global,
+                         WHERE ur.user_id = $1 AND r.top_approver AND r.active) AS global,
                 COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = $1), '{}'::uuid[]) AS site_ids
        ),
        visible AS MATERIALIZED (

@@ -3,7 +3,6 @@ import { forbidden, notFound } from '../shared/errors.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
-import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { normaliseGrants, type PaperGrantInput, type PaperPermissionKind } from '../domain/paper-permissions.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
@@ -96,7 +95,7 @@ export class PaperPermissionService {
         const ok = await tx.query('SELECT count(*)::int AS n FROM sites WHERE id = ANY($1) AND active', [sites]);
         if (ok.rows[0].n !== sites.length) throw notFound('Unknown factory');
       }
-      const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})`, [userId]);
+      const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.top_approver AND r.active`, [userId]);
       if (top.rows.length > 0 && !can(p, 'admin.userRoles')) throw forbidden('Only the CFO, the GM or the Administrator can change the paper rights of an account that approves');
       const before = await this.repo.listFor(tx, userId);
       await this.repo.replace(tx, userId, grants, p.id);
