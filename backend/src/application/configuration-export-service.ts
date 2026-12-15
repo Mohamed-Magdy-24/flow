@@ -63,11 +63,11 @@ export class ConfigurationExportService {
       this.pool.query('SELECT s.code AS site_code, d.name_en, d.name_ar FROM departments d JOIN sites s ON s.id = d.site_id ORDER BY s.code, d.name_en'),
       this.pool.query(
         `SELECT t.id, t.code, t.name_en, t.name_ar, t.numbering_prefix, t.enabled, t.creator_roles, t.min_attachments,
-                t.requires_signature, t.allow_self_payment, t.form_schema, t.approval_fields,
+                t.requires_signature, t.allow_self_payment, t.form_schema, t.approval_fields, t.attachment_slots, t.signature_placements,
                 w.id AS workflow_id, w.code AS cycle_code, w.name AS cycle_name, w.terminal_state
          FROM document_types t JOIN workflows w ON w.id = t.workflow_id ORDER BY t.code`,
       ),
-      this.pool.query('SELECT workflow_id, step_no, role_code, resolver, action_kind, return_to, requires_signature FROM workflow_steps ORDER BY workflow_id, step_no'),
+      this.pool.query('SELECT ws.workflow_id, ws.step_no, ws.role_code, u.email AS assignee_email, ws.resolver, ws.action_kind, ws.return_to, ws.requires_signature FROM workflow_steps ws LEFT JOIN users u ON u.id = ws.assignee_user_id ORDER BY ws.workflow_id, ws.step_no'),
       this.pool.query(
         `SELECT u.email, u.full_name, u.locale, dep.name_en AS department_name_en, ds.code AS department_site_code,
                 COALESCE((SELECT array_agg(s2.code ORDER BY s2.code) FROM user_sites us JOIN sites s2 ON s2.id = us.site_id WHERE us.user_id = u.id), '{}') AS site_codes,
@@ -105,7 +105,8 @@ export class ConfigurationExportService {
       const list = stepsByWorkflow.get(x.workflow_id as string) ?? [];
       list.push({
         stepNo: x.step_no as number,
-        roleCode: x.role_code as string,
+        roleCode: (x.role_code as string | null) ?? null,
+        assigneeEmail: (x.assignee_email as string | null) ?? null,
         resolver: x.resolver as ConfigCycle['steps'][number]['resolver'],
         actionKind: x.action_kind as ConfigCycle['steps'][number]['actionKind'],
         returnTo: x.return_to as ConfigCycle['steps'][number]['returnTo'],
@@ -115,6 +116,9 @@ export class ConfigurationExportService {
     }
 
     const statusesByType = await this.statuses.all(this.pool);
+    const emailByUserId = new Map<string, string>(
+      (await this.pool.query('SELECT id, email FROM users')).rows.map((r) => [r.id as string, r.email as string]),
+    );
     const cycles = new Map<string, ConfigCycle>();
     const documentTypes: ConfigDocumentType[] = types.rows.map((x) => {
       const cycleCode = x.cycle_code as string;
@@ -138,6 +142,13 @@ export class ConfigurationExportService {
         requiresSignature: x.requires_signature as boolean,
         allowSelfPayment: x.allow_self_payment as boolean,
         approvalFields: x.approval_fields as string[],
+        attachmentSlots: (x.attachment_slots as ConfigDocumentType['attachmentSlots']) ?? [],
+        signaturePlacements: ((x.signature_placements as { subjectKind: 'role' | 'person'; roleCode: string | null; userId: string | null; anchor: string }[]) ?? []).map((pl) => ({
+          subjectKind: pl.subjectKind,
+          roleCode: pl.roleCode,
+          userEmail: pl.userId ? (emailByUserId.get(pl.userId) ?? null) : null,
+          anchor: pl.anchor,
+        })),
         // Normalised on the way out, so every field carries its canonical label key and the file
         // imports back into the same installation or a fresh one unchanged.
         formSchema: formSchemaDef.parse(x.form_schema),
