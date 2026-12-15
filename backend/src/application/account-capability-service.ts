@@ -3,7 +3,6 @@ import { forbidden, invalid, notFound } from '../shared/errors.js';
 import type { Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can, capabilityRefusal, CAPABILITIES } from '../domain/capabilities.js';
-import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { GLOBAL_SITE } from '../shared/constants.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { AccountCore, WRITE_CAPS, type CapabilityOverrideInput, type StoredOverride } from './account-core.js';
@@ -40,7 +39,7 @@ export class AccountCapabilityService extends AccountCore {
     if (!u.rows.length) throw notFound('User not found');
     await assertUserInScope(tx, p, userId);
     assertSitesInScope(p, overrides.map((o) => o.siteId).filter((x): x is string => Boolean(x)));
-    const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})`, [userId]);
+    const top = await tx.query(`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.top_approver AND r.active`, [userId]);
     if (top.rows.length) throw forbidden('Top approver capabilities cannot be changed');
     const siteIds = [...new Set(overrides.map((o) => o.siteId).filter((s): s is string => Boolean(s)))];
     if (siteIds.length) {

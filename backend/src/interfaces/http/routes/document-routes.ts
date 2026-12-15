@@ -189,6 +189,8 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     // ways by its two artifacts.
     const statusEntry = detail.currentStatus;
     const statusName = (lang === 'ar' ? statusEntry?.nameAr ?? statusEntry?.nameEn : statusEntry?.nameEn ?? statusEntry?.nameAr) ?? statusWords(detail.status, lang);
+    const roleRows = await s.pool.query<{ code: string; name_en: string; name_ar: string }>('SELECT code, name_en, name_ar FROM roles');
+    const roleNames = Object.fromEntries(roleRows.rows.map((r) => [r.code, { en: r.name_en, ar: r.name_ar }]));
     const link = `${s.config.webUrl}/documents/${id}`;
     const html = renderVoucherHtml(
       {
@@ -210,6 +212,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
         payment: detail.payment,
         steps: detail.steps as { step_no: number; revision: number; decision: string | null; assignee_name: string | null; decided_at: string | null; signed: boolean }[],
         workflowSteps: detail.workflowSteps,
+        roleNames,
         signatures,
       },
       lang,

@@ -3,7 +3,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CAPABILITIES, can, capabilityMap, defaultRolesOf } from '../../src/domain/capabilities.js';
 import { hasSiteAccess, visibleDepartmentIds, visibleSiteIds, type Principal } from '../../src/domain/authorization.js';
 import { PAPER_PERMISSION_KINDS, holdsPaperRight, type PaperGrant, type PaperPermissionKey } from '../../src/domain/paper-permissions.js';
-import { ALL_ROLES } from '../../src/domain/roles.js';
 import { evaluateRules } from '../../src/domain/rules/evaluate.js';
 import { RuleRepository } from '../../src/infrastructure/repositories/rule-repository.js';
 import { startHarness, type Harness } from './harness.js';
@@ -158,7 +157,8 @@ describe('the migration writes today\'s behaviour as rules', () => {
 
 describe('equivalence: every role, every capability', () => {
   it('returns exactly what the check it replaced returns, for every position role and both factories', async () => {
-    for (const role of ALL_ROLES) {
+    const catalogue = (await h.pool.query<{ code: string }>('SELECT code FROM roles WHERE active ORDER BY sort_order, code')).rows.map((r) => r.code);
+    for (const role of catalogue) {
       const base: Principal = { id: randomUUID(), roles: [role], siteIds: [], departmentId: null, managedDepartmentIds: [], rules: [] };
       const live: Principal = { ...base, rules: await loadRulesFor(base) };
       const legacy: LegacyPrincipal = { ...base, capabilityOverrides: [], paperPermissions: [] };

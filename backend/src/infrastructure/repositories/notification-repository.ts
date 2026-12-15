@@ -1,4 +1,3 @@
-import { TOP_APPROVER_SQL } from '../../domain/roles.js';
 import type { Db } from '../db/pool.js';
 import { REALTIME_CHANNEL } from '../../shared/constants.js';
 
@@ -17,7 +16,7 @@ export interface NotificationRow {
  * `userRef` and `docRef` are SQL column or parameter references.
  */
 export const canSeeDocumentSql = (userRef: string, docRef: string): string => `(
-  EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${userRef} AND r.code IN (${TOP_APPROVER_SQL}))
+  EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${userRef} AND r.top_approver AND r.active)
   OR EXISTS (SELECT 1 FROM user_sites us JOIN documents d ON d.site_id = us.site_id WHERE us.user_id = ${userRef} AND d.id = ${docRef}))`;
 
 /** Ids per pg_notify message: 100 uuids stay far under the 8000-byte payload limit. */
@@ -68,36 +67,26 @@ export class NotificationRepository {
 
   async list(db: Db, userId: string, limit: number, offset: number): Promise<{ rows: NotificationRow[]; total: number; unread: number }> {
     // Rows about a document the user can no longer see (access removed later) are hidden, not only future ones.
-    // The user's scope (global approver, or the factories they belong to) is read once, not re-derived
-    // by two EXISTS subqueries for every notification row; page, total and unread come from that one
-    // visible set in a single query. The dummy row keeps total/unread present on an empty page.
+    const visible = canSeeDocumentSql('notifications.user_id', 'notifications.document_id');
     const r = await db.query(
-      `WITH scope AS (
-         SELECT EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id
-                         WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})) AS global,
-                COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = $1), '{}'::uuid[]) AS site_ids
-       ),
-       visible AS MATERIALIZED (
-         SELECT n.id, n.document_id, n.event, n.payload, n.read_at, n.created_at
-           FROM notifications n CROSS JOIN scope
-          WHERE n.user_id = $1
-            AND (n.document_id IS NULL OR scope.global
-                 OR EXISTS (SELECT 1 FROM documents d WHERE d.id = n.document_id AND d.site_id = ANY(scope.site_ids)))
-       ),
-       page AS (SELECT * FROM visible ORDER BY created_at DESC LIMIT $2 OFFSET $3)
-       SELECT p.id, p.document_id, p.event, p.payload, p.read_at, p.created_at,
-              (SELECT count(*)::int FROM visible) AS total,
-              (SELECT count(*)::int FROM visible WHERE read_at IS NULL) AS unread
-         FROM (SELECT 1 AS one) dummy LEFT JOIN page p ON true
-        ORDER BY p.created_at DESC`,
+      `SELECT id, document_id, event, payload, read_at, created_at,
+              count(*) OVER ()::int AS total
+       FROM notifications
+       WHERE user_id = $1 AND (document_id IS NULL OR ${visible})
+       ORDER BY created_at DESC LIMIT $2 OFFSET $3`,
       [userId, limit, offset],
     );
+    const unread = (
+      await db.query<{ n: number }>(
+        `SELECT count(*)::int AS n FROM notifications n2 WHERE n2.user_id = $1 AND n2.read_at IS NULL
+           AND (n2.document_id IS NULL OR ${canSeeDocumentSql('n2.user_id', 'n2.document_id')})`,
+        [userId],
+      )
+    ).rows[0]!.n;
     return {
       total: r.rows[0]?.total ?? 0,
-      unread: r.rows[0]?.unread ?? 0,
-      rows: r.rows
-        .filter((x) => x.id !== null)
-        .map((x) => ({ id: x.id, documentId: x.document_id, event: x.event, payload: x.payload, readAt: x.read_at, createdAt: x.created_at })),
+      unread,
+      rows: r.rows.map((x) => ({ id: x.id, documentId: x.document_id, event: x.event, payload: x.payload, readAt: x.read_at, createdAt: x.created_at })),
     };
   }
 

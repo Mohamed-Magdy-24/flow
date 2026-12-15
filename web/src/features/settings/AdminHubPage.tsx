@@ -17,6 +17,7 @@ type Auth = ReturnType<typeof useAuth>;
 
 const LINKS: { to: string; key: string; desc: string; icon: LucideIcon; allowed: (a: Auth) => boolean }[] = [
   { to: '/settings/users', key: 'nav.users', desc: 'admin.desc.users', icon: Users, allowed: (a) => a.can('manageUserRoles') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions') },
+  { to: '/settings/roles', key: 'nav.roles', desc: 'admin.desc.roles', icon: UserCog, allowed: (a) => a.can('manageUserRoles') },
   { to: '/settings/factories', key: 'nav.factories', desc: 'admin.desc.factories', icon: Factory, allowed: (a) => a.can('manageSites') },
   { to: '/settings/document-types', key: 'nav.docTypes', desc: 'admin.desc.docTypes', icon: FileCog, allowed: (a) => a.can('manageDocuments') },
   { to: '/settings/cycles', key: 'nav.cycles', desc: 'admin.desc.cycles', icon: Workflow, allowed: (a) => a.can('manageDocuments') },
