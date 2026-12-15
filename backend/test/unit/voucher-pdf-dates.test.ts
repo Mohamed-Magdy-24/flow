@@ -21,6 +21,7 @@ const voucher = (): VoucherData => ({
     { step_no: 1, revision: 1, decision: 'approved', assignee_name: 'Dina Department Manager', decided_at: '2026-12-13T10:00:00.000Z', signed: false },
   ],
   workflowSteps: [{ stepNo: 1, roleCode: 'dept_manager' }],
+  roleNames: { dept_manager: { en: 'Department Manager', ar: 'مدير القسم' } },
   signatures: [],
 });
 
