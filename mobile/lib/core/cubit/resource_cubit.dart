@@ -21,21 +21,46 @@ class ResourceFailed<T> extends ResourceState<T> {
   final Failure failure;
 }
 
-/// Loads one value through [loader] and keeps the three states. [reload] shows the loading state again, like a new request.
+/// Loads one value through a loader and keeps the three states.
+///
+/// This is the shared reload pattern for feature cubits: subclass it with
+/// the request as the loader instead of hand-rolling try/emit/Failure.from.
+/// [reload] shows the loading state again, like a new request, and never
+/// throws — the failure is the state. [load] is the same cycle for callers
+/// that need the value (or the throw) themselves. A cubit whose request
+/// parameters change (a year, a search query, a status filter) points
+/// [retarget] at the new request, then reloads; a plain [reload] after
+/// that repeats the latest request. Pass `autoLoad: false` when the first
+/// load is the caller's decision, not the constructor's.
 class ResourceCubit<T> extends Cubit<ResourceState<T>> {
-  ResourceCubit(this._loader) : super(const ResourceLoading()) {
-    reload();
+  ResourceCubit(this._loader, {bool autoLoad = true}) : super(const ResourceLoading()) {
+    if (autoLoad) reload();
   }
 
-  final Future<T> Function() _loader;
+  Future<T> Function() _loader;
 
-  Future<void> reload() async {
-    emit(const ResourceLoading());
+  /// Points the next [reload]/[load] at a different request.
+  void retarget(Future<T> Function() loader) => _loader = loader;
+
+  /// One load cycle: loading, then loaded or failed. Returns the value and
+  /// rethrows on failure, for callers that report the reason themselves.
+  Future<T> load() async {
+    if (!isClosed) emit(const ResourceLoading());
     try {
       final data = await _loader();
       if (!isClosed) emit(ResourceLoaded(data));
+      return data;
     } catch (e) {
       if (!isClosed) emit(ResourceFailed(Failure.from(e)));
+      rethrow;
+    }
+  }
+
+  Future<void> reload() async {
+    try {
+      await load();
+    } catch (_) {
+      // Already the state; reload is for screens that render ResourceFailed.
     }
   }
 }
