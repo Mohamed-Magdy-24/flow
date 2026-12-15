@@ -98,9 +98,9 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
       _run(() => _docs.returnDocument(id, version, comment, to), 'g.returned');
 
   /// Adds one file to the paper, then refreshes so the list shows it.
-  Future<void> uploadAttachment(String fileName, List<int> bytes) async {
+  Future<void> uploadAttachment(String fileName, List<int> bytes, {String? slotKey}) async {
     try {
-      await _docs.uploadAttachment(id, fileName, bytes);
+      await _docs.uploadAttachment(id, fileName, bytes, slotKey: slotKey);
       _notice.show('attachmentsUploaded');
     } catch (e) {
       _notice.fail(e);
