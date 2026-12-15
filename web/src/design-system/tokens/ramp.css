@@ -6,11 +6,23 @@
 :root {
   /* Ink: the cool graphite the structure is drawn with. */
   --ramp-ink-950: #0b0e10;
+  --ramp-ink-925: #0f1316;
   --ramp-ink-900: #11151a;
   --ramp-ink-800: #171c21;
+  --ramp-ink-775: #1b2226;
   --ramp-ink-700: #222a30;
+  --ramp-ink-685: #252f35;
+  --ramp-ink-660: #2c383e;
   --ramp-ink-600: #313a42;
+  --ramp-ink-590: #313d45;
+  --ramp-ink-575: #36444c;
+  --ramp-ink-550: #3f4f58;
   --ramp-ink-500: #4a545d;
+  --ramp-ink-475: #4d616d;
+  /* The 925/775/685/660/590 steps and the 575/550/475 rule steps are the measured
+     nightshift ladder: same ink hue (202deg) as the steps around them, spaced so each
+     adjacent dark surface differs by at least ~1.15:1 instead of the old ~1.03-1.06:1.
+     900/800/700/600/500 stay for the light theme and any saved reference to them. */
   --ramp-ink-400: #6b757e;
   --ramp-ink-300: #98a1a9;
   --ramp-ink-200: #c3cace;
