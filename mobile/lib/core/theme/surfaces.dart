@@ -28,10 +28,16 @@ class FlowCard extends StatelessWidget {
       child: Padding(padding: padding, child: child),
     );
     if (onTap == null) return box;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: box,
+    // A press answers: a quiet wash in the hover role, clipped to the plate's own corners.
+    return Material(
+      color: Tk.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Tk.rLg),
+        splashColor: Palette.surfaceHover,
+        highlightColor: Palette.surfaceHover,
+        child: box,
+      ),
     );
   }
 }
@@ -250,7 +256,7 @@ Tone statusTone(String status) => switch (status) {
   _ => Tone.neutral,
 };
 
-/// Loading placeholder with the web's shimmer (1.4s, standard easing).
+/// Loading placeholder with the web's shimmer (--duration-shimmer, standard easing).
 class Skeleton extends StatefulWidget {
   const Skeleton({super.key, this.height = 16, this.width});
   final double height;
@@ -263,8 +269,18 @@ class _SkeletonState extends State<Skeleton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  )..repeat();
+    duration: Tk.dShimmer,
+  );
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reduced motion: the plate holds still and simply says it is loading.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
   @override
   void dispose() {
     _c.dispose();

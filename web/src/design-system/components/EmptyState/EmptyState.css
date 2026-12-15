@@ -3,8 +3,16 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-10) var(--space-4);
+  padding: clamp(var(--space-8), 6vw, var(--space-12)) var(--space-4);
   text-align: center;
+  /* It arrives the way a screen does: rises a few pixels and settles. Nothing bounces. */
+  animation: emptyIn var(--duration-3) var(--ease-out) both;
+}
+@keyframes emptyIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 .empty__icon {
   display: inline-flex;
@@ -26,6 +34,12 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   max-width: 30rem;
+  text-wrap: balance;
+}
+/* The one action that fills the empty plate sits a clear step below the words. */
+.empty > .btn,
+.empty > a {
+  margin-block-start: var(--space-3);
 }
 .empty--error .empty__title {
   color: var(--color-danger);

@@ -7,6 +7,7 @@ import { api } from '../../shared/api/client';
 import type { RoleRecord } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
+import './RolesPage.css';
 
 /**
  * The role catalogue as data. A role is a name in both languages, a set of flags (every
@@ -158,7 +159,7 @@ export function RolesPage() {
               {Object.entries(byArea).map(([area, items]) => (
                 <div key={area} style={{ display: 'grid', gap: 'var(--space-2)' }}>
                   <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t(`capabilities.area.${area}`)}</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-2)' }}>
+                  <div className="roles-bundle">
                     {items.map((c) => check(
                       t(`capabilities.name.${c.key}`, { defaultValue: c.key }),
                       form.capabilities.includes(c.key),
