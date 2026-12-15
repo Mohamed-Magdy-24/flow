@@ -44,8 +44,8 @@ export function UsersPage() {
   const apiError = useApiError();
   const fieldErrors = useFieldErrors();
   const queryClient = useQueryClient();
-  const users = useQuery({ queryKey: ['users-admin'], queryFn: () => api<{ items: UserWithSites[] }>('/users?includeDisabled=1'), enabled: can('manageUserRoles') || can('users.suspend') || can('users.resetPassword') || can('security.sessions') });
-  const [confirm, setConfirm] = useState<null | { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions' | 'delete'; user: UserWithSites }>(null);
+  const users = useQuery({ queryKey: ['users-admin'], queryFn: () => api<{ items: UserWithSites[] }>('/users?includeDisabled=1'), enabled: can('manageUserRoles') || can('users.suspend') || can('users.resetPassword') || can('security.sessions') || can('security.resetTwoFactor') });
+  const [confirm, setConfirm] = useState<null | { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions' | 'delete' | 'twoFactor'; user: UserWithSites }>(null);
   const [tempPw, setTempPw] = useState<string | null>(null);
   /**
    * Every list of people, not only this page's. The department-manager picker reads ['users'] and the
@@ -59,10 +59,11 @@ export function UsersPage() {
   };
 
   const accountAction = useMutation({
-    mutationFn: async (c: { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions' | 'delete'; user: UserWithSites }) => {
+    mutationFn: async (c: { kind: 'suspend' | 'reactivate' | 'reset' | 'sessions' | 'delete' | 'twoFactor'; user: UserWithSites }) => {
       if (c.kind === 'suspend' || c.kind === 'reactivate') return api(`/access/users/${c.user.id}/status`, { method: 'PATCH', body: { status: c.kind === 'suspend' ? 'disabled' : 'active' } });
       if (c.kind === 'reset') return api<{ temporaryPassword: string }>(`/access/users/${c.user.id}/password-reset`, { method: 'POST' });
       if (c.kind === 'delete') return api(`/access/users/${c.user.id}`, { method: 'DELETE' });
+      if (c.kind === 'twoFactor') return api(`/access/users/${c.user.id}/totp-reset`, { method: 'POST' });
       return api(`/access/users/${c.user.id}/sessions`, { method: 'DELETE' });
     },
     onSuccess: async (r, c) => {
@@ -108,7 +109,7 @@ export function UsersPage() {
   });
 
   const admin = can('manageUserRoles');
-  if (!admin && !can('users.suspend') && !can('users.resetPassword') && !can('security.sessions')) return <EmptyState title={t('settings.noAccessUsers')} />;
+  if (!admin && !can('users.suspend') && !can('users.resetPassword') && !can('security.sessions') && !can('security.resetTwoFactor')) return <EmptyState title={t('settings.noAccessUsers')} />;
   if (users.isLoading || sites.isLoading || departments.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (users.isError || sites.isError || departments.isError) return <QueryError onRetry={() => { void users.refetch(); void sites.refetch(); void departments.refetch(); }} />;
 
@@ -153,6 +154,7 @@ export function UsersPage() {
               {can('users.suspend') && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: u.status === 'disabled' ? 'reactivate' : 'suspend', user: u })}>{t(u.status === 'disabled' ? 'granular.reactivate' : 'granular.suspend')}</Button>}
               {can('users.resetPassword') && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: 'reset', user: u })}>{t('granular.resetPassword')}</Button>}
               {can('security.sessions') && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: 'sessions', user: u })}>{t('granular.endSessions')}</Button>}
+              {can('security.resetTwoFactor') && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: 'twoFactor', user: u })}>{t('granular.resetTwoFactor')}</Button>}
               {can('users.delete') && u.id !== profile?.id && <Button size="sm" variant="danger" onClick={() => setConfirm({ kind: 'delete', user: u })}>{t('granular.deleteAccount')}</Button>}
             </>
           )}
