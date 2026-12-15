@@ -8787,4 +8787,173 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get canvasPersonLabel => 'شخص مسمّى';
+  String get archiveDateFrom => 'من تاريخ';
+
+  @override
+  String get archiveDateTo => 'إلى تاريخ';
+
+  @override
+  String get archiveMineOnly => 'أرشفتها أنا';
+
+  @override
+  String get archiveHasFiles => 'بها ملفات';
+
+  @override
+  String get archiveSort => 'الترتيب';
+
+  @override
+  String get archiveSortDocDate => 'تاريخ المستند';
+
+  @override
+  String get archiveSortCreated => 'تاريخ الأرشفة';
+
+  @override
+  String get archiveSortTitle => 'العنوان';
+
+  @override
+  String get archiveTabLocal => 'الأرشيف';
+
+  @override
+  String get archiveTabNavision => 'نافيجن';
+
+  @override
+  String get archiveNavHint =>
+      'أوراق تُقرأ مباشرة من نافيجن عبر اتصالك. نافيجن يقرر ما يحق لحسابك رؤيته؛ ولا يُنسخ شيء هنا.';
+
+  @override
+  String get archiveNavNoSources =>
+      'لا يوجد مصدر نافيجن مفتوح لك بعد. اربط واحدًا من «اتصالاتي» أو اطلب من صاحبه مشاركته.';
+
+  @override
+  String get archiveNavSource => 'مصدر نافيجن';
+
+  @override
+  String get archiveNavMine => 'اتصالك';
+
+  @override
+  String get archiveNavTruncated =>
+      'أعاد نافيجن صفحة كاملة، فقد توجد أوراق أخرى. ضيّق المرشحات أو مرشح المصدر.';
+
+  @override
+  String get archiveNavEmpty => 'لا أوراق مطابقة.';
+
+  @override
+  String get archiveNavKey => 'الرقم';
+
+  @override
+  String get archiveNavTitle => 'الورقة';
+
+  @override
+  String get archiveNavType => 'النوع';
+
+  @override
+  String get archiveNavDate => 'التاريخ';
+
+  @override
+  String get archiveNoFiles => 'بدون ملفات';
+
+  @override
+  String get portalTitle => 'البوابة';
+
+  @override
+  String get portalSubtitle => 'أوراقك في بوابة الضرائب، لشركتك.';
+
+  @override
+  String get portalLiveNote =>
+      'هذه الشاشة مبنية ومختبرة مقابل بوابة ضرائب تجريبية. لم تُستدعَ على البوابة الحقيقية بعد؛ أول تسجيل دخول حقيقي هو الاختبار.';
+
+  @override
+  String get portalConnectTitle => 'سجّل الدخول بمستخدم بوابة الضرائب';
+
+  @override
+  String get portalUsername => 'اسم مستخدم البوابة';
+
+  @override
+  String get portalPassword => 'كلمة مرور البوابة';
+
+  @override
+  String get portalPasswordHint =>
+      'تُختم على الخادم ولا تُعرض أبدًا، وتُستخدم فقط لقراءة أوراق شركتك.';
+
+  @override
+  String get portalEnvironment => 'البيئة';
+
+  @override
+  String get portalPreproduction => 'ما قبل الإنتاج';
+
+  @override
+  String get portalProduction => 'الإنتاج';
+
+  @override
+  String get portalFactory => 'المصنع';
+
+  @override
+  String get portalNoFactory => 'بدون مصنع';
+
+  @override
+  String get portalConnect => 'تسجيل الدخول';
+
+  @override
+  String get portalConnected => 'تم تسجيل الدخول إلى البوابة';
+
+  @override
+  String get portalDisconnect => 'قطع الاتصال';
+
+  @override
+  String get portalDisconnected => 'أُزيل اتصال البوابة';
+
+  @override
+  String get portalNoConnections =>
+      'لا يوجد تسجيل دخول للبوابة بعد. سجّل الدخول بمستخدم بوابة الضرائب لترى أوراق شركتك.';
+
+  @override
+  String get portalCompany => 'الشركة';
+
+  @override
+  String get portalPapers => 'الأوراق';
+
+  @override
+  String get portalSearch => 'ابحث في الأوراق';
+
+  @override
+  String get portalType => 'النوع';
+
+  @override
+  String get portalFrom => 'من';
+
+  @override
+  String get portalTo => 'إلى';
+
+  @override
+  String get portalNumber => 'الرقم';
+
+  @override
+  String get portalReceiver => 'المستلم';
+
+  @override
+  String get portalDate => 'التاريخ';
+
+  @override
+  String get portalStatus => 'الحالة';
+
+  @override
+  String get portalTotal => 'الإجمالي';
+
+  @override
+  String get portalOpen => 'فتح';
+
+  @override
+  String get portalDownload => 'تنزيل';
+
+  @override
+  String get portalPrint => 'طباعة';
+
+  @override
+  String get portalEmpty => 'لا أوراق مطابقة.';
+
+  @override
+  String get portalSelectConnection => 'تسجيل دخول الشركة';
+
+  @override
+  String get navPortal => 'البوابة';
 }
