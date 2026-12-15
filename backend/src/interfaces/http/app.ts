@@ -12,6 +12,7 @@ import { requestLogView } from './request-log.js';
 import { systemRoutes } from './routes/system-routes.js';
 import { authRoutes } from './routes/auth-routes.js';
 import { siteRoutes } from './routes/site-routes.js';
+import { roleRoutes } from './routes/role-routes.js';
 import { documentRoutes } from './routes/document-routes.js';
 import { signatureRoutes } from './routes/signature-routes.js';
 import { notificationRoutes } from './routes/notification-routes.js';
@@ -72,6 +73,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       systemRoutes(api, s);
       authRoutes(api, s);
       siteRoutes(api, s);
+      roleRoutes(api, s);
       documentRoutes(api, s);
       signatureRoutes(api, s);
       notificationRoutes(api, s);
