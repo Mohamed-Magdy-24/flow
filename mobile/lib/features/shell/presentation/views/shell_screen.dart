@@ -102,7 +102,7 @@ class _ShellViewState extends State<_ShellView> {
           ShellBell(count: counts.unread, tooltip: t('navNotifications'), onPressed: () => _open(ShellView.notifications)),
         ],
       ),
-      body: _current == ShellView.home
+      body: FlowContent(child: _current == ShellView.home
           ? HomeView(
               key: ValueKey('${_me != null}-${_cubit.activeSite}'),
               now: widget.now,
@@ -117,11 +117,11 @@ class _ShellViewState extends State<_ShellView> {
         builder: (context) {
           final listState = state.items;
           if (listState is ResourceLoading<List<Map<String, dynamic>>>) {
-            return ListView(padding: const EdgeInsets.all(Tk.s4), children: [
+            return ListView(padding: EdgeInsets.all(context.pagePad), children: [
               for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: Tk.s3), child: FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 140), SizedBox(height: Tk.s3), Skeleton()]))),
             ]);
           }
-          if (listState is ResourceFailed<List<Map<String, dynamic>>>) return Padding(padding: const EdgeInsets.all(Tk.s4), child: FlowFailed(message: listState.failure.sentence(t), onRetry: _reload, retryLabel: t('retry')));
+          if (listState is ResourceFailed<List<Map<String, dynamic>>>) return Padding(padding: EdgeInsets.all(context.pagePad), child: FlowFailed(message: listState.failure.sentence(t), onRetry: _reload, retryLabel: t('retry')));
           final items = (listState as ResourceLoaded<List<Map<String, dynamic>>>).data;
           final isNotes = _current == ShellView.notifications;
           return RefreshIndicator(
@@ -129,7 +129,7 @@ class _ShellViewState extends State<_ShellView> {
             onRefresh: _cubit.reload,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
+              padding: EdgeInsets.fromLTRB(context.pagePad, Tk.s5, context.pagePad, Tk.s8),
               children: [
                 PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: Text(_title(t), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)))),
                 if (_sites.length > 1 && (_current == ShellView.mine || _current == ShellView.all || _current == ShellView.approvals))
@@ -203,7 +203,7 @@ class _ShellViewState extends State<_ShellView> {
             ),
           );
         },
-      ),
+      )),
     );
   }
 
@@ -239,7 +239,7 @@ class _ShellViewState extends State<_ShellView> {
         );
     Widget group(String label) => Padding(padding: const EdgeInsets.fromLTRB(Tk.s3, Tk.s4, Tk.s3, Tk.s2), child: Text(label, style: flowText(Tk.tXs, w: FontWeight.w600, color: Palette.subtle)));
     return Drawer(
-      width: 288,
+      width: context.drawerWidth,
       backgroundColor: Palette.surface,
       shape: const RoundedRectangleBorder(),
       child: SafeArea(
