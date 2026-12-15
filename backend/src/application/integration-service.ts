@@ -4,6 +4,7 @@ import { assertFieldsEditable, automationBody, maySeeAmount, visibleFieldKeys } 
 import { formSchemaDef } from '../domain/form-schema.js';
 import { findReferenceField } from '../domain/reference-fields.js';
 import { backoffSeconds, givesUpAfter } from '../domain/integration-retry.js';
+import { DEFAULT_INSTALLATION_CURRENCY } from '../domain/currency.js';
 import type { ReferenceService } from './reference-service.js';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
@@ -211,6 +212,8 @@ export class IntegrationService {
     private readonly docs: DocumentRepository,
     /** The values an external system writes onto papers: held beside the paper, never in its payload. */
     private readonly references?: ReferenceService,
+    /** Given to a paper an inbound record raises without naming a currency of its own. */
+    private readonly installationCurrency: string = DEFAULT_INSTALLATION_CURRENCY,
   ) {}
 
   /** Who may connect an account of their own: the people who administer integrations. */
@@ -964,7 +967,7 @@ export class IntegrationService {
           map.created_by_user_id as string,
           String(mapped.summary ?? body.summary ?? 'Inbound integration'),
           mapped.amount === undefined ? null : String(mapped.amount),
-          mapped.currency === undefined ? 'EGP' : String(mapped.currency),
+          mapped.currency === undefined ? this.installationCurrency : String(mapped.currency),
           JSON.stringify(mapped.payload ?? {}),
         ],
       );
