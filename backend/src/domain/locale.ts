@@ -33,7 +33,7 @@ export const formatDayText = (value: Date | string, language: string): string =>
 
 /**
  * Money on paper: the grouped figure with two decimals, then the ISO code, always in that order and
- * always Latin letters ("1,500.50 EGP"). The shape is fixed here rather than left to Intl's currency
+ * always Latin letters (the figure, a space, then the code). The shape is fixed here rather than left to Intl's currency
  * style, which puts the code before the figure in one locale and after it in the other - two shapes for
  * the same amount on two sheets.
  */
