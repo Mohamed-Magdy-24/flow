@@ -43,12 +43,18 @@ export class AttachmentService {
     private readonly uploads: UploadPolicy,
   ) {}
 
-  async upload(p: Principal, documentId: string, file: { fileName: string; mimeType: string; data: Readable }): Promise<AttachmentRow> {
+  async upload(p: Principal, documentId: string, file: { fileName: string; mimeType: string; data: Readable; slotKey?: string | null }): Promise<AttachmentRow> {
     if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType })) throw invalid('This file type is not allowed');
     const doc = await this.docs.detail(this.pool, documentId);
     if (!doc) throw notFound('Document not found');
     if (!can(p, 'files.upload', doc.siteId, factsOf(doc))) throw forbidden('Uploading files is not allowed for your account');
     if (!(await canOpenDocument(this.pool, this.docs, p, doc))) throw forbidden('No access to this document');
+    // A file uploaded into a named slot must name a slot this paper type declares.
+    const slotKey = file.slotKey ?? null;
+    if (slotKey !== null) {
+      const type = await this.docs.findTypeById(this.pool, doc.docTypeId);
+      if (!type?.attachmentSlots.some((slot) => slot.key === slotKey)) throw invalid('This document type has no such attachment slot', { slot: 'unknown' });
+    }
     const { head, stream } = await peekHead(file.data, PROGRAM_SNIFF_BYTES);
     if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType, head })) throw invalid('This file type is not allowed');
     // Staged first, so a rejected or oversized upload never reaches the stored files.
@@ -67,6 +73,7 @@ export class AttachmentService {
             storageKey: stored.storageKey,
             sha256: stored.sha256,
             uploadedBy: p.id,
+            slotKey,
           });
           await this.audit.append(tx, {
             actorId: p.id,
@@ -74,7 +81,7 @@ export class AttachmentService {
             entityId: row.id,
             action: 'upload',
             before: null,
-            after: { documentId, fileName: file.fileName, byteSize: stored.byteSize, sha256: stored.sha256 },
+            after: { documentId, fileName: file.fileName, byteSize: stored.byteSize, sha256: stored.sha256, slotKey },
           });
           return row;
         });

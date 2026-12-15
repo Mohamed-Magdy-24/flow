@@ -59,6 +59,8 @@ export function CyclesPage() {
   }, [active, loadedId]);
 
   const roles = profile?.catalog?.roles ?? [];
+  const directory = useQuery({ queryKey: ['directory'], queryFn: () => api<{ items: { id: string; fullName: string }[] }>('/directory') });
+  const people = directory.data?.items ?? [];
   const roleName = (r: string) => t(`roles.${r}`, { defaultValue: r });
   const kindLabel = (kind: string) => t(`canvas.kind.${kind}`, { defaultValue: kind });
   // A seeded cycle has a translated name; a cycle the CFO adds later shows the name they typed.
@@ -145,7 +147,7 @@ export function CyclesPage() {
             board={board}
             kinds={KINDS}
             kindLabel={kindLabel}
-            ownerLabel={(node) => (node.ownerRole ? roleName(node.ownerRole) : null)}
+            ownerLabel={(node) => (node.ownerName ?? (node.ownerRole ? roleName(node.ownerRole) : null))}
             labelOf={labelOf}
             nodeNote={(node) => (node.stepNo ? t('canvas.stageNo', { n: node.stepNo }) : null)}
             onChange={(next) => {
@@ -163,25 +165,59 @@ export function CyclesPage() {
                 )}
                 <Input label={t('canvas.label')} value={labelOf(node)} maxLength={80} onChange={(e) => nodeUpdate(node.id, { label: e.target.value })} />
                 {node.kind !== 'trigger' && (
-                  <Select
-                    label={t('canvas.ownerRole')}
-                    value={node.ownerRole ?? ''}
-                    onChange={(e) => {
-                      const role = e.target.value || null;
-                      nodeUpdate(node.id, {
-                        ownerRole: role,
-                        ownerKind: role ? 'role' : 'none',
-                        config: { ...node.config, ...(node.kind === 'approval' && role ? { resolver: resolverFor(role) } : {}) },
-                      });
-                    }}
-                  >
-                    <option value="">{t('canvas.noOwner')}</option>
-                    {roles.map((r) => (
-                      <option key={r} value={r}>
-                        {roleName(r)}
-                      </option>
-                    ))}
-                  </Select>
+                  <>
+                    <Select
+                      label={t('canvas.ownerKind')}
+                      value={node.ownerUserId ? 'person' : 'role'}
+                      onChange={(e) => nodeUpdate(node.id, e.target.value === 'person'
+                        ? { ownerKind: 'account', ownerUserId: people[0]?.id ?? null, ownerName: people[0]?.fullName ?? null, ownerRole: null, config: { ...node.config, resolver: 'fixed_role' } }
+                        : { ownerKind: 'role', ownerUserId: null, ownerName: null, ownerRole: roles[0] ?? null, config: { ...node.config, ...(roles[0] ? { resolver: resolverFor(roles[0]) } : {}) } })}
+                    >
+                      <option value="role">{t('canvas.ownerRole')}</option>
+                      <option value="person">{t('canvas.ownerPerson')}</option>
+                    </Select>
+                    {node.ownerUserId ? (
+                      <Select
+                        label={t('canvas.ownerPerson')}
+                        value={node.ownerUserId}
+                        onChange={(e) => nodeUpdate(node.id, {
+                          ownerKind: 'account',
+                          ownerUserId: e.target.value || null,
+                          ownerName: people.find((u) => u.id === e.target.value)?.fullName ?? null,
+                          ownerRole: null,
+                          label: people.find((u) => u.id === e.target.value)?.fullName ?? node.label,
+                        })}
+                      >
+                        <option value="">{t('canvas.choosePerson')}</option>
+                        {node.ownerUserId && !people.some((u) => u.id === node.ownerUserId) && (
+                          <option value={node.ownerUserId}>{node.ownerName ?? node.ownerUserId}</option>
+                        )}
+                        {people.map((u) => (
+                          <option key={u.id} value={u.id}>{u.fullName}</option>
+                        ))}
+                      </Select>
+                    ) : (
+                      <Select
+                        label={t('canvas.ownerRole')}
+                        value={node.ownerRole ?? ''}
+                        onChange={(e) => {
+                          const role = e.target.value || null;
+                          nodeUpdate(node.id, {
+                            ownerRole: role,
+                            ownerKind: role ? 'role' : 'none',
+                            config: { ...node.config, ...(node.kind === 'approval' && role ? { resolver: resolverFor(role) } : {}) },
+                          });
+                        }}
+                      >
+                        <option value="">{t('canvas.noOwner')}</option>
+                        {roles.map((r) => (
+                          <option key={r} value={r}>
+                            {roleName(r)}
+                          </option>
+                        ))}
+                      </Select>
+                    )}
+                  </>
                 )}
                 {node.kind === 'approval' && node.stageGrant && (
                   // A stage can be held by a role, or granted to one named person through a rule. The board

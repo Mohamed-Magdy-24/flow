@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Features
+- Document lists can now be narrowed by creation-day range, amount range and currency, creator, current handler and factory, on web and mobile, under one strict filter schema: an unknown or malformed filter is refused instead of silently returning the unfiltered list. Filtering by another creator or handler needs the matching view capability, and an amount range is refused for accounts a rule withholds amounts from, so a filter cannot read what the screens mask.
+- Saved filters can be renamed, edited to the current filter set, and shared with one person, one role or one factory. A shared filter is read-only for its recipients and grants no document access: applying it still passes through the list's own visibility rules.
+
 ### Fixes
 - Reassigning a stage now moves the stage itself: the paper appears in the new holder's approvals, leaves the first holder's, and the audit line and the notice follow the move instead of announcing it before it happened.
 - A stage that has been handed to one person can still be handed on by the others who could hold it, so a paper never strands when its holder is away. Someone whose only power over the paper is the reassignment right can also hand it on, and the audit line records which of the two grounds was used, so an administrative hand-over reads differently from a colleague's.

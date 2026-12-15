@@ -23,3 +23,9 @@
   gap: var(--space-3);
   padding: var(--space-5);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

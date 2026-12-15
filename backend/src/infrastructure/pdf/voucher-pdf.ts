@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import QRCode from 'qrcode-generator';
 import { optionName } from '../../domain/form-schema.js';
 import { formatAmountText, formatDateTimeText, formatDayText } from '../../domain/locale.js';
+import { placementAnchorFor, type SignaturePlacement } from '../../domain/paper-form.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -52,13 +53,15 @@ export interface VoucherData {
   fields?: readonly { key: string; labelEn: string | null; labelAr: string | null; labelKey?: string; type?: string; options?: readonly string[] }[];
   payment: { reference: string; note: string | null; paidByName: string; paidAt: Date | string } | null;
   steps: readonly { step_no: number; revision: number; decision: string | null; assignee_name: string | null; decided_at: string | null; signed?: boolean; signer_name?: string | null; signer_public_id?: string | null }[];
-  workflowSteps: readonly { stepNo: number; roleCode: string }[];
+  workflowSteps: readonly { stepNo: number; roleCode: string | null }[];
   /** Role names from the catalogue (migration 091), keyed by code. Required, like statusName, so a
       caller cannot forget them and put a bare code on the paper; a code the catalogue no longer
       holds still prints as itself rather than blank. */
   roleNames: Readonly<Record<string, { en: string; ar: string }>>;
   /** The signature given at each decided stage, as image data, with the identity it was signed under. */
-  signatures: readonly { stepNo: number; revision: number; signerName: string; signerPublicId: string; signerRoleCode: string | null; dataUrl: string }[];
+  signatures: readonly { stepNo: number; revision: number; signerUserId?: string | null; signerName: string; signerPublicId: string; signerRoleCode: string | null; dataUrl: string }[];
+  /** Where this type prints each signature: per role or per named person, at a place on the form. */
+  signaturePlacements?: readonly SignaturePlacement[];
 }
 
 /**
@@ -123,8 +126,18 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
   };
   // A value that already carries its own markup (the isolated date run) is printed as it is.
   const cellOf = (text: string): string => (text.startsWith('<span') ? text : esc(text));
+  const anchorOf = (sig: (typeof d.signatures)[number]): string =>
+    placementAnchorFor(d.signaturePlacements ?? [], { userId: sig.signerUserId ?? null, roleCode: sig.signerRoleCode });
+  const placedAt = (anchor: string): string =>
+    d.signatures
+      .filter((sig) => anchorOf(sig) === anchor)
+      .map((sig) => {
+        const who = [sig.signerName, sig.signerPublicId].filter(Boolean).join(' · ');
+        return `<figure class="sigbox sigbox--placed"><img class="sig" src="${esc(sig.dataUrl)}" alt="${esc(who)}"><figcaption>${esc(who)}</figcaption></figure>`;
+      })
+      .join('');
   const rows = Object.entries(d.payload)
-    .map(([k, v]) => `<tr><th>${esc(labelOf(k))}</th><td>${cellOf(valueOf(k, v))}</td></tr>`)
+    .map(([k, v]) => `<tr><th>${esc(labelOf(k))}</th><td>${cellOf(valueOf(k, v))}${placedAt(k)}</td></tr>`)
     .join('');
   const signatureOf = (stepNo: number, revision: number) => d.signatures.find((s) => s.stepNo === stepNo && s.revision === revision) ?? null;
   const stamps = decided
@@ -133,7 +146,7 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
       // The mark carries whose signature it is: name, Flow ID, printed under the picture.
       const firstOf = (...values: (string | null | undefined)[]) => values.find((v) => typeof v === 'string' && v.trim() !== '') ?? '';
       const who = [firstOf(signature?.signerName, s.signer_name, s.assignee_name), firstOf(signature?.signerPublicId, s.signer_public_id)].filter(Boolean).join(' · ');
-      const mark = signature
+      const mark = signature && anchorOf(signature) === 'approvals'
         ? `<figure class="sigbox"><img class="sig" src="${esc(signature.dataUrl)}" alt="${esc(who)}"><figcaption>${esc(who)}</figcaption></figure>`
         : '';
       return `<tr><td>${s.step_no}</td><td>${esc(roleNameOf(roleOf(s.step_no)))}</td><td>${esc(s.assignee_name ?? '')}</td><td>${esc(decisionOf(s.decision))}</td><td>${s.decided_at ? dateRun(s.decided_at, lang) : ''}</td><td>${mark}</td></tr>`;
@@ -163,6 +176,8 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
   .sig { max-width: 120px; max-height: 48px; }
   .sigbox { margin: 0; }
   .sigbox figcaption { font-size: 9px; color: #333; margin-top: 2px; }
+  .sigbox--placed { display: inline-block; margin-inline-start: 12px; vertical-align: middle; }
+  .sigrow { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -174,6 +189,7 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
     </div>
     <div class="qr">${qrSvg}</div>
   </div>
+  ${placedAt('header') ? `<div class="sigrow">${placedAt('header')}</div>` : ''}
   <table>
     <tr><th>${t.status}</th><td>${esc(d.statusName)}</td></tr>
     <tr><th>${t.summary}</th><td>${esc(d.summary)}</td></tr>
@@ -188,6 +204,7 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
     <tr><th>${t.stage}</th><th>${t.role}</th><th>${t.decidedBy}</th><th>${t.decision}</th><th>${t.at}</th><th>${t.signature}</th></tr>
     ${stamps || `<tr><td colspan="6">${t.pending}</td></tr>`}
   </table>
+  ${placedAt('footer') ? `<div class="sigrow">${placedAt('footer')}</div>` : ''}
   <div class="foot"><span>${t.generated}</span><span>${esc(link)}</span></div>
 </body>
 </html>`;

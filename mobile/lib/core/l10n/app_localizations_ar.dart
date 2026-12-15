@@ -98,6 +98,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rememberMe => 'تذكرني على هذا الجهاز';
 
   @override
+  String get twoFactorTitle => 'التحقق بخطوتين';
+
+  @override
+  String get twoFactorHint =>
+      'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة. فقدت هاتفك؟ أدخل رمز استرداد بدلًا من ذلك.';
+
+  @override
+  String get twoFactorCode => 'رمز التحقق';
+
+  @override
+  String get twoFactorSubmit => 'تحقق وسجّل الدخول';
+
+  @override
+  String get twoFactorInvalid =>
+      'هذا الرمز غير صحيح أو انتهت صلاحيته. جرّب الرمز الحالي من التطبيق.';
+
+  @override
+  String get twoFactorBack => 'عودة إلى تسجيل الدخول';
+
+  @override
   String get network => 'تعذر الوصول إلى الخادم.';
 
   @override
@@ -1270,6 +1290,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يمكن أيضًا منح هذا النوع لحسابات بعينها من شاشة الصلاحيات.';
 
   @override
+  String get docadminStandardCreatorHint =>
+      'الدور القياسي وحده لا يمنح الإنشاء أبداً: امنح هذا النوع لكل حساب من شاشة الصلاحيات، أو سمِّ دوراً وظيفياً أعلاه.';
+
+  @override
   String get docadminAmountRequired => 'المبلغ مطلوب';
 
   @override
@@ -1804,6 +1828,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get capabilitiesNameSecuritySessions => 'إنهاء جلسات شخص';
+
+  @override
+  String get capabilitiesNameSecurityResetTwoFactor =>
+      'إعادة تعيين التحقق بخطوتين لشخص';
 
   @override
   String get capabilitiesNameSecurityOwnAudit => 'قراءة سجل نشاطي';
@@ -8578,4 +8606,185 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statusStageHolder => 'حامل المرحلة';
+
+  @override
+  String get documentsMoreFilters => 'فلاتر إضافية';
+
+  @override
+  String get documentsApply => 'تطبيق';
+
+  @override
+  String get documentsCreatedFrom => 'أُنشئ من';
+
+  @override
+  String get documentsCreatedTo => 'أُنشئ إلى';
+
+  @override
+  String get documentsAmountMin => 'المبلغ من';
+
+  @override
+  String get documentsAmountMax => 'المبلغ إلى';
+
+  @override
+  String get documentsCurrency => 'العملة';
+
+  @override
+  String get documentsCreator => 'المنشئ';
+
+  @override
+  String get documentsHandler => 'المسؤول الحالي';
+
+  @override
+  String get documentsFactory => 'المصنع';
+
+  @override
+  String get documentsAllFactories => 'كل المصانع';
+
+  @override
+  String get documentsAnyPerson => 'أي شخص';
+
+  @override
+  String get documentsClearFilters => 'مسح الفلاتر';
+
+  @override
+  String get documentsRenameFilter => 'إعادة تسمية';
+
+  @override
+  String get documentsEditFilter => 'تحديث بالفلاتر الحالية';
+
+  @override
+  String get documentsShareFilter => 'مشاركة';
+
+  @override
+  String get documentsShareFilterTitle => 'مشاركة هذا الفلتر';
+
+  @override
+  String get documentsShareWithPerson => 'شخص';
+
+  @override
+  String get documentsShareWithRole => 'دور';
+
+  @override
+  String get documentsShareWithFactory => 'مصنع';
+
+  @override
+  String documentsSharedBy(String name) {
+    return 'شاركه $name';
+  }
+
+  @override
+  String get documentsFilterUpdated => 'تم تحديث الفلتر';
+
+  @override
+  String get documentsFilterShared => 'تمت مشاركة الفلتر';
+
+  @override
+  String get documentsFilterUnshared => 'أُزيلت المشاركة';
+
+  @override
+  String get documentsNoShares => 'غير مشترك مع أحد بعد.';
+
+  @override
+  String get documentsShareHint =>
+      'يمكنهم تطبيق هذا الفلتر. لا يمنحهم أي صلاحية وصول للمستندات.';
+
+  @override
+  String get docadminSlots => 'خانات المرفقات';
+
+  @override
+  String get docadminSlotsHint =>
+      'سمِّ الملفات التي يجب أن يحملها هذا المستند. الخانة المطلوبة لا تُملأ إلا بملف يُرفع فيها، والخانة الاختيارية مكان مسمّى قد يبقى فارغاً.';
+
+  @override
+  String get docadminSlotKey => 'مفتاح الخانة';
+
+  @override
+  String get docadminSlotRequired => 'مطلوبة';
+
+  @override
+  String get docadminAddSlot => 'إضافة خانة';
+
+  @override
+  String get docadminNoSlots =>
+      'لا خانات مسمّاة. العدد أعلاه هو قاعدة المرفقات الوحيدة.';
+
+  @override
+  String get docadminPlacements => 'موضع التوقيع';
+
+  @override
+  String get docadminPlacementsHint =>
+      'أين يُطبع كل توقيع على هذا النموذج: لدور أو لشخص مسمّى، في الترويسة أو التذييل أو عند حقل أو في جدول الاعتمادات. موضع الشخص يتقدّم على موضع دوره.';
+
+  @override
+  String get docadminPlacementSubject => 'توقيع';
+
+  @override
+  String get docadminPlacementRole => 'دور';
+
+  @override
+  String get docadminPlacementPerson => 'شخص مسمّى';
+
+  @override
+  String get docadminPlacementAnchor => 'يُطبع عند';
+
+  @override
+  String get docadminAnchorHeader => 'الترويسة';
+
+  @override
+  String get docadminAnchorFooter => 'التذييل';
+
+  @override
+  String get docadminAnchorApprovals => 'جدول الاعتمادات';
+
+  @override
+  String get docadminAddPlacement => 'إضافة موضع';
+
+  @override
+  String get docadminNoPlacements =>
+      'لا موضع محدد. كل توقيع يُطبع في جدول الاعتمادات.';
+
+  @override
+  String get docadminHolder => 'صاحب المرحلة';
+
+  @override
+  String get docadminHolderRole => 'دور';
+
+  @override
+  String get docadminHolderPerson => 'شخص مسمّى';
+
+  @override
+  String get docadminPerson => 'الشخص';
+
+  @override
+  String get docadminChoosePerson => 'اختر شخصاً';
+
+  @override
+  String get attachmentsSlotRequired => 'مطلوب';
+
+  @override
+  String get attachmentsSlotOptional => 'اختياري';
+
+  @override
+  String get attachmentsSlotMissing => 'ما زال مطلوباً';
+
+  @override
+  String get attachmentsSlotFilled => 'مرفق';
+
+  @override
+  String get attachmentsUploadToSlot => 'رفع';
+
+  @override
+  String get attachmentsGeneral => 'ملفات أخرى';
+
+  @override
+  String get canvasOwnerKind => 'صاحب المرحلة';
+
+  @override
+  String get canvasOwnerPerson => 'شخص مسمّى';
+
+  @override
+  String get canvasChoosePerson => 'اختر شخصاً';
+
+  @override
+  String get canvasPersonLabel => 'شخص مسمّى';
 }

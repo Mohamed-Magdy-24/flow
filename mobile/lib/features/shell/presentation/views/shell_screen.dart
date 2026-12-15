@@ -27,6 +27,7 @@ import 'package:flow_mobile/features/insight/presentation/views/insight_screens.
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens.dart';
 import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
+import 'package:flow_mobile/features/shell/presentation/views/document_filters_sheet.dart';
 import 'package:flow_mobile/features/shell/presentation/widgets/shell_widgets.dart';
 
 /// The app shell, same structure as the web phone shell: topbar with menu, bell and language, a drawer with the desk and support groups, a user box and sign-out.
@@ -180,6 +181,22 @@ class _ShellViewState extends State<_ShellView> {
                       ]),
                     ),
                   ),
+                  PageIn(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Tk.s4),
+                      child: Row(children: [
+                        OutlinedButton.icon(
+                          onPressed: () => documentFiltersSheet(context),
+                          icon: const Icon(LucideIcons.slidersHorizontal, size: 16),
+                          label: Text(t('documents.moreFilters')),
+                        ),
+                        if (_st.filters.values.any((v) => v.isNotEmpty)) ...[
+                          const SizedBox(width: Tk.s3),
+                          TextButton(onPressed: _cubit.clearFilters, child: Text(t('documents.clearFilters'))),
+                        ],
+                      ]),
+                    ),
+                  ),
                 ],
                 if (isNotes && _me?['effective']?['communication.announce'] == true)
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: Align(alignment: AlignmentDirectional.centerStart, child: FilledButton.icon(onPressed: () => announceSheet(context), icon: const Icon(LucideIcons.megaphone, size: 16), label: Text(t('g.announce')))))),
@@ -261,7 +278,7 @@ class _ShellViewState extends State<_ShellView> {
                 if (_me?['effective']?['security.ownAudit'] == true) item(LucideIcons.history, t('g.navActivity'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const MyActivityScreen()))),
                 if (_me?['effective']?['manageAccess'] == true) item(LucideIcons.shieldCheck, t('navAccess'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AccessScreen()))),
                 if (_me?['effective']?['manageAccess'] == true || _me?['effective']?['manageUserRoles'] == true) item(LucideIcons.userPlus, t('navAccessRequests'), badge: counts.requests, active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AccessRequestsScreen()))),
-                if (_me?['effective']?['manageUserRoles'] == true || _me?['effective']?['users.suspend'] == true || _me?['effective']?['users.resetPassword'] == true || _me?['effective']?['security.sessions'] == true) item(LucideIcons.users, t('navUsers'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => UsersScreen(myId: _me?['id'] as String?, eff: (_me?['effective'] as Map<String, dynamic>?) ?? const {}, roleCatalog: (((_me?['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? AppConfig.fallbackRoles).cast<String>())))),
+                if (_me?['effective']?['manageUserRoles'] == true || _me?['effective']?['users.suspend'] == true || _me?['effective']?['users.resetPassword'] == true || _me?['effective']?['security.sessions'] == true) item(LucideIcons.users, t('navUsers'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => UsersScreen(myId: _me?['id'] as String?, eff: (_me?['effective'] as Map<String, dynamic>?) ?? const {}, roleCatalog: (((_me?['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? AppConfig.fallbackRoles).cast<String>(), roleDetails: (((_me?['catalog'] as Map<String, dynamic>?)?['roleDetails'] as List<dynamic>?) ?? AppConfig.fallbackRoleDetails).cast<Map<String, dynamic>>())))),
                 if (_me?['effective']?['manageSites'] == true) item(LucideIcons.factory, t('navFactories'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const FactoriesScreen()))),
                 if (_me?['effective']?['manageDocuments'] == true) item(LucideIcons.fileCog, t('navDocTypes'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const DocTypesScreen()))),
                 if (_me?['effective']?['admin.integrations'] == true) item(LucideIcons.plug, t('navIntegrations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => IntegrationsScreen(canManage: _me?['effective']?['admin.integrations'] == true)))),

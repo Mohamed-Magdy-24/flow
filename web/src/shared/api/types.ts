@@ -91,6 +91,22 @@ export interface FormField {
   reference?: boolean;
 }
 
+/** A named place for a file on a paper type; a required slot must carry a file before submit. */
+export interface AttachmentSlot {
+  key: string;
+  nameEn: string;
+  nameAr: string;
+  required: boolean;
+}
+
+/** Where a signature prints on a type's form: per role or per named person, at a place on the form. */
+export interface SignaturePlacement {
+  subjectKind: 'role' | 'person';
+  roleCode: string | null;
+  userId: string | null;
+  anchor: string;
+}
+
 export interface DocumentType {
   id: string;
   code: string;
@@ -98,6 +114,8 @@ export interface DocumentType {
   nameAr: string;
   formSchema: { amountRequired: boolean; fields: FormField[] };
   minAttachments?: number;
+  attachmentSlots?: AttachmentSlot[];
+  signaturePlacements?: SignaturePlacement[];
 }
 
 export interface DocumentListItem {
@@ -184,6 +202,8 @@ export interface DocumentDetail {
   creatorPublicId?: string;
   creatorHasAvatar?: boolean;
   minAttachments?: number;
+  attachmentSlots?: AttachmentSlot[];
+  signaturePlacements?: SignaturePlacement[];
   createdAt: string;
   status: DocumentStatus;
   currentStep: number | null;
@@ -214,7 +234,7 @@ export interface DocumentDetail {
   where?: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null;
   steps: { step_no: number; revision: number; decision: string | null; comment: string | null; decided_at: string | null; assignee_name: string | null; on_behalf_name: string | null; signed?: boolean; signed_at?: string | null; signer_name?: string | null; signer_public_id?: string | null; signer_role_code?: string | null }[];
   handover: { step_no: number | null; kind: string; handed_over_at: string; reason: string | null; actor_name: string }[];
-  workflowSteps: { stepNo: number; roleCode: string; returnTo?: 'creator' | 'accounts_admin'; requiresSignature?: boolean }[];
+  workflowSteps: { stepNo: number; roleCode: string | null; assigneeUserId?: string | null; assigneeName?: string | null; returnTo?: 'creator' | 'accounts_admin'; requiresSignature?: boolean }[];
   /** The type's status list, in the order everyone reads it. */
   statuses: DocumentStatusEntry[];
   /** The entry from that list the document stands at now. */
@@ -285,6 +305,7 @@ export interface AttachmentItem {
   sha256: string;
   uploadedBy: string;
   uploadedByName: string;
+  slotKey?: string | null;
   createdAt: string;
 }
 
@@ -348,11 +369,45 @@ export interface DmContact {
   site_ids: string[];
 }
 
+/** The document-list filter vocabulary, shared by the list URL and a saved filter. */
+export interface DocumentFilterParams {
+  q?: string;
+  status?: string;
+  type?: string;
+  sort?: 'updated' | 'waiting';
+  createdFrom?: string;
+  createdTo?: string;
+  amountMin?: string;
+  amountMax?: string;
+  currency?: string;
+  creatorId?: string;
+  handlerId?: string;
+  siteId?: string;
+}
+
+export interface SavedFilterShare {
+  id: string;
+  subjectKind: 'user' | 'role' | 'site';
+  subjectUserId: string | null;
+  subjectUserName: string | null;
+  subjectRole: string | null;
+  subjectSiteId: string | null;
+  subjectSiteCode: string | null;
+  createdAt: string;
+}
+
 export interface SavedFilter {
   id: string;
   name: string;
-  params: { q?: string; status?: string; type?: string; sort?: 'updated' | 'waiting' };
+  params: DocumentFilterParams;
   createdAt: string;
+  updatedAt: string;
+  /** True when the reader owns it; a shared filter is read-only for everyone else. */
+  mine: boolean;
+  ownerId: string;
+  ownerName: string;
+  /** Who the owner shared it with; only the owner is shown the list. */
+  shares: SavedFilterShare[];
 }
 
 export interface AuditEntry {
@@ -370,7 +425,9 @@ export interface AuditEntry {
 
 export interface AdminStep {
   stepNo?: number;
-  roleCode: string;
+  roleCode: string | null;
+  assigneeUserId?: string | null;
+  assigneeName?: string | null;
   resolver: 'creator_department_manager' | 'creator_factory_manager' | 'fixed_role';
   actionKind: 'approve' | 'receive_and_approve';
   /** Where a return taken at this stage sends the paper. */
@@ -395,6 +452,8 @@ export interface AdminDocType {
   /** May someone who approved a stage also record the payment of this type? */
   allowSelfPayment: boolean;
   approvalFields: string[];
+  attachmentSlots?: AttachmentSlot[];
+  signaturePlacements?: SignaturePlacement[];
   /** The status list shown to everyone, in the order it is shown. */
   statuses: DocumentStatusEntry[];
   workflowId: string;
@@ -473,7 +532,8 @@ export interface PrintSheet {
   typeNameAr: string;
   /** The field definitions the type was built with, so the sheet prints labels, not keys. */
   fields: FieldDefinition[];
-  signatures: { stepNo: number; revision: number; dataUrl: string }[];
+  signatures: { stepNo: number; revision: number; signerUserId?: string; signerName?: string; signerPublicId?: string; signerRoleCode?: string | null; dataUrl: string }[];
+  signaturePlacements?: SignaturePlacement[];
 }
 
 export interface ArchiveItem {
@@ -578,6 +638,7 @@ export interface CanvasNode {
   posY: number;
   ownerKind: 'account' | 'role' | 'none';
   ownerUserId: string | null;
+  ownerName?: string | null;
   ownerRole: string | null;
   stepNo: number | null;
   config: Record<string, unknown>;

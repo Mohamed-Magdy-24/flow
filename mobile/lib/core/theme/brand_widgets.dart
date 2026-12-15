@@ -40,7 +40,9 @@ class PageIn extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        // Reduced motion: the screen is simply there.
+        // Reduced motion: somebody who asked their system for less movement
+        // gets the page at once — the screen is simply there, the same
+        // promise the web's reduced-motion tokens keep.
         duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Tk.dSlow,
         curve: Tk.ease,
         child: child,
