@@ -1,5 +1,4 @@
 import type pg from 'pg';
-import { ROLE } from '../domain/roles.js';
 import type { WorkflowDefinition } from '../domain/workflow.js';
 import type { DocumentRepository, DocumentRow } from '../infrastructure/repositories/document-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
@@ -61,17 +60,17 @@ export class CreationNoticeService {
   }
 
   /**
-   * A new cycle is announced to everyone who holds one of its roles, in every factory, plus the CFO
-   * and GM who own the cycle definitions. Nobody is asked to act: the notice is how the people whose
-   * work changes learn that it changed.
+   * A new cycle is announced to everyone who holds one of its roles, in every factory, plus the
+   * top approvers who own the cycle definitions. Nobody is asked to act: the notice is how the
+   * people whose work changes learn that it changed.
    */
   async cycleCreated(tx: pg.PoolClient, cycle: { code: string; name: string; steps: readonly { roleCode: string }[] }): Promise<number> {
-    const roleCodes = [...new Set([...cycle.steps.map((s) => s.roleCode), ROLE.CFO, ROLE.GM])];
+    const roleCodes = [...new Set(cycle.steps.map((s) => s.roleCode))];
     const r = await tx.query<{ id: string }>(
       `SELECT DISTINCT u.id FROM users u
        JOIN user_roles ur ON ur.user_id = u.id
        JOIN roles r ON r.id = ur.role_id
-       WHERE u.status = 'active' AND r.code = ANY($1::text[])`,
+       WHERE u.status = 'active' AND r.active AND (r.code = ANY($1::text[]) OR r.top_approver)`,
       [roleCodes],
     );
     const recipients = r.rows.map((x) => x.id);

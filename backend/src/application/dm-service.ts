@@ -1,4 +1,5 @@
-import { can, defaultRolesOf } from '../domain/capabilities.js';
+import { can } from '../domain/capabilities.js';
+import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
 import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { type Principal } from '../domain/authorization.js';
@@ -11,8 +12,6 @@ import { canOpenDocument } from './document-visibility.js';
 /** Characters of a DM shown in the notification preview. */
 const NOTIFICATION_EXCERPT_MAX = 120;
 
-/** Roles a target holds that make them messageable by anyone: the default holders of communication.dmAnyone. */
-const targetIsManager = (roles: readonly string[]): boolean => roles.some((r) => (defaultRolesOf('communication.dmAnyone') as readonly string[]).includes(r));
 
 export class DmService {
   constructor(
@@ -28,7 +27,9 @@ export class DmService {
     const cross = can(p, 'communication.dmCrossSite');
     const rows = await this.dms.listContacts(this.pool, p.id, cross);
     if (cross || can(p, 'communication.dmAnyone')) return rows;
-    return rows.filter((r) => targetIsManager(r.roles));
+    // Messageable by anyone: holders of a role whose bundle carries communication.dmAnyone.
+    const managerRoles = new Set(await new RoleRepository().codesWithCapability(this.pool, 'communication.dmAnyone'));
+    return rows.filter((r) => r.roles.some((role) => managerRoles.has(role)));
   }
 
   async list(p: Principal): Promise<{ items: DmConversationRow[]; unreadTotal: number }> {

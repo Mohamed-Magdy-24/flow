@@ -9,7 +9,6 @@ import {
   type Principal,
 } from '../domain/authorization.js';
 import * as state from '../domain/document-state.js';
-import { TOP_APPROVER_SQL } from '../domain/roles.js';
 import { namedStatus, statusCodeOf } from '../domain/document-statuses.js';
 import { labelKeyOf } from '../domain/form-schema.js';
 import { referenceFields } from '../domain/reference-fields.js';
@@ -343,7 +342,7 @@ export class DocumentReadService extends DocumentCore {
     if (!doc) throw notFound('Document not found');
     await withTransaction(this.pool, async (tx) => {
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'break_glass', before: null, after: { reason: reason.trim() } });
-      const top = await tx.query(`SELECT DISTINCT ur.user_id FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.code IN (${TOP_APPROVER_SQL})`);
+      const top = await tx.query(`SELECT DISTINCT ur.user_id FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.top_approver AND r.active`);
       await this.notifications.insertMany(tx, top.rows.map((x) => ({ userId: x.user_id as string, documentId: id, event: 'break_glass', payload: { by: p.id, reason: reason.trim() } })));
     });
     return this.detail(p, id, true);
