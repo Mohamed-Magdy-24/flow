@@ -1293,6 +1293,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Accounts can also be granted this type one by one on the access screen.';
 
   @override
+  String get docadminStandardCreatorHint =>
+      'The standard role alone never grants creation: grant this type to each account on the access screen, or name a position role above.';
+
+  @override
   String get docadminAmountRequired => 'Amount is required';
 
   @override
@@ -8762,4 +8766,104 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get documentsShareHint =>
       'They can apply this filter. It gives them no document access of their own.';
+
+  @override
+  String get docadminSlots => 'Attachment slots';
+
+  @override
+  String get docadminSlotsHint =>
+      'Name the files this paper must carry. A required slot is filled only by a file uploaded into it; an optional slot is a named place that may stay empty.';
+
+  @override
+  String get docadminSlotKey => 'Slot key';
+
+  @override
+  String get docadminSlotRequired => 'Required';
+
+  @override
+  String get docadminAddSlot => 'Add slot';
+
+  @override
+  String get docadminNoSlots =>
+      'No named slots. The count above is the only attachment rule.';
+
+  @override
+  String get docadminPlacements => 'Signature placement';
+
+  @override
+  String get docadminPlacementsHint =>
+      'Where each signature prints on this form: for a role or for one named person, at the header, the footer, a field, or the approvals table. A person\'s placement beats their role\'s.';
+
+  @override
+  String get docadminPlacementSubject => 'Signature of';
+
+  @override
+  String get docadminPlacementRole => 'A role';
+
+  @override
+  String get docadminPlacementPerson => 'A named person';
+
+  @override
+  String get docadminPlacementAnchor => 'Printed at';
+
+  @override
+  String get docadminAnchorHeader => 'Header';
+
+  @override
+  String get docadminAnchorFooter => 'Footer';
+
+  @override
+  String get docadminAnchorApprovals => 'Approvals table';
+
+  @override
+  String get docadminAddPlacement => 'Add placement';
+
+  @override
+  String get docadminNoPlacements =>
+      'No placement set. Every signature prints in the approvals table.';
+
+  @override
+  String get docadminHolder => 'Stage holder';
+
+  @override
+  String get docadminHolderRole => 'A role';
+
+  @override
+  String get docadminHolderPerson => 'A named person';
+
+  @override
+  String get docadminPerson => 'Person';
+
+  @override
+  String get docadminChoosePerson => 'Choose a person';
+
+  @override
+  String get attachmentsSlotRequired => 'Required';
+
+  @override
+  String get attachmentsSlotOptional => 'Optional';
+
+  @override
+  String get attachmentsSlotMissing => 'Still needed';
+
+  @override
+  String get attachmentsSlotFilled => 'Attached';
+
+  @override
+  String get attachmentsUploadToSlot => 'Upload';
+
+  @override
+  String get attachmentsGeneral => 'Other files';
+
+  @override
+  String get canvasOwnerKind => 'Stage holder';
+
+  @override
+  String get canvasOwnerPerson => 'Named person';
+
+  @override
+  String get canvasChoosePerson => 'Choose a person';
+
+  @override
+  String get canvasPersonLabel => 'Named person';
 }
