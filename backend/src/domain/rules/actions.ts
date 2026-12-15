@@ -113,6 +113,7 @@ const CAPABILITY_VERB: Readonly<Record<string, ActionVerb>> = {
   'users.delete': 'delete',
   'users.resetPassword': 'reset',
   'security.sessions': 'administer',
+  'security.resetTwoFactor': 'reset',
   'security.ownAudit': 'view',
   'security.breakGlass': 'view',
   'delegations.selfRequest': 'request',
