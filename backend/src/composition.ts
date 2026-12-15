@@ -21,6 +21,8 @@ import { DocumentReadService } from './application/document-read-service.js';
 import { DelegationService } from './application/delegation-service.js';
 import { SavedFilterService } from './application/saved-filter-service.js';
 import { SiteService } from './application/site-service.js';
+import { RoleService } from './application/role-service.js';
+import { RoleRepository } from './infrastructure/repositories/role-repository.js';
 import type { Services } from './interfaces/http/context.js';
 import { AuditRepository } from './infrastructure/repositories/audit-repository.js';
 import { AccountService } from './application/account-service.js';
@@ -252,6 +254,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     etaSubmissions,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
     sites: new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims),
+    roles: new RoleService(pool, new RoleRepository(), audit),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads),
     archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader, new BoundedQueue(config.extractionConcurrency, config.extractionMaxPending), new ConcurrencySlots(config.archiveImportConcurrency), config.listTotalCap, uploads),
     chat: new ChatService(pool, documentsRepo, new ChatRepository(), attachmentRepo, audit, notifications, config.chatEditMinutes),
