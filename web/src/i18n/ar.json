@@ -787,6 +787,7 @@
       "eta_tax_code": "كود ضريبي",
       "integration": "تكامل",
       "integration_call": "نداء تكامل",
+      "role": "دور",
       "user_paper_permissions": "صلاحيات الورق",
       "workflow": "دورة"
     },
