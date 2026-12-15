@@ -21,10 +21,12 @@
   --text-sm: 0.8125rem; /* 13 secondary */
   --text-md: 0.875rem; /* 14 body, the base */
   --text-lg: 1.0625rem; /* 17 lead */
-  --text-xl: 1.375rem; /* 22 card figure */
-  --text-2xl: 1.75rem; /* 28 section figure */
-  --text-display: 2.25rem; /* 36 page title */
-  --text-hero: 3rem; /* 48 the one figure a plate carries */
+  /* The figure steps are fluid: they ease between the phone and desktop measures with the
+     viewport instead of snapping at 900px, and land exactly on the old steps at both ends. */
+  --text-xl: clamp(1.25rem, 1.15rem + 0.45vw, 1.375rem); /* 20-22 card figure */
+  --text-2xl: clamp(1.5rem, 1.3rem + 0.9vw, 1.75rem); /* 24-28 section figure */
+  --text-display: clamp(1.75rem, 1.35rem + 1.6vw, 2.25rem); /* 28-36 page title */
+  --text-hero: clamp(2.25rem, 1.6rem + 2.6vw, 3rem); /* 36-48 the one figure a plate carries */
 
   --weight-regular: 400;
   --weight-medium: 500;
@@ -49,7 +51,5 @@
     --text-2xs: 0.75rem;
     --text-xs: 0.8125rem;
     --text-sm: 0.875rem;
-    --text-display: 1.875rem;
-    --text-hero: 2.25rem;
   }
 }
