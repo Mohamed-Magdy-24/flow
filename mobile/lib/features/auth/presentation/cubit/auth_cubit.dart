@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flow_mobile/core/error/error_reporting.dart';
 
 import 'package:flow_mobile/features/auth/domain/repositories/auth_repository.dart';
 
@@ -13,7 +14,8 @@ class AuthCubit extends Cubit<AuthStatus> {
   Future<void> restore() async {
     try {
       emit(await _auth.restore() ? AuthStatus.signedIn : AuthStatus.signedOut);
-    } catch (_) {
+    } catch (e, st) {
+      FlowErrorLog.swallowed('auth:restore', e, st);
       emit(AuthStatus.signedOut);
     }
   }
