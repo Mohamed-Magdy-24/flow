@@ -148,7 +148,7 @@ class TimelineSection extends StatelessWidget {
   String _role(int stepNo) {
     final steps = _maps(doc['workflowSteps']);
     for (final s in steps) {
-      if ((s['stepNo'] as num?)?.toInt() == stepNo) return t('roles.${s['roleCode']}');
+      if ((s['stepNo'] as num?)?.toInt() == stepNo) return s['assigneeName'] != null ? Strings.iso('${s['assigneeName']}') : t('roles.${s['roleCode']}');
     }
     return t('roles.standard_user');
   }
@@ -216,11 +216,12 @@ class TimelineSection extends StatelessWidget {
 /// The paper's files: what is attached, who added it and when, a download for each, and an upload
 /// when the account may add one. The same panel and the same refusals as the web.
 class AttachmentsSection extends StatelessWidget {
-  const AttachmentsSection({super.key, required this.items, required this.t, required this.onDownload, required this.onUpload, required this.canUpload});
+  const AttachmentsSection({super.key, required this.items, this.slots = const [], required this.t, required this.onDownload, required this.onUpload, required this.canUpload});
   final List<dynamic> items;
+  final List<dynamic> slots;
   final Strings t;
   final void Function(Map<String, dynamic> attachment) onDownload;
-  final VoidCallback onUpload;
+  final void Function(String? slotKey) onUpload;
   final bool canUpload;
 
   static String size(int bytes) {
@@ -231,6 +232,26 @@ class AttachmentsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Section(t('detailTabsAttachments'), LucideIcons.paperclip, [
+        for (final rawSlot in slots)
+          if (rawSlot is Map)
+            Builder(builder: (context) {
+              final slot = Map<String, dynamic>.from(rawSlot);
+              final filled = items.any((a) => a is Map && a['slotKey'] == slot['key']);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: Tk.s2),
+                child: Row(children: [
+                  const Icon(LucideIcons.paperclip, size: 15),
+                  const SizedBox(width: Tk.s2),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${t.isAr ? slot['nameAr'] : slot['nameEn']}', style: flowText(Tk.tSm, w: FontWeight.w500)),
+                      Text('${slot['required'] == true ? t('attachments.slotRequired') : t('attachments.slotOptional')} · ${filled ? t('attachments.slotFilled') : t('attachments.slotMissing')}', style: flowText(Tk.tXs, color: Palette.muted)),
+                    ]),
+                  ),
+                  if (canUpload) TextButton(onPressed: () => onUpload('${slot['key']}'), child: Text(t('attachments.uploadToSlot'))),
+                ]),
+              );
+            }),
         if (items.isEmpty) Text(t('attachmentsEmpty'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
         for (final raw in items)
           Builder(builder: (context) {
@@ -251,7 +272,7 @@ class AttachmentsSection extends StatelessWidget {
               ]),
             );
           }),
-        if (canUpload) Align(alignment: AlignmentDirectional.centerStart, child: TextButton.icon(onPressed: onUpload, icon: const Icon(LucideIcons.upload, size: 16), label: Text(t('attachmentsUpload')))),
+        if (canUpload) Align(alignment: AlignmentDirectional.centerStart, child: TextButton.icon(onPressed: () => onUpload(null), icon: const Icon(LucideIcons.upload, size: 16), label: Text(t('attachmentsUpload')))),
       ]);
 }
 

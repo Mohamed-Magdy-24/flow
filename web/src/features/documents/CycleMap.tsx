@@ -22,7 +22,7 @@ export function CycleMap({ doc }: Props) {
   const decisions = new Map(doc.steps.filter((s) => s.decision).map((s) => [s.step_no, s]));
   const finished = doc.status === 'APPROVED' || doc.status === 'PAID';
   const at = finished ? null : doc.status === 'IN_REVIEW' ? doc.currentStep : null;
-  const roleName = (roleCode: string) => t(`roles.${roleCode}`, { defaultValue: roleCode });
+  const roleName = (stage: { roleCode: string | null; assigneeName?: string | null }) => stage.assigneeName ?? (stage.roleCode ? t(`roles.${stage.roleCode}`, { defaultValue: stage.roleCode }) : '');
 
   return (
     <section className="cycle" aria-label={t('flow.cycleTitle')}>
@@ -41,7 +41,7 @@ export function CycleMap({ doc }: Props) {
               {index > 0 && <span className={`cycle__link${now ? ' cycle__link--flow' : done ? ' cycle__link--done' : ''}`} aria-hidden="true" />}
               <div className="cycle__node">
                 <span className="cycle__no">{String(stage.stepNo).padStart(2, '0')}</span>
-                <span className="cycle__role">{roleName(stage.roleCode)}</span>
+                <span className="cycle__role">{roleName(stage)}</span>
                 <span className="cycle__who">
                   {now
                     ? decision?.assignee_name
