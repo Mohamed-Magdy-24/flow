@@ -73,7 +73,7 @@ export class NotificationRepository {
     const r = await db.query(
       `WITH scope AS (
          SELECT EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id
-                         WHERE ur.user_id = $1 AND r.code IN (${TOP_APPROVER_SQL})) AS global,
+                         WHERE ur.user_id = $1 AND r.top_approver AND r.active) AS global,
                 COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = $1), '{}'::uuid[]) AS site_ids
        ),
        visible AS MATERIALIZED (
