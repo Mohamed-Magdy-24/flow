@@ -14,6 +14,7 @@ import { ALL_SITES, useAuth } from '../../shared/auth/AuthContext';
 
 import { DateFieldValue, DateText } from '../../shared/DateText';
 import { useApiError } from '../../shared/hooks/useApiError';
+import { NavisionArchive } from './NavisionArchive';
 import './ArchivePage.css';
 
 const formatSize = (bytes: number): string => {
@@ -35,6 +36,8 @@ export function ArchivePage() {
   // The factory filter defaults to the topbar factory when one is selected.
   const siteFilter = params.get('site_id') ?? (activeSite !== ALL_SITES ? activeSite : '');
   const apiParams = new URLSearchParams(params);
+  apiParams.delete('tab');
+  apiParams.delete('open');
   if (siteFilter) apiParams.set('site_id', siteFilter);
   else apiParams.delete('site_id');
   const query = useQuery({ queryKey: ['archive', apiParams.toString()], queryFn: () => queries.archiveItems(apiParams) });
@@ -58,7 +61,14 @@ export function ArchivePage() {
   ];
 
   const data = query.data;
-  const filtered = ['q', 'type', 'year', 'month', 'day'].some((k) => params.get(k)) || !!siteFilter;
+  const filtered = ['q', 'type', 'year', 'month', 'day', 'date_from', 'date_to', 'mine', 'has_files'].some((k) => params.get(k)) || !!siteFilter;
+  const tab = params.get('tab') === 'navision' ? 'navision' : 'local';
+  const setTab = (next: 'local' | 'navision') => {
+    const p2 = new URLSearchParams(params);
+    if (next === 'navision') p2.set('tab', 'navision');
+    else p2.delete('tab');
+    setParams(p2);
+  };
 
   return (
     <>
@@ -78,6 +88,14 @@ export function ArchivePage() {
           </>
         }
       />
+      <div className="archive-tabs" role="tablist">
+        <Button type="button" variant={tab === 'local' ? 'primary' : 'secondary'} onClick={() => setTab('local')}>{t('archive.tabLocal')}</Button>
+        <Button type="button" variant={tab === 'navision' ? 'primary' : 'secondary'} onClick={() => setTab('navision')}>{t('archive.tabNavision')}</Button>
+      </div>
+      {tab === 'navision' ? (
+        <NavisionArchive />
+      ) : (
+        <>
       <form className="docfilters" onSubmit={(e) => e.preventDefault()}>
         <div className="docfilters__search">
           <Input label={t('common.search')} defaultValue={params.get('q') ?? ''} placeholder={can('archiveCrossSearch') ? t('archive.searchPlaceholderCross') : t('archive.searchPlaceholder')} maxLength={100} onBlur={(e) => update('q', e.target.value.trim())} />
@@ -92,6 +110,22 @@ export function ArchivePage() {
         <Input label={t('archive.year')} type="number" min={1900} max={2100} placeholder={t('archive.year')} value={params.get('year') ?? ''} onChange={(e) => update('year', e.target.value)} style={{ width: '6.5rem' }} />
         <Input label={t('archive.month')} type="number" min={1} max={12} placeholder={t('archive.month')} value={params.get('month') ?? ''} onChange={(e) => update('month', e.target.value)} style={{ width: '5.5rem' }} />
         <Input label={t('archive.day')} type="number" min={1} max={31} placeholder={t('archive.day')} value={params.get('day') ?? ''} onChange={(e) => update('day', e.target.value)} style={{ width: '5.5rem' }} />
+        <DateField label={t('archive.dateFrom')} value={params.get('date_from') ?? ''} onChange={(v) => update('date_from', v)} />
+        <DateField label={t('archive.dateTo')} value={params.get('date_to') ?? ''} onChange={(v) => update('date_to', v)} />
+        <Select label={t('archive.mineOnly')} value={params.get('mine') ?? ''} onChange={(e) => update('mine', e.target.value)}>
+          <option value="">{t('common.all')}</option>
+          <option value="1">{t('archive.mineOnly')}</option>
+        </Select>
+        <Select label={t('archive.hasFiles')} value={params.get('has_files') ?? ''} onChange={(e) => update('has_files', e.target.value)}>
+          <option value="">{t('common.all')}</option>
+          <option value="1">{t('archive.hasFiles')}</option>
+          <option value="0">{t('archive.noFiles')}</option>
+        </Select>
+        <Select label={t('archive.sort')} value={params.get('sort') ?? 'docDate'} onChange={(e) => update('sort', e.target.value === 'docDate' ? '' : e.target.value)}>
+          <option value="docDate">{t('archive.sortDocDate')}</option>
+          <option value="created">{t('archive.sortCreated')}</option>
+          <option value="title">{t('archive.sortTitle')}</option>
+        </Select>
       </form>
       <Card flush>
         {query.isLoading ? (
@@ -119,6 +153,8 @@ export function ArchivePage() {
           </>
         )}
       </Card>
+        </>
+      )}
       {ruleOpen && <RuleDialog onClose={() => setRuleOpen(false)} />}
       {addOpen && <AddDialog onClose={() => setAddOpen(false)} onDone={() => { setAddOpen(false); void queryClient.invalidateQueries({ queryKey: ['archive'] }); }} />}
       {openId && <DetailDialog id={openId} onClose={() => setOpenId(null)} onChanged={() => { setOpenId(null); void queryClient.invalidateQueries({ queryKey: ['archive'] }); }} />}

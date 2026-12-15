@@ -255,6 +255,18 @@ export class IntegrationService {
     this.assertLive(row);
   }
 
+  /**
+   * May this person use this connection — their own, or one shared with them?
+   * Reading through a connection (the Navision archive view) is a use, so it
+   * answers here, with whose connection it is, for the audit line.
+   */
+  async assertUsable(p: Principal, integrationId: string): Promise<{ ownerId: string | null; mine: boolean; shareId: string | null }> {
+    const usable = await this.usable(p);
+    const found = usable.find((c) => c.id === integrationId);
+    if (!found) throw notFound('Connection not found');
+    return { ownerId: found.owner.id, mine: found.mine, shareId: found.sharedWithMe?.shareId ?? null };
+  }
+
   private assertLive(row: ConnectionRow): void {
     if (row.revoked_at) throw conflict('This connection is revoked', { reason: row.revoked_reason ?? 'revoked' });
   }
