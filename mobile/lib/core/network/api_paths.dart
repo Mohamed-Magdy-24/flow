@@ -17,7 +17,7 @@ abstract final class ApiPaths {
   static String archiveItemLinks(String id) => '/archive/items/$id/links';
   static String archiveItemLink(String id, String documentId) => '/archive/items/$id/links/$documentId';
   static String archiveFileDownload(String fileId) => '/archive/files/$fileId/download';
-  static String archiveSearch({String? query, String? siteId, String? type, String? dateFrom, String? dateTo, bool mine = false, String? sort}) {
+  static String archiveSearch({String? query, String? siteId, String? type, String? dateFrom, String? dateTo, bool mine = false, bool? hasFiles, String? sort}) {
     final params = <String>[
       'page=1',
       if (query != null && query.isNotEmpty) 'q=${Uri.encodeQueryComponent(query)}',
@@ -26,6 +26,7 @@ abstract final class ApiPaths {
       if (dateFrom != null && dateFrom.isNotEmpty) 'date_from=$dateFrom',
       if (dateTo != null && dateTo.isNotEmpty) 'date_to=$dateTo',
       if (mine) 'mine=1',
+      if (hasFiles != null) 'has_files=${hasFiles ? 1 : 0}',
       if (sort != null && sort.isNotEmpty) 'sort=$sort',
     ];
     return '/archive/items?${params.join('&')}';
