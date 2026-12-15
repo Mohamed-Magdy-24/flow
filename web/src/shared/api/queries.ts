@@ -57,7 +57,7 @@ export const queries = {
   addIntegrationSource: (
     id: string,
     body: { kind: 'odata'; name: string; serviceUrl: string; entitySet: string; filter: string | null; keyField: string; top: number; headers: Record<string, string>; secret: string | null },
-  ) => api<{ id: string }>(`/integrations/${id}/sources`, { method: 'POST', body }),
+  ) => api<{ id: string; warning: string | null }>(`/integrations/${id}/sources`, { method: 'POST', body }),
   pullIntegrationSource: (id: string, sourceId: string) =>
     api<{ created: number; updated: number; skipped: number; errors: number }>(`/integrations/${id}/sources/${sourceId}/pull`, { method: 'POST' }),
   runPush: () => api<{ queuedForPush: number; sent: number; failed: number; dead: number; codes: number }>('/integrations/push/run', { method: 'POST' }),

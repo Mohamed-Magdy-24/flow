@@ -80,8 +80,8 @@ const dateRun = (value: Date | string, lang: 'en' | 'ar'): string => runOf(forma
  * isolated left-to-right run.
  *
  * The string was already figure-then-code, but a bare amount inside an Arabic cell is a neutral run the
- * bidi algorithm is free to reorder, and it did: the sheet read EGP 1,500.50 while every screen reads
- * 1,500.50 EGP. Same defect as the dates, same fix: the cell says which way its run goes.
+ * bidi algorithm is free to reorder, and it did: the sheet read the code before the figure while every screen reads
+ * the figure before the code. Same defect as the dates, same fix: the cell says which way its run goes.
  */
 
 /** A calendar day on paper - a date-typed field, not an instant - through the same rule. */
