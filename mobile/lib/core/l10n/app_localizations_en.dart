@@ -8762,4 +8762,175 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get documentsShareHint =>
       'They can apply this filter. It gives them no document access of their own.';
+
+  @override
+  String get archiveDateFrom => 'From date';
+
+  @override
+  String get archiveDateTo => 'To date';
+
+  @override
+  String get archiveMineOnly => 'Filed by me';
+
+  @override
+  String get archiveHasFiles => 'With files';
+
+  @override
+  String get archiveSort => 'Order';
+
+  @override
+  String get archiveSortDocDate => 'Document date';
+
+  @override
+  String get archiveSortCreated => 'Filed on';
+
+  @override
+  String get archiveSortTitle => 'Title';
+
+  @override
+  String get archiveTabLocal => 'Archive';
+
+  @override
+  String get archiveTabNavision => 'Navision';
+
+  @override
+  String get archiveNavHint =>
+      'Papers read live from Navision through your connection. Navision decides what your account may see; nothing is copied here.';
+
+  @override
+  String get archiveNavNoSources =>
+      'No Navision source is open to you yet. Connect one under My connections, or ask its owner to share it.';
+
+  @override
+  String get archiveNavSource => 'Navision source';
+
+  @override
+  String get archiveNavMine => 'Your connection';
+
+  @override
+  String get archiveNavTruncated =>
+      'Navision returned a full page, so more papers may exist. Narrow the filters or the source filter.';
+
+  @override
+  String get archiveNavEmpty => 'No papers match.';
+
+  @override
+  String get archiveNavKey => 'Number';
+
+  @override
+  String get archiveNavTitle => 'Paper';
+
+  @override
+  String get archiveNavType => 'Type';
+
+  @override
+  String get archiveNavDate => 'Date';
+
+  @override
+  String get archiveNoFiles => 'Without files';
+
+  @override
+  String get portalTitle => 'Portal';
+
+  @override
+  String get portalSubtitle => 'Your Tax Portal papers, for your company.';
+
+  @override
+  String get portalLiveNote =>
+      'This screen is built and tested against a stand-in Tax Portal. It has not been called on the real portal yet; the first live sign-in is the test.';
+
+  @override
+  String get portalConnectTitle => 'Sign in with your Tax Portal user';
+
+  @override
+  String get portalUsername => 'Portal username';
+
+  @override
+  String get portalPassword => 'Portal password';
+
+  @override
+  String get portalPasswordHint =>
+      'Sealed on the server, never shown again, and used only to read your company papers.';
+
+  @override
+  String get portalEnvironment => 'Environment';
+
+  @override
+  String get portalPreproduction => 'Preproduction';
+
+  @override
+  String get portalProduction => 'Production';
+
+  @override
+  String get portalFactory => 'Factory';
+
+  @override
+  String get portalNoFactory => 'No factory';
+
+  @override
+  String get portalConnect => 'Sign in';
+
+  @override
+  String get portalConnected => 'Signed in to the Portal';
+
+  @override
+  String get portalDisconnect => 'Disconnect';
+
+  @override
+  String get portalDisconnected => 'Portal connection removed';
+
+  @override
+  String get portalNoConnections =>
+      'No Portal sign-in yet. Sign in with your Tax Portal user to see your company papers.';
+
+  @override
+  String get portalCompany => 'Company';
+
+  @override
+  String get portalPapers => 'Papers';
+
+  @override
+  String get portalSearch => 'Search papers';
+
+  @override
+  String get portalType => 'Type';
+
+  @override
+  String get portalFrom => 'From';
+
+  @override
+  String get portalTo => 'To';
+
+  @override
+  String get portalNumber => 'Number';
+
+  @override
+  String get portalReceiver => 'Receiver';
+
+  @override
+  String get portalDate => 'Date';
+
+  @override
+  String get portalStatus => 'Status';
+
+  @override
+  String get portalTotal => 'Total';
+
+  @override
+  String get portalOpen => 'Open';
+
+  @override
+  String get portalDownload => 'Download';
+
+  @override
+  String get portalPrint => 'Print';
+
+  @override
+  String get portalEmpty => 'No papers match.';
+
+  @override
+  String get portalSelectConnection => 'Company sign-in';
+
+  @override
+  String get navPortal => 'Portal';
 }
