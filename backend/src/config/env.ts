@@ -171,6 +171,8 @@ const baseSchema = z.object({
    */
   ETA_IDENTITY_BASE_URL: z.string().url().optional(),
   ETA_API_BASE_URL: z.string().url().optional(),
+  /** Override for the Tax Portal API host (the Portal screen); a mock in tests, unset in production. */
+  ETA_PORTAL_BASE_URL: z.string().url().optional(),
   /** How long one call to ETA or to the bridge may take. */
   ETA_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(30_000),
   SESSION_LIST_LIMIT: z.coerce.number().int().positive().default(50),
@@ -314,7 +316,7 @@ export type AppConfig = Readonly<{
     recoveryCodeCount: number;
   };
   uploads: { blockedMimeTypes: string[]; blockedExtensions: string[] };
-  eta: { signingBridgeUrl: string | null; signingBridgeToken: string | null; requestTimeoutMs: number; identityBaseUrl: string | null; apiBaseUrl: string | null };
+  eta: { signingBridgeUrl: string | null; signingBridgeToken: string | null; requestTimeoutMs: number; identityBaseUrl: string | null; apiBaseUrl: string | null; portalBaseUrl: string | null };
 }>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -425,6 +427,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       requestTimeoutMs: e.ETA_REQUEST_TIMEOUT_MS,
       identityBaseUrl: e.ETA_IDENTITY_BASE_URL ?? null,
       apiBaseUrl: e.ETA_API_BASE_URL ?? null,
+      portalBaseUrl: e.ETA_PORTAL_BASE_URL ?? null,
     },
   };
 }
