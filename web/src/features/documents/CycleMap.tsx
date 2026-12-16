@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DocumentDetail } from '../../shared/api/types';
 import { iso } from '../../shared/bidi';
@@ -37,7 +38,7 @@ export function CycleMap({ doc }: Props) {
           const now = at === stage.stepNo;
           const state = done && !now ? 'done' : now ? 'now' : 'ahead';
           return (
-            <li key={stage.stepNo} className={`cycle__item cycle__item--${state}`}>
+            <li key={stage.stepNo} className={`cycle__item cycle__item--${state}`} style={{ '--i': index } as CSSProperties}>
               {index > 0 && <span className={`cycle__link${now ? ' cycle__link--flow' : done ? ' cycle__link--done' : ''}`} aria-hidden="true" />}
               <div className="cycle__node">
                 <span className="cycle__no">{String(stage.stepNo).padStart(2, '0')}</span>

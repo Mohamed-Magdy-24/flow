@@ -4018,19 +4018,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get flowPaper => 'Paper';
 
   @override
-  String get flowPause => 'Stop';
-
-  @override
-  String get flowPlay => 'Play the run';
-
-  @override
   String get flowProjected => 'Still to come';
 
   @override
   String get flowReturned => 'Returned';
-
-  @override
-  String get flowScrub => 'Move along the run';
 
   @override
   String get flowSection => 'Section';

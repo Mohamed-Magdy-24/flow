@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flow_mobile/core/error/error_reporting.dart';
 
@@ -25,6 +27,22 @@ class DocumentDetail {
 class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
   DocumentCubit(this._docs, this._profile, this._notice, this.id) : super(const ResourceLoading()) {
     reload();
+    // Live: while the paper walks its cycle, re-read it every few seconds so the strip,
+    // percentages and timeline move the moment a real transition happens, whoever decided it.
+    // A settled paper stops being polled; there is no replay or simulated playback anywhere.
+    _live = Timer.periodic(const Duration(seconds: 5), (_) {
+      final current = state;
+      if (current is ResourceLoaded<DocumentDetail> && current.data.doc['status'] == 'IN_REVIEW') {
+        reload(silent: true);
+      }
+    });
+  }
+  Timer? _live;
+
+  @override
+  Future<void> close() {
+    _live?.cancel();
+    return super.close();
   }
   final DocumentRepository _docs;
   final ProfileRepository _profile;
@@ -34,8 +52,9 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
   /// The account's capabilities, known as soon as the profile has loaded, even when the document itself is refused.
   JsonMap capabilities = const {};
 
-  Future<void> reload() async {
-    emit(const ResourceLoading());
+  /// [silent] re-reads without blanking the page: the live refresh behind a walking paper.
+  Future<void> reload({bool silent = false}) async {
+    if (!silent) emit(const ResourceLoading());
     try {
       final me = await _profile.me();
       final eff = (me['effective'] as Map<String, dynamic>?) ?? const <String, dynamic>{};
@@ -66,7 +85,8 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
       }
       if (!isClosed) emit(ResourceLoaded(DocumentDetail(doc, paper, trail, eff['trackingPaper'] == true, eff, attachments, links)));
     } catch (e) {
-      if (!isClosed) emit(ResourceFailed(Failure.from(e)));
+      // A failed live refresh keeps the state already on screen; the next tick retries.
+      if (!isClosed && !silent) emit(ResourceFailed(Failure.from(e)));
     }
   }
 

@@ -207,14 +207,15 @@ describe('the role and capability matrix both clients read', () => {
     expect(appConfig).toContain('adminGrantOnly');
   });
 
-  it('every web animation is reachable by the reduced-motion setting', () => {
+  it('motion is always full: no reduced-motion mode anywhere', () => {
     const motion = readFileSync(path.join(ROOT, 'web/src/design-system/tokens/motion.css'), 'utf8');
-    // Every duration token an animation names must exist and collapse under reduced motion.
     const skeleton = readFileSync(path.join(ROOT, 'web/src/design-system/components/Skeleton/Skeleton.css'), 'utf8');
-    expect(skeleton).toContain('prefers-reduced-motion');
+    expect(skeleton).not.toContain('prefers-reduced-motion');
+    expect(motion).not.toContain('prefers-reduced-motion');
     const canvas = readFileSync(path.join(ROOT, 'web/src/features/settings/CanvasBoard.css'), 'utf8');
     expect(canvas).not.toMatch(/transition:[^;]*\d+ms/);
-    expect(motion).toContain('--duration-draw');
-    expect(motion.match(/--duration-draw/g)!.length).toBeGreaterThanOrEqual(2);
+    expect(motion).toContain('--duration-draw:');
+    const motionCss = readFileSync(path.join(ROOT, 'web/src/design-system/components/Motion/Motion.css'), 'utf8');
+    expect(motionCss.match(/var\(--duration-draw\)/g)!.length).toBeGreaterThanOrEqual(2);
   });
 });
