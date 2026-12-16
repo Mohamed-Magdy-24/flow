@@ -42,6 +42,8 @@
   min-inline-size: 8rem;
 }
 .cycle__node {
+  animation: cycle-node-in var(--duration-reveal) var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -51,7 +53,7 @@
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  transition: border-color var(--duration-2) var(--ease-standard), background var(--duration-2) var(--ease-standard);
+  transition: border-color var(--duration-2) var(--ease-standard), background var(--duration-3) var(--ease-standard), transform var(--duration-3) var(--ease-spring), box-shadow var(--duration-3) var(--ease-standard);
 }
 .cycle__no {
   font-family: var(--font-mono);
@@ -94,8 +96,23 @@
 /* The stage holding the paper: the accent frame, a soft tint, and a dot that breathes once a second. */
 .cycle__item--now .cycle__node {
   border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  background: linear-gradient(165deg, var(--color-accent-soft), var(--color-surface) 65%);
+  box-shadow: 0 0 0 3px var(--color-accent-soft), 0 12px 26px -12px rgba(14, 74, 80, 0.4);
+  transform: translateY(-3px);
+}
+@keyframes cycle-node-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+  }
+}
+.cycle__node:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--elev-2);
 }
 .cycle__item--now .cycle__role {
   color: var(--color-accent-strong);
@@ -150,15 +167,6 @@
 @keyframes cycleFlow {
   to {
     background-position: 24px 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cycle__link--flow {
-    animation: none;
-    background: var(--color-accent);
-  }
-  .cycle__item--now .cycle__node::after {
-    animation: none;
   }
 }
 /* The return branch: a hairline that leaves the stage downward, labelled once. */

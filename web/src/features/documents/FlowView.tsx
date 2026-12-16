@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import type { DocumentDetail } from '../../shared/api/types';
@@ -12,7 +12,7 @@ import './FlowView.css';
 /**
  * The paper moving through its own cycle, drawn from the document's real workflow: a dot field that
  * assembles into the path the paper has covered, the stages as a network, the run itself with a
- * scrubber, and the numbers behind it counting up. Every number and name here comes from the
+ * live position, and the numbers behind it counting up. Every number and name here comes from the
  * document; nothing is mocked.
  */
 export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
@@ -83,7 +83,11 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
     label: t('flow.stage', { n: stage.stepNo }),
     state: states[i]!,
   }));
-  const graphEdges = stages.slice(0, -1).map((stage, i) => ({ from: String(stage.stepNo), to: String(stages[i + 1]!.stepNo) }));
+  const graphEdges = stages.slice(0, -1).map((stage, i) => ({
+    from: String(stage.stepNo),
+    to: String(stages[i + 1]!.stepNo),
+    state: (states[i + 1] === 'current' ? 'current' : states[i] === 'done' ? 'done' : 'todo') as 'done' | 'current' | 'todo',
+  }));
 
   const timelineSteps: TimelineStep[] = stages.map((stage, i) => {
     const decision = decisions.get(stage.stepNo);
@@ -174,9 +178,6 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
             steps={timelineSteps}
             label={t('flow.timelineLabel')}
             projectionLabel={t('flow.projected')}
-            playLabel={t('flow.play')}
-            pauseLabel={t('flow.pause')}
-            scrubLabel={t('flow.scrub')}
           />
         </figure>
       </div>
@@ -190,7 +191,7 @@ export function FlowView({ doc, lang }: { doc: DocumentDetail; lang: string }) {
           const returned = decision?.decision === 'returned';
           const state = done ? 'done' : returned ? 'returned' : current ? 'current' : 'todo';
           return (
-            <li key={stage.stepNo} className={`flow__stage flow__stage--${state}`}>
+            <li key={stage.stepNo} className={`flow__stage flow__stage--${state}`} style={{ '--i': index } as CSSProperties}>
               <div className="flow__card">
                 <span className="flow__stage-no">{t('flow.stage', { n: stage.stepNo })}</span>
                 <strong className="flow__role">{roleName(stage)}</strong>

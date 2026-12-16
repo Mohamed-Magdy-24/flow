@@ -32,7 +32,10 @@ class _HeaderStrip extends StatelessWidget {
         for (var i = 1; i <= total; i++) ...[
           if (i > 1) const SizedBox(width: 3),
           Expanded(
-            child: Container(
+            // The segment the paper stands on rises and fills; when it moves, the strip travels.
+            child: AnimatedContainer(
+              duration: Tk.dSlow,
+              curve: Curves.easeOutBack,
               height: i == step ? 6 : 4,
               decoration: BoxDecoration(
                 color: i == step ? Palette.accent : i < step ? Tk.tint(Palette.accent, 0.45) : Palette.surfaceMuted,
