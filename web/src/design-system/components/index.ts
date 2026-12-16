@@ -21,4 +21,3 @@ export { NetworkGraph, type GraphNode, type GraphEdge, type NodeState } from './
 export { StepTimeline, type TimelineStep, type TimelineState } from './Motion/StepTimeline';
 export { StatCards, type StatItem, type StatAvatar } from './Motion/StatCards';
 export { useCountUp } from './Motion/useCountUp';
-export { useReducedMotion } from './Motion/useReducedMotion';

@@ -11,12 +11,6 @@
     background-position: -200% 0;
   }
 }
-/* Reduced motion: the plate holds still and simply says it is loading. */
-@media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
-  }
-}
 .skeleton-stack {
   display: flex;
   flex-direction: column;
@@ -24,8 +18,3 @@
   padding: var(--space-5);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
-  }
-}

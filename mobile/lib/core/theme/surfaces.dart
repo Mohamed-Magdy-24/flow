@@ -274,12 +274,8 @@ class _SkeletonState extends State<Skeleton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Reduced motion: the plate holds still and simply says it is loading.
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat();
-    }
+    // Motion is always full: the shimmer runs.
+    if (!_c.isAnimating) _c.repeat();
   }
   @override
   void dispose() {

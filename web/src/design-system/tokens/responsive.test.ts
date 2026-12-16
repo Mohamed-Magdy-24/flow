@@ -27,8 +27,8 @@ describe('responsive tokens', () => {
     expect(phone).toContain('@media (max-width: 900px), (pointer: coarse)');
   });
 
-  it('the loading shimmer holds still under reduced motion', () => {
+  it('the loading shimmer always runs: motion is always full', () => {
     expect(skeleton).toContain('var(--duration-shimmer)');
-    expect(skeleton).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(skeleton).not.toContain('prefers-reduced-motion');
   });
 });
