@@ -28,7 +28,7 @@ void main() {
     expect(night.accent.toARGB32(), 0xFF6BBAB2);
     // The widened nightshift ladder, value for value with the web themes.css: no two
     // neighbouring surfaces share a colour, and the text roles lifted with them.
-    expect(night.surfaceMuted.toARGB32(), 0xFF0F1316);
+    expect(night.surfaceMuted.toARGB32(), 0xFF131A1F);
     expect(night.sidebarBg.toARGB32(), 0xFF1B2226);
     expect(night.surface.toARGB32(), 0xFF252F35);
     expect(night.surfaceHover.toARGB32(), 0xFF2C383E);

@@ -2828,5 +2828,32 @@
     "print": "Print",
     "empty": "No papers match.",
     "selectConnection": "Company sign-in"
+  },
+  "pdfForm": {
+    "title": "Printed PDF form",
+    "hint": "Upload the paper form as a PDF. The system scans its fields, you confirm them and say which stage signs under each signature line. Papers of this type then fill the fields here and print back onto the same form.",
+    "noTemplate": "No PDF template yet",
+    "upload": "Upload PDF template",
+    "scanned": "Scanned the form: {{count}} fields found",
+    "saved": "Field map saved",
+    "scanNote": "This PDF is a scan with no text layer, so no fields could be detected. Upload the digital original, or map fields by hand after a digital copy exists.",
+    "fieldLabel": "Printed label",
+    "fieldKind": "Field kind",
+    "kind": {
+      "text": "Text",
+      "number": "Number",
+      "date": "Date",
+      "checkbox": "Checkbox",
+      "signature": "Signature"
+    },
+    "signsAtStage": "Signs at stage role",
+    "chooseRole": "Choose the stage role",
+    "page": "Page {{page}}",
+    "offsetX": "Printer offset X (pt)",
+    "offsetY": "Printer offset Y (pt)",
+    "offsetHint": "Alignment calibration for inputs-only printing on pre-printed stock: shift every value and signature by these points until a test print lands exactly on the printed blanks.",
+    "saveMap": "Save field map",
+    "printFull": "Print full paper (PDF form)",
+    "printInputs": "Print inputs only (pre-printed form)"
   }
 }

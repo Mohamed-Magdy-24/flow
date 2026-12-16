@@ -9049,4 +9049,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditEntityPortalConnection => 'Tax Portal connection';
+
+  @override
+  String get pdfFormPrintFull => 'Print full paper (PDF form)';
+
+  @override
+  String get pdfFormPrintInputs => 'Print inputs only (pre-printed form)';
 }
