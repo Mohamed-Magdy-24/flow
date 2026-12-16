@@ -206,3 +206,41 @@ describe('Arabic overlay values', () => {
     expect(Buffer.from(untouched).subarray(0, 5).toString()).toBe('%PDF-');
   });
 });
+
+describe('other printed-form shapes', () => {
+  it('reads typed underscore blanks and escaped label text', async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([595, 420]);
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    page.drawText('Payee (name): ______________________', { x: 40, y: 320, size: 11, font });
+    page.drawText('Date: ____________', { x: 40, y: 280, size: 11, font });
+    page.drawText('Approved by: ______________________', { x: 40, y: 120, size: 11, font });
+    const inspection = await inspectPdf(await doc.save());
+    expect(inspection.kind).toBe('flat');
+    expect(inspection.fields.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('renders checkbox strings, long values, empty values and a jpeg signature', async () => {
+    const template = await flatCdv();
+    const { fields } = await inspectPdf(template);
+    const mapped = fields.map((f) => (f.label === 'Approved by' ? { ...f, roleCode: 'cfo' } : f));
+    // 1x1 white jpeg
+    const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAACAAQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigD//2Q==', 'base64');
+    const rendered = await renderFilledPdf(
+      template,
+      mapped,
+      { paidTo: 'A very long payee name that must shrink to fit the printed blank on the voucher', amount: '', cash: 'true', cheque: false },
+      [{ roleCode: 'cfo', signerName: 'Mohamed Magdy', mime: 'image/jpeg', bytes: Uint8Array.from(jpeg) }],
+      { mode: 'inputs', offsetX: 1, offsetY: 1 },
+    );
+    expect(Buffer.from(rendered).subarray(0, 5).toString()).toBe('%PDF-');
+  });
+
+  it('renders an AcroForm checkbox and leaves Arabic values to the overlay', async () => {
+    const template = await acroForm();
+    const { fields } = await inspectPdf(template);
+    const rendered = await renderFilledPdf(template, fields, { name: 'شركة النيل', cash: 'true' }, [], { mode: 'full' });
+    expect(Buffer.from(rendered).subarray(0, 5).toString()).toBe('%PDF-');
+    expect(needsArabicOverlay(fields, { name: 'شركة النيل' })).toBe(true);
+  });
+});
