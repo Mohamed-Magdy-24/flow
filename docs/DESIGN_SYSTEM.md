@@ -128,8 +128,9 @@ Every figure in the product is `tabular-nums`, so a column of numbers lines up.
 - **Motion**: `--duration-1` 90ms (press), `-2` 150ms (hover, state you caused), `-3` 240ms (something
   arriving), `-4` 420ms (a panel), `--duration-reveal` 520ms (a chart drawing itself),
   `--duration-flow` 2600ms (a paper travelling an edge on the cycle). Easing: `--ease-standard`
-  (0.2, 0, 0, 1), `--ease-out` (0.16, 1, 0.3, 1), `--ease-in-out`, `--ease-flow`. Reduced motion sets
-  every duration to 0.
+  (0.2, 0, 0, 1), `--ease-out` (0.16, 1, 0.3, 1), `--ease-in-out`, `--ease-flow`, `--ease-spring`
+  (a live arrival settling). Motion is always full: there is no reduced-motion mode, and the
+  document screen shows the paper's live state only - no play, scrubber or replay anywhere.
 
 ---
 
@@ -186,7 +187,7 @@ screen says it is not set, and does not print a number that reads as a real zero
   (period series with a ruled scale and the current period in the accent), `BarChart` (ranked list),
   `PieChart` (donut from the accent ramp, with share in the legend), `Sparkline`, `ProgressRow`. All
   measure their container with `ResizeObserver` and draw at real pixel sizes, so a label is never 6px.
-- **Motion** — `StepTimeline`, `DotMatrix`, `NetworkGraph`, `StatCards`, `useCountUp`, `useReducedMotion`.
+- **Motion** — `StepTimeline` (live position only), `DotMatrix`, `NetworkGraph`, `StatCards`, `useCountUp`.
 
 ## 5. Layout
 
