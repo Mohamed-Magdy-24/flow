@@ -4017,14 +4017,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get flowPaper => 'Paper';
 
-
-
   @override
   String get flowProjected => 'Still to come';
 
   @override
   String get flowReturned => 'Returned';
-
 
   @override
   String get flowSection => 'Section';
