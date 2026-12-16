@@ -871,6 +871,12 @@ export interface IntegrationSource {
   top: number;
   keyField: string;
   headers: Record<string, string>;
+  authMode: 'none' | 'bearer' | 'basic' | 'ntlm';
+  authUsername: string | null;
+  authDomain: string | null;
+  archiveTitleField: string | null;
+  archiveDateField: string | null;
+  archiveTypeField: string | null;
   hasSecret: boolean;
   /** The outbound-address policy's word on this source: a LAN or plain-http address, or a refused one. */
   urlWarning: string | null;
@@ -1313,4 +1319,55 @@ export interface EtaSubmission {
   errorMessage: string | null;
   correlationId: string | null;
   requestedAt: string;
+}
+
+export interface SourceTestResult {
+  ok: boolean;
+  diagnosis: 'ok' | 'auth' | 'not_found' | 'tls' | 'unreachable' | 'http' | 'not_odata';
+  status: number;
+  latencyMs: number;
+  message: string;
+}
+
+export interface NavArchiveSource {
+  integrationId: string;
+  sourceId: string;
+  name: string;
+  entitySet: string;
+  authMode: string;
+  connectionNameEn: string;
+  connectionNameAr: string;
+  mine: boolean;
+  ownerName: string | null;
+}
+
+export interface NavArchivePaper {
+  key: string;
+  title: string;
+  date: string | null;
+  type: string;
+  fields: Record<string, string>;
+}
+
+export interface PortalConnection {
+  id: string;
+  environment: 'preproduction' | 'production';
+  username: string;
+  companyName: string | null;
+  taxRegistrationNo: string | null;
+  siteId: string | null;
+  lastCheckedAt: string | null;
+  lastError: string | null;
+  createdAt: string;
+}
+
+export interface PortalPaper {
+  uuid: string;
+  internalId: string | null;
+  type: string | null;
+  status: string | null;
+  issueDate: string | null;
+  receiverName: string | null;
+  totalAmount: string | null;
+  currency: string | null;
 }
