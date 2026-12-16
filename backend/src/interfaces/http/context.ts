@@ -36,6 +36,7 @@ import type { EtaSettingsService } from '../../application/eta-settings-service.
 import type { EtaInvoiceService } from '../../application/eta-invoice-service.js';
 import type { EtaSigningService } from '../../application/eta-signing-service.js';
 import type { EtaSubmissionService } from '../../application/eta-submission-service.js';
+import type { PortalService } from '../../application/portal-service.js';
 import type { SavedFilterService } from '../../application/saved-filter-service.js';
 import type { SignatureService } from '../../application/signature-service.js';
 import type { DocumentReceiptService } from '../../application/document-receipt-service.js';
@@ -94,6 +95,7 @@ export interface Services {
   etaInvoices: EtaInvoiceService;
   etaSigning: EtaSigningService;
   etaSubmissions: EtaSubmissionService;
+  portal: PortalService;
   documentLinks: DocumentLinkService;
   monitoring: MonitoringService;
   configExport: ConfigurationExportService;

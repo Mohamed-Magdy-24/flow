@@ -37,6 +37,7 @@ import { configurationRoutes } from './routes/configuration-routes.js';
 import { integrationRoutes } from './routes/integration-routes.js';
 import { automationRoutes } from './routes/automation-routes.js';
 import { etaRoutes } from './routes/eta-routes.js';
+import { portalRoutes } from './routes/portal-routes.js';
 import { rulesRoutes } from './routes/rules-routes.js';import { realtimeRoutes } from './routes/realtime-routes.js';
 import { API_PREFIX, RATE_LIMIT_WINDOW, REALTIME_CHANNEL, REALTIME_MAX_CLIENT_PAYLOAD_BYTES } from '../../shared/constants.js';
 import { DbListener } from '../../infrastructure/realtime/db-listener.js';
@@ -94,6 +95,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       integrationRoutes(api, s);
       automationRoutes(api, s);      accountRoutes(api, s);
       etaRoutes(api, s);
+      portalRoutes(api, s);
       accessRequestRoutes(api, s);
       paperPermissionRoutes(api, s);
       rulesRoutes(api, s);
