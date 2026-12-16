@@ -12,6 +12,8 @@ export interface GraphNode {
 export interface GraphEdge {
   from: string;
   to: string;
+  /** Travelled already, being travelled now, or still ahead: the edge is inked accordingly. */
+  state?: NodeState;
 }
 
 interface Props {
@@ -53,7 +55,7 @@ export function NetworkGraph({ nodes, edges, label, rtl = false }: Props) {
           return (
             <line
               key={`${edge.from}-${edge.to}`}
-              className="ng__edge"
+              className={edge.state ? `ng__edge ng__edge--${edge.state}` : 'ng__edge'}
               x1={a.x}
               y1={a.y}
               x2={b.x}
@@ -73,6 +75,7 @@ export function NetworkGraph({ nodes, edges, label, rtl = false }: Props) {
           return (
             <g key={node.id} className={`ng__node ng__node--${node.state}`} style={{ '--i': index.get(node.id) ?? i } as CSSProperties}>
               {active ? <circle className="ng__halo" cx={p.x} cy={p.y} r={14} aria-hidden="true" /> : null}
+              {active ? <circle className="ng__halo ng__halo--outer" cx={p.x} cy={p.y} r={20} aria-hidden="true" /> : null}
               <circle className="ng__dot" cx={p.x} cy={p.y} r={active ? 8 : 6} />
               <text className="ng__label" x={labelX} y={labelY} textAnchor="middle" dominantBaseline="middle">
                 {node.label}

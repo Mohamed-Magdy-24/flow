@@ -1,7 +1,7 @@
 /*
- * The four motion mechanisms: a dot field that assembles, a network that draws itself, a run with a
- * scrubber, and numerals that count up. Every timing here comes from the motion tokens, so a reader
- * who asks for less motion gets the same layout with no movement.
+ * The four motion mechanisms: a dot field that assembles, a network that draws itself, the live
+ * run, and numerals that count up. Every timing here comes from the motion tokens. Motion is
+ * always full and always the paper's real state: nothing here replays or simulates a run.
  */
 
 .dm {
@@ -20,19 +20,29 @@
 }
 .dm__dot--ink {
   fill: var(--color-inverse-bg);
-  animation: dm-assemble var(--duration-reveal) var(--ease-out) both;
+  animation: dm-assemble var(--duration-reveal) var(--ease-spring) both;
   animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 .dm__dot--faint {
   fill: var(--color-inverse-bg);
   opacity: 0.18;
-  animation: dm-assemble var(--duration-reveal) var(--ease-out) both;
+  animation: dm-assemble var(--duration-reveal) var(--ease-spring) both;
   animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 .dm__dot--accent {
   fill: var(--motion-accent);
-  animation: dm-assemble var(--duration-reveal) var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * var(--stagger));
+  animation:
+    dm-assemble var(--duration-reveal) var(--ease-spring) both,
+    dm-live var(--duration-pulse) var(--ease-in-out) calc(var(--duration-reveal) + var(--i, 0) * var(--stagger)) infinite;
+}
+@keyframes dm-live {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
 }
 @keyframes dm-assemble {
   from {
@@ -64,6 +74,26 @@
   to {
     stroke-dashoffset: 0;
   }
+}
+/* An edge the paper has already travelled is inked in; the edge it travels now carries the accent. */
+.ng__edge--done {
+  stroke: var(--color-text);
+  stroke-width: 1.6;
+}
+.ng__edge--current {
+  stroke: var(--motion-accent);
+  stroke-width: 1.8;
+  stroke-dasharray: 0.06 0.04;
+  animation: ng-flow var(--duration-flow) linear infinite;
+}
+@keyframes ng-flow {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+.ng__halo--outer {
+  animation-delay: calc(var(--duration-pulse) / 2);
+  opacity: 0.3;
 }
 .ng__node {
   opacity: 0;
@@ -157,6 +187,7 @@
 .st__badge--focus {
   color: var(--motion-accent);
   font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
 }
 @keyframes st-in {
   to {
@@ -175,16 +206,28 @@
   inset-block-start: 0;
   inset-inline-start: 0;
   block-size: 100%;
-  background: var(--color-text);
   border-radius: 999px;
-  transition: inline-size var(--duration-slow) var(--ease-out);
+  background:
+    linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%),
+    linear-gradient(90deg, var(--color-text), var(--motion-accent));
+  background-size: 220% 100%, 100% 100%;
+  animation: st-sheen 2.6s var(--ease-in-out) infinite;
+  transition: inline-size var(--duration-draw) var(--ease-spring);
+}
+@keyframes st-sheen {
+  from {
+    background-position: 180% 0, 0 0;
+  }
+  to {
+    background-position: -80% 0, 0 0;
+  }
 }
 .st__projection {
   position: absolute;
   inset-block-start: 0;
   block-size: 0;
   border-block-start: 1px dashed var(--color-border-strong);
-  transition: inset-inline-start var(--duration-slow) var(--ease-out), inline-size var(--duration-slow) var(--ease-out);
+  transition: inset-inline-start var(--duration-draw) var(--ease-spring), inline-size var(--duration-draw) var(--ease-spring);
 }
 .st__marker {
   position: absolute;
@@ -204,6 +247,16 @@
 .st__marker--current {
   background: var(--motion-accent);
   border-color: var(--motion-accent);
+  animation: st-marker-pulse var(--duration-pulse) var(--ease-in-out) infinite;
+}
+@keyframes st-marker-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--color-accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 0 6px var(--color-accent-soft);
+  }
 }
 .st__thumb {
   position: absolute;
@@ -214,56 +267,14 @@
   border-radius: 999px;
   transform: translateY(-50%);
   background: var(--color-inverse-bg);
-  transition: inset-inline-start var(--duration-slow) var(--ease-out);
-}
-.st__scrub {
-  inline-size: 100%;
-  margin: 0;
-  accent-color: var(--color-inverse-bg);
-  opacity: 0.001;
-  block-size: 1.6rem;
-  margin-block-start: -1.6rem;
-  cursor: pointer;
-}
-.st__scrub:focus-visible {
-  opacity: 1;
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-accent-soft), 0 4px 10px -2px rgba(17, 21, 26, 0.35);
+  transition: inset-inline-start var(--duration-draw) var(--ease-spring);
 }
 .st__foot {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   flex-wrap: wrap;
-}
-.st__play {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border-radius: 999px;
-  border: 1px solid var(--color-inverse-bg);
-  background: var(--color-inverse-bg);
-  color: var(--color-inverse-text);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
-}
-.st__play:hover {
-  transform: translateY(-1px);
-}
-.st__play-icon {
-  inline-size: 0;
-  block-size: 0;
-  border-inline-start: 7px solid currentColor;
-  border-block: 5px solid transparent;
-}
-.st__play-icon--pause {
-  border: none;
-  inline-size: 8px;
-  block-size: 10px;
-  border-inline: 3px solid currentColor;
 }
 .st__caption {
   margin: 0;
@@ -301,7 +312,7 @@
   padding-block-start: var(--space-3);
   border-block-start: 1px solid var(--color-border);
   opacity: 0;
-  animation: sc-in var(--duration-reveal) var(--ease-out) forwards;
+  animation: sc-in var(--duration-reveal) var(--ease-spring) forwards;
   animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 @keyframes sc-in {
@@ -350,7 +361,8 @@
   display: block;
   block-size: 100%;
   border-radius: 999px;
-  background: var(--color-inverse-bg);
+  background: linear-gradient(90deg, var(--color-inverse-bg), var(--motion-accent));
+  transition: inline-size var(--duration-draw) var(--ease-spring);
   animation: sc-bar var(--duration-draw) var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * var(--stagger) + var(--duration-base));
 }
@@ -425,25 +437,3 @@
   border: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .dm__dot--ink,
-  .dm__dot--accent,
-  .dm__dot--faint,
-  .ng__edge,
-  .ng__node,
-  .st__badge,
-  .sc__card,
-  .sc__chip,
-  .sc__bar-fill,
-  .ng__halo {
-    animation: none;
-    opacity: 1;
-    stroke-dashoffset: 0;
-    transform: none;
-  }
-  .st__fill,
-  .st__projection,
-  .st__thumb {
-    transition: none;
-  }
-}
