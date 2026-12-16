@@ -15,6 +15,8 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  /* dvh follows the phone browser chrome as it hides, so the user box is never under it. */
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -208,6 +210,15 @@
   background: var(--color-surface-hover);
   color: var(--color-text);
 }
+.nav__item:active {
+  background: var(--color-accent-soft);
+}
+.nav__item svg {
+  transition: opacity var(--duration-2) var(--ease-standard);
+}
+.nav__item:hover svg {
+  opacity: 1;
+}
 .nav__item[aria-current='page'] {
   background: var(--color-accent-soft);
   color: var(--color-accent-strong);
@@ -357,7 +368,7 @@
   align-items: center;
   gap: var(--space-3);
   height: var(--topbar-height);
-  padding-inline: var(--space-6);
+  padding-inline: var(--page-pad-inline);
   background: color-mix(in srgb, var(--color-canvas) 92%, transparent);
   backdrop-filter: blur(10px) saturate(1.1);
   border-block-end: 1px solid var(--color-rule);
@@ -461,7 +472,7 @@
   padding-inline: 0.25rem;
   border-radius: var(--radius-pill);
   background: var(--color-danger);
-  color: #fff;
+  color: var(--color-on-danger);
   font-size: 0.625rem;
   font-weight: var(--weight-semibold);
   font-variant-numeric: var(--numeric);
@@ -503,10 +514,11 @@
   width: 100%;
   max-width: var(--content-max);
   margin-inline: auto;
-  padding: var(--space-7) var(--space-6) var(--space-12);
+  padding: var(--page-pad-block) var(--page-pad-inline)
+    calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--page-gap);
 }
 
 .page-header {
@@ -597,20 +609,20 @@
   .topbar__menu {
     display: inline-flex;
   }
-  .topbar,
-  .content {
-    padding-inline: var(--space-4);
-  }
   .topbar {
     height: auto;
     min-height: var(--topbar-height);
     padding-top: env(safe-area-inset-top);
-    padding-left: max(var(--space-4), env(safe-area-inset-left));
-    padding-right: max(var(--space-4), env(safe-area-inset-right));
+    padding-left: max(var(--page-pad-inline), env(safe-area-inset-left));
+    padding-right: max(var(--page-pad-inline), env(safe-area-inset-right));
   }
   .content {
-    padding-left: max(var(--space-4), env(safe-area-inset-left));
-    padding-right: max(var(--space-4), env(safe-area-inset-right));
+    padding-left: max(var(--page-pad-inline), env(safe-area-inset-left));
+    padding-right: max(var(--page-pad-inline), env(safe-area-inset-right));
+  }
+  /* Header actions take the full row on a phone instead of squeezing beside the title. */
+  .page-header > :last-child:not(:first-child) {
+    flex: 1 1 100%;
   }
   .nav__item,
   .sidebar__search,
