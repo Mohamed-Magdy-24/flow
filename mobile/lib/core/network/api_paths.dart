@@ -17,8 +17,48 @@ abstract final class ApiPaths {
   static String archiveItemLinks(String id) => '/archive/items/$id/links';
   static String archiveItemLink(String id, String documentId) => '/archive/items/$id/links/$documentId';
   static String archiveFileDownload(String fileId) => '/archive/files/$fileId/download';
-  static String archiveSearch({String? query, String? siteId}) =>
-      '/archive/items?page=1${query == null || query.isEmpty ? '' : '&q=${Uri.encodeQueryComponent(query)}'}${siteId == null ? '' : '&site_id=${Uri.encodeQueryComponent(siteId)}'}';
+  static String archiveSearch({String? query, String? siteId, String? type, String? dateFrom, String? dateTo, bool mine = false, bool? hasFiles, String? sort}) {
+    final params = <String>[
+      'page=1',
+      if (query != null && query.isNotEmpty) 'q=${Uri.encodeQueryComponent(query)}',
+      if (siteId != null) 'site_id=${Uri.encodeQueryComponent(siteId)}',
+      if (type != null && type.isNotEmpty) 'type=${Uri.encodeQueryComponent(type)}',
+      if (dateFrom != null && dateFrom.isNotEmpty) 'date_from=$dateFrom',
+      if (dateTo != null && dateTo.isNotEmpty) 'date_to=$dateTo',
+      if (mine) 'mine=1',
+      if (hasFiles != null) 'has_files=${hasFiles ? 1 : 0}',
+      if (sort != null && sort.isNotEmpty) 'sort=$sort',
+    ];
+    return '/archive/items?${params.join('&')}';
+  }
+
+  // The Navision archive: read live through the reader's own connection.
+  static const String navArchiveSources = '/archive/navision/sources';
+  static String navArchivePapers(String integrationId, String sourceId, {String? query, String? type, String? from, String? to}) {
+    final params = <String>[
+      'page=1',
+      if (query != null && query.isNotEmpty) 'q=${Uri.encodeQueryComponent(query)}',
+      if (type != null && type.isNotEmpty) 'type=${Uri.encodeQueryComponent(type)}',
+      if (from != null && from.isNotEmpty) 'from=$from',
+      if (to != null && to.isNotEmpty) 'to=$to',
+    ];
+    return '/archive/navision/$integrationId/$sourceId/papers?${params.join('&')}';
+  }
+
+  // The Portal: the person's own Tax Portal sign-in and their company papers.
+  static const String portalConnections = '/portal/connections';
+  static String portalConnection(String id) => '/portal/connections/$id';
+  static String portalPapers(String id, {String? query, String? type, String? from, String? to}) {
+    final params = <String>[
+      'page=1',
+      if (query != null && query.isNotEmpty) 'q=${Uri.encodeQueryComponent(query)}',
+      if (type != null && type.isNotEmpty) 'type=${Uri.encodeQueryComponent(type)}',
+      if (from != null && from.isNotEmpty) 'from=$from',
+      if (to != null && to.isNotEmpty) 'to=$to',
+    ];
+    return '/portal/connections/$id/papers?${params.join('&')}';
+  }
+  static String portalPaperPdf(String id, String uuid) => '/portal/connections/$id/papers/${Uri.encodeComponent(uuid)}/pdf?download=1';
 
   // Access requests
   static const String accessRequests = '/access-requests';
