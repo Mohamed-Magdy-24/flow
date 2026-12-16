@@ -7290,8 +7290,6 @@ abstract class AppLocalizations {
   /// **'Paper'**
   String get flowPaper;
 
-
-
   /// No description provided for @flowProjected.
   ///
   /// In en, this message translates to:
@@ -7303,7 +7301,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Returned'**
   String get flowReturned;
-
 
   /// No description provided for @flowSection.
   ///
