@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Plug, Radar, Search, ShieldCheck, SlidersHorizontal, UserCog, UserRound, Users } from 'lucide-react';import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Landmark, Plug, Radar, Search, ShieldCheck, SlidersHorizontal, UserCog, UserRound, Users } from 'lucide-react';import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Avatar } from '../design-system/components';
@@ -48,6 +48,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     ...(approver && !pending ? [{ to: '/documents/all', label: t('nav.allDocuments'), icon: <Files size={ICON} /> }] : []),
     ...(can('tracking') ? [{ to: '/tracking', label: t('nav.tracking'), icon: <Radar size={ICON} /> }] : []),
     ...(can('archive') ? [{ to: '/archive', label: t('nav.archive'), icon: <Archive size={ICON} /> }] : []),
+    ...(can('etaInvoice') && !pending ? [{ to: '/portal', label: t('nav.portal'), icon: <Landmark size={ICON} /> }] : []),
     ...(can('communication.dm') ? [{ to: '/inbox', label: t('nav.inbox'), icon: <Mail size={ICON} />, badge: dms.data?.unreadTotal }] : []),
   ];
   const insight: NavEntry[] = [
