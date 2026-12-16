@@ -131,6 +131,7 @@ abstract final class ApiPaths {
   static String attachmentDownload(String fileId) => '/attachments/$fileId/download';
   static String documentLinks(String id) => '/documents/$id/links';
   static String documentSignature(String id, int stepNo, int revision) => '/documents/$id/signatures/$stepNo?revision=$revision';
+  static String documentPdfForm(String id, String mode) => '/documents/$id/pdf-form?mode=$mode';
   static const String mySignature = '/me/signature';
   static const String inboxCount = '/inbox?page=1&page_size=1';
   static const String dashboardSummary = '/dashboards/summary?months=12';
