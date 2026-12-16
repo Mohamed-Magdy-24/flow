@@ -36,11 +36,10 @@ class _HeaderStrip extends StatelessWidget {
             child: AnimatedContainer(
               duration: Tk.dSlow,
               curve: Curves.easeOutBack,
-              height: i == step ? 7 : 4,
+              height: i == step ? 6 : 4,
               decoration: BoxDecoration(
-                color: i == step ? Palette.accent : i < step ? Tk.tint(Palette.accent, 0.55) : Palette.surfaceMuted,
+                color: i == step ? Palette.accent : i < step ? Tk.tint(Palette.accent, 0.45) : Palette.surfaceMuted,
                 borderRadius: BorderRadius.circular(Tk.rXs),
-                boxShadow: i == step ? [BoxShadow(color: Tk.tint(Palette.accent, 0.45), blurRadius: 8, spreadRadius: 1)] : null,
               ),
             ),
           ),
