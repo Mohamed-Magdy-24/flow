@@ -133,9 +133,9 @@ class FlowAccent {
   static const cobalt = FlowAccent(name: 'cobalt', accent: Color(0xFF1F4AAB), accentStrong: Color(0xFF183A86), accentInk: Color(0xFFF5F8FF), accentSoft: Color(0x1A1F4AAB), accentLine: Color(0x521F4AAB));
   static const clay = FlowAccent(name: 'clay', accent: Color(0xFF963F22), accentStrong: Color(0xFF76311B), accentInk: Color(0xFFFDF4F0), accentSoft: Color(0x1A963F22), accentLine: Color(0x52963F22));
 
-  static const steelDark = FlowAccent(name: 'steel', accent: Color(0xFF6BBAB2), accentStrong: Color(0xFFA2D3CD), accentInk: Color(0xFF06211F), accentSoft: Color(0x296BBAB2), accentLine: Color(0x666BBAB2));
-  static const cobaltDark = FlowAccent(name: 'cobalt', accent: Color(0xFF7BA2EE), accentStrong: Color(0xFFADC5F6), accentInk: Color(0xFF071432), accentSoft: Color(0x297BA2EE), accentLine: Color(0x667BA2EE));
-  static const clayDark = FlowAccent(name: 'clay', accent: Color(0xFFE89572), accentStrong: Color(0xFFF3BDA6), accentInk: Color(0xFF2A1008), accentSoft: Color(0x29E89572), accentLine: Color(0x66E89572));
+  static const steelDark = FlowAccent(name: 'steel', accent: Color(0xFF6BBAB2), accentStrong: Color(0xFFA2D3CD), accentInk: Color(0xFF06211F), accentSoft: Color(0x336BBAB2), accentLine: Color(0x666BBAB2));
+  static const cobaltDark = FlowAccent(name: 'cobalt', accent: Color(0xFF7BA2EE), accentStrong: Color(0xFFADC5F6), accentInk: Color(0xFF071432), accentSoft: Color(0x337BA2EE), accentLine: Color(0x667BA2EE));
+  static const clayDark = FlowAccent(name: 'clay', accent: Color(0xFFE89572), accentStrong: Color(0xFFF3BDA6), accentInk: Color(0xFF2A1008), accentSoft: Color(0x33E89572), accentLine: Color(0x66E89572));
 
   static FlowAccent of(String name, {required bool dark}) => switch (name) {
         'cobalt' => dark ? cobaltDark : cobalt,
@@ -183,27 +183,31 @@ const _paperBase = FlowPalette(
 );
 
 /// Nightshift: the dark appearance. Graphite canvas, plates one step up, one bright accent.
+/// The widened measured ladder the web rail wears: canvas, muted well, sidebar, surface, hover
+/// and raised each sit at least ~1.15:1 from their neighbour, where the old values sat
+/// 1.00-1.07:1 apart and sidebar/muted were the identical colour. Text lifted with the
+/// surfaces so every role keeps >= 4.5:1 on every surface it sits on.
 const _nightBase = FlowPalette(
   name: 'dark',
   brightness: Brightness.dark,
   bg: Color(0xFF0B0E10),
-  surface: Color(0xFF12171A),
-  surfaceRaised: Color(0xFF171D20),
-  surfaceMuted: Color(0xFF0E1214),
-  surfaceHover: Color(0xFF1B2226),
-  sidebarBg: Color(0xFF0E1214),
-  rule: Color(0xFF232B30),
-  ruleSoft: Color(0xFF1A2125),
-  borderStrong: Color(0xFF354046),
+  surface: Color(0xFF252F35),
+  surfaceRaised: Color(0xFF313D45),
+  surfaceMuted: Color(0xFF0F1316),
+  surfaceHover: Color(0xFF2C383E),
+  sidebarBg: Color(0xFF1B2226),
+  rule: Color(0xFF3F4F58),
+  ruleSoft: Color(0xFF36444C),
+  borderStrong: Color(0xFF4D616D),
   text: Color(0xFFE9ECEE),
-  muted: Color(0xFF9BA5AC),
-  subtle: Color(0xFF79848B),
+  muted: Color(0xFFB3BCC3),
+  subtle: Color(0xFF9EA9B1),
   inverseBg: Color(0xFFE9ECEE),
   inverseText: Color(0xFF0B0E10),
-  heroBg: Color(0xFF10161A),
+  heroBg: Color(0xFF252F35),
   heroText: Color(0xFFEEF1F2),
   heroMuted: Color(0xFF8D979E),
-  heroBorder: Color(0xFF232B30),
+  heroBorder: Color(0xFF3F4F58),
   success: Color(0xFF58C98A),
   successBg: Color(0x2458C98A),
   warning: Color(0xFFE7B052),
@@ -215,7 +219,7 @@ const _nightBase = FlowPalette(
   accent: Color(0xFF6BBAB2),
   accentStrong: Color(0xFFA2D3CD),
   accentInk: Color(0xFF06211F),
-  accentSoft: Color(0x296BBAB2),
+  accentSoft: Color(0x336BBAB2),
   accentLine: Color(0x666BBAB2),
   overlay: Color(0x99040607),
 );
@@ -336,6 +340,12 @@ abstract final class Tk {
   // spacing.css (4px base)
   static const s1 = 4.0, s2 = 8.0, s3 = 12.0, s4 = 16.0, s5 = 20.0, s6 = 24.0, s7 = 28.0, s8 = 32.0, s10 = 40.0, s12 = 48.0;
   static const control = 44.0; // phone touch target
+  // Responsive frame (mirrors the web fluid tokens): a compact phone, a medium foldable /
+  // portrait tablet, and an expanded landscape tablet where a list stops stretching and
+  // centres at a readable measure instead of running edge to edge.
+  static const bpMedium = 600.0, bpExpanded = 840.0;
+  static const contentMax = 880.0;
+  static const drawerWidth = 288.0;
   // typography.css (phone steps)
   static const fontFamily = 'Manrope';
   /// The machine's own text: a wire body, a response, a field name.
@@ -345,6 +355,8 @@ abstract final class Tk {
   // motion.css
   static const d1 = Duration(milliseconds: 90), d2 = Duration(milliseconds: 150), d3 = Duration(milliseconds: 240), d4 = Duration(milliseconds: 420);
   static const dFast = d2, dBase = d3, dSlow = d4;
+  /// A loading plate breathing, not moving (web --duration-shimmer).
+  static const dShimmer = Duration(milliseconds: 1600);
   static const ease = Cubic(0.2, 0, 0, 1);
   static const easeOut = Cubic(0.16, 1, 0.3, 1);
 }

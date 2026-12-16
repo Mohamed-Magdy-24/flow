@@ -54,6 +54,7 @@
   --color-warning-bg: rgba(178, 107, 0, 0.12);
   --color-danger: var(--ramp-red-500);
   --color-danger-bg: rgba(179, 38, 30, 0.09);
+  --color-on-danger: #ffffff;
   --color-info: var(--ramp-blue-500);
   --color-info-bg: rgba(30, 90, 168, 0.09);
   --color-live: var(--ramp-amber-500);
