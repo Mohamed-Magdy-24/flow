@@ -64,7 +64,14 @@ export function DocumentDetailPage() {
     onError: (e) => toast('error', apiError(e)),
   });
 
-  const query = useQuery({ queryKey: ['document', id], queryFn: () => queries.detail(id) });
+  // Live: while the paper is walking its cycle, re-read it every few seconds so the matrix,
+  // percentages, network and stage cards move the moment a real transition happens - whoever
+  // took the decision, on whichever screen. A settled paper stops polling.
+  const query = useQuery({
+    queryKey: ['document', id],
+    queryFn: () => queries.detail(id),
+    refetchInterval: (q) => (q.state.data?.status === 'IN_REVIEW' ? 5_000 : false),
+  });
   const doc = query.data;
   // The type's own field list, so the Details tab labels each value with the field's name.
   const types = useQuery({ queryKey: ['types'], queryFn: queries.types });

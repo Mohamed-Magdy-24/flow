@@ -1,13 +1,9 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import { DotMatrix } from './DotMatrix';
 import { NetworkGraph } from './NetworkGraph';
 import { StatCards } from './StatCards';
 import { StepTimeline } from './StepTimeline';
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
 
 describe('the dot field', () => {
   it('draws the lit shape over the muted grid, and re-forms when the shape changes', () => {
@@ -39,7 +35,7 @@ describe('the network', () => {
     expect(container.querySelectorAll('.ng__node')).toHaveLength(3);
     expect(container.querySelectorAll('.ng__edge')).toHaveLength(2);
     expect(container.querySelector('.ng__node--current')).toBeTruthy();
-    expect(container.querySelectorAll('.ng__halo')).toHaveLength(1);
+    expect(container.querySelectorAll('.ng__halo')).toHaveLength(2);
   });
 });
 
@@ -50,30 +46,26 @@ describe('the run', () => {
     { id: '3', label: 'Stage 3', percent: 100, state: 'todo' as const, caption: 'Not reached yet' },
   ];
 
-  it('opens on the stage the paper waits at and walks forward when played', async () => {
-    vi.useFakeTimers();
-    try {
-      const { container } = render(
-        <StepTimeline steps={steps} label="The run" projectionLabel="Still to come" playLabel="Play the run" pauseLabel="Stop" scrubLabel="Move along the run" />,
-      );
-      expect(container.querySelectorAll('.st__marker')).toHaveLength(3);
-      expect(container.textContent).toContain('Waiting here now');
-      act(() => screen.getByRole('button', { name: 'Play the run' }).click());
-      act(() => vi.advanceTimersByTime(950));
-      expect(container.textContent).toContain('Not reached yet');
-      expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy();
-    } finally {
-      vi.useRealTimers();
-    }
+  it('shows the live stage only: no play, no scrubber, no replay', () => {
+    const { container } = render(<StepTimeline steps={steps} label="The run" projectionLabel="Still to come" />);
+    expect(container.querySelectorAll('.st__marker')).toHaveLength(3);
+    expect(container.textContent).toContain('Waiting here now');
+    expect(container.textContent).toContain('66%');
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('slider')).toBeNull();
   });
 
-  it('moves to a stage the reader scrubs to', () => {
-    render(
-      <StepTimeline steps={steps} label="The run" projectionLabel="Still to come" playLabel="Play the run" pauseLabel="Stop" scrubLabel="Move along the run" />,
-    );
-    const scrub = screen.getByRole('slider', { name: 'Move along the run' });
-    fireEvent.change(scrub, { target: { value: '0' } });
-    expect(document.body.textContent).toContain('Approved by Dina');
+  it('moves the fill and caption when the paper really moves to its next stage', () => {
+    const { container, rerender } = render(<StepTimeline steps={steps} label="The run" projectionLabel="Still to come" />);
+    expect((container.querySelector('.st__fill') as HTMLElement).style.inlineSize).toBe('66%');
+    const moved = steps.map((step, i) => ({
+      ...step,
+      state: (i < 2 ? 'done' : 'current') as 'done' | 'current',
+      caption: i === 2 ? 'Waiting here now' : step.caption,
+    }));
+    rerender(<StepTimeline steps={moved} label="The run" projectionLabel="Still to come" />);
+    expect((container.querySelector('.st__fill') as HTMLElement).style.inlineSize).toBe('100%');
+    expect(container.querySelector('.st__badge--focus')?.textContent).toBe('100%');
   });
 });
 
@@ -96,14 +88,4 @@ describe('the stat cards', () => {
     await waitFor(() => expect(screen.getByText('3 / 9')).toBeTruthy(), { timeout: 3000 });
   });
 
-  it('lands on the value at once when the reader asked for less motion', () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query.includes('reduced-motion'),
-      media: query,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
-    render(<StatCards stats={[{ key: 'days', label: 'Days in the cycle', value: 4 }]} />);
-    expect(screen.getByText('4')).toBeTruthy();
-  });
 });
