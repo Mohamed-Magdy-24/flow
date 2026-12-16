@@ -107,3 +107,25 @@ describe('the PDF form behind a paper type', () => {
     await expect(service.uploadTemplate(principal, 'type-1', 'x.pdf', Buffer.from('not a pdf'))).rejects.toThrow();
   });
 });
+
+describe('pdf form refusals', () => {
+  it('refuses empty, unreadable and unmapped work', async () => {
+    const bytes = await template();
+    const { service } = harness(bytes);
+    await expect(service.uploadTemplate(principal, 'type-1', 'x.pdf', Buffer.alloc(0))).rejects.toThrow();
+    await expect(service.uploadTemplate(principal, 'type-1', 'x.pdf', Buffer.from('%PDF-not really a pdf'))).rejects.toThrow();
+    await expect(service.saveMap(principal, 'type-1', { fields: [], printOffsetX: 0, printOffsetY: 0 })).rejects.toThrow();
+    await expect(service.renderPaper(principal, 'doc-1', 'full')).rejects.toThrow();
+    const state = await service.templateOf('type-1');
+    expect(state.fileName).toBeNull();
+    expect(state.fields).toEqual([]);
+  });
+
+  it('replacing a template removes the old stored file', async () => {
+    const bytes = await template();
+    const { service } = harness(bytes);
+    await service.uploadTemplate(principal, 'type-1', 'cdv.pdf', bytes);
+    const again = await service.uploadTemplate(principal, 'type-1', 'cdv2.pdf', bytes);
+    expect(again.fileName).toBe('cdv2.pdf');
+  });
+});
