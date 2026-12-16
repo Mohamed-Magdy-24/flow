@@ -4,7 +4,29 @@
   padding: var(--space-6);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background:
+    radial-gradient(60rem 22rem at 85% -10%, var(--color-accent-soft), transparent 60%),
+    var(--color-surface);
+  box-shadow: var(--elev-plate), var(--elev-1);
+}
+.flow::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 3px;
+  background: linear-gradient(90deg, var(--color-inverse-bg), var(--motion-accent), var(--color-inverse-bg));
+  background-size: 220% 100%;
+  animation: flow-edge 7s var(--ease-in-out) infinite;
+}
+@keyframes flow-edge {
+  0%,
+  100% {
+    background-position: 0% 0;
+  }
+  50% {
+    background-position: 100% 0;
+  }
 }
 .flow__dots {
   inline-size: min(30rem, 46%);
@@ -108,6 +130,8 @@
   scroll-snap-align: start;
 }
 .flow__card {
+  animation: flow-card-in var(--duration-reveal) var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
   display: grid;
   align-content: start;
   gap: 2px;
@@ -120,10 +144,33 @@
   transition: transform var(--duration-4) var(--ease-out), border-color var(--duration-3) var(--ease-standard), background-color var(--duration-3) var(--ease-standard);
 }
 .flow__stage--current .flow__card {
-  border-color: var(--color-inverse-bg);
-  background: var(--color-surface-muted);
-  transform: translateY(-4px);
-  box-shadow: 0 10px 24px rgba(14, 74, 80, 0.12);
+  border-color: var(--motion-accent);
+  background: linear-gradient(165deg, var(--color-accent-soft), var(--color-surface-raised) 62%);
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 0 0 3px var(--color-accent-soft), 0 16px 32px -12px rgba(14, 74, 80, 0.35);
+}
+@keyframes flow-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+  }
+}
+.flow__stage--done .flow__arrow {
+  background: var(--color-text);
+}
+.flow__stage--current .flow__arrow {
+  block-size: 2px;
+  background: repeating-linear-gradient(to right, var(--motion-accent) 0 6px, transparent 6px 12px);
+  background-size: 24px 100%;
+  animation: flow-arrow 800ms linear infinite;
+}
+@keyframes flow-arrow {
+  to {
+    background-position: 24px 0;
+  }
 }
 .flow__stage--done .flow__card {
   border-color: var(--color-inverse-bg);
@@ -222,7 +269,7 @@
   font-size: 10px;
   letter-spacing: 0.06em;
   white-space: nowrap;
-  animation: flow-paper-in var(--duration-reveal) var(--ease-out) both;
+  animation: flow-paper-in var(--duration-reveal) var(--ease-spring) both, flow-paper-float 2.6s var(--ease-in-out) var(--duration-reveal) infinite;
 }
 .flow__paper--done {
   background: var(--motion-accent);
@@ -237,13 +284,13 @@
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .flow__dot,
-  .flow__paper {
-    animation: none;
+@keyframes flow-paper-float {
+  0%,
+  100% {
+    transform: translateY(0);
   }
-  .flow__card {
-    transition: none;
+  50% {
+    transform: translateY(-3px);
   }
 }
 

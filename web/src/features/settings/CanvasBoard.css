@@ -398,19 +398,6 @@
   background: var(--color-surface-muted);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cboard__edge {
-    animation: none;
-    stroke-dashoffset: 0;
-  }
-  /* Somebody who asked their system for less movement gets none of it: no travelling dash, no entrance. */
-  .cboard__pulse {
-    display: none;
-  }
-  .cboard__node {
-    animation: none;
-  }
-}
 
 .cboard__zoom {
   display: inline-flex;

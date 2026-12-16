@@ -59,8 +59,8 @@ describe('the flow view', () => {
     expect(container.querySelectorAll('.ng__edge')).toHaveLength(2);
     expect(container.querySelector('.ng__node--current')).toBeTruthy();
     expect(container.querySelectorAll('.st__marker')).toHaveLength(3);
-    expect(screen.getByRole('slider', { name: 'Move along the run' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Play the run' })).toBeTruthy();
+    expect(screen.queryByRole('slider')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Play the run' })).toBeNull();
     expect(container.querySelectorAll('.sc__card').length).toBeGreaterThanOrEqual(2);
     // The numeral counts up to the real number of approved stages (the ratio carries bidi marks).
     const ratio = () => (container.querySelector('.sc__value')?.textContent ?? '').replace(/\u200E/g, '');
