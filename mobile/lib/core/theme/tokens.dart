@@ -193,7 +193,7 @@ const _nightBase = FlowPalette(
   bg: Color(0xFF0B0E10),
   surface: Color(0xFF252F35),
   surfaceRaised: Color(0xFF313D45),
-  surfaceMuted: Color(0xFF0F1316),
+  surfaceMuted: Color(0xFF131A1F),
   surfaceHover: Color(0xFF2C383E),
   sidebarBg: Color(0xFF1B2226),
   rule: Color(0xFF3F4F58),

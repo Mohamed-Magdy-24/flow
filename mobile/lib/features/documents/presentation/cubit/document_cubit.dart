@@ -170,6 +170,16 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
     }
   }
 
+  /// The paper on its printed PDF form (full or inputs-only), or null when it cannot be rendered.
+  Future<List<int>?> pdfFormBytes(String mode) async {
+    try {
+      return await _docs.pdfFormBytes(id, mode);
+    } catch (e) {
+      _notice.fail(e);
+      return null;
+    }
+  }
+
   /// The zip of all attachments, or null (reason shown) when the download failed.
   Future<List<int>?> attachmentsZip() async {
     try {
