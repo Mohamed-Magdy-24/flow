@@ -33,6 +33,9 @@ import { PaperPermissionService } from './application/paper-permission-service.j
 import { RulesService } from './application/rules-service.js';
 import { PrintService } from './application/print-service.js';
 import { CanvasService } from './application/canvas-service.js';
+import { PdfFormService } from './application/pdf-form-service.js';
+import { inspectPdf, needsArabicOverlay, overlayArabicValues, renderFilledPdf } from './infrastructure/pdf/pdf-form.js';
+import { htmlToPdf } from './infrastructure/pdf/voucher-pdf.js';
 import { IntegrationService } from './application/integration-service.js';
 import { AutomationService } from './application/automation-service.js';
 import { AutomationEngine } from './application/automation-engine.js';
@@ -250,6 +253,15 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     rules: new RulesService(pool, audit),
     prints: new PrintService(pool, documentReads, audit),
     canvases: new CanvasService(pool, statusRepo, audit),
+    pdfForms: new PdfFormService(pool, documentReads, signatureRepo, archiveStore, audit, {
+      inspect: inspectPdf,
+      render: async (template, fields, values, signatures, options) => {
+        const bytes = await renderFilledPdf(template, fields, values, signatures, options);
+        return needsArabicOverlay(fields, values)
+          ? overlayArabicValues(bytes, fields, values, { chromePath: config.chromePath, chromeNoSandbox: config.chromeNoSandbox }, options, htmlToPdf)
+          : bytes;
+      },
+    }),
     documentLinks,
     monitoring: new MonitoringService(pool),
     configExport: new ConfigurationExportService(pool, audit, statusRepo, configTransfers),

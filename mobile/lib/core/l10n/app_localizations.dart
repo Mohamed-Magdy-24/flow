@@ -16223,6 +16223,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tax Portal connection'**
   String get auditEntityPortalConnection;
+
+  /// No description provided for @pdfFormPrintFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Print full paper (PDF form)'**
+  String get pdfFormPrintFull;
+
+  /// No description provided for @pdfFormPrintInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Print inputs only (pre-printed form)'**
+  String get pdfFormPrintInputs;
 }
 
 class _AppLocalizationsDelegate

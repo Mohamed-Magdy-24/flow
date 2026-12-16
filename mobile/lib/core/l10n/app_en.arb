@@ -3120,5 +3120,7 @@
   "auditActionPortalListPapers": "Listed Tax Portal papers",
   "auditActionPortalOpenPdf": "Opened a Tax Portal PDF",
   "auditActionTestSource": "Tested a Navision source",
-  "auditEntityPortalConnection": "Tax Portal connection"
+  "auditEntityPortalConnection": "Tax Portal connection",
+  "pdfFormPrintFull": "Print full paper (PDF form)",
+  "pdfFormPrintInputs": "Print inputs only (pre-printed form)"
 }
