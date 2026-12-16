@@ -25,7 +25,7 @@
 /* ------------------------------------------------------------------ nightshift (dark) */
 [data-theme='dark'] {
   color-scheme: dark;
-  /* Measured ladder (WCAG luminance ratios): canvas 1.00, muted well 1.04, sidebar 1.20,
+  /* Measured ladder (WCAG luminance ratios): canvas 1.00, muted well 1.10, sidebar 1.20,
      surface 1.42, hover 1.61, raised 1.74 — every adjacent pair at least ~1.15:1, where the
      old values sat 1.00-1.07:1 apart and sidebar/muted were the identical #0e1214. Muted is
      the recessed well just above canvas, mirroring paper (muted darker than canvas there);
@@ -35,7 +35,7 @@
   --color-canvas: var(--ramp-ink-950);
   --color-surface: var(--ramp-ink-685);
   --color-surface-raised: var(--ramp-ink-590);
-  --color-surface-muted: var(--ramp-ink-925);
+  --color-surface-muted: var(--ramp-ink-910);
   --color-surface-hover: var(--ramp-ink-660);
   --color-sidebar-bg: var(--ramp-ink-775);
   --color-border: var(--ramp-ink-550);

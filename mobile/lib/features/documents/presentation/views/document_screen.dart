@@ -221,6 +221,16 @@ class _DocumentView extends StatelessWidget {
     }
   }
 
+  Future<void> _downloadPdfForm(BuildContext context, String mode, String number) async {
+    final bytes = await _cubit(context).pdfFormBytes(mode);
+    if (bytes == null) return;
+    try {
+      await fp.FilePicker.saveFile(fileName: '$number-$mode.pdf', bytes: Uint8List.fromList(bytes));
+    } catch (_) {
+      // No save dialog on this platform; the bytes were still fetched.
+    }
+  }
+
   Future<void> _forward(BuildContext context) async {
     final t = _t(context);
     final cubit = _cubit(context);
@@ -373,6 +383,8 @@ class _DocumentView extends StatelessWidget {
                 if (d.eff['files.downloadBulk'] == true && d.eff['files.download'] == true) ActionTile(icon: LucideIcons.download, label: t('g.downloadAll'), onTap: () => downloadZip(context, _cubit(context).id, '${doc['number']}')),
                 if (d.paper != null && d.eff['tracking.transfer'] == true) ActionTile(icon: LucideIcons.handshake, label: t('g.transfer'), onTap: () => _transfer(context)),
                 if (d.paper != null && d.eff['tracking.reminders'] == true) ActionTile(icon: LucideIcons.bell, label: t('g.remind'), onTap: _cubit(context).remind),
+                ActionTile(icon: LucideIcons.printer, label: t('pdfFormPrintFull'), onTap: () => _downloadPdfForm(context, 'full', '${doc['number'] ?? doc['id']}')),
+                ActionTile(icon: LucideIcons.printer, label: t('pdfFormPrintInputs'), onTap: () => _downloadPdfForm(context, 'inputs', '${doc['number'] ?? doc['id']}')),
                 if (actions['delete'] == true) ActionTile(icon: LucideIcons.trash2, label: t('g.deleteDraft'), danger: true, onTap: () => _deleteDraft(context, doc)),
               ])),
             LinksSection(links: d.links ?? const <String, dynamic>{}, t: t, onOpen: (id) => Navigator.of(context).push(flowRoute((_) => DocumentScreen(id: id)))),
