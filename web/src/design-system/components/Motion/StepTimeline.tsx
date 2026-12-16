@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import './Motion.css';
 
 export type TimelineState = 'done' | 'current' | 'todo';
@@ -10,8 +10,8 @@ export interface TimelineStep {
   /** Where the run stands after this step, as a percentage of the whole cycle. */
   percent: number;
   state: TimelineState;
-  /** Who decided it and when, for the step the reader is looking at. A node, so a date in it can be
-   *  its own isolated run rather than words inside the sentence. */
+  /** Who decided it and when, for the step the paper stands at now. A node, so a date in it can
+   *  be its own isolated run rather than words inside the sentence. */
   caption?: ReactNode;
 }
 
@@ -19,46 +19,20 @@ interface Props {
   steps: TimelineStep[];
   label: string;
   projectionLabel: string;
-  playLabel: string;
-  pauseLabel: string;
-  scrubLabel: string;
 }
 
-const WALK_MS = 900;
-
 /**
- * The document walking its own stages: a horizontal run with a marker per stage, the percentage
- * reached above each one, a dashed projection of what is still to come, a scrubber and a play
- * control that steps the reader through the sequence.
+ * The paper's live position on its own stages: a marker per stage, the percentage reached above
+ * each one, the filled run up to where the paper stands now and a dashed projection of what is
+ * still to come. There is no play, no scrubber and no replay: the fill, the thumb and the caption
+ * always show the real state, and when the paper moves to its next stage they travel there.
  */
-export function StepTimeline({ steps, label, projectionLabel, playLabel, pauseLabel, scrubLabel }: Props) {
-  const start = useMemo(() => {
-    const current = steps.findIndex((s) => s.state === 'current');
-    if (current >= 0) return current;
-    const done = steps.map((s) => s.state).lastIndexOf('done');
-    return done >= 0 ? done : 0;
-  }, [steps]);
-  const [cursor, setCursor] = useState(start);
-  const [playing, setPlaying] = useState(false);
-
-  useEffect(() => setCursor(start), [start]);
-
-  useEffect(() => {
-    if (!playing || steps.length === 0) return;
-    const timer = window.setInterval(() => {
-      setCursor((c) => {
-        if (c >= steps.length - 1) {
-          setPlaying(false);
-          return c;
-        }
-        return c + 1;
-      });
-    }, WALK_MS);
-    return () => window.clearInterval(timer);
-  }, [playing, steps.length]);
-
+export function StepTimeline({ steps, label, projectionLabel }: Props) {
   if (steps.length === 0) return null;
-  const focused = steps[Math.min(cursor, steps.length - 1)]!;
+  const current = steps.findIndex((s) => s.state === 'current');
+  const done = steps.map((s) => s.state).lastIndexOf('done');
+  const cursor = current >= 0 ? current : done >= 0 ? done : 0;
+  const focused = steps[cursor]!;
   const reached = Math.min(100, Math.max(0, focused.percent));
 
   return (
@@ -86,24 +60,7 @@ export function StepTimeline({ steps, label, projectionLabel, playLabel, pauseLa
         ))}
         <span className="st__thumb" style={{ insetInlineStart: `${reached}%` }} />
       </div>
-      <input
-        className="st__scrub"
-        type="range"
-        min={0}
-        max={steps.length - 1}
-        step={1}
-        value={cursor}
-        aria-label={scrubLabel}
-        onChange={(e) => {
-          setPlaying(false);
-          setCursor(Number(e.target.value));
-        }}
-      />
       <div className="st__foot">
-        <button type="button" className="st__play" onClick={() => setPlaying((p) => !p)} aria-pressed={playing}>
-          <span className={playing ? 'st__play-icon st__play-icon--pause' : 'st__play-icon'} aria-hidden="true" />
-          {playing ? pauseLabel : playLabel}
-        </button>
         <p className="st__caption" aria-live="polite">
           <strong>{focused.label}</strong>
           {focused.caption ? <span className="st__caption-text">{focused.caption}</span> : null}
