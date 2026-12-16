@@ -802,7 +802,10 @@
       "portal_disconnect": "قطع اتصال بوابة الضرائب",
       "portal_list_papers": "عرض أوراق بوابة الضرائب",
       "portal_open_pdf": "فتح ملف PDF من بوابة الضرائب",
-      "test_source": "اختبر مصدر نافيجن"
+      "test_source": "اختبر مصدر نافيجن",
+      "pdf_form_render": "طبع الورقة على نموذجها",
+      "pdf_template_map": "حفظ خريطة حقول نموذج الورقة",
+      "pdf_template_upload": "رفع قالب نموذج الورقة"
     },
     "entity": {
       "archive_item": "سجل أرشيف",
