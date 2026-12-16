@@ -53,6 +53,8 @@ import { EtaSettingsService } from './application/eta-settings-service.js';
 import { EtaInvoiceService } from './application/eta-invoice-service.js';
 import { EtaSigningService } from './application/eta-signing-service.js';
 import { EtaSubmissionService } from './application/eta-submission-service.js';
+import { PortalService } from './application/portal-service.js';
+import { EtaPortalClient } from './infrastructure/eta/portal-client.js';
 import { MonitoringService } from './application/monitoring-service.js';
 import { ConfigurationExportService } from './application/configuration-export-service.js';
 import { ConfigurationImportService } from './application/configuration-import-service.js';
@@ -144,6 +146,17 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     audit,
     etaSettings,
     new EtaApiClient({ timeoutMs: config.eta.requestTimeoutMs, ...(etaEndpoints ? { endpoints: etaEndpoints } : {}) }),
+  );
+  const portal = new PortalService(
+    pool,
+    audit,
+    secrets,
+    new EtaPortalClient({
+      timeoutMs: config.eta.requestTimeoutMs,
+      ...(config.eta.portalBaseUrl
+        ? { endpoints: { preproduction: config.eta.portalBaseUrl, production: config.eta.portalBaseUrl } }
+        : {}),
+    }),
   );
   // One budget reader for both the report and the paper path: the figures a screen shows and the
   // limit a submit is judged against are the same reading of the same papers.
@@ -253,6 +266,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     etaInvoices,
     etaSigning,
     etaSubmissions,
+    portal,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
     sites: new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims),
     roles: new RoleService(pool, new RoleRepository(), audit),
