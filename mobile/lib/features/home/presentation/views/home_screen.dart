@@ -90,7 +90,7 @@ class _HomeBody extends StatelessWidget {
         onRefresh: cubit.reload,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
+          padding: EdgeInsets.fromLTRB(context.pagePad, Tk.s5, context.pagePad, Tk.s8),
           children: [
             PageIn(
               child: Text(
@@ -114,7 +114,7 @@ class _HomeBody extends StatelessWidget {
         onRefresh: cubit.reload,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
+          padding: EdgeInsets.fromLTRB(context.pagePad, Tk.s5, context.pagePad, Tk.s8),
           children: [
             if (sites.length > 1) ...[
               DropdownButton<String?>(
