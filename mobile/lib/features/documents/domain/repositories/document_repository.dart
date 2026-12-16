@@ -26,6 +26,9 @@ abstract interface class DocumentRepository {
   Future<void> uploadAttachment(String id, String fileName, List<int> bytes, {String? slotKey});
   Future<List<int>> attachmentBytes(String fileId);
 
+  /// The paper on its printed PDF form: full, or inputs-only for pre-printed stock.
+  Future<List<int>> pdfFormBytes(String id, String mode);
+
   /// The paper's place in the tree: the papers it came from and the papers it produced.
   Future<JsonMap> links(String id);
 

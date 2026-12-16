@@ -75,6 +75,9 @@ class DocumentRepositoryImpl implements DocumentRepository {
   Future<List<int>> attachmentBytes(String fileId) => _api.download(ApiPaths.attachmentDownload(fileId));
 
   @override
+  Future<List<int>> pdfFormBytes(String id, String mode) => _api.download(ApiPaths.documentPdfForm(id, mode));
+
+  @override
   Future<JsonMap> links(String id) => _api.getMap(ApiPaths.documentLinks(id));
 
   @override

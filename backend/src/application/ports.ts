@@ -82,3 +82,23 @@ export interface RateLimiter {
   /** Async because the counter may live in a shared store (Redis) rather than this process. */
   allow(key: string): Promise<boolean>;
 }
+
+/** One approver's signature mark, matched to a signature line by stage role. */
+export interface PdfSignatureStamp {
+  roleCode: string;
+  signerName: string;
+  mime: string;
+  bytes: Uint8Array;
+}
+
+/** Scanning and rendering a printed PDF form (see domain/pdf-form.ts for the field map). */
+export interface PdfFormPort {
+  inspect(bytes: Uint8Array): Promise<import('../domain/pdf-form.js').PdfInspection>;
+  render(
+    template: Uint8Array,
+    fields: import('../domain/pdf-form.js').PdfField[],
+    values: Record<string, unknown>,
+    signatures: PdfSignatureStamp[],
+    options: { mode: 'full' | 'inputs'; offsetX?: number; offsetY?: number },
+  ): Promise<Uint8Array>;
+}

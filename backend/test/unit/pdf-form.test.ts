@@ -1,0 +1,116 @@
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { describe, expect, it } from 'vitest';
+import { inspectPdf, renderFilledPdf } from '../../src/infrastructure/pdf/pdf-form.js';
+
+/** A flat Cash Disbursement Voucher like the printed accounting stock: labels and blanks. */
+async function flatCdv(): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([595, 420]);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const ink = rgb(0.1, 0.1, 0.1);
+  page.drawText('CASH DISBURSEMENT VOUCHER', { x: 180, y: 385, size: 16, font: bold, color: ink });
+  const line = (label: string, x: number, y: number, width: number) => {
+    page.drawText(label, { x, y, size: 11, font, color: ink });
+    const start = x + font.widthOfTextAtSize(label, 11) + 8;
+    page.drawLine({ start: { x: start, y: y - 2 }, end: { x: start + width, y: y - 2 }, thickness: 0.7, color: ink });
+  };
+  line('Voucher No:', 40, 350, 120);
+  line('Date:', 380, 350, 110);
+  line('Paid to:', 40, 315, 300);
+  line('Amount:', 40, 280, 160);
+  line('Being payment for:', 40, 245, 320);
+  page.drawRectangle({ x: 40, y: 205, width: 12, height: 12, borderWidth: 0.8, borderColor: ink });
+  page.drawText('Cash', { x: 58, y: 207, size: 11, font, color: ink });
+  page.drawRectangle({ x: 120, y: 205, width: 12, height: 12, borderWidth: 0.8, borderColor: ink });
+  page.drawText('Cheque', { x: 138, y: 207, size: 11, font, color: ink });
+  line('Prepared by:', 40, 120, 130);
+  line('Approved by:', 230, 120, 130);
+  line('Received by:', 420, 120, 130);
+  return doc.save();
+}
+
+async function acroForm(): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([595, 420]);
+  const form = doc.getForm();
+  const name = form.createTextField('payee.name');
+  name.addToPage(page, { x: 120, y: 300, width: 220, height: 20 });
+  const cash = form.createCheckBox('payee.cash');
+  cash.addToPage(page, { x: 120, y: 260, width: 14, height: 14 });
+  return doc.save();
+}
+
+/** A 1x1 transparent PNG, standing in for a drawn signature image. */
+const SIGNATURE_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=',
+  'base64',
+);
+
+describe('scanning a printed paper form', () => {
+  it('finds the blanks, labels and signature lines on a flat CDV', async () => {
+    const inspection = await inspectPdf(await flatCdv());
+    expect(inspection.kind).toBe('flat');
+    const labels = inspection.fields.map((f) => f.label);
+    expect(labels).toContain('Paid to');
+    expect(labels).toContain('Amount');
+    const amount = inspection.fields.find((f) => f.label === 'Amount')!;
+    expect(amount.kind).toBe('number');
+    expect(amount.key).toBe('amount');
+    const date = inspection.fields.find((f) => f.label === 'Date')!;
+    expect(date.kind).toBe('date');
+    const signatures = inspection.fields.filter((f) => f.kind === 'signature');
+    expect(signatures.map((f) => f.label).sort()).toEqual(['Approved by', 'Prepared by', 'Received by']);
+    const checkboxes = inspection.fields.filter((f) => f.kind === 'checkbox');
+    expect(checkboxes.map((f) => f.label).sort()).toEqual(['Cash', 'Cheque']);
+  });
+
+  it('reads AcroForm widgets exactly', async () => {
+    const inspection = await inspectPdf(await acroForm());
+    expect(inspection.kind).toBe('acroform');
+    expect(inspection.fields).toHaveLength(2);
+    expect(inspection.fields[0]!.acroName).toBe('payee.name');
+    expect(Math.abs(inspection.fields[0]!.x - 120)).toBeLessThan(1);
+  });
+
+  it('reports a scan as a scan, with no guessed fields', async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([595, 420]);
+    const image = await doc.embedPng(SIGNATURE_PNG);
+    page.drawImage(image, { x: 0, y: 0, width: 595, height: 420 });
+    const inspection = await inspectPdf(await doc.save());
+    expect(inspection.kind).toBe('scan');
+    expect(inspection.fields).toEqual([]);
+  });
+});
+
+describe('rendering the filled, signed paper', () => {
+  it('draws values on their lines and the signature above its line, full and inputs-only', async () => {
+    const template = await flatCdv();
+    const { fields } = await inspectPdf(template);
+    const mapped = fields.map((f) => (f.label === 'Approved by' ? { ...f, roleCode: 'cfo' } : f));
+    const values = { paidTo: 'Nile Supplies Co', amount: 175800, cash: true };
+    const stamps = [{ roleCode: 'cfo', signerName: 'Mohamed Magdy', mime: 'image/png', bytes: SIGNATURE_PNG }];
+
+    const full = await renderFilledPdf(template, mapped, values, stamps, { mode: 'full' });
+    const fullText = await inspectPdf(full);
+    expect(fullText.kind).toBe('flat');
+    // The printed form and the entered values are both on the full copy.
+    const inputs = await renderFilledPdf(template, mapped, values, stamps, { mode: 'inputs', offsetX: 6, offsetY: -4 });
+    const inputsDoc = await PDFDocument.load(inputs);
+    expect(inputsDoc.getPageCount()).toBe(1);
+    expect(inputsDoc.getPage(0).getSize()).toEqual({ width: 595, height: 420 });
+    // Inputs-only carries no printed labels: re-scanning finds no form fields to speak of.
+    const inputsScan = await inspectPdf(inputs);
+    expect(inputsScan.fields.filter((f) => f.kind === 'signature')).toEqual([]);
+    expect(Buffer.from(full).subarray(0, 5).toString()).toBe('%PDF-');
+  });
+
+  it('fills and flattens an AcroForm', async () => {
+    const template = await acroForm();
+    const { fields } = await inspectPdf(template);
+    const rendered = await renderFilledPdf(template, fields, { name: 'Nile Supplies Co', cash: true }, [], { mode: 'full' });
+    const after = await inspectPdf(rendered);
+    expect(after.fields.filter((f) => f.source === 'acroform')).toEqual([]);
+  });
+});

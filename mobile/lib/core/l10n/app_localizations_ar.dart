@@ -8970,4 +8970,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auditEntityPortalConnection => 'اتصال بوابة الضرائب';
+
+  @override
+  String get pdfFormPrintFull => 'طباعة الورقة كاملة (نموذج PDF)';
+
+  @override
+  String get pdfFormPrintInputs => 'طباعة المدخلات فقط (نموذج مطبوع)';
 }

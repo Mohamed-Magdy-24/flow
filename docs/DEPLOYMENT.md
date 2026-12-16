@@ -54,6 +54,15 @@ The API prints a one-time setup code in its logs while no Administrator
 exists (`docker compose logs api | grep "SETUP CODE"`); register the
 Administrator with it, as described in the README.
 
+**Clean delivery, zero demo data.** A fresh deployment contains no demo
+papers, users, factories, document types or cycles. Migrations seed only
+reference data (the role catalogue and its capability bundles); the compose
+stack runs migrations only, never the demo seed, and `SEED_DEMO=true` is
+refused outright when `NODE_ENV=production`. The first Administrator is
+created by the owner through the setup-code sign-up above; factories, paper
+types and cycles are then configured in the product. Demo content exists
+only behind `SEED_DEMO=true` in development and test fixtures.
+
 Upgrading to a newer release:
 
 ```

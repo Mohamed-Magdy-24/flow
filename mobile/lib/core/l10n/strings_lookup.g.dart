@@ -2689,6 +2689,8 @@ String? appStringLookup(AppLocalizations l, String arbKey) => switch (arbKey) {
       'auditActionPortalOpenPdf' => l.auditActionPortalOpenPdf,
       'auditActionTestSource' => l.auditActionTestSource,
       'auditEntityPortalConnection' => l.auditEntityPortalConnection,
+      'pdfFormPrintFull' => l.pdfFormPrintFull,
+      'pdfFormPrintInputs' => l.pdfFormPrintInputs,
       _ => null,
     };
 
@@ -3121,6 +3123,8 @@ const Set<String> appEnOriginalKeys = {
   'auditEntityIntegration',
   'auditEntityIntegrationCall',
   'auditEntityPortalConnection',
+  'pdfFormPrintFull',
+  'pdfFormPrintInputs',
   'auditEntityUserPaperPermissions',
   'auditEntityWorkflow',
   'auditEntryCountOne',
@@ -5806,6 +5810,8 @@ const Set<String> appArOriginalKeys = {
   'auditEntityIntegration',
   'auditEntityIntegrationCall',
   'auditEntityPortalConnection',
+  'pdfFormPrintFull',
+  'pdfFormPrintInputs',
   'auditEntityUserPaperPermissions',
   'auditEntityWorkflow',
   'auditEntryCountOne',
