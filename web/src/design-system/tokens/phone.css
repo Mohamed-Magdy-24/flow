@@ -1,5 +1,7 @@
-/* Phone: buttons, links-as-buttons, selects and text fields grow to the 44px touch target. Desktop is unchanged. */
-@media (max-width: 900px) {
+/* Touch: buttons, links-as-buttons, selects and text fields grow to the 44px touch target —
+   on a narrow screen, and on any screen a finger drives (landscape tablet, touch laptop).
+   A precise pointer on a wide screen is unchanged. */
+@media (max-width: 900px), (pointer: coarse) {
   button,
   .btn,
   select,
@@ -32,5 +34,15 @@
   /* Anchored and focused content lands below the sticky top bar instead of under it. */
   html {
     scroll-padding-top: calc(var(--topbar-height) + env(safe-area-inset-top, 0px) + var(--space-3));
+  }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  /* A checkbox is a target too: drawn larger so it can be hit without zooming. */
+  input[type='checkbox'],
+  input[type='radio'] {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--color-accent);
   }
 }

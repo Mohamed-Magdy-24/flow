@@ -6,6 +6,9 @@ export default defineConfig({
   server: { port: 5173 },
   test: {
     environment: 'jsdom',
+    // Only the token/component sheets a guard test reads as text; every other stylesheet
+    // stays unprocessed so component tests do not pay for CSS they never assert on.
+    css: { include: [/design-system\/tokens\/.*\.css/, /Skeleton\.css/] },
     globals: true,
     setupFiles: ['./src/test-setup.ts'],
     env: { VITE_API_URL: 'http://api.test/api/v1' },

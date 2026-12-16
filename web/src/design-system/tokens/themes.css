@@ -63,6 +63,8 @@
   --color-warning-bg: rgba(231, 176, 82, 0.14);
   --color-danger: var(--ramp-red-300);
   --color-danger-bg: rgba(255, 143, 132, 0.14);
+  /* The dark danger step is a light red, so ink on it is dark, not white. */
+  --color-on-danger: #2a0f0c;
   --color-info: var(--ramp-blue-300);
   --color-info-bg: rgba(127, 176, 255, 0.14);
   --color-live: var(--ramp-amber-300);
@@ -118,6 +120,7 @@
   --color-warning-bg: rgba(179, 67, 45, 0.1);
   --color-danger: #a4341f;
   --color-danger-bg: rgba(164, 52, 31, 0.1);
+  --color-on-danger: #fdf9f4;
   --color-info: #0e4a50;
   --color-info-bg: rgba(14, 74, 80, 0.08);
   --color-live: #b3432d;
