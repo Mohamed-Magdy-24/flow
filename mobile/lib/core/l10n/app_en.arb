@@ -3122,5 +3122,8 @@
   "auditActionTestSource": "Tested a Navision source",
   "auditEntityPortalConnection": "Tax Portal connection",
   "pdfFormPrintFull": "Print full paper (PDF form)",
-  "pdfFormPrintInputs": "Print inputs only (pre-printed form)"
+  "pdfFormPrintInputs": "Print inputs only (pre-printed form)",
+  "auditActionPdfFormRender": "Printed the paper on its PDF form",
+  "auditActionPdfTemplateMap": "Saved the PDF form field map",
+  "auditActionPdfTemplateUpload": "Uploaded a PDF form template"
 }
