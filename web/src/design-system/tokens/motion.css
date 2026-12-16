@@ -15,6 +15,8 @@
   --duration-reveal: 520ms;
   --duration-draw: 900ms;
   --duration-flow: 2600ms;
+  /* A loading plate breathing, not moving: slow enough to read as waiting. */
+  --duration-shimmer: 1600ms;
   --stagger: 34ms;
 
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);

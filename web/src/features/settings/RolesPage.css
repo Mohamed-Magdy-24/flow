@@ -1,0 +1,12 @@
+/* The role editor's capability bundle: two columns of ticks on a wide dialog, one column on a
+   phone, where two fixed columns squeeze long capability names into a few words per line. */
+.roles-bundle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+@media (max-width: 640px) {
+  .roles-bundle {
+    grid-template-columns: 1fr;
+  }
+}
