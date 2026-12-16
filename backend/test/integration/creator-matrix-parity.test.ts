@@ -214,7 +214,8 @@ describe('the role and capability matrix both clients read', () => {
     expect(motion).not.toContain('prefers-reduced-motion');
     const canvas = readFileSync(path.join(ROOT, 'web/src/features/settings/CanvasBoard.css'), 'utf8');
     expect(canvas).not.toMatch(/transition:[^;]*\d+ms/);
-    expect(motion).toContain('--duration-draw');
-    expect(motion.match(/--duration-draw/g)!.length).toBeGreaterThanOrEqual(2);
+    expect(motion).toContain('--duration-draw:');
+    const motionCss = readFileSync(path.join(ROOT, 'web/src/design-system/components/Motion/Motion.css'), 'utf8');
+    expect(motionCss.match(/var\(--duration-draw\)/g)!.length).toBeGreaterThanOrEqual(2);
   });
 });
