@@ -16,10 +16,10 @@ const renderQuery = z.object({ mode: z.enum(['full', 'inputs']).default('full') 
  * Template work is gated by the same capability as creating the type itself.
  */
 export function pdfFormRoutes(app: FastifyInstance, s: Services): void {
-  const adminGuard = { preHandler: authenticateWith(s, 'admin.documentTypes') };
+  const guardAdmin = { preHandler: authenticateWith(s, 'admin.documentTypes') };
   const guard = { preHandler: authenticate(s) };
 
-  app.post('/admin/document-types/:id/pdf-template', adminGuard, async (req, reply) => {
+  app.post('/admin/document-types/:id/pdf-template', guardAdmin, async (req, reply) => {
     const { id } = parse(idParam, req.params);
     const file = await req.file({ limits: { fileSize: 20 * 1024 * 1024 + 1, files: 1 } });
     if (!file) throw invalid('A PDF file is required');
@@ -27,11 +27,11 @@ export function pdfFormRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(201).send(await s.pdfForms.uploadTemplate(requirePrincipal(req), id, file.filename, bytes));
   });
 
-  app.get('/admin/document-types/:id/pdf-template', adminGuard, async (req) =>
+  app.get('/admin/document-types/:id/pdf-template', guardAdmin, async (req) =>
     s.pdfForms.templateOf(parse(idParam, req.params).id),
   );
 
-  app.put('/admin/document-types/:id/pdf-template/map', adminGuard, async (req) =>
+  app.put('/admin/document-types/:id/pdf-template/map', guardAdmin, async (req) =>
     s.pdfForms.saveMap(requirePrincipal(req), parse(idParam, req.params).id, parse(pdfMapInput, req.body)),
   );
 
