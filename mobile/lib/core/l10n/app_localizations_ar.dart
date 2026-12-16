@@ -8985,5 +8985,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auditActionPdfTemplateUpload => 'رفع قالب نموذج الورقة';
-
 }
