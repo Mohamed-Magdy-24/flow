@@ -9064,5 +9064,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActionPdfTemplateUpload => 'Uploaded a PDF form template';
-
 }
