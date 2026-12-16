@@ -3989,19 +3989,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get flowPaper => 'الورقة';
 
   @override
-  String get flowPause => 'وقّف';
-
-  @override
-  String get flowPlay => 'شغّل المسار';
-
-  @override
   String get flowProjected => 'الباقي';
 
   @override
   String get flowReturned => 'راجعة';
-
-  @override
-  String get flowScrub => 'اتحرك على المسار';
 
   @override
   String get flowSection => 'القسم';
