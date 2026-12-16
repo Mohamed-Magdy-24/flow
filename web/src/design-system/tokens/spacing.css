@@ -13,16 +13,43 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  --sidebar-width: 15rem;
+  /* The rail gives width back on a small laptop / landscape tablet instead of holding 15rem
+     against a 1024px canvas, and reaches its full measure only when the canvas can afford it. */
+  --sidebar-width: clamp(13.5rem, 16vw, 15rem);
   --sidebar-width-collapsed: 4.25rem;
   --topbar-height: 3.5rem;
   --content-max: 88rem;
   --control-height: 2.25rem;
   --touch-target: 2.75rem;
   --field-height: 2.375rem;
+
+  /* Fluid frame spacing: one ramp from phone to wide monitor, so a screen never jumps a whole
+     step at a breakpoint. Every value still lands on the 4px base at both ends. */
+  --page-pad-inline: clamp(var(--space-4), 3vw, var(--space-6));
+  --page-pad-block: clamp(var(--space-5), 3.5vw, var(--space-7));
+  --page-gap: clamp(var(--space-4), 2.5vw, var(--space-5));
+  --card-pad: clamp(var(--space-4), 2.5vw, var(--space-5));
 }
 
+/*
+ * Canonical breakpoints (media queries cannot read custom properties, so they are written out;
+ * new work picks from this list instead of inventing a neighbour):
+ *   480  small phone: pager stacks, table cells tighten
+ *   640  phone: topbar sheds its secondary controls
+ *   900  phone / portrait tablet: rail becomes a drawer, touch targets, label steps come up
+ *   1100 content columns collapse to one
+ * A screen may add one local breakpoint only where its own grid genuinely breaks elsewhere.
+ */
 @media (max-width: 900px) {
+  :root {
+    --control-height: var(--touch-target);
+    --field-height: var(--touch-target);
+  }
+}
+
+/* A finger is a finger at any width: a landscape tablet or touch laptop gets the 44px target
+   even though its viewport is wider than the phone breakpoint. */
+@media (pointer: coarse) {
   :root {
     --control-height: var(--touch-target);
     --field-height: var(--touch-target);
