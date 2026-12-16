@@ -9055,4 +9055,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfFormPrintInputs => 'Print inputs only (pre-printed form)';
+
+  @override
+  String get auditActionPdfFormRender => 'Printed the paper on its PDF form';
+
+  @override
+  String get auditActionPdfTemplateMap => 'Saved the PDF form field map';
+
+  @override
+  String get auditActionPdfTemplateUpload => 'Uploaded a PDF form template';
+
 }

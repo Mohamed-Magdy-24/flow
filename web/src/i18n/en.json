@@ -802,7 +802,10 @@
       "portal_disconnect": "Disconnected from the Tax Portal",
       "portal_list_papers": "Listed Tax Portal papers",
       "portal_open_pdf": "Opened a Tax Portal PDF",
-      "test_source": "Tested a Navision source"
+      "test_source": "Tested a Navision source",
+      "pdf_form_render": "Printed the paper on its PDF form",
+      "pdf_template_map": "Saved the PDF form field map",
+      "pdf_template_upload": "Uploaded a PDF form template"
     },
     "entity": {
       "archive_item": "Archive record",
