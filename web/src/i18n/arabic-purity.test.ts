@@ -8,7 +8,7 @@ import ar from './ar.json';
  * identifiers rather than prose, so both are allowed; anything else in Latin script fails.
  */
 const ALLOWED = new Set([
-  'Flow', 'PDF', 'PNG', 'JPEG', 'WebP', 'JSON', 'CSV', 'ID', 'NAV',
+  'Flow', 'PDF', 'PNG', 'JPEG', 'WebP', 'JSON', 'CSV', 'ID', 'NAV', 'NavUserPassword',
   'zip', 'manifest', 'csv', 'file', 'title', 'reference', 'date', 'notes', 'amount', 'api',
 ]);
 

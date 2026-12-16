@@ -1,10 +1,13 @@
 import { lookup } from 'node:dns/promises';
+import { request as httpRequest, Agent as HttpAgent } from 'node:http';
+import { request as httpsRequest, Agent as HttpsAgent } from 'node:https';
 import { isIP } from 'node:net';
 import type pg from 'pg';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { type Principal } from '../domain/authorization.js';
-import { readPage } from '../domain/odata-records.js';
+import { asText, isoDate, readPage } from '../domain/odata-records.js';
+import { ntlmChallengeFrom, ntlmType1, ntlmType3, parseNtlmChallenge } from '../domain/ntlm.js';
 import { isBlockedAddress, judgeOutboundUrl } from '../domain/outbound-url.js';
 import { can } from '../domain/capabilities.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -35,17 +38,39 @@ export const sourceInput = z
         const verdict = judgeOutboundUrl(value);
         if (!verdict.ok) ctx.addIssue({ code: z.ZodIssueCode.custom, message: verdict.reason });
       }),
-    entitySet: z.string().trim().regex(/^[A-Za-z][A-Za-z0-9_]{0,80}$/),
+    // A NAV record set may carry its company: Company('CRONUS')/Purchase_Invoice.
+    entitySet: z.string().trim().max(200).regex(/^[A-Za-z][A-Za-z0-9_]*(?:\('[^']{1,80}'\))?(?:\/[A-Za-z][A-Za-z0-9_]*)*$/),
     filter: z.string().max(2000).nullable().optional(),
     selectFields: z.string().max(1000).nullable().optional(),
     orderBy: z.string().max(200).nullable().optional(),
     top: z.number().int().min(1).max(200).default(10),
     keyField: z.string().trim().min(1).max(60).default('id'),
     headers: z.record(z.string(), z.string().max(1000)).default({}),
-    /** Written once, never returned: the token the source asks for. */
+    /**
+     * How the source proves who it is. NAV decides this by its credential type:
+     * Windows wants NTLM with the Windows username and password, NavUserPassword
+     * wants Basic with the username and the web-service access key as password.
+     * Bearer is for services that issue a token; none is for an open service.
+     */
+    authMode: z.enum(['none', 'bearer', 'basic', 'ntlm']).optional(),
+    authUsername: z.string().trim().max(200).nullable().optional(),
+    authDomain: z.string().trim().max(200).nullable().optional(),
+    /** Which record fields the Navision archive view reads as title, date and type. */
+    archiveTitleField: z.string().trim().max(80).nullable().optional(),
+    archiveDateField: z.string().trim().max(80).nullable().optional(),
+    archiveTypeField: z.string().trim().max(80).nullable().optional(),
+    /** Written once, never returned: the password, access key or token the auth mode needs. */
     secret: z.string().min(1).max(4000).nullable().optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((v, ctx) => {
+    if ((v.authMode === 'basic' || v.authMode === 'ntlm') && !v.authUsername) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'This sign-in needs a username', path: ['authUsername'] });
+    }
+    if (v.authMode && v.authMode !== 'none' && !v.secret) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'This sign-in needs its password, access key or token', path: ['secret'] });
+    }
+  });
 
 export const writeBackInput = z
   .object({
@@ -73,6 +98,26 @@ export interface SourceAnswer {
   ok: boolean;
   body: string;
   failure: string | null;
+}
+
+export type SourceAuthMode = 'none' | 'bearer' | 'basic' | 'ntlm';
+
+/** The outcome of probing a source, named so the screen can say what to fix. */
+export interface SourceTestResult {
+  ok: boolean;
+  diagnosis: 'ok' | 'auth' | 'not_found' | 'tls' | 'unreachable' | 'http' | 'not_odata';
+  status: number;
+  latencyMs: number;
+  message: string;
+}
+
+/** One record of a Navision archive view, read live through the reader's own connection. */
+export interface NavArchivePaper {
+  key: string;
+  title: string;
+  date: string | null;
+  type: string;
+  fields: Record<string, string>;
 }
 
 export interface WriteBackResult {
@@ -104,10 +149,85 @@ export class ODataSourceService {
    * dropped when a redirect crosses to another origin: a source may send the server elsewhere, but
    * it may not take its credential with it.
    */
-  private async callSource(url: string, init: { method?: string; headers: Record<string, string>; body?: string }, signal: AbortSignal): Promise<Response> {
+  /** The credential a source carries, opened only for the call that needs it. */
+  private authFor(source: Record<string, unknown>): { mode: SourceAuthMode; username: string; domain: string; secret: string | null } {
+    const secret = this.secrets.open((source.secret_cipher as string | null) ?? null);
+    const stored = String(source.auth_mode ?? '');
+    const mode: SourceAuthMode =
+      stored === 'none' || stored === 'basic' || stored === 'ntlm' || stored === 'bearer'
+        ? stored
+        : secret
+          ? 'bearer'
+          : 'none';
+    return {
+      mode,
+      username: String(source.auth_username ?? ''),
+      domain: String(source.auth_domain ?? ''),
+      secret,
+    };
+  }
+
+  private headersFor(source: Record<string, unknown>): Record<string, string> {
+    // A configured Authorization header is dropped: the auth mode owns that
+    // header, so a stale pasted token can never shadow the real credential.
+    const configured = Object.fromEntries(
+      Object.entries((source.headers as Record<string, string>) ?? {}).filter(([name]) => name.toLowerCase() !== 'authorization'),
+    );
+    const headers: Record<string, string> = { accept: 'application/json', ...configured };
+    const auth = this.authFor(source);
+    if (auth.mode === 'bearer' && auth.secret) headers.authorization = `Bearer ${auth.secret}`;
+    if (auth.mode === 'basic' && auth.secret) {
+      // NavUserPassword: the username, and the web-service access key as the password.
+      headers.authorization = `Basic ${Buffer.from(`${auth.username}:${auth.secret}`, 'utf8').toString('base64')}`;
+    }
+    return headers;
+  }
+
+  /**
+   * One raw request over node:http(s) on a caller-owned agent. NTLM is bound
+   * to the connection, so the negotiate and authenticate messages must travel
+   * on the same socket — fetch cannot promise that, an agent with one socket can.
+   */
+  private rawRequest(
+    url: string,
+    init: { method: string; headers: Record<string, string>; body?: string },
+    signal: AbortSignal,
+    agent: HttpAgent | HttpsAgent,
+  ): Promise<{ status: number; headers: Record<string, string>; text: string }> {
+    const parsed = new URL(url);
+    const send = parsed.protocol === 'https:' ? httpsRequest : httpRequest;
+    return new Promise((resolve, reject) => {
+      const req = send(
+        parsed,
+        { method: init.method, headers: init.headers, agent, signal },
+        (res) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (c: Buffer) => chunks.push(c));
+          res.on('end', () => {
+            const headers: Record<string, string> = {};
+            for (const [name, value] of Object.entries(res.headers)) {
+              headers[name.toLowerCase()] = Array.isArray(value) ? value.join(', ') : String(value ?? '');
+            }
+            resolve({ status: res.statusCode ?? 0, headers, text: Buffer.concat(chunks).toString('utf8') });
+          });
+        },
+      );
+      req.on('error', reject);
+      if (init.body !== undefined) req.write(init.body);
+      req.end();
+    });
+  }
+
+  private async callSource(
+    url: string,
+    init: { method?: string; headers: Record<string, string>; body?: string },
+    signal: AbortSignal,
+    source?: Record<string, unknown>,
+  ): Promise<{ status: number; headers: Record<string, string>; text: string }> {
     const resolveHost =
       this.net.resolveHost ?? (async (hostname: string) => (await lookup(hostname, { all: true, verbatim: true })).map((a) => a.address));
     const fetchImpl = this.net.fetchImpl ?? fetch;
+    const auth = source ? this.authFor(source) : null;
     let current = url;
     let method = init.method ?? 'GET';
     let body = init.body;
@@ -127,14 +247,53 @@ export class ODataSourceService {
           throw new Error('This source resolves to an address no source may point at');
         }
       }
-      const res = await fetchImpl(current, { method, headers, ...(body === undefined ? {} : { body }), signal, redirect: 'manual' });
-      const location = res.headers.get('location');
+      let res: { status: number; headers: Record<string, string>; text: string };
+      if (auth?.mode === 'ntlm' && auth.secret && headers.authorization === undefined) {
+        // Windows credential type: negotiate, read the challenge, authenticate
+        // on the same connection. A 401 without an NTLM challenge is the
+        // server's real answer and is returned as one.
+        const agent = verdict.url.protocol === 'https:'
+          ? new HttpsAgent({ keepAlive: true, maxSockets: 1 })
+          : new HttpAgent({ keepAlive: true, maxSockets: 1 });
+        try {
+          const negotiate = { ...headers, authorization: `NTLM ${ntlmType1(auth.domain)}` };
+          res = await this.rawRequest(current, { method, headers: negotiate, ...(body === undefined ? {} : { body }) }, signal, agent);
+          const challengeToken = res.status === 401 ? ntlmChallengeFrom(res.headers['www-authenticate']) : null;
+          if (challengeToken) {
+            const authenticate = {
+              ...headers,
+              authorization: `NTLM ${ntlmType3(parseNtlmChallenge(challengeToken), {
+                username: auth.username,
+                password: auth.secret,
+                domain: auth.domain,
+              })}`,
+            };
+            res = await this.rawRequest(current, { method, headers: authenticate, ...(body === undefined ? {} : { body }) }, signal, agent);
+          }
+        } finally {
+          agent.destroy();
+        }
+      } else if (this.net.fetchImpl) {
+        const fetched = await fetchImpl(current, { method, headers, ...(body === undefined ? {} : { body }), signal, redirect: 'manual' });
+        const fetchedHeaders: Record<string, string> = {};
+        fetched.headers.forEach((value, name) => { fetchedHeaders[name.toLowerCase()] = value; });
+        res = { status: fetched.status, headers: fetchedHeaders, text: await fetched.text() };
+      } else {
+        const agent = verdict.url.protocol === 'https:' ? new HttpsAgent() : new HttpAgent();
+        try {
+          res = await this.rawRequest(current, { method, headers, ...(body === undefined ? {} : { body }) }, signal, agent);
+        } finally {
+          agent.destroy();
+        }
+      }
+      const location = res.headers.location;
       if (![301, 302, 303, 307, 308].includes(res.status) || !location) return res;
-      await res.body?.cancel().catch(() => undefined);
       if (hop >= 3) throw new Error('The source redirected too many times');
       const next = new URL(location, current);
       if (next.origin !== verdict.url.origin) {
         headers = Object.fromEntries(Object.entries(headers).filter(([name]) => name.toLowerCase() !== 'authorization'));
+        // Mark the credential as spent so NTLM does not re-negotiate cross-origin.
+        if (auth?.mode === 'ntlm') headers.authorization = '';
       }
       if (res.status === 303 || ((res.status === 301 || res.status === 302) && method === 'POST')) {
         method = 'GET';
@@ -155,6 +314,17 @@ export class ODataSourceService {
     // that skips the schema must not be able to save an address the policy refuses.
     const verdict = judgeOutboundUrl(input.serviceUrl);
     if (!verdict.ok) throw invalid(verdict.reason, { serviceUrl: 'blocked' });
+    // A password or access key over plain http to a public address would cross
+    // the internet readable. On the LAN it is how NAV is usually reached, so it
+    // is warned about (the urlWarning), not refused.
+    const authMode: SourceAuthMode = input.authMode ?? (input.secret ? 'bearer' : 'none');
+    if ((authMode === 'basic' || authMode === 'ntlm') && verdict.url.protocol === 'http:') {
+      const host = verdict.url.hostname.replace(/^\[|\]$/g, '');
+      const local = host === 'localhost' || !host.includes('.') || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(host);
+      if (!local) {
+        throw invalid('A username and password may only travel over https to an address outside the local network', { serviceUrl: 'insecure_auth' });
+      }
+    }
     if (input.secret && !this.secrets.available) {
       throw invalid('This installation has no INTEGRATION_SECRET_KEY, so a secret cannot be stored safely', { secret: 'no_key' });
     }
@@ -162,8 +332,8 @@ export class ODataSourceService {
       const integration = await tx.query('SELECT id FROM integrations WHERE id = $1', [integrationId]);
       if (integration.rowCount === 0) throw notFound('Integration not found');
       const r = await tx.query(
-        `INSERT INTO integration_sources (integration_id, kind, name, service_url, entity_set, filter, select_fields, order_by, top_limit, key_field, headers, secret_cipher)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+        `INSERT INTO integration_sources (integration_id, kind, name, service_url, entity_set, filter, select_fields, order_by, top_limit, key_field, headers, secret_cipher, auth_mode, auth_username, auth_domain, archive_title_field, archive_date_field, archive_type_field)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING id`,
         [
           integrationId,
           input.kind,
@@ -177,6 +347,12 @@ export class ODataSourceService {
           input.keyField,
           JSON.stringify(input.headers),
           input.secret ? this.secrets.seal(input.secret) : null,
+          authMode,
+          input.authUsername?.trim() || null,
+          input.authDomain?.trim() || null,
+          input.archiveTitleField?.trim() || null,
+          input.archiveDateField?.trim() || null,
+          input.archiveTypeField?.trim() || null,
         ],
       );
       await this.audit.append(tx, {
@@ -185,7 +361,7 @@ export class ODataSourceService {
         entityId: integrationId,
         action: 'add_source',
         before: null,
-        after: { kind: input.kind, name: input.name, serviceUrl: input.serviceUrl, entitySet: input.entitySet, hasSecret: Boolean(input.secret) },
+        after: { kind: input.kind, name: input.name, serviceUrl: input.serviceUrl, entitySet: input.entitySet, authMode, authUsername: input.authUsername ?? null, hasSecret: Boolean(input.secret) },
       });
       return { id: r.rows[0].id as string, warning: verdict.warning };
     });
@@ -194,7 +370,7 @@ export class ODataSourceService {
   async list(p: Principal, integrationId: string) {
     await this.integrations.assertOwnerOf(p, integrationId);
     const r = await this.pool.query(
-      `SELECT id, kind, name, service_url, entity_set, filter, select_fields, order_by, top_limit, key_field, headers, (secret_cipher IS NOT NULL) AS has_secret
+      `SELECT id, kind, name, service_url, entity_set, filter, select_fields, order_by, top_limit, key_field, headers, auth_mode, auth_username, auth_domain, archive_title_field, archive_date_field, archive_type_field, (secret_cipher IS NOT NULL) AS has_secret
        FROM integration_sources WHERE integration_id = $1 ORDER BY created_at`,
       [integrationId],
     );
@@ -210,6 +386,12 @@ export class ODataSourceService {
       top: x.top_limit as number,
       keyField: x.key_field as string,
       headers: (x.headers as Record<string, string>) ?? {},
+      authMode: (x.auth_mode as string) ?? 'bearer',
+      authUsername: (x.auth_username as string | null) ?? null,
+      authDomain: (x.auth_domain as string | null) ?? null,
+      archiveTitleField: (x.archive_title_field as string | null) ?? null,
+      archiveDateField: (x.archive_date_field as string | null) ?? null,
+      archiveTypeField: (x.archive_type_field as string | null) ?? null,
       hasSecret: x.has_secret as boolean,
       // Said on every read, not only at save time: a source saved before this policy existed, or by
       // someone else, still shows the administrator what the server will call.
@@ -221,22 +403,17 @@ export class ODataSourceService {
   }
 
   /** The address the pull reads, with the OData query options the source carries. */
-  private pullUrl(source: Record<string, unknown>): string {
+  private pullUrl(source: Record<string, unknown>, top?: number): string {
     const base = String(source.service_url).replace(/\/+$/, '');
     const url = new URL(`${base}/${String(source.entity_set)}`);
-    url.searchParams.set('$top', String(source.top_limit ?? 10));
+    url.searchParams.set('$top', String(top ?? source.top_limit ?? 10));
     if (source.filter) url.searchParams.set('$filter', String(source.filter));
     if (source.select_fields) url.searchParams.set('$select', String(source.select_fields));
     if (source.order_by) url.searchParams.set('$orderby', String(source.order_by));
     return url.toString();
   }
 
-  private headersFor(source: Record<string, unknown>): Record<string, string> {
-    const headers: Record<string, string> = { accept: 'application/json', ...((source.headers as Record<string, string>) ?? {}) };
-    const secret = this.secrets.open((source.secret_cipher as string | null) ?? null);
-    if (secret) headers.authorization = `Bearer ${secret}`;
-    return headers;
-  }
+
 
   /**
    * Reads the record set and turns each record into a paper through the integration's create mapping.
@@ -259,9 +436,9 @@ export class ODataSourceService {
     let status = 0;
     let text = '';
     try {
-      const res = await this.callSource(url, { headers: this.headersFor(loaded.source) }, controller.signal);
+      const res = await this.callSource(url, { headers: this.headersFor(loaded.source) }, controller.signal, loaded.source);
       status = res.status;
-      text = await res.text();
+      text = res.text;
     } catch (err) {
       await this.recordCall(integrationId, url, 'odata.pull', null, { url }, null, 'dead', `The source could not be reached: ${(err as Error).message}`, Date.now() - started, null);
       throw conflict(`The OData source could not be reached: ${(err as Error).message}`);
@@ -337,9 +514,10 @@ export class ODataSourceService {
         url,
         { method: 'PATCH', headers: { 'content-type': 'application/json', ...this.headersFor(loaded.source) }, body: JSON.stringify(input.values) },
         controller.signal,
+        loaded.source,
       );
       status = res.status;
-      text = await res.text().catch(() => '');
+      text = res.text;
       if (res.status < 200 || res.status >= 300) failure = `HTTP ${status}: ${text.slice(0, 300)}`;
     } catch (err) {
       failure = (err as Error).message;
@@ -389,9 +567,10 @@ export class ODataSourceService {
         request.url,
         { method: request.method, headers: { 'content-type': 'application/json', ...this.headersFor(source) }, body: JSON.stringify(request.values) },
         controller.signal,
+        source,
       );
       status = res.status;
-      text = await res.text().catch(() => '');
+      text = res.text;
       if (status < 200 || status >= 300) failure = `HTTP ${status}: ${text.slice(0, 300)}`;
     } catch (err) {
       failure = (err as Error).message;
@@ -399,6 +578,197 @@ export class ODataSourceService {
       clearTimeout(timer);
     }
     return { url: request.url, status, ok: failure === null, body: text.slice(0, 4000), failure };
+  }
+
+
+  /**
+   * Probes a source with one record and names what answered: signed in, refused
+   * the sign-in, no such record set, a certificate problem, or nothing there.
+   * The first real NAV connection is where dialect and auth surprises live, so
+   * the answer distinguishes them instead of one "failed". Audit-logged; the
+   * secret is used on the server and never returned.
+   */
+  async test(p: Principal, integrationId: string, sourceId: string): Promise<SourceTestResult> {
+    await this.integrations.assertOwnerOf(p, integrationId);
+    const loaded = await this.load(integrationId, sourceId);
+    const url = this.pullUrl(loaded.source, 1);
+    const started = Date.now();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20_000);
+    let result: SourceTestResult;
+    try {
+      const res = await this.callSource(url, { headers: this.headersFor(loaded.source) }, controller.signal, loaded.source);
+      const latencyMs = Date.now() - started;
+      if (res.status === 401 || res.status === 403) {
+        result = { ok: false, diagnosis: 'auth', status: res.status, latencyMs, message: 'The system refused the sign-in. Check the sign-in kind, the username and the password or access key.' };
+      } else if (res.status === 404) {
+        result = { ok: false, diagnosis: 'not_found', status: res.status, latencyMs, message: 'The system answered, but this record set is not there. Check the address, the company and that the service is published.' };
+      } else if (res.status < 200 || res.status >= 300) {
+        result = { ok: false, diagnosis: 'http', status: res.status, latencyMs, message: `The system answered HTTP ${res.status}.` };
+      } else {
+        let records: number | null = null;
+        try {
+          records = readPage(JSON.parse(res.text) as unknown).records.length;
+        } catch {
+          records = null;
+        }
+        result = records === null
+          ? { ok: false, diagnosis: 'not_odata', status: res.status, latencyMs, message: 'The system answered, but not with OData records. Check the address points at the OData service.' }
+          : { ok: true, diagnosis: 'ok', status: res.status, latencyMs, message: 'Signed in and read the record set.' };
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const tls = /certificate|self.signed|unable to verify|ERR_TLS|SSL/i.test(message);
+      result = {
+        ok: false,
+        diagnosis: tls ? 'tls' : 'unreachable',
+        status: 0,
+        latencyMs: Date.now() - started,
+        message: tls
+          ? 'The certificate could not be verified. Fix the certificate on the NAV server; Flow does not skip verification.'
+          : `The system could not be reached: ${message}`,
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+    await withTransaction(this.pool, async (tx) => {
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'integration',
+        entityId: integrationId,
+        action: 'test_source',
+        before: null,
+        after: { sourceId, diagnosis: result.diagnosis, status: result.status },
+      });
+    });
+    return result;
+  }
+
+  /** The sources this person may read through: on their own connections, and on ones shared with them. */
+  async usableSources(p: Principal) {
+    const connections = await this.integrations.usable(p);
+    if (connections.length === 0) return [];
+    const r = await this.pool.query(
+      `SELECT s.id, s.integration_id, s.name, s.entity_set, s.auth_mode, i.name_en, i.name_ar, i.owner_user_id, owner.full_name AS owner_name
+       FROM integration_sources s
+       JOIN integrations i ON i.id = s.integration_id
+       LEFT JOIN users owner ON owner.id = i.owner_user_id
+       WHERE s.integration_id = ANY($1::uuid[]) AND i.enabled AND i.revoked_at IS NULL
+       ORDER BY i.code, s.created_at`,
+      [connections.map((c) => c.id)],
+    );
+    return r.rows.map((x) => ({
+      integrationId: x.integration_id as string,
+      sourceId: x.id as string,
+      name: x.name as string,
+      entitySet: x.entity_set as string,
+      authMode: (x.auth_mode as string) ?? 'bearer',
+      connectionNameEn: x.name_en as string,
+      connectionNameAr: x.name_ar as string,
+      mine: x.owner_user_id === p.id,
+      ownerName: (x.owner_name as string | null) ?? null,
+    }));
+  }
+
+  /**
+   * The Navision archive: papers read live from NAV through the reader's own
+   * connection, so NAV itself decides what that account may see — Flow stores
+   * nothing and widens nothing. Filters apply to the page read (the source's
+   * own filter and top still bound the read); `truncated` says the page was
+   * full, so more may exist beyond it. Every browse is audit-logged with
+   * whose connection carried it.
+   */
+  async browseArchive(
+    p: Principal,
+    integrationId: string,
+    sourceId: string,
+    f: { q?: string; type?: string; from?: string; to?: string; limit: number; offset: number },
+  ): Promise<{ items: NavArchivePaper[]; total: number; truncated: boolean; mine: boolean; ownerName: string | null }> {
+    if (!can(p, 'archive.view')) throw forbidden('The archive is not open to your account');
+    const usable = await this.integrations.assertUsable(p, integrationId);
+    const loaded = await this.load(integrationId, sourceId);
+    const source = loaded.source;
+    const pageSize = 200;
+    const url = this.pullUrl(source, pageSize);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20_000);
+    let status = 0;
+    let text = '';
+    try {
+      const res = await this.callSource(url, { headers: this.headersFor(source) }, controller.signal, source);
+      status = res.status;
+      text = res.text;
+    } catch (err) {
+      throw conflict(`Navision could not be reached: ${(err as Error).message}`);
+    } finally {
+      clearTimeout(timer);
+    }
+    if (status < 200 || status >= 300) {
+      throw conflict(
+        status === 401 || status === 403
+          ? 'Navision refused the sign-in on this connection'
+          : `Navision answered ${status}`,
+      );
+    }
+    let records: Record<string, unknown>[];
+    try {
+      records = readPage(JSON.parse(text) as unknown).records;
+    } catch {
+      throw conflict('Navision did not answer with records');
+    }
+    const pick = (record: Record<string, unknown>, configured: unknown, common: string[]): string | null => {
+      const names = [typeof configured === 'string' && configured ? configured : null, ...common].filter(Boolean) as string[];
+      for (const name of names) {
+        const value = asText(record[name]);
+        if (value) return value;
+      }
+      return null;
+    };
+    const papers: NavArchivePaper[] = records.map((record) => {
+      const fields: Record<string, string> = {};
+      for (const [name, value] of Object.entries(record)) {
+        if (name === '__metadata' || name.startsWith('@odata')) continue;
+        const textValue = asText(value) ?? (isoDate(value) ?? null);
+        if (textValue !== null) fields[name] = textValue.slice(0, 500);
+      }
+      const key = asText(record[String(source.key_field ?? 'id')]) ?? '';
+      const dateRaw = pick(record, source.archive_date_field, ['Posting_Date', 'Document_Date', 'Date', 'CreatedAt', 'Created_At']);
+      return {
+        key,
+        title: pick(record, source.archive_title_field, ['Description', 'Name', 'Summary', 'Title', 'title', 'name']) ?? key,
+        date: dateRaw ? isoDate(dateRaw) : null,
+        type: pick(record, source.archive_type_field, ['Document_Type', 'Type', 'type']) ?? String(source.entity_set),
+        fields,
+      };
+    });
+    const q = f.q?.trim().toLowerCase();
+    const filtered = papers.filter((paper) => {
+      if (f.type && paper.type.toLowerCase() !== f.type.toLowerCase()) return false;
+      if (f.from && (!paper.date || paper.date < f.from)) return false;
+      if (f.to && (!paper.date || paper.date > f.to)) return false;
+      if (q && !Object.values(paper.fields).some((v) => v.toLowerCase().includes(q)) && !paper.title.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const owner = usable.ownerId
+      ? (await this.pool.query('SELECT full_name FROM users WHERE id = $1', [usable.ownerId])).rows[0]
+      : null;
+    await withTransaction(this.pool, async (tx) => {
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'integration',
+        entityId: integrationId,
+        action: 'browse_nav_archive',
+        before: null,
+        after: { sourceId, ownerUserId: usable.ownerId, mine: usable.mine, shareId: usable.shareId, records: records.length, shown: filtered.length },
+      });
+    });
+    return {
+      items: filtered.slice(f.offset, f.offset + f.limit),
+      total: filtered.length,
+      truncated: records.length >= pageSize,
+      mine: usable.mine,
+      ownerName: (owner?.full_name as string | undefined) ?? null,
+    };
   }
 
   private async load(integrationId: string, sourceId: string): Promise<{ source: Record<string, unknown> }> {

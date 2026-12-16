@@ -15869,6 +15869,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Named person'**
   String get canvasPersonLabel;
+
+  /// No description provided for @archiveDateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From date'**
+  String get archiveDateFrom;
+
+  /// No description provided for @archiveDateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To date'**
+  String get archiveDateTo;
+
+  /// No description provided for @archiveMineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Filed by me'**
+  String get archiveMineOnly;
+
+  /// No description provided for @archiveHasFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'With files'**
+  String get archiveHasFiles;
+
+  /// No description provided for @archiveSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get archiveSort;
+
+  /// No description provided for @archiveSortDocDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Document date'**
+  String get archiveSortDocDate;
+
+  /// No description provided for @archiveSortCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Filed on'**
+  String get archiveSortCreated;
+
+  /// No description provided for @archiveSortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get archiveSortTitle;
+
+  /// No description provided for @archiveTabLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archiveTabLocal;
+
+  /// No description provided for @archiveTabNavision.
+  ///
+  /// In en, this message translates to:
+  /// **'Navision'**
+  String get archiveTabNavision;
+
+  /// No description provided for @archiveNavHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Papers read live from Navision through your connection. Navision decides what your account may see; nothing is copied here.'**
+  String get archiveNavHint;
+
+  /// No description provided for @archiveNavNoSources.
+  ///
+  /// In en, this message translates to:
+  /// **'No Navision source is open to you yet. Connect one under My connections, or ask its owner to share it.'**
+  String get archiveNavNoSources;
+
+  /// No description provided for @archiveNavSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Navision source'**
+  String get archiveNavSource;
+
+  /// No description provided for @archiveNavMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection'**
+  String get archiveNavMine;
+
+  /// No description provided for @archiveNavTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Navision returned a full page, so more papers may exist. Narrow the filters or the source filter.'**
+  String get archiveNavTruncated;
+
+  /// No description provided for @archiveNavEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No papers match.'**
+  String get archiveNavEmpty;
+
+  /// No description provided for @archiveNavKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get archiveNavKey;
+
+  /// No description provided for @archiveNavTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get archiveNavTitle;
+
+  /// No description provided for @archiveNavType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get archiveNavType;
+
+  /// No description provided for @archiveNavDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get archiveNavDate;
+
+  /// No description provided for @archiveNoFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Without files'**
+  String get archiveNoFiles;
+
+  /// No description provided for @portalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Portal'**
+  String get portalTitle;
+
+  /// No description provided for @portalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Tax Portal papers, for your company.'**
+  String get portalSubtitle;
+
+  /// No description provided for @portalLiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen is built and tested against a stand-in Tax Portal. It has not been called on the real portal yet; the first live sign-in is the test.'**
+  String get portalLiveNote;
+
+  /// No description provided for @portalConnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your Tax Portal user'**
+  String get portalConnectTitle;
+
+  /// No description provided for @portalUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Portal username'**
+  String get portalUsername;
+
+  /// No description provided for @portalPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Portal password'**
+  String get portalPassword;
+
+  /// No description provided for @portalPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed on the server, never shown again, and used only to read your company papers.'**
+  String get portalPasswordHint;
+
+  /// No description provided for @portalEnvironment.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get portalEnvironment;
+
+  /// No description provided for @portalPreproduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Preproduction'**
+  String get portalPreproduction;
+
+  /// No description provided for @portalProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Production'**
+  String get portalProduction;
+
+  /// No description provided for @portalFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Factory'**
+  String get portalFactory;
+
+  /// No description provided for @portalNoFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'No factory'**
+  String get portalNoFactory;
+
+  /// No description provided for @portalConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get portalConnect;
+
+  /// No description provided for @portalConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to the Portal'**
+  String get portalConnected;
+
+  /// No description provided for @portalDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get portalDisconnect;
+
+  /// No description provided for @portalDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Portal connection removed'**
+  String get portalDisconnected;
+
+  /// No description provided for @portalNoConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'No Portal sign-in yet. Sign in with your Tax Portal user to see your company papers.'**
+  String get portalNoConnections;
+
+  /// No description provided for @portalCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get portalCompany;
+
+  /// No description provided for @portalPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Papers'**
+  String get portalPapers;
+
+  /// No description provided for @portalSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search papers'**
+  String get portalSearch;
+
+  /// No description provided for @portalType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get portalType;
+
+  /// No description provided for @portalFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get portalFrom;
+
+  /// No description provided for @portalTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get portalTo;
+
+  /// No description provided for @portalNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get portalNumber;
+
+  /// No description provided for @portalReceiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver'**
+  String get portalReceiver;
+
+  /// No description provided for @portalDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get portalDate;
+
+  /// No description provided for @portalStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get portalStatus;
+
+  /// No description provided for @portalTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get portalTotal;
+
+  /// No description provided for @portalOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get portalOpen;
+
+  /// No description provided for @portalDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get portalDownload;
+
+  /// No description provided for @portalPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get portalPrint;
+
+  /// No description provided for @portalEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No papers match.'**
+  String get portalEmpty;
+
+  /// No description provided for @portalSelectConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Company sign-in'**
+  String get portalSelectConnection;
+
+  /// No description provided for @navPortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Portal'**
+  String get navPortal;
+
+  /// No description provided for @auditActionBrowseNavArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Browsed the Navision archive'**
+  String get auditActionBrowseNavArchive;
+
+  /// No description provided for @auditActionPortalConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to the Tax Portal'**
+  String get auditActionPortalConnect;
+
+  /// No description provided for @auditActionPortalDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected from the Tax Portal'**
+  String get auditActionPortalDisconnect;
+
+  /// No description provided for @auditActionPortalListPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed Tax Portal papers'**
+  String get auditActionPortalListPapers;
+
+  /// No description provided for @auditActionPortalOpenPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened a Tax Portal PDF'**
+  String get auditActionPortalOpenPdf;
+
+  /// No description provided for @auditActionTestSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Tested a Navision source'**
+  String get auditActionTestSource;
+
+  /// No description provided for @auditEntityPortalConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Portal connection'**
+  String get auditEntityPortalConnection;
 }
 
 class _AppLocalizationsDelegate
