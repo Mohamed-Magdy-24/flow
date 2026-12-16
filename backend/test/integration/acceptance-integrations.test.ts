@@ -23,6 +23,8 @@ let nav: Server;
 let portal: Server;
 let navBase = '';
 const seenAuth: string[] = [];
+/** One-shot portal failures a test arms, to prove the retry and refusal paths. */
+const portalFaults = { documents401: false, pdf401: false, documents500: false, pdf500: false, logins: 0 };
 
 const BASIC_RECORDS = [
   { No: 'PI-100', Description: 'Cartons from supplier A', Posting_Date: '2026-11-02', Document_Type: 'Invoice', Amount: 12500 },
@@ -117,6 +119,7 @@ beforeAll(async () => {
       req.on('end', () => {
         const body = JSON.parse(raw) as { username: string; password: string };
         if (body.username !== 'portal.user' || body.password !== 'portal-password') return json(401, {});
+        portalFaults.logins += 1;
         return json(200, {
           accessToken: 'portal-token',
           expiresInSeconds: 3600,
@@ -126,6 +129,22 @@ beforeAll(async () => {
       return;
     }
     if (req.headers.authorization !== 'Bearer portal-token') return json(401, {});
+    if (url.pathname === '/api/v1.0/portal/documents' && portalFaults.documents401) {
+      portalFaults.documents401 = false;
+      return json(401, {});
+    }
+    if (url.pathname === '/api/v1.0/portal/documents' && portalFaults.documents500) {
+      portalFaults.documents500 = false;
+      return json(500, {});
+    }
+    if (/\/pdf$/.test(url.pathname) && portalFaults.pdf401) {
+      portalFaults.pdf401 = false;
+      return json(401, {});
+    }
+    if (/\/pdf$/.test(url.pathname) && portalFaults.pdf500) {
+      portalFaults.pdf500 = false;
+      return json(500, {});
+    }
     if (url.pathname === '/api/v1.0/portal/documents') {
       let items = PORTAL_PAPERS;
       const q = url.searchParams.get('q');
@@ -353,6 +372,61 @@ describe('item 10: the Portal against a mock ETA portal', () => {
     expect(actions).toContain('portal_connect');
     expect(actions).toContain('portal_list_papers');
     expect(actions).toContain('portal_open_pdf');
+  });
+
+  it('a factory that is not yours cannot be connected for', async () => {
+    // The employee belongs to BNF only; connecting for RNF is refused before
+    // any sign-in is attempted, so no password is sent or stored.
+    const loginsBefore = portalFaults.logins;
+    const refused = await h.call('POST', '/portal/connections', {
+      token: tokens.employee!,
+      body: { username: 'portal.user', password: 'portal-password', environment: 'preproduction', siteId: h.sites.F2 },
+    });
+    expect(refused.status).toBe(403);
+    expect(portalFaults.logins).toBe(loginsBefore);
+    const list = await h.call('GET', '/portal/connections', { token: tokens.employee! });
+    expect(list.body.items).toHaveLength(0);
+  });
+
+  it('reconnecting the same company updates the one connection instead of duplicating it', async () => {
+    const again = await h.call('POST', '/portal/connections', {
+      token: tokens.accountant!,
+      body: { username: 'portal.user', password: 'portal-password', environment: 'preproduction', siteId: h.sites.F1 },
+    });
+    expect(again.status, JSON.stringify(again.body)).toBe(201);
+    expect(again.body.id).toBe(connectionId);
+    const list = await h.call('GET', '/portal/connections', { token: tokens.accountant! });
+    expect(list.body.items).toHaveLength(1);
+    expect(list.body.items[0].lastError).toBeNull();
+    expect(list.body.items[0].lastCheckedAt).toBeTruthy();
+  });
+
+  it('a token that dies early is signed in again once, for the list and for the PDF', async () => {
+    const loginsBefore = portalFaults.logins;
+    portalFaults.documents401 = true;
+    const papers = await h.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.accountant! });
+    expect(papers.status).toBe(200);
+    expect(papers.body.total).toBe(3);
+    expect(portalFaults.logins).toBe(loginsBefore + 1);
+
+    portalFaults.pdf401 = true;
+    const pdf = await h.call('GET', `/portal/connections/${connectionId}/papers/uuid-1/pdf`, { token: tokens.accountant!, raw: true });
+    expect(pdf.status).toBe(200);
+    expect(String(pdf.body)).toContain('%PDF-');
+    expect(portalFaults.logins).toBe(loginsBefore + 2);
+  });
+
+  it('a portal failure that is not an expired sign-in is answered honestly, not retried into success', async () => {
+    portalFaults.documents500 = true;
+    const papers = await h.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.accountant! });
+    expect(papers.status).toBe(409);
+    portalFaults.pdf500 = true;
+    const pdf = await h.call('GET', `/portal/connections/${connectionId}/papers/uuid-1/pdf`, { token: tokens.accountant! });
+    expect(pdf.status).toBe(409);
+    // The connection itself survives a portal outage and reads again after it.
+    const after = await h.call('GET', `/portal/connections/${connectionId}/papers`, { token: tokens.accountant! });
+    expect(after.status).toBe(200);
+    expect(after.body.total).toBe(3);
   });
 
   it('disconnect removes the sealed password', async () => {
