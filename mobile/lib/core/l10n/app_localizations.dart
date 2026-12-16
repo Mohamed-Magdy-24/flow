@@ -7290,18 +7290,6 @@ abstract class AppLocalizations {
   /// **'Paper'**
   String get flowPaper;
 
-  /// No description provided for @flowPause.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop'**
-  String get flowPause;
-
-  /// No description provided for @flowPlay.
-  ///
-  /// In en, this message translates to:
-  /// **'Play the run'**
-  String get flowPlay;
-
   /// No description provided for @flowProjected.
   ///
   /// In en, this message translates to:
@@ -7313,12 +7301,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Returned'**
   String get flowReturned;
-
-  /// No description provided for @flowScrub.
-  ///
-  /// In en, this message translates to:
-  /// **'Move along the run'**
-  String get flowScrub;
 
   /// No description provided for @flowSection.
   ///
