@@ -61,7 +61,7 @@ export class ArchiveService {
 
   search(
     p: Principal,
-    f: { q?: string; typeCode?: string; siteId?: string; year?: number; month?: number; day?: number; limit: number; offset: number; totalCap: number },
+    f: { q?: string; typeCode?: string; siteId?: string; year?: number; month?: number; day?: number; dateFrom?: string; dateTo?: string; createdFrom?: string; createdTo?: string; creatorId?: string; mine?: boolean; hasFiles?: boolean; sort?: 'docDate' | 'created' | 'title'; limit: number; offset: number; totalCap: number },
   ): Promise<{ items: ArchiveItemRow[]; total: number; totalCapped: boolean }> {
     return this.items.search(p, f);
   }

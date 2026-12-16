@@ -29,6 +29,8 @@ import 'package:flow_mobile/features/settings/domain/repositories/profile_reposi
 import 'package:flow_mobile/features/settings/presentation/cubit/collaboration_cubit.dart';
 import 'package:flow_mobile/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:flow_mobile/features/archive/domain/repositories/archive_repository.dart';
+import 'package:flow_mobile/features/portal/data/repositories/portal_repository_impl.dart';
+import 'package:flow_mobile/features/portal/domain/repositories/portal_repository.dart';
 import 'package:flow_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
@@ -55,6 +57,7 @@ class AppProviders extends StatelessWidget {
           BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
           RepositoryProvider<AuthRepository>(create: (_) => AuthRepositoryImpl(api)),
           RepositoryProvider<ArchiveRepository>(create: (_) => ArchiveRepositoryImpl(api)),
+          RepositoryProvider<PortalRepository>(create: (_) => PortalRepositoryImpl(api)),
           RepositoryProvider<AccessRequestRepository>(create: (_) => AccessRequestRepositoryImpl(api)),
           RepositoryProvider<AutomationRepository>(create: (_) => AutomationRepositoryImpl(api)),
           RepositoryProvider<InsightRepository>(create: (_) => InsightRepositoryImpl(api)),
