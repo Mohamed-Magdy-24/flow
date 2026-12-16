@@ -3122,5 +3122,8 @@
   "auditActionTestSource": "اختبر مصدر نافيجن",
   "auditEntityPortalConnection": "اتصال بوابة الضرائب",
   "pdfFormPrintFull": "طباعة الورقة كاملة (نموذج PDF)",
-  "pdfFormPrintInputs": "طباعة المدخلات فقط (نموذج مطبوع)"
+  "pdfFormPrintInputs": "طباعة المدخلات فقط (نموذج مطبوع)",
+  "auditActionPdfFormRender": "طبع الورقة على نموذجها",
+  "auditActionPdfTemplateMap": "حفظ خريطة حقول نموذج الورقة",
+  "auditActionPdfTemplateUpload": "رفع قالب نموذج الورقة"
 }
