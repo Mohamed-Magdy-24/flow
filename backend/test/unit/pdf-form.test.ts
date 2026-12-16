@@ -114,3 +114,95 @@ describe('rendering the filled, signed paper', () => {
     expect(after.fields.filter((f) => f.source === 'acroform')).toEqual([]);
   });
 });
+
+import { classifyFlatForm, fieldKindForLabel, keyForLabel } from '../../src/domain/pdf-form.js';
+import { needsArabicOverlay, overlayArabicValues } from '../../src/infrastructure/pdf/pdf-form.js';
+
+describe('classifying flat-form geometry', () => {
+  const run = (text: string, x: number, y: number) => ({ page: 0, text, x, y, size: 11 });
+
+  it('names boxes by the label below or above, and skips panels and printed boxes', () => {
+    const fields = classifyFlatForm(
+      [run('Notes', 42, 180), run('Total amount', 34, 305), run('Printed heading', 250, 210)],
+      [],
+      [
+        { page: 0, x: 40, y: 200, width: 180, height: 60 }, // empty box, label below
+        { page: 0, x: 40, y: 280, width: 180, height: 30 }, // empty box, label above
+        { page: 0, x: 240, y: 200, width: 200, height: 60 }, // printed text inside: not a field
+        { page: 0, x: 30, y: 190, width: 430, height: 140 }, // panel holding the others
+        { page: 0, x: 40, y: 100, width: 20, height: 30 }, // too narrow, not near-square
+      ],
+    );
+    expect(fields.map((f) => f.label)).toEqual(['Total amount', 'Notes']);
+    expect(fields[0]!.kind).toBe('number');
+    expect(fields.every((f) => f.source === 'box')).toBe(true);
+  });
+
+  it('deduplicates keys, skips short lines and box edges, and falls back for unlabelled blanks', () => {
+    const fields = classifyFlatForm(
+      [run('Amount:', 40, 300), run('Amount:', 40, 260)],
+      [
+        { page: 0, x: 120, y: 298, width: 140 },
+        { page: 0, x: 120, y: 258, width: 140 },
+        { page: 0, x: 120, y: 220, width: 20 },
+        { page: 0, x: 120, y: 180, width: 140 },
+        { page: 0, x: 120, y: 140, width: 140 },
+      ],
+      [{ page: 0, x: 110, y: 180, width: 200, height: 24 }],
+    );
+    const keys = fields.map((f) => f.key);
+    expect(keys).toContain('amount');
+    expect(keys).toContain('amount_2');
+    expect(fields.filter((f) => f.source === 'line')).toHaveLength(3);
+  });
+
+  it('classifies labels in English and Arabic and builds payload keys', () => {
+    expect(fieldKindForLabel('توقيع المدير')).toBe('signature');
+    expect(fieldKindForLabel('التاريخ')).toBe('date');
+    expect(fieldKindForLabel('المبلغ')).toBe('number');
+    expect(fieldKindForLabel('Remarks')).toBe('text');
+    expect(keyForLabel('Paid to:', 'field_1')).toBe('paidTo');
+    expect(keyForLabel('123', 'field_1')).toBe('field_1');
+    expect(keyForLabel('', 'field_2')).toBe('field_2');
+  });
+});
+
+describe('Arabic overlay values', () => {
+  it('detects Arabic values and overlays them through the HTML renderer', async () => {
+    const template = await flatCdv();
+    const { fields } = await inspectPdf(template);
+    const values = { paidTo: 'شركة النيل <للتوريدات> & "شركاه"', amount: 10 };
+    expect(needsArabicOverlay(fields, values)).toBe(true);
+    expect(needsArabicOverlay(fields, { paidTo: 'Nile Co' })).toBe(false);
+    const rendered = await renderFilledPdf(template, fields, values, [], { mode: 'full' });
+    let html = '';
+    const overlaid = await overlayArabicValues(
+      rendered,
+      fields,
+      values,
+      { chromePath: '/unused', chromeNoSandbox: true },
+      { mode: 'full', offsetX: 2, offsetY: 3 },
+      async (h) => {
+        html = h;
+        const blank = await PDFDocument.create();
+        const overlayPage = blank.addPage([595, 420]);
+        overlayPage.drawText('x', { x: 10, y: 10, size: 8 });
+        return Buffer.from(await blank.save());
+      },
+    );
+    expect(html).toContain('dir="rtl"');
+    expect(html).toContain('&lt;للتوريدات&gt;');
+    expect(html).toContain('&amp;');
+    expect(Buffer.from(overlaid).subarray(0, 5).toString()).toBe('%PDF-');
+    // No Arabic on the page: the renderer is never called.
+    const untouched = await overlayArabicValues(
+      rendered,
+      fields,
+      { paidTo: 'Nile Co' },
+      { chromePath: '/unused', chromeNoSandbox: true },
+      { mode: 'inputs' },
+      async () => { throw new Error('must not be called'); },
+    );
+    expect(Buffer.from(untouched).subarray(0, 5).toString()).toBe('%PDF-');
+  });
+});
