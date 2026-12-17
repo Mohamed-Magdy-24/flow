@@ -36,7 +36,10 @@ under the LAN policy above (explicit administrator/operator configuration, audit
 warned in words), the integration webhook dispatcher and automation HTTP action likewise, and
 ETA plus the Tax Portal under a public-only policy that also refuses private/loopback answers.
 Redirects are followed by hand (at most three hops), each hop resolved, judged and pinned again,
-with the Authorization header dropped across origins.
+with nothing trusted carried across origins: Authorization, every custom or secret-bearing
+header (only accept, accept-language and user-agent survive) and the request body are dropped
+when a redirect crosses origins, including on 307/308. Responses are capped at 25 MiB while
+streaming; an over-cap answer is refused by name, never truncated and parsed as whole.
 
 Residual risk, stated plainly: an administrator who can save an integration can still point it at
 a non-metadata system inside the LAN — that is the NAV use case itself, so it is allowed only as
