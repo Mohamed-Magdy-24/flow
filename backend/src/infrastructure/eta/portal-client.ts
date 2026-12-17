@@ -1,5 +1,4 @@
 /**
-import { pinnedRequest } from '../../shared/pinned-outbound.js';
  * The Tax Portal, as the Portal screen reads it.
  *
  * CONTRACT — read this before trusting it live. ETA publishes an e-invoicing
@@ -27,6 +26,7 @@ import { pinnedRequest } from '../../shared/pinned-outbound.js';
  * The password is sent once per sign-in, held by the caller sealed, and never
  * written to a message, a log line or an error.
  */
+import { pinnedRequest } from '../../shared/pinned-outbound.js';
 
 export type PortalEnvironment = 'preproduction' | 'production';
 
