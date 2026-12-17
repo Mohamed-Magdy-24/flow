@@ -68,7 +68,7 @@ export function judgeResolvedAddresses(
   if (addresses.length === 0) throw new OutboundRefused(`The address ${host} could not be resolved`);
   for (const address of addresses) {
     if (isBlockedAddress(address)) {
-      throw new OutboundRefused('This address resolves to an endpoint no integration may point at');
+      throw new OutboundRefused('This address resolves to an endpoint no source may point at');
     }
     if (policy === 'public' && isPrivateAddress(address)) {
       throw new OutboundRefused('This address resolves inside the local network, which this service may not call');
