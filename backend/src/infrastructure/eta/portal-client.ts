@@ -1,5 +1,5 @@
 /**
-import { pinnedRequest } from '../http/pinned-outbound.js';
+import { pinnedRequest } from '../../shared/pinned-outbound.js';
  * The Tax Portal, as the Portal screen reads it.
  *
  * CONTRACT — read this before trusting it live. ETA publishes an e-invoicing

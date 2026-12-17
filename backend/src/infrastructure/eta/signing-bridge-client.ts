@@ -1,5 +1,5 @@
 import { SigningBridgeError, type SigningBridgePort, type SigningRequest, type SigningResult } from '../../application/eta-ports.js';
-import { pinnedRequest } from '../http/pinned-outbound.js';
+import { pinnedRequest } from '../../shared/pinned-outbound.js';
 
 /**
  * The Flow side of the signing bridge contract (docs/eta-signing-bridge.md).
