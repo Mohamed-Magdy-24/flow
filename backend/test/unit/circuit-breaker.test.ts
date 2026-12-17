@@ -93,6 +93,9 @@ describe('the ETA client through the breaker', () => {
     let calls = 0;
     const client = new EtaApiClient({
       circuitBreaker: { failureThreshold: 2, cooldownMs: 60_000 },
+      // Resolution is seamed: the published ETA host is judged under the
+      // public policy, but no test ever resolves the real hostname.
+      resolveHost: async () => ['203.0.113.10'],
       fetchImpl: (() => {
         calls += 1;
         return Promise.reject(new Error('fetch failed'));
