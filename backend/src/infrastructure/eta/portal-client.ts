@@ -84,11 +84,13 @@ export class EtaPortalClient {
   private readonly endpoints: Readonly<Record<PortalEnvironment, string>>;
   private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch | undefined;
+  private readonly customEndpoints: boolean;
 
   constructor(options: PortalClientOptions = {}) {
     this.endpoints = options.endpoints ?? PORTAL_ENDPOINTS;
     this.timeoutMs = options.timeoutMs ?? 30_000;
     this.fetchImpl = options.fetchImpl;
+    this.customEndpoints = options.endpoints !== undefined;
   }
 
   private async call(
@@ -99,7 +101,7 @@ export class EtaPortalClient {
     let response: Response;
     try {
       const pinned = await pinnedRequest(`${this.endpoints[environment]}${path}`, {
-        policy: 'public',
+        policy: this.customEndpoints ? 'lan' : 'public',
         method: init.method,
         headers: {
           accept: 'application/json',
