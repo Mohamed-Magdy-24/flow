@@ -11,8 +11,8 @@ import type { PasswordHasher } from './ports.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import type { RoleClaimRepository, SetupCodeRepository } from '../infrastructure/repositories/role-claim-repository.js';
-import { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
-import { PaperPermissionRepository } from '../infrastructure/repositories/paper-permission-repository.js';
+import type { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
+import type { PaperPermissionRepository } from '../infrastructure/repositories/paper-permission-repository.js';
 import { AccountCore, type AccessUser } from './account-core.js';
 
 /** The access grants: which document types, factories, department and roles an account holds. */
@@ -25,8 +25,8 @@ export class AccountAccessService extends AccountCore {
     notifications: NotificationRepository,
     roleClaims: RoleClaimRepository,
     setupCodes: SetupCodeRepository,
-    refreshTokens: RefreshTokenRepository = new RefreshTokenRepository(),
-    private readonly paperGrants: PaperPermissionRepository = new PaperPermissionRepository(),
+    refreshTokens: RefreshTokenRepository,
+    private readonly paperGrants: PaperPermissionRepository,
   ) {
     super(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
   }

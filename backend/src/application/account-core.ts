@@ -3,7 +3,7 @@ import type { PasswordHasher } from './ports.js';
 import type { RoleClaimRepository, SetupCodeRepository } from '../infrastructure/repositories/role-claim-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-import { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
+import type { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
 
 /** Returns the image type from magic bytes; never trusts the client's content type. */
 export function sniffImage(buf: Buffer): 'image/png' | 'image/jpeg' | 'image/webp' | null {
@@ -60,6 +60,6 @@ export abstract class AccountCore {
     protected readonly notifications: NotificationRepository,
     protected readonly roleClaims: RoleClaimRepository,
     protected readonly setupCodes: SetupCodeRepository,
-    protected readonly refreshTokens: RefreshTokenRepository = new RefreshTokenRepository(),
+    protected readonly refreshTokens: RefreshTokenRepository,
   ) {}
 }
