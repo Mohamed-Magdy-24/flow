@@ -12,6 +12,7 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 import i18next from '../../i18n';
 import './DocTypeEditorPage.css';
+import { PdfTemplatePanel } from './PdfTemplatePanel';
 
 const resolverFor = (role: string): AdminStep['resolver'] =>
   role === 'dept_manager' ? 'creator_department_manager' : role === 'factory_manager' ? 'creator_factory_manager' : 'fixed_role';
@@ -503,6 +504,8 @@ export function DocTypeEditorPage() {
             <Button variant="secondary" size="sm" disabled={state.fields.length >= 30} onClick={() => set({ fields: [...state.fields, { key: '', type: 'text', required: false, labelKey: '', labelEn: '', labelAr: '' }] })}>{t('docadmin.addField')}</Button>
           </div>
         </Card>
+
+        {!creating && id && <PdfTemplatePanel typeId={id} stageRoles={[...new Set(state.steps.map((s) => s.roleCode).filter((r): r is string => Boolean(r)))]} />}
 
         <div className="docedit__save">
           {!valid && (
