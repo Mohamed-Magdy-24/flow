@@ -7,6 +7,7 @@ import {
   pinnedAgent,
   pinnedRequest,
   OutboundRefused,
+  MAX_RESPONSE_BYTES,
   type PinnedResponse,
 } from '../../src/shared/pinned-outbound.js';
 
@@ -419,19 +420,53 @@ describe('pinned outbound (DNS rebinding closure)', () => {
       expect(resolvedHosts).toEqual(['eta.example.test', 'eta.example.test']);
     });
 
-    it('drops Authorization (any casing) on a cross-origin redirect, keeping other headers', async () => {
+    it('drops Authorization and every custom/secret header cross-origin, keeping only the safe allowlist', async () => {
       const { fetchImpl, calls } = scriptedFetch([
         redirectTo(302, 'https://other.example.test/landed'),
         new Response('done'),
       ]);
       await pinnedRequest('https://eta.example.test/start', {
         policy: 'public',
-        headers: { Authorization: 'Bearer token', 'x-trace': 'keep-me' },
+        headers: {
+          Authorization: 'Bearer token',
+          'x-api-key': 'secret-key',
+          cookie: 'session=secret',
+          'x-trace': 'custom',
+          accept: 'application/json',
+          'Accept-Language': 'ar-EG',
+          'user-agent': 'flow/1.5',
+        },
         fetchImpl,
         resolveHost: resolvePublic,
       });
       expect(calls[1]!.url).toBe('https://other.example.test/landed');
-      expect(calls[1]!.headers).toEqual({ 'x-trace': 'keep-me' });
+      expect(calls[1]!.headers).toEqual({
+        accept: 'application/json',
+        'Accept-Language': 'ar-EG',
+        'user-agent': 'flow/1.5',
+      });
+    });
+
+    it.each([307, 308])('%i cross-origin keeps the method but strips body and trusted headers', async (status) => {
+      const { fetchImpl, calls } = scriptedFetch([
+        redirectTo(status, 'https://other.example.test/landed'),
+        new Response('done'),
+      ]);
+      await pinnedRequest('https://eta.example.test/submit', {
+        policy: 'public',
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer token',
+          'x-api-key': 'secret-key',
+          'content-type': 'application/json',
+          accept: 'application/json',
+        },
+        body: '{"invoice":1,"secret":"do-not-replay"}',
+        fetchImpl,
+        resolveHost: resolvePublic,
+      });
+      expect(calls[1]).toMatchObject({ method: 'POST', body: undefined });
+      expect(calls[1]!.headers).toEqual({ accept: 'application/json' });
     });
 
     it('drops Authorization when only the port changes (still another origin)', async () => {
@@ -592,6 +627,76 @@ describe('pinned outbound (DNS rebinding closure)', () => {
         { url: '/start', authorization: 'Bearer token' },
         { url: '/landed', authorization: 'Bearer token' },
       ]);
+    });
+  });
+
+  describe('response-size cap', () => {
+    it('exports a finite default cap', () => {
+      expect(MAX_RESPONSE_BYTES).toBe(25 * 1024 * 1024);
+    });
+
+    it('refuses an over-cap body over the real transport instead of truncating it', async () => {
+      const port = await listen((_req, res) => {
+        res.writeHead(200, { 'content-type': 'text/plain' });
+        res.end('x'.repeat(4096));
+      });
+      await expect(
+        pinnedRequest(`http://nav.example.test:${port}/flood`, {
+          policy: 'lan',
+          maxResponseBytes: 1024,
+          resolveHost: async () => ['127.0.0.1'],
+        }),
+      ).rejects.toThrow(new OutboundRefused('The service answered with more than 1024 bytes, which is refused'));
+    });
+
+    it('accepts a body exactly at the cap over the real transport', async () => {
+      const port = await listen((_req, res) => {
+        res.writeHead(200, { 'content-type': 'text/plain' });
+        res.end('x'.repeat(1024));
+      });
+      const res = await pinnedRequest(`http://nav.example.test:${port}/exact`, {
+        policy: 'lan',
+        maxResponseBytes: 1024,
+        resolveHost: async () => ['127.0.0.1'],
+      });
+      expect(res.body).toHaveLength(1024);
+    });
+
+    it('refuses an over-cap body through the fetch seam, and accepts one at the cap', async () => {
+      const over = scriptedFetch([new Response('x'.repeat(2048))]);
+      await expect(
+        pinnedRequest('https://eta.example.test/flood', {
+          policy: 'public',
+          maxResponseBytes: 1024,
+          fetchImpl: over.fetchImpl,
+          resolveHost: resolvePublic,
+        }),
+      ).rejects.toBeInstanceOf(OutboundRefused);
+
+      const exact = scriptedFetch([new Response('x'.repeat(1024))]);
+      const res = await pinnedRequest('https://eta.example.test/exact', {
+        policy: 'public',
+        maxResponseBytes: 1024,
+        fetchImpl: exact.fetchImpl,
+        resolveHost: resolvePublic,
+      });
+      expect(res.body).toHaveLength(1024);
+    });
+
+    it('refuses an over-cap exchange (NTLM) answer', async () => {
+      await expect(
+        pinnedRequest(
+          'http://nav.example.test/OData',
+          { policy: 'lan', maxResponseBytes: 8, resolveHost: async () => ['192.168.1.20'] },
+          async (): Promise<PinnedResponse> => ({
+            status: 200,
+            ok: true,
+            headers: {},
+            text: 'x'.repeat(64),
+            body: Buffer.from('x'.repeat(64)),
+          }),
+        ),
+      ).rejects.toBeInstanceOf(OutboundRefused);
     });
   });
 
