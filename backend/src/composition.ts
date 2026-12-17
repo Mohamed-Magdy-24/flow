@@ -80,6 +80,8 @@ import { DeadlineRepository } from './infrastructure/repositories/deadline-repos
 import { DmRepository } from './infrastructure/repositories/dm-repository.js';
 import { NotificationRepository } from './infrastructure/repositories/notification-repository.js';
 import { RefreshTokenRepository } from './infrastructure/repositories/refresh-token-repository.js';
+import { PaperPermissionRepository } from './infrastructure/repositories/paper-permission-repository.js';
+import { RuleRepository } from './infrastructure/repositories/rule-repository.js';
 import { TotpRepository } from './infrastructure/repositories/totp-repository.js';
 import { AccessRevocationRepository } from './infrastructure/repositories/access-revocation-repository.js';
 import { RoleClaimRepository, SetupCodeRepository } from './infrastructure/repositories/role-claim-repository.js';
@@ -223,7 +225,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
   const siteRepo = new SiteRepository();
   const configTransfers = new ConfigTransferRepository();
   const uploads = uploadPolicy(config.uploads.blockedMimeTypes, config.uploads.blockedExtensions);
-  const accountsSvc = new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications, roleClaims, setupCodes);
+  const accountsSvc = new AccountService(pool, audit, config.avatarMaxBytes, passwordHasher, notifications, roleClaims, setupCodes, new RefreshTokenRepository(), new PaperPermissionRepository());
   return {
     config,
     pool,
@@ -249,8 +251,8 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit, statusRepo, notices, new CanvasService(pool, statusRepo, audit)),
     budgets: budgetSvc,
-    paperPermissions: new PaperPermissionService(pool, audit),
-    rules: new RulesService(pool, audit),
+    paperPermissions: new PaperPermissionService(pool, audit, new PaperPermissionRepository()),
+    rules: new RulesService(pool, audit, new RuleRepository(), users),
     prints: new PrintService(pool, documentReads, audit),
     canvases: new CanvasService(pool, statusRepo, audit),
     pdfForms: new PdfFormService(pool, documentReads, signatureRepo, archiveStore, audit, {
