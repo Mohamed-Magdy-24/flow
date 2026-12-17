@@ -35,6 +35,8 @@ export interface EtaApiClientOptions {
   readonly endpoints?: Readonly<Record<EtaEnvironment, { identityBaseUrl: string; apiBaseUrl: string }>>;
   readonly timeoutMs?: number;
   readonly fetchImpl?: typeof fetch;
+  /** Seam for tests: how a hostname is resolved (once per hop), so no test resolves a real ETA host. */
+  readonly resolveHost?: (hostname: string) => Promise<readonly string[]>;
   /** Breaker tuning for ETA outages; defaults fail fast after 5 consecutive failures for 30 s. */
   readonly circuitBreaker?: CircuitBreakerOptions;
 }
@@ -53,6 +55,7 @@ export class EtaApiClient implements EtaApiPort {
   private readonly endpoints: Readonly<Record<EtaEnvironment, { identityBaseUrl: string; apiBaseUrl: string }>>;
   private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch | undefined;
+  private readonly resolveHost: EtaApiClientOptions['resolveHost'];
   private readonly customEndpoints: boolean;
   private readonly tokens = new Map<string, CachedToken>();
   /** One breaker per ETA origin: the identity service and the invoicing API fail independently. */
@@ -62,6 +65,7 @@ export class EtaApiClient implements EtaApiPort {
     this.endpoints = options.endpoints ?? ETA_ENDPOINTS;
     this.timeoutMs = options.timeoutMs ?? 30_000;
     this.fetchImpl = options.fetchImpl;
+    this.resolveHost = options.resolveHost;
     this.customEndpoints = options.endpoints !== undefined;
     this.breakers = new CircuitBreakers(options.circuitBreaker);
   }
@@ -117,6 +121,7 @@ export class EtaApiClient implements EtaApiPort {
               ...(typeof init.body === 'string' ? { body: init.body } : {}),
               signal: AbortSignal.timeout(this.timeoutMs),
               ...(this.fetchImpl ? { fetchImpl: this.fetchImpl } : {}),
+              ...(this.resolveHost ? { resolveHost: this.resolveHost } : {}),
             }),
           (res) => isDependencyFailureStatus(res.status),
         );
