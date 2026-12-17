@@ -75,6 +75,8 @@ export interface PortalClientOptions {
   readonly endpoints?: Readonly<Record<PortalEnvironment, string>>;
   readonly timeoutMs?: number;
   readonly fetchImpl?: typeof fetch;
+  /** Seam for tests: how a hostname is resolved (once per hop), so no test resolves a real ETA host. */
+  readonly resolveHost?: (hostname: string) => Promise<readonly string[]>;
 }
 
 const asString = (value: unknown): string | null =>
@@ -84,12 +86,14 @@ export class EtaPortalClient {
   private readonly endpoints: Readonly<Record<PortalEnvironment, string>>;
   private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch | undefined;
+  private readonly resolveHost: PortalClientOptions['resolveHost'];
   private readonly customEndpoints: boolean;
 
   constructor(options: PortalClientOptions = {}) {
     this.endpoints = options.endpoints ?? PORTAL_ENDPOINTS;
     this.timeoutMs = options.timeoutMs ?? 30_000;
     this.fetchImpl = options.fetchImpl;
+    this.resolveHost = options.resolveHost;
     this.customEndpoints = options.endpoints !== undefined;
   }
 
@@ -111,6 +115,7 @@ export class EtaPortalClient {
         ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
         signal: AbortSignal.timeout(this.timeoutMs),
         ...(this.fetchImpl ? { fetchImpl: this.fetchImpl } : {}),
+        ...(this.resolveHost ? { resolveHost: this.resolveHost } : {}),
       });
       response = {
         ok: pinned.ok,
