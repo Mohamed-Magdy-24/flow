@@ -4,6 +4,7 @@ import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { authenticate, authenticateWith } from '../auth-hooks.js';
 import { parse } from '../validation.js';
+import { ipRateLimitKey } from '../rate-limit-key.js';
 import { REVOKE_REASONS, endpointInput, integrationInput, mappingInput, shareInput } from '../../../application/integration-service.js';
 import { sourceInput, writeBackInput } from '../../../application/odata-source-service.js';
 
@@ -130,7 +131,7 @@ export function integrationRoutes(app: FastifyInstance, s: Services): void {
    * idempotency field stops a repeated event from making a second paper, and the mapping decides what
    * the payload becomes.
    */
-  app.post('/integrations/webhook/:token', { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } }, async (req, reply) => {
+  app.post('/integrations/webhook/:token', { config: { rateLimit: { max: 120, timeWindow: '1 minute', keyGenerator: ipRateLimitKey } } }, async (req, reply) => {
     const { token } = parse(webhookParams, req.params);
     const headers = Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k.toLowerCase(), Array.isArray(v) ? v.join(',') : String(v ?? '')]));
     const result = await s.integrations.receiveWebhook(token, req.body, headers);
