@@ -1,6 +1,6 @@
 import { request as httpRequest, Agent as HttpAgent } from 'node:http';
 import { request as httpsRequest, Agent as HttpsAgent } from 'node:https';
-import { pinnedRequest, OutboundRefused } from '../infrastructure/http/pinned-outbound.js';
+import { pinnedRequest, OutboundRefused } from '../shared/pinned-outbound.js';
 import type pg from 'pg';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';

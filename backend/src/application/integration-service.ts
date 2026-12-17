@@ -17,7 +17,7 @@ import type { DocumentRepository } from '../infrastructure/repositories/document
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { IntegrationSecret } from '../infrastructure/security/integration-secret.js';
 import { canOpenDocument } from './document-visibility.js';
-import { pinnedRequest } from '../infrastructure/http/pinned-outbound.js';
+import { pinnedRequest } from '../shared/pinned-outbound.js';
 import { judgeOutboundUrl } from '../domain/outbound-url.js';
 
 type Tx = pg.PoolClient;

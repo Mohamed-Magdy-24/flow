@@ -1,6 +1,6 @@
 import type { EtaApiPort, EtaEnvironment, EtaSubmitInput, EtaSubmitResult } from '../../application/eta-ports.js';
 import { CircuitBreakers, CircuitOpenError, isDependencyFailureStatus, type CircuitBreakerOptions } from '../../shared/circuit-breaker.js';
-import { pinnedRequest } from '../http/pinned-outbound.js';
+import { pinnedRequest } from '../../shared/pinned-outbound.js';
 
 /**
  * ETA's eInvoicing API, as ETA documents it (sdk.invoicing.eta.gov.eg/api/, retrieved 2026-12-14).
