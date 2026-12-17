@@ -1,6 +1,31 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type pg from 'pg';
+
+/**
+ * The migrations this build ships, beside the backend package. The same
+ * relative depth holds from src/ in development and dist/ in the image, so
+ * the readiness check and the migrate command read one directory.
+ */
+export const MIGRATIONS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../migrations');
+
+/** The migration files in a directory, in the order they apply. */
+export async function listMigrationFiles(dir: string): Promise<string[]> {
+  return (await readdir(dir)).filter((f) => f.endsWith('.sql')).sort();
+}
+
+/**
+ * Shipped migrations the database has not applied yet. An instance whose
+ * database is behind its code must not take traffic: queries would fail on
+ * the missing tables and columns one request at a time instead of the
+ * deployment failing its readiness probe where an operator can see it.
+ */
+export async function pendingMigrations(pool: pg.Pool, dir: string, shipped?: string[]): Promise<string[]> {
+  const files = shipped ?? (await listMigrationFiles(dir));
+  const done = new Set((await pool.query<{ name: string }>('SELECT name FROM schema_migrations')).rows.map((r) => r.name));
+  return files.filter((f) => !done.has(f));
+}
 
 const LOCK_KEY = 727_001;
 const NO_TRANSACTION_MARKER = '-- flow:no-transaction';
@@ -30,7 +55,7 @@ export async function runMigrations(pool: pg.Pool, dir: string): Promise<string[
       'CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())',
     );
     const done = new Set((await client.query<{ name: string }>('SELECT name FROM schema_migrations')).rows.map((r) => r.name));
-    const files = (await readdir(dir)).filter((f) => f.endsWith('.sql')).sort();
+    const files = await listMigrationFiles(dir);
     for (const file of files) {
       if (done.has(file)) continue;
       const sql = await readFile(path.join(dir, file), 'utf8');
