@@ -1,4 +1,5 @@
 import { SigningBridgeError, type SigningBridgePort, type SigningRequest, type SigningResult } from '../../application/eta-ports.js';
+import { pinnedRequest } from '../http/pinned-outbound.js';
 
 /**
  * The Flow side of the signing bridge contract (docs/eta-signing-bridge.md).
@@ -26,13 +27,13 @@ export class HttpSigningBridge implements SigningBridgePort {
   private readonly url: string | null;
   private readonly token: string | null;
   private readonly timeoutMs: number;
-  private readonly fetchImpl: typeof fetch;
+  private readonly fetchImpl: typeof fetch | undefined;
 
   constructor(options: SigningBridgeOptions) {
     this.url = options.url?.trim().replace(/\/+$/, '') || null;
     this.token = options.token?.trim() || null;
     this.timeoutMs = options.timeoutMs ?? 30_000;
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.fetchImpl = options.fetchImpl;
   }
 
   get configured(): boolean {
@@ -45,7 +46,8 @@ export class HttpSigningBridge implements SigningBridgePort {
     }
     let response: Response;
     try {
-      response = await this.fetchImpl(`${this.url}/sign`, {
+      const pinned = await pinnedRequest(`${this.url}/sign`, {
+        policy: 'lan',
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/json', authorization: `Bearer ${this.token}` },
         body: JSON.stringify({
@@ -56,7 +58,9 @@ export class HttpSigningBridge implements SigningBridgePort {
           document: request.document,
         }),
         signal: AbortSignal.timeout(this.timeoutMs),
+        ...(this.fetchImpl ? { fetchImpl: this.fetchImpl } : {}),
       });
+      response = { ok: pinned.ok, status: pinned.status, headers: new Headers(pinned.headers), text: async () => pinned.text, json: async () => JSON.parse(pinned.text) as unknown } as Response;
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'the bridge did not answer';
       throw new SigningBridgeError(this.scrub(reason));
