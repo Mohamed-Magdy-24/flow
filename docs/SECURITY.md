@@ -31,7 +31,7 @@ answer is judged, and the socket dials only a judged address (the agent's DNS lo
 with one that can only return judged addresses), while the Host header and TLS verification keep
 the real hostname. A hostile DNS server answering differently a moment later is never asked
 twice. Every outbound surface goes through the same pinned transport
-(`backend/src/infrastructure/http/pinned-outbound.ts`): OData/NAV sources and the signing bridge
+(`backend/src/shared/pinned-outbound.ts`): OData/NAV sources and the signing bridge
 under the LAN policy above (explicit administrator/operator configuration, audit-logged on save,
 warned in words), the integration webhook dispatcher and automation HTTP action likewise, and
 ETA plus the Tax Portal under a public-only policy that also refuses private/loopback answers.
