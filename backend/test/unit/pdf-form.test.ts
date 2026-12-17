@@ -244,3 +244,74 @@ describe('other printed-form shapes', () => {
     expect(needsArabicOverlay(fields, { name: 'شركة النيل' })).toBe(true);
   });
 });
+
+import { PDFName } from 'pdf-lib';
+
+describe('content-stream dialects other generators write', () => {
+  it('reads TJ arrays, hex strings, escapes, transforms and path boxes', async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([595, 420]);
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    page.drawText('seed', { x: 0, y: 0, size: 11, font });
+    const resources = page.node.Resources()!.toString();
+    const fontName = /\/([A-Za-z0-9-]+) \d+ 0 R/.exec(resources)![1]!;
+    const hex = Buffer.from('Amount:', 'latin1').toString('hex');
+    const utf16 = Buffer.concat([Buffer.from([0xfe, 0xff]), Buffer.from('Date:', 'utf16le').swap16()]).toString('hex');
+    const content = [
+      'q 1 0 0 1 0 0 cm',
+      `BT /${fontName} 11 Tf 1 0 0 1 40 350 Tm [(Paid) 20 ( to:)] TJ ET`,
+      `BT /${fontName} 11 Tf 1 0 0 1 40 315 Tm <${hex}> Tj ET`,
+      `BT /${fontName} 11 Tf 1 0 0 1 40 280 Tm <${utf16}> Tj ET`,
+      `BT /${fontName} 11 Tf 40 245 Td (Approved \\(by\\): \\050sign\\051) Tj ET`,
+      'Q',
+      '0.5 w 120 348 m 320 348 l S',
+      '120 313 180 1 re f',
+      '40 200 12 12 re S',
+      '40 160 m 220 160 l 220 190 l 40 190 l h S',
+      '40 100 m 220 100 l n',
+    ].join('\n');
+    const ref = doc.context.register(doc.context.flateStream(content));
+    page.node.set(PDFName.of('Contents'), ref);
+    const inspection = await inspectPdf(await doc.save());
+    expect(inspection.kind).toBe('flat');
+    const labels = inspection.fields.map((f) => f.label);
+    expect(labels).toContain('Paid to');
+    expect(labels).toContain('Amount');
+  });
+
+  it('reports a page with no content stream as a scan', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([595, 420]);
+    const inspection = await inspectPdf(await doc.save());
+    expect(inspection.kind).toBe('scan');
+  });
+});
+
+describe('nearest label wins', () => {
+  it('picks the closest label below, and the closest above when none is below', () => {
+    const run = (text: string, x: number, y: number) => ({ page: 0, text, x, y, size: 11 });
+    const below = classifyFlatForm(
+      [run('Farther below', 130, 278), run('Nearest below', 130, 288)],
+      [{ page: 0, x: 120, y: 300, width: 180 }],
+      [],
+    );
+    expect(below.map((f) => f.label)).toEqual(['Nearest below']);
+    const above = classifyFlatForm(
+      [run('Farther above', 130, 228), run('Nearest above', 130, 214)],
+      [{ page: 0, x: 120, y: 200, width: 180 }],
+      [],
+    );
+    expect(above.map((f) => f.label)).toEqual(['Nearest above']);
+  });
+
+  it('sizes a typed blank by its longest underscore run', async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([595, 420]);
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    page.drawText('Ref ____ Code ____________________', { x: 40, y: 320, size: 11, font });
+    const inspection = await inspectPdf(await doc.save());
+    expect(inspection.kind).toBe('flat');
+    expect(inspection.fields.length).toBeGreaterThanOrEqual(1);
+    expect(Math.max(...inspection.fields.map((f) => f.width))).toBeGreaterThan(80);
+  });
+});
