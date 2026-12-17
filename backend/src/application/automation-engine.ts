@@ -41,6 +41,7 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { IntegrationSecret } from '../infrastructure/security/integration-secret.js';
 import type { Logger } from './ports.js';
+import { pinnedRequest } from '../shared/pinned-outbound.js';
 
 export interface AutomationConfig {
   readonly retry: RetryPolicy;
@@ -112,12 +113,10 @@ class StepFailure extends Error {
 export class AutomationEngine {
   private readonly random: () => number;
   private readonly now: () => Date;
-  private readonly fetchImpl: typeof fetch;
 
   constructor(private readonly deps: AutomationEngineDeps) {
     this.random = deps.random ?? Math.random;
     this.now = deps.now ?? (() => new Date());
-    this.fetchImpl = deps.fetchImpl ?? fetch;
   }
 
   private get pool(): pg.Pool {
@@ -656,8 +655,9 @@ export class AutomationEngine {
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     const startedAt = this.now();
     try {
-      const response = await this.fetchImpl(url, { method: config.method, headers, body: JSON.stringify(body), signal: controller.signal });
-      const text = await response.text().catch(() => '');
+      const pinned = await pinnedRequest(url, { policy: 'lan', method: config.method, headers, body: JSON.stringify(body), signal: controller.signal, ...(this.deps.fetchImpl ? { fetchImpl: this.deps.fetchImpl } : {}) });
+      const response = { ok: pinned.ok, status: pinned.status };
+      const text = pinned.text;
       const durationMs = this.now().getTime() - startedAt.getTime();
       await this.repo.recordAttempt(this.pool, {
         stepId: args.step.id,
