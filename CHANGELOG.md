@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.5.0
+
+One product version across backend, web and mobile (mobile build 10). This release lands the full overhaul: data-driven roles and access rules, strict document filters and shared saved filters, TOTP two-factor authentication, the acceptance core (canvas/node cycle control, auto-routing, per-type attachments and approval points, role-gated signatures, separated factories), Egyptian Tax Authority and Navision integrations with a Portal screen (mock-tested; live test pending credentials, see docs/INTEGRATIONS_LIVE_TEST.md), live full-motion cycle view with no simulated playback, and the PDF paper form: upload a form, detect its fields, fill on web or mobile, sign per field, and print the full paper or inputs only for pre-printed forms. Demo seeding is refused in production, so a deployment starts clean.
+
 
 ### Features
 - Document lists can now be narrowed by creation-day range, amount range and currency, creator, current handler and factory, on web and mobile, under one strict filter schema: an unknown or malformed filter is refused instead of silently returning the unfiltered list. Filtering by another creator or handler needs the matching view capability, and an amount range is refused for accounts a rule withholds amounts from, so a filter cannot read what the screens mask.
