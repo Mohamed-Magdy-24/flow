@@ -3,6 +3,7 @@ import type { RefreshTokenRepository } from '../infrastructure/repositories/refr
 import type { AccessRevocationRepository } from '../infrastructure/repositories/access-revocation-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { TotpRepository } from '../infrastructure/repositories/totp-repository.js';
+import type { IdempotencyRepository } from '../infrastructure/repositories/idempotency-repository.js';
 
 export type RetentionPolicy = {
   /** Expired or revoked refresh tokens are deleted this many days after they stopped being usable. */
@@ -13,7 +14,7 @@ export type RetentionPolicy = {
   batchSize: number;
 };
 
-export type PurgeResult = { refreshTokens: number; loginAttempts: number; revokedAccessTokens: number; totpChallenges: number };
+export type PurgeResult = { refreshTokens: number; loginAttempts: number; revokedAccessTokens: number; totpChallenges: number; idempotencyKeys: number };
 
 /** Removes rows that can no longer be used so the auth tables do not grow without limit. Safe to repeat. */
 export class RetentionService {
@@ -23,6 +24,7 @@ export class RetentionService {
     private readonly users: UserRepository,
     private readonly accessRevocations: AccessRevocationRepository,
     private readonly totp: TotpRepository,
+    private readonly idempotency: IdempotencyRepository,
     private readonly policy: RetentionPolicy,
   ) {}
 
@@ -32,6 +34,7 @@ export class RetentionService {
     let loginAttempts = 0;
     let revokedAccessTokens = 0;
     let totpChallenges = 0;
+    let idempotencyKeys = 0;
     for (;;) {
       const n = await this.accessRevocations.purgeExpired(this.pool, batchSize, new Date());
       revokedAccessTokens += n;
@@ -52,6 +55,13 @@ export class RetentionService {
       totpChallenges += n;
       if (n < batchSize) break;
     }
-    return { refreshTokens, loginAttempts, revokedAccessTokens, totpChallenges };
+    // Expired idempotency claims carry a stored copy of the created paper;
+    // past the replay window they are deleted, not kept.
+    for (;;) {
+      const n = await this.idempotency.purgeExpired(this.pool, batchSize);
+      idempotencyKeys += n;
+      if (n < batchSize) break;
+    }
+    return { refreshTokens, loginAttempts, revokedAccessTokens, totpChallenges, idempotencyKeys };
   }
 }
