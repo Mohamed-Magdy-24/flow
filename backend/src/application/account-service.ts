@@ -4,7 +4,8 @@ import type { PasswordHasher } from './ports.js';
 import type { RoleClaimRepository, SetupCodeRepository } from '../infrastructure/repositories/role-claim-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-import { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
+import type { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
+import type { PaperPermissionRepository } from '../infrastructure/repositories/paper-permission-repository.js';
 import type { AccessUser, CapabilityOverrideInput, StoredOverride } from './account-core.js';
 import { AccountRegistrationService } from './account-registration-service.js';
 import { AccountProfileService } from './account-profile-service.js';
@@ -39,11 +40,12 @@ export class AccountService {
     notifications: NotificationRepository,
     roleClaims: RoleClaimRepository,
     setupCodes: SetupCodeRepository,
-    refreshTokens: RefreshTokenRepository = new RefreshTokenRepository(),
+    refreshTokens: RefreshTokenRepository,
+    paperGrants: PaperPermissionRepository,
   ) {
     this.registration = new AccountRegistrationService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
     this.profile = new AccountProfileService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
-    this.access = new AccountAccessService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
+    this.access = new AccountAccessService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens, paperGrants);
     this.capabilities = new AccountCapabilityService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
     this.lifecycle = new AccountLifecycleService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
     this.communication = new AccountCommunicationService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
