@@ -284,13 +284,30 @@ describe('the Tax Portal client over pinned outbound', () => {
   });
 
   it('uses the published hosts under the public policy when no endpoint is configured', async () => {
-    // No custom endpoints: the published ETA host is resolved and judged as a
-    // public service, and only the socket dial is seamed. (The ETA breaker
-    // test relies on the same resolution in CI.)
+    // No custom endpoints: the published ETA host is judged as a public
+    // service. Resolution itself is seamed, so no test ever resolves the
+    // real ETA hostname; only the dial was already seamed.
+    const resolved: string[] = [];
     const { fetchImpl, calls } = scriptedFetch([json(200, { accessToken: 'portal-token' })]);
-    const client = new EtaPortalClient({ fetchImpl });
+    const client = new EtaPortalClient({
+      fetchImpl,
+      resolveHost: async (host) => {
+        resolved.push(host);
+        return ['203.0.113.10'];
+      },
+    });
     await expect(client.login('preproduction', 'u', 'p')).resolves.toMatchObject({ token: 'portal-token' });
+    expect(resolved).toEqual(['api.preprod.invoicing.eta.gov.eg']);
     expect(calls[0]?.url).toBe('https://api.preprod.invoicing.eta.gov.eg/api/v1.0/portal/login');
+  });
+
+  it('refuses the published host when it would resolve inside the local network', async () => {
+    // The public policy, proved without real DNS: a published host answering
+    // with a LAN address is refused before the dial seam is ever reached.
+    const { fetchImpl, calls } = scriptedFetch([json(200, { accessToken: 'never' })]);
+    const client = new EtaPortalClient({ fetchImpl, resolveHost: async () => ['192.168.1.20'] });
+    await expect(client.login('production', 'u', 'p')).rejects.toMatchObject({ status: 0 });
+    expect(calls).toHaveLength(0);
   });
 
   it('follows a same-origin redirect, turning the sign-in POST into a GET without its body', async () => {
