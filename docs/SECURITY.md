@@ -64,6 +64,16 @@ throttle — counts through one counter abstraction
   each replica allows its own) until Redis answers again, when counting returns to it on the next
   request.
 
+What a limit counts against matters as much as where it counts. Authenticated requests count
+against the account (`backend/src/interfaces/http/rate-limit-key.ts`): the access token is verified
+-- signature, issuer, audience, expiry -- before its subject becomes the key, so a forged token
+cannot spend another account's budget, and a factory behind one NAT address no longer shares one
+budget between everyone. Unauthenticated requests count against the address. The credential routes
+(sign-in, sign-up, second factor) and the token webhooks pin the address key even when a token is
+attached: their limit slows guessing from one source, and a caller must not move that budget by
+presenting any valid token. nginx still applies its generous per-address ceiling (50 req/s) in
+front, which bounds a single source without being the budget ordinary work feels.
+
 Windows are fixed, not sliding, in both stores, so switching stores changes who shares a limit,
 not its shape. Running several replicas still needs the rest of the scale-out work (shared
 attachment storage, realtime fan-out across processes); this removes the rate-limit blocker only.
@@ -86,6 +96,3 @@ follow-up work.
 ETA e-invoicing needs this to stay the default: ETA settles in its own currency, and a
 foreign-currency line would also need `amountSold` and an exchange rate, which this build does not
 send. Changing the setting on an installation that issues ETA invoices will make ETA refuse them.
-
-<!-- ci retrigger -->
-<!-- ci retrigger 2 -->
