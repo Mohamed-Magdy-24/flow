@@ -6,7 +6,7 @@ import { can } from '../domain/capabilities.js';
 import { normaliseGrants, type PaperGrantInput, type PaperPermissionKind } from '../domain/paper-permissions.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-import { PaperPermissionRepository, type PaperGrantRow } from '../infrastructure/repositories/paper-permission-repository.js';
+import type { PaperPermissionRepository, PaperGrantRow } from '../infrastructure/repositories/paper-permission-repository.js';
 
 export interface PaperPermissionPerson {
   id: string;
@@ -32,7 +32,7 @@ export class PaperPermissionService {
   constructor(
     private readonly pool: pg.Pool,
     private readonly audit: AuditRepository,
-    private readonly repo: PaperPermissionRepository = new PaperPermissionRepository(),
+    private readonly repo: PaperPermissionRepository,
   ) {}
 
   private requireAccess(p: Principal): void {
