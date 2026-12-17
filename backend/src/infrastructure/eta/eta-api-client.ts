@@ -53,6 +53,7 @@ export class EtaApiClient implements EtaApiPort {
   private readonly endpoints: Readonly<Record<EtaEnvironment, { identityBaseUrl: string; apiBaseUrl: string }>>;
   private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch | undefined;
+  private readonly customEndpoints: boolean;
   private readonly tokens = new Map<string, CachedToken>();
   /** One breaker per ETA origin: the identity service and the invoicing API fail independently. */
   private readonly breakers: CircuitBreakers;
@@ -61,6 +62,7 @@ export class EtaApiClient implements EtaApiPort {
     this.endpoints = options.endpoints ?? ETA_ENDPOINTS;
     this.timeoutMs = options.timeoutMs ?? 30_000;
     this.fetchImpl = options.fetchImpl;
+    this.customEndpoints = options.endpoints !== undefined;
     this.breakers = new CircuitBreakers(options.circuitBreaker);
   }
 
@@ -109,7 +111,7 @@ export class EtaApiClient implements EtaApiPort {
         .run(
           () =>
             pinnedRequest(url, {
-              policy: 'public',
+              policy: this.customEndpoints ? 'lan' : 'public',
               method: init.method ?? 'GET',
               headers: (init.headers ?? {}) as Record<string, string>,
               ...(typeof init.body === 'string' ? { body: init.body } : {}),
