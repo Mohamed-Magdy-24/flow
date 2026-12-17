@@ -32,6 +32,8 @@ export interface RateLimitCount {
 
 export interface RateLimitCounter {
   incr(key: string, windowMs: number): Promise<RateLimitCount>;
+  /** True when the store itself answers. Readiness reports it; counting falls back either way. */
+  ping(): Promise<boolean>;
   /** Releases the underlying connection, when there is one. */
   close(): Promise<void>;
 }
@@ -52,6 +54,10 @@ export class MemoryRateLimitCounter implements RateLimitCounter {
     }
     current.count += 1;
     return { current: current.count, ttlMs: Math.max(0, current.start + windowMs - at) };
+  }
+
+  async ping(): Promise<boolean> {
+    return true;
   }
 
   async close(): Promise<void> {}
@@ -94,6 +100,11 @@ export class RedisRateLimitCounter implements RateLimitCounter {
     return { current: Number(reply[0]), ttlMs: Number(reply[1]) };
   }
 
+  async ping(): Promise<boolean> {
+    const reply = await this.client.eval("return redis.call('PING')", 0);
+    return reply === 'PONG';
+  }
+
   async close(): Promise<void> {
     await this.client.quit().catch(() => undefined);
   }
@@ -118,6 +129,15 @@ export class FallbackRateLimitCounter implements RateLimitCounter {
         this.onFallback(err instanceof Error ? err : new Error(String(err)));
       }
       return this.fallback.incr(key, windowMs);
+    }
+  }
+
+  /** The primary's answer, not the fallback's: readiness must see a dead Redis as degraded. */
+  async ping(): Promise<boolean> {
+    try {
+      return await this.primary.ping();
+    } catch {
+      return false;
     }
   }
 
