@@ -15,11 +15,10 @@
  *   - private, loopback and plain-http addresses are allowed, and reported back as a warning so
  *     the administrator who saves one sees, in words, that the server will call inside the LAN.
  *
- * This module is the pure half: it judges the address as written. The caller additionally resolves
- * the hostname before every request and judges each answer with `blockedAddress`, so a public name
- * that resolves to a metadata address is refused too. Resolution and connection are still two
- * lookups, so a hostile DNS answer that changes between them (rebinding) is narrowed, not closed;
- * closing it needs connection pinning, which is recorded as a residual risk in docs/SECURITY.md.
+ * This module is the pure half: it judges the address as written. The pinned transport
+ * (infrastructure/http/pinned-outbound.ts) resolves the hostname once per hop, judges each
+ * answer with `isBlockedAddress`, and dials only a judged address, so DNS rebinding cannot
+ * move the connection after judging. See docs/SECURITY.md.
  */
 
 export type OutboundUrlVerdict =
