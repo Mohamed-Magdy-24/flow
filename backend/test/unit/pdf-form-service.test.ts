@@ -77,7 +77,7 @@ function harness(bytes: Buffer) {
     audit as never,
     { inspect: inspectPdf, render: renderFilledPdf },
   );
-  return { service, type, audit };
+  return { service, type, audit, store };
 }
 
 const principal = { id: 'u1' } as never;
@@ -125,6 +125,24 @@ describe('pdf form refusals', () => {
     const bytes = await template();
     const { service } = harness(bytes);
     await service.uploadTemplate(principal, 'type-1', 'cdv.pdf', bytes);
+    const again = await service.uploadTemplate(principal, 'type-1', 'cdv2.pdf', bytes);
+    expect(again.fileName).toBe('cdv2.pdf');
+  });
+});
+
+describe('mapping onto a form that already has fields', () => {
+  it('keeps known keys once, joins the rest, and survives a failed old-file removal', async () => {
+    const bytes = await template();
+    const { service, type, store } = harness(bytes);
+    type.form_schema = {
+      amountRequired: false,
+      fields: [{ key: 'paidTo', type: 'text', required: true }],
+    } as never;
+    const inspection = await service.uploadTemplate(principal, 'type-1', 'cdv.pdf', bytes);
+    await service.saveMap(principal, 'type-1', { fields: inspection.fields, printOffsetX: 0, printOffsetY: 0 });
+    const keys = type.form_schema.fields.map((f: { key: string }) => f.key);
+    expect(keys.filter((k: string) => k === 'paidTo')).toHaveLength(1);
+    store.remove.mockRejectedValueOnce(new Error('already gone'));
     const again = await service.uploadTemplate(principal, 'type-1', 'cdv2.pdf', bytes);
     expect(again.fileName).toBe('cdv2.pdf');
   });
