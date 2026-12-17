@@ -26,17 +26,26 @@ that resolves to a metadata address is refused. Redirects are followed by hand (
 hops) so each hop is judged the same way, and the saved secret is dropped when a redirect crosses
 to another origin.
 
-Residual risks, stated plainly:
+Connection pinning closes DNS rebinding: the hostname is resolved exactly once per hop, every
+answer is judged, and the socket dials only a judged address (the agent's DNS lookup is replaced
+with one that can only return judged addresses), while the Host header and TLS verification keep
+the real hostname. A hostile DNS server answering differently a moment later is never asked
+twice. Every outbound surface goes through the same pinned transport
+(`backend/src/shared/pinned-outbound.ts`): OData/NAV sources and the signing bridge
+under the LAN policy above (explicit administrator/operator configuration, audit-logged on save,
+warned in words), the integration webhook dispatcher and automation HTTP action likewise, and
+ETA plus the Tax Portal under a public-only policy that also refuses private/loopback answers.
+Redirects are followed by hand (at most three hops), each hop resolved, judged and pinned again,
+with nothing trusted carried across origins: Authorization, every custom or secret-bearing
+header (only accept, accept-language and user-agent survive) and the request body are dropped
+when a redirect crosses origins, including on 307/308. Responses are capped at 25 MiB while
+streaming; an over-cap answer is refused by name, never truncated and parsed as whole.
 
-- **DNS rebinding is narrowed, not closed.** Resolution and connection are two lookups; a hostile
-  DNS server that answers differently the second time could still reach a refused address. Closing
-  this needs connection pinning to the judged address, which the current HTTP stack does not do.
-  The exposure is bounded by who can save a source (`admin.integrations`) and by the secret being
-  sent only to the configured origin.
-- **Other outbound surfaces are not yet under this policy**: the generic integration webhook
-  dispatcher and the automation engine's HTTP action still call the address they were configured
-  with, judged only as a valid URL. They should adopt the same guard; that is follow-up work, not
-  done here, because those callers have different redirect and retry semantics to preserve.
+Residual risk, stated plainly: an administrator who can save an integration can still point it at
+a non-metadata system inside the LAN — that is the NAV use case itself, so it is allowed only as
+explicit configuration, warned about and audit-logged. What no configuration can reach, even with
+a compromised administrator account, is a cloud metadata endpoint, however the name resolves or
+rebinds.
 
 ## Rate limits and scaling out
 
@@ -77,3 +86,6 @@ follow-up work.
 ETA e-invoicing needs this to stay the default: ETA settles in its own currency, and a
 foreign-currency line would also need `amountSold` and an exchange rate, which this build does not
 send. Changing the setting on an installation that issues ETA invoices will make ETA refuse them.
+
+<!-- ci retrigger -->
+<!-- ci retrigger 2 -->
