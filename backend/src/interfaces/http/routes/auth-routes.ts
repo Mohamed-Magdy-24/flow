@@ -13,6 +13,7 @@ import { RoleRepository } from '../../../infrastructure/repositories/role-reposi
 import { FULL_9 } from '../../../domain/workflow.js';
 import { ACTION_CAPABILITY, CAPABILITIES, can } from '../../../domain/capabilities.js';
 import { RATE_LIMIT_WINDOW, SECONDS_PER_DAY } from '../../../shared/constants.js';
+import { ipRateLimitKey } from '../rate-limit-key.js';
 
 // A stand-in session for a sign-up whose email already has an account. It has the same shape as a real one
 // (JWT-looking access token, refresh cookie), so the answer does not show which emails exist. It is never stored and
@@ -47,7 +48,10 @@ const requireJson = (headers: Record<string, unknown>): void => {
 
 export function authRoutes(app: FastifyInstance, s: Services): void {
   const guard = authenticate(s);
-  const loginLimit = { config: { rateLimit: { max: s.config.loginRateLimitPerMinute, timeWindow: RATE_LIMIT_WINDOW } } };
+  // Credential routes count against the address even when a token is attached:
+  // the limit slows guessing from one source, and a caller must not be able to
+  // move that budget by presenting any valid token (see rate-limit-key.ts).
+  const loginLimit = { config: { rateLimit: { max: s.config.loginRateLimitPerMinute, timeWindow: RATE_LIMIT_WINDOW, keyGenerator: ipRateLimitKey } } };
   const secure = s.config.cookieSecure;
   // The remember flag lives as long as the longest possible sign-in (absolute lifetime), so it cannot expire first.
   const rememberFlagSeconds = s.config.refreshAbsoluteTtlDays * SECONDS_PER_DAY;
