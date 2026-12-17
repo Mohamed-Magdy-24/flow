@@ -155,7 +155,7 @@ Administrator, and register with that code. The first account becomes the
 Administrator and the code is used up. Every other account, factory,
 department, document type, and cycle is created from inside the app.
 
-Health: `curl -s http://localhost:8080/api/v1/health` and `/api/v1/ready`.
+Health: `curl -s http://localhost:8080/api/v1/health` (liveness) and `/api/v1/ready` (readiness: database, applied migrations and attachment storage, with the rate-limit store and realtime listener reported).
 
 Keep the integration-secret key volume (`keydata`) with your database
 backup: without it, every stored integration secret must be entered again.
