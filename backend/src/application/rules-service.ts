@@ -9,7 +9,8 @@ import { evaluateRules, explainDecision, type AccessDecision, type RuleExplanati
 import { compareRules, type ResourceKind, type Rule, type RuleEffect, type SubjectKind } from '../domain/rules/rule.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-import { RuleRepository } from '../infrastructure/repositories/rule-repository.js';
+import type { RuleRepository } from '../infrastructure/repositories/rule-repository.js';
+import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 
 export interface RuleInput {
   readonly subject: { kind: SubjectKind; userId?: string | null; roleCode?: string | null; siteId?: string | null; departmentId?: string | null };
@@ -80,11 +81,11 @@ export interface PersonAccessRow {
  * every write is recorded in the audit log with who did it and when.
  */
 export class RulesService {
-  private readonly rules = new RuleRepository();
-
   constructor(
     private readonly pool: pg.Pool,
     private readonly audit: AuditRepository,
+    private readonly rules: RuleRepository,
+    private readonly users: UserRepository,
   ) {}
 
   async list(p: Principal): Promise<{ rules: RuleView[]; actions: { code: string; verb: string; area: string; description: string }[] }> {
@@ -355,8 +356,7 @@ export class RulesService {
   }
 
   private async principalOf(userId: string): Promise<Principal> {
-    const { UserRepository } = await import('../infrastructure/repositories/user-repository.js');
-    const p = await new UserRepository().loadPrincipal(this.pool, userId);
+    const p = await this.users.loadPrincipal(this.pool, userId);
     if (!p) throw notFound('User not found');
     return p;
   }
