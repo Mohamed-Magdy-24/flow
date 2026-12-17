@@ -83,6 +83,7 @@ import { RefreshTokenRepository } from './infrastructure/repositories/refresh-to
 import { PaperPermissionRepository } from './infrastructure/repositories/paper-permission-repository.js';
 import { RuleRepository } from './infrastructure/repositories/rule-repository.js';
 import { TotpRepository } from './infrastructure/repositories/totp-repository.js';
+import { IdempotencyRepository } from './infrastructure/repositories/idempotency-repository.js';
 import { AccessRevocationRepository } from './infrastructure/repositories/access-revocation-repository.js';
 import { RoleClaimRepository, SetupCodeRepository } from './infrastructure/repositories/role-claim-repository.js';
 import { SiteRepository } from './infrastructure/repositories/site-repository.js';
@@ -177,6 +178,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     signatures: signatureRepo,
     userSignatures: userSignatureRepo,
     deadlines: deadlineRepo,
+    idempotency: new IdempotencyRepository(),
     links: documentLinks,
     notices,
     budgets: budgetSvc,
@@ -246,7 +248,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     receipts: new DocumentReceiptService(pool, documentsRepo, new DocumentOpenRepository()),
     sla: new SlaService(pool, documentReads, users, notifications, audit),
     deadlines: new DeadlineService(pool, deadlineRepo, users, notifications, audit, config.deadlineWindow),
-    retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, new TotpRepository(), config.retention),
+    retention: new RetentionService(pool, new RefreshTokenRepository(), users, accessRevocations, new TotpRepository(), new IdempotencyRepository(), config.retention),
     delegations: new DelegationService(pool, delegationRepo, users, notifications, audit),
     savedFilters: new SavedFilterService(pool, audit),
     documentAdmin: new DocumentAdminService(pool, audit, statusRepo, notices, new CanvasService(pool, statusRepo, audit)),
