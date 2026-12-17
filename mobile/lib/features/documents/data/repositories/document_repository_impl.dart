@@ -88,7 +88,7 @@ class DocumentRepositoryImpl implements DocumentRepository {
       _api.post(ApiPaths.documentAction(id, 'return'), {'version': version, 'comment': comment, 'to': to});
 
   @override
-  Future<JsonMap> create(JsonMap draft) => _api.postMap(ApiPaths.documents, draft);
+  Future<JsonMap> create(JsonMap draft, {String? idempotencyKey}) => _api.postMap(ApiPaths.documents, draft, idempotencyKey: idempotencyKey);
 
   @override
   Future<void> submit(String id, Object? version) => _api.post(ApiPaths.documentSubmit(id), {'version': version});
