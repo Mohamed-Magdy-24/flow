@@ -25,6 +25,7 @@ import type { DocumentStatusRepository } from '../infrastructure/repositories/do
 import type { DocumentSignatureRepository } from '../infrastructure/repositories/document-signature-repository.js';
 import type { UserSignatureRepository } from '../infrastructure/repositories/user-signature-repository.js';
 import type { DeadlineRepository } from '../infrastructure/repositories/deadline-repository.js';
+import type { IdempotencyRepository } from '../infrastructure/repositories/idempotency-repository.js';
 import type { DocumentLinkService } from './document-link-service.js';
 import type { BudgetService } from './budget-service.js';
 import type { IntegrationService } from './integration-service.js';
@@ -69,6 +70,8 @@ export interface DocumentCoreDeps {
   readonly signatures: DocumentSignatureRepository;
   readonly userSignatures: UserSignatureRepository;
   readonly deadlines: DeadlineRepository;
+  /** Stored HTTP idempotency claims, so a retried create replays instead of duplicating. */
+  readonly idempotency: IdempotencyRepository;
   readonly links: DocumentLinkService;
   readonly notices: CreationNoticeService;
   /** What each department may spend: the limit a paper is judged against at submit and at approval. */
@@ -98,6 +101,7 @@ export abstract class DocumentCore {
   protected readonly signatures: DocumentSignatureRepository;
   protected readonly userSignatures: UserSignatureRepository;
   protected readonly deadlines: DeadlineRepository;
+  protected readonly idempotency: IdempotencyRepository;
   protected readonly links: DocumentLinkService;
   protected readonly notices: CreationNoticeService;
   protected readonly budgets: BudgetService;
@@ -118,6 +122,7 @@ export abstract class DocumentCore {
     this.signatures = deps.signatures;
     this.userSignatures = deps.userSignatures;
     this.deadlines = deps.deadlines;
+    this.idempotency = deps.idempotency;
     this.links = deps.links;
     this.notices = deps.notices;
     this.budgets = deps.budgets;
