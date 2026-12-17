@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { api } from './client';
+import { api, newIdempotencyKey } from './client';
 import { tokenStore } from '../auth/token-store';
 
 describe('api client cookie auth', () => {
@@ -17,6 +17,21 @@ describe('api client cookie auth', () => {
     expect(init.credentials).toBe('include');
     expect((init.headers as Record<string, string>)['x-requested-with']).toBe('flow');
     expect(JSON.stringify(init.body)).not.toContain('refreshToken');
+  });
+
+  it('sends the idempotency key header when the caller provides one, and only then', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ id: 'd1' }), { status: 201 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await api('/documents', { method: 'POST', body: { summary: 'x' }, idempotencyKey: 'key-123' });
+    await api('/documents', { method: 'POST', body: { summary: 'x' } });
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect((calls[0]?.[1].headers as Record<string, string>)['idempotency-key']).toBe('key-123');
+    expect((calls[1]?.[1].headers as Record<string, string>)['idempotency-key']).toBeUndefined();
+  });
+
+  it('mints distinct idempotency keys', () => {
+    expect(newIdempotencyKey()).not.toBe(newIdempotencyKey());
+    expect(newIdempotencyKey().length).toBeGreaterThan(8);
   });
 
   it('does not send credentials on ordinary API calls', async () => {
