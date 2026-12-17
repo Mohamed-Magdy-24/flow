@@ -1,15 +1,11 @@
 import { loadDotEnv } from '../../config/load-dotenv.js';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { loadConfig } from '../../config/env.js';
 import { createPool } from './pool.js';
-import { runMigrations } from './migrate.js';
+import { MIGRATIONS_DIR, runMigrations } from './migrate.js';
 import { seedReference } from './seed.js';
 
 // The command line tools read the same .env the server does, so a documented local run works as written.
 loadDotEnv();
-
-export const MIGRATIONS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../migrations');
 
 const config = loadConfig();
 const pool = createPool(config.databaseUrl);
