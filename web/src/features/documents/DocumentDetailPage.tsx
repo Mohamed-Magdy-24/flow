@@ -205,6 +205,8 @@ export function DocumentDetailPage() {
             {can('etaInvoice') && <Button variant="secondary" onClick={() => navigate(`/documents/${id}/eta`)}>{t('eta.openOnPaper')}</Button>}
             {doc.actions.exportPdf !== false && <Button variant="secondary" onClick={() => void downloadFile(`/documents/${id}/pdf?lang=${i18n.language === 'ar' ? 'ar' : 'en'}`, `${doc.number ?? id}.pdf`).catch((e) => toast('error', apiError(e)))}>{t('actions.exportPdf')}</Button>}
             {doc.actions.print === true && <Button variant="secondary" onClick={() => navigate(`/documents/${id}/print`)}>{t('print.button')}</Button>}
+            <Button variant="secondary" onClick={() => void downloadFile(`/documents/${id}/pdf-form?mode=full`, `${doc.number ?? id}-full.pdf`).catch((e) => toast('error', apiError(e)))}>{t('pdfForm.printFull')}</Button>
+            <Button variant="secondary" onClick={() => void downloadFile(`/documents/${id}/pdf-form?mode=inputs`, `${doc.number ?? id}-inputs.pdf`).catch((e) => toast('error', apiError(e)))}>{t('pdfForm.printInputs')}</Button>
           </div>
         }
       />
