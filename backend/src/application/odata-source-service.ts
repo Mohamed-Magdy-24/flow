@@ -5,6 +5,7 @@ import { isIP } from 'node:net';
 import type pg from 'pg';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
+import { CircuitBreakers, isDependencyFailureStatus, type CircuitBreakerOptions } from '../shared/circuit-breaker.js';
 import { type Principal } from '../domain/authorization.js';
 import { asText, isoDate, readPage } from '../domain/odata-records.js';
 import { ntlmChallengeFrom, ntlmType1, ntlmType3, parseNtlmChallenge } from '../domain/ntlm.js';
@@ -138,8 +139,15 @@ export class ODataSourceService {
     private readonly net: {
       resolveHost?: (hostname: string) => Promise<readonly string[]>;
       fetchImpl?: typeof fetch;
+      /** Breaker tuning for source outages; defaults fail fast after 5 consecutive failures for 30 s. */
+      circuitBreaker?: CircuitBreakerOptions;
     } = {},
-  ) {}
+  ) {
+    this.breakers = new CircuitBreakers(net.circuitBreaker);
+  }
+
+  /** One breaker per source origin, so a dead NAV stops being retried at full timeout while other sources keep working. */
+  private readonly breakers: CircuitBreakers;
 
   /**
    * One call to a source, under the outbound-address policy. The address as written was judged when
@@ -218,6 +226,63 @@ export class ODataSourceService {
     });
   }
 
+  /**
+   * The network hop itself, on whichever transport the credential needs: NTLM over raw
+   * node:http(s) on one socket, an injected fetch in tests, or raw http(s) otherwise.
+   * Every transport returns the same shape, so the breaker judges them identically —
+   * for NTLM only the final answer counts, never the 401 challenge in between.
+   */
+  private async sendOnce(
+    current: string,
+    method: string,
+    headers: Record<string, string>,
+    body: string | undefined,
+    signal: AbortSignal,
+    auth: { mode: SourceAuthMode; username: string; domain: string; secret: string | null } | null,
+    protocol: string,
+  ): Promise<{ status: number; headers: Record<string, string>; text: string }> {
+    let res: { status: number; headers: Record<string, string>; text: string };
+    if (auth?.mode === 'ntlm' && auth.secret && headers.authorization === undefined) {
+      // Windows credential type: negotiate, read the challenge, authenticate
+      // on the same connection. A 401 without an NTLM challenge is the
+      // server's real answer and is returned as one.
+      const agent = protocol === 'https:'
+        ? new HttpsAgent({ keepAlive: true, maxSockets: 1 })
+        : new HttpAgent({ keepAlive: true, maxSockets: 1 });
+      try {
+        const negotiate = { ...headers, authorization: `NTLM ${ntlmType1(auth.domain)}` };
+        res = await this.rawRequest(current, { method, headers: negotiate, ...(body === undefined ? {} : { body }) }, signal, agent);
+        const challengeToken = res.status === 401 ? ntlmChallengeFrom(res.headers['www-authenticate']) : null;
+        if (challengeToken) {
+          const authenticate = {
+            ...headers,
+            authorization: `NTLM ${ntlmType3(parseNtlmChallenge(challengeToken), {
+              username: auth.username,
+              password: auth.secret,
+              domain: auth.domain,
+            })}`,
+          };
+          res = await this.rawRequest(current, { method, headers: authenticate, ...(body === undefined ? {} : { body }) }, signal, agent);
+        }
+      } finally {
+        agent.destroy();
+      }
+    } else if (this.net.fetchImpl) {
+      const fetched = await (this.net.fetchImpl ?? fetch)(current, { method, headers, ...(body === undefined ? {} : { body }), signal, redirect: 'manual' });
+      const fetchedHeaders: Record<string, string> = {};
+      fetched.headers.forEach((value, name) => { fetchedHeaders[name.toLowerCase()] = value; });
+      res = { status: fetched.status, headers: fetchedHeaders, text: await fetched.text() };
+    } else {
+      const agent = protocol === 'https:' ? new HttpsAgent() : new HttpAgent();
+      try {
+        res = await this.rawRequest(current, { method, headers, ...(body === undefined ? {} : { body }) }, signal, agent);
+      } finally {
+        agent.destroy();
+      }
+    }
+    return res;
+  }
+
   private async callSource(
     url: string,
     init: { method?: string; headers: Record<string, string>; body?: string },
@@ -226,7 +291,6 @@ export class ODataSourceService {
   ): Promise<{ status: number; headers: Record<string, string>; text: string }> {
     const resolveHost =
       this.net.resolveHost ?? (async (hostname: string) => (await lookup(hostname, { all: true, verbatim: true })).map((a) => a.address));
-    const fetchImpl = this.net.fetchImpl ?? fetch;
     const auth = source ? this.authFor(source) : null;
     let current = url;
     let method = init.method ?? 'GET';
@@ -247,45 +311,16 @@ export class ODataSourceService {
           throw new Error('This source resolves to an address no source may point at');
         }
       }
-      let res: { status: number; headers: Record<string, string>; text: string };
-      if (auth?.mode === 'ntlm' && auth.secret && headers.authorization === undefined) {
-        // Windows credential type: negotiate, read the challenge, authenticate
-        // on the same connection. A 401 without an NTLM challenge is the
-        // server's real answer and is returned as one.
-        const agent = verdict.url.protocol === 'https:'
-          ? new HttpsAgent({ keepAlive: true, maxSockets: 1 })
-          : new HttpAgent({ keepAlive: true, maxSockets: 1 });
-        try {
-          const negotiate = { ...headers, authorization: `NTLM ${ntlmType1(auth.domain)}` };
-          res = await this.rawRequest(current, { method, headers: negotiate, ...(body === undefined ? {} : { body }) }, signal, agent);
-          const challengeToken = res.status === 401 ? ntlmChallengeFrom(res.headers['www-authenticate']) : null;
-          if (challengeToken) {
-            const authenticate = {
-              ...headers,
-              authorization: `NTLM ${ntlmType3(parseNtlmChallenge(challengeToken), {
-                username: auth.username,
-                password: auth.secret,
-                domain: auth.domain,
-              })}`,
-            };
-            res = await this.rawRequest(current, { method, headers: authenticate, ...(body === undefined ? {} : { body }) }, signal, agent);
-          }
-        } finally {
-          agent.destroy();
-        }
-      } else if (this.net.fetchImpl) {
-        const fetched = await fetchImpl(current, { method, headers, ...(body === undefined ? {} : { body }), signal, redirect: 'manual' });
-        const fetchedHeaders: Record<string, string> = {};
-        fetched.headers.forEach((value, name) => { fetchedHeaders[name.toLowerCase()] = value; });
-        res = { status: fetched.status, headers: fetchedHeaders, text: await fetched.text() };
-      } else {
-        const agent = verdict.url.protocol === 'https:' ? new HttpsAgent() : new HttpAgent();
-        try {
-          res = await this.rawRequest(current, { method, headers, ...(body === undefined ? {} : { body }) }, signal, agent);
-        } finally {
-          agent.destroy();
-        }
-      }
+      // Only the network hop goes through the breaker, whichever transport it uses:
+      // a policy refusal above is Flow's own verdict, not evidence the source is down.
+      // A 4xx answer likewise still returns to the caller and does not count;
+      // transport errors and 5xx/429 do.
+      const res = await this.breakers
+        .for(verdict.url.origin, 'The OData source')
+        .run(
+          () => this.sendOnce(current, method, headers, body, signal, auth, verdict.url.protocol),
+          (answer) => isDependencyFailureStatus(answer.status),
+        );
       const location = res.headers.location;
       if (![301, 302, 303, 307, 308].includes(res.status) || !location) return res;
       if (hop >= 3) throw new Error('The source redirected too many times');

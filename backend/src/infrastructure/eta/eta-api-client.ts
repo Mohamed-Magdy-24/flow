@@ -1,4 +1,5 @@
 import type { EtaApiPort, EtaEnvironment, EtaSubmitInput, EtaSubmitResult } from '../../application/eta-ports.js';
+import { CircuitBreakers, CircuitOpenError, isDependencyFailureStatus, type CircuitBreakerOptions } from '../../shared/circuit-breaker.js';
 
 /**
  * ETA's eInvoicing API, as ETA documents it (sdk.invoicing.eta.gov.eg/api/, retrieved 2026-12-14).
@@ -33,6 +34,8 @@ export interface EtaApiClientOptions {
   readonly endpoints?: Readonly<Record<EtaEnvironment, { identityBaseUrl: string; apiBaseUrl: string }>>;
   readonly timeoutMs?: number;
   readonly fetchImpl?: typeof fetch;
+  /** Breaker tuning for ETA outages; defaults fail fast after 5 consecutive failures for 30 s. */
+  readonly circuitBreaker?: CircuitBreakerOptions;
 }
 
 /** Removes a secret from anything that might be shown or stored. */
@@ -50,11 +53,14 @@ export class EtaApiClient implements EtaApiPort {
   private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch;
   private readonly tokens = new Map<string, CachedToken>();
+  /** One breaker per ETA origin: the identity service and the invoicing API fail independently. */
+  private readonly breakers: CircuitBreakers;
 
   constructor(options: EtaApiClientOptions = {}) {
     this.endpoints = options.endpoints ?? ETA_ENDPOINTS;
     this.timeoutMs = options.timeoutMs ?? 30_000;
     this.fetchImpl = options.fetchImpl ?? fetch;
+    this.breakers = new CircuitBreakers(options.circuitBreaker);
   }
 
   private async token(environment: EtaEnvironment, clientId: string, clientSecret: string): Promise<string> {
@@ -94,8 +100,14 @@ export class EtaApiClient implements EtaApiPort {
   ): Promise<{ ok: boolean; status: number; json: unknown; errorCode: string | null; errorMessage: string | null; correlationId: string | null }> {
     let response: Response;
     try {
-      response = await this.fetchImpl(url, { ...init, signal: AbortSignal.timeout(this.timeoutMs) });
+      // Through the breaker: when ETA is down, submissions fail at once with a clear message
+      // instead of each paying the full timeout. A 4xx refusal still reaches the caller as
+      // before and does not count against the breaker; only transport errors and 5xx/429 do.
+      response = await this.breakers
+        .for(new URL(url).origin, 'ETA')
+        .run(() => this.fetchImpl(url, { ...init, signal: AbortSignal.timeout(this.timeoutMs) }), (res) => isDependencyFailureStatus(res.status));
     } catch (error) {
+      if (error instanceof CircuitOpenError) throw error;
       const reason = error instanceof Error ? error.message : 'the request failed';
       throw new Error(redactSecrets(reason, secrets));
     }
