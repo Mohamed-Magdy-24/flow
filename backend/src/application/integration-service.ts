@@ -17,6 +17,8 @@ import type { DocumentRepository } from '../infrastructure/repositories/document
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { IntegrationSecret } from '../infrastructure/security/integration-secret.js';
 import { canOpenDocument } from './document-visibility.js';
+import { pinnedRequest } from '../infrastructure/http/pinned-outbound.js';
+import { judgeOutboundUrl } from '../domain/outbound-url.js';
 
 type Tx = pg.PoolClient;
 
@@ -33,7 +35,11 @@ export const integrationInput = z
 export const endpointInput = z
   .object({
     direction: z.enum(['inbound', 'outbound']),
-    url: z.string().url().max(2000).nullable().optional(),
+    url: z.string().url().max(2000).nullable().optional().superRefine((value, ctx) => {
+      if (!value) return;
+      const verdict = judgeOutboundUrl(value);
+      if (!verdict.ok) ctx.addIssue({ code: z.ZodIssueCode.custom, message: verdict.reason });
+    }),
     method: z.enum(['POST', 'PUT', 'PATCH']).default('POST'),
     headers: z.record(z.string(), z.string().max(1000)).default({}),
     bodyTemplate: z.string().max(20000).nullable().optional(),
@@ -1212,8 +1218,11 @@ export class IntegrationService {
       if (secret) headers.authorization = `Bearer ${secret}`;
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), input.timeoutMs);
-      const res = await fetch(input.url, { method: input.method, headers, body: JSON.stringify(input.body ?? {}), signal: controller.signal }).finally(() => clearTimeout(timer));
-      const text = await res.text().catch(() => '');
+      // Pinned + judged: an explicitly configured endpoint may live on the LAN
+      // (audit-logged on save), but a metadata address is refused however the
+      // name resolves, and the socket dials only the judged address.
+      const res = await pinnedRequest(input.url, { policy: 'lan', method: input.method, headers, body: JSON.stringify(input.body ?? {}), signal: controller.signal }).finally(() => clearTimeout(timer));
+      const text = res.text;
       if (res.ok) return { ok: true, status: res.status, text, latencyMs: Date.now() - started, error: null };
       return { ok: false, status: res.status, text, latencyMs: Date.now() - started, error: `HTTP ${res.status}: ${text.slice(0, 300)}` };
     } catch (err) {
