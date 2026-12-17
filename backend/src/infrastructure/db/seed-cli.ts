@@ -18,6 +18,11 @@ const config = loadConfig();
 const pool = createPool(config.databaseUrl);
 
 await seedReference(pool);
+if (process.env.SEED_DEMO === 'true' && config.nodeEnv === 'production') {
+  // Delivery is clean: demonstration accounts, factories and papers never reach a
+  // production database, even if the flag is set by mistake.
+  throw new Error('SEED_DEMO is refused in production: demo data is for development and tests only');
+}
 if (process.env.SEED_DEMO === 'true') {
   await seedDemoConfiguration(pool);
   await seedDemo(pool, required('SEED_DEMO_PASSWORD'), required('SEED_EMAIL_DOMAIN'));
