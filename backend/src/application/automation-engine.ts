@@ -41,7 +41,7 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { IntegrationSecret } from '../infrastructure/security/integration-secret.js';
 import type { Logger } from './ports.js';
-import { pinnedRequest } from '../infrastructure/http/pinned-outbound.js';
+import { pinnedRequest } from '../shared/pinned-outbound.js';
 
 export interface AutomationConfig {
   readonly retry: RetryPolicy;
