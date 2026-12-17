@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
-import { judgeResolvedAddresses, pinnedRequest, OutboundRefused } from '../../src/infrastructure/http/pinned-outbound.js';
+import { judgeResolvedAddresses, pinnedRequest, OutboundRefused } from '../../src/shared/pinned-outbound.js';
 
 /**
  * DNS rebinding, proven closed: the name is resolved once, every answer is
