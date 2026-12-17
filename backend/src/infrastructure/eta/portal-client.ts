@@ -1,4 +1,5 @@
 /**
+import { pinnedRequest } from '../http/pinned-outbound.js';
  * The Tax Portal, as the Portal screen reads it.
  *
  * CONTRACT — read this before trusting it live. ETA publishes an e-invoicing
@@ -82,12 +83,12 @@ const asString = (value: unknown): string | null =>
 export class EtaPortalClient {
   private readonly endpoints: Readonly<Record<PortalEnvironment, string>>;
   private readonly timeoutMs: number;
-  private readonly fetchImpl: typeof fetch;
+  private readonly fetchImpl: typeof fetch | undefined;
 
   constructor(options: PortalClientOptions = {}) {
     this.endpoints = options.endpoints ?? PORTAL_ENDPOINTS;
     this.timeoutMs = options.timeoutMs ?? 30_000;
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.fetchImpl = options.fetchImpl;
   }
 
   private async call(
@@ -97,7 +98,8 @@ export class EtaPortalClient {
   ): Promise<Response> {
     let response: Response;
     try {
-      response = await this.fetchImpl(`${this.endpoints[environment]}${path}`, {
+      const pinned = await pinnedRequest(`${this.endpoints[environment]}${path}`, {
+        policy: 'public',
         method: init.method,
         headers: {
           accept: 'application/json',
@@ -106,7 +108,16 @@ export class EtaPortalClient {
         },
         ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
         signal: AbortSignal.timeout(this.timeoutMs),
+        ...(this.fetchImpl ? { fetchImpl: this.fetchImpl } : {}),
       });
+      response = {
+        ok: pinned.ok,
+        status: pinned.status,
+        headers: new Headers(pinned.headers),
+        text: async () => pinned.text,
+        json: async () => JSON.parse(pinned.text) as unknown,
+        arrayBuffer: async () => pinned.body.buffer.slice(pinned.body.byteOffset, pinned.body.byteOffset + pinned.body.byteLength) as ArrayBuffer,
+      } as Response;
     } catch {
       throw new PortalRefused(0, 'The Tax Portal could not be reached');
     }
