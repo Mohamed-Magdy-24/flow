@@ -1,5 +1,6 @@
 import type { EtaApiPort, EtaEnvironment, EtaSubmitInput, EtaSubmitResult } from '../../application/eta-ports.js';
 import { CircuitBreakers, CircuitOpenError, isDependencyFailureStatus, type CircuitBreakerOptions } from '../../shared/circuit-breaker.js';
+import { pinnedRequest } from '../../shared/pinned-outbound.js';
 
 /**
  * ETA's eInvoicing API, as ETA documents it (sdk.invoicing.eta.gov.eg/api/, retrieved 2026-12-14).
@@ -34,6 +35,8 @@ export interface EtaApiClientOptions {
   readonly endpoints?: Readonly<Record<EtaEnvironment, { identityBaseUrl: string; apiBaseUrl: string }>>;
   readonly timeoutMs?: number;
   readonly fetchImpl?: typeof fetch;
+  /** Seam for tests: how a hostname is resolved (once per hop), so no test resolves a real ETA host. */
+  readonly resolveHost?: (hostname: string) => Promise<readonly string[]>;
   /** Breaker tuning for ETA outages; defaults fail fast after 5 consecutive failures for 30 s. */
   readonly circuitBreaker?: CircuitBreakerOptions;
 }
@@ -51,7 +54,9 @@ export function redactSecrets(text: string, secrets: readonly string[]): string 
 export class EtaApiClient implements EtaApiPort {
   private readonly endpoints: Readonly<Record<EtaEnvironment, { identityBaseUrl: string; apiBaseUrl: string }>>;
   private readonly timeoutMs: number;
-  private readonly fetchImpl: typeof fetch;
+  private readonly fetchImpl: typeof fetch | undefined;
+  private readonly resolveHost: EtaApiClientOptions['resolveHost'];
+  private readonly customEndpoints: boolean;
   private readonly tokens = new Map<string, CachedToken>();
   /** One breaker per ETA origin: the identity service and the invoicing API fail independently. */
   private readonly breakers: CircuitBreakers;
@@ -59,7 +64,9 @@ export class EtaApiClient implements EtaApiPort {
   constructor(options: EtaApiClientOptions = {}) {
     this.endpoints = options.endpoints ?? ETA_ENDPOINTS;
     this.timeoutMs = options.timeoutMs ?? 30_000;
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.fetchImpl = options.fetchImpl;
+    this.resolveHost = options.resolveHost;
+    this.customEndpoints = options.endpoints !== undefined;
     this.breakers = new CircuitBreakers(options.circuitBreaker);
   }
 
@@ -103,9 +110,22 @@ export class EtaApiClient implements EtaApiPort {
       // Through the breaker: when ETA is down, submissions fail at once with a clear message
       // instead of each paying the full timeout. A 4xx refusal still reaches the caller as
       // before and does not count against the breaker; only transport errors and 5xx/429 do.
-      response = await this.breakers
+      const pinned = await this.breakers
         .for(new URL(url).origin, 'ETA')
-        .run(() => this.fetchImpl(url, { ...init, signal: AbortSignal.timeout(this.timeoutMs) }), (res) => isDependencyFailureStatus(res.status));
+        .run(
+          () =>
+            pinnedRequest(url, {
+              policy: this.customEndpoints ? 'lan' : 'public',
+              method: init.method ?? 'GET',
+              headers: (init.headers ?? {}) as Record<string, string>,
+              ...(typeof init.body === 'string' ? { body: init.body } : {}),
+              signal: AbortSignal.timeout(this.timeoutMs),
+              ...(this.fetchImpl ? { fetchImpl: this.fetchImpl } : {}),
+              ...(this.resolveHost ? { resolveHost: this.resolveHost } : {}),
+            }),
+          (res) => isDependencyFailureStatus(res.status),
+        );
+      response = { ok: pinned.ok, status: pinned.status, headers: new Headers(pinned.headers), text: async () => pinned.text } as Response;
     } catch (error) {
       if (error instanceof CircuitOpenError) throw error;
       const reason = error instanceof Error ? error.message : 'the request failed';
