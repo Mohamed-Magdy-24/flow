@@ -28,6 +28,7 @@ import type { RulesService } from '../../application/rules-service.js';
 import type { PrintService } from '../../application/print-service.js';
 import type { DocumentLinkService } from '../../application/document-link-service.js';
 import type { CanvasService } from '../../application/canvas-service.js';
+import type { PdfFormService } from '../../application/pdf-form-service.js';
 import type { IntegrationService } from '../../application/integration-service.js';
 import type { AutomationService } from '../../application/automation-service.js';
 import type { AutomationEngine } from '../../application/automation-engine.js';
@@ -85,6 +86,7 @@ export interface Services {
   rules: RulesService;
   prints: PrintService;
   canvases: CanvasService;
+  pdfForms: PdfFormService;
   integrations: IntegrationService;
   automation: AutomationService;
   automationEngine: AutomationEngine;
