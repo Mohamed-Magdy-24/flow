@@ -1,6 +1,6 @@
 import { request as httpRequest, Agent as HttpAgent } from 'node:http';
 import { request as httpsRequest, Agent as HttpsAgent } from 'node:https';
-import { pinnedRequest, OutboundRefused } from '../shared/pinned-outbound.js';
+import { pinnedRequest, OutboundRefused, MAX_RESPONSE_BYTES } from '../shared/pinned-outbound.js';
 import type pg from 'pg';
 import { z } from 'zod';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
@@ -209,7 +209,16 @@ export class ODataSourceService {
         { method: init.method, headers: init.headers, agent, signal },
         (res) => {
           const chunks: Buffer[] = [];
-          res.on('data', (c: Buffer) => chunks.push(c));
+          let received = 0;
+          res.on('data', (c: Buffer) => {
+            received += c.length;
+            if (received > MAX_RESPONSE_BYTES) {
+              req.destroy();
+              reject(new OutboundRefused(`The service answered with more than ${MAX_RESPONSE_BYTES} bytes, which is refused`));
+              return;
+            }
+            chunks.push(c);
+          });
           res.on('end', () => {
             const headers: Record<string, string> = {};
             for (const [name, value] of Object.entries(res.headers)) {
