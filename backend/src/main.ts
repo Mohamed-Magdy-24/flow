@@ -137,7 +137,7 @@ every(config.retention.sweepMinutes * MS_PER_MINUTE, () =>
   runExclusive(pool, JOB_LOCK.retentionPurge, () =>
     services.retention
       .purgeOnce()
-      .then((r) => { if (r.refreshTokens + r.loginAttempts > 0) app.log.info(r, 'retention purge'); })
+      .then((r) => { if (r.refreshTokens + r.loginAttempts + r.idempotencyKeys > 0) app.log.info(r, 'retention purge'); })
       .catch((err: unknown) => app.log.error({ err }, 'retention purge failed')),
   ),
 );
