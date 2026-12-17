@@ -16,7 +16,7 @@
  *     the administrator who saves one sees, in words, that the server will call inside the LAN.
  *
  * This module is the pure half: it judges the address as written. The pinned transport
- * (infrastructure/http/pinned-outbound.ts) resolves the hostname once per hop, judges each
+ * (shared/pinned-outbound.ts) resolves the hostname once per hop, judges each
  * answer with `isBlockedAddress`, and dials only a judged address, so DNS rebinding cannot
  * move the connection after judging. See docs/SECURITY.md.
  */
