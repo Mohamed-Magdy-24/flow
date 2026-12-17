@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, Card, EmptyState, Input, QueryError, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
 import { PersonSelect } from './PersonSelect';
 import { PageHeader } from '../../layout/PageHeader';
-import { api } from '../../shared/api/client';
+import { api, newIdempotencyKey } from '../../shared/api/client';
 import { DEFAULT_CURRENCY } from '../../shared/format';
 import { queries } from '../../shared/api/queries';
 import type { DocumentDetail, FormField } from '../../shared/api/types';
@@ -61,6 +61,10 @@ export function DocumentFormPage() {
   const [values, setValues] = useState<Values>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [hydrated, setHydrated] = useState(false);
+  // One idempotency key per intended paper: retrying the same body (a lost
+  // answer, a double click) replays the first creation instead of raising a
+  // duplicate draft, and editing the form mints a fresh key for the new body.
+  const createKey = useRef<{ body: string; key: string } | null>(null);
 
   const detail: DocumentDetail | undefined = existing.data ?? duplicateSource.data;
   if (detail && !hydrated) {
@@ -91,7 +95,10 @@ export function DocumentFormPage() {
         await api(`/documents/${id}`, { method: 'PATCH', body: { ...body, version } });
         version += 1;
       } else {
-        const created = await api<{ id: string; version: number }>('/documents', { method: 'POST', body: { ...body, typeCode, siteId, ...(onBehalf ? { onBehalfOfId: onBehalf } : {}) } });
+        const createBody = { ...body, typeCode, siteId, ...(onBehalf ? { onBehalfOfId: onBehalf } : {}) };
+        const fingerprint = JSON.stringify(createBody);
+        if (createKey.current?.body !== fingerprint) createKey.current = { body: fingerprint, key: newIdempotencyKey() };
+        const created = await api<{ id: string; version: number }>('/documents', { method: 'POST', body: createBody, idempotencyKey: createKey.current.key });
         docId = created.id;
         version = created.version;
       }
