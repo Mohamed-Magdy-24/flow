@@ -26,11 +26,26 @@ import { isBlockedAddress, isPrivateAddress, judgeOutboundUrl } from '../domain/
  *               the Tax Portal). A name resolving inside is refused outright.
  *
  * Redirects are followed by hand (at most three hops); each hop is resolved,
- * judged and pinned again, and the Authorization header is dropped when a
- * redirect crosses to another origin.
+ * judged and pinned again. A redirect that crosses to another origin carries
+ * nothing the first origin was trusted with: Authorization, every custom or
+ * secret-bearing header (x-api-key, cookie, configured integration headers —
+ * only a small safe allowlist survives) and the request body are all dropped,
+ * including on 307/308, which would otherwise replay them verbatim.
+ *
+ * Responses are capped (MAX_RESPONSE_BYTES by default): a hostile or broken
+ * endpoint cannot exhaust memory by streaming an unbounded body. The cap is
+ * enforced while streaming, and the socket is destroyed the moment it trips.
  */
 
 export type OutboundPolicy = 'lan' | 'public';
+
+/** Default response-size cap: generous for a portal PDF or an OData page, fatal to a flood. */
+export const MAX_RESPONSE_BYTES = 25 * 1024 * 1024;
+
+/** The only request headers allowed to cross origins on a redirect. Everything
+ *  else — Authorization, cookie, x-api-key, any configured custom header — is
+ *  dropped, because a header name cannot prove it carries no secret. */
+const CROSS_ORIGIN_SAFE_HEADERS = new Set(['accept', 'accept-language', 'user-agent']);
 
 export interface PinnedResponse {
   status: number;
@@ -52,6 +67,8 @@ export interface PinnedOptions {
   fetchImpl?: typeof fetch;
   /** Keep one socket for a connection-bound exchange (NTLM). */
   keepAliveSingleSocket?: boolean;
+  /** Response-size cap in bytes (default MAX_RESPONSE_BYTES). */
+  maxResponseBytes?: number;
 }
 
 export class OutboundRefused extends Error {}
@@ -103,12 +120,24 @@ function rawOnce(
   init: { method: string; headers: Record<string, string>; body?: string },
   signal: AbortSignal | undefined,
   agent: HttpAgent | HttpsAgent,
+  maxResponseBytes: number,
 ): Promise<PinnedResponse> {
   const send = url.protocol === 'https:' ? httpsRequest : httpRequest;
   return new Promise((resolve, reject) => {
     const req = send(url, { method: init.method, headers: init.headers, agent, ...(signal ? { signal } : {}) }, (res) => {
       const chunks: Buffer[] = [];
-      res.on('data', (c: Buffer) => chunks.push(c));
+      let received = 0;
+      res.on('data', (c: Buffer) => {
+        received += c.length;
+        if (received > maxResponseBytes) {
+          // Refuse, do not truncate: a truncated body parsed as whole is worse
+          // than a named failure. Destroying the request stops the flood.
+          req.destroy();
+          reject(new OutboundRefused(`The service answered with more than ${maxResponseBytes} bytes, which is refused`));
+          return;
+        }
+        chunks.push(c);
+      });
       res.on('end', () => {
         const headers: Record<string, string> = {};
         for (const [name, value] of Object.entries(res.headers)) {
@@ -125,6 +154,31 @@ function rawOnce(
   });
 }
 
+/** Reads a fetch-seam response under the same cap rawOnce enforces while streaming. */
+async function readCapped(fetched: Response, maxResponseBytes: number): Promise<Buffer> {
+  if (!fetched.body) {
+    const buf = Buffer.from(await fetched.arrayBuffer());
+    if (buf.length > maxResponseBytes) {
+      throw new OutboundRefused(`The service answered with more than ${maxResponseBytes} bytes, which is refused`);
+    }
+    return buf;
+  }
+  const reader = fetched.body.getReader();
+  const chunks: Buffer[] = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.length;
+    if (received > maxResponseBytes) {
+      await reader.cancel().catch(() => undefined);
+      throw new OutboundRefused(`The service answered with more than ${maxResponseBytes} bytes, which is refused`);
+    }
+    chunks.push(Buffer.from(value));
+  }
+  return Buffer.concat(chunks);
+}
+
 /**
  * One pinned request with manual redirects. The optional `exchange` hook lets
  * a caller run a connection-bound multi-message exchange (NTLM) on the pinned
@@ -136,6 +190,7 @@ export async function pinnedRequest(
   exchange?: (agent: HttpAgent | HttpsAgent, url: URL) => Promise<PinnedResponse>,
 ): Promise<PinnedResponse> {
   const resolveHost = options.resolveHost ?? defaultResolve;
+  const maxResponseBytes = options.maxResponseBytes ?? MAX_RESPONSE_BYTES;
   let current = rawUrl;
   let method = options.method ?? 'GET';
   let body = options.body;
@@ -172,20 +227,30 @@ export async function pinnedRequest(
         });
         const fetchedHeaders: Record<string, string> = {};
         fetched.headers.forEach((value, name) => { fetchedHeaders[name.toLowerCase()] = value; });
-        const buf = Buffer.from(await fetched.arrayBuffer());
+        const buf = await readCapped(fetched, maxResponseBytes);
         res = { status: fetched.status, ok: fetched.ok, headers: fetchedHeaders, text: buf.toString('utf8'), body: buf };
       } else {
-        res = await rawOnce(url, { method, headers, ...(body === undefined ? {} : { body }) }, options.signal, agent);
+        res = await rawOnce(url, { method, headers, ...(body === undefined ? {} : { body }) }, options.signal, agent, maxResponseBytes);
       }
     } finally {
       agent.destroy();
+    }
+    if (res.body.length > maxResponseBytes) {
+      throw new OutboundRefused(`The service answered with more than ${maxResponseBytes} bytes, which is refused`);
     }
     const location = res.headers.location;
     if (![301, 302, 303, 307, 308].includes(res.status) || !location) return res;
     if (hop >= 3) throw new OutboundRefused('The service redirected too many times');
     const next = new URL(location, current);
     if (next.origin !== url.origin) {
-      headers = Object.fromEntries(Object.entries(headers).filter(([name]) => name.toLowerCase() !== 'authorization'));
+      // Nothing trusted crosses: only the safe allowlist survives, and the
+      // body is dropped even on 307/308 (which exist to replay it). The
+      // method is kept, so a cross-origin 307 arrives bodiless rather than
+      // silently becoming a different request shape than the status promised.
+      headers = Object.fromEntries(
+        Object.entries(headers).filter(([name]) => CROSS_ORIGIN_SAFE_HEADERS.has(name.toLowerCase())),
+      );
+      body = undefined;
     }
     if (res.status === 303 || ((res.status === 301 || res.status === 302) && method === 'POST')) {
       method = 'GET';
