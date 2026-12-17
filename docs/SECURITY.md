@@ -86,3 +86,5 @@ follow-up work.
 ETA e-invoicing needs this to stay the default: ETA settles in its own currency, and a
 foreign-currency line would also need `amountSold` and an exchange rate, which this build does not
 send. Changing the setting on an installation that issues ETA invoices will make ETA refuse them.
+
+<!-- ci retrigger -->
