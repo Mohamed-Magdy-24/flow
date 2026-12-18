@@ -71,10 +71,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
   @override
   Future<void> addSignature(String mime, String data, {String? label, bool activate = false}) async {
     try {
+      final trimmed = label?.trim();
       await _api.post(ApiPaths.mySignatures, {
         'mime': mime,
         'data': data,
-        if (label != null && label.trim().isNotEmpty) 'label': label.trim(),
+        'label': ?(trimmed == null || trimmed.isEmpty ? null : trimmed),
         'activate': activate,
       });
     } catch (e) {
@@ -86,7 +87,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
   @override
   Future<void> updateSignature(String id, {String? label, String? data}) => _api.patch(ApiPaths.mySignatureItem(id), {
         'label': ?label,
-        if (data != null) 'signature': {'mime': 'image/png', 'data': data},
+        'signature': ?(data == null ? null : {'mime': 'image/png', 'data': data}),
       });
 
   @override
