@@ -18,4 +18,11 @@ regexes = [
   # eta-test-integration-secret-key-1234. A real credential must never
   # contain a test- segment; production secrets stay fully scanned.
   '''(?i)(^|[-_])test[-_]''',
+  # Exact auth-lifecycle test passwords (backend/test/integration/
+  # auth-lifecycle.test.ts). Listed value-by-value, not by path, so a
+  # new fixture password still fails the scan until reviewed here.
+  '''^Password123$''',
+  '''^employee-Strong-42$''',
+  '''^Quiet-Harbor-Lantern-77$''',
+  '''^lina\.newer-2026$''',
 ]
