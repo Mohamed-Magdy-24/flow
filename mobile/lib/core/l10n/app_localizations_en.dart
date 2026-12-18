@@ -2245,7 +2245,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountSignatureReplace => 'Replace picture';
 
   @override
-  String accountSignatureReplaceTitle(Object label) => 'Replace $label';
+  String accountSignatureReplaceTitle(Object label) {
+    return 'Replace $label';
+  }
 
   @override
   String get actionsApprove => 'Approve';
