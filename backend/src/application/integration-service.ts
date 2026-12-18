@@ -4,6 +4,7 @@ import { assertFieldsEditable, automationBody, maySeeAmount, visibleFieldKeys } 
 import { formSchemaDef } from '../domain/form-schema.js';
 import { findReferenceField } from '../domain/reference-fields.js';
 import { backoffSeconds, givesUpAfter } from '../domain/integration-retry.js';
+import { renderJsonTemplate, resolveOwnPath } from '../domain/json-template.js';
 import { DEFAULT_INSTALLATION_CURRENCY } from '../domain/currency.js';
 import type { ReferenceService } from './reference-service.js';
 import { z } from 'zod';
@@ -1375,18 +1376,14 @@ export class IntegrationService {
   }
 }
 
-/** Fills {{a.b}} placeholders from the values, leaving a placeholder that has no value as an empty string. */
+/**
+ * Fills {{a.b}} placeholders from the values, leaving a placeholder that has no value as an empty
+ * string. The template is parsed before any value is read, so a value carrying quotes or braces
+ * stays inside its own field instead of adding fields to the body; prototype-chain path segments
+ * (`__proto__`, `constructor`, `prototype`) read as missing.
+ */
 export function renderTemplate(template: string, values: Record<string, unknown>): Record<string, unknown> {
-  const filled = template.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_m, path: string) => {
-    const value = path.split('.').reduce<unknown>((acc, part) => (acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[part] : undefined), values);
-    return value === undefined || value === null ? '' : String(value);
-  });
-  try {
-    const parsed = JSON.parse(filled);
-    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : { value: parsed };
-  } catch {
-    return { raw: filled };
-  }
+  return renderJsonTemplate(template, (path) => resolveOwnPath(values, path), { dropMissingExact: false });
 }
 
 /**
