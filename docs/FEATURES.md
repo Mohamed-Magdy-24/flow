@@ -51,7 +51,8 @@ Numbered business features with honest status. Statuses:
 30. **Dark and light themes** — full token inversion, pixel-matched to the reference in dark. **DONE**
 31. **Responsive layout** — desktop sidebar collapses to a drawer under 900 px; kanban scrolls horizontally. **DONE**
 32. **Session auth** — login with short-lived access tokens, refresh rotation, logout; locale preference persists on the profile. **DONE**
-33. **Health and readiness endpoints** — `/health` and `/ready` for deployment probes. **DONE-LOCAL**
+33. **Health and readiness endpoints** — `/health` is liveness (no dependency touched); `/ready` is readiness (database, applied migrations, writable attachment storage; rate-limit store and realtime reported). **DONE**
+34. **Idempotent paper creation** — web and mobile send an `Idempotency-Key` per intended paper; a double-submit or retry replays the first answer instead of duplicating the draft (migration 097, 24 h retention). Rate limits count authenticated requests per account, not per address, so a factory behind one NAT does not share one budget. **DONE**
 
 ## Accounts and document administration
 - Self-registration (`/auth/register`): a new account has no roles, no factories and no document grants. It can only sign in, see its Flow ID and edit its profile.
