@@ -2227,7 +2227,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountSignatureReplace => 'استبدال الصورة';
 
   @override
-  String accountSignatureReplaceTitle(Object label) => 'استبدال $label';
+  String accountSignatureReplaceTitle(Object label) {
+    return 'استبدال $label';
+  }
 
   @override
   String get actionsApprove => 'اعتماد';
