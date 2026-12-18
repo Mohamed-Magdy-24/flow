@@ -9,3 +9,24 @@ coverage/
 
 # Runtime state and generated secrets: the server writes these on first boot, they never go in git.
 backend/data/
+
+# Secrets and credentials: never commit (reel audit 2026-12-18)
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+key.properties
+credentials*.json
+service-account*.json
+google-services.json
+GoogleService-Info.plist
+.envrc
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+backups/
+.local-backups/
+secrets/

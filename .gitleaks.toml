@@ -1,0 +1,14 @@
+title = "gitleaks config"
+[extend]
+useDefault = true
+[allowlist]
+description = "CI-only ephemeral demo credentials and documented placeholders"
+paths = [
+  '''\.env\.example$''',
+  '''config\.example$''',
+]
+regexes = [
+  '''CHANGEME''',
+  '''REPLACE_WITH''',
+  '''flow\.demo''',
+]
