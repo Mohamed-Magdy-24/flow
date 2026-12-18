@@ -27,6 +27,7 @@ import { RolesPage } from './features/settings/RolesPage';
 import { AuditPage } from './features/settings/AuditPage';
 import { NotificationPrefsPage } from './features/settings/NotificationPrefsPage';
 import { AccountPage } from './features/account/AccountPage';
+import { SignaturesPage } from './features/settings/SignaturesPage';
 import { AccessPage } from './features/settings/AccessPage';
 import { PaperPermissionsPage } from './features/settings/PaperPermissionsPage';
 import { RulesPage } from './features/settings/RulesPage';
@@ -145,6 +146,7 @@ export function App() {
         <Route path="settings/audit" element={<Guard allowed={(a) => a.can('viewAudit')}><AuditPage /></Guard>} />
         <Route path="settings/notifications" element={<NotificationPrefsPage />} />
         <Route path="settings/account" element={<AccountPage />} />
+        <Route path="settings/signatures" element={<SignaturesPage />} />
         <Route path="settings/access" element={<Guard allowed={(a) => a.can('manageAccess')}><AccessPage /></Guard>} />
         <Route path="settings/paper-permissions" element={<Guard allowed={(a) => a.can('manageAccess')}><PaperPermissionsPage /></Guard>} />
         <Route path="settings/rules" element={<Guard allowed={(a) => a.can('rulesView') || a.can('rulesManage')}><RulesPage /></Guard>} />
