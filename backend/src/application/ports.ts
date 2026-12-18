@@ -102,3 +102,28 @@ export interface PdfFormPort {
     options: { mode: 'full' | 'inputs'; offsetX?: number; offsetY?: number },
   ): Promise<Uint8Array>;
 }
+
+/** One outbound call to an external system, as an integration endpoint describes it. */
+export interface IntegrationTransportInput {
+  url: string;
+  method: string;
+  headers: Record<string, string>;
+  timeoutMs: number;
+  /** The endpoint secret in its sealed form; the transport opens it and it never travels further. */
+  secretCipher: string | null;
+  body: unknown;
+}
+
+/** What one attempt came back with; a failure is a result, never a throw. */
+export interface IntegrationTransportResult {
+  ok: boolean;
+  status: number | null;
+  text: string;
+  latencyMs: number;
+  error: string | null;
+}
+
+/** The HTTP attempt an integration makes, behind a port so the application never calls fetch itself. */
+export interface IntegrationTransport {
+  attempt(input: IntegrationTransportInput): Promise<IntegrationTransportResult>;
+}
