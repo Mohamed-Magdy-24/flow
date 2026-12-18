@@ -133,6 +133,13 @@ abstract final class ApiPaths {
   static String documentSignature(String id, int stepNo, int revision) => '/documents/$id/signatures/$stepNo?revision=$revision';
   static String documentPdfForm(String id, String mode) => '/documents/$id/pdf-form?mode=$mode';
   static const String mySignature = '/me/signature';
+  // The account's signatures: list, add, read one, make one the active
+  // signature approvals carry, delete one. /me/signature above stays the
+  // active one on its own, for servers that hold a single signature.
+  static const String mySignatures = '/me/signatures';
+  static String mySignatureItem(String id) => '/me/signatures/$id';
+  static String mySignatureImage(String id) => '/me/signatures/$id/image';
+  static String mySignatureActivate(String id) => '/me/signatures/$id/activate';
   static const String inboxCount = '/inbox?page=1&page_size=1';
   static const String dashboardSummary = '/dashboards/summary?months=12';
   static const String recentMine = '/documents?scope=mine&page=1&page_size=5';

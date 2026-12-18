@@ -2206,6 +2206,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountSignatureTitle => 'توقيعي';
 
   @override
+  String get accountSignatureActivate => 'استخدامه في الاعتمادات';
+
+  @override
+  String get accountSignatureActivateOnAdd => 'اجعله توقيعي النشط';
+
+  @override
+  String get accountSignatureLabel => 'الاسم (اختياري)';
+
+  @override
+  String get accountSignatureLabelPlaceholder => 'مثال: رسمي، سريع';
+
+  @override
+  String get accountSignatureNotActive => 'غير نشط';
+
+  @override
+  String get accountSignatureRename => 'إعادة تسمية';
+
+  @override
+  String get accountSignatureReplace => 'استبدال الصورة';
+
+  @override
+  String accountSignatureReplaceTitle(Object label) => 'استبدال $label';
+
+  @override
   String get actionsApprove => 'اعتماد';
 
   @override
@@ -7893,6 +7917,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auditActionRemoveSignature => 'أزال توقيعًا';
+
+  @override
+  String get auditActionActivateSignature => 'جعل توقيعًا نشطًا';
+
+  @override
+  String get auditActionCreateSignature => 'أضاف توقيعًا';
+
+  @override
+  String get auditActionReplaceSignature => 'استبدل توقيعه';
+
+  @override
+  String get auditActionSetSignature => 'عيّن توقيعه';
+
+  @override
+  String get auditActionUpdateSignature => 'غيّر توقيعًا';
 
   @override
   String get auditActionRequest => 'طلب صلاحية';
