@@ -46,4 +46,26 @@ describe('layering', () => {
       expect(fresh, f).toEqual([]);
     }
   });
+
+  /**
+   * God-class ratchet: a file that grows past the cap is a class doing several jobs, and the
+   * split that fixes it is always cheaper now than later. The files below predate the cap and
+   * are the whole of the remaining debt — this list may only shrink: a new file over the cap
+   * fails here, and splitting one of these means deleting its line in the same change.
+   */
+  it('no source file grows into a god class', () => {
+    const cap = 650;
+    const knownDebt = new Set([
+      'application/configuration-import-service.ts',
+      'application/odata-source-service.ts',
+      'infrastructure/repositories/document-repository.ts',
+    ]);
+    const over: string[] = [];
+    for (const dir of ['application', 'domain', 'infrastructure', 'interfaces']) {
+      for (const [f, code] of files(dir)) {
+        if (code.split('\n').length > cap && !knownDebt.has(f)) over.push(f);
+      }
+    }
+    expect(over).toEqual([]);
+  });
 });
