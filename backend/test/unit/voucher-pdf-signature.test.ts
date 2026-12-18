@@ -60,3 +60,33 @@ describe('the printed voucher carries whose signature each mark is', () => {
     expect(html).not.toContain('class="sig"');
   });
 });
+
+describe('a signature placed at a field prints even when the field is empty', () => {
+  it('adds the field row for the mark instead of dropping it', () => {
+    const html = renderVoucherHtml(
+      voucher({
+        payload: {},
+        fields: [{ key: 'note', labelEn: 'Note', labelAr: 'ملاحظة' }],
+        signatures: [{ stepNo: 1, revision: 1, signerUserId: 'u1', signerName: 'Dina Department Manager', signerPublicId: 'FL-7', signerRoleCode: 'dept_manager', dataUrl: PNG_DATA_URL }],
+        signaturePlacements: [{ subjectKind: 'person', roleCode: null, userId: 'u1', anchor: 'note' }],
+      }),
+      'en',
+      'https://flow.example/documents/1',
+    );
+    expect(html).toContain('<th>Note</th>');
+    expect(html).toContain(`src="${PNG_DATA_URL}"`);
+    expect(html).toContain('<figcaption>Dina Department Manager · FL-7</figcaption>');
+  });
+
+  it('still prints the mark when its anchor names nothing on the sheet any more', () => {
+    const html = renderVoucherHtml(
+      voucher({
+        signatures: [{ stepNo: 1, revision: 1, signerUserId: 'u1', signerName: 'Dina Department Manager', signerPublicId: 'FL-7', signerRoleCode: 'dept_manager', dataUrl: PNG_DATA_URL }],
+        signaturePlacements: [{ subjectKind: 'person', roleCode: null, userId: 'u1', anchor: 'removedField' }],
+      }),
+      'en',
+      'https://flow.example/documents/1',
+    );
+    expect(html).toContain(`src="${PNG_DATA_URL}"`);
+  });
+});

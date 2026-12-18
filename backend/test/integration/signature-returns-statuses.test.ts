@@ -4,8 +4,7 @@ import { startHarness, type Harness } from './harness.js';
 let h: Harness;
 let departmentId = '';
 const tokens: Record<string, string> = {};
-/** A real PNG header plus filler: the server checks the bytes match the declared type. */
-const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 7)]);
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAAEElEQVR4nGNgYGD4j4ZRBQB7pgf5fzpslgAAAABJRU5ErkJggg==', 'base64');
 const SIGNATURE = { mime: 'image/png', data: PNG.toString('base64') };
 
 beforeAll(async () => {
