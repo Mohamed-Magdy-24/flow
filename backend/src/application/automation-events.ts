@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import type { AutomationRepository } from '../infrastructure/repositories/automation-repository.js';
+import type { AutomationEventStore } from './automation-ports.js';
 import { eventDedupeKey, type AutomationTriggerType } from '../domain/automation-policy.js';
 import { triggerOf } from '../domain/automation-definition.js';
 import type { Db } from '../infrastructure/db/pool.js';
@@ -42,7 +42,7 @@ export interface AutomationEventInput {
 export class AutomationEvents {
   constructor(
     private readonly pool: pg.Pool,
-    private readonly repo: AutomationRepository,
+    private readonly repo: AutomationEventStore,
     private readonly log: Logger,
   ) {}
 
