@@ -18,6 +18,24 @@ interface RequestOptions {
   anonymous?: boolean;
   /** Sends the HttpOnly refresh cookie and the CSRF header (login, refresh, logout only). */
   withCookies?: boolean;
+  /**
+   * One key per intended creation (document create): a retry with the same
+   * key and body replays the first answer instead of creating a duplicate.
+   * The caller keeps the key while the body is unchanged and mints a new one
+   * when the body changes.
+   */
+  idempotencyKey?: string;
+}
+
+/**
+ * A fresh idempotency key for one intended creation. Uniqueness is all it
+ * needs -- the server scopes it to the account and binds it to the request
+ * body -- so where crypto.randomUUID is unavailable (a plain-HTTP LAN
+ * deployment is not a secure context) a timestamp and random suffix serve.
+ */
+export function newIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 }
 
 /** Header the backend requires on cookie-based auth calls; a cross-site form cannot set it. */
@@ -55,6 +73,7 @@ async function send(path: string, opts: RequestOptions): Promise<Response> {
   if (access && !opts.anonymous) headers.authorization = `Bearer ${access}`;
   if (opts.siteId) headers['x-active-site'] = opts.siteId;
   if (opts.withCookies) Object.assign(headers, CSRF_HEADERS);
+  if (opts.idempotencyKey) headers['idempotency-key'] = opts.idempotencyKey;
   return fetch(`${env.apiUrl}${path}`, {
     method: opts.method ?? 'GET',
     headers,

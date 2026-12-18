@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flow_mobile/core/error/failure.dart';
+import 'package:flow_mobile/core/utils/idempotency.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 
@@ -37,12 +40,28 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
   NewDocumentCubit(this._docs) : super(const NewDocumentState());
   final DocumentRepository _docs;
 
+  /// One idempotency key per intended paper: retrying the same body (a lost
+  /// answer, a double tap) replays the first creation instead of raising a
+  /// duplicate draft, and editing the form mints a fresh key for the new body.
+  String? _createBody;
+  String? _createKey;
+
+  String _keyFor(JsonMap body) {
+    final fingerprint = jsonEncode(body);
+    if (_createBody != fingerprint || _createKey == null) {
+      _createBody = fingerprint;
+      _createKey = newIdempotencyKey();
+    }
+    return _createKey!;
+  }
+
   Future<SaveOutcome?> save(DocumentDraft draft, {required bool submit}) async {
     if (state.busy) return null;
     emit(const NewDocumentState(busy: true));
     String? id;
     try {
-      final created = await _docs.create(draft.toJson());
+      final body = draft.toJson();
+      final created = await _docs.create(body, idempotencyKey: _keyFor(body));
       id = created['id'] as String;
       if (submit) await _docs.submit(id, created['version']);
       emit(const NewDocumentState());
