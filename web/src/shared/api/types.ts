@@ -99,6 +99,24 @@ export interface AttachmentSlot {
   required: boolean;
 }
 
+/**
+ * One of the signatures this account keeps. A person may hold several and choose which one is
+ * active; approvals always carry the active one. Only the extracted signature is stored —
+ * never the photograph it was taken from.
+ */
+export interface MySignature {
+  id: string;
+  /** The person's own name for it ("Formal", "Quick"); the server names an unnamed one. */
+  label: string;
+  /** Stored signatures are always the extracted PNG; a photograph is never stored. */
+  mime: 'image/png';
+  sizeBytes: number;
+  /** True for the one signature approvals currently use. At most one per account. */
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Where a signature prints on a type's form: per role or per named person, at a place on the form. */
 export interface SignaturePlacement {
   subjectKind: 'role' | 'person';

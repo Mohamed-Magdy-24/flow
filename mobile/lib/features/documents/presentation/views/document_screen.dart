@@ -18,6 +18,7 @@ import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/document_cubit.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_sections.dart';
+import 'package:flow_mobile/core/utils/signature_image.dart';
 import 'package:flow_mobile/core/widgets/signature_pad.dart';
 import 'package:file_picker/file_picker.dart' as fp;
 
@@ -165,8 +166,11 @@ class _DocumentView extends StatelessWidget {
     await cubit.returnDocument(doc['version'], comment.text.trim(), to);
   }
 
-  /// A picture of a signature instead of drawing one. The server takes PNG or JPEG under 1 MB and
-  /// checks the bytes against the declared type, so the picture is sent as it was chosen.
+  /// A picture of a signature instead of drawing one. The signature is
+  /// extracted from the photo on the device — paper removed, ink cropped —
+  /// and only that transparent PNG is sent; the photo itself never is, and
+  /// a picture with no readable ink is refused rather than sent raw (the
+  /// server stores PNG only).
   Future<String?> _pickSignaturePicture(BuildContext context) async {
     final notice = _notice(context);
     fp.PlatformFile? f;
@@ -178,16 +182,14 @@ class _DocumentView extends StatelessWidget {
     }
     if (f == null) return null;
     final bytes = await f.readAsBytes();
-    if (bytes.length > 500 * 1024) {
+    if (bytes.length > 20 * 1024 * 1024) {
       notice.show('actionsSignatureTooLarge');
       return null;
     }
-    final name = f.name.toLowerCase();
-    if (!(name.endsWith('.png') || name.endsWith('.jpg') || name.endsWith('.jpeg'))) {
-      notice.show('actionsSignatureType');
-      return null;
-    }
-    return base64Encode(bytes);
+    final extracted = await extractSignaturePng(bytes);
+    if (extracted != null) return base64Encode(extracted);
+    notice.show(signatureMimeOf(bytes) == null ? 'actionsSignatureType' : 'actionsSignatureTooLarge');
+    return null;
   }
 
   /// The web's rule for a return or a cancel reason: at least 10 characters, at most 2000.

@@ -25,6 +25,7 @@ import type {
   ListItem,
 } from '../infrastructure/repositories/document-repository.js';
 import { DocumentCore, toState, type Page } from './document-core.js';
+import { canOpenDocument } from './document-visibility.js';
 
 /**
  * Document read models: type catalog, list/inbox views, the detail view with
@@ -298,7 +299,11 @@ export class DocumentReadService extends DocumentCore {
   async signatureImage(p: Principal, id: string, stepNo: number, revision: number | null): Promise<{ mime: string; bytes: Buffer }> {
     const doc = await this.docs.detail(this.pool, id);
     if (!doc) throw notFound('Document not found');
-    if (!canView(p, doc) && doc.creatorId !== p.id) throw notFound('Document not found');
+    // Whoever may open the paper may see the marks on it -- the same rule detail() applies,
+    // including a share and the person holding the current stage, not view scope alone.
+    if (!canView(p, doc) && doc.creatorId !== p.id && !(await canOpenDocument(this.pool, this.docs, p, doc))) {
+      throw notFound('Document not found');
+    }
     const image = await this.signatures.image(this.pool, id, stepNo, revision ?? doc.revision);
     if (!image) throw notFound('No signature at that stage');
     return image;
@@ -329,7 +334,10 @@ export class DocumentReadService extends DocumentCore {
     const detail = await this.detail(p, id);
     const type = await this.typeById(this.pool, detail.docTypeId);
     const signatures: { stepNo: number; revision: number; signerUserId: string; signerName: string; signerPublicId: string; signerRoleCode: string | null; dataUrl: string }[] = [];
-    for (const mark of await this.signatures.marks(this.pool, id)) {
+    // The sheet and the PDF carry the current cycle's signatures. A mark from a revision that was
+    // returned and resubmitted is history (the timeline keeps it), not a signature on this paper:
+    // printing it beside the new one would put two marks, possibly two people's, at one anchor.
+    for (const mark of (await this.signatures.marks(this.pool, id)).filter((m) => m.revision === detail.revision)) {
       const image = await this.signatures.image(this.pool, id, mark.stepNo, mark.revision);
       if (image) {
         signatures.push({
