@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Landmark, Plug, Radar, Search, ShieldCheck, SlidersHorizontal, UserCog, UserRound, Users } from 'lucide-react';import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Landmark, PenLine, Plug, Radar, Search, ShieldCheck, SlidersHorizontal, UserCog, UserRound, Users } from 'lucide-react';import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Avatar } from '../design-system/components';
@@ -81,6 +81,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     ...(can('admin.integrations') || (profile?.integrations?.usable ?? 0) > 0
       ? [{ to: '/settings/integrations', label: t('nav.integrations'), icon: <Plug size={ICON} /> }]
       : []),
+    { to: '/settings/signatures', label: t('nav.signatures'), icon: <PenLine size={ICON} /> },
     { to: '/settings/account', label: t('nav.account'), icon: <UserCog size={ICON} /> },
   ];
 

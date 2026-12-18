@@ -2224,6 +2224,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountSignatureTitle => 'My signature';
 
   @override
+  String get accountSignatureActivate => 'Use for approvals';
+
+  @override
+  String get accountSignatureActivateOnAdd => 'Make this my active signature';
+
+  @override
+  String get accountSignatureLabel => 'Name (optional)';
+
+  @override
+  String get accountSignatureLabelPlaceholder => 'e.g. Formal, Quick';
+
+  @override
+  String get accountSignatureNotActive => 'Not active';
+
+  @override
+  String get accountSignatureRename => 'Rename';
+
+  @override
+  String get accountSignatureReplace => 'Replace picture';
+
+  @override
+  String accountSignatureReplaceTitle(Object label) {
+    return 'Replace $label';
+  }
+
+  @override
   String get actionsApprove => 'Approve';
 
   @override
@@ -7962,6 +7988,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActionRemoveSignature => 'Removed a signature';
+
+  @override
+  String get auditActionActivateSignature => 'Made a signature active';
+
+  @override
+  String get auditActionCreateSignature => 'Added a signature';
+
+  @override
+  String get auditActionReplaceSignature => 'Replaced their signature';
+
+  @override
+  String get auditActionSetSignature => 'Set their signature';
+
+  @override
+  String get auditActionUpdateSignature => 'Changed a signature';
 
   @override
   String get auditActionRequest => 'Requested access';
