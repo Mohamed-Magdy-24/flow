@@ -42,7 +42,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   intl: ^0.20.3
   lucide_icons_flutter: ^4.0.5
-  file_picker: ^13.4.1
+  file_picker: ^13.6.3
   flutter_bloc: ^9.1.2
 
 dev_dependencies:
