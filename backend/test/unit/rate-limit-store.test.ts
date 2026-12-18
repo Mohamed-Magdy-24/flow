@@ -18,7 +18,8 @@ class FakeRedis implements RedisEvalClient {
   private readonly counts = new Map<string, { count: number; expiresAt: number }>();
   now = 0;
 
-  async eval(_script: string, _numberOfKeys: number, key: string | number, windowMs: string | number): Promise<unknown> {
+  async eval(script: string, _numberOfKeys: number, key: string | number, windowMs: string | number): Promise<unknown> {
+    if (script.includes('PING')) return 'PONG';
     const name = String(key);
     this.keys.push(name);
     const current = this.counts.get(name);
@@ -68,6 +69,7 @@ describe('the fallback counter', () => {
       incr: async () => {
         throw new Error('connect ECONNREFUSED');
       },
+      ping: async () => false,
       close: async () => undefined,
     };
     const counter = new FallbackRateLimitCounter(down, new MemoryRateLimitCounter(), (err) => warnings.push(err.message));
@@ -83,6 +85,7 @@ describe('the fallback counter', () => {
         if (down) throw new Error('down');
         return { current: 41, ttlMs: 1_000 };
       },
+      ping: async () => false,
       close: async () => undefined,
     };
     const counter = new FallbackRateLimitCounter(primary, new MemoryRateLimitCounter());
@@ -123,5 +126,26 @@ describe('the webhook throttle over a shared counter', () => {
     expect(await another.allow('token-hash')).toBe(true);
     expect(await one.allow('token-hash')).toBe(false);
     expect(redis.keys[0]).toBe('flow:rl:webhook:token-hash');
+  });
+});
+
+describe('counter ping, for readiness', () => {
+  it('memory always answers, Redis answers PONG, and the fallback reports the primary', async () => {
+    await expect(new MemoryRateLimitCounter().ping()).resolves.toBe(true);
+    await expect(new RedisRateLimitCounter(new FakeRedis(), 'flow:rl:').ping()).resolves.toBe(true);
+
+    const down: RateLimitCounter = {
+      incr: async () => {
+        throw new Error('down');
+      },
+      ping: async () => {
+        throw new Error('down');
+      },
+      close: async () => undefined,
+    };
+    const fallback = new FallbackRateLimitCounter(down, new MemoryRateLimitCounter());
+    // Counting still falls back, but readiness must see the primary is dead.
+    await expect(fallback.ping()).resolves.toBe(false);
+    expect((await fallback.incr('a', 60_000)).current).toBe(1);
   });
 });

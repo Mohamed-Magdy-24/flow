@@ -178,9 +178,10 @@ describe('retention keeps the revocation list short', () => {
       { purgeStaleLoginAttempts: async () => 0 } as never,
       revocations as never,
       { purgeExpiredChallenges: async () => 0 } as never,
+      { purgeExpired: async () => 0 } as never,
       { refreshDays: 30, loginAttemptHours: 24, batchSize: 3 },
     );
-    expect(await svc.purgeOnce()).toEqual({ refreshTokens: 0, loginAttempts: 0, revokedAccessTokens: 3, totpChallenges: 0 });
+    expect(await svc.purgeOnce()).toEqual({ refreshTokens: 0, loginAttempts: 0, revokedAccessTokens: 3, totpChallenges: 0, idempotencyKeys: 0 });
     expect(calls).toEqual([3, 3]);
   });
 });

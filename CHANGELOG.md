@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Creating a paper is idempotent: the web and mobile forms send an `Idempotency-Key` per intended paper, and the server (migration 097) stores the first answer in the same transaction as the paper, so a double-submit or a retry after a lost answer replays it instead of raising a duplicate draft. The same key with a different body is refused; keys expire after 24 hours.
+- Rate limits count authenticated requests against the account instead of the address, so a factory behind one NAT address no longer shares one budget between everyone. Sign-in and the token webhooks still count against the address.
+- `/ready` is a real readiness probe, distinct from `/health` liveness: it answers 503 until the database responds, every shipped migration is applied and attachment storage is writable, and reports the rate-limit store and realtime listener state in its body.
+
 ## 1.5.0
 
 One product version across backend, web and mobile (mobile build 10). This release lands the full overhaul: data-driven roles and access rules, strict document filters and shared saved filters, TOTP two-factor authentication, the acceptance core (canvas/node cycle control, auto-routing, per-type attachments and approval points, role-gated signatures, separated factories), Egyptian Tax Authority and Navision integrations with a Portal screen (mock-tested; live test pending credentials, see docs/INTEGRATIONS_LIVE_TEST.md), live full-motion cycle view with no simulated playback, and the PDF paper form: upload a form, detect its fields, fill on web or mobile, sign per field, and print the full paper or inputs only for pre-printed forms. Demo seeding is refused in production, so a deployment starts clean.
