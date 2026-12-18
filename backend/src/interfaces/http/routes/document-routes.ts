@@ -2,7 +2,8 @@ import { safeDownloadStem } from '../download-headers.js';
 import { can } from '../../../domain/capabilities.js';
 import { statusWords } from '../../../domain/document-statuses.js';
 import { checkFilterRanges, documentFilterShape } from '../../../domain/document-filters.js';
-import { forbidden } from '../../../shared/errors.js';
+import { forbidden, invalid } from '../../../shared/errors.js';
+import { isValidIdempotencyKey } from '../../../domain/idempotency.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Services } from '../context.js';
@@ -79,9 +80,27 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     return { items: res.items, total: res.total, totalCapped: res.totalCapped, page: page.page, pageSize: page.pageSize };
   });
 
-  app.post('/documents', guard, async (req, reply) =>
-    reply.status(201).send(await s.documentLifecycle.createDraft(requirePrincipal(req), parse(createBody, req.body))),
-  );
+  // Creating a paper honours Idempotency-Key: the web and mobile forms send
+  // one key per intended paper, so a double-submit or a retry after a lost
+  // answer replays the first 201 instead of raising a duplicate draft. The
+  // replay is marked, so a client (or a log) can tell it from a fresh create.
+  app.post('/documents', guard, async (req, reply) => {
+    const body = parse(createBody, req.body);
+    const rawKey = req.headers['idempotency-key'];
+    if (rawKey === undefined) {
+      return reply.status(201).send(await s.documentLifecycle.createDraft(requirePrincipal(req), body));
+    }
+    if (typeof rawKey !== 'string' || !isValidIdempotencyKey(rawKey)) {
+      throw invalid('The Idempotency-Key header must be 1-255 printable characters with no spaces', { idempotencyKey: 'invalid' });
+    }
+    const result = await s.documentLifecycle.createDraftIdempotent(requirePrincipal(req), body, {
+      key: rawKey,
+      method: 'POST',
+      path: '/documents',
+    });
+    if (result.replayed) reply.header('idempotency-replayed', 'true');
+    return reply.status(201).send(result.document);
+  });
 
   // Approving several papers at once answers per paper. When not one of them was decided the call is a
   // refusal, not a success: a caller must never read "200" while nothing moved.

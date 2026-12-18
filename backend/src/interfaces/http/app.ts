@@ -43,6 +43,7 @@ import { rulesRoutes } from './routes/rules-routes.js';import { realtimeRoutes }
 import { API_PREFIX, RATE_LIMIT_WINDOW, REALTIME_CHANNEL, REALTIME_MAX_CLIENT_PAYLOAD_BYTES } from '../../shared/constants.js';
 import { DbListener } from '../../infrastructure/realtime/db-listener.js';
 import { rateLimitStoreClass } from '../../infrastructure/rate-limit/rate-limit-store.js';
+import { rateLimitKey } from './rate-limit-key.js';
 
 const BODY_LIMIT_BYTES = 1_048_576;
 
@@ -59,12 +60,21 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   app.decorateRequest('principal', null);
 
   await app.register(helmet);
-  await app.register(cors, { origin: s.config.corsOrigins, credentials: true, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['authorization', 'content-type', 'x-active-site', 'x-requested-with'] });
+  await app.register(cors, { origin: s.config.corsOrigins, credentials: true, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['authorization', 'content-type', 'x-active-site', 'x-requested-with', 'idempotency-key'], exposedHeaders: ['idempotency-replayed'] });
   // Counted through the installation's rate-limit counter: this process's memory for the bundled
   // single-container deployment, or the shared Redis when REDIS_URL is set, so several replicas
   // count one limit between them. The limits themselves come from RATE_LIMIT_PER_MINUTE and
   // LOGIN_RATE_LIMIT_PER_MINUTE (see .env.example).
-  await app.register(rateLimit, { max: s.config.rateLimitPerMinute, timeWindow: RATE_LIMIT_WINDOW, store: rateLimitStoreClass(s.rateLimitCounter) });
+  // Authenticated requests count against the account, not the address, so a
+  // factory behind one NAT address does not share one budget between
+  // everyone; unauthenticated requests count against the address. The
+  // credential and webhook routes pin the address key in their own config.
+  await app.register(rateLimit, {
+    max: s.config.rateLimitPerMinute,
+    timeWindow: RATE_LIMIT_WINDOW,
+    store: rateLimitStoreClass(s.rateLimitCounter),
+    keyGenerator: (req) => rateLimitKey(req, (token) => s.tokens.verifyAccess(token)),
+  });
   await app.register(multipart);
   await app.register(websocket, { options: { maxPayload: REALTIME_MAX_CLIENT_PAYLOAD_BYTES } });
   registerErrorHandler(app);

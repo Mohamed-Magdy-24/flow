@@ -109,7 +109,7 @@ Credit where due; these are in the code today and the plan leans on them:
   below).
 - **Backpressure where it matters.** Statement timeout (30 s), body limit
   (1 MiB), bounded extraction queue, bounded archive-import concurrency,
-  rate limits per address, login lockout, argon2id at OWASP cost.
+  rate limits per account (per address for sign-in), login lockout, argon2id at OWASP cost.
 - **Immutable static assets.** nginx serves `/assets/` with a one-year
   immutable cache header — CDN-ready as-is.
 
@@ -117,18 +117,22 @@ Credit where due; these are in the code today and the plan leans on them:
 
 Ranked by the load at which each one bites, not by how interesting it is.
 
-### 1. Per-address rate limits vs. NAT (bites first, at real factories)
+### 1. Per-address rate limits vs. NAT (fixed for authenticated traffic)
 
-The API allows 300 requests/minute **per client address**
-(`RATE_LIMIT_PER_MINUTE`) and nginx allows 50 req/s per address. A factory
-behind one NAT egress address shares that budget across everyone: 300/min is
-5 req/s for the whole site, which a few dozen active users exhaust. This is
-the first thing a real multi-hundred-user site hits — before CPU, before the
-database. Fix: key limits on the authenticated user (plus a generous
-per-address ceiling for unauthenticated traffic), and move the counters to a
-shared store (Redis) so the limit is global across replicas instead of
-per-process. Login limits need the same treatment: 10/min per address locks
-out a whole factory's morning sign-in rush.
+The API allows 300 requests/minute (`RATE_LIMIT_PER_MINUTE`) and nginx allows
+50 req/s per address. Authenticated requests now count against the account,
+not the address (`interfaces/http/rate-limit-key.ts`): the access token is
+verified before its subject becomes the key, so a factory behind one NAT
+egress address no longer shares one 5 req/s budget across everyone, and one
+account's burst cannot starve its colleagues. Unauthenticated traffic keeps
+the address key, and the credential routes pin it deliberately -- their limit
+slows guessing from one source. That leaves the sign-in rush as the known
+remainder: `LOGIN_RATE_LIMIT_PER_MINUTE` per address can still bite a whole
+factory signing in at once, which is why the shipped example sets it to 60;
+raising it trades guessing resistance for headroom, and the per-account login
+lockout in Postgres is the second line either way. Counters move to shared
+Redis with `REDIS_URL`, so the limit is global across replicas instead of
+per-process.
 
 ### 2. One host, one Postgres, local disk (the deployment ceiling)
 
@@ -346,7 +350,7 @@ Design choices, and why:
 Each stage is independently shippable and gated on a load test, not on this
 document's say-so.
 
-1. **Single host, tuned** (days). Per-user rate-limit keys; gzip; Postgres
+1. **Single host, tuned** (days). Per-user rate-limit keys (done); gzip; Postgres
    tuning (`shared_buffers`, `work_mem`, autovacuum, `pg_stat_statements`);
    pool connect timeout (done); metrics + readiness probe. Comfortably serves
    a large single company — thousands of users, hundreds concurrent.
