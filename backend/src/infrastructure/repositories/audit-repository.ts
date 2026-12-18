@@ -1,5 +1,6 @@
 import type { Db } from '../db/pool.js';
 import { GENESIS_HASH, chainHash, type AuditEntryInput } from '../security/audit-hash.js';
+import { escapeLike } from '../db/like.js';
 
 const AUDIT_LOCK_KEY = 727_002;
 
@@ -85,8 +86,8 @@ export class AuditRepository {
        ORDER BY a.seq DESC
        LIMIT $3 OFFSET $4`,
       [
-        filters.user ? filters.user.replace(/[\\%_]/g, '\\$&') : null,
-        filters.document ? filters.document.replace(/[\\%_]/g, '\\$&') : null,
+        filters.user ? escapeLike(filters.user) : null,
+        filters.document ? escapeLike(filters.document) : null,
         page.limit,
         page.offset,
         filters.siteIds === 'all',
