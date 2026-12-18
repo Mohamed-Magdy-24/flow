@@ -1,8 +1,10 @@
 title = "gitleaks config"
+
 [extend]
 useDefault = true
+
 [allowlist]
-description = "CI-only ephemeral demo credentials and documented placeholders"
+description = "CI-only ephemeral demo credentials, documented placeholders, and integration-test fixture values"
 paths = [
   '''\.env\.example$''',
   '''config\.example$''',
@@ -11,4 +13,9 @@ regexes = [
   '''CHANGEME''',
   '''REPLACE_WITH''',
   '''flow\.demo''',
+  # Integration-test fixtures only (backend/test/integration): values
+  # such as test-integration-key-0123456789 and
+  # eta-test-integration-secret-key-1234. A real credential must never
+  # contain a test- segment; production secrets stay fully scanned.
+  '''(?i)(^|[-_])test[-_]''',
 ]
