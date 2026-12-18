@@ -3,6 +3,7 @@ import type { Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { AccountCore, sniffImage } from './account-core.js';
+import { normalizeFullName } from '../domain/identity-text.js';
 
 /** Your own account: profile fields, photo, and the staff directory. */
 export class AccountProfileService extends AccountCore {
@@ -17,7 +18,7 @@ export class AccountProfileService extends AccountCore {
         vals.push(v);
         sets.push(`${col} = $${vals.length}`);
       };
-      if (input.fullName !== undefined) add('full_name', input.fullName.trim());
+      if (input.fullName !== undefined) add('full_name', normalizeFullName(input.fullName));
       if (input.locale !== undefined) add('locale', input.locale);
       if (input.theme !== undefined) add('theme', input.theme);
       if (input.accent !== undefined) add('accent', input.accent);
