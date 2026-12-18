@@ -154,9 +154,13 @@ class ApiClient {
     }
   }
 
-  Future<dynamic> _send(String method, String path, {Object? body, bool retried = false}) async {
+  Future<dynamic> _send(String method, String path, {Object? body, bool retried = false, String? idempotencyKey}) async {
     final req = http.Request(method, _uri(path));
     if (_access != null) req.headers['authorization'] = 'Bearer $_access';
+    // One key per intended creation: the retry after a refresh (and any later
+    // retry the caller makes with the same key and body) replays the first
+    // answer instead of creating a duplicate.
+    if (idempotencyKey != null) req.headers['idempotency-key'] = idempotencyKey;
     // Factory switch: only the document lists and dashboards read it, like the web header.
     if (activeSite != null && AppConfig.activeSitePaths.any(path.startsWith)) req.headers[AppConfig.activeSiteHeader] = activeSite!;
     // The server tells this device's session apart from the others by the refresh cookie, so the session calls carry it.
@@ -169,7 +173,7 @@ class ApiClient {
       req.body = jsonEncode(body);
     }
     final res = await http.Response.fromStream(await _http.send(req));
-    if (res.statusCode == 401 && !retried && await _refresh()) return _send(method, path, body: body, retried: true);
+    if (res.statusCode == 401 && !retried && await _refresh()) return _send(method, path, body: body, retried: true, idempotencyKey: idempotencyKey);
     if (res.statusCode >= 400) throw ApiException(res.statusCode, _decode(res));
     return res.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
   }
@@ -211,5 +215,6 @@ class ApiClient {
   }
   Future<Map<String, dynamic>> getMap(String path) async => (await _send('GET', path)) as Map<String, dynamic>;
   Future<void> post(String path, Object body) => _send('POST', path, body: body);
-  Future<Map<String, dynamic>> postMap(String path, Object body) async => (await _send('POST', path, body: body)) as Map<String, dynamic>;
+  Future<Map<String, dynamic>> postMap(String path, Object body, {String? idempotencyKey}) async =>
+      (await _send('POST', path, body: body, idempotencyKey: idempotencyKey)) as Map<String, dynamic>;
 }
