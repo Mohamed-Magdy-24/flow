@@ -17,7 +17,8 @@ import {
   type AutomationDefinition,
   type DefinitionIssue,
 } from '../domain/automation-definition.js';
-import type { AutomationRepository, RunRow, VersionRow, WorkflowRow } from '../infrastructure/repositories/automation-repository.js';
+import type { RunRow, VersionRow, WorkflowRow } from '../infrastructure/repositories/automation-repository.js';
+import type { AutomationConfigStore } from './automation-ports.js';
 import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
 import { canOpenDocument } from './document-visibility.js';
 import { mayReadThroughAutomation } from '../domain/rules/fields.js';
@@ -54,7 +55,7 @@ export interface WorkflowHealth {
 export class AutomationService {
   constructor(
     private readonly pool: pg.Pool,
-    private readonly repo: AutomationRepository,
+    private readonly repo: AutomationConfigStore,
     private readonly audit: AuditRepository,
     private readonly users: UserRepository,
     private readonly secrets: IntegrationSecret,
