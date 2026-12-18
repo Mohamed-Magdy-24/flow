@@ -11,6 +11,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { can } from '../domain/capabilities.js';
 import { assertUserInScope } from './user-scope.js';
 import { passwordProblems } from '../domain/password-policy.js';
+import { normalizeEmail } from '../domain/identity-text.js';
 import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_SECOND, SECONDS_PER_MINUTE } from '../shared/constants.js';
 import type { IntegrationSecret } from '../infrastructure/security/integration-secret.js';
 import type { TotpRepository, TotpRecord } from '../infrastructure/repositories/totp-repository.js';
@@ -136,10 +137,10 @@ export class AuthService {
    * check always runs, locked or not, so the response time does not reveal an unknown email or a lock.
    */
   async login(email: string, password: string, clientAddress: string): Promise<LoginOutcome> {
-    const normalized = email.trim().toLowerCase();
+    const normalized = normalizeEmail(email);
     const scopes = this.loginScopes(normalized, clientAddress);
     const locked = await this.users.lockedAttemptKeys(this.pool, scopes.map((s) => s.key));
-    const record = await this.users.findAuthByEmail(this.pool, email);
+    const record = await this.users.findAuthByEmail(this.pool, normalized);
     const matches = await this.hasher.verify(record?.passwordHash ?? (await this.dummyHash()), password);
     const anyLocked = scopes.some((s) => locked.has(s.key));
     if (!record || record.status !== 'active' || !matches || anyLocked) {
@@ -182,7 +183,7 @@ export class AuthService {
       throw unauthorized('Invalid credentials');
     }
     const ctx = await this.users.policyContext(this.pool, challenge.userId);
-    const scopes = this.loginScopes((ctx?.email ?? '').trim().toLowerCase(), clientAddress);
+    const scopes = this.loginScopes(normalizeEmail(ctx?.email ?? ''), clientAddress);
     const locked = await this.users.lockedAttemptKeys(this.pool, scopes.map((s) => s.key));
     const outcome = await withTransaction(this.pool, async (tx): Promise<TokenPair | 'refused'> => {
       // Locked inside the transaction, so the same challenge presented twice at once is spent once.
