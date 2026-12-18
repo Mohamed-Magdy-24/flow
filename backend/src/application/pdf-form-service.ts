@@ -8,6 +8,7 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { DocumentSignatureRepository } from '../infrastructure/repositories/document-signature-repository.js';
 import type { AttachmentStore } from '../infrastructure/storage/local-attachment-store.js';
 import { invalid, notFound } from '../shared/errors.js';
+import { validateSignatureImage } from '../domain/signature.js';
 import type { DocumentReadService } from './document-read-service.js';
 
 export const pdfFieldInput = z.object({
@@ -143,10 +144,21 @@ export class PdfFormService {
     const template = Buffer.concat(chunks);
 
     const stamps: PdfSignatureStamp[] = [];
+    // Only the current cycle's marks go on the form: a returned-and-resubmitted paper must
+    // not print the superseded revision's signature over the new cycle's line. A stored
+    // picture that fails the image checks is left off rather than failing the whole render.
+    const revision = (doc as { revision?: number }).revision;
     for (const mark of await this.signatures.marks(this.pool, documentId)) {
       if (!mark.signerRoleCode) continue;
+      if (revision !== undefined && mark.revision !== revision) continue;
       const image = await this.signatures.image(this.pool, documentId, mark.stepNo, mark.revision);
-      if (image) stamps.push({ roleCode: mark.signerRoleCode, signerName: mark.signerName, mime: image.mime, bytes: image.bytes });
+      if (!image) continue;
+      try {
+        validateSignatureImage(image.mime, image.bytes, Number.MAX_SAFE_INTEGER);
+      } catch {
+        continue;
+      }
+      stamps.push({ roleCode: mark.signerRoleCode, signerName: mark.signerName, mime: image.mime, bytes: image.bytes });
     }
     const values = (doc.payload ?? {}) as Record<string, unknown>;
     const options = {
