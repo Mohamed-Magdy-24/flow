@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessRule, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, ChatMessage, CycleCanvas, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, Integration, IntegrationCall, IntegrationDetail, IntegrationShare, IntegrationSource, MovementTargets, NavArchivePaper, NavArchiveSource, PortalConnection, PortalPaper, SourceTestResult, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PersonAccess, PrintRecord, PrintSheet, RuleActionOption, RuleBody, RuleHistoryEntry, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites, WhyAnswer } from './types';
+import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessRule, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, ChatMessage, CycleCanvas, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, Integration, IntegrationCall, IntegrationDetail, IntegrationShare, IntegrationSource, MovementTargets, MySignature, NavArchivePaper, NavArchiveSource, PortalConnection, PortalPaper, SourceTestResult, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PersonAccess, PrintRecord, PrintSheet, RuleActionOption, RuleBody, RuleHistoryEntry, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites, WhyAnswer } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -97,8 +97,16 @@ export const queries = {
   inbox: (params: URLSearchParams, activeSite: string) => api<Paged<DocumentListItem>>(`/inbox?${params.toString()}`, { siteId: siteOf(activeSite) }),
   detail: (id: string) => api<DocumentDetail>(`/documents/${id}`),
   documentOpens: (id: string) => api<{ items: OpenReceipt[] }>(`/documents/${id}/opens`),
-  setMySignature: (body: { mime: 'image/png' | 'image/jpeg'; data: string }) => api<void>('/me/signature', { method: 'PUT', body }),
-  removeMySignature: () => api<void>('/me/signature', { method: 'DELETE' }),
+  // The account's signatures: several may be kept, exactly one is active, and approvals carry
+  // the active one. GET /me/signature (the active signature's image) stays the read every
+  // approval surface uses; the collection below is how the person manages the set.
+  mySignatures: () => api<{ items: MySignature[] }>('/me/signatures'),
+  addMySignature: (body: { mime: 'image/png'; data: string; label?: string; activate?: boolean }) =>
+    api<MySignature>('/me/signatures', { method: 'POST', body }),
+  updateMySignature: (id: string, body: { label?: string; signature?: { mime: 'image/png'; data: string } }) =>
+    api<MySignature>(`/me/signatures/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+  activateMySignature: (id: string) => api<MySignature>(`/me/signatures/${encodeURIComponent(id)}/activate`, { method: 'POST', body: {} }),
+  removeMySignature: (id: string) => api<void>(`/me/signatures/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   attachments: (id: string) => api<{ items: AttachmentItem[] }>(`/documents/${id}/attachments`),
   messages: (id: string) => api<{ items: ChatMessage[] }>(`/documents/${id}/messages`),
   // The month buckets are the viewer's months, so the zone travels with the request.

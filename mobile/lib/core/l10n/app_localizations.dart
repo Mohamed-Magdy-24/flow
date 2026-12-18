@@ -4124,6 +4124,54 @@ abstract class AppLocalizations {
   /// **'My signature'**
   String get accountSignatureTitle;
 
+  /// No description provided for @accountSignatureActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use for approvals'**
+  String get accountSignatureActivate;
+
+  /// No description provided for @accountSignatureActivateOnAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this my active signature'**
+  String get accountSignatureActivateOnAdd;
+
+  /// No description provided for @accountSignatureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get accountSignatureLabel;
+
+  /// No description provided for @accountSignatureLabelPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Formal, Quick'**
+  String get accountSignatureLabelPlaceholder;
+
+  /// No description provided for @accountSignatureNotActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not active'**
+  String get accountSignatureNotActive;
+
+  /// No description provided for @accountSignatureRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get accountSignatureRename;
+
+  /// No description provided for @accountSignatureReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace picture'**
+  String get accountSignatureReplace;
+
+  /// No description provided for @accountSignatureReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {label}'**
+  String accountSignatureReplaceTitle(Object label);
+
   /// No description provided for @actionsApprove.
   ///
   /// In en, this message translates to:
@@ -14220,6 +14268,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed a signature'**
   String get auditActionRemoveSignature;
+
+  /// No description provided for @auditActionActivateSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Made a signature active'**
+  String get auditActionActivateSignature;
+
+  /// No description provided for @auditActionCreateSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Added a signature'**
+  String get auditActionCreateSignature;
+
+  /// No description provided for @auditActionReplaceSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced their signature'**
+  String get auditActionReplaceSignature;
+
+  /// No description provided for @auditActionSetSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Set their signature'**
+  String get auditActionSetSignature;
+
+  /// No description provided for @auditActionUpdateSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed a signature'**
+  String get auditActionUpdateSignature;
 
   /// No description provided for @auditActionRequest.
   ///
