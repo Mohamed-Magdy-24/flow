@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.5.1
+
+Security and hardening patch: pinned outbound transport closes DNS-rebinding SSRF on every integration surface, pentest fixes (template injection, cache headers, NFC, timeouts), Idempotency-Key, per-user rate limits, readiness probe, SOLID god-class splits, secrets hardening (.gitignore, gitleaks config, Dependabot).
 
 ### Added
 - Creating a paper is idempotent: the web and mobile forms send an `Idempotency-Key` per intended paper, and the server (migration 097) stores the first answer in the same transaction as the paper, so a double-submit or a retry after a lost answer replays it instead of raising a duplicate draft. The same key with a different body is refused; keys expire after 24 hours.
