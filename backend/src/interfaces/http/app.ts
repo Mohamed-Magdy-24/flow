@@ -47,6 +47,28 @@ import { rateLimitKey } from './rate-limit-key.js';
 
 const BODY_LIMIT_BYTES = 1_048_576;
 
+/**
+ * How long a connection may take before it is dropped, stated rather than inherited from Node's
+ * defaults. Headers must arrive promptly; a whole request gets longer because attachments are
+ * uploaded over factory links; an idle keep-alive socket is closed soon after its last answer.
+ * No socket inactivity timeout is set: the realtime channel holds sockets open on purpose.
+ */
+export const SERVER_TIMEOUTS = { headersTimeoutMs: 30_000, requestTimeoutMs: 180_000, keepAliveTimeoutMs: 10_000 } as const;
+
+/**
+ * API answers carry account data, so they are not stored by any cache unless the route itself
+ * said otherwise (an avatar or a signature image may name its own policy). Applied on the way
+ * out so error answers are covered too, and only where the route set no Cache-Control.
+ */
+export function applyApiCacheControl(
+  req: { url: string },
+  reply: { getHeader(name: string): unknown; header(name: string, value: string): unknown },
+): void {
+  const path = req.url.split('?')[0] ?? '';
+  if (path !== API_PREFIX && !path.startsWith(`${API_PREFIX}/`)) return;
+  if (reply.getHeader('cache-control') === undefined) reply.header('cache-control', 'private, no-store');
+}
+
 export async function buildApp(s: Services, logger: boolean): Promise<FastifyInstance> {
   const hops = s.config.trustProxyHops;
   // Trust X-Forwarded-For only for the first `hops` proxies; hop 0 is the direct peer.
@@ -55,8 +77,20 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   const loggerOptions = logger
     ? { serializers: { req: requestLogView } }
     : false;
-  const fastifyOptions: FastifyServerOptions = { logger: loggerOptions, bodyLimit: BODY_LIMIT_BYTES, trustProxy };
+  const fastifyOptions: FastifyServerOptions = {
+    logger: loggerOptions,
+    bodyLimit: BODY_LIMIT_BYTES,
+    trustProxy,
+    requestTimeout: SERVER_TIMEOUTS.requestTimeoutMs,
+    keepAliveTimeout: SERVER_TIMEOUTS.keepAliveTimeoutMs,
+  };
   const app = Fastify(fastifyOptions);
+  // Fastify has no headersTimeout option; the underlying server takes it before it listens.
+  app.server.headersTimeout = SERVER_TIMEOUTS.headersTimeoutMs;
+  app.addHook('onSend', async (req, reply, payload) => {
+    applyApiCacheControl(req, reply);
+    return payload;
+  });
   app.decorateRequest('principal', null);
 
   await app.register(helmet);
