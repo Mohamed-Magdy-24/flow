@@ -8,6 +8,7 @@ import type { RoleClaimRepository } from '../infrastructure/repositories/role-cl
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
+import { normalizeEmail, normalizeFullName } from '../domain/identity-text.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { PasswordHasher } from './ports.js';
@@ -131,7 +132,7 @@ export class SiteService {
     const roles = [...new Set(input.roleCodes)];
     assertNoTopRoles(await this.checkedRoles(roles), p);
     assertSitesInScope(p, input.siteIds ?? []);
-    const email = input.email.trim().toLowerCase();
+    const email = normalizeEmail(input.email);
     const result = await withTransaction(this.pool, async (tx) => {
       if (await this.sites.userEmailExists(tx, email)) throw conflict('A user with this email already exists');
       let departmentId: string | null = null;
@@ -141,7 +142,7 @@ export class SiteService {
       }
       const siteIds = [...new Set(input.siteIds ?? [])];
       if (siteIds.length > 0 && (await this.sites.countExisting(tx, siteIds)) !== siteIds.length) throw invalid('Unknown or inactive site', { siteIds: 'unknown' });
-      const user = await this.sites.createUser(tx, { email, fullName: input.fullName.trim(), passwordHash: await this.hasher.hash(input.password), departmentId });
+      const user = await this.sites.createUser(tx, { email, fullName: normalizeFullName(input.fullName), passwordHash: await this.hasher.hash(input.password), departmentId });
       await this.claimNewRoles(tx, user.id, [], roles, { siteIds, departmentId });
       const fallback = roles.length > 0 ? roles : [await new RoleRepository().defaultRoleCode(tx)].filter((c): c is string => c !== null);
       await this.sites.replaceUserRoles(tx, user.id, fallback);
