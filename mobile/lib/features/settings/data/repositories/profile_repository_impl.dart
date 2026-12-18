@@ -85,7 +85,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
 
   @override
   Future<void> updateSignature(String id, {String? label, String? data}) => _api.patch(ApiPaths.mySignatureItem(id), {
-        if (label != null) 'label': label,
+        'label': ?label,
         if (data != null) 'signature': {'mime': 'image/png', 'data': data},
       });
 
