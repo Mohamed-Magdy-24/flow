@@ -14,6 +14,21 @@ import { decodeSignature, type SignaturePayload } from '../domain/signature.js';
 import { missingRequiredSlots } from '../domain/paper-form.js';
 import type { AutomationVia } from '../domain/automation-policy.js';
 import { DocumentCore, toState, type DraftInput } from './document-core.js';
+import { idempotencyRequestHash, isIdempotencyClaimConflict } from '../domain/idempotency.js';
+import type { StoredIdempotentResponse } from '../infrastructure/repositories/idempotency-repository.js';
+
+/** The client's Idempotency-Key for one intended creation, with the operation it was sent to. */
+export interface IdempotentCreate {
+  readonly key: string;
+  readonly method: string;
+  readonly path: string;
+}
+
+/** A created draft, and whether it is the stored answer to an earlier identical request. */
+export interface CreateDraftResult {
+  readonly document: DocumentRow;
+  readonly replayed: boolean;
+}
 
 /** One item of a bulk approval: what happened to it, and the reason when it was refused. */
 export interface BulkApprovalResult {
@@ -62,6 +77,49 @@ export class DocumentLifecycleService extends DocumentCore {
   }
 
   async createDraft(p: Principal, input: DraftInput): Promise<DocumentRow> {
+    return (await this.createDraftOnce(p, input, null)).document;
+  }
+
+  /**
+   * Creates a draft under the client's Idempotency-Key. The same key with the
+   * same request -- a double-submit, or a retry after the first answer was
+   * lost -- replays the stored response and creates nothing; the same key
+   * with a different request is refused. Only a successful creation is
+   * stored: a refused request leaves the key free, so correcting the form
+   * and sending again with the same key is a new attempt, not a conflict.
+   */
+  async createDraftIdempotent(p: Principal, input: DraftInput, idem: IdempotentCreate): Promise<CreateDraftResult> {
+    return this.createDraftOnce(p, input, idem);
+  }
+
+  /** The stored answer, replayed when the request matches and refused when the key was reused. */
+  private replayStored(stored: StoredIdempotentResponse, requestHash: string): CreateDraftResult {
+    if (stored.requestHash !== requestHash) {
+      throw conflict('This Idempotency-Key was already used for a different request. Send a new key for a new paper.', {
+        idempotencyKey: 'reused_with_different_request',
+      });
+    }
+    return { document: stored.responseBody as DocumentRow, replayed: true };
+  }
+
+  private async createDraftOnce(p: Principal, input: DraftInput, idem: IdempotentCreate | null): Promise<CreateDraftResult> {
+    // The hash covers the request as sent, before validation normalises the
+    // payload: a retry sends the same body, so it hashes the same.
+    const requestHash = idem
+      ? idempotencyRequestHash(idem.method, idem.path, {
+          typeCode: input.typeCode,
+          siteId: input.siteId,
+          onBehalfOfId: input.onBehalfOfId ?? null,
+          summary: input.summary,
+          amount: input.amount ?? null,
+          currency: input.currency ?? null,
+          payload: input.payload,
+        })
+      : null;
+    if (idem && requestHash) {
+      const stored = await this.idempotency.find(this.pool, p.id, idem.key);
+      if (stored) return this.replayStored(stored, requestHash);
+    }
     const type = await this.requireType(input.typeCode);
     if (!this.creatable(p, type)) throw forbidden('Your account cannot create this document type');
     if (!p.siteIds.includes(input.siteId)) throw forbidden('No access to this factory');
@@ -100,31 +158,52 @@ export class DocumentLifecycleService extends DocumentCore {
       },
       Object.keys(payload),
     );
-    return withTransaction(this.pool, async (tx) => {
-      const doc = await this.docs.insertDraft(tx, {
-        type,
-        siteId: input.siteId,
-        departmentId: owner.departmentId,
-        creatorId: owner.id,
-        amount: input.amount ?? null,
-        currency: input.currency ?? null,
-        summary: input.summary,
-        payload,
-        automationStepId: input.automationStepId,
+    try {
+      return await withTransaction(this.pool, async (tx) => {
+        // The claim is taken first, inside this transaction: a concurrent
+        // double-submit waits here until this creation commits, then its
+        // claim fails and everything it wrote rolls back with it.
+        if (idem && requestHash) {
+          await this.idempotency.claim(tx, { userId: p.id, key: idem.key, method: idem.method, path: idem.path, requestHash });
+        }
+        const doc = await this.docs.insertDraft(tx, {
+          type,
+          siteId: input.siteId,
+          departmentId: owner.departmentId,
+          creatorId: owner.id,
+          amount: input.amount ?? null,
+          currency: input.currency ?? null,
+          summary: input.summary,
+          payload,
+          automationStepId: input.automationStepId,
+        });
+        await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: doc.id, action: 'create_draft', before: null, after: { type: type.code, ...(owner.id !== p.id ? { onBehalfOf: owner.id } : {}) } });
+        if (owner.id !== p.id) await this.notifications.insertMany(tx, [{ userId: owner.id, documentId: doc.id, event: 'draft_created_for_you', payload: { typeCode: type.code } }]);
+        await this.emitAutomation(tx, {
+          type: 'paper_created',
+          documentId: doc.id,
+          siteId: doc.siteId,
+          actorId: p.id,
+          paper: this.automationSnapshot(doc, type.code),
+          trigger: { kind: 'created' },
+          dedupeKey: `paper_created:${doc.id}`,
+        });
+        // The replayable response is stored in the same commit as the paper:
+        // there is no moment where the paper exists but a retry cannot find it.
+        if (idem) {
+          await this.idempotency.complete(tx, { userId: p.id, key: idem.key, responseStatus: 201, responseBody: doc, documentId: doc.id });
+        }
+        return { document: doc, replayed: false };
       });
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: doc.id, action: 'create_draft', before: null, after: { type: type.code, ...(owner.id !== p.id ? { onBehalfOf: owner.id } : {}) } });
-      if (owner.id !== p.id) await this.notifications.insertMany(tx, [{ userId: owner.id, documentId: doc.id, event: 'draft_created_for_you', payload: { typeCode: type.code } }]);
-      await this.emitAutomation(tx, {
-        type: 'paper_created',
-        documentId: doc.id,
-        siteId: doc.siteId,
-        actorId: p.id,
-        paper: this.automationSnapshot(doc, type.code),
-        trigger: { kind: 'created' },
-        dedupeKey: `paper_created:${doc.id}`,
-      });
-      return doc;
-    });
+    } catch (err) {
+      // The losing side of a concurrent double-submit: its transaction has
+      // rolled back, and the winner's stored response is the answer.
+      if (idem && requestHash && isIdempotencyClaimConflict(err)) {
+        const stored = await this.idempotency.find(this.pool, p.id, idem.key);
+        if (stored) return this.replayStored(stored, requestHash);
+      }
+      throw err;
+    }
   }
 
   async updateDraft(
