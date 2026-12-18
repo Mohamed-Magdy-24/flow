@@ -202,7 +202,7 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     const { id, stepNo } = parse(z.object({ id: z.string().uuid(), stepNo: z.coerce.number().int().positive() }), req.params);
     const { revision } = parse(z.object({ revision: z.coerce.number().int().positive().optional() }), req.query ?? {});
     const image = await s.documentReads.signatureImage(requirePrincipal(req), id, stepNo, revision ?? null);
-    return reply.header('cache-control', 'private, max-age=300').type(image.mime).send(image.bytes);
+    return reply.header('cache-control', 'private, max-age=300').header('x-content-type-options', 'nosniff').type(image.mime).send(image.bytes);
   });
 
   app.get('/documents/:id/pdf', guard, async (req, reply) => {
