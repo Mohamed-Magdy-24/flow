@@ -21,6 +21,7 @@ import 'package:flow_mobile/features/settings/presentation/cubit/audit_cubit.dar
 import 'package:flow_mobile/features/settings/presentation/cubit/delegation_form_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/delegations_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/notification_prefs_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/views/signature_section.dart';
 
 PreferredSizeWidget _backBar(Strings t, BuildContext context) => FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop()));
 
@@ -133,6 +134,8 @@ class _AccountViewState extends State<_AccountView> {
                 const SizedBox(height: Tk.s4),
                 Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: _validName && _dirty && !state.saving ? () => cubit.saveProfile(name: _name.text, job: _job.text, phone: _phone.text) : null, child: Text(t('account.saveProfile')))),
               ])),
+              const SizedBox(height: Tk.s3),
+              const SignatureSection(),
               const SizedBox(height: Tk.s3),
               FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('account.myAccess'), style: flowText(Tk.tMd, w: FontWeight.w600)),

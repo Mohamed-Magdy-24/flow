@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2
+
+Signatures: keep several named signatures on your account (Settings → Signatures on web, account page on mobile), choose which one is active, rename or replace any of them. A signature is drawn or extracted from a photograph of one written on paper — only the extracted PNG is stored and shown, never the photograph. Approvals that need a signature are blocked until an active signature is on file, with an upload prompt in the approve and bulk-approve dialogs; the active signature is auto-placed on the paper and prints in both the full print and the inputs-only (Epson pre-printed form) print. Migration 098 moves existing single signatures into the new table as the active one.
+
 ## 1.5.1
 
 Security and hardening patch: pinned outbound transport closes DNS-rebinding SSRF on every integration surface, pentest fixes (template injection, cache headers, NFC, timeouts), Idempotency-Key, per-user rate limits, readiness probe, SOLID god-class splits, secrets hardening (.gitignore, gitleaks config, Dependabot).

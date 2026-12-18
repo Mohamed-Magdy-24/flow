@@ -15,4 +15,28 @@ abstract interface class ProfileRepository {
 
   Future<Set<String>> mutedEvents();
   Future<void> setEventMuted(String event, bool muted);
+
+  /// The account's signatures, the active one flagged. Each row carries its
+  /// `id` and whether it is the one approvals use. On a server that still
+  /// holds a single signature this is that one row, with no `id`, or empty.
+  Future<List<JsonMap>> mySignatures();
+
+  /// One signature's picture, or null when it is gone. A null [id] reads the
+  /// active signature, which is the only one a single-signature server has.
+  Future<List<int>?> signatureImage(String? id);
+
+  /// Adds a signature from its extracted PNG as base64, optionally named
+  /// and made the active one. On a single-signature server this replaces
+  /// the signature on file.
+  Future<void> addSignature(String mime, String data, {String? label, bool activate = false});
+
+  /// Renames one signature, replaces its picture, or both (PATCH).
+  Future<void> updateSignature(String id, {String? label, String? data});
+
+  /// Makes one signature the active one: the one every approval carries.
+  Future<void> activateSignature(String id);
+
+  /// Removes one signature. A null [id] removes the single signature a
+  /// single-signature server holds.
+  Future<void> deleteSignature(String? id);
 }
