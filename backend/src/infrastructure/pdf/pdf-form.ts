@@ -371,14 +371,22 @@ export async function renderFilledPdf(
     }
   }
 
-  const signatureByRole = new Map(signatures.map((s) => [s.roleCode, s]));
+  // One queue per role, in the order the stages signed: when two stages of the same role
+  // signed (a preparer and a checker, both accountants), each signature line mapped to
+  // that role takes the next signer's mark instead of every line showing the last one.
+  const signaturesByRole = new Map<string, SignatureStamp[]>();
+  for (const stamp of signatures) {
+    const queue = signaturesByRole.get(stamp.roleCode) ?? [];
+    queue.push(stamp);
+    signaturesByRole.set(stamp.roleCode, queue);
+  }
   for (const field of fields) {
     const page = doc.getPage(field.page);
     if (!page) continue;
     const x = field.x + offsetX;
     const y = field.y + offsetY;
     if (field.kind === 'signature') {
-      const stamp = field.roleCode ? signatureByRole.get(field.roleCode) : undefined;
+      const stamp = field.roleCode ? signaturesByRole.get(field.roleCode)?.shift() : undefined;
       if (!stamp) continue;
       const image = stamp.mime.includes('png') ? await doc.embedPng(stamp.bytes) : await doc.embedJpg(stamp.bytes);
       const width = Math.min(field.width, 150);

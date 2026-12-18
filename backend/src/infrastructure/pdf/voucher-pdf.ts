@@ -136,8 +136,25 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
         return `<figure class="sigbox sigbox--placed"><img class="sig" src="${esc(sig.dataUrl)}" alt="${esc(who)}"><figcaption>${esc(who)}</figcaption></figure>`;
       })
       .join('');
-  const rows = Object.entries(d.payload)
-    .map(([k, v]) => `<tr><th>${esc(labelOf(k))}</th><td>${cellOf(valueOf(k, v))}${placedAt(k)}</td></tr>`)
+  // A signature anchored to a field prints beside that field even when the field was left
+  // empty: the row is added for the mark, so a configured placement can never make a
+  // signature vanish from the sheet by suppressing it in the approvals table as well.
+  const anchoredFields = [...new Set(d.signatures.map((sig) => anchorOf(sig)))]
+    .filter((anchor) => !['header', 'footer', 'approvals'].includes(anchor) && !(anchor in d.payload));
+  const rowKeys = [...Object.keys(d.payload), ...anchoredFields];
+  const rows = rowKeys
+    .map((k) => `<tr><th>${esc(labelOf(k))}</th><td>${k in d.payload ? cellOf(valueOf(k, d.payload[k])) : ''}${placedAt(k)}</td></tr>`)
+    .join('');
+  // An anchor naming nothing on this sheet any more (the field was removed from the type
+  // after the placement was configured) still prints its mark, at the foot of the approvals.
+  const orphaned = d.signatures.filter(
+    (sig) => !['header', 'footer', 'approvals', ...rowKeys].includes(anchorOf(sig)),
+  );
+  const orphanMarks = orphaned
+    .map((sig) => {
+      const who = [sig.signerName, sig.signerPublicId].filter(Boolean).join(' · ');
+      return `<figure class="sigbox sigbox--placed"><img class="sig" src="${esc(sig.dataUrl)}" alt="${esc(who)}"><figcaption>${esc(who)}</figcaption></figure>`;
+    })
     .join('');
   const signatureOf = (stepNo: number, revision: number) => d.signatures.find((s) => s.stepNo === stepNo && s.revision === revision) ?? null;
   const stamps = decided
@@ -204,6 +221,7 @@ export function renderVoucherHtml(d: VoucherData, lang: 'en' | 'ar', link: strin
     <tr><th>${t.stage}</th><th>${t.role}</th><th>${t.decidedBy}</th><th>${t.decision}</th><th>${t.at}</th><th>${t.signature}</th></tr>
     ${stamps || `<tr><td colspan="6">${t.pending}</td></tr>`}
   </table>
+  ${orphanMarks ? `<div class="sigrow">${orphanMarks}</div>` : ''}
   ${placedAt('footer') ? `<div class="sigrow">${placedAt('footer')}</div>` : ''}
   <div class="foot"><span>${t.generated}</span><span>${esc(link)}</span></div>
 </body>

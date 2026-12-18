@@ -65,7 +65,7 @@ function harness(bytes: Buffer) {
     marks: vi.fn(async () => [{ signerRoleCode: 'cfo', signerName: 'Mohamed Magdy', stepNo: 2, revision: 1 }]),
     image: vi.fn(async () => ({
       mime: 'image/png',
-      bytes: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=', 'base64'),
+      bytes: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAAEElEQVR4nGNgYGD4j4ZRBQB7pgf5fzpslgAAAABJRU5ErkJggg==', 'base64'),
     })),
   };
   const audit = { append: vi.fn(async () => undefined) };
