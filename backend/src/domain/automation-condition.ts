@@ -1,4 +1,5 @@
 import type { Condition } from './automation-definition.js';
+import { isBlockedPathSegment, renderJsonTemplate, resolveOwnPath } from './json-template.js';
 
 /**
  * The values a run can look at: the paper as it was when the trigger fired, what the trigger carried,
@@ -25,17 +26,19 @@ export interface AutomationContext {
   readonly run?: { readonly vars?: Record<string, unknown> };
 }
 
-/** Reads one `a.b.c` reference, or undefined when the path does not exist. */
+/**
+ * Reads one `a.b.c` reference, or undefined when the path does not exist. Prototype-chain segments
+ * (`__proto__`, `constructor`, `prototype`) and inherited members are refused: a condition or a
+ * template reads the run's data, never the objects behind it.
+ */
 export function resolvePath(context: AutomationContext, path: string): unknown {
-  if (path.startsWith('paper.field.')) return context.paper?.fields?.[path.slice('paper.field.'.length)];
-  const parts = path.split('.');
-  let current: unknown = context;
-  for (const part of parts) {
-    if (current === null || current === undefined) return undefined;
-    if (typeof current !== 'object') return undefined;
-    current = (current as Record<string, unknown>)[part];
+  if (path.startsWith('paper.field.')) {
+    const field = path.slice('paper.field.'.length);
+    if (field.split('.').some(isBlockedPathSegment)) return undefined;
+    const fields = context.paper?.fields;
+    return fields && Object.hasOwn(fields, field) ? fields[field] : undefined;
   }
-  return current;
+  return resolveOwnPath(context, path);
 }
 
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
@@ -113,9 +116,9 @@ export function renderText(template: string, context: AutomationContext): string
  */
 export function droppedTemplateKeys(template: string, context: AutomationContext): string[] {
   const dropped: string[] = [];
-  for (const match of template.matchAll(/"([A-Za-z0-9_]+)"\s*:\s*"\{\{\s*([\w.]+)\s*\}\}"/g)) {
-    const [, key, path] = match;
-    const value = resolvePath(context, path as string);
+  for (const match of template.matchAll(/"([A-Za-z0-9_]+)"\s*:\s*(?:"\{\{\s*([\w.]+)\s*\}\}"|\{\{\s*([\w.]+)\s*\}\})/g)) {
+    const [, key, quotedPath, unquotedPath] = match;
+    const value = resolvePath(context, (quotedPath ?? unquotedPath) as string);
     if (key && (value === null || value === undefined)) dropped.push(key);
   }
   return dropped;
@@ -151,18 +154,6 @@ export function renderTextMarking(
  * leaves, not blanked in place, so nothing downstream reads an empty string as "no amount".
  */
 export function renderJson(template: string, context: AutomationContext): Record<string, unknown> {
-  const filled = renderText(template, context);
-  try {
-    const parsed = JSON.parse(filled) as unknown;
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return { value: parsed };
-    const body = { ...(parsed as Record<string, unknown>) };
-    for (const match of template.matchAll(/"([A-Za-z0-9_]+)"\s*:\s*"\{\{\s*([\w.]+)\s*\}\}"/g)) {
-      const [, key, path] = match;
-      const value = resolvePath(context, path as string);
-      if (key && (value === null || value === undefined)) delete body[key];
-    }
-    return body;
-  } catch {
-    return { raw: filled };
-  }
+  // Parsed before any value is read, so a value can never break out of its field and shape the body.
+  return renderJsonTemplate(template, (path) => resolvePath(context, path), { dropMissingExact: true });
 }
