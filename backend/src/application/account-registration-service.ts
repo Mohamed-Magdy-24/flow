@@ -4,6 +4,7 @@ import { claimScopeFor, SETUP_CODE_ROLE } from '../domain/role-claims.js';
 import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { passwordProblems } from '../domain/password-policy.js';
+import { normalizeEmail, normalizeFullName } from '../domain/identity-text.js';
 import { AccountCore } from './account-core.js';
 
 /** Self-registration: the sign-up itself and what the sign-up form offers. */
@@ -14,11 +15,12 @@ export class AccountRegistrationService extends AccountCore {
       the Administrator role also consumes the one-time setup code. */
   /** Returns null when the email already has an account. The caller answers the same way either way, so the response does not reveal which emails exist. */
   async register(input: { fullName: string; email: string; password: string; departmentId?: string | undefined; jobTitle: string; locale?: 'en' | 'ar' | undefined; roleCode?: string | undefined; siteId?: string | undefined; activationCode?: string | undefined }): Promise<{ id: string; publicId: string } | null> {
-    const email = input.email.trim().toLowerCase();
+    const email = normalizeEmail(input.email);
+    const fullName = normalizeFullName(input.fullName);
     const role = input.roleCode ?? ROLE.STANDARD_USER;
     // The password is judged before any database work: the catalogue lookup below is a query now
     // that roles are data, and a weak password must still be refused without touching the database.
-    const problems = passwordProblems(input.password, { email, fullName: input.fullName });
+    const problems = passwordProblems(input.password, { email, fullName });
     if (problems.length) throw invalid('The password is not strong enough', { password: problems[0] ?? 'weak' });
     const catalogue = await new RoleRepository().byCode(this.pool, role);
     if (!catalogue || !catalogue.active || !catalogue.signupOffered) throw invalid('This role cannot be claimed at sign-up', { roleCode: 'forbidden' });
@@ -46,7 +48,7 @@ export class AccountRegistrationService extends AccountCore {
             throw forbidden('The setup code is missing or wrong');
           }
         }
-        const r = await tx.query('INSERT INTO users (email, full_name, password_hash, department_id, job_title, locale) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, public_id', [email, input.fullName.trim(), hash, input.departmentId ?? null, input.jobTitle.trim(), input.locale ?? 'en']);
+        const r = await tx.query('INSERT INTO users (email, full_name, password_hash, department_id, job_title, locale) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, public_id', [email, fullName, hash, input.departmentId ?? null, input.jobTitle.trim(), input.locale ?? 'en']);
         const userId = r.rows[0].id as string;
         if (scope) await this.roleClaims.claim(tx, { roleCode: role, userId, scope });
         await tx.query('INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = $2', [userId, role]);
