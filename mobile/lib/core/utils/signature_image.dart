@@ -236,7 +236,7 @@ Uint8List encodePngRgba(Uint8List rgba, int width, int height) {
 Future<Uint8List?> extractSignaturePng(Uint8List photo) async {
   ui.Codec codec;
   try {
-    codec = await ui.instantiateImageCodec(photo, targetWidth: 1400);
+    codec = await ui.instantiateImageCodec(photo, targetWidth: 1400, allowUpscaling: false);
   } catch (_) {
     return null; // Not a picture this device can read.
   }
