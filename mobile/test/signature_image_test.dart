@@ -111,8 +111,14 @@ void main() {
       expect(await cubit.draftFromPhoto(photo), isTrue);
       expect(cubit.state.draft, isNotNull);
       expect(cubit.state.draft, isNot(photo));
-      await cubit.saveDraft();
+      await cubit.saveDraft(label: 'Formal', activate: true);
       expect(repo.addedMime, 'image/png');
+      expect(repo.addedLabel, 'Formal');
+      expect(repo.addedActivate, isTrue);
+
+      await cubit.rename(cubit.state.items.first, 'Board');
+      expect(repo.updatedId, 's1');
+      expect(repo.updatedLabel, 'Board');
       expect(cubit.state.draft, isNull);
       await cubit.close();
     });
@@ -122,22 +128,33 @@ void main() {
 /// Two signatures on the account; the first starts active.
 class _Profile implements ProfileRepository {
   final items = <JsonMap>[
-    {'id': 's1', 'active': true},
-    {'id': 's2', 'active': false},
+    {'id': 's1', 'label': 'Formal', 'isActive': true},
+    {'id': 's2', 'label': 'Quick', 'isActive': false},
   ];
-  String? activated, deleted, addedMime;
+  String? activated, deleted, addedMime, addedLabel, updatedId, updatedLabel;
+  bool? addedActivate;
 
   @override
   Future<List<JsonMap>> mySignatures() async => items;
   @override
   Future<List<int>?> signatureImage(String? id) async => [0x89, 0x50];
   @override
-  Future<void> addSignature(String mime, String data) async => addedMime = mime;
+  Future<void> addSignature(String mime, String data, {String? label, bool activate = false}) async {
+    addedMime = mime;
+    addedLabel = label;
+    addedActivate = activate;
+  }
+
+  @override
+  Future<void> updateSignature(String id, {String? label, String? data}) async {
+    updatedId = id;
+    updatedLabel = label;
+  }
   @override
   Future<void> activateSignature(String id) async {
     activated = id;
     for (final item in items) {
-      item['active'] = item['id'] == id;
+      item['isActive'] = item['id'] == id;
     }
   }
 
