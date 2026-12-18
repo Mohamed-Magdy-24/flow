@@ -1,8 +1,9 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
-import { endpointInput, IntegrationService } from '../../src/application/integration-service.js';
-import { AutomationEngine } from '../../src/application/automation-engine.js';
+import { endpointInput } from '../../src/application/integration-service.js';
+import { HttpIntegrationTransport } from '../../src/infrastructure/integrations/http-integration-transport.js';
+import { AutomationActionHandlers } from '../../src/application/automation-action-handlers.js';
 import { ODataSourceService, sourceInput } from '../../src/application/odata-source-service.js';
 import { actionConfigSchema } from '../../src/domain/automation-definition.js';
 import { OutboundRefused } from '../../src/shared/pinned-outbound.js';
@@ -105,14 +106,9 @@ describe('one integration endpoint attempt', () => {
   }) => Promise<{ ok: boolean; status: number | null; text: string; latencyMs: number; error: string | null }>;
 
   const attemptWith = (open: (cipher: string | null) => string | null): Attempt => {
-    const service = new IntegrationService(
-      {} as never,
-      {} as never,
-      { open } as never,
-      {} as never,
-      {} as never,
-    );
-    return (service as unknown as { attempt: Attempt }).attempt.bind(service);
+    // After the SOLID split the attempt itself is the transport port.
+    const transport = new HttpIntegrationTransport({ open } as never);
+    return transport.attempt.bind(transport) as Attempt;
   };
   const attempt = attemptWith((cipher) => (cipher ? 'opened-secret' : null));
   const input = (url: string, over: Partial<Parameters<Attempt>[0]> = {}): Parameters<Attempt>[0] => ({
@@ -265,7 +261,7 @@ describe('an automation webhook step over pinned outbound', () => {
 
   const engineWith = (options: { fetchImpl?: typeof fetch; secret?: string | null } = {}) => {
     const attempts: AttemptRow[] = [];
-    const engine = new AutomationEngine({
+    const engine = new AutomationActionHandlers({
       pool: {},
       repo: {
         recordAttempt: async (_pool: unknown, row: AttemptRow) => {
