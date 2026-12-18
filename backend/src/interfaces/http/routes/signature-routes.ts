@@ -41,7 +41,7 @@ const idParam = z.object({ id: z.string().uuid() });
  */
 export function signatureRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
-  const writeGuard = { ...guard, config: { rateLimit: { max: 20, timeWindow: RATE_LIMIT_WINDOW } } };
+  const guardedWrite = { ...guard, config: { rateLimit: { max: 20, timeWindow: RATE_LIMIT_WINDOW } } };
 
   const sendImage = (reply: { header(name: string, value: string): unknown; send(body: Buffer): unknown }, image: { mime: string; bytes: Buffer }) => {
     reply.header('content-type', image.mime);
@@ -52,7 +52,7 @@ export function signatureRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/me/signatures', guard, async (req) => ({ items: await s.signatures.list(requirePrincipal(req)) }));
 
-  app.post('/me/signatures', writeGuard, async (req, reply) => {
+  app.post('/me/signatures', guardedWrite, async (req, reply) => {
     const made = await s.signatures.create(requirePrincipal(req), parse(createBody, req.body));
     return reply.status(201).send(made);
   });
@@ -62,15 +62,15 @@ export function signatureRoutes(app: FastifyInstance, s: Services): void {
     return sendImage(reply, image);
   });
 
-  app.patch('/me/signatures/:id', writeGuard, async (req) =>
+  app.patch('/me/signatures/:id', guardedWrite, async (req) =>
     s.signatures.update(requirePrincipal(req), parse(idParam, req.params).id, parse(updateBody, req.body)),
   );
 
-  app.post('/me/signatures/:id/activate', writeGuard, async (req) =>
+  app.post('/me/signatures/:id/activate', guardedWrite, async (req) =>
     s.signatures.activate(requirePrincipal(req), parse(idParam, req.params).id),
   );
 
-  app.delete('/me/signatures/:id', writeGuard, async (req, reply) => {
+  app.delete('/me/signatures/:id', guardedWrite, async (req, reply) => {
     await s.signatures.removeOne(requirePrincipal(req), parse(idParam, req.params).id);
     return reply.status(204).send();
   });
@@ -78,12 +78,12 @@ export function signatureRoutes(app: FastifyInstance, s: Services): void {
   // The active signature, for clients that know only one.
   app.get('/me/signature', guard, async (req, reply) => sendImage(reply, await s.signatures.mine(requirePrincipal(req))));
 
-  app.put('/me/signature', writeGuard, async (req, reply) => {
+  app.put('/me/signature', guardedWrite, async (req, reply) => {
     await s.signatures.set(requirePrincipal(req), parse(signatureImage, req.body));
     return reply.status(204).send();
   });
 
-  app.delete('/me/signature', writeGuard, async (req, reply) => {
+  app.delete('/me/signature', guardedWrite, async (req, reply) => {
     await s.signatures.remove(requirePrincipal(req));
     return reply.status(204).send();
   });
