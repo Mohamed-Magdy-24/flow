@@ -10,7 +10,7 @@ import { assertFieldsEditable, type FieldScope } from '../domain/rules/fields.js
 import type { DocumentRow } from '../infrastructure/repositories/document-repository.js';
 
 type Tx = pg.PoolClient;
-import { decodeSignature, type SignaturePayload } from '../domain/signature.js';
+import { decodeSignature, validateSignatureImage, type SignaturePayload } from '../domain/signature.js';
 import { missingRequiredSlots } from '../domain/paper-form.js';
 import type { AutomationVia } from '../domain/automation-policy.js';
 import { DocumentCore, toState, type DraftInput } from './document-core.js';
@@ -342,8 +342,11 @@ export class DocumentLifecycleService extends DocumentCore {
 
   /**
    * Approves the current stage. When the stage or the type asks for a signature, the approver's own
-   * signature is applied: the picture they set once on their account, or the one drawn in this
-   * request. The mark is stamped with their name, Flow ID and position at that moment.
+   * signature is applied: the active one of the signatures on their account, or the one drawn in
+   * this request. With neither, a stage that needs a signature refuses the approval -- in bulk and
+   * through automation too, since both decide through here. The mark is stamped with their name,
+   * Flow ID and position at that moment. A delegate signs with their own active signature, never
+   * the delegator's, and the paper records whose behalf it was on.
    */
   async approve(p: Principal, id: string, version: number, signature?: SignaturePayload | null, via?: AutomationVia): Promise<void> {
     const drawn = decodeSignature(signature, this.limits.signatureMaxBytes);
@@ -354,7 +357,20 @@ export class DocumentLifecycleService extends DocumentCore {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
       const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
       const type = await this.typeById(tx, doc.docTypeId);
-      const mark = drawn ?? (await this.userSignatures.get(tx, p.id));
+      const active = drawn ? null : await this.userSignatures.getActive(tx, p.id);
+      // A stored picture that no longer passes the image checks (written before they existed, or
+      // past a size limit the operator has since lowered) is no signature at all: it must not be
+      // copied onto the paper to break at print time, and a stage that needs a signature blocks
+      // until the approver replaces it.
+      let stored: { mime: string; bytes: Buffer } | null = null;
+      if (active) {
+        try {
+          stored = validateSignatureImage(active.mime, active.bytes, this.limits.signatureMaxBytes);
+        } catch {
+          stored = null;
+        }
+      }
+      const mark = drawn ?? stored;
       if (this.signatureRequired(type, step) && !mark) throw invalid('This stage needs the approver\u2019s signature; set yours on your account first', { signature: 'required' });
       // The amount can change between submit and approve, and the budget can change under a paper
       // already in its cycle. The same reading of the line decides here again: a decision that would
@@ -405,7 +421,15 @@ export class DocumentLifecycleService extends DocumentCore {
         entityId: id,
         action: 'approve',
         before: { step: step.stepNo },
-        after: { status: t.status, step: t.currentStep, signed: Boolean(mark), signedFrom: drawn ? 'request' : mark ? 'account' : null, ...(via ? { viaAutomation: via } : {}) },
+        after: {
+          status: t.status,
+          step: t.currentStep,
+          signed: Boolean(mark),
+          signedFrom: drawn ? 'request' : mark ? 'account' : null,
+          ...(mark && active ? { signatureId: active.id, signatureLabel: active.label } : {}),
+          ...(onBehalfOf ? { onBehalfOf } : {}),
+          ...(via ? { viaAutomation: via } : {}),
+        },
       });
       const approved = { ...doc, status: t.status, currentStep: t.currentStep };
       await this.emitAutomation(tx, {

@@ -26,7 +26,7 @@ import './DocumentDetailPage.css';
 import { AttachmentsPanel } from './AttachmentsPanel';
 import { ChatPanel } from './ChatPanel';
 import { PersonSelect } from './PersonSelect';
-import { SignaturePad, type SignatureValue } from './SignaturePad';
+import { DEFAULT_SIGNATURE_MAX_BYTES, SignaturePad, type SignatureValue } from './SignaturePad';
 import { OpenReceiptsCard } from './OpenReceiptsCard';
 import { ReferencesCard, SystemUpdates } from './ReferenceCard';
 
@@ -95,11 +95,11 @@ export function DocumentDetailPage() {
     },
   });
 
-  // Approving with the account's own signature: a picture drawn here is saved to the account first,
-  // so the same signature signs every approval after this one without being redrawn.
+  // Approving with the account's own signature: a signature drawn or extracted here is added to
+  // the account and made active first, so it signs this approval and every one after it.
   const approve = useMutation({
     mutationFn: async () => {
-      if (signature && !doc!.signatureOnFile) await queries.setMySignature(signature);
+      if (signature && !doc!.signatureOnFile) await queries.addMySignature({ ...signature, activate: true });
       return api(`/documents/${id}/approve`, { method: 'POST', body: { version: doc!.version } });
     },
     onSuccess: async () => {
@@ -312,7 +312,7 @@ export function DocumentDetailPage() {
             <SavedSignature />
           ) : (
             <>
-              <SignaturePad value={signature} onChange={setSignature} />
+              <SignaturePad value={signature} onChange={setSignature} maxBytes={DEFAULT_SIGNATURE_MAX_BYTES} />
               <p className="detail-signature__hint">{t('actions.signatureSaveFirst')}</p>
             </>
           )}
