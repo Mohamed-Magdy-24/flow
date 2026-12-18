@@ -100,8 +100,8 @@ draft).
 ## 4. Checking it is up
 
 ```bash
-curl -s http://localhost:8080/api/v1/health     # {"status":"ok",...}
-curl -s http://localhost:8080/api/v1/ready      # database reachable
+curl -s http://localhost:8080/api/v1/health     # liveness: the process is up, no dependency touched
+curl -s http://localhost:8080/api/v1/ready      # readiness: database, migrations and storage checks; 503 until all pass
 ```
 
 ## 5. Optional: demo content

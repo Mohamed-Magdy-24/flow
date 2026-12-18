@@ -4,6 +4,7 @@ import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { authenticate, authenticateWith } from '../auth-hooks.js';
 import { parse } from '../validation.js';
+import { ipRateLimitKey } from '../rate-limit-key.js';
 import { definitionInput, tokenLabelInput, workflowInput } from '../../../application/automation-service.js';
 
 const id = z.object({ id: z.string().uuid() });
@@ -91,7 +92,7 @@ export function automationRoutes(app: FastifyInstance, s: Services): void {
     '/automation/webhook/:token',
     {
       bodyLimit: Math.min(s.config.automation.webhookMaxBytes * 2, 1_048_576),
-      config: { rateLimit: { max: s.config.automation.webhookPerMinute, timeWindow: '1 minute' } },
+      config: { rateLimit: { max: s.config.automation.webhookPerMinute, timeWindow: '1 minute', keyGenerator: ipRateLimitKey } },
     },
     async (req, reply) => {
       const { token } = parse(webhookParams, req.params);
