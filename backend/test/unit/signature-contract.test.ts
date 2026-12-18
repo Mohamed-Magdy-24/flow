@@ -43,7 +43,7 @@ describe('signature wire contract (backend, web, mobile)', () => {
     expect(paths).toContain("'/me/signatures/$id/image'");
     const repo = read('mobile/lib/features/settings/data/repositories/profile_repository_impl.dart');
     expect(repo).toContain('mySignatureImage');
-    expect(repo).toContain("'label': ?label?.trim()");
+    expect(repo).toContain("'label': ?(trimmed == null || trimmed.isEmpty ? null : trimmed)");
     expect(repo).toContain('updateSignature');
     expect(repo).toContain('_api.patch');
   });
