@@ -48,6 +48,7 @@ import { ODataSourceService } from './application/odata-source-service.js';
 import { PaperPushService } from './application/paper-push-service.js';
 import { ReferenceService } from './application/reference-service.js';
 import { IntegrationSecret } from './infrastructure/security/integration-secret.js';
+import { HttpIntegrationTransport } from './infrastructure/integrations/http-integration-transport.js';
 import { resolveIntegrationKey } from './infrastructure/security/integration-key.js';
 import { EtaRepository } from './infrastructure/repositories/eta-repository.js';
 import { EtaApiClient } from './infrastructure/eta/eta-api-client.js';
@@ -125,7 +126,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
   }
   const secrets = new IntegrationSecret(resolvedKey.key);
   const references = new ReferenceService(pool, audit);
-  const integrations = new IntegrationService(pool, audit, secrets, users, documentsRepo, references, config.installationCurrency);
+  const integrations = new IntegrationService(pool, audit, secrets, new HttpIntegrationTransport(secrets), new RoleRepository(), users, documentsRepo, references, config.installationCurrency);
   const odataSources = new ODataSourceService(pool, audit, secrets, integrations);
   const paperPush = new PaperPushService(pool, odataSources, references);
   const etaRepo = new EtaRepository();
