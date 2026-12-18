@@ -246,9 +246,10 @@ Future<Uint8List?> extractSignaturePng(Uint8List photo) async {
     try {
       final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
       if (data == null) return null;
-      var pixels = extractSignaturePixels(
+      final extracted = extractSignaturePixels(
           data.buffer.asUint8List(), image.width, image.height);
-      if (pixels == null) return null;
+      if (extracted == null) return null;
+      var pixels = extracted;
       var png = encodePngRgba(pixels.rgba, pixels.width, pixels.height);
       while (png.length > signatureMaxBytes && pixels.width > 360) {
         pixels = halveSignaturePixels(pixels);
