@@ -11,12 +11,16 @@
   cursor: crosshair;
 }
 .signature__upload { display: grid; gap: var(--space-2); }
+/* The extracted signature is dark ink on transparency; it previews on paper white in
+   every theme, the way it will print. */
 .signature__preview {
   max-height: 6rem;
   max-width: 100%;
+  justify-self: start;
+  object-fit: contain;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: #fff;
   padding: var(--space-2);
 }
 .signature__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }

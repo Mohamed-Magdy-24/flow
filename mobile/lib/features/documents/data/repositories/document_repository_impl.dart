@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flow_mobile/core/network/api_paths.dart';
 import 'package:flow_mobile/core/error/failure.dart';
+import 'package:flow_mobile/core/utils/signature_image.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
@@ -36,7 +39,14 @@ class DocumentRepositoryImpl implements DocumentRepository {
   }
 
   @override
-  Future<void> setMySignature(String signature) => _api.put(ApiPaths.mySignature, {'mime': 'image/png', 'data': signature});
+  Future<void> setMySignature(String signature) {
+    // Stored signatures are PNG only: drawn, or extracted from a photo on
+    // the device. A JPEG here is a raw photograph, which is never stored.
+    if (signatureMimeOf(base64Decode(signature)) != 'image/png') {
+      throw StateError('A stored signature must be an extracted PNG');
+    }
+    return _api.put(ApiPaths.mySignature, {'mime': 'image/png', 'data': signature});
+  }
 
   @override
   Future<void> forward(String id, String userId) => _api.post(ApiPaths.documentAction(id, 'forward'), {'userId': userId});
