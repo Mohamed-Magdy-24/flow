@@ -4,20 +4,55 @@
   margin: 0 0 var(--space-3);
 }
 
-.signature-card__current {
+.signature-card__list {
   display: grid;
-  gap: var(--space-1);
-  margin-bottom: var(--space-3);
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
 }
 
-.signature-card__image {
-  max-width: 240px;
-  max-height: 96px;
+.signature-card__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+}
+
+.signature-card__item.is-active {
+  border-color: var(--color-success);
+}
+
+/* Dark ink on transparency previews on paper white in every theme, as it prints. */
+.signature-card__thumb {
+  width: 160px;
+  height: 56px;
   object-fit: contain;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-muted);
+  background: #fff;
   padding: var(--space-1);
+}
+
+.signature-card__thumb--empty {
+  display: inline-block;
+}
+
+.signature-card__meta {
+  display: grid;
+  gap: var(--space-1);
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.signature-card__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
 }
 
 .signature-card__hint {
@@ -25,8 +60,38 @@
   font-size: var(--text-sm);
 }
 
+.signature-card__item-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.signature-card__add {
+  display: grid;
+  gap: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+}
+
+.signature-card__add-title {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.signature-card__field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.signature-card__activate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
 .signature-card__actions {
   display: flex;
   gap: var(--space-2);
-  margin-top: var(--space-3);
 }

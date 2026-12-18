@@ -6,13 +6,14 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Avatar, Badge, Button, Card, Dialog, EmptyState, SkeletonRows, useToast } from '../../design-system/components';
 import { FactoryScope } from '../../layout/FactoryScope';
 import { PageHeader } from '../../layout/PageHeader';
-import { api } from '../../shared/api/client';
+import { api, fetchBlobUrl } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { appLocale, formatAmount } from '../../shared/format';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import type { DocumentListItem } from '../../shared/api/types';
 import { DocumentTable } from '../documents/DocumentTable';
+import { DEFAULT_SIGNATURE_MAX_BYTES, SignaturePad, type SignatureValue } from '../documents/SignaturePad';
 import './ApprovalsPage.css';
 
 function StepDots({ step, total }: { step: number | null; total: number }) {
@@ -97,6 +98,9 @@ export function ApprovalsPage() {
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState(false);
+  const [promptSignature, setPromptSignature] = useState(false);
+  const [signatureDraft, setSignatureDraft] = useState<SignatureValue | null>(null);
+  const [checkingSignature, setCheckingSignature] = useState(false);
   const [params, setParams] = useSearchParams();
 
   const bulk = useMutation({
@@ -115,6 +119,47 @@ export function ApprovalsPage() {
       await queryClient.invalidateQueries();
     },
   });
+
+  // Bulk approval stamps the account's active signature on every paper, so there has to be
+  // one before the batch is confirmed. /me/signature serves the active signature's image;
+  // no image means none is active yet.
+  const mySignature = useQuery({
+    queryKey: ['my-signature'],
+    queryFn: () => fetchBlobUrl('/me/signature'),
+    staleTime: 60_000,
+    enabled: can('approvals.bulkApprove'),
+  });
+  const saveSignature = useMutation({
+    mutationFn: () => queries.addMySignature({ ...signatureDraft!, activate: true }),
+    onError: (e) => toast('error', apiError(e)),
+    onSuccess: async () => {
+      setSignatureDraft(null);
+      setPromptSignature(false);
+      toast('success', t('account.signatureSaved'));
+      await queryClient.invalidateQueries({ queryKey: ['my-signature'] });
+      await queryClient.invalidateQueries({ queryKey: ['my-signatures'] });
+      await queryClient.invalidateQueries({ queryKey: ['document'] });
+      setConfirmBulk(true);
+    },
+  });
+  const openBulkApprove = async () => {
+    setCheckingSignature(true);
+    try {
+      // Re-check rather than trust the cache: the active signature may have been removed
+      // or changed since this page loaded.
+      const current = await mySignature.refetch();
+      if (current.data) {
+        setConfirmBulk(true);
+      } else {
+        setSignatureDraft(null);
+        setPromptSignature(true);
+      }
+    } catch (e) {
+      toast('error', apiError(e));
+    } finally {
+      setCheckingSignature(false);
+    }
+  };
 
   const toggle = (id: string) =>
     setSelected((prev) => {
@@ -211,7 +256,7 @@ export function ApprovalsPage() {
               {selected.size > 0 && (
                 <div className="bulkbar">
                   <span>{t('approvals.selected', { count: selected.size })}</span>
-                  <Button onClick={() => setConfirmBulk(true)}>{t('approvals.approveSelected')}</Button>
+                  <Button loading={checkingSignature} onClick={() => void openBulkApprove()}>{t('approvals.approveSelected')}</Button>
                   <Button variant="ghost" onClick={() => setSelected(new Set())}>{t('approvals.clearSelection')}</Button>
                 </div>
               )}
@@ -268,6 +313,27 @@ export function ApprovalsPage() {
             </div>
           </section>
         </div>
+      )}
+      {promptSignature && (
+        <Dialog
+          title={t('approvals.bulkNeedsSignatureTitle')}
+          onClose={() => setPromptSignature(false)}
+          actions={
+            <>
+              <Button variant="ghost" onClick={() => setPromptSignature(false)}>{t('common.cancel')}</Button>
+              <Button disabled={!signatureDraft} loading={saveSignature.isPending} onClick={() => saveSignature.mutate()}>
+                {t('account.signatureSave')}
+              </Button>
+            </>
+          }
+        >
+          <p>{t('approvals.bulkNeedsSignature')}</p>
+          <SignaturePad value={signatureDraft} onChange={setSignatureDraft} maxBytes={DEFAULT_SIGNATURE_MAX_BYTES} />
+          <p className="bulkbar__sign">
+            {t('approvals.bulkSignatureManage')}{' '}
+            <Link to="/settings/signatures">{t('nav.signatures')}</Link>
+          </p>
+        </Dialog>
       )}
       {confirmBulk && (
         <Dialog
