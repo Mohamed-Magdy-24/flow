@@ -116,8 +116,9 @@ void main() {
       expect(repo.addedLabel, 'Formal');
       expect(repo.addedActivate, isTrue);
 
+      // s1 was removed above; the signature left on the account is s2.
       await cubit.rename(cubit.state.items.first, 'Board');
-      expect(repo.updatedId, 's1');
+      expect(repo.updatedId, 's2');
       expect(repo.updatedLabel, 'Board');
       expect(cubit.state.draft, isNull);
       await cubit.close();
