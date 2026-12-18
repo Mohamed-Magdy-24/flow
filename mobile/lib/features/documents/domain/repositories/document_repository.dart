@@ -38,7 +38,9 @@ abstract interface class DocumentRepository {
   /// Sends it back with a reason, to the writer or to the accounts admin.
   Future<void> returnDocument(String id, Object? version, String comment, String to);
 
-  /// Creates a draft and returns it (id and version).
-  Future<JsonMap> create(JsonMap draft);
+  /// Creates a draft and returns it (id and version). [idempotencyKey] names
+  /// this intended paper: a retry with the same key and body replays the
+  /// first answer, never a duplicate.
+  Future<JsonMap> create(JsonMap draft, {String? idempotencyKey});
   Future<void> submit(String id, Object? version);
 }

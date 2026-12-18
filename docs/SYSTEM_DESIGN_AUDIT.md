@@ -11,8 +11,8 @@ workflow.
 | # | Concept | Verdict | Evidence |
 | --- | --- | --- | --- |
 | 1 | CAP theorem | Implemented as a deliberate CP choice | One Postgres primary; every use case is one transaction (`infrastructure/db/pool.ts` `withTransaction`); transitions lock the paper row (`repositories/document-repository.ts` `lock()` … `FOR UPDATE`). During a partition the system refuses rather than approving a paper twice — correct for accounting approvals, where a duplicated approval is worse than downtime. The only eventual consistency is realtime notification fan-out (`pg_notify` + refetch-on-reconnect, `interfaces/http/app.ts`), where a missed ping self-heals on the next read. |
-| 2 | Rate limiting | Implemented, Redis-ready | `@fastify/rate-limit` global + stricter sign-in limit (`interfaces/http/app.ts`, `routes/auth-routes.ts`), nginx `limit_req` 50 r/s per address (`web/nginx.conf`), login lockout counters in Postgres. Counters are memory by default and shared Redis when `REDIS_URL` is set, with memory fallback if Redis dies (`infrastructure/rate-limit/rate-limit-store.ts`). Known weakness, already in `SCALING.md` §1: limits key on client address, so a factory behind one NAT shares one budget; per-user keys are stage 1. |
-| 3 | Idempotency | Implemented where retries exist; gap on the public API | Inbound integrations dedupe on a configured field / `x-idempotency-key` with a unique index (`migrations/060_integrations.sql`, `application/integration-service.ts`); automation webhooks dedupe on `idempotency-key` (`application/automation-service.ts`); outbound automation calls send an `idempotency-key` per step (`application/automation-engine.ts`); OData pulls dedupe on the record key (`application/odata-source-service.ts`); automation events dedupe on `dedupe_key` unique + `ON CONFLICT DO NOTHING`. Gap: a retried `POST` from web/mobile (create paper, transition) has no `Idempotency-Key` support — a lost response can create a duplicate draft. Transitions are partly protected by the row lock + `version` check (`application/document-core.ts`). See "Not staged" below. |
+| 2 | Rate limiting | Implemented, Redis-ready | `@fastify/rate-limit` global + stricter sign-in limit (`interfaces/http/app.ts`, `routes/auth-routes.ts`), nginx `limit_req` 50 r/s per address (`web/nginx.conf`), login lockout counters in Postgres. Counters are memory by default and shared Redis when `REDIS_URL` is set, with memory fallback if Redis dies (`infrastructure/rate-limit/rate-limit-store.ts`). Authenticated requests key on the verified account, not the address (`interfaces/http/rate-limit-key.ts`), so a factory behind one NAT no longer shares one budget; unauthenticated traffic and the credential/webhook routes pin the address key, so presenting a token cannot move the guessing budget. |
+| 3 | Idempotency | Implemented, including the public create API | Inbound integrations dedupe on a configured field / `x-idempotency-key` with a unique index (`migrations/060_integrations.sql`, `application/integration-service.ts`); automation webhooks dedupe on `idempotency-key` (`application/automation-service.ts`); outbound automation calls send an `idempotency-key` per step (`application/automation-engine.ts`); OData pulls dedupe on the record key (`application/odata-source-service.ts`); automation events dedupe on `dedupe_key` unique + `ON CONFLICT DO NOTHING`. Paper creation now honours `Idempotency-Key` end to end: the claim row (migration 097) is written in the same transaction as the paper, scoped per account and bound to a hash of the exact request, so a double-submit or a retry after a lost answer replays the stored 201 (`idempotency-replayed: true`) and creates nothing; the same key with a different body is refused, and claims expire after 24 h under the retention sweep. The web and mobile forms send one key per intended paper, rotating it when the body changes. Transitions remain protected by the row lock + `version` check (`application/document-core.ts`) and do not take a key. |
 | 4 | Circuit breaker | Was missing; staged in this branch | Outbound calls had timeouts and retry backoff (`domain/integration-retry.ts`, 5 attempts) but nothing stopped every new call paying the full 20–30 s timeout against a dead ETA/NAV. `shared/circuit-breaker.ts` adds closed → open after 5 consecutive failures (transport error or HTTP 5xx/429; a 4xx refusal proves the dependency answered and resets the count), 30 s fail-fast cooldown, single half-open probe. Wired per-origin into the ETA client (`infrastructure/eta/eta-api-client.ts`) and per-source-origin into OData/NAV calls (`application/odata-source-service.ts`), wrapping only the network hop so SSRF-policy refusals never count. Per-process state is deliberate: each replica stops hammering independently, no shared store needed. Generic integration dispatch deliberately not wired: an open breaker there would consume the dispatcher's recorded retry attempts and dead-letter calls that were never sent. |
 | 5 | SQL vs NoSQL | Implemented: SQL, with JSONB where the shape is genuinely open | Postgres 16 is the system of record; relational tables carry papers, steps, roles, audit (append-only, hash-chained). `jsonb` is used only for open-shaped data: paper `payload`, form schemas, canvas node config, audit before/after (`migrations/001_init.sql`, `055_node_model.sql`). No separate NoSQL store: the workload is joins, transactions and exact authorization predicates, and a second store would add a consistency problem to solve a scaling problem Flow does not have. Redis, when configured, is counters only — never a system of record. |
 | 6 | CDN | Designed-for; assets already CDN-ready | No CDN in the single-host deployment, and API JSON is authenticated per-user data that must never be CDN-cached (`SCALING.md` target architecture). What a CDN would serve is ready: nginx serves `/assets/` as `public, immutable` for one year (`web/nginx.conf`), gzip on. Attachment downloads via CDN wait on object storage + signed URLs (stage 2). |
@@ -43,19 +43,29 @@ workflow.
   success/failure, single-probe concurrency, registry bound, and the ETA +
   ETA + OData wiring through their existing test seams, plus the OData NTLM raw-http transport against a local server.
 
+## Landed after this audit
+
+The two gaps this audit left open are now closed, in the shape it
+recommended:
+
+- **HTTP `Idempotency-Key` on paper creation** (migration 097,
+  `http_idempotency_keys`): per-account key scoping, request-body hashing,
+  stored-response replay, 24 h retention swept by the existing retention
+  job, and web + mobile clients sending one key per intended paper. The
+  claim is written inside the creation transaction, so the paper and its
+  replayable response commit together; a concurrent double-submit rolls
+  back on the claim's primary key and replays the winner's answer.
+- **Per-user rate-limit keys** (the NAT problem): authenticated requests
+  count against the verified account through the same memory/Redis counter;
+  unauthenticated traffic and the credential/webhook routes keep the
+  address key.
+- **Readiness distinct from liveness**: `/health` touches no dependency;
+  `/ready` fails (503) until the database answers, every shipped migration
+  is applied, and attachment storage is writable, and reports the
+  rate-limit store and realtime listener as degraded/reconnecting without
+  failing, because both have a designed fallback.
+
 ## Not staged, and why
 
-- **General HTTP `Idempotency-Key` for web/mobile writes** (the one real
-  gap): done properly it needs a migration (numbering must be taken against
-  current main, not this base), per-user key scoping, request-body hashing,
-  stored-response replay (which stores paper data a second time), an expiry
-  purge, and client changes to send keys. Half of that is worse than none.
-  Recommended shape when scheduled: `idempotency_keys(user_id, key,
-  method, path, body_hash, status, response, created_at)` with a unique
-  index on `(user_id, key)`, 24 h retention swept by the existing retention
-  job, applied first to paper creation only.
 - **Principal/access-rules caching**: security-sensitive invalidation;
   see concept 7.
-- **Per-user rate-limit keys** (NAT problem): small, but it changes limits
-  every factory feels and belongs with the stage-1 tuning + load test in
-  `SCALING.md`, not bundled into this branch.
