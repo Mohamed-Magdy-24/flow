@@ -8349,7 +8349,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capabilitiesNameAdminIntegrations => 'Configure integrations';
 
   @override
-  String get capabilitiesNameIntegrationsOwnAccount => 'Link your own external account';
+  String get capabilitiesNameIntegrationsOwnAccount =>
+      'Link your own external account';
 
   @override
   String get capabilitiesNameDocumentsEtaInvoice => 'Enter an e-invoice';
