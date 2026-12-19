@@ -8280,7 +8280,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get capabilitiesNameAdminIntegrations => 'ضبط التكاملات';
 
   @override
-  String get capabilitiesNameIntegrationsOwnAccount => 'اربط حسابك الخارجي الخاص';
+  String get capabilitiesNameIntegrationsOwnAccount =>
+      'اربط حسابك الخارجي الخاص';
 
   @override
   String get capabilitiesNameDocumentsEtaInvoice => 'إدخال فاتورة إلكترونية';
