@@ -15,7 +15,7 @@ const ROOT = resolve(__dirname, '../../..');
 
 const tracking = readFileSync(join(ROOT, 'backend/src/application/tracking-service.ts'), 'utf8');
 const union = /export interface TrailEvent \{\s*kind: ([^;]+);/.exec(tracking);
-const kinds = [...(union?.[1].matchAll(/'([a-z]+)'/g) ?? [])].map((m) => m[1]!);
+const kinds = [...(union?.[1]?.matchAll(/'([a-z]+)'/g) ?? [])].map((m) => m[1]!);
 
 const webKinds = (lang: 'en' | 'ar'): Record<string, string> =>
   (JSON.parse(readFileSync(join(ROOT, `web/src/i18n/${lang}.json`), 'utf8')) as {
