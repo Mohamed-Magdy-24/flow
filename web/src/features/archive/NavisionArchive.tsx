@@ -59,7 +59,7 @@ export function NavisionArchive() {
         >
           {items.map((s) => (
             <option key={`${s.integrationId}:${s.sourceId}`} value={`${s.integrationId}:${s.sourceId}`}>
-              {`${i18n.language === 'ar' ? s.connectionNameAr : s.connectionNameEn} · ${s.name} (${s.mine ? t('archive.navMine') : t('archive.navSharedBy', { name: s.ownerName ?? '' })})`}
+              {`${i18n.language === 'ar' ? s.connectionNameAr : s.connectionNameEn} · ${s.name}${s.siteId ? ` · ${i18n.language === 'ar' ? s.siteNameAr ?? s.siteNameEn ?? '' : s.siteNameEn ?? s.siteNameAr ?? ''}` : ''} (${s.mine ? t('archive.navMine') : t('archive.navSharedBy', { name: s.ownerName ?? '' })})`}
             </option>
           ))}
         </Select>

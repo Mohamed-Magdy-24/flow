@@ -157,7 +157,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   // Notifications are not replayed by Postgres, so after a reconnect every open socket is told to
   // refetch: anything sent while the listener was down is picked up on the next read.
   const listener = new DbListener({
-    createClient: () => new pg.Client({ connectionString: s.config.databaseUrl }),
+    createClient: () => new pg.Client({ connectionString: s.config.databaseDirectUrl }),
     channel: REALTIME_CHANNEL,
     retryMinMs: s.config.realtime.listenerRetryMinMs,
     retryMaxMs: s.config.realtime.listenerRetryMaxMs,
@@ -183,11 +183,14 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   // Pings every open socket so dead connections (no close event) are dropped.
   const heartbeat = setInterval(() => s.hub.heartbeat(), s.config.realtime.heartbeatMs);
   heartbeat.unref();
-  // Dashboard summaries are cached for a few minutes. Any write can change what they show, so every
-  // write clears them: the alternative is a person refreshing a dashboard and seeing the numbers from
-  // before the paper they just submitted.
-  app.addHook('onResponse', async (req) => {
-    if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') s.dashboards.invalidate();
+  // Dashboard summaries are cached for a few minutes. Any successful write can change what they
+  // show, so it clears them: the alternative is a person refreshing a dashboard and seeing the
+  // numbers from before the paper they just submitted. A refused write changed nothing, so it
+  // must not clear the cache either -- otherwise a stream of failing requests keeps every
+  // dashboard view on the uncached aggregate path.
+  app.addHook('onResponse', async (req, reply) => {
+    const write = req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS';
+    if (write && reply.statusCode < 400) s.dashboards.invalidate();
   });
 
   app.addHook('onClose', async () => {

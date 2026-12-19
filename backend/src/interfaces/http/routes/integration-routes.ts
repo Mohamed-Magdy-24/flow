@@ -41,7 +41,10 @@ export function integrationRoutes(app: FastifyInstance, s: Services): void {
   app.get('/integrations/usable', guard, async (req) => ({ items: await s.integrations.usable(requirePrincipal(req)) }));
   app.get('/integrations/summary', guard, async (req) => s.integrations.summaryFor(requirePrincipal(req)));
   app.get('/integrations', guard, async (req) => ({ items: await s.integrations.list(requirePrincipal(req)) }));
-  app.post('/integrations', guardManage, async (req, reply) => reply.status(201).send(await s.integrations.create(requirePrincipal(req), parse(integrationInput, req.body))));
+  // Creating is authenticated, not administrator-only: the service admits an
+  // administrator (any connection) or a person linking their own external
+  // account to a factory they reach (integrations.ownAccount).
+  app.post('/integrations', guard, async (req, reply) => reply.status(201).send(await s.integrations.create(requirePrincipal(req), parse(integrationInput, req.body))));
   app.get('/integrations/:id', guard, async (req) => s.integrations.detail(requirePrincipal(req), parse(id, req.params).id));
   app.patch('/integrations/:id', guard, async (req, reply) => {
     await s.integrations.update(requirePrincipal(req), parse(id, req.params).id, parse(integrationInput.partial(), req.body));
@@ -72,18 +75,21 @@ export function integrationRoutes(app: FastifyInstance, s: Services): void {
   // integration. The pull turns each record into a paper through the integration's mapping; the write-back
   // sends one value the other way and records the real answer, including a refusal.
   app.get('/integrations/:id/sources', guard, async (req) => ({ items: await s.odataSources.list(requirePrincipal(req), parse(id, req.params).id) }));
-  app.post('/integrations/:id/sources', guardManage, async (req, reply) =>
+  app.post('/integrations/:id/sources', guard, async (req, reply) =>
     reply.status(201).send(await s.odataSources.add(requirePrincipal(req), parse(id, req.params).id, parse(sourceInput, req.body))),
   );
   app.post('/integrations/:id/sources/:sourceId/test', guard, async (req) => {
     const p = parse(sourceParams, req.params);
     return s.odataSources.test(requirePrincipal(req), p.id, p.sourceId);
   });
-  app.post('/integrations/:id/sources/:sourceId/pull', guardManage, async (req, reply) => {
+  // A pull raises papers under the owner's credentials, so it is owner-only
+  // under the own-account right, like adding/testing/writing back. A share
+  // on a company connection grants browsing the archive, never pulling.
+  app.post('/integrations/:id/sources/:sourceId/pull', guard, async (req, reply) => {
     const p = parse(sourceParams, req.params);
     return reply.status(201).send(await s.odataSources.pull(requirePrincipal(req), p.id, p.sourceId));
   });
-  app.post('/integrations/:id/sources/:sourceId/write-back', guardManage, async (req, reply) => {
+  app.post('/integrations/:id/sources/:sourceId/write-back', guard, async (req, reply) => {
     const p = parse(sourceParams, req.params);
     return reply.status(201).send(await s.odataSources.writeBack(requirePrincipal(req), p.id, p.sourceId, parse(writeBackInput, req.body)));
   });
