@@ -412,3 +412,143 @@ claiming any stage above:
   history in the tens of millions) before trusting list/dashboard numbers.
 - Keep the SLO gate (`docs/LOAD_SLO.md`) as the per-change regression check;
   tighten its budgets from recorded baselines as stages land.
+
+## Architecture decisions: database, cache, limiter, queue (2026-12-19)
+
+Decisions, with the measured trigger that would reopen each one. "Multi-tenant"
+here means many factories (sites) in one installation, with people who may
+reach several factories; the factory is the isolation and future shard key,
+and cross-factory visibility is a role, not a separate database.
+
+### Stay on PostgreSQL; do not adopt distributed SQL or NoSQL now
+
+Papers are relational, transactional and audit-heavy: workflow steps,
+numbering, signatures, hash-chained audit, joins across people/factories/
+types. That is exactly a single-primary Postgres workload until write
+throughput — not data size, not user count — saturates one well-sized
+primary after indexes, pooling, read replicas and partitioning. Distributed
+SQL (CockroachDB/YugabyteDB) buys horizontal writes and multi-region
+consistency at the price of consensus latency on every commit and a
+migration of every Postgres-specific feature this codebase uses (advisory
+locks, LISTEN/NOTIFY, trigram indexes, partial indexes); Citus buys
+tenant-sharded Postgres but requires the distribution column in primary keys
+and routes non-tenant queries to every worker. Neither is justified by a
+human-paced approval workload. Reopen when, measured: sustained write
+transactions saturate the primary at the largest affordable instance, or a
+hard multi-region write/residency requirement appears. The cell path (stage
+4, shard by factory) reaches the same place without changing database
+engine, and the no-cross-factory invariants make the factory a clean cell
+boundary.
+
+Isolation stays application-enforced (capability rules, site scopes, DB
+triggers) for now. Row-level security is defense-in-depth worth adding
+before any third-party/BI direct database access exists; if added, policies
+must key on transaction-local settings (`SET LOCAL` / `set_config(..., true)`)
+so they survive PgBouncer transaction pooling, the runtime role must not own
+the tables (or `FORCE` must be set), and every tenant table needs an index
+leading with the site column. RLS does not protect Redis keys, queues or
+object storage — those stay explicitly site-prefixed.
+
+### PgBouncer in transaction mode, with a direct-address split
+
+`docker-compose.scale.yml` is the opt-in override. Transaction pooling
+returns the server connection at commit, so session state does not survive
+it: `LISTEN`, session advisory locks, `SET`, temp tables and SQL-level
+`PREPARE` never work through it, while `NOTIFY`, transaction-scoped advisory
+locks (`pg_advisory_xact_lock`, already used by the audit chain) and
+protocol-level prepared statements (PgBouncer ≥1.21, default on since 1.24)
+do. The code therefore splits addresses: `DATABASE_URL` may point at the
+pooler for request traffic; `DATABASE_DIRECT_URL` (default: same) carries
+the realtime listener, the scheduled-job locks and migrations. Pool sizing:
+server-side connections near `2 × database cores`; client connections queue
+in PgBouncer. PgBouncer removes connection count as a limit; it adds no
+database CPU, and it has no failover detection of its own.
+
+### Valkey for shared counters and cache; never a system of record
+
+The rate-limit store already speaks the Redis protocol over `REDIS_URL`.
+Valkey (BSD-licensed Linux Foundation fork of Redis 7.2, drop-in protocol
+and clients) is the default server in the scale override; a managed Redis
+works identically. Uses, in order: shared rate-limit counters (done),
+websocket tickets and dashboard/principal cache when replicas land (stage
+2). Rules: every key has a TTL, keys are namespaced per installation and
+site where scoped, invalidation deletes rather than updates, and a Valkey
+outage degrades to per-process counting with a log line — never to refusing
+requests and never to silently absent limits. The limiter algorithm stays
+fixed-window (atomic INCR + expiry in one Lua script): its known weakness
+is a burst of up to 2× the limit across a window boundary. Move the
+credential routes to a sliding-window counter or token bucket only if abuse
+at boundaries is measured; the per-account keying (authenticated) and
+per-address keying (credential/webhook routes) are the parts that matter
+for factories behind NAT, and they are already in place.
+
+Caching order of preference: (1) don't recompute — indexes and query shape;
+(2) in-process single-flight cache for scope aggregates (dashboard, with
+generation-checked invalidation so a pre-write computation cannot repopulate
+the cache); (3) shared Valkey cache-aside with TTL jitter and
+stale-while-revalidate for read models whose staleness bound is explicit;
+(4) precomputed rollups when aggregates over the full documents table stop
+fitting the budget at 10× seed. Authenticated API JSON is never CDN-cached;
+static assets and signed attachment downloads are.
+
+### Partitioning and indexes: triggers, not fashion
+
+Do not partition below roughly ten million rows in a table or while the
+table fits comfortably in memory — indexes do the work and partitioning adds
+planning overhead plus the constraint that primary/unique keys must include
+the partition key. First candidates when triggers fire, in order:
+notifications and audit by month (retention by detach/drop instead of mass
+DELETE), then documents by month or factory list only if hot queries always
+carry that key. Partitioning keeps vacuum, indexes and retention tractable;
+it does not raise single-primary write throughput. Index rules already
+followed here: composite indexes lead with the equality columns queries
+actually filter on (site, status), partial indexes for open/pending subsets,
+trigram for substring search; new indexes on large tables are built
+`CONCURRENTLY` outside a transaction (migration 038 is the pattern) and only
+after `EXPLAIN` on a production-shaped seed shows the scan they remove —
+every index is a write tax on paper creation.
+
+### Queue: Postgres first, broker on measured need
+
+Automation steps and integration calls already queue in Postgres with
+leases, retries, dead-lettering and partial ready-indexes; enqueueing in
+the same transaction as the paper change removes the dual-write/outbox
+problem an external broker would reintroduce. The next step is a worker
+tier claiming with `FOR UPDATE SKIP LOCKED` and bounded parallelism, not a
+broker. Reopen for SQS/NATS/Kafka when measured: sustained job throughput
+in the thousands per second, queue-table bloat autovacuum cannot hold, or a
+need for replay/fan-out to independent consumers. Kafka is an event log,
+not a job queue; adopting it for approvals would be architecture cosplay.
+
+### Global shape
+
+One region, one primary, read replicas for lag-tolerant reads, object
+storage + CDN for bytes, stateless API replicas behind a load balancer,
+worker tier for automation/integrations/PDF/extraction, Valkey for shared
+ephemeral state, PgBouncer in front of Postgres. Beyond that, cells: one
+such stack per factory group/region, routed by factory, each cell's audit
+chain and numbering already factory-scoped. Multi-region active-active
+writes are explicitly not a goal: approval papers need one authority per
+paper, and the latency/consistency price buys nothing a factory workflow
+can spend.
+
+Sources consulted for this section (2026-12-19):
+PgBouncer transaction-mode feature map and prepared-statement history
+<https://upfynd.com/blog/pgbouncer-transaction-mode-what-breaks>,
+<https://www.ossult.com/guides/pgbouncer-in-production/>; partitioning
+triggers and limits <https://dbdraft.dev/blog/postgresql-table-partitioning>,
+<https://www.bigiron.cc/guides/postgres-partitioning-when-the-table-gets-too-big>;
+Postgres vs distributed SQL for multi-tenant SaaS
+<https://iotdigitaltwinplm.com/postgres-vs-distributed-sql-cockroachdb-yugabyte-adr-2026/>,
+sharding triggers <https://mitstech.co/news/sharding-when-vertical-scaling-runs-out>;
+RLS multi-tenancy and PgBouncer interaction
+<https://saasandsystemsjournal.com/multi-tenant-postgresql-rls-vs-partitioning-at-scale/>;
+Valkey vs Redis licensing/compatibility
+<https://redisson.pro/blog/valkey-vs-redis-comparision.html>,
+image <https://hub.docker.com/r/valkey/valkey>; Redis rate-limit algorithms
+<https://norsky.dev/blog/redis-rate-limiting>; cache stampede/invalidation
+<https://hieubm.netlify.app/posts/distributed-lock-and-cache-stampede>;
+Postgres queue vs broker <https://www.conduktor.io/glossary/kafka-vs-postgres>,
+<https://abdullahdev.website/blog/postgres-job-queue-skip-locked-vs-celery-redis>;
+concurrent index builds
+<https://migrationpilot.dev/handbook/concurrently-inside-transaction>.

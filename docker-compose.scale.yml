@@ -1,0 +1,73 @@
+# Optional scale-out override: PgBouncer (transaction pooling) + Valkey (shared rate-limit
+# counters) in front of the bundled stack. Nothing here changes the default deployment.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d
+#
+# What it buys, and what it does not (see docs/SCALING.md):
+#   - PgBouncer removes connection count as the limit when several API replicas run; it does not
+#     add database CPU. Session state (LISTEN, advisory locks, migrations) bypasses it through
+#     DATABASE_DIRECT_URL, which the API and the migrate command already honour.
+#   - Valkey speaks the Redis protocol, so the existing REDIS_URL rate-limit store uses it
+#     unchanged; every replica then counts against one limit. Counters are ephemeral by design:
+#     no persistence, and noeviction so a full memory fails writes (the limiter then falls back
+#     to per-process counting and logs it) instead of silently resetting limits.
+#   - Attachments and the integration-secret key are still local volumes in the base file, so
+#     this override alone does not make the API replicable; object storage and a secret manager
+#     come first (docs/SCALING.md, stage 2).
+#
+# Pool sizing: DEFAULT_POOL_SIZE is the number of real Postgres connections PgBouncer holds for
+# this database/user pair. Keep it near 2 x database cores, not near the replica count; client
+# connections queue in PgBouncer cheaply. Raise MAX_CLIENT_CONN with replicas x DB_POOL_MAX.
+
+services:
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.25.2-p0
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: flow
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      DB_NAME: flow
+      POOL_MODE: transaction
+      LISTEN_PORT: "6432"
+      AUTH_TYPE: scram-sha-256
+      MAX_CLIENT_CONN: ${PGBOUNCER_MAX_CLIENT_CONN:-1000}
+      DEFAULT_POOL_SIZE: ${PGBOUNCER_DEFAULT_POOL_SIZE:-20}
+      # Protocol-level prepared statements work in transaction mode on this PgBouncer line
+      # (support since 1.21, on by default since 1.24); node-postgres unnamed statements need
+      # nothing either way.
+    depends_on:
+      db: { condition: service_healthy }
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:9-alpine
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    environment:
+      # Pooled address for request traffic; the password still arrives via DB_PASSWORD, so a
+      # password with URL-special characters needs no encoding here.
+      DATABASE_URL: postgres://flow@pgbouncer:6432/flow
+      DATABASE_DIRECT_URL: postgres://flow@db:5432/flow
+      REDIS_URL: redis://valkey:6379/0
+    depends_on:
+      pgbouncer: { condition: service_started }
+      valkey: { condition: service_healthy }
+
+  migrate:
+    environment:
+      DATABASE_URL: postgres://flow@db:5432/flow
+      DATABASE_DIRECT_URL: postgres://flow@db:5432/flow

@@ -262,7 +262,7 @@ export function DocumentDetailPage() {
       {tab === 'details' && <LinkedPapersCard documentId={doc.id} />}
       {tab === 'details' && doc.where && <WhereNow where={doc.where} />}
       {tab === 'details' && can('documents.openReceipts') && <OpenReceiptsCard documentId={doc.id} />}
-      {tab === 'details' && can('tracking') && <PaperCard documentId={doc.id} />}
+      {tab === 'details' && (can('tracking') || can('tracking.transfer')) && <PaperCard documentId={doc.id} />}
       {tab === 'details' && can('tracking') && <MovementsCard documentId={doc.id} lang={i18n.language} />}
       {tab === 'details' && can('tracking') && <TrailCard documentId={doc.id} />}
       {tab === 'details' && can('archive') && <ArchiveLinks documentId={doc.id} />}

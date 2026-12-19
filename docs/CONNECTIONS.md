@@ -88,3 +88,59 @@ written to the other system and the code it answers with comes back onto the pap
 | `share_revoked` | `integration_calls.error` | A call stopped because the share it travelled on was revoked. |
 | `token_revoked` | webhook refusal `fields.reason` | The token itself was revoked; the connection still stands. |
 | `connection_disabled` | webhook refusal `fields.reason` | The connection is turned off. |
+
+## Factory-bound connections are personal links
+
+Factories are data, created and staffed by administrators: creating a factory needs
+`admin.factories`, adding people and assigning factories needs `admin.userRoles` /
+`admin.access`, and every grant is held to the factories the administrator themselves
+reach. Any number of factories, with any codes, works the same way; no factory is named
+in product code.
+
+A connection bound to a factory (`integrations.site_id`) is one person's own link to
+that factory's external company — for NAV, their own NAV user for that factory's NAV
+company. (Example only: a person assigned to two factories links one connection for
+the first factory's company and another for the second's; a person assigned to one
+links only that one.) The binding is enforced, not a label:
+
+- Linking is the person's own right (`integrations.ownAccount`, held by every signed-in
+  account unless an administrator denies it per person or per factory). The factory must
+  be live and in their reach; a person who reaches several factories links one
+  connection per factory. Company (unbound) connections, endpoints, webhook tokens and
+  push rules stay with integration administrators (`admin.integrations`).
+- Only the owner uses a personal link, and only while they reach its factory. It cannot
+  be shared with a person, a role or a factory — sharing would mean acting under the
+  owner's external account, so each person links theirs. Database triggers (migration
+  099) refuse a share or cross-factory mapping row from any writer, and shares written
+  before the binding are revoked by the migration. A personal link is invisible to
+  everybody but its owner (administrators see metadata only, to stop a compromised
+  account).
+- Losing the factory stops the link: use is refused, queued pushes/calls on it die with
+  the reason on them, and the automated push queue skips it. The link stays dormant, so
+  re-granting the factory restores it without re-entering secrets. Deactivating the
+  factory stops its links the same way.
+- Papers cross only within the factory: the push queue and dispatcher, a manual send,
+  and the outbound queue all refuse or stop a paper of another factory on a bound
+  connection, with the reason on the call. A mapping on a personal link names its
+  factory; a non-administrator owner may add only the pull mapping that raises their
+  own records into papers of that factory, raised for them.
+- Rebinding a personal link to another factory the owner reaches is refused while
+  mappings for the old factory remain; unbinding it into a company connection is an
+  administrator's act, and a shared company connection cannot become personal while
+  its shares live.
+- An unbound connection is a company connection: it follows its owner and may be
+  shared, as before. A share on it grants reading through it — browsing the Navision
+  archive and sending a paper through its endpoints — with every call naming the
+  actor, the owner and the share. Listing its sources, pulling records into papers,
+  adding a source, testing it and writing a value back stay the owner's alone,
+  because they expose its configuration or act under the owner's credentials.
+
+What a NAV account itself may see remains NAV's decision: a paper on a person's NAV
+user appears to that person through their own link, and Flow neither widens nor
+narrows it.
+
+Paper hand-over (`POST /tracking/documents/:id/transfer`) names accounts: only the recorded holder hands
+the original on (a manager with `tracking.paper` may move another person's paper, recorded as an
+override), the receiver must be active and assigned to the factory the paper is in, and every hand-over
+is a `paper_transfers` row shown on the paper's trail. A paper crosses factories by send/receive, never
+by naming somebody elsewhere.
