@@ -14,9 +14,11 @@ export function authenticate(services: Services) {
     } catch {
       throw unauthorized('Invalid or expired token');
     }
-    // A token ended by sign-out, a session end or a password change is refused even before its expiry.
-    if (await services.accessRevocations.isRevoked(services.pool, claims.jti, new Date())) throw unauthorized('Invalid or expired token');
-    const principal = await services.users.loadPrincipal(services.pool, claims.userId);
+    // A token ended by sign-out, a session end or a password change is refused even before its
+    // expiry. The revocation check rides the principal read (one query, not two sequential ones
+    // on every authenticated request); the refusal and its message are unchanged.
+    const { principal, tokenRevoked } = await services.users.loadAuthenticatedPrincipal(services.pool, claims.userId, claims.jti, new Date());
+    if (tokenRevoked) throw unauthorized('Invalid or expired token');
     if (!principal) throw unauthorized('Account unavailable');
     // After an administrator's reset only the routes that let the account pick a new password (and read its profile) are open.
     if (principal.mustChangePassword && req.routeOptions.config?.allowWhilePasswordChangeRequired !== true) throw passwordChangeRequired();

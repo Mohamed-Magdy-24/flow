@@ -272,6 +272,19 @@ class _DocumentView extends StatelessWidget {
     await cubit.transfer(id);
   }
 
+  /// One custody-trail line: the kind in words, its stage when it has one (a hand-over has
+  /// none), and who it names. A kind the catalogue does not know reads as its code, never as
+  /// the lookup key.
+  String _trailLine(Strings t, Map<String, dynamic> e) {
+    final kind = '${e['kind']}';
+    final label = t('kind.$kind');
+    return [
+      label == 'kind.$kind' ? kind : label,
+      if (e['step'] != null) '${t('stageN')} ${e['step']}',
+      if (e['actor'] != null) Strings.iso('${e['actor']}'),
+    ].join(' · ');
+  }
+
   String _holders(List<dynamic> holders, Strings t) => holders
       .map((h) {
         final m = h as Map<String, dynamic>;
@@ -378,12 +391,12 @@ class _DocumentView extends StatelessWidget {
                 if (d.paper!['holder'] != null) Text('${t('paperHolder')}: ${Strings.iso(d.paper!['holder'] as String)}', style: flowText(Tk.tSm, height: 1.6)),
                 if (d.paper!['location'] != null) Text('${t('paperLocation')}: ${Strings.iso(d.paper!['location'] as String)}', style: flowText(Tk.tSm, height: 1.6)),
               ]),
-            if (d.eff['documents.forward'] == true || actions['forward'] == true || actions['reassign'] == true || actions['delete'] == true || (d.eff['files.downloadBulk'] == true && d.eff['files.download'] == true) || (d.paper != null && (d.eff['tracking.transfer'] == true || d.eff['tracking.reminders'] == true)))
+            if (d.eff['documents.forward'] == true || actions['forward'] == true || actions['reassign'] == true || actions['delete'] == true || (d.eff['files.downloadBulk'] == true && d.eff['files.download'] == true) || (d.eff['tracking.transfer'] == true || (d.paper != null && d.eff['tracking.reminders'] == true)))
               FlowCard(child: Column(children: [
                 if (actions['forward'] == true) ActionTile(icon: LucideIcons.share2, label: t('g.forward'), onTap: () => _forward(context)),
                 if (actions['reassign'] == true) ActionTile(icon: LucideIcons.arrowLeftRight, label: t('g.reassign'), onTap: () => _reassign(context, doc)),
                 if (d.eff['files.downloadBulk'] == true && d.eff['files.download'] == true) ActionTile(icon: LucideIcons.download, label: t('g.downloadAll'), onTap: () => downloadZip(context, _cubit(context).id, '${doc['number']}')),
-                if (d.paper != null && d.eff['tracking.transfer'] == true) ActionTile(icon: LucideIcons.handshake, label: t('g.transfer'), onTap: () => _transfer(context)),
+                if (d.eff['tracking.transfer'] == true) ActionTile(icon: LucideIcons.handshake, label: t('g.transfer'), onTap: () => _transfer(context)),
                 if (d.paper != null && d.eff['tracking.reminders'] == true) ActionTile(icon: LucideIcons.bell, label: t('g.remind'), onTap: _cubit(context).remind),
                 ActionTile(icon: LucideIcons.printer, label: t('pdfFormPrintFull'), onTap: () => _downloadPdfForm(context, 'full', '${doc['number'] ?? doc['id']}')),
                 ActionTile(icon: LucideIcons.printer, label: t('pdfFormPrintInputs'), onTap: () => _downloadPdfForm(context, 'inputs', '${doc['number'] ?? doc['id']}')),
@@ -402,7 +415,7 @@ class _DocumentView extends StatelessWidget {
             ),
             TimelineSection(doc: doc, t: t, signature: (stepNo, revision) => _cubit(context).signatureBytes(stepNo, revision)),
             if (d.trail != null)
-              _Section(t('trail'), LucideIcons.history, [for (final e in d.trail!) Padding(padding: const EdgeInsets.only(bottom: Tk.s1), child: Text('${t('kind.${(e as Map<String, dynamic>)['kind']}')} · ${t('stageN')} ${e['step']}', style: flowText(Tk.tSm, height: 1.5)))]),
+              _Section(t('trail'), LucideIcons.history, [for (final e in d.trail!) Padding(padding: const EdgeInsets.only(bottom: Tk.s1), child: Text(_trailLine(t, e as Map<String, dynamic>), style: flowText(Tk.tSm, height: 1.5)))]),
             if (actions['return'] == true)
               FlowCard(child: Column(children: [
                 ActionTile(icon: LucideIcons.undo2, label: t('actionsReturn'), onTap: () => _return(context, doc)),
