@@ -74,9 +74,11 @@ afterAll(async () => {
 });
 
 describe('a person who has not connected anything', () => {
-  it('is not shown the screen, cannot open it, and is not offered a connection on a paper', async () => {
+  it('may link their own account, and until they do is offered no connection on a paper', async () => {
     const me = await h.call('GET', '/me', { token: tokens.employee! });
-    expect(me.body.integrations).toMatchObject({ canConnect: false, usable: 0, sendable: 0 });
+    // Linking their own external account to a factory they reach is every
+    // signed-in account's right (integrations.ownAccount); nothing is usable yet.
+    expect(me.body.integrations).toMatchObject({ canConnect: true, usable: 0, sendable: 0 });
     // The installation has a sealing key, so the screen has nothing to warn about.
     expect(me.body.integrations.sealingAvailable).toBe(true);
 
@@ -87,7 +89,8 @@ describe('a person who has not connected anything', () => {
     const list = await h.call('GET', '/integrations', { token: tokens.employee! });
     expect(list.body.items).toEqual([]);
 
-    // No right to connect one either, so there is nothing to invite them to.
+    // A company (unbound) connection is still an administrator's alone: the
+    // own-account right covers a personal link to a factory they reach.
     const created = await h.call('POST', '/integrations', { token: tokens.employee!, body: { code: 'MINE', nameEn: 'Mine', nameAr: 'لي', enabled: true } });
     expect(created.status).toBe(403);
     expect(created.body.error.code).toBe('forbidden');
@@ -160,7 +163,7 @@ describe('a connection shared with one person', () => {
     shareId = shared.body.id as string;
 
     const me = await h.call('GET', '/me', { token: tokens.employee! });
-    expect(me.body.integrations).toMatchObject({ canConnect: false, usable: 1, sendable: 1 });
+    expect(me.body.integrations).toMatchObject({ canConnect: true, usable: 1, sendable: 1 });
 
     const usable = await h.call('GET', '/integrations/usable', { token: tokens.employee! });
     expect(usable.body.items).toHaveLength(1);
