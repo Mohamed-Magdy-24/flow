@@ -120,6 +120,28 @@ export class UserRepository {
   }
 
   async loadPrincipal(db: Db, userId: string): Promise<Principal | null> {
+    return (await this.loadPrincipalRow(db, userId, null)).principal;
+  }
+
+  /**
+   * The principal for one presented access token, with the token's revocation state read in the
+   * same query. Authentication runs this on every request, so the revocation check must not cost
+   * a second sequential round trip; a revoked token also skips the rules read entirely.
+   */
+  async loadAuthenticatedPrincipal(
+    db: Db,
+    userId: string,
+    jti: string,
+    now: Date,
+  ): Promise<{ principal: Principal | null; tokenRevoked: boolean }> {
+    return this.loadPrincipalRow(db, userId, { jti, now });
+  }
+
+  private async loadPrincipalRow(
+    db: Db,
+    userId: string,
+    token: { jti: string; now: Date } | null,
+  ): Promise<{ principal: Principal | null; tokenRevoked: boolean }> {
     const r = await db.query(
       `SELECT u.id, u.department_id, u.status, u.must_change_password,
          COALESCE((SELECT array_agg(r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active), '{}') AS roles,
@@ -127,17 +149,20 @@ export class UserRepository {
          EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active AND r.site_wide_view) AS flag_site_wide_view,
          EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active AND r.top_approver) AS flag_top_approver,
          COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids,
-         COALESCE((SELECT array_agg(d.id) FROM departments d WHERE d.manager_user_id = u.id), '{}') AS managed
+         COALESCE((SELECT array_agg(d.id) FROM departments d WHERE d.manager_user_id = u.id), '{}') AS managed,
+         ($2::text IS NOT NULL AND EXISTS (SELECT 1 FROM revoked_access_tokens WHERE jti = $2 AND expires_at > $3)) AS token_revoked
        FROM users u WHERE u.id = $1`,
-      [userId],
+      [userId, token?.jti ?? null, token?.now ?? null],
     );
     const row = r.rows[0];
-    if (!row || row.status !== 'active') return null;
+    if (!row) return { principal: null, tokenRevoked: false };
+    if (row.token_revoked === true) return { principal: null, tokenRevoked: true };
+    if (row.status !== 'active') return { principal: null, tokenRevoked: false };
     // Every rule that is about this account, in one read. The rules are the only input to a
     // permission decision; a rule that has expired is left out here and never decides anything.
     const rules = await RULES.loadFor(db, { id: row.id, roles: row.roles, siteIds: row.site_ids, departmentId: row.department_id });
     const at = new Date().toISOString();
-    return {
+    return { tokenRevoked: false, principal: {
       id: row.id,
       roles: row.roles,
       roleFlags: { allSites: row.flag_all_sites === true, siteWideView: row.flag_site_wide_view === true, topApprover: row.flag_top_approver === true },
@@ -146,7 +171,7 @@ export class UserRepository {
       managedDepartmentIds: row.managed,
       rules: rules.filter((r) => isLive(r, at)),
       mustChangePassword: row.must_change_password === true,
-    };
+    } };
   }
 
   async loadProfile(db: Db, userId: string): Promise<UserProfile | null> {
