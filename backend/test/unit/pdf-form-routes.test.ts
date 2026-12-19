@@ -29,7 +29,7 @@ function app() {
     pool: {},
     tokens: { verifyAccess: vi.fn(async () => ({ userId: 'u1', jti: 'j1' })) },
     accessRevocations: { isRevoked: vi.fn(async () => false) },
-    users: { loadPrincipal: vi.fn(async () => principal) },
+    users: { loadAuthenticatedPrincipal: vi.fn(async () => ({ principal, tokenRevoked: false })) },
   };
   const instance = Fastify();
   void instance.register(multipart);
