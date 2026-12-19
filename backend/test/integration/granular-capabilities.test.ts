@@ -184,9 +184,11 @@ describe('new capabilities: defaults and switches', () => {
     expect((await submit(d.body.id)).status).toBe(204);
     // Handing the original on is everyone's now. What still has to hold: it is handed on by whoever
     // holds it, and the trail records who received it.
-    // The person who does not hold the original is refused; handing it on is the holder's act, and
-    // the record says who holds it so the screen can name them.
-    expect((await h.call('POST', `/tracking/documents/${d.body.id}/transfer`, { token: tokens.employee!, body: { userId: h.ids.deptmanager } })).status).toBe(403);
+    // No holder is recorded yet, so the first hand-over is recorded by the person handing it on;
+    // from then on only the holder (or a manager override) may move it, and the record says who
+    // holds it so the screen can name them.
+    expect((await h.call('POST', `/tracking/documents/${d.body.id}/transfer`, { token: tokens.employee!, body: { userId: h.ids.deptmanager } })).status).toBe(200);
+    expect((await h.call('POST', `/tracking/documents/${d.body.id}/transfer`, { token: tokens.employee!, body: { userId: h.ids.cfo } })).status).toBe(403);
     // The trail still names who is holding it, so the screen can say so.
     expect((await h.call('GET', '/tracking/stuck?hours=0', { token: tokens.cfo! })).status).toBe(200);
     const rem = await h.call('POST', `/tracking/documents/${d.body.id}/remind`, { token: tokens.cfo! });

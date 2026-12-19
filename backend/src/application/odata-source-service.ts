@@ -696,6 +696,10 @@ export class ODataSourceService {
     sourceId: string,
     f: { q?: string; type?: string; from?: string; to?: string; limit: number; offset: number },
   ): Promise<{ items: NavArchivePaper[]; total: number; truncated: boolean; mine: boolean; ownerName: string | null }> {
+    // No archive right at all is a refusal before the connection is even
+    // looked up, as before; an unshared connection stays a 404 for a reader
+    // who holds the right, so its existence is not leaked either way.
+    if (!can(p, 'archive.view')) throw forbidden('The archive is not open to your account');
     const usable = await this.integrations.assertUsable(p, integrationId);
     // Scoped to the link's factory: a per-factory deny of archive.view holds.
     if (!can(p, 'archive.view', usable.siteId ?? undefined)) throw forbidden('The archive is not open to your account');
