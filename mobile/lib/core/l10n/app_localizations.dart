@@ -560,6 +560,12 @@ abstract class AppLocalizations {
   /// **'Withdrawn'**
   String get kindWithdraw;
 
+  /// No description provided for @kindTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper handed over'**
+  String get kindTransfer;
+
   /// No description provided for @stageN.
   ///
   /// In en, this message translates to:
@@ -14964,6 +14970,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Configure integrations'**
   String get capabilitiesNameAdminIntegrations;
+
+  /// No description provided for @capabilitiesNameIntegrationsOwnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Link your own external account'**
+  String get capabilitiesNameIntegrationsOwnAccount;
 
   /// No description provided for @capabilitiesNameDocumentsEtaInvoice.
   ///

@@ -49,6 +49,7 @@
   "files.download",
   "files.downloadBulk",
   "files.upload",
+  "integrations.ownAccount",
   "reports.dashboards",
   "reports.download.summary",
   "reports.export",
