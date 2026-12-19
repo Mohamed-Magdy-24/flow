@@ -103,7 +103,7 @@ describe('a factory-bound connection is a personal link', () => {
 
   it('a mapping on a personal link names its factory only, and only the owner pull mapping', async () => {
     const id = await boundConnection(h.sites.F1);
-    const type = (await h.pool.query('SELECT code FROM document_types ORDER BY created_at LIMIT 1')).rows[0];
+    const type = (await h.pool.query("SELECT code FROM document_types WHERE code = 'PR'")).rows[0];
     const wrongMapping = await h.call('POST', `/integrations/${id}/mappings`, {
       token: tokens.cfo!,
       body: { targetKind: 'create_document', typeCode: type.code, siteId: h.sites.F2, createdByUserId: h.ids.cfo },
@@ -200,7 +200,7 @@ describe('a factory-bound connection is a personal link', () => {
 
   it('the push queue never queues the other factory\u2019s paper on a bound connection', async () => {
     const id = await boundConnection(h.sites.F1);
-    const type = (await h.pool.query('SELECT id, code, workflow_id FROM document_types ORDER BY created_at LIMIT 1')).rows[0];
+    const type = (await h.pool.query("SELECT id, code, workflow_id FROM document_types WHERE code = 'PR'")).rows[0];
     const mapping = await h.pool.query(
       `INSERT INTO integration_mappings (integration_id, target_kind, type_code, trigger_status_code, reference_field, target_entity_set, field_map, created_by_user_id)
        VALUES ($1, 'push_document', $2, 'APPROVED', 'nav_code', 'Purchase_Invoice', '{"document.summary":"Description"}'::jsonb, $3) RETURNING id`,
@@ -237,7 +237,7 @@ describe('a factory-bound connection is a personal link', () => {
     });
     expect(source.status, JSON.stringify(source.body)).toBe(201);
     const sourceId = source.body.id as string;
-    const type = (await h.pool.query('SELECT id, code FROM document_types ORDER BY created_at LIMIT 1')).rows[0];
+    const type = (await h.pool.query("SELECT id, code FROM document_types WHERE code = 'PR'")).rows[0];
     // The pull mapping may only raise a type granted to the owner.
     await h.pool.query(
       'INSERT INTO user_type_grants (user_id, doc_type_id, granted_by) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
@@ -266,7 +266,7 @@ describe('a factory-bound connection is a personal link', () => {
 
 describe('paper hand-over names accounts and stays in the factory', () => {
   it('holder-only, same-factory active target, manager override recorded, trail shows it', async () => {
-    const type = (await h.pool.query('SELECT id, workflow_id FROM document_types ORDER BY created_at LIMIT 1')).rows[0];
+    const type = (await h.pool.query("SELECT id, workflow_id FROM document_types WHERE code = 'PR'")).rows[0];
     const doc = await h.pool.query(
       `INSERT INTO documents (doc_type_id, workflow_id, site_id, creator_id, summary, payload, status)
        VALUES ($1, $2, $3, $4, 'transfer paper', '{}'::jsonb, 'IN_REVIEW') RETURNING id`,
