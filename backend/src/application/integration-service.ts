@@ -67,11 +67,11 @@ export class IntegrationService {
     this.dispatch = new IntegrationDispatchService(pool, audit, secrets, transport, roles, users, docs, references, installationCurrency);
   }
 
-  async assertOwnerOf(p: Principal, integrationId: string): Promise<void> {
+  async assertOwnerOf(p: Principal, integrationId: string): Promise<{ siteId: string | null }> {
     return this.connections.assertOwnerOf(p, integrationId);
   }
 
-  async assertUsable(p: Principal, integrationId: string): Promise<{ ownerId: string | null; mine: boolean; shareId: string | null }> {
+  async assertUsable(p: Principal, integrationId: string): Promise<{ ownerId: string | null; mine: boolean; shareId: string | null; siteId: string | null }> {
     return this.connections.assertUsable(p, integrationId);
   }
 
