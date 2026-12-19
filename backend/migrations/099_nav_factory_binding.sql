@@ -17,11 +17,13 @@ ALTER TABLE document_paper ADD COLUMN holder_user_id uuid REFERENCES users(id);
 
 -- Backfill only where the typed name is exactly one active account: an
 -- ambiguous name stays free text rather than guessing a holder.
+-- The paper's document is matched in WHERE, not in a FROM join: Postgres
+-- refuses a reference to the update target (dp) inside a FROM-clause join.
 UPDATE document_paper dp
 SET holder_user_id = u.id
-FROM users u
-JOIN documents doc ON doc.id = dp.document_id
-WHERE dp.holder IS NOT NULL AND dp.holder_user_id IS NULL
+FROM users u, documents doc
+WHERE doc.id = dp.document_id
+  AND dp.holder IS NOT NULL AND dp.holder_user_id IS NULL
   AND u.full_name = dp.holder AND u.status = 'active'
   -- The holder must reach the paper's own factory; a same-named account in
   -- another factory is not this paper's holder.
@@ -48,7 +50,9 @@ CREATE INDEX paper_transfers_to_idx ON paper_transfers (to_user_id, created_at D
 CREATE INDEX document_paper_holder_idx ON document_paper (holder_user_id) WHERE holder_user_id IS NOT NULL;
 -- The dispatchers claim due calls by (direction/event, state, next_attempt_at)
 -- and the binding checks read connections by factory+owner.
-CREATE INDEX integration_calls_due_idx ON integration_calls (direction, state, next_attempt_at, created_at)
+-- Named apart from 060's integration_calls_due_idx (state, next_attempt_at),
+-- which stays for state-only reads; this one serves the direction-first claim.
+CREATE INDEX integration_calls_direction_due_idx ON integration_calls (direction, state, next_attempt_at, created_at)
   WHERE state IN ('pending', 'failed');
 CREATE INDEX integrations_site_owner_idx ON integrations (site_id, owner_user_id) WHERE site_id IS NOT NULL AND revoked_at IS NULL;
 
@@ -136,6 +140,13 @@ CREATE TRIGGER integrations_factory_binding
 -- account's right by default (integrations.ownAccount in the capability
 -- catalog); an administrator can deny it per person or per factory with a
 -- rule. Company connections stay with admin.integrations.
+-- The capability joins the catalog the rules gate reads (073): without this
+-- row the trigger refuses the rule below as an action nobody knows, and the
+-- deferred gate refuses a capability with no rule, so both land together.
+INSERT INTO access_actions (code, area, requires_rule) VALUES
+  ('integrations.ownAccount', 'admin', true)
+ON CONFLICT (code) DO UPDATE SET area = EXCLUDED.area, requires_rule = true;
+
 INSERT INTO access_rules (code, subject_kind, action, resource_kind, effect, origin, note)
 SELECT 'cap:integrations.ownAccount:everyone', 'everyone', 'integrations.ownAccount', 'global', 'allow', 'generated',
        'Held by every signed-in account'
