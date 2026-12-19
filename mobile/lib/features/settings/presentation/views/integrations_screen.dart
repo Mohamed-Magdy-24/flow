@@ -15,14 +15,14 @@ import 'package:flow_mobile/features/settings/domain/repositories/admin_reposito
 
 /// The connections and what crossed them, read on a phone.
 ///
-/// The web's integrations screen can add an endpoint, issue a token and add a mapping; this one does
+/// The web's integrations screen links a person's own external account to a factory they reach
+/// and can add its source and pull mapping; this one does
 /// not pretend to. It shows the state of each connection and the log of every call - what was sent
 /// and what came back - and offers the one action that is honest from a phone: replay a call that
 /// failed. Anything the web cannot do yet is missing here too, and the screen says so instead of
 /// looking finished.
 class IntegrationsScreen extends StatefulWidget {
-  const IntegrationsScreen({super.key, required this.canManage});
-  final bool canManage;
+  const IntegrationsScreen({super.key});
 
   @override
   State<IntegrationsScreen> createState() => _IntegrationsScreenState();
@@ -119,7 +119,7 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
               style: flowText(Tk.tSm, height: 1.5),
               textDirection: call['error'] != null ? null : TextDirection.ltr,
             ),
-            if (widget.canManage && call['direction'] == 'outbound' && (call['state'] == 'dead' || call['state'] == 'failed'))
+            if (call['mine'] == true && call['direction'] == 'outbound' && (call['state'] == 'dead' || call['state'] == 'failed'))
               Padding(
                 padding: const EdgeInsets.only(top: Tk.s4),
                 child: FilledButton(onPressed: () { Navigator.of(ctx).pop(); _replay(call); }, child: Text(t('integrations.replay'))),
@@ -158,6 +158,10 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
                               Expanded(child: Text('${c['code']} · ${t.isAr ? c['nameAr'] ?? c['nameEn'] : c['nameEn'] ?? c['nameAr']}', style: flowText(Tk.tMd, w: FontWeight.w600))),
                               FlowBadge(c['enabled'] == true ? t('common.active') : t('common.inactive'), tone: c['enabled'] == true ? Tone.success : Tone.neutral),
                             ]),
+                            if (c['siteId'] != null) ...[
+                              const SizedBox(height: Tk.s2),
+                              Text('${t('integrations.factory')}: ${t.isAr ? c['siteNameAr'] ?? c['siteNameEn'] ?? '' : c['siteNameEn'] ?? c['siteNameAr'] ?? ''}', style: flowText(Tk.tXs, color: Palette.muted)),
+                            ],
                             if (c['endpoints'] is List && (c['endpoints'] as List).isNotEmpty) ...[
                               const SizedBox(height: Tk.s2),
                               for (final e in (c['endpoints'] as List).whereType<Map>())

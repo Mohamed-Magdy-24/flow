@@ -120,7 +120,8 @@ export const CAPABILITIES: readonly Capability[] = [
   // The rules screen is itself a permission: reading it, and changing what it says.
   { key: 'access.rules.view', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Open the rules screen, the why panel and the who-can-do-what views.', enforced: true },
   { key: 'access.rules.manage', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Create, edit, disable and order rules, and read the change log.', enforced: true },
-  { key: 'admin.integrations', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Configure integrations: endpoints, webhook tokens and mappings, and replay failed calls.', enforced: true },
+  { key: 'admin.integrations', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Configure company integrations: endpoints, webhook tokens and mappings, and replay failed calls.', enforced: true },
+  { key: 'integrations.ownAccount', area: 'admin', roles: [], everyone: true, description: 'Link your own external account (for example your NAV user) to a factory you can access, one connection per factory, and use it yourself; it cannot be shared.', enforced: true },
   { key: 'admin.automations', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Configure automations: the workflows, their versions and webhook tokens, and replay or cancel a run.', enforced: true },
   { key: 'admin.eta', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Enter a factory’s ETA identity, its client id and secret, and the tax codes and rates it charges.', enforced: true },
   { key: 'admin.configTransfer', area: 'admin', roles: [ROLE.CFO, ROLE.GM, ROLE.ADMINISTRATOR], description: 'Export the whole configuration as a file and import one back (types, cycles, accounts and their grants, factories, budgets).', enforced: true },

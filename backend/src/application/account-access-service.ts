@@ -1,7 +1,7 @@
 import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
-import { assertSitesInScope, assertUserInScope } from './user-scope.js';
+import { assertSitesInScope, assertUserInScope, stopBoundCallsForRemovedSites } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
 import { DEFAULT_SITE_RIGHTS, normaliseGrants, type PaperGrantInput } from '../domain/paper-permissions.js';
 import { claimScopeFor, isClaimedScope } from '../domain/role-claims.js';
@@ -38,8 +38,15 @@ export class AccountAccessService extends AccountCore {
   async accessOptions(p: Principal): Promise<{ types: { code: string; nameEn: string; nameAr: string }[]; sites: { id: string; code: string; nameEn: string; nameAr: string }[]; departments: { id: string; siteId: string; nameEn: string; nameAr: string }[] }> {
     this.requireAccess(p);
     const t = await this.pool.query('SELECT code, name_en, name_ar FROM document_types WHERE enabled ORDER BY code');
-    const s = await this.pool.query('SELECT id, code, name_en, name_ar FROM sites WHERE active ORDER BY code');
-    const d = await this.pool.query('SELECT id, site_id, name_en, name_ar FROM departments ORDER BY site_id, name_en');
+    const vis = visibleSiteIds(p);
+    const s = await this.pool.query(
+      'SELECT id, code, name_en, name_ar FROM sites WHERE active AND ($1::bool OR id = ANY($2::uuid[])) ORDER BY code',
+      [vis === 'all', vis === 'all' ? [] : [...vis]],
+    );
+    const d = await this.pool.query(
+      'SELECT id, site_id, name_en, name_ar FROM departments WHERE ($1::bool OR site_id = ANY($2::uuid[])) ORDER BY site_id, name_en',
+      [vis === 'all', vis === 'all' ? [] : [...vis]],
+    );
     return {
       departments: d.rows.map((x) => ({ id: x.id, siteId: x.site_id, nameEn: x.name_en, nameAr: x.name_ar })),
       types: t.rows.map((x) => ({ code: x.code, nameEn: x.name_en, nameAr: x.name_ar })),
@@ -111,8 +118,13 @@ export class AccountAccessService extends AccountCore {
       await tx.query('DELETE FROM user_type_grants WHERE user_id = $1', [userId]);
       for (const t of types.rows) await tx.query('INSERT INTO user_type_grants (user_id, doc_type_id, granted_by) VALUES ($1,$2,$3)', [userId, t.id, p.id]);
       const prevSites = new Set<string>(before.rows[0].sites);
+      // A scoped administrator replaces only factories in their scope;
+      // grants elsewhere are preserved (and their bound links keep working).
+      const vis = visibleSiteIds(p);
+      const preserved = vis === 'all' ? [] : [...prevSites].filter((x) => !vis.includes(x));
+      const effectiveSiteIds = [...new Set([...siteIds, ...preserved])];
       await tx.query('DELETE FROM user_sites WHERE user_id = $1', [userId]);
-      for (const [i, s] of siteIds.entries()) {
+      for (const [i, s] of effectiveSiteIds.entries()) {
         await tx.query('INSERT INTO user_sites (user_id, site_id, is_default, assigned_by) VALUES ($1,$2,$3,$4)', [userId, s, i === 0, p.id]);
       }
       // Paper rights follow the factories: a factory taken away takes its rights with it, a factory
@@ -126,12 +138,12 @@ export class AccountAccessService extends AccountCore {
         if (known.rows[0].n !== new Set(ends).size) throw invalid('Unknown or inactive site', { paperPermissions: 'unknown' });
         await this.paperGrants.replace(tx, userId, grants, p.id);
       } else {
-        await this.paperGrants.keepOnlySites(tx, userId, siteIds);
-        await this.paperGrants.insert(tx, userId, siteIds.flatMap((siteId) => DEFAULT_SITE_RIGHTS.map((permission) => ({ permission, siteId, counterpartSiteId: null }))), p.id);
+        await this.paperGrants.keepOnlySites(tx, userId, effectiveSiteIds);
+        await this.paperGrants.insert(tx, userId, effectiveSiteIds.flatMap((siteId) => DEFAULT_SITE_RIGHTS.map((permission) => ({ permission, siteId, counterpartSiteId: null }))), p.id);
       }
       if (input.departmentId !== undefined) {
         if (input.departmentId) {
-          const d = await tx.query('SELECT 1 FROM departments WHERE id = $1 AND site_id = ANY($2)', [input.departmentId, siteIds]);
+          const d = await tx.query('SELECT 1 FROM departments WHERE id = $1 AND site_id = ANY($2)', [input.departmentId, effectiveSiteIds]);
           if (!d.rows.length) throw invalid('The department must belong to one of the granted factories', { departmentId: 'unknown' });
         }
         await tx.query('UPDATE users SET department_id = $2, updated_at = now() WHERE id = $1', [userId, input.departmentId]);
@@ -148,7 +160,7 @@ export class AccountAccessService extends AccountCore {
           const role = catalogue.get(code)!;
           if (isClaimedScope(role.claimScope) && !beforeRoles.includes(code)) {
             const scope = claimScopeFor(role.claimScope, {
-              siteId: siteIds.length === 1 ? siteIds[0] : undefined,
+              siteId: effectiveSiteIds.length === 1 ? effectiveSiteIds[0] : undefined,
               departmentId: effectiveDepartment ?? undefined,
             });
             await this.roleClaims.claim(tx, { roleCode: code, userId, scope: scope ?? {} });
@@ -161,10 +173,11 @@ export class AccountAccessService extends AccountCore {
       if (gained.length > 0 || siteIds.some((x) => !prevSites.has(x))) {
         await this.notifications.insertMany(tx, [{ userId, documentId: null, event: 'access_granted', payload: { typeCodes: input.typeCodes } }]);
       }
+      const stoppedBoundCalls = await stopBoundCallsForRemovedSites(tx, userId, [...prevSites].filter((s) => !effectiveSiteIds.includes(s)));
       await this.audit.append(tx, {
         actorId: p.id, entity: 'user_access', entityId: userId, action: 'replace',
         before: { typeCodes: before.rows[0].types, siteIds: [...prevSites] },
-        after: { typeCodes: input.typeCodes, siteIds, ...(input.roleCodes ? { roleCodes: input.roleCodes } : {}) },
+        after: { typeCodes: input.typeCodes, siteIds: effectiveSiteIds, stoppedBoundCalls, ...(input.roleCodes ? { roleCodes: input.roleCodes } : {}) },
       });
     }
   }

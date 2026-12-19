@@ -60,11 +60,11 @@ export class PaperPushService {
    */
   async queueDue(limit = 200): Promise<number> {
     const r = await this.pool.query(
-      `INSERT INTO integration_calls (integration_id, direction, event, document_id, idempotency_key, request, state, next_attempt_at)
+      `INSERT INTO integration_calls (integration_id, direction, event, document_id, idempotency_key, request, state, next_attempt_at, actor_user_id, owner_user_id)
        SELECT m.integration_id, 'outbound', 'paper.push', d.id,
               'push:' || d.id || ':' || e.revision || ':' || e.code || ':' || m.id,
               jsonb_build_object('mappingId', m.id, 'documentId', d.id, 'status', e.code, 'revision', e.revision),
-              'pending', now()
+              'pending', now(), i.owner_user_id, i.owner_user_id
        FROM document_status_events e
        JOIN documents d ON d.id = e.document_id
        JOIN document_types t ON t.id = d.doc_type_id
@@ -72,6 +72,18 @@ export class PaperPushService {
          ON m.target_kind = 'push_document' AND m.type_code = t.code AND m.trigger_status_code = e.code
        JOIN integrations i ON i.id = m.integration_id AND i.enabled AND i.revoked_at IS NULL
        WHERE e.at >= m.created_at
+         -- A factory-bound connection pushes only its own factory's papers, and a rule that
+         -- names a factory pushes only that factory's papers. It is a personal link, so it
+         -- pushes only while its owner is active and still reaches that factory: losing
+         -- the factory stops the owner's credentials carrying its papers.
+         AND (i.site_id IS NULL OR i.site_id = d.site_id)
+         AND (m.site_id IS NULL OR m.site_id = d.site_id)
+         AND (i.site_id IS NULL OR (
+           EXISTS (SELECT 1 FROM sites bound_site WHERE bound_site.id = i.site_id AND bound_site.active)
+           AND EXISTS (SELECT 1 FROM users owner WHERE owner.id = i.owner_user_id AND owner.status = 'active'
+             AND (EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = owner.id AND us.site_id = i.site_id)
+               OR EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id
+                          WHERE ur.user_id = owner.id AND r.all_sites)))))
          AND NOT EXISTS (
            SELECT 1 FROM integration_calls c
            WHERE c.integration_id = m.integration_id
@@ -87,20 +99,57 @@ export class PaperPushService {
   /** One attempt for each push that is due: sent, retried, or given up on with the reason kept. */
   async dispatchDue(limit = 20): Promise<PushPass> {
     const pass: PushPass = { queued: 0, sent: 0, failed: 0, dead: 0, codes: 0 };
-    const due = await this.pool.query(
+    // Pushes queued before the factory binding existed, or queued against a connection since
+    // rebound, stop here with the reason on them instead of crossing factories. The same
+    // stop applies when the personal link's owner lost the factory (or the factory was
+    // deactivated) after queueing: their credentials no longer carry its papers.
+    await this.pool.query(
+      `UPDATE integration_calls c SET state = 'dead', next_attempt_at = NULL, updated_at = now(),
+              error = 'Stopped: the connection is bound to a different factory than the paper'
+       FROM integration_mappings m, integrations i, documents d
+       WHERE c.event = 'paper.push' AND c.direction = 'outbound' AND c.state IN ('pending', 'failed')
+         AND c.request->>'mappingId' ~ '^[0-9a-fA-F-]{36}$' AND m.id = (c.request->>'mappingId')::uuid AND i.id = c.integration_id AND d.id = c.document_id
+         AND ((i.site_id IS NOT NULL AND i.site_id <> d.site_id) OR (m.site_id IS NOT NULL AND m.site_id <> d.site_id))`,
+    );
+    await this.pool.query(
+      `UPDATE integration_calls c SET state = 'dead', next_attempt_at = NULL, updated_at = now(),
+              error = 'Stopped: the connection owner no longer reaches the factory this link belongs to'
+       FROM integrations i
+       WHERE c.event = 'paper.push' AND c.direction = 'outbound' AND c.state IN ('pending', 'failed')
+         AND i.id = c.integration_id AND i.site_id IS NOT NULL
+         AND NOT (
+           EXISTS (SELECT 1 FROM sites bound_site WHERE bound_site.id = i.site_id AND bound_site.active)
+           AND EXISTS (SELECT 1 FROM users owner WHERE owner.id = i.owner_user_id AND owner.status = 'active'
+             AND (EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = owner.id AND us.site_id = i.site_id)
+               OR EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id
+                          WHERE ur.user_id = owner.id AND r.all_sites))))`,
+    );
+    // Claim with a lease (see the outbound dispatcher): a manual run racing
+    // the sweep must not write the same paper to NAV twice.
+    const claimed = await this.pool.query(
+      `UPDATE integration_calls SET next_attempt_at = now() + interval '10 minutes', updated_at = now()
+        WHERE id IN (
+          SELECT c.id FROM integration_calls c
+          JOIN integrations i ON i.id = c.integration_id
+          WHERE c.event = 'paper.push' AND c.direction = 'outbound' AND c.state IN ('pending', 'failed')
+            AND i.enabled AND i.revoked_at IS NULL
+            AND (c.next_attempt_at IS NULL OR c.next_attempt_at <= now())
+          ORDER BY c.created_at LIMIT $1
+          FOR UPDATE OF c SKIP LOCKED
+        ) RETURNING id`,
+      [limit],
+    );
+    const due = claimed.rows.length === 0 ? { rows: [] as Record<string, unknown>[] } : await this.pool.query(
       `SELECT c.id, c.attempt, c.document_id, c.request,
               m.id AS rule_id, m.integration_id, m.source_id, m.type_code, m.trigger_status_code, m.reference_field,
               m.target_entity_set, m.code_response_field, m.update_method, m.field_map,
               i.code, i.name_en, i.name_ar
        FROM integration_calls c
-       JOIN integration_mappings m ON m.id = (c.request->>'mappingId')::uuid
+       JOIN integration_mappings m ON c.request->>'mappingId' ~ '^[0-9a-fA-F-]{36}$' AND m.id = (c.request->>'mappingId')::uuid
        JOIN integrations i ON i.id = c.integration_id
-       WHERE c.event = 'paper.push' AND c.direction = 'outbound' AND c.state IN ('pending', 'failed')
-         AND i.enabled AND i.revoked_at IS NULL
-         AND (c.next_attempt_at IS NULL OR c.next_attempt_at <= now())
-       ORDER BY c.created_at
-       LIMIT $1`,
-      [limit],
+       WHERE c.id = ANY($1::uuid[])
+       ORDER BY c.created_at`,
+      [claimed.rows.map((r) => r.id as string)],
     );
     for (const row of due.rows) {
       const callId = row.id as string;
@@ -112,7 +161,7 @@ export class PaperPushService {
         if (outcome.codeWritten) pass.codes += 1;
         await this.pool.query(
           `UPDATE integration_calls SET state = 'delivered', attempt = $2, response_status = $3, response_body = $4, latency_ms = $5,
-             error = $6, updated_at = now() WHERE id = $1`,
+             error = $6, next_attempt_at = NULL, updated_at = now() WHERE id = $1`,
           [callId, attempt, outcome.status, outcome.body.slice(0, 4000), Date.now() - started, outcome.note],
         );
       } catch (err) {
