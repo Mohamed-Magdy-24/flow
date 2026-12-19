@@ -138,7 +138,7 @@ export function App() {
         <Route path="budgets" element={<Guard allowed={(a) => a.can('budgets') || a.can('dashboards')}><BudgetsPage /></Guard>} />
         <Route path="monitoring" element={<Guard allowed={(a) => a.can('monitoring')}><MonitoringPage /></Guard>} />
         <Route path="notifications" element={<NotificationsPage />} />
-        <Route path="settings" element={<Guard allowed={(a) => a.can('manageSites') || a.can('manageUserRoles') || a.can('manageDocuments') || a.can('manageAccess') || a.can('admin.integrations') || a.can('configTransfer') || a.can('viewAudit') || a.can('security.ownAudit') || a.can('manageDelegations') || a.can('delegations.selfRequest') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions') || a.can('security.resetTwoFactor')}><AdminHubPage /></Guard>} />
+        <Route path="settings" element={<Guard allowed={(a) => a.can('manageSites') || a.can('manageUserRoles') || a.can('manageDocuments') || a.can('manageAccess') || a.can('admin.integrations') || a.can('integrations.ownAccount') || a.can('configTransfer') || a.can('viewAudit') || a.can('security.ownAudit') || a.can('manageDelegations') || a.can('delegations.selfRequest') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions') || a.can('security.resetTwoFactor')}><AdminHubPage /></Guard>} />
         <Route path="settings/factories" element={<Guard allowed={(a) => a.can('manageSites')}><FactoriesPage /></Guard>} />
         <Route path="settings/users" element={<Guard allowed={(a) => a.can('manageUserRoles') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions') || a.can('security.resetTwoFactor')}><UsersPage /></Guard>} />
         <Route path="settings/roles" element={<Guard allowed={(a) => a.can('manageUserRoles')}><RolesPage /></Guard>} />        <Route path="settings/my-activity" element={<Guard allowed={(a) => a.can('security.ownAudit')}><MyActivityPage /></Guard>} />
@@ -150,7 +150,7 @@ export function App() {
         <Route path="settings/access" element={<Guard allowed={(a) => a.can('manageAccess')}><AccessPage /></Guard>} />
         <Route path="settings/paper-permissions" element={<Guard allowed={(a) => a.can('manageAccess')}><PaperPermissionsPage /></Guard>} />
         <Route path="settings/rules" element={<Guard allowed={(a) => a.can('rulesView') || a.can('rulesManage')}><RulesPage /></Guard>} />
-        <Route path="settings/integrations" element={<Guard allowed={(a) => a.can('admin.integrations') || (a.profile?.integrations?.usable ?? 0) > 0}><IntegrationsPage /></Guard>} />
+        <Route path="settings/integrations" element={<Guard allowed={(a) => a.can('admin.integrations') || a.can('integrations.ownAccount') || (a.profile?.integrations?.usable ?? 0) > 0}><IntegrationsPage /></Guard>} />
         <Route path="settings/access-requests" element={<Guard allowed={(a) => a.can('manageAccess') || a.can('manageUserRoles')}><AccessRequestsPage /></Guard>} />
         <Route path="settings/configuration" element={<Guard allowed={(a) => a.can('configTransfer')}><ConfigurationTransferPage /></Guard>} />
         <Route path="settings/document-types" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypesPage /></Guard>} />

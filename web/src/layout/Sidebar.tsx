@@ -59,7 +59,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   ];
   const canAdminister =
     can('manageSites') || can('manageUserRoles') || can('manageDocuments') || can('manageAccess') ||
-    can('admin.integrations') || can('configTransfer') || can('viewAudit') || can('security.ownAudit') ||
+    can('admin.integrations') || can('integrations.ownAccount') || can('configTransfer') || can('viewAudit') || can('security.ownAudit') ||
     can('manageDelegations') || can('delegations.selfRequest') || can('users.suspend') ||
     can('users.resetPassword') || can('security.sessions') || can('security.resetTwoFactor');
   // The same capabilities the route itself checks, so the entry only appears for someone who can use
@@ -78,7 +78,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
     { to: '/settings/notifications', label: t('nav.notificationPrefs'), icon: <SlidersHorizontal size={ICON} /> },
     // Only there once a connection can actually be used: the screen it opens has nothing to show
     // before that, and a person who may connect gets the invitation on the page itself.
-    ...(can('admin.integrations') || (profile?.integrations?.usable ?? 0) > 0
+    ...(can('admin.integrations') || can('integrations.ownAccount') || (profile?.integrations?.usable ?? 0) > 0
       ? [{ to: '/settings/integrations', label: t('nav.integrations'), icon: <Plug size={ICON} /> }]
       : []),
     { to: '/settings/signatures', label: t('nav.signatures'), icon: <PenLine size={ICON} /> },

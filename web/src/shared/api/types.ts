@@ -1357,6 +1357,9 @@ export interface NavArchiveSource {
   connectionNameAr: string;
   mine: boolean;
   ownerName: string | null;
+  siteId: string | null;
+  siteNameEn: string | null;
+  siteNameAr: string | null;
 }
 
 export interface NavArchivePaper {

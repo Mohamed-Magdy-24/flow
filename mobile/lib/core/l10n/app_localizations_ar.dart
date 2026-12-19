@@ -244,6 +244,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get kindWithdraw => 'سحب';
 
   @override
+  String get kindTransfer => 'تسليم الأصل الورقي';
+
+  @override
   String get stageN => 'المرحلة';
 
   @override
@@ -8275,6 +8278,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get capabilitiesNameAdminIntegrations => 'ضبط التكاملات';
+
+  @override
+  String get capabilitiesNameIntegrationsOwnAccount => 'اربط حسابك الخارجي الخاص';
 
   @override
   String get capabilitiesNameDocumentsEtaInvoice => 'إدخال فاتورة إلكترونية';
