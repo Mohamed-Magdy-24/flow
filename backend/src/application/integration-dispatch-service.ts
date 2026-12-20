@@ -3,7 +3,8 @@ import { assertFieldsEditable, automationBody, maySeeAmount, visibleFieldKeys } 
 import { backoffSeconds, givesUpAfter } from '../domain/integration-retry.js';
 import { renderJsonTemplate, resolveOwnPath } from '../domain/json-template.js';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
-import { hasSiteAccess, type Principal } from '../domain/authorization.js';
+import { hasSiteAccess, visibleSiteIds, type Principal } from '../domain/authorization.js';
+import { mappingMatchesConnection, mayUseBoundConnection, paperMatchesConnection } from '../domain/factory-binding.js';
 import { can } from '../domain/capabilities.js';
 import { canOpenDocument } from './document-visibility.js';
 import {
@@ -30,7 +31,7 @@ export class IntegrationDispatchService extends IntegrationCore {
     const hash = createHash('sha256').update(token).digest('hex');
     const found = await this.pool.query(
       `SELECT t.id AS token_id, t.integration_id, t.owner_user_id AS token_owner, t.revoked_at AS token_revoked_at,
-              i.enabled, i.revoked_at, i.revoked_reason, i.owner_user_id
+              i.enabled, i.revoked_at, i.revoked_reason, i.owner_user_id, i.site_id
        FROM integration_tokens t JOIN integrations i ON i.id = t.integration_id
        WHERE t.token_hash = $1`,
       [hash],
@@ -42,6 +43,20 @@ export class IntegrationDispatchService extends IntegrationCore {
     if (connection.revoked_at) throw conflict('This connection is revoked', { reason: CALL_STOPPED_BY_REVOKED_CONNECTION, revokedReason: (connection.revoked_reason as string | null) ?? 'revoked' });
     if (connection.token_revoked_at) throw conflict('This token has been revoked', { reason: 'token_revoked' });
     if (!connection.enabled) throw conflict('This connection is turned off', { reason: 'connection_disabled' });
+    // A token on a factory-bound connection (legacy, or issued by an
+    // administrator owner) stops with the link: owner inactive, factory
+    // deactivated, or owner no longer reaching the factory refuses here.
+    if (connection.site_id) {
+      const live = await this.pool.query(
+        `SELECT 1 FROM sites s JOIN users owner ON owner.id = $2 AND owner.status = 'active'
+          WHERE s.id = $1 AND s.active
+            AND (EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = owner.id AND us.site_id = s.id)
+              OR EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id
+                          WHERE ur.user_id = owner.id AND r.all_sites))`,
+        [connection.site_id, connection.owner_user_id],
+      );
+      if (!live.rows.length) throw conflict('This connection belongs to a factory its owner no longer reaches', { reason: 'factory_not_reached' });
+    }
     const mapping = await this.pool.query(
       `SELECT * FROM integration_mappings
        WHERE integration_id = $1 AND target_kind <> 'push_document'
@@ -113,6 +128,20 @@ export class IntegrationDispatchService extends IntegrationCore {
   }
 
   private async applyMapping(map: Record<string, unknown>, body: Record<string, unknown>, tokenId: string, integrationId: string, callId: string | null = null): Promise<string | null> {
+    // Defence for rows written before the binding existed: a bound connection's mapping
+    // never raises or touches a paper of another factory.
+    const boundRow = await this.pool.query('SELECT site_id, owner_user_id FROM integrations WHERE id = $1', [integrationId]);
+    const boundSiteId = (boundRow.rows[0]?.site_id as string | null) ?? null;
+    if (!mappingMatchesConnection(boundSiteId, (map.site_id as string | null) ?? null)) {
+      throw invalid('This connection is bound to one factory; its mapping names another', { siteId: 'factory_mismatch' });
+    }
+    // On a bound connection a create mapping must name that factory exactly
+    // (a null factory is not a wildcard), and papers are raised for the
+    // link's owner, never for somebody else under the owner's credentials.
+    if (boundSiteId && map.target_kind === 'create_document'
+        && (map.site_id !== boundSiteId || map.created_by_user_id !== boundRow.rows[0]?.owner_user_id)) {
+      throw invalid('A personal link raises papers only in its factory, for its owner', { siteId: 'factory_mismatch' });
+    }
     const fieldMap = (map.field_map as Record<string, string>) ?? {};
     const mapped: Record<string, unknown> = {};
     for (const [from, to] of Object.entries(fieldMap)) {
@@ -137,6 +166,15 @@ export class IntegrationDispatchService extends IntegrationCore {
       if (!acting) throw invalid('The account this mapping raises papers for cannot act', { createdByUserId: 'inactive' });
       if (!hasSiteAccess(acting, map.site_id as string)) {
         throw invalid('The account this mapping raises papers for cannot see that factory', { siteId: 'not_visible' });
+      }
+      // A personal link is self-service configuration, so it cannot raise a
+      // paper type its owner was never granted on the access screen.
+      if (boundSiteId && !can(acting, 'admin.integrations')) {
+        const grant = await this.pool.query(
+          'SELECT 1 FROM user_type_grants WHERE user_id = $1 AND doc_type_id = $2',
+          [map.created_by_user_id, type.rows[0].id],
+        );
+        if (!grant.rows.length) throw invalid('The account this mapping raises papers for is not granted that document type', { typeCode: 'not_granted' });
       }
       const owner = await this.pool.query('SELECT department_id FROM users WHERE id = $1', [map.created_by_user_id as string]);
       const r = await this.pool.query(
@@ -170,6 +208,7 @@ export class IntegrationDispatchService extends IntegrationCore {
     const acting = await this.users.loadPrincipal(this.pool, map.created_by_user_id as string);
     const paper = await this.docs.get(this.pool, id);
     if (!acting || !paper || !(await canOpenDocument(this.pool, this.docs, acting, paper))) throw notFound('Document not found');
+    if (boundSiteId && paper.siteId !== boundSiteId) throw notFound('Document not found');
     const type = await this.docs.findTypeById(this.pool, paper.docTypeId);
     const isDraft = paper.status === 'DRAFT';
     const schema = (type?.formSchema ?? {}) as { fields?: { key?: string; reference?: boolean }[] };
@@ -262,7 +301,7 @@ export class IntegrationDispatchService extends IntegrationCore {
     if (!actor) return 0;
     // A node-scoped endpoint hears only its own node; an endpoint with no node hears every stage.
     const endpoints = await this.pool.query(
-      `SELECT e.id, e.url, e.body_template, i.id AS integration_id, i.owner_user_id AS connection_owner, sh.id AS share_id
+      `SELECT e.id, e.url, e.body_template, i.id AS integration_id, i.site_id AS connection_site_id, i.owner_user_id AS connection_owner, sh.id AS share_id
        FROM integration_endpoints e
        JOIN integrations i ON i.id = e.integration_id
        LEFT JOIN LATERAL (
@@ -270,17 +309,20 @@ export class IntegrationDispatchService extends IntegrationCore {
          WHERE s.integration_id = i.id AND s.revoked_at IS NULL
            AND ((s.subject_kind = 'user' AND s.subject_user_id = $1)
              OR (s.subject_kind = 'role' AND s.subject_role = ANY($2::text[]))
-             OR (s.subject_kind = 'site' AND s.subject_site_id = ANY($3::uuid[])))
+             OR (s.subject_kind = 'site' AND ($6::bool OR s.subject_site_id = ANY($3::uuid[]))))
          ORDER BY s.created_at LIMIT 1
        ) sh ON true
        WHERE e.direction = 'outbound' AND i.enabled AND i.revoked_at IS NULL
-         AND (i.owner_user_id = $1 OR sh.id IS NOT NULL)
+         AND (i.owner_user_id = $1 OR (i.site_id IS NULL AND sh.id IS NOT NULL))
          AND ($4::uuid IS NULL OR i.id = $4)
-         AND ($5::uuid IS NULL OR e.cycle_node_id IS NULL OR e.cycle_node_id = $5)`,
-      [actor.id, [...actor.roles], [...actor.siteIds], integrationId, nodeId ?? null],
+         AND ($5::uuid IS NULL OR e.cycle_node_id IS NULL OR e.cycle_node_id = $5)
+         AND (i.site_id IS NULL OR i.site_id = (SELECT site_id FROM documents WHERE id = $7::uuid))`,
+      [actor.id, [...actor.roles], visibleSiteIds(actor) === 'all' ? [] : [...visibleSiteIds(actor)], integrationId, nodeId ?? null, visibleSiteIds(actor) === 'all', documentId],
     );
     let queued = 0;
     for (const endpoint of endpoints.rows) {
+      if (!mayUseBoundConnection(actor, (endpoint.connection_site_id as string | null) ?? null)) continue;
+      if (endpoint.connection_site_id && !can(actor, 'admin.integrations') && !can(actor, 'integrations.ownAccount', endpoint.connection_site_id as string)) continue;
       const rendered = renderTemplate((endpoint.body_template as string | null) ?? '{"event":"{{event}}","document":"{{document.id}}"}', { ...body, event });
       await this.pool.query(
         `INSERT INTO integration_calls (integration_id, endpoint_id, direction, event, endpoint_url, document_id, request, state, next_attempt_at, actor_user_id, owner_user_id, share_id)
@@ -330,8 +372,17 @@ export class IntegrationDispatchService extends IntegrationCore {
   ): Promise<{ queued: number }> {
     const row = await this.loadConnection(integrationId);
     this.assertLive(row);
-    const usable = row.owner_user_id === p.id || (await this.sharedWith(p, integrationId)) !== null;
+    // A personal link sends only for its owner; a share on one (legacy rows
+    // aside, sharing is refused) never carries another person's paper.
+    const usable = row.owner_user_id === p.id || (row.site_id === null && (await this.sharedWith(p, integrationId)) !== null);
     if (!usable) throw forbidden('This connection is not yours and has not been shared with you');
+    if (!mayUseBoundConnection(p, row.site_id)) throw forbidden('This connection belongs to a factory outside your access');
+    if (row.site_id) this.requireOwnAccountRight(p, row.site_id);
+    // The paper's factory is read from the paper, never taken from the caller.
+    const paperRow = await this.pool.query('SELECT site_id FROM documents WHERE id = $1', [paper.id]);
+    if (!paperMatchesConnection(row.site_id, (paperRow.rows[0]?.site_id as string | null) ?? null)) {
+      throw invalid('This connection is bound to one factory and cannot send a paper of another factory', { siteId: 'factory_mismatch' });
+    }
     if (!row.enabled) throw conflict('This connection is turned off', { reason: 'connection_disabled' });
     const queued = await this.enqueue(
       'document.send',
@@ -391,16 +442,49 @@ export class IntegrationDispatchService extends IntegrationCore {
        ) SELECT count(*)::int AS n FROM stopped`,
       [CALL_STOPPED_BY_REVOKED_SHARE],
     );
-    const due = await this.pool.query(
+    // Queued calls on a personal link die here if the owner lost the
+    // factory by any path (role removal, deactivation, suspension), not
+    // only by factory assignment, or if the paper is another factory's.
+    const stoppedBound = await this.pool.query(
+      `WITH stopped AS (
+         UPDATE integration_calls c SET state = 'dead', error = $1, next_attempt_at = NULL, updated_at = now()
+         FROM integrations i
+         WHERE c.integration_id = i.id AND i.site_id IS NOT NULL
+           AND c.direction = 'outbound' AND c.state IN ('pending', 'failed')
+           AND (NOT EXISTS (SELECT 1 FROM sites s WHERE s.id = i.site_id AND s.active)
+             OR NOT EXISTS (SELECT 1 FROM users owner WHERE owner.id = i.owner_user_id AND owner.status = 'active'
+                  AND (EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = owner.id AND us.site_id = i.site_id)
+                    OR EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id
+                                WHERE ur.user_id = owner.id AND r.all_sites)))
+             OR EXISTS (SELECT 1 FROM documents d WHERE d.id = c.document_id AND d.site_id <> i.site_id))
+         RETURNING c.id
+       ) SELECT count(*)::int AS n FROM stopped`,
+      ['Stopped: the connection owner no longer reaches the factory this link belongs to'],
+    );
+    // Claim before sending: pushing next_attempt_at out is the lease, taken
+    // atomically with SKIP LOCKED, so a manual run racing the sweep (or a
+    // second replica) cannot send the same call twice. A crash mid-send
+    // leaves the call due again when the lease lapses, never lost.
+    const claimed = await this.pool.query(
+      `UPDATE integration_calls SET next_attempt_at = now() + interval '10 minutes', updated_at = now()
+        WHERE id IN (
+          SELECT c.id FROM integration_calls c
+          JOIN integrations i ON i.id = c.integration_id
+          WHERE c.direction = 'outbound' AND c.state IN ('pending', 'failed') AND c.endpoint_id IS NOT NULL
+            AND i.enabled AND i.revoked_at IS NULL
+            AND (c.next_attempt_at IS NULL OR c.next_attempt_at <= now())
+          ORDER BY c.created_at LIMIT $1
+          FOR UPDATE OF c SKIP LOCKED
+        ) RETURNING id`,
+      [limit],
+    );
+    const due = claimed.rows.length === 0 ? { rows: [] as Record<string, unknown>[] } : await this.pool.query(
       `SELECT c.id, c.attempt, c.request, c.event, c.integration_id, e.url, e.method, e.headers, e.timeout_ms, e.secret_cipher
        FROM integration_calls c
        LEFT JOIN integration_endpoints e ON e.id = c.endpoint_id
-       JOIN integrations i ON i.id = c.integration_id
-       WHERE c.direction = 'outbound' AND c.state IN ('pending', 'failed') AND c.endpoint_id IS NOT NULL
-         AND i.enabled AND i.revoked_at IS NULL
-         AND (c.next_attempt_at IS NULL OR c.next_attempt_at <= now())
-       ORDER BY c.created_at LIMIT $1`,
-      [limit],
+       WHERE c.id = ANY($1::uuid[])
+       ORDER BY c.created_at`,
+      [claimed.rows.map((r) => r.id as string)],
     );
     let sent = 0;
     let failed = 0;
@@ -420,7 +504,7 @@ export class IntegrationDispatchService extends IntegrationCore {
       if (result.ok) {
         sent += 1;
         await this.pool.query(
-          `UPDATE integration_calls SET state = 'delivered', attempt = $2, response_status = $3, response_body = $4, latency_ms = $5, error = NULL, updated_at = now() WHERE id = $1`,
+          `UPDATE integration_calls SET state = 'delivered', attempt = $2, response_status = $3, response_body = $4, latency_ms = $5, error = NULL, next_attempt_at = NULL, updated_at = now() WHERE id = $1`,
           [row.id, attempt, result.status, result.text.slice(0, 4000), result.latencyMs],
         );
         await this.recordHealth(row.integration_id as string, true, null);
@@ -439,17 +523,32 @@ export class IntegrationDispatchService extends IntegrationCore {
         await this.recordHealth(row.integration_id as string, false, result.error);
       }
     }
-    return { sent, failed, dead, stopped: (stoppedConnection.rows[0].n as number) + (stoppedShare.rows[0].n as number) };
+    return { sent, failed, dead, stopped: (stoppedConnection.rows[0].n as number) + (stoppedShare.rows[0].n as number) + (stoppedBound.rows[0].n as number) };
   }
 
   /** Puts a dead call back in the queue, keeping its history and its payload. Only its connection's owner. */
   async replay(p: Principal, callId: string): Promise<void> {
-    const r = await this.pool.query(`SELECT id, direction, integration_id, owner_user_id FROM integration_calls WHERE id = $1`, [callId]);
+    const r = await this.pool.query(`SELECT id, direction, state, document_id, integration_id, owner_user_id FROM integration_calls WHERE id = $1`, [callId]);
     if (r.rowCount === 0) throw notFound('Call not found');
     if (r.rows[0].direction !== 'outbound') throw invalid('Only an outbound call can be replayed', { direction: 'inbound' });
+    // Replaying a delivered call would send the same paper twice; a pending
+    // one is already queued. Only a stopped call goes back in the queue.
+    if (!['dead', 'failed'].includes(r.rows[0].state as string)) {
+      throw conflict('Only a stopped call can be replayed', { state: r.rows[0].state as string });
+    }
     const connection = r.rows[0].integration_id ? await this.loadConnection(r.rows[0].integration_id as string) : null;
     if (connection && connection.owner_user_id !== p.id) throw forbidden('Only the person whose connection carried this call can replay it');
     if (connection?.revoked_at) throw conflict('This connection is revoked', { reason: connection.revoked_reason ?? 'revoked' });
+    if (connection?.site_id) {
+      if (!mayUseBoundConnection(p, connection.site_id)) throw forbidden('This connection belongs to a factory outside your access');
+      this.requireOwnAccountRight(p, connection.site_id);
+      if (r.rows[0].document_id) {
+        const paper = await this.pool.query('SELECT site_id FROM documents WHERE id = $1', [r.rows[0].document_id]);
+        if (!paperMatchesConnection(connection.site_id, (paper.rows[0]?.site_id as string | null) ?? null)) {
+          throw invalid('This connection is bound to one factory and cannot send a paper of another factory', { siteId: 'factory_mismatch' });
+        }
+      }
+    }
     await this.pool.query(`UPDATE integration_calls SET state = 'pending', attempt = 1, next_attempt_at = now(), error = NULL, updated_at = now() WHERE id = $1`, [callId]);
     await this.audit.append(this.pool, { actorId: p.id, entity: 'integration_call', entityId: callId, action: 'replay', before: null, after: { state: 'pending' } });
   }

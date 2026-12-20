@@ -1443,6 +1443,7 @@
       "admin.eta": "Set up ETA invoicing",
       "admin.factories": "Manage factories",
       "admin.integrations": "Configure integrations",
+      "integrations.ownAccount": "Link your own external account",
       "admin.userRoles": "Manage accounts and roles",
       "approvals.bulkApprove": "Approve several documents at once",
       "approvals.reassign": "Hand a step to a colleague",
@@ -1620,7 +1621,8 @@
       "returned": "Returned",
       "submit": "Submitted",
       "relay": "Relayed",
-      "withdraw": "Withdrawn"
+      "withdraw": "Withdrawn",
+      "transfer": "Paper handed over"
     },
     "paperTitle": "Where the paper is",
     "paperRecord": "Record",
@@ -2376,6 +2378,7 @@
     "connectionsTitle": "My connections",
     "connectionsSubtitle": "Your own account at each system Flow talks to. The secret is yours: nobody else uses it unless you share it or hand it on, and no one, not even an administrator, can read it.",
     "connectOwn": "Connect your own account",
+    "companyConnection": "Company connection (no factory)",
     "connectOwnHint": "Add your own account at the outside system. It belongs to you, it is used only when you send a paper through it, and every use is written down with your name on it.",
     "connect": "Connect",
     "mine": "My connections",
