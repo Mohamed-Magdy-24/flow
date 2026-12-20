@@ -177,8 +177,13 @@ export class ODataSourceService {
   private headersFor(source: Record<string, unknown>): Record<string, string> {
     // A configured Authorization header is dropped: the auth mode owns that
     // header, so a stale pasted token can never shadow the real credential.
+    // Configured headers may not impersonate the transport or an internal
+    // caller: authorization is owned by the auth mode, and host/cookie/
+    // forwarding headers would let a source address one service while
+    // claiming to be another. Dropped at call time, so legacy rows are safe.
+    const refused = new Set(['authorization', 'host', 'cookie', 'content-length', 'transfer-encoding', 'connection', 'forwarded', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-real-ip']);
     const configured = Object.fromEntries(
-      Object.entries((source.headers as Record<string, string>) ?? {}).filter(([name]) => name.toLowerCase() !== 'authorization'),
+      Object.entries((source.headers as Record<string, string>) ?? {}).filter(([name]) => !refused.has(name.toLowerCase())),
     );
     const headers: Record<string, string> = { accept: 'application/json', ...configured };
     const auth = this.authFor(source);
@@ -296,10 +301,6 @@ export class ODataSourceService {
     }
   }
 
-  private require(p: Principal): void {
-    if (!can(p, 'admin.integrations')) throw forbidden('Only the CFO, GM or administrator can configure integrations');
-  }
-
   async add(p: Principal, integrationId: string, input: SourceInput): Promise<{ id: string; warning: string | null }> {
     await this.integrations.assertOwnerOf(p, integrationId);
     // Judged again here, not only in the input schema: this service is the boundary, and a caller
@@ -360,6 +361,11 @@ export class ODataSourceService {
   }
 
   async list(p: Principal, integrationId: string) {
+    // The source list carries the service address, headers and sign-in name:
+    // the owner's alone, as before. A share grants browsing the archive
+    // through a company connection, not its configuration. The usable
+    // check first keeps a connection the caller cannot reach a 404.
+    await this.integrations.assertUsable(p, integrationId);
     await this.integrations.assertOwnerOf(p, integrationId);
     const r = await this.pool.query(
       `SELECT id, kind, name, service_url, entity_set, filter, select_fields, order_by, top_limit, key_field, headers, auth_mode, auth_username, auth_domain, archive_title_field, archive_date_field, archive_type_field, (secret_cipher IS NOT NULL) AS has_secret
@@ -413,7 +419,11 @@ export class ODataSourceService {
    * guarantee the inbound webhook gives, applied to a pull.
    */
   async pull(p: Principal, integrationId: string, sourceId: string): Promise<PullResult> {
-    await this.integrations.assertOwnerOf(p, integrationId);
+    // A pull is a write: it raises papers under the connection owner's
+    // credentials and mapping, so it stays the owner's alone, as before.
+    // A share grants browsing the archive, never pulling.
+    await this.integrations.assertUsable(p, integrationId);
+    const usable = await this.integrations.assertOwnerOf(p, integrationId);
     const loaded = await this.load(integrationId, sourceId);
     const mapping = await this.pool.query(
       `SELECT * FROM integration_mappings WHERE integration_id = $1 AND target_kind = 'create_document' ORDER BY created_at LIMIT 1`,
@@ -421,6 +431,9 @@ export class ODataSourceService {
     );
     if (mapping.rowCount === 0) throw invalid('This integration has no mapping that creates a paper, so a record has nowhere to go', { mapping: 'missing' });
     const map = mapping.rows[0];
+    if (usable.siteId && map.site_id !== usable.siteId) {
+      throw invalid('This connection is bound to one factory; its mapping raises papers in another', { siteId: 'factory_mismatch' });
+    }
     const url = this.pullUrl(loaded.source);
     const started = Date.now();
     const controller = new AbortController();
@@ -432,20 +445,20 @@ export class ODataSourceService {
       status = res.status;
       text = res.text;
     } catch (err) {
-      await this.recordCall(integrationId, url, 'odata.pull', null, { url }, null, 'dead', `The source could not be reached: ${(err as Error).message}`, Date.now() - started, null);
+      await this.recordCall(integrationId, url, 'odata.pull', null, { url }, null, 'dead', `The source could not be reached: ${(err as Error).message}`, Date.now() - started, null, { actorId: p.id, ownerId: p.id, shareId: null });
       throw conflict(`The OData source could not be reached: ${(err as Error).message}`);
     } finally {
       clearTimeout(timer);
     }
     if (status < 200 || status >= 300) {
-      await this.recordCall(integrationId, url, 'odata.pull', null, { url }, status, 'dead', `HTTP ${status}: ${text.slice(0, 300)}`, Date.now() - started, text.slice(0, 2000));
+      await this.recordCall(integrationId, url, 'odata.pull', null, { url }, status, 'dead', `HTTP ${status}: ${text.slice(0, 300)}`, Date.now() - started, text.slice(0, 2000), { actorId: p.id, ownerId: p.id, shareId: null });
       throw conflict(`The OData source answered ${status}: ${text.slice(0, 200)}`);
     }
     let body: unknown;
     try {
       body = JSON.parse(text);
     } catch {
-      await this.recordCall(integrationId, url, 'odata.pull', null, { url }, status, 'dead', 'The answer was not JSON', Date.now() - started, text.slice(0, 2000));
+      await this.recordCall(integrationId, url, 'odata.pull', null, { url }, status, 'dead', 'The answer was not JSON', Date.now() - started, text.slice(0, 2000), { actorId: p.id, ownerId: p.id, shareId: null });
       throw conflict('The OData source did not answer with JSON');
     }
     // A v4 service answers under `value`, a v3 service (NAV 2015) under `results`; both are the same read.
@@ -466,7 +479,7 @@ export class ODataSourceService {
       for (const field of (map.required_fields as string[]) ?? []) {
         if (payload[field] === undefined) throw invalid(`The record is missing ${field}`, { payload: `missing_${field}` });
       }
-      const callId = await this.recordCall(integrationId, url, 'odata.pull', key, { url, record }, null, 'pending', null, null, null);
+      const callId = await this.recordCall(integrationId, url, 'odata.pull', key, { url, record }, null, 'pending', null, null, null, { actorId: p.id, ownerId: p.id, shareId: null });
       const recordStarted = Date.now();
       try {
         const documentId = await this.integrations.applyInbound(map, payload, integrationId);
@@ -516,7 +529,7 @@ export class ODataSourceService {
     } finally {
       clearTimeout(timer);
     }
-    const callId = await this.recordCall(integrationId, url, 'odata.write', null, { key: input.key, values: input.values }, status || null, failure ? 'dead' : 'delivered', failure, Date.now() - started, text.slice(0, 2000));
+    const callId = await this.recordCall(integrationId, url, 'odata.write', null, { key: input.key, values: input.values }, status || null, failure ? 'dead' : 'delivered', failure, Date.now() - started, text.slice(0, 2000), { actorId: p.id, ownerId: p.id, shareId: null });
     return { url, status, ok: failure === null, body: text.slice(0, 2000), callId };
   }
 
@@ -636,14 +649,16 @@ export class ODataSourceService {
     return result;
   }
 
-  /** The sources this person may read through: on their own connections, and on ones shared with them. */
+  /** The sources this person may read through: their own links, and company connections shared with them. */
   async usableSources(p: Principal) {
     const connections = await this.integrations.usable(p);
     if (connections.length === 0) return [];
     const r = await this.pool.query(
-      `SELECT s.id, s.integration_id, s.name, s.entity_set, s.auth_mode, i.name_en, i.name_ar, i.owner_user_id, owner.full_name AS owner_name
+      `SELECT s.id, s.integration_id, s.name, s.entity_set, s.auth_mode, i.name_en, i.name_ar, i.owner_user_id, owner.full_name AS owner_name,
+              i.site_id, site.name_en AS site_name_en, site.name_ar AS site_name_ar
        FROM integration_sources s
        JOIN integrations i ON i.id = s.integration_id
+       LEFT JOIN sites site ON site.id = i.site_id
        LEFT JOIN users owner ON owner.id = i.owner_user_id
        WHERE s.integration_id = ANY($1::uuid[]) AND i.enabled AND i.revoked_at IS NULL
        ORDER BY i.code, s.created_at`,
@@ -659,6 +674,11 @@ export class ODataSourceService {
       connectionNameAr: x.name_ar as string,
       mine: x.owner_user_id === p.id,
       ownerName: (x.owner_name as string | null) ?? null,
+      // Which factory a personal link belongs to, so a person linked to two
+      // factories can tell their two archives apart in the picker.
+      siteId: (x.site_id as string | null) ?? null,
+      siteNameEn: (x.site_name_en as string | null) ?? null,
+      siteNameAr: (x.site_name_ar as string | null) ?? null,
     }));
   }
 
@@ -676,8 +696,13 @@ export class ODataSourceService {
     sourceId: string,
     f: { q?: string; type?: string; from?: string; to?: string; limit: number; offset: number },
   ): Promise<{ items: NavArchivePaper[]; total: number; truncated: boolean; mine: boolean; ownerName: string | null }> {
+    // No archive right at all is a refusal before the connection is even
+    // looked up, as before; an unshared connection stays a 404 for a reader
+    // who holds the right, so its existence is not leaked either way.
     if (!can(p, 'archive.view')) throw forbidden('The archive is not open to your account');
     const usable = await this.integrations.assertUsable(p, integrationId);
+    // Scoped to the link's factory: a per-factory deny of archive.view holds.
+    if (!can(p, 'archive.view', usable.siteId ?? undefined)) throw forbidden('The archive is not open to your account');
     const loaded = await this.load(integrationId, sourceId);
     const source = loaded.source;
     const pageSize = 200;
@@ -784,12 +809,13 @@ export class ODataSourceService {
     error: string | null,
     latencyMs: number | null,
     responseBody: string | null,
+    attribution?: { actorId: string; ownerId: string | null; shareId: string | null },
   ): Promise<string> {
     try {
       const r = await this.pool.query(
-        `INSERT INTO integration_calls (integration_id, direction, event, endpoint_url, idempotency_key, request, response_status, response_body, latency_ms, state, error)
-         VALUES ($1,'inbound',$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
-        [integrationId, event, url, idempotencyKey, JSON.stringify(request), responseStatus, responseBody, latencyMs, state, error],
+        `INSERT INTO integration_calls (integration_id, direction, event, endpoint_url, idempotency_key, request, response_status, response_body, latency_ms, state, error, actor_user_id, owner_user_id, share_id)
+         VALUES ($1,'inbound',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
+        [integrationId, event, url, idempotencyKey, JSON.stringify(request), responseStatus, responseBody, latencyMs, state, error, attribution?.actorId ?? null, attribution?.ownerId ?? null, attribution?.shareId ?? null],
       );
       return r.rows[0].id as string;
     } catch (err) {

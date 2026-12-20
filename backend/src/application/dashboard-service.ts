@@ -24,6 +24,15 @@ export interface DashboardSummary {
 }
 
 const CACHE_TTL_MS = 5 * 60_000;
+/** Scopes computed in the same burst expire spread over this window instead of all at once. */
+const CACHE_TTL_JITTER_MS = 30_000;
+
+/** Deterministic per-scope jitter: the same scope always gets the same offset, no clock games. */
+function ttlJitterMs(key: string): number {
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  return hash % CACHE_TTL_JITTER_MS;
+}
 /** Upper bound on cached scopes so filter combinations cannot grow memory without limit. */
 export const DASHBOARD_CACHE_MAX = 200;
 
@@ -32,6 +41,12 @@ export class DashboardService {
   private readonly cache = new LruCache<string, { at: number; value: DashboardSummary }>(DASHBOARD_CACHE_MAX);
   /** Requests for a scope that is being computed wait for that one computation instead of starting their own. */
   private readonly inflight = new Map<string, Promise<DashboardSummary>>();
+  /**
+   * Bumped on every invalidation. A computation that started before a write may still answer the
+   * requests already waiting on it, but it must not store its pre-write numbers as the fresh
+   * cache entry, and requests arriving after the write must not join it.
+   */
+  private generation = 0;
 
   constructor(private readonly pool: pg.Pool) {}
 
@@ -40,8 +55,8 @@ export class DashboardService {
    * has just submitted a paper must not be shown the numbers from before they submitted it.
    */
   invalidate(): void {
+    this.generation += 1;
     this.cache.clear();
-    this.inflight.clear();
   }
 
   async summary(p: Principal, f: DashboardFilters): Promise<DashboardSummary> {
@@ -52,19 +67,21 @@ export class DashboardService {
     const deptIds = hasRole(p, ROLE.DEPT_MANAGER) && !hasAnyRole(p, [ROLE.FACTORY_MANAGER]) && siteIds !== null ? p.managedDepartmentIds : null;
     const key = JSON.stringify({ s: siteIds, d: deptIds, f });
     const hit = this.cache.get(key);
-    if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.value;
+    if (hit && Date.now() - hit.at < CACHE_TTL_MS + ttlJitterMs(key)) return hit.value;
     if (hit) this.cache.delete(key);
-    const running = this.inflight.get(key);
+    const generation = this.generation;
+    const inflightKey = `${generation}:${key}`;
+    const running = this.inflight.get(inflightKey);
     if (running) return running;
     const computation = this.compute(siteIds, deptIds, f).then((value) => {
-      this.cache.set(key, { at: Date.now(), value });
+      if (generation === this.generation) this.cache.set(key, { at: Date.now(), value });
       return value;
     });
-    this.inflight.set(key, computation);
+    this.inflight.set(inflightKey, computation);
     try {
       return await computation;
     } finally {
-      this.inflight.delete(key);
+      this.inflight.delete(inflightKey);
     }
   }
 

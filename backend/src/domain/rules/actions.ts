@@ -86,6 +86,7 @@ const CAPABILITY_VERB: Readonly<Record<string, ActionVerb>> = {
   'admin.delegations': 'delegate',
   'admin.audit': 'view',
   'admin.integrations': 'configure',
+  'integrations.ownAccount': 'configure',
   'admin.eta': 'configure',
   'admin.configTransfer': 'configure',
   'admin.automations': 'configure',
