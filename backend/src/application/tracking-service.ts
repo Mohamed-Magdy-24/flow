@@ -5,6 +5,7 @@ import { assertCanReceive, assertCanSend, cleanMovementNote } from '../domain/mo
 import { can } from '../domain/capabilities.js';
 import type { PaperFacts } from '../domain/rules/condition.js';
 import { holdsPaperRight, PAPER_PERMISSION, paperRouteTargets } from '../domain/paper-permissions.js';
+import { transferDecision } from '../domain/factory-binding.js';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { STUCK_DOCUMENTS_LIMIT } from '../shared/constants.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -27,6 +28,8 @@ export interface StuckRow {
 
 export interface PaperState {
   holder: string | null;
+  /** The recorded holder as an account, when the holder is a known person and not free text. */
+  holderUserId: string | null;
   location: string | null;
   /** The factory the paper original is in now, from the movement log. */
   currentSiteId: string;
@@ -52,7 +55,7 @@ export interface HolderLoad {
 }
 
 export interface TrailEvent {
-  kind: 'arrived' | 'received' | 'approved' | 'returned' | 'submit' | 'relay' | 'withdraw';
+  kind: 'arrived' | 'received' | 'approved' | 'returned' | 'submit' | 'relay' | 'withdraw' | 'transfer';
   step: number | null;
   actor: string | null;
   at: string;
@@ -165,9 +168,9 @@ export class TrackingService {
       const row = await this.movementRepo.receive(tx, { documentId, movementId, receivedBy: p.id });
       if (!row) throw conflict('That movement is already closed');
       await tx.query(
-        `INSERT INTO document_paper (document_id, holder, location, updated_by, updated_at) VALUES ($1, $2, $3, $4, now())
-         ON CONFLICT (document_id) DO UPDATE SET holder = $2, location = $3, updated_by = $4, updated_at = now()`,
-        [documentId, receiver, siteCode, p.id],
+        `INSERT INTO document_paper (document_id, holder, holder_user_id, location, updated_by, updated_at) VALUES ($1, $2, $5, $3, $4, now())
+         ON CONFLICT (document_id) DO UPDATE SET holder = $2, holder_user_id = $5, location = $3, updated_by = $4, updated_at = now()`,
+        [documentId, receiver, siteCode, p.id, p.id],
       );
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'paper_received', before: { toSiteId }, after: { movementId } });
     });
@@ -228,10 +231,7 @@ export class TrackingService {
 
   /** The custody trail of one document: every arrival, receipt and hand-over with who and when. */
   async trail(p: Principal, documentId: string): Promise<TrailEvent[]> {
-    const sites = this.scope(p);
-    const doc = await this.pool.query('SELECT site_id FROM documents WHERE id = $1', [documentId]);
-    const siteId = doc.rows[0]?.site_id as string | undefined;
-    if (!siteId || (sites !== null && !sites.includes(siteId))) throw notFound('Document not found');
+    await this.paperPlace(p, documentId);
     const r = await this.pool.query(
       `SELECT kind, step_no AS step, actor, at, side FROM (
          SELECT 'arrived' AS kind, si.step_no, NULL::text AS actor, si.assigned_at AS at, NULL::text AS side FROM step_instances si WHERE si.document_id = $1
@@ -241,7 +241,10 @@ export class TrackingService {
          SELECT h.kind, h.step_no, u.full_name, h.handed_over_at, NULL::text AS side FROM handover_log h JOIN users u ON u.id = h.handed_over_by WHERE h.document_id = $1 AND h.kind IN ('submit', 'relay', 'withdraw')
          UNION ALL
          SELECT si.decision, si.step_no, u.full_name, si.decided_at, si.branch_side AS side FROM step_instances si LEFT JOIN users u ON u.id = si.assignee_id WHERE si.document_id = $1 AND si.decided_at IS NOT NULL
-       ) e ORDER BY at, step_no`,
+         UNION ALL
+         SELECT 'transfer', NULL, COALESCE(fu.full_name, '—') || ' → ' || tu.full_name, pt.created_at, NULL::text FROM paper_transfers pt
+           LEFT JOIN users fu ON fu.id = pt.from_user_id JOIN users tu ON tu.id = pt.to_user_id WHERE pt.document_id = $1
+       ) e ORDER BY at, step_no NULLS LAST`,
       [documentId],
     );
     let prev: number | null = null;
@@ -263,17 +266,20 @@ export class TrackingService {
 
   /** Where the paper original is now (empty fields when nobody recorded it). */
   async paper(p: Principal, documentId: string): Promise<PaperState> {
-    const place = await this.paperPlace(p, documentId);
+    return this.paperState(await this.paperPlace(p, documentId), documentId);
+  }
+
+  private async paperState(place: PaperPlace, documentId: string): Promise<PaperState> {
     const r = await this.pool.query(
-      `SELECT dp.holder, dp.location, u.full_name AS "updatedByName", dp.updated_at AS "updatedAt"
+      `SELECT dp.holder, dp.holder_user_id AS "holderUserId", dp.location, u.full_name AS "updatedByName", dp.updated_at AS "updatedAt"
        FROM document_paper dp LEFT JOIN users u ON u.id = dp.updated_by WHERE dp.document_id = $1`,
       [documentId],
     );
     const row = r.rows[0];
     const tracked = { currentSiteId: place.currentSiteId, currentSiteCode: place.currentSiteCode };
     return row
-      ? { ...tracked, holder: row.holder, location: row.location, updatedByName: row.updatedByName, updatedAt: new Date(row.updatedAt).toISOString() }
-      : { ...tracked, holder: null, location: null, updatedByName: null, updatedAt: null };
+      ? { ...tracked, holder: row.holder, holderUserId: row.holderUserId ?? null, location: row.location, updatedByName: row.updatedByName, updatedAt: new Date(row.updatedAt).toISOString() }
+      : { ...tracked, holder: null, holderUserId: null, location: null, updatedByName: null, updatedAt: null };
   }
 
   /** The paper's own values, so a rule about its type, its amount or its stage can decide. */
@@ -296,23 +302,59 @@ export class TrackingService {
     };
   }
 
-  /** Hand the paper original to a named colleague: recorded as the holder, they are told, the trail shows it. */
+  /**
+   * Hand the paper original to a named colleague in the factory the paper is in now.
+   * Only the recorded holder hands it on; a manager (tracking.paper) may move another
+   * person's paper and that is recorded as an override. The receiver must be an active
+   * account assigned to that factory — a paper crosses factories by send/receive, never
+   * by naming somebody elsewhere. Every hand-over is a paper_transfers row, on the trail.
+   */
   async transferPaper(p: Principal, documentId: string, toUserId: string): Promise<PaperState> {
-    const siteId = await this.visibleDocSite(p, documentId);
+    // Handing a paper on is everyone's capability, so it is gated on reaching the factory
+    // the paper is in — not on tracking.view, which only managers hold.
+    const place = await this.movementRepo.place(this.pool, documentId);
+    if (!place || !hasSiteAccess(p, place.currentSiteId)) throw notFound('Document not found');
+    const siteId = place.currentSiteId;
     if (!can(p, 'tracking.transfer', siteId, await this.paperFacts(documentId))) throw forbidden('Handing over the paper original is not enabled for your account');
-    const to = await this.users.fullName(this.pool, toUserId);
-    if (!to || toUserId === p.id) throw invalid('Choose another colleague', { userId: 'unknown' });
+    if (toUserId === p.id) throw invalid('Choose another colleague', { userId: 'self' });
+    const target = await this.pool.query(
+      `SELECT u.full_name FROM users u
+        WHERE u.id = $1 AND u.status = 'active'
+          AND (EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = u.id AND us.site_id = $2)
+            OR EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id
+                        WHERE ur.user_id = u.id AND r.all_sites))`,
+      [toUserId, siteId],
+    );
+    if (!target.rows.length) throw invalid('Choose an active colleague in the factory the paper is in', { userId: 'factory_mismatch' });
+    const to = target.rows[0].full_name as string;
     await withTransaction(this.pool, async (tx) => {
-      const before = await tx.query('SELECT holder, location FROM document_paper WHERE document_id = $1', [documentId]);
+      await tx.query('INSERT INTO document_paper (document_id, updated_by) VALUES ($1, $2) ON CONFLICT (document_id) DO NOTHING', [documentId, p.id]);
+      const before = await tx.query('SELECT holder, holder_user_id, location FROM document_paper WHERE document_id = $1 FOR UPDATE', [documentId]);
+      const holderUserId = (before.rows[0]?.holder_user_id as string | null) ?? null;
+      const decision = transferDecision({ actorId: p.id, holderUserId, managerOverride: can(p, 'tracking.paper', siteId) });
+      if (!decision.allowed) throw forbidden('Only the recorded holder can hand this paper on');
       await tx.query(
-        `INSERT INTO document_paper (document_id, holder, location, updated_by) VALUES ($1, $2, $3, $4)
-         ON CONFLICT (document_id) DO UPDATE SET holder = $2, updated_by = $4, updated_at = now()`,
-        [documentId, to, before.rows[0]?.location ?? null, p.id],
+        `INSERT INTO document_paper (document_id, holder, holder_user_id, location, updated_by) VALUES ($1, $2, $5, $3, $4)
+         ON CONFLICT (document_id) DO UPDATE SET holder = $2, holder_user_id = $5, updated_by = $4, updated_at = now()`,
+        [documentId, to, before.rows[0]?.location ?? place.currentSiteCode, p.id, toUserId],
       );
-      await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'paper_transfer', before: before.rows[0] ?? null, after: { holder: to } });
-      await tx.query(`INSERT INTO notifications (user_id, document_id, event, payload) VALUES ($1, $2, 'paper_transferred', '{}'::jsonb)`, [toUserId, documentId]);
+      const transfer = await tx.query(
+        `INSERT INTO paper_transfers (document_id, from_user_id, to_user_id, actor_id, override, site_id)
+         VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+        [documentId, holderUserId, toUserId, p.id, decision.override, siteId],
+      );
+      const transferId = transfer.rows[0].id as string;
+      await this.audit.append(tx, {
+        actorId: p.id, entity: 'document', entityId: documentId, action: 'paper_transfer',
+        before: { holder: before.rows[0]?.holder ?? null, holderUserId },
+        after: { holder: to, holderUserId: toUserId, transferId, override: decision.override, siteId },
+      });
+      await tx.query(
+        `INSERT INTO notifications (user_id, document_id, event, payload) VALUES ($1, $2, 'paper_transferred', $3::jsonb)`,
+        [toUserId, documentId, JSON.stringify({ transferId, fromUserId: holderUserId, actorId: p.id, override: decision.override })],
+      );
     });
-    return this.paper(p, documentId);
+    return this.paperState(place, documentId);
   }
 
   /** Nudge the people who hold the current step. Needs tracking.reminders. */
@@ -330,17 +372,24 @@ export class TrackingService {
 
   /** Record who holds the paper original and where it is. Needs tracking.paper and sight of the factory. */
   async setPaper(p: Principal, documentId: string, input: { holder: string | null; location: string | null }): Promise<PaperState> {
-    const siteId = await this.visibleDocSite(p, documentId);
+    // The factory the paper is in now decides, not the one that raised it:
+    // a manager of the creation factory does not rewrite custody elsewhere.
+    const place = await this.paperPlace(p, documentId);
+    const siteId = place.currentSiteId;
     if (!can(p, 'tracking.paper', siteId, await this.paperFacts(documentId))) throw forbidden('Recording the paper original is not enabled for your account');
     const holder = input.holder?.trim() || null;
     const location = input.location?.trim() || null;
     if (!holder && !location) throw invalid('Say who holds the paper or where it is kept');
     await withTransaction(this.pool, async (tx) => {
-      const before = await tx.query('SELECT holder, location FROM document_paper WHERE document_id = $1', [documentId]);
+      const before = await tx.query('SELECT holder, holder_user_id, location FROM document_paper WHERE document_id = $1', [documentId]);
+      // A location-only correction (or restating the same holder) keeps the
+      // recorded holder account; only naming a different holder clears it.
+      const keepHolderId = holder !== null && holder === (before.rows[0]?.holder ?? null)
+        ? ((before.rows[0]?.holder_user_id as string | null) ?? null) : null;
       await tx.query(
-        `INSERT INTO document_paper (document_id, holder, location, updated_by) VALUES ($1, $2, $3, $4)
-         ON CONFLICT (document_id) DO UPDATE SET holder = $2, location = $3, updated_by = $4, updated_at = now()`,
-        [documentId, holder, location, p.id],
+        `INSERT INTO document_paper (document_id, holder, holder_user_id, location, updated_by) VALUES ($1, $2, $5, $3, $4)
+         ON CONFLICT (document_id) DO UPDATE SET holder = $2, holder_user_id = $5, location = $3, updated_by = $4, updated_at = now()`,
+        [documentId, holder, location, p.id, keepHolderId],
       );
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'paper', before: before.rows[0] ?? null, after: { holder, location } });
     });

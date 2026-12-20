@@ -11,7 +11,9 @@ import { PersonSelect } from '../documents/PersonSelect';
 import { api } from '../../shared/api/client';
 import { useApiError } from '../../shared/hooks/useApiError';
 
-/** Who holds the paper original and where it is kept. Visible with tracking.view, editable with tracking.paper. */
+/** Who holds the paper original and where it is kept. The record is visible with tracking.view and
+ * editable with tracking.paper; handing the paper on is tracking.transfer, which every account
+ * holds, so a holder without tracking.view still gets the hand-over button on its own. */
 export function PaperCard({ documentId }: { documentId: string }) {
   const { t } = useTranslation();
   const { can } = useAuth();
@@ -32,7 +34,7 @@ export function PaperCard({ documentId }: { documentId: string }) {
   });
   const transfer = useMutation({
     mutationFn: () => api(`/tracking/documents/${documentId}/transfer`, { method: 'POST', body: { userId: xfer } }),
-    onSuccess: async () => { setXfer(null); toast('success', t('granular.transferred')); await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] }); },
+    onSuccess: async () => { setXfer(null); toast('success', t('granular.transferred')); await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] }); await queryClient.invalidateQueries({ queryKey: ['tracking-trail', documentId] }); },
     onError: (e) => toast('error', apiError(e)),
   });
   const remind = useMutation({
@@ -40,7 +42,24 @@ export function PaperCard({ documentId }: { documentId: string }) {
     onSuccess: (r) => toast('success', t('granular.reminded', { count: r.sent })),
     onError: (e) => toast('error', apiError(e)),
   });
-  if (!paper) return null;
+  if (!paper) {
+    // No tracking.view: the record itself is refused, but the holder may still hand the paper on.
+    if (query.isLoading || !can('tracking.transfer')) return null;
+    return (
+      <Card>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-3)' }}>
+          <h3 className="card__title" style={{ margin: 0 }}>{t('tracking.paperTitle')}</h3>
+          <Button variant="secondary" size="sm" onClick={() => setXfer('')}>{t('granular.transfer')}</Button>
+        </div>
+        {xfer !== null && (
+          <Dialog title={t('granular.transferTitle')} onClose={() => setXfer(null)} actions={<><Button variant="ghost" onClick={() => setXfer(null)}>{t('common.cancel')}</Button><Button disabled={!xfer} loading={transfer.isPending} onClick={() => transfer.mutate()}>{t('granular.transfer')}</Button></>}>
+            <p>{t('granular.transferBody')}</p>
+            <PersonSelect label={t('granular.person')} value={xfer} onChange={setXfer} />
+          </Dialog>
+        )}
+      </Card>
+    );
+  }
   const recorded = !!(paper.holder || paper.location);
   return (
     <Card>
