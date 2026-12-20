@@ -246,6 +246,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kindWithdraw => 'Withdrawn';
 
   @override
+  String get kindTransfer => 'Paper handed over';
+
+  @override
   String get stageN => 'Stage';
 
   @override
@@ -8344,6 +8347,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get capabilitiesNameAdminIntegrations => 'Configure integrations';
+
+  @override
+  String get capabilitiesNameIntegrationsOwnAccount =>
+      'Link your own external account';
 
   @override
   String get capabilitiesNameDocumentsEtaInvoice => 'Enter an e-invoice';

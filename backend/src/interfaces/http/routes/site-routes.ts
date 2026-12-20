@@ -75,7 +75,7 @@ export function siteRoutes(app: FastifyInstance, s: Services): void {
     await s.sites.updateDepartment(requirePrincipal(req), parse(id, req.params).id, parse(departmentUpdateBody, req.body));
     return reply.status(204).send();
   });
-  app.put('/users/:id/sites', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => {
+  app.put('/users/:id/sites', { preHandler: authenticateWith(s, 'admin.access') }, async (req, reply) => {
     await s.sites.assignUserSites(requirePrincipal(req), parse(id, req.params).id, parse(assignBody, req.body).siteIds);
     return reply.status(204).send();
   });
