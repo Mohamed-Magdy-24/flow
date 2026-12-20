@@ -14,8 +14,10 @@ import { DateText } from '../../shared/DateText';
 /**
  * My connections: the accounts this person has at the systems outside Flow.
  *
- * A connection is theirs. Its secret is theirs, nobody else uses it unless they share it, and an
- * administrator can see that it exists and whether it is healthy without ever seeing the secret. The
+ * A connection is theirs. Its secret is theirs; a factory-bound connection is a personal link
+ * nobody else can use or be shared, and a company connection is used by others only where its
+ * owner shared it. An administrator can see that it exists and whether it is healthy without
+ * ever seeing the secret. The
  * page shows three groups because that is the whole truth of who can use what: mine, shared with me,
  * and — for an administrator — every connection in the installation as metadata only.
  */
@@ -26,13 +28,16 @@ export function IntegrationsPage() {
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const ar = i18n.language === 'ar';
-  const canConnect = can('admin.integrations');
+  const isAdmin = can('admin.integrations');
+  // Linking your own external account to a factory you reach is every
+  // account's right; company configuration stays with administrators.
+  const canConnect = isAdmin || can('integrations.ownAccount');
   const name = (c: { nameEn: string; nameAr: string }) => (ar ? c.nameAr : c.nameEn);
 
   const connections = useQuery({ queryKey: ['integrations'], queryFn: queries.integrations });
-  const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: canConnect });
+  const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: isAdmin });
   const sites = useQuery({ queryKey: ['sites'], queryFn: queries.sites, enabled: canConnect });
-  const cycles = useQuery({ queryKey: ['cycles'], queryFn: queries.adminCycles, enabled: canConnect });
+  const cycles = useQuery({ queryKey: ['cycles'], queryFn: queries.adminCycles, enabled: isAdmin });
   // The types a mapping may point at: the admin list where the account may read it, its own otherwise.
   const adminTypes = useQuery({ queryKey: ['admin-doc-types'], queryFn: queries.adminDocTypes, enabled: canConnect && can('manageDocuments') });
   const myTypes = useQuery({ queryKey: ['types'], queryFn: queries.types, enabled: canConnect && !can('manageDocuments') });
@@ -45,7 +50,7 @@ export function IntegrationsPage() {
     queryFn: () => queries.integrationCalls({ direction: filter.direction || undefined, state: filter.state || undefined }),
   });
 
-  const [form, setForm] = useState({ code: '', nameEn: '', nameAr: '' });
+  const [form, setForm] = useState({ code: '', nameEn: '', nameAr: '', siteId: '' });
   const [endpoint, setEndpoint] = useState({ url: '', method: 'POST', bodyTemplate: '', timeoutMs: '10000', secret: '', cycleNodeId: '' });
   const [issuedToken, setIssuedToken] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<string | null>(null);
@@ -62,8 +67,8 @@ export function IntegrationsPage() {
   };
 
   const create = useMutation({
-    mutationFn: () => queries.createIntegration({ code: form.code.trim().toUpperCase(), nameEn: form.nameEn, nameAr: form.nameAr, enabled: true }),
-    onSuccess: async (r) => { setForm({ code: '', nameEn: '', nameAr: '' }); setSelectedId(r.id); toast('success', t('settings.saved')); await refresh(); },
+    mutationFn: () => queries.createIntegration({ code: form.code.trim().toUpperCase(), nameEn: form.nameEn, nameAr: form.nameAr, siteId: form.siteId || null, enabled: true }),
+    onSuccess: async (r) => { setForm({ code: '', nameEn: '', nameAr: '', siteId: '' }); setSelectedId(r.id); toast('success', t('settings.saved')); await refresh(); },
     onError: (e) => toast('error', apiError(e)),
   });
   const addEndpoint = useMutation({
@@ -117,13 +122,18 @@ export function IntegrationsPage() {
   });
   // A mapping is what an incoming payload becomes, so it is entered here and nowhere else.
   const addMapping = useMutation({
-    mutationFn: () =>
-      queries.addIntegrationMapping(selectedId!, {
-        targetKind: mapping.targetKind,
-        typeCode: mapping.targetKind === 'create_document' ? mapping.typeCode : null,
-        siteId: mapping.targetKind === 'create_document' ? mapping.siteId : null,
-        createdByUserId: mapping.targetKind === 'create_document' ? mapping.userId : null,
-        statusCode: mapping.targetKind === 'change_status' ? mapping.statusCode : null,
+    mutationFn: () => {
+      // A personal link may carry only the pull mapping, whatever the form
+      // was last set to on another connection.
+      const personal = Boolean(detailData?.siteId) && !isAdmin;
+      const targetKind = personal ? 'create_document' as const : mapping.targetKind;
+      return queries.addIntegrationMapping(selectedId!, {
+        targetKind,
+        typeCode: targetKind === 'create_document' ? mapping.typeCode : null,
+        // A personal link pulls only into its factory, raised for its owner.
+        siteId: targetKind === 'create_document' ? (detailData?.siteId ?? mapping.siteId) : null,
+        createdByUserId: targetKind === 'create_document' ? (personal ? profile?.id ?? null : mapping.userId) : null,
+        statusCode: targetKind === 'change_status' ? mapping.statusCode : null,
         idempotencyField: mapping.idempotencyField.trim() || 'id',
         requiredFields: mapping.required.split(',').map((f) => f.trim()).filter(Boolean),
         fieldMap: Object.fromEntries(
@@ -133,7 +143,8 @@ export function IntegrationsPage() {
             .filter((parts) => parts.length === 2 && Boolean(parts[0]?.trim()) && Boolean(parts[1]?.trim()))
             .map((parts) => [parts[0]!.trim(), parts[1]!.trim()]),
         ),
-      }),
+      });
+    },
     onSuccess: async () => { setMapping({ targetKind: 'create_document', typeCode: '', siteId: '', userId: '', statusCode: '', idempotencyField: 'id', required: '', fieldMap: '' }); toast('success', t('settings.saved')); await refresh(); },
     onError: (e) => toast('error', apiError(e)),
   });
@@ -156,6 +167,12 @@ export function IntegrationsPage() {
   const shared = rows.filter((c) => !c.mine && c.sharedWithMe !== null);
   const others = rows.filter((c) => !c.mine && c.sharedWithMe === null);
   const detailData = detail.data as IntegrationDetail | undefined;
+  // A personal link carries its owner's source and pull mapping only:
+  // endpoints, tokens, push rules and sharing are company configuration.
+  // Sharing is refused for every bound link, an administrator's included:
+  // the credentials are that person's own external account.
+  const boundLink = Boolean(detailData?.siteId);
+  const personalLink = boundLink && !isAdmin;
 
   const healthBadge = (h: Integration['health']) => (
     <Badge tone={h === 'healthy' ? 'success' : h === 'unhealthy' ? 'danger' : 'neutral'}>{t(`integrations.health.${h}`)}</Badge>
@@ -203,8 +220,13 @@ export function IntegrationsPage() {
             <Input label={t('common.code')} value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} maxLength={24} required />
             <Input label={t('settings.nameEn')} value={form.nameEn} onChange={(e) => setForm({ ...form, nameEn: e.target.value })} maxLength={120} required />
             <Input label={t('settings.nameAr')} value={form.nameAr} onChange={(e) => setForm({ ...form, nameAr: e.target.value })} maxLength={120} dir="rtl" required />
+            <Select label={t('integrations.factory')} value={form.siteId} onChange={(e) => setForm({ ...form, siteId: e.target.value })} required={!isAdmin}>
+              {isAdmin && <option value="">{t('integrations.companyConnection')}</option>}
+              {(sites.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}
+            </Select>
             <Button type="submit" loading={create.isPending}>{t('integrations.connect')}</Button>
           </form>
+          {!isAdmin && sites.data && sites.data.items.length === 0 && <p className="integrations__hint">{t('integrations.noFactoriesYet')}</p>}
         </Card>
       )}
 
@@ -222,6 +244,7 @@ export function IntegrationsPage() {
                 <button type="button" className={`integrations__item${i.id === selectedId ? ' is-active' : ''}`} onClick={() => { setSelectedId(i.id); setIssuedToken(null); setTestResult(null); }}>
                   <span>{name(i)}</span>
                   <span className="integrations__code">· <bdi>{i.code}</bdi></span>
+                  {i.siteId && <span className="integrations__code">· {ar ? i.siteNameAr ?? i.siteNameEn : i.siteNameEn ?? i.siteNameAr}</span>}
                   {healthBadge(i.health)}
                   <span className="integrations__counts">
                     {t('integrations.counts', {
@@ -257,6 +280,8 @@ export function IntegrationsPage() {
 
       {selectedId && detailData && detailData.full && (
         <>
+          {!personalLink && (
+          <>
           <Card title={t('integrations.outbound')}>
             <form className="integrations__grid" onSubmit={(e) => { e.preventDefault(); addEndpoint.mutate(); }}>
               <Input label={t('integrations.url')} value={endpoint.url} onChange={(e) => setEndpoint({ ...endpoint, url: e.target.value })} dir="ltr" required />
@@ -321,28 +346,38 @@ export function IntegrationsPage() {
               ))}
             </ul>
           </Card>
+          </>
+          )}
 
           <Card title={t('integrations.mappings')}>
             <p className="integrations__hint">{t('integrations.mappingsHint')}</p>
             <form className="integrations__grid integrations__grid--three" onSubmit={(e) => { e.preventDefault(); addMapping.mutate(); }}>
-              <Select label={t('integrations.mappingBecomes')} value={mapping.targetKind} onChange={(e) => setMapping({ ...mapping, targetKind: e.target.value as 'create_document' | 'change_status' })}>
+              <Select label={t('integrations.mappingBecomes')} value={personalLink ? 'create_document' : mapping.targetKind} onChange={(e) => setMapping({ ...mapping, targetKind: e.target.value as 'create_document' | 'change_status' })}>
                 <option value="create_document">{t('integrations.eventKind.create_document')}</option>
-                <option value="change_status">{t('integrations.eventKind.change_status')}</option>
+                {!personalLink && <option value="change_status">{t('integrations.eventKind.change_status')}</option>}
               </Select>
-              {mapping.targetKind === 'create_document' ? (
+              {personalLink || mapping.targetKind === 'create_document' ? (
                 <>
                   <Select label={t('integrations.documentType')} value={mapping.typeCode} onChange={(e) => setMapping({ ...mapping, typeCode: e.target.value })} required>
                     <option value="">—</option>
                     {mappingTypes.map((tp) => <option key={tp.code} value={tp.code}>{ar ? tp.nameAr : tp.nameEn}</option>)}
                   </Select>
-                  <Select label={t('integrations.factory')} value={mapping.siteId} onChange={(e) => setMapping({ ...mapping, siteId: e.target.value })} required>
-                    <option value="">—</option>
-                    {(sites.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}
-                  </Select>
-                  <Select label={t('integrations.createdFor')} value={mapping.userId} onChange={(e) => setMapping({ ...mapping, userId: e.target.value })} required>
-                    <option value="">—</option>
-                    {(users.data?.items ?? []).map((u) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
-                  </Select>
+                  {/* A personal link's factory and raised-for account are already
+                      decided: its factory, and its owner. Asking again would offer
+                      choices the server refuses, and a non-administrator has no
+                      user list to choose from. */}
+                  {!personalLink && (
+                    <>
+                      <Select label={t('integrations.factory')} value={mapping.siteId} onChange={(e) => setMapping({ ...mapping, siteId: e.target.value })} required>
+                        <option value="">—</option>
+                        {(sites.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}
+                      </Select>
+                      <Select label={t('integrations.createdFor')} value={mapping.userId} onChange={(e) => setMapping({ ...mapping, userId: e.target.value })} required>
+                        <option value="">—</option>
+                        {(users.data?.items ?? []).map((u) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
+                      </Select>
+                    </>
+                  )}
                 </>
               ) : (
                 <Input label={t('integrations.statusCode')} value={mapping.statusCode} onChange={(e) => setMapping({ ...mapping, statusCode: e.target.value })} maxLength={30} required />
@@ -376,8 +411,9 @@ export function IntegrationsPage() {
 
           <SourcesCard integration={detailData} />
 
-          <PushRuleCard integration={detailData} lang={ar ? 'ar' : 'en'} />
+          {!personalLink && <PushRuleCard integration={detailData} lang={ar ? 'ar' : 'en'} />}
 
+          {!boundLink && (
           <Card title={t('integrations.sharing')}>
             <p className="integrations__hint">{t('integrations.sharingHint')}</p>
             <form className="integrations__grid" onSubmit={(e) => { e.preventDefault(); share.mutate(); }}>
@@ -420,6 +456,7 @@ export function IntegrationsPage() {
               </ul>
             )}
           </Card>
+          )}
 
           <Card title={t('integrations.stop')}>
             <p className="integrations__hint">{t('integrations.stopHint')}</p>
@@ -436,6 +473,7 @@ export function IntegrationsPage() {
               <li key={i.id}>
                 <bdi>{i.code}</bdi>
                 <span>{name(i)}</span>
+                {i.siteId && <span className="integrations__code">{ar ? i.siteNameAr ?? i.siteNameEn : i.siteNameEn ?? i.siteNameAr}</span>}
                 <span className="integrations__code">{t('integrations.ownerIs', { name: i.owner.name ?? '' })}</span>
                 {healthBadge(i.health)}
               </li>
