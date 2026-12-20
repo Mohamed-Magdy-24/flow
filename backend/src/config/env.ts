@@ -25,6 +25,13 @@ const baseSchema = z.object({
   /** Interface the API listens on. 0.0.0.0 suits containers; set 127.0.0.1 to keep it on the host only. */
   HOST: z.string().min(1).default('0.0.0.0'),
   DATABASE_URL: z.string().url(),
+  /**
+   * Optional: a direct connection to Postgres, bypassing any transaction pooler (PgBouncer) that
+   * DATABASE_URL points at. Session state does not survive transaction pooling, so the realtime
+   * LISTEN connection, the scheduled-job advisory locks and migrations use this address. Unset:
+   * DATABASE_URL itself, which is correct for the bundled single-container deployment.
+   */
+  DATABASE_DIRECT_URL: z.string().url().optional(),
   /** Optional: the database password on its own, so it does not have to be URL-encoded in DATABASE_URL. */
   DB_PASSWORD: z.string().min(1).optional(),
   /** Optional: where the first-run setup code is written (mode 0600). Required in production, where the code is never logged. */
@@ -239,6 +246,8 @@ export type AppConfig = Readonly<{
   port: number;
   host: string;
   databaseUrl: string;
+  /** Direct Postgres address for LISTEN, session advisory locks and migrations; equals databaseUrl when no pooler is in front. */
+  databaseDirectUrl: string;
   db: { poolMax: number; idleTimeoutMs: number; statementTimeoutMs: number; connectTimeoutMs: number };
   jwtAccessSecret: string;
   jwtAccessTtlSeconds: number;
@@ -331,6 +340,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     port: e.PORT,
     host: e.HOST,
     databaseUrl: withDbPassword(e.DATABASE_URL, e.DB_PASSWORD),
+    databaseDirectUrl: withDbPassword(e.DATABASE_DIRECT_URL ?? e.DATABASE_URL, e.DB_PASSWORD),
     setupCodeFile: e.SETUP_CODE_FILE ?? null,
     db: { poolMax: e.DB_POOL_MAX, idleTimeoutMs: e.DB_IDLE_TIMEOUT_MS, statementTimeoutMs: e.DB_STATEMENT_TIMEOUT_MS, connectTimeoutMs: e.DB_CONNECT_TIMEOUT_MS },
     jwtAccessSecret: e.JWT_ACCESS_SECRET,

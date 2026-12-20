@@ -637,5 +637,7 @@
   "capabilitiesReadOnly": "capabilities.readOnly",
   "capabilitiesReadOnlyHint": "capabilities.readOnlyHint",
   "capabilitiesReadOnlyOn": "capabilities.readOnlyOn",
-  "capabilitiesReadOnlyOff": "capabilities.readOnlyOff"
+  "capabilitiesReadOnlyOff": "capabilities.readOnlyOff",
+  "kindTransfer": "kind.transfer",
+  "capabilitiesNameIntegrationsOwnAccount": "capabilities.name.integrations.ownAccount"
 }

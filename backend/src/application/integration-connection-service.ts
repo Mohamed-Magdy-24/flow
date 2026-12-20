@@ -1,7 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { can } from '../domain/capabilities.js';
-import type { Principal } from '../domain/authorization.js';
+import { hasSiteAccess, type Principal } from '../domain/authorization.js';
+import { boundConnectionUsableBy, isPersonalLink, mappingMatchesConnection, shareMatchesConnection } from '../domain/factory-binding.js';
 import { formSchemaDef } from '../domain/form-schema.js';
 import { findReferenceField } from '../domain/reference-fields.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
@@ -39,7 +40,7 @@ export class IntegrationConnectionService extends IntegrationCore {
   async summaryFor(p: Principal): Promise<{ canConnect: boolean; usable: number; sendable: number; sealingAvailable: boolean }> {
     const rows = await this.usable(p);
     return {
-      canConnect: can(p, 'admin.integrations'),
+      canConnect: can(p, 'admin.integrations') || can(p, 'integrations.ownAccount'),
       usable: rows.length,
       sendable: rows.filter((c) => c.sendableEndpoints > 0).length,
       // False when the installation has no key to seal a secret with, so the screen can say so before
@@ -51,13 +52,18 @@ export class IntegrationConnectionService extends IntegrationCore {
   // ---------------------------------------------------------------- configuration
 
   async list(p: Principal): Promise<ConnectionSummary[]> {
-    const rows = await this.selectConnections(p, can(p, 'admin.integrations'));
-    return rows.map((r) => this.summary(r, p));
+    const admin = can(p, 'admin.integrations');
+    const rows = await this.selectConnections(p, admin);
+    // A personal link is invisible to everybody but its owner (an administrator
+    // sees metadata only, to stop a compromised account); a legacy share on
+    // one does not even list it.
+    return rows.filter((r) => admin || !isPersonalLink(r.site_id) || r.owner_user_id === p.id).map((r) => this.summary(r, p));
   }
 
   /** A connection is created by a person for themselves; the secret that follows is theirs. */
   async create(p: Principal, input: IntegrationInput): Promise<{ id: string }> {
-    this.requireConnector(p);
+    this.requireConnector(p, input.siteId);
+    if (input.siteId) await this.assertBindableSite(p, input.siteId);
     return withTransaction(this.pool, async (tx) => {
       // The same code twice is only a clash for the same person: two accountants may both call theirs ETA.
       const exists = await tx.query('SELECT 1 FROM integrations WHERE code = $1 AND owner_user_id = $2 AND revoked_at IS NULL', [input.code, p.id]);
@@ -75,6 +81,38 @@ export class IntegrationConnectionService extends IntegrationCore {
     const row = await this.loadConnection(id);
     this.assertOwner(p, row);
     this.assertLive(row);
+    if (input.siteId) await this.assertBindableSite(p, input.siteId);
+    if (input.siteId !== undefined && input.siteId !== row.site_id) {
+      // Turning a personal link into a company connection (unbinding) or
+      // moving it to another factory is not a way around the personal rules:
+      // unbinding is an administrator's act, rebinding needs the own-account
+      // right in the new factory, and a connection with live shares cannot
+      // become personal while other people travel on it.
+      if (input.siteId === null && !this.isIntegrationAdmin(p)) {
+        throw forbidden('A personal link cannot be unbound; stop it and link the other factory instead');
+      }
+      if (input.siteId) this.requireOwnAccountRight(p, input.siteId);
+      if (input.siteId && !row.site_id) {
+        const shared = await this.pool.query(
+          'SELECT 1 FROM integration_shares WHERE integration_id = $1 AND revoked_at IS NULL LIMIT 1', [id]);
+        if (shared.rows.length) throw conflict('This connection is shared with other people; revoke its shares before binding it to a factory as a personal link');
+      }
+    }
+    if (input.siteId && input.siteId !== row.site_id) {
+      // Rebinding a portfolio link must not strand shares or mappings written for the old
+      // factory: they are revoked or removed first, so nothing silently crosses factories.
+      const stranded = await this.pool.query(
+        `SELECT
+           (SELECT count(*)::int FROM integration_shares WHERE integration_id = $1 AND revoked_at IS NULL
+              AND subject_kind = 'site' AND subject_site_id IS DISTINCT FROM $2::uuid) AS shares,
+           (SELECT count(*)::int FROM integration_mappings WHERE integration_id = $1
+              AND site_id IS NOT NULL AND site_id IS DISTINCT FROM $2::uuid) AS mappings`,
+        [id, input.siteId ?? null],
+      );
+      if ((stranded.rows[0].shares as number) > 0 || (stranded.rows[0].mappings as number) > 0) {
+        throw conflict('This connection still has shares or mappings for its current factory; revoke or remove them before binding it to another factory', { siteId: 'stranded' });
+      }
+    }
     await withTransaction(this.pool, async (tx) => {
       const prev = await tx.query('SELECT * FROM integrations WHERE id = $1', [id]);
       await tx.query(
@@ -89,6 +127,13 @@ export class IntegrationConnectionService extends IntegrationCore {
     });
   }
 
+  /** Binding a connection to a factory: the factory must be live and in the owner's own reach. */
+  private async assertBindableSite(p: Principal, siteId: string): Promise<void> {
+    const site = await this.pool.query('SELECT 1 FROM sites WHERE id = $1 AND active', [siteId]);
+    if (!site.rows.length) throw invalid('That factory does not exist', { siteId: 'unknown' });
+    if (!hasSiteAccess(p, siteId)) throw forbidden('You cannot bind a connection to a factory outside your access');
+  }
+
   /**
    * One connection in full. The owner sees its endpoints, its tokens and the people it is shared with.
    * Anybody else — including an administrator — gets what says a connection exists, whose it is and
@@ -97,7 +142,7 @@ export class IntegrationConnectionService extends IntegrationCore {
   async detail(p: Principal, id: string) {
     const row = await this.loadConnection(id);
     const mine = row.owner_user_id === p.id;
-    const shared = await this.sharedWith(p, id);
+    const shared = isPersonalLink(row.site_id) ? null : await this.sharedWith(p, id);
     if (!mine && !shared && !can(p, 'admin.integrations')) throw notFound('Connection not found');
     const base = this.summary(row, p);
     if (!mine) {
@@ -166,6 +211,15 @@ export class IntegrationConnectionService extends IntegrationCore {
     const row = await this.loadConnection(integrationId);
     this.assertOwner(p, row);
     this.assertLive(row);
+    // Endpoints and webhook tokens are company configuration: a personal
+    // link carries its owner's source only, never an address Flow posts
+    // papers to or a token an outsider posts in on.
+    if (isPersonalLink(row.site_id) && !this.isIntegrationAdmin(p)) {
+      throw forbidden('A personal link cannot carry endpoints or webhook tokens; those belong to a company connection');
+    }
+    if (!boundConnectionUsableBy(p, row.owner_user_id, row.site_id)) {
+      throw forbidden('This connection belongs to a factory outside your access');
+    }
     if (input.direction === 'outbound' && !input.url) throw invalid('An outbound endpoint needs a URL', { url: 'required' });
     if (input.secret && !this.secrets.available) {
       throw invalid('This installation has no INTEGRATION_SECRET_KEY, so a secret cannot be stored safely', { secret: 'no_key' });
@@ -204,6 +258,15 @@ export class IntegrationConnectionService extends IntegrationCore {
     const row = await this.loadConnection(integrationId);
     this.assertOwner(p, row);
     this.assertLive(row);
+    // Endpoints and webhook tokens are company configuration: a personal
+    // link carries its owner's source only, never an address Flow posts
+    // papers to or a token an outsider posts in on.
+    if (isPersonalLink(row.site_id) && !this.isIntegrationAdmin(p)) {
+      throw forbidden('A personal link cannot carry endpoints or webhook tokens; those belong to a company connection');
+    }
+    if (!boundConnectionUsableBy(p, row.owner_user_id, row.site_id)) {
+      throw forbidden('This connection belongs to a factory outside your access');
+    }
     const token = `flow_${randomBytes(24).toString('base64url')}`;
     const hash = createHash('sha256').update(token).digest('hex');
     await withTransaction(this.pool, async (tx) => {
@@ -231,6 +294,26 @@ export class IntegrationConnectionService extends IntegrationCore {
     }
     if (input.targetKind === 'change_status' && !input.statusCode) {
       throw invalid('Changing a status needs the status', { statusCode: 'required' });
+    }
+    if (!mappingMatchesConnection(row.site_id, input.siteId)) {
+      throw invalid('This connection is bound to one factory; a mapping on it cannot name another factory', { siteId: 'factory_mismatch' });
+    }
+    if (isPersonalLink(row.site_id) && !this.isIntegrationAdmin(p)) {
+      // The one mapping a personal link may carry: pulling the owner's own
+      // records into papers of that factory, raised for the owner. Push
+      // rules and status changes are company automation.
+      if (input.targetKind !== 'create_document' || input.siteId !== row.site_id || input.createdByUserId !== p.id) {
+        throw forbidden('A personal link may only pull your own records into papers of its factory, raised for you');
+      }
+      this.requireOwnAccountRight(p, row.site_id);
+      // Self-service configuration cannot raise a type the access screen
+      // never granted this account.
+      const grant = await this.pool.query(
+        `SELECT 1 FROM user_type_grants g JOIN document_types t ON t.id = g.doc_type_id
+          WHERE g.user_id = $1 AND t.code = $2 AND t.enabled`,
+        [p.id, input.typeCode],
+      );
+      if (!grant.rows.length) throw invalid('That document type is not granted to your account', { typeCode: 'not_granted' });
     }
     if (input.targetKind === 'push_document') await this.assertPushRule(integrationId, input);
     return withTransaction(this.pool, async (tx) => {
@@ -337,8 +420,11 @@ export class IntegrationConnectionService extends IntegrationCore {
       if (!u.rows.length) throw invalid('That account is not active', { userId: 'unknown' });
     }
     if (input.subjectKind === 'site') {
-      const site = await this.pool.query('SELECT 1 FROM sites WHERE id = $1', [input.siteId]);
+      const site = await this.pool.query('SELECT 1 FROM sites WHERE id = $1 AND active', [input.siteId]);
       if (!site.rows.length) throw invalid('That factory does not exist', { siteId: 'unknown' });
+    }
+    if (!shareMatchesConnection(row.site_id)) {
+      throw invalid('A personal link cannot be shared: the credentials are your own external account, so each person links theirs to the factory they reach', { siteId: 'personal_link' });
     }
     return withTransaction(this.pool, async (tx) => {
       const existing = await tx.query(
@@ -400,6 +486,10 @@ export class IntegrationConnectionService extends IntegrationCore {
     const row = await this.loadConnection(integrationId);
     this.assertOwner(p, row);
     this.assertLive(row);
+    if (!boundConnectionUsableBy(p, row.owner_user_id, row.site_id)) {
+      throw forbidden('This connection belongs to a factory outside your access');
+    }
+    if (row.site_id) this.requireOwnAccountRight(p, row.site_id);
     const endpoint = await this.pool.query(
       `SELECT id, url, method, headers, timeout_ms, secret_cipher FROM integration_endpoints
        WHERE integration_id = $1 AND direction = 'outbound' AND url IS NOT NULL ORDER BY created_at LIMIT 1`,

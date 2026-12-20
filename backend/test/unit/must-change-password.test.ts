@@ -10,7 +10,7 @@ function servicesFor(principal: Principal): Services {
     pool: {} as never,
     tokens: { verifyAccess: async () => ({ userId: principal.id, jti: 'jti-test' }) },
     accessRevocations: { isRevoked: async () => false },
-    users: { loadPrincipal: async () => principal },
+    users: { loadAuthenticatedPrincipal: async () => ({ principal, tokenRevoked: false }) },
   } as unknown as Services;
 }
 
