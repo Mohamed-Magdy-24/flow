@@ -8,7 +8,8 @@ import { seedReference } from './seed.js';
 loadDotEnv();
 
 const config = loadConfig();
-const pool = createPool(config.databaseUrl);
+// Migrations hold a session advisory lock and may build indexes: always direct, never through a transaction pooler.
+const pool = createPool(config.databaseDirectUrl);
 const applied = await runMigrations(pool, MIGRATIONS_DIR);
 console.log(applied.length ? `Applied: ${applied.join(', ')}` : 'Database is up to date');
 // Reference data (roles, workflows, document types) is idempotent and part of every deploy, so a

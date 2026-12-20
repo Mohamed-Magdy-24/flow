@@ -6,7 +6,7 @@ import { claimScopeFor, isClaimedScope } from '../domain/role-claims.js';
 import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
 import type { RoleClaimRepository } from '../infrastructure/repositories/role-claim-repository.js';
 import { visibleSiteIds, type Principal } from '../domain/authorization.js';
-import { assertSitesInScope, assertUserInScope } from './user-scope.js';
+import { assertSitesInScope, assertUserInScope, stopBoundCallsForRemovedSites } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
 import { normalizeEmail, normalizeFullName } from '../domain/identity-text.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
@@ -46,7 +46,18 @@ export class SiteService {
     this.requireCfo(p);
     return withTransaction(this.pool, async (tx) => {
       const site = await this.sites.create(tx, input);
-      await this.audit.append(tx, { actorId: p.id, entity: 'site', entityId: site.id, action: 'create', before: null, after: site });
+      // A creator whose reach is scoped (the admin.factories right granted to
+      // one factory's account) must be able to staff the factory they just
+      // made: assign them to it. Cross-factory accounts already reach it and
+      // are not assigned, so their own factory list stays clean. Factories
+      // are data — any code, any count; nothing here names one.
+      const vis = visibleSiteIds(p);
+      const assignedCreator = vis !== 'all';
+      if (assignedCreator) {
+        const mine = await this.sites.siteIdsOf(tx, p.id);
+        await this.sites.replaceUserSites(tx, p.id, [...new Set([...mine, site.id])], p.id);
+      }
+      await this.audit.append(tx, { actorId: p.id, entity: 'site', entityId: site.id, action: 'create', before: null, after: { ...site, assignedCreator } });
       return site;
     });
   }
@@ -57,6 +68,9 @@ export class SiteService {
     input: { nameEn?: string | undefined; nameAr?: string | undefined; address?: string | undefined; active?: boolean | undefined },
   ): Promise<SiteRow> {
     this.requireCfo(p);
+    // The right may be granted scoped to one factory; editing or
+    // deactivating another factory is outside it.
+    assertSitesInScope(p, [id]);
     return withTransaction(this.pool, async (tx) => {
       const prev = await this.sites.findSite(tx, id);
       if (!prev) throw notFound('Site not found');
@@ -67,9 +81,11 @@ export class SiteService {
     });
   }
 
-  listDepartments(p: Principal) {
+  async listDepartments(p: Principal) {
     this.requireUserAdmin(p);
-    return this.sites.listDepartments(this.pool);
+    const all = await this.sites.listDepartments(this.pool);
+    const vis = visibleSiteIds(p);
+    return vis === 'all' ? all : all.filter((d) => vis.includes(d.siteId));
   }
 
   /**
@@ -82,8 +98,9 @@ export class SiteService {
     input: { siteId: string; nameEn: string; nameAr: string; managerUserId?: string | null | undefined },
   ): Promise<{ id: string }> {
     this.requireUserAdmin(p);
+    assertSitesInScope(p, [input.siteId]);
     if (!(await this.sites.siteExists(this.pool, input.siteId))) throw invalid('Unknown factory', { siteId: 'unknown' });
-    if (input.managerUserId) await this.assertManagerExists(input.managerUserId);
+    if (input.managerUserId) await this.assertManagerExists(input.managerUserId, input.siteId);
     return withTransaction(this.pool, async (tx) => {
       const dept = await this.sites.createDepartment(tx, {
         siteId: input.siteId,
@@ -102,11 +119,13 @@ export class SiteService {
     input: { nameEn?: string | undefined; nameAr?: string | undefined; siteId?: string | undefined; managerUserId?: string | null | undefined },
   ): Promise<void> {
     this.requireUserAdmin(p);
-    if (input.managerUserId) await this.assertManagerExists(input.managerUserId);
+    if (input.siteId) assertSitesInScope(p, [input.siteId]);
     if (input.siteId && !(await this.sites.siteExists(this.pool, input.siteId))) throw invalid('Unknown factory', { siteId: 'unknown' });
     await withTransaction(this.pool, async (tx) => {
       const prev = await this.sites.findDepartment(tx, id);
       if (!prev) throw notFound('Department not found');
+      assertSitesInScope(p, [prev.siteId]);
+      if (input.managerUserId) await this.assertManagerExists(input.managerUserId, input.siteId ?? prev.siteId, tx);
       const next = await this.sites.updateDepartment(tx, id, input);
       if (!next) throw notFound('Department not found');
       await this.audit.append(tx, {
@@ -120,8 +139,18 @@ export class SiteService {
     });
   }
 
-  private async assertManagerExists(userId: string): Promise<void> {
-    if (!(await this.sites.userExists(this.pool, userId))) throw invalid('Unknown manager account', { managerUserId: 'unknown' });
+  /** A department manager routes that factory's papers, so they must be an
+   * active account reaching that factory — naming somebody from another
+   * factory would hand them this factory's routing and sight of its work. */
+  private async assertManagerExists(userId: string, siteId: string, db: pg.Pool | pg.PoolClient = this.pool): Promise<void> {
+    const r = await db.query(
+      `SELECT 1 FROM users u WHERE u.id = $1 AND u.status = 'active'
+         AND (EXISTS (SELECT 1 FROM user_sites us WHERE us.user_id = u.id AND us.site_id = $2)
+           OR EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id
+                       WHERE ur.user_id = u.id AND r.all_sites))`,
+      [userId, siteId],
+    );
+    if (!r.rows.length) throw invalid('Unknown manager account', { managerUserId: 'unknown' });
   }
 
   async createUser(
@@ -137,7 +166,15 @@ export class SiteService {
       if (await this.sites.userEmailExists(tx, email)) throw conflict('A user with this email already exists');
       let departmentId: string | null = null;
       if (input.departmentId) {
-        if (!(await this.sites.departmentExists(tx, input.departmentId))) throw invalid('Unknown department', { departmentId: 'unknown' });
+        const dept = await tx.query('SELECT site_id FROM departments WHERE id = $1', [input.departmentId]);
+        if (!dept.rows.length) throw invalid('Unknown department', { departmentId: 'unknown' });
+        // The department's factory must be one of the factories granted to
+        // the new account (the same rule setAccess applies), so a scoped
+        // administrator cannot place a person into another factory's
+        // department and the reach that comes with it.
+        if (!(input.siteIds ?? []).includes(dept.rows[0].site_id as string)) {
+          throw invalid('The department must belong to one of the granted factories', { departmentId: 'unknown' });
+        }
         departmentId = input.departmentId;
       }
       const siteIds = [...new Set(input.siteIds ?? [])];
@@ -207,7 +244,10 @@ export class SiteService {
   }
 
   async assignUserSites(p: Principal, userId: string, siteIds: string[]): Promise<void> {
-    this.requireCfo(p);
+    // Assigning factories is the access right (admin.access), the same gate
+    // setAccess applies to the same grant — not admin.factories, which is
+    // creating factories. The route and the service now name one right.
+    if (!can(p, 'admin.access')) throw forbidden('Only the finance manager or a top approver can assign factories');
     const unique = [...new Set(siteIds)];
     assertSitesInScope(p, unique);
     await withTransaction(this.pool, async (tx) => {
@@ -216,8 +256,14 @@ export class SiteService {
         throw invalid('Unknown or inactive site', { siteIds: 'unknown' });
       }
       const before = await this.sites.siteIdsOf(tx, userId);
-      await this.sites.replaceUserSites(tx, userId, unique, p.id);
-      await this.audit.append(tx, { actorId: p.id, entity: 'user_sites', entityId: userId, action: 'replace', before: { siteIds: before }, after: { siteIds: unique } });
+      // A scoped administrator replaces only the factories in their scope;
+      // grants in factories they do not administer are preserved, not stripped.
+      const vis = visibleSiteIds(p);
+      const preserved = vis === 'all' ? [] : before.filter((s) => !vis.includes(s));
+      const effective = [...new Set([...unique, ...preserved])];
+      await this.sites.replaceUserSites(tx, userId, effective, p.id);
+      const stoppedBoundCalls = await stopBoundCallsForRemovedSites(tx, userId, before.filter((s) => !effective.includes(s)));
+      await this.audit.append(tx, { actorId: p.id, entity: 'user_sites', entityId: userId, action: 'replace', before: { siteIds: before }, after: { siteIds: effective, stoppedBoundCalls } });
     });
   }
 

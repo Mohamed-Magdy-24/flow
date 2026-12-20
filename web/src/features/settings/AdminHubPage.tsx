@@ -26,7 +26,7 @@ const LINKS: { to: string; key: string; desc: string; icon: LucideIcon; allowed:
   { to: '/settings/paper-permissions', key: 'nav.paperPermissions', desc: 'admin.desc.paperPermissions', icon: ScrollText, allowed: (a) => a.can('manageAccess') },
   { to: '/settings/access-requests', key: 'nav.accessRequests', desc: 'admin.desc.accessRequests', icon: ShieldCheck, allowed: (a) => a.can('manageAccess') || a.can('manageUserRoles') },
   { to: '/settings/e-invoicing', key: 'nav.eInvoicing', desc: 'admin.desc.eInvoicing', icon: Receipt, allowed: (a) => a.can('etaSettings') },
-  { to: '/settings/integrations', key: 'nav.integrations', desc: 'admin.desc.integrations', icon: Plug, allowed: (a) => a.can('admin.integrations') },
+  { to: '/settings/integrations', key: 'nav.integrations', desc: 'admin.desc.integrations', icon: Plug, allowed: (a) => a.can('admin.integrations') || a.can('integrations.ownAccount') },
   { to: '/settings/configuration', key: 'nav.configTransfer', desc: 'admin.desc.configTransfer', icon: ArrowLeftRight, allowed: (a) => a.can('configTransfer') },
   { to: '/settings/delegations', key: 'nav.delegations', desc: 'admin.desc.delegations', icon: UserCog, allowed: (a) => a.can('manageDelegations') || a.can('delegations.selfRequest') },
   { to: '/settings/audit', key: 'nav.audit', desc: 'admin.desc.audit', icon: ScrollText, allowed: (a) => a.can('viewAudit') },
