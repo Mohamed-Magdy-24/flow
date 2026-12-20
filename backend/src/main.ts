@@ -15,6 +15,10 @@ loadDotEnv();
 
 const config = loadConfig();
 const pool = createPool(config.databaseUrl, { max: config.db.poolMax, idleTimeoutMs: config.db.idleTimeoutMs, statementTimeoutMs: config.db.statementTimeoutMs, connectTimeoutMs: config.db.connectTimeoutMs });
+// Scheduled jobs hold session-level advisory locks, which do not survive a transaction pooler
+// (PgBouncer): the lock connections go direct. The jobs themselves still run on the main pool.
+// One connection per job lock is the ceiling; eight covers every lock below with headroom.
+const directPool = createPool(config.databaseDirectUrl, { max: 8, idleTimeoutMs: config.db.idleTimeoutMs, connectTimeoutMs: config.db.connectTimeoutMs });
 const services = composeServices(pool, config);
 // The catalog and the rules must agree before the server answers one request: a capability with no
 // rule is a right nobody can hold, and a rule naming nothing can never match.
@@ -54,6 +58,7 @@ const shutdown = async (signal: string): Promise<void> => {
   app.log.info({ signal }, 'shutting down');
   try {
     await app.close();
+    await directPool.end();
     await pool.end();
   } catch (err) {
     app.log.error({ err }, 'error during shutdown');
@@ -83,7 +88,7 @@ every(config.realtimeTicketSweepMs, async () => services.wsTickets.sweep());
 
 // Waiting-time reminders and escalations. Each step instance is alerted once, so the sweep is safe to repeat.
 every(config.slaSweepMinutes * MS_PER_MINUTE, () =>
-  runExclusive(pool, JOB_LOCK.slaSweep, () =>
+  runExclusive(directPool, JOB_LOCK.slaSweep, () =>
     services.sla
       .sweep({ remindAfterHours: config.slaRemindHours, escalateAfterHours: config.slaEscalateHours })
       .then((r) => { if (r.reminded + r.escalated > 0) app.log.info(r, 'sla sweep'); })
@@ -94,7 +99,7 @@ every(config.slaSweepMinutes * MS_PER_MINUTE, () =>
 // Return deadlines: one reminder as the date approaches, one notice once it passes. Each is claimed in
 // deadline_alerts, so repeated runs never repeat a notice.
 every(config.deadlineSweepMinutes * MS_PER_MINUTE, () =>
-  runExclusive(pool, JOB_LOCK.deadlineSweep, () =>
+  runExclusive(directPool, JOB_LOCK.deadlineSweep, () =>
     services.deadlines
       .sweep()
       .then((r) => { if (r.reminded + r.overdue > 0) app.log.info(r, 'deadline sweep'); })
@@ -105,7 +110,7 @@ every(config.deadlineSweepMinutes * MS_PER_MINUTE, () =>
 // Outbound integration calls that are due: one attempt per call per pass, with backoff and a dead letter
 // after the last attempt. The lock keeps two replicas from sending the same call twice.
 every(60_000, () =>
-  runExclusive(pool, JOB_LOCK.integrationDispatch, async () => {
+  runExclusive(directPool, JOB_LOCK.integrationDispatch, async () => {
     // The configured endpoints first, then the papers a rule sends to a system of record: a paper that reached
     // the chosen status is queued, and each queued push is attempted once with the same backoff and dead letter.
     const endpoints = await services.integrations.dispatchDue();
@@ -120,7 +125,7 @@ every(60_000, () =>
 // steps a stopped process left, opens the slots the clock has reached, turns events into runs and runs
 // the steps that are due. Nothing is held in memory, so a restart resumes where the rows say.
 every(config.automation.tickMs, () =>
-  runExclusive(pool, JOB_LOCK.automationDispatch, async () => {
+  runExclusive(directPool, JOB_LOCK.automationDispatch, async () => {
     try {
       await services.automationEvents.sweepDeadlines();
       await services.automationEvents.sweepSchedules();
@@ -134,7 +139,7 @@ every(config.automation.tickMs, () =>
 
 // Expired sign-in sessions and idle login-attempt rows are deleted in batches; repeated runs are harmless.
 every(config.retention.sweepMinutes * MS_PER_MINUTE, () =>
-  runExclusive(pool, JOB_LOCK.retentionPurge, () =>
+  runExclusive(directPool, JOB_LOCK.retentionPurge, () =>
     services.retention
       .purgeOnce()
       .then((r) => { if (r.refreshTokens + r.loginAttempts + r.idempotencyKeys > 0) app.log.info(r, 'retention purge'); })
@@ -145,7 +150,7 @@ every(config.retention.sweepMinutes * MS_PER_MINUTE, () =>
 // Completed (approved) documents are filed into the archive with their attachments. Idempotent per document.
 if (config.autoArchiveCompleted) {
   every(config.archiveSweepMinutes * MS_PER_MINUTE, () =>
-    runExclusive(pool, JOB_LOCK.autoArchive, () =>
+    runExclusive(directPool, JOB_LOCK.autoArchive, () =>
       services.archive
         .autoFileCompleted(config.autoArchiveBatchSize)
         .then((n) => { if (n > 0) app.log.info({ filed: n }, 'auto archive'); })
