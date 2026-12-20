@@ -17,7 +17,10 @@ describe('user admin', () => {
   it('creates a user with roles, department and sites; the new user can log in', async () => {
     const depts = await h.call('GET', '/departments', { token: tokens.cfo! });
     expect(depts.status).toBe(200);
-    const dept = (depts.body as { items: { id: string }[] }).items[0]!;
+    // Departments are ordered by factory id (a uuid), so the first row is not
+    // necessarily in F1; pick one in the factory granted below, which
+    // createUser requires (the department must belong to a granted factory).
+    const dept = (depts.body as { items: { id: string; siteId: string }[] }).items.find((d) => d.siteId === h.sites.F1)!;
 
     const r = await h.call('POST', '/users', {
       token: tokens.cfo!,
