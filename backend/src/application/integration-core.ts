@@ -1,8 +1,9 @@
 import type pg from 'pg';
 import { z } from 'zod';
 import { conflict, forbidden, notFound } from '../shared/errors.js';
-import { type Principal } from '../domain/authorization.js';
+import { visibleSiteIds, type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
+import { boundConnectionUsableBy } from '../domain/factory-binding.js';
 import { DEFAULT_INSTALLATION_CURRENCY } from '../domain/currency.js';
 import type { ReferenceService } from './reference-service.js';
 import type { IntegrationTransport } from './ports.js';
@@ -222,9 +223,29 @@ export abstract class IntegrationCore {
     protected readonly installationCurrency: string = DEFAULT_INSTALLATION_CURRENCY,
   ) {}
 
-  /** Who may connect an account of their own: the people who administer integrations. */
-  protected requireConnector(p: Principal): void {
-    if (!can(p, 'admin.integrations')) throw forbidden('Only the CFO, GM or administrator can connect an account');
+  /** Company connections are administered; a personal link is its owner's own right. */
+  protected isIntegrationAdmin(p: Principal): boolean {
+    return can(p, 'admin.integrations');
+  }
+
+  /**
+   * Who may create a connection: an integration administrator (any shape), or
+   * a person linking their own external account to a factory they reach —
+   * the integrations.ownAccount right, which an administrator can deny per
+   * person or per factory. An unbound connection is never a personal link.
+   */
+  protected requireConnector(p: Principal, siteId: string | null | undefined): void {
+    if (this.isIntegrationAdmin(p)) return;
+    if (!siteId) throw forbidden('Only an integration administrator can create a company connection; link your own account to a factory you can access');
+    if (!can(p, 'integrations.ownAccount', siteId)) throw forbidden('Linking your own external account is not open to your account for this factory');
+  }
+
+  /** May this account configure this connection's own-account parts (source, test, write-back)? */
+  protected requireOwnAccountRight(p: Principal, siteId: string | null): void {
+    if (this.isIntegrationAdmin(p)) return;
+    if (!siteId || !can(p, 'integrations.ownAccount', siteId)) {
+      throw forbidden('Only an integration administrator can configure a company connection');
+    }
   }
 
   protected async loadConnection(id: string): Promise<ConnectionRow> {
@@ -255,10 +276,17 @@ export abstract class IntegrationCore {
    * The owner of one connection, for the parts of the link that act on it outside this service: a source is
    * added to a connection, and a rule is written on it, only by the person whose connection it is.
    */
-  async assertOwnerOf(p: Principal, integrationId: string): Promise<void> {
+  async assertOwnerOf(p: Principal, integrationId: string): Promise<{ siteId: string | null }> {
     const row = await this.loadConnection(integrationId);
     this.assertOwner(p, row);
     this.assertLive(row);
+    // A personal link stops working the moment its owner loses the factory:
+    // adding a source, testing or writing back all refuse until reach returns.
+    if (!boundConnectionUsableBy(p, row.owner_user_id, row.site_id)) {
+      throw forbidden('This connection belongs to a factory outside your access');
+    }
+    this.requireOwnAccountRight(p, row.site_id);
+    return { siteId: row.site_id };
   }
 
   /**
@@ -266,11 +294,21 @@ export abstract class IntegrationCore {
    * Reading through a connection (the Navision archive view) is a use, so it
    * answers here, with whose connection it is, for the audit line.
    */
-  async assertUsable(p: Principal, integrationId: string): Promise<{ ownerId: string | null; mine: boolean; shareId: string | null }> {
-    const usable = await this.usable(p);
-    const found = usable.find((c) => c.id === integrationId);
-    if (!found) throw notFound('Connection not found');
-    return { ownerId: found.owner.id, mine: found.mine, shareId: found.sharedWithMe?.shareId ?? null };
+  async assertUsable(p: Principal, integrationId: string): Promise<{ ownerId: string | null; mine: boolean; shareId: string | null; siteId: string | null }> {
+    // One row, not every usable connection: this gate runs on each browse/pull,
+    // and usable() pays four correlated counts per connection the person holds.
+    const row = (await this.selectConnections(p, false, integrationId))[0];
+    if (!row || !row.enabled || !boundConnectionUsableBy(p, row.owner_user_id, row.site_id)
+      || (row.site_id !== null && !this.isIntegrationAdmin(p) && !can(p, 'integrations.ownAccount', row.site_id))
+      || (row.owner_user_id !== p.id && (row.site_id !== null || row.share_id === null))) {
+      throw notFound('Connection not found');
+    }
+    return {
+      ownerId: row.owner_user_id,
+      mine: row.owner_user_id === p.id,
+      shareId: row.site_id === null ? row.share_id : null,
+      siteId: row.site_id,
+    };
   }
 
   protected assertLive(row: ConnectionRow): void {
@@ -313,7 +351,8 @@ export abstract class IntegrationCore {
    * Every connection this account can reach: its own, the ones shared with it, and (for an
    * administrator) every connection in the installation as metadata only.
    */
-  protected async selectConnections(p: Principal, includeEveryone: boolean): Promise<ConnectionRow[]> {
+  protected async selectConnections(p: Principal, includeEveryone: boolean, onlyId?: string): Promise<ConnectionRow[]> {
+    const vis = visibleSiteIds(p);
     const r = await this.pool.query<ConnectionRow>(
       `SELECT i.id, i.code, i.name_en, i.name_ar, i.site_id, i.enabled, i.owner_user_id, i.revoked_at, i.revoked_reason,
               i.health_state, i.health_checked_at, i.health_error, owner.full_name AS owner_name,
@@ -332,7 +371,7 @@ export abstract class IntegrationCore {
          WHERE s.integration_id = i.id AND s.revoked_at IS NULL
            AND ((s.subject_kind = 'user' AND s.subject_user_id = $1)
              OR (s.subject_kind = 'role' AND s.subject_role = ANY($2::text[]))
-             OR (s.subject_kind = 'site' AND s.subject_site_id = ANY($3::uuid[])))
+             OR (s.subject_kind = 'site' AND ($5::bool OR s.subject_site_id = ANY($3::uuid[]))))
          ORDER BY s.created_at
          LIMIT 1
        ) sh ON true
@@ -340,8 +379,10 @@ export abstract class IntegrationCore {
        LEFT JOIN users subject_user ON subject_user.id = sh.subject_user_id
        LEFT JOIN sites site ON site.id = sh.subject_site_id
        WHERE i.revoked_at IS NULL AND ($4::bool OR i.owner_user_id = $1 OR sh.id IS NOT NULL)
+         AND ($6::uuid IS NULL OR i.id = $6)
+         AND (i.site_id IS NULL OR EXISTS (SELECT 1 FROM sites bound_site WHERE bound_site.id = i.site_id AND bound_site.active))
        ORDER BY (i.owner_user_id = $1) DESC, i.code`,
-      [p.id, [...p.roles], [...p.siteIds], includeEveryone],
+      [p.id, [...p.roles], vis === 'all' ? [] : [...vis], includeEveryone, vis === 'all', onlyId ?? null],
     );
     return r.rows;
   }
@@ -349,7 +390,15 @@ export abstract class IntegrationCore {
   /** The connections this account may use: its own and the ones shared with it. */
   async usable(p: Principal): Promise<ConnectionSummary[]> {
     const rows = await this.selectConnections(p, false);
-    return rows.filter((r) => r.enabled).map((r) => this.summary(r, p));
+    // A factory-bound connection is a personal link: only its owner uses it,
+    // and only while they reach its factory. A legacy share on one opens
+    // nothing; each person links their own external account instead.
+    // Denying integrations.ownAccount stops an existing personal link too,
+    // not only creating/configuring one; administrators keep their own.
+    return rows
+      .filter((r) => r.enabled && boundConnectionUsableBy(p, r.owner_user_id, r.site_id))
+      .filter((r) => r.site_id === null || this.isIntegrationAdmin(p) || can(p, 'integrations.ownAccount', r.site_id))
+      .map((r) => this.summary(r, p));
   }
 
   /** The active share, if any, that opens this connection for the principal. */
@@ -364,9 +413,9 @@ export abstract class IntegrationCore {
        WHERE s.integration_id = $1 AND s.revoked_at IS NULL
          AND ((s.subject_kind = 'user' AND s.subject_user_id = $2)
            OR (s.subject_kind = 'role' AND s.subject_role = ANY($3::text[]))
-           OR (s.subject_kind = 'site' AND s.subject_site_id = ANY($4::uuid[])))
+           OR (s.subject_kind = 'site' AND ($5::bool OR s.subject_site_id = ANY($4::uuid[]))))
        ORDER BY s.created_at LIMIT 1`,
-      [id, p.id, [...p.roles], [...p.siteIds]],
+      [id, p.id, [...p.roles], visibleSiteIds(p) === 'all' ? [] : [...visibleSiteIds(p)], visibleSiteIds(p) === 'all'],
     );
     const row = r.rows[0];
     if (!row) return null;

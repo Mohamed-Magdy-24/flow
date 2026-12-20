@@ -28,7 +28,10 @@ async function appWith(tokens: TokenService, revocations: ReturnType<typeof revo
     pool: {} as never,
     tokens,
     accessRevocations: revocations,
-    users: { loadPrincipal: async () => principal },
+    users: {
+      loadAuthenticatedPrincipal: async (_db: unknown, _userId: string, jti: string, now: Date) =>
+        (await revocations.isRevoked(null, jti, now)) ? { principal: null, tokenRevoked: true } : { principal, tokenRevoked: false },
+    },
   } as unknown as Services;
   const app = Fastify();
   registerErrorHandler(app);
