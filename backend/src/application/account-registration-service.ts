@@ -6,10 +6,11 @@ import { withTransaction } from '../infrastructure/db/pool.js';
 import { passwordProblems } from '../domain/password-policy.js';
 import { normalizeEmail, normalizeFullName } from '../domain/identity-text.js';
 import { AccountCore } from './account-core.js';
+import { markGuidesPending } from './guide-state.js';
 
 /** Self-registration: the sign-up itself and what the sign-up form offers. */
 export class AccountRegistrationService extends AccountCore {
-  /** A new standard registration has no roles, no factories and no document grants: it can sign in and edit its profile, nothing else.
+  /** A new standard registration has no roles, no locations and no document grants: it can sign in and edit its profile, nothing else.
       It carries the department chosen at signup, so the first approval step (the department manager) can find its documents.
       A critical-role registration claims the role in the same transaction (migration 035's unique indexes decide races);
       the Administrator role also consumes the one-time setup code. */
@@ -41,7 +42,7 @@ export class AccountRegistrationService extends AccountCore {
         }
         if (scope?.siteId) {
           const site = await tx.query('SELECT 1 FROM sites WHERE id = $1 AND active', [scope.siteId]);
-          if (!site.rows.length) throw invalid('Unknown factory', { siteId: 'unknown' });
+          if (!site.rows.length) throw invalid('Unknown location', { siteId: 'unknown' });
         }
         if (role === SETUP_CODE_ROLE) {
           if (!input.activationCode || !(await this.setupCodes.matches(tx, input.activationCode))) {
@@ -54,7 +55,10 @@ export class AccountRegistrationService extends AccountCore {
         await tx.query('INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = $2', [userId, role]);
         if (scope?.siteId) await tx.query('INSERT INTO user_sites (user_id, site_id, is_default) VALUES ($1, $2, true)', [userId, scope.siteId]);
         if (role === SETUP_CODE_ROLE) await this.setupCodes.consume(tx);
-        await this.audit.append(tx, { actorId: userId, entity: 'user', entityId: userId, action: 'register', before: null, after: { email, departmentId: input.departmentId ?? null, jobTitle: input.jobTitle.trim(), roleCode: role, siteId: scope?.siteId ?? null } });
+        // The claimed role is new to this account: its guide is pending from
+        // the first sign-in, alongside the onboarding itself.
+        const guides = await markGuidesPending(tx, this.notifications, userId, { gainedRoles: [role] });
+        await this.audit.append(tx, { actorId: userId, entity: 'user', entityId: userId, action: 'register', before: null, after: { email, departmentId: input.departmentId ?? null, jobTitle: input.jobTitle.trim(), roleCode: role, siteId: scope?.siteId ?? null, pendingGuideRoles: guides.pendingGuideRoles } });
         return { id: userId, publicId: r.rows[0].public_id };
       });
     } catch (err) {
@@ -65,7 +69,7 @@ export class AccountRegistrationService extends AccountCore {
     }
   }
 
-  /** What the sign-up form offers: departments and factories of active factories, and the roles whose
+  /** What the sign-up form offers: departments and locations of active locations, and the roles whose
       claim is still free. Taken scopes are returned so the form can disable them without another call. */
   async registrationOptions(): Promise<{
     departments: { id: string; siteId: string; siteCode: string; nameEn: string; nameAr: string }[];

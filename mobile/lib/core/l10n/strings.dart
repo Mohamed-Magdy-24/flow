@@ -9,9 +9,16 @@
 // [_arbKey]) and resolves it through `strings_lookup.g.dart`. Placeholder
 // templates come back with their `{tokens}` intact; callers substitute
 // values with `replaceAll`, unchanged from the pre-ARB implementation.
+//
+// Two things sit in front of the catalogue, both in
+// `onboarding_guide_strings.dart`: the onboarding/guide keys (until the next
+// ARB sync from the web folds them in) and the Locations rename, so every
+// sentence the catalogue still phrases with Factory/Factories is read as
+// Location/Locations on every screen.
 import 'app_localizations.dart';
 import 'app_localizations_ar.dart';
 import 'app_localizations_en.dart';
+import 'onboarding_guide_strings.dart';
 import 'strings_lookup.g.dart';
 
 class Strings {
@@ -24,8 +31,13 @@ class Strings {
   AppLocalizations get _localizations =>
       isAr ? AppLocalizationsAr() : AppLocalizationsEn();
 
-  String call(String key) =>
-      appStringLookup(_localizations, _arbKey(key)) ?? key;
+  String call(String key) {
+    final own = onboardingGuideString(key, isAr: isAr);
+    if (own != null) return own;
+    final value = appStringLookup(_localizations, _arbKey(key));
+    if (value == null) return key;
+    return renameToLocations(value, isAr: isAr);
+  }
 
   /// Wraps a name in Unicode isolates so it keeps its own direction inside Arabic text.
   static String iso(String text) => '\u2068$text\u2069';
