@@ -72,7 +72,12 @@ services:
       POSTGRES_DB: flow
       POSTGRES_USER: flow
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
-    volumes: [dbdata:/var/lib/postgresql/data]
+      # Fresh volumes only: init script creates the least-privilege runtime
+      # role. Existing volumes: run ops/db-roles.sh once (docs/DATABASE.md).
+      FLOW_APP_PASSWORD: ${FLOW_APP_PASSWORD:?set in .env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./ops/db-init:/docker-entrypoint-initdb.d:ro
     security_opt: ["no-new-privileges:true"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U flow -d flow"]
@@ -98,7 +103,13 @@ services:
     depends_on:
       db: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
-    environment: *api-env
+    # Runtime connects as flow_app (DML only, RLS-bound), never as the owner.
+    # The shared anchor still carries owner values for migrate; override here.
+    environment:
+      <<: *api-env
+      DATABASE_URL: postgres://flow_app@db:5432/flow
+      DATABASE_DIRECT_URL: postgres://flow_app@db:5432/flow
+      DB_PASSWORD: ${FLOW_APP_PASSWORD:?set in .env}
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     read_only: true
