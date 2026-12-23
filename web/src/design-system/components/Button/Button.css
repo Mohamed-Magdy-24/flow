@@ -75,3 +75,25 @@
     height: var(--touch-target);
   }
 }
+
+/* Loading: the Flow mark's accent point at button scale, breathing while the action runs.
+   Transform and opacity only, full motion like everywhere else in the product. */
+.btn__loading-point {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  animation: btn-loading-point var(--duration-pulse) var(--ease-in-out) infinite;
+}
+@keyframes btn-loading-point {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.45);
+    opacity: 0.4;
+  }
+}
