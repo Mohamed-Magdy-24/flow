@@ -819,6 +819,7 @@
       "portal_connect": "Connected to the Tax Portal",
       "portal_disconnect": "Disconnected from the Tax Portal",
       "portal_list_papers": "Listed Tax Portal papers",
+      "portal_paper_action": "Acted on a Tax Portal paper",
       "portal_open_pdf": "Opened a Tax Portal PDF",
       "test_source": "Tested a Navision source",
       "pdf_form_render": "Printed the paper on its PDF form",
