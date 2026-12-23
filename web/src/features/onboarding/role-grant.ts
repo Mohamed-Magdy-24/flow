@@ -46,9 +46,17 @@ export function snapshotOf(profile: GrantProfile): RoleSnapshot {
 export function diffGrant(previous: RoleSnapshot, next: RoleSnapshot): RoleSnapshot {
   const knownRoles = new Set(previous.roles);
   const knownCaps = new Set(previous.capabilities);
+  const capabilities = next.capabilities.filter((c) => !knownCaps.has(c));
+  // A replacement role after losing capabilities (a downgrade such as
+  // CFO -> standard user) is not a new grant to announce.
+  const heldCaps = new Set(next.capabilities);
+  const lostCapability = previous.capabilities.some((c) => !heldCaps.has(c));
+  if (lostCapability && capabilities.length === 0) {
+    return { roles: [], capabilities: [] };
+  }
   return {
     roles: next.roles.filter((r) => !knownRoles.has(r)),
-    capabilities: next.capabilities.filter((c) => !knownCaps.has(c)),
+    capabilities,
   };
 }
 
