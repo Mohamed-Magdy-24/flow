@@ -10,6 +10,7 @@ import { PortalPage } from './features/portal/PortalPage';
 import { BudgetsPage } from './features/budgets/BudgetsPage';
 import { MonitoringPage } from './features/monitoring/MonitoringPage';
 import { AdminHubPage } from './features/settings/AdminHubPage';
+import { GuidePage } from './features/settings/GuidePage';
 import { ConfigurationTransferPage } from './features/settings/ConfigurationTransferPage';
 import { InboxPage } from './features/inbox/InboxPage';
 import { LoginPage } from './features/auth/LoginPage';
@@ -44,6 +45,7 @@ import { TypeCanvasPage } from './features/settings/TypeCanvasPage';
 import { EtaSettingsPage } from './features/eta/EtaSettingsPage';
 import { EtaPaperPage } from './features/eta/EtaPaperPage';
 import { AppShell } from './layout/AppShell';
+import { ExperienceGate } from './features/onboarding/ExperienceGate';
 import { RealtimeSync } from './shared/realtime/RealtimeSync';
 import { useAuth } from './shared/auth/AuthContext';
 import { tokenStore } from './shared/auth/token-store';
@@ -57,7 +59,10 @@ function Protected() {
   return (
     <>
       <RealtimeSync />
-      <AppShell />
+      {/* First-login welcome, then new-role notice/tutorial, before the desk. */}
+      <ExperienceGate>
+        <AppShell />
+      </ExperienceGate>
     </>
   );
 }
@@ -75,7 +80,7 @@ function ProtectedSheet() {
   return <Outlet />;
 }
 
-/** An account with no factory has no permissions yet: it sees how to get access instead of an empty desk. */
+/** An account with no location has no permissions yet: it sees how to get access instead of an empty desk. */
 function Landing() {
   const { t } = useTranslation();
   const { profile, can } = useAuth();
@@ -108,7 +113,7 @@ function Guard({ allowed, children }: { allowed: (auth: AuthState) => boolean; c
   return <>{children}</>;
 }
 
-/** The same question the route asks: may this person approve, and is there a factory to approve in. */
+/** The same question the route asks: may this person approve, and is there a location to approve in. */
 const canApprove = (auth: AuthState) =>
   !!auth.profile && auth.can('documents.approve') && (auth.profile.sites.length > 0 || auth.can('allSites'));
 
@@ -139,6 +144,10 @@ export function App() {
         <Route path="monitoring" element={<Guard allowed={(a) => a.can('monitoring')}><MonitoringPage /></Guard>} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="settings" element={<Guard allowed={(a) => a.can('manageSites') || a.can('manageUserRoles') || a.can('manageDocuments') || a.can('manageAccess') || a.can('admin.integrations') || a.can('integrations.ownAccount') || a.can('configTransfer') || a.can('viewAudit') || a.can('security.ownAudit') || a.can('manageDelegations') || a.can('delegations.selfRequest') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions') || a.can('security.resetTwoFactor')}><AdminHubPage /></Guard>} />
+        {/* The Guide is for every signed-in person; its contents follow their role. */}
+        <Route path="settings/guide" element={<GuidePage />} />
+        {/* Locations is the screen's name now; the historical path keeps working. */}
+        <Route path="settings/locations" element={<Guard allowed={(a) => a.can('manageSites')}><FactoriesPage /></Guard>} />
         <Route path="settings/factories" element={<Guard allowed={(a) => a.can('manageSites')}><FactoriesPage /></Guard>} />
         <Route path="settings/users" element={<Guard allowed={(a) => a.can('manageUserRoles') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions') || a.can('security.resetTwoFactor')}><UsersPage /></Guard>} />
         <Route path="settings/roles" element={<Guard allowed={(a) => a.can('manageUserRoles')}><RolesPage /></Guard>} />        <Route path="settings/my-activity" element={<Guard allowed={(a) => a.can('security.ownAudit')}><MyActivityPage /></Guard>} />

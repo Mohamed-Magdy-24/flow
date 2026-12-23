@@ -3,6 +3,19 @@ import 'package:flow_mobile/core/utils/json.dart';
 /// The signed-in person: profile, photo, signed-in devices and notification preferences.
 abstract interface class ProfileRepository {
   Future<JsonMap> me();
+
+  /// Stamps `onboardingCompletedAt` on the account (PATCH /me/onboarding):
+  /// the welcome tour was finished or skipped and must not be offered again.
+  Future<void> completeOnboarding();
+
+  /// Role guides still pending for this account (`pendingGuideRoles`) and
+  /// those already seen (`guideSeenRoles`). A newly granted role or
+  /// capability lands here server-side, with an `access_granted`
+  /// notification whose payload kind is `role_guide`.
+  Future<JsonMap> guideState();
+
+  /// Marks role guides as seen once their tutorial is done.
+  Future<void> ackGuides(List<String> roleCodes);
   Future<List<int>> avatar(String userId);
   Future<void> uploadAvatar(String filename, List<int> bytes);
   Future<void> removeAvatar();

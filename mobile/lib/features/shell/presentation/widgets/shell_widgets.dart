@@ -76,6 +76,10 @@ class NoteCard extends StatelessWidget {
   String _text() {
     final event = '${note['event']}';
     final p = (note['payload'] as Map<String, dynamic>?) ?? const {};
+    // A granted role/capability reuses access_granted with kind role_guide:
+    // its sentence points at the Guide, where the new grant is named and
+    // explained step by step. Tapping the card opens the Guide (shell).
+    if (p['kind'] == 'role_guide') return t('guide.newGrantNotice');
     // The event sentences live under notifications.events.* in the web's catalogue, which the
     // mobile lookup carries as notificationsEvents<Name>. A sentence the catalogue does not have
     // is a gap to fix in the catalogue, never a reason to put a key on the screen: the card says
@@ -188,4 +192,3 @@ class DocCard extends StatelessWidget {
     );
   }
 }
-

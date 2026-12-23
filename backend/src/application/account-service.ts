@@ -73,6 +73,19 @@ export class AccountService {
     return this.profile.updateProfile(p, input);
   }
 
+  /** The signed-in account's own onboarding state; there is no other account it can name. */
+  setOnboarding(p: Principal, completed: boolean): Promise<{ onboardingCompletedAt: string | null }> {
+    return this.profile.setOnboarding(p, completed);
+  }
+
+  guideState(p: Principal): Promise<{ pendingGuideRoles: string[]; guideSeenRoles: string[] }> {
+    return this.profile.guideState(p);
+  }
+
+  ackGuides(p: Principal, roleCodes: readonly string[]): Promise<{ pendingGuideRoles: string[]; guideSeenRoles: string[] }> {
+    return this.profile.ackGuides(p, roleCodes);
+  }
+
   setAvatar(p: Principal, data: Buffer): Promise<void> {
     return this.profile.setAvatar(p, data);
   }
