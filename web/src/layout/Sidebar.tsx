@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Landmark, PenLine, Plug, Radar, Search, ShieldCheck, SlidersHorizontal, UserCog, UserRound, Users } from 'lucide-react';import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Archive, ArrowLeftRight, Bell, BookOpen, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Landmark, PenLine, Plug, Radar, Search, ShieldCheck, SlidersHorizontal, UserCog, UserRound, Users } from 'lucide-react';import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Avatar, FlowMark } from '../design-system/components';
@@ -84,7 +84,7 @@ export function Sidebar({
       ]
     : [];
   // Only the person's own account lives outside the three groups; everything administrative is
-  // behind the one door above.
+  // behind the one door above. The Guide is everyone's: its contents follow the role.
   const accountLevel: NavEntry[] = [
     { to: '/notifications', label: t('nav.notifications'), icon: <Bell size={ICON} />, badge: notes.data?.unread },
     { to: '/settings/notifications', label: t('nav.notificationPrefs'), icon: <SlidersHorizontal size={ICON} /> },
@@ -94,6 +94,7 @@ export function Sidebar({
       ? [{ to: '/settings/integrations', label: t('nav.integrations'), icon: <Plug size={ICON} /> }]
       : []),
     { to: '/settings/signatures', label: t('nav.signatures'), icon: <PenLine size={ICON} /> },
+    { to: '/settings/guide', label: t('nav.guide'), icon: <BookOpen size={ICON} /> },
     { to: '/settings/account', label: t('nav.account'), icon: <UserCog size={ICON} /> },
   ];
 
@@ -122,7 +123,7 @@ export function Sidebar({
       <div className="sidebar__brand">
         <FlowMark size={36} className="sidebar__logo" />
         <div className="sidebar__brandtext">
-          {/* The factory a person is in, and the switch for it, in the one place they look first. */}
+          {/* The location a person is in, and the switch for it, in the one place they look first. */}
           <select
             className="sidebar__site"
             aria-label={t('topbar.factory')}

@@ -32,6 +32,7 @@ import 'package:flow_mobile/features/archive/domain/repositories/archive_reposit
 import 'package:flow_mobile/features/portal/data/repositories/portal_repository_impl.dart';
 import 'package:flow_mobile/features/portal/domain/repositories/portal_repository.dart';
 import 'package:flow_mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:flow_mobile/features/onboarding/presentation/views/onboarding_screen.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/features/auth/presentation/views/login_screen.dart';
@@ -132,21 +133,10 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
     }
     return MaterialApp(
       title: strings('appName'),
-      // Arabic is mounted as ar-EG, not ar: Material formats numbers Western for plain `ar` and
-      // Arabic-Indic for `ar-EG`, and the app's rule is that in Arabic the dates are Arabic-Indic
-      // while quantities stay Western. Same Arabic words either way - only the digits change.
-      //
-      // Do not "tidy" this into Locale.fromSubtags(languageCode: 'ar', scriptCode: 'Arab',
-      // countryCode: 'EG'). Adding the script code loses the numbering again - measured: that
-      // locale formats 14, not ١٤ - so the date picker's grid goes back to Western digits under an
-      // Arabic-Indic header. The country code alone is what carries the digits.
       // Arabic is mounted as plain `ar`: the product uses one numeral system in both languages, so the
       // country subtag that carries Arabic-Indic digits is deliberately not set.
       locale: strings.isAr ? const Locale('ar') : Locale(strings.code),
       supportedLocales: AppLocalizations.supportedLocales,
-      // Take the requested locale as it stands. Without this, resolution matches `ar-EG` against
-      // the supported `ar` and hands the tree plain `ar`, which formats numbers Western and puts
-      // the Western day grid back under an Arabic-Indic header.
       localeListResolutionCallback: (locales, supported) =>
           locales != null && locales.isNotEmpty ? locales.first : const Locale('en'),
       localizationsDelegates: appLocalizationsDelegates,
@@ -154,8 +144,10 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
       theme: flowTheme(),
       builder: flowAppBuilder,
       home: switch (auth) {
-        AuthStatus.unknown => Scaffold(body: SafeArea(child: Center(child: Padding(padding: const EdgeInsets.all(Tk.s4), child: FlowLoading(size: flowScreenMarkSize(context), semanticsLabel: strings('commonLoading')))))),
-        AuthStatus.signedIn => const DocumentsScreen(),
+        AuthStatus.unknown => Scaffold(body: SafeArea(child: Center(child: Padding(padding: const EdgeInsets.all(Tk.s4), child: FlowLoading(size: flowScreenMarkSize(context)))))),
+        // A first sign-in meets the welcome tour before the desk; the gate
+        // reads me.onboardingCompletedAt and steps aside once it is stamped.
+        AuthStatus.signedIn => const OnboardingGate(child: DocumentsScreen()),
         AuthStatus.signedOut => const LoginScreen(),
       },
     );
