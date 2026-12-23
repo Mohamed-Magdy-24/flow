@@ -47,8 +47,7 @@ class GuideState {
 /// notice and the step rolls back — state for loads, notice for actions.
 class GuideCubit extends Cubit<GuideState> {
   GuideCubit(this._profile, this._notice,
-      {GuideProgressStore store = const SecureGuideProgressStore()})
-      : _store = store,
+      {this._store = const SecureGuideProgressStore()})
         super(const GuideState()) {
     load();
   }
