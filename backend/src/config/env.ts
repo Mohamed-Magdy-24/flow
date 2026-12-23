@@ -372,7 +372,11 @@ export type AppConfig = Readonly<{
 }>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
-  const parsed = schema.safeParse(env);
+  // Compose passes optional operator settings through as empty strings when
+  // they are not set in .env; an empty value means "unset", never a real
+  // (invalid) value, so optional URL/secret settings stay optional.
+  const present = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ''));
+  const parsed = schema.safeParse(present);
   if (!parsed.success) {
     const fields = parsed.error.issues.map((i) => i.path.join('.')).join(', ');
     throw new Error(`Invalid environment configuration: ${fields}`);
