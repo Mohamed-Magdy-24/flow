@@ -156,11 +156,12 @@ LAN address.
 
 First run: while no Administrator exists, the API writes a one-time setup
 code to the file named by `SETUP_CODE_FILE` (Compose sets
-`/tmp/flow-setup-code`) and prints it in the log:
-`docker compose logs api | grep "SETUP CODE"`. Open the sign-up page, choose
-Administrator, and register with that code. The first account becomes the
-Administrator and the code is used up. Every other account, factory,
-department, document type, and cycle is created from inside the app.
+`/tmp/flow-setup-code`); in production it is never printed in the logs.
+Read it once with `docker compose exec api cat /tmp/flow-setup-code`. Open
+the sign-up page, choose Administrator, and register with that code. The
+first account becomes the Administrator and the code is used up. Every
+other account, location, department, document type, and cycle is created
+from inside the app.
 
 Health: `curl -s http://localhost:8080/api/v1/health` (liveness) and `/api/v1/ready` (readiness: database, applied migrations and attachment storage, with the rate-limit store and realtime listener reported).
 
