@@ -91,7 +91,7 @@ class _DocumentView extends StatelessWidget {
                   future: context.read<ProfileRepository>().me(),
                   builder: (c, snap) {
                     final me = snap.data;
-                    if (me == null) return const Skeleton(width: 220);
+                    if (me == null) return const FlowLoading(size: 28);
                     final name = '${me['fullName'] ?? ''}';
                     final id = '${me['publicId'] ?? ''}';
                     return Text(
@@ -330,7 +330,7 @@ class _DocumentView extends StatelessWidget {
       body: BlocBuilder<DocumentCubit, ResourceState<DocumentDetail>>(
         builder: (context, state) {
           if (state is ResourceLoading<DocumentDetail>) {
-            return ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 160, height: 24), SizedBox(height: Tk.s3), Skeleton(), SizedBox(height: Tk.s2), Skeleton(width: 220)]))]);
+            return ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Center(child: FlowLoading(size: 112)))]);
           }
           if (state is ResourceFailed<DocumentDetail>) {
             final failure = state.failure;

@@ -141,7 +141,7 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> {
       body: _error != null
           ? ListView(padding: const EdgeInsets.all(Tk.s4), children: [FlowCard(child: Text(failureText(t, _error!), style: flowText(Tk.tSm, color: Palette.muted)))])
           : _items == null
-              ? ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 180, height: 22), SizedBox(height: Tk.s3), Skeleton()]))])
+              ? ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Center(child: FlowLoading(size: 112)))])
               : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
                   PageIn(child: Text(t('navIntegrations'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68))),
                   const SizedBox(height: Tk.s2),

@@ -15,7 +15,7 @@ export function Button({ variant = 'primary', size = 'md', fullWidth, loading, i
   const classes = ['btn', `btn--${variant}`, size === 'sm' && 'btn--sm', fullWidth && 'btn--full', className].filter(Boolean).join(' ');
   return (
     <button type="button" className={classes} disabled={disabled || loading} aria-busy={loading || undefined} {...rest}>
-      {icon}
+      {loading ? <span className="btn__loading-point" aria-hidden="true" /> : icon}
       {children}
     </button>
   );

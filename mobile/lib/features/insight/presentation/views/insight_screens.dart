@@ -72,7 +72,7 @@ class _BudgetsView extends StatelessWidget {
             ]),
             const SizedBox(height: Tk.s4),
             if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Palette.muted))),
-            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton()),
+            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Center(child: FlowLoading(size: 88))),
             if (state is ResourceLoaded<List<JsonMap>> && rows.isEmpty) FlowCard(child: Text(t('budgetsEmpty'), style: flowText(Tk.tSm, color: Palette.muted))),
             for (final line in rows) ...[
               FlowCard(child: _BudgetCard(t: t, line: line)),
@@ -153,7 +153,7 @@ class _DepartmentsView extends StatelessWidget {
             Text(t('dashboardsListOnly'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
             if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Palette.muted))),
-            if (state is ResourceLoading<JsonMap>) const FlowCard(child: Skeleton()),
+            if (state is ResourceLoading<JsonMap>) const FlowCard(child: Center(child: FlowLoading(size: 88))),
             if (state is ResourceLoaded<JsonMap> && rows.isEmpty) FlowCard(child: Text(t('dashboardEmpty'), style: flowText(Tk.tSm, color: Palette.muted))),
             if (rows.isNotEmpty) FlowCard(child: Column(children: [
               for (final row in rows) ...[

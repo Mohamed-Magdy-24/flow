@@ -141,7 +141,7 @@ class _PortalViewState extends State<_PortalView> {
             ),
             const SizedBox(height: Tk.s4),
             if (state is ResourceLoading<JsonMap>)
-              const FlowCard(child: Skeleton())
+              const FlowCard(child: Center(child: FlowLoading(size: 88)))
             else if (state is ResourceFailed<JsonMap>)
               FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)))
             else if (connections.isEmpty)

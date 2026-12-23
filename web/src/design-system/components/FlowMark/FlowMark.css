@@ -1,0 +1,156 @@
+/*
+ * The Flow mark and its breathing form. Roles only, never colours: ink stages, muted diagonals,
+ * one accent point, hairline joins — the theme decides every value, light and dark alike.
+ * Motion is transform and opacity only, on the product's pulse duration, and always full:
+ * there is no reduced-motion mode anywhere in Flow (see tokens/motion.css).
+ */
+.flow-mark-wrap {
+  display: inline-flex;
+  flex: none;
+}
+.flow-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.flow-mark__edge {
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+.flow-mark__paper {
+  fill: var(--color-surface);
+  stroke: var(--color-text);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+.flow-mark__fold {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.flow-mark__point {
+  fill: var(--color-accent);
+}
+.flow-mark__ring {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+  opacity: 0;
+}
+.flow-mark__node--cardinal {
+  fill: var(--color-text);
+}
+.flow-mark__node--diagonal {
+  fill: var(--color-text-subtle);
+}
+
+/* Breathing: cardinals and diagonals trade size, the joins trade strength with them, and the
+   paper's point opens into a ring and closes again. One cycle, opposite phases. */
+.flow-mark--animated .flow-mark__node,
+.flow-mark--animated .flow-mark__point,
+.flow-mark--animated .flow-mark__ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+.flow-mark--animated .flow-mark__node--cardinal {
+  animation: flow-mark-grow var(--duration-pulse) var(--ease-in-out) infinite;
+}
+.flow-mark--animated .flow-mark__node--diagonal {
+  animation: flow-mark-shrink var(--duration-pulse) var(--ease-in-out) infinite;
+}
+.flow-mark--animated .flow-mark__edge--cardinal {
+  animation: flow-mark-edge-strong var(--duration-pulse) var(--ease-in-out) infinite;
+}
+.flow-mark--animated .flow-mark__edge--diagonal {
+  animation: flow-mark-edge-quiet var(--duration-pulse) var(--ease-in-out) infinite;
+}
+.flow-mark--animated .flow-mark__point {
+  animation: flow-mark-point var(--duration-pulse) var(--ease-in-out) infinite;
+}
+.flow-mark--animated .flow-mark__ring {
+  animation: flow-mark-ring var(--duration-pulse) var(--ease-in-out) infinite;
+}
+@keyframes flow-mark-grow {
+  0%,
+  100% {
+    transform: scale(1.22);
+  }
+  50% {
+    transform: scale(0.78);
+  }
+}
+@keyframes flow-mark-shrink {
+  0%,
+  100% {
+    transform: scale(0.72);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+}
+@keyframes flow-mark-edge-strong {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes flow-mark-edge-quiet {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes flow-mark-point {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.35);
+    opacity: 0.25;
+  }
+}
+@keyframes flow-mark-ring {
+  0%,
+  100% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+/* The loading plate. Screen fills the viewport at app start; inline centres inside its plate.
+   Direction-agnostic: the drawing is symmetric and the label follows the document direction. */
+.loading-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+.loading-mark--screen {
+  min-height: 100%;
+  min-height: 100dvh;
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-bg);
+}
+.loading-mark--inline {
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+.loading-mark__label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
