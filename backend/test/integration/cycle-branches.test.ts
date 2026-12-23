@@ -17,7 +17,7 @@ beforeAll(async () => {
   await h.pool.query(`UPDATE cycle_nodes SET condition = '{"field":"amount","op":"gt","value":"1000"}'::jsonb WHERE workflow_id = $1 AND step_no = 1`, [workflowId]);
   const nodes = await h.pool.query('SELECT id, step_no FROM cycle_nodes WHERE workflow_id = $1 AND step_no IN (1,2,3)', [workflowId]);
   const id = (step: number) => nodes.rows.find((r) => r.step_no === step).id as string;
-  await h.pool.query(`INSERT INTO cycle_edges (workflow_id, from_node, to_node, branch) VALUES ($1,$2,$3,'true'), ($1,$2,$4,'false') ON CONFLICT DO NOTHING`, [
+  await h.pool.query(`INSERT INTO cycle_edges (workflow_id, from_node, to_node, branch) VALUES ($1,$2,$3,'true'), ($1,$2,$4,'false') ON CONFLICT (from_node, to_node) DO UPDATE SET branch = EXCLUDED.branch`, [
     workflowId,
     id(1),
     id(3),
