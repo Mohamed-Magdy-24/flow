@@ -1,6 +1,9 @@
+# Log retention target: ~30 days per container. json-file rotates by size,
+# not age, so the cap is sized generously (500MB/container) and bounded so
+# logs can never fill the disk. Ship logs off-host for a hard 30-day record.
 x-logging: &default-logging
   driver: json-file
-  options: { max-size: "10m", max-file: "5" }
+  options: { max-size: "50m", max-file: "10" }
 
 x-api-env: &api-env
   NODE_ENV: production
