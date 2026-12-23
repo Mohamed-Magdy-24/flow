@@ -13,6 +13,28 @@ export function isWeakSecret(value: string): boolean {
   return new Set(value).size < 10;
 }
 
+/**
+ * Parses CORS_ORIGINS into exact origins, or returns null when any entry is unsafe.
+ * The API sends credentialed CORS responses, so a wildcard, the opaque `null` origin, a
+ * non-http(s) scheme, embedded credentials, or a path/query/fragment (which never matches a
+ * real Origin header and usually means a copied page URL) must fail at boot, not silently
+ * widen or break the allow-list. A single trailing slash is normalized away.
+ */
+export function parseCorsOrigins(value: string): string[] | null {
+  const entries = value.split(',').map((o) => o.trim());
+  if (entries.length === 0 || entries.some((o) => o === '' || o === '*' || o === 'null')) return null;
+  const origins: string[] = [];
+  for (const entry of entries) {
+    let url: URL;
+    try { url = new URL(entry); } catch { return null; }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    if (url.username || url.password || url.search || url.hash) return null;
+    if (url.pathname !== '' && url.pathname !== '/') return null;
+    if (!origins.includes(url.origin)) origins.push(url.origin);
+  }
+  return origins;
+}
+
 /** Argon2id cost settings. These defaults meet the OWASP minimum for interactive sign-in and are the only place they are written. */
 export const POOL_DEFAULTS = { max: 20, idleTimeoutMs: 30_000, statementTimeoutMs: 30_000, connectTimeoutMs: 10_000 } as const;
 export const ARGON2_DEFAULTS = { memoryKib: 19_456, timeCost: 2, parallelism: 1 } as const;
@@ -214,6 +236,14 @@ export function withDbPassword(url: string, password: string | undefined): strin
 }
 
 const schema = baseSchema.superRefine((env, ctx) => {
+  if (parseCorsOrigins(env.CORS_ORIGINS) === null) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['CORS_ORIGINS'], message: 'must be exact http(s) origins, never a wildcard' });
+  }
+  // Resource bounds: an unbounded page size turns one list request into a full-table
+  // serialization, and a multi-day access token defeats revocation-by-expiry.
+  if (env.PAGE_SIZE_MAX > 1000) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['PAGE_SIZE_MAX'], message: 'must be at most 1000' });
+  if (env.PAGE_SIZE_DEFAULT > env.PAGE_SIZE_MAX) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['PAGE_SIZE_DEFAULT'], message: 'must not exceed PAGE_SIZE_MAX' });
+  if (env.JWT_ACCESS_TTL_SECONDS > 86_400) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['JWT_ACCESS_TTL_SECONDS'], message: 'must be at most 86400 (one day)' });
   if (env.NODE_ENV === 'production' && isWeakSecret(env.JWT_ACCESS_SECRET)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['JWT_ACCESS_SECRET'], message: 'weak or placeholder secret' });
   }
@@ -346,7 +376,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     jwtAccessSecret: e.JWT_ACCESS_SECRET,
     jwtAccessTtlSeconds: e.JWT_ACCESS_TTL_SECONDS,
     refreshTtlDays: e.REFRESH_TTL_DAYS,
-    corsOrigins: e.CORS_ORIGINS.split(',').map((o) => o.trim()),
+    corsOrigins: parseCorsOrigins(e.CORS_ORIGINS) ?? [],
     loginMaxFailures: e.LOGIN_MAX_FAILURES,
     loginAccountMaxFailures: e.LOGIN_ACCOUNT_MAX_FAILURES,
     loginIpMaxFailures: e.LOGIN_IP_MAX_FAILURES,
