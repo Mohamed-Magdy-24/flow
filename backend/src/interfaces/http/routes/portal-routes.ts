@@ -4,7 +4,7 @@ import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
 import { authenticate } from '../auth-hooks.js';
 import { pageParams, parse } from '../validation.js';
-import { portalConnectInput } from '../../../application/portal-service.js';
+import { portalActionInput, portalConnectInput } from '../../../application/portal-service.js';
 
 const idParam = z.object({ id: z.string().uuid() });
 const paperParams = z.object({ id: z.string().uuid(), uuid: z.string().min(1).max(200) });
@@ -22,8 +22,9 @@ const pdfQuery = z.object({ download: z.enum(['0', '1']).optional() }).strict();
 
 /**
  * The Portal: sign in with a Tax Portal user, read that company's papers,
- * open one as PDF (inline, so it can be printed) or download it. Every route
- * is the connection owner's alone, and no route returns the password.
+ * open one as PDF (inline, so it can be printed) or download it, and control
+ * a paper — accept, reject or cancel — from inside Flow. Every route is the
+ * connection owner's alone, and no route returns the password.
  */
 export function portalRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticate(s) };
@@ -67,5 +68,10 @@ export function portalRoutes(app: FastifyInstance, s: Services): void {
       `${download === '1' ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(fileName)}`,
     );
     return reply.send(bytes);
+  });
+
+  app.post('/portal/connections/:id/papers/:uuid/action', guard, async (req) => {
+    const { id, uuid } = parse(paperParams, req.params);
+    return s.portal.act(requirePrincipal(req), id, uuid, parse(portalActionInput, req.body));
   });
 }

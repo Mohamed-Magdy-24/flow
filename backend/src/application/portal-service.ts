@@ -9,6 +9,7 @@ import type { IntegrationSecret } from '../infrastructure/security/integration-s
 import {
   EtaPortalClient,
   PortalRefused,
+  type PortalAction,
   type PortalEnvironment,
   type PortalPaper,
   type PortalSearch,
@@ -40,6 +41,20 @@ export const portalConnectInput = z
   .strict();
 
 export type PortalConnectInput = z.infer<typeof portalConnectInput>;
+
+/** Controlling a portal paper from inside Flow. Rejecting or cancelling needs the reason. */
+export const portalActionInput = z
+  .object({
+    action: z.enum(['accept', 'reject', 'cancel']),
+    reason: z.string().trim().min(1).max(500).optional(),
+  })
+  .strict()
+  .refine((v) => v.action === 'accept' || (v.reason !== undefined && v.reason.length > 0), {
+    message: 'Rejecting or cancelling a portal paper needs a reason',
+    path: ['reason'],
+  });
+
+export type PortalActionInput = z.infer<typeof portalActionInput>;
 
 export interface PortalConnectionSummary {
   id: string;
@@ -273,5 +288,48 @@ export class PortalService {
       });
     });
     return { bytes, fileName: `eta-${uuid}.pdf` };
+  }
+
+  /**
+   * The other direction: the owner controls a portal paper from inside Flow — accept, reject with
+   * a reason, or cancel with a reason — through their own sign-in, never anybody else's. The
+   * portal's answer is returned as it stands and the act is audit-logged with the paper, the
+   * action and the reason, so Flow and the portal never disagree about who did what.
+   */
+  async act(p: Principal, id: string, uuid: string, input: PortalActionInput): Promise<{ uuid: string; status: string | null; action: PortalAction }> {
+    this.require(p);
+    const row = await this.loadOwn(p, id);
+    const token = await this.tokenFor(row);
+    let result: { uuid: string; status: string | null };
+    try {
+      result = await this.client.action(row.environment, token, uuid, input.action, input.reason);
+    } catch (err) {
+      if (err instanceof PortalRefused && err.status === 401) {
+        this.tokens.delete(id);
+        result = await this.client.action(row.environment, await this.tokenFor(row), uuid, input.action, input.reason);
+      } else if (err instanceof PortalRefused) {
+        throw err.status === 404 ? notFound(err.message) : conflict(err.message);
+      } else {
+        throw err;
+      }
+    }
+    await withTransaction(this.pool, async (tx) => {
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'portal_connection',
+        entityId: id,
+        action: 'portal_paper_action',
+        before: null,
+        after: {
+          uuid,
+          action: input.action,
+          reason: input.reason ?? null,
+          status: result.status,
+          companyName: row.company_name,
+          taxRegistrationNo: row.tax_registration_no,
+        },
+      });
+    });
+    return { ...result, action: input.action };
   }
 }

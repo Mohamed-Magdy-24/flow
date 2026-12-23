@@ -1,0 +1,82 @@
+import { parseCondition, type Branch } from './cycle-condition.js';
+
+/**
+ * The canvas as a route, in pure form: which edges a condition node must carry, and the order the
+ * approval cards are numbered in. The runtime follows the same edges (cycle-branch.ts), so the
+ * picture a GM or CFO draws is the route a paper really takes — true side, false side, and where
+ * each side goes after that, never "the next number".
+ */
+export interface RoutingNode {
+  id: string;
+  kind: string;
+  condition?: unknown;
+}
+
+export interface RoutingEdge {
+  from: string;
+  to: string;
+  branch?: Branch | null;
+}
+
+/** Why this canvas cannot be a route, in words the editor can show; null when it can. */
+export function branchGraphProblem(nodes: readonly RoutingNode[], edges: readonly RoutingEdge[]): string | null {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const seen = new Set<string>();
+  for (const edge of edges) {
+    const key = `${edge.from}->${edge.to}:${edge.branch ?? ''}`;
+    if (seen.has(key)) return 'The same connection is drawn twice';
+    seen.add(key);
+    if (!byId.has(edge.from) || !byId.has(edge.to)) return 'An edge points at a node that is not on the canvas';
+    if (edge.from === edge.to) return 'A node cannot point at itself';
+  }
+  for (const node of nodes) {
+    const outgoing = edges.filter((e) => e.from === node.id);
+    const hasCondition = node.condition !== null && node.condition !== undefined;
+    if (hasCondition) {
+      if (node.kind !== 'approval') return 'Only an approval stage can carry a true/false condition';
+      if (!parseCondition(node.condition)) return 'A condition needs a field, an operator and a value it can be read with';
+      const sides = outgoing.filter((e) => e.branch === 'true' || e.branch === 'false');
+      if (outgoing.length !== 2 || sides.length !== 2) {
+        return 'A condition stage needs exactly two connections: one for true and one for false';
+      }
+      if (sides.filter((e) => e.branch === 'true').length !== 1 || sides.filter((e) => e.branch === 'false').length !== 1) {
+        return 'A condition stage needs one true connection and one false connection';
+      }
+    } else {
+      if (outgoing.some((e) => e.branch)) return 'A true/false connection can only leave a stage that carries a condition';
+      if (outgoing.length > 1) return 'A stage without a condition can point at only one next stage';
+    }
+  }
+  return null;
+}
+
+/**
+ * Approval cards in route order: walk from the trigger (or a card nothing points at) following every
+ * edge — true side before false side, so numbering is stable — then any card the edges never reach,
+ * in the order given. Numbering is a label; routing follows the edges themselves.
+ */
+export function approvalOrder(nodes: readonly RoutingNode[], edges: readonly RoutingEdge[]): string[] {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const outgoing = new Map<string, RoutingEdge[]>();
+  for (const edge of edges) outgoing.set(edge.from, [...(outgoing.get(edge.from) ?? []), edge]);
+  for (const list of outgoing.values()) {
+    list.sort((a, b) => (a.branch === 'true' ? 0 : a.branch === 'false' ? 1 : 2) - (b.branch === 'true' ? 0 : b.branch === 'false' ? 1 : 2));
+  }
+  const pointedAt = new Set(edges.map((e) => e.to));
+  const starts = nodes.filter((n) => n.kind === 'trigger');
+  const roots = starts.length > 0 ? starts : nodes.filter((n) => !pointedAt.has(n.id));
+  const order: string[] = [];
+  const visited = new Set<string>();
+  const queue = roots.map((n) => n.id);
+  while (queue.length > 0) {
+    const id = queue.shift()!;
+    if (visited.has(id) || !byId.has(id)) continue;
+    visited.add(id);
+    if (byId.get(id)!.kind === 'approval') order.push(id);
+    for (const edge of outgoing.get(id) ?? []) queue.push(edge.to);
+  }
+  for (const node of nodes) {
+    if (node.kind === 'approval' && !visited.has(node.id)) order.push(node.id);
+  }
+  return order;
+}
