@@ -4,40 +4,28 @@ import './FlowMark.css';
 /**
  * The Flow mark: one paper at the centre, eight stages around it, every stage joined to the paper.
  * It is the product in one drawing — a document travelling its cycle — so it is both the logo and
- * the loading state. One geometry, drawn once here; the logo holds still and the loader breathes.
+ * the loading state. One geometry, drawn once here; the logo holds still and the loader
+ * orbits: each stage in turn sends an accent pulse down a line that draws itself to the
+ * paper, and the stage wakes from muted to ink as its pulse lands.
  *
  * Colour is never written into the drawing: ink, muted and accent are theme roles, so the mark
  * follows whichever theme and accent the account wears, light or dark, with no second asset.
  * The SVG is static markup built by this component — no injected markup, no external reference.
  */
 
-const CARDINALS = [
-  { cx: 60, cy: 14 },
-  { cx: 106, cy: 60 },
-  { cx: 60, cy: 106 },
-  { cx: 14, cy: 60 },
-] as const;
-
-const DIAGONALS = [
-  { cx: 27.5, cy: 27.5 },
-  { cx: 92.5, cy: 27.5 },
-  { cx: 92.5, cy: 92.5 },
-  { cx: 27.5, cy: 92.5 },
-] as const;
-
-/** Where each joining line stops: at the paper's edge, never under it. */
-const CARDINAL_EDGES = [
-  { x1: 60, y1: 20.5, x2: 60, y2: 38 },
-  { x1: 99.5, y1: 60, x2: 78, y2: 60 },
-  { x1: 60, y1: 99.5, x2: 60, y2: 82 },
-  { x1: 20.5, y1: 60, x2: 42, y2: 60 },
-] as const;
-
-const DIAGONAL_EDGES = [
-  { x1: 30.7, y1: 30.7, x2: 43.5, y2: 43.5 },
-  { x1: 89.3, y1: 30.7, x2: 76.5, y2: 43.5 },
-  { x1: 89.3, y1: 89.3, x2: 76.5, y2: 76.5 },
-  { x1: 30.7, y1: 89.3, x2: 43.5, y2: 76.5 },
+/**
+ * The eight stages clockwise from the top, each with the line that joins it to the paper
+ * (node end first) and the travel of its accent pulse from the node to the paper's edge.
+ */
+const STAGES = [
+  { cx: 60, cy: 14, r: 6.5, kind: 'cardinal', x1: 60, y1: 20.5, x2: 60, y2: 38, tx: 0, ty: 24 },
+  { cx: 92.5, cy: 27.5, r: 4.5, kind: 'diagonal', x1: 89.3, y1: 30.7, x2: 76.5, y2: 43.5, tx: -16, ty: 16 },
+  { cx: 106, cy: 60, r: 6.5, kind: 'cardinal', x1: 99.5, y1: 60, x2: 78, y2: 60, tx: -28, ty: 0 },
+  { cx: 92.5, cy: 92.5, r: 4.5, kind: 'diagonal', x1: 89.3, y1: 89.3, x2: 76.5, y2: 76.5, tx: -16, ty: -16 },
+  { cx: 60, cy: 106, r: 6.5, kind: 'cardinal', x1: 60, y1: 99.5, x2: 60, y2: 82, tx: 0, ty: -24 },
+  { cx: 27.5, cy: 92.5, r: 4.5, kind: 'diagonal', x1: 30.7, y1: 89.3, x2: 43.5, y2: 76.5, tx: 16, ty: -16 },
+  { cx: 14, cy: 60, r: 6.5, kind: 'cardinal', x1: 20.5, y1: 60, x2: 42, y2: 60, tx: 28, ty: 0 },
+  { cx: 27.5, cy: 27.5, r: 4.5, kind: 'diagonal', x1: 30.7, y1: 30.7, x2: 43.5, y2: 43.5, tx: 16, ty: 16 },
 ] as const;
 
 function MarkDrawing({ animated }: { animated: boolean }) {
@@ -48,12 +36,41 @@ function MarkDrawing({ animated }: { animated: boolean }) {
       aria-hidden="true"
       focusable="false"
     >
-      {DIAGONAL_EDGES.map((edge, i) => (
-        <line key={`d${i}`} className="flow-mark__edge flow-mark__edge--diagonal" {...edge} />
-      ))}
-      {CARDINAL_EDGES.map((edge, i) => (
-        <line key={`c${i}`} className="flow-mark__edge flow-mark__edge--cardinal" {...edge} />
-      ))}
+      {/* The stages orbit the paper as one ring; the paper and its heart hold still. */}
+      <g className="flow-mark__orbit">
+        {STAGES.map((stage, i) => (
+          <line
+            key={`e${i}`}
+            className={`flow-mark__edge flow-mark__step--${i}`}
+            x1={stage.x1}
+            y1={stage.y1}
+            x2={stage.x2}
+            y2={stage.y2}
+            pathLength={100}
+          />
+        ))}
+        {animated
+          ? STAGES.map((stage, i) => (
+              <circle
+                key={`p${i}`}
+                className={`flow-mark__pulse flow-mark__step--${i}`}
+                cx={stage.cx}
+                cy={stage.cy}
+                r="2.6"
+                style={{ '--tx': `${stage.tx}px`, '--ty': `${stage.ty}px` } as React.CSSProperties}
+              />
+            ))
+          : null}
+        {STAGES.map((stage, i) => (
+          <circle
+            key={`n${i}`}
+            className={`flow-mark__node flow-mark__node--${stage.kind} flow-mark__step--${i}`}
+            cx={stage.cx}
+            cy={stage.cy}
+            r={stage.r}
+          />
+        ))}
+      </g>
       {/* The paper: outlined, folded corner at the top end side, accent point at its centre. */}
       <path
         className="flow-mark__paper"
@@ -62,12 +79,6 @@ function MarkDrawing({ animated }: { animated: boolean }) {
       <path className="flow-mark__fold" d="M66 38v12h12" />
       <circle className="flow-mark__ring" cx="60" cy="60" r="6" />
       <circle className="flow-mark__point" cx="60" cy="60" r="5" />
-      {DIAGONALS.map((node, i) => (
-        <circle key={`dn${i}`} className="flow-mark__node flow-mark__node--diagonal" r="4.5" {...node} />
-      ))}
-      {CARDINALS.map((node, i) => (
-        <circle key={`cn${i}`} className="flow-mark__node flow-mark__node--cardinal" r="6.5" {...node} />
-      ))}
     </svg>
   );
 }
@@ -95,8 +106,10 @@ export function FlowMark({ size = 32, label, className }: { size?: number; label
 }
 
 /**
- * The loading state: the same mark breathing — cardinal stages grow while the diagonal ones
- * shrink, then the reverse, and the paper's point opens from a filled dot into a ring and back.
+ * The loading state: the stages orbit the paper a quarter turn per loop while, clockwise
+ * from the top, each line draws itself to the paper under a travelling accent pulse and its
+ * stage wakes from muted to ink; the accent heart pulses at the centre. The quarter turn
+ * maps the ring onto itself, so the loop is seamless.
  * `screen` fills the viewport (app start, session restore); `inline` sits inside a plate.
  * Without a label it is decoration inside a status region that already speaks (SkeletonRows).
  */

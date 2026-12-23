@@ -13,15 +13,15 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
-  testWidgets('loading animates on the shimmer token and stops when removed', (tester) async {
+  testWidgets('loading animates on the shared loop and stops when removed', (tester) async {
     await tester.pumpWidget(_host(const FlowLoading(size: 96, semanticsLabel: 'Loading')));
     expect(find.bySemanticsLabel('Loading'), findsOneWidget);
     expect(tester.getSize(find.byType(FlowLoading)), const Size(96, 96));
 
     // The loop runs: frames keep being scheduled across a full cycle.
-    await tester.pump(Tk.dShimmer ~/ 2);
+    await tester.pump(FlowLoading.loopDuration ~/ 2);
     expect(tester.binding.hasScheduledFrame, isTrue);
-    await tester.pump(Tk.dShimmer ~/ 2);
+    await tester.pump(FlowLoading.loopDuration ~/ 2);
     expect(tester.binding.hasScheduledFrame, isTrue);
     expect(tester.takeException(), isNull);
 
