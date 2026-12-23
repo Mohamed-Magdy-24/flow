@@ -819,6 +819,7 @@
       "portal_connect": "سجّل الدخول إلى بوابة الضرائب",
       "portal_disconnect": "قطع اتصال بوابة الضرائب",
       "portal_list_papers": "عرض أوراق بوابة الضرائب",
+      "portal_paper_action": "تصرّف في ورقة بوابة الضرائب",
       "portal_open_pdf": "فتح ملف PDF من بوابة الضرائب",
       "test_source": "اختبر مصدر نافيجن",
       "pdf_form_render": "طبع الورقة على نموذجها",
