@@ -1,12 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 import { PortalService, portalActionInput } from '../../src/application/portal-service.js';
 import { PortalRefused } from '../../src/infrastructure/eta/portal-client.js';
+import { personRule } from './support/rules.js';
 
 /**
  * Controlling a portal paper from inside Flow: only the connection owner, through their own
  * sign-in, with a reason where the portal records one, and the act on the audit trail.
  */
-const owner = { id: 'owner-1', siteIds: [], roles: [], departmentId: null, managedDepartmentIds: [], rules: [] } as never;
+const owner = {
+  id: 'owner-1',
+  siteIds: [],
+  roles: [],
+  departmentId: null,
+  managedDepartmentIds: [],
+  rules: [personRule('owner-1', { action: 'documents.etaInvoice' })],
+} as never;
 
 function service(actionImpl: () => Promise<{ uuid: string; status: string | null }>) {
   const row = {
