@@ -16,8 +16,9 @@ Also point an **external** uptime service at the public `/ready` URL — a
 check on the same host cannot report the host itself dying.
 
 ## 2. Error alerts
-Set `ALERT_WEBHOOK_URL` (HTTPS; any chat/pager bridge accepting a JSON
-POST). A burst of 5xx (`ALERT_SERVER_ERROR_THRESHOLD`, default 10 in
+Set `ALERT_WEBHOOK_URL` in `.env` (HTTPS; any chat/pager bridge accepting
+a JSON POST) — Compose passes it and the two thresholds below through to
+the API; leaving it empty disables alerting. A burst of 5xx (`ALERT_SERVER_ERROR_THRESHOLD`, default 10 in
 5 minutes) posts one notice, then cools down 15 minutes. Counts only —
 no user data or error text ever leaves in an alert.
 
