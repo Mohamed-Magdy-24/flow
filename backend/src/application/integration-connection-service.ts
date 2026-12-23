@@ -299,11 +299,15 @@ export class IntegrationConnectionService extends IntegrationCore {
       throw invalid('This connection is bound to one factory; a mapping on it cannot name another factory', { siteId: 'factory_mismatch' });
     }
     if (isPersonalLink(row.site_id) && !this.isIntegrationAdmin(p)) {
-      // The one mapping a personal link may carry: pulling the owner's own
-      // records into papers of that factory, raised for the owner. Push
-      // rules and status changes are company automation.
-      if (input.targetKind !== 'create_document' || input.siteId !== row.site_id || input.createdByUserId !== p.id) {
-        throw forbidden('A personal link may only pull your own records into papers of its factory, raised for you');
+      // A personal link works both ways for its owner, and only its owner: pulling their own
+      // records into papers of that factory, raised for them, and pushing their own papers of
+      // that factory back through their own Navision/ERP sign-in, with the answer's code
+      // written onto the paper. The link is by user, not by paper type: the type only says
+      // which of the owner's papers travel. Status changes stay company automation.
+      const ownPull = input.targetKind === 'create_document';
+      const ownPush = input.targetKind === 'push_document';
+      if ((!ownPull && !ownPush) || input.siteId !== row.site_id || input.createdByUserId !== p.id) {
+        throw forbidden('A personal link may only pull your own records into papers of its factory, raised for you, or push your own papers of that factory back through your own sign-in');
       }
       this.requireOwnAccountRight(p, row.site_id);
       // Self-service configuration cannot raise a type the access screen
@@ -329,15 +333,21 @@ export class IntegrationConnectionService extends IntegrationCore {
         [integrationId, input.targetKind, input.typeCode ?? null, input.siteId ?? null, input.statusCode ?? null, input.triggerStatusCode ?? null, input.referenceField ?? null],
       );
       if (twin.rows.length) throw conflict('This connection already turns that payload into that');
+      // The mapping links to the type itself; the code is kept as its label. A rule written
+      // against a code therefore follows that type, never whichever type later carries the code.
+      const linkedType = input.typeCode
+        ? (await tx.query('SELECT id FROM document_types WHERE code = $1', [input.typeCode])).rows[0]
+        : undefined;
       const r = await tx.query(
-        `INSERT INTO integration_mappings (integration_id, target_kind, type_code, site_id, status_code, created_by_user_id,
+        `INSERT INTO integration_mappings (integration_id, target_kind, type_code, doc_type_id, site_id, status_code, created_by_user_id,
                                            idempotency_field, required_fields, field_map, source_id, trigger_status_code,
                                            reference_field, target_entity_set, code_response_field, update_method)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id`,
         [
           integrationId,
           input.targetKind,
           input.typeCode ?? null,
+          (linkedType?.id as string | undefined) ?? null,
           input.siteId ?? null,
           input.statusCode ?? null,
           input.createdByUserId ?? null,

@@ -122,8 +122,13 @@ links only that one.) The binding is enforced, not a label:
 - Papers cross only within the factory: the push queue and dispatcher, a manual send,
   and the outbound queue all refuse or stop a paper of another factory on a bound
   connection, with the reason on the call. A mapping on a personal link names its
-  factory; a non-administrator owner may add only the pull mapping that raises their
-  own records into papers of that factory, raised for them.
+  factory; a non-administrator owner may add the pull mapping that raises their
+  own records into papers of that factory, raised for them, and the push mapping
+  that sends their own papers of that factory back out through their own sign-in,
+  with the answer's code written onto the paper. The link is by user, not by paper
+  type: the type on a mapping only says which of the owner's papers travel, and the
+  mapping points at the type itself (`doc_type_id`, migration 101), with its code
+  kept as a label. Status-change mappings stay company automation.
 - Rebinding a personal link to another factory the owner reaches is refused while
   mappings for the old factory remain; unbinding it into a company connection is an
   administrator's act, and a shared company connection cannot become personal while
