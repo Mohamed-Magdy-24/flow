@@ -9,6 +9,9 @@
 
 export const guideEn = {
   nav: { guide: 'Guide' },
+  tour: {
+    chip: { live: 'Live', signed: 'Signed', approved: 'Approved', locations: 'Locations' },
+  },
   admin: { desc: { guide: 'Every feature you may use, explained, with a button to the exact screen.' } },
   guide: {
     title: 'Guide',
@@ -99,6 +102,9 @@ export const guideEn = {
 
 export const guideAr = {
   nav: { guide: 'الدليل' },
+  tour: {
+    chip: { live: 'مباشر', signed: 'موقّع', approved: 'معتمد', locations: 'المواقع' },
+  },
   admin: { desc: { guide: 'كل خاصية مسموحة لك مشروحة، مع زر يفتح الشاشة المطلوبة مباشرة.' } },
   guide: {
     title: 'الدليل',
