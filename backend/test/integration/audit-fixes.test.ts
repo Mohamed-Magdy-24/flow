@@ -90,12 +90,12 @@ describe('wiring a cycle canvas', () => {
         ownerKind: n.ownerKind, ownerUserId: n.ownerUserId, ownerRole: n.ownerRole,
         stepNo: n.stepNo, config: n.config, condition: n.condition,
       })),
-      edges: [...(cycle.edges as { from: string; to: string }[]).map((e) => ({ from: e.from, to: e.to })), { from: nodes[0]!.id, to: nodes[2]!.id }],
+      edges: [...(cycle.edges as { from: string; to: string }[]).filter((e) => e.from !== nodes[0]!.id).map((e) => ({ from: e.from, to: e.to })), { from: nodes[0]!.id, to: nodes[2]!.id }],
     };
     const saved = await h.call('PUT', `/admin/cycles/${cycle.id}`, { token: tokens.cfo!, body });
     expect(saved.status).toBe(200);
     const stored = await h.pool.query('SELECT count(*)::int AS n FROM cycle_edges WHERE workflow_id = $1', [cycle.id]);
-    expect(stored.rows[0].n).toBe((cycle.edges as unknown[]).length + 1);
+    expect(stored.rows[0].n).toBe((cycle.edges as unknown[]).length);
     const again = await h.call('PUT', `/admin/cycles/${cycle.id}`, { token: tokens.cfo!, body });
     expect(again.status).toBe(200);
     const steps = await h.pool.query('SELECT step_no FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no', [cycle.id]);
