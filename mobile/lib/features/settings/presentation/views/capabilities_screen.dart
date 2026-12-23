@@ -107,7 +107,7 @@ class CapabilitiesScreen extends StatelessWidget {
                     Text(t('capabilities.note'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
                     const SizedBox(height: Tk.s4),
                     FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [const Icon(LucideIcons.factory, size: 16), const SizedBox(width: Tk.s2), Text(t('capabilities.scope'), style: flowText(Tk.tSm, w: FontWeight.w600))]),
+                      Row(children: [const Icon(LucideIcons.factory, size: 16), const SizedBox(width: Tk.s2), Expanded(child: Text(t('capabilities.scope'), style: flowText(Tk.tSm, w: FontWeight.w600)))]),
                       DropdownButton<String>(
                         isExpanded: true,
                         value: state.scope,
@@ -118,7 +118,7 @@ class CapabilitiesScreen extends StatelessWidget {
                         onChanged: (v) => cubit.setScope(v ?? CapabilitiesCubit.global),
                       ),
                       const SizedBox(height: Tk.s3),
-                      Row(children: [const Icon(LucideIcons.clock, size: 16), const SizedBox(width: Tk.s2), Text(t('capabilities.expiry'), style: flowText(Tk.tSm, w: FontWeight.w600))]),
+                      Row(children: [const Icon(LucideIcons.clock, size: 16), const SizedBox(width: Tk.s2), Expanded(child: Text(t('capabilities.expiry'), style: flowText(Tk.tSm, w: FontWeight.w600)))]),
                       const SizedBox(height: Tk.s2),
                       Wrap(spacing: Tk.s2, runSpacing: Tk.s2, children: [
                         for (final d in CapabilitiesCubit.durations.keys)
@@ -129,7 +129,7 @@ class CapabilitiesScreen extends StatelessWidget {
                       Padding(padding: const EdgeInsets.only(top: Tk.s5, bottom: Tk.s2), child: Row(children: [
                         Icon(_areaIcon(area.key), size: 16, color: Palette.muted),
                         const SizedBox(width: Tk.s2),
-                        Text(t('capabilities.area.${area.key}'), style: flowText(Tk.tSm, w: FontWeight.w600, color: Palette.muted)),
+                        Expanded(child: Text(t('capabilities.area.${area.key}'), style: flowText(Tk.tSm, w: FontWeight.w600, color: Palette.muted))),
                       ])),
                       for (final c in area.value)
                         Padding(
@@ -162,7 +162,7 @@ class CapabilitiesScreen extends StatelessWidget {
                     ],
                     const SizedBox(height: Tk.s5),
                     FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [const Icon(LucideIcons.lock, size: 16), const SizedBox(width: Tk.s2), Text(t('capabilities.readOnly'), style: flowText(Tk.tSm, w: FontWeight.w600))]),
+                      Row(children: [const Icon(LucideIcons.lock, size: 16), const SizedBox(width: Tk.s2), Expanded(child: Text(t('capabilities.readOnly'), style: flowText(Tk.tSm, w: FontWeight.w600)))]),
                       const SizedBox(height: Tk.s2),
                       Text(t('capabilities.readOnlyHint'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
                       const SizedBox(height: Tk.s2),

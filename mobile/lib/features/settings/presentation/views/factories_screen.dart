@@ -104,9 +104,8 @@ class _FactorySheetState extends State<_FactorySheet> {
             FlowField(label: t('address'), controller: _address, rtlAware: true),
             if (widget.site != null) SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t('active'), style: flowText(Tk.tSm)), value: _active, onChanged: (v) => setState(() => _active = v)),
             const SizedBox(height: Tk.s3),
-            Row(children: [
+            Wrap(alignment: WrapAlignment.spaceBetween, spacing: Tk.s2, runSpacing: Tk.s2, children: [
               TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
-              const Spacer(),
               FilledButton(
                 onPressed: !_valid || _busy ? null : () async {
                   setState(() => _busy = true);
