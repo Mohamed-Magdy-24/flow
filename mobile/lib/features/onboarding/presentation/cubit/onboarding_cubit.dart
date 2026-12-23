@@ -61,7 +61,7 @@ class OnboardingState {
 /// Guide, whose role tutorial explains the new grant step by step.
 class OnboardingCubit extends Cubit<OnboardingState> {
   OnboardingCubit(this._profile, this._notice,
-      {this._store = const SecureGuideProgressStore()})
+      {this._store = const SecureGuideProgressStore()}) :
         super(const OnboardingState()) {
     load();
   }
