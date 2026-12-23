@@ -20,6 +20,35 @@ body,
   height: 100%;
 }
 
+html,
+body {
+  /* Nothing a screen draws may push the page sideways; wide things scroll
+     inside their own plate (tables, code) instead. clip, not hidden, so the
+     sticky rail and top bar keep working. */
+  overflow-x: clip;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+/* A control never forces its plate wider than the screen holding it. */
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 body {
   margin: 0;
   /* No grey flash on tap, no sideways text inflation on rotate: the press states we draw
@@ -41,6 +70,9 @@ h2,
 h3,
 p {
   margin: 0;
+  /* A long unbroken word (a paper number, a factory name) wraps instead of
+     pushing the screen sideways. */
+  overflow-wrap: break-word;
 }
 
 h1,

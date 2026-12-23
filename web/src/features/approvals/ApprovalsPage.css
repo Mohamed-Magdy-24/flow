@@ -67,7 +67,7 @@
 .kanban-col {
   display: flex;
   flex-direction: column;
-  min-inline-size: 15rem;
+  min-inline-size: min(15rem, 100%);
   background: var(--color-surface-muted);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-lg);

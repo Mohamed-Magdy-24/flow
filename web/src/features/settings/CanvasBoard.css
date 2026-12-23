@@ -66,7 +66,9 @@
      screen, and wraps to one column when there is genuinely no room. */
   flex: 1 1 460px;
   min-width: 0;
-  height: clamp(420px, calc(100vh - 240px), 1200px);
+  /* dvh follows phone chrome; the 85dvh cap keeps a short landscape screen
+     from being handed a board taller than itself. */
+  height: min(clamp(420px, calc(100dvh - 240px), 1200px), 85dvh);
   overflow: auto;
   border-radius: var(--radius-lg, 20px);
 }
@@ -338,9 +340,10 @@
 }
 
 .cboard__inspector {
-  flex: 0 0 280px;
-  width: 280px;
-  max-width: 280px;
+  flex: 0 1 280px;
+  width: min(280px, 100%);
+  max-width: 100%;
+  min-width: 0;
   position: sticky;
   top: 0;
   display: flex;

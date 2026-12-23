@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useScrollLock } from '../../../shared/hooks/useScrollLock';
 import './Dialog.css';
 
 interface DialogProps {
@@ -13,6 +14,8 @@ interface DialogProps {
 
 export function Dialog({ title, onClose, children, actions, wide }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null);
+  // The page behind a dialog never scrolls; the dialog scrolls inside itself.
+  useScrollLock(true);
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
