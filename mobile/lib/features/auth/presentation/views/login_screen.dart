@@ -68,7 +68,9 @@ class _LoginViewState extends State<_LoginView> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(Tk.s4),
+            // Room under the card for the keyboard, so the last fields and
+            // the sign-in button can scroll clear of it on a small phone.
+            padding: EdgeInsets.fromLTRB(Tk.s4, Tk.s4, Tk.s4, Tk.s4 + MediaQuery.viewInsetsOf(context).bottom),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 416),
               child: PageIn(
