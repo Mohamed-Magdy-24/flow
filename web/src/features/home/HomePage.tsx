@@ -3,7 +3,7 @@ import { iso } from '../../shared/bidi';
 import { ArrowUpRight, CheckCircle2, Inbox, Reply, Send, ThumbsUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { AreaChart, Avatar, Badge, EmptyState, ProgressRow, QueryError, Skeleton, Sparkline } from '../../design-system/components';
+import { AreaChart, Avatar, Badge, EmptyState, ProgressRow, QueryError, SkeletonRows, Sparkline } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
 import { appLocale } from '../../shared/format';
 import { useAuth } from '../../shared/auth/AuthContext';
@@ -84,7 +84,7 @@ export function HomePage() {
       {canDash && (dash.isError ? (
         <QueryError onRetry={() => void dash.refetch()} />
       ) : !summary ? (
-        <Skeleton width="100%" />
+        <SkeletonRows rows={3} label={t('common.loading')} />
       ) : (
       <div className="home__grid">
         <section className="hero">
@@ -197,7 +197,7 @@ export function HomePage() {
           </Link>
         </div>
         {recent.isLoading ? (
-          <Skeleton width="100%" />
+          <SkeletonRows rows={3} label={t('common.loading')} />
         ) : recent.isError ? (
           <QueryError onRetry={() => void recent.refetch()} />
         ) : (recent.data?.items.length ?? 0) === 0 ? (

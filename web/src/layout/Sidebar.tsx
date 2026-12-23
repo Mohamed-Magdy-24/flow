@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Archive, ArrowLeftRight, Bell, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Landmark, PenLine, Plug, Radar, Search, ShieldCheck, SlidersHorizontal, UserCog, UserRound, Users } from 'lucide-react';import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Avatar } from '../design-system/components';
+import { Avatar, FlowMark } from '../design-system/components';
 import { ALL_SITES, useAuth } from '../shared/auth/AuthContext';
 import { queries } from '../shared/api/queries';
 import { useScrollIndicator } from '../shared/hooks/useScrollIndicator';
@@ -108,7 +108,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   return (
     <aside className="sidebar" data-open={open} ref={rail}>
       <div className="sidebar__brand">
-        <img className="sidebar__logo" src="/favicon.svg" alt="" />
+        <FlowMark size={32} className="sidebar__logo" />
         <div className="sidebar__brandtext">
           <div className="sidebar__name">{t('app.name')}</div>
           {/* The factory a person is in, and the switch for it, in the one place they look first. */}

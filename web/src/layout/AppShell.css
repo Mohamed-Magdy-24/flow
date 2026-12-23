@@ -72,8 +72,6 @@
 .sidebar__logo {
   width: 2rem;
   height: 2rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-rule);
 }
 .sidebar__brandtext {
   flex: 1;
