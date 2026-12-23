@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -27,14 +28,13 @@ JsonMap me({
   String? onboardingCompletedAt,
   List<String> roles = const ['standard_user'],
   Map<String, dynamic> effective = const {},
-}) =>
-    {
-      'id': 'u1',
-      'fullName': 'Test User',
-      'onboardingCompletedAt': onboardingCompletedAt,
-      'roles': roles,
-      'effective': effective,
-    };
+}) => {
+  'id': 'u1',
+  'fullName': 'Test User',
+  'onboardingCompletedAt': onboardingCompletedAt,
+  'roles': roles,
+  'effective': effective,
+};
 
 class _Profile implements ProfileRepository {
   _Profile(this.account);
@@ -59,8 +59,10 @@ class _Profile implements ProfileRepository {
   }
 
   @override
-  Future<JsonMap> guideState() async =>
-      {'pendingGuideRoles': pending, 'guideSeenRoles': const []};
+  Future<JsonMap> guideState() async => {
+    'pendingGuideRoles': pending,
+    'guideSeenRoles': const [],
+  };
 
   @override
   Future<void> ackGuides(List<String> roleCodes) async => acks.add(roleCodes);
@@ -102,25 +104,69 @@ Widget _app(ProfileRepository profile, Widget home, {String locale = 'en'}) =>
 /// "settles": pump fixed frames instead of pumpAndSettle.
 Future<void> _pumpTour(WidgetTester tester) async {
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 500));
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 250));
+  }
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final secure = <String, String>{};
+  setUp(() {
+    secure.clear();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
+          (call) async {
+            final args = (call.arguments as Map?) ?? const {};
+            switch (call.method) {
+              case 'read':
+                return secure[args['key']];
+              case 'write':
+                secure[args['key'] as String] = args['value'] as String;
+                return null;
+              case 'delete':
+                secure.remove(args['key']);
+                return null;
+              case 'readAll':
+                return secure;
+              default:
+                return null;
+            }
+          },
+        );
+  });
   group('onboarding steps', () {
     test('welcome + setup for everyone, admin setup only with capability', () {
       final standard = onboardingStepsFor(me()).map((s) => s.id).toList();
-      expect(standard,
-          ['welcome', 'documents', 'approvals', 'account', 'notifications', 'guide']);
-      final admin = onboardingStepsFor(me(effective: {
-        'manageSites': true,
-        'manageUserRoles': true,
-        'manageDocuments': true,
-        'admin.integrations': true,
-      })).map((s) => s.id).toList();
+      expect(standard, [
+        'welcome',
+        'documents',
+        'approvals',
+        'account',
+        'notifications',
+        'guide',
+      ]);
+      final admin = onboardingStepsFor(
+        me(
+          effective: {
+            'manageSites': true,
+            'manageUserRoles': true,
+            'manageDocuments': true,
+            'admin.integrations': true,
+          },
+        ),
+      ).map((s) => s.id).toList();
       expect(
-          admin,
-          containsAllInOrder(
-              ['locations', 'people', 'types', 'integrations', 'guide']));
+        admin,
+        containsAllInOrder([
+          'locations',
+          'people',
+          'types',
+          'integrations',
+          'guide',
+        ]),
+      );
     });
 
     test('done only when the stamp is present', () {
@@ -131,53 +177,62 @@ void main() {
   });
 
   group('OnboardingCubit', () {
-    test('first sign-in tours, next/next, finish stamps and baselines', () async {
-      final profile = _Profile(me());
-      final store = _Store();
-      final cubit = OnboardingCubit(profile, NoticeCubit(), store: store);
-      await pumpEventQueue();
-      expect(cubit.state.phase, OnboardingPhase.tour);
-      cubit.next();
-      cubit.next();
-      expect(cubit.state.step, 2);
-      cubit.back();
-      expect(cubit.state.step, 1);
-      await cubit.finish();
-      expect(profile.completions, 1);
-      expect(cubit.state.phase, OnboardingPhase.done);
-      expect(store.progress.seenGrants, contains('role:standard_user'));
-      await cubit.close();
-    });
+    test(
+      'first sign-in tours, next/next, finish stamps and baselines',
+      () async {
+        final profile = _Profile(me());
+        final store = _Store();
+        final cubit = OnboardingCubit(profile, NoticeCubit(), store: store);
+        await pumpEventQueue();
+        expect(cubit.state.phase, OnboardingPhase.tour);
+        cubit.next();
+        cubit.next();
+        expect(cubit.state.step, 2);
+        cubit.back();
+        expect(cubit.state.step, 1);
+        await cubit.finish();
+        expect(profile.completions, 1);
+        expect(cubit.state.phase, OnboardingPhase.done);
+        expect(store.progress.seenGrants, contains('role:standard_user'));
+        await cubit.close();
+      },
+    );
 
-    test('stamped account goes straight through; pending guide notices', () async {
-      final profile = _Profile(me(onboardingCompletedAt: '2026-12-23'))
-        ..pending = ['finance_manager'];
-      final notice = NoticeCubit();
-      final cubit = OnboardingCubit(profile, notice, store: _Store());
-      await pumpEventQueue();
-      expect(cubit.state.phase, OnboardingPhase.done);
-      expect(notice.state!.messageKey, 'guide.newGrantNotice');
-      await cubit.close();
-      await notice.close();
-    });
+    test(
+      'stamped account goes straight through; pending guide notices',
+      () async {
+        final profile = _Profile(me(onboardingCompletedAt: '2026-12-23'))
+          ..pending = ['finance_manager'];
+        final notice = NoticeCubit();
+        final cubit = OnboardingCubit(profile, notice, store: _Store());
+        await pumpEventQueue();
+        expect(cubit.state.phase, OnboardingPhase.done);
+        expect(notice.state!.messageKey, 'guide.newGrantNotice');
+        await cubit.close();
+        await notice.close();
+      },
+    );
 
-    test('load failure is state with retry; finish failure is a notice', () async {
-      final profile = _Profile(me())..meError = ApiException(500);
-      final notice = NoticeCubit();
-      final cubit = OnboardingCubit(profile, notice, store: _Store());
-      await pumpEventQueue();
-      expect(cubit.state.phase, OnboardingPhase.failed);
-      expect(cubit.state.failure, isA<ServerFailure>());
-      profile.meError = null;
-      await cubit.load();
-      expect(cubit.state.phase, OnboardingPhase.tour);
-      profile.completeError = ApiException(503);
-      await cubit.finish();
-      expect(cubit.state.phase, OnboardingPhase.tour);
-      expect(notice.state!.failure, isA<ServerFailure>());
-      await cubit.close();
-      await notice.close();
-    });
+    test(
+      'load failure is state with retry; finish failure is a notice',
+      () async {
+        final profile = _Profile(me())..meError = ApiException(500);
+        final notice = NoticeCubit();
+        final cubit = OnboardingCubit(profile, notice, store: _Store());
+        await pumpEventQueue();
+        expect(cubit.state.phase, OnboardingPhase.failed);
+        expect(cubit.state.failure, isA<ServerFailure>());
+        profile.meError = null;
+        await cubit.load();
+        expect(cubit.state.phase, OnboardingPhase.tour);
+        profile.completeError = ApiException(503);
+        await cubit.finish();
+        expect(cubit.state.phase, OnboardingPhase.tour);
+        expect(notice.state!.failure, isA<ServerFailure>());
+        await cubit.close();
+        await notice.close();
+      },
+    );
   });
 
   group('guide by role', () {
@@ -187,30 +242,47 @@ void main() {
       expect(standard, containsAll(['account', 'documents', 'notifications']));
       expect(standard, isNot(contains('locations')));
       expect(standard, isNot(contains('users')));
-      final titles = guideEntriesFor(me(), t).map((e) => t(e.titleKey)).toList();
+      final titles = guideEntriesFor(
+        me(),
+        t,
+      ).map((e) => t(e.titleKey)).toList();
       expect(titles, [...titles]..sort());
       final admin = guideEntriesFor(
-          me(effective: {'manageSites': true, 'manageUserRoles': true}), t);
+        me(effective: {'manageSites': true, 'manageUserRoles': true}),
+        t,
+      );
       expect(admin.map((e) => e.id), containsAll(['locations', 'users']));
       const ar = Strings('ar');
-      final arTitles = guideEntriesFor(me(), ar).map((e) => ar(e.titleKey)).toList();
+      final arTitles = guideEntriesFor(
+        me(),
+        ar,
+      ).map((e) => ar(e.titleKey)).toList();
       expect(arTitles, [...arTitles]..sort());
     });
 
     test('tutorial path follows the logged-in role', () {
       const t = Strings('en');
       final finance = tutorialFor(
-        me(roles: ['finance_manager'], effective: {
-          'documents.approve': true,
-          'manageAccess': true,
-          'budgets': true,
-          'manageDelegations': true,
-          'viewAudit': true,
-        }),
+        me(
+          roles: ['finance_manager'],
+          effective: {
+            'documents.approve': true,
+            'manageAccess': true,
+            'budgets': true,
+            'manageDelegations': true,
+            'viewAudit': true,
+          },
+        ),
         t,
       );
-      expect(finance['finance_manager']!.map((s) => s.entry.id),
-          ['account', 'approvals', 'accessRequests', 'budgets', 'delegations', 'audit']);
+      expect(finance['finance_manager']!.map((s) => s.entry.id), [
+        'account',
+        'approvals',
+        'accessRequests',
+        'budgets',
+        'delegations',
+        'audit',
+      ]);
       // A step the account cannot reach is not on its path.
       final locked = tutorialFor(me(roles: ['finance_manager']), t);
       expect(locked['finance_manager']!.map((s) => s.entry.id), ['account']);
@@ -220,27 +292,29 @@ void main() {
       expect(newGrantsOf(me(), const GuideProgress()), isEmpty);
       const seen = GuideProgress(seenGrants: {'role:standard_user'});
       final fresh = newGrantsOf(
-          me(roles: ['standard_user', 'cfo'], effective: {'budgets': true}),
-          seen);
+        me(roles: ['standard_user', 'cfo'], effective: {'budgets': true}),
+        seen,
+      );
       expect(fresh, {'role:cfo', 'cap:budgets'});
     });
   });
 
   group('GuideCubit', () {
     test('pending role is named; completing its path acks it', () async {
-      final profile = _Profile(me(
-        onboardingCompletedAt: '2026-12-23',
-        roles: ['standard_user'],
-      ))
-        ..pending = ['standard_user'];
+      final profile = _Profile(
+        me(onboardingCompletedAt: '2026-12-23', roles: ['standard_user']),
+      )..pending = ['standard_user'];
       final cubit = GuideCubit(profile, NoticeCubit(), store: _Store());
       await pumpEventQueue();
       expect(cubit.state.newGrants, contains('role:standard_user'));
-      for (final stepId in tutorialStepIdsFor(profile.account, 'standard_user')) {
+      for (final stepId in tutorialStepIdsFor(
+        profile.account,
+        'standard_user',
+      )) {
         await cubit.toggleStep(stepId, true);
       }
       expect(profile.acks, [
-        ['standard_user']
+        ['standard_user'],
       ]);
       expect(cubit.state.pendingRoles, isEmpty);
       await cubit.close();
@@ -270,7 +344,10 @@ void main() {
       expect(en('role.factory_manager'), 'Location Manager');
       const ar = Strings('ar');
       expect(ar('factory'), isNot(contains('مصنع')));
-      expect(renameToLocations('المصانع والمصنع', isAr: true), 'المواقع والموقع');
+      expect(
+        renameToLocations('المصانع والمصنع', isAr: true),
+        'المواقع والموقع',
+      );
     });
 
     test('onboarding/guide strings exist in both languages', () {
@@ -290,10 +367,13 @@ void main() {
     expect(guideTargetScreen('approvals', me()), isNull);
   });
 
-  testWidgets('gate: welcome next/next reaches setup, skip stamps', (tester) async {
+  testWidgets('gate: welcome next/next reaches setup, skip stamps', (
+    tester,
+  ) async {
     final profile = _Profile(me());
-    await tester.pumpWidget(_app(
-        profile, const OnboardingGate(child: Text('desk'))));
+    await tester.pumpWidget(
+      _app(profile, const OnboardingGate(child: Text('desk'))),
+    );
     await _pumpTour(tester);
     expect(find.text('Welcome to Flow'), findsOneWidget);
     await tester.tap(find.text('Next'));
@@ -305,11 +385,13 @@ void main() {
     expect(find.text('desk'), findsOneWidget);
   });
 
-  testWidgets('aurora glass: one animated Flow mark, chips, dots, pill next',
-      (tester) async {
+  testWidgets('aurora glass: one animated Flow mark, chips, dots, pill next', (
+    tester,
+  ) async {
     final profile = _Profile(me());
-    await tester.pumpWidget(_app(
-        profile, const OnboardingGate(child: Text('desk'))));
+    await tester.pumpWidget(
+      _app(profile, const OnboardingGate(child: Text('desk'))),
+    );
     await _pumpTour(tester);
     expect(find.byKey(const ValueKey('onboarding-aurora')), findsOneWidget);
     expect(find.byKey(const ValueKey('onboarding-glass-card')), findsOneWidget);
@@ -343,38 +425,50 @@ void main() {
     expect(find.text('Approvals and signatures'), findsOneWidget);
   });
 
-  testWidgets('aurora glass: Arabic mirrors, chips and arrow localize',
-      (tester) async {
+  testWidgets('aurora glass: Arabic mirrors, chips and arrow localize', (
+    tester,
+  ) async {
     final profile = _Profile(me());
-    await tester.pumpWidget(_app(
-        profile, const OnboardingGate(child: Text('desk')),
-        locale: 'ar'));
+    await tester.pumpWidget(
+      _app(profile, const OnboardingGate(child: Text('desk')), locale: 'ar'),
+    );
     await _pumpTour(tester);
     expect(find.text('أهلاً بك في Flow'), findsOneWidget);
     expect(find.text('المستندات'), findsOneWidget);
     expect(find.text('الاعتمادات'), findsOneWidget);
     expect(find.text('التالي'), findsOneWidget);
     expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
-    final context = tester.element(find.byKey(const ValueKey('onboarding-aurora')));
+    final context = tester.element(
+      find.byKey(const ValueKey('onboarding-aurora')),
+    );
     expect(Directionality.of(context), TextDirection.rtl);
     // Skip sits in the end corner: the left in Arabic.
-    final skip = tester.getCenter(find.byKey(const ValueKey('onboarding-skip')));
-    final dots = tester.getCenter(find.byKey(const ValueKey('onboarding-dots')));
+    final skip = tester.getCenter(
+      find.byKey(const ValueKey('onboarding-skip')),
+    );
+    final dots = tester.getCenter(
+      find.byKey(const ValueKey('onboarding-dots')),
+    );
     expect(skip.dx, lessThan(dots.dx));
   });
 
-  testWidgets('aurora glass: theme and accent repaint the whole tour',
-      (tester) async {
+  testWidgets('aurora glass: theme and accent repaint the whole tour', (
+    tester,
+  ) async {
     addTearDown(() => Palette.apply(paletteFor('light', 'steel')));
     Palette.apply(paletteFor('dark', 'cobalt'));
     final profile = _Profile(me());
-    await tester.pumpWidget(_app(
-        profile, const OnboardingGate(child: Text('desk'))));
+    await tester.pumpWidget(
+      _app(profile, const OnboardingGate(child: Text('desk'))),
+    );
     await _pumpTour(tester);
     final button = tester.widget<FilledButton>(
-        find.byKey(const ValueKey('onboarding-next')));
-    expect(button.style!.backgroundColor!.resolve({}),
-        FlowAccent.cobaltDark.accent);
+      find.byKey(const ValueKey('onboarding-next')),
+    );
+    expect(
+      button.style!.backgroundColor!.resolve({}),
+      FlowAccent.cobaltDark.accent,
+    );
     expect(Palette.isDark, isTrue);
     expect(tester.takeException(), isNull);
   });
@@ -392,8 +486,9 @@ void main() {
     ]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      await tester.pumpWidget(_app(
-          _Profile(me()), const OnboardingGate(child: Text('desk'))));
+      await tester.pumpWidget(
+        _app(_Profile(me()), const OnboardingGate(child: Text('desk'))),
+      );
       await _pumpTour(tester);
       expect(tester.takeException(), isNull, reason: '$size');
       expect(find.byKey(const ValueKey('onboarding-next')), findsOneWidget);
@@ -403,16 +498,21 @@ void main() {
     }
   });
 
-  testWidgets('guide: role tutorial and A-Z entries with open buttons',
-      (tester) async {
-    final profile = _Profile(me(
-      onboardingCompletedAt: '2026-12-23',
-      roles: ['system_admin'],
-      effective: {'manageSites': true, 'manageUserRoles': true},
-    ))
-      ..pending = ['system_admin'];
+  testWidgets('guide: role tutorial and A-Z entries with open buttons', (
+    tester,
+  ) async {
+    final profile = _Profile(
+      me(
+        onboardingCompletedAt: '2026-12-23',
+        roles: ['system_admin'],
+        effective: {'manageSites': true, 'manageUserRoles': true},
+      ),
+    )..pending = ['system_admin'];
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(_app(profile, const GuideScreen()));
-    await tester.pumpAndSettle();
+    await _pumpTour(tester);
     expect(find.text('Guide'), findsWidgets);
     expect(find.text('New for you'), findsOneWidget);
     expect(find.text('Your role tutorial'), findsOneWidget);
