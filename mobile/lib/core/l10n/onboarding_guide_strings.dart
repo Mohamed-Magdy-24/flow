@@ -146,6 +146,11 @@ const _en = <String, String>{
   'guide.entry.account.body':
       'Your profile, photo, password, signed-in devices and the '
           'signature approvals carry. Keep exactly one signature active.',
+  'guide.entry.accountSecurity.title': 'Account security',
+  'guide.entry.accountSecurity.body':
+      'Keep your account safe: use a strong password, turn on '
+      'two-factor sign-in, and review your signed-in sessions — end '
+      'any device you do not recognize.',
   'guide.entry.approvals.title': 'Approvals',
   'guide.entry.approvals.body':
       'Documents waiting on you, oldest first. Approve, return with a '
@@ -167,10 +172,27 @@ const _en = <String, String>{
   'guide.entry.budgets.body':
       'Department figures and the pipeline at a glance: what is pending, '
           'what was returned, and what moved this month.',
+  'guide.entry.canvas.title': 'Cycle canvas',
+  'guide.entry.canvas.body':
+      'On the web canvas you build the cycle: mention a person by '
+      'name with @ to put them on a stage, connect a condition '
+      'stage\'s true and false ports to the stages each answer leads '
+      'to, and the wire stays visible while you drag it. Use '
+      'fullscreen and zoom for big cycles, then run a test simulation '
+      'to walk a sample paper through — nothing is saved. On the '
+      'phone you can view and test the cycle; full building is on the '
+      'web.',
   'guide.entry.delegations.title': 'Delegations',
   'guide.entry.delegations.body':
       'Who approves for whom, and for how long. A delegation ends on its '
           'date by itself; the delegate signs with their own signature.',
+  'guide.entry.dependentPapers.title': 'Dependent papers',
+  'guide.entry.dependentPapers.body':
+      'A dependent paper starts from a parent paper and inherits the '
+      'fields the two types share, so you do not type them again. The '
+      'parent code shows live on the dependent paper, and the '
+      'dependent paper\'s code and state show live on the parent — '
+      'change one and the other updates.',
   'guide.entry.documents.title': 'Documents',
   'guide.entry.documents.body':
       'Create, attach, submit and track. A draft is yours alone until '
@@ -190,20 +212,79 @@ const _en = <String, String>{
   'guide.entry.messages.body':
       'Conversations with the people on your documents, and a thread on '
           'each document itself.',
+  'guide.entry.navisionLink.title': 'Link your Navision account',
+  'guide.entry.navisionLink.body':
+      'Enter the Navision server address (or its IP) and your own '
+      'Navision user name and password — only yours, never someone '
+      'else\'s. Flow then sees exactly what your Navision permissions '
+      'allow, and only the services Navision has published. Papers '
+      'move both ways through your link. The Tax Authority portal is '
+      'different: it needs the company\'s credentials and its signer.',
   'guide.entry.notifications.title': 'Notifications',
   'guide.entry.notifications.body':
       'Which events reach your notifications list. Turn off the noise, '
           'keep the ones that wait on you.',
+  'guide.entry.pdfForm.title': 'PDF form',
+  'guide.entry.pdfForm.body':
+      'Upload a PDF when you create a document type and Flow detects '
+      'its fields. The person filling the paper types into those '
+      'fields, and their signature sits under the field it belongs '
+      'to. Print the full paper, or print only the filled-in inputs — '
+      'handy on pre-printed forms.',
   'guide.entry.portal.title': 'Portal',
   'guide.entry.portal.body':
       'Your company papers from the Tax Authority portal, under your '
           'own sign-in: open the PDF, download it, or print it — and '
           'control the paper from inside Flow: accept it, or reject or '
           'cancel it with the reason the portal records.',
+  'guide.entry.productionOps.title': 'Running Flow in production',
+  'guide.entry.productionOps.body':
+      'For the person running the server: health and status checks, '
+      'alerts when something breaks, daily backups with a tested '
+      'restore, automatic restart, rollback to the previous version, '
+      'logs, and rate limits that stop abuse. Honest limit: the '
+      'operator configures alerts and backups on the host machine; '
+      'they are not set from inside the app.',
+  'guide.entry.resilience.title': 'If something is slow or goes wrong',
+  'guide.entry.resilience.body':
+      'Flow never loads forever: a slow request times out and offers '
+      'retry. Your draft saves itself as you type and comes back if '
+      'you leave. The keyboard never hides the Next button, Arabic '
+      'numerals (٠١٢٣) are accepted like English ones, and a '
+      'double-tap never sends twice. Long lists load page by page '
+      'with a skeleton while they load.',
+  'guide.entry.securityReference.title': 'Security reference',
+  'guide.entry.securityReference.body':
+      'Secrets live on the server only, never in the app. A row-level '
+      'wall in the database keeps each location\'s papers apart, every '
+      'account gets the least privilege it needs, and the audit log '
+      'records who did what. Development and live systems stay '
+      'separate, and the code repository stays private.',
+  'guide.entry.signatures.title': 'Signatures',
+  'guide.entry.signatures.body':
+      'Save your signature once in your account. Exactly one '
+      'signature is active, and Flow places it automatically when you '
+      'approve and when the paper prints — under the field it belongs '
+      'to. Only the extracted signature is stored, never the photo '
+      'you took it from.',
+  'guide.entry.startHere.title': 'Start here: first time, start to finish',
+  'guide.entry.startHere.body':
+      'Do it in this order: 1) create your location, 2) add users and '
+      'give them roles, 3) add departments, 4) create document types '
+      'and their cycles, 5) save your signature, 6) connect Navision '
+      'and the Tax Authority portal, 7) create your first paper and '
+      'submit it, 8) follow it live to see who holds it. Open '
+      'Settings → Guide any time you need help; every topic has an '
+      'Open button to the exact screen.',
   'guide.entry.tracking.title': 'Paper tracking',
   'guide.entry.tracking.body':
       'Where each paper is now, who holds it, and what has stopped '
           'moving, across every location you reach.',
+  'guide.entry.transferPaper.title': 'Transfer a paper',
+  'guide.entry.transferPaper.body':
+      'Hand a paper to another person in the same location when they '
+      'should carry it next. Flow records who gave it, who received '
+      'it, and when, so custody is never lost.',
   'guide.entry.types.title': 'Document types and cycles',
   'guide.entry.types.body':
       'The types people can create and the approval cycle behind each: '
@@ -324,6 +405,10 @@ const _ar = <String, String>{
   'guide.entry.account.body':
       'ملفك وصورتك وكلمة المرور والأجهزة المسجلة والتوقيع الذي '
           'تحمله الاعتمادات. اجعل توقيعاً واحداً نشطاً دائماً.',
+  'guide.entry.accountSecurity.title': 'أمان الحساب',
+  'guide.entry.accountSecurity.body':
+      'حافظ على أمان حسابك: استخدم كلمة مرور قوية، وفعّل التحقق '
+      'بخطوتين، وراجع جلساتك المسجلة — وأنهِ أي جهاز لا تعرفه.',
   'guide.entry.approvals.title': 'الاعتمادات',
   'guide.entry.approvals.body':
       'المستندات التي تنتظرك، الأقدم أولاً. اعتمد أو أعد مع ذكر السبب '
@@ -344,10 +429,24 @@ const _ar = <String, String>{
   'guide.entry.budgets.body':
       'أرقام الأقسام وخط المستندات في لمحة: ما هو معلّق، وما أُعيد، '
           'وما تحرك هذا الشهر.',
+  'guide.entry.canvas.title': 'لوحة الدورة',
+  'guide.entry.canvas.body':
+      'على لوحة الويب تبني الدورة: اذكر شخصاً باسمه مع علامة @ لتضعه '
+      'على مرحلة، وصِل منفذي صح وخطأ في مرحلة الشرط بالمراحل التي '
+      'يقود إليها كل جواب، ويبقى السلك ظاهراً أثناء سحبه. استخدم ملء '
+      'الشاشة والتكبير للدورات الكبيرة، ثم شغّل محاكاة اختبار لتمشي '
+      'ورقة تجريبية في الدورة — ولا يُحفظ شيء. على الهاتف يمكنك عرض '
+      'الدورة واختبارها؛ والبناء الكامل على الويب.',
   'guide.entry.delegations.title': 'التفويضات',
   'guide.entry.delegations.body':
       'من يعتمد نيابة عن من، ولأي مدة. ينتهي التفويض في تاريخه '
           'من تلقاء نفسه؛ والمفوَّض يوقّع بتوقيعه الخاص.',
+  'guide.entry.dependentPapers.title': 'الأوراق التابعة',
+  'guide.entry.dependentPapers.body':
+      'الورقة التابعة تبدأ من ورقة أصل وترث الحقول المشتركة بين '
+      'النوعين، فلا تكتبها من جديد. كود الأصل يظهر مباشرة على الورقة '
+      'التابعة، وكود الورقة التابعة وحالتها يظهران مباشرة على الأصل — '
+      'غيّر واحدة فتتحدث الأخرى.',
   'guide.entry.documents.title': 'المستندات',
   'guide.entry.documents.body':
       'أنشئ وأرفق وقدّم وتتبع. المسودة لك وحدك حتى تقدمها '
@@ -365,19 +464,71 @@ const _ar = <String, String>{
   'guide.entry.messages.title': 'الرسائل',
   'guide.entry.messages.body':
       'محادثات مع الأشخاص على مستنداتك، وخيط نقاش على كل مستند نفسه.',
+  'guide.entry.navisionLink.title': 'ربط حسابك في Navision',
+  'guide.entry.navisionLink.body':
+      'أدخل عنوان خادم Navision أو رقمه، واسم مستخدمك وكلمة مرورك في '
+      'Navision — حسابك أنت فقط، لا حساب غيرك أبداً. عندها يرى Flow '
+      'بالضبط ما تسمح به صلاحياتك في Navision، والخدمات المنشورة فقط. '
+      'الأوراق تتحرك في الاتجاهين عبر ربطك. أما بوابة مصلحة الضرائب '
+      'فمختلفة: تحتاج بيانات الشركة وموقّعها.',
   'guide.entry.notifications.title': 'التنبيهات',
   'guide.entry.notifications.body':
       'الأحداث التي تصل إلى قائمة تنبيهاتك. أوقف الضوضاء، '
           'وأبقِ ما ينتظرك.',
+  'guide.entry.pdfForm.title': 'نموذج الملف',
+  'guide.entry.pdfForm.body':
+      'ارفع ملف المستند عند إنشاء نوع مستند فيكتشف Flow حقوله. الشخص '
+      'الذي يملأ الورقة يكتب في هذه الحقول، ويجلس توقيعه تحت الحقل '
+      'الذي يخصه. اطبع الورقة كاملة، أو اطبع المدخلات المملوءة فقط — '
+      'مفيد على النماذج المطبوعة مسبقاً.',
   'guide.entry.portal.title': 'البوابة',
   'guide.entry.portal.body':
       'أوراق شركتك من بوابة مصلحة الضرائب، تحت تسجيل دخولك الخاص: '
           'افتح ملف PDF أو نزّله أو اطبعه — وتحكم في الورقة من داخل '
           'Flow: اقبلها، أو ارفضها أو ألغها مع السبب الذي تسجله البوابة.',
+  'guide.entry.productionOps.title': 'تشغيل Flow في الإنتاج',
+  'guide.entry.productionOps.body':
+      'لمن يدير الخادم: فحوص الصحة والحالة، وتنبيهات عند حدوث عطل، '
+      'ونسخ احتياطية يومية مع استعادة مختبرة، وإعادة تشغيل تلقائية، '
+      'ورجوع إلى الإصدار السابق، وسجلات، وحدود معدل توقف الإساءة. حدّ '
+      'صريح: المشغّل يضبط التنبيهات والنسخ الاحتياطية على الجهاز '
+      'المضيف؛ لا تُضبط من داخل التطبيق.',
+  'guide.entry.resilience.title': 'إذا بطؤ شيء أو حدث خطأ',
+  'guide.entry.resilience.body':
+      'لا يحمّل Flow إلى الأبد: الطلب البطيء تنتهي مهلته ويعرض إعادة '
+      'المحاولة. مسودتك تحفظ نفسها أثناء الكتابة وتعود إذا غادرت. '
+      'لوحة المفاتيح لا تخفي زر التالي أبداً، والأرقام العربية مقبولة '
+      'مثل الإنجليزية، والنقرة المزدوجة لا ترسل مرتين أبداً. القوائم '
+      'الطويلة تُحمّل صفحة بعد صفحة مع هيكل ظاهر أثناء التحميل.',
+  'guide.entry.securityReference.title': 'مرجع الأمان',
+  'guide.entry.securityReference.body':
+      'الأسرار تعيش على الخادم فقط، لا في التطبيق أبداً. جدار على '
+      'مستوى الصفوف في قاعدة البيانات يفصل أوراق كل موقع، وكل حساب '
+      'يأخذ أقل صلاحية يحتاجها، وسجل التدقيق يسجل من فعل ماذا. نظاما '
+      'التطوير والإنتاج منفصلان، ومستودع الكود يبقى خاصاً.',
+  'guide.entry.signatures.title': 'التوقيعات',
+  'guide.entry.signatures.body':
+      'احفظ توقيعك مرة واحدة في حسابك. توقيع واحد فقط يكون نشطاً، '
+      'ويضعه Flow تلقائياً عند الاعتماد وعند طباعة الورقة — تحت الحقل '
+      'الذي يخصه. يُحفظ التوقيع المستخرج فقط، لا الصورة التي أُخذ '
+      'منها أبداً.',
+  'guide.entry.startHere.title': 'ابدأ من هنا: أول مرة من البداية إلى النهاية',
+  'guide.entry.startHere.body':
+      'اعمل بالترتيب التالي: أولاً أنشئ موقعك، ثم أضف المستخدمين '
+      'وامنحهم أدوارهم، ثم أضف الأقسام، ثم أنشئ أنواع المستندات '
+      'ودوراتها، ثم احفظ توقيعك، ثم اربط Navision وبوابة مصلحة '
+      'الضرائب، ثم أنشئ أول ورقة وقدّمها، ثم تابعها مباشرة لتعرف من '
+      'يمسكها. وافتح الإعدادات ثم الدليل في أي وقت تحتاج فيه مساعدة؛ '
+      'كل موضوع فيه زر فتح يأخذك إلى الشاشة نفسها.',
   'guide.entry.tracking.title': 'تتبع الأوراق',
   'guide.entry.tracking.body':
       'أين كل ورقة الآن، ومن يمسكها، وما توقف عن الحركة، '
           'عبر كل موقع تصل إليه.',
+  'guide.entry.transferPaper.title': 'نقل ورقة',
+  'guide.entry.transferPaper.body':
+      'سلّم ورقة لشخص آخر في الموقع نفسه عندما يكون هو من يجب أن '
+      'يحملها بعدك. يسجل Flow من سلّم ومن استلم ومتى، فلا تضيع '
+      'الحيازة أبداً.',
   'guide.entry.types.title': 'أنواع المستندات والدورات',
   'guide.entry.types.body':
       'الأنواع التي يمكن للأشخاص إنشاؤها ودورة الاعتماد خلف كل نوع: '

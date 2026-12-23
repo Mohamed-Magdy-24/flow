@@ -23,24 +23,38 @@ const _allEntries = <GuideEntry>[
       capabilities: ['manageAccess', 'manageUserRoles'],
       target: 'accessRequests'),
   GuideEntry('account', target: 'account'),
+  GuideEntry('accountSecurity', target: 'account'),
   GuideEntry('approvals', capabilities: ['documents.approve']),
   GuideEntry('archive', capabilities: ['archive']),
   GuideEntry('audit', capabilities: ['viewAudit'], target: 'audit'),
   GuideEntry('automation',
       capabilities: ['admin.automations'], target: 'automation'),
   GuideEntry('budgets', capabilities: ['budgets', 'dashboards']),
+  GuideEntry('canvas', capabilities: ['manageDocuments'], target: 'types'),
   GuideEntry('delegations',
       capabilities: ['manageDelegations', 'delegations.selfRequest'],
       target: 'delegations'),
+  GuideEntry('dependentPapers'),
   GuideEntry('documents'),
   GuideEntry('integrations',
       capabilities: ['admin.integrations', 'integrations.ownAccount'],
       target: 'integrations'),
   GuideEntry('locations', capabilities: ['manageSites'], target: 'locations'),
   GuideEntry('messages', capabilities: ['communication.dm']),
+  GuideEntry('navisionLink',
+      capabilities: ['admin.integrations', 'integrations.ownAccount'],
+      target: 'integrations'),
   GuideEntry('notifications', target: 'notifications'),
+  GuideEntry('pdfForm', capabilities: ['manageDocuments'], target: 'types'),
   GuideEntry('portal', capabilities: ['etaInvoice'], target: 'portal'),
+  GuideEntry('productionOps', capabilities: ['viewAudit'], target: 'audit'),
+  GuideEntry('resilience'),
+  GuideEntry('securityReference',
+      capabilities: ['viewAudit'], target: 'audit'),
+  GuideEntry('signatures', target: 'account'),
+  GuideEntry('startHere', target: 'guide'),
   GuideEntry('tracking', capabilities: ['tracking']),
+  GuideEntry('transferPaper'),
   GuideEntry('types', capabilities: ['manageDocuments'], target: 'types'),
   GuideEntry('users',
       capabilities: [
@@ -84,45 +98,65 @@ List<GuideEntry> guideEntriesFor(JsonMap me, Strings t) {
 /// in Settings after this build) fall back to the standard path plus
 /// whatever their capabilities add through the A–Z list.
 const _rolePaths = <String, List<String>>{
-  'standard_user': ['account', 'documents', 'notifications', 'messages'],
+  'standard_user': [
+    'startHere', 'account', 'signatures', 'documents', 'dependentPapers',
+    'transferPaper', 'resilience', 'accountSecurity', 'notifications',
+    'messages'
+  ],
   'dept_manager': [
-    'account', 'approvals', 'documents', 'delegations', 'notifications'
+    'startHere', 'account', 'approvals', 'documents', 'delegations',
+    'notifications'
   ],
   'factory_manager': [
-    'account', 'approvals', 'tracking', 'archive', 'notifications'
+    'startHere', 'account', 'approvals', 'tracking', 'archive',
+    'notifications'
   ],
   'accounts_admin': [
-    'account', 'approvals', 'archive', 'tracking', 'notifications'
+    'startHere', 'account', 'approvals', 'archive', 'tracking', 'notifications'
   ],
-  'accountant': ['account', 'documents', 'archive', 'notifications'],
+  'accountant': [
+    'startHere', 'account', 'documents', 'archive', 'notifications'
+  ],
   'accounts_supervisor': [
-    'account', 'approvals', 'archive', 'delegations', 'notifications'
+    'startHere', 'account', 'approvals', 'archive', 'delegations',
+    'notifications'
   ],
   'accounts_manager': [
-    'account', 'approvals', 'budgets', 'delegations', 'audit'
+    'startHere', 'account', 'approvals', 'budgets', 'delegations', 'audit'
   ],
   'finance_manager': [
-    'account', 'approvals', 'accessRequests', 'budgets', 'delegations',
-    'audit'
+    'startHere', 'account', 'approvals', 'accessRequests', 'budgets',
+    'delegations', 'audit'
   ],
-  'treasury_manager': ['account', 'approvals', 'budgets', 'notifications'],
-  'treasury_officer': ['account', 'approvals', 'documents', 'notifications'],
+  'treasury_manager': [
+    'startHere', 'account', 'approvals', 'budgets', 'notifications'
+  ],
+  'treasury_officer': [
+    'startHere', 'account', 'approvals', 'documents', 'notifications'
+  ],
   'cfo': [
-    'account', 'approvals', 'accessRequests', 'budgets', 'types', 'audit'
+    'startHere', 'account', 'approvals', 'accessRequests', 'budgets',
+    'types', 'audit'
   ],
-  'gm': ['account', 'approvals', 'budgets', 'tracking', 'audit'],
+  'gm': ['startHere', 'account', 'approvals', 'budgets', 'tracking', 'audit'],
   'purchasing_manager': [
-    'account', 'approvals', 'tracking', 'archive', 'notifications'
+    'startHere', 'account', 'approvals', 'tracking', 'archive',
+    'notifications'
   ],
-  'purchasing_officer': ['account', 'documents', 'tracking', 'notifications'],
-  'auditor': ['account', 'audit', 'archive', 'tracking'],
+  'purchasing_officer': [
+    'startHere', 'account', 'documents', 'tracking', 'notifications'
+  ],
+  'auditor': ['startHere', 'account', 'audit', 'archive', 'tracking'],
   'system_admin': [
-    'account', 'locations', 'users', 'access', 'types', 'integrations',
-    'automation'
+    'startHere', 'account', 'signatures', 'accountSecurity', 'locations',
+    'users', 'access', 'types', 'canvas', 'pdfForm', 'integrations',
+    'navisionLink', 'automation', 'productionOps', 'securityReference'
   ],
   'administrator': [
-    'account', 'locations', 'users', 'access', 'accessRequests', 'types',
-    'integrations', 'audit'
+    'startHere', 'account', 'signatures', 'accountSecurity', 'locations',
+    'users', 'access', 'accessRequests', 'types', 'canvas', 'pdfForm',
+    'dependentPapers', 'transferPaper', 'integrations', 'navisionLink',
+    'resilience', 'productionOps', 'securityReference', 'audit'
   ],
 };
 
