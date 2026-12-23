@@ -13,7 +13,10 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 
-/// Factories: create and edit them, activate and deactivate. admin.factories only.
+/// Locations: create and edit them, activate and deactivate. manageSites
+/// only. The class keeps its historical name (routes, keys and the API
+/// still say site/factory internally); everything a person reads says
+/// Location — see renameToLocations.
 class FactoriesScreen extends StatelessWidget {
   const FactoriesScreen({super.key});
 
@@ -66,6 +69,9 @@ class FactoriesScreen extends StatelessWidget {
     );
   }
 }
+
+/// The Locations name for new call sites; same screen.
+typedef LocationsScreen = FactoriesScreen;
 
 class _FactorySheet extends StatefulWidget {
   const _FactorySheet({this.site, required this.cubit});
