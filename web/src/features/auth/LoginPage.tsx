@@ -106,7 +106,6 @@ export function LoginPage() {
       <Card className="login__card">
         <div className="login__brand">
           <FlowMark size={56} className="login__logo" />
-          <span className="login__wordmark">{t('app.name')}</span>
         </div>
         <h1 className="login__title">{challenge ? t('auth.twoFactorTitle') : mode === 'register' ? t('register.title') : t('auth.title')}</h1>
         <p className="login__tagline">{challenge ? t('auth.twoFactorHint') : mode === 'register' ? t('register.note') : t('app.tagline')}</p>
