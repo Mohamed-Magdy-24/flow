@@ -19,6 +19,8 @@
     "notifications": "Notifications",
     "factories": "Factories",
     "collapse": "Toggle navigation",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
     "search": "Search papers",
     "dashboards": "Dashboards",
     "new": "New",

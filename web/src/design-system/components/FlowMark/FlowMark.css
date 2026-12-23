@@ -1,0 +1,172 @@
+/*
+ * The Flow mark and its orbiting form. Roles only, never colours: ink stages, muted diagonals,
+ * one accent point, hairline joins — the theme decides every value, light and dark alike.
+ * Motion is transform, opacity and stroke draw only, on one 3.6s loop, and always full:
+ * there is no reduced-motion mode anywhere in Flow (see tokens/motion.css).
+ */
+.flow-mark-wrap {
+  display: inline-flex;
+  flex: none;
+  /* The asked size, never wider or taller than the screen holding it:
+     a short landscape phone shrinks the mark instead of cropping it. */
+  inline-size: min(var(--mark-size, 2rem), 40vw, 40dvh);
+  aspect-ratio: 1;
+}
+.flow-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.flow-mark__edge {
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+.flow-mark__paper {
+  fill: var(--color-surface);
+  stroke: var(--color-text);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+.flow-mark__fold {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.flow-mark__point {
+  fill: var(--color-accent);
+}
+.flow-mark__ring {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+  opacity: 0;
+}
+.flow-mark__node--cardinal {
+  fill: var(--color-text);
+}
+.flow-mark__node--diagonal {
+  fill: var(--color-text-subtle);
+}
+
+/*
+ * The loading loop, matched to the reference animation: the ring of stages orbits the paper
+ * a quarter turn (which maps cardinals to cardinals and diagonals to diagonals, so the loop
+ * joins seamlessly) while each stage, clockwise from the top, sends an accent pulse down a
+ * line that draws itself from the stage to the paper; the stage wakes from muted to ink as
+ * the pulse lands, holds, then fades back to muted before its next turn. The accent heart
+ * pulses at the centre throughout. Steps are staggered by class, never inline timing.
+ */
+.flow-mark--animated {
+  --flow-mark-loop: 3600ms;
+}
+.flow-mark--animated .flow-mark__orbit {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: flow-mark-orbit var(--flow-mark-loop) linear infinite;
+  will-change: transform;
+}
+.flow-mark--animated .flow-mark__node,
+.flow-mark--animated .flow-mark__pulse,
+.flow-mark--animated .flow-mark__point,
+.flow-mark--animated .flow-mark__ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+.flow-mark--animated .flow-mark__edge {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  animation: flow-mark-draw var(--flow-mark-loop) var(--ease-in-out) infinite;
+}
+.flow-mark--animated .flow-mark__node {
+  animation: flow-mark-wake var(--flow-mark-loop) var(--ease-in-out) infinite;
+}
+.flow-mark--animated .flow-mark__pulse {
+  fill: var(--color-accent);
+  opacity: 0;
+  animation: flow-mark-travel var(--flow-mark-loop) var(--ease-in-out) infinite;
+}
+.flow-mark--animated .flow-mark__point {
+  animation: flow-mark-heart var(--flow-mark-loop) var(--ease-in-out) infinite;
+}
+.flow-mark--animated .flow-mark__ring {
+  animation: flow-mark-heart-ring var(--flow-mark-loop) var(--ease-in-out) infinite;
+}
+/* One step every 400ms, clockwise from the top stage. */
+.flow-mark--animated .flow-mark__step--0 { animation-delay: 0ms; }
+.flow-mark--animated .flow-mark__step--1 { animation-delay: 400ms; }
+.flow-mark--animated .flow-mark__step--2 { animation-delay: 800ms; }
+.flow-mark--animated .flow-mark__step--3 { animation-delay: 1200ms; }
+.flow-mark--animated .flow-mark__step--4 { animation-delay: 1600ms; }
+.flow-mark--animated .flow-mark__step--5 { animation-delay: 2000ms; }
+.flow-mark--animated .flow-mark__step--6 { animation-delay: 2400ms; }
+.flow-mark--animated .flow-mark__step--7 { animation-delay: 2800ms; }
+@keyframes flow-mark-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(90deg); }
+}
+@keyframes flow-mark-draw {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  2% { opacity: 1; }
+  10% { stroke-dashoffset: 0; opacity: 1; }
+  86% { stroke-dashoffset: 0; opacity: 1; }
+  94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes flow-mark-wake {
+  0% { fill: var(--color-text-subtle); opacity: 0.45; transform: scale(0.82); }
+  8% { fill: var(--color-text); opacity: 1; transform: scale(1.18); }
+  13% { transform: scale(1); }
+  86% { fill: var(--color-text); opacity: 1; transform: scale(1); }
+  94%, 100% { fill: var(--color-text-subtle); opacity: 0.45; transform: scale(0.82); }
+}
+@keyframes flow-mark-travel {
+  0% { transform: translate(0, 0); opacity: 0; }
+  2% { opacity: 1; }
+  10% { transform: translate(var(--tx), var(--ty)); opacity: 1; }
+  13%, 100% { transform: translate(var(--tx), var(--ty)); opacity: 0; }
+}
+@keyframes flow-mark-heart {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.22); }
+  24% { transform: scale(1); }
+  37% { transform: scale(1.22); }
+  49% { transform: scale(1); }
+  62% { transform: scale(1.22); }
+  74% { transform: scale(1); }
+  87% { transform: scale(1.22); }
+}
+@keyframes flow-mark-heart-ring {
+  0% { transform: scale(0.6); opacity: 0.55; }
+  24% { transform: scale(1.7); opacity: 0; }
+  25% { transform: scale(0.6); opacity: 0.55; }
+  49% { transform: scale(1.7); opacity: 0; }
+  50% { transform: scale(0.6); opacity: 0.55; }
+  74% { transform: scale(1.7); opacity: 0; }
+  75% { transform: scale(0.6); opacity: 0.55; }
+  99%, 100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* The loading plate. Screen fills the viewport at app start; inline centres inside its plate.
+   Direction-agnostic: the drawing is symmetric and the label follows the document direction. */
+.loading-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* safe: on a screen shorter than the mark, centring must not clip its top out of reach. */
+  justify-content: safe center;
+  gap: var(--space-4);
+  max-width: 100%;
+}
+.loading-mark--screen {
+  min-height: 100%;
+  min-height: 100dvh;
+  padding: max(var(--space-6), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-6), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+  overflow-y: auto;
+  background: var(--color-bg);
+}
+.loading-mark--inline {
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}

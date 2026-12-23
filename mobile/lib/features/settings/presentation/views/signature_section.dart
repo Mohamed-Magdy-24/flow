@@ -56,7 +56,7 @@ class _SignatureViewState extends State<_SignatureView> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(t('account.signatureRename')),
-        content: FlowField(label: t('account.signatureLabel'), controller: controller, rtlAware: true),
+        content: SingleChildScrollView(child: FlowField(label: t('account.signatureLabel'), controller: controller, rtlAware: true)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('save'))),
@@ -89,9 +89,10 @@ class _SignatureViewState extends State<_SignatureView> {
     }
   }
 
-  Widget _picture(List<int>? bytes, {double height = 64}) => Container(
+  Widget _picture(List<int>? bytes, {double height = 64}) => LayoutBuilder(
+        builder: (context, box) => Container(
         height: height,
-        constraints: const BoxConstraints(minWidth: 140),
+        width: box.maxWidth.isFinite ? box.maxWidth.clamp(0.0, 200.0) : 140,
         padding: const EdgeInsets.symmetric(horizontal: Tk.s3, vertical: Tk.s2),
         decoration: BoxDecoration(
           // Signatures are ink on paper; they read on white in either theme.
@@ -102,24 +103,30 @@ class _SignatureViewState extends State<_SignatureView> {
         child: bytes == null
             ? const Icon(LucideIcons.penLine, size: 20, color: Color(0xFF111111))
             : Image.memory(Uint8List.fromList(bytes), fit: BoxFit.contain, errorBuilder: (_, _, _) => const Icon(LucideIcons.penLine, size: 20, color: Color(0xFF111111))),
+        ),
       );
 
   Widget _row(SignatureCubit cubit, SignatureState state, JsonMap item) {
     final active = SignatureCubit.isActive(item);
     return Padding(
       padding: const EdgeInsets.only(top: Tk.s3),
-      child: Row(children: [
-        _picture(state.images[SignatureCubit.keyOf(item)]),
-        const SizedBox(width: Tk.s3),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (active) FlowBadge(t('active'), tone: Tone.success),
-            Text('${item['label'] ?? t('account.signatureTitle')}',
-                style: flowText(Tk.tSm, w: FontWeight.w600)),
-            Text(active ? t('account.signatureOnFile') : t('account.signatureNotActive'),
-                style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
-          ]),
-        ),
+      // Picture and words share the first line; the actions wrap under
+      // them, so a narrow phone or large text never squeezes either.
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Flexible(child: _picture(state.images[SignatureCubit.keyOf(item)])),
+          const SizedBox(width: Tk.s3),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (active) FlowBadge(t('active'), tone: Tone.success),
+              Text('${item['label'] ?? t('account.signatureTitle')}',
+                  style: flowText(Tk.tSm, w: FontWeight.w600)),
+              Text(active ? t('account.signatureOnFile') : t('account.signatureNotActive'),
+                  style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
+            ]),
+          ),
+        ]),
+        Wrap(spacing: Tk.s1, runSpacing: Tk.s1, crossAxisAlignment: WrapCrossAlignment.center, children: [
         if (item['id'] != null) ...[
           RoundIconButton(
             icon: LucideIcons.pencil,
@@ -147,13 +154,14 @@ class _SignatureViewState extends State<_SignatureView> {
             onPressed: state.busy ? null : () => cubit.activate(item),
             child: Text(t('account.signatureActivate')),
           ),
-        RoundIconButton(
-          icon: LucideIcons.trash2,
-          tooltip: t('account.signatureRemove'),
-          onPressed: () {
-            if (!state.busy) cubit.remove(item);
-          },
-        ),
+          RoundIconButton(
+            icon: LucideIcons.trash2,
+            tooltip: t('account.signatureRemove'),
+            onPressed: () {
+              if (!state.busy) cubit.remove(item);
+            },
+          ),
+        ]),
       ]),
     );
   }
@@ -168,7 +176,7 @@ class _SignatureViewState extends State<_SignatureView> {
           const SizedBox(height: Tk.s1),
           Text(t('account.signatureBody'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
           if (state.loading)
-            const Padding(padding: EdgeInsets.only(top: Tk.s3), child: Skeleton(height: 64))
+            const Padding(padding: EdgeInsets.only(top: Tk.s3), child: Center(child: FlowLoading(size: 56)))
           else if (state.failure != null)
             Padding(
               padding: const EdgeInsets.only(top: Tk.s3),
@@ -216,7 +224,7 @@ class _SignatureViewState extends State<_SignatureView> {
                   style: flowText(Tk.tSm, color: Palette.muted)),
             ),
           const SizedBox(height: Tk.s3),
-          Row(children: [
+          Wrap(spacing: Tk.s2, runSpacing: Tk.s2, crossAxisAlignment: WrapCrossAlignment.center, children: [
             FilledButton(
               onPressed: state.draft == null || state.busy
                   ? null

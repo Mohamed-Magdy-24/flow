@@ -35,7 +35,7 @@ class DocTypesScreen extends StatelessWidget {
               adminPageTitle(t, t('docadmin.title'), t('docadmin.subtitle')),
               const SizedBox(height: Tk.s4),
               Align(alignment: AlignmentDirectional.centerStart, child: Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: FilledButton(onPressed: () => _openEditor(context), child: Text(t('docadmin.new'))))),
-              if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
+              if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Center(child: FlowLoading(size: 64)))
               else if (state is ResourceFailed<List<JsonMap>>) FlowFailed(message: failureText(t, state.failure), onRetry: () => context.read<DocTypesCubit>().reload(), retryLabel: t('retry')),
               for (final d in items)
               Padding(
