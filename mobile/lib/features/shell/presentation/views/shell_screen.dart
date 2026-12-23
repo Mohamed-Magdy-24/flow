@@ -120,14 +120,13 @@ class _ShellViewState extends State<_ShellView> {
           final listState = state.items;
           if (listState is ResourceLoading<List<Map<String, dynamic>>>) {
             return ListView(padding: EdgeInsets.all(context.pagePad), children: [
-              for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: Tk.s3), child: FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 140), SizedBox(height: Tk.s3), Skeleton()]))),
+              const Padding(padding: EdgeInsets.only(bottom: Tk.s3), child: FlowCard(child: Center(child: FlowLoading(size: 112)))),
             ]);
           }
           if (listState is ResourceFailed<List<Map<String, dynamic>>>) return Padding(padding: EdgeInsets.all(context.pagePad), child: FlowFailed(message: listState.failure.sentence(t), onRetry: _reload, retryLabel: t('retry')));
           final items = (listState as ResourceLoaded<List<Map<String, dynamic>>>).data;
           final isNotes = _current == ShellView.notifications;
-          return RefreshIndicator(
-            color: Palette.inverseBg,
+          return FlowRefreshIndicator(
             onRefresh: _cubit.reload,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),

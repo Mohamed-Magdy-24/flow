@@ -241,7 +241,7 @@ class _AccessRequestsViewState extends State<_AccessRequestsView> {
       body: BlocBuilder<AccessRequestsCubit, ResourceState<ApprovalInbox>>(
         builder: (context, state) {
           if (state is ResourceFailed<ApprovalInbox>) return Center(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)));
-          if (state is! ResourceLoaded<ApprovalInbox>) return const Center(child: CircularProgressIndicator());
+          if (state is! ResourceLoaded<ApprovalInbox>) return const Center(child: FlowLoading(size: 88));
           final items = state.data.items;
           final opts = state.data.options;
           _canRoles = state.data.canGrantRoles;

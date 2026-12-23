@@ -6,6 +6,7 @@ export { Dialog } from './Dialog/Dialog';
 export { EmptyState } from './EmptyState/EmptyState';
 export { QueryError } from './EmptyState/QueryError';
 export { Input, PasswordInput, Select, Textarea } from './Field/Field';
+export { FlowMark, LoadingMark } from './FlowMark/FlowMark';
 export { Skeleton, SkeletonRows } from './Skeleton/Skeleton';
 export { Table, Pager, type Column } from './Table/Table';
 export { Tabs, type TabItem } from './Tabs/Tabs';
