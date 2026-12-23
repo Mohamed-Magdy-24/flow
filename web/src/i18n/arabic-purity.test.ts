@@ -9,7 +9,8 @@ import { arResources as ar } from './resources';
  * The merged resources are checked, not the raw JSON, so the welcome/guide strings are covered too.
  */
 const ALLOWED = new Set([
-  'Flow', 'PDF', 'PNG', 'JPEG', 'WebP', 'JSON', 'CSV', 'ID', 'NAV', 'NavUserPassword',
+  'Flow',
+  'Navision', 'PDF', 'PNG', 'JPEG', 'WebP', 'JSON', 'CSV', 'ID', 'NAV', 'NavUserPassword',
   'zip', 'manifest', 'csv', 'file', 'title', 'reference', 'date', 'notes', 'amount', 'api',
 ]);
 
