@@ -1,0 +1,297 @@
+/*
+ * The guided tour, Aurora Glass. Every colour is mixed from a theme role —
+ * accent, info, success, live, surface — never written outright, so the
+ * aurora, the glass and the chips re-derive themselves in the light, dark
+ * and reference themes and under every accent. Logical properties throughout,
+ * so Arabic mirrors the whole card (skip corner, chips, arrows) for free.
+ * Motion is transform and opacity only, and always full, as everywhere in Flow.
+ */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  padding: max(var(--space-4), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+  overflow-y: auto;
+  /* The aurora bed: accent light from the top start, info from the top end,
+     success rising from the bottom, all over the theme canvas. */
+  background:
+    radial-gradient(60rem 34rem at 12% -10%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 62%),
+    radial-gradient(52rem 30rem at 92% 4%, color-mix(in srgb, var(--color-info) 24%, transparent), transparent 60%),
+    radial-gradient(56rem 32rem at 50% 112%, color-mix(in srgb, var(--color-success) 22%, transparent), transparent 62%),
+    radial-gradient(30rem 20rem at 84% 88%, color-mix(in srgb, var(--color-live) 14%, transparent), transparent 60%),
+    var(--color-canvas);
+  animation: tour-in var(--duration-3) var(--ease-out) both;
+}
+@keyframes tour-in {
+  from { opacity: 0; }
+}
+
+/* Slow drifting light behind the glass; blurred role colour, nothing else. */
+.tour__aurora {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tour__blob {
+  position: absolute;
+  inline-size: 34rem;
+  block-size: 34rem;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.4;
+  will-change: transform;
+}
+.tour__blob--accent {
+  inset-block-start: -12rem;
+  inset-inline-start: -8rem;
+  background: color-mix(in srgb, var(--color-accent) 42%, transparent);
+  animation: tour-drift-a calc(var(--duration-flow) * 5) var(--ease-in-out) infinite alternate;
+}
+.tour__blob--info {
+  inset-block-start: -10rem;
+  inset-inline-end: -10rem;
+  background: color-mix(in srgb, var(--color-info) 36%, transparent);
+  animation: tour-drift-b calc(var(--duration-flow) * 6) var(--ease-in-out) infinite alternate;
+}
+.tour__blob--success {
+  inset-block-end: -16rem;
+  inset-inline-start: 32%;
+  background: color-mix(in srgb, var(--color-success) 32%, transparent);
+  animation: tour-drift-a calc(var(--duration-flow) * 7) var(--ease-in-out) infinite alternate-reverse;
+}
+@keyframes tour-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(4rem, 3rem, 0) scale(1.14); }
+}
+@keyframes tour-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.1); }
+  to { transform: translate3d(-4rem, 4rem, 0) scale(0.96); }
+}
+
+/* The light glass card: the raised surface made translucent over the aurora. */
+.tour__card {
+  position: relative;
+  width: min(30rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: color-mix(in srgb, var(--color-surface-raised) 88%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  backdrop-filter: blur(20px) saturate(1.45);
+  border: 1px solid color-mix(in srgb, var(--color-surface-raised) 55%, var(--color-border-strong));
+  border-radius: calc(var(--radius-xl) * 1.75);
+  box-shadow: var(--elev-3), var(--elev-plate);
+  padding: clamp(var(--space-5), 4vw, var(--space-8));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  animation: tour-card-in var(--duration-4) var(--ease-spring) both;
+}
+@keyframes tour-card-in {
+  from { opacity: 0; transform: translateY(var(--space-4)) scale(0.98); }
+}
+
+/* Skip in the top end corner, back opposite it: quiet glass pills. */
+.tour__corner {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  z-index: 1;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface-raised) 55%, transparent);
+  border-color: color-mix(in srgb, var(--color-border-strong) 45%, transparent);
+}
+.tour__corner--skip { inset-inline-end: var(--space-3); }
+.tour__corner--back { inset-inline-start: var(--space-3); }
+
+/* The stage: the animated document and its orbit, large, on an aurora wash. */
+.tour__stage {
+  position: relative;
+  inline-size: 100%;
+  display: grid;
+  place-items: center;
+  padding-block: var(--space-6) var(--space-4);
+  border-radius: calc(var(--radius-xl) * 1.25);
+  background:
+    radial-gradient(18rem 12rem at 50% 38%, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 68%),
+    radial-gradient(14rem 10rem at 82% 12%, color-mix(in srgb, var(--color-info) 16%, transparent), transparent 66%),
+    radial-gradient(14rem 10rem at 14% 88%, color-mix(in srgb, var(--color-success) 15%, transparent), transparent 66%),
+    color-mix(in srgb, var(--color-surface) 46%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent-line) 55%, transparent);
+  overflow: hidden;
+}
+/* Orbit rings turning slowly behind the mark, drawn in the accent line. */
+.tour__ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--color-accent) 38%, transparent);
+  pointer-events: none;
+}
+.tour__ring--outer {
+  inline-size: 17.5rem;
+  block-size: 17.5rem;
+  animation: tour-ring-turn calc(var(--duration-flow) * 9) linear infinite;
+}
+.tour__ring--inner {
+  inline-size: 13rem;
+  block-size: 13rem;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  animation: tour-ring-turn calc(var(--duration-flow) * 7) linear infinite reverse;
+}
+@keyframes tour-ring-turn {
+  to { transform: rotate(360deg); }
+}
+/* The loading plate's own padding would push the mark off centre here. */
+.tour__stage .loading-mark--inline {
+  padding: 0;
+}
+
+/* Floating status chips: small glass pills naming what the step is about. */
+.tour__chip {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface-raised) 90%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--color-border-strong) 40%, transparent);
+  box-shadow: var(--elev-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  white-space: nowrap;
+  animation: tour-chip-float calc(var(--duration-flow) * 1.6) var(--ease-in-out) infinite alternate;
+}
+.tour__chip svg { flex: none; }
+.tour__chip--live svg { color: var(--color-live); }
+.tour__chip--signed svg { color: var(--color-accent); }
+.tour__chip--approved svg { color: var(--color-success); }
+.tour__chip--locations svg { color: var(--color-info); }
+.tour__chip--pos-0 {
+  inset-block-start: var(--space-4);
+  inset-inline-start: var(--space-4);
+}
+.tour__chip--pos-1 {
+  inset-block-start: 38%;
+  inset-inline-end: var(--space-3);
+  animation-delay: calc(var(--duration-flow) * -0.5);
+}
+.tour__chip--pos-2 {
+  inset-block-end: var(--space-4);
+  inset-inline-start: var(--space-5);
+  animation-delay: calc(var(--duration-flow) * -1);
+}
+@keyframes tour-chip-float {
+  from { transform: translateY(calc(var(--space-1) * -1)); }
+  to { transform: translateY(var(--space-1)); }
+}
+
+.tour__eyebrow {
+  margin-block-start: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
+}
+.tour__count {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric);
+}
+
+/* Centred copy, arriving afresh on each step. */
+.tour__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  animation: tour-copy-in var(--duration-4) var(--ease-out) both;
+}
+@keyframes tour-copy-in {
+  from { opacity: 0; transform: translateY(var(--space-2)); }
+}
+.tour__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+  outline: none;
+  text-wrap: balance;
+}
+.tour__body {
+  margin: 0;
+  max-inline-size: 38ch;
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+
+/* The deep link to the exact screen, a drawn pill under the copy. */
+.tour__open {
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface-raised) 65%, transparent);
+}
+
+/* Progress as pills: the current step stretches, finished steps stay lit. */
+.tour__dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+.tour__dot {
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+  transition: inline-size var(--duration-3) var(--ease-spring), background var(--duration-3) var(--ease-standard);
+}
+.tour__dot--done {
+  background: color-mix(in srgb, var(--color-accent) 75%, transparent);
+}
+.tour__dot--now {
+  inline-size: var(--space-7);
+  background: var(--color-accent);
+}
+
+/* One full-width pill carries the tour forward, glowing in the accent. */
+.tour__next {
+  margin-block-start: var(--space-2);
+  min-height: var(--touch-target);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-md);
+  box-shadow: 0 var(--space-2) var(--space-5) color-mix(in srgb, var(--color-accent) 38%, transparent);
+}
+
+@media (max-width: 640px) {
+  .tour__stage {
+    padding-block: var(--space-5) var(--space-3);
+  }
+  .tour__ring--outer {
+    inline-size: 13.5rem;
+    block-size: 13.5rem;
+  }
+  .tour__ring--inner {
+    inline-size: 10rem;
+    block-size: 10rem;
+  }
+  .tour__chip--pos-1 {
+    inset-inline-end: var(--space-2);
+  }
+  .tour__chip--pos-2 {
+    inset-inline-start: var(--space-3);
+  }
+}
