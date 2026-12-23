@@ -39,7 +39,7 @@ class FactoriesScreen extends StatelessWidget {
                 child: Text(t('settings.newFactory')),
               )),
               const SizedBox(height: Tk.s4),
-              if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
+              if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Center(child: FlowLoading(size: 64)))
               else if (state is ResourceFailed<List<JsonMap>>) FlowFailed(message: failureText(t, state.failure), onRetry: () => context.read<FactoriesCubit>().reload(), retryLabel: t('retry')),
               for (final si in items)
                 Padding(
@@ -104,9 +104,8 @@ class _FactorySheetState extends State<_FactorySheet> {
             FlowField(label: t('address'), controller: _address, rtlAware: true),
             if (widget.site != null) SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t('active'), style: flowText(Tk.tSm)), value: _active, onChanged: (v) => setState(() => _active = v)),
             const SizedBox(height: Tk.s3),
-            Row(children: [
+            Wrap(alignment: WrapAlignment.spaceBetween, spacing: Tk.s2, runSpacing: Tk.s2, children: [
               TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
-              const Spacer(),
               FilledButton(
                 onPressed: !_valid || _busy ? null : () async {
                   setState(() => _busy = true);

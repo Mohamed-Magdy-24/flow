@@ -101,7 +101,7 @@ class _AccountViewState extends State<_AccountView> {
     return Scaffold(
       appBar: _backBar(t, context),
       body: me == null
-          ? Center(child: state.failure == null ? const CircularProgressIndicator() : Text(t(state.failure!.messageKey), style: flowText(Tk.tSm, color: Palette.muted)))
+          ? Center(child: state.failure == null ? const FlowLoading(size: 64) : Text(t(state.failure!.messageKey), style: flowText(Tk.tSm, color: Palette.muted)))
           : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
               Text(t('account.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
               const SizedBox(height: Tk.s4),
@@ -213,7 +213,7 @@ class _NotificationPrefsView extends StatelessWidget {
         return Scaffold(
           appBar: _backBar(t, context),
           body: muted == null
-              ? Center(child: state is! ResourceFailed<Set<String>> ? const CircularProgressIndicator() : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)))
+              ? Center(child: state is! ResourceFailed<Set<String>> ? const FlowLoading(size: 64) : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)))
               : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
                   Text(t('notifprefs.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
                   const SizedBox(height: Tk.s2),
@@ -297,7 +297,7 @@ class _AuditViewState extends State<_AuditView> {
               ]),
             ),
           ),
-        if (state.loading) const FlowCard(child: Skeleton()),
+        if (state.loading) const FlowCard(child: Center(child: FlowLoading(size: 64))),
         if (!state.loading && rows.length < state.total) Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: () => cubit.more(document: _doc.text), child: Text(t('audit.more')))),
       ]),
     );
@@ -355,7 +355,7 @@ class _DelegationsView extends StatelessWidget {
             const SizedBox(height: Tk.s4),
             Align(alignment: AlignmentDirectional.centerStart, child: screen.canManage ? FilledButton(onPressed: () => _create(context), child: Text(t('delegation.new'))) : FilledButton.icon(onPressed: () => delegationRequest(context), icon: const Icon(LucideIcons.userCheck, size: 16), label: Text(t('g.requestDelegation')))),
             const SizedBox(height: Tk.s4),
-            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
+            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Center(child: FlowLoading(size: 64)))
             else if (state is ResourceFailed<List<JsonMap>>) FlowFailed(message: state.failure.sentence(t), onRetry: () => context.read<DelegationsCubit>().reload(), retryLabel: t('retry')),
             for (final d in items)
               Padding(
@@ -485,9 +485,8 @@ class _DelegationFormState extends State<_DelegationForm> {
           const SizedBox(height: Tk.s2),
           OutlinedButton(onPressed: () async { final d = await _pick(_end ?? _start); if (d != null) setState(() => _end = d); }, child: Text('${t('delegation.endsAt')}: ${_fmt(_end)}')),
           const SizedBox(height: Tk.s4),
-          Row(children: [
+          Wrap(alignment: WrapAlignment.spaceBetween, spacing: Tk.s2, runSpacing: Tk.s2, children: [
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
-            const Spacer(),
             FilledButton(onPressed: _valid && !form.busy ? _save : null, child: Text(t('delegation.create'))),
           ]),
         ]),

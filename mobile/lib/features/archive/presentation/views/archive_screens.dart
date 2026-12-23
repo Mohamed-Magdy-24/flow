@@ -96,7 +96,7 @@ class _ArchiveListViewState extends State<_ArchiveListView> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(t('archive.ruleTitle')),
-        content: FlowField(label: t('archive.ruleLabel'), controller: ctl, hint: t('archive.ruleHint'), keyboard: TextInputType.number),
+        content: SingleChildScrollView(child: FlowField(label: t('archive.ruleLabel'), controller: ctl, hint: t('archive.ruleHint'), keyboard: TextInputType.number)),
         actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('save')))],
       ),
     );
@@ -193,7 +193,7 @@ class _ArchiveListViewState extends State<_ArchiveListView> {
               if (w.canUpload) OutlinedButton(onPressed: _bulk, child: Text(t('archive.bulk'))),
               if (w.canManage) OutlinedButton(onPressed: _policy, child: Text(t('archive.ruleButton'))),
             ])),
-            if (state is ResourceLoading<JsonMap>) const FlowCard(child: Skeleton())
+            if (state is ResourceLoading<JsonMap>) const FlowCard(child: Center(child: FlowLoading(size: 64)))
             else if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)))
             else if (items.isEmpty) FlowEmpty(_q.text.trim().isEmpty ? t('archive.empty') : t('archive.noResults'))
             else
@@ -271,7 +271,7 @@ class _ArchiveItemView extends StatelessWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(t('archive.link')),
-        content: FlowField(label: t('archive.linkPlaceholder'), controller: ctl, hint: 'CDV-F1-2026-00001'),
+        content: SingleChildScrollView(child: FlowField(label: t('archive.linkPlaceholder'), controller: ctl, hint: 'CDV-F1-2026-00001')),
         actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('archive.link')))],
       ),
     );
@@ -286,7 +286,7 @@ class _ArchiveItemView extends StatelessWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(t('delete')),
-        content: Text(t('archive.deleteConfirm')),
+        content: SingleChildScrollView(child: Text(t('archive.deleteConfirm'))),
         actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('confirm')))],
       ),
     );
@@ -304,16 +304,20 @@ class _ArchiveItemView extends StatelessWidget {
       ]),
       body: BlocBuilder<ArchiveItemCubit, ResourceState<JsonMap>>(
         builder: (context, state) {
-          if (state is ResourceLoading<JsonMap>) return const Padding(padding: EdgeInsets.all(Tk.s4), child: FlowCard(child: Skeleton()));
+          if (state is ResourceLoading<JsonMap>) return const Padding(padding: EdgeInsets.all(Tk.s4), child: FlowCard(child: Center(child: FlowLoading(size: 64))));
           if (state is ResourceFailed<JsonMap>) return Center(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)));
           final data = (state as ResourceLoaded<JsonMap>).data;
           final item = data['item'] as JsonMap;
           final files = data.list('files');
           final links = data.list('links');
-          Widget row(String k, String v) => Padding(padding: const EdgeInsets.only(bottom: Tk.s2), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(width: 110, child: Text(k, style: flowText(Tk.tXs, color: Palette.muted))),
-                Expanded(child: Text(v, style: flowText(Tk.tSm))),
-              ]));
+          Widget row(String k, String v) => Padding(
+                padding: const EdgeInsets.only(bottom: Tk.s2),
+                child: LayoutBuilder(builder: (context, box) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      SizedBox(width: (box.maxWidth * 0.38).clamp(72.0, 150.0), child: Text(k, style: flowText(Tk.tXs, color: Palette.muted))),
+                      const SizedBox(width: Tk.s2),
+                      Expanded(child: Text(v, style: flowText(Tk.tSm))),
+                    ])),
+              );
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
             Text('${item['title']}', style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.2)),
             const SizedBox(height: Tk.s4),
@@ -428,9 +432,8 @@ class _AddFormState extends State<_AddForm> {
           const SizedBox(height: Tk.s3),
           FlowField(label: t('archive.notes'), controller: _notes, rtlAware: true),
           const SizedBox(height: Tk.s4),
-          Row(children: [
+          Wrap(alignment: WrapAlignment.spaceBetween, spacing: Tk.s2, runSpacing: Tk.s2, children: [
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
-            const Spacer(),
             FilledButton(onPressed: _valid && !busy ? _save : null, child: Text(t('archive.add'))),
           ]),
         ]),
@@ -505,9 +508,8 @@ class _BulkFormState extends State<_BulkForm> {
           const SizedBox(height: Tk.s3),
           OutlinedButton(onPressed: _pick, child: Text(_file == null ? t('archive.bulk') : _file!.name)),
           const SizedBox(height: Tk.s4),
-          Row(children: [
+          Wrap(alignment: WrapAlignment.spaceBetween, spacing: Tk.s2, runSpacing: Tk.s2, children: [
             TextButton(onPressed: () => Navigator.of(context).pop(null), child: Text(t('cancel'))),
-            const Spacer(),
             FilledButton(onPressed: _valid && !busy ? _run : null, child: Text(t('archive.bulk'))),
           ]),
         ]),
