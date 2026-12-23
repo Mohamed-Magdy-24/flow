@@ -20,13 +20,19 @@ describe('the Flow mark', () => {
     expect(screen.queryByRole('img')).toBeNull();
     expect(container.querySelector('.flow-mark-wrap')?.getAttribute('aria-hidden')).toBe('true');
     expect(container.querySelector('.flow-mark--animated')).toBeNull();
+    expect(container.querySelectorAll('.flow-mark__pulse')).toHaveLength(0);
   });
 
-  it('breathes as a named status on the full screen, label visible', () => {
+  it('orbits as a named status on the full screen, label visible', () => {
     const { container } = render(<LoadingMark variant="screen" label="جارٍ التحميل" />);
     const status = screen.getByRole('status', { name: 'جارٍ التحميل' });
     expect(status.className).toContain('loading-mark--screen');
     expect(container.querySelector('.flow-mark--animated')).toBeTruthy();
+    // The merged loop: one orbiting ring, eight drawing lines, eight travelling pulses.
+    expect(container.querySelectorAll('.flow-mark__orbit')).toHaveLength(1);
+    expect(container.querySelectorAll('.flow-mark__edge')).toHaveLength(8);
+    expect(container.querySelectorAll('.flow-mark__pulse')).toHaveLength(8);
+    expect(container.querySelectorAll('.flow-mark__node')).toHaveLength(8);
     expect(screen.getByText('جارٍ التحميل')).toBeTruthy();
   });
 
@@ -50,7 +56,7 @@ describe('the Flow mark', () => {
     expect(container.querySelectorAll('.skeleton')).toHaveLength(3);
   });
 
-  it('puts the breathing point on a loading button and nowhere else', () => {
+  it('puts the pulsing point on a loading button and nowhere else', () => {
     const { container, rerender } = render(<Button loading>حفظ</Button>);
     expect(container.querySelector('.btn__loading-point')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'حفظ' })).toHaveProperty('disabled', true);
