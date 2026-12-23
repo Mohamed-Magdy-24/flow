@@ -9014,7 +9014,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get portalActionDone => 'سجلت البوابة قرارك';
 
   @override
-  String get portalControlHint => 'تحكم في هذه الورقة من Flow عبر تسجيل دخولك الخاص للبوابة: اقبلها، أو ارفضها أو ألغها مع ذكر السبب.';
+  String get portalControlHint =>
+      'تحكم في هذه الورقة من Flow عبر تسجيل دخولك الخاص للبوابة: اقبلها، أو ارفضها أو ألغها مع ذكر السبب.';
 
   @override
   String get navPortal => 'البوابة';
