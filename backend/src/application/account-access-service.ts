@@ -14,8 +14,9 @@ import type { RoleClaimRepository, SetupCodeRepository } from '../infrastructure
 import type { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
 import type { PaperPermissionRepository } from '../infrastructure/repositories/paper-permission-repository.js';
 import { AccountCore, type AccessUser } from './account-core.js';
+import { markGuidesPending } from './guide-state.js';
 
-/** The access grants: which document types, factories, department and roles an account holds. */
+/** The access grants: which document types, locations, department and roles an account holds. */
 export class AccountAccessService extends AccountCore {
   constructor(
     pool: pg.Pool,
@@ -34,7 +35,7 @@ export class AccountAccessService extends AccountCore {
     if (!can(p, 'admin.access')) throw forbidden('Only the finance manager or a top approver can grant access');
   }
 
-  /** The choices the access screen offers: enabled document types and active factories. */
+  /** The choices the access screen offers: enabled document types and active locations. */
   async accessOptions(p: Principal): Promise<{ types: { code: string; nameEn: string; nameAr: string }[]; sites: { id: string; code: string; nameEn: string; nameAr: string }[]; departments: { id: string; siteId: string; nameEn: string; nameAr: string }[] }> {
     this.requireAccess(p);
     const t = await this.pool.query('SELECT code, name_en, name_ar FROM document_types WHERE enabled ORDER BY code');
@@ -74,7 +75,7 @@ export class AccountAccessService extends AccountCore {
   }
 
   /**
-   * Finance manager, CFO and GM can set which document types an account may create and which factories it works in.
+   * Finance manager, CFO and GM can set which document types an account may create and which locations it works in.
    * Changing role codes stays with the CFO and GM, because roles carry approval authority.
    */
   async setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined; paperPermissions?: PaperGrantInput[] | undefined }): Promise<void> {
@@ -109,7 +110,7 @@ export class AccountAccessService extends AccountCore {
       if (types.rows.length !== new Set(input.typeCodes).size) throw invalid('Unknown document type', { typeCodes: 'unknown' });
       const siteIds = [...new Set(input.siteIds)];
       const ok = await tx.query('SELECT count(*)::int AS n FROM sites WHERE id = ANY($1) AND active', [siteIds]);
-      if (ok.rows[0].n !== siteIds.length) throw invalid('Unknown or inactive site', { siteIds: 'unknown' });
+      if (ok.rows[0].n !== siteIds.length) throw invalid('Unknown or inactive location', { siteIds: 'unknown' });
       const before = await tx.query(
         `SELECT COALESCE((SELECT array_agg(t.code) FROM user_type_grants g JOIN document_types t ON t.id = g.doc_type_id WHERE g.user_id = $1), '{}') AS types,
                 COALESCE((SELECT array_agg(site_id) FROM user_sites WHERE user_id = $1), '{}') AS sites`,
@@ -118,7 +119,7 @@ export class AccountAccessService extends AccountCore {
       await tx.query('DELETE FROM user_type_grants WHERE user_id = $1', [userId]);
       for (const t of types.rows) await tx.query('INSERT INTO user_type_grants (user_id, doc_type_id, granted_by) VALUES ($1,$2,$3)', [userId, t.id, p.id]);
       const prevSites = new Set<string>(before.rows[0].sites);
-      // A scoped administrator replaces only factories in their scope;
+      // A scoped administrator replaces only locations in their scope;
       // grants elsewhere are preserved (and their bound links keep working).
       const vis = visibleSiteIds(p);
       const preserved = vis === 'all' ? [] : [...prevSites].filter((x) => !vis.includes(x));
@@ -127,7 +128,7 @@ export class AccountAccessService extends AccountCore {
       for (const [i, s] of effectiveSiteIds.entries()) {
         await tx.query('INSERT INTO user_sites (user_id, site_id, is_default, assigned_by) VALUES ($1,$2,$3,$4)', [userId, s, i === 0, p.id]);
       }
-      // Paper rights follow the factories: a factory taken away takes its rights with it, a factory
+      // Paper rights follow the locations: a location taken away takes its rights with it, a location
       // just granted starts with the rights the access screen shows as defaults, and a caller that
       // names the rights gets exactly those.
       if (input.paperPermissions !== undefined) {
@@ -135,7 +136,7 @@ export class AccountAccessService extends AccountCore {
         const ends = grants.flatMap((g) => [g.siteId, ...(g.counterpartSiteId ? [g.counterpartSiteId] : [])]);
         assertSitesInScope(p, ends);
         const known = await tx.query('SELECT count(*)::int AS n FROM sites WHERE id = ANY($1) AND active', [[...new Set(ends)]]);
-        if (known.rows[0].n !== new Set(ends).size) throw invalid('Unknown or inactive site', { paperPermissions: 'unknown' });
+        if (known.rows[0].n !== new Set(ends).size) throw invalid('Unknown or inactive location', { paperPermissions: 'unknown' });
         await this.paperGrants.replace(tx, userId, grants, p.id);
       } else {
         await this.paperGrants.keepOnlySites(tx, userId, effectiveSiteIds);
@@ -144,14 +145,15 @@ export class AccountAccessService extends AccountCore {
       if (input.departmentId !== undefined) {
         if (input.departmentId) {
           const d = await tx.query('SELECT 1 FROM departments WHERE id = $1 AND site_id = ANY($2)', [input.departmentId, effectiveSiteIds]);
-          if (!d.rows.length) throw invalid('The department must belong to one of the granted factories', { departmentId: 'unknown' });
+          if (!d.rows.length) throw invalid('The department must belong to one of the granted locations', { departmentId: 'unknown' });
         }
         await tx.query('UPDATE users SET department_id = $2, updated_at = now() WHERE id = $1', [userId, input.departmentId]);
       }
+      let beforeRoles: string[] | null = null;
       if (input.roleCodes) {
         // Replacing roles drops every role not listed, so claimed roles are released and re-claimed
         // in the same transaction; the unique indexes decide any race for a just-freed claim.
-        const beforeRoles = ((await tx.query('SELECT r.code AS code FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1', [userId])).rows as { code: string }[]).map((x) => x.code);
+        beforeRoles = ((await tx.query('SELECT r.code AS code FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1', [userId])).rows as { code: string }[]).map((x) => x.code);
         const beforeCatalogue = await new RoleRepository().mapByCodes(tx, beforeRoles);
         const freed = beforeRoles.filter((r) => { const role = beforeCatalogue.get(r); return role !== undefined && isClaimedScope(role.claimScope) && !input.roleCodes!.includes(r); });
         if (freed.length > 0) await this.roleClaims.release(tx, userId, freed);
@@ -170,14 +172,20 @@ export class AccountAccessService extends AccountCore {
         for (const code of new Set(input.roleCodes)) await tx.query('INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = $2', [userId, code]);
       }
       const gained = input.typeCodes.filter((c) => !(before.rows[0].types as string[]).includes(c));
-      if (gained.length > 0 || siteIds.some((x) => !prevSites.has(x))) {
-        await this.notifications.insertMany(tx, [{ userId, documentId: null, event: 'access_granted', payload: { typeCodes: input.typeCodes } }]);
-      }
+      // One notification for the whole grant: a gained role makes its guide
+      // pending, a removed role leaves pending, and gained types/locations
+      // notify as they always did. All inside this transaction.
+      const guides = await markGuidesPending(tx, this.notifications, userId, {
+        gainedRoles: beforeRoles && input.roleCodes ? [...new Set(input.roleCodes)].filter((r) => !beforeRoles!.includes(r)) : [],
+        removedRoles: beforeRoles && input.roleCodes ? beforeRoles.filter((r) => !input.roleCodes!.includes(r)) : [],
+        alsoNotify: gained.length > 0 || siteIds.some((x) => !prevSites.has(x)),
+        payload: { typeCodes: input.typeCodes },
+      });
       const stoppedBoundCalls = await stopBoundCallsForRemovedSites(tx, userId, [...prevSites].filter((s) => !effectiveSiteIds.includes(s)));
       await this.audit.append(tx, {
         actorId: p.id, entity: 'user_access', entityId: userId, action: 'replace',
         before: { typeCodes: before.rows[0].types, siteIds: [...prevSites] },
-        after: { typeCodes: input.typeCodes, siteIds: effectiveSiteIds, stoppedBoundCalls, ...(input.roleCodes ? { roleCodes: input.roleCodes } : {}) },
+        after: { typeCodes: input.typeCodes, siteIds: effectiveSiteIds, stoppedBoundCalls, pendingGuideRoles: guides.pendingGuideRoles, ...(input.roleCodes ? { roleCodes: input.roleCodes } : {}) },
       });
     }
   }

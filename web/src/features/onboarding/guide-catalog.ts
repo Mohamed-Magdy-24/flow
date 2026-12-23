@@ -1,0 +1,129 @@
+/**
+ * The one catalogue behind the Guide page and the first-login setup tutorial.
+ *
+ * Every entry names the exact route that configures or uses the feature and the
+ * capabilities that make it visible. Visibility is decided by the same authority
+ * the routes use — the server's effective-capability answer (`can`) — never by a
+ * role list kept on the screen, so a person only ever reads about, and is only
+ * ever sent to, screens they may actually open. An entry with no capabilities is
+ * for every signed-in person.
+ *
+ * Routes keep their historical paths where the API/DB still say "site/factory"
+ * (`/settings/factories` still works); the Guide links to the Location-named
+ * alias `/settings/locations`, which renders the same screen.
+ */
+export interface GuideAudience {
+  can: (action: string) => boolean;
+  /** Connections this account can already use, for the integrations entry. */
+  integrationsUsable?: number;
+}
+
+export interface GuideEntry {
+  id: string;
+  /** Exact in-app route the entry's button opens. */
+  route: string;
+  /** Visible when the person holds any of these; empty means everyone. */
+  anyOf: readonly string[];
+  /** Also visible when the person has a usable integration connection. */
+  orUsableIntegration?: boolean;
+}
+
+const entry = (id: string, route: string, anyOf: readonly string[] = [], orUsableIntegration = false): GuideEntry => ({
+  id,
+  route,
+  anyOf,
+  ...(orUsableIntegration ? { orUsableIntegration } : {}),
+});
+
+const USER_ADMIN = ['manageUserRoles', 'users.suspend', 'users.resetPassword', 'security.sessions', 'security.resetTwoFactor'] as const;
+
+export const GUIDE_ENTRIES: readonly GuideEntry[] = [
+  entry('account', '/settings/account'),
+  entry('access', '/settings/access', ['manageAccess']),
+  entry('accessRequests', '/settings/access-requests', ['manageAccess', 'manageUserRoles']),
+  entry('allDocuments', '/documents/all', ['documents.approve']),
+  entry('approvals', '/approvals', ['documents.approve']),
+  entry('archive', '/archive', ['archive']),
+  entry('audit', '/settings/audit', ['viewAudit']),
+  entry('automation', '/settings/automation', ['manageDocuments', 'admin.automations']),
+  entry('budgets', '/budgets', ['budgets', 'dashboards']),
+  entry('configTransfer', '/settings/configuration', ['configTransfer']),
+  entry('cycles', '/settings/cycles', ['manageDocuments']),
+  entry('dashboards', '/dashboards', ['dashboards']),
+  entry('delegations', '/settings/delegations', ['manageDelegations', 'delegations.selfRequest']),
+  entry('departments', '/settings/locations', ['manageSites']),
+  entry('documentTypes', '/settings/document-types', ['manageDocuments']),
+  entry('eInvoicing', '/settings/e-invoicing', ['etaSettings']),
+  entry('guide', '/settings/guide'),
+  entry('home', '/'),
+  entry('inbox', '/inbox', ['communication.dm']),
+  entry('integrations', '/settings/integrations', ['admin.integrations', 'integrations.ownAccount'], true),
+  entry('locations', '/settings/locations', ['manageSites']),
+  entry('monitoring', '/monitoring', ['monitoring']),
+  entry('myActivity', '/settings/my-activity', ['security.ownAudit']),
+  entry('myDocuments', '/documents'),
+  entry('newDocument', '/documents/new'),
+  entry('notificationPrefs', '/settings/notifications'),
+  entry('notifications', '/notifications'),
+  entry('paperPermissions', '/settings/paper-permissions', ['manageAccess']),
+  entry('paperTools', '/documents'),
+  entry('portal', '/portal', ['etaInvoice']),
+  entry('roles', '/settings/roles', ['manageUserRoles']),
+  entry('rules', '/settings/rules', ['rulesView', 'rulesManage']),
+  entry('signatures', '/settings/signatures'),
+  entry('tracking', '/tracking', ['tracking']),
+  entry('users', '/settings/users', USER_ADMIN),
+];
+
+export function guideEntryVisible(e: GuideEntry, audience: GuideAudience): boolean {
+  if (e.anyOf.length === 0) return true;
+  if (e.anyOf.some((action) => audience.can(action))) return true;
+  return e.orUsableIntegration === true && (audience.integrationsUsable ?? 0) > 0;
+}
+
+export function visibleGuideEntries(audience: GuideAudience): GuideEntry[] {
+  return GUIDE_ENTRIES.filter((e) => guideEntryVisible(e, audience));
+}
+
+/** One screen of the first-login flow: welcome screens, then setup steps in build order. */
+export interface OnboardingStep {
+  id: string;
+  kind: 'welcome' | 'setup';
+  /** Route the step's "open" button jumps to; welcome screens have none. */
+  route?: string;
+  anyOf: readonly string[];
+  orUsableIntegration?: boolean;
+}
+
+const step = (
+  id: string,
+  kind: OnboardingStep['kind'],
+  route?: string,
+  anyOf: readonly string[] = [],
+  orUsableIntegration = false,
+): OnboardingStep => ({ id, kind, ...(route ? { route } : {}), anyOf, ...(orUsableIntegration ? { orUsableIntegration } : {}) });
+
+/**
+ * Build order is the order an installation actually comes up in: a location to
+ * belong to, people and roles inside it, departments, the paper types and their
+ * approval cycles, your own signature, then outside connections. Steps a person
+ * may not configure are not shown to them at all.
+ */
+export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
+  step('welcome', 'welcome'),
+  step('cycle', 'welcome'),
+  step('privacy', 'welcome'),
+  step('location', 'setup', '/settings/locations', ['manageSites']),
+  step('usersRoles', 'setup', '/settings/users', ['manageUserRoles']),
+  step('departments', 'setup', '/settings/locations', ['manageSites']),
+  step('documentTypesCycles', 'setup', '/settings/document-types', ['manageDocuments']),
+  step('signatures', 'setup', '/settings/signatures'),
+  step('integrations', 'setup', '/settings/integrations', ['admin.integrations', 'integrations.ownAccount', 'etaSettings'], true),
+  step('ready', 'setup', '/settings/guide'),
+];
+
+export function visibleOnboardingSteps(audience: GuideAudience): OnboardingStep[] {
+  return ONBOARDING_STEPS.filter((s) =>
+    guideEntryVisible({ id: s.id, route: s.route ?? '/', anyOf: s.anyOf, orUsableIntegration: s.orUsableIntegration }, audience),
+  );
+}

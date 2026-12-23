@@ -1,0 +1,104 @@
+/* The guided tour: a spotlight card on a dimmed desk. Tokens only, so every
+   theme and accent wears it without a second sheet. */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  padding: max(var(--space-4), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+  background: var(--color-overlay);
+  backdrop-filter: blur(2px);
+  overflow-y: auto;
+  animation: tourIn var(--duration-3) var(--ease-out) both;
+}
+@keyframes tourIn {
+  from { opacity: 0; }
+}
+.tour__card {
+  width: min(34rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elev-3);
+  padding: clamp(var(--space-5), 4vw, var(--space-8));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  text-align: start;
+}
+.tour__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.tour__eyebrow {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.tour__count {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric);
+}
+.tour__progress {
+  inline-size: 100%;
+  block-size: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+.tour__progress > span {
+  display: block;
+  block-size: 100%;
+  background: var(--color-accent);
+  transition: inline-size var(--duration-3) var(--ease-standard);
+}
+.tour__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+  outline: none;
+}
+.tour__body {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+}
+.tour__dots {
+  display: flex;
+  gap: var(--space-2);
+}
+.tour__dot {
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+}
+.tour__dot--now {
+  background: var(--color-accent);
+}
+.tour__actions {
+  inline-size: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.tour__spacer { flex: 1; }
+@media (max-width: 640px) {
+  .tour__actions > .btn { flex: 1 1 auto; }
+  .tour__spacer { display: none; }
+}
