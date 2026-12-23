@@ -57,11 +57,17 @@ describe('papers that depend on papers', () => {
     const child = tree.body.children[0];
     expect(child.childStatus).toBe('DRAFT');
     expect(child.required).toBe(true);
+    // Codes are read live from the papers themselves, both ways.
+    expect(child.childTypeCode).toBe('PR');
+    expect(child.childCode).toMatch(/^PR-/);
 
     const back = await h.call('GET', `/documents/${child.childId}/links`, { token: tokens.employee! });
     expect(back.body.parents).toHaveLength(1);
     expect(back.body.parents[0].parentId).toBe(id);
     expect(back.body.parents[0].parentStatus).toBe('IN_REVIEW');
+    expect(back.body.parents[0].parentTypeCode).toBe('CDV');
+    expect(back.body.parents[0].parentCode).toMatch(/^CDV-/);
+    expect(back.body.parents[0].parentCode).toBe(back.body.parents[0].parentNumber);
   });
 
   it('refuses to submit a child while its required parent is not approved', async () => {

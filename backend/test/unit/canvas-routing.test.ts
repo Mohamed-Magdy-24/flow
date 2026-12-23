@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { approvalOrder, branchGraphProblem } from '../../src/domain/canvas-routing.js';
+
+const node = (id: string, kind = 'approval', condition: unknown = null) => ({ id, kind, condition });
+const condition = { field: 'amount', op: 'gt', value: '50000' };
+
+describe('the canvas as a true/false route', () => {
+  it('accepts a condition stage with one true and one false connection', () => {
+    const nodes = [node('t', 'trigger'), node('a', 'approval', condition), node('b'), node('c')];
+    const edges = [
+      { from: 't', to: 'a' },
+      { from: 'a', to: 'b', branch: 'true' as const },
+      { from: 'a', to: 'c', branch: 'false' as const },
+    ];
+    expect(branchGraphProblem(nodes, edges)).toBeNull();
+    // Both sides are numbered, true side first, whatever order the rows arrive in.
+    expect(approvalOrder(nodes, [...edges].reverse())).toEqual(['a', 'b', 'c']);
+  });
+
+  it('refuses a condition with a missing, duplicated or plain side', () => {
+    const nodes = [node('a', 'approval', condition), node('b'), node('c')];
+    expect(branchGraphProblem(nodes, [{ from: 'a', to: 'b', branch: 'true' }])).toContain('exactly two');
+    expect(
+      branchGraphProblem(nodes, [
+        { from: 'a', to: 'b', branch: 'true' },
+        { from: 'a', to: 'c', branch: 'true' },
+      ]),
+    ).toContain('one true');
+    expect(
+      branchGraphProblem(nodes, [
+        { from: 'a', to: 'b', branch: 'true' },
+        { from: 'a', to: 'c' },
+      ]),
+    ).toContain('exactly two');
+  });
+
+  it('refuses branch edges without a condition and unreadable conditions', () => {
+    expect(branchGraphProblem([node('a'), node('b')], [{ from: 'a', to: 'b', branch: 'true' }])).toContain('only leave');
+    expect(
+      branchGraphProblem(
+        [node('a', 'approval', { field: 'amount', op: 'gt', value: 'lots' }), node('b'), node('c')],
+        [
+          { from: 'a', to: 'b', branch: 'true' },
+          { from: 'a', to: 'c', branch: 'false' },
+        ],
+      ),
+    ).toContain('needs a field');
+    expect(branchGraphProblem([node('a'), node('b'), node('c')], [{ from: 'a', to: 'b' }, { from: 'a', to: 'c' }])).toContain('only one next');
+  });
+});

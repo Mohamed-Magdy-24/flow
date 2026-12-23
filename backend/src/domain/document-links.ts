@@ -3,6 +3,9 @@ const SETTLED_PARENT = new Set(['APPROVED', 'PAID', 'AT_PURCHASING']);
 
 export interface ParentLink {
   parentId: string;
+  /** The parent paper's code, read live from the parent itself — never a copy taken at spawn. */
+  parentCode: string | null;
+  parentTypeCode: string;
   parentNumber: string | null;
   parentStatus: string;
   parentSummary: string;
@@ -13,6 +16,9 @@ export interface ParentLink {
 
 export interface ChildLink {
   childId: string;
+  /** The dependent paper's code, read live from the child itself. */
+  childCode: string | null;
+  childTypeCode: string;
   childNumber: string | null;
   childStatus: string;
   childSummary: string;

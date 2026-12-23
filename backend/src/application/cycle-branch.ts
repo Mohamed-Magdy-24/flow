@@ -1,38 +1,106 @@
 import type pg from 'pg';
-import { evaluateCondition, type CycleCondition } from '../domain/cycle-condition.js';
+import { evaluateCondition, parseCondition } from '../domain/cycle-condition.js';
+import { invalid } from '../shared/errors.js';
 
 export interface BranchChoice {
   /** The stage the paper goes to next, or null when the chosen side ends the cycle. */
   nextStep: number | null;
-  branch: 'true' | 'false';
+  branch: 'true' | 'false' | null;
   nodeLabel: string | null;
+  /** True when the canvas itself decided; false only for a legacy cycle with no canvas node. */
+  fromCanvas: boolean;
 }
 
 type Tx = pg.PoolClient;
 
+interface NodeRow {
+  id: string;
+  kind: string;
+  label: string | null;
+  step_no: number | null;
+  condition: unknown;
+}
+
 /**
- * Reads a node's true/false branch for a paper. The condition and the two sides are data on the
- * cycle, so nothing here knows what the rule is about. A node with no condition, or a condition with
- * no configured sides, leaves the paper on its normal next stage.
+ * Where a paper goes after a stage, read from the canvas edges themselves.
+ *
+ * A stage with a condition sends the paper down its true or its false connection, whichever the
+ * paper's own values choose; a stage without one follows its single connection; a stage with no
+ * connection ends the cycle. Non-approval cards on the way are walked through. Nothing here falls
+ * back to "the next stage number" when a canvas exists — that is how a paper that took the true
+ * side used to be sent through the false side's stage as well. A condition whose chosen side is
+ * missing or unreadable refuses the decision and leaves the paper where it is, naming the stage,
+ * instead of guessing a route. Only a cycle with no canvas node for the stage at all (a legacy
+ * cycle built from steps alone) reports `fromCanvas: false`, and the caller keeps its old order.
  */
+export async function chooseNextStage(
+  tx: Tx,
+  input: { workflowId: string; stepNo: number; paper: { amount: string | null; payload: Record<string, unknown> } },
+): Promise<BranchChoice> {
+  const start = await tx.query<NodeRow>(
+    'SELECT id, kind, label, step_no, condition FROM cycle_nodes WHERE workflow_id = $1 AND step_no = $2',
+    [input.workflowId, input.stepNo],
+  );
+  const first = start.rows[0];
+  if (!first) return { nextStep: null, branch: null, nodeLabel: null, fromCanvas: false };
+  // A canvas of cards with no connections at all is a picture, not a route: the stage order
+  // the steps carry is the route those papers have always taken.
+  const anyEdge = await tx.query('SELECT 1 FROM cycle_edges WHERE workflow_id = $1 LIMIT 1', [input.workflowId]);
+  if ((anyEdge.rowCount ?? 0) === 0) return { nextStep: null, branch: null, nodeLabel: null, fromCanvas: false };
+
+  let node: NodeRow = first;
+  let branch: 'true' | 'false' | null = null;
+  const seen = new Set<string>();
+  for (;;) {
+    if (seen.has(node.id)) {
+      throw invalid(`Stage ${input.stepNo} leads back to itself on the canvas. A GM or CFO can fix the cycle, then the stage moves.`, { branch: 'cycle' });
+    }
+    seen.add(node.id);
+    const edges = await tx.query<{ branch: 'true' | 'false' | null; to_node: string }>(
+      'SELECT branch, to_node FROM cycle_edges WHERE workflow_id = $1 AND from_node = $2',
+      [input.workflowId, node.id],
+    );
+    const hasCondition = node.condition !== null && node.condition !== undefined;
+    let edge: { branch: 'true' | 'false' | null; to_node: string } | undefined;
+    if (hasCondition) {
+      const condition = parseCondition(node.condition);
+      if (!condition) {
+        throw invalid(`Stage ${input.stepNo} carries a condition that cannot be read. A GM or CFO can fix the cycle, then the stage moves.`, { branch: 'unreadable_condition' });
+      }
+      branch = evaluateCondition(condition, input.paper) ? 'true' : 'false';
+      const sides = edges.rows.filter((e) => e.branch === branch);
+      if (sides.length !== 1) {
+        throw invalid(
+          `Stage ${input.stepNo} sends this paper down its ${branch} side, but that side is not connected exactly once. A GM or CFO can fix the cycle, then the stage moves.`,
+          { branch: 'side_not_connected' },
+        );
+      }
+      edge = sides[0];
+    } else {
+      if (edges.rows.some((e) => e.branch)) {
+        throw invalid(`Stage ${input.stepNo} has a true/false connection but no condition. A GM or CFO can fix the cycle, then the stage moves.`, { branch: 'side_without_condition' });
+      }
+      if (edges.rows.length > 1) {
+        throw invalid(`Stage ${input.stepNo} points at more than one next stage and carries no condition to choose between them. A GM or CFO can fix the cycle, then the stage moves.`, { branch: 'ambiguous_route' });
+      }
+      edge = edges.rows[0];
+    }
+    if (!edge) return { nextStep: null, branch, nodeLabel: node.label, fromCanvas: true };
+    const target = await tx.query<NodeRow>('SELECT id, kind, label, step_no, condition FROM cycle_nodes WHERE id = $1', [edge.to_node]);
+    const next = target.rows[0];
+    if (!next) return { nextStep: null, branch, nodeLabel: node.label, fromCanvas: true };
+    if (next.kind === 'approval') {
+      return { nextStep: next.step_no, branch, nodeLabel: next.label ?? node.label, fromCanvas: true };
+    }
+    node = next;
+  }
+}
+
+/** Backwards-compatible name: the branch a stage chooses, or null on a legacy cycle. */
 export async function chooseBranch(
   tx: Tx,
   input: { workflowId: string; stepNo: number; paper: { amount: string | null; payload: Record<string, unknown> } },
 ): Promise<BranchChoice | null> {
-  const node = await tx.query('SELECT id, label, condition FROM cycle_nodes WHERE workflow_id = $1 AND step_no = $2', [input.workflowId, input.stepNo]);
-  const row = node.rows[0];
-  if (!row) return null;
-  const condition = (row.condition ?? null) as CycleCondition | null;
-  if (!condition) return null;
-  const sides = await tx.query(
-    `SELECT e.branch, n.step_no, n.label
-     FROM cycle_edges e JOIN cycle_nodes n ON n.id = e.to_node
-     WHERE e.from_node = $1 AND e.branch IS NOT NULL`,
-    [row.id],
-  );
-  if (sides.rowCount === 0) return null;
-  const branch = evaluateCondition(condition, input.paper) ? 'true' : 'false';
-  const side = sides.rows.find((r) => r.branch === branch);
-  if (!side) return null;
-  return { nextStep: (side.step_no as number | null) ?? null, branch, nodeLabel: (side.label as string | null) ?? (row.label as string | null) };
+  const choice = await chooseNextStage(tx, input);
+  return choice.fromCanvas ? choice : null;
 }
