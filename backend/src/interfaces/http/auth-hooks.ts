@@ -40,8 +40,8 @@ export function activeSite(req: FastifyRequest): string | undefined {
   const raw = req.headers['x-active-site'];
   const value = Array.isArray(raw) ? raw[0] : raw;
   if (!value || value === 'ALL') return undefined;
-  if (!UUID.test(value)) throw forbidden('Invalid active factory');
-  if (!req.principal || !hasSiteAccess(req.principal, value)) throw forbidden('No access to this factory');
+  if (!UUID.test(value)) throw forbidden('Invalid active location');
+  if (!req.principal || !hasSiteAccess(req.principal, value)) throw forbidden('No access to this location');
   return value;
 }
 

@@ -12,6 +12,17 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<JsonMap> me() => _api.getMap(ApiPaths.me);
 
   @override
+  Future<void> completeOnboarding() =>
+      _api.patch(ApiPaths.onboarding, {'completed': true});
+
+  @override
+  Future<JsonMap> guideState() => _api.getMap(ApiPaths.myGuides);
+
+  @override
+  Future<void> ackGuides(List<String> roleCodes) =>
+      _api.post(ApiPaths.myGuidesAck, {'roleCodes': roleCodes});
+
+  @override
   Future<List<int>> avatar(String userId) => _api.download(ApiPaths.userAvatar(userId, DateTime.now().millisecondsSinceEpoch));
 
   @override

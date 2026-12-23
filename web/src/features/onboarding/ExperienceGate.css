@@ -1,0 +1,43 @@
+/* The new-access notice: a plate above the desk until the tutorial is taken
+   or dismissed. Tokens only. */
+.grant-notice {
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset-inline: var(--space-4);
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  margin-inline: auto;
+  max-width: 44rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-accent-line, var(--color-border-strong));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elev-3);
+  animation: grantIn var(--duration-3) var(--ease-out) both;
+}
+@keyframes grantIn {
+  from { opacity: 0; transform: translateY(var(--space-2)); }
+}
+.grant-notice__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.grant-notice__text {
+  flex: 1 1 16rem;
+  display: grid;
+  gap: 2px;
+  text-align: start;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+.grant-notice__text > span { color: var(--color-text-muted); }
