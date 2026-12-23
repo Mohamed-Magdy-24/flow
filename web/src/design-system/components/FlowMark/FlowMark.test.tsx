@@ -1,0 +1,48 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { Button } from '../Button/Button';
+import { SkeletonRows } from '../Skeleton/Skeleton';
+import { FlowMark, LoadingMark } from './FlowMark';
+
+describe('the Flow mark', () => {
+  it('draws one paper joined to four ink stages and four muted stages', () => {
+    const { container } = render(<FlowMark label="Flow" />);
+    expect(screen.getByRole('img', { name: 'Flow' })).toBeTruthy();
+    expect(container.querySelectorAll('.flow-mark__paper')).toHaveLength(1);
+    expect(container.querySelectorAll('.flow-mark__node--cardinal')).toHaveLength(4);
+    expect(container.querySelectorAll('.flow-mark__node--diagonal')).toHaveLength(4);
+    expect(container.querySelectorAll('.flow-mark__edge')).toHaveLength(8);
+    expect(container.querySelectorAll('.flow-mark__point')).toHaveLength(1);
+  });
+
+  it('is decoration beside the product name when it carries no label', () => {
+    const { container } = render(<FlowMark />);
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(container.querySelector('.flow-mark-wrap')?.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('.flow-mark--animated')).toBeNull();
+  });
+
+  it('breathes as a named status on the full screen, label visible', () => {
+    const { container } = render(<LoadingMark variant="screen" label="جارٍ التحميل" />);
+    const status = screen.getByRole('status', { name: 'جارٍ التحميل' });
+    expect(status.className).toContain('loading-mark--screen');
+    expect(container.querySelector('.flow-mark--animated')).toBeTruthy();
+    expect(screen.getByText('جارٍ التحميل')).toBeTruthy();
+  });
+
+  it('stays silent inside a status region that already speaks', () => {
+    const { container } = render(<SkeletonRows rows={3} label="جارٍ التحميل" />);
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getByRole('status', { name: 'جارٍ التحميل' })).toBeTruthy();
+    expect(container.querySelector('.flow-mark--animated')).toBeTruthy();
+    expect(container.querySelectorAll('.skeleton')).toHaveLength(3);
+  });
+
+  it('puts the breathing point on a loading button and nowhere else', () => {
+    const { container, rerender } = render(<Button loading>حفظ</Button>);
+    expect(container.querySelector('.btn__loading-point')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'حفظ' })).toHaveProperty('disabled', true);
+    rerender(<Button>حفظ</Button>);
+    expect(container.querySelector('.btn__loading-point')).toBeNull();
+  });
+});
