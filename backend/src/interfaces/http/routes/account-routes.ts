@@ -20,6 +20,10 @@ const patchMe = z
     phone: z.string().trim().max(30).nullable().optional(),
   })
   .strict();
+/** Strict, and no account id anywhere: onboarding state is only ever your own. */
+const onboardingBody = z.object({ completed: z.boolean() }).strict();
+/** Strict, and no account id anywhere: guides are fetched and acknowledged only for yourself. */
+const guideAckBody = z.object({ roleCodes: z.array(z.string().trim().min(1).max(60)).min(1).max(50) }).strict();
 const accessBody = z
   .object({
     typeCodes: z.array(z.string().min(1).max(10)).max(50),
@@ -50,6 +54,16 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
     await s.accounts.updateProfile(requirePrincipal(req), parse(patchMe, req.body));
     return reply.status(204).send();
   });
+
+  app.patch('/me/onboarding', guard, async (req) =>
+    s.accounts.setOnboarding(requirePrincipal(req), parse(onboardingBody, req.body).completed),
+  );
+
+  app.get('/me/guides', guard, async (req) => s.accounts.guideState(requirePrincipal(req)));
+
+  app.post('/me/guides/ack', guard, async (req) =>
+    s.accounts.ackGuides(requirePrincipal(req), parse(guideAckBody, req.body).roleCodes),
+  );
 
   app.post('/me/avatar', guard, async (req, reply) => {
     const file = await req.file({ limits: { fileSize: s.config.avatarMaxBytes + 1, files: 1 } });
