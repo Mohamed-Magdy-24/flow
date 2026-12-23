@@ -3,24 +3,24 @@
        check badge, inside two orbit rings carrying eight stages joined by faint spokes.
        Colours follow the reader's colour scheme. -->
   <style>
-    .ring-outer { fill: none; stroke: #b9bdc2; stroke-width: 1.2; opacity: 0.55; }
+    .ring-outer { fill: none; stroke: #98a1a9; stroke-width: 1.2; opacity: 0.55; }
     .ring-inner { fill: none; stroke: #0f514b; stroke-width: 1.4; stroke-dasharray: 3 4; opacity: 0.7; }
-    .edge { stroke: #b9bdc2; stroke-width: 1.5; opacity: 0.55; }
+    .edge { stroke: #98a1a9; stroke-width: 1.5; opacity: 0.55; }
     .paper { fill: #ffffff; stroke: #17191c; stroke-width: 3.5; stroke-linejoin: round; }
     .fold-fill { fill: #0f514b; }
     .fold { fill: none; stroke: #17191c; stroke-width: 3; stroke-linejoin: round; }
-    .text-line { stroke: #8a9097; stroke-width: 3; stroke-linecap: round; }
+    .text-line { stroke: #6b757e; stroke-width: 3; stroke-linecap: round; }
     .ring { fill: none; stroke: #0f514b; stroke-width: 2.5; opacity: 0; }
     .check-disc { fill: #0f514b; }
     .check-mark { fill: none; stroke: #f6fbfa; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
     .node--cardinal .node-disc { fill: #ffffff; stroke: #17191c; stroke-width: 2; }
     .node-dot { fill: #17191c; }
-    .node--diagonal .node-disc { fill: #ffffff; stroke: #8a9097; stroke-width: 1.8; }
+    .node--diagonal .node-disc { fill: #ffffff; stroke: #6b757e; stroke-width: 1.8; }
     .node--accent .node-disc { fill: #0f514b; stroke: #0f514b; stroke-width: 1.8; }
     @media (prefers-color-scheme: dark) {
-      .ring-outer { stroke: #565e64; }
+      .ring-outer { stroke: #7d878f; }
       .ring-inner { stroke: #6bbab2; }
-      .edge { stroke: #565e64; }
+      .edge { stroke: #7d878f; }
       .paper { fill: #313d45; stroke: #e9ecee; }
       .fold-fill { fill: #6bbab2; }
       .fold { stroke: #e9ecee; }

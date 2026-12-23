@@ -1,3 +1,7 @@
+x-logging: &default-logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
 x-api-env: &api-env
   NODE_ENV: production
   PORT: 3000
@@ -33,9 +37,15 @@ x-api-env: &api-env
   ATTACHMENT_MAX_BYTES: ${ATTACHMENT_MAX_BYTES:?set in .env}
   CHAT_EDIT_MINUTES: ${CHAT_EDIT_MINUTES:?set in .env}
   CHROME_PATH: /usr/bin/chromium
+  TOTP_ISSUER: ${TOTP_ISSUER:-Flow}
+  TOTP_CHALLENGE_TTL_SECONDS: ${TOTP_CHALLENGE_TTL_SECONDS:-300}
+  TOTP_CHALLENGE_MAX_ATTEMPTS: ${TOTP_CHALLENGE_MAX_ATTEMPTS:-5}
+  TOTP_ENROLLMENT_TTL_MINUTES: ${TOTP_ENROLLMENT_TTL_MINUTES:-15}
+  TOTP_RECOVERY_CODE_COUNT: ${TOTP_RECOVERY_CODE_COUNT:-10}
 
 services:
   db:
+    logging: *default-logging
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: flow
@@ -50,6 +60,7 @@ services:
       retries: 20
     restart: unless-stopped
   migrate:
+    logging: *default-logging
     build: ./backend
     command: ["node", "dist/infrastructure/db/migrate-cli.js"]
     environment: *api-env
@@ -61,6 +72,7 @@ services:
       db: { condition: service_healthy }
     restart: "no"
   api:
+    logging: *default-logging
     build: ./backend
     depends_on:
       db: { condition: service_healthy }
@@ -79,6 +91,7 @@ services:
       start_period: 20s
     restart: unless-stopped
   web:
+    logging: *default-logging
     build:
       context: ./web
       args:

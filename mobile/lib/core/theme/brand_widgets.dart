@@ -330,12 +330,12 @@ class _FlowMarkPainter extends CustomPainter {
       at(centre),
       _outerRing * k,
       Paint()
-        ..color = line.withValues(alpha: line.a * 0.45)
+        ..color = line.withValues(alpha: line.a * 0.7)
         ..style = PaintingStyle.stroke
         ..strokeWidth = math.max(1.0, 0.0065 * k),
     );
     final dashPaint = Paint()
-      ..color = accent.withValues(alpha: accent.a * 0.5)
+      ..color = accent.withValues(alpha: accent.a * 0.75)
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(1.0, 0.007 * k)
       ..strokeCap = StrokeCap.round;
@@ -398,7 +398,7 @@ class _FlowMarkPainter extends CustomPainter {
           at(spokeStart),
           at(edge),
           Paint()
-            ..color = line.withValues(alpha: line.a * 0.5)
+            ..color = line.withValues(alpha: line.a * 0.75)
             ..strokeWidth = math.max(1.0, 0.0055 * k),
         );
         nodes.add((nodeCentre, radius, cardinal, i == 1, 1.0, 1.0));
@@ -492,7 +492,7 @@ class _FlowMarkPainter extends CustomPainter {
 
     // Three muted lines of writing on the paper.
     final linePaint = Paint()
-      ..color = muted.withValues(alpha: muted.a * 0.75)
+      ..color = muted.withValues(alpha: muted.a * 0.9)
       ..strokeWidth = math.max(1.1, 0.014 * k)
       ..strokeCap = StrokeCap.round;
     for (final (y, endX) in [(0.425, 0.565), (0.475, 0.565), (0.525, 0.53)]) {

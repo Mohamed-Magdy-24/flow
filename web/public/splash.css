@@ -12,8 +12,8 @@
   --splash-bg: #f6f6f3;
   --splash-surface: #ffffff;
   --splash-ink: #17191c;
-  --splash-muted: #8a9097;
-  --splash-line: #b9bdc2;
+  --splash-muted: #6b757e;
+  --splash-line: #98a1a9;
   --splash-accent: #0f514b;
   --splash-accent-ink: #f6fbfa;
 }
@@ -23,7 +23,7 @@
     --splash-surface: #313d45;
     --splash-ink: #e9ecee;
     --splash-muted: #9ea9b1;
-    --splash-line: #565e64;
+    --splash-line: #7d878f;
     --splash-accent: #6bbab2;
     --splash-accent-ink: #06211f;
   }
