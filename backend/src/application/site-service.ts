@@ -11,7 +11,9 @@ import { can } from '../domain/capabilities.js';
 import { normalizeEmail, normalizeFullName } from '../domain/identity-text.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import type { PasswordHasher } from './ports.js';
+import { markGuidesPending } from './guide-state.js';
 
 export class SiteService {
   constructor(
@@ -20,6 +22,9 @@ export class SiteService {
     private readonly audit: AuditRepository,
     private readonly hasher: PasswordHasher,
     private readonly roleClaims: RoleClaimRepository,
+    // Optional so existing constructions keep working; the composition root
+    // may pass the shared instance. It is stateless either way.
+    private readonly notifications: NotificationRepository = new NotificationRepository(),
   ) {}
 
   async list(p: Principal): Promise<SiteRow[]> {
@@ -47,9 +52,9 @@ export class SiteService {
     return withTransaction(this.pool, async (tx) => {
       const site = await this.sites.create(tx, input);
       // A creator whose reach is scoped (the admin.factories right granted to
-      // one factory's account) must be able to staff the factory they just
-      // made: assign them to it. Cross-factory accounts already reach it and
-      // are not assigned, so their own factory list stays clean. Factories
+      // one location's account) must be able to staff the location they just
+      // made: assign them to it. Cross-location accounts already reach it and
+      // are not assigned, so their own location list stays clean. Locations
       // are data — any code, any count; nothing here names one.
       const vis = visibleSiteIds(p);
       const assignedCreator = vis !== 'all';
@@ -68,14 +73,14 @@ export class SiteService {
     input: { nameEn?: string | undefined; nameAr?: string | undefined; address?: string | undefined; active?: boolean | undefined },
   ): Promise<SiteRow> {
     this.requireCfo(p);
-    // The right may be granted scoped to one factory; editing or
-    // deactivating another factory is outside it.
+    // The right may be granted scoped to one location; editing or
+    // deactivating another location is outside it.
     assertSitesInScope(p, [id]);
     return withTransaction(this.pool, async (tx) => {
       const prev = await this.sites.findSite(tx, id);
-      if (!prev) throw notFound('Site not found');
+      if (!prev) throw notFound('Location not found');
       const site = await this.sites.update(tx, id, input);
-      if (!site) throw notFound('Site not found');
+      if (!site) throw notFound('Location not found');
       await this.audit.append(tx, { actorId: p.id, entity: 'site', entityId: id, action: 'update', before: { nameEn: prev.nameEn, nameAr: prev.nameAr, address: prev.address, active: prev.active }, after: input });
       return site;
     });
@@ -99,7 +104,7 @@ export class SiteService {
   ): Promise<{ id: string }> {
     this.requireUserAdmin(p);
     assertSitesInScope(p, [input.siteId]);
-    if (!(await this.sites.siteExists(this.pool, input.siteId))) throw invalid('Unknown factory', { siteId: 'unknown' });
+    if (!(await this.sites.siteExists(this.pool, input.siteId))) throw invalid('Unknown location', { siteId: 'unknown' });
     if (input.managerUserId) await this.assertManagerExists(input.managerUserId, input.siteId);
     return withTransaction(this.pool, async (tx) => {
       const dept = await this.sites.createDepartment(tx, {
@@ -120,7 +125,7 @@ export class SiteService {
   ): Promise<void> {
     this.requireUserAdmin(p);
     if (input.siteId) assertSitesInScope(p, [input.siteId]);
-    if (input.siteId && !(await this.sites.siteExists(this.pool, input.siteId))) throw invalid('Unknown factory', { siteId: 'unknown' });
+    if (input.siteId && !(await this.sites.siteExists(this.pool, input.siteId))) throw invalid('Unknown location', { siteId: 'unknown' });
     await withTransaction(this.pool, async (tx) => {
       const prev = await this.sites.findDepartment(tx, id);
       if (!prev) throw notFound('Department not found');
@@ -139,9 +144,9 @@ export class SiteService {
     });
   }
 
-  /** A department manager routes that factory's papers, so they must be an
-   * active account reaching that factory — naming somebody from another
-   * factory would hand them this factory's routing and sight of its work. */
+  /** A department manager routes that location's papers, so they must be an
+   * active account reaching that location — naming somebody from another
+   * location would hand them this location's routing and sight of its work. */
   private async assertManagerExists(userId: string, siteId: string, db: pg.Pool | pg.PoolClient = this.pool): Promise<void> {
     const r = await db.query(
       `SELECT 1 FROM users u WHERE u.id = $1 AND u.status = 'active'
@@ -168,23 +173,26 @@ export class SiteService {
       if (input.departmentId) {
         const dept = await tx.query('SELECT site_id FROM departments WHERE id = $1', [input.departmentId]);
         if (!dept.rows.length) throw invalid('Unknown department', { departmentId: 'unknown' });
-        // The department's factory must be one of the factories granted to
+        // The department's location must be one of the locations granted to
         // the new account (the same rule setAccess applies), so a scoped
-        // administrator cannot place a person into another factory's
+        // administrator cannot place a person into another location's
         // department and the reach that comes with it.
         if (!(input.siteIds ?? []).includes(dept.rows[0].site_id as string)) {
-          throw invalid('The department must belong to one of the granted factories', { departmentId: 'unknown' });
+          throw invalid('The department must belong to one of the granted locations', { departmentId: 'unknown' });
         }
         departmentId = input.departmentId;
       }
       const siteIds = [...new Set(input.siteIds ?? [])];
-      if (siteIds.length > 0 && (await this.sites.countExisting(tx, siteIds)) !== siteIds.length) throw invalid('Unknown or inactive site', { siteIds: 'unknown' });
+      if (siteIds.length > 0 && (await this.sites.countExisting(tx, siteIds)) !== siteIds.length) throw invalid('Unknown or inactive location', { siteIds: 'unknown' });
       const user = await this.sites.createUser(tx, { email, fullName: normalizeFullName(input.fullName), passwordHash: await this.hasher.hash(input.password), departmentId });
       await this.claimNewRoles(tx, user.id, [], roles, { siteIds, departmentId });
       const fallback = roles.length > 0 ? roles : [await new RoleRepository().defaultRoleCode(tx)].filter((c): c is string => c !== null);
       await this.sites.replaceUserRoles(tx, user.id, fallback);
       if (siteIds.length > 0) await this.sites.replaceUserSites(tx, user.id, siteIds, p.id);
-      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: user.id, action: 'create', before: null, after: { email, roleCodes: roles } });
+      // The new account's first roles are new to it: their guides are pending
+      // from the first sign-in, and the notification waits in its inbox.
+      const guides = await markGuidesPending(tx, this.notifications, user.id, { gainedRoles: fallback });
+      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: user.id, action: 'create', before: null, after: { email, roleCodes: roles, pendingGuideRoles: guides.pendingGuideRoles } });
       return user;
     });
     return result;
@@ -209,7 +217,13 @@ export class SiteService {
       const freed = before.filter((r) => { const role = beforeCatalogue.get(r); return role !== undefined && isClaimedScope(role.claimScope) && !roles.includes(r); });
       if (freed.length > 0) await this.roleClaims.release(tx, userId, freed);
       await this.sites.replaceUserRoles(tx, userId, roles);
-      await this.audit.append(tx, { actorId: p.id, entity: 'user_roles', entityId: userId, action: 'replace', before: { roleCodes: before }, after: { roleCodes: roles } });
+      // Gained roles make their guides pending and notify the account;
+      // removed roles leave pending. Re-saving the same roles does neither.
+      const guides = await markGuidesPending(tx, this.notifications, userId, {
+        gainedRoles: roles.filter((r) => !before.includes(r)),
+        removedRoles: before.filter((r) => !roles.includes(r)),
+      });
+      await this.audit.append(tx, { actorId: p.id, entity: 'user_roles', entityId: userId, action: 'replace', before: { roleCodes: before }, after: { roleCodes: roles, pendingGuideRoles: guides.pendingGuideRoles } });
     });
   }
 
@@ -221,7 +235,7 @@ export class SiteService {
   }
 
   /** Claims every critical role the account gains, at the scope its catalogue row names:
-      a factory-scoped role claims the account's factory (exactly one must be assigned), a
+      a location-scoped role claims the account's location (exactly one must be assigned), a
       department-scoped role claims the account's department, a global role claims company-wide.
       The unique indexes decide any race. */
   private async claimNewRoles(
@@ -244,20 +258,20 @@ export class SiteService {
   }
 
   async assignUserSites(p: Principal, userId: string, siteIds: string[]): Promise<void> {
-    // Assigning factories is the access right (admin.access), the same gate
+    // Assigning locations is the access right (admin.access), the same gate
     // setAccess applies to the same grant — not admin.factories, which is
-    // creating factories. The route and the service now name one right.
-    if (!can(p, 'admin.access')) throw forbidden('Only the finance manager or a top approver can assign factories');
+    // creating locations. The route and the service now name one right.
+    if (!can(p, 'admin.access')) throw forbidden('Only the finance manager or a top approver can assign locations');
     const unique = [...new Set(siteIds)];
     assertSitesInScope(p, unique);
     await withTransaction(this.pool, async (tx) => {
       await assertUserInScope(tx, p, userId);
       if (unique.length > 0 && (await this.sites.countExisting(tx, unique)) !== unique.length) {
-        throw invalid('Unknown or inactive site', { siteIds: 'unknown' });
+        throw invalid('Unknown or inactive location', { siteIds: 'unknown' });
       }
       const before = await this.sites.siteIdsOf(tx, userId);
-      // A scoped administrator replaces only the factories in their scope;
-      // grants in factories they do not administer are preserved, not stripped.
+      // A scoped administrator replaces only the locations in their scope;
+      // grants in locations they do not administer are preserved, not stripped.
       const vis = visibleSiteIds(p);
       const preserved = vis === 'all' ? [] : before.filter((s) => !vis.includes(s));
       const effective = [...new Set([...unique, ...preserved])];
@@ -268,7 +282,7 @@ export class SiteService {
   }
 
   private requireCfo(p: Principal): void {
-    if (!can(p, 'admin.factories')) throw forbidden('Only a top approver can manage factories');
+    if (!can(p, 'admin.factories')) throw forbidden('Only a top approver can manage locations');
   }
 
   private requireUserAdmin(p: Principal): void {

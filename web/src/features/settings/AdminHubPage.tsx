@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowLeftRight, Factory, FileCog, Network, Plug, Receipt, ScrollText, ShieldCheck, UserCog, Users, Workflow, type LucideIcon,
+  ArrowLeftRight, BookOpen, FileCog, MapPin, Network, Plug, Receipt, ScrollText, ShieldCheck, UserCog, Users, Workflow, type LucideIcon,
 } from 'lucide-react';
 import { Card } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
@@ -12,12 +12,14 @@ import './AdminHubPage.css';
  * One door to administration. The daily work lives in the sidebar; everything that sets the
  * installation up lives here, each row saying what the screen is for, so a person who does not
  * already know the name learns something by opening this page. Every screen keeps its route.
+ * The Guide leads the list: it explains every row below, filtered by the reader's role.
  */
 type Auth = ReturnType<typeof useAuth>;
 
 const LINKS: { to: string; key: string; desc: string; icon: LucideIcon; allowed: (a: Auth) => boolean }[] = [
+  { to: '/settings/guide', key: 'nav.guide', desc: 'admin.desc.guide', icon: BookOpen, allowed: () => true },
   { to: '/settings/users', key: 'nav.users', desc: 'admin.desc.users', icon: Users, allowed: (a) => a.can('manageUserRoles') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions') || a.can('security.resetTwoFactor') },
-  { to: '/settings/roles', key: 'nav.roles', desc: 'admin.desc.roles', icon: UserCog, allowed: (a) => a.can('manageUserRoles') },  { to: '/settings/factories', key: 'nav.factories', desc: 'admin.desc.factories', icon: Factory, allowed: (a) => a.can('manageSites') },
+  { to: '/settings/roles', key: 'nav.roles', desc: 'admin.desc.roles', icon: UserCog, allowed: (a) => a.can('manageUserRoles') },  { to: '/settings/locations', key: 'nav.factories', desc: 'admin.desc.factories', icon: MapPin, allowed: (a) => a.can('manageSites') },
   { to: '/settings/document-types', key: 'nav.docTypes', desc: 'admin.desc.docTypes', icon: FileCog, allowed: (a) => a.can('manageDocuments') },
   { to: '/settings/cycles', key: 'nav.cycles', desc: 'admin.desc.cycles', icon: Workflow, allowed: (a) => a.can('manageDocuments') },
   { to: '/settings/automation', key: 'nav.automation', desc: 'admin.desc.automation', icon: Network, allowed: (a) => a.can('manageDocuments') },

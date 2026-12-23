@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import ar from './ar.json';
+import { arResources as ar } from './resources';
 
 /**
  * Arabic screens must be Arabic. The resources are the layer where that is decided: if a value is
  * missing the screen silently falls back to English, which is how an Arabic user ended up handing a
  * supplier a sheet in English. Placeholders ({{name}}) are not words, and the acronyms below are
  * identifiers rather than prose, so both are allowed; anything else in Latin script fails.
+ * The merged resources are checked, not the raw JSON, so the welcome/guide strings are covered too.
  */
 const ALLOWED = new Set([
   'Flow', 'PDF', 'PNG', 'JPEG', 'WebP', 'JSON', 'CSV', 'ID', 'NAV', 'NavUserPassword',

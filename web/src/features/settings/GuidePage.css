@@ -1,0 +1,83 @@
+/* Settings → Guide: an A–Z shelf of feature cards. Tokens only. */
+.guide__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+.guide__tools > :first-child { flex: 1 1 16rem; }
+.guide__count {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric);
+  padding-block-end: var(--space-2);
+}
+.guide__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: var(--space-4);
+}
+.guide__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.guide__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+.guide__name {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+}
+.guide__body {
+  margin: 0;
+  flex: 1;
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+}
+.guide__action { margin-block-start: var(--space-2); }
+.guide__new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+  border-color: var(--color-accent-line, var(--color-border-strong));
+}
+.guide__new-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.guide__new-text {
+  flex: 1 1 16rem;
+  display: grid;
+  gap: 2px;
+  text-align: start;
+  color: var(--color-text);
+}
+.guide__new-text > span { color: var(--color-text-muted); font-size: var(--text-sm); }
+.guide__replay-hint {
+  margin-block-start: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-subtle);
+}

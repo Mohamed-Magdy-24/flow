@@ -20,6 +20,7 @@ import 'package:flow_mobile/features/home/presentation/views/home_screen.dart';
 import 'package:flow_mobile/features/messages/presentation/views/messages_screens.dart';
 import 'package:flow_mobile/features/settings/presentation/views/access_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/doc_types_screen.dart';
+import 'package:flow_mobile/features/settings/presentation/views/guide_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/integrations_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/factories_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/users_screen.dart';
@@ -57,6 +58,11 @@ class _ShellViewState extends State<_ShellView> {
   final _scaffold = GlobalKey<ScaffoldState>();
   final _search = TextEditingController();
 
+  /// Pending role guides, badged on the drawer's Guide row. Read once per
+  /// account signature; the Guide itself acks them as tutorials complete.
+  int _guideBadge = 0;
+  String? _guideCheckedFor;
+
   ShellCubit get _cubit => context.read<ShellCubit>();
   ShellState get _st => _cubit.state;
   Map<String, dynamic>? get _me => _st.me;
@@ -64,6 +70,22 @@ class _ShellViewState extends State<_ShellView> {
   ShellView get _current => _st.view;
   List<Map<String, dynamic>> get _sites => _st.sites;
   List<Map<String, dynamic>> get _types => _st.types;
+
+  void _checkGuideBadge() {
+    final me = _me;
+    if (me == null) return;
+    final signature = '${me['id']}:${me['roles']}';
+    if (_guideCheckedFor == signature) return;
+    _guideCheckedFor = signature;
+    context.read<ProfileRepository>().guideState().then((guides) {
+      if (!mounted) return;
+      final pending =
+          (guides['pendingGuideRoles'] as List<dynamic>? ?? const []).length;
+      if (pending != _guideBadge) setState(() => _guideBadge = pending);
+    }).catchError((Object _) {
+      // No guide state on this server: no badge, the Guide still works.
+    });
+  }
 
   Future<void> _newDocument() async {
     final id = await Navigator.of(context).push<String>(flowRoute((_) => NewDocumentScreen(types: _types, sites: _sites, canOnBehalf: _me?['effective']?['documents.createOnBehalf'] == true)));
@@ -94,6 +116,7 @@ class _ShellViewState extends State<_ShellView> {
   Widget _page(BuildContext context, ShellState state) {
     final t = context.watch<LocaleCubit>().state;
     final counts = state.counts;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkGuideBadge());
     return Scaffold(
       key: _scaffold,
       drawer: _drawer(t, state),
@@ -143,13 +166,9 @@ class _ShellViewState extends State<_ShellView> {
                   ))),
                 if (_current == ShellView.mine || _current == ShellView.all) ...[
                   PageIn(child: Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: FlowField(label: t('search'), controller: _search, rtlAware: true, onSubmitted: _cubit.search))),
-                  // The same three filters the web's list offers beside its search: a status, a
-                  // document type and a sort. Each one re-reads the list from the server.
                   PageIn(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: Tk.s4),
-                      // Side by side when there is room; stacked on a
-                      // narrow phone so neither picker is squeezed.
                       child: LayoutBuilder(builder: (context, box) {
                         final statusPicker = FlowPicker(
                           label: t('common.status'),
@@ -233,6 +252,16 @@ class _ShellViewState extends State<_ShellView> {
 
   Future<void> _openNote(Map<String, dynamic> n) async {
     await _cubit.openNotification(n);
+    if (!mounted) return;
+    // A granted role/capability notification opens the Guide, where the new
+    // grant is explained step by step.
+    final payload = n['payload'];
+    if (payload is Map && payload['kind'] == 'role_guide') {
+      await Navigator.of(context).push(flowRoute((_) => const GuideScreen()));
+      _guideCheckedFor = null;
+      _reload();
+      return;
+    }
     final doc = n['documentId'];
     if (doc is String) { _openDoc(doc); } else { _reload(); }
   }
@@ -247,7 +276,6 @@ class _ShellViewState extends State<_ShellView> {
             behavior: HitTestBehavior.opaque,
             onTap: () { Navigator.of(context).pop(); onTap(); },
             child: Container(
-              // A floor: at large text scaling the row grows, never clips.
               constraints: const BoxConstraints(minHeight: Tk.control),
               padding: const EdgeInsets.symmetric(horizontal: Tk.s3),
               decoration: BoxDecoration(color: active ? Palette.surfaceHover : null, borderRadius: BorderRadius.circular(Tk.rMd)),
@@ -286,7 +314,7 @@ class _ShellViewState extends State<_ShellView> {
                 if (_me?['effective']?['manageAccess'] == true) item(LucideIcons.shieldCheck, t('navAccess'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AccessScreen()))),
                 if (_me?['effective']?['manageAccess'] == true || _me?['effective']?['manageUserRoles'] == true) item(LucideIcons.userPlus, t('navAccessRequests'), badge: counts.requests, active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AccessRequestsScreen()))),
                 if (_me?['effective']?['manageUserRoles'] == true || _me?['effective']?['users.suspend'] == true || _me?['effective']?['users.resetPassword'] == true || _me?['effective']?['security.sessions'] == true) item(LucideIcons.users, t('navUsers'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => UsersScreen(myId: _me?['id'] as String?, eff: (_me?['effective'] as Map<String, dynamic>?) ?? const {}, roleCatalog: (((_me?['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? AppConfig.fallbackRoles).cast<String>(), roleDetails: (((_me?['catalog'] as Map<String, dynamic>?)?['roleDetails'] as List<dynamic>?) ?? AppConfig.fallbackRoleDetails).cast<Map<String, dynamic>>())))),
-                if (_me?['effective']?['manageSites'] == true) item(LucideIcons.factory, t('navFactories'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const FactoriesScreen()))),
+                if (_me?['effective']?['manageSites'] == true) item(LucideIcons.mapPin, t('navFactories'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const LocationsScreen()))),
                 if (_me?['effective']?['manageDocuments'] == true) item(LucideIcons.fileCog, t('navDocTypes'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const DocTypesScreen()))),
                 if (_me?['effective']?['admin.integrations'] == true || _me?['effective']?['integrations.ownAccount'] == true) item(LucideIcons.plug, t('navIntegrations'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const IntegrationsScreen()))),
                 if (_me?['effective']?['dashboards'] == true) item(LucideIcons.chartColumn, t('navDashboards'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const DepartmentsScreen()))),
@@ -300,6 +328,7 @@ class _ShellViewState extends State<_ShellView> {
                 if (_me?['effective']?['communication.dm'] != false) item(LucideIcons.mail, t('inboxTitle'), badge: counts.messages, active: _current == ShellView.messages, onTap: () => _open(ShellView.messages)),
                 item(LucideIcons.bell, t('navNotifications'), badge: counts.unread, active: _current == ShellView.notifications, onTap: () => _open(ShellView.notifications)),
                 group(t('navSettings')),
+                item(LucideIcons.bookOpen, t('navGuide'), badge: _guideBadge, active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const GuideScreen())).then((_) { _guideCheckedFor = null; })),
                 item(LucideIcons.userCog, t('navAccount'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const AccountScreen()))),
                 item(LucideIcons.bellRing, t('navNotifPrefs'), active: false, onTap: () => Navigator.of(context).push(flowRoute((_) => const NotificationPrefsScreen()))),
               ]),
@@ -321,4 +350,3 @@ class _ShellViewState extends State<_ShellView> {
     );
   }
 }
-
