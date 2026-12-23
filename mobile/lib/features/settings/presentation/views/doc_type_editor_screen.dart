@@ -256,7 +256,9 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                 // The web lays these out as a grid - three columns above 900px, two below - so at
                 // phone width it is two columns, not the one-per-row column I had.
                 LayoutBuilder(builder: (context, box) {
-                  final columnWidth = (box.maxWidth - Tk.s2) / 2;
+                  // One column on a foldable, two on a phone, three on a tablet.
+                  final cols = (box.maxWidth / 220).floor().clamp(1, 3);
+                  final columnWidth = (box.maxWidth - Tk.s2 * (cols - 1)) / cols;
                   return Wrap(spacing: Tk.s2, children: [
                     for (final r in _roles)
                       SizedBox(
@@ -340,11 +342,13 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                     ]),
                   ),
                 const SizedBox(height: Tk.s3),
-                Row(children: [
-                  TextButton(onPressed: _steps.length >= 15 ? null : () => setState(() => _steps.add({'roleCode': 'accounts_manager', 'actionKind': 'approve', 'returnTo': 'creator', 'requiresSignature': false})), child: Text(t('docadmin.addStage'))),
-                  const Spacer(),
-                  Expanded(child: _dropdown(t('docadmin.terminal'), _terminal, [('APPROVED', t('docadmin.terminalApproved')), ('AT_PURCHASING', t('docadmin.terminalPurchasing'))], (v) => setState(() => _terminal = v))),
-                ]),
+                LayoutBuilder(builder: (context, box) {
+                  final addStage = TextButton(onPressed: _steps.length >= 15 ? null : () => setState(() => _steps.add({'roleCode': 'accounts_manager', 'actionKind': 'approve', 'returnTo': 'creator', 'requiresSignature': false})), child: Text(t('docadmin.addStage')));
+                  final terminal = _dropdown(t('docadmin.terminal'), _terminal, [('APPROVED', t('docadmin.terminalApproved')), ('AT_PURCHASING', t('docadmin.terminalPurchasing'))], (v) => setState(() => _terminal = v));
+                  // Stacked when narrow so the dropdown keeps a usable width.
+                  if (box.maxWidth < 420) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [addStage, terminal]);
+                  return Row(children: [addStage, const SizedBox(width: Tk.s3), Expanded(child: terminal)]);
+                }),
               ])),
 
               const SizedBox(height: Tk.s3),

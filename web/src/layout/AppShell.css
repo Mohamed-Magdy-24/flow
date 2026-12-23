@@ -72,9 +72,10 @@
   gap: var(--space-3);
   padding: var(--space-1) var(--space-2) var(--space-4);
 }
+/* Size comes from the mark itself (36px, capped by the viewport in FlowMark.css);
+   a fixed box here would override that cap. */
 .sidebar__logo {
-  width: 2.25rem;
-  height: 2.25rem;
+  flex: none;
 }
 .sidebar__brandtext {
   flex: 1;
@@ -431,10 +432,15 @@
   letter-spacing: 0.02em;
   color: var(--color-text-subtle);
   min-width: 0;
+  overflow: hidden;
 }
 .topbar__crumb--current {
   color: var(--color-text);
   font-weight: var(--weight-semibold);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .topbar__sep {
   color: var(--color-text-subtle);
@@ -444,7 +450,9 @@
   flex: 1;
 }
 .topbar__select {
-  height: 1.875rem;
+  min-height: 1.875rem;
+  min-width: 0;
+  max-width: min(14rem, 40vw);
   padding-inline: var(--space-2);
   background: transparent;
   color: var(--color-text-muted);
@@ -463,7 +471,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  height: 1.875rem;
+  min-height: 1.875rem;
+  flex: none;
   padding-inline: var(--space-2);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -479,7 +488,8 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 18%, transparent);
 }
 .topbar__lang {
-  height: 1.875rem;
+  min-height: 1.875rem;
+  flex: none;
   padding-inline: var(--space-2);
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
@@ -500,7 +510,8 @@
   align-items: center;
   justify-content: center;
   width: 1.875rem;
-  height: 1.875rem;
+  min-height: 1.875rem;
+  flex: none;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   color: var(--color-text-muted);
@@ -531,7 +542,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  height: 1.875rem;
+  min-height: 1.875rem;
+  max-width: 100%;
+  text-align: center;
   padding-inline: var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--color-accent);
@@ -578,6 +591,8 @@
   border-block-end: 1px solid var(--color-rule);
 }
 .page-header__title {
+  min-width: 0;
+  overflow-wrap: break-word;
   font-size: var(--text-display);
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-tight);

@@ -54,6 +54,46 @@ void main() {
     await tester.pumpWidget(_host(const SizedBox()));
   });
 
+  testWidgets('the mark caps to its container, not just the screen', (tester) async {
+    await tester.pumpWidget(_host(const SizedBox(width: 40, height: 40, child: FlowLoading(size: 96))));
+    expect(tester.getSize(find.byType(FlowLoading)), const Size(40, 40));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(_host(const SizedBox()));
+  });
+
+  testWidgets('the screen mark scales with the screen', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<double> at(Size size) async {
+      tester.view.physicalSize = size;
+      late double value;
+      await tester.pumpWidget(MaterialApp(home: Builder(builder: (c) {
+        value = flowScreenMarkSize(c);
+        return const SizedBox();
+      })));
+      return value;
+    }
+
+    expect(await at(const Size(360, 740)), closeTo(97.2, 0.01));
+    expect(await at(const Size(1024, 1366)), 144);
+    expect(await at(const Size(280, 653)), closeTo(75.6, 0.01));
+  });
+
+  testWidgets('a badge grows with large text instead of clipping', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: Center(child: FlowBadge('Approved')),
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(FlowBadge)).height, greaterThan(20));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('pull to refresh shows the mark and runs the refresh', (tester) async {
     var refreshes = 0;
     final gate = Completer<void>();
