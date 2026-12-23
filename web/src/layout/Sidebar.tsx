@@ -16,7 +16,19 @@ interface NavEntry {
 
 const ICON = 18;
 
-export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavigate: () => void; onSignOut: () => void }) {
+export function Sidebar({
+  open,
+  collapsed,
+  onToggleCollapsed,
+  onNavigate,
+  onSignOut,
+}: {
+  open: boolean;
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
+  onNavigate: () => void;
+  onSignOut: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const { profile, can, activeSite, setActiveSite, canSeeAllSites } = useAuth();
   const navigate = useNavigate();
@@ -96,7 +108,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   const renderGroup = (items: NavEntry[]) => (
     <nav className="nav">
       {items.map((i) => (
-        <NavLink key={i.to} to={i.to} end className="nav__item" onClick={onNavigate}>
+        <NavLink key={i.to} to={i.to} end className="nav__item" onClick={onNavigate} title={collapsed ? i.label : undefined}>
           {i.icon}
           <span className="nav__label">{i.label}</span>
           {i.badge ? <span className="nav__count">{i.badge}</span> : null}
@@ -106,9 +118,9 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
   );
 
   return (
-    <aside className="sidebar" data-open={open} ref={rail}>
+    <aside className="sidebar" data-open={open} data-collapsed={collapsed} ref={rail}>
       <div className="sidebar__brand">
-        <FlowMark size={32} className="sidebar__logo" />
+        <FlowMark size={36} className="sidebar__logo" />
         <div className="sidebar__brandtext">
           <div className="sidebar__name">{t('app.name')}</div>
           {/* The factory a person is in, and the switch for it, in the one place they look first. */}
@@ -124,13 +136,16 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
             ))}
           </select>
         </div>
-        <button type="button" className="sidebar__collapse" aria-label={t('nav.collapse')}>
-          <ChevronsLeft size={15} />
-        </button>
       </div>
-      <form className="sidebar__search" onSubmit={submit} role="search">
+      <form
+        className="sidebar__search"
+        onSubmit={submit}
+        role="search"
+        title={collapsed ? t('nav.search') : undefined}
+        onClick={collapsed ? onToggleCollapsed : undefined}
+      >
         <Search size={15} aria-hidden="true" />
-        <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder={t('nav.search')} aria-label={t('nav.search')} maxLength={100} />
+        <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder={t('nav.search')} aria-label={t('nav.search')} maxLength={100} tabIndex={collapsed ? -1 : undefined} />
         <kbd className="sidebar__kbd">⌘K</kbd>
       </form>
       <div className="sidebar__group">{t('nav.groupWork')}</div>
@@ -142,7 +157,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
       <div className="sidebar__group">{t('nav.groupAccount')}</div>
       {renderGroup(accountLevel)}
       {!pending && (creatable.data?.items.length ?? 1) > 0 && (
-        <NavLink to="/documents/new" className="nav__item nav__item--cta" onClick={onNavigate}>
+        <NavLink to="/documents/new" className="nav__item nav__item--cta" onClick={onNavigate} title={collapsed ? t('nav.newDocument') : undefined}>
           <FilePlus2 size={ICON} />
           <span className="nav__label">{t('nav.newDocument')}</span>
         </NavLink>
@@ -167,6 +182,19 @@ export function Sidebar({ open, onNavigate, onSignOut }: { open: boolean; onNavi
         <div className="sidebar__copy">{t('app.copyright')}</div>
         <div className="sidebar__note">{t('app.note')}</div>
       </footer>
+      <button
+        type="button"
+        className="sidebar__collapse"
+        onClick={onToggleCollapsed}
+        aria-expanded={!collapsed}
+        aria-label={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
+        title={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
+      >
+        <span className="sidebar__collapse-icon" aria-hidden="true">
+          <ChevronsLeft size={16} />
+        </span>
+        <span className="sidebar__collapse-label">{collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}</span>
+      </button>
       {railBar.visible && (
         <span
           className="sidebar__bar"

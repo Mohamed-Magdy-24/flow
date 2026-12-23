@@ -100,7 +100,7 @@ class CapabilitiesScreen extends StatelessWidget {
           return Scaffold(
             appBar: adminBar(t, context),
             body: state.loading
-                ? Center(child: state.error == null ? const FlowLoading(size: 88) : Text(failureText(t, state.error!), style: flowText(Tk.tSm, color: Palette.muted)))
+                ? Center(child: state.error == null ? const FlowLoading(size: 64) : Text(failureText(t, state.error!), style: flowText(Tk.tSm, color: Palette.muted)))
                 : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
                     Text(t('capabilities.title').replaceAll('{name}', '${user['fullName']}'), style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.2)),
                     const SizedBox(height: Tk.s2),
