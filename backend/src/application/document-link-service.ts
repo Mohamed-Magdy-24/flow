@@ -39,26 +39,57 @@ export class DocumentLinkService {
     );
   }
 
+  /**
+   * A parent edit reaches its dependent drafts in the same transaction: a child still in draft and
+   * still carrying the parent's old summary takes the new one, so the pair never disagrees about
+   * what the paper is for. A child someone has already edited, submitted or decided is theirs and
+   * is never overwritten — its link still reads the parent's code and state live.
+   */
+  async syncDependentDrafts(tx: pg.PoolClient, parentId: string, beforeSummary: string, afterSummary: string): Promise<number> {
+    if (beforeSummary === afterSummary) return 0;
+    const r = await tx.query(
+      `UPDATE documents c SET summary = $3, version = c.version + 1, updated_at = now()
+         FROM document_links l
+        WHERE l.parent_document_id = $1 AND l.child_document_id = c.id
+          AND c.status = 'DRAFT' AND (c.summary = $2 OR c.summary LIKE '% · ' || $2)`,
+      [parentId, beforeSummary, afterSummary],
+    );
+    return r.rowCount ?? 0;
+  }
+
   private async treeWith(db: pg.Pool | pg.PoolClient, documentId: string): Promise<DocumentTree> {
+    // Codes and states are joined live from the papers themselves, so a dependent paper always
+    // shows its parent's current code and state — and a parent its child's — with no copied
+    // snapshot to go stale when either paper is edited, numbered or decided.
     const select = `SELECT l.parent_document_id AS parent_id, l.child_document_id AS child_id,
                            p.number AS parent_number, p.status AS parent_status, p.summary AS parent_summary,
+                           pt.code AS parent_type_code,
                            c.number AS child_number, c.status AS child_status, c.summary AS child_summary,
+                           ct.code AS child_type_code,
                            l.required, l.branch, n.label AS node_label`;
     const parents = await db.query(
       `${select} FROM document_links l JOIN documents p ON p.id = l.parent_document_id
-       LEFT JOIN documents c ON c.id = l.child_document_id LEFT JOIN cycle_nodes n ON n.id = l.node_id
+       JOIN document_types pt ON pt.id = p.doc_type_id
+       LEFT JOIN documents c ON c.id = l.child_document_id
+       LEFT JOIN document_types ct ON ct.id = c.doc_type_id
+       LEFT JOIN cycle_nodes n ON n.id = l.node_id
        WHERE l.child_document_id = $1 ORDER BY p.number NULLS LAST`,
       [documentId],
     );
     const children = await db.query(
       `${select} FROM document_links l JOIN documents c ON c.id = l.child_document_id
-       LEFT JOIN documents p ON p.id = l.parent_document_id LEFT JOIN cycle_nodes n ON n.id = l.node_id
+       JOIN document_types ct ON ct.id = c.doc_type_id
+       LEFT JOIN documents p ON p.id = l.parent_document_id
+       LEFT JOIN document_types pt ON pt.id = p.doc_type_id
+       LEFT JOIN cycle_nodes n ON n.id = l.node_id
        WHERE l.parent_document_id = $1 ORDER BY c.number NULLS LAST`,
       [documentId],
     );
     return {
       parents: parents.rows.map((r) => ({
         parentId: r.parent_id as string,
+        parentCode: (r.parent_number as string | null) ?? null,
+        parentTypeCode: r.parent_type_code as string,
         parentNumber: (r.parent_number as string | null) ?? null,
         parentStatus: r.parent_status as string,
         parentSummary: r.parent_summary as string,
@@ -68,6 +99,8 @@ export class DocumentLinkService {
       })),
       children: children.rows.map((r) => ({
         childId: r.child_id as string,
+        childCode: (r.child_number as string | null) ?? null,
+        childTypeCode: r.child_type_code as string,
         childNumber: (r.child_number as string | null) ?? null,
         childStatus: r.child_status as string,
         childSummary: r.child_summary as string,
