@@ -1,13 +1,17 @@
 .toasts {
   position: fixed;
-  inset-block-end: var(--space-5);
-  inset-inline-end: var(--space-5);
+  inset-block-end: max(var(--space-5), env(safe-area-inset-bottom));
+  inset-inline-end: max(var(--space-5), env(safe-area-inset-right));
+  /* A long message wraps inside the screen instead of running off its edge. */
+  max-inline-size: min(24rem, calc(100vw - 2 * var(--space-5)));
   z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 .toast {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: var(--space-3);

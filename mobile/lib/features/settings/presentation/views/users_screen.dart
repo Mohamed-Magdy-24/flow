@@ -50,11 +50,11 @@ class UsersScreen extends StatelessWidget {
       if (temp != null) {
         await showDialog<void>(context: context, builder: (c) => AlertDialog(
           title: Row(children: [const Icon(LucideIcons.keyRound, size: 18), const SizedBox(width: Tk.s2), Expanded(child: Text(t('g.tempPasswordTitle'), style: flowText(Tk.tLg, w: FontWeight.w600)))]),
-          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t('g.tempPasswordNote'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s3),
             SelectableText(temp!, textDirection: TextDirection.ltr, style: flowText(Tk.tLg, w: FontWeight.w600)),
-          ]),
+          ])),
           actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(t('g.done')))],
         ));
       } else {
@@ -159,9 +159,8 @@ class _RolesSheetState extends State<_RolesSheet> {
             for (final r in widget.roles)
               CheckboxListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(t('roles.$r'), style: flowText(Tk.tSm)), value: _sel.contains(r), onChanged: (v) => setState(() => v == true ? _sel.add(r) : _sel.remove(r))),
             const SizedBox(height: Tk.s3),
-            Row(children: [
+            Wrap(alignment: WrapAlignment.spaceBetween, spacing: Tk.s2, runSpacing: Tk.s2, children: [
               TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
-              const Spacer(),
               FilledButton(
                 onPressed: _sel.isEmpty || _busy ? null : () async {
                   setState(() => _busy = true);
@@ -205,9 +204,8 @@ class _UserSitesSheetState extends State<_UserSitesSheet> {
             for (final si in widget.sites)
               CheckboxListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text('${si['code']} · ${t.isAr ? si['nameAr'] : si['nameEn']}', style: flowText(Tk.tSm)), value: _sel.contains('${si['id']}'), onChanged: (v) => setState(() => v == true ? _sel.add('${si['id']}') : _sel.remove('${si['id']}'))),
             const SizedBox(height: Tk.s3),
-            Row(children: [
+            Wrap(alignment: WrapAlignment.spaceBetween, spacing: Tk.s2, runSpacing: Tk.s2, children: [
               TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
-              const Spacer(),
               FilledButton(
                 onPressed: _busy ? null : () async {
                   setState(() => _busy = true);
@@ -279,9 +277,8 @@ class _UserCreateSheetState extends State<_UserCreateSheet> {
               onChanged: (v) => setState(() => _dept = v),
             ),
             const SizedBox(height: Tk.s4),
-            Row(children: [
+            Wrap(alignment: WrapAlignment.spaceBetween, spacing: Tk.s2, runSpacing: Tk.s2, children: [
               TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
-              const Spacer(),
               FilledButton(
                 onPressed: !_valid || _busy ? null : () async {
                   setState(() => _busy = true);
