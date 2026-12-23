@@ -14,15 +14,33 @@ import 'package:flow_mobile/core/theme/tokens.dart';
 /// [FlowLogo] is the still mark, [FlowLoading] is the same mark orbiting.
 /// Colours always come from [Palette] roles, never literals, so the mark
 /// follows the account's appearance (paper, nightshift, cream) and accent.
+
+/// The mark sized for the space holding it: the asked [size], never wider
+/// than 40% of the screen's shortest side and never wider than its own
+/// container (a narrow plate, button, dialog or split-view pane), so it
+/// shrinks instead of overflowing or clipping at any phone/tablet size.
+double _markSize(BuildContext context, double size, BoxConstraints box) {
+  var capped = math.min(size, MediaQuery.sizeOf(context).shortestSide * 0.4);
+  if (box.maxWidth.isFinite) capped = math.min(capped, box.maxWidth);
+  if (box.maxHeight.isFinite) capped = math.min(capped, box.maxHeight);
+  return math.max(0, capped);
+}
+
+/// Full-screen loading mark: grows with the screen (about 96 on a phone,
+/// up to 144 on a tablet), shrinks on a foldable or in split view.
+double flowScreenMarkSize(BuildContext context) =>
+    (MediaQuery.sizeOf(context).shortestSide * 0.27).clamp(64.0, 144.0);
+
+/// The still Flow mark (see the file header).
 class FlowLogo extends StatelessWidget {
   const FlowLogo({super.key, this.size = 56});
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    // Never wider than the screen holding it (short landscape, split view).
-    final capped = math.min(size, MediaQuery.sizeOf(context).shortestSide * 0.4);
-    return SizedBox(
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) {
+          final capped = _markSize(context, size, box);
+          return SizedBox(
         width: capped,
         height: capped,
         child: CustomPaint(
@@ -35,8 +53,9 @@ class FlowLogo extends StatelessWidget {
             paper: Palette.surface,
           ),
         ),
+          );
+        },
       );
-  }
 }
 
 /// The loading state of the whole app: the Flow mark, animated.
@@ -95,9 +114,12 @@ class _FlowLoadingState extends State<FlowLoading>
   @override
   Widget build(BuildContext context) {
     final ink = widget.ink ?? Palette.text;
-    // One size language with web (96 screen / 64 plate), capped by the screen.
-    final capped = math.min(widget.size, MediaQuery.sizeOf(context).shortestSide * 0.4);
-    final mark = RepaintBoundary(
+    // One size language with web (96 screen / 64 plate), capped by the
+    // screen and by the container holding it.
+    final mark = LayoutBuilder(
+      builder: (context, box) {
+        final capped = _markSize(context, widget.size, box);
+        return RepaintBoundary(
       child: SizedBox(
         width: capped,
         height: capped,
@@ -118,7 +140,8 @@ class _FlowLoadingState extends State<FlowLoading>
             ),
           ),
         ),
-      ),
+        );
+      },
     );
     final label = widget.semanticsLabel;
     if (label == null) return mark;

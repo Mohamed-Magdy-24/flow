@@ -154,8 +154,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* safe: on a screen shorter than the mark, centring must not clip its top out of reach. */
+  justify-content: safe center;
   gap: var(--space-4);
+  max-width: 100%;
 }
 .loading-mark--screen {
   min-height: 100%;
