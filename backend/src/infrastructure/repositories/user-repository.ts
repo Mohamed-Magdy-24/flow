@@ -28,6 +28,11 @@ export interface UserProfile {
   /** The look the account picked; the web app applies it to every page. */
   theme: 'light' | 'dark' | 'reference';
   accent: 'steel' | 'cobalt' | 'clay';
+  /** When this account finished the first-run onboarding; null until it has. */
+  onboardingCompletedAt: string | null;
+  /** Role guides this account still owes a look at, and the ones it has acknowledged. */
+  pendingGuideRoles: string[];
+  guideSeenRoles: string[];
   departmentId: string | null;
   typeCodes: string[];
   roles: RoleCode[];
@@ -175,7 +180,7 @@ export class UserRepository {
   }
 
   async loadProfile(db: Db, userId: string): Promise<UserProfile | null> {
-    const u = await db.query('SELECT id, email, full_name, locale, theme, accent, public_id, job_title, phone, department_id, avatar IS NOT NULL AS has_avatar FROM users WHERE id = $1', [userId]);
+    const u = await db.query('SELECT id, email, full_name, locale, theme, accent, onboarding_completed_at, pending_guide_roles, guide_seen_roles, public_id, job_title, phone, department_id, avatar IS NOT NULL AS has_avatar FROM users WHERE id = $1', [userId]);
     const row = u.rows[0];
     if (!row) return null;
     const roles = await db.query(
@@ -196,6 +201,9 @@ export class UserRepository {
       fullName: row.full_name,
       theme: row.theme,
       accent: row.accent,
+      onboardingCompletedAt: row.onboarding_completed_at ? new Date(row.onboarding_completed_at).toISOString() : null,
+      pendingGuideRoles: row.pending_guide_roles ?? [],
+      guideSeenRoles: row.guide_seen_roles ?? [],
       publicId: row.public_id,
       hasAvatar: row.has_avatar,
       jobTitle: row.job_title,
