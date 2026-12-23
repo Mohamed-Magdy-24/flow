@@ -99,7 +99,7 @@ class UsersScreen extends StatelessWidget {
                 )),
                 const SizedBox(height: Tk.s4),
               ],
-              if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Center(child: FlowLoading(size: 88)))
+              if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Center(child: FlowLoading(size: 64)))
               else if (state is ResourceFailed<List<JsonMap>>) FlowFailed(message: failureText(t, state.failure), onRetry: () => context.read<UsersCubit>().reload(), retryLabel: t('retry')),
               for (final u in users)
                 Padding(

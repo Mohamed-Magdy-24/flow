@@ -7,6 +7,7 @@
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100%;
+  transition: grid-template-columns var(--duration-3) var(--ease-out);
   background: var(--color-canvas);
 }
 
@@ -24,6 +25,8 @@
   background: var(--color-sidebar-bg);
   border-inline-end: 1px solid var(--color-rule);
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   /* The rail says when it can scroll: a thin bar is drawn whenever the items do not fit, not only
      once the pointer is over it. A cut-off menu with no bar reads as a broken menu. */
   scrollbar-width: thin;
@@ -70,8 +73,8 @@
   padding: var(--space-1) var(--space-2) var(--space-4);
 }
 .sidebar__logo {
-  width: 2rem;
-  height: 2rem;
+  width: 2.25rem;
+  height: 2.25rem;
 }
 .sidebar__brandtext {
   flex: 1;
@@ -106,22 +109,74 @@
 .sidebar__site:hover {
   color: var(--color-text);
 }
+/*
+ * The collapse control lives at the foot of the rail, full width, drawn like the
+ * user box above it: a plate with a circled chevron and its word. It is the one
+ * control that changes the rail itself, so it never hides among the nav items.
+ */
 .sidebar__collapse {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  margin-block-start: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: background var(--duration-2) var(--ease-standard), color var(--duration-2) var(--ease-standard),
+    border-color var(--duration-2) var(--ease-standard);
+}
+.sidebar__collapse:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+.sidebar__collapse:active {
+  background: var(--color-accent-soft);
+}
+.sidebar__collapse-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.625rem;
-  height: 1.625rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--color-text-subtle);
-  cursor: pointer;
-  transition: color var(--duration-2) var(--ease-standard), border-color var(--duration-2) var(--ease-standard);
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  flex: none;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  transition: transform var(--duration-3) var(--ease-out), background var(--duration-2) var(--ease-standard),
+    color var(--duration-2) var(--ease-standard);
 }
-.sidebar__collapse:hover {
-  color: var(--color-text);
-  border-color: var(--color-rule);
+.sidebar__collapse:hover .sidebar__collapse-icon {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+/* The chevron points at the inline start when it will collapse, and back out when
+   it will expand; RTL mirrors the whole gesture. */
+[dir='rtl'] .sidebar__collapse-icon {
+  transform: scaleX(-1);
+}
+.sidebar[data-collapsed='true'] .sidebar__collapse-icon {
+  transform: rotate(180deg);
+}
+[dir='rtl'] .sidebar[data-collapsed='true'] .sidebar__collapse-icon {
+  transform: scaleX(-1) rotate(180deg);
+}
+.sidebar__collapse-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
 }
 
 .sidebar__search {
@@ -565,6 +620,71 @@
 }
 .content > * {
   animation: pageIn var(--duration-3) var(--ease-out) both;
+  min-width: 0;
+  max-width: 100%;
+}
+
+
+/* ---------------------------------------------------------------- collapsed rail (desktop)
+ * Above the drawer breakpoint the rail can fold to an icon strip and give its
+ * width back to the canvas. Words leave, icons stay centred, counts ride the
+ * icon's corner, and every item keeps its name as a tooltip. Below 900px none
+ * of this applies: the drawer always opens full width with its labels. */
+@media (min-width: 901px) {
+  .shell[data-collapsed='true'] {
+    grid-template-columns: var(--sidebar-width-collapsed) minmax(0, 1fr);
+  }
+  .sidebar[data-collapsed='true'] {
+    padding-inline: var(--space-2);
+    align-items: stretch;
+  }
+  .sidebar[data-collapsed='true'] .sidebar__brand {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .sidebar[data-collapsed='true'] .sidebar__brandtext,
+  .sidebar[data-collapsed='true'] .sidebar__group,
+  .sidebar[data-collapsed='true'] .nav__label,
+  .sidebar[data-collapsed='true'] .sidebar__kbd,
+  .sidebar[data-collapsed='true'] .sidebar__search input,
+  .sidebar[data-collapsed='true'] .userbox__meta,
+  .sidebar[data-collapsed='true'] .sidebar__foot,
+  .sidebar[data-collapsed='true'] .sidebar__collapse-label {
+    display: none;
+  }
+  .sidebar[data-collapsed='true'] .sidebar__search {
+    justify-content: center;
+    padding-inline: 0;
+    cursor: pointer;
+  }
+  .sidebar[data-collapsed='true'] .nav {
+    gap: var(--space-1);
+  }
+  .sidebar[data-collapsed='true'] .nav__item {
+    justify-content: center;
+    padding-inline: 0;
+    block-size: 2.5rem;
+  }
+  .sidebar[data-collapsed='true'] .nav__item[aria-current='page'] {
+    padding-inline-start: 0;
+  }
+  .sidebar[data-collapsed='true'] .nav__count {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 2px;
+    min-inline-size: 1rem;
+    block-size: 1rem;
+    padding-inline: 0.2rem;
+  }
+  .sidebar[data-collapsed='true'] .userbox {
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-1);
+  }
+  .sidebar[data-collapsed='true'] .sidebar__collapse {
+    justify-content: center;
+    padding-inline: var(--space-1);
+  }
 }
 
 /* ---------------------------------------------------------------- phone */
@@ -624,13 +744,15 @@
   }
   .nav__item,
   .sidebar__search,
-  .sidebar__collapse,
   .userbox__switch {
     block-size: var(--touch-target);
   }
-  .sidebar__collapse,
   .userbox__switch {
     width: var(--touch-target);
+  }
+  /* Folding is a desktop gesture; the drawer closes with the scrim or the menu. */
+  .sidebar__collapse {
+    display: none;
   }
   .topbar__bell,
   .topbar__lang,
