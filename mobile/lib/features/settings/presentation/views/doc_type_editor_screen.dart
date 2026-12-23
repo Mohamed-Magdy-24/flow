@@ -219,7 +219,7 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
     return Scaffold(
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
       body: state is! ResourceLoaded<DocTypeEditorData>
-          ? Center(child: state is! ResourceFailed<DocTypeEditorData> ? const CircularProgressIndicator() : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)))
+          ? Center(child: state is! ResourceFailed<DocTypeEditorData> ? const FlowLoading(size: 64) : Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)))
           : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
               Text(_creating ? t('docadmin.new') : '${_code.text} · ${t.isAr ? (_nameAr.text.trim().isEmpty ? _nameEn.text : _nameAr.text) : (_nameEn.text.trim().isEmpty ? _nameAr.text : _nameEn.text)}', style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
               const SizedBox(height: Tk.s4),
@@ -256,7 +256,9 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                 // The web lays these out as a grid - three columns above 900px, two below - so at
                 // phone width it is two columns, not the one-per-row column I had.
                 LayoutBuilder(builder: (context, box) {
-                  final columnWidth = (box.maxWidth - Tk.s2) / 2;
+                  // One column on a foldable, two on a phone, three on a tablet.
+                  final cols = (box.maxWidth / 220).floor().clamp(1, 3);
+                  final columnWidth = (box.maxWidth - Tk.s2 * (cols - 1)) / cols;
                   return Wrap(spacing: Tk.s2, children: [
                     for (final r in _roles)
                       SizedBox(
@@ -340,11 +342,13 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                     ]),
                   ),
                 const SizedBox(height: Tk.s3),
-                Row(children: [
-                  TextButton(onPressed: _steps.length >= 15 ? null : () => setState(() => _steps.add({'roleCode': 'accounts_manager', 'actionKind': 'approve', 'returnTo': 'creator', 'requiresSignature': false})), child: Text(t('docadmin.addStage'))),
-                  const Spacer(),
-                  Expanded(child: _dropdown(t('docadmin.terminal'), _terminal, [('APPROVED', t('docadmin.terminalApproved')), ('AT_PURCHASING', t('docadmin.terminalPurchasing'))], (v) => setState(() => _terminal = v))),
-                ]),
+                LayoutBuilder(builder: (context, box) {
+                  final addStage = TextButton(onPressed: _steps.length >= 15 ? null : () => setState(() => _steps.add({'roleCode': 'accounts_manager', 'actionKind': 'approve', 'returnTo': 'creator', 'requiresSignature': false})), child: Text(t('docadmin.addStage')));
+                  final terminal = _dropdown(t('docadmin.terminal'), _terminal, [('APPROVED', t('docadmin.terminalApproved')), ('AT_PURCHASING', t('docadmin.terminalPurchasing'))], (v) => setState(() => _terminal = v));
+                  // Stacked when narrow so the dropdown keeps a usable width.
+                  if (box.maxWidth < 420) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [addStage, terminal]);
+                  return Row(children: [addStage, const SizedBox(width: Tk.s3), Expanded(child: terminal)]);
+                }),
               ])),
 
               const SizedBox(height: Tk.s3),

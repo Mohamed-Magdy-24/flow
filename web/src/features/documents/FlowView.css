@@ -77,7 +77,7 @@
 .flow__fields {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(5.5rem, auto));
+  grid-template-columns: repeat(3, minmax(0, auto));
   gap: var(--space-3) var(--space-5);
 }
 .flow__field dt {
@@ -300,7 +300,7 @@
 }
 .flow__boards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
   gap: var(--space-6);
   padding-block: var(--space-6);
   border-block-end: 1px solid var(--color-border);
@@ -315,4 +315,11 @@
   text-transform: uppercase;
   color: var(--color-text-subtle);
   margin-block-end: var(--space-3);
+}
+
+@media (max-width: 480px) {
+  /* Three figure columns cannot hold their labels on a small phone; two can. */
+  .flow__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
