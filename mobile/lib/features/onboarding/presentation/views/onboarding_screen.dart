@@ -24,41 +24,43 @@ class OnboardingGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-        create: (context) => OnboardingCubit(
-            context.read<ProfileRepository>(), context.read<NoticeCubit>()),
-        child: BlocBuilder<OnboardingCubit, OnboardingState>(
-          builder: (context, state) {
-            final t = context.watch<LocaleCubit>().state;
-            return switch (state.phase) {
-              OnboardingPhase.loading => Scaffold(
-                  body: Center(
-                      child: FlowLoading(size: flowScreenMarkSize(context)))),
-              OnboardingPhase.failed => Scaffold(
-                  body: Padding(
-                    padding: EdgeInsets.all(context.pagePad),
-                    child: Center(
-                      child: FlowFailed(
-                        message: state.failure!.sentence(t),
-                        onRetry: () => context.read<OnboardingCubit>().load(),
-                        retryLabel: t('retry'),
-                      ),
-                    ),
-                  ),
+    create: (context) => OnboardingCubit(
+      context.read<ProfileRepository>(),
+      context.read<NoticeCubit>(),
+    ),
+    child: BlocBuilder<OnboardingCubit, OnboardingState>(
+      builder: (context, state) {
+        final t = context.watch<LocaleCubit>().state;
+        return switch (state.phase) {
+          OnboardingPhase.loading => Scaffold(
+            body: Center(child: FlowLoading(size: flowScreenMarkSize(context))),
+          ),
+          OnboardingPhase.failed => Scaffold(
+            body: Padding(
+              padding: EdgeInsets.all(context.pagePad),
+              child: Center(
+                child: FlowFailed(
+                  message: state.failure!.sentence(t),
+                  onRetry: () => context.read<OnboardingCubit>().load(),
+                  retryLabel: t('retry'),
                 ),
-              OnboardingPhase.done => child,
-              OnboardingPhase.tour => _TourView(
-                  me: state.me!,
-                  steps: state.steps,
-                  step: state.step,
-                  busy: state.busy,
-                  onNext: () => context.read<OnboardingCubit>().next(),
-                  onBack: () => context.read<OnboardingCubit>().back(),
-                  onFinish: () => context.read<OnboardingCubit>().finish(),
-                ),
-            };
-          },
-        ),
-      );
+              ),
+            ),
+          ),
+          OnboardingPhase.done => child,
+          OnboardingPhase.tour => _TourView(
+            me: state.me!,
+            steps: state.steps,
+            step: state.step,
+            busy: state.busy,
+            onNext: () => context.read<OnboardingCubit>().next(),
+            onBack: () => context.read<OnboardingCubit>().back(),
+            onFinish: () => context.read<OnboardingCubit>().finish(),
+          ),
+        };
+      },
+    ),
+  );
 }
 
 /// The same tour, replayed from the Guide. No server stamp: it was already
@@ -89,17 +91,17 @@ class _OnboardingTourScreenState extends State<OnboardingTourScreen> {
 }
 
 IconData _stepIcon(String id) => switch (id) {
-      'documents' => LucideIcons.fileText,
-      'approvals' => LucideIcons.squareCheck,
-      'account' => LucideIcons.userCog,
-      'notifications' => LucideIcons.bellRing,
-      'locations' => LucideIcons.mapPin,
-      'people' => LucideIcons.users,
-      'types' => LucideIcons.fileCog,
-      'integrations' => LucideIcons.plug,
-      'guide' => LucideIcons.bookOpen,
-      _ => LucideIcons.sparkles,
-    };
+  'documents' => LucideIcons.fileText,
+  'approvals' => LucideIcons.squareCheck,
+  'account' => LucideIcons.userCog,
+  'notifications' => LucideIcons.bellRing,
+  'locations' => LucideIcons.mapPin,
+  'people' => LucideIcons.users,
+  'types' => LucideIcons.fileCog,
+  'integrations' => LucideIcons.plug,
+  'guide' => LucideIcons.bookOpen,
+  _ => LucideIcons.sparkles,
+};
 
 /// The floating chips around the document. Labels are localized through the
 /// same string table as every other onboarding sentence; the trio rotates
@@ -182,15 +184,15 @@ class _TourViewState extends State<_TourView>
             child: LayoutBuilder(
               builder: (context, box) {
                 final pad = context.pagePad;
-                final contentWidth =
-                    math.min(box.maxWidth, 560.0 + pad * 2);
+                final contentWidth = math.min(box.maxWidth, 560.0 + pad * 2);
                 // The hero grows with the room it has and gives way first
                 // on a short screen, never past the mark's own cap of 40%
                 // of the shortest side, so the chips hug the document.
                 final hero = math
                     .min(
-                        math.min(contentWidth * 0.62, box.maxHeight * 0.32),
-                        MediaQuery.sizeOf(context).shortestSide * 0.4)
+                      math.min(contentWidth * 0.62, box.maxHeight * 0.32),
+                      MediaQuery.sizeOf(context).shortestSide * 0.4,
+                    )
                     .clamp(112.0, 252.0);
                 return Center(
                   child: SizedBox(
@@ -202,51 +204,78 @@ class _TourViewState extends State<_TourView>
                         children: [
                           // No second logo: the one Flow mark is the
                           // animated document in the card below.
-                          Row(children: [
-                            _Glass(
-                              radius: Tk.rPill,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: Tk.s3, vertical: Tk.s1),
-                              child: Text(
-                                Strings.ltr(stepOf),
-                                style: flowText(Tk.tXs,
-                                    w: FontWeight.w600, color: Palette.muted),
-                              ),
-                            ),
-                            const Spacer(),
-                            if (!isLast)
-                              _Glass(
-                                key: const ValueKey('onboarding-skip'),
-                                radius: Tk.rPill,
-                                child: TextButton(
-                                  onPressed:
-                                      widget.busy ? null : widget.onFinish,
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: Palette.text,
-                                    minimumSize:
-                                        const Size(0, Tk.control),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: Tk.s4),
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(Tk.rPill)),
-                                    textStyle: flowText(Tk.tSm,
-                                        w: FontWeight.w600),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: _Glass(
+                                  radius: Tk.rPill,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: Tk.s3,
+                                    vertical: Tk.s1,
                                   ),
-                                  child: Text(t('onboarding.skip')),
+                                  child: Text(
+                                    Strings.ltr(stepOf),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: flowText(
+                                      Tk.tXs,
+                                      w: FontWeight.w600,
+                                      color: Palette.muted,
+                                    ),
+                                  ),
                                 ),
                               ),
-                          ]),
+                              const Spacer(),
+                              if (!isLast)
+                                Flexible(
+                                  child: _Glass(
+                                    key: const ValueKey('onboarding-skip'),
+                                    radius: Tk.rPill,
+                                    child: TextButton(
+                                      onPressed: widget.busy
+                                          ? null
+                                          : widget.onFinish,
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: Palette.text,
+                                        minimumSize: const Size(0, Tk.control),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: Tk.s4,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            Tk.rPill,
+                                          ),
+                                        ),
+                                        textStyle: flowText(
+                                          Tk.tSm,
+                                          w: FontWeight.w600,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        t('onboarding.skip'),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                           Expanded(
                             child: Center(
                               child: SingleChildScrollView(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: Tk.s4),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: Tk.s4,
+                                ),
                                 child: _Glass(
                                   key: const ValueKey('onboarding-glass-card'),
                                   radius: 28,
                                   padding: const EdgeInsets.fromLTRB(
-                                      Tk.s6, Tk.s5, Tk.s6, Tk.s6),
+                                    Tk.s6,
+                                    Tk.s5,
+                                    Tk.s6,
+                                    Tk.s6,
+                                  ),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -267,22 +296,26 @@ class _TourViewState extends State<_TourView>
                                               t(current.titleKey),
                                               textAlign: TextAlign.center,
                                               style: flowText(
-                                                  context.isCompact
-                                                      ? Tk.t2xl
-                                                      : Tk.tHero,
-                                                  w: FontWeight.w700,
-                                                  height: 1.2),
+                                                context.isCompact
+                                                    ? Tk.t2xl
+                                                    : Tk.tHero,
+                                                w: FontWeight.w700,
+                                                height: 1.2,
+                                              ),
                                             ),
                                             const SizedBox(height: Tk.s3),
                                             ConstrainedBox(
                                               constraints: const BoxConstraints(
-                                                  maxWidth: 440),
+                                                maxWidth: 440,
+                                              ),
                                               child: Text(
                                                 t(current.bodyKey),
                                                 textAlign: TextAlign.center,
-                                                style: flowText(Tk.tMd,
-                                                    color: Palette.muted,
-                                                    height: 1.65),
+                                                style: flowText(
+                                                  Tk.tMd,
+                                                  color: Palette.muted,
+                                                  height: 1.65,
+                                                ),
                                               ),
                                             ),
                                             if (target != null) ...[
@@ -290,33 +323,47 @@ class _TourViewState extends State<_TourView>
                                               OutlinedButton.icon(
                                                 onPressed: widget.busy
                                                     ? null
-                                                    : () => Navigator.of(context)
-                                                        .push(flowRoute(
-                                                            (_) => target)),
+                                                    : () =>
+                                                          Navigator.of(context)
+                                                              .push(
+                                                                flowRoute(
+                                                                  (_) => target,
+                                                                ),
+                                                              ),
                                                 style: OutlinedButton.styleFrom(
                                                   foregroundColor:
                                                       Palette.accentStrong,
                                                   backgroundColor:
                                                       Palette.accentSoft,
                                                   side: BorderSide(
-                                                      color: Palette.accentLine),
+                                                    color: Palette.accentLine,
+                                                  ),
                                                   minimumSize: const Size(
-                                                      0, Tk.control),
+                                                    0,
+                                                    Tk.control,
+                                                  ),
                                                   padding:
                                                       const EdgeInsets.symmetric(
-                                                          horizontal: Tk.s5),
+                                                        horizontal: Tk.s5,
+                                                      ),
                                                   shape: RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              Tk.rPill)),
-                                                  textStyle: flowText(Tk.tSm,
-                                                      w: FontWeight.w600),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          Tk.rPill,
+                                                        ),
+                                                  ),
+                                                  textStyle: flowText(
+                                                    Tk.tSm,
+                                                    w: FontWeight.w600,
+                                                  ),
                                                 ),
                                                 icon: const Icon(
-                                                    LucideIcons.arrowUpRight,
-                                                    size: 16),
-                                                label:
-                                                    Text(t('onboarding.open')),
+                                                  LucideIcons.arrowUpRight,
+                                                  size: 16,
+                                                ),
+                                                label: Text(
+                                                  t('onboarding.open'),
+                                                ),
                                               ),
                                             ],
                                           ],
@@ -338,15 +385,18 @@ class _TourViewState extends State<_TourView>
                                   key: const ValueKey('onboarding-dots'),
                                   radius: Tk.rPill,
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: Tk.s3, vertical: Tk.s2),
+                                    horizontal: Tk.s3,
+                                    vertical: Tk.s2,
+                                  ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      for (var i = 0;
-                                          i < widget.steps.length;
-                                          i++) ...[
-                                        if (i > 0)
-                                          const SizedBox(width: Tk.s2),
+                                      for (
+                                        var i = 0;
+                                        i < widget.steps.length;
+                                        i++
+                                      ) ...[
+                                        if (i > 0) const SizedBox(width: Tk.s2),
                                         AnimatedContainer(
                                           duration: Tk.dSlow,
                                           curve: Tk.easeOut,
@@ -355,9 +405,12 @@ class _TourViewState extends State<_TourView>
                                           decoration: BoxDecoration(
                                             color: i == step
                                                 ? Palette.accent
-                                                : Palette.muted.withValues(alpha: 0.45),
+                                                : Palette.muted.withValues(
+                                                    alpha: 0.45,
+                                                  ),
                                             borderRadius: BorderRadius.circular(
-                                                Tk.rPill),
+                                              Tk.rPill,
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -373,8 +426,9 @@ class _TourViewState extends State<_TourView>
                               borderRadius: BorderRadius.circular(Tk.rPill),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Palette.accent
-                                      .withValues(alpha: Palette.isDark ? 0.35 : 0.28),
+                                  color: Palette.accent.withValues(
+                                    alpha: Palette.isDark ? 0.35 : 0.28,
+                                  ),
                                   offset: const Offset(0, 10),
                                   blurRadius: 24,
                                   spreadRadius: -8,
@@ -389,15 +443,14 @@ class _TourViewState extends State<_TourView>
                               style: FilledButton.styleFrom(
                                 backgroundColor: Palette.accent,
                                 foregroundColor: Palette.accentInk,
-                                disabledBackgroundColor:
-                                    Palette.accent.withValues(alpha: 0.55),
+                                disabledBackgroundColor: Palette.accent
+                                    .withValues(alpha: 0.55),
                                 disabledForegroundColor: Palette.accentInk,
                                 minimumSize: const Size.fromHeight(56),
                                 shape: RoundedRectangleBorder(
-                                    borderRadius:
-                                        BorderRadius.circular(Tk.rPill)),
-                                textStyle:
-                                    flowText(Tk.tLg, w: FontWeight.w700),
+                                  borderRadius: BorderRadius.circular(Tk.rPill),
+                                ),
+                                textStyle: flowText(Tk.tLg, w: FontWeight.w700),
                                 elevation: 0,
                               ),
                               // Label first, arrow at the reading end:
@@ -406,23 +459,29 @@ class _TourViewState extends State<_TourView>
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(t(isLast
-                                      ? 'onboarding.finish'
-                                      : 'onboarding.next')),
+                                  Text(
+                                    t(
+                                      isLast
+                                          ? 'onboarding.finish'
+                                          : 'onboarding.next',
+                                    ),
+                                  ),
                                   const SizedBox(width: Tk.s2),
                                   if (widget.busy)
                                     FlowLoading(
-                                        size: 20,
-                                        ink: Palette.accentInk,
-                                        accent: Palette.accentInk)
+                                      size: 20,
+                                      ink: Palette.accentInk,
+                                      accent: Palette.accentInk,
+                                    )
                                   else
                                     Icon(
-                                        isLast
-                                            ? LucideIcons.check
-                                            : rtl
-                                                ? LucideIcons.arrowLeft
-                                                : LucideIcons.arrowRight,
-                                        size: 20),
+                                      isLast
+                                          ? LucideIcons.check
+                                          : rtl
+                                          ? LucideIcons.arrowLeft
+                                          : LucideIcons.arrowRight,
+                                      size: 20,
+                                    ),
                                 ],
                               ),
                             ),
@@ -435,17 +494,21 @@ class _TourViewState extends State<_TourView>
                                 ? null
                                 : Center(
                                     child: TextButton(
-                                      onPressed:
-                                          widget.busy ? null : widget.onBack,
+                                      onPressed: widget.busy
+                                          ? null
+                                          : widget.onBack,
                                       style: TextButton.styleFrom(
                                         foregroundColor: Palette.text,
-                                        minimumSize:
-                                            const Size(0, Tk.control),
+                                        minimumSize: const Size(0, Tk.control),
                                         shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                                Tk.rPill)),
-                                        textStyle: flowText(Tk.tSm,
-                                            w: FontWeight.w600),
+                                          borderRadius: BorderRadius.circular(
+                                            Tk.rPill,
+                                          ),
+                                        ),
+                                        textStyle: flowText(
+                                          Tk.tSm,
+                                          w: FontWeight.w600,
+                                        ),
                                       ),
                                       child: Text(t('onboarding.back')),
                                     ),
@@ -532,29 +595,28 @@ class _Aurora extends StatelessWidget {
     double? end,
     double? top,
     double? bottom,
-  }) =>
-      PositionedDirectional(
-        start: start,
-        end: end,
-        top: top,
-        bottom: bottom,
-        child: IgnorePointer(
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  color.withValues(alpha: alpha),
-                  color.withValues(alpha: 0),
-                ],
-                stops: const [0, 1],
-              ),
-            ),
+  }) => PositionedDirectional(
+    start: start,
+    end: end,
+    top: top,
+    bottom: bottom,
+    child: IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [
+              color.withValues(alpha: alpha),
+              color.withValues(alpha: 0),
+            ],
+            stops: const [0, 1],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Frosted glass over the aurora: blur, a translucent surface role, a
@@ -590,10 +652,12 @@ class _Glass extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Palette.surfaceRaised
-                      .withValues(alpha: Palette.isDark ? 0.86 : 0.90),
-                  Palette.surface
-                      .withValues(alpha: Palette.isDark ? 0.90 : 0.94),
+                  Palette.surfaceRaised.withValues(
+                    alpha: Palette.isDark ? 0.86 : 0.90,
+                  ),
+                  Palette.surface.withValues(
+                    alpha: Palette.isDark ? 0.90 : 0.94,
+                  ),
                 ],
               ),
               border: Border.all(
@@ -629,7 +693,9 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final trio = [for (var i = 0; i < 3; i++) _chips[(step + i) % _chips.length]];
+    final trio = [
+      for (var i = 0; i < 3; i++) _chips[(step + i) % _chips.length],
+    ];
     return ExcludeSemantics(
       child: SizedBox(
         key: const ValueKey('onboarding-hero'),
@@ -639,12 +705,16 @@ class _Hero extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             FlowLoading(size: size),
-            _chip(context, trio[0], phase: 0,
-                start: 0, top: Tk.s2, icon: stepIcon),
-            _chip(context, trio[1], phase: 0.45,
-                end: 0, top: size * 0.42),
-            _chip(context, trio[2], phase: 0.8,
-                start: Tk.s2, bottom: 0),
+            _chip(
+              context,
+              trio[0],
+              phase: 0,
+              start: 0,
+              top: Tk.s2,
+              icon: stepIcon,
+            ),
+            _chip(context, trio[1], phase: 0.45, end: 0, top: size * 0.42),
+            _chip(context, trio[2], phase: 0.8, start: Tk.s2, bottom: 0),
           ],
         ),
       ),
@@ -660,44 +730,47 @@ class _Hero extends StatelessWidget {
     double? top,
     double? bottom,
     IconData? icon,
-  }) =>
-      PositionedDirectional(
-        start: start,
-        end: end,
-        top: top,
-        bottom: bottom,
-        child: AnimatedBuilder(
-          animation: drift,
-          builder: (context, child) {
-            final bob =
-                math.sin((drift.value + phase) * math.pi) * 5;
-            return Transform.translate(offset: Offset(0, -bob), child: child);
-          },
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: size * 0.52),
-            child: _Glass(
-              key: ValueKey('onboarding-chip-${chip.$1}'),
-              radius: Tk.rPill,
-              padding: const EdgeInsets.symmetric(
-                  horizontal: Tk.s3, vertical: Tk.s2),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon ?? chip.$2, size: 15, color: Palette.accentStrong),
-                  const SizedBox(width: Tk.s2),
-                  Flexible(
-                    child: Text(
-                      t(chip.$1),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: flowText(Tk.tXs,
-                          w: FontWeight.w700, color: Palette.text),
-                    ),
+  }) => PositionedDirectional(
+    start: start,
+    end: end,
+    top: top,
+    bottom: bottom,
+    child: AnimatedBuilder(
+      animation: drift,
+      builder: (context, child) {
+        final bob = math.sin((drift.value + phase) * math.pi) * 5;
+        return Transform.translate(offset: Offset(0, -bob), child: child);
+      },
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: size * 0.52),
+        child: _Glass(
+          key: ValueKey('onboarding-chip-${chip.$1}'),
+          radius: Tk.rPill,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Tk.s3,
+            vertical: Tk.s2,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon ?? chip.$2, size: 15, color: Palette.accentStrong),
+              const SizedBox(width: Tk.s2),
+              Flexible(
+                child: Text(
+                  t(chip.$1),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: flowText(
+                    Tk.tXs,
+                    w: FontWeight.w700,
+                    color: Palette.text,
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
