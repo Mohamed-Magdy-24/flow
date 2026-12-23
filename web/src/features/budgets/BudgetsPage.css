@@ -101,7 +101,12 @@
 }
 @media (max-width: 900px) {
   .budgets__line {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     row-gap: var(--space-2);
+  }
+  /* The editor takes its own full row; its 16rem floor cannot fit half a phone. */
+  .budgets__edit {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
   }
 }

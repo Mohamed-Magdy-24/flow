@@ -154,7 +154,7 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
       theme: flowTheme(),
       builder: flowAppBuilder,
       home: switch (auth) {
-        AuthStatus.unknown => const Scaffold(body: Center(child: CircularProgressIndicator())),
+        AuthStatus.unknown => Scaffold(body: SafeArea(child: Center(child: Padding(padding: const EdgeInsets.all(Tk.s4), child: FlowLoading(size: flowScreenMarkSize(context), semanticsLabel: strings('commonLoading')))))),
         AuthStatus.signedIn => const DocumentsScreen(),
         AuthStatus.signedOut => const LoginScreen(),
       },

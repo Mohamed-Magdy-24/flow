@@ -72,7 +72,7 @@ class _CycleBoardScreenState extends State<CycleBoardScreen> {
       body: _error != null
           ? ListView(padding: const EdgeInsets.all(Tk.s4), children: [FlowCard(child: Text(t('common.error'), style: flowText(Tk.tSm, color: Palette.muted)))])
           : _canvas == null
-              ? ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 160, height: 22), SizedBox(height: Tk.s3), Skeleton(), Skeleton(width: 220)]))])
+              ? ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Center(child: FlowLoading(size: 64)))])
               : ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
                   PageIn(child: Text(widget.title, style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68))),
                   const SizedBox(height: Tk.s2),

@@ -49,8 +49,9 @@ String _when(Strings t, Object? iso) => formatTimestamp('${iso ?? ''}', isAr: t.
 /// One labelled fact on a card, the way the web's run page lists its meta.
 Widget _fact(Strings t, String label, String value, {bool mono = false, bool ltr = false}) => Padding(
       padding: const EdgeInsets.only(bottom: Tk.s2),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 112, child: Text(label, style: flowText(Tk.tXs, color: Palette.muted))),
+      child: LayoutBuilder(builder: (context, box) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(width: (box.maxWidth * 0.38).clamp(72.0, 150.0), child: Text(label, style: flowText(Tk.tXs, color: Palette.muted))),
+        const SizedBox(width: Tk.s2),
         Expanded(
           child: Text(
             value,
@@ -58,7 +59,7 @@ Widget _fact(Strings t, String label, String value, {bool mono = false, bool ltr
             style: mono ? flowMono(Tk.tXs, height: 1.45) : flowText(Tk.tXs, height: 1.45),
           ),
         ),
-      ]),
+      ])),
     );
 
 class AutomationWorkflowsScreen extends StatelessWidget {
@@ -98,7 +99,7 @@ class _WorkflowsView extends StatelessWidget {
               FlowCard(child: _WorkflowCard(t: t, workflow: w)),
               const SizedBox(height: Tk.s3),
             ],
-            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton()),
+            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Center(child: FlowLoading(size: 64))),
           ]),
         );
       },
@@ -169,7 +170,7 @@ class _RunsView extends StatelessWidget {
             Text(t('automationRunsSubtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
             if (state is ResourceFailed<RunsData>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Palette.muted))),
-            if (state is ResourceLoading<RunsData>) const FlowCard(child: Skeleton()),
+            if (state is ResourceLoading<RunsData>) const FlowCard(child: Center(child: FlowLoading(size: 64))),
             if (data != null && data.runs.isEmpty) FlowCard(child: Text(t('automationRunsEmpty'), style: flowText(Tk.tSm, color: Palette.muted))),
             for (final run in data?.runs ?? const <JsonMap>[]) ...[
               FlowCard(
@@ -250,7 +251,7 @@ class _RunView extends StatelessWidget {
             Text(t('automationReadOnlyRuns'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
             if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Palette.muted))),
-            if (state is ResourceLoading<JsonMap>) const FlowCard(child: Skeleton()),
+            if (state is ResourceLoading<JsonMap>) const FlowCard(child: Center(child: FlowLoading(size: 64))),
             if (detail != null) ...[
               FlowCard(child: Text(verdictLine(t, detail), style: flowText(Tk.tSm, w: FontWeight.w600, height: 1.5))),
               const SizedBox(height: Tk.s3),

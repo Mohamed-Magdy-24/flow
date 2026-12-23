@@ -91,7 +91,7 @@ class _DocumentView extends StatelessWidget {
                   future: context.read<ProfileRepository>().me(),
                   builder: (c, snap) {
                     final me = snap.data;
-                    if (me == null) return const Skeleton(width: 220);
+                    if (me == null) return const FlowLoading(size: 28);
                     final name = '${me['fullName'] ?? ''}';
                     final id = '${me['publicId'] ?? ''}';
                     return Text(
@@ -304,11 +304,11 @@ class _DocumentView extends StatelessWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(t('trackingPaperTitle')),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           FlowField(label: t('paperHolder'), controller: holder, rtlAware: true),
           const SizedBox(height: Tk.s3),
           FlowField(label: t('paperLocation'), controller: location, rtlAware: true),
-        ]),
+        ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('save'))),
@@ -330,7 +330,7 @@ class _DocumentView extends StatelessWidget {
       body: BlocBuilder<DocumentCubit, ResourceState<DocumentDetail>>(
         builder: (context, state) {
           if (state is ResourceLoading<DocumentDetail>) {
-            return ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Skeleton(width: 160, height: 24), SizedBox(height: Tk.s3), Skeleton(), SizedBox(height: Tk.s2), Skeleton(width: 220)]))]);
+            return ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Center(child: FlowLoading(size: 64)))]);
           }
           if (state is ResourceFailed<DocumentDetail>) {
             final failure = state.failure;
@@ -443,10 +443,11 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: Tk.s1),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 110, child: Text(label, style: flowText(Tk.tSm, color: Palette.muted))),
-          Expanded(child: Text(value, style: flowText(Tk.tSm))),
-        ]),
+        child: LayoutBuilder(builder: (context, box) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(width: (box.maxWidth * 0.38).clamp(72.0, 150.0), child: Text(label, style: flowText(Tk.tSm, color: Palette.muted))),
+              const SizedBox(width: Tk.s2),
+              Expanded(child: Text(value, style: flowText(Tk.tSm))),
+            ])),
       );
 }
 

@@ -1,0 +1,157 @@
+/*
+ * App-start splash, before React and the theme tokens arrive. A separate file on purpose:
+ * the CSP is style-src 'self' with no inline allowance, and this sheet must not weaken it.
+ * Values mirror the Paper light roles and the nightshift dark roles; once the app mounts,
+ * the token-driven LoadingMark takes over and follows the account's chosen theme exactly.
+ * The loop matches FlowMark.css: the stages orbit a quarter turn while each line draws
+ * itself to the paper under a travelling accent pulse and its stage wakes muted to ink.
+ */
+:root {
+  --splash-bg: #f6f6f3;
+  --splash-surface: #fdfdfc;
+  --splash-ink: #17191c;
+  --splash-muted: #8a9097;
+  --splash-line: #b9bdc2;
+  --splash-accent: #0f514b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --splash-bg: #0b0e10;
+    --splash-surface: #1d2226;
+    --splash-ink: #e9ecee;
+    --splash-muted: #9ea9b1;
+    --splash-line: #565e64;
+    --splash-accent: #6bbab2;
+  }
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--splash-bg);
+}
+.splash {
+  min-height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+}
+.splash__mark {
+  width: min(96px, 40vw, 40dvh);
+  aspect-ratio: 1;
+}
+.splash__orbit {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: splash-orbit 3600ms linear infinite;
+  will-change: transform;
+}
+.splash__edge {
+  stroke: var(--splash-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  animation: splash-draw 3600ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.splash__node {
+  fill: var(--splash-muted);
+  opacity: 0.45;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash-wake 3600ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.splash__pulse {
+  fill: var(--splash-accent);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash-travel 3600ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.splash__paper {
+  fill: var(--splash-surface);
+  stroke: var(--splash-ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+.splash__fold {
+  fill: none;
+  stroke: var(--splash-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.splash__point {
+  fill: var(--splash-accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash-heart 3600ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.splash__ring {
+  fill: none;
+  stroke: var(--splash-accent);
+  stroke-width: 2.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash-heart-ring 3600ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+/* One step every 400ms, clockwise from the top stage; pulses carry their travel here
+   because the CSP allows no inline style in the static splash markup. */
+.splash__step--0 { animation-delay: 0ms; --tx: 0px; --ty: 24px; }
+.splash__step--1 { animation-delay: 400ms; --tx: -16px; --ty: 16px; }
+.splash__step--2 { animation-delay: 800ms; --tx: -28px; --ty: 0px; }
+.splash__step--3 { animation-delay: 1200ms; --tx: -16px; --ty: -16px; }
+.splash__step--4 { animation-delay: 1600ms; --tx: 0px; --ty: -24px; }
+.splash__step--5 { animation-delay: 2000ms; --tx: 16px; --ty: -16px; }
+.splash__step--6 { animation-delay: 2400ms; --tx: 28px; --ty: 0px; }
+.splash__step--7 { animation-delay: 2800ms; --tx: 16px; --ty: 16px; }
+@keyframes splash-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(90deg); }
+}
+@keyframes splash-draw {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  2% { opacity: 1; }
+  10% { stroke-dashoffset: 0; opacity: 1; }
+  86% { stroke-dashoffset: 0; opacity: 1; }
+  94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes splash-wake {
+  0% { fill: var(--splash-muted); opacity: 0.45; transform: scale(0.82); }
+  8% { fill: var(--splash-ink); opacity: 1; transform: scale(1.18); }
+  13% { transform: scale(1); }
+  86% { fill: var(--splash-ink); opacity: 1; transform: scale(1); }
+  94%, 100% { fill: var(--splash-muted); opacity: 0.45; transform: scale(0.82); }
+}
+@keyframes splash-travel {
+  0% { transform: translate(0, 0); opacity: 0; }
+  2% { opacity: 1; }
+  10% { transform: translate(var(--tx), var(--ty)); opacity: 1; }
+  13%, 100% { transform: translate(var(--tx), var(--ty)); opacity: 0; }
+}
+@keyframes splash-heart {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.22); }
+  24% { transform: scale(1); }
+  37% { transform: scale(1.22); }
+  49% { transform: scale(1); }
+  62% { transform: scale(1.22); }
+  74% { transform: scale(1); }
+  87% { transform: scale(1.22); }
+}
+@keyframes splash-heart-ring {
+  0% { transform: scale(0.6); opacity: 0.55; }
+  24% { transform: scale(1.7); opacity: 0; }
+  25% { transform: scale(0.6); opacity: 0.55; }
+  49% { transform: scale(1.7); opacity: 0; }
+  50% { transform: scale(0.6); opacity: 0.55; }
+  74% { transform: scale(1.7); opacity: 0; }
+  75% { transform: scale(0.6); opacity: 0.55; }
+  99%, 100% { transform: scale(1.7); opacity: 0; }
+}
