@@ -23,19 +23,19 @@
   fill: none;
   stroke: var(--color-border-strong);
   stroke-width: 1.2;
-  opacity: 0.55;
+  opacity: 0.85;
 }
 .flow-mark__ring-inner {
   fill: none;
   stroke: var(--color-accent);
   stroke-width: 1.4;
   stroke-dasharray: 3 4;
-  opacity: 0.7;
+  opacity: 0.9;
 }
 .flow-mark__edge {
   stroke: var(--color-border-strong);
   stroke-width: 1.5;
-  opacity: 0.55;
+  opacity: 0.8;
 }
 .flow-mark__paper {
   fill: var(--color-surface-raised);
@@ -53,7 +53,7 @@
   stroke-linejoin: round;
 }
 .flow-mark__text-line {
-  stroke: var(--color-text-subtle);
+  stroke: var(--color-text-muted);
   stroke-width: 3;
   stroke-linecap: round;
 }
@@ -83,7 +83,7 @@
 }
 .flow-mark__node--diagonal .flow-mark__node-disc {
   fill: var(--color-surface-raised);
-  stroke: var(--color-text-subtle);
+  stroke: var(--color-text-muted);
   stroke-width: 1.8;
 }
 .flow-mark__node--accent .flow-mark__node-disc {
