@@ -1,5 +1,12 @@
 <p align="center">
-  <img src="assets/icon.svg" alt="Flow logo" width="128" height="128">
+  <img src="assets/icon.svg" alt="Flow logo — Aurora Glass mark" width="128" height="128">
+</p>
+
+<p align="center">
+  <em>The Aurora Glass mark: one paper at the centre — folded accent corner, three text
+  lines, and a check badge on its bottom edge — inside two orbit rings carrying the eight
+  stages of its approval cycle, each joined to the paper by a faint spoke. The logo is
+  static everywhere; only the loading state orbits.</em>
 </p>
 
 # Flow

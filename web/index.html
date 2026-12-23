@@ -8,42 +8,49 @@
     <title>Flow</title>
   </head>
   <body>
-    <!-- App-start splash: the Flow mark orbiting while the bundle loads. Static markup and an
+    <!-- App-start splash: the Aurora Glass mark in its loading form, orbiting while the bundle loads;
+         the logo itself is static on every surface. Static markup and an
          external sheet only — no inline script or style, so the CSP stays exactly as strict.
          React replaces this on first render; the token-driven LoadingMark then owns loading. -->
     <div id="root">
       <div class="splash" role="status" aria-label="Loading">
         <svg class="splash__mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-        <g class="splash__orbit">
-          <line class="splash__edge splash__step--0" x1="60" y1="20.5" x2="60" y2="38" pathLength="100" />
-          <line class="splash__edge splash__step--1" x1="89.3" y1="30.7" x2="76.5" y2="43.5" pathLength="100" />
-          <line class="splash__edge splash__step--2" x1="99.5" y1="60" x2="78" y2="60" pathLength="100" />
-          <line class="splash__edge splash__step--3" x1="89.3" y1="89.3" x2="76.5" y2="76.5" pathLength="100" />
-          <line class="splash__edge splash__step--4" x1="60" y1="99.5" x2="60" y2="82" pathLength="100" />
-          <line class="splash__edge splash__step--5" x1="30.7" y1="89.3" x2="43.5" y2="76.5" pathLength="100" />
-          <line class="splash__edge splash__step--6" x1="20.5" y1="60" x2="42" y2="60" pathLength="100" />
-          <line class="splash__edge splash__step--7" x1="30.7" y1="30.7" x2="43.5" y2="43.5" pathLength="100" />
-          <circle class="splash__pulse splash__step--0" cx="60" cy="14" r="2.6" />
-          <circle class="splash__pulse splash__step--1" cx="92.5" cy="27.5" r="2.6" />
-          <circle class="splash__pulse splash__step--2" cx="106" cy="60" r="2.6" />
-          <circle class="splash__pulse splash__step--3" cx="92.5" cy="92.5" r="2.6" />
-          <circle class="splash__pulse splash__step--4" cx="60" cy="106" r="2.6" />
-          <circle class="splash__pulse splash__step--5" cx="27.5" cy="92.5" r="2.6" />
-          <circle class="splash__pulse splash__step--6" cx="14" cy="60" r="2.6" />
-          <circle class="splash__pulse splash__step--7" cx="27.5" cy="27.5" r="2.6" />
-          <circle class="splash__node splash__step--0" cx="60" cy="14" r="6.5" />
-          <circle class="splash__node splash__step--1" cx="92.5" cy="27.5" r="4.5" />
-          <circle class="splash__node splash__step--2" cx="106" cy="60" r="6.5" />
-          <circle class="splash__node splash__step--3" cx="92.5" cy="92.5" r="4.5" />
-          <circle class="splash__node splash__step--4" cx="60" cy="106" r="6.5" />
-          <circle class="splash__node splash__step--5" cx="27.5" cy="92.5" r="4.5" />
-          <circle class="splash__node splash__step--6" cx="14" cy="60" r="6.5" />
-          <circle class="splash__node splash__step--7" cx="27.5" cy="27.5" r="4.5" />
-        </g>
+          <g class="splash__orbit">
+            <circle class="splash__ring-outer" cx="60" cy="60" r="46" />
+            <circle class="splash__ring-inner" cx="60" cy="60" r="33" />
+            <line class="splash__edge splash__step--0" x1="60" y1="20.5" x2="60" y2="38" pathLength="100" />
+            <line class="splash__edge splash__step--1" x1="89.3" y1="30.7" x2="76.5" y2="43.5" pathLength="100" />
+            <line class="splash__edge splash__step--2" x1="99.5" y1="60" x2="78" y2="60" pathLength="100" />
+            <line class="splash__edge splash__step--3" x1="89.3" y1="89.3" x2="76.5" y2="76.5" pathLength="100" />
+            <line class="splash__edge splash__step--4" x1="60" y1="99.5" x2="60" y2="82" pathLength="100" />
+            <line class="splash__edge splash__step--5" x1="30.7" y1="89.3" x2="43.5" y2="76.5" pathLength="100" />
+            <line class="splash__edge splash__step--6" x1="20.5" y1="60" x2="42" y2="60" pathLength="100" />
+            <line class="splash__edge splash__step--7" x1="30.7" y1="30.7" x2="43.5" y2="43.5" pathLength="100" />
+            <circle class="splash__pulse splash__step--0" cx="60" cy="14" r="2.6" />
+            <circle class="splash__pulse splash__step--1" cx="92.5" cy="27.5" r="2.6" />
+            <circle class="splash__pulse splash__step--2" cx="106" cy="60" r="2.6" />
+            <circle class="splash__pulse splash__step--3" cx="92.5" cy="92.5" r="2.6" />
+            <circle class="splash__pulse splash__step--4" cx="60" cy="106" r="2.6" />
+            <circle class="splash__pulse splash__step--5" cx="27.5" cy="92.5" r="2.6" />
+            <circle class="splash__pulse splash__step--6" cx="14" cy="60" r="2.6" />
+            <circle class="splash__pulse splash__step--7" cx="27.5" cy="27.5" r="2.6" />
+            <g class="splash__node splash__node--cardinal splash__step--0"><circle class="splash__node-disc" cx="60" cy="14" r="6.5" /><circle class="splash__node-dot" cx="60" cy="14" r="2.2" /></g>
+            <g class="splash__node splash__node--accent splash__step--1"><circle class="splash__node-disc" cx="92.5" cy="27.5" r="4.5" /></g>
+            <g class="splash__node splash__node--cardinal splash__step--2"><circle class="splash__node-disc" cx="106" cy="60" r="6.5" /><circle class="splash__node-dot" cx="106" cy="60" r="2.2" /></g>
+            <g class="splash__node splash__node--diagonal splash__step--3"><circle class="splash__node-disc" cx="92.5" cy="92.5" r="4.5" /></g>
+            <g class="splash__node splash__node--cardinal splash__step--4"><circle class="splash__node-disc" cx="60" cy="106" r="6.5" /><circle class="splash__node-dot" cx="60" cy="106" r="2.2" /></g>
+            <g class="splash__node splash__node--diagonal splash__step--5"><circle class="splash__node-disc" cx="27.5" cy="92.5" r="4.5" /></g>
+            <g class="splash__node splash__node--cardinal splash__step--6"><circle class="splash__node-disc" cx="14" cy="60" r="6.5" /><circle class="splash__node-dot" cx="14" cy="60" r="2.2" /></g>
+            <g class="splash__node splash__node--diagonal splash__step--7"><circle class="splash__node-disc" cx="27.5" cy="27.5" r="4.5" /></g>
+          </g>
           <path class="splash__paper" d="M46 38h20l12 12v28a4 4 0 0 1-4 4H46a4 4 0 0 1-4-4V42a4 4 0 0 1 4-4Z" />
-          <path class="splash__fold" d="M66 38v12h12" />
-          <circle class="splash__ring" cx="60" cy="60" r="6" />
-          <circle class="splash__point" cx="60" cy="60" r="5" />
+          <path class="splash__fold-fill" d="M66 38l12 12H66Z" />
+          <path class="splash__fold" d="M66 38v12h12M66 38l12 12" />
+          <line class="splash__text-line" x1="50" y1="54" x2="70" y2="54" />
+          <line class="splash__text-line" x1="50" y1="60" x2="65" y2="60" />
+          <line class="splash__text-line" x1="50" y1="66" x2="58" y2="66" />
+          <circle class="splash__ring" cx="60" cy="82" r="9" />
+          <g class="splash__check"><circle class="splash__check-disc" cx="60" cy="82" r="9" /><path class="splash__check-mark" d="M55.5 82.2l3.2 3.2 5.8-6.2" /></g>
         </svg>
       </div>
     </div>
