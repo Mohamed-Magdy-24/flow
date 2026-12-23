@@ -40,25 +40,25 @@ const input = { fullName: 'Nour Newcomer', email: 'Nour.New@flow.test', password
 describe('registration race on the same email', () => {
   it('answers like an existing account when the unique index rejects the insert', async () => {
     const { pool } = fakePool({ code: '23505' });
-    const svc = new AccountService(pool, audit as never, 1, hasher, {} as never, roleClaims as never, setupCodes as never, {} as never, {} as never);
+    const svc = new AccountService(pool, audit as never, 1, hasher, { insertMany: async () => {} } as never, roleClaims as never, setupCodes as never, {} as never, {} as never);
     await expect(svc.register(input)).resolves.toBeNull();
   });
 
   it('still reports other database errors', async () => {
     const { pool } = fakePool({ code: '08006' });
-    const svc = new AccountService(pool, audit as never, 1, hasher, {} as never, roleClaims as never, setupCodes as never, {} as never, {} as never);
+    const svc = new AccountService(pool, audit as never, 1, hasher, { insertMany: async () => {} } as never, roleClaims as never, setupCodes as never, {} as never, {} as never);
     await expect(svc.register(input)).rejects.toMatchObject({ code: '08006' });
   });
 
   it('creates the account when nothing conflicts', async () => {
     const { pool } = fakePool(null);
-    const svc = new AccountService(pool, audit as never, 1, hasher, {} as never, roleClaims as never, setupCodes as never, {} as never, {} as never);
+    const svc = new AccountService(pool, audit as never, 1, hasher, { insertMany: async () => {} } as never, roleClaims as never, setupCodes as never, {} as never, {} as never);
     await expect(svc.register(input)).resolves.toEqual({ id: 'u1', publicId: 'p1' });
   });
 
   it('refuses a weak password before any database work', async () => {
     const { pool, calls } = fakePool(null);
-    const svc = new AccountService(pool, audit as never, 1, hasher, {} as never, roleClaims as never, setupCodes as never, {} as never, {} as never);
+    const svc = new AccountService(pool, audit as never, 1, hasher, { insertMany: async () => {} } as never, roleClaims as never, setupCodes as never, {} as never, {} as never);
     await expect(svc.register({ ...input, password: 'password123' })).rejects.toMatchObject({ code: 'validation_failed' });
     expect(calls).toHaveLength(0);
   });

@@ -285,7 +285,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     etaSubmissions,
     portal,
     accessRequests: new AccessRequestService(pool, audit, notifications, accountsSvc),
-    sites: new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims),
+    sites: new SiteService(pool, siteRepo, audit, passwordHasher, roleClaims, notifications),
     roles: new RoleService(pool, new RoleRepository(), audit),
     attachments: new AttachmentService(pool, documentsRepo, attachmentRepo, audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.bulkZipMaxEntries, maxTotalBytes: config.bulkZipMaxTotalBytes }, config.listTotalCap, uploads),
     archive: new ArchiveService(pool, new ArchiveRepository(), audit, archiveStore, config.attachmentMaxBytes, { maxEntries: config.archiveZipMaxEntries, maxTotalBytes: config.archiveZipMaxTotalBytes }, textExtractor, zipReader, new BoundedQueue(config.extractionConcurrency, config.extractionMaxPending), new ConcurrencySlots(config.archiveImportConcurrency), config.listTotalCap, uploads),

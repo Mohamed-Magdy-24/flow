@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import ar from './ar.json';
-import en from './en.json';
+import { arResources as ar, enResources as en } from './resources';
 
 const keys = (obj: Record<string, unknown>, prefix = ''): string[] =>
   Object.entries(obj).flatMap(([k, v]) =>
@@ -22,6 +21,13 @@ describe('translations', () => {
     for (const file of [en, ar]) for (const k of keys(file)) expect(k.length).toBeGreaterThan(0);
     const flat = (o: Record<string, unknown>): string[] => Object.values(o).flatMap((v) => (v && typeof v === 'object' ? flat(v as Record<string, unknown>) : [String(v)]));
     for (const value of [...flat(en), ...flat(ar)]) expect(value.trim()).not.toBe('');
+  });
+
+  it('no UI string says factory or مصنع: the unit is a Location', () => {
+    const flat = (o: Record<string, unknown>): string[] => Object.values(o).flatMap((v) => (v && typeof v === 'object' ? flat(v as Record<string, unknown>) : [String(v)]));
+    for (const value of flat(en)) expect(value).not.toMatch(/factor/i);
+    for (const value of flat(ar)) expect(value).not.toContain('مصنع');
+    for (const value of flat(ar)) expect(value).not.toContain('مصانع');
   });
 });
 

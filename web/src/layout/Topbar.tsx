@@ -24,11 +24,14 @@ const CRUMB_KEYS: [RegExp, string][] = [
   [/^\/archive/, 'archive'],
   [/^\/portal/, 'portal'],
   [/^\/notifications/, 'notifications'],
+  [/^\/settings\/guide/, 'guide'],
+  [/^\/settings\/locations/, 'factories'],
+  [/^\/settings\/factories/, 'factories'],
   [/^\/settings\/account/, 'account'],
   [/^\/settings\/access/, 'access'],
   [/^\/settings\/rules/, 'rules'],
   [/^\/settings\/document-types/, 'docTypes'],
-  [/^\/settings/, 'factories'],
+  [/^\/settings/, 'administration'],
 ];
 
 function useClock(locale: string) {
@@ -51,8 +54,8 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
   const nextLang: Language = i18n.language === 'ar' ? 'en' : 'ar';
   const clock = useClock(i18n.language === 'ar' ? 'ar-EG' : 'en-GB');
   const crumb = CRUMB_KEYS.find(([re]) => re.test(pathname))?.[1] ?? 'home';
-  // The factory a person is working in has to be readable without opening anything: its name, in their
-  // language, and the words "All factories" when the scope spans them.
+  // The location a person is working in has to be readable without opening anything: its name, in their
+  // language, and the words "All locations" when the scope spans them.
 
   const switchLanguage = () => setLanguage(nextLang);
 
