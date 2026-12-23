@@ -1,7 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import ar from './ar.json';
-import en from './en.json';
+import { arResources, enResources } from './resources';
 
 export type Language = 'en' | 'ar';
 export const LANGUAGES: readonly Language[] = ['en', 'ar'];
@@ -39,7 +38,9 @@ const missingKeyHandler = (lngs: readonly string[], namespace: string, key: stri
 };
 
 void i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, ar: { translation: ar } },
+  // resources.ts merges the welcome/guide strings in and applies the Location
+  // terminology over every string; the JSON keeps its historical wording.
+  resources: { en: { translation: enResources }, ar: { translation: arResources } },
   lng: storedLanguage(),
   fallbackLng: DEFAULT_LANGUAGE,
   interpolation: { escapeValue: false },
