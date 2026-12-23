@@ -1,12 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/error/failure.dart';
+import 'package:flow_mobile/core/l10n/delegates.dart';
 import 'package:flow_mobile/core/l10n/onboarding_guide_strings.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/onboarding/domain/onboarding_steps.dart';
 import 'package:flow_mobile/features/onboarding/presentation/cubit/onboarding_cubit.dart';
@@ -78,16 +81,29 @@ class _Store implements GuideProgressStore {
   }
 }
 
-Widget _app(ProfileRepository profile, Widget home) => MultiBlocProvider(
+Widget _app(ProfileRepository profile, Widget home, {String locale = 'en'}) =>
+    MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => LocaleCubit('en')),
+        BlocProvider(create: (_) => LocaleCubit(locale)),
         BlocProvider(create: (_) => NoticeCubit()),
       ],
       child: RepositoryProvider<ProfileRepository>.value(
         value: profile,
-        child: MaterialApp(home: home),
+        child: MaterialApp(
+          locale: Locale(locale),
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          localizationsDelegates: appLocalizationsDelegates,
+          home: home,
+        ),
       ),
     );
+
+/// The Aurora hero is the repeating Flow loading mark, so the tour never
+/// "settles": pump fixed frames instead of pumpAndSettle.
+Future<void> _pumpTour(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+}
 
 void main() {
   group('onboarding steps', () {
@@ -278,15 +294,113 @@ void main() {
     final profile = _Profile(me());
     await tester.pumpWidget(_app(
         profile, const OnboardingGate(child: Text('desk'))));
-    await tester.pumpAndSettle();
+    await _pumpTour(tester);
     expect(find.text('Welcome to Flow'), findsOneWidget);
     await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
+    await _pumpTour(tester);
     expect(find.text('Your documents'), findsOneWidget);
     await tester.tap(find.text('Skip for now'));
-    await tester.pumpAndSettle();
+    await _pumpTour(tester);
     expect(profile.completions, 1);
     expect(find.text('desk'), findsOneWidget);
+  });
+
+  testWidgets('aurora glass: one animated Flow mark, chips, dots, pill next',
+      (tester) async {
+    final profile = _Profile(me());
+    await tester.pumpWidget(_app(
+        profile, const OnboardingGate(child: Text('desk'))));
+    await _pumpTour(tester);
+    expect(find.byKey(const ValueKey('onboarding-aurora')), findsOneWidget);
+    expect(find.byKey(const ValueKey('onboarding-glass-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('onboarding-hero')), findsOneWidget);
+    // The same loading mark (paper + orbiting lights), and no other logo.
+    expect(find.byType(FlowLoading), findsOneWidget);
+    expect(find.byType(FlowLogo), findsNothing);
+    // Floating chips are localized labels around the document.
+    expect(find.text('Documents'), findsOneWidget);
+    expect(find.text('Approvals'), findsOneWidget);
+    expect(find.text('Signatures'), findsOneWidget);
+    expect(find.byKey(const ValueKey('onboarding-dots')), findsOneWidget);
+    expect(find.byKey(const ValueKey('onboarding-skip')), findsOneWidget);
+    final next = find.byKey(const ValueKey('onboarding-next'));
+    expect(next, findsOneWidget);
+    // Full-width pill: nearly the content width, pill radius, accent role.
+    expect(tester.getSize(next).width, greaterThan(300));
+    final button = tester.widget<FilledButton>(next);
+    expect(button.style!.backgroundColor!.resolve({}), Palette.accent);
+    expect(find.byIcon(LucideIcons.arrowRight), findsOneWidget);
+    // Setup steps keep their mid-tour configure-screen button.
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Next'));
+      await _pumpTour(tester);
+    }
+    expect(find.text('Set up: your profile and signature'), findsOneWidget);
+    expect(find.text('Open'), findsOneWidget);
+    expect(find.text('Back'), findsOneWidget);
+    await tester.tap(find.text('Back'));
+    await _pumpTour(tester);
+    expect(find.text('Approvals and signatures'), findsOneWidget);
+  });
+
+  testWidgets('aurora glass: Arabic mirrors, chips and arrow localize',
+      (tester) async {
+    final profile = _Profile(me());
+    await tester.pumpWidget(_app(
+        profile, const OnboardingGate(child: Text('desk')),
+        locale: 'ar'));
+    await _pumpTour(tester);
+    expect(find.text('أهلاً بك في Flow'), findsOneWidget);
+    expect(find.text('المستندات'), findsOneWidget);
+    expect(find.text('الاعتمادات'), findsOneWidget);
+    expect(find.text('التالي'), findsOneWidget);
+    expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
+    final context = tester.element(find.byKey(const ValueKey('onboarding-aurora')));
+    expect(Directionality.of(context), TextDirection.rtl);
+    // Skip sits in the end corner: the left in Arabic.
+    final skip = tester.getCenter(find.byKey(const ValueKey('onboarding-skip')));
+    final dots = tester.getCenter(find.byKey(const ValueKey('onboarding-dots')));
+    expect(skip.dx, lessThan(dots.dx));
+  });
+
+  testWidgets('aurora glass: theme and accent repaint the whole tour',
+      (tester) async {
+    addTearDown(() => Palette.apply(paletteFor('light', 'steel')));
+    Palette.apply(paletteFor('dark', 'cobalt'));
+    final profile = _Profile(me());
+    await tester.pumpWidget(_app(
+        profile, const OnboardingGate(child: Text('desk'))));
+    await _pumpTour(tester);
+    final button = tester.widget<FilledButton>(
+        find.byKey(const ValueKey('onboarding-next')));
+    expect(button.style!.backgroundColor!.resolve({}),
+        FlowAccent.cobaltDark.accent);
+    expect(Palette.isDark, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('aurora glass: any screen, no overflow', (tester) async {
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    for (final size in const [
+      Size(320, 568), // small phone
+      Size(390, 844), // phone
+      Size(800, 1280), // tablet
+      Size(844, 390), // landscape phone: card scrolls, Next stays put
+    ]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(_app(
+          _Profile(me()), const OnboardingGate(child: Text('desk'))));
+      await _pumpTour(tester);
+      expect(tester.takeException(), isNull, reason: '$size');
+      expect(find.byKey(const ValueKey('onboarding-next')), findsOneWidget);
+      expect(find.text('Welcome to Flow'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    }
   });
 
   testWidgets('guide: role tutorial and A-Z entries with open buttons',
