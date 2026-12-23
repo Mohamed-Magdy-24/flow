@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import './FlowMark.css';
 
 /**
@@ -73,7 +74,7 @@ function MarkDrawing({ animated }: { animated: boolean }) {
 
 /** The logo. Decorative beside the product name; `label` names it when it stands alone. */
 export function FlowMark({ size = 32, label, className }: { size?: number; label?: string; className?: string }) {
-  const style = { width: size, height: size };
+  const style = { '--mark-size': `${size}px` } as React.CSSProperties;
   if (!label) {
     return (
       <span className={className ? `flow-mark-wrap ${className}` : 'flow-mark-wrap'} style={style} aria-hidden="true">
@@ -108,10 +109,11 @@ export function LoadingMark({
   variant?: 'screen' | 'inline';
   size?: number;
 }) {
-  const markSize = size ?? (variant === 'screen' ? 132 : 64);
+  // One size language with mobile: 96 full screen, 64 inside a plate.
+  const markSize = size ?? (variant === 'screen' ? 96 : 64);
   const body = (
     <>
-      <span className="flow-mark-wrap" style={{ width: markSize, height: markSize }} aria-hidden="true">
+      <span className="flow-mark-wrap" style={{ '--mark-size': `${markSize}px` } as React.CSSProperties} aria-hidden="true">
         <MarkDrawing animated />
       </span>
       {variant === 'screen' && label ? <span className="loading-mark__label">{label}</span> : null}

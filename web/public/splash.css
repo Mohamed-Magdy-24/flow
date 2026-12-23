@@ -18,10 +18,12 @@ body {
   min-height: 100dvh;
   display: grid;
   place-items: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
 }
 .splash__mark {
-  width: 132px;
-  height: 132px;
+  width: min(96px, 40vw, 40dvh);
+  aspect-ratio: 1;
 }
 .splash__edge {
   stroke: #b9bdc2;

@@ -98,7 +98,7 @@ class _WorkflowsView extends StatelessWidget {
               FlowCard(child: _WorkflowCard(t: t, workflow: w)),
               const SizedBox(height: Tk.s3),
             ],
-            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Center(child: FlowLoading(size: 88))),
+            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Center(child: FlowLoading(size: 64))),
           ]),
         );
       },
@@ -169,7 +169,7 @@ class _RunsView extends StatelessWidget {
             Text(t('automationRunsSubtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
             if (state is ResourceFailed<RunsData>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Palette.muted))),
-            if (state is ResourceLoading<RunsData>) const FlowCard(child: Center(child: FlowLoading(size: 88))),
+            if (state is ResourceLoading<RunsData>) const FlowCard(child: Center(child: FlowLoading(size: 64))),
             if (data != null && data.runs.isEmpty) FlowCard(child: Text(t('automationRunsEmpty'), style: flowText(Tk.tSm, color: Palette.muted))),
             for (final run in data?.runs ?? const <JsonMap>[]) ...[
               FlowCard(
@@ -250,7 +250,7 @@ class _RunView extends StatelessWidget {
             Text(t('automationReadOnlyRuns'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
             if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(t(state.failure.messageKey), style: flowText(Tk.tSm, color: Palette.muted))),
-            if (state is ResourceLoading<JsonMap>) const FlowCard(child: Center(child: FlowLoading(size: 88))),
+            if (state is ResourceLoading<JsonMap>) const FlowCard(child: Center(child: FlowLoading(size: 64))),
             if (detail != null) ...[
               FlowCard(child: Text(verdictLine(t, detail), style: flowText(Tk.tSm, w: FontWeight.w600, height: 1.5))),
               const SizedBox(height: Tk.s3),
