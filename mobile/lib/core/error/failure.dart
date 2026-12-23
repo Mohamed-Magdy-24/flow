@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:http/http.dart' as http;
 
 import 'package:flow_mobile/core/l10n/strings.dart';
@@ -104,4 +106,4 @@ class RejectedFailure extends Failure {
 }
 
 /// True when the transport itself failed (no route, timeout), the only case worth retrying silently.
-bool isTransportError(Object error) => error is http.ClientException;
+bool isTransportError(Object error) => error is http.ClientException || error is TimeoutException;
