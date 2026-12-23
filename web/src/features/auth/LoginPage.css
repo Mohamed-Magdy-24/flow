@@ -36,9 +36,22 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--elev-2);
 }
+.login__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
 .login__logo {
   width: 3.5rem;
   height: 3.5rem;
+  flex: none;
+}
+.login__wordmark {
+  font-size: var(--text-2xl, 1.75rem);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+  line-height: 1;
 }
 .login__title {
   font-size: var(--text-xl);
