@@ -85,8 +85,7 @@ class _HomeBody extends StatelessWidget {
     final maxCount = d?.maxPending ?? 1;
     // Without this the page printed the greeting and then "0 waiting" over numbers it never got.
     if (state is ResourceFailed<HomeSummary>) {
-      return RefreshIndicator(
-        color: Palette.inverseBg,
+      return FlowRefreshIndicator(
         onRefresh: cubit.reload,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -109,8 +108,7 @@ class _HomeBody extends StatelessWidget {
       );
     }
     {
-      return RefreshIndicator(
-        color: Palette.inverseBg,
+      return FlowRefreshIndicator(
         onRefresh: cubit.reload,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -452,7 +450,7 @@ class _HomeBody extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: Tk.s3),
-                    if (state is ResourceLoading<HomeSummary>) const Skeleton(),
+                    if (state is ResourceLoading<HomeSummary>) const Center(child: FlowLoading(size: 88)),
                     if (d != null && d.recent.isEmpty)
                       Text(
                         t('home.recentEmpty'),

@@ -122,7 +122,7 @@ class _LoginViewState extends State<_LoginView> {
                     const SizedBox(height: Tk.s4),
                     DecoratedBox(
                       decoration: BoxDecoration(borderRadius: BorderRadius.circular(Tk.rMd), boxShadow: state.busy ? null : Palette.shadowPill),
-                      child: FilledButton(onPressed: state.busy ? null : () => _submit(cubit), child: state.busy ? SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Palette.inverseText)) : Text(t(state.awaitingCode ? 'twoFactorSubmit' : state.registering ? 'regSubmit' : 'signIn'))),
+                      child: FilledButton(onPressed: state.busy ? null : () => _submit(cubit), child: state.busy ? FlowLoading(size: 20, ink: Palette.inverseText, accent: Palette.inverseText) : Text(t(state.awaitingCode ? 'twoFactorSubmit' : state.registering ? 'regSubmit' : 'signIn'))),
                     ),
                     const SizedBox(height: Tk.s3),
                     if (state.awaitingCode)

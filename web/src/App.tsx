@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { DashboardsPage } from './features/dashboards/DashboardsPage';
-import { EmptyState, SkeletonRows } from './design-system/components';
+import { EmptyState, LoadingMark } from './design-system/components';
 import { useTranslation } from 'react-i18next';
 import { ApprovalsPage } from './features/approvals/ApprovalsPage';
 import { TrackingPage } from './features/tracking/TrackingPage';
@@ -51,9 +51,9 @@ import { tokenStore } from './shared/auth/token-store';
 function Protected() {
   const { t } = useTranslation();
   const { profile, loading, restoring } = useAuth();
-  if (restoring) return <SkeletonRows label={t('common.loading')} />;
+  if (restoring) return <LoadingMark variant="screen" label={t('common.loading')} />;
   if (!tokenStore.getAccess()) return <Navigate to="/login" replace />;
-  if (loading || !profile) return <SkeletonRows label={t('common.loading')} />;
+  if (loading || !profile) return <LoadingMark variant="screen" label={t('common.loading')} />;
   return (
     <>
       <RealtimeSync />
@@ -69,9 +69,9 @@ function Protected() {
 function ProtectedSheet() {
   const { t } = useTranslation();
   const { profile, loading, restoring } = useAuth();
-  if (restoring) return <SkeletonRows label={t('common.loading')} />;
+  if (restoring) return <LoadingMark variant="screen" label={t('common.loading')} />;
   if (!tokenStore.getAccess()) return <Navigate to="/login" replace />;
-  if (loading || !profile) return <SkeletonRows label={t('common.loading')} />;
+  if (loading || !profile) return <LoadingMark variant="screen" label={t('common.loading')} />;
   return <Outlet />;
 }
 
