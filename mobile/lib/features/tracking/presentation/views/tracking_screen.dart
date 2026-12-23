@@ -39,7 +39,7 @@ class _TrackingView extends StatelessWidget {
   final List<Map<String, dynamic>> sites;
 
   Widget _section(Strings t, ResourceState<List<JsonMap>> state, String empty, Widget Function(JsonMap) row) => switch (state) {
-        ResourceLoading<List<JsonMap>>() => const FlowCard(child: Center(child: FlowLoading(size: 88))),
+        ResourceLoading<List<JsonMap>>() => const FlowCard(child: Center(child: FlowLoading(size: 64))),
         ResourceFailed<List<JsonMap>>(:final failure) => FlowCard(child: Text(failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted))),
         ResourceLoaded<List<JsonMap>>(:final data) => data.isEmpty ? FlowEmpty(empty) : Column(children: [for (final r in data) Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: row(r))]),
       };

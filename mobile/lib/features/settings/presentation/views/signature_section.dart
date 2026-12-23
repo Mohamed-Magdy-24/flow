@@ -168,7 +168,7 @@ class _SignatureViewState extends State<_SignatureView> {
           const SizedBox(height: Tk.s1),
           Text(t('account.signatureBody'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
           if (state.loading)
-            const Padding(padding: EdgeInsets.only(top: Tk.s3), child: Center(child: FlowLoading(size: 72)))
+            const Padding(padding: EdgeInsets.only(top: Tk.s3), child: Center(child: FlowLoading(size: 56)))
           else if (state.failure != null)
             Padding(
               padding: const EdgeInsets.only(top: Tk.s3),

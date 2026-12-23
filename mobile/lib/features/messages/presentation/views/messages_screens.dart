@@ -158,7 +158,7 @@ class _ThreadViewState extends State<_ThreadView> {
         Expanded(
           child: Builder(
             builder: (context) {
-              if (data is ResourceLoading<ThreadData>) return const Center(child: FlowLoading(size: 88));
+              if (data is ResourceLoading<ThreadData>) return const Center(child: FlowLoading(size: 64));
               if (data is ResourceFailed<ThreadData>) return Center(child: Text(data.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)));
               final items = (data as ResourceLoaded<ThreadData>).data.messages;
               if (items.isEmpty) return Center(child: Text(t('noMessages'), style: flowText(Tk.tSm, color: Palette.muted)));
