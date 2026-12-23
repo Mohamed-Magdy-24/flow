@@ -35,10 +35,21 @@ body {
 .splash {
   min-height: 100%;
   min-height: 100dvh;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
   padding: 24px 16px;
   box-sizing: border-box;
+}
+.splash__word {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--splash-ink);
 }
 .splash__mark {
   width: min(96px, 40vw, 40dvh);
