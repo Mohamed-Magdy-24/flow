@@ -51,7 +51,14 @@ class _PersonSheetState extends State<_PersonSheet> {
       child: SizedBox(
         // 460 on a tall phone; on a short screen or with the keyboard up the
         // sheet shrinks and its list scrolls instead of overflowing.
-        height: (MediaQuery.sizeOf(context).height * 0.85 - MediaQuery.of(context).viewInsets.bottom).clamp(240.0, 460.0),
+        height: () {
+          final screen = MediaQuery.sizeOf(context).height;
+          final keyboard = MediaQuery.of(context).viewInsets.bottom;
+          // 460 on a tall phone; never taller than the space actually left
+          // above the keyboard, even on a short landscape screen.
+          final available = screen - keyboard - Tk.s4 * 2;
+          return (screen * 0.85 - keyboard).clamp(0.0, 460.0).clamp(0.0, available < 0 ? 0.0 : available);
+        }(),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const Icon(LucideIcons.users, size: 18),
