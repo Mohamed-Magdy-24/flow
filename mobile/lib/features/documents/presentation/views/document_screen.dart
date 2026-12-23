@@ -330,7 +330,7 @@ class _DocumentView extends StatelessWidget {
       body: BlocBuilder<DocumentCubit, ResourceState<DocumentDetail>>(
         builder: (context, state) {
           if (state is ResourceLoading<DocumentDetail>) {
-            return ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Center(child: FlowLoading(size: 112)))]);
+            return ListView(padding: const EdgeInsets.all(Tk.s4), children: const [FlowCard(child: Center(child: FlowLoading(size: 64)))]);
           }
           if (state is ResourceFailed<DocumentDetail>) {
             final failure = state.failure;
