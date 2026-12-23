@@ -179,9 +179,8 @@ class _AskFormState extends State<_AskForm> {
           _pickGroup(t('req.caps'), [for (final c in o.capabilities) ('${c['key']}', t('capabilities.name.${c['key']}'))], _caps),
           if (_chosen == 0) Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('req.nothingChosen'), style: flowText(Tk.tXs, color: Palette.muted))),
           const SizedBox(height: Tk.s4),
-          Row(children: [
+          Wrap(alignment: WrapAlignment.spaceBetween, spacing: Tk.s2, runSpacing: Tk.s2, children: [
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
-            const Spacer(),
             FilledButton(onPressed: _valid && !context.watch<AskAccessCubit>().state ? _send : null, child: Text(t('req.send'))),
           ]),
         ]),
@@ -218,7 +217,7 @@ class _AccessRequestsViewState extends State<_AccessRequestsView> {
       builder: (c) => AlertDialog(
         backgroundColor: Palette.surface,
         title: Text(t('req.rejectTitle'), style: flowText(Tk.tLg, w: FontWeight.w600)),
-        content: FlowField(label: t('req.note'), controller: note, rtlAware: true),
+        content: SingleChildScrollView(child: FlowField(label: t('req.note'), controller: note, rtlAware: true)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('req.reject'))),
@@ -241,7 +240,7 @@ class _AccessRequestsViewState extends State<_AccessRequestsView> {
       body: BlocBuilder<AccessRequestsCubit, ResourceState<ApprovalInbox>>(
         builder: (context, state) {
           if (state is ResourceFailed<ApprovalInbox>) return Center(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)));
-          if (state is! ResourceLoaded<ApprovalInbox>) return const Center(child: CircularProgressIndicator());
+          if (state is! ResourceLoaded<ApprovalInbox>) return const Center(child: FlowLoading(size: 64));
           final items = state.data.items;
           final opts = state.data.options;
           _canRoles = state.data.canGrantRoles;
@@ -364,9 +363,8 @@ class _EditGrantSheetState extends State<_EditGrantSheet> {
           const SizedBox(height: Tk.s3),
           FlowField(label: t('req.note'), controller: _note, rtlAware: true),
           const SizedBox(height: Tk.s4),
-          Row(children: [
+          Wrap(alignment: WrapAlignment.spaceBetween, spacing: Tk.s2, runSpacing: Tk.s2, children: [
             TextButton(onPressed: () => Navigator.of(context).pop(null), child: Text(t('cancel'))),
-            const Spacer(),
             FilledButton(
               onPressed: () => Navigator.of(context).pop({
                 'roleCodes': _roles.toList(),

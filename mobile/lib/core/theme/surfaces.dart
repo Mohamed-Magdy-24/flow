@@ -97,8 +97,10 @@ class FlowBadge extends StatelessWidget {
     };
     // A status is a stamp: squared, small, tracked, and never the loudest thing on the row.
     return Container(
-      height: 20,
-      padding: const EdgeInsets.symmetric(horizontal: Tk.s2),
+      // A floor, not a fixed height: at large text scaling the stamp grows
+      // with its label instead of clipping it.
+      constraints: const BoxConstraints(minHeight: 20),
+      padding: const EdgeInsets.symmetric(horizontal: Tk.s2, vertical: 2),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(Tk.rXs),
@@ -255,55 +257,3 @@ Tone statusTone(String status) => switch (status) {
   'CANCELLED' => Tone.danger,
   _ => Tone.neutral,
 };
-
-/// Loading placeholder with the web's shimmer (--duration-shimmer, standard easing).
-class Skeleton extends StatefulWidget {
-  const Skeleton({super.key, this.height = 16, this.width});
-  final double height;
-  final double? width;
-  @override
-  State<Skeleton> createState() => _SkeletonState();
-}
-
-class _SkeletonState extends State<Skeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: Tk.dShimmer,
-  );
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Motion is always full: the shimmer runs.
-    if (!_c.isAnimating) _c.repeat();
-  }
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _c,
-    builder: (context, _) {
-      final p = Tk.ease.transform(_c.value);
-      return Container(
-        height: widget.height,
-        width: widget.width,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Tk.rSm),
-          gradient: LinearGradient(
-            begin: Alignment(-3 + 4 * p, 0),
-            end: Alignment(-1 + 4 * p, 0),
-            colors: [
-              Palette.surfaceHover,
-              Palette.border,
-              Palette.surfaceHover,
-            ],
-          ),
-        ),
-      );
-    },
-  );
-}
