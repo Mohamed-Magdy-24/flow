@@ -148,23 +148,28 @@ class _ShellViewState extends State<_ShellView> {
                   PageIn(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: Tk.s4),
-                      child: Row(children: [
-                        Expanded(child: FlowPicker(
+                      // Side by side when there is room; stacked on a
+                      // narrow phone so neither picker is squeezed.
+                      child: LayoutBuilder(builder: (context, box) {
+                        final statusPicker = FlowPicker(
                           label: t('common.status'),
                           placeholder: t('common.all'),
                           value: _st.status.isEmpty ? null : _st.status,
                           options: () => {'': t('common.all'), for (final c in const ['DRAFT', 'IN_REVIEW', 'RETURNED', 'RETURNED_TO_ADMIN', 'AT_PURCHASING', 'APPROVED', 'PAID', 'CANCELLED']) c: t(c)},
                           onChanged: (v) => _cubit.filter(status: v),
-                        )),
-                        const SizedBox(width: Tk.s3),
-                        Expanded(child: FlowPicker(
+                        );
+                        final typePicker = FlowPicker(
                           label: t('common.type'),
                           placeholder: t('common.all'),
                           value: _st.type.isEmpty ? null : _st.type,
                           options: () => {'': t('common.all'), for (final ty in _types) '${ty['code']}': '${t.isAr ? ty['nameAr'] ?? ty['nameEn'] : ty['nameEn'] ?? ty['nameAr'] ?? ty['code']}'},
                           onChanged: (v) => _cubit.filter(type: v),
-                        )),
-                      ]),
+                        );
+                        if (box.maxWidth < 360) {
+                          return Column(children: [statusPicker, const SizedBox(height: Tk.s3), typePicker]);
+                        }
+                        return Row(children: [Expanded(child: statusPicker), const SizedBox(width: Tk.s3), Expanded(child: typePicker)]);
+                      }),
                     ),
                   ),
                   PageIn(
@@ -242,7 +247,8 @@ class _ShellViewState extends State<_ShellView> {
             behavior: HitTestBehavior.opaque,
             onTap: () { Navigator.of(context).pop(); onTap(); },
             child: Container(
-              height: Tk.control,
+              // A floor: at large text scaling the row grows, never clips.
+              constraints: const BoxConstraints(minHeight: Tk.control),
               padding: const EdgeInsets.symmetric(horizontal: Tk.s3),
               decoration: BoxDecoration(color: active ? Palette.surfaceHover : null, borderRadius: BorderRadius.circular(Tk.rMd)),
               child: Row(children: [
@@ -263,7 +269,7 @@ class _ShellViewState extends State<_ShellView> {
         child: Padding(
           padding: const EdgeInsets.all(Tk.s4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [const FlowLogo(size: 36), const SizedBox(width: Tk.s3), Text(t('appName'), style: flowText(Tk.tLg, w: FontWeight.w600))]),
+            Row(children: [const FlowLogo(size: 36), const SizedBox(width: Tk.s3), Expanded(child: Text(t('appName'), maxLines: 1, overflow: TextOverflow.ellipsis, style: flowText(Tk.tLg, w: FontWeight.w600)))]),
             Expanded(
               child: ListView(padding: EdgeInsets.zero, children: [
                 group(t('navDesk')),

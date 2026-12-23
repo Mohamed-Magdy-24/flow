@@ -59,6 +59,11 @@ class _LoginViewState extends State<_LoginView> {
   }
 
   Widget _form(BuildContext context, Strings t, LoginCubit cubit, LoginState state) {
+    // Card padding and logo follow the available width: tight on a small
+    // phone so fields keep room, roomier on a tablet.
+    final width = MediaQuery.sizeOf(context).width;
+    final cardPad = width < 360 ? Tk.s5 : Tk.s8;
+    final logoSize = (MediaQuery.sizeOf(context).shortestSide * 0.16).clamp(44.0, 72.0);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -68,9 +73,9 @@ class _LoginViewState extends State<_LoginView> {
               constraints: const BoxConstraints(maxWidth: 416),
               child: PageIn(
                 child: FlowCard(
-                  padding: const EdgeInsets.all(Tk.s8),
+                  padding: EdgeInsets.all(cardPad),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    const Center(child: FlowLogo(size: 56)),
+                    Center(child: FlowLogo(size: logoSize)),
                     const SizedBox(height: Tk.s3),
                     Text(t(state.awaitingCode ? 'twoFactorTitle' : state.registering ? 'regTitle' : 'title'), textAlign: TextAlign.center, style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.5)),
                     const SizedBox(height: Tk.s3),

@@ -97,8 +97,10 @@ class FlowBadge extends StatelessWidget {
     };
     // A status is a stamp: squared, small, tracked, and never the loudest thing on the row.
     return Container(
-      height: 20,
-      padding: const EdgeInsets.symmetric(horizontal: Tk.s2),
+      // A floor, not a fixed height: at large text scaling the stamp grows
+      // with its label instead of clipping it.
+      constraints: const BoxConstraints(minHeight: 20),
+      padding: const EdgeInsets.symmetric(horizontal: Tk.s2, vertical: 2),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(Tk.rXs),
