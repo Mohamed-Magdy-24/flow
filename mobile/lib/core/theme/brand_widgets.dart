@@ -140,6 +140,7 @@ class _FlowLoadingState extends State<FlowLoading>
             ),
           ),
         ),
+        ),
         );
       },
     );
