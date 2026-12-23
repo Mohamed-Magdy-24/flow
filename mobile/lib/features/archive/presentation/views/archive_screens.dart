@@ -193,7 +193,7 @@ class _ArchiveListViewState extends State<_ArchiveListView> {
               if (w.canUpload) OutlinedButton(onPressed: _bulk, child: Text(t('archive.bulk'))),
               if (w.canManage) OutlinedButton(onPressed: _policy, child: Text(t('archive.ruleButton'))),
             ])),
-            if (state is ResourceLoading<JsonMap>) const FlowCard(child: Skeleton())
+            if (state is ResourceLoading<JsonMap>) const FlowCard(child: Center(child: FlowLoading(size: 88)))
             else if (state is ResourceFailed<JsonMap>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)))
             else if (items.isEmpty) FlowEmpty(_q.text.trim().isEmpty ? t('archive.empty') : t('archive.noResults'))
             else
@@ -304,7 +304,7 @@ class _ArchiveItemView extends StatelessWidget {
       ]),
       body: BlocBuilder<ArchiveItemCubit, ResourceState<JsonMap>>(
         builder: (context, state) {
-          if (state is ResourceLoading<JsonMap>) return const Padding(padding: EdgeInsets.all(Tk.s4), child: FlowCard(child: Skeleton()));
+          if (state is ResourceLoading<JsonMap>) return const Padding(padding: EdgeInsets.all(Tk.s4), child: FlowCard(child: Center(child: FlowLoading(size: 88))));
           if (state is ResourceFailed<JsonMap>) return Center(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted)));
           final data = (state as ResourceLoaded<JsonMap>).data;
           final item = data['item'] as JsonMap;

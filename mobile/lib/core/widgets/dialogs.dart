@@ -62,7 +62,7 @@ class _PersonSheetState extends State<_PersonSheet> {
           Expanded(
             child: BlocBuilder<ResourceCubit<List<JsonMap>>, ResourceState<List<JsonMap>>>(
               builder: (context, state) {
-                if (state is ResourceLoading<List<JsonMap>>) return const FlowCard(child: Skeleton());
+                if (state is ResourceLoading<List<JsonMap>>) return const FlowCard(child: Center(child: FlowLoading(size: 88)));
                 if (state is ResourceFailed<List<JsonMap>>) return Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted));
                 final q = _q.text.trim().toLowerCase();
                 final rows = (state as ResourceLoaded<List<JsonMap>>).data.where((u) => q.isEmpty || '${u['fullName']}'.toLowerCase().contains(q)).toList();
@@ -219,7 +219,7 @@ class _MyActivityView extends StatelessWidget {
             const SizedBox(height: Tk.s2),
             Text(t('g.activitySubtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
-            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Skeleton())
+            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Center(child: FlowLoading(size: 88)))
             else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted))),
             for (final r in rows)
               Padding(

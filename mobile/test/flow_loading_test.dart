@@ -1,0 +1,91 @@
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+Widget _host(Widget child) => MaterialApp(home: Scaffold(body: Center(child: child)));
+
+void main() {
+  testWidgets('the logo is the still mark at the asked size', (tester) async {
+    await tester.pumpWidget(_host(const FlowLogo(size: 56)));
+    expect(find.byType(FlowLogo), findsOneWidget);
+    expect(tester.getSize(find.byType(FlowLogo)), const Size(56, 56));
+    // A still mark schedules no frames: nothing keeps the tree awake.
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  testWidgets('loading animates on the shimmer token and stops when removed', (tester) async {
+    await tester.pumpWidget(_host(const FlowLoading(size: 96, semanticsLabel: 'Loading')));
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+    expect(tester.getSize(find.byType(FlowLoading)), const Size(96, 96));
+
+    // The loop runs: frames keep being scheduled across a full cycle.
+    await tester.pump(Tk.dShimmer ~/ 2);
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pump(Tk.dShimmer ~/ 2);
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    expect(tester.takeException(), isNull);
+
+    // Removing it disposes the controller: no ticker leaks, no frames left.
+    await tester.pumpWidget(_host(const SizedBox()));
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('loading fits a busy button on an inverse surface', (tester) async {
+    await tester.pumpWidget(
+      _host(FlowLoading(size: 20, ink: Palette.inverseText, accent: Palette.inverseText)),
+    );
+    expect(tester.getSize(find.byType(FlowLoading)), const Size(20, 20));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(_host(const SizedBox()));
+  });
+
+  testWidgets('pull to refresh shows the mark and runs the refresh', (tester) async {
+    var refreshes = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlowRefreshIndicator(
+            onRefresh: () async => refreshes++,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: const [SizedBox(height: 200, child: Text('row'))],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(FlowLoading), findsNothing);
+
+    await tester.drag(find.byType(ListView), const Offset(0, 160));
+    await tester.pump();
+    expect(find.byType(FlowLoading), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(refreshes, 1);
+    expect(find.byType(FlowLoading), findsNothing);
+  });
+
+  testWidgets('a short pull does not refresh', (tester) async {
+    var refreshes = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FlowRefreshIndicator(
+            onRefresh: () async => refreshes++,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: const [SizedBox(height: 200, child: Text('row'))],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, 24));
+    await tester.pumpAndSettle();
+    expect(refreshes, 0);
+    expect(find.byType(FlowLoading), findsNothing);
+  });
+}
