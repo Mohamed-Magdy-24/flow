@@ -24,7 +24,7 @@
 
 .automation__form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
   gap: var(--space-3);
   align-items: end;
 }
@@ -86,13 +86,13 @@
 /* The board keeps its own height, but on this page the inspector has to stay reachable, so the work
    surface is shorter here and the panel follows it in the page instead of hiding under it. */
 .automation__canvas .cboard__viewport {
-  height: clamp(320px, 46vh, 560px);
+  height: min(clamp(320px, 46dvh, 560px), 85dvh);
 }
 
 /* The runs screen: two filters, then the record of what each run did. */
 .automation-filters { display: flex; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); flex-wrap: wrap; }
-.automation-filters label { display: grid; gap: var(--space-1); min-width: 200px; }
-.automation-run__meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); margin: 0 0 var(--space-4); }
+.automation-filters label { display: grid; gap: var(--space-1); flex: 1 1 200px; min-width: min(200px, 100%); }
+.automation-run__meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: var(--space-3); margin: 0 0 var(--space-4); }
 .automation-run__meta dt { font-size: var(--text-sm); color: var(--color-text-muted); }
 .automation-run__meta dd { margin: 2px 0 0; }
 .automation-run__actions { margin-bottom: var(--space-3); }

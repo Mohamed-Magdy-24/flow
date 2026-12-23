@@ -41,12 +41,12 @@
   align-items: center;
   gap: var(--space-3);
 }
+/* 56px from the mark itself, capped by the viewport in FlowMark.css. */
 .login__logo {
-  width: 3.5rem;
-  height: 3.5rem;
   flex: none;
 }
 .login__title {
+  overflow-wrap: break-word;
   font-size: var(--text-xl);
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-tight);

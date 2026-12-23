@@ -93,7 +93,14 @@ class _ContactSheetState extends State<_ContactSheet> {
     return Padding(
       padding: EdgeInsets.fromLTRB(Tk.s4, Tk.s4, Tk.s4, MediaQuery.of(context).viewInsets.bottom + Tk.s4),
       child: SizedBox(
-        height: 420,
+        // 420 on a tall phone; shrinks above the keyboard / on a short
+        // screen and its list scrolls instead of overflowing.
+        height: () {
+          final screen = MediaQuery.sizeOf(context).height;
+          final keyboard = MediaQuery.of(context).viewInsets.bottom;
+          final available = screen - keyboard - Tk.s4 * 2;
+          return (screen * 0.85 - keyboard).clamp(0.0, 420.0).clamp(0.0, available < 0 ? 0.0 : available);
+        }(),
         child: Column(children: [
           FlowField(label: t('searchPeople'), controller: _q, rtlAware: true, onChanged: (_) => setState(() {})),
           const SizedBox(height: Tk.s3),
@@ -152,7 +159,7 @@ class _ThreadViewState extends State<_ThreadView> {
     return Scaffold(
       appBar: FlowTopBar(
         leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop()),
-        actions: [Padding(padding: const EdgeInsets.only(left: Tk.s2, right: Tk.s2), child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 220), child: Text(widget.peer, maxLines: 1, overflow: TextOverflow.ellipsis, style: flowText(Tk.tMd, w: FontWeight.w600))))],
+        actions: [Padding(padding: const EdgeInsets.only(left: Tk.s2, right: Tk.s2), child: ConstrainedBox(constraints: BoxConstraints(maxWidth: (MediaQuery.sizeOf(context).width * 0.55).clamp(96.0, 320.0)), child: Text(widget.peer, maxLines: 1, overflow: TextOverflow.ellipsis, style: flowText(Tk.tMd, w: FontWeight.w600))))],
       ),
       body: Column(children: [
         Expanded(
@@ -169,7 +176,7 @@ class _ThreadViewState extends State<_ThreadView> {
                     child: Container(
                       margin: const EdgeInsets.only(bottom: Tk.s2),
                       padding: const EdgeInsets.symmetric(horizontal: Tk.s3, vertical: Tk.s2),
-                      constraints: const BoxConstraints(maxWidth: 300),
+                      constraints: BoxConstraints(maxWidth: (MediaQuery.sizeOf(context).width * 0.82).clamp(0.0, 560.0)),
                       decoration: BoxDecoration(color: m['sender_id'] == me ? Palette.inverseBg : Palette.surface, borderRadius: BorderRadius.circular(Tk.rMd), border: Border.all(color: Palette.border)),
                       child: Text('${m['body']}', style: flowText(Tk.tSm, color: m['sender_id'] == me ? Palette.inverseText : Palette.text, height: 1.5)),
                     ),
