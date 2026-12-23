@@ -58,6 +58,18 @@ const baseSchema = z.object({
   DB_PASSWORD: z.string().min(1).optional(),
   /** Optional: where the first-run setup code is written (mode 0600). Required in production, where the code is never logged. */
   SETUP_CODE_FILE: z.string().min(1).optional(),
+  /**
+   * Operator alert webhook (chat/pager bridge accepting a JSON POST). Unset
+   * disables alerting. HTTPS only, except loopback for a local bridge.
+   */
+  ALERT_WEBHOOK_URL: z.string().url().refine((value) => {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.hostname === '127.0.0.1' || url.hostname === 'localhost';
+  }, 'ALERT_WEBHOOK_URL must be https (loopback http allowed)').optional(),
+  /** Server errors (5xx) inside five minutes that raise one alert. */
+  ALERT_SERVER_ERROR_THRESHOLD: z.coerce.number().int().min(1).max(10_000).default(10),
+  /** Failed sign-ins inside five minutes that raise one unusual-activity alert. */
+  ALERT_AUTH_FAILURE_THRESHOLD: z.coerce.number().int().min(1).max(10_000).default(20),
   DB_POOL_MAX: z.coerce.number().int().positive().default(POOL_DEFAULTS.max),
   DB_IDLE_TIMEOUT_MS: z.coerce.number().int().positive().default(POOL_DEFAULTS.idleTimeoutMs),
   /** Longest one database statement may run for the API server. */
@@ -341,6 +353,7 @@ export type AppConfig = Readonly<{
   archiveSweepMinutes: number;
   autoArchiveBatchSize: number;
   setupCodeFile: string | null;
+  alerts: { webhookUrl: string | null; serverErrorThreshold: number; authFailureThreshold: number };
   retention: { refreshDays: number; loginAttemptHours: number; sweepMinutes: number; batchSize: number };
   sessionListLimit: number;
   totp: {
@@ -372,6 +385,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     databaseUrl: withDbPassword(e.DATABASE_URL, e.DB_PASSWORD),
     databaseDirectUrl: withDbPassword(e.DATABASE_DIRECT_URL ?? e.DATABASE_URL, e.DB_PASSWORD),
     setupCodeFile: e.SETUP_CODE_FILE ?? null,
+    alerts: {
+      webhookUrl: e.ALERT_WEBHOOK_URL ?? null,
+      serverErrorThreshold: e.ALERT_SERVER_ERROR_THRESHOLD,
+      authFailureThreshold: e.ALERT_AUTH_FAILURE_THRESHOLD,
+    },
     db: { poolMax: e.DB_POOL_MAX, idleTimeoutMs: e.DB_IDLE_TIMEOUT_MS, statementTimeoutMs: e.DB_STATEMENT_TIMEOUT_MS, connectTimeoutMs: e.DB_CONNECT_TIMEOUT_MS },
     jwtAccessSecret: e.JWT_ACCESS_SECRET,
     jwtAccessTtlSeconds: e.JWT_ACCESS_TTL_SECONDS,

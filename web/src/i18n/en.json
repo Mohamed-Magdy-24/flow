@@ -253,6 +253,7 @@
     "chooseFactory": "Factory",
     "saveDraft": "Save draft",
     "saveAndSubmit": "Save and submit",
+    "draftRestored": "Your earlier choices on this form were restored. Amounts and written details are never kept on this device.",
     "noTypes": "Your roles cannot create documents.",
     "sortLabel": "Sort",
     "sortUpdated": "Recently updated",
@@ -549,12 +550,14 @@
     "rate_limited": "Too many requests. Wait a moment.",
     "internal": "Something went wrong on our side.",
     "network": "Cannot reach the server.",
+    "timeout": "The server did not answer in time. Nothing was lost; try again.",
     "unknown": "Something went wrong.",
     "loadFailed": "This screen could not be loaded. Nothing was lost; try again.",
     "field": {
       "required": "This field is required.",
       "invalid": "This value is not valid.",
-      "length": "The length is out of range."
+      "length": "The length is out of range.",
+      "number": "Enter a number, for example 1250.50."
     },
     "detail": {
       "no_approval": "A cycle needs at least one approval stage.",

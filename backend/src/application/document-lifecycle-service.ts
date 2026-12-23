@@ -13,7 +13,7 @@ type Tx = pg.PoolClient;
 import { decodeSignature, validateSignatureImage, type SignaturePayload } from '../domain/signature.js';
 import { missingRequiredSlots } from '../domain/paper-form.js';
 import type { AutomationVia } from '../domain/automation-policy.js';
-import { DocumentCore, toState, type DraftInput } from './document-core.js';
+import { DocumentCore, toState, type DraftInput, type IdempotentRequest } from './document-core.js';
 import { idempotencyRequestHash, isIdempotencyClaimConflict } from '../domain/idempotency.js';
 import type { StoredIdempotentResponse } from '../infrastructure/repositories/idempotency-repository.js';
 
@@ -258,8 +258,8 @@ export class DocumentLifecycleService extends DocumentCore {
     });
   }
 
-  async submit(p: Principal, id: string, version: number): Promise<void> {
-    await withTransaction(this.pool, async (tx) => {
+  async submit(p: Principal, id: string, version: number, idem?: IdempotentRequest | null): Promise<boolean> {
+    return this.runIdempotentAction(p, id, idem, { version }, async (tx) => {
       const doc = await this.lockOwned(tx, id, version);
       const wf = await this.docs.loadWorkflow(tx, doc.workflowId);
       const type = await this.typeById(tx, doc.docTypeId);
@@ -332,8 +332,8 @@ export class DocumentLifecycleService extends DocumentCore {
     });
   }
 
-  async receive(p: Principal, id: string, version: number): Promise<void> {
-    await withTransaction(this.pool, async (tx) => {
+  async receive(p: Principal, id: string, version: number, idem?: IdempotentRequest | null): Promise<boolean> {
+    return this.runIdempotentAction(p, id, idem, { version }, async (tx) => {
       const { doc, step } = await this.lockInReview(tx, id, version);
       await this.requireStepAuthority(tx, p, doc, step);
       if (step.actionKind !== 'receive_and_approve') throw conflict('This step does not need to be marked as received');
@@ -351,12 +351,12 @@ export class DocumentLifecycleService extends DocumentCore {
    * Flow ID and position at that moment. A delegate signs with their own active signature, never
    * the delegator's, and the paper records whose behalf it was on.
    */
-  async approve(p: Principal, id: string, version: number, signature?: SignaturePayload | null, via?: AutomationVia): Promise<void> {
+  async approve(p: Principal, id: string, version: number, signature?: SignaturePayload | null, via?: AutomationVia, idem?: IdempotentRequest | null): Promise<boolean> {
     const drawn = decodeSignature(signature, this.limits.signatureMaxBytes);
     // What other systems are told once the approval has committed, so a queued call never describes a
     // decision that rolled back.
     const announcement: { value: { documentId: string; number: string | null; typeCode: string; stepNo: number; status: string; workflowId: string } | null } = { value: null };
-    await withTransaction(this.pool, async (tx) => {
+    const replayed = await this.runIdempotentAction(p, id, idem, { version, signature: signature ?? null }, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
       const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
       const type = await this.typeById(tx, doc.docTypeId);
@@ -468,11 +468,12 @@ export class DocumentLifecycleService extends DocumentCore {
         approver: p.id,
       }, (node.rows[0]?.id as string | undefined) ?? null, p);
     }
+    return replayed;
   }
 
-  async returnDocument(p: Principal, id: string, version: number, comment: string, to?: 'creator' | 'accounts_admin', via?: AutomationVia): Promise<void> {
+  async returnDocument(p: Principal, id: string, version: number, comment: string, to?: 'creator' | 'accounts_admin', via?: AutomationVia, idem?: IdempotentRequest | null): Promise<boolean> {
     const clean = state.validateReturnComment(comment);
-    await withTransaction(this.pool, async (tx) => {
+    return this.runIdempotentAction(p, id, idem, { version, comment, to: to ?? null }, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
       const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
       const t = state.returnDocument(toState(doc), wf, to);
@@ -520,8 +521,8 @@ export class DocumentLifecycleService extends DocumentCore {
     });
   }
 
-  async withdraw(p: Principal, id: string, version: number): Promise<void> {
-    await withTransaction(this.pool, async (tx) => {
+  async withdraw(p: Principal, id: string, version: number, idem?: IdempotentRequest | null): Promise<boolean> {
+    return this.runIdempotentAction(p, id, idem, { version }, async (tx) => {
       const doc = await this.lockOwned(tx, id, version);
       const t = state.withdraw(toState(doc), p.id);
       await this.docs.applyTransition(tx, id, t);
