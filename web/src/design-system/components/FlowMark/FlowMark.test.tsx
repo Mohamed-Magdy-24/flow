@@ -5,14 +5,28 @@ import { SkeletonRows } from '../Skeleton/Skeleton';
 import { FlowMark, LoadingMark } from './FlowMark';
 
 describe('the Flow mark', () => {
-  it('draws one paper joined to four ink stages and four muted stages', () => {
+  it('draws the Aurora Glass paper inside two rings with eight stages, and never animates', () => {
     const { container } = render(<FlowMark label="Flow" />);
     expect(screen.getByRole('img', { name: 'Flow' })).toBeTruthy();
+    // The paper: folded accent corner, three muted text lines, check badge at its foot.
     expect(container.querySelectorAll('.flow-mark__paper')).toHaveLength(1);
-    expect(container.querySelectorAll('.flow-mark__node--cardinal')).toHaveLength(4);
-    expect(container.querySelectorAll('.flow-mark__node--diagonal')).toHaveLength(4);
+    expect(container.querySelectorAll('.flow-mark__fold-fill')).toHaveLength(1);
+    expect(container.querySelectorAll('.flow-mark__text-line')).toHaveLength(3);
+    expect(container.querySelectorAll('.flow-mark__check')).toHaveLength(1);
+    // Two orbit rings, eight spokes, eight nodes: four cardinals with ink dots, three
+    // smaller diagonals, and the one accent node.
+    expect(container.querySelectorAll('.flow-mark__ring-outer')).toHaveLength(1);
+    expect(container.querySelectorAll('.flow-mark__ring-inner')).toHaveLength(1);
     expect(container.querySelectorAll('.flow-mark__edge')).toHaveLength(8);
-    expect(container.querySelectorAll('.flow-mark__point')).toHaveLength(1);
+    expect(container.querySelectorAll('.flow-mark__node')).toHaveLength(8);
+    expect(container.querySelectorAll('.flow-mark__node--cardinal')).toHaveLength(4);
+    expect(container.querySelectorAll('.flow-mark__node-dot')).toHaveLength(4);
+    expect(container.querySelectorAll('.flow-mark__node--diagonal')).toHaveLength(3);
+    expect(container.querySelectorAll('.flow-mark__node--accent')).toHaveLength(1);
+    // The logo is static on every surface: no animated form, no pulses, no text.
+    expect(container.querySelector('.flow-mark--animated')).toBeNull();
+    expect(container.querySelectorAll('.flow-mark__pulse')).toHaveLength(0);
+    expect(container.textContent).toBe('');
   });
 
   it('is decoration beside the product name when it carries no label', () => {
@@ -28,11 +42,15 @@ describe('the Flow mark', () => {
     const status = screen.getByRole('status', { name: 'جارٍ التحميل' });
     expect(status.className).toContain('loading-mark--screen');
     expect(container.querySelector('.flow-mark--animated')).toBeTruthy();
-    // The merged loop: one orbiting ring, eight drawing lines, eight travelling pulses.
+    // The loading loop, separate from the static logo: the same Aurora Glass geometry
+    // orbiting as one, eight drawing spokes, eight travelling pulses, the check badge.
     expect(container.querySelectorAll('.flow-mark__orbit')).toHaveLength(1);
+    expect(container.querySelectorAll('.flow-mark__ring-outer')).toHaveLength(1);
+    expect(container.querySelectorAll('.flow-mark__ring-inner')).toHaveLength(1);
     expect(container.querySelectorAll('.flow-mark__edge')).toHaveLength(8);
     expect(container.querySelectorAll('.flow-mark__pulse')).toHaveLength(8);
     expect(container.querySelectorAll('.flow-mark__node')).toHaveLength(8);
+    expect(container.querySelectorAll('.flow-mark__check')).toHaveLength(1);
     // No word or label under the loading mark; the name is spoken only.
     expect(container.textContent).toBe('');
     expect(container.querySelector('.loading-mark__wordmark')).toBeNull();

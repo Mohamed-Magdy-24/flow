@@ -68,6 +68,11 @@ abstract final class ApiPaths {
 
   // Profile, sessions, notification preferences
   static const String me = '/me';
+  // First-time onboarding: PATCH stamps me.onboardingCompletedAt.
+  static const String onboarding = '/me/onboarding';
+  // Role guides the account still owes a look at, and acknowledging them.
+  static const String myGuides = '/me/guides';
+  static const String myGuidesAck = '/me/guides/ack';
   static const String myAvatar = '/me/avatar';
   static const String mySessions = '/me/sessions';
   static const String revokeOtherSessions = '/me/sessions/revoke-others';
