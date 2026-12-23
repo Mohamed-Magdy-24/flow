@@ -129,8 +129,6 @@ export function LoadingMark({
       <span className="flow-mark-wrap" style={{ '--mark-size': `${markSize}px` } as React.CSSProperties} aria-hidden="true">
         <MarkDrawing animated />
       </span>
-      {variant === 'screen' ? <span className="loading-mark__wordmark">Flow</span> : null}
-      {variant === 'screen' && label ? <span className="loading-mark__label">{label}</span> : null}
     </>
   );
   if (!label) return <div className={`loading-mark loading-mark--${variant}`} aria-hidden="true">{body}</div>;
