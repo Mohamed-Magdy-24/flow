@@ -7,7 +7,12 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  height: var(--control-height);
+  /* min-height, not height: a long label in a narrow plate wraps and grows
+     instead of clipping. Single-line buttons render exactly as before. */
+  min-height: var(--control-height);
+  max-width: 100%;
+  min-width: 0;
+  text-align: center;
   padding-inline: var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -15,7 +20,7 @@
   font-weight: var(--weight-semibold);
   letter-spacing: 0.005em;
   cursor: pointer;
-  white-space: nowrap;
+  overflow-wrap: break-word;
   transition: background var(--duration-2) var(--ease-standard), border-color var(--duration-2) var(--ease-standard),
     color var(--duration-2) var(--ease-standard), transform var(--duration-1) var(--ease-standard);
 }
@@ -59,11 +64,12 @@
   background: var(--color-danger-bg);
 }
 .btn--sm {
-  height: 1.75rem;
+  min-height: 1.75rem;
   padding-inline: var(--space-2);
   font-size: var(--text-xs);
 }
 .btn--icon {
+  flex: none;
   width: var(--control-height);
   padding: 0;
 }
@@ -72,6 +78,28 @@
 }
 @media (max-width: 900px), (pointer: coarse) {
   .btn--sm {
-    height: var(--touch-target);
+    min-height: var(--touch-target);
+  }
+}
+
+/* Loading: the Flow mark's accent point at button scale, breathing while the action runs.
+   Transform and opacity only, full motion like everywhere else in the product. */
+.btn__loading-point {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  animation: btn-loading-point var(--duration-pulse) var(--ease-in-out) infinite;
+}
+@keyframes btn-loading-point {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.45);
+    opacity: 0.4;
   }
 }

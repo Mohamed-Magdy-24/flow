@@ -5,7 +5,7 @@
 }
 
 .rules__filter {
-  max-width: 320px;
+  max-width: min(320px, 100%);
   margin-block-end: var(--space-3);
 }
 
@@ -18,7 +18,7 @@
 }
 
 .rules__row > * {
-  min-width: 200px;
+  min-width: min(200px, 100%);
 }
 
 .rules__hint {
@@ -142,7 +142,7 @@
 }
 
 .rules__term > * {
-  min-width: 150px;
+  min-width: min(150px, 100%);
 }
 
 .why__condition {
