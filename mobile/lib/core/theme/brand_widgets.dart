@@ -11,7 +11,7 @@ import 'package:flow_mobile/core/theme/tokens.dart';
 ///
 /// One painter draws the mark everywhere it appears, so the logo, the app
 /// icon geometry and the loading animation can never drift apart:
-/// [FlowLogo] is the still mark, [FlowLoading] is the same mark breathing.
+/// [FlowLogo] is the still mark, [FlowLoading] is the same mark orbiting.
 /// Colours always come from [Palette] roles, never literals, so the mark
 /// follows the account's appearance (paper, nightshift, cream) and accent.
 class FlowLogo extends StatelessWidget {
@@ -32,6 +32,7 @@ class FlowLogo extends StatelessWidget {
             node: Palette.subtle,
             line: Palette.borderStrong,
             accent: Palette.accent,
+            paper: Palette.surface,
           ),
         ),
       );
@@ -40,10 +41,12 @@ class FlowLogo extends StatelessWidget {
 
 /// The loading state of the whole app: the Flow mark, animated.
 ///
-/// The cardinal and diagonal nodes pulse against each other, the accent heart
-/// fills and empties into a ring, and one cardinal node at a time warms to
-/// the accent as the pulse travels clockwise. One loop is [Tk.dShimmer]
-/// (1600ms), the motion token the web loading plate already uses.
+/// The stages orbit the document a quarter turn per loop while each one, in
+/// turn clockwise from the top, sends an accent pulse down a line that draws
+/// itself to the document and wakes from muted to ink as the pulse lands; the
+/// accent heart pulses at the centre. The quarter turn maps the ring onto
+/// itself, so the loop is seamless. One loop is [loopDuration], the same
+/// 3600ms the web loading plate uses.
 ///
 /// Motion is always full, the same promise the rest of the app keeps: there is
 /// no reduced-motion variant. The controller is created once, repeats while
@@ -69,6 +72,9 @@ class FlowLoading extends StatefulWidget {
   /// "Loading". Screens that already announce the state may omit it.
   final String? semanticsLabel;
 
+  /// One full loading loop, matched to the web mark.
+  static const loopDuration = Duration(milliseconds: 3600);
+
   @override
   State<FlowLoading> createState() => _FlowLoadingState();
 }
@@ -77,7 +83,7 @@ class _FlowLoadingState extends State<FlowLoading>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: Tk.dShimmer,
+    duration: FlowLoading.loopDuration,
   )..repeat();
 
   @override
@@ -108,6 +114,7 @@ class _FlowLoadingState extends State<FlowLoading>
                   ? Palette.borderStrong
                   : ink.withValues(alpha: 0.35),
               accent: widget.accent ?? Palette.accent,
+              paper: widget.ink == null ? Palette.surface : Colors.transparent,
             ),
           ),
         ),
@@ -236,6 +243,7 @@ class _FlowMarkPainter extends CustomPainter {
     required this.node,
     required this.line,
     required this.accent,
+    required this.paper,
   });
 
   final double? phase;
@@ -243,6 +251,7 @@ class _FlowMarkPainter extends CustomPainter {
   final Color node;
   final Color line;
   final Color accent;
+  final Color paper;
 
   static const _docLeft = 0.365;
   static const _docRight = 0.635;
@@ -258,119 +267,163 @@ class _FlowMarkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final k = size.width;
-    Offset at(double x, double y) => Offset(x * k, y * k);
+    Offset at(Offset o) => Offset(o.dx * k, o.dy * k);
     const centre = Offset(0.5, 0.5);
-
     final t = phase;
-    // One sine drives the whole loop: cardinals and diagonals breathe
-    // against each other, and the heart fills as the cardinals swell.
-    final wave = t == null ? 0.0 : math.sin(2 * math.pi * t);
-    final cardinalScale = 1 + 0.45 * wave;
-    final diagonalScale = 1 - 0.45 * wave;
 
-    final linePaint = Paint()
-      ..color = line
-      ..strokeWidth = math.max(1.0, 0.006 * k);
-    final nodePaint = Paint()..color = node;
+    // The ring orbits a quarter turn per loop; the document holds still.
+    final angle = t == null ? 0.0 : (math.pi / 2) * t;
+    Offset orbit(Offset o) {
+      final d = o - centre;
+      final c = math.cos(angle);
+      final s = math.sin(angle);
+      return centre + Offset(d.dx * c - d.dy * s, d.dx * s + d.dy * c);
+    }
 
-    // Hairlines first, so the document and nodes sit on top of them. Each
-    // line runs from the document's edge to just short of its node.
-    void spoke(Offset nodeCentre, double radius) {
+    // Stages clockwise from the top: cardinals and diagonals alternating.
+    final stages = <(Offset, double, bool)>[
+      (const Offset(0.5, 0.5 - _cardinalDistance), _cardinalRadius, true),
+      (
+        const Offset(0.5 + _diagonalOffset, 0.5 - _diagonalOffset),
+        _diagonalRadius,
+        false
+      ),
+      (const Offset(0.5 + _cardinalDistance, 0.5), _cardinalRadius, true),
+      (
+        const Offset(0.5 + _diagonalOffset, 0.5 + _diagonalOffset),
+        _diagonalRadius,
+        false
+      ),
+      (const Offset(0.5, 0.5 + _cardinalDistance), _cardinalRadius, true),
+      (
+        const Offset(0.5 - _diagonalOffset, 0.5 + _diagonalOffset),
+        _diagonalRadius,
+        false
+      ),
+      (const Offset(0.5 - _cardinalDistance, 0.5), _cardinalRadius, true),
+      (
+        const Offset(0.5 - _diagonalOffset, 0.5 - _diagonalOffset),
+        _diagonalRadius,
+        false
+      ),
+    ];
+
+    // Where a stage's line meets the document's edge.
+    Offset edgePoint(Offset nodeCentre) {
       final direction = nodeCentre - centre;
       final unit = direction / direction.distance;
       final edge = math.min(
         (_docRight - 0.5) / unit.dx.abs().clamp(0.001, 1.0),
         (_docBottom - 0.5) / unit.dy.abs().clamp(0.001, 1.0),
       );
-      canvas.drawLine(
-        at(centre.dx + unit.dx * edge, centre.dy + unit.dy * edge),
-        at(
-          nodeCentre.dx - unit.dx * (radius + 0.012),
-          nodeCentre.dy - unit.dy * (radius + 0.012),
-        ),
-        linePaint,
+      return centre + unit * edge;
+    }
+
+    double ease(double v) => v * v * (3 - 2 * v);
+
+    for (var i = 0; i < stages.length; i++) {
+      final (base, radius, cardinal) = stages[i];
+      final nodeCentre = orbit(base);
+      final edge = edgePoint(nodeCentre);
+      final direction = nodeCentre - centre;
+      final unit = direction / direction.distance;
+      final lineStart = nodeCentre - unit * (radius + 0.012);
+
+      if (t == null) {
+        // The still logo: every line drawn, cardinals ink, diagonals muted.
+        canvas.drawLine(
+          at(lineStart),
+          at(edge),
+          Paint()
+            ..color = line
+            ..strokeWidth = math.max(1.0, 0.006 * k),
+        );
+        canvas.drawCircle(
+          at(nodeCentre),
+          radius * k,
+          Paint()..color = cardinal ? ink : node,
+        );
+        continue;
+      }
+
+      // This stage's turn: it starts every eighth of the loop, its line draws
+      // and its pulse travels over the first tenth, then it holds awake until
+      // the whole ring fades back to muted at the loop's end.
+      final start = i * (400 / 3600);
+      final drawn = ease(((t - start) / 0.10).clamp(0.0, 1.0));
+      final fade = t < 0.86 ? 1.0 : 1 - ease(((t - 0.86) / 0.08).clamp(0.0, 1.0));
+      final awake = drawn * fade;
+      if (drawn > 0) {
+        canvas.drawLine(
+          at(lineStart),
+          at(Offset.lerp(lineStart, edge, drawn)!),
+          Paint()
+            ..color = line.withValues(alpha: line.a * fade)
+            ..strokeWidth = math.max(1.0, 0.006 * k),
+        );
+      }
+      final pop = 1 + 0.18 * math.sin(math.pi * drawn) * fade;
+      final scale = (0.82 + 0.18 * awake) * pop;
+      canvas.drawCircle(
+        at(nodeCentre),
+        radius * scale * k,
+        Paint()
+          ..color = Color.lerp(node, ink, awake)!
+              .withValues(alpha: 0.45 + 0.55 * awake),
       );
+      // The accent pulse rides the drawing line from the stage to the paper.
+      if (drawn > 0 && drawn < 1) {
+        canvas.drawCircle(
+          at(Offset.lerp(nodeCentre, edge, drawn)!),
+          0.012 * k,
+          Paint()..color = accent.withValues(alpha: math.sin(math.pi * drawn)),
+        );
+      }
     }
 
-    final cardinals = <Offset>[
-      const Offset(0.5, 0.5 - _cardinalDistance),
-      const Offset(0.5 + _cardinalDistance, 0.5),
-      const Offset(0.5, 0.5 + _cardinalDistance),
-      const Offset(0.5 - _cardinalDistance, 0.5),
-    ];
-    final diagonals = <Offset>[
-      const Offset(0.5 - _diagonalOffset, 0.5 - _diagonalOffset),
-      const Offset(0.5 + _diagonalOffset, 0.5 - _diagonalOffset),
-      const Offset(0.5 + _diagonalOffset, 0.5 + _diagonalOffset),
-      const Offset(0.5 - _diagonalOffset, 0.5 + _diagonalOffset),
-    ];
-    for (final c in cardinals) {
-      spoke(c, _cardinalRadius * cardinalScale);
-    }
-    for (final d in diagonals) {
-      spoke(d, _diagonalRadius * diagonalScale);
-    }
-
-    // The document: outline with the top corner folded down.
-    final docPaint = Paint()
-      ..color = ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(1.2, 0.016 * k)
-      ..strokeJoin = StrokeJoin.round;
+    // The document: filled, outlined, folded corner at the top end side.
     final doc = Path()
       ..moveTo(_docLeft * k, _docTop * k)
       ..lineTo((_docRight - _fold) * k, _docTop * k)
       ..lineTo(_docRight * k, (_docTop + _fold) * k)
       ..lineTo(_docRight * k, _docBottom * k)
       ..lineTo(_docLeft * k, _docBottom * k)
-      ..close()
-      ..moveTo((_docRight - _fold) * k, _docTop * k)
-      ..lineTo((_docRight - _fold) * k, (_docTop + _fold) * k)
-      ..lineTo(_docRight * k, (_docTop + _fold) * k);
+      ..close();
+    canvas.drawPath(doc, Paint()..color = paper);
+    final docPaint = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(1.2, 0.016 * k)
+      ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(doc, docPaint);
+    canvas.drawPath(
+      Path()
+        ..moveTo((_docRight - _fold) * k, _docTop * k)
+        ..lineTo((_docRight - _fold) * k, (_docTop + _fold) * k)
+        ..lineTo(_docRight * k, (_docTop + _fold) * k),
+      docPaint,
+    );
 
-    // Diagonal nodes, then cardinals. While loading, one cardinal at a time
-    // warms to the accent as the pulse travels clockwise (top, right,
-    // bottom, left), peaking halfway through its quarter of the loop.
-    for (final d in diagonals) {
-      canvas.drawCircle(at(d.dx, d.dy), _diagonalRadius * diagonalScale * k, nodePaint);
-    }
-    for (var i = 0; i < cardinals.length; i++) {
-      var colour = ink;
-      if (t != null) {
-        final local = (t * 4) - i;
-        if (local >= 0 && local < 1) {
-          colour = Color.lerp(ink, accent, math.sin(math.pi * local))!;
-        }
-      }
-      canvas.drawCircle(
-        at(cardinals[i].dx, cardinals[i].dy),
-        _cardinalRadius * cardinalScale * k,
-        Paint()..color = colour,
-      );
-    }
-
-    // The heart: a filled accent dot that empties into an expanding ring and
-    // refills, in step with the cardinal swell. Still in the logo.
+    // The accent heart: still in the logo, pulsing with an expanding ring
+    // while loading, four beats to the loop as each pair of pulses lands.
     if (t == null) {
-      canvas.drawCircle(at(0.5, 0.5), _heartRadius * k, Paint()..color = accent);
+      canvas.drawCircle(at(centre), _heartRadius * k, Paint()..color = accent);
     } else {
-      final fill = (wave + 1) / 2;
+      final beat = (math.sin(2 * math.pi * 4 * t - math.pi / 2) + 1) / 2;
       canvas.drawCircle(
-        at(0.5, 0.5),
-        _heartRadius * (0.75 + 0.45 * fill) * k,
-        Paint()..color = accent.withValues(alpha: 0.35 + 0.65 * fill),
+        at(centre),
+        _heartRadius * (1 + 0.22 * beat) * k,
+        Paint()..color = accent,
       );
-      if (fill < 1) {
-        canvas.drawCircle(
-          at(0.5, 0.5),
-          _heartRadius * (1.6 - 0.6 * fill) * k,
-          Paint()
-            ..color = accent.withValues(alpha: (1 - fill) * 0.8)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(1.0, 0.008 * k),
-        );
-      }
+      final ringPhase = (t * 4) % 1;
+      canvas.drawCircle(
+        at(centre),
+        _heartRadius * (0.6 + 1.1 * ringPhase) * k,
+        Paint()
+          ..color = accent.withValues(alpha: 0.55 * (1 - ringPhase))
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.0, 0.008 * k),
+      );
     }
   }
 
@@ -380,7 +433,8 @@ class _FlowMarkPainter extends CustomPainter {
       ink != old.ink ||
       node != old.node ||
       line != old.line ||
-      accent != old.accent;
+      accent != old.accent ||
+      paper != old.paper;
 }
 
 /// Web "pageIn": fade and rise 10px over 320ms with the standard easing.

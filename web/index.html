@@ -8,32 +8,42 @@
     <title>Flow</title>
   </head>
   <body>
-    <!-- App-start splash: the Flow mark breathing while the bundle loads. Static markup and an
+    <!-- App-start splash: the Flow mark orbiting while the bundle loads. Static markup and an
          external sheet only — no inline script or style, so the CSP stays exactly as strict.
          React replaces this on first render; the token-driven LoadingMark then owns loading. -->
     <div id="root">
       <div class="splash" role="status" aria-label="Loading">
         <svg class="splash__mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-          <line class="splash__edge splash__edge--diagonal" x1="30.7" y1="30.7" x2="43.5" y2="43.5" />
-          <line class="splash__edge splash__edge--diagonal" x1="89.3" y1="30.7" x2="76.5" y2="43.5" />
-          <line class="splash__edge splash__edge--diagonal" x1="89.3" y1="89.3" x2="76.5" y2="76.5" />
-          <line class="splash__edge splash__edge--diagonal" x1="30.7" y1="89.3" x2="43.5" y2="76.5" />
-          <line class="splash__edge splash__edge--cardinal" x1="60" y1="20.5" x2="60" y2="38" />
-          <line class="splash__edge splash__edge--cardinal" x1="99.5" y1="60" x2="78" y2="60" />
-          <line class="splash__edge splash__edge--cardinal" x1="60" y1="99.5" x2="60" y2="82" />
-          <line class="splash__edge splash__edge--cardinal" x1="20.5" y1="60" x2="42" y2="60" />
+        <g class="splash__orbit">
+          <line class="splash__edge splash__step--0" x1="60" y1="20.5" x2="60" y2="38" pathLength="100" />
+          <line class="splash__edge splash__step--1" x1="89.3" y1="30.7" x2="76.5" y2="43.5" pathLength="100" />
+          <line class="splash__edge splash__step--2" x1="99.5" y1="60" x2="78" y2="60" pathLength="100" />
+          <line class="splash__edge splash__step--3" x1="89.3" y1="89.3" x2="76.5" y2="76.5" pathLength="100" />
+          <line class="splash__edge splash__step--4" x1="60" y1="99.5" x2="60" y2="82" pathLength="100" />
+          <line class="splash__edge splash__step--5" x1="30.7" y1="89.3" x2="43.5" y2="76.5" pathLength="100" />
+          <line class="splash__edge splash__step--6" x1="20.5" y1="60" x2="42" y2="60" pathLength="100" />
+          <line class="splash__edge splash__step--7" x1="30.7" y1="30.7" x2="43.5" y2="43.5" pathLength="100" />
+          <circle class="splash__pulse splash__step--0" cx="60" cy="14" r="2.6" />
+          <circle class="splash__pulse splash__step--1" cx="92.5" cy="27.5" r="2.6" />
+          <circle class="splash__pulse splash__step--2" cx="106" cy="60" r="2.6" />
+          <circle class="splash__pulse splash__step--3" cx="92.5" cy="92.5" r="2.6" />
+          <circle class="splash__pulse splash__step--4" cx="60" cy="106" r="2.6" />
+          <circle class="splash__pulse splash__step--5" cx="27.5" cy="92.5" r="2.6" />
+          <circle class="splash__pulse splash__step--6" cx="14" cy="60" r="2.6" />
+          <circle class="splash__pulse splash__step--7" cx="27.5" cy="27.5" r="2.6" />
+          <circle class="splash__node splash__step--0" cx="60" cy="14" r="6.5" />
+          <circle class="splash__node splash__step--1" cx="92.5" cy="27.5" r="4.5" />
+          <circle class="splash__node splash__step--2" cx="106" cy="60" r="6.5" />
+          <circle class="splash__node splash__step--3" cx="92.5" cy="92.5" r="4.5" />
+          <circle class="splash__node splash__step--4" cx="60" cy="106" r="6.5" />
+          <circle class="splash__node splash__step--5" cx="27.5" cy="92.5" r="4.5" />
+          <circle class="splash__node splash__step--6" cx="14" cy="60" r="6.5" />
+          <circle class="splash__node splash__step--7" cx="27.5" cy="27.5" r="4.5" />
+        </g>
           <path class="splash__paper" d="M46 38h20l12 12v28a4 4 0 0 1-4 4H46a4 4 0 0 1-4-4V42a4 4 0 0 1 4-4Z" />
           <path class="splash__fold" d="M66 38v12h12" />
           <circle class="splash__ring" cx="60" cy="60" r="6" />
           <circle class="splash__point" cx="60" cy="60" r="5" />
-          <circle class="splash__node splash__node--diagonal" cx="27.5" cy="27.5" r="4.5" />
-          <circle class="splash__node splash__node--diagonal" cx="92.5" cy="27.5" r="4.5" />
-          <circle class="splash__node splash__node--diagonal" cx="92.5" cy="92.5" r="4.5" />
-          <circle class="splash__node splash__node--diagonal" cx="27.5" cy="92.5" r="4.5" />
-          <circle class="splash__node splash__node--cardinal" cx="60" cy="14" r="6.5" />
-          <circle class="splash__node splash__node--cardinal" cx="106" cy="60" r="6.5" />
-          <circle class="splash__node splash__node--cardinal" cx="60" cy="106" r="6.5" />
-          <circle class="splash__node splash__node--cardinal" cx="14" cy="60" r="6.5" />
         </svg>
       </div>
     </div>
