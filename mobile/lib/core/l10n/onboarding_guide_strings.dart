@@ -44,6 +44,10 @@ const _en = <String, String>{
   'onboarding.finish': 'Finish',
   'onboarding.open': 'Open',
   'onboarding.stepOf': 'Step {step} of {total}',
+  'onboarding.chip.documents': 'Documents',
+  'onboarding.chip.approvals': 'Approvals',
+  'onboarding.chip.signatures': 'Signatures',
+  'onboarding.chip.tracking': 'Live tracking',
   'onboarding.welcome.title': 'Welcome to Flow',
   'onboarding.welcome.body':
       'Every document, from request to approval, in one place. '
@@ -205,6 +209,10 @@ const _ar = <String, String>{
   'onboarding.finish': 'إنهاء',
   'onboarding.open': 'فتح',
   'onboarding.stepOf': 'الخطوة {step} من {total}',
+  'onboarding.chip.documents': 'المستندات',
+  'onboarding.chip.approvals': 'الاعتمادات',
+  'onboarding.chip.signatures': 'التوقيعات',
+  'onboarding.chip.tracking': 'تتبع مباشر',
   'onboarding.welcome.title': 'أهلاً بك في Flow',
   'onboarding.welcome.body':
       'كل مستند، من الطلب إلى الاعتماد، في مكان واحد. '
