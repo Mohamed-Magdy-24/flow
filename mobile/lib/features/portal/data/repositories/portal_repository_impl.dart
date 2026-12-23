@@ -23,4 +23,8 @@ class PortalRepositoryImpl implements PortalRepository {
 
   @override
   Future<List<int>> paperPdf(String id, String uuid) => _api.download(ApiPaths.portalPaperPdf(id, uuid));
+
+  @override
+  Future<JsonMap> act(String id, String uuid, {required String action, String? reason}) =>
+      _api.postMap(ApiPaths.portalPaperAction(id, uuid), {'action': action, if (reason != null && reason.isNotEmpty) 'reason': reason});
 }

@@ -236,6 +236,9 @@ export class DocumentLifecycleService extends DocumentCore {
         summary: input.summary,
         payload,
       });
+      // Dependent papers follow their parent live: drafts still carrying the old summary take the
+      // new one in this same transaction, so parent and child never disagree on screen.
+      await this.links.syncDependentDrafts(tx, id, doc.summary, input.summary);
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: afterSubmit ? 'edit_after_submit' : 'update_content', before: { version: doc.version }, after: { version: doc.version + 1 } });
       // A field that changed is an event of its own, one per key, so a workflow can listen for exactly
       // the field it cares about instead of for "the paper was edited".
@@ -599,15 +602,23 @@ export class DocumentLifecycleService extends DocumentCore {
         [input.doc.id, node.rows[0].id, type.id],
       );
       if ((already.rowCount ?? 0) > 0) continue;
+      // The dependent paper starts from its parent, not from a blank form: every field the two
+      // types share carries the parent's value, and the amount follows when the child's type asks
+      // for one. Its summary is the parent's — the codes themselves are read live through the
+      // link, so nothing copied here can go stale.
+      const childFields = new Set(type.formSchema.fields.filter((f) => f.reference !== true).map((f) => f.key));
+      const inherited = Object.fromEntries(
+        Object.entries(input.doc.payload ?? {}).filter(([key]) => childFields.has(key)),
+      );
       const child = await this.docs.insertDraft(tx, {
         type,
         siteId: input.doc.siteId,
         departmentId: input.doc.departmentId,
         creatorId: input.doc.creatorId,
-        amount: null,
-        currency: null,
-        summary: `${type.code} · ${input.doc.summary}`,
-        payload: {},
+        amount: type.formSchema.amountRequired ? input.doc.amount : null,
+        currency: type.formSchema.amountRequired ? input.doc.currency : null,
+        summary: input.doc.summary,
+        payload: inherited,
       });
       // The child is a paper the approver committed to, so it takes its own number from its type's
       // series now, in this transaction, and can be followed from the moment it exists.
