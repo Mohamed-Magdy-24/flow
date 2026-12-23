@@ -9087,13 +9087,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portalReason => 'Reason';
 
   @override
-  String get portalReasonHint => 'The reason the portal records for this decision';
+  String get portalReasonHint =>
+      'The reason the portal records for this decision';
 
   @override
   String get portalActionDone => 'The portal recorded your decision';
 
   @override
-  String get portalControlHint => 'Control this paper from Flow, through your own portal sign-in: accept it, or reject or cancel it with a reason.';
+  String get portalControlHint =>
+      'Control this paper from Flow, through your own portal sign-in: accept it, or reject or cancel it with a reason.';
 
   @override
   String get navPortal => 'Portal';
