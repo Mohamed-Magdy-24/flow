@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Badge, Button, Card, EmptyState, Input, QueryError, Select, SkeletonRows, Textarea, useToast } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
-import { ApiError } from '../../../shared/api/client';
+import { api, ApiError } from '../../../shared/api/client';
 import { queries } from '../../../shared/api/queries';
 import type { AutomationDefinition, AutomationDefinitionEdge, AutomationDefinitionNode, DocumentType } from '../../../shared/api/types';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { useApiError } from '../../../shared/hooks/useApiError';
 import { CanvasBoard, type Board, type BoardNode } from '../CanvasBoard';
+import { PersonMentionPicker } from '../PersonMentionPicker';
 import '../CyclesPage.css';
 import { AutomationTabs } from './AutomationTabs';
 import './automation.css';
@@ -35,7 +36,7 @@ interface Issue {
 export function WorkflowCanvasPage() {
   const { id = '' } = useParams();
   const { t, i18n } = useTranslation();
-  const { can } = useAuth();
+  const { can, profile } = useAuth();
   const toast = useToast();
   const apiError = useApiError();
   const navigate = useNavigate();
@@ -45,6 +46,13 @@ export function WorkflowCanvasPage() {
 
   const detail = useQuery({ queryKey: ['automation-workflow', id], queryFn: () => queries.automationWorkflow(id), enabled: allowed && id !== '' });
   const types = useQuery({ queryKey: ['types'], queryFn: queries.types, enabled: allowed });
+  const directory = useQuery({
+    queryKey: ['directory'],
+    queryFn: () => api<{ items: { id: string; fullName: string }[] }>('/directory'),
+    enabled: allowed,
+  });
+  const people = directory.data?.items ?? [];
+  const roles = profile?.catalog?.roles ?? [];
   const [board, setBoard] = useState<Board>({ nodes: [], edges: [] });
   const [labels, setLabels] = useState<Record<string, { en: string; ar: string }>>({});
   const [issues, setIssues] = useState<Issue[]>([]);
@@ -331,7 +339,17 @@ export function WorkflowCanvasPage() {
                   <option value="trigger_paper">{t('automation.canvas.triggerPaper')}</option>
                   <option value="created_paper">{t('automation.canvas.createdPaper')}</option>
                 </Select>
-                <Input label={t('automation.canvas.role')} hint={t('automation.canvas.roleHint')} value={String(cfg.toRole ?? '')} onChange={(e) => setConfig(node, { toRole: e.target.value })} />
+                <Select label={t('automation.canvas.role')} value={String(cfg.toRole ?? '')} onChange={(e) => setConfig(node, { toRole: e.target.value })}>
+                  <option value="">—</option>
+                  {typeof cfg.toRole === 'string' && cfg.toRole !== '' && !roles.includes(cfg.toRole) && (
+                    <option value={cfg.toRole}>{cfg.toRole}</option>
+                  )}
+                  {roles.map((role) => (
+                    <option key={role} value={role}>
+                      {t(`roles.${role}`, { defaultValue: role })}
+                    </option>
+                  ))}
+                </Select>
               </>
             ) : null}
             {cfg.action === 'decide' ? (
@@ -369,6 +387,28 @@ export function WorkflowCanvasPage() {
                     </option>
                   ))}
                 </Select>
+                {cfg.audience === 'user' ? (
+                  <PersonMentionPicker
+                    label={t('canvas.ownerPerson')}
+                    people={people}
+                    value={typeof cfg.userId === 'string' ? cfg.userId : null}
+                    valueName={people.find((person) => person.id === cfg.userId)?.fullName ?? null}
+                    onSelect={(person) => setConfig(node, { userId: person?.id ?? null })}
+                  />
+                ) : null}
+                {cfg.audience === 'role' ? (
+                  <Select label={t('canvas.ownerRole')} value={String(cfg.role ?? '')} onChange={(e) => setConfig(node, { role: e.target.value || null })}>
+                    <option value="">—</option>
+                    {typeof cfg.role === 'string' && cfg.role !== '' && !roles.includes(cfg.role) && (
+                      <option value={cfg.role}>{cfg.role}</option>
+                    )}
+                    {roles.map((role) => (
+                      <option key={role} value={role}>
+                        {t(`roles.${role}`, { defaultValue: role })}
+                      </option>
+                    ))}
+                  </Select>
+                ) : null}
                 <Input label={t('automation.canvas.subjectEn')} value={String(cfg.subjectEn ?? '')} onChange={(e) => setConfig(node, { subjectEn: e.target.value })} />
                 <Input label={t('automation.canvas.subjectAr')} value={String(cfg.subjectAr ?? '')} onChange={(e) => setConfig(node, { subjectAr: e.target.value })} />
                 <Textarea label={t('automation.canvas.bodyEn')} value={String(cfg.bodyEn ?? '')} onChange={(e) => setConfig(node, { bodyEn: e.target.value })} />
@@ -460,7 +500,17 @@ export function WorkflowCanvasPage() {
         inspector={inspector}
         kindLabel={(kind) => t(`automation.canvas.kind.${kind}`)}
         labelOf={(node) => labels[node.id]?.[ar ? 'ar' : 'en'] || t(`automation.canvas.kind.${node.kind}`)}
-        ownerLabel={() => null}
+        ownerLabel={(node) => {
+          if (node.kind !== 'action' || node.config.action !== 'notify') return null;
+          if (node.config.audience === 'user') {
+            const person = people.find((candidate) => candidate.id === node.config.userId);
+            return person ? `@${person.fullName}` : null;
+          }
+          if (node.config.audience === 'role' && typeof node.config.role === 'string' && node.config.role) {
+            return t(`roles.${node.config.role}`, { defaultValue: node.config.role });
+          }
+          return null;
+        }}
         nodeNote={(node) => (issueFor(node.id) ? t('automation.canvas.needsAttention') : null)}
         onRefuse={(message) => toast('error', message)}
       />

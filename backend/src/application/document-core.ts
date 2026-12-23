@@ -11,7 +11,7 @@ import { resolveStageHolderIds, resolveStageHolders } from './stage-holders.js';
 import * as state from '../domain/document-state.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type { WorkflowDefinition, WorkflowStep } from '../domain/workflow.js';
-import { chooseBranch, type BranchChoice } from './cycle-branch.js';
+import { chooseNextStage, type BranchChoice } from './cycle-branch.js';
 import type {
   DocumentRepository,
   DocumentRow,
@@ -318,12 +318,14 @@ export abstract class DocumentCore {
     wf: WorkflowDefinition,
     stepNo: number,
   ): Promise<{ next: WorkflowStep | null; branch: BranchChoice | null }> {
-    const branch = await chooseBranch(tx, {
+    const branch = await chooseNextStage(tx, {
       workflowId: doc.workflowId,
       stepNo,
       paper: { amount: doc.amount, payload: doc.payload },
     });
-    if (branch) {
+    if (branch.fromCanvas) {
+      // The canvas decided: its true/false side, its single connection, or the end of the cycle.
+      // Never the next number, which would walk the paper through the side it did not take.
       return { next: branch.nextStep === null ? null : (wf.steps.find((s) => s.stepNo === branch.nextStep) ?? null), branch };
     }
     const current = wf.steps.find((s) => s.stepNo === stepNo);

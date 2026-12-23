@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import '../../i18n';
@@ -136,18 +136,102 @@ describe('CanvasBoard branches', () => {
   it('bows a branch that skips cards over the row instead of running beside the chain', () => {
     const { container } = render(<CanvasBoard board={decision()} kinds={['condition', 'approval']} onChange={vi.fn()} {...labels} />);
     const paths = [...container.querySelectorAll('path.cboard__edge')].map((p) => p.getAttribute('d') ?? '');
-    // The supervisor sits at 40,40 with a 288-wide card and a port 31 down, so its edge leaves at 328,71
-    // and the CFO's card starts at 880 with the port at 71. A straight chain curve would keep its control
-    // points on that line; the bypass lifts them 58 pixels above the row, which is what makes it read as
-    // going around the cards rather than through them.
-    const bypass = paths.find((d) => d.startsWith('M 328 71') && d.endsWith('880 71'));
+    // The supervisor sits at 40,40 with a 288-wide card; its true port is 22 down, so the edge leaves
+    // at 328,62 and the CFO's card starts at 880 with its port at 71. A straight chain curve would keep
+    // its control points on that line; the bypass lifts them 58 pixels above the row, which is what
+    // makes it read as going around the cards rather than through them.
+    const bypass = paths.find((d) => d.startsWith('M 328 62') && d.endsWith('880 71'));
     expect(bypass).toBeTruthy();
-    expect(bypass).toContain('13');
-    expect(bypass).not.toBe('M 328 71 C 604 71, 604 71, 880 71');
+    expect(bypass).toContain(' 4,');
+    expect(bypass).not.toBe('M 328 62 C 604 62, 604 71, 880 71');
   });
 
   it('carries a travelling dash on every connector, as a second path over the first', () => {
     const { container } = render(<CanvasBoard board={decision()} kinds={['condition', 'approval']} onChange={vi.fn()} {...labels} />);
     expect(container.querySelectorAll('path.cboard__pulse').length).toBe(decision().edges.length);
+  });
+});
+
+describe('CanvasBoard side ports, wire, fullscreen and test route', () => {
+  const decisionBoard = (): Board => ({
+    nodes: [
+      { ...node('sup', 'approval', 'Supervisor', 40, 40, 'accounts_supervisor'), condition: { field: 'amount', op: 'gt', value: '5000' } },
+      node('cfo', 'approval', 'CFO', 420, 40, 'cfo'),
+      node('am', 'approval', 'Accounts Manager', 420, 220, 'accounts_manager'),
+    ],
+    edges: [],
+  });
+
+  it('offers a labelled true port and a labelled false port on a card with a condition', () => {
+    render(<CanvasBoard board={decisionBoard()} kinds={['approval']} onChange={vi.fn()} {...labels} />);
+    const sup = screen.getByRole('button', { name: 'Supervisor' });
+    expect(within(sup).getByRole('button', { name: 'Connect: True' })).toBeInTheDocument();
+    expect(within(sup).getByRole('button', { name: 'Connect: False' })).toBeInTheDocument();
+    expect(within(sup).getByText('True')).toBeInTheDocument();
+    expect(within(sup).getByText('False')).toBeInTheDocument();
+  });
+
+  it('lands the false wire as false even when it is drawn first', async () => {
+    const onChange = vi.fn();
+    render(<CanvasBoard board={decisionBoard()} kinds={['approval']} onChange={onChange} {...labels} />);
+    const sup = screen.getByRole('button', { name: 'Supervisor' });
+    await userEvent.click(within(sup).getByRole('button', { name: 'Connect: False' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Accounts Manager' }));
+    const next = onChange.mock.calls.at(-1)![0] as Board;
+    expect(next.edges).toEqual([{ from: 'sup', to: 'am', branch: 'false' }]);
+  });
+
+  it('refuses a second wire from a side that is already wired, instead of relabelling it', async () => {
+    const onChange = vi.fn();
+    const onRefuse = vi.fn();
+    const drawn = { ...decisionBoard(), edges: [{ from: 'sup', to: 'cfo', branch: 'true' as const }] };
+    render(<CanvasBoard board={drawn} kinds={['approval']} onChange={onChange} onRefuse={onRefuse} {...labels} />);
+    const sup = screen.getByRole('button', { name: 'Supervisor' });
+    await userEvent.click(within(sup).getByRole('button', { name: 'Connect: True' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Accounts Manager' }));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onRefuse).toHaveBeenCalledWith(expect.stringContaining('True'));
+  });
+
+  it('draws the wire following the pointer while a link is being dragged', async () => {
+    const { container } = render(<CanvasBoard board={decisionBoard()} kinds={['approval']} onChange={vi.fn()} {...labels} />);
+    const sup = screen.getByRole('button', { name: 'Supervisor' });
+    await userEvent.click(within(sup).getByRole('button', { name: 'Connect: True' }));
+    const surface = container.querySelector('.cboard__surface')!;
+    fireEvent.pointerMove(surface, { clientX: 500, clientY: 120 });
+    const wire = container.querySelector('path.cboard__wire--true');
+    expect(wire).toBeTruthy();
+    expect(container.querySelector('circle.cboard__wireEnd')).toBeTruthy();
+  });
+
+  it('asks the board element for fullscreen and leaves it again', async () => {
+    const request = vi.fn(() => Promise.resolve());
+    const exit = vi.fn(() => Promise.resolve());
+    Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', { configurable: true, value: request });
+    Object.defineProperty(document, 'exitFullscreen', { configurable: true, value: exit });
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => null });
+    render(<CanvasBoard board={board()} kinds={['approval']} onChange={vi.fn()} {...labels} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Full screen' }));
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it('runs a test route from sample values and lists the walked path with its side', async () => {
+    const drawn = {
+      ...decisionBoard(),
+      edges: [
+        { from: 'sup', to: 'cfo', branch: 'true' as const },
+        { from: 'sup', to: 'am', branch: 'false' as const },
+      ],
+    };
+    render(<CanvasBoard board={drawn} kinds={['approval']} onChange={vi.fn()} {...labels} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Test route' }));
+    await userEvent.type(screen.getByPlaceholderText('amount'), '9000');
+    await userEvent.click(screen.getByRole('button', { name: 'Run test' }));
+    const path = document.querySelector('.cboard__simPath')!;
+    expect(path.textContent).toContain('Supervisor');
+    expect(path.textContent).toContain('True');
+    expect(path.textContent).toContain('CFO');
+    expect(path.textContent).not.toContain('Accounts Manager');
+    expect(document.querySelectorAll('.is-simulated')).toHaveLength(2);
   });
 });

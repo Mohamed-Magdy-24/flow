@@ -13,10 +13,11 @@ import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/portal/domain/repositories/portal_repository.dart';
 import 'package:flow_mobile/features/portal/presentation/cubit/portal_cubit.dart';
 
-/// The Portal: sign in with a Tax Portal user and read that company's
-/// papers. The password is sealed on the server; opening a paper downloads
-/// its PDF through Flow, audit-logged. Until the first live sign-in the
-/// screen says it is built against a stand-in portal.
+/// The Portal: sign in with a Tax Portal user, read that company's papers,
+/// and control a paper — accept, reject or cancel — from inside Flow through
+/// that same sign-in. The password is sealed on the server; opening a paper
+/// downloads its PDF through Flow, audit-logged. Until the first live
+/// sign-in the screen says it is built against a stand-in portal.
 class PortalScreen extends StatelessWidget {
   const PortalScreen({super.key});
 
@@ -85,6 +86,33 @@ class _PortalViewState extends State<_PortalView> {
     } catch (_) {
       // No save dialog on this platform; the bytes were still fetched.
     }
+  }
+
+  Future<void> _act(JsonMap paper, String action) async {
+    final id = _connectionId;
+    if (id == null) return;
+    final t = context.read<LocaleCubit>().state;
+    String? reason;
+    if (action != 'accept') {
+      final controller = TextEditingController();
+      reason = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(t(action == 'reject' ? 'portal.reject' : 'portal.cancelPaper')),
+          content: FlowField(label: t('portal.reason'), controller: controller, hint: t('portal.reasonHint'), rtlAware: true),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(t('cancel'))),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: Text(t(action == 'reject' ? 'portal.reject' : 'portal.cancelPaper')),
+            ),
+          ],
+        ),
+      );
+      if (reason == null || reason.isEmpty || !mounted) return;
+    }
+    final ok = await context.read<PortalCubit>().act(id, '${paper['uuid']}', action: action, reason: reason);
+    if (ok && mounted) await _loadPapers();
   }
 
   @override
@@ -205,6 +233,14 @@ class _PortalViewState extends State<_PortalView> {
                         ),
                         const SizedBox(height: Tk.s1),
                         Text('${paper['totalAmount'] ?? ''} ${paper['currency'] ?? ''} · ${t('portal.download')}', style: flowText(Tk.tXs, color: Palette.muted)),
+                        const SizedBox(height: Tk.s2),
+                        Text(t('portal.controlHint'), style: flowText(Tk.tXs, color: Palette.subtle)),
+                        const SizedBox(height: Tk.s2),
+                        Wrap(spacing: Tk.s2, children: [
+                          FilledButton(onPressed: () => _act(paper, 'accept'), child: Text(t('portal.accept'))),
+                          OutlinedButton(onPressed: () => _act(paper, 'reject'), child: Text(t('portal.reject'))),
+                          OutlinedButton(onPressed: () => _act(paper, 'cancel'), child: Text(t('portal.cancelPaper'))),
+                        ]),
                       ]),
                     ),
                   ),
