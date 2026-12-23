@@ -120,7 +120,7 @@ class _ShellViewState extends State<_ShellView> {
           final listState = state.items;
           if (listState is ResourceLoading<List<Map<String, dynamic>>>) {
             return ListView(padding: EdgeInsets.all(context.pagePad), children: [
-              const Padding(padding: EdgeInsets.only(bottom: Tk.s3), child: FlowCard(child: Center(child: FlowLoading(size: 112)))),
+              const Padding(padding: EdgeInsets.only(bottom: Tk.s3), child: FlowCard(child: Center(child: FlowLoading(size: 64)))),
             ]);
           }
           if (listState is ResourceFailed<List<Map<String, dynamic>>>) return Padding(padding: EdgeInsets.all(context.pagePad), child: FlowFailed(message: listState.failure.sentence(t), onRetry: _reload, retryLabel: t('retry')));

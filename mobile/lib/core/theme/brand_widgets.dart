@@ -19,9 +19,12 @@ class FlowLogo extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: size,
-        height: size,
+  Widget build(BuildContext context) {
+    // Never wider than the screen holding it (short landscape, split view).
+    final capped = math.min(size, MediaQuery.sizeOf(context).shortestSide * 0.4);
+    return SizedBox(
+        width: capped,
+        height: capped,
         child: CustomPaint(
           painter: _FlowMarkPainter(
             phase: null,
@@ -32,6 +35,7 @@ class FlowLogo extends StatelessWidget {
           ),
         ),
       );
+  }
 }
 
 /// The loading state of the whole app: the Flow mark, animated.
@@ -85,10 +89,12 @@ class _FlowLoadingState extends State<FlowLoading>
   @override
   Widget build(BuildContext context) {
     final ink = widget.ink ?? Palette.text;
+    // One size language with web (96 screen / 64 plate), capped by the screen.
+    final capped = math.min(widget.size, MediaQuery.sizeOf(context).shortestSide * 0.4);
     final mark = RepaintBoundary(
       child: SizedBox(
-        width: widget.size,
-        height: widget.size,
+        width: capped,
+        height: capped,
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) => CustomPaint(

@@ -450,7 +450,7 @@ class _HomeBody extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: Tk.s3),
-                    if (state is ResourceLoading<HomeSummary>) const Center(child: FlowLoading(size: 88)),
+                    if (state is ResourceLoading<HomeSummary>) const Center(child: FlowLoading(size: 64)),
                     if (d != null && d.recent.isEmpty)
                       Text(
                         t('home.recentEmpty'),
