@@ -9,6 +9,7 @@ import type { Services } from './context.js';
 import { registerErrorHandler } from './error-handler.js';
 import { rejectNulBytes } from './reject-nul-bytes.js';
 import { requestLogView } from './request-log.js';
+import { AlertSink } from '../../infrastructure/alerts/alert-sink.js';
 import { systemRoutes } from './routes/system-routes.js';
 import { authRoutes } from './routes/auth-routes.js';
 import { siteRoutes } from './routes/site-routes.js';
@@ -188,9 +189,20 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
   // numbers from before the paper they just submitted. A refused write changed nothing, so it
   // must not clear the cache either -- otherwise a stream of failing requests keeps every
   // dashboard view on the uncached aggregate path.
+  // 2am alerts: bursts of 5xx or failed sign-ins notify the operator once
+  // per cooldown (counts only, no user data). Disabled without a webhook.
+  const alerts = new AlertSink({
+    webhookUrl: s.config.alerts.webhookUrl,
+    thresholds: {
+      server_errors: s.config.alerts.serverErrorThreshold,
+      auth_failures: s.config.alerts.authFailureThreshold,
+    },
+  });
   app.addHook('onResponse', async (req, reply) => {
     const write = req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS';
     if (write && reply.statusCode < 400) s.dashboards.invalidate();
+    if (reply.statusCode >= 500) alerts.record('server_errors');
+    if (reply.statusCode === 401 && req.url.startsWith('/api/v1/auth/login')) alerts.record('auth_failures');
   });
 
   app.addHook('onClose', async () => {

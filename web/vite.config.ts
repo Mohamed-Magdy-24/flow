@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
+  // Anti-clone: production bundle ships no source maps, comments or debug calls.
+  build: { sourcemap: false },
   server: { port: 5173 },
   test: {
     environment: 'jsdom',

@@ -29,11 +29,15 @@ class SaveOutcome {
 }
 
 class NewDocumentState {
-  const NewDocumentState({this.busy = false, this.errorKey});
+  const NewDocumentState({this.busy = false, this.errorKey, this.fieldErrors = const {}});
   final bool busy;
 
   /// String-table key of the last refusal, shown under the form.
   final String? errorKey;
+
+  /// The server's refusal per field (field key to reason code), so each one
+  /// is shown under its own field instead of as one sentence at the bottom.
+  final Map<String, String> fieldErrors;
 }
 
 class NewDocumentCubit extends Cubit<NewDocumentState> {
@@ -45,6 +49,20 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
   /// duplicate draft, and editing the form mints a fresh key for the new body.
   String? _createBody;
   String? _createKey;
+
+  /// One key per intended submit of one draft version, like the create key:
+  /// a retry after a timeout replays the first submit on the server.
+  String? _submitFor;
+  String? _submitKey;
+
+  String _keyForSubmit(String id, Object? version) {
+    final fingerprint = '$id@$version';
+    if (_submitFor != fingerprint || _submitKey == null) {
+      _submitFor = fingerprint;
+      _submitKey = newIdempotencyKey();
+    }
+    return _submitKey!;
+  }
 
   String _keyFor(JsonMap body) {
     final fingerprint = jsonEncode(body);
@@ -63,7 +81,7 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
       final body = draft.toJson();
       final created = await _docs.create(body, idempotencyKey: _keyFor(body));
       id = created['id'] as String;
-      if (submit) await _docs.submit(id, created['version']);
+      if (submit) await _docs.submit(id, created['version'], idempotencyKey: _keyForSubmit(id, created['version']));
       emit(const NewDocumentState());
       return SaveOutcome(draftId: id);
     } catch (e) {
@@ -71,7 +89,21 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
         emit(const NewDocumentState());
         return SaveOutcome(draftId: id, submitFailed: true);
       }
-      emit(NewDocumentState(errorKey: e is ApiException && e.status == 422 ? 'fieldsRequired' : Failure.from(e).messageKey));
+      Object? fields;
+      if (e is ApiException) {
+        final error = e.body?['error'];
+        if (error is Map) fields = error['fields'];
+      }
+      final fieldErrors = <String, String>{};
+      if (fields is Map) {
+        for (final entry in fields.entries) {
+          if (entry.key is String && entry.value is String) fieldErrors[entry.key as String] = entry.value as String;
+        }
+      }
+      emit(NewDocumentState(
+        errorKey: e is ApiException && e.status == 422 ? 'fieldsRequired' : Failure.from(e).messageKey,
+        fieldErrors: fieldErrors,
+      ));
       return null;
     }
   }
