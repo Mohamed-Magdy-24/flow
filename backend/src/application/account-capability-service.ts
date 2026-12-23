@@ -6,6 +6,7 @@ import { can, capabilityRefusal, CAPABILITIES } from '../domain/capabilities.js'
 import { GLOBAL_SITE } from '../shared/constants.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { AccountCore, WRITE_CAPS, type CapabilityOverrideInput, type StoredOverride } from './account-core.js';
+import { markGuidesPending } from './guide-state.js';
 
 /** Per-user capability overrides, including the read-only mode built on them. */
 export class AccountCapabilityService extends AccountCore {
@@ -17,7 +18,7 @@ export class AccountCapabilityService extends AccountCore {
     return r.rows.map((x) => ({ key: x.capability, effect: x.effect, siteId: x.site_id === GLOBAL_SITE ? null : x.site_id, departmentId: x.department_id === GLOBAL_SITE ? null : x.department_id, expiresAt: x.expires_at ? (x.expires_at as Date).toISOString() : null }));
   }
 
-  /** Replaces the user's overrides. Only enforced capabilities can be overridden; CFO and GM accounts and your own account are fixed. An override can be global, limited to one factory, or (departments.viewSpecific only) to one department, and can expire. */
+  /** Replaces the user's overrides. Only enforced capabilities can be overridden; CFO and GM accounts and your own account are fixed. An override can be global, limited to one location, or (departments.viewSpecific only) to one department, and can expire. */
   async setCapabilityOverrides(p: Principal, userId: string, overrides: CapabilityOverrideInput[]): Promise<void> {
     await withTransaction(this.pool, (tx) => this.applyCapabilityOverrides(tx, p, userId, overrides));
   }
@@ -44,7 +45,7 @@ export class AccountCapabilityService extends AccountCore {
     const siteIds = [...new Set(overrides.map((o) => o.siteId).filter((s): s is string => Boolean(s)))];
     if (siteIds.length) {
       const ok = await tx.query('SELECT count(*)::int AS n FROM sites WHERE id = ANY($1)', [siteIds]);
-      if (ok.rows[0].n !== siteIds.length) throw invalid('Unknown factory', { overrides: 'unknown' });
+      if (ok.rows[0].n !== siteIds.length) throw invalid('Unknown location', { overrides: 'unknown' });
     }
     const deptIds = [...new Set(overrides.map((o) => o.departmentId).filter((s): s is string => Boolean(s)))];
     if (deptIds.length) {
@@ -57,9 +58,24 @@ export class AccountCapabilityService extends AccountCore {
     for (const o of overrides) {
       await tx.query('INSERT INTO user_capabilities (user_id, capability, effect, site_id, department_id, expires_at, set_by) VALUES ($1,$2,$3,$4,$5,$6,$7)', [userId, o.key, o.effect, o.siteId ?? GLOBAL_SITE, o.departmentId ?? GLOBAL_SITE, o.expiresAt ?? null, p.id]);
     }
+    // Tell the account what changed, in the same transaction. A newly
+    // allowed capability makes the guides of the roles it holds pending
+    // again; a deny-only change (including read-only mode) notifies without
+    // pending any guide. Re-saving the same overrides changes nothing and
+    // notifies nobody.
+    const signature = (o: { key: string; effect: string; siteId?: string | null | undefined; departmentId?: string | null | undefined; expiresAt?: string | null | undefined }) =>
+      `${o.key}|${o.effect}|${o.siteId ?? ''}|${o.departmentId ?? ''}|${o.expiresAt ? new Date(o.expiresAt).toISOString() : ''}`;
+    const beforeSigs = new Set(before.map(signature));
+    const afterSigs = new Set(overrides.map(signature));
+    const grantedCapabilities = overrides.filter((o) => o.effect === 'allow' && !beforeSigs.has(signature(o))).map((o) => o.key);
+    const changedCapabilities = [
+      ...overrides.filter((o) => !beforeSigs.has(signature(o))).map((o) => o.key),
+      ...before.filter((o) => !afterSigs.has(signature(o))).map((o) => o.key),
+    ];
+    const guides = await markGuidesPending(tx, this.notifications, userId, { grantedCapabilities, changedCapabilities });
     await this.audit.append(tx, {
       actorId: p.id, entity: 'user_capabilities', entityId: userId, action: 'replace',
-      before: { overrides: before }, after: { overrides: overrides.map((o) => ({ key: o.key, effect: o.effect, siteId: o.siteId ?? null, departmentId: o.departmentId ?? null, expiresAt: o.expiresAt ?? null })) },
+      before: { overrides: before }, after: { overrides: overrides.map((o) => ({ key: o.key, effect: o.effect, siteId: o.siteId ?? null, departmentId: o.departmentId ?? null, expiresAt: o.expiresAt ?? null })), pendingGuideRoles: guides.pendingGuideRoles },
     });
   }
 
