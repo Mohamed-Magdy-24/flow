@@ -1,0 +1,25 @@
+/* Rides above the on-screen keyboard (its `bottom` is set from the visual
+   viewport inset) so Next/Save is always reachable while typing. */
+.keyboard-next-bar {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-2) var(--space-3);
+  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  box-shadow: var(--shadow-hero);
+}
+
+.keyboard-next-bar__next {
+  min-height: var(--touch-target, 2.75rem);
+  min-width: 7rem;
+}
+
+@media (min-width: 901px) {
+  .keyboard-next-bar {
+    display: none;
+  }
+}
