@@ -42,6 +42,16 @@ void main() {
     await tester.pumpWidget(_host(const SizedBox()));
   });
 
+  testWidgets('the mark caps to a small screen instead of cropping', (tester) async {
+    tester.view.physicalSize = const Size(200, 200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_host(const FlowLoading(size: 96, semanticsLabel: 'Loading')));
+    // 40% of the 200px shortest side.
+    expect(tester.getSize(find.byType(FlowLoading)), const Size(80, 80));
+    await tester.pumpWidget(_host(const SizedBox()));
+  });
+
   testWidgets('pull to refresh shows the mark and runs the refresh', (tester) async {
     var refreshes = 0;
     await tester.pumpWidget(
