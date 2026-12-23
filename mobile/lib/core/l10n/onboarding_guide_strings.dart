@@ -86,11 +86,19 @@ const _en = <String, String>{
   'onboarding.types.body':
       'Each document type has its own approval cycle: the stages, who '
           'acts at each one, its attachments and its signature points. '
+          'A stage can carry a condition — for example amount over a '
+          'limit — with a true connection and a false connection, and '
+          'each paper follows the side its own values choose. A stage '
+          'can also raise a dependent paper, which starts from its '
+          'parent and always shows the parent code and state live. '
           'Build the cycle once and every document follows it.',
   'onboarding.integrations.title': 'Set up: integrations',
   'onboarding.integrations.body':
-      'Connect the Tax Authority portal and Navision so company papers '
-          'appear in Flow under your own account for each location.',
+      'Connect the Tax Authority portal and Navision with your own '
+          'sign-in for each location: the link belongs to you, not to a '
+          'paper type, and nobody else reads or writes through it. '
+          'Papers come in through it, and your papers can go back out '
+          'through it with their code written back onto the paper.',
   'onboarding.guide.title': 'The Guide is always there',
   'onboarding.guide.body':
       'Settings → Guide explains everything your role can do, A to Z, '
@@ -169,8 +177,11 @@ const _en = <String, String>{
           'you submit it into its approval cycle.',
   'guide.entry.integrations.title': 'Integrations',
   'guide.entry.integrations.body':
-      'The Tax Authority portal and Navision connections, what crossed '
-          'them, and replay for a call that failed.',
+      'Your own Tax Authority portal and Navision connections — the '
+          'link is by user, not by paper type — what crossed them in '
+          'each direction, and replay for a call that failed. A '
+          'personal link pulls your records in and pushes your own '
+          'papers back out through your sign-in.',
   'guide.entry.locations.title': 'Locations',
   'guide.entry.locations.body':
       'The places your company works from. Create a location, edit its '
@@ -186,7 +197,9 @@ const _en = <String, String>{
   'guide.entry.portal.title': 'Portal',
   'guide.entry.portal.body':
       'Your company papers from the Tax Authority portal, under your '
-          'own sign-in: open the PDF, download it, or print it.',
+          'own sign-in: open the PDF, download it, or print it — and '
+          'control the paper from inside Flow: accept it, or reject or '
+          'cancel it with the reason the portal records.',
   'guide.entry.tracking.title': 'Paper tracking',
   'guide.entry.tracking.body':
       'Where each paper is now, who holds it, and what has stopped '
@@ -194,7 +207,15 @@ const _en = <String, String>{
   'guide.entry.types.title': 'Document types and cycles',
   'guide.entry.types.body':
       'The types people can create and the approval cycle behind each: '
-          'stages, attachments, signature points and routing.',
+          'stages, attachments and signature points. On the canvas a '
+          'stage can carry a true/false condition: connect its true '
+          'side and its false side to the stages each answer leads to, '
+          'and the paper follows its own values — it never walks '
+          'through the side it did not take. A stage can raise a '
+          'dependent paper: it inherits the fields the two types share, '
+          'its code and its parent code are read live from the papers '
+          'themselves, and editing the parent updates a dependent '
+          'draft that still carries its summary.',
   'guide.entry.users.title': 'Users',
   'guide.entry.users.body':
       'Create people, set their roles and locations, suspend an account, '
@@ -247,11 +268,17 @@ const _ar = <String, String>{
   'onboarding.types.title': 'الإعداد: أنواع المستندات والدورات',
   'onboarding.types.body':
       'لكل نوع مستند دورة اعتماد خاصة: المراحل، ومن يتصرف في كل مرحلة، '
-          'ومرفقاته ونقاط توقيعه. ابنِ الدورة مرة واحدة وكل مستند يتبعها.',
+          'ومرفقاته ونقاط توقيعه. يمكن أن تحمل مرحلة شرطاً — مثلاً المبلغ '
+          'أكبر من حد معين — مع وصلة لصح ووصلة لخطأ، وكل ورقة تتبع '
+          'الجانب الذي تختاره قيمها. ويمكن لمرحلة أن تنشئ ورقة تابعة '
+          'تبدأ من ورقتها الأصل وتُظهر دائماً كود الأصل وحالته مباشرة. '
+          'ابنِ الدورة مرة واحدة وكل مستند يتبعها.',
   'onboarding.integrations.title': 'الإعداد: التكاملات',
   'onboarding.integrations.body':
-      'اربط بوابة مصلحة الضرائب وNavision لتظهر أوراق الشركة في Flow '
-          'تحت حسابك الخاص لكل موقع.',
+      'اربط بوابة مصلحة الضرائب وNavision بتسجيل دخولك الخاص لكل '
+          'موقع: الربط لك أنت، لا لنوع الورقة، ولا أحد غيرك يقرأ أو '
+          'يكتب من خلاله. الأوراق تدخل من خلاله، وأوراقك يمكن أن تخرج '
+          'من خلاله ويُكتب كودها راجعاً على الورقة.',
   'onboarding.guide.title': 'الدليل موجود دائماً',
   'onboarding.guide.body':
       'الإعدادات ← الدليل يشرح كل ما يمكن لدورك فعله، من الألف إلى الياء، '
@@ -327,8 +354,10 @@ const _ar = <String, String>{
           'إلى دورة اعتمادها.',
   'guide.entry.integrations.title': 'التكاملات',
   'guide.entry.integrations.body':
-      'اتصالات بوابة مصلحة الضرائب وNavision، وما عبرها، '
-          'وإعادة تشغيل أي مكالمة فشلت.',
+      'اتصالاتك الخاصة ببوابة مصلحة الضرائب وNavision — الربط '
+          'بالمستخدم، لا بنوع الورقة — وما عبرها في كل اتجاه، وإعادة '
+          'تشغيل أي مكالمة فشلت. الربط الشخصي يجلب سجلاتك إلى الداخل '
+          'ويدفع أوراقك الخاصة إلى الخارج عبر تسجيل دخولك.',
   'guide.entry.locations.title': 'المواقع',
   'guide.entry.locations.body':
       'الأماكن التي تعمل منها شركتك. أنشئ موقعاً وعدّل أسماءه '
@@ -343,7 +372,8 @@ const _ar = <String, String>{
   'guide.entry.portal.title': 'البوابة',
   'guide.entry.portal.body':
       'أوراق شركتك من بوابة مصلحة الضرائب، تحت تسجيل دخولك الخاص: '
-          'افتح ملف PDF أو نزّله أو اطبعه.',
+          'افتح ملف PDF أو نزّله أو اطبعه — وتحكم في الورقة من داخل '
+          'Flow: اقبلها، أو ارفضها أو ألغها مع السبب الذي تسجله البوابة.',
   'guide.entry.tracking.title': 'تتبع الأوراق',
   'guide.entry.tracking.body':
       'أين كل ورقة الآن، ومن يمسكها، وما توقف عن الحركة، '
@@ -351,7 +381,13 @@ const _ar = <String, String>{
   'guide.entry.types.title': 'أنواع المستندات والدورات',
   'guide.entry.types.body':
       'الأنواع التي يمكن للأشخاص إنشاؤها ودورة الاعتماد خلف كل نوع: '
-          'المراحل والمرفقات ونقاط التوقيع والتوجيه.',
+          'المراحل والمرفقات ونقاط التوقيع. على اللوحة يمكن أن تحمل '
+          'مرحلة شرط صح/خطأ: صِل جانب صح وجانب خطأ بالمراحل التي يقود '
+          'إليها كل جواب، والورقة تتبع قيمها — ولا تمر أبداً بالجانب '
+          'الذي لم تأخذه. ويمكن لمرحلة أن تنشئ ورقة تابعة: ترث الحقول '
+          'المشتركة بين النوعين، ويُقرأ كودها وكود أصلها مباشرة من '
+          'الأوراق نفسها، وتعديل الأصل يحدّث مسودة تابعة ما زالت تحمل '
+          'ملخصه.',
   'guide.entry.users.title': 'المستخدمون',
   'guide.entry.users.body':
       'أنشئ أشخاصاً واضبط أدوارهم ومواقعهم، أو علّق حساباً، '
