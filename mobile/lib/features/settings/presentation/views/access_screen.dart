@@ -128,9 +128,8 @@ class _AccessSheetState extends State<_AccessSheet> {
           ),
           Text(t('access.departmentHint'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
           const SizedBox(height: Tk.s4),
-          Row(children: [
+          Wrap(alignment: WrapAlignment.spaceBetween, spacing: Tk.s2, runSpacing: Tk.s2, children: [
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
-            const Spacer(),
             FilledButton(onPressed: _busy ? null : _save, child: Text(t('save'))),
           ]),
         ]),

@@ -291,7 +291,7 @@ class _HomeBody extends StatelessWidget {
                           1) ...[
                         const SizedBox(height: Tk.s4),
                         SizedBox(
-                          height: 90,
+                          height: (MediaQuery.sizeOf(context).width * 0.25).clamp(72.0, 150.0),
                           width: double.infinity,
                           child: CustomPaint(
                             painter: _LinePainter(
@@ -391,9 +391,12 @@ class _HomeBody extends StatelessWidget {
             PageIn(
               child: LayoutBuilder(
                 builder: (context, box) {
-                  final half = (box.maxWidth - Tk.s3) / 2;
+                  // Columns follow the available width: one on a foldable,
+                  // two on a phone, up to four on a tablet.
+                  final cols = (box.maxWidth / 170).floor().clamp(1, 4);
+                  final tileWidth = (box.maxWidth - Tk.s3 * (cols - 1)) / cols;
                   Widget tile(Widget child) =>
-                      SizedBox(width: half, child: child);
+                      SizedBox(width: tileWidth, child: child);
                   return Wrap(
                     spacing: Tk.s3,
                     runSpacing: Tk.s3,

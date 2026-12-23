@@ -485,9 +485,8 @@ class _DelegationFormState extends State<_DelegationForm> {
           const SizedBox(height: Tk.s2),
           OutlinedButton(onPressed: () async { final d = await _pick(_end ?? _start); if (d != null) setState(() => _end = d); }, child: Text('${t('delegation.endsAt')}: ${_fmt(_end)}')),
           const SizedBox(height: Tk.s4),
-          Row(children: [
+          Wrap(alignment: WrapAlignment.spaceBetween, spacing: Tk.s2, runSpacing: Tk.s2, children: [
             TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('cancel'))),
-            const Spacer(),
             FilledButton(onPressed: _valid && !form.busy ? _save : null, child: Text(t('delegation.create'))),
           ]),
         ]),
