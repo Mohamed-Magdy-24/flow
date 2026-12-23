@@ -11,7 +11,7 @@ import { can } from '../domain/capabilities.js';
 import { normalizeEmail, normalizeFullName } from '../domain/identity-text.js';
 import type { SiteRepository, SiteRow } from '../infrastructure/repositories/site-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
-import { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
+import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 import type { PasswordHasher } from './ports.js';
 import { markGuidesPending } from './guide-state.js';
 
@@ -22,9 +22,7 @@ export class SiteService {
     private readonly audit: AuditRepository,
     private readonly hasher: PasswordHasher,
     private readonly roleClaims: RoleClaimRepository,
-    // Optional so existing constructions keep working; the composition root
-    // may pass the shared instance. It is stateless either way.
-    private readonly notifications: NotificationRepository = new NotificationRepository(),
+    private readonly notifications: NotificationRepository,
   ) {}
 
   async list(p: Principal): Promise<SiteRow[]> {
