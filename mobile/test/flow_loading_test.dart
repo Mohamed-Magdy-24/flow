@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ Widget _host(Widget child) => MaterialApp(home: Scaffold(body: Center(child: chi
 void main() {
   testWidgets('the logo is the still mark at the asked size', (tester) async {
     await tester.pumpWidget(_host(const FlowLogo(size: 56)));
+    await tester.pump();
     expect(find.byType(FlowLogo), findsOneWidget);
     expect(tester.getSize(find.byType(FlowLogo)), const Size(56, 56));
     // A still mark schedules no frames: nothing keeps the tree awake.
@@ -54,11 +56,12 @@ void main() {
 
   testWidgets('pull to refresh shows the mark and runs the refresh', (tester) async {
     var refreshes = 0;
+    final gate = Completer<void>();
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: FlowRefreshIndicator(
-            onRefresh: () async => refreshes++,
+            onRefresh: () async { refreshes++; await gate.future; },
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               children: const [SizedBox(height: 200, child: Text('row'))],
@@ -73,6 +76,7 @@ void main() {
     await tester.pump();
     expect(find.byType(FlowLoading), findsOneWidget);
 
+    gate.complete();
     await tester.pumpAndSettle();
     expect(refreshes, 1);
     expect(find.byType(FlowLoading), findsNothing);
