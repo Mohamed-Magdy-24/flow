@@ -30,6 +30,18 @@ describe('the Flow mark', () => {
     expect(screen.getByText('جارٍ التحميل')).toBeTruthy();
   });
 
+  it('uses the mobile size language: 96 full screen, 64 in a plate, capped by CSS', () => {
+    const screenMark = render(<LoadingMark variant="screen" label="Loading" />);
+    expect(
+      (screenMark.container.querySelector('.flow-mark-wrap') as HTMLElement).style.getPropertyValue('--mark-size'),
+    ).toBe('96px');
+    screenMark.unmount();
+    const inline = render(<LoadingMark label="Loading" />);
+    expect(
+      (inline.container.querySelector('.flow-mark-wrap') as HTMLElement).style.getPropertyValue('--mark-size'),
+    ).toBe('64px');
+  });
+
   it('stays silent inside a status region that already speaks', () => {
     const { container } = render(<SkeletonRows rows={3} label="جارٍ التحميل" />);
     expect(screen.getAllByRole('status')).toHaveLength(1);
