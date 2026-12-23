@@ -23,7 +23,7 @@ describe('the Flow mark', () => {
     expect(container.querySelectorAll('.flow-mark__pulse')).toHaveLength(0);
   });
 
-  it('orbits as a named status on the full screen, label visible', () => {
+  it('orbits as a named status on the full screen, no visible text', () => {
     const { container } = render(<LoadingMark variant="screen" label="جارٍ التحميل" />);
     const status = screen.getByRole('status', { name: 'جارٍ التحميل' });
     expect(status.className).toContain('loading-mark--screen');
@@ -33,7 +33,9 @@ describe('the Flow mark', () => {
     expect(container.querySelectorAll('.flow-mark__edge')).toHaveLength(8);
     expect(container.querySelectorAll('.flow-mark__pulse')).toHaveLength(8);
     expect(container.querySelectorAll('.flow-mark__node')).toHaveLength(8);
-    expect(screen.getByText('جارٍ التحميل')).toBeTruthy();
+    // No word or label under the loading mark; the name is spoken only.
+    expect(container.textContent).toBe('');
+    expect(container.querySelector('.loading-mark__wordmark')).toBeNull();
   });
 
   it('uses the mobile size language: 96 full screen, 64 in a plate, capped by CSS', () => {
