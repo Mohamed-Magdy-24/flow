@@ -33,9 +33,9 @@ class DocumentRepositoryImpl implements DocumentRepository {
   }
 
   @override
-  Future<void> approve(String id, Object? version, {String? signature}) async {
+  Future<void> approve(String id, Object? version, {String? signature, String? idempotencyKey}) async {
     if (signature != null) await setMySignature(signature);
-    await _api.post(ApiPaths.documentAction(id, 'approve'), {'version': version});
+    await _api.post(ApiPaths.documentAction(id, 'approve'), {'version': version}, idempotencyKey: idempotencyKey);
   }
 
   @override
@@ -94,12 +94,13 @@ class DocumentRepositoryImpl implements DocumentRepository {
   Future<List<int>> signatureBytes(String id, int stepNo, int revision) => _api.download(ApiPaths.documentSignature(id, stepNo, revision));
 
   @override
-  Future<void> returnDocument(String id, Object? version, String comment, String to) =>
-      _api.post(ApiPaths.documentAction(id, 'return'), {'version': version, 'comment': comment, 'to': to});
+  Future<void> returnDocument(String id, Object? version, String comment, String to, {String? idempotencyKey}) =>
+      _api.post(ApiPaths.documentAction(id, 'return'), {'version': version, 'comment': comment, 'to': to}, idempotencyKey: idempotencyKey);
 
   @override
   Future<JsonMap> create(JsonMap draft, {String? idempotencyKey}) => _api.postMap(ApiPaths.documents, draft, idempotencyKey: idempotencyKey);
 
   @override
-  Future<void> submit(String id, Object? version) => _api.post(ApiPaths.documentSubmit(id), {'version': version});
+  Future<void> submit(String id, Object? version, {String? idempotencyKey}) =>
+      _api.post(ApiPaths.documentSubmit(id), {'version': version}, idempotencyKey: idempotencyKey);
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,7 +9,17 @@ import 'package:flow_mobile/core/theme/tokens.dart';
 /// .field: label above, 44px control, 12px radius, strong border.
 /// For password fields (obscure), [showLabel] and [hideLabel] enable the show/hide icon at the end of the field.
 class FlowField extends StatefulWidget {
-  const FlowField({super.key, required this.label, required this.controller, this.hint, this.obscure = false, this.showLabel, this.hideLabel, this.keyboard, this.onSubmitted, this.onChanged, this.rtlAware = false, this.maxLines = 1, this.textAlign});
+  const FlowField({super.key, required this.label, required this.controller, this.hint, this.obscure = false, this.showLabel, this.hideLabel, this.keyboard, this.onSubmitted, this.onChanged, this.rtlAware = false, this.maxLines = 1, this.textAlign, this.errorText, this.textInputAction, this.focusNode});
+
+  /// The refusal for this field alone, shown under it in red. An error that
+  /// only appears at the bottom of a long form is an error nobody finds.
+  final String? errorText;
+
+  /// What the keyboard's action key does. Unset, a single-line field offers
+  /// Next (moving to the following field) and a field that submits on Enter
+  /// offers Done, so a form can be walked from the keyboard alone.
+  final TextInputAction? textInputAction;
+  final FocusNode? focusNode;
   final ValueChanged<String>? onChanged;
   final bool rtlAware;
   /// Where the text sits inside the field. A number belongs on the same edge as the web's: the
@@ -30,6 +42,37 @@ class FlowField extends StatefulWidget {
 
 class _FlowFieldState extends State<FlowField> {
   bool _visible = false;
+  Timer? _visibleTimer;
+  FocusNode? _ownNode;
+  FocusNode get _node => widget.focusNode ?? (_ownNode ??= FocusNode());
+
+  @override
+  void initState() {
+    super.initState();
+    _node.addListener(_keepVisible);
+  }
+
+  @override
+  void dispose() {
+    _visibleTimer?.cancel();
+    _node.removeListener(_keepVisible);
+    _ownNode?.dispose();
+    super.dispose();
+  }
+
+  /// On a small screen the keyboard covers the lower half of the form, and
+  /// the field being typed in -- often reached by the keyboard's Next key --
+  /// can sit underneath it. Once the keyboard has risen, scroll the focused
+  /// field into the space above it.
+  void _keepVisible() {
+    _visibleTimer?.cancel();
+    if (!_node.hasFocus) return;
+    _visibleTimer = Timer(const Duration(milliseconds: 320), () {
+      if (!mounted || !_node.hasFocus) return;
+      if (MediaQuery.viewInsetsOf(context).bottom <= 0) return;
+      Scrollable.ensureVisible(context, alignment: 0.15, duration: const Duration(milliseconds: 200));
+    });
+  }
   @override
   Widget build(BuildContext context) {
     final f = widget;
@@ -40,6 +83,13 @@ class _FlowFieldState extends State<FlowField> {
       const SizedBox(height: Tk.s2),
       TextField(
         controller: f.controller,
+        focusNode: _node,
+        textInputAction: f.textInputAction ??
+            (f.maxLines != 1
+                ? TextInputAction.newline
+                : f.onSubmitted != null
+                    ? TextInputAction.done
+                    : TextInputAction.next),
         obscureText: f.obscure && !_visible,
         keyboardType: f.keyboard,
         maxLines: f.maxLines,
@@ -64,9 +114,13 @@ class _FlowFieldState extends State<FlowField> {
                   onPressed: () => setState(() => _visible = !_visible),
                 )
               : null,
+          errorText: f.errorText,
+          errorStyle: flowText(Tk.tXs, color: Palette.danger),
           border: b(Palette.borderStrong),
           enabledBorder: b(Palette.borderStrong),
           focusedBorder: b(Palette.accent, 1.5),
+          errorBorder: b(Palette.danger),
+          focusedErrorBorder: b(Palette.danger, 1.5),
         ),
       ),
     ]);

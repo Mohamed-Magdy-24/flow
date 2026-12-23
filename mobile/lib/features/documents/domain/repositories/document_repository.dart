@@ -10,7 +10,7 @@ abstract interface class DocumentRepository {
 
   /// Approving, with the signature drawn here when the stage needs one. The picture is saved to the
   /// account first, exactly like the web, so the same signature signs every approval after it.
-  Future<void> approve(String id, Object? version, {String? signature});
+  Future<void> approve(String id, Object? version, {String? signature, String? idempotencyKey});
   Future<void> setMySignature(String signature);
   Future<void> forward(String id, String userId);
   Future<void> reassign(String id, Object? version, String userId);
@@ -36,11 +36,13 @@ abstract interface class DocumentRepository {
   Future<List<int>> signatureBytes(String id, int stepNo, int revision);
 
   /// Sends it back with a reason, to the writer or to the accounts admin.
-  Future<void> returnDocument(String id, Object? version, String comment, String to);
+  Future<void> returnDocument(String id, Object? version, String comment, String to, {String? idempotencyKey});
 
   /// Creates a draft and returns it (id and version). [idempotencyKey] names
   /// this intended paper: a retry with the same key and body replays the
   /// first answer, never a duplicate.
   Future<JsonMap> create(JsonMap draft, {String? idempotencyKey});
-  Future<void> submit(String id, Object? version);
+  /// Submits a draft. [idempotencyKey] names this intended submit: a retry
+  /// after a timeout replays the first answer instead of a version conflict.
+  Future<void> submit(String id, Object? version, {String? idempotencyKey});
 }

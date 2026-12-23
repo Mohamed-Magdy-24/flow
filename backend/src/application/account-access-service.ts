@@ -117,7 +117,7 @@ export class AccountAccessService extends AccountCore {
         [userId],
       );
       await tx.query('DELETE FROM user_type_grants WHERE user_id = $1', [userId]);
-      for (const t of types.rows) await tx.query('INSERT INTO user_type_grants (user_id, doc_type_id, granted_by) VALUES ($1,$2,$3)', [userId, t.id, p.id]);
+      if (types.rows.length) await tx.query('INSERT INTO user_type_grants (user_id, doc_type_id, granted_by) SELECT $1, id, $3 FROM document_types WHERE id = ANY($2)', [userId, types.rows.map((t: { id: string }) => t.id), p.id]);
       const prevSites = new Set<string>(before.rows[0].sites);
       // A scoped administrator replaces only locations in their scope;
       // grants elsewhere are preserved (and their bound links keep working).
@@ -125,9 +125,7 @@ export class AccountAccessService extends AccountCore {
       const preserved = vis === 'all' ? [] : [...prevSites].filter((x) => !vis.includes(x));
       const effectiveSiteIds = [...new Set([...siteIds, ...preserved])];
       await tx.query('DELETE FROM user_sites WHERE user_id = $1', [userId]);
-      for (const [i, s] of effectiveSiteIds.entries()) {
-        await tx.query('INSERT INTO user_sites (user_id, site_id, is_default, assigned_by) VALUES ($1,$2,$3,$4)', [userId, s, i === 0, p.id]);
-      }
+      if (effectiveSiteIds.length) await tx.query('INSERT INTO user_sites (user_id, site_id, is_default, assigned_by) SELECT $1, site_id, site_id = $3, $4 FROM unnest($2::uuid[]) AS site_id', [userId, effectiveSiteIds, effectiveSiteIds[0], p.id]);
       // Paper rights follow the locations: a location taken away takes its rights with it, a location
       // just granted starts with the rights the access screen shows as defaults, and a caller that
       // names the rights gets exactly those.
@@ -169,7 +167,7 @@ export class AccountAccessService extends AccountCore {
           }
         }
         await tx.query('DELETE FROM user_roles WHERE user_id = $1', [userId]);
-        for (const code of new Set(input.roleCodes)) await tx.query('INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = $2', [userId, code]);
+        if (input.roleCodes.length) await tx.query('INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = ANY($2)', [userId, [...new Set(input.roleCodes)]]);
       }
       const gained = input.typeCodes.filter((c) => !(before.rows[0].types as string[]).includes(c));
       // One notification for the whole grant: a gained role makes its guide
