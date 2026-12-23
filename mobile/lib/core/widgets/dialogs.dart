@@ -49,7 +49,9 @@ class _PersonSheetState extends State<_PersonSheet> {
     return Padding(
       padding: EdgeInsets.fromLTRB(Tk.s4, Tk.s4, Tk.s4, MediaQuery.of(context).viewInsets.bottom + Tk.s4),
       child: SizedBox(
-        height: 460,
+        // 460 on a tall phone; on a short screen or with the keyboard up the
+        // sheet shrinks and its list scrolls instead of overflowing.
+        height: (MediaQuery.sizeOf(context).height * 0.85 - MediaQuery.of(context).viewInsets.bottom).clamp(240.0, 460.0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const Icon(LucideIcons.users, size: 18),
@@ -62,7 +64,7 @@ class _PersonSheetState extends State<_PersonSheet> {
           Expanded(
             child: BlocBuilder<ResourceCubit<List<JsonMap>>, ResourceState<List<JsonMap>>>(
               builder: (context, state) {
-                if (state is ResourceLoading<List<JsonMap>>) return const FlowCard(child: Center(child: FlowLoading(size: 88)));
+                if (state is ResourceLoading<List<JsonMap>>) return const FlowCard(child: Center(child: FlowLoading(size: 64)));
                 if (state is ResourceFailed<List<JsonMap>>) return Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted));
                 final q = _q.text.trim().toLowerCase();
                 final rows = (state as ResourceLoaded<List<JsonMap>>).data.where((u) => q.isEmpty || '${u['fullName']}'.toLowerCase().contains(q)).toList();
@@ -118,7 +120,7 @@ Future<bool> confirmDialog(BuildContext context, Strings t, {required IconData i
     context: context,
     builder: (c) => AlertDialog(
       title: Row(children: [Icon(icon, size: 18, color: danger ? Palette.danger : Palette.text), const SizedBox(width: Tk.s2), Expanded(child: Text(title, style: flowText(Tk.tLg, w: FontWeight.w600)))]),
-      content: Text(body, style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
+      content: SingleChildScrollView(child: Text(body, style: flowText(Tk.tSm, color: Palette.muted, height: 1.5))),
       actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t('g.done')))],
     ),
   );
@@ -219,7 +221,7 @@ class _MyActivityView extends StatelessWidget {
             const SizedBox(height: Tk.s2),
             Text(t('g.activitySubtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
             const SizedBox(height: Tk.s4),
-            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Center(child: FlowLoading(size: 88)))
+            if (state is ResourceLoading<List<JsonMap>>) const FlowCard(child: Center(child: FlowLoading(size: 64)))
             else if (state is ResourceFailed<List<JsonMap>>) FlowCard(child: Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted))),
             for (final r in rows)
               Padding(
