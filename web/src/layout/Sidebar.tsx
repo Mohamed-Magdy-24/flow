@@ -122,7 +122,6 @@ export function Sidebar({
       <div className="sidebar__brand">
         <FlowMark size={36} className="sidebar__logo" />
         <div className="sidebar__brandtext">
-          <div className="sidebar__name">{t('app.name')}</div>
           {/* The factory a person is in, and the switch for it, in the one place they look first. */}
           <select
             className="sidebar__site"
