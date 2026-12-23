@@ -8996,6 +8996,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get portalSelectConnection => 'تسجيل دخول الشركة';
 
   @override
+  String get portalAccept => 'قبول';
+
+  @override
+  String get portalReject => 'رفض';
+
+  @override
+  String get portalCancelPaper => 'إلغاء الورقة';
+
+  @override
+  String get portalReason => 'السبب';
+
+  @override
+  String get portalReasonHint => 'السبب الذي تسجله البوابة لهذا القرار';
+
+  @override
+  String get portalActionDone => 'سجلت البوابة قرارك';
+
+  @override
+  String get portalControlHint => 'تحكم في هذه الورقة من Flow عبر تسجيل دخولك الخاص للبوابة: اقبلها، أو ارفضها أو ألغها مع ذكر السبب.';
+
+  @override
   String get navPortal => 'البوابة';
 
   @override
