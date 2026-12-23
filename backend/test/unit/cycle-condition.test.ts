@@ -25,3 +25,19 @@ describe('a branch condition on a node', () => {
     expect(evaluateCondition(null, paper)).toBe(true);
   });
 });
+
+describe('a condition it cannot read', () => {
+  it('is false on every operator, including neq and contains', () => {
+    expect(evaluateCondition({ field: 'missing', op: 'neq', value: 'x' }, paper)).toBe(false);
+    expect(evaluateCondition({ field: 'missing', op: 'contains', value: 'x' }, paper)).toBe(false);
+    expect(evaluateCondition({ field: 'amount', op: 'neq', value: '1' }, { amount: null, payload: {} })).toBe(false);
+    expect(evaluateCondition({ field: 'amount', op: 'lt', value: '1' }, { amount: '', payload: {} })).toBe(false);
+    expect(evaluateCondition({ field: 'section', op: 'eq', value: '' }, paper)).toBe(false);
+    expect(evaluateCondition({ field: 'section', op: 'contains', value: '' }, paper)).toBe(false);
+  });
+
+  it('compares numbers as numbers when both sides are numeric', () => {
+    expect(evaluateCondition({ field: 'amount', op: 'eq', value: '5000' }, paper)).toBe(true);
+    expect(evaluateCondition({ field: 'amount', op: 'neq', value: '5000.00' }, paper)).toBe(false);
+  });
+});

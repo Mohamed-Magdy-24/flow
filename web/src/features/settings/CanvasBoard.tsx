@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Circle, GitBranch, ListTree, Paperclip, Play, Plus, Trash2, UserCheck, Zap } from 'lucide-react';
+import { Circle, GitBranch, ListTree, Maximize2, Minimize2, Paperclip, Play, Plus, Route, Trash2, UserCheck, Zap } from 'lucide-react';
 import { Button, IconButton } from '../../design-system/components';
+import { conditionFields, simulate, type SimResult } from './canvasSimulation';
 import './CanvasBoard.css';
 
 /** A node on the board: a soft card the CFO drags around and names. */
@@ -127,12 +128,21 @@ interface Props {
 export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labelOf, ownerLabel, nodeNote, onRefuse, readOnly, sideKinds }: Props) {
   const { t } = useTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [pendingFrom, setPendingFrom] = useState<string | null>(null);
+  // A link being drawn remembers which side it left by, so a true wire cannot land as a false one
+  // just because it was drawn second.
+  const [pending, setPending] = useState<{ from: string; side: string | null } | null>(null);
+  const pendingFrom = pending?.from ?? null;
+  const [wireAt, setWireAt] = useState<{ x: number; y: number } | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<number | null>(null);
   const drag = useRef<{ id: string; startX: number; startY: number; originX: number; originY: number } | null>(null);
   const surface = useRef<HTMLDivElement | null>(null);
   const viewport = useRef<HTMLDivElement | null>(null);
+  const root = useRef<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [simOpen, setSimOpen] = useState(false);
+  const [simInputs, setSimInputs] = useState<Record<string, string>>({});
+  const [simResult, setSimResult] = useState<SimResult | null>(null);
 
   const selected = board.nodes.find((n) => n.id === selectedId) ?? null;
 
@@ -141,17 +151,43 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
    * the amount and the comparison - because a branch with one labelled side and one silent side is half a
    * branch, and "Condition met" tells a reader nothing about what the condition is.
    */
+  /** The sides a card offers as ports: what the page declared, or true/false for a card with a condition. */
+  const sidesOf = useCallback(
+    (node: BoardNode): readonly string[] | null => {
+      const declared = sideKinds?.[node.kind];
+      if (declared && declared.length > 0) return declared;
+      if (node.kind === 'condition') return ['true', 'false'];
+      if (node.kind === 'approval' && node.condition) return ['true', 'false'];
+      return null;
+    },
+    [sideKinds],
+  );
+  const sideLabel = (side: string): string => t(`canvas.side.${side}`, { defaultValue: t(`canvas.branch.${side}`, { defaultValue: side }) });
+  /** Where a side's port sits on the card, so a wire leaves from the port it was drawn from. */
+  const portY = (node: BoardNode, side: string | null | undefined): number => {
+    const sides = sidesOf(node);
+    if (!sides || !side) return PORT_Y;
+    const index = sides.indexOf(side);
+    return index < 0 ? PORT_Y : 22 + index * 30;
+  };
+
   const branchLabel = (edge: BoardEdge, side: string): string => {
-    if (side !== 'true') return t(`canvas.side.${side}`, { defaultValue: t(`canvas.branch.${side}`, { defaultValue: side }) });
+    // The edge keeps its sentence ("Otherwise"); the short word belongs on the port.
+    if (side !== 'true') return t(`canvas.branch.${side}`, { defaultValue: sideLabel(side) });
     const source = board.nodes.find((n) => n.id === edge.from);
-    const condition = source?.condition as { field?: unknown; op?: unknown; value?: unknown } | null | undefined;
-    if (!condition || typeof condition.field !== 'string' || typeof condition.op !== 'string') {
-      return t(`canvas.side.${side}`, { defaultValue: t(`canvas.branch.${side}`, { defaultValue: side }) });
-    }
+    // A cycle keeps its condition on the node, an automation keeps it in the card's config; either way
+    // the true side is labelled with the question itself, not with the word "true".
+    const raw = (source?.condition ?? source?.config?.condition) as
+      | { field?: unknown; op?: unknown; cmp?: unknown; value?: unknown }
+      | null
+      | undefined;
+    const op = typeof raw?.op === 'string' ? raw.op : typeof raw?.cmp === 'string' ? raw.cmp : null;
+    if (!raw || typeof raw.field !== 'string' || !op) return sideLabel(side);
+    const field = raw.field.replace(/^paper\.field\./, '').replace(/^paper\./, '');
     return t('canvas.branch.condition', {
-      field: t(`canvas.field.${condition.field}`, { defaultValue: condition.field }),
-      op: t(`canvas.op.${condition.op}`, { defaultValue: condition.op }),
-      value: String(condition.value ?? ''),
+      field: t(`canvas.field.${field}`, { defaultValue: t(`automation.field.paper.${field}`, { defaultValue: field }) }),
+      op: t(`canvas.op.${op}`, { defaultValue: t(`automation.compare.${op}`, { defaultValue: op }) }),
+      value: String(raw.value ?? ''),
     });
   };
 
@@ -221,54 +257,67 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
     setSelectedId(node.id);
   };
 
+  const arm = useCallback((from: string, side: string | null) => {
+    setPending({ from, side });
+    setWireAt(null);
+  }, []);
+  const disarm = useCallback(() => {
+    setPending(null);
+    setWireAt(null);
+  }, []);
+
   const connect = (to: string) => {
-    if (!pendingFrom || pendingFrom === to) {
-      setPendingFrom(null);
+    if (!pending || pending.from === to) {
+      disarm();
       return;
     }
-    const exists = board.edges.some((e) => e.from === pendingFrom && e.to === to);
-    if (exists) {
-      setPendingFrom(null);
-      return;
+    const from = at(pending.from);
+    const outgoing = board.edges.filter((e) => e.from === pending.from);
+    let branch: string | null = pending.side;
+    if (branch !== null) {
+      // The port the wire left by is the side it lands as. A side already wired is refused, never
+      // quietly re-labelled as the other side.
+      if (outgoing.some((e) => e.branch === branch)) {
+        onRefuse?.(t('canvas.sideTaken', { side: sideLabel(branch) }));
+        disarm();
+        return;
+      }
+    } else {
+      const sides = from ? sidesOf(from) : null;
+      if (sides && sides.length > 0) {
+        const taken = outgoing.map((e) => e.branch ?? '');
+        const free = sides.find((side) => !taken.includes(side));
+        if (!free) {
+          onRefuse?.(t('canvas.branchFull'));
+          disarm();
+          return;
+        }
+        branch = free;
+      } else if (from?.kind === 'approval' && outgoing.length > 0) {
+        const taken = outgoing.map((e) => e.branch ?? null);
+        if (!taken.includes('true')) branch = 'true';
+        else if (!taken.includes('false')) branch = 'false';
+        else {
+          onRefuse?.(t('canvas.branchFull'));
+          disarm();
+          return;
+        }
+      }
     }
-    // A decision has two sides. The first edge drawn from a node is the route itself; a second takes the
-    // side still free and is labelled the moment it lands, so nobody has to open a panel to find out what
-    // they just drew. A third edge from the same node has no side left to take.
-    const from = at(pendingFrom);
-    const outgoing = board.edges.filter((e) => e.from === pendingFrom);
-    const sides = from ? sideKinds?.[from.kind] : undefined;
-    let branch: string | null = null;
-    if (sides && sides.length > 0) {
-      // Every link out of such a card takes the first side still free, so the first link drawn is the
-      // first side and a third link is refused rather than drawn without a meaning.
-      const taken = outgoing.map((e) => e.branch ?? '');
-      const free = sides.find((side) => !taken.includes(side));
-      if (!free) {
-        onRefuse?.(t('canvas.branchFull'));
-        setPendingFrom(null);
-        return;
-      }
-      branch = free;
-    } else if (from?.kind === 'approval' && outgoing.length > 0) {
-      const taken = outgoing.map((e) => e.branch ?? null);
-      if (!taken.includes('true')) branch = 'true';
-      else if (!taken.includes('false')) branch = 'false';
-      else {
-        onRefuse?.(t('canvas.branchFull'));
-        setPendingFrom(null);
-        return;
-      }
+    // Both sides may lead to the same next card; only the exact same link twice is a duplicate.
+    if (board.edges.some((e) => e.from === pending.from && e.to === to && (e.branch ?? null) === branch)) {
+      disarm();
+      return;
     }
     // An edge carries a side and nothing else: the endpoint that stores a cycle accepts exactly this,
     // so what the board draws and what the server keeps cannot drift apart.
-    onChange({ ...board, edges: [...board.edges, { from: pendingFrom, to, branch }] });
-    setPendingFrom(null);
+    onChange({ ...board, edges: [...board.edges, { from: pending.from, to, branch }] });
+    disarm();
   };
-
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setPendingFrom(null);
+        disarm();
         setSelectedEdge(null);
       }
       const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes((event.target as HTMLElement | null)?.tagName ?? '');
@@ -280,7 +329,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [readOnly, selectedId, removeNode]);
+  }, [readOnly, selectedId, removeNode, disarm]);
 
   const width = Math.max(MIN_W, ...board.nodes.map((n) => n.posX + NODE_W + 120));
   const height = Math.max(MIN_H, ...board.nodes.map((n) => n.posY + NODE_H + 120));
@@ -339,39 +388,151 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inspectorOpen]);
 
+  // A test route is a reading of the board as drawn; editing the board retires the reading.
+  useEffect(() => {
+    setSimResult(null);
+  }, [board]);
+
+  useEffect(() => {
+    const onFullscreen = () => {
+      setFullscreen(document.fullscreenElement === root.current);
+      // The pane just changed size; refit once the browser has laid the new size out.
+      window.requestAnimationFrame(() => fit(true, MIN_ZOOM));
+    };
+    document.addEventListener('fullscreenchange', onFullscreen);
+    return () => document.removeEventListener('fullscreenchange', onFullscreen);
+  }, [fit]);
+
+  // Ctrl/cmd + wheel (and a trackpad pinch, which arrives the same way) zooms the board instead of
+  // the page. Plain wheel still scrolls the pane, so reading a tall cycle is unchanged.
+  useEffect(() => {
+    const pane = viewport.current;
+    if (!pane) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      setZoom((z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number((z + (event.deltaY < 0 ? 0.1 : -0.1)).toFixed(2)))));
+    };
+    pane.addEventListener('wheel', onWheel, { passive: false });
+    return () => pane.removeEventListener('wheel', onWheel);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    else void root.current?.requestFullscreen?.().catch(() => undefined);
+  };
+
+  const simFields = simOpen ? conditionFields(board) : [];
+  const simNodes = new Set(simResult?.steps.map((step) => step.nodeId) ?? []);
+  const simEdges = new Set(simResult?.steps.map((step) => step.edgeIndex).filter((i): i is number => i !== null) ?? []);
+  const simOrder = new Map<string, number>();
+  simResult?.steps.forEach((step, index) => {
+    if (!simOrder.has(step.nodeId)) simOrder.set(step.nodeId, index + 1);
+  });
+
   return (
-    <div className="cboard">
-      {!readOnly && (
-        <div className="cboard__tools">
-          <span className="cboard__toolsLabel">{t('canvas.add')}</span>
-          {kinds.map((kind) => (
-            <Button key={kind} variant="secondary" size="sm" onClick={() => addNode(kind)}>
-              <Plus size={14} />
-              {kindLabel(kind)}
-            </Button>
-          ))}
-          <span className="cboard__zoom">
-            <button type="button" aria-label={t('canvas.zoomOut')} title={t('canvas.zoomOut')} onClick={() => setZoom((z) => Math.max(MIN_ZOOM, Number((z - 0.1).toFixed(2))))}>
-              −
-            </button>
-            <span className="cboard__zoomValue">{Math.round(zoom * 100)}%</span>
-            <button type="button" aria-label={t('canvas.zoomIn')} title={t('canvas.zoomIn')} onClick={() => setZoom((z) => Math.min(MAX_ZOOM, Number((z + 0.1).toFixed(2))))}>
-              +
-            </button>
-            <button type="button" className="cboard__fit" onClick={() => fit(true)}>
-              {t('canvas.fit')}
-            </button>
+    <div className="cboard" ref={root}>
+      <div className="cboard__tools">
+        {!readOnly && (
+          <>
+            <span className="cboard__toolsLabel">{t('canvas.add')}</span>
+            {kinds.map((kind) => (
+              <Button key={kind} variant="secondary" size="sm" onClick={() => addNode(kind)}>
+                <Plus size={14} />
+                {kindLabel(kind)}
+              </Button>
+            ))}
+          </>
+        )}
+        <Button variant={simOpen ? 'primary' : 'secondary'} size="sm" aria-pressed={simOpen} onClick={() => setSimOpen((open) => !open)}>
+          <Route size={14} />
+          {t('canvas.testRun')}
+        </Button>
+        <span className="cboard__zoom">
+          <button type="button" aria-label={t('canvas.zoomOut')} title={t('canvas.zoomOut')} onClick={() => setZoom((z) => Math.max(MIN_ZOOM, Number((z - 0.1).toFixed(2))))}>
+            −
+          </button>
+          <span className="cboard__zoomValue" title={t('canvas.zoomHint')}>{Math.round(zoom * 100)}%</span>
+          <button type="button" aria-label={t('canvas.zoomIn')} title={t('canvas.zoomIn')} onClick={() => setZoom((z) => Math.min(MAX_ZOOM, Number((z + 0.1).toFixed(2))))}>
+            +
+          </button>
+          <button type="button" className="cboard__fit" onClick={() => fit(true)}>
+            {t('canvas.fit')}
+          </button>
+          {!readOnly && (
             <button type="button" className="cboard__fit" onClick={() => { tidy(); setZoom(1); }}>
               {t('canvas.tidy')}
             </button>
+          )}
+          <button
+            type="button"
+            className="cboard__fit cboard__fullscreen"
+            aria-label={fullscreen ? t('canvas.exitFullscreen') : t('canvas.fullscreen')}
+            title={fullscreen ? t('canvas.exitFullscreen') : t('canvas.fullscreen')}
+            aria-pressed={fullscreen}
+            onClick={toggleFullscreen}
+          >
+            {fullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+          </button>
+        </span>
+        {pending && (
+          <span className="cboard__pending">
+            {pending.side ? t('canvas.connectHintSide', { side: sideLabel(pending.side) }) : t('canvas.connectHint')}
+            <button type="button" className="cboard__cancel" onClick={disarm}>
+              {t('canvas.cancelConnect')}
+            </button>
           </span>
-          {pendingFrom && (
-            <span className="cboard__pending">
-              {t('canvas.connectHint')}
-              <button type="button" className="cboard__cancel" onClick={() => setPendingFrom(null)}>
-                {t('canvas.cancelConnect')}
-              </button>
-            </span>
+        )}
+      </div>
+
+      {simOpen && (
+        <div className="cboard__sim" role="region" aria-label={t('canvas.testRun')}>
+          <p className="cboard__simHint">{t('canvas.testRunHint')}</p>
+          {simFields.length > 0 && (
+            <div className="cboard__simFields">
+              {simFields.map((field) => (
+                <label key={field} className="cboard__simField">
+                  <span>{t(`canvas.field.${field.replace(/^paper\.field\./, '').replace(/^paper\./, '')}`, { defaultValue: field })}</span>
+                  <input
+                    className="field__control"
+                    value={simInputs[field] ?? ''}
+                    placeholder={field}
+                    onChange={(e) => setSimInputs((current) => ({ ...current, [field]: e.target.value }))}
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+          <div className="cboard__simActions">
+            <Button variant="primary" size="sm" disabled={board.nodes.length === 0} onClick={() => setSimResult(simulate(board, simInputs))}>
+              <Play size={14} />
+              {t('canvas.testRunGo')}
+            </Button>
+            {simResult && (
+              <Button variant="ghost" size="sm" onClick={() => setSimResult(null)}>
+                {t('canvas.testRunClear')}
+              </Button>
+            )}
+          </div>
+          {simResult && (
+            <div className="cboard__simResult" aria-live="polite">
+              <ol className="cboard__simPath">
+                {simResult.steps.map((step, index) => {
+                  const node = at(step.nodeId);
+                  return (
+                    <li key={`${step.nodeId}-${index}`} className="cboard__simStep">
+                      <span className="cboard__simStepName">{node ? (labelOf ? labelOf(node) : node.label) : step.nodeId}</span>
+                      {step.side && <span className="cboard__simSide">{sideLabel(step.side)}</span>}
+                    </li>
+                  );
+                })}
+              </ol>
+              <p className="cboard__simStop">
+                {simResult.stop === 'missing-side' && simResult.missingSide
+                  ? t('canvas.testRunStop.missing-side', { side: sideLabel(simResult.missingSide) })
+                  : t(`canvas.testRunStop.${simResult.stop}`)}
+              </p>
+            </div>
           )}
         </div>
       )}
@@ -388,8 +549,16 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
               setSelectedId(null);
               setSelectedEdge(null);
               // Pressing empty board cancels a link that is being drawn.
-              setPendingFrom(null);
+              disarm();
             }
+          }}
+          onPointerMove={(e) => {
+            if (!pending) return;
+            const rect = surface.current?.getBoundingClientRect();
+            if (!rect) return;
+            // The wire follows the hand: from the port it left by to wherever the pointer is now,
+            // in board coordinates, so what is seen while dragging is the link that will land.
+            setWireAt({ x: (e.clientX - rect.left) / zoom, y: (e.clientY - rect.top) / zoom });
           }}
         >
           <svg className="cboard__edges" width={width} height={height} aria-hidden="true">
@@ -403,7 +572,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
               const to = at(edge.to);
               if (!from || !to) return null;
               const x1 = from.posX + NODE_W;
-              const y1 = from.posY + PORT_Y;
+              const y1 = from.posY + portY(from, edge.branch);
               const x2 = to.posX;
               const y2 = to.posY + PORT_Y;
               // The wrap edge - the one that carries the paper from the end of a row to the start of the
@@ -441,7 +610,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                   <path
                     d={d}
                     pathLength={1}
-                    className={`cboard__edge${side ? ` cboard__edge--${side}` : ''}${selectedEdge === index ? ' cboard__edge--active' : ''}`}
+                    className={`cboard__edge${side ? ` cboard__edge--${side}` : ''}${selectedEdge === index ? ' cboard__edge--active' : ''}${simEdges.has(index) ? ' cboard__edge--simulated' : ''}`}
                     markerEnd="url(#cboard-arrow)"
                     onClick={() => setSelectedEdge(index)}
                   />
@@ -484,6 +653,30 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                 </g>
               );
             })}
+            {pending &&
+              wireAt &&
+              (() => {
+                const from = at(pending.from);
+                if (!from) return null;
+                const x1 = from.posX + NODE_W;
+                const y1 = from.posY + portY(from, pending.side);
+                const bend = Math.max(40, Math.abs(wireAt.x - x1) / 2);
+                return (
+                  <g className="cboard__wireGroup">
+                    <path
+                      d={`M ${x1} ${y1} C ${x1 + bend} ${y1}, ${wireAt.x - bend} ${wireAt.y}, ${wireAt.x} ${wireAt.y}`}
+                      className={`cboard__wire${pending.side ? ` cboard__wire--${pending.side}` : ''}`}
+                      markerEnd="url(#cboard-arrow)"
+                    />
+                    <circle cx={wireAt.x} cy={wireAt.y} r={5} className="cboard__wireEnd" />
+                    {pending.side && (
+                      <text className="cboard__branch" x={(x1 + wireAt.x) / 2} y={(y1 + wireAt.y) / 2 - 8} textAnchor="middle">
+                        {sideLabel(pending.side)}
+                      </text>
+                    )}
+                  </g>
+                );
+              })()}
           </svg>
 
           {board.nodes.map((node) => {
@@ -495,7 +688,7 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                 key={node.id}
                 className={`cboard__node cboard__node--${node.kind}${selectedId === node.id ? ' is-selected' : ''}${
                   pendingFrom === node.id ? ' is-source' : ''
-                }`}
+                }${simNodes.has(node.id) ? ' is-simulated' : ''}`}
                 style={{ transform: `translate3d(${node.posX}px, ${node.posY}px, 0)` }}
                 role="button"
                 tabIndex={0}
@@ -535,6 +728,11 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                   }
                 }}
               >
+                {simOrder.has(node.id) && (
+                  <span className="cboard__simOrder" aria-hidden="true">
+                    {simOrder.get(node.id)}
+                  </span>
+                )}
                 <span className="cboard__icon">{kindIcon(node.kind)}</span>
                 <span className="cboard__body">
                   <span className="cboard__label">{label}</span>
@@ -550,22 +748,41 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
                 </span>
                 {!readOnly && (
                   <>
-                    <button
-                      type="button"
-                      className="cboard__port cboard__port--out"
-                      aria-label={t('canvas.connect')}
-                      title={t('canvas.connect')}
-                      // Pressing the port arms the link, so a drag that ends on another card connects the
-                      // two, and a click here followed by a click there does the same.
-                      onPointerDown={(e) => {
-                        e.stopPropagation();
-                        setPendingFrom(node.id);
-                      }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setPendingFrom((current) => (current === node.id ? current : node.id));
-                      }}
-                    />
+                    {(() => {
+                      const sides = sidesOf(node);
+                      // A card with sides offers a port per side, labelled, so the true wire and the
+                      // false wire are chosen at the port - not inferred from which was drawn first.
+                      const offered: (string | null)[] = sides ? [...sides] : [null];
+                      return offered.map((side) => {
+                        const taken = side !== null && board.edges.some((e) => e.from === node.id && e.branch === side);
+                        const name = side ? t('canvas.connectSide', { side: sideLabel(side) }) : t('canvas.connect');
+                        return (
+                          <button
+                            key={side ?? 'out'}
+                            type="button"
+                            data-side={side ?? undefined}
+                            className={`cboard__port cboard__port--out${side ? ` cboard__port--side cboard__port--${side}` : ''}${taken ? ' is-taken' : ''}${
+                              pending?.from === node.id && pending.side === side ? ' is-armed' : ''
+                            }`}
+                            style={side ? { top: portY(node, side) - 7 } : undefined}
+                            aria-label={name}
+                            title={taken && side ? t('canvas.sideTaken', { side: sideLabel(side) }) : name}
+                            // Pressing the port arms the link, so a drag that ends on another card connects the
+                            // two, and a click here followed by a click there does the same.
+                            onPointerDown={(e) => {
+                              e.stopPropagation();
+                              arm(node.id, side);
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (!(pending?.from === node.id && pending.side === side)) arm(node.id, side);
+                            }}
+                          >
+                            {side && <span className="cboard__portLabel">{sideLabel(side)}</span>}
+                          </button>
+                        );
+                      });
+                    })()}
                     <button
                       type="button"
                       className="cboard__remove"
