@@ -276,6 +276,7 @@ void main() {
         t,
       );
       expect(finance['finance_manager']!.map((s) => s.entry.id), [
+        'startHere',
         'account',
         'approvals',
         'accessRequests',
@@ -285,7 +286,94 @@ void main() {
       ]);
       // A step the account cannot reach is not on its path.
       final locked = tutorialFor(me(roles: ['finance_manager']), t);
-      expect(locked['finance_manager']!.map((s) => s.entry.id), ['account']);
+      expect(locked['finance_manager']!.map((s) => s.entry.id),
+          ['startHere', 'account']);
+    });
+
+    test('parity entries: everyone vs capability-gated, targets resolve', () {
+      const t = Strings('en');
+      final standard = guideEntriesFor(me(), t).map((e) => e.id).toSet();
+      expect(
+          standard,
+          containsAll([
+            'startHere',
+            'dependentPapers',
+            'transferPaper',
+            'resilience',
+            'accountSecurity',
+            'signatures',
+          ]));
+      for (final gated in [
+        'canvas',
+        'pdfForm',
+        'navisionLink',
+        'productionOps',
+        'securityReference',
+      ]) {
+        expect(standard, isNot(contains(gated)), reason: gated);
+      }
+      final admin = guideEntriesFor(
+        me(effective: {
+          'manageDocuments': true,
+          'integrations.ownAccount': true,
+          'viewAudit': true,
+        }),
+        t,
+      );
+      expect(
+          admin.map((e) => e.id),
+          containsAll([
+            'canvas',
+            'pdfForm',
+            'navisionLink',
+            'productionOps',
+            'securityReference',
+          ]));
+      // Every parity entry has en+ar title/body and a real target or none.
+      const parity = [
+        'startHere',
+        'canvas',
+        'dependentPapers',
+        'navisionLink',
+        'pdfForm',
+        'transferPaper',
+        'resilience',
+        'accountSecurity',
+        'productionOps',
+        'securityReference',
+        'signatures',
+      ];
+      for (final id in parity) {
+        final entry = guideEntryById(id)!;
+        expect(const Strings('en')(entry.titleKey), isNot(entry.titleKey),
+            reason: id);
+        expect(const Strings('ar')(entry.bodyKey), isNot(entry.bodyKey),
+            reason: id);
+        if (entry.target != null) {
+          expect(guideTargetScreen(entry.target, me()), isNotNull,
+              reason: '$id -> ${entry.target}');
+        }
+      }
+      expect(guideEntryById('startHere')!.target, 'guide');
+      expect(guideEntryById('dependentPapers')!.target, isNull);
+      // Role paths start at startHere; administrator meets the new topics.
+      final paths = tutorialFor(
+        me(roles: ['administrator'], effective: {
+          'manageSites': true,
+          'manageUserRoles': true,
+          'manageAccess': true,
+          'manageDocuments': true,
+          'admin.integrations': true,
+          'viewAudit': true,
+        }),
+        t,
+      );
+      final ids = paths['administrator']!.map((s) => s.entry.id).toList();
+      expect(ids.first, 'startHere');
+      expect(
+          ids,
+          containsAllInOrder(
+              ['canvas', 'pdfForm', 'navisionLink', 'securityReference']));
     });
 
     test('new grants diff against the baseline, never on first sight', () {
