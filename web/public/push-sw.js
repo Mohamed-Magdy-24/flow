@@ -25,7 +25,7 @@ function safePath(value) {
     var url = new URL(value, self.location.origin);
     if (url.origin !== self.location.origin) return DEFAULT_PATH;
     return url.pathname + url.search + url.hash;
-  } catch (err) {
+  } catch {
     return DEFAULT_PATH;
   }
 }
@@ -46,7 +46,7 @@ self.addEventListener('push', function (event) {
   var payload = {};
   try {
     payload = event.data ? event.data.json() : {};
-  } catch (err) {
+  } catch {
     payload = {};
   }
   if (!payload || typeof payload !== 'object') payload = {};
@@ -78,7 +78,7 @@ self.addEventListener('notificationclick', function (event) {
         var clientUrl;
         try {
           clientUrl = new URL(client.url);
-        } catch (err) {
+        } catch {
           continue;
         }
         if (clientUrl.origin !== self.location.origin) continue;
