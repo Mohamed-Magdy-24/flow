@@ -19,6 +19,17 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
       _api.getMap(ApiPaths.navArchivePapers(integrationId, sourceId, query: query, type: type, from: from, to: to));
 
   @override
+  Future<JsonMap> navModules() => _api.getMap(ApiPaths.navModules);
+
+  @override
+  Future<JsonMap> navModuleRecords(String integrationId, String sourceId, {String? query}) =>
+      _api.getMap(ApiPaths.navModuleRecords(integrationId, sourceId, query: query));
+
+  @override
+  Future<JsonMap> navModuleWrite(String integrationId, String sourceId, Map<String, dynamic> body) =>
+      _api.postMap(ApiPaths.navModuleRecords(integrationId, sourceId), body);
+
+  @override
   Future<JsonMap> item(String id) => _api.getMap(ApiPaths.archiveItem(id));
 
   @override
