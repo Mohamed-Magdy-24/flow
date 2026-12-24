@@ -17,6 +17,7 @@ import { roleRoutes } from './routes/role-routes.js';
 import { documentRoutes } from './routes/document-routes.js';
 import { signatureRoutes } from './routes/signature-routes.js';
 import { notificationRoutes } from './routes/notification-routes.js';
+import { pushRoutes } from './routes/push-routes.js';
 import { attachmentRoutes } from './routes/attachment-routes.js';
 import { archiveRoutes } from './routes/archive-routes.js';
 import { chatRoutes } from './routes/chat-routes.js';
@@ -124,6 +125,7 @@ export async function buildApp(s: Services, logger: boolean): Promise<FastifyIns
       documentRoutes(api, s);
       signatureRoutes(api, s);
       notificationRoutes(api, s);
+      pushRoutes(api, s);
       attachmentRoutes(api, s);
       archiveRoutes(api, s);
       chatRoutes(api, s);

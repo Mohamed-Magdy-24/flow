@@ -996,6 +996,29 @@
     "subtitle": "Choose which events land in your notifications. Changes apply to new notifications only.",
     "on": "On",
     "off": "Muted",
+    "push": {
+      "title": "Notifications outside Flow",
+      "body": "On this device, the same events can reach you outside Flow, even when the tab is closed. Every event switched on below also arrives here; muted events stay quiet everywhere. Nothing is turned on until you press enable, and you can turn it off again here at any time.",
+      "enable": "Enable on this device",
+      "disable": "Turn off on this device",
+      "test": "Send a test notification",
+      "statusChecking": "Checking this device…",
+      "statusOn": "On for this device",
+      "statusOff": "Off for this device",
+      "statusDenied": "Blocked by the browser",
+      "statusUnsupported": "Not supported in this browser",
+      "statusInsecure": "Needs a secure address",
+      "statusNotConfigured": "Not set up on this server",
+      "statusUnknown": "Could not check this device",
+      "deniedHint": "The browser is blocking notifications for this site. Allow them in the browser's site settings, then come back here and enable them.",
+      "unsupportedHint": "This browser cannot receive outside notifications. Events still land in your notifications inside Flow.",
+      "insecureHint": "Outside notifications need Flow served over HTTPS (or opened on this same device as localhost). Events still land in your notifications inside Flow.",
+      "notConfiguredHint": "The administrator has not set up outside notifications on this server yet. Events still land in your notifications inside Flow.",
+      "enabledToast": "Outside notifications are on for this device.",
+      "disabledToast": "Outside notifications are off for this device.",
+      "testToast": "Test sent. It should arrive on this device in a moment.",
+      "dismissedToast": "Permission was not granted, so nothing was turned on."
+    },
     "event": {
       "awaiting_action": "Waiting for my action",
       "approved": "Approved",
@@ -1017,7 +1040,17 @@
       "document_created": "New papers on my route",
       "cycle_created": "New approval cycles",
       "resubmit_due_soon": "Reminder: my returned paper is due back",
-      "resubmit_overdue": "My returned paper is past its date"
+      "resubmit_overdue": "My returned paper is past its date",
+      "draft_created_for_you": "Draft created for me",
+      "document_forwarded": "Paper forwarded to me",
+      "document_reassigned": "Paper reassigned to me",
+      "break_glass": "Emergency access used",
+      "announcement": "Announcements",
+      "delegation_requested": "Delegation requested from me",
+      "paper_transferred": "Paper original handed to me",
+      "paper_spawned": "Linked paper created",
+      "automation_notify": "Automation notices",
+      "automation_run_failed": "Automation run failed"
     }
   },
   "account": {

@@ -16565,6 +16565,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Linked paper did not complete'**
   String get detailKindSubflowFalse;
+
+  /// No description provided for @notifprefsEventDraftCreatedForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft created for me'**
+  String get notifprefsEventDraftCreatedForYou;
+
+  /// No description provided for @notifprefsEventDocumentForwarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper forwarded to me'**
+  String get notifprefsEventDocumentForwarded;
+
+  /// No description provided for @notifprefsEventDocumentReassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper reassigned to me'**
+  String get notifprefsEventDocumentReassigned;
+
+  /// No description provided for @notifprefsEventBreakGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency access used'**
+  String get notifprefsEventBreakGlass;
+
+  /// No description provided for @notifprefsEventAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get notifprefsEventAnnouncement;
+
+  /// No description provided for @notifprefsEventDelegationRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Delegation requested from me'**
+  String get notifprefsEventDelegationRequested;
+
+  /// No description provided for @notifprefsEventPaperTransferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper original handed to me'**
+  String get notifprefsEventPaperTransferred;
+
+  /// No description provided for @notifprefsEventPaperSpawned.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked paper created'**
+  String get notifprefsEventPaperSpawned;
+
+  /// No description provided for @notifprefsEventAutomationNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation notices'**
+  String get notifprefsEventAutomationNotify;
+
+  /// No description provided for @notifprefsEventAutomationRunFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation run failed'**
+  String get notifprefsEventAutomationRunFailed;
 }
 
 class _AppLocalizationsDelegate
