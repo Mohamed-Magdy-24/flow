@@ -31,6 +31,8 @@ abstract interface class ShellRepository {
   Future<void> unshareSavedFilter(String id, String shareId);
   Future<void> deleteSavedFilter(String id);
 
+  /// Live pings when a notification lands; the shell refetches its counters.
+  Stream<void> realtimePings();
   Future<void> markNotificationRead(String id);
   Future<void> markAllNotificationsRead();
   Future<void> logout();
