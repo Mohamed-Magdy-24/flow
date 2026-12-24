@@ -43,6 +43,7 @@ import 'package:flow_mobile/core/app/app_shell.dart';
 import 'package:flow_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/network/api_paths.dart';
+import 'package:flow_mobile/features/push/push_service.dart';
 
 /// Builds the repositories and the app-wide cubits once. Everything below reads them with context.read.
 class AppProviders extends StatelessWidget {
@@ -70,6 +71,7 @@ class AppProviders extends StatelessWidget {
           RepositoryProvider<HomeRepository>(create: (_) => HomeRepositoryImpl(api)),
           RepositoryProvider<AdminRepository>(create: (_) => AdminRepositoryImpl(api)),
           RepositoryProvider<DocumentRepository>(create: (_) => DocumentRepositoryImpl(api)),
+          RepositoryProvider<PushService>(create: (_) => PushService(api)),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -99,6 +101,11 @@ class _FlowMaterialApp extends StatefulWidget {
 
 class _FlowMaterialAppState extends State<_FlowMaterialApp> {
   bool _asked = false;
+
+  /// The language push was last synced for in this sign-in, so a language
+  /// change re-registers the token with the new locale and a new sign-in
+  /// syncs again. Null while signed out.
+  String? _pushLocale;
 
   @override
   void initState() {
@@ -131,6 +138,16 @@ class _FlowMaterialAppState extends State<_FlowMaterialApp> {
       _asked = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _followAccount());
     }
+    // Outside-app push: a device that opted in re-registers its token for
+    // this account (and language) after sign-in. Never prompts, never
+    // blocks; a device that never opted in registers nothing.
+    if (auth == AuthStatus.signedIn && _pushLocale != strings.code) {
+      _pushLocale = strings.code;
+      final push = context.read<PushService>();
+      final locale = strings.code;
+      WidgetsBinding.instance.addPostFrameCallback((_) => push.syncAfterLogin(locale));
+    }
+    if (auth == AuthStatus.signedOut) _pushLocale = null;
     return MaterialApp(
       title: strings('appName'),
       // Arabic is mounted as plain `ar`: the product uses one numeral system in both languages, so the

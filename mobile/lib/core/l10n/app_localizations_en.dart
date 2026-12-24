@@ -9236,4 +9236,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailKindSubflowFalse => 'Linked paper did not complete';
+
+  @override
+  String get notifprefsEventDraftCreatedForYou => 'Draft created for me';
+
+  @override
+  String get notifprefsEventDocumentForwarded => 'Paper forwarded to me';
+
+  @override
+  String get notifprefsEventDocumentReassigned => 'Paper reassigned to me';
+
+  @override
+  String get notifprefsEventBreakGlass => 'Emergency access used';
+
+  @override
+  String get notifprefsEventAnnouncement => 'Announcements';
+
+  @override
+  String get notifprefsEventDelegationRequested =>
+      'Delegation requested from me';
+
+  @override
+  String get notifprefsEventPaperTransferred => 'Paper original handed to me';
+
+  @override
+  String get notifprefsEventPaperSpawned => 'Linked paper created';
+
+  @override
+  String get notifprefsEventAutomationNotify => 'Automation notices';
+
+  @override
+  String get notifprefsEventAutomationRunFailed => 'Automation run failed';
 }
