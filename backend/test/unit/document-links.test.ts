@@ -6,6 +6,7 @@ const link = (over: Partial<ParentLink>): ParentLink => ({
   parentNumber: 'CDV-BNF-2026-00001',
   parentCode: null,
   parentTypeCode: 'PO',
+  parentNavCode: null,
   parentStatus: 'DRAFT',
   parentSummary: 'Spare parts',
   required: true,

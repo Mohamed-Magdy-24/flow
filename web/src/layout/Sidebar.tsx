@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Archive, ArrowLeftRight, Bell, BookOpen, CheckSquare, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Landmark, PenLine, Plug, Radar, Search, ShieldCheck, SlidersHorizontal, UserCog, UserRound, Users } from 'lucide-react';import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Archive, ArrowLeftRight, Bell, BookOpen, CheckSquare, ChevronDown, ChevronsLeft, FilePlus2, FileText, Files, Home, Mail, PieChart as PieIcon, Landmark, PenLine, Plug, Radar, Search, ShieldCheck, SlidersHorizontal, UserCog, UserRound, Users } from 'lucide-react';import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Avatar, FlowMark } from '../design-system/components';
@@ -33,12 +33,19 @@ export function Sidebar({
   const { profile, can, activeSite, setActiveSite, canSeeAllSites } = useAuth();
   const navigate = useNavigate();
   const [term, setTerm] = useState('');
+  const [navOpen, setNavOpen] = useState(false);
   // The rail scrolls on its own when the window is short; the bar it draws says so even before the
   // pointer is over it.
   const rail = useRef<HTMLElement>(null);
   const railBar = useScrollIndicator(rail);
 
   const pending = (profile?.sites.length ?? 0) === 0 && !can('allSites');
+  // The Navision modules this person may open, through their own NAV sign-in or a shared link.
+  const navModules = useQuery({
+    queryKey: ['nav-modules'],
+    queryFn: queries.navModules,
+    enabled: !pending && (can('integrations.ownAccount') || can('admin.integrations') || can('archive')),
+  });
   const creatable = useQuery({ queryKey: ['types'], queryFn: queries.types, enabled: !pending });
   // The same authority the route asks: may this person approve. No role list on the screen.
   const approver = can('documents.approve');
@@ -150,6 +157,36 @@ export function Sidebar({
       </form>
       <div className="sidebar__group">{t('nav.groupWork')}</div>
       {renderGroup(work)}
+      {(navModules.data?.items.length ?? 0) > 0 && (
+        <nav className="nav">
+          <button
+            type="button"
+            className="nav__item"
+            aria-expanded={navOpen}
+            title={collapsed ? t('nav.navision') : undefined}
+            onClick={() => (collapsed ? onToggleCollapsed() : setNavOpen((v) => !v))}
+          >
+            <Plug size={ICON} />
+            <span className="nav__label">{t('nav.navision')}</span>
+            <ChevronDown size={14} aria-hidden="true" />
+          </button>
+          {navOpen &&
+            !collapsed &&
+            navModules.data!.items.map((m) => (
+              <NavLink
+                key={`${m.integrationId}:${m.sourceId}`}
+                to={`/navision/${m.integrationId}/${m.sourceId}`}
+                className="nav__item"
+                onClick={onNavigate}
+              >
+                <span className="nav__label">
+                  {m.name} · {m.entitySet}
+                  {m.siteId ? ` · ${(i18n.language === 'ar' ? m.siteNameAr : m.siteNameEn) ?? ''}` : ''}
+                </span>
+              </NavLink>
+            ))}
+        </nav>
+      )}
       {insight.length > 0 && <div className="sidebar__group">{t('nav.groupInsight')}</div>}
       {renderGroup(insight)}
       {administration.length > 0 && <div className="sidebar__group">{t('nav.groupAdministration')}</div>}

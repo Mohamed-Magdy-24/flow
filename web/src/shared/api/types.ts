@@ -803,8 +803,8 @@ export interface DocumentLinkItem {
 }
 
 export interface DocumentTree {
-  parents: (DocumentLinkItem & { parentId: string; parentNumber: string | null; parentStatus: DocumentStatus; parentSummary: string })[];
-  children: (DocumentLinkItem & { childId: string; childNumber: string | null; childStatus: DocumentStatus; childSummary: string })[];
+  parents: (DocumentLinkItem & { parentId: string; parentNumber: string | null; parentNavCode: string | null; parentStatus: DocumentStatus; parentSummary: string })[];
+  children: (DocumentLinkItem & { childId: string; childNumber: string | null; childNavCode: string | null; childStatus: DocumentStatus; childSummary: string })[];
 }
 
 /**
@@ -1398,6 +1398,15 @@ export interface NavArchiveSource {
   siteId: string | null;
   siteNameEn: string | null;
   siteNameAr: string | null;
+}
+
+export interface NavModule extends NavArchiveSource {
+  writable: boolean;
+}
+
+export interface NavModuleRecord {
+  key: string;
+  fields: Record<string, string>;
 }
 
 export interface NavArchivePaper {

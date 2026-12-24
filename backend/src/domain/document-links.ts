@@ -6,6 +6,8 @@ export interface ParentLink {
   /** The parent paper's code, read live from the parent itself — never a copy taken at spawn. */
   parentCode: string | null;
   parentTypeCode: string;
+  /** The serial Navision issued the parent, read live; null until Navision numbers it. */
+  parentNavCode: string | null;
   parentNumber: string | null;
   parentStatus: string;
   parentSummary: string;
@@ -21,6 +23,8 @@ export interface ChildLink {
   /** The dependent paper's code, read live from the child itself. */
   childCode: string | null;
   childTypeCode: string;
+  /** The serial Navision issued the child (inherited from its parent when they share the field). */
+  childNavCode: string | null;
   childNumber: string | null;
   childStatus: string;
   childSummary: string;
