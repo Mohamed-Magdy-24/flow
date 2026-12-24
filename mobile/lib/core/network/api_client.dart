@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -290,4 +291,40 @@ class ApiClient {
   Future<void> post(String path, Object body, {String? idempotencyKey}) => _send('POST', path, body: body, idempotencyKey: idempotencyKey);
   Future<Map<String, dynamic>> postMap(String path, Object body, {String? idempotencyKey}) async =>
       (await _send('POST', path, body: body, idempotencyKey: idempotencyKey)) as Map<String, dynamic>;
+
+  /// Live notification pings, the same channel the web uses: a single-use ticket
+  /// from the authenticated API, then a socket that only ever says "something
+  /// changed". Reconnects with backoff up to 30s and pings once after a reopen,
+  /// because pings sent while the socket was down are lost. No polling, no
+  /// payload on the wire — the counters refetch through the normal API.
+  Stream<void> realtimePings() async* {
+    var attempts = 0;
+    var openedBefore = false;
+    while (true) {
+      WebSocket? socket;
+      try {
+        if (baseUrl.isEmpty || _access == null) throw StateError('not signed in');
+        final ticket = (await postMap('/realtime/ticket', const {}))['ticket'] as String;
+        final wsBase = baseUrl.replaceAll(RegExp(r'/+$'), '').replaceFirst(RegExp(r'^http'), 'ws');
+        socket = await WebSocket.connect('$wsBase${AppConfig.apiPrefix}/ws?ticket=${Uri.encodeQueryComponent(ticket)}')
+            .timeout(requestTimeout);
+        attempts = 0;
+        if (openedBefore) yield null;
+        openedBefore = true;
+        await for (final message in socket) {
+          try {
+            if ((jsonDecode('$message') as Map)['type'] == 'invalidate') yield null;
+          } catch (_) {
+            // ignore malformed payloads
+          }
+        }
+      } catch (_) {
+        // fall through to the backoff below
+      } finally {
+        await socket?.close();
+      }
+      attempts += 1;
+      await _sleep(Duration(milliseconds: attempts >= 5 ? 30000 : 1000 * (1 << attempts)));
+    }
+  }
 }
