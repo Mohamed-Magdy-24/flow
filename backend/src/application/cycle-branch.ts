@@ -35,7 +35,17 @@ interface NodeRow {
  */
 export async function chooseNextStage(
   tx: Tx,
-  input: { workflowId: string; stepNo: number; paper: { amount: string | null; payload: Record<string, unknown> } },
+  input: {
+    workflowId: string;
+    stepNo: number;
+    paper: { amount: string | null; payload: Record<string, unknown> };
+    /**
+     * The side a subflow stage leaves by, decided by its linked paper's outcome rather than by
+     * anything on this paper. Only the stage the walk starts from reads it; a subflow reached
+     * later in the walk is a stage the paper waits at, so the walk stops there.
+     */
+    branchOverride?: 'true' | 'false';
+  },
 ): Promise<BranchChoice> {
   const start = await tx.query<NodeRow>(
     'SELECT id, kind, label, step_no, condition FROM cycle_nodes WHERE workflow_id = $1 AND step_no = $2',
@@ -62,7 +72,22 @@ export async function chooseNextStage(
     );
     const hasCondition = node.condition !== null && node.condition !== undefined;
     let edge: { branch: 'true' | 'false' | null; to_node: string } | undefined;
-    if (hasCondition) {
+    if (node.kind === 'subflow') {
+      // The linked paper chose the side. Without its outcome there is no route to choose: the
+      // paper is still waiting, and guessing a side would move it past a paper that has not run.
+      if (!input.branchOverride || node.id !== first.id) {
+        throw invalid(`Stage ${input.stepNo} waits on a linked paper, so it has no next stage until that paper finishes.`, { branch: 'subflow_waiting' });
+      }
+      branch = input.branchOverride;
+      const sides = edges.rows.filter((e) => e.branch === branch);
+      if (sides.length !== 1) {
+        throw invalid(
+          `Stage ${input.stepNo} sends this paper down its ${branch} side, but that side is not connected exactly once. A GM or CFO can fix the cycle, then the stage moves.`,
+          { branch: 'side_not_connected' },
+        );
+      }
+      edge = sides[0];
+    } else if (hasCondition) {
       const condition = parseCondition(node.condition);
       if (!condition) {
         throw invalid(`Stage ${input.stepNo} carries a condition that cannot be read. A GM or CFO can fix the cycle, then the stage moves.`, { branch: 'unreadable_condition' });
@@ -89,7 +114,9 @@ export async function chooseNextStage(
     const target = await tx.query<NodeRow>('SELECT id, kind, label, step_no, condition FROM cycle_nodes WHERE id = $1', [edge.to_node]);
     const next = target.rows[0];
     if (!next) return { nextStep: null, branch, nodeLabel: node.label, fromCanvas: true };
-    if (next.kind === 'approval') {
+    // An approval is decided by a person and a subflow by its linked paper; both are stages the
+    // paper stops at. Anything else on the way is walked through.
+    if (next.kind === 'approval' || next.kind === 'subflow') {
       return { nextStep: next.step_no, branch, nodeLabel: next.label ?? node.label, fromCanvas: true };
     }
     node = next;

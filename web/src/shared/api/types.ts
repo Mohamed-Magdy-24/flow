@@ -199,6 +199,40 @@ export interface DocumentMovement {
   note: string | null;
 }
 
+/** Where the paper leaves a node of its cycle canvas: done, waiting here, ahead, or passed by a branch. */
+export type CycleNodeState = 'completed' | 'current' | 'upcoming' | 'not_taken' | 'returned';
+export type CycleEdgeState = 'taken' | 'current' | 'upcoming' | 'not_taken';
+
+export interface CycleGraphNode {
+  id: string;
+  kind: string;
+  label: string;
+  icon: string;
+  posX: number;
+  posY: number;
+  ownerKind: string;
+  ownerName: string | null;
+  ownerRole: string | null;
+  stepNo: number | null;
+  condition: { field: string; op: string } | null;
+  requiresSignature: boolean;
+  state: CycleNodeState;
+}
+
+export interface CycleGraphEdge {
+  from: string;
+  to: string;
+  branch: 'true' | 'false' | null;
+  state: CycleEdgeState;
+}
+
+/** The saved cycle canvas as drawn, with this paper's live place on it. */
+export interface CycleGraph {
+  nodes: CycleGraphNode[];
+  edges: CycleGraphEdge[];
+  takenBranchByNode: Record<string, 'true' | 'false'>;
+}
+
 export interface DocumentDetail {
   id: string;
   number: string | null;
@@ -250,9 +284,10 @@ export interface DocumentDetail {
   pendingHoldersOpen?: boolean;
   /** Only present for accounts holding paper tracking. */
   where?: { step: number; roleCode: string; since: string; hours: number; holders: { id: string; name: string; onBehalfOfName?: string }[] } | null;
-  steps: { step_no: number; revision: number; decision: string | null; comment: string | null; decided_at: string | null; assignee_name: string | null; on_behalf_name: string | null; signed?: boolean; signed_at?: string | null; signer_name?: string | null; signer_public_id?: string | null; signer_role_code?: string | null }[];
+  steps: { step_no: number; revision: number; decision: string | null; comment: string | null; decided_at: string | null; assignee_name: string | null; on_behalf_name: string | null; signed?: boolean; signed_at?: string | null; signer_name?: string | null; signer_public_id?: string | null; signer_role_code?: string | null; branch_side?: 'true' | 'false' | null }[];
   handover: { step_no: number | null; kind: string; handed_over_at: string; reason: string | null; actor_name: string }[];
-  workflowSteps: { stepNo: number; roleCode: string | null; assigneeUserId?: string | null; assigneeName?: string | null; returnTo?: 'creator' | 'accounts_admin'; requiresSignature?: boolean }[];
+  cycleGraph?: CycleGraph;
+  workflowSteps: { stepNo: number; roleCode: string | null; assigneeUserId?: string | null; assigneeName?: string | null; returnTo?: 'creator' | 'accounts_admin'; requiresSignature?: boolean; actionKind?: string; subflowTypeCode?: string | null; subflowLabel?: string | null }[];
   /** The type's status list, in the order everyone reads it. */
   statuses: DocumentStatusEntry[];
   /** The entry from that list the document stands at now. */
@@ -691,6 +726,9 @@ export interface CycleCanvas extends Canvas {
   nameAr: string;
   terminalState: string;
   stepCount: number;
+  /** The document type this cycle runs, or null for a superseded version. */
+  docTypeCode: string | null;
+  inUse: boolean;
 }
 
 /** One money figure per currency: adding currencies together would be a number nobody can spend. */

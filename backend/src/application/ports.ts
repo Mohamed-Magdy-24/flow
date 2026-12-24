@@ -94,6 +94,12 @@ export interface PdfSignatureStamp {
 /** Scanning and rendering a printed PDF form (see domain/pdf-form.ts for the field map). */
 export interface PdfFormPort {
   inspect(bytes: Uint8Array): Promise<import('../domain/pdf-form.js').PdfInspection>;
+  /** A photographed paper (PNG/JPEG) as a one-page PDF template at the photo's aspect. */
+  imageToPdf?(bytes: Uint8Array, kind: 'png' | 'jpeg'): Promise<Uint8Array>;
+  /** Page sizes of a stored template, for the mapping overlay's coordinates. */
+  pageSizes?(bytes: Uint8Array): Promise<{ width: number; height: number }[]>;
+  /** One template page rendered as a PNG for the mapping overlay; null when unavailable. */
+  renderPagePng?(bytes: Uint8Array, page: number): Promise<Buffer | null>;
   render(
     template: Uint8Array,
     fields: import('../domain/pdf-form.js').PdfField[],

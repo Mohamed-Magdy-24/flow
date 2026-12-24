@@ -59,7 +59,7 @@ class _CycleBoardScreenState extends State<CycleBoardScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.watch<LocaleCubit>().state;
-    final nodes = _list(_canvas?['nodes']).where((n) => _text(n['kind']) == 'approval').toList()
+    final nodes = _list(_canvas?['nodes']).where((n) => _text(n['kind']) == 'approval' || _text(n['kind']) == 'subflow').toList()
       ..sort((a, b) => ((a['stepNo'] as num?)?.toInt() ?? 0).compareTo((b['stepNo'] as num?)?.toInt() ?? 0));
     final edges = _list(_canvas?['edges']);
     final byId = {for (final n in _list(_canvas?['nodes'])) _text(n['id']): n};
@@ -113,7 +113,13 @@ class _CycleBoardScreenState extends State<CycleBoardScreen> {
     final config = (node['config'] as Map?) ?? const {};
     final condition = (node['condition'] as Map?);
     final stepNo = (node['stepNo'] as num?)?.toInt();
-    final holder = _text(node['ownerName']).isNotEmpty ? Strings.iso(_text(node['ownerName'])) : t('roles.${_text(node['ownerRole'])}');
+    final isSubflow = _text(node['kind']) == 'subflow';
+    final subflowType = _text(config['subflowTypeCode']);
+    final holder = isSubflow
+        ? '${t('canvas.kind.subflow')}${subflowType.isEmpty ? '' : ' · @${Strings.ltr(subflowType)}'}'
+        : _text(node['ownerName']).isNotEmpty
+            ? Strings.iso(_text(node['ownerName']))
+            : t('roles.${_text(node['ownerRole'])}');
     String targetOf(String branch) {
       final edge = edges.where((e) => _text(e['from']) == id && _text(e['branch']) == branch).firstOrNull;
       if (edge == null) return '';
@@ -135,30 +141,33 @@ class _CycleBoardScreenState extends State<CycleBoardScreen> {
             ]),
             const SizedBox(height: Tk.s1),
             Text(
-              '${t('docadmin.action')}: ${t('docadmin.${_text(config['actionKind']) == 'receive_and_approve' ? 'receiveApprove' : 'approve'}')}'
-              ' · ${t('docadmin.returnTo')}: ${_text(config['returnTo']) == 'accounts_admin' ? t('actions.sendToAdmin') : t('actions.returnToWriter')}',
+              isSubflow
+                  ? t('canvas.subflowHint')
+                  : '${t('docadmin.action')}: ${t('docadmin.${_text(config['actionKind']) == 'receive_and_approve' ? 'receiveApprove' : 'approve'}')}'
+                      ' · ${t('docadmin.returnTo')}: ${_text(config['returnTo']) == 'accounts_admin' ? t('actions.sendToAdmin') : t('actions.returnToWriter')}',
               style: flowText(Tk.tXs, color: Palette.muted, height: 1.5),
             ),
-            if (condition != null && condition.isNotEmpty) ...[
+            if ((condition != null && condition.isNotEmpty) || isSubflow) ...[
               const SizedBox(height: Tk.s3),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(Tk.s3),
                 decoration: BoxDecoration(color: Palette.surfaceHover, borderRadius: BorderRadius.circular(Tk.rMd)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t('canvas.condition'), style: flowText(Tk.tXs, w: FontWeight.w600, color: Palette.muted)),
+                  Text(isSubflow ? t('canvas.subflowType') : t('canvas.condition'), style: flowText(Tk.tXs, w: FontWeight.w600, color: Palette.muted)),
                   const SizedBox(height: Tk.s1),
-                  Text(
-                    '${_conditionField(t, _text(condition['field']))} ${_conditionOp(t, _text(condition['op']))} ${_text(condition['value'])}',
-                    style: flowText(Tk.tSm, height: 1.5),
-                  ),
+                  if (!isSubflow)
+                    Text(
+                      '${_conditionField(t, _text(condition?['field']))} ${_conditionOp(t, _text(condition?['op']))} ${_text(condition?['value'])}',
+                      style: flowText(Tk.tSm, height: 1.5),
+                    ),
                   const SizedBox(height: Tk.s2),
                   for (final side in const ['true', 'false'])
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
                         // A directional glyph points the way the reader travels, so it mirrors in Arabic.
-                        '${t('canvas.branch.$side')} ${t.isAr ? '←' : '→'} ${targetOf(side).isEmpty ? t('canvasBranchNone') : targetOf(side)}',
+                        '${isSubflow ? t('canvas.subflowBranch.$side') : t('canvas.branch.$side')} ${t.isAr ? '←' : '→'} ${targetOf(side).isEmpty ? t('canvasBranchNone') : targetOf(side)}',
                         style: flowText(Tk.tXs, height: 1.4),
                       ),
                     ),

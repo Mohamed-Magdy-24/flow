@@ -6,6 +6,10 @@ abstract interface class AdminRepository {
   Future<void> createDocumentType(JsonMap definition);
   Future<void> updateDocumentType(String id, JsonMap definition);
 
+  /// Uploads the printed form behind a type - a PDF, a scan, or a photo of the paper -
+  /// and returns the field map the server detected or proposed by OCR, to confirm.
+  Future<JsonMap> uploadPdfTemplate(String id, String filename, List<int> bytes);
+
   /// Every approval cycle with its board: the stages, what each one decides, whether it needs a
   /// signature, and the branch with its condition and where each side goes.
   Future<List<JsonMap>> cycles();
