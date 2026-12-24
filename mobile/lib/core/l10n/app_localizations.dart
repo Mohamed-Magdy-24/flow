@@ -16417,42 +16417,81 @@ abstract class AppLocalizations {
   String get pdfFormPrintInputs;
 
   /// No description provided for @pdfFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed PDF form'**
   String get pdfFormTitle;
 
   /// No description provided for @pdfFormHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload the paper form as a PDF, or photograph/scan the paper (PNG or JPEG). The system scans its fields - a scan or photo is read by OCR, labels and empty boxes together - you confirm them and say which stage signs in each signature box. Papers of this type then fill the fields here and print back onto the same form.'**
   String get pdfFormHint;
 
   /// No description provided for @pdfFormUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload PDF, scan or photo'**
   String get pdfFormUpload;
 
   /// No description provided for @pdfFormScanned.
-  String pdfFormScanned(String count);
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned the form: {count} fields found'**
+  String pdfFormScanned(Object count);
 
   /// No description provided for @pdfFormScanNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is a scan and no fields could be read from it. Try a straighter, sharper photo with the whole page in frame, or upload the digital original.'**
   String get pdfFormScanNote;
 
   /// No description provided for @pdfFormOcrNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These fields were proposed by reading the scan/photo. Check each box sits on its blank - drag it on the page preview or adjust its numbers - then save the map.'**
   String get pdfFormOcrNote;
 
   /// No description provided for @pdfFormConfidence.
-  String pdfFormConfidence(String percent);
+  ///
+  /// In en, this message translates to:
+  /// **'Reading confidence {percent}%'**
+  String pdfFormConfidence(Object percent);
 
   /// No description provided for @pdfFormConfirmOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and adjust the field map on the web, then papers of this type fill and sign in these boxes.'**
   String get pdfFormConfirmOnWeb;
 
   /// No description provided for @pdfFormKindText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
   String get pdfFormKindText;
 
   /// No description provided for @pdfFormKindNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
   String get pdfFormKindNumber;
 
   /// No description provided for @pdfFormKindDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
   String get pdfFormKindDate;
 
   /// No description provided for @pdfFormKindCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkbox'**
   String get pdfFormKindCheckbox;
 
   /// No description provided for @pdfFormKindSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature'**
   String get pdfFormKindSignature;
 
   /// No description provided for @auditActionPdfFormRender.
