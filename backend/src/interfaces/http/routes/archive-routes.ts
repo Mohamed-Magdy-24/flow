@@ -186,6 +186,33 @@ export function archiveRoutes(app: FastifyInstance, s: Services): void {
     return { ...res, page: page.page, pageSize: page.pageSize };
   });
 
+  // The Navision modules mirror: published record sets this person may open through their own
+  // NAV sign-in (or a shared link, read-only), read live and written straight back.
+  app.get('/navision/modules', guard, async (req) => ({ items: await s.odataSources.modules(requirePrincipal(req)) }));
+
+  app.get('/navision/modules/:integrationId/:sourceId/records', guard, async (req) => {
+    const { integrationId, sourceId } = parse(z.object({ integrationId: z.string().uuid(), sourceId: z.string().uuid() }), req.params);
+    const { page: _p, page_size: _ps, ...filterQuery } = req.query as Record<string, unknown>;
+    const q = parse(z.object({ q: z.string().trim().max(100).optional() }).strict(), filterQuery);
+    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    const res = await s.odataSources.moduleRecords(requirePrincipal(req), integrationId, sourceId, { q: q.q, limit: page.limit, offset: page.offset });
+    return { ...res, page: page.page, pageSize: page.pageSize };
+  });
+
+  const moduleWriteBody = z
+    .object({
+      action: z.enum(['create', 'update', 'delete']),
+      key: z.string().trim().min(1).max(200).optional(),
+      values: z.record(z.string().max(80), z.union([z.string().max(2000), z.number(), z.boolean(), z.null()])).optional(),
+    })
+    .strict();
+  app.post('/navision/modules/:integrationId/:sourceId/records', guard, async (req, reply) => {
+    const { integrationId, sourceId } = parse(z.object({ integrationId: z.string().uuid(), sourceId: z.string().uuid() }), req.params);
+    const body = parse(moduleWriteBody, req.body);
+    const res = await s.odataSources.moduleWrite(requirePrincipal(req), integrationId, sourceId, body);
+    return reply.status(res.ok ? 200 : 502).send(res);
+  });
+
   app.get('/archive/policy', guard, async (req) => s.archive.getPolicy(requirePrincipal(req)));
 
   app.put('/archive/policy', guard, async (req) => {

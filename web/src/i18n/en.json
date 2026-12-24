@@ -51,6 +51,7 @@
     "rules": "Rules",
     "eInvoicing": "E-invoicing",
     "portal": "Portal",
+    "navision": "Navision",
     "signatures": "Signatures"
   },
   "topbar": {
@@ -819,6 +820,10 @@
       "use": "Used",
       "version": "Saved a version",
       "browse_nav_archive": "Browsed the Navision archive",
+      "browse_nav_module": "Browsed a Navision module",
+      "nav_module_create": "Created a Navision record",
+      "nav_module_update": "Updated a Navision record",
+      "nav_module_delete": "Deleted a Navision record",
       "portal_connect": "Connected to the Tax Portal",
       "portal_disconnect": "Disconnected from the Tax Portal",
       "portal_list_papers": "Listed Tax Portal papers",
@@ -2031,7 +2036,8 @@
     "produced": "Papers raised from this one",
     "required": "Required",
     "informational": "Informational",
-    "noNumber": "No number yet"
+    "noNumber": "No number yet",
+    "navCode": "Navision {{code}}"
   },
   "automation": {
     "title": "Automation",
@@ -2894,6 +2900,21 @@
     "pick": "Choose a date",
     "timePlaceholder": "dd/mm/yyyy hh:mm",
     "pickTime": "Choose a date and time"
+  },
+  "navision": {
+      "hint": "Live mirror of a published Navision service through your own Navision sign-in. Only modules your Navision permissions allow appear; changes here go straight to Navision, and changes there show within a few seconds plus Navision's answer time.",
+      "writable": "You can change records",
+      "readOnly": "Read only — link your own Navision user to change records",
+      "latency": "Navision answered in {{ms}} ms",
+      "newRecord": "New record",
+      "editRecord": "Edit {{key}}",
+      "saved": "Saved in Navision ({{ms}} ms)",
+      "refused": "Navision refused that change; nothing was saved.",
+      "unreachable": "This Navision module could not be reached. Check the server address, your Navision user and password, and that the service is published.",
+      "linkMine": "Link my Navision user",
+      "empty": "No records in this module yet.",
+      "actions": "Actions",
+      "truncated": "Navision returned a full page; search to narrow it."
   },
   "portal": {
     "title": "Portal",

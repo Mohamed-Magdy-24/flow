@@ -1,5 +1,5 @@
 import { api, uploadFile } from './client';
-import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessRule, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, ChatMessage, CycleCanvas, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, Integration, IntegrationCall, IntegrationDetail, IntegrationShare, IntegrationSource, MovementTargets, MySignature, NavArchivePaper, NavArchiveSource, PortalConnection, PortalPaper, SourceTestResult, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PersonAccess, PrintRecord, PrintSheet, RuleActionOption, RuleBody, RuleHistoryEntry, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites, WhyAnswer } from './types';
+import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessRule, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, ChatMessage, CycleCanvas, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, Integration, IntegrationCall, IntegrationDetail, IntegrationShare, IntegrationSource, MovementTargets, MySignature, NavArchivePaper, NavArchiveSource, NavModule, NavModuleRecord, PortalConnection, PortalPaper, SourceTestResult, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PersonAccess, PrintRecord, PrintSheet, RuleActionOption, RuleBody, RuleHistoryEntry, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites, WhyAnswer } from './types';
 import { ALL_SITES } from '../auth/AuthContext';
 
 const siteOf = (activeSite: string) => (activeSite === ALL_SITES ? null : activeSite);
@@ -72,6 +72,16 @@ export const queries = {
     api<{ items: NavArchivePaper[]; total: number; truncated: boolean; mine: boolean; ownerName: string | null; page: number; pageSize: number }>(
       `/archive/navision/${integrationId}/${sourceId}/papers?${params.toString()}`,
     ),
+  navModules: () => api<{ items: NavModule[] }>('/navision/modules'),
+  navModuleRecords: (integrationId: string, sourceId: string, params: URLSearchParams) =>
+    api<{ items: NavModuleRecord[]; total: number; truncated: boolean; keyField: string; entitySet: string; writable: boolean; latencyMs: number; page: number; pageSize: number }>(
+      `/navision/modules/${integrationId}/${sourceId}/records?${params.toString()}`,
+    ),
+  navModuleWrite: (
+    integrationId: string,
+    sourceId: string,
+    body: { action: 'create' | 'update' | 'delete'; key?: string; values?: Record<string, string> },
+  ) => api<{ ok: boolean; status: number; body: string; latencyMs: number }>(`/navision/modules/${integrationId}/${sourceId}/records`, { method: 'POST', body }),
   portalConnections: () => api<{ items: PortalConnection[] }>('/portal/connections'),
   portalConnect: (body: { username: string; password: string; environment: 'preproduction' | 'production'; siteId: string | null }) =>
     api<PortalConnection>('/portal/connections', { method: 'POST', body }),
