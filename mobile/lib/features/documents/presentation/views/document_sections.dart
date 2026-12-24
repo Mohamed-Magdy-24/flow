@@ -97,7 +97,7 @@ class LinksSection extends StatelessWidget {
   final Strings t;
   final ValueChanged<String> onOpen;
 
-  Widget _group(String heading, List<JsonMap> rows, String idKey, String numberKey, String summaryKey, String statusKey) {
+  Widget _group(String heading, List<JsonMap> rows, String idKey, String numberKey, String navCodeKey, String summaryKey, String statusKey) {
     if (rows.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(heading, style: flowText(Tk.tSm, w: FontWeight.w600)),
@@ -110,6 +110,8 @@ class LinksSection extends StatelessWidget {
             child: Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(Strings.ltr('${r[numberKey] ?? t('linksNoNumber')}'), style: flowText(Tk.tSm, w: FontWeight.w600)),
+                if (r[navCodeKey] != null)
+                  Text(Strings.ltr('Navision ${r[navCodeKey]}'), style: flowText(Tk.tSm, color: Palette.muted)),
                 Text('${r[summaryKey]}', style: flowText(Tk.tSm, color: Palette.muted), maxLines: 2, overflow: TextOverflow.ellipsis),
               ])),
               const SizedBox(width: Tk.s2),
@@ -128,9 +130,9 @@ class LinksSection extends StatelessWidget {
     final children = _maps(links['children']);
     if (parents.isEmpty && children.isEmpty) return const SizedBox.shrink();
     return _Section(t('linksTitle'), LucideIcons.link, [
-      _group(t('linksFrom'), parents, 'parentId', 'parentNumber', 'parentSummary', 'parentStatus'),
+      _group(t('linksFrom'), parents, 'parentId', 'parentNumber', 'parentNavCode', 'parentSummary', 'parentStatus'),
       if (parents.isNotEmpty && children.isNotEmpty) const SizedBox(height: Tk.s3),
-      _group(t('linksProduced'), children, 'childId', 'childNumber', 'childSummary', 'childStatus'),
+      _group(t('linksProduced'), children, 'childId', 'childNumber', 'childNavCode', 'childSummary', 'childStatus'),
     ]);
   }
 }
