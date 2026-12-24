@@ -249,6 +249,15 @@ export abstract class DocumentCore {
   }
 
   /** A stage needs a signature when the stage itself says so, or when the whole type does. */
+  /** Born after Navision numbered the parent: the child starts with that serial, not a blank. */
+  protected async inheritReferenceValues(tx: Tx, parentId: string, childId: string, type: DocumentTypeRow): Promise<void> {
+    if (!this.referenceValues) return;
+    await this.referenceValues.inheritFromParent(
+      tx, parentId, childId,
+      type.formSchema.fields.filter((f) => f.reference === true).map((f) => f.key),
+    );
+  }
+
   protected signatureRequired(type: DocumentTypeRow, step: WorkflowStep): boolean {
     return type.requiresSignature || step.requiresSignature;
   }
