@@ -9156,4 +9156,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get detailKindSubflowFalse => 'لم تكتمل الورقة المرتبطة';
+
+  @override
+  String get notifprefsEventDraftCreatedForYou => 'مسودة أُنشئت لي';
+
+  @override
+  String get notifprefsEventDocumentForwarded => 'ورقة حُوّلت إليّ';
+
+  @override
+  String get notifprefsEventDocumentReassigned => 'ورقة أُعيد إسنادها إليّ';
+
+  @override
+  String get notifprefsEventBreakGlass => 'استخدام وصول طارئ';
+
+  @override
+  String get notifprefsEventAnnouncement => 'الإعلانات';
+
+  @override
+  String get notifprefsEventDelegationRequested => 'طلب تفويض مني';
+
+  @override
+  String get notifprefsEventPaperTransferred => 'تسليم أصل ورقة لي';
+
+  @override
+  String get notifprefsEventPaperSpawned => 'إنشاء ورقة مرتبطة';
+
+  @override
+  String get notifprefsEventAutomationNotify => 'إشعارات الأتمتة';
+
+  @override
+  String get notifprefsEventAutomationRunFailed => 'فشل تشغيل أتمتة';
 }
