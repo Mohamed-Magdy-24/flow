@@ -84,6 +84,12 @@ abstract final class ApiPaths {
   static String userAvatar(String id, int version) => '/users/$id/avatar?v=$version';
   static const String notificationPrefs = '/notification-prefs';
 
+  // Outside-app push (Android FCM): whether the server can send, this
+  // device's subscription, and a test send to the signed-in account.
+  static const String pushConfig = '/push/config';
+  static const String pushSubscriptions = '/push/subscriptions';
+  static const String pushTest = '/push/test';
+
   // Budgets and the dashboard summary: the figures, never the settings.
   static String budgets(int year) => '/budgets?year=$year';
 

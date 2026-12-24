@@ -157,6 +157,19 @@ export const queries = {
   accessRequests: () => api<{ items: AccessRequestItem[]; pending: number }>('/access-requests'),
   notificationPrefs: () => api<{ muted: string[] }>('/notification-prefs'),
   setNotificationPref: (event: string, muted: boolean) => api<void>('/notification-prefs', { method: 'PUT', body: { event, muted } }),
+  /** Outside-app push: which channels this installation can send on, and the Web Push public key. */
+  pushConfig: () => api<{ fcmConfigured: boolean; webPushConfigured: boolean; webPushPublicKey: string | null }>('/push/config'),
+  putPushSubscription: (body: {
+    channel: 'web';
+    platform: 'web';
+    locale: 'ar' | 'en';
+    endpoint: string;
+    keys: { p256dh: string; auth: string };
+    expirationTime: number | null;
+  }) => api<void>('/push/subscriptions', { method: 'PUT', body }),
+  deletePushSubscription: (endpoint: string) =>
+    api<void>('/push/subscriptions', { method: 'DELETE', body: { channel: 'web', endpoint } }),
+  pushTest: () => api<void>('/push/test', { method: 'POST', body: {} }),
   trackingStuck: (hours: number, siteId?: string) => api<{ items: StuckDocument[] }>(`/tracking/stuck?hours=${hours}${siteId ? `&siteId=${siteId}` : ''}`),
   trackingWorkload: (siteId?: string) => api<{ holders: HolderLoad[] }>(`/tracking/workload${siteId ? `?siteId=${siteId}` : ''}`),
   trackingTrail: (documentId: string) => api<{ events: TrailEvent[] }>(`/tracking/documents/${documentId}/trail`),
