@@ -26,6 +26,7 @@ import type {
 } from '../infrastructure/repositories/document-repository.js';
 import { DocumentCore, toState, type Page } from './document-core.js';
 import { canOpenDocument } from './document-visibility.js';
+import { cycleGraphState } from '../domain/cycle-graph-state.js';
 
 /**
  * Document read models: type catalog, list/inbox views, the detail view with
@@ -213,6 +214,7 @@ export class DocumentReadService extends DocumentCore {
     // The withheld keys by name, the same list an automation run records: the reader sees that a field
     // was left out instead of finding a paper that silently looks shorter than it is.
     const leftOut = fieldsLeftOut(p, scope, allKeys);
+    const cycleGraph = await this.cycleGraph(doc, wf.steps, timeline.steps, names);
     return {
       ...visibleDoc,
       ...(amountVisible ? { amount: paperAmount } : {}),
@@ -283,9 +285,13 @@ export class DocumentReadService extends DocumentCore {
       },
       steps: names ? timeline.steps : timeline.steps.map((x) => ({ ...x, assignee_name: hide(x.assignee_name as string | null), on_behalf_name: hide(x.on_behalf_name as string | null) })),
       handover: names ? timeline.handover : timeline.handover.map((x) => ({ ...x, actor_name: '', reason: null })),
+      cycleGraph,
       workflowSteps: await Promise.all(wf.steps.map(async (s) => ({
         ...s,
         assigneeName: s.assigneeUserId ? await this.users.fullName(this.pool, s.assigneeUserId) : null,
+        // A subflow stage names the paper type it invokes, so a screen can say what the paper
+        // is waiting on instead of naming a holder it does not have.
+        ...(s.actionKind === 'subflow' ? await this.subflowStepLabel(doc.workflowId, s.stepNo) : {}),
       }))),
       statuses,
       currentStatus: statuses.find((x) => x.code === statusCodeOf(doc)) ?? null,
@@ -380,10 +386,117 @@ export class DocumentReadService extends DocumentCore {
   }
 
   /**
+   * The cycle canvas this paper is walking, with the paper's place on it: the saved nodes
+   * and wires exactly as drawn (true/false sides included), each carrying the state the
+   * paper leaves it in. Additive beside workflowSteps, which stays the ordered stage list.
+   * A legacy cycle with no canvas cards gets the same picture synthesised from its stages,
+   * so the graph never depends on which editor built the cycle. The condition's value is
+   * routing configuration for managers, so only its field and operator travel; a named
+   * holder's name follows the same masking as every other handler name on this detail.
+   */
+  private async cycleGraph(
+    doc: DocumentRow,
+    steps: readonly { stepNo: number; roleCode: string | null; assigneeUserId?: string | null; requiresSignature?: boolean }[],
+    timelineSteps: Record<string, unknown>[],
+    names: boolean,
+  ) {
+    const nodeRows = await this.pool.query(
+      'SELECT cn.id, cn.kind, cn.label, cn.icon, cn.pos_x, cn.pos_y, cn.owner_kind, cn.owner_role, cn.step_no, cn.condition, u.full_name AS owner_name FROM cycle_nodes cn LEFT JOIN users u ON u.id = cn.owner_user_id WHERE cn.workflow_id = $1 ORDER BY cn.pos_x, cn.pos_y',
+      [doc.workflowId],
+    );
+    const edgeRows = await this.pool.query('SELECT from_node, to_node, branch FROM cycle_edges WHERE workflow_id = $1', [doc.workflowId]);
+    const signatureByStep = new Map(steps.map((s) => [s.stepNo, s.requiresSignature === true]));
+    type GraphNode = {
+      id: string; kind: string; label: string; icon: string; posX: number; posY: number;
+      ownerKind: string; ownerName: string | null; ownerRole: string | null; stepNo: number | null;
+      condition: { field: string; op: string } | null; requiresSignature: boolean;
+    };
+    let nodes: GraphNode[] = nodeRows.rows.map((n) => {
+      const condition = n.condition as { field?: unknown; op?: unknown } | null;
+      const person = n.owner_kind === 'account';
+      return {
+        id: n.id as string,
+        kind: n.kind as string,
+        label: person && !names ? 'canvas.personLabel' : (n.label as string),
+        icon: n.icon as string,
+        posX: Number(n.pos_x),
+        posY: Number(n.pos_y),
+        ownerKind: n.owner_kind as string,
+        ownerName: names ? ((n.owner_name as string | null) ?? null) : null,
+        ownerRole: (n.owner_role as string | null) ?? null,
+        stepNo: (n.step_no as number | null) ?? null,
+        condition: condition && typeof condition.field === 'string' && typeof condition.op === 'string' ? { field: condition.field, op: condition.op } : null,
+        requiresSignature: n.step_no !== null && signatureByStep.get(n.step_no as number) === true,
+      };
+    });
+    let edges = edgeRows.rows.map((e) => ({
+      from: e.from_node as string,
+      to: e.to_node as string,
+      branch: (e.branch as 'true' | 'false' | null) ?? null,
+    }));
+    if (nodes.length === 0) {
+      nodes = [
+        { id: 'trigger', kind: 'trigger', label: 'canvas.triggerLabel', icon: 'send', posX: 40, posY: 40, ownerKind: 'none', ownerName: null, ownerRole: null, stepNo: null, condition: null, requiresSignature: false },
+        ...[...steps].sort((a, b) => a.stepNo - b.stepNo).map((s, index) => ({
+          id: `stage-${s.stepNo}`,
+          kind: 'approval',
+          label: s.roleCode ?? 'canvas.personLabel',
+          icon: s.assigneeUserId ? 'user' : 'check',
+          posX: 340 + (index % 3) * 320,
+          posY: 40 + Math.floor(index / 3) * 160,
+          ownerKind: s.assigneeUserId ? 'account' : 'role',
+          ownerName: null,
+          ownerRole: s.roleCode,
+          stepNo: s.stepNo,
+          condition: null,
+          requiresSignature: s.requiresSignature === true,
+        })),
+      ];
+    }
+    if (edges.length === 0 && nodes.length > 1) {
+      const ordered = [
+        ...nodes.filter((n) => n.kind === 'trigger'),
+        ...nodes.filter((n) => n.kind === 'approval').sort((a, b) => (a.stepNo ?? 999) - (b.stepNo ?? 999)),
+      ];
+      edges = ordered.slice(0, -1).map((n, i) => ({ from: n.id, to: ordered[i + 1]!.id, branch: null }));
+    }
+    const state = cycleGraphState({
+      nodes,
+      edges,
+      status: doc.status,
+      currentStep: doc.currentStep,
+      revision: doc.revision,
+      decisions: timelineSteps.map((x) => ({
+        stepNo: x.step_no as number,
+        revision: x.revision as number,
+        decision: (x.decision as string | null) ?? null,
+        decidedAt: (x.decided_at as Date | null) ?? null,
+        branchSide: (x.branch_side as 'true' | 'false' | null) ?? null,
+      })),
+    });
+    return {
+      nodes: nodes.map((n) => ({ ...n, state: state.nodeStates[n.id] ?? 'upcoming' })),
+      edges: edges.map((e, i) => ({ ...e, state: state.edgeStates[i] ?? 'upcoming' })),
+      takenBranchByNode: state.takenBranchByNode,
+    };
+  }
+
+  /**
    * Names of the people who can act on the current step now. Read from the same rules the route reads,
    * so the screen cannot say "held by Gamal" while the rules let someone else approve: the stage's rule
    * names the authority, and any person granted the stage is listed with it.
    */
+  /** The paper type a subflow stage invokes and the node's own label, read from the canvas. */
+  private async subflowStepLabel(workflowId: string, stepNo: number): Promise<{ subflowTypeCode: string | null; subflowLabel: string | null }> {
+    const r = await this.pool.query<{ label: string; config: Record<string, unknown> }>(
+      "SELECT label, config FROM cycle_nodes WHERE workflow_id = $1 AND step_no = $2 AND kind = 'subflow'",
+      [workflowId, stepNo],
+    );
+    const row = r.rows[0];
+    const code = row?.config?.subflowTypeCode;
+    return { subflowTypeCode: typeof code === 'string' ? code : null, subflowLabel: row?.label ?? null };
+  }
+
   private async pendingHolderNames(doc: DocumentRow, step: { id?: string | null; roleCode: string | null; resolver: string; assigneeUserId?: string | null }): Promise<{ holders: { id: string; name: string; onBehalfOfName?: string }[]; openToOthers: boolean }> {
     const ctx = await this.stepContext(this.pool, doc);
     // The same function the route check and the decision use, so the panel cannot name a holder the

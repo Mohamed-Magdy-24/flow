@@ -2,7 +2,8 @@ import type { RoleCode } from './roles.js';
 import { ROLE } from './roles.js';
 
 export type Resolver = 'creator_department_manager' | 'creator_factory_manager' | 'fixed_role';
-export type ActionKind = 'approve' | 'receive_and_approve';
+/** A subflow stage is held by nobody: the paper waits there on a linked paper of another type. */
+export type ActionKind = 'approve' | 'receive_and_approve' | 'subflow';
 export type TerminalState = 'APPROVED' | 'AT_PURCHASING';
 /** Where a return taken at this stage sends the paper. Chosen per stage by whoever defines the cycle. */
 export type ReturnTarget = 'creator' | 'accounts_admin';
