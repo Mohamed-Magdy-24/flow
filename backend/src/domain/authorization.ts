@@ -59,7 +59,7 @@ export function hasSiteAccess(p: Principal, siteId: string): boolean {
  * Who may act on a step (spec 2.3, 4.1). Segregation of duties: not the creator,
  * and nobody who already approved the same document at another stage.
  */
-export type StageAuthorityStep = { id?: string | null; roleCode: string | null; resolver: string; assigneeUserId?: string | null };
+export type StageAuthorityStep = { id?: string | null; roleCode: string | null; resolver: string; assigneeUserId?: string | null; actionKind?: string };
 
 const approvalFacts = (ctx: StepContext) => ({ ...ctx.paper, siteId: ctx.siteId, creatorId: ctx.creatorId });
 
@@ -80,6 +80,9 @@ export function creatorWouldHoldStep(p: Principal, step: StageAuthorityStep, ctx
 
 /** The decision and its denying rule, if any, come from the same evaluation. */
 export function stepAuthorityDecision(p: Principal, step: StageAuthorityStep, ctx: StepContext, ignoreCreator = false): { allowed: boolean; deniedBy?: Rule } {
+  // A subflow stage is decided by its linked paper. No role, rule or delegation opens it to a
+  // person, or the waiting paper could be moved past a paper that has not finished.
+  if (step.actionKind === 'subflow') return { allowed: false };
   if (p.mustChangePassword || (!ignoreCreator && p.id === ctx.creatorId) || ctx.priorApproverIds.includes(p.id)
       || (ctx.assigneeId && ctx.assigneeId !== p.id)) return { allowed: false };
   const general = capabilityDecision(p, 'documents.approve', ctx.siteId, undefined, approvalFacts(ctx));

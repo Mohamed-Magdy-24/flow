@@ -13,7 +13,8 @@ type Tx = pg.PoolClient;
 import { decodeSignature, validateSignatureImage, type SignaturePayload } from '../domain/signature.js';
 import { missingRequiredSlots } from '../domain/paper-form.js';
 import type { AutomationVia } from '../domain/automation-policy.js';
-import { DocumentCore, toState, type DraftInput, type IdempotentRequest } from './document-core.js';
+import { toState, type DraftInput, type IdempotentRequest } from './document-core.js';
+import { DocumentSubflowCore } from './subflow-service.js';
 import { idempotencyRequestHash, isIdempotencyClaimConflict } from '../domain/idempotency.js';
 import type { StoredIdempotentResponse } from '../infrastructure/repositories/idempotency-repository.js';
 
@@ -43,7 +44,7 @@ export interface BulkApprovalResult {
  * The document lifecycle: drafts, the approval state machine, and withdrawal.
  * Every write here moves a document through domain/document-state transitions.
  */
-export class DocumentLifecycleService extends DocumentCore {
+export class DocumentLifecycleService extends DocumentSubflowCore {
   /**
    * The paper as a field rule reads it. A field rule may carry a condition on the amount, the status,
    * the stage or the writer, so the paper's own values travel with the question about its fields.
@@ -308,6 +309,7 @@ export class DocumentLifecycleService extends DocumentCore {
       await this.docs.logHandover(tx, { documentId: id, stepNo: t.currentStep, kind: 'submit', actorId: p.id });
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'submit', before: { status: doc.status }, after: { status: t.status, step: t.currentStep, dueAt: stepDueAt?.toISOString() ?? null } });
       await this.notifyStepHolders(tx, { ...doc, revision: t.revision }, wf, t.currentStep!, type.code, stepDueAt ? { dueAt: stepDueAt.toISOString() } : {});
+      await this.enterSubflow(tx, { ...doc, status: t.status, currentStep: t.currentStep, revision: t.revision, number }, wf, p.id);
       // A paper enters the world once, when it first leaves the writer's hands.
       if (firstSubmit) await this.notices.paperCreated(tx, { doc: { ...doc, number }, wf, typeCode: type.code, firstStepNo: t.currentStep! });
       const after = { ...doc, number, status: t.status, currentStep: t.currentStep };
@@ -335,6 +337,7 @@ export class DocumentLifecycleService extends DocumentCore {
   async receive(p: Principal, id: string, version: number, idem?: IdempotentRequest | null): Promise<boolean> {
     return this.runIdempotentAction(p, id, idem, { version }, async (tx) => {
       const { doc, step } = await this.lockInReview(tx, id, version);
+      this.guardSubflowStep(step);
       await this.requireStepAuthority(tx, p, doc, step);
       if (step.actionKind !== 'receive_and_approve') throw conflict('This step does not need to be marked as received');
       if (!(await this.docs.markReceived(tx, id, step.stepNo, doc.revision, p.id))) throw conflict('Step already received');
@@ -358,6 +361,7 @@ export class DocumentLifecycleService extends DocumentCore {
     const announcement: { value: { documentId: string; number: string | null; typeCode: string; stepNo: number; status: string; workflowId: string } | null } = { value: null };
     const replayed = await this.runIdempotentAction(p, id, idem, { version, signature: signature ?? null }, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
+      this.guardSubflowStep(step);
       const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
       const type = await this.typeById(tx, doc.docTypeId);
       const active = drawn ? null : await this.userSignatures.getActive(tx, p.id);
@@ -415,8 +419,10 @@ export class DocumentLifecycleService extends DocumentCore {
         await this.docs.openStepInstance(tx, id, t.currentStep, doc.revision);
         const stepDueAt = await this.openStepDeadline(tx, { documentId: id, revision: doc.revision, workflowId: doc.workflowId }, t.currentStep);
         await this.notifyStepHolders(tx, doc, wf, t.currentStep, type.code, stepDueAt ? { dueAt: stepDueAt.toISOString() } : {});
+        await this.enterSubflow(tx, { ...doc, status: t.status, currentStep: t.currentStep }, wf, p.id);
       } else {
         await this.notifyCreator(tx, doc, t.status === 'APPROVED' ? 'approved' : 'at_purchasing', type.code);
+        await this.resolveSubflowParent(tx, { ...doc, status: t.status, currentStep: null }, p.id);
       }
       await this.audit.append(tx, {
         actorId: p.id,
@@ -475,6 +481,7 @@ export class DocumentLifecycleService extends DocumentCore {
     const clean = state.validateReturnComment(comment);
     return this.runIdempotentAction(p, id, idem, { version, comment, to: to ?? null }, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
+      this.guardSubflowStep(step);
       const onBehalfOf = await this.stepAuthority(tx, p, doc, step);
       const t = state.returnDocument(toState(doc), wf, to);
       const closed = await this.docs.closeStepInstance(tx, { documentId: id, stepNo: step.stepNo, revision: doc.revision, assigneeId: p.id, decision: 'returned', comment: clean, onBehalfOf });
@@ -518,6 +525,7 @@ export class DocumentLifecycleService extends DocumentCore {
         trigger: { step: t.currentStep, fromStatus: doc.status, toStatus: t.status, actorId: p.id },
         dedupeKey: `paper_status:${id}:${doc.revision}:${t.status}`,
       });
+      await this.resolveSubflowParent(tx, { ...doc, status: t.status, currentStep: null }, p.id);
     });
   }
 
@@ -539,6 +547,7 @@ export class DocumentLifecycleService extends DocumentCore {
         trigger: { fromStatus: doc.status, toStatus: t.status, actorId: p.id },
         dedupeKey: `paper_status:${id}:${doc.revision}:${t.status}`,
       });
+      await this.resolveSubflowParent(tx, { ...doc, status: t.status, currentStep: null }, p.id);
     });
   }
 

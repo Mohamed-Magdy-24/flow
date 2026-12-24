@@ -34,14 +34,14 @@ export const stepInput = z
     /** The one employee who holds this stage instead of a role. */
     assigneeUserId: z.string().uuid().nullable().default(null),
     resolver: z.enum(['creator_department_manager', 'creator_factory_manager', 'fixed_role']),
-    actionKind: z.enum(['approve', 'receive_and_approve']),
+    actionKind: z.enum(['approve', 'receive_and_approve', 'subflow']),
     /** Where a return taken at this stage sends the paper. */
     returnTo: z.enum(RETURN_TARGETS as [string, ...string[]]).default('creator'),
     /** This stage needs the approver's signature. */
     requiresSignature: z.boolean().default(false),
   })
   .strict()
-  .refine((s) => s.roleCode !== null || s.assigneeUserId !== null, 'holder');
+  .refine((s) => s.actionKind === 'subflow' || s.roleCode !== null || s.assigneeUserId !== null, 'holder');
 
 export const statusInput = z
   .object({
