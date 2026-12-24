@@ -2031,7 +2031,8 @@
     "produced": "Papers raised from this one",
     "required": "Required",
     "informational": "Informational",
-    "noNumber": "No number yet"
+    "noNumber": "No number yet",
+    "navCode": "Navision {{code}}"
   },
   "automation": {
     "title": "Automation",
