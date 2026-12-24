@@ -32,7 +32,18 @@ export function branchGraphProblem(nodes: readonly RoutingNode[], edges: readonl
   for (const node of nodes) {
     const outgoing = edges.filter((e) => e.from === node.id);
     const hasCondition = node.condition !== null && node.condition !== undefined;
-    if (hasCondition) {
+    // A subflow stage carries no condition: the linked paper's outcome is its question, and its
+    // two sides are where completion and rejection send the waiting paper.
+    if (node.kind === 'subflow') {
+      if (hasCondition) return 'A subflow stage cannot carry a condition; the linked paper decides its side';
+      const sides = outgoing.filter((e) => e.branch === 'true' || e.branch === 'false');
+      if (outgoing.length !== 2 || sides.length !== 2) {
+        return 'A subflow stage needs exactly two connections: one for true and one for false';
+      }
+      if (sides.filter((e) => e.branch === 'true').length !== 1 || sides.filter((e) => e.branch === 'false').length !== 1) {
+        return 'A subflow stage needs one true connection and one false connection';
+      }
+    } else if (hasCondition) {
       if (node.kind !== 'approval') return 'Only an approval stage can carry a true/false condition';
       if (!parseCondition(node.condition)) return 'A condition needs a field, an operator and a value it can be read with';
       const sides = outgoing.filter((e) => e.branch === 'true' || e.branch === 'false');
@@ -43,7 +54,7 @@ export function branchGraphProblem(nodes: readonly RoutingNode[], edges: readonl
         return 'A condition stage needs one true connection and one false connection';
       }
     } else {
-      if (outgoing.some((e) => e.branch)) return 'A true/false connection can only leave a stage that carries a condition';
+      if (outgoing.some((e) => e.branch)) return 'A true/false connection can only leave a stage that carries a condition or invokes another paper';
       if (outgoing.length > 1) return 'A stage without a condition can point at only one next stage';
     }
   }
@@ -72,11 +83,12 @@ export function approvalOrder(nodes: readonly RoutingNode[], edges: readonly Rou
     const id = queue.shift()!;
     if (visited.has(id) || !byId.has(id)) continue;
     visited.add(id);
-    if (byId.get(id)!.kind === 'approval') order.push(id);
+    // A subflow is a stage the paper waits at, so it is numbered with the approvals.
+    if (byId.get(id)!.kind === 'approval' || byId.get(id)!.kind === 'subflow') order.push(id);
     for (const edge of outgoing.get(id) ?? []) queue.push(edge.to);
   }
   for (const node of nodes) {
-    if (node.kind === 'approval' && !visited.has(node.id)) order.push(node.id);
+    if ((node.kind === 'approval' || node.kind === 'subflow') && !visited.has(node.id)) order.push(node.id);
   }
   return order;
 }

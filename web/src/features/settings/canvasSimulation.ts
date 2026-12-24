@@ -124,6 +124,14 @@ export const evaluateNode = (node: SimNode, inputs: Record<string, string>): boo
 /** Every field the board's conditions read, in the order the cards ask for them - the sample inputs. */
 export const conditionFields = (board: SimBoard): string[] => {
   const fields: string[] = [];
+  // A subflow stage asks whether the linked paper completed; the sample value answers it
+  // ('false' takes the false side, anything else the true side).
+  for (const node of board.nodes) {
+    if (node.kind !== 'subflow') continue;
+    const code = node.config?.subflowTypeCode;
+    const field = typeof code === 'string' && code ? `subflow:${code}` : 'subflow';
+    if (!fields.includes(field)) fields.push(field);
+  }
   const collect = (condition: unknown): void => {
     if (!condition || typeof condition !== 'object') return;
     const node = condition as ConditionTree;
@@ -158,6 +166,11 @@ export function simulate(board: SimBoard, inputs: Record<string, string>): SimRe
     let side: string | null = null;
     const verdict = evaluateNode(current, inputs);
     if (current.kind === 'loop') side = seen === 1 ? 'body' : 'done';
+    else if (current.kind === 'subflow') {
+      const code = current.config?.subflowTypeCode;
+      const answer = inputs[typeof code === 'string' && code ? `subflow:${code}` : 'subflow'] ?? '';
+      side = answer.trim().toLowerCase() === 'false' ? 'false' : 'true';
+    }
     else if (verdict !== null && outgoing.some(({ edge }) => edge.branch === 'true' || edge.branch === 'false')) {
       side = verdict ? 'true' : 'false';
     }

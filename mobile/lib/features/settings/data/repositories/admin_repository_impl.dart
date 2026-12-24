@@ -32,6 +32,9 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<void> updateDocumentType(String id, JsonMap definition) => _api.put(ApiPaths.adminDocumentType(id), definition);
 
   @override
+  Future<JsonMap> uploadPdfTemplate(String id, String filename, List<int> bytes) => _api.uploadMap(ApiPaths.adminPdfTemplate(id), filename, bytes);
+
+  @override
   Future<JsonMap> accessUsers() => _api.getMap(ApiPaths.accessUsers);
 
   @override
