@@ -14,6 +14,10 @@ class ShellRepositoryImpl implements ShellRepository {
   set activeSite(String? siteId) => _api.activeSite = siteId;
 
   @override
+  @override
+  Stream<void> realtimePings() => _api.realtimePings();
+
+  @override
   Future<List<JsonMap>> documentTypes() async => (await _api.getMap(ApiPaths.documentTypes)).list('items');
 
   Future<int> _count(String path, String key) async {

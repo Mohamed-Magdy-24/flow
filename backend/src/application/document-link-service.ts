@@ -1,6 +1,10 @@
 import type pg from 'pg';
-import { AppError } from '../shared/errors.js';
+import { AppError, notFound } from '../shared/errors.js';
+import type { Principal } from '../domain/authorization.js';
+import { can, canOnDocumentType } from '../domain/capabilities.js';
 import { blockingParents, type ChildLink, type ParentLink } from '../domain/document-links.js';
+import type { DocumentRepository } from '../infrastructure/repositories/document-repository.js';
+import { canOpenDocument } from './document-visibility.js';
 
 export interface DocumentTree {
   parents: ParentLink[];
@@ -12,10 +16,36 @@ export interface DocumentTree {
  * paper it came from and a parent always knows what it produced, whatever state either is in.
  */
 export class DocumentLinkService {
-  constructor(private readonly pool: pg.Pool) {}
+  constructor(
+    private readonly pool: pg.Pool,
+    private readonly docs?: DocumentRepository,
+  ) {}
 
-  async tree(documentId: string): Promise<DocumentTree> {
-    return this.treeWith(this.pool, documentId);
+  /**
+   * The tree as this person may see it. The cycle is defined by the administrator and everyone
+   * follows it, but a paper's flow is visible only to people allowed that paper: someone granted
+   * the CDV sees the CDV and its nodes, not the dependent paper it raised, unless they are also
+   * allowed that second paper — then its flow appears too. Holding a stage on the linked paper,
+   * or a manager's view of its factory, also counts as allowed; merely being its writer does not,
+   * when the type itself was never granted to them.
+   */
+  async tree(p: Principal, documentId: string): Promise<DocumentTree> {
+    if (!this.docs) return this.treeWith(this.pool, documentId);
+    const doc = await this.docs.get(this.pool, documentId);
+    if (!doc || !(await canOpenDocument(this.pool, this.docs, p, doc))) throw notFound('Document not found');
+    const full = await this.treeWith(this.pool, documentId);
+    const visible = async (id: string): Promise<boolean> => {
+      if (can(p, 'admin.documentTypes')) return true;
+      const linked = await this.docs!.get(this.pool, id);
+      if (!linked) return false;
+      if (canOnDocumentType(p, 'documents.create', linked.docTypeId)) return true;
+      return linked.creatorId !== p.id && (await canOpenDocument(this.pool, this.docs!, p, linked));
+    };
+    const parents: ParentLink[] = [];
+    for (const parent of full.parents) if (await visible(parent.parentId)) parents.push(parent);
+    const children: ChildLink[] = [];
+    for (const child of full.children) if (await visible(child.childId)) children.push(child);
+    return { parents, children };
   }
 
   /** Whether another paper raised this one, which is what gives it its own number at birth. */
@@ -66,7 +96,11 @@ export class DocumentLinkService {
                            pt.code AS parent_type_code,
                            c.number AS child_number, c.status AS child_status, c.summary AS child_summary,
                            ct.code AS child_type_code,
-                           l.required, l.branch, l.kind, l.resolved_branch, n.label AS node_label`;
+                           l.required, l.branch, l.kind, l.resolved_branch, n.label AS node_label,
+                           (SELECT v.value FROM document_reference_values v WHERE v.document_id = p.id
+                             ORDER BY v.written_at, v.field_key LIMIT 1) AS parent_nav_code,
+                           (SELECT v.value FROM document_reference_values v WHERE v.document_id = c.id
+                             ORDER BY v.written_at, v.field_key LIMIT 1) AS child_nav_code`;
     const parents = await db.query(
       `${select} FROM document_links l JOIN documents p ON p.id = l.parent_document_id
        JOIN document_types pt ON pt.id = p.doc_type_id
@@ -90,6 +124,7 @@ export class DocumentLinkService {
         parentId: r.parent_id as string,
         parentCode: (r.parent_number as string | null) ?? null,
         parentTypeCode: r.parent_type_code as string,
+        parentNavCode: (r.parent_nav_code as string | null) ?? null,
         parentNumber: (r.parent_number as string | null) ?? null,
         parentStatus: r.parent_status as string,
         parentSummary: r.parent_summary as string,
@@ -102,6 +137,7 @@ export class DocumentLinkService {
         childId: r.child_id as string,
         childCode: (r.child_number as string | null) ?? null,
         childTypeCode: r.child_type_code as string,
+        childNavCode: (r.child_nav_code as string | null) ?? null,
         childNumber: (r.child_number as string | null) ?? null,
         childStatus: r.child_status as string,
         childSummary: r.child_summary as string,
