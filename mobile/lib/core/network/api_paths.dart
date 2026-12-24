@@ -59,6 +59,7 @@ abstract final class ApiPaths {
     return '/portal/connections/$id/papers?${params.join('&')}';
   }
   static String portalPaperPdf(String id, String uuid) => '/portal/connections/$id/papers/${Uri.encodeComponent(uuid)}/pdf?download=1';
+  static String portalPaperAction(String id, String uuid) => '/portal/connections/$id/papers/${Uri.encodeComponent(uuid)}/action';
 
   // Access requests
   static const String accessRequests = '/access-requests';

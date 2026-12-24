@@ -6,7 +6,7 @@ import { capabilityRefusal } from '../domain/capabilities.js';
 import { canOpenDocument } from './document-visibility.js';
 import * as state from '../domain/document-state.js';
 import { can } from '../domain/capabilities.js';
-import { DocumentCore, toState } from './document-core.js';
+import { DocumentCore, toState, type IdempotentRequest } from './document-core.js';
 import type { DocumentRow } from '../infrastructure/repositories/document-repository.js';
 import type { WorkflowStep } from '../domain/workflow.js';
 
@@ -26,10 +26,10 @@ export class DocumentActionsService extends DocumentCore {
   }
 
   /** Treasury marks an approved monetary voucher (CDV/PCV) as paid with a reference. */
-  async pay(p: Principal, id: string, version: number, reference: string, note: string | undefined): Promise<void> {
+  async pay(p: Principal, id: string, version: number, reference: string, note: string | undefined, idem?: IdempotentRequest | null): Promise<boolean> {
     const ref = reference.trim();
     if (ref.length < 2 || ref.length > 120) throw invalid('Payment reference length is out of range', { reference: 'length' });
-    await withTransaction(this.pool, async (tx) => {
+    return this.runIdempotentAction(p, id, idem, { version, reference, note: note ?? null }, async (tx) => {
       const doc = await this.docs.lock(tx, id);
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
@@ -60,8 +60,8 @@ export class DocumentActionsService extends DocumentCore {
   }
 
   /** Purchasing manager closes an approved requisition: AT_PURCHASING -> APPROVED. */
-  async purchase(p: Principal, id: string, version: number, note: string | undefined): Promise<void> {
-    await withTransaction(this.pool, async (tx) => {
+  async purchase(p: Principal, id: string, version: number, note: string | undefined, idem?: IdempotentRequest | null): Promise<boolean> {
+    return this.runIdempotentAction(p, id, idem, { version, note: note ?? null }, async (tx) => {
       const doc = await this.docs.lock(tx, id);
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
@@ -86,9 +86,9 @@ export class DocumentActionsService extends DocumentCore {
   }
 
   /** Whoever holds documents.cancel for this factory and paper cancels it in review, with a mandatory reason; the creator is notified. */
-  async cancel(p: Principal, id: string, version: number, reason: string): Promise<void> {
+  async cancel(p: Principal, id: string, version: number, reason: string, idem?: IdempotentRequest | null): Promise<boolean> {
     const clean = state.validateReturnComment(reason);
-    await withTransaction(this.pool, async (tx) => {
+    return this.runIdempotentAction(p, id, idem, { version, reason }, async (tx) => {
       const doc = await this.docs.lock(tx, id);
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');
@@ -113,8 +113,8 @@ export class DocumentActionsService extends DocumentCore {
     });
   }
 
-  async relay(p: Principal, id: string, version: number, note: string | undefined): Promise<void> {
-    await withTransaction(this.pool, async (tx) => {
+  async relay(p: Principal, id: string, version: number, note: string | undefined, idem?: IdempotentRequest | null): Promise<boolean> {
+    return this.runIdempotentAction(p, id, idem, { version, note: note ?? null }, async (tx) => {
       const doc = await this.docs.lock(tx, id);
       if (!doc) throw notFound('Document not found');
       if (doc.version !== version) throw conflict('Document changed, reload and retry');

@@ -86,11 +86,11 @@ Then, in the web app:
 The Administrator then creates the installation from inside the app, in this order, because each step
 needs the one before it:
 
-1. The factory: Settings → Factories.
+1. The location: Settings → Locations.
 2. The accounts: Settings → Users, one per person, and their access on Settings → Account access.
    The department form asks for a manager, and its manager picker is empty until accounts exist, so
    accounts come before departments.
-3. The departments with their managers: Settings → Factories, on the factory you just created.
+3. The departments with their managers: Settings → Locations, on the location you just created.
 4. The document types and their approval cycles: Settings → Document types and Settings → Cycles.
 
 Until a document type exists, a requester has no form to fill; until a department has a manager, a

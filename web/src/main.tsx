@@ -11,7 +11,9 @@ import { ToastProvider } from './design-system/components';
 import { AuthProvider } from './shared/auth/AuthContext';
 import { env } from './config/env';
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: env.queryStaleMs, retry: 1, refetchOnWindowFocus: false } } });
+// Retries live in the API client, which knows which requests are safe to repeat;
+// a second retry layer here would multiply attempts and could replay a write.
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: env.queryStaleMs, retry: 0, refetchOnWindowFocus: false }, mutations: { retry: 0 } } });
 applyLanguage(storedLanguage());
 
 // Light is the only theme; drop any saved dark choice from earlier versions.
