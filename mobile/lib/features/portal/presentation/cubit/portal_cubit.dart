@@ -51,4 +51,18 @@ class PortalCubit extends ResourceCubit<JsonMap> {
       return null;
     }
   }
+
+  /// Accept, reject or cancel a portal paper from inside Flow. The list is
+  /// re-read by the screen afterwards, so what it shows is the portal's own
+  /// state, not a guess made here.
+  Future<bool> act(String id, String uuid, {required String action, String? reason}) async {
+    try {
+      await _repo.act(id, uuid, action: action, reason: reason);
+      _notice.show('portal.actionDone');
+      return true;
+    } catch (e) {
+      _notice.fail(e);
+      return false;
+    }
+  }
 }

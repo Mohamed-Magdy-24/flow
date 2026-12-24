@@ -253,6 +253,7 @@
     "chooseFactory": "Factory",
     "saveDraft": "Save draft",
     "saveAndSubmit": "Save and submit",
+    "draftRestored": "Your earlier choices on this form were restored. Amounts and written details are never kept on this device.",
     "noTypes": "Your roles cannot create documents.",
     "sortLabel": "Sort",
     "sortUpdated": "Recently updated",
@@ -549,12 +550,14 @@
     "rate_limited": "Too many requests. Wait a moment.",
     "internal": "Something went wrong on our side.",
     "network": "Cannot reach the server.",
+    "timeout": "The server did not answer in time. Nothing was lost; try again.",
     "unknown": "Something went wrong.",
     "loadFailed": "This screen could not be loaded. Nothing was lost; try again.",
     "field": {
       "required": "This field is required.",
       "invalid": "This value is not valid.",
-      "length": "The length is out of range."
+      "length": "The length is out of range.",
+      "number": "Enter a number, for example 1250.50."
     },
     "detail": {
       "no_approval": "A cycle needs at least one approval stage.",
@@ -816,6 +819,7 @@
       "portal_connect": "Connected to the Tax Portal",
       "portal_disconnect": "Disconnected from the Tax Portal",
       "portal_list_papers": "Listed Tax Portal papers",
+      "portal_paper_action": "Acted on a Tax Portal paper",
       "portal_open_pdf": "Opened a Tax Portal PDF",
       "test_source": "Tested a Navision source",
       "pdf_form_render": "Printed the paper on its PDF form",
@@ -1860,7 +1864,23 @@
     "ownerKind": "Stage holder",
     "ownerPerson": "Named person",
     "choosePerson": "Choose a person",
-    "personLabel": "Named person"
+    "personLabel": "Named person",
+    "side": {"true": "True", "false": "False", "body": "Repeat", "done": "Done"},
+    "connectSide": "Connect: {{side}}",
+    "connectHintSide": "Drawing the {{side}} wire — drop it on the card it leads to.",
+    "sideTaken": "The {{side}} side is already wired. Remove that link before drawing another.",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Leave full screen",
+    "zoomHint": "Ctrl + scroll to zoom",
+    "mentionPlaceholder": "Type @ and a name",
+    "mentionHint": "Type @ and part of the name, then pick the person.",
+    "mentionNone": "Nobody in the directory matches that name.",
+    "mentionClear": "Remove {{name}}",
+    "testRun": "Test route",
+    "testRunHint": "Try the route with sample values. This only walks the drawing — nothing is saved, sent or approved.",
+    "testRunGo": "Run test",
+    "testRunClear": "Clear",
+    "testRunStop": {"end": "The route ends here.", "no-edge": "The route stops here — no link leaves this card.", "missing-side": "The {{side}} side has no link drawn, so the route stops here.", "loop-limit": "The route keeps going around in a circle, so the test stopped.", "empty": "Add a card to test a route."}
   },
   "workflows": {
     "FULL_9": "Full nine-stage approval",

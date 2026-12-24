@@ -104,6 +104,69 @@ describe('document creation with an Idempotency-Key', () => {
   });
 });
 
+describe('document actions with an Idempotency-Key', () => {
+  const submit = (token: string, id: string, version: number, key?: string) =>
+    h.call('POST', `/documents/${id}/submit`, { token, body: { version }, headers: key ? { 'idempotency-key': key } : {} });
+
+  async function draft(summary: string): Promise<{ id: string; version: number }> {
+    const r = await create(tokens.employee!, body(h.sites.F1, summary));
+    expect(r.status).toBe(201);
+    return { id: r.body.id, version: r.body.version };
+  }
+
+  async function submitAudits(id: string): Promise<number> {
+    const r = await h.pool.query("SELECT count(*)::int AS n FROM audit_log WHERE entity_id = $1 AND action = 'submit'", [id]);
+    return r.rows[0].n as number;
+  }
+
+  it('replays a retried submit instead of answering the version conflict it left behind', async () => {
+    const doc = await draft('idem-submit-replay');
+    const first = await submit(tokens.employee!, doc.id, doc.version, 'submit-key-1001');
+    expect(first.status).toBe(204);
+    expect(first.headers?.['idempotency-replayed']).toBeUndefined();
+
+    // The phone timed out and sends the same intended submit again.
+    const retry = await submit(tokens.employee!, doc.id, doc.version, 'submit-key-1001');
+    expect(retry.status).toBe(204);
+    expect(retry.headers?.['idempotency-replayed']).toBe('true');
+    expect(await submitAudits(doc.id)).toBe(1);
+
+    // Without the key the same retry is still the old conflict: nothing was
+    // silently made idempotent for callers that do not name their intent.
+    expect((await submit(tokens.employee!, doc.id, doc.version)).status).toBe(409);
+  });
+
+  it('submits once when the same key arrives concurrently (a double tap)', async () => {
+    const doc = await draft('idem-submit-concurrent');
+    const [a, b] = await Promise.all([
+      submit(tokens.employee!, doc.id, doc.version, 'submit-key-1002'),
+      submit(tokens.employee!, doc.id, doc.version, 'submit-key-1002'),
+    ]);
+    expect(a.status).toBe(204);
+    expect(b.status).toBe(204);
+    expect([a, b].filter((r) => r.headers?.['idempotency-replayed'] === 'true')).toHaveLength(1);
+    expect(await submitAudits(doc.id)).toBe(1);
+  });
+
+  it('refuses the same key for a different action body, and leaves the key free after a refusal', async () => {
+    const doc = await draft('idem-submit-refused');
+    // A refused submit (stale version) does not burn the key.
+    expect((await submit(tokens.employee!, doc.id, doc.version + 9, 'submit-key-1003')).status).toBe(409);
+    expect((await submit(tokens.employee!, doc.id, doc.version, 'submit-key-1003')).status).toBe(204);
+    // The key now names that submit; a different body under it is a client bug.
+    const reused = await submit(tokens.employee!, doc.id, doc.version + 1, 'submit-key-1003');
+    expect(reused.status).toBe(409);
+    expect(reused.body.error.fields?.idempotencyKey).toBe('reused_with_different_request');
+    expect(await submitAudits(doc.id)).toBe(1);
+  });
+
+  it('refuses a malformed action key before touching the paper', async () => {
+    const doc = await draft('idem-submit-bad-key');
+    expect((await submit(tokens.employee!, doc.id, doc.version, 'has a space')).status).toBe(422);
+    expect(await submitAudits(doc.id)).toBe(0);
+  });
+});
+
 describe('liveness and readiness', () => {
   it('answers liveness without touching a dependency', async () => {
     const r = await h.call('GET', '/health');

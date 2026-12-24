@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, Card, EmptyState, Input, QueryError, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
@@ -12,6 +12,9 @@ import type { DocumentDetail, FormField } from '../../shared/api/types';
 import { ALL_SITES, useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 import { DateField } from '../../shared/DateField';
+import { parseAmountInput, parseNumberInput } from '../../shared/numerals';
+import { clearDraft, loadDraft, useAutosaveDraft } from '../../shared/drafts/draft-store';
+import { KeyboardNextBar } from '../../shared/keyboard/KeyboardNextBar';
 
 
 
@@ -29,7 +32,7 @@ function toPayload(fields: FormField[], values: Values): Record<string, unknown>
   for (const f of fields) {
     const raw = (values[f.key] ?? '').trim();
     if (raw === '') continue;
-    payload[f.key] = f.type === 'number' ? Number(raw) : raw;
+    payload[f.key] = f.type === 'number' ? (parseNumberInput(raw) ?? raw) : raw;
   }
   return payload;
 }
@@ -65,6 +68,12 @@ export function DocumentFormPage() {
   // answer, a double click) replays the first creation instead of raising a
   // duplicate draft, and editing the form mints a fresh key for the new body.
   const createKey = useRef<{ body: string; key: string } | null>(null);
+  // Synchronous double-submit lock: isPending only flips on the next render,
+  // so two taps in the same tick would both pass a state check. The client
+  // also dedupes the identical in-flight write and the create carries an
+  // idempotency key, so a repeat can never raise a second paper.
+  const submitLock = useRef(false);
+  const [draftRestored, setDraftRestored] = useState(false);
 
   const detail: DocumentDetail | undefined = existing.data ?? duplicateSource.data;
   if (detail && !hydrated) {
@@ -81,11 +90,52 @@ export function DocumentFormPage() {
   // A reference field is written by a system outside Flow, so the person filling the form never sees it.
   const fields = (type?.formSchema.fields ?? []).filter((f) => f.reference !== true);
 
+  // Autosave, non-sensitive choices only: the paper type, factory and
+  // currency, plus select/date answers. The summary, the amount and every
+  // written or numeric field stay off the device -- they are the paper's
+  // content, and localStorage is readable by anyone holding it unlocked.
+  const draftFormId = 'document-new';
+  const draftAllowedKeys = useMemo(() => {
+    const keys = ['typeCode', 'siteId', 'currency'];
+    for (const item of types.data?.items ?? [])
+      for (const f of item.formSchema.fields) if (f.type === 'select' || f.type === 'date') keys.push(`field:${f.key}`);
+    return keys;
+  }, [types.data]);
+  const draftValues = useMemo(() => {
+    const out: Record<string, string> = { typeCode, siteId, currency };
+    for (const f of fields) if (f.type === 'select' || f.type === 'date') out[`field:${f.key}`] = values[f.key] ?? '';
+    return out;
+    // fields is derived from typeCode, already a dependency through it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [typeCode, siteId, currency, values]);
+  useAutosaveDraft({
+    userId: profile?.id ?? '',
+    formId: draftFormId,
+    values: draftValues,
+    allowedKeys: draftAllowedKeys,
+    enabled: !editing && !fromId && Boolean(profile?.id),
+  });
+  const draftRestoreTried = useRef(false);
+  useEffect(() => {
+    if (editing || fromId || !profile?.id || !types.data || draftRestoreTried.current) return;
+    draftRestoreTried.current = true;
+    const draft = loadDraft(profile.id, draftFormId, draftAllowedKeys);
+    if (!draft) return;
+    if (draft.typeCode && types.data.items.some((x) => x.code === draft.typeCode)) setTypeCode(draft.typeCode);
+    if (draft.siteId && profile.sites.some((x) => x.id === draft.siteId)) setSiteId(draft.siteId);
+    if (draft.currency) setCurrency(draft.currency);
+    const restoredValues = Object.fromEntries(
+      Object.entries(draft).filter(([k]) => k.startsWith('field:')).map(([k, v]) => [k.slice('field:'.length), v]),
+    );
+    if (Object.keys(restoredValues).length > 0) setValues(restoredValues);
+    setDraftRestored(true);
+  }, [editing, fromId, profile, types.data, draftAllowedKeys]);
+
   const save = useMutation({
     mutationFn: async (submitAfter: boolean) => {
       const body = {
         summary: summary.trim(),
-        amount: amount.trim() === '' ? null : amount.trim(),
+        amount: amount.trim() === '' ? null : (parseAmountInput(amount) ?? amount.trim()),
         currency: amount.trim() === '' ? null : currency,
         payload: toPayload(fields, values),
       };
@@ -113,6 +163,7 @@ export function DocumentFormPage() {
       return docId!;
     },
     onSuccess: async (docId) => {
+      if (!editing && profile?.id) clearDraft(profile.id, draftFormId);
       await queryClient.invalidateQueries();
       toast('success', t('actions.done'));
       navigate(`/documents/${docId}`);
@@ -134,10 +185,40 @@ export function DocumentFormPage() {
   if (types.isError) return <QueryError onRetry={() => { void types.refetch(); }} />;
   if (!editing && types.data!.items.length === 0) return <EmptyState title={t('documents.noTypes')} />;
 
+  // Inline errors, checked here so the person is told beside the field --
+  // including an amount typed with Arabic numerals, which is accepted and
+  // only refused when it is not a figure at all.
+  const validate = (): Record<string, string> => {
+    const out: Record<string, string> = {};
+    if (summary.trim().length < 3) out.summary = t('errors.field.required');
+    if (amount.trim() === '') {
+      if (type?.formSchema.amountRequired) out.amount = t('errors.field.required');
+    } else if (!parseAmountInput(amount)) out.amount = t('errors.field.number');
+    if (amount.trim() !== '' && !/^[A-Z]{3}$/.test(currency)) out.currency = t('errors.field.invalid');
+    for (const f of fields) {
+      const raw = (values[f.key] ?? '').trim();
+      if (f.required && raw === '') out[f.key] = t('errors.field.required');
+      else if (f.type === 'number' && raw !== '' && parseNumberInput(raw) === null) out[f.key] = t('errors.field.number');
+    }
+    return out;
+  };
+
+  const guardedSave = (submitAfter: boolean) => {
+    if (submitLock.current || save.isPending) return;
+    const found = validate();
+    setErrors(found);
+    const firstBad = Object.keys(found)[0];
+    if (firstBad) {
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
+    submitLock.current = true;
+    save.mutate(submitAfter, { onSettled: () => { submitLock.current = false; } });
+  };
+
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setErrors({});
-    save.mutate(false);
+    guardedSave(false);
   };
 
   const label = (f: { key: string; labelKey?: string; labelEn?: string; labelAr?: string }) => {
@@ -155,7 +236,7 @@ export function DocumentFormPage() {
         subtitle={typeCode ? t('documents.formCode', { code: typeCode }) : undefined}
       />
       <Card>
-        <form onSubmit={onSubmit} style={{ display: 'grid', gap: 'var(--space-5)', maxWidth: '40rem' }}>
+        <form onSubmit={onSubmit} noValidate style={{ display: 'grid', gap: 'var(--space-5)', maxWidth: '40rem' }}>
           {!editing && (
             <>
               <Select label={t('documents.chooseType')} value={typeCode} onChange={(e) => { setTypeCode(e.target.value); setValues({}); }} required>
@@ -176,6 +257,7 @@ export function DocumentFormPage() {
               {!editing && can('documents.createOnBehalf') && <PersonSelect label={t('granular.onBehalf')} value={onBehalf} onChange={setOnBehalf} />}
             </>
           )}
+          {draftRestored && !editing && <div className="field__hint" role="status">{t('documents.draftRestored')}</div>}
           {type && (
             <>
               <Input label={t('common.summary')} value={summary} onChange={(e) => setSummary(e.target.value)} minLength={3} maxLength={300} required error={errors.summary} />
@@ -183,14 +265,13 @@ export function DocumentFormPage() {
                 <Input
                   label={t('common.amount')}
                   inputMode="decimal"
-                  pattern="\d{1,16}(\.\d{1,2})?"
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={(e) => { setAmount(e.target.value); setErrors((prev) => ({ ...prev, amount: '' })); }}
                   required={type.formSchema.amountRequired}
                   hint={type.formSchema.amountRequired ? undefined : t('common.optional')}
                   error={errors.amount}
                 />
-                <Input label={t('common.currency')} value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} maxLength={3} pattern="[A-Z]{3}" />
+                <Input label={t('common.currency')} value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} maxLength={3} error={errors.currency} />
               </div>
               {fields.map((f) => {
                 const common = { label: label(f), value: values[f.key] ?? '', required: f.required, error: errors[f.key] };
@@ -211,19 +292,29 @@ export function DocumentFormPage() {
                 // input draws the browser's placeholder and digit order, which reads as an English control
                 // on an Arabic form.
                 if (f.type === 'date') return <DateField key={f.key} {...common} onChange={(iso) => set(iso)} />;
-                return <Input key={f.key} {...common} type={f.type === 'number' ? 'number' : 'text'} maxLength={f.maxLength} onChange={(e) => set(e.target.value)} />;
+                return (
+                  <Input
+                    key={f.key}
+                    {...common}
+                    type="text"
+                    inputMode={f.type === 'number' ? 'decimal' : undefined}
+                    maxLength={f.maxLength}
+                    onChange={(e) => set(e.target.value)}
+                  />
+                );
               })}
               <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
                 <Button type="submit" variant="secondary" loading={save.isPending}>
                   {t('documents.saveDraft')}
                 </Button>
-                <Button type="button" loading={save.isPending} onClick={() => { setErrors({}); save.mutate(true); }}>
+                <Button type="button" loading={save.isPending} onClick={() => guardedSave(true)}>
                   {t('documents.saveAndSubmit')}
                 </Button>
               </div>
               {(type.minAttachments ?? 0) > 0 && <div className="field__hint">{t('docadmin.needsAttachments', { count: type.minAttachments })}</div>}
             </>
           )}
+          <KeyboardNextBar />
         </form>
       </Card>
     </>
