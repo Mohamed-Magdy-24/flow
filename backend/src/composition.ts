@@ -14,6 +14,10 @@ import { DocumentLinkService } from './application/document-link-service.js';
 import { CreationNoticeService } from './application/creation-notice-service.js';
 import { RetentionService } from './application/retention-service.js';
 import { TrackingService } from './application/tracking-service.js';
+import { PushService } from './application/push-service.js';
+import { PushRepository } from './infrastructure/repositories/push-repository.js';
+import { FcmClient } from './infrastructure/push/fcm-client.js';
+import { WebPushClient } from './infrastructure/push/web-push-client.js';
 import { DashboardService } from './application/dashboard-service.js';
 import { DocumentLifecycleService } from './application/document-lifecycle-service.js';
 import { DocumentActionsService } from './application/document-actions-service.js';
@@ -126,6 +130,12 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     console.info(`[flow] no INTEGRATION_SECRET_KEY was set, so one was generated and kept at ${resolvedKey.path}; it is reused on every start`);
   }
   const secrets = new IntegrationSecret(resolvedKey.key);
+  const push = new PushService(pool, new PushRepository(), notifications, secrets, config.push, {
+    fcm: config.push.fcm ? new FcmClient(config.push.fcm, config.push.timeoutMs, config.push.ttlSeconds) : null,
+    webpush: config.push.webPush
+      ? new WebPushClient(config.push.webPush, config.push.timeoutMs, config.push.ttlSeconds)
+      : null,
+  });
   const references = new ReferenceService(pool, audit);
   const integrations = new IntegrationService(pool, audit, secrets, new HttpIntegrationTransport(secrets), new RoleRepository(), users, documentsRepo, references, config.installationCurrency);
   const odataSources = new ODataSourceService(pool, audit, secrets, integrations);
@@ -305,6 +315,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
     dms: new DmService(pool, new DmRepository(), users, documentsRepo, notifications),
     dashboards: new DashboardService(pool),
     rateLimitCounter,
-    tracking: new TrackingService(pool, documentReads, users, audit, new DocumentMovementRepository()),
+    tracking: new TrackingService(pool, documentReads, users, audit, new DocumentMovementRepository(), notifications),
+    push,
   };
 }

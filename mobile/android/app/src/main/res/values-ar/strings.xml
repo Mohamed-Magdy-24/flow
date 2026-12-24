@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flow_notification_channel_name">إشعارات Flow</string>
+    <string name="flow_notification_channel_description">مستندات تنتظرك وأحداث أخرى في Flow</string>
+    <string name="flow_notification_fallback_title">Flow</string>
+    <string name="flow_notification_fallback_body">لديك إشعار جديد</string>
+</resources>

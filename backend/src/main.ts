@@ -158,3 +158,17 @@ if (config.autoArchiveCompleted) {
     ),
   );
 }
+
+// Outside-app push: drain the delivery outbox insertMany fills. Claiming is SKIP LOCKED
+// under a lease and this lock keeps one replica dispatching, so a device is never
+// notified twice for one notification. Unconfigured channels claim nothing.
+every(config.push.tickMs, () =>
+  runExclusive(directPool, JOB_LOCK.pushDispatch, () =>
+    services.push
+      .dispatchDue()
+      .then((r) => {
+        if (r.sent + r.failed + r.dead + r.expired + r.removedDevices > 0) app.log.info(r, 'push dispatch');
+      })
+      .catch((err: unknown) => app.log.error({ err }, 'push dispatch failed')),
+  ),
+);

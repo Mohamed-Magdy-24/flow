@@ -36,16 +36,30 @@ export class NotificationRepository {
   async insertMany(
     db: Db,
     items: { userId: string; documentId: string | null; event: string; payload: Record<string, unknown> }[],
-  ): Promise<void> {
-    if (items.length === 0) return;
+  ): Promise<{ id: string; userId: string }[]> {
+    if (items.length === 0) return [];
     // One statement for the whole fan-out: the rows travel as parallel arrays and unnest into the insert.
-    const r = await db.query<{ user_id: string }>(
-      `INSERT INTO notifications (user_id, document_id, event, payload)
-       SELECT n.user_id, n.document_id, n.event, n.payload::jsonb
-         FROM unnest($1::uuid[], $2::uuid[], $3::text[], $4::text[]) AS n(user_id, document_id, event, payload)
-        WHERE NOT EXISTS (SELECT 1 FROM notification_mutes m WHERE m.user_id = n.user_id AND m.event = n.event)
-          AND (n.document_id IS NULL OR ${canSeeDocumentSql('n.user_id', 'n.document_id')})
-       RETURNING user_id`,
+    // Every stored notification also queues one push delivery per registered device of its
+    // recipient, in this same transaction — so the outside-app push can neither fire for a
+    // change that rolled back nor be lost for one that committed. Muted or out-of-scope
+    // recipients get neither row, exactly as before.
+    const r = await db.query<{ id: string; user_id: string }>(
+      `WITH inserted AS (
+         INSERT INTO notifications (user_id, document_id, event, payload)
+         SELECT n.user_id, n.document_id, n.event, n.payload::jsonb
+           FROM unnest($1::uuid[], $2::uuid[], $3::text[], $4::text[]) AS n(user_id, document_id, event, payload)
+          WHERE NOT EXISTS (SELECT 1 FROM notification_mutes m WHERE m.user_id = n.user_id AND m.event = n.event)
+            AND (n.document_id IS NULL OR ${canSeeDocumentSql('n.user_id', 'n.document_id')})
+         RETURNING id, user_id
+       ),
+       queued AS (
+         INSERT INTO push_deliveries (notification_id, subscription_id, channel)
+         SELECT i.id, s.id, s.channel
+           FROM inserted i JOIN push_subscriptions s ON s.user_id = i.user_id
+         ON CONFLICT (notification_id, subscription_id) DO NOTHING
+         RETURNING id
+       )
+       SELECT id, user_id FROM inserted`,
       [
         items.map((n) => n.userId),
         items.map((n) => n.documentId),
@@ -63,6 +77,7 @@ export class NotificationRepository {
         await db.query(`SELECT pg_notify($1, $2)`, [REALTIME_CHANNEL, JSON.stringify({ userIds: chunk })]);
       }
     }
+    return r.rows.map((row) => ({ id: row.id, userId: row.user_id }));
   }
 
   async list(db: Db, userId: string, limit: number, offset: number): Promise<{ rows: NotificationRow[]; total: number; unread: number }> {

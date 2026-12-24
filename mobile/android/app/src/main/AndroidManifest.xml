@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Outside-app push (FCM). Asked for at runtime on Android 13+ only
+         when the person turns push on in Notification preferences. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Flow"
         android:networkSecurityConfig="${networkSecurityConfig}"
@@ -27,6 +30,25 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Firebase Cloud Messaging: shows outside-app notifications and
+             reports token refreshes. Inert until google-services.json is
+             added to android/app and the app is rebuilt. -->
+        <service
+            android:name=".FlowFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <!-- Notification-payload messages the system displays itself land
+             in the same channel, with the app icon, as the ones the
+             service above shows. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="flow_notifications" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@mipmap/ic_launcher" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
