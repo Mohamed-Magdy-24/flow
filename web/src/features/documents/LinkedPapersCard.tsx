@@ -32,6 +32,7 @@ export function LinkedPapersCard({ documentId }: { documentId: string }) {
                 <Link to={`/documents/${p.parentId}`} className="links__number">
                   {p.parentNumber ?? t('links.noNumber')}
                 </Link>
+                {p.parentNavCode && <Badge tone="neutral">{t('links.navCode', { code: p.parentNavCode })}</Badge>}
                 <span className="links__summary">{p.parentSummary}</span>
                 <StatusBadge status={p.parentStatus} />
                 <Badge tone={p.required ? 'neutral' : 'success'}>{p.required ? t('links.required') : t('links.informational')}</Badge>
@@ -49,6 +50,7 @@ export function LinkedPapersCard({ documentId }: { documentId: string }) {
                 <Link to={`/documents/${c.childId}`} className="links__number">
                   {c.childNumber ?? t('links.noNumber')}
                 </Link>
+                {c.childNavCode && <Badge tone="neutral">{t('links.navCode', { code: c.childNavCode })}</Badge>}
                 <span className="links__summary">{c.childSummary}</span>
                 <StatusBadge status={c.childStatus} />
                 <Badge tone={c.required ? 'neutral' : 'success'}>{c.required ? t('links.required') : t('links.informational')}</Badge>

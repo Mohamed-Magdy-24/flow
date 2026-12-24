@@ -113,7 +113,7 @@ export function composeServices(pool: pg.Pool, config: AppConfig, log: Logger = 
   const signatureRepo = new DocumentSignatureRepository();
   const userSignatureRepo = new UserSignatureRepository();
   const deadlineRepo = new DeadlineRepository();
-  const documentLinks = new DocumentLinkService(pool);
+  const documentLinks = new DocumentLinkService(pool, documentsRepo);
   const notices = new CreationNoticeService(documentsRepo, users, notifications);
   // The automation engine sits beside the integrations: the same sealed secrets, the same queue idea,
   // and the paper side telling it what happened inside the transaction that changed the paper.
