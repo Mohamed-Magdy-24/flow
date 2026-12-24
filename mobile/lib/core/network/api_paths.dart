@@ -34,6 +34,9 @@ abstract final class ApiPaths {
 
   // The Navision archive: read live through the reader's own connection.
   static const String navArchiveSources = '/archive/navision/sources';
+  static const String navModules = '/navision/modules';
+  static String navModuleRecords(String integrationId, String sourceId, {String? query}) =>
+      '/navision/modules/$integrationId/$sourceId/records?page=1&page_size=50${query == null || query.isEmpty ? '' : '&q=${Uri.encodeQueryComponent(query)}'}';
   static String navArchivePapers(String integrationId, String sourceId, {String? query, String? type, String? from, String? to}) {
     final params = <String>[
       'page=1',
