@@ -3177,5 +3177,15 @@
   "canvasSubflowWaiting": "Waiting on {type}",
   "detailKindSubflowStart": "Linked paper raised",
   "detailKindSubflowTrue": "Linked paper completed",
-  "detailKindSubflowFalse": "Linked paper did not complete"
+  "detailKindSubflowFalse": "Linked paper did not complete",
+  "notifprefsEventDraftCreatedForYou": "Draft created for me",
+  "notifprefsEventDocumentForwarded": "Paper forwarded to me",
+  "notifprefsEventDocumentReassigned": "Paper reassigned to me",
+  "notifprefsEventBreakGlass": "Emergency access used",
+  "notifprefsEventAnnouncement": "Announcements",
+  "notifprefsEventDelegationRequested": "Delegation requested from me",
+  "notifprefsEventPaperTransferred": "Paper original handed to me",
+  "notifprefsEventPaperSpawned": "Linked paper created",
+  "notifprefsEventAutomationNotify": "Automation notices",
+  "notifprefsEventAutomationRunFailed": "Automation run failed"
 }

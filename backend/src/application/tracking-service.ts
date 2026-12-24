@@ -13,6 +13,7 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { DocumentMovementRepository, MovementRow, PaperPlace } from '../infrastructure/repositories/document-movement-repository.js';
 import type { DocumentReadService } from './document-read-service.js';
+import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
 
 export interface StuckRow {
   id: string;
@@ -77,6 +78,7 @@ export class TrackingService {
     private readonly users: UserRepository,
     private readonly audit: AuditRepository,
     private readonly movementRepo: DocumentMovementRepository,
+    private readonly notifications: NotificationRepository,
   ) {}
 
   private scope(p: Principal): string[] | null {
@@ -349,10 +351,11 @@ export class TrackingService {
         before: { holder: before.rows[0]?.holder ?? null, holderUserId },
         after: { holder: to, holderUserId: toUserId, transferId, override: decision.override, siteId },
       });
-      await tx.query(
-        `INSERT INTO notifications (user_id, document_id, event, payload) VALUES ($1, $2, 'paper_transferred', $3::jsonb)`,
-        [toUserId, documentId, JSON.stringify({ transferId, fromUserId: holderUserId, actorId: p.id, override: decision.override })],
-      );
+      // Through the central repository, so mutes, factory scope, realtime and push all apply.
+      await this.notifications.insertMany(tx, [{
+        userId: toUserId, documentId, event: 'paper_transferred',
+        payload: { transferId, fromUserId: holderUserId, actorId: p.id, override: decision.override },
+      }]);
     });
     return this.paperState(place, documentId);
   }
@@ -364,7 +367,10 @@ export class TrackingService {
     const h = await this.documents.currentStepHolderIds(this.pool, documentId);
     if (!h || h.holderIds.length === 0) throw invalid('Nobody is holding this document now');
     await withTransaction(this.pool, async (tx) => {
-      for (const id of h.holderIds) await tx.query(`INSERT INTO notifications (user_id, document_id, event, payload) VALUES ($1, $2, 'step_reminder', $3::jsonb)`, [id, documentId, JSON.stringify({ typeCode: h.typeCode, manual: true })]);
+      // Through the central repository, so mutes, factory scope, realtime and push all apply.
+      await this.notifications.insertMany(tx, h.holderIds.map((id) => ({
+        userId: id, documentId, event: 'step_reminder', payload: { typeCode: h.typeCode, manual: true },
+      })));
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'manual_reminder', before: null, after: { holders: h.holderIds.length } });
     });
     return { sent: h.holderIds.length };
