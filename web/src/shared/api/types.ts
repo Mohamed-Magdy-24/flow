@@ -803,8 +803,8 @@ export interface DocumentLinkItem {
 }
 
 export interface DocumentTree {
-  parents: (DocumentLinkItem & { parentId: string; parentNumber: string | null; parentStatus: DocumentStatus; parentSummary: string })[];
-  children: (DocumentLinkItem & { childId: string; childNumber: string | null; childStatus: DocumentStatus; childSummary: string })[];
+  parents: (DocumentLinkItem & { parentId: string; parentNumber: string | null; parentNavCode: string | null; parentStatus: DocumentStatus; parentSummary: string })[];
+  children: (DocumentLinkItem & { childId: string; childNumber: string | null; childNavCode: string | null; childStatus: DocumentStatus; childSummary: string })[];
 }
 
 /**
