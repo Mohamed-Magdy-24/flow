@@ -279,7 +279,10 @@ class ApiClient {
     return res.bodyBytes;
   }
   Future<void> patch(String path, Object body) => _send('PATCH', path, body: body);
-  Future<void> delete(String path) => _send('DELETE', path);
+
+  /// A delete may carry a body naming exactly what goes (a push token, for
+  /// one); without one it is the plain delete it always was.
+  Future<void> delete(String path, {Object? body}) => _send('DELETE', path, body: body);
 
   /// Changes the password. The server signs out every other device and answers with this device's new session.
   Future<void> changePassword(String current, String next) async {
