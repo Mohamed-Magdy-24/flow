@@ -227,7 +227,11 @@ describe('a returned, edited and resubmitted paper', () => {
     expect(rows.filter((r) => r.revision === 2 && r.decided_at === null)).toHaveLength(0);
 
     // The child the accounts stage raises exists as its own paper: its own number, its own type, its link.
-    const links = await h.call('GET', `/documents/${id}/links`, { token: tokens.employee! });
+    // Paper-flow visibility: the employee who raised the parent is not granted the PCV, so the
+    // child is hidden from them; the accountant who holds it sees the link.
+    const hidden = await h.call('GET', `/documents/${id}/links`, { token: tokens.employee! });
+    expect(hidden.body.children).toHaveLength(0);
+    const links = await h.call('GET', `/documents/${id}/links`, { token: tokens.accountant! });
     expect(links.body.children).toHaveLength(1);
     const childId = links.body.children[0].childId as string;
     const child = (await h.pool.query('SELECT d.number, d.status, d.summary, t.code FROM documents d JOIN document_types t ON t.id = d.doc_type_id WHERE d.id = $1', [childId])).rows[0];
