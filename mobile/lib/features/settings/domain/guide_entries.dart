@@ -39,6 +39,7 @@ const _allEntries = <GuideEntry>[
   GuideEntry('integrations',
       capabilities: ['admin.integrations', 'integrations.ownAccount'],
       target: 'integrations'),
+  GuideEntry('liveGraph'),
   GuideEntry('locations', capabilities: ['manageSites'], target: 'locations'),
   GuideEntry('messages', capabilities: ['communication.dm']),
   GuideEntry('navisionLink',
@@ -49,10 +50,13 @@ const _allEntries = <GuideEntry>[
   GuideEntry('portal', capabilities: ['etaInvoice'], target: 'portal'),
   GuideEntry('productionOps', capabilities: ['viewAudit'], target: 'audit'),
   GuideEntry('resilience'),
+  GuideEntry('scanForm', capabilities: ['manageDocuments'], target: 'types'),
   GuideEntry('securityReference',
       capabilities: ['viewAudit'], target: 'audit'),
   GuideEntry('signatures', target: 'account'),
   GuideEntry('startHere', target: 'guide'),
+  GuideEntry('subflowNode',
+      capabilities: ['manageDocuments'], target: 'types'),
   GuideEntry('tracking', capabilities: ['tracking']),
   GuideEntry('transferPaper'),
   GuideEntry('types', capabilities: ['manageDocuments'], target: 'types'),
@@ -99,7 +103,8 @@ List<GuideEntry> guideEntriesFor(JsonMap me, Strings t) {
 /// whatever their capabilities add through the A–Z list.
 const _rolePaths = <String, List<String>>{
   'standard_user': [
-    'startHere', 'account', 'signatures', 'documents', 'dependentPapers',
+    'startHere', 'account', 'signatures', 'documents', 'liveGraph',
+    'dependentPapers',
     'transferPaper', 'resilience', 'accountSecurity', 'notifications',
     'messages'
   ],
@@ -149,12 +154,14 @@ const _rolePaths = <String, List<String>>{
   'auditor': ['startHere', 'account', 'audit', 'archive', 'tracking'],
   'system_admin': [
     'startHere', 'account', 'signatures', 'accountSecurity', 'locations',
-    'users', 'access', 'types', 'canvas', 'pdfForm', 'integrations',
+    'users', 'access', 'types', 'canvas', 'subflowNode', 'pdfForm',
+    'scanForm', 'liveGraph', 'integrations',
     'navisionLink', 'automation', 'productionOps', 'securityReference'
   ],
   'administrator': [
     'startHere', 'account', 'signatures', 'accountSecurity', 'locations',
-    'users', 'access', 'accessRequests', 'types', 'canvas', 'pdfForm',
+    'users', 'access', 'accessRequests', 'types', 'canvas', 'subflowNode',
+    'pdfForm', 'scanForm', 'liveGraph',
     'dependentPapers', 'transferPaper', 'integrations', 'navisionLink',
     'resilience', 'productionOps', 'securityReference', 'audit'
   ],

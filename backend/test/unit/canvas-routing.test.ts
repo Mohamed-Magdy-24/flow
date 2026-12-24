@@ -47,4 +47,32 @@ describe('the canvas as a true/false route', () => {
     ).toContain('needs a field');
     expect(branchGraphProblem([node('a'), node('b'), node('c')], [{ from: 'a', to: 'b' }, { from: 'a', to: 'c' }])).toContain('only one next');
   });
+  it('accepts a subflow stage with one true and one false connection, numbered as a stage', () => {
+    const nodes = [node('t', 'trigger'), node('a'), node('s', 'subflow'), node('b'), node('c')];
+    const edges = [
+      { from: 't', to: 'a' },
+      { from: 'a', to: 's' },
+      { from: 's', to: 'b', branch: 'true' as const },
+      { from: 's', to: 'c', branch: 'false' as const },
+    ];
+    expect(branchGraphProblem(nodes, edges)).toBeNull();
+    expect(approvalOrder(nodes, [...edges].reverse())).toEqual(['a', 's', 'b', 'c']);
+  });
+
+  it('refuses a subflow stage with a missing side, a plain side, or a condition', () => {
+    const nodes = [node('s', 'subflow'), node('b'), node('c')];
+    expect(branchGraphProblem(nodes, [{ from: 's', to: 'b', branch: 'true' }])).toContain('exactly two');
+    expect(
+      branchGraphProblem(nodes, [
+        { from: 's', to: 'b', branch: 'true' },
+        { from: 's', to: 'c' },
+      ]),
+    ).toContain('exactly two');
+    expect(
+      branchGraphProblem([node('s', 'subflow', condition), node('b'), node('c')], [
+        { from: 's', to: 'b', branch: 'true' },
+        { from: 's', to: 'c', branch: 'false' },
+      ]),
+    ).toContain('cannot carry a condition');
+  });
 });

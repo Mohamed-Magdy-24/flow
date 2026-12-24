@@ -374,11 +374,13 @@ export abstract class DocumentCore {
     doc: DocumentRow,
     wf: WorkflowDefinition,
     stepNo: number,
+    branchOverride?: 'true' | 'false',
   ): Promise<{ next: WorkflowStep | null; branch: BranchChoice | null }> {
     const branch = await chooseNextStage(tx, {
       workflowId: doc.workflowId,
       stepNo,
       paper: { amount: doc.amount, payload: doc.payload },
+      ...(branchOverride ? { branchOverride } : {}),
     });
     if (branch.fromCanvas) {
       // The canvas decided: its true/false side, its single connection, or the end of the cycle.
@@ -414,6 +416,9 @@ export abstract class DocumentCore {
     if (status !== 'IN_REVIEW' || stepNo === null) return;
     const step = wf.steps.find((s) => s.stepNo === stepNo);
     if (!step) return;
+    // A subflow stage is held by nobody on purpose: the linked paper decides it, so asking who
+    // holds it would refuse every paper that reaches one.
+    if (step.actionKind === 'subflow') return;
     const ctx = await this.stepContext(tx, { ...doc, status: 'IN_REVIEW', currentStep: stepNo });
     const resolved = await resolveStageHolders(tx, { users: this.users, delegations: this.delegations }, doc, step, ctx);
     if (resolved.holders.length > 0) return;
@@ -470,14 +475,26 @@ export abstract class DocumentCore {
    * nobody can move it.
    */
   protected async assertRouteCanBeHeld(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, fromStepNo: number): Promise<void> {
+    // A worklist, not a line: a subflow stage continues down either of its sides depending on
+    // the linked paper, so both sides are checked before this paper is accepted into the route.
     const seen = new Set<number>();
-    let stepNo: number | null = fromStepNo;
-    while (stepNo !== null && !seen.has(stepNo)) {
+    const queue: number[] = [fromStepNo];
+    while (queue.length > 0) {
+      const stepNo = queue.shift()!;
+      if (seen.has(stepNo)) continue;
       seen.add(stepNo);
       await this.assertStageHasHolder(tx, doc, wf, 'IN_REVIEW', stepNo);
       const step = wf.steps.find((s) => s.stepNo === stepNo);
-      if (!step) return;
-      stepNo = (await this.nextStage(tx, doc, wf, step.stepNo)).next?.stepNo ?? null;
+      if (!step) continue;
+      if (step.actionKind === 'subflow') {
+        for (const side of ['true', 'false'] as const) {
+          const next = (await this.nextStage(tx, doc, wf, step.stepNo, side)).next;
+          if (next) queue.push(next.stepNo);
+        }
+      } else {
+        const next = (await this.nextStage(tx, doc, wf, step.stepNo)).next;
+        if (next) queue.push(next.stepNo);
+      }
     }
   }
 
@@ -516,7 +533,9 @@ export abstract class DocumentCore {
     extra: Record<string, unknown> = {},
   ): Promise<void> {
     const step = wf.steps.find((s) => s.stepNo === stepNo);
-    if (!step) return;
+    // Nobody holds a subflow stage, so nobody is told to act on it; the writer is told about
+    // the linked paper itself when it is raised.
+    if (!step || step.actionKind === 'subflow') return;
     const holders = await this.stepHolderIds(tx, doc, step);
     await this.notifications.insertMany(
       tx,

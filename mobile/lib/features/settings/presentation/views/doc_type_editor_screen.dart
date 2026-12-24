@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:file_picker/file_picker.dart' as fp;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
@@ -76,6 +77,9 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
   ];
   List<_F> _fields = [];
   bool _saving = false;
+  bool _templateBusy = false;
+  List<Map<String, dynamic>> _templateFields = const [];
+  bool _templateOcr = false;
 
   Strings get t => context.read<LocaleCubit>().state;
   bool get _creating => widget.typeId == null;
@@ -133,6 +137,34 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
       _steps.isNotEmpty &&
       _creatorRoles.isNotEmpty &&
       _fieldsValid;
+
+  /// Photograph or pick the printed paper (or its PDF/scan): the server reads its labels
+  /// and empty boxes and proposes the field map, shown here to check before confirming.
+  Future<void> _uploadTemplate() async {
+    final typeId = widget.typeId;
+    if (typeId == null || _templateBusy) return;
+    final repository = context.read<AdminRepository>();
+    fp.PlatformFile? picked;
+    try {
+      picked = await fp.FilePicker.pickFile(type: fp.FileType.custom, allowedExtensions: const ['pdf', 'png', 'jpg', 'jpeg']);
+    } catch (_) {
+      return;
+    }
+    if (picked == null || !mounted) return;
+    setState(() => _templateBusy = true);
+    try {
+      final result = await repository.uploadPdfTemplate(typeId, picked.name, await picked.readAsBytes());
+      if (!mounted) return;
+      setState(() {
+        _templateFields = [for (final f in (result['fields'] as List? ?? const [])) Map<String, dynamic>.from(f as Map)];
+        _templateOcr = result['ocr'] == true;
+      });
+    } catch (error) {
+      if (mounted) context.read<NoticeCubit>().fail(error);
+    } finally {
+      if (mounted) setState(() => _templateBusy = false);
+    }
+  }
 
   Future<void> _save() async {
     setState(() => _saving = true);
@@ -418,6 +450,40 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
                 const SizedBox(height: Tk.s3),
                 Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: _fields.length >= 30 ? null : () => setState(() => _fields.add(_F(const {}))), child: Text(t('docadmin.addField')))),
               ])),
+              if (!_creating) ...[
+                const SizedBox(height: Tk.s3),
+                FlowCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(t('pdfForm.title'), style: flowText(Tk.tMd, w: FontWeight.w600)),
+                  Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('pdfForm.hint'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5))),
+                  const SizedBox(height: Tk.s3),
+                  Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FilledButton.tonal(
+                          onPressed: _templateBusy ? null : _uploadTemplate,
+                          child: Text(_templateBusy ? t('pdfForm.scanned').replaceAll('{count}', '…') : t('pdfForm.upload')))),
+                  if (_templateFields.isNotEmpty) ...[
+                    Padding(
+                        padding: const EdgeInsets.only(top: Tk.s3),
+                        child: Text(t('pdfForm.scanned').replaceAll('{count}', '${_templateFields.length}'), style: flowText(Tk.tSm, w: FontWeight.w600))),
+                    if (_templateOcr)
+                      Padding(padding: const EdgeInsets.only(top: Tk.s2), child: Text(t('pdfForm.ocrNote'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5))),
+                    for (final f in _templateFields)
+                      Padding(
+                        padding: const EdgeInsets.only(top: Tk.s2),
+                        child: Row(children: [
+                          Icon(f['kind'] == 'signature' ? LucideIcons.penLine : LucideIcons.square, size: 16, color: Palette.muted),
+                          const SizedBox(width: Tk.s2),
+                          Expanded(child: Text('${f['label'] ?? f['key']}', style: flowText(Tk.tSm), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                          Text(t('pdfForm.kind.${f['kind']}'), style: flowText(Tk.tXs, color: Palette.muted)),
+                          if (f['confidence'] is num)
+                            Text(' · ${t('pdfForm.confidence').replaceAll('{percent}', '${((f['confidence'] as num) * 100).round()}')}',
+                                style: flowText(Tk.tXs, color: Palette.muted)),
+                        ]),
+                      ),
+                    Padding(padding: const EdgeInsets.only(top: Tk.s3), child: Text(t('pdfForm.confirmOnWeb'), style: flowText(Tk.tXs, color: Palette.muted, height: 1.5))),
+                  ],
+                ])),
+              ],
               const SizedBox(height: Tk.s4),
               FilledButton(onPressed: _valid && !_saving ? _save : null, child: Text(t(_creating ? 'docadmin.create' : 'docadmin.save'))),
             ]),

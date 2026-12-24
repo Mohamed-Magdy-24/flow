@@ -234,4 +234,23 @@ describe('CanvasBoard side ports, wire, fullscreen and test route', () => {
     expect(path.textContent).not.toContain('Accounts Manager');
     expect(document.querySelectorAll('.is-simulated')).toHaveLength(2);
   });
+  it('offers true and false ports on a subflow card and labels its sides by the linked paper', () => {
+    const drawn: Board = {
+      nodes: [
+        { ...node('invoke', 'subflow', 'Cash voucher', 40, 40), config: { subflowTypeCode: 'CDV' } },
+        node('accounting', 'approval', 'Accountant', 420, 40, 'accountant'),
+        node('accounts', 'approval', 'Accounts Manager', 420, 220, 'accounts_manager'),
+      ],
+      edges: [
+        { from: 'invoke', to: 'accounting', branch: 'true' },
+        { from: 'invoke', to: 'accounts', branch: 'false' },
+      ],
+    };
+    const { container } = render(<CanvasBoard board={drawn} kinds={['subflow', 'approval']} onChange={vi.fn()} {...labels} />);
+    expect(container.querySelector('.cboard__node--subflow')).toBeTruthy();
+    expect(screen.getByText('Linked paper completed')).toBeTruthy();
+    expect(screen.getByText('Linked paper did not complete')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Connect: True' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Connect: False' })).toBeTruthy();
+  });
 });

@@ -11,10 +11,15 @@ const link = (over: Partial<ParentLink>): ParentLink => ({
   required: true,
   nodeLabel: null,
   branch: null,
+  kind: 'spawn',
   ...over,
 });
 
 describe('paper to paper links', () => {
+  it('never lets a subflow parent hold its child back: the parent is waiting on the child', () => {
+    expect(blockingParents([link({ kind: 'subflow', parentStatus: 'IN_REVIEW' })])).toHaveLength(0);
+  });
+
   it('holds a child back while a required parent is not approved', () => {
     expect(blockingParents([link({ parentStatus: 'IN_REVIEW' })])).toHaveLength(1);
     expect(blockingParents([link({ parentStatus: 'RETURNED' })])).toHaveLength(1);
