@@ -9070,34 +9070,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pdfFormPrintInputs => 'طباعة المدخلات فقط (نموذج مطبوع)';
+
   @override
   String get pdfFormTitle => 'نموذج PDF المطبوع';
+
   @override
   String get pdfFormHint => 'ارفع نموذج الورقة كملف PDF، أو صوّر الورقة أو امسحها ضوئيًا (PNG أو JPEG). النظام يمسح حقولها — والمسح أو الصورة يُقرأ بقراءة الحروف والعناوين والمربعات الفارغة معًا — وأنت تؤكدها وتحدد مرحلة التوقيع في كل مربع توقيع. أوراق هذا النوع تملأ الحقول هنا وتطبع على النموذج نفسه.';
+
   @override
   String get pdfFormUpload => 'رفع PDF أو مسح أو صورة';
+
   @override
-  String pdfFormScanned(String count) {
+  String pdfFormScanned(Object count) {
     return 'تم مسح النموذج: وُجد $count حقل';
   }
+
   @override
   String get pdfFormScanNote => 'هذا الملف مسح ضوئي ولم تُقرأ منه حقول. جرّب صورة أوضح ومستقيمة تشمل الصفحة كاملة، أو ارفع الأصل الرقمي.';
+
   @override
   String get pdfFormOcrNote => 'هذه الحقول مقترحة من قراءة المسح أو الصورة. تأكد أن كل مربع فوق فراغه — اسحبه على معاينة الصفحة أو عدّل أرقامه — ثم احفظ الخريطة.';
+
   @override
-  String pdfFormConfidence(String percent) {
+  String pdfFormConfidence(Object percent) {
     return 'ثقة القراءة $percent٪';
   }
+
   @override
   String get pdfFormConfirmOnWeb => 'أكّد خريطة الحقول وعدّلها على الويب، ثم تملأ أوراق هذا النوع وتوقّع في هذه المربعات.';
+
   @override
   String get pdfFormKindText => 'نص';
+
   @override
   String get pdfFormKindNumber => 'رقم';
+
   @override
   String get pdfFormKindDate => 'تاريخ';
+
   @override
   String get pdfFormKindCheckbox => 'خانة اختيار';
+
   @override
   String get pdfFormKindSignature => 'توقيع';
 
