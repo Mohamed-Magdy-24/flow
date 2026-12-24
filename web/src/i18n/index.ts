@@ -32,7 +32,7 @@ const NEUTRAL_PHRASE = '—';
  */
 const missingKeyHandler = (lngs: readonly string[], namespace: string, key: string): string => {
   const missing = `${namespace}:${key}`;
-  console.warn(`[i18n] missing key ${missing} for ${lngs.join(',')}`);
+  if (import.meta.env.DEV) console.warn(`[i18n] missing key ${missing} for ${lngs.join(',')}`);
   const neutral = i18n.getResource(lngs[0] ?? DEFAULT_LANGUAGE, namespace, 'common.notTranslated');
   return typeof neutral === 'string' && neutral.length > 0 ? neutral : NEUTRAL_PHRASE;
 };

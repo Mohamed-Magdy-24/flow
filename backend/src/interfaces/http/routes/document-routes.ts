@@ -161,20 +161,36 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(204).send();
   });
 
-  const action = <S extends z.ZodTypeAny>(name: string, run: (principal: ReturnType<typeof requirePrincipal>, id: string, body: z.output<S>) => Promise<void>, schema: S) =>
+  // Every paper action honours Idempotency-Key the way creation does: the
+  // phone sends one key per intended action, so a double tap or a retry after
+  // a timeout replays the first 204 (marked) instead of meeting the version
+  // conflict the first attempt left behind. Without a key the action runs
+  // exactly as before, guarded by the row lock and the version.
+  const action = <S extends z.ZodTypeAny>(
+    name: string,
+    run: (principal: ReturnType<typeof requirePrincipal>, id: string, body: z.output<S>, idem: { key: string; method: string; path: string } | null) => Promise<boolean>,
+    schema: S,
+  ) =>
     app.post(`/documents/:id/${name}`, guard, async (req, reply) => {
-      await run(requirePrincipal(req), parse(idParam, req.params).id, parse(schema, req.body));
+      const id = parse(idParam, req.params).id;
+      const rawKey = req.headers['idempotency-key'];
+      if (rawKey !== undefined && (typeof rawKey !== 'string' || !isValidIdempotencyKey(rawKey))) {
+        throw invalid('The Idempotency-Key header must be 1-255 printable characters with no spaces', { idempotencyKey: 'invalid' });
+      }
+      const idem = rawKey === undefined ? null : { key: rawKey, method: 'POST', path: `/documents/${id}/${name}` };
+      const replayed = await run(requirePrincipal(req), id, parse(schema, req.body), idem);
+      if (replayed) reply.header('idempotency-replayed', 'true');
       return reply.status(204).send();
     });
 
-  action('submit', (p, id, b) => s.documentLifecycle.submit(p, id, b.version), versionBody);
-  action('receive', (p, id, b) => s.documentLifecycle.receive(p, id, b.version), versionBody);
-  action('approve', (p, id, b) => s.documentLifecycle.approve(p, id, b.version, b.signature ?? null), approveBody);
-  action('return', (p, id, b) => s.documentLifecycle.returnDocument(p, id, b.version, b.comment, b.to), returnBody);
-  action('relay', (p, id, b) => s.documentActions.relay(p, id, b.version, b.note), relayBody);
-  action('purchase', (p, id, b) => s.documentActions.purchase(p, id, b.version, b.note), relayBody);
-  action('pay', (p, id, b) => s.documentActions.pay(p, id, b.version, b.reference, b.note), payBody);
-  action('cancel', (p, id, b) => s.documentActions.cancel(p, id, b.version, b.reason), cancelBody);
+  action('submit', (p, id, b, idem) => s.documentLifecycle.submit(p, id, b.version, idem), versionBody);
+  action('receive', (p, id, b, idem) => s.documentLifecycle.receive(p, id, b.version, idem), versionBody);
+  action('approve', (p, id, b, idem) => s.documentLifecycle.approve(p, id, b.version, b.signature ?? null, undefined, idem), approveBody);
+  action('return', (p, id, b, idem) => s.documentLifecycle.returnDocument(p, id, b.version, b.comment, b.to, undefined, idem), returnBody);
+  action('relay', (p, id, b, idem) => s.documentActions.relay(p, id, b.version, b.note, idem), relayBody);
+  action('purchase', (p, id, b, idem) => s.documentActions.purchase(p, id, b.version, b.note, idem), relayBody);
+  action('pay', (p, id, b, idem) => s.documentActions.pay(p, id, b.version, b.reference, b.note, idem), payBody);
+  action('cancel', (p, id, b, idem) => s.documentActions.cancel(p, id, b.version, b.reason, idem), cancelBody);
 
   // Sending a paper through a connection. Only a person who has one is offered the control (the detail
   // carries the list), and the call it makes records whose connection carried it.
@@ -250,5 +266,5 @@ export function documentRoutes(app: FastifyInstance, s: Services): void {
       .type('application/pdf')
       .send(pdf);
   });
-  action('withdraw', (p, id, b) => s.documentLifecycle.withdraw(p, id, b.version), versionBody);
+  action('withdraw', (p, id, b, idem) => s.documentLifecycle.withdraw(p, id, b.version, idem), versionBody);
 }

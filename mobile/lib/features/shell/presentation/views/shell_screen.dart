@@ -88,7 +88,7 @@ class _ShellViewState extends State<_ShellView> {
   }
 
   Future<void> _newDocument() async {
-    final id = await Navigator.of(context).push<String>(flowRoute((_) => NewDocumentScreen(types: _types, sites: _sites, canOnBehalf: _me?['effective']?['documents.createOnBehalf'] == true)));
+    final id = await Navigator.of(context).push<String>(flowRoute((_) => NewDocumentScreen(types: _types, sites: _sites, canOnBehalf: _me?['effective']?['documents.createOnBehalf'] == true, ownerId: _me?['id'] as String?)));
     if (id == null || !mounted) return;
     _reload();
     _openDoc(id);
