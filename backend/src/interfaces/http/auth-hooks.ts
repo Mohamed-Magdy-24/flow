@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { forbidden, passwordChangeRequired, unauthorized } from '../../shared/errors.js';
-import { hasSiteAccess } from '../../domain/authorization.js';
+import { hasSiteAccess, visibleSiteIds } from '../../domain/authorization.js';
+import { enterTenant } from '../../infrastructure/db/tenant-context.js';
 import { capabilityDecision, type CapabilityKey } from '../../domain/capabilities.js';
 import type { Services } from './context.js';
 
@@ -23,6 +24,8 @@ export function authenticate(services: Services) {
     // After an administrator's reset only the routes that let the account pick a new password (and read its profile) are open.
     if (principal.mustChangePassword && req.routeOptions.config?.allowWhilePasswordChangeRequired !== true) throw passwordChangeRequired();
     req.principal = principal;
+    // Tenant resolver: sites from the principal's server-side reach, never client input.
+    enterTenant({ userId: principal.id, siteIds: visibleSiteIds(principal) });
   };
 }
 
