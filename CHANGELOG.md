@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Mobile form resilience and idempotent document actions: every mobile API call now times out (20 s; 90 s for file transfers) instead of hanging, and reads plus idempotency-keyed writes retry timeouts/dropped connections with backoff while unkeyed writes are never repeated. The server honours `Idempotency-Key` on every document action (submit, receive, approve, return, relay, purchase, pay, cancel, withdraw) with the claim inside the action's transaction, so a double tap or a retry after a lost answer replays the first 204 instead of a version conflict; mobile sends one key per intended submit/approve/return and locks actions while one is in flight. The new-document form autosaves its non-sensitive part to the device keystore (account-scoped, 7-day expiry, cleared on save; figures, the on-behalf person and credential-named fields are never kept), accepts Arabic-Indic numerals in amount/number fields, shows refusals inline under their field (including the server's per-field reasons), and the keyboard Next key walks the form keeping the focused field visible above the keyboard on small screens.
+
 ## 1.5.2
 
 Signatures: keep several named signatures on your account (Settings → Signatures on web, account page on mobile), choose which one is active, rename or replace any of them. A signature is drawn or extracted from a photograph of one written on paper — only the extracted PNG is stored and shown, never the photograph. Approvals that need a signature are blocked until an active signature is on file, with an upload prompt in the approve and bulk-approve dialogs; the active signature is auto-placed on the paper and prints in both the full print and the inputs-only (Epson pre-printed form) print. Migration 098 moves existing single signatures into the new table as the active one.

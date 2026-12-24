@@ -69,7 +69,10 @@ export class PaperPushService {
        JOIN documents d ON d.id = e.document_id
        JOIN document_types t ON t.id = d.doc_type_id
        JOIN integration_mappings m
-         ON m.target_kind = 'push_document' AND m.type_code = t.code AND m.trigger_status_code = e.code
+         ON m.target_kind = 'push_document' AND m.trigger_status_code = e.code
+        -- The rule follows the type itself; the code is only the label it was written with, and
+        -- the fallback for a rule written before the link existed.
+        AND (m.doc_type_id = t.id OR (m.doc_type_id IS NULL AND m.type_code = t.code))
        JOIN integrations i ON i.id = m.integration_id AND i.enabled AND i.revoked_at IS NULL
        WHERE e.at >= m.created_at
          -- A factory-bound connection pushes only its own factory's papers, and a rule that
@@ -77,6 +80,9 @@ export class PaperPushService {
          -- pushes only while its owner is active and still reaches that factory: losing
          -- the factory stops the owner's credentials carrying its papers.
          AND (i.site_id IS NULL OR i.site_id = d.site_id)
+         -- A personal (factory-bound) link pushes only its owner's own papers through the
+         -- owner's sign-in; a company connection pushes the factory's papers as configured.
+         AND (i.site_id IS NULL OR d.creator_id = i.owner_user_id)
          AND (m.site_id IS NULL OR m.site_id = d.site_id)
          AND (i.site_id IS NULL OR (
            EXISTS (SELECT 1 FROM sites bound_site WHERE bound_site.id = i.site_id AND bound_site.active)
