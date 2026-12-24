@@ -75,6 +75,18 @@ written to the other system and the code it answers with comes back onto the pap
   the connection's current owner on the server.
 - Web: the field role in the document type editor, the source and push-rule cards on the connection, the
   code and the waiting state on the paper, and what the system did on the paper's timeline.
+- Navision is the only source of the serial. When a code lands on a paper, every dependent paper
+  raised from it (spawn or subflow, recursively) that declares the same reference field carries the
+  same code in the same transaction; a dependent paper born after the parent was numbered inherits
+  it at birth. The accountant therefore enters the work once: Flow pushes the paper, Navision
+  numbers it, the code echoes back onto the parent and its dependents, and a later push updates the
+  Navision record it already created instead of posting a second one. A dependent paper already
+  carrying a different code refuses the write rather than being renumbered.
+- Paper-flow visibility follows paper permission. The linked-papers tree requires opening the
+  paper itself, and each linked paper appears only to someone allowed that paper — granted its
+  type, holding a stage on it, a manager's view of its factory, or administering document types.
+  Someone granted only the CDV sees the CDV flow, not the dependent paper; grant the second paper
+  and its flow appears too. The cycle itself is defined by the administrator; users follow it.
 
 ## Reason codes
 
@@ -149,3 +161,18 @@ the original on (a manager with `tracking.paper` may move another person's paper
 override), the receiver must be active and assigned to the factory the paper is in, and every hand-over
 is a `paper_transfers` row shown on the paper's trail. A paper crosses factories by send/receive, never
 by naming somebody elsewhere.
+
+## The Navision modules mirror
+
+The sidebar's Navision dropdown lists the published record sets (modules) a person may open:
+through their own NAV sign-in (server address/IP, NAV username, password/access key — sealed,
+never returned) or a link shared with them. Flow role gates the door (`integrations.ownAccount`,
+`admin.integrations`, or `archive.view`); NAV permission sets decide what the signed-in NAV user
+sees and may change inside each module, and only published OData/SOAP services appear at all —
+unpublished objects are invisible and cannot be controlled from Flow. Records are read live and
+create/update/delete write straight back through the owner's sign-in (shared links are read-only;
+an administrator may write through a company connection), with NAV's real status returned and
+every write audit-logged. Sync is as instant as NAV allows: writes echo when NAV answers, reads
+re-poll every few seconds because NAV has no generic push — latency is network plus NAV response
+time, never a guaranteed number of milliseconds. Windows credential type needs Kerberos/SPN and a
+hostname; NavUserPassword over HTTPS is the route that works with an IP/host plus user/password.
