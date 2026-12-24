@@ -430,40 +430,6 @@ describe('a connection that has been handed to someone else', () => {
   });
 });
 
-describe('a connection that belongs to one person', () => {
-  it('refuses another administrator its settings, and keeps the papers and the archive when it is revoked', async () => {
-    const refused = await h.call('POST', `/integrations/${integrationId}/sources`, {
-      token: tokens.gm!,
-      body: { kind: 'odata', name: 'GM source', serviceUrl: 'https://nav.example.invalid', entitySet: 'Documents', keyField: 'No', top: 5, headers: {} },
-    });
-    expect(refused.status).toBe(403);
-    const list = await h.call('GET', '/integrations', { token: tokens.gm! });
-    const row = list.body.items.find((i: { id: string }) => i.id === integrationId);
-    expect(row.owner.name).toBe('Chadi CFO');
-    expect(row.mine).toBe(false);
-
-    const codeBefore = await h.pool.query('SELECT count(*)::int AS n FROM document_reference_values WHERE integration_id = $1', [integrationId]);
-    expect(codeBefore.rows[0].n).toBeGreaterThan(0);
-
-    const revoked = await h.call('POST', `/integrations/${integrationId}/revoke`, { token: tokens.cfo! });
-    expect(revoked.status).toBeLessThan(300);
-
-    // Every paper keeps its code, and every archive record stays.
-    const codes = await h.pool.query(`SELECT count(*)::int AS n FROM document_reference_values WHERE integration_id = $1`, [integrationId]);
-    expect(codes.rows[0].n).toBe(codeBefore.rows[0].n);
-    const papers = await h.pool.query('SELECT count(*)::int AS n FROM documents');
-    expect(papers.rows[0].n).toBeGreaterThan(0);
-
-    // The connection itself stops: nothing is pushed, and its tokens no longer open the door.
-    const run = await h.call('POST', '/integrations/push/run', { token: tokens.cfo! });
-    expect(run.body.queuedForPush).toBe(0);
-    const token = (await h.pool.query('SELECT revoked_at FROM integration_tokens WHERE integration_id = $1', [integrationId])).rows;
-    expect(token.every((t: { revoked_at: Date | null }) => t.revoked_at !== null)).toBe(true);
-    const closed = await h.call('POST', '/integrations/webhook/flow_thisTokenWasRevokedWithTheConnection', { body: { eventId: 'x' } });
-    expect(closed.status).toBeGreaterThanOrEqual(400);
-  });
-});
-
 describe('the Navision modules mirror', () => {
   it('lists only permitted modules and controls records through the owner sign-in', async () => {
     external.documents = [{ No: 'NAV-100001', Description: 'Module record', Document_Type: 'Invoice' }];
@@ -509,5 +475,39 @@ describe('the Navision modules mirror', () => {
       body: { action: 'create', values: { Description: 'Not mine' } },
     });
     expect([403, 404]).toContain(refused.status);
+  });
+});
+
+describe('a connection that belongs to one person', () => {
+  it('refuses another administrator its settings, and keeps the papers and the archive when it is revoked', async () => {
+    const refused = await h.call('POST', `/integrations/${integrationId}/sources`, {
+      token: tokens.gm!,
+      body: { kind: 'odata', name: 'GM source', serviceUrl: 'https://nav.example.invalid', entitySet: 'Documents', keyField: 'No', top: 5, headers: {} },
+    });
+    expect(refused.status).toBe(403);
+    const list = await h.call('GET', '/integrations', { token: tokens.gm! });
+    const row = list.body.items.find((i: { id: string }) => i.id === integrationId);
+    expect(row.owner.name).toBe('Chadi CFO');
+    expect(row.mine).toBe(false);
+
+    const codeBefore = await h.pool.query('SELECT count(*)::int AS n FROM document_reference_values WHERE integration_id = $1', [integrationId]);
+    expect(codeBefore.rows[0].n).toBeGreaterThan(0);
+
+    const revoked = await h.call('POST', `/integrations/${integrationId}/revoke`, { token: tokens.cfo! });
+    expect(revoked.status).toBeLessThan(300);
+
+    // Every paper keeps its code, and every archive record stays.
+    const codes = await h.pool.query(`SELECT count(*)::int AS n FROM document_reference_values WHERE integration_id = $1`, [integrationId]);
+    expect(codes.rows[0].n).toBe(codeBefore.rows[0].n);
+    const papers = await h.pool.query('SELECT count(*)::int AS n FROM documents');
+    expect(papers.rows[0].n).toBeGreaterThan(0);
+
+    // The connection itself stops: nothing is pushed, and its tokens no longer open the door.
+    const run = await h.call('POST', '/integrations/push/run', { token: tokens.cfo! });
+    expect(run.body.queuedForPush).toBe(0);
+    const token = (await h.pool.query('SELECT revoked_at FROM integration_tokens WHERE integration_id = $1', [integrationId])).rows;
+    expect(token.every((t: { revoked_at: Date | null }) => t.revoked_at !== null)).toBe(true);
+    const closed = await h.call('POST', '/integrations/webhook/flow_thisTokenWasRevokedWithTheConnection', { body: { eventId: 'x' } });
+    expect(closed.status).toBeGreaterThanOrEqual(400);
   });
 });
