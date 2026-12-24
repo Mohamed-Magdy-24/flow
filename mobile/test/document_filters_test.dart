@@ -14,6 +14,9 @@ class _Shell implements ShellRepository {
   @override
   String? activeSite;
   @override
+  @override
+  Stream<void> realtimePings() => const Stream.empty();
+  @override
   Future<List<JsonMap>> documentTypes() async => const [];
   @override
   Future<ShellCounts> counts({required bool approver, required bool manageRequests}) async => const ShellCounts();

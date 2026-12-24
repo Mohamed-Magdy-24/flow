@@ -5,6 +5,9 @@ abstract interface class ArchiveRepository {
   Future<JsonMap> search({String? query, String? siteId, String? type, String? dateFrom, String? dateTo, bool mine = false, bool? hasFiles, String? sort});
   Future<JsonMap> navSources();
   Future<JsonMap> navPapers(String integrationId, String sourceId, {String? query, String? type, String? from, String? to});
+  Future<JsonMap> navModules();
+  Future<JsonMap> navModuleRecords(String integrationId, String sourceId, {String? query});
+  Future<JsonMap> navModuleWrite(String integrationId, String sourceId, Map<String, dynamic> body);
   Future<JsonMap> item(String id);
   Future<int> autoArchiveDays();
   Future<void> setAutoArchiveDays(int days);
