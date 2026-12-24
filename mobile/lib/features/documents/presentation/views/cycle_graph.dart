@@ -413,7 +413,7 @@ CycleGraphData graphForDocument(JsonMap doc) {
 }
 
 const double _nodeW = 224;
-const double _nodeH = 88;
+const double _nodeH = 92;
 const double _pad = 28;
 
 /// The live graph as a section of the document screen, with its legend under it.
@@ -854,7 +854,7 @@ class _Chip extends StatelessWidget {
         decoration: BoxDecoration(border: Border.all(color: Palette.rule), borderRadius: BorderRadius.circular(Tk.rXs)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[Icon(icon, size: 11, color: Palette.muted), const SizedBox(width: 3)],
-          Text(label, style: flowText(10, color: Palette.muted)),
+          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: flowText(10, color: Palette.muted))),
         ]),
       );
 }
