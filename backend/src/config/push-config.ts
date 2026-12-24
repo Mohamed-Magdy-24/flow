@@ -1,4 +1,4 @@
-import { createPrivateKey, createPublicKey } from 'node:crypto';
+import { createECDH, createPrivateKey } from 'node:crypto';
 
 /**
  * Outside-app push configuration. Each channel is all-or-none: FCM needs its project,
@@ -104,14 +104,11 @@ function vapidKeyPairIssues(publicKey: string, privateKey: string): boolean {
     const pub = Buffer.from(publicKey, 'base64url');
     const priv = Buffer.from(privateKey, 'base64url');
     if (pub.length !== 65 || pub[0] !== 0x04 || priv.length !== 32) return true;
-    const x = pub.subarray(1, 33).toString('base64url');
-    const y = pub.subarray(33, 65).toString('base64url');
     // The pair must actually belong together, or every send would fail at the push
     // service with an opaque 401 long after boot said everything was fine.
-    const derived = createPublicKey(
-      createPrivateKey({ key: { kty: 'EC', crv: 'P-256', x, y, d: privateKey }, format: 'jwk' }),
-    ).export({ format: 'jwk' }) as { x?: string; y?: string };
-    return derived.x !== x || derived.y !== y;
+    const ecdh = createECDH('prime256v1');
+    ecdh.setPrivateKey(priv);
+    return !ecdh.getPublicKey().equals(pub);
   } catch {
     return true;
   }
