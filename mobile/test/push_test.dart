@@ -21,12 +21,11 @@ class _Bridge implements PushNativeBridge {
   _Bridge({
     this.configured = true,
     this.permission = true,
-    this.currentToken = 'fcm-token-1',
   });
 
   bool configured;
   bool permission;
-  String? currentToken;
+  String? currentToken = 'fcm-token-1';
   void Function(String token)? tokenHandler;
   void Function(Object? payload)? tapHandler;
 
