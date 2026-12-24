@@ -12,9 +12,10 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { CanvasBoard, type Board } from './CanvasBoard';
 import { PersonMentionPicker } from './PersonMentionPicker';
+import { TypeMentionPicker } from './TypeMentionPicker';
 import './CyclesPage.css';
 
-const KINDS = ['trigger', 'approval', 'action'];
+const KINDS = ['trigger', 'approval', 'subflow', 'action'];
 
 const resolverFor = (role: string): string =>
   role === 'dept_manager' ? 'creator_department_manager' : role === 'factory_manager' ? 'creator_factory_manager' : 'fixed_role';
@@ -148,7 +149,14 @@ export function CyclesPage() {
             board={board}
             kinds={KINDS}
             kindLabel={kindLabel}
-            ownerLabel={(node) => (node.ownerName ? `@${node.ownerName}` : node.ownerRole ? roleName(node.ownerRole) : null)}
+            ownerLabel={(node) => {
+              if (node.kind === 'subflow') {
+                const code = node.config.subflowTypeCode as string | undefined;
+                const type = (types.data?.items ?? []).find((ty) => ty.code === code);
+                return code ? `@${type ? (i18n.language === 'ar' ? type.nameAr : type.nameEn) : code}` : null;
+              }
+              return node.ownerName ? `@${node.ownerName}` : node.ownerRole ? roleName(node.ownerRole) : null;
+            }}
             labelOf={labelOf}
             nodeNote={(node) => (node.stepNo ? t('canvas.stageNo', { n: node.stepNo }) : null)}
             onChange={(next) => {
@@ -165,7 +173,45 @@ export function CyclesPage() {
                   </p>
                 )}
                 <Input label={t('canvas.label')} value={labelOf(node)} maxLength={80} onChange={(e) => nodeUpdate(node.id, { label: e.target.value })} />
-                {node.kind !== 'trigger' && (
+                {node.kind === 'subflow' && (
+                  <>
+                    <TypeMentionPicker
+                      label={t('canvas.subflowType')}
+                      types={(types.data?.items ?? [])
+                        .filter((ty) => ty.enabled !== false && ty.code !== active.docTypeCode)
+                        .map((ty) => ({ code: ty.code, name: i18n.language === 'ar' ? ty.nameAr : ty.nameEn }))}
+                      value={(node.config.subflowTypeCode as string | undefined) ?? null}
+                      onSelect={(type) =>
+                        nodeUpdate(node.id, {
+                          ownerKind: 'none',
+                          ownerUserId: null,
+                          ownerName: null,
+                          ownerRole: null,
+                          condition: null,
+                          config: { ...node.config, subflowTypeCode: type?.code ?? null },
+                          ...(type ? { label: type.name } : {}),
+                        })
+                      }
+                    />
+                    <p className="cboard__hint">{t('canvas.subflowHint')}</p>
+                    {(['true', 'false'] as const).map((branch) => (
+                      <Select
+                        key={branch}
+                        label={t(`canvas.subflowBranch.${branch}`)}
+                        value={board.edges.find((e) => e.from === node.id && e.branch === branch)?.to ?? ''}
+                        onChange={(e) => setBranchTarget(node.id, branch, e.target.value || null)}
+                      >
+                        <option value="">{t('canvas.branchNone')}</option>
+                        {board.nodes
+                          .filter((n) => n.id !== node.id)
+                          .map((n) => (
+                            <option key={n.id} value={n.id}>{labelOf(n)}</option>
+                          ))}
+                      </Select>
+                    ))}
+                  </>
+                )}
+                {node.kind !== 'trigger' && node.kind !== 'subflow' && (
                   <>
                     <Select
                       label={t('canvas.ownerKind')}

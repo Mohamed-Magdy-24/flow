@@ -15,6 +15,8 @@ import {
   classifyFlatForm,
   fieldKindForLabel,
   keyForLabel,
+  signaturePlacement,
+  withNorm,
   type DrawnBox,
   type PdfField,
   type PdfInspection,
@@ -29,7 +31,8 @@ import {
  * widgets whose names and rectangles are exact; a flat form is printed blanks, read from the
  * page's own drawing and text operators (writing lines, empty boxes, checkboxes, typed
  * underscores) and classified against the labels printed beside them. A scan has no text
- * layer at all and is reported as such - its fields are mapped by hand, never guessed.
+ * layer at all is a scan: OCR of the page image proposes its fields (scan-ocr.ts),
+ * and a person confirms the proposal before it is used.
  *
  * Rendering draws each value at its field's coordinates and each approver's signature image
  * under the signature line mapped to their stage role. Inputs-only rendering starts from a
@@ -290,7 +293,7 @@ export async function inspectPdf(bytes: Uint8Array): Promise<PdfInspection> {
       });
     }
   }
-  if (acroFields.length > 0) return { kind: 'acroform', pages, fields: acroFields, textChars: 0 };
+  if (acroFields.length > 0) return { kind: 'acroform', pages, fields: withNorm(acroFields, pages), textChars: 0 };
 
   const runs: TextRun[] = [];
   const lines: WritingLine[] = [];
@@ -303,7 +306,7 @@ export async function inspectPdf(bytes: Uint8Array): Promise<PdfInspection> {
   }
   const textChars = runs.reduce((sum, r) => sum + r.text.trim().length, 0);
   if (textChars < 8) return { kind: 'scan', pages, fields: [], textChars };
-  return { kind: 'flat', pages, fields: classifyFlatForm(runs, lines, boxes), textChars };
+  return { kind: 'flat', pages, fields: withNorm(classifyFlatForm(runs, lines, boxes), pages), textChars };
 }
 
 export interface SignatureStamp {
@@ -389,10 +392,13 @@ export async function renderFilledPdf(
       const stamp = field.roleCode ? signaturesByRole.get(field.roleCode)?.shift() : undefined;
       if (!stamp) continue;
       const image = stamp.mime.includes('png') ? await doc.embedPng(stamp.bytes) : await doc.embedJpg(stamp.bytes);
-      const width = Math.min(field.width, 150);
-      const height = Math.min(44, width * (image.height / image.width));
-      page.drawImage(image, { x, y: y + 3, width, height });
-      page.drawText(stamp.signerName, { x, y: y - 11, size: 8, font: bold, color: ink });
+      // Sized by the blank: inside a tall box, above a writing line (see signaturePlacement).
+      const placed = signaturePlacement(field, image.width / image.height);
+      page.drawImage(image, { x: placed.x + offsetX, y: placed.y + offsetY, width: placed.width, height: placed.height });
+      const nameX = placed.nameCentered
+        ? x + Math.max(0, (field.width - bold.widthOfTextAtSize(stamp.signerName, 8)) / 2)
+        : x;
+      page.drawText(stamp.signerName, { x: nameX, y: placed.nameY + offsetY, size: 8, font: bold, color: ink });
       continue;
     }
     const value = values[field.key];

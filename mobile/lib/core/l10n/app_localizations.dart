@@ -7404,6 +7404,54 @@ abstract class AppLocalizations {
   /// **'Waiting here now'**
   String get flowWaiting;
 
+  /// No description provided for @flowCycleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The cycle this paper walks'**
+  String get flowCycleTitle;
+
+  /// No description provided for @flowGraphCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Here now'**
+  String get flowGraphCurrent;
+
+  /// No description provided for @flowGraphCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get flowGraphCompleted;
+
+  /// No description provided for @flowGraphUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Still ahead'**
+  String get flowGraphUpcoming;
+
+  /// No description provided for @flowGraphNotTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch not taken'**
+  String get flowGraphNotTaken;
+
+  /// No description provided for @flowGraphHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move the graph, pinch to zoom'**
+  String get flowGraphHint;
+
+  /// No description provided for @canvasFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get canvasFullscreen;
+
+  /// No description provided for @canvasExitFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave full screen'**
+  String get canvasExitFullscreen;
+
   /// No description provided for @flowYear.
   ///
   /// In en, this message translates to:
@@ -16368,6 +16416,45 @@ abstract class AppLocalizations {
   /// **'Print inputs only (pre-printed form)'**
   String get pdfFormPrintInputs;
 
+  /// No description provided for @pdfFormTitle.
+  String get pdfFormTitle;
+
+  /// No description provided for @pdfFormHint.
+  String get pdfFormHint;
+
+  /// No description provided for @pdfFormUpload.
+  String get pdfFormUpload;
+
+  /// No description provided for @pdfFormScanned.
+  String pdfFormScanned(String count);
+
+  /// No description provided for @pdfFormScanNote.
+  String get pdfFormScanNote;
+
+  /// No description provided for @pdfFormOcrNote.
+  String get pdfFormOcrNote;
+
+  /// No description provided for @pdfFormConfidence.
+  String pdfFormConfidence(String percent);
+
+  /// No description provided for @pdfFormConfirmOnWeb.
+  String get pdfFormConfirmOnWeb;
+
+  /// No description provided for @pdfFormKindText.
+  String get pdfFormKindText;
+
+  /// No description provided for @pdfFormKindNumber.
+  String get pdfFormKindNumber;
+
+  /// No description provided for @pdfFormKindDate.
+  String get pdfFormKindDate;
+
+  /// No description provided for @pdfFormKindCheckbox.
+  String get pdfFormKindCheckbox;
+
+  /// No description provided for @pdfFormKindSignature.
+  String get pdfFormKindSignature;
+
   /// No description provided for @auditActionPdfFormRender.
   ///
   /// In en, this message translates to:
@@ -16385,6 +16472,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Uploaded a PDF form template'**
   String get auditActionPdfTemplateUpload;
+
+  /// No description provided for @canvasKindSubflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoke a paper'**
+  String get canvasKindSubflow;
+
+  /// No description provided for @canvasSubflowType.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper type it invokes'**
+  String get canvasSubflowType;
+
+  /// No description provided for @canvasSubflowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper waits here while a linked paper of this type runs its own cycle. Completion takes the true side; a return or cancellation takes the false side.'**
+  String get canvasSubflowHint;
+
+  /// No description provided for @canvasSubflowBranchTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked paper completed'**
+  String get canvasSubflowBranchTrue;
+
+  /// No description provided for @canvasSubflowBranchFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked paper did not complete'**
+  String get canvasSubflowBranchFalse;
+
+  /// No description provided for @canvasSubflowWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on {type}'**
+  String canvasSubflowWaiting(Object type);
+
+  /// No description provided for @detailKindSubflowStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked paper raised'**
+  String get detailKindSubflowStart;
+
+  /// No description provided for @detailKindSubflowTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked paper completed'**
+  String get detailKindSubflowTrue;
+
+  /// No description provided for @detailKindSubflowFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked paper did not complete'**
+  String get detailKindSubflowFalse;
 }
 
 class _AppLocalizationsDelegate

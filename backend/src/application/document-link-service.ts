@@ -66,7 +66,7 @@ export class DocumentLinkService {
                            pt.code AS parent_type_code,
                            c.number AS child_number, c.status AS child_status, c.summary AS child_summary,
                            ct.code AS child_type_code,
-                           l.required, l.branch, n.label AS node_label`;
+                           l.required, l.branch, l.kind, l.resolved_branch, n.label AS node_label`;
     const parents = await db.query(
       `${select} FROM document_links l JOIN documents p ON p.id = l.parent_document_id
        JOIN document_types pt ON pt.id = p.doc_type_id
@@ -96,6 +96,7 @@ export class DocumentLinkService {
         required: r.required === true,
         nodeLabel: (r.node_label as string | null) ?? null,
         branch: (r.branch as 'true' | 'false' | null) ?? null,
+        kind: (r.kind as 'spawn' | 'subflow' | null) ?? 'spawn',
       })),
       children: children.rows.map((r) => ({
         childId: r.child_id as string,
@@ -107,6 +108,8 @@ export class DocumentLinkService {
         required: r.required === true,
         nodeLabel: (r.node_label as string | null) ?? null,
         branch: (r.branch as 'true' | 'false' | null) ?? null,
+        kind: (r.kind as 'spawn' | 'subflow' | null) ?? 'spawn',
+        resolvedBranch: (r.resolved_branch as 'true' | 'false' | null) ?? null,
       })),
     };
   }
