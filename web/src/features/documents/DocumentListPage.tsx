@@ -13,6 +13,7 @@ import type { DocumentType, SavedFilter } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { DocumentTable } from './DocumentTable';
 import { PersonSelect } from './PersonSelect';
+import { useDebouncedCallback } from '../../shared/hooks/useDebouncedCallback';
 
 const STATUSES = ['DRAFT', 'IN_REVIEW', 'AT_PURCHASING', 'RETURNED_TO_ADMIN', 'RETURNED', 'APPROVED', 'PAID', 'CANCELLED'] as const;
 
@@ -140,6 +141,9 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
     next.delete('page');
     setParams(next);
   };
+  // Typing searches after a short pause instead of on blur; the debounce
+  // keeps one request per pause, never one per keystroke.
+  const debouncedUpdate = useDebouncedCallback(update, 300);
 
   return (
     <>
@@ -157,7 +161,7 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
       />
       <form className="docfilters" onSubmit={(e) => e.preventDefault()}>
         <div className="docfilters__search">
-          <Input label={t('common.search')} defaultValue={params.get('q') ?? ''} key={`q-${params.get('q') ?? ''}`} placeholder={t('documents.searchPlaceholder')} maxLength={100} onBlur={(e) => update('q', e.target.value.trim())} />
+          <Input label={t('common.search')} defaultValue={params.get('q') ?? ''} placeholder={t('documents.searchPlaceholder')} maxLength={100} onChange={(e) => debouncedUpdate('q', e.target.value.trim())} />
         </div>
         <Select label={t('common.type')} value={params.get('type') ?? ''} onChange={(e) => update('type', e.target.value)}>
           <option value="">{t('common.all')} · {t('common.type')}</option>

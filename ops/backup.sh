@@ -16,4 +16,8 @@ cp docker-compose.yml "$OUT/docker-compose.yml"
 cp .env "$OUT/env.snapshot"
 chmod 600 "$OUT/env.snapshot"
 (cd "$OUT" && sha256sum flow.dump data.tar docker-compose.yml env.snapshot > SHA256SUMS)
+# Retention: keep BACKUP_KEEP_DAYS of bundles (default 30), prune older ones
+# so nightly backups cannot fill the disk and take the app down with them.
+KEEP_DAYS="${BACKUP_KEEP_DAYS:-30}"
+find "$BACKUP_DIR" -maxdepth 1 -type d -name 'flow-*' -mtime +"$KEEP_DAYS" -exec rm -rf {} + 2>/dev/null || true
 echo "$OUT"
