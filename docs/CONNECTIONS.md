@@ -75,6 +75,18 @@ written to the other system and the code it answers with comes back onto the pap
   the connection's current owner on the server.
 - Web: the field role in the document type editor, the source and push-rule cards on the connection, the
   code and the waiting state on the paper, and what the system did on the paper's timeline.
+- Navision is the only source of the serial. When a code lands on a paper, every dependent paper
+  raised from it (spawn or subflow, recursively) that declares the same reference field carries the
+  same code in the same transaction; a dependent paper born after the parent was numbered inherits
+  it at birth. The accountant therefore enters the work once: Flow pushes the paper, Navision
+  numbers it, the code echoes back onto the parent and its dependents, and a later push updates the
+  Navision record it already created instead of posting a second one. A dependent paper already
+  carrying a different code refuses the write rather than being renumbered.
+- Paper-flow visibility follows paper permission. The linked-papers tree requires opening the
+  paper itself, and each linked paper appears only to someone allowed that paper — granted its
+  type, holding a stage on it, a manager's view of its factory, or administering document types.
+  Someone granted only the CDV sees the CDV flow, not the dependent paper; grant the second paper
+  and its flow appears too. The cycle itself is defined by the administrator; users follow it.
 
 ## Reason codes
 
