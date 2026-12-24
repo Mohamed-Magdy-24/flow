@@ -552,7 +552,7 @@ export abstract class DocumentCore {
     );
   }
 
-  protected notifyCreator(tx: Tx, doc: DocumentRow, event: string, typeCode: string, extra: Record<string, unknown> = {}): Promise<void> {
+  protected notifyCreator(tx: Tx, doc: DocumentRow, event: string, typeCode: string, extra: Record<string, unknown> = {}): Promise<{ id: string; userId: string }[]> {
     return this.notifications.insertMany(tx, [{ userId: doc.creatorId, documentId: doc.id, event, payload: { typeCode, ...extra } }]);
   }
 

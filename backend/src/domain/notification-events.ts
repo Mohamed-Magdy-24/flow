@@ -28,4 +28,9 @@ export const NOTIFICATION_EVENTS = [
   'cycle_created',
   'resubmit_due_soon',
   'resubmit_overdue',
+  'paper_spawned',
+  'automation_notify',
+  'automation_run_failed',
 ] as const;
+
+export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];

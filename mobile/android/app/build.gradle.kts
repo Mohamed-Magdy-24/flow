@@ -6,6 +6,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase (outside-app push) is optional at build time: the
+// google-services plugin is applied only when google-services.json sits in
+// this folder (android/app), downloaded from the Firebase console for
+// applicationId com.flow.flow_mobile. Without it the app builds and runs
+// as before and push reports "not configured"; with it, plus the backend's
+// FCM service-account credentials, push is live. The service-account key
+// itself never belongs in the app or the repository.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
+dependencies {
+    // Native Firebase Cloud Messaging only — no FlutterFire/pub packages.
+    // Dart reaches it through the MethodChannel in MainActivity.
+    implementation("com.google.firebase:firebase-messaging:26.0.3")
+}
+
 // Release signing comes from android/key.properties (written by CI from repository secrets, never committed).
 val keyProps = Properties().apply {
     val f = rootProject.file("key.properties")

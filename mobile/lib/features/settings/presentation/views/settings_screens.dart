@@ -22,6 +22,7 @@ import 'package:flow_mobile/features/settings/presentation/cubit/delegation_form
 import 'package:flow_mobile/features/settings/presentation/cubit/delegations_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/notification_prefs_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/views/signature_section.dart';
+import 'package:flow_mobile/features/push/push_service.dart';
 
 PreferredSizeWidget _backBar(Strings t, BuildContext context) => FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop()));
 
@@ -187,9 +188,9 @@ class _AccountViewState extends State<_AccountView> {
   }
 }
 
-const _events = ['awaiting_action', 'approved', 'at_purchasing', 'returned', 'return_to_relay', 'paid', 'purchased', 'cancelled', 'chat_message', 'dm_message', 'delegation_started', 'access_granted', 'step_reminder', 'step_escalated'];
+const _events = ['awaiting_action', 'approved', 'at_purchasing', 'returned', 'return_to_relay', 'paid', 'purchased', 'cancelled', 'chat_message', 'dm_message', 'delegation_started', 'access_granted', 'access_request_submitted', 'access_request_approved', 'access_request_rejected', 'step_reminder', 'step_escalated', 'draft_created_for_you', 'document_forwarded', 'document_reassigned', 'break_glass', 'announcement', 'delegation_requested', 'paper_transferred', 'document_created', 'cycle_created', 'resubmit_due_soon', 'resubmit_overdue', 'paper_spawned', 'automation_notify', 'automation_run_failed'];
 
-/// Which events land in the notifications list. Same fourteen events as the web page, saved one tap at a time.
+/// Which events land in the notifications list. Every event the system can emit, same list as the web page, saved one tap at a time.
 class NotificationPrefsScreen extends StatelessWidget {
   const NotificationPrefsScreen({super.key});
 
@@ -219,6 +220,8 @@ class _NotificationPrefsView extends StatelessWidget {
                   const SizedBox(height: Tk.s2),
                   Text(t('notifprefs.subtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
                   const SizedBox(height: Tk.s4),
+                  const _PushCard(),
+                  const SizedBox(height: Tk.s3),
                   FlowCard(
                     padding: const EdgeInsets.symmetric(horizontal: Tk.s4, vertical: Tk.s2),
                     child: Column(children: [
@@ -231,6 +234,84 @@ class _NotificationPrefsView extends StatelessWidget {
                     ]),
                   ),
                 ]),
+        );
+      },
+    );
+  }
+}
+
+/// Outside-app phone notifications (Android FCM): the explicit opt-in for
+/// this device, its honest status, and a test send. The switch registers
+/// or unregisters this phone's token for the signed-in account; when
+/// Firebase or the server is not set up yet, the status says which.
+class _PushCard extends StatefulWidget {
+  const _PushCard();
+
+  @override
+  State<_PushCard> createState() => _PushCardState();
+}
+
+class _PushCardState extends State<_PushCard> {
+  bool _testing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<PushService>().refresh();
+    });
+  }
+
+  Future<void> _test(PushService push) async {
+    final notice = context.read<NoticeCubit>();
+    setState(() => _testing = true);
+    try {
+      await push.sendTest();
+      notice.show('push.testSent');
+    } catch (e) {
+      notice.fail(e);
+    } finally {
+      if (mounted) setState(() => _testing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<LocaleCubit>().state;
+    final push = context.read<PushService>();
+    return ValueListenableBuilder<PushState>(
+      valueListenable: push.state,
+      builder: (context, state, _) {
+        final on = state.phase == PushPhase.enabled ||
+            state.phase == PushPhase.serverNotConfigured ||
+            state.phase == PushPhase.permissionDenied;
+        return FlowCard(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Text(t('push.title'), style: flowText(Tk.tMd, w: FontWeight.w600))),
+              Switch(
+                value: on,
+                onChanged: state.busy
+                    ? null
+                    : (value) => value ? push.enable(t.code) : push.disable(),
+              ),
+            ]),
+            Text(t('push.body'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
+            const SizedBox(height: Tk.s2),
+            Text(t('push.status.${state.phase.name}'),
+                style: flowText(Tk.tXs, color: Palette.muted, height: 1.5)),
+            if (state.phase == PushPhase.enabled) ...[
+              const SizedBox(height: Tk.s3),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  onPressed: _testing ? null : () => _test(push),
+                  icon: const Icon(LucideIcons.send, size: 16),
+                  label: Text(t('push.test')),
+                ),
+              ),
+            ],
+          ]),
         );
       },
     );
