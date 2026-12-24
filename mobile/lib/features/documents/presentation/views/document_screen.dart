@@ -18,6 +18,7 @@ import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/documents/presentation/cubit/document_cubit.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_sections.dart';
+import 'package:flow_mobile/features/documents/presentation/views/cycle_graph.dart';
 import 'package:flow_mobile/core/utils/signature_image.dart';
 import 'package:flow_mobile/core/widgets/signature_pad.dart';
 import 'package:file_picker/file_picker.dart' as fp;
@@ -378,6 +379,7 @@ class _DocumentView extends StatelessWidget {
               _Row(t('creator'), Strings.iso('${doc['creatorName']}')),
               if (doc['currentStep'] != null) _Row(t('stage'), Strings.ltr('${doc['currentStep']} / ${(doc['workflowSteps'] as List?)?.length ?? ''}')),
             ])),
+            CycleGraphSection(doc: doc, t: t),
             if (where != null)
               _Section(t('whereNow'), LucideIcons.mapPin, [
                 Text('${t('stageN')} ${where['step']}', style: flowText(Tk.tMd, w: FontWeight.w600)),

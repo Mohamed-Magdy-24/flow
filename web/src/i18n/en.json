@@ -329,7 +329,10 @@
       "withdraw": "Withdrawn",
       "purchase": "Purchased",
       "pay": "Paid",
-      "cancel": "Cancelled"
+      "cancel": "Cancelled",
+      "subflow_start": "Linked paper raised",
+      "subflow_true": "Linked paper completed",
+      "subflow_false": "Linked paper did not complete"
     },
     "columns": {
       "stage": "Stage",
@@ -824,7 +827,10 @@
       "test_source": "Tested a Navision source",
       "pdf_form_render": "Printed the paper on its PDF form",
       "pdf_template_map": "Saved the PDF form field map",
-      "pdf_template_upload": "Uploaded a PDF form template"
+      "pdf_template_upload": "Uploaded a PDF form template",
+      "subflow_started": "Raised a linked paper",
+      "subflow_resolved": "Linked paper decided the stage",
+      "subflow_orphaned": "Linked paper finished after the wait ended"
     },
     "entity": {
       "archive_item": "Archive record",
@@ -1730,7 +1736,12 @@
     "holdingNow": "Holding it now",
     "signs": "Signs",
     "returnsToAccounts": "A return taken here goes back to the accounts admin",
-    "returnsShort": "return"
+    "returnsShort": "return",
+    "graphCurrent": "Here now",
+    "graphCompleted": "Completed",
+    "graphUpcoming": "Still ahead",
+    "graphNotTaken": "Branch not taken",
+    "graphHint": "Drag to move the graph, scroll with Ctrl held to zoom"
   },
   "theme": {
     "title": "Appearance",
@@ -1809,7 +1820,8 @@
       "action": "Action",
       "field_group": "Fields",
       "attachment": "Attachments",
-      "cycle_link": "Cycle"
+      "cycle_link": "Cycle",
+      "subflow": "Invoke a paper"
     },
     "triggerLabel": "Paper raised",
     "fieldsLabel": "Form fields",
@@ -1865,7 +1877,12 @@
     "ownerPerson": "Named person",
     "choosePerson": "Choose a person",
     "personLabel": "Named person",
-    "side": {"true": "True", "false": "False", "body": "Repeat", "done": "Done"},
+    "side": {
+      "true": "True",
+      "false": "False",
+      "body": "Repeat",
+      "done": "Done"
+    },
     "connectSide": "Connect: {{side}}",
     "connectHintSide": "Drawing the {{side}} wire — drop it on the card it leads to.",
     "sideTaken": "The {{side}} side is already wired. Remove that link before drawing another.",
@@ -1880,7 +1897,24 @@
     "testRunHint": "Try the route with sample values. This only walks the drawing — nothing is saved, sent or approved.",
     "testRunGo": "Run test",
     "testRunClear": "Clear",
-    "testRunStop": {"end": "The route ends here.", "no-edge": "The route stops here — no link leaves this card.", "missing-side": "The {{side}} side has no link drawn, so the route stops here.", "loop-limit": "The route keeps going around in a circle, so the test stopped.", "empty": "Add a card to test a route."}
+    "testRunStop": {
+      "end": "The route ends here.",
+      "no-edge": "The route stops here — no link leaves this card.",
+      "missing-side": "The {{side}} side has no link drawn, so the route stops here.",
+      "loop-limit": "The route keeps going around in a circle, so the test stopped.",
+      "empty": "Add a card to test a route."
+    },
+    "subflowType": "Paper type it invokes",
+    "subflowHint": "The paper waits here while a linked paper of this type runs its own cycle. Completion takes the true side; a return or cancellation takes the false side.",
+    "subflowPlaceholder": "Type @ and a paper name",
+    "subflowMentionHint": "Type @ and part of the name, then pick the paper type.",
+    "subflowNone": "No paper type matches that name.",
+    "subflowClear": "Remove {{name}}",
+    "subflowBranch": {
+      "true": "Linked paper completed",
+      "false": "Linked paper did not complete"
+    },
+    "subflowWaiting": "Waiting on {{type}}"
   },
   "workflows": {
     "FULL_9": "Full nine-stage approval",
@@ -2898,12 +2932,12 @@
   },
   "pdfForm": {
     "title": "Printed PDF form",
-    "hint": "Upload the paper form as a PDF. The system scans its fields, you confirm them and say which stage signs under each signature line. Papers of this type then fill the fields here and print back onto the same form.",
+    "hint": "Upload the paper form as a PDF, or photograph/scan the paper (PNG or JPEG). The system scans its fields - a scan or photo is read by OCR, labels and empty boxes together - you confirm them and say which stage signs in each signature box. Papers of this type then fill the fields here and print back onto the same form.",
     "noTemplate": "No PDF template yet",
-    "upload": "Upload PDF template",
+    "upload": "Upload PDF, scan or photo",
     "scanned": "Scanned the form: {{count}} fields found",
     "saved": "Field map saved",
-    "scanNote": "This PDF is a scan with no text layer, so no fields could be detected. Upload the digital original, or map fields by hand after a digital copy exists.",
+    "scanNote": "This file is a scan and no fields could be read from it. Try a straighter, sharper photo with the whole page in frame, or upload the digital original.",
     "fieldLabel": "Printed label",
     "fieldKind": "Field kind",
     "kind": {
@@ -2921,6 +2955,14 @@
     "offsetHint": "Alignment calibration for inputs-only printing on pre-printed stock: shift every value and signature by these points until a test print lands exactly on the printed blanks.",
     "saveMap": "Save field map",
     "printFull": "Print full paper (PDF form)",
-    "printInputs": "Print inputs only (pre-printed form)"
+    "printInputs": "Print inputs only (pre-printed form)",
+    "ocrNote": "These fields were proposed by reading the scan/photo. Check each box sits on its blank - drag it on the page preview or adjust its numbers - then save the map.",
+    "confidence": "Reading confidence {{percent}}%",
+    "previewHint": "Drag a box to move it; drag its corner to resize.",
+    "posX": "X (pt)",
+    "posY": "Y (pt)",
+    "posWidth": "Width (pt)",
+    "posHeight": "Height (pt)",
+    "confirmOnWeb": "Confirm and adjust the field map on the web, then papers of this type fill and sign in these boxes."
   }
 }

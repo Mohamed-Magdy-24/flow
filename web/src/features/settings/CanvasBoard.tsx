@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Circle, GitBranch, ListTree, Maximize2, Minimize2, Paperclip, Play, Plus, Route, Trash2, UserCheck, Zap } from 'lucide-react';
+import { Circle, GitBranch, ListTree, Maximize2, Minimize2, Paperclip, Play, Plus, Route, Trash2, UserCheck, Workflow, Zap } from 'lucide-react';
 import { Button, IconButton } from '../../design-system/components';
 import { conditionFields, simulate, type SimResult } from './canvasSimulation';
 import './CanvasBoard.css';
@@ -68,6 +68,7 @@ const KIND_ICON: Record<string, ReactNode> = {
   field_group: <ListTree size={16} />,
   attachment: <Paperclip size={16} />,
   cycle_link: <GitBranch size={16} />,
+  subflow: <Workflow size={16} />,
 };
 
 export const kindIcon = (kind: string): ReactNode => KIND_ICON[kind] ?? <Circle size={16} />;
@@ -158,6 +159,8 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
       if (declared && declared.length > 0) return declared;
       if (node.kind === 'condition') return ['true', 'false'];
       if (node.kind === 'approval' && node.condition) return ['true', 'false'];
+      // A subflow stage's sides are the linked paper's outcomes: completed, or not.
+      if (node.kind === 'subflow') return ['true', 'false'];
       return null;
     },
     [sideKinds],
@@ -172,9 +175,11 @@ export function CanvasBoard({ board, kinds, onChange, inspector, kindLabel, labe
   };
 
   const branchLabel = (edge: BoardEdge, side: string): string => {
+    const source = board.nodes.find((n) => n.id === edge.from);
+    // A subflow side says what the linked paper did, not what a condition read.
+    if (source?.kind === 'subflow') return t(`canvas.subflowBranch.${side}`, { defaultValue: sideLabel(side) });
     // The edge keeps its sentence ("Otherwise"); the short word belongs on the port.
     if (side !== 'true') return t(`canvas.branch.${side}`, { defaultValue: sideLabel(side) });
-    const source = board.nodes.find((n) => n.id === edge.from);
     // A cycle keeps its condition on the node, an automation keeps it in the card's config; either way
     // the true side is labelled with the question itself, not with the word "true".
     const raw = (source?.condition ?? source?.config?.condition) as
