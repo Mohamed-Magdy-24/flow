@@ -173,7 +173,9 @@ void main() {
     await tester.pumpWidget(_app(NotificationPrefsScreen(), s));
     await tester.pumpAndSettle();
     expect(find.text(s('notifprefs.off')), findsOneWidget, reason: 'only paid is muted on the server');
-    await tester.tap(find.byType(Switch).first);
+    // The first switch on the screen is phone notifications; the first
+    // event switch after it is awaiting_action.
+    await tester.tap(find.byType(Switch).at(1));
     await tester.pumpAndSettle();
     expect(calls, contains('PUT /api/v1/notification-prefs'));
     expect(calls.any((c) => c.startsWith('BODY') && c.contains('awaiting_action') && c.contains('true')), isTrue);
