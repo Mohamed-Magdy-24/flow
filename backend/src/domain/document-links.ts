@@ -12,6 +12,8 @@ export interface ParentLink {
   required: boolean;
   nodeLabel: string | null;
   branch: 'true' | 'false' | null;
+  /** 'subflow' when the parent waits on this paper; 'spawn' for a paper a stage merely raised. */
+  kind: 'spawn' | 'subflow';
 }
 
 export interface ChildLink {
@@ -25,6 +27,9 @@ export interface ChildLink {
   required: boolean;
   nodeLabel: string | null;
   branch: 'true' | 'false' | null;
+  kind: 'spawn' | 'subflow';
+  /** For a subflow link: the side the child sent the parent down, once it has. */
+  resolvedBranch: 'true' | 'false' | null;
 }
 
 /**
@@ -33,5 +38,7 @@ export interface ChildLink {
  * was meant to justify has not been accepted.
  */
 export function blockingParents(parents: ParentLink[]): ParentLink[] {
-  return parents.filter((p) => p.required && !SETTLED_PARENT.has(p.parentStatus));
+  // A subflow parent is waiting on this paper, so it can never be the paper holding it back:
+  // counting it would deadlock the pair, each waiting for the other to finish first.
+  return parents.filter((p) => p.kind !== 'subflow' && p.required && !SETTLED_PARENT.has(p.parentStatus));
 }
