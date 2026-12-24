@@ -9155,7 +9155,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfFormTitle => 'Printed PDF form';
 
   @override
-  String get pdfFormHint => 'Upload the paper form as a PDF, or photograph/scan the paper (PNG or JPEG). The system scans its fields - a scan or photo is read by OCR, labels and empty boxes together - you confirm them and say which stage signs in each signature box. Papers of this type then fill the fields here and print back onto the same form.';
+  String get pdfFormHint =>
+      'Upload the paper form as a PDF, or photograph/scan the paper (PNG or JPEG). The system scans its fields - a scan or photo is read by OCR, labels and empty boxes together - you confirm them and say which stage signs in each signature box. Papers of this type then fill the fields here and print back onto the same form.';
 
   @override
   String get pdfFormUpload => 'Upload PDF, scan or photo';
@@ -9166,10 +9167,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pdfFormScanNote => 'This file is a scan and no fields could be read from it. Try a straighter, sharper photo with the whole page in frame, or upload the digital original.';
+  String get pdfFormScanNote =>
+      'This file is a scan and no fields could be read from it. Try a straighter, sharper photo with the whole page in frame, or upload the digital original.';
 
   @override
-  String get pdfFormOcrNote => 'These fields were proposed by reading the scan/photo. Check each box sits on its blank - drag it on the page preview or adjust its numbers - then save the map.';
+  String get pdfFormOcrNote =>
+      'These fields were proposed by reading the scan/photo. Check each box sits on its blank - drag it on the page preview or adjust its numbers - then save the map.';
 
   @override
   String pdfFormConfidence(Object percent) {
@@ -9177,7 +9180,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pdfFormConfirmOnWeb => 'Confirm and adjust the field map on the web, then papers of this type fill and sign in these boxes.';
+  String get pdfFormConfirmOnWeb =>
+      'Confirm and adjust the field map on the web, then papers of this type fill and sign in these boxes.';
 
   @override
   String get pdfFormKindText => 'Text';
@@ -9210,7 +9214,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get canvasSubflowType => 'Paper type it invokes';
 
   @override
-  String get canvasSubflowHint => 'The paper waits here while a linked paper of this type runs its own cycle. Completion takes the true side; a return or cancellation takes the false side.';
+  String get canvasSubflowHint =>
+      'The paper waits here while a linked paper of this type runs its own cycle. Completion takes the true side; a return or cancellation takes the false side.';
 
   @override
   String get canvasSubflowBranchTrue => 'Linked paper completed';
