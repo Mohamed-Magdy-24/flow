@@ -161,3 +161,18 @@ the original on (a manager with `tracking.paper` may move another person's paper
 override), the receiver must be active and assigned to the factory the paper is in, and every hand-over
 is a `paper_transfers` row shown on the paper's trail. A paper crosses factories by send/receive, never
 by naming somebody elsewhere.
+
+## The Navision modules mirror
+
+The sidebar's Navision dropdown lists the published record sets (modules) a person may open:
+through their own NAV sign-in (server address/IP, NAV username, password/access key — sealed,
+never returned) or a link shared with them. Flow role gates the door (`integrations.ownAccount`,
+`admin.integrations`, or `archive.view`); NAV permission sets decide what the signed-in NAV user
+sees and may change inside each module, and only published OData/SOAP services appear at all —
+unpublished objects are invisible and cannot be controlled from Flow. Records are read live and
+create/update/delete write straight back through the owner's sign-in (shared links are read-only;
+an administrator may write through a company connection), with NAV's real status returned and
+every write audit-logged. Sync is as instant as NAV allows: writes echo when NAV answers, reads
+re-poll every few seconds because NAV has no generic push — latency is network plus NAV response
+time, never a guaranteed number of milliseconds. Windows credential type needs Kerberos/SPN and a
+hostname; NavUserPassword over HTTPS is the route that works with an IP/host plus user/password.
