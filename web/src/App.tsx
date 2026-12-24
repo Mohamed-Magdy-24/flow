@@ -7,6 +7,7 @@ import { ApprovalsPage } from './features/approvals/ApprovalsPage';
 import { TrackingPage } from './features/tracking/TrackingPage';
 import { ArchivePage } from './features/archive/ArchivePage';
 import { PortalPage } from './features/portal/PortalPage';
+const NavisionModulePage = lazy(() => import('./features/navision/NavisionModulePage').then((m) => ({ default: m.NavisionModulePage })));
 import { BudgetsPage } from './features/budgets/BudgetsPage';
 import { MonitoringPage } from './features/monitoring/MonitoringPage';
 const AdminHubPage = lazy(() => import('./features/settings/AdminHubPage').then((m) => ({ default: m.AdminHubPage })));
@@ -141,6 +142,7 @@ export function App() {
         <Route path="tracking" element={<Guard allowed={(a) => a.can('tracking')}><TrackingPage /></Guard>} />
         <Route path="archive" element={<Guard allowed={(a) => a.can('archive')}><ArchivePage /></Guard>} />
         <Route path="portal" element={<Guard allowed={(a) => a.can('etaInvoice')}><PortalPage /></Guard>} />
+        <Route path="navision/:integrationId/:sourceId" element={<Guard allowed={(a) => a.can('integrations.ownAccount') || a.can('admin.integrations') || a.can('archive')}><NavisionModulePage /></Guard>} />
         <Route path="budgets" element={<Guard allowed={(a) => a.can('budgets') || a.can('dashboards')}><BudgetsPage /></Guard>} />
         <Route path="monitoring" element={<Guard allowed={(a) => a.can('monitoring')}><MonitoringPage /></Guard>} />
         <Route path="notifications" element={<NotificationsPage />} />
