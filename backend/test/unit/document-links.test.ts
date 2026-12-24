@@ -4,6 +4,8 @@ import { blockingParents, type ParentLink } from '../../src/domain/document-link
 const link = (over: Partial<ParentLink>): ParentLink => ({
   parentId: 'p1',
   parentNumber: 'CDV-BNF-2026-00001',
+  parentCode: null,
+  parentTypeCode: 'PO',
   parentStatus: 'DRAFT',
   parentSummary: 'Spare parts',
   required: true,

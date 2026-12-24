@@ -8,4 +8,8 @@ abstract interface class PortalRepository {
   Future<void> disconnect(String id);
   Future<JsonMap> papers(String id, {String? query, String? type, String? from, String? to});
   Future<List<int>> paperPdf(String id, String uuid);
+
+  /// Controls a portal paper from inside Flow through the owner's own sign-in:
+  /// accept, or reject/cancel with the reason the portal records.
+  Future<JsonMap> act(String id, String uuid, {required String action, String? reason});
 }
