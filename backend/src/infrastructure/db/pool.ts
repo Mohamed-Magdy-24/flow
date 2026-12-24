@@ -1,5 +1,6 @@
 import pg from 'pg';
 import { POOL_DEFAULTS } from '../../config/env.js';
+import { currentTenant, tenantSiteGuc } from './tenant-context.js';
 
 export type Db = pg.Pool | pg.PoolClient;
 
@@ -36,6 +37,12 @@ export async function withTransaction<T>(pool: pg.Pool, fn: (tx: pg.PoolClient) 
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // RLS phase 2: pin the tenant context for this transaction only.
+    const tenant = currentTenant();
+    if (tenant) {
+      await client.query("SELECT set_config('app.user_id', $1, true), set_config('app.site_ids', $2, true)",
+        [tenant.userId, tenantSiteGuc(tenant)]);
+    }
     const result = await fn(client);
     await client.query('COMMIT');
     return result;
