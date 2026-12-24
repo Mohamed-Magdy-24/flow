@@ -13,7 +13,7 @@ import type { Principal } from '../../src/domain/authorization.js';
 
 const SECRET = 'k'.repeat(32);
 const USER = '11111111-1111-4111-8111-111111111111';
-const principal = { id: USER, roles: [], siteIds: [], departmentId: null, managedDepartmentIds: [], mustChangePassword: false } as unknown as Principal;
+const principal = { id: USER, roles: [], siteIds: [], departmentId: null, managedDepartmentIds: [], rules: [], mustChangePassword: false } as unknown as Principal;
 
 /** A revocation list in memory; `isRevoked` honours the entry's own expiry the same way the table does. */
 function revocationList(entries: Record<string, Date> = {}) {
