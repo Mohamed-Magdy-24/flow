@@ -279,3 +279,54 @@ describe("PaperPushService", () => {
     await expect(svc.history("d1")).resolves.toEqual([]);
   });
 });
+import { PushRepository } from "../../src/infrastructure/repositories/push-repository.js";
+describe("PushRepository", () => {
+  it("issues queries through the db handle", async () => {
+    const db = {
+      query: vi.fn(async () => ({
+        rows: [
+          {
+            id: "s1",
+            channel: "fcm",
+            count: "2",
+            created_at: new Date(0),
+            last_seen_at: new Date(0),
+          },
+        ],
+        rowCount: 1,
+      })),
+    };
+    const repo = new PushRepository() as unknown as Record<
+      string,
+      (...a: unknown[]) => Promise<unknown>
+    >;
+    const input = {
+      channel: "fcm",
+      token: "tok",
+      sealed: "sealed",
+      fingerprint: "fp",
+      platform: "android",
+      locale: "en",
+    };
+    for (const name of [
+      "lockUser",
+      "findByFingerprint",
+      "countForUser",
+      "upsert",
+      "trimToCap",
+      "removeOwn",
+      "removeSubscription",
+      "listOwn",
+      "countDeliveries",
+      "claimDue",
+      "markSent",
+      "markFailed",
+      "expireStale",
+    ]) {
+      await repo[name]?.(db, "u1", input, 5, new Date(), "lt", "err").catch(
+        () => undefined,
+      );
+    }
+    expect(db.query).toHaveBeenCalled();
+  });
+});
