@@ -6,7 +6,8 @@ import { capabilityRefusal } from '../domain/capabilities.js';
 import { canOpenDocument } from './document-visibility.js';
 import * as state from '../domain/document-state.js';
 import { can } from '../domain/capabilities.js';
-import { DocumentCore, toState, type IdempotentRequest } from './document-core.js';
+import { toState, type IdempotentRequest } from './document-core.js';
+import { DocumentSubflowCore } from './subflow-service.js';
 import type { DocumentRow } from '../infrastructure/repositories/document-repository.js';
 import type { WorkflowStep } from '../domain/workflow.js';
 
@@ -14,7 +15,7 @@ import type { WorkflowStep } from '../domain/workflow.js';
  * Actor actions on a document outside the approval state machine: treasury and
  * purchasing close-out, cancellation, relaying returns, and colleague sharing.
  */
-export class DocumentActionsService extends DocumentCore {
+export class DocumentActionsService extends DocumentSubflowCore {
   /** The paper as a rule reads it, so a cancel/purchase grant for one factory or one type decides. */
   private paperFacts(doc: DocumentRow) {
     return {
@@ -82,6 +83,7 @@ export class DocumentActionsService extends DocumentCore {
         trigger: { fromStatus: doc.status, toStatus: t.status, actorId: p.id },
         dedupeKey: `paper_status:${id}:${doc.revision}:${t.status}`,
       });
+      await this.resolveSubflowParent(tx, { ...doc, status: t.status, currentStep: null }, p.id);
     });
   }
 
@@ -110,6 +112,8 @@ export class DocumentActionsService extends DocumentCore {
         trigger: { fromStatus: doc.status, toStatus: t.status, actorId: p.id },
         dedupeKey: `paper_status:${id}:${doc.revision}:${t.status}`,
       });
+      // Cancelling a linked paper answers the paper waiting on it, down its false side.
+      await this.resolveSubflowParent(tx, { ...doc, status: t.status, currentStep: null }, p.id);
     });
   }
 
@@ -160,6 +164,7 @@ export class DocumentActionsService extends DocumentCore {
   async reassign(p: Principal, id: string, version: number, toUserId: string): Promise<void> {
     await withTransaction(this.pool, async (tx) => {
       const { doc, step } = await this.lockInReview(tx, id, version);
+      this.guardSubflowStep(step);
       // The paper has to be theirs to touch at all before either ground below can move it. A share is
       // read-only, and another factory is nothing at all, so neither hands a stage on.
       if (!canView(p, doc)) throw notFound('Document not found');

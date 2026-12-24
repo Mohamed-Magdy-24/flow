@@ -3,6 +3,7 @@ import { PaperCard } from '../tracking/PaperCard';
 import { MovementsCard } from '../tracking/MovementsCard';
 import { FlowView } from './FlowView';
 import { CycleMap } from './CycleMap';
+import { LiveCycleGraph } from './LiveCycleGraph';
 import { FieldsNotShared } from './FieldsNotShared';
 import { LinkedPapersCard } from './LinkedPapersCard';
 import { useWaited } from '../tracking/TrackingPage';
@@ -253,6 +254,7 @@ export function DocumentDetailPage() {
       />
       {tab === 'flow' && (
         <>
+          <LiveCycleGraph doc={doc} />
           <CycleMap doc={doc} />
           <FlowView doc={doc} lang={i18n.language} />
         </>
