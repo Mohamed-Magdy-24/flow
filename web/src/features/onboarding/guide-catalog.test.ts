@@ -22,6 +22,9 @@ describe('guide catalogue', () => {
     expect(ids).toContain('accountSecurity');
     expect(ids).not.toContain('canvas');
     expect(ids).not.toContain('pdfForm');
+    expect(ids).not.toContain('subflowNode');
+    expect(ids).not.toContain('scanForm');
+    expect(ids).toContain('liveGraph');
     expect(ids).not.toContain('productionOps');
     expect(ids).not.toContain('securityReference');
     expect(ids).not.toContain('locations');
@@ -63,10 +66,10 @@ describe('guide catalogue', () => {
     for (const e of GUIDE_ENTRIES) byRoute.set(e.route, [...(byRoute.get(e.route) ?? []), e.id]);
     // Shared screens: several entries explain different features of one screen.
     expect(byRoute.get('/settings/locations')).toEqual(['departments', 'locations']);
-    expect(byRoute.get('/documents')).toEqual(['dependentPapers', 'myDocuments', 'paperTools', 'transferPaper']);
+    expect(byRoute.get('/documents')).toEqual(['dependentPapers', 'liveGraph', 'myDocuments', 'paperTools', 'transferPaper']);
     expect(byRoute.get('/settings/account')).toEqual(['account', 'accountSecurity']);
-    expect(byRoute.get('/settings/cycles')).toEqual(['canvas', 'cycles']);
-    expect(byRoute.get('/settings/document-types')).toEqual(['documentTypes', 'pdfForm']);
+    expect(byRoute.get('/settings/cycles')).toEqual(['canvas', 'cycles', 'subflowNode']);
+    expect(byRoute.get('/settings/document-types')).toEqual(['documentTypes', 'pdfForm', 'scanForm']);
     expect(byRoute.get('/settings/integrations')).toEqual(['integrations', 'navisionLink']);
     expect(byRoute.get('/documents/new')).toEqual(['newDocument', 'resilience']);
     expect(byRoute.get('/settings/audit')).toEqual(['audit', 'productionOps', 'securityReference']);
