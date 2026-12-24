@@ -149,7 +149,7 @@ const _en = <String, String>{
   'guide.entry.accountSecurity.title': 'Account security',
   'guide.entry.accountSecurity.body':
       'Keep your account safe: use a strong password, turn on '
-      'two-factor sign-in, and review your signed-in sessions — end '
+      'two-step sign-in, and review your signed-in sessions — end '
       'any device you do not recognize.',
   'guide.entry.approvals.title': 'Approvals',
   'guide.entry.approvals.body':
@@ -204,6 +204,16 @@ const _en = <String, String>{
           'each direction, and replay for a call that failed. A '
           'personal link pulls your records in and pushes your own '
           'papers back out through your sign-in.',
+  'guide.entry.liveGraph.title': 'The live cycle graph',
+  'guide.entry.liveGraph.body':
+      'Open a paper and its whole cycle is drawn as a graph — every '
+          'stage and every branch, not only the road taken. The stage '
+          'holding the paper now is highlighted, the completed path '
+          'behind it is marked, and the branch not taken stays '
+          'visible but dimmed: when a condition sends the paper down '
+          'its false side, that false branch shows as the road taken. '
+          'Drag to move the graph and pinch to zoom; it is the '
+          'paper\'s real state, live, never a replay.',
   'guide.entry.locations.title': 'Locations',
   'guide.entry.locations.body':
       'The places your company works from. Create a location, edit its '
@@ -253,6 +263,18 @@ const _en = <String, String>{
       'numerals (٠١٢٣) are accepted like English ones, and a '
       'double-tap never sends twice. Long lists load page by page '
       'with a skeleton while they load.',
+  'guide.entry.scanForm.title': 'Scan or photo form',
+  'guide.entry.scanForm.body':
+      'No PDF? Upload a scan or a photo of the printed paper on the '
+          'document type. Flow reads the printed labels and empty '
+          'boxes and proposes the fields, each box in place with a '
+          'reading confidence — a proposal to check, not a promise. '
+          'Confirm and adjust the map on the web: drag each box onto '
+          'its blank or fix its numbers, and say which role signs '
+          'inside each signature box so the signature lands inside '
+          'the box. Only printed labels are read, never handwriting, '
+          'and a tilted, glaring or faint photo reads badly — keep '
+          'the whole page in frame, straight and sharp.',
   'guide.entry.securityReference.title': 'Security reference',
   'guide.entry.securityReference.body':
       'Secrets live on the server only, never in the app. A row-level '
@@ -276,6 +298,18 @@ const _en = <String, String>{
       'submit it, 8) follow it live to see who holds it. Open '
       'Settings → Guide any time you need help; every topic has an '
       'Open button to the exact screen.',
+  'guide.entry.subflowNode.title': 'A stage that invokes a paper',
+  'guide.entry.subflowNode.body':
+      'On the cycle canvas, an invoke-a-paper node names the paper '
+          'type it invokes: type @ and part of the name, then pick '
+          'the type. A paper reaching that stage waits there while a '
+          'linked paper of that type is raised as a draft for the '
+          'same writer, carrying the shared fields — the writer '
+          'completes and submits that linked draft and it runs its '
+          'own cycle. If the linked paper completes, the waiting '
+          'paper leaves by the true side; if it is returned, '
+          'withdrawn or cancelled, it leaves by the false side at '
+          'once. Connect both sides where each outcome should go.',
   'guide.entry.tracking.title': 'Paper tracking',
   'guide.entry.tracking.body':
       'Where each paper is now, who holds it, and what has stopped '
@@ -457,6 +491,15 @@ const _ar = <String, String>{
           'بالمستخدم، لا بنوع الورقة — وما عبرها في كل اتجاه، وإعادة '
           'تشغيل أي مكالمة فشلت. الربط الشخصي يجلب سجلاتك إلى الداخل '
           'ويدفع أوراقك الخاصة إلى الخارج عبر تسجيل دخولك.',
+  'guide.entry.liveGraph.title': 'رسم الدورة المباشر',
+  'guide.entry.liveGraph.body':
+      'افتح ورقة فتُرسَم دورتها كلها شبكةً: كل مرحلة وكل فرع، لا '
+          'الطريق المسلوك فقط. المرحلة التي تمسك الورقة الآن مميزة، '
+          'والمسار المكتمل خلفها معلّم، والفرع الذي لم يُؤخذ يبقى '
+          'ظاهراً لكنه باهت: عندما يرسل شرط الورقة إلى جانب خطأ، '
+          'يظهر فرع خطأ هو الطريق المسلوك. اسحب لتحريك الرسم وقرّب '
+          'إصبعيك للتكبير؛ هذه حالة الورقة الحقيقية مباشرة، وليست '
+          'إعادة عرض أبداً.',
   'guide.entry.locations.title': 'المواقع',
   'guide.entry.locations.body':
       'الأماكن التي تعمل منها شركتك. أنشئ موقعاً وعدّل أسماءه '
@@ -500,6 +543,17 @@ const _ar = <String, String>{
       'لوحة المفاتيح لا تخفي زر التالي أبداً، والأرقام العربية مقبولة '
       'مثل الإنجليزية، والنقرة المزدوجة لا ترسل مرتين أبداً. القوائم '
       'الطويلة تُحمّل صفحة بعد صفحة مع هيكل ظاهر أثناء التحميل.',
+  'guide.entry.scanForm.title': 'نموذج من مسح أو صورة',
+  'guide.entry.scanForm.body':
+      'لا يوجد ملف PDF؟ ارفع مسحاً أو صورة للورقة المطبوعة على نوع '
+          'المستند. يقرأ Flow العناوين المطبوعة والخانات الفارغة '
+          'ويقترح الحقول، كل مربع في مكانه مع نسبة ثقة في القراءة، '
+          'وهو اقتراح يُراجَع لا وعد. أكّد الخريطة وعدّلها على '
+          'الويب: اسحب كل مربع فوق فراغه أو صحّح أرقامه، وحدّد أي '
+          'دور يوقّع داخل كل خانة توقيع حتى يقع التوقيع داخل '
+          'الخانة. تُقرأ العناوين المطبوعة فقط، لا خط اليد أبداً، '
+          'والصورة المائلة أو ذات الوهج أو الباهتة تُقرأ قراءة '
+          'سيئة، فاجعل الصفحة كاملة في الإطار مستقيمة وواضحة.',
   'guide.entry.securityReference.title': 'مرجع الأمان',
   'guide.entry.securityReference.body':
       'الأسرار تعيش على الخادم فقط، لا في التطبيق أبداً. جدار على '
@@ -520,6 +574,17 @@ const _ar = <String, String>{
       'الضرائب، ثم أنشئ أول ورقة وقدّمها، ثم تابعها مباشرة لتعرف من '
       'يمسكها. وافتح الإعدادات ثم الدليل في أي وقت تحتاج فيه مساعدة؛ '
       'كل موضوع فيه زر فتح يأخذك إلى الشاشة نفسها.',
+  'guide.entry.subflowNode.title': 'مرحلة تستدعي ورقة',
+  'guide.entry.subflowNode.body':
+      'على لوحة الدورة، عقدة استدعاء الورقة تسمي نوع الورقة '
+          'المستدعاة: اكتب @ وجزءاً من الاسم ثم اختر النوع. الورقة '
+          'التي تصل إلى تلك المرحلة تنتظر هناك بينما تُنشأ ورقة '
+          'مرتبطة من ذلك النوع مسودةً لكاتبها نفسه تحمل الحقول '
+          'المشتركة، فيكمل الكاتب تلك المسودة المرتبطة ويرسلها '
+          'فتسير في دورتها الخاصة. إذا اكتملت الورقة المرتبطة '
+          'غادرت الورقة المنتظرة من جانب صح، وإذا أُرجعت أو سُحبت '
+          'أو أُلغيت غادرت من جانب خطأ فوراً. صِل الجانبين بالمكان '
+          'الذي يجب أن تذهب إليه كل نتيجة.',
   'guide.entry.tracking.title': 'تتبع الأوراق',
   'guide.entry.tracking.body':
       'أين كل ورقة الآن، ومن يمسكها، وما توقف عن الحركة، '

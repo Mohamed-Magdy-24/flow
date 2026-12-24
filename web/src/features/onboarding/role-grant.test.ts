@@ -85,7 +85,8 @@ describe('grant tutorial', () => {
   it('walks every screen the new capabilities unlock, in catalogue order', () => {
     const entries = tutorialEntries({ roles: [], capabilities: ['manageDocuments', 'manageSites'] });
     expect(entries.map((e) => e.id)).toEqual([
-      'automation', 'canvas', 'cycles', 'departments', 'documentTypes', 'locations', 'pdfForm',
+      'automation', 'canvas', 'cycles', 'departments', 'documentTypes',
+      'locations', 'pdfForm', 'scanForm', 'subflowNode',
     ]);
     expect(entries.find((e) => e.id === 'locations')?.route).toBe('/settings/locations');
   });
