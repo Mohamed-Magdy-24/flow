@@ -1,5 +1,6 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { normalizeNumerals } from '../../../shared/numerals';
 import { IconButton } from '../Button/Button';
 import './Field.css';
 
@@ -34,8 +35,36 @@ function FieldShell({ label, error, hint, children }: FieldShellProps) {
 
 type Common = { label: string; error?: string | undefined; hint?: string | undefined };
 
-export function Input({ label, error, hint, ...rest }: Common & InputHTMLAttributes<HTMLInputElement>) {
-  return <FieldShell label={label} error={error} hint={hint}>{(a) => <input className="field__control" {...a} {...rest} />}</FieldShell>;
+export function Input({ label, error, hint, onChange, onFocus, inputMode, enterKeyHint, ...rest }: Common & InputHTMLAttributes<HTMLInputElement>) {
+  // A figure field accepts Arabic-Indic digits (١٢٣٫٤٥) and stores the Latin
+  // form, so the keyboard's numeral system never makes a valid amount look
+  // invalid. The keyboard's action key says Next (the bar above the keyboard
+  // does the moving), and a focused field scrolls clear of the keyboard on a
+  // small screen instead of hiding behind it.
+  const numeric = inputMode === 'decimal' || inputMode === 'numeric';
+  return (
+    <FieldShell label={label} error={error} hint={hint}>
+      {(a) => (
+        <input
+          className="field__control"
+          {...a}
+          {...rest}
+          inputMode={inputMode}
+          enterKeyHint={enterKeyHint ?? 'next'}
+          onChange={(e) => {
+            if (numeric) e.target.value = normalizeNumerals(e.target.value);
+            onChange?.(e);
+          }}
+          onFocus={(e) => {
+            onFocus?.(e);
+            if (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 900px)').matches) {
+              e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+          }}
+        />
+      )}
+    </FieldShell>
+  );
 }
 
 interface PasswordInputProps extends Common, Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {

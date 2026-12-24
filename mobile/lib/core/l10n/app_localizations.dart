@@ -16266,6 +16266,48 @@ abstract class AppLocalizations {
   /// **'Company sign-in'**
   String get portalSelectConnection;
 
+  /// No description provided for @portalAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get portalAccept;
+
+  /// No description provided for @portalReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get portalReject;
+
+  /// No description provided for @portalCancelPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel paper'**
+  String get portalCancelPaper;
+
+  /// No description provided for @portalReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get portalReason;
+
+  /// No description provided for @portalReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The reason the portal records for this decision'**
+  String get portalReasonHint;
+
+  /// No description provided for @portalActionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The portal recorded your decision'**
+  String get portalActionDone;
+
+  /// No description provided for @portalControlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Control this paper from Flow, through your own portal sign-in: accept it, or reject or cancel it with a reason.'**
+  String get portalControlHint;
+
   /// No description provided for @navPortal.
   ///
   /// In en, this message translates to:

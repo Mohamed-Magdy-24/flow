@@ -11,6 +11,7 @@ import type { Canvas, CanvasNode, CycleCanvas } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { CanvasBoard, type Board } from './CanvasBoard';
+import { PersonMentionPicker } from './PersonMentionPicker';
 import './CyclesPage.css';
 
 const KINDS = ['trigger', 'approval', 'action'];
@@ -147,7 +148,7 @@ export function CyclesPage() {
             board={board}
             kinds={KINDS}
             kindLabel={kindLabel}
-            ownerLabel={(node) => (node.ownerName ?? (node.ownerRole ? roleName(node.ownerRole) : null))}
+            ownerLabel={(node) => (node.ownerName ? `@${node.ownerName}` : node.ownerRole ? roleName(node.ownerRole) : null)}
             labelOf={labelOf}
             nodeNote={(node) => (node.stepNo ? t('canvas.stageNo', { n: node.stepNo }) : null)}
             onChange={(next) => {
@@ -168,34 +169,32 @@ export function CyclesPage() {
                   <>
                     <Select
                       label={t('canvas.ownerKind')}
-                      value={node.ownerUserId ? 'person' : 'role'}
+                      value={node.ownerKind === 'account' || node.ownerUserId ? 'person' : 'role'}
                       onChange={(e) => nodeUpdate(node.id, e.target.value === 'person'
-                        ? { ownerKind: 'account', ownerUserId: people[0]?.id ?? null, ownerName: people[0]?.fullName ?? null, ownerRole: null, config: { ...node.config, resolver: 'fixed_role' } }
+                        // Naming a person starts empty: pre-picking whoever sorts first in the
+                        // directory would silently put this stage in the wrong hands.
+                        ? { ownerKind: 'account', ownerUserId: null, ownerName: null, ownerRole: null, config: { ...node.config, resolver: 'fixed_role' } }
                         : { ownerKind: 'role', ownerUserId: null, ownerName: null, ownerRole: roles[0] ?? null, config: { ...node.config, ...(roles[0] ? { resolver: resolverFor(roles[0]) } : {}) } })}
                     >
                       <option value="role">{t('canvas.ownerRole')}</option>
                       <option value="person">{t('canvas.ownerPerson')}</option>
                     </Select>
-                    {node.ownerUserId ? (
-                      <Select
+                    {node.ownerKind === 'account' || node.ownerUserId ? (
+                      <PersonMentionPicker
                         label={t('canvas.ownerPerson')}
+                        people={people}
                         value={node.ownerUserId}
-                        onChange={(e) => nodeUpdate(node.id, {
-                          ownerKind: 'account',
-                          ownerUserId: e.target.value || null,
-                          ownerName: people.find((u) => u.id === e.target.value)?.fullName ?? null,
-                          ownerRole: null,
-                          label: people.find((u) => u.id === e.target.value)?.fullName ?? node.label,
-                        })}
-                      >
-                        <option value="">{t('canvas.choosePerson')}</option>
-                        {node.ownerUserId && !people.some((u) => u.id === node.ownerUserId) && (
-                          <option value={node.ownerUserId}>{node.ownerName ?? node.ownerUserId}</option>
-                        )}
-                        {people.map((u) => (
-                          <option key={u.id} value={u.id}>{u.fullName}</option>
-                        ))}
-                      </Select>
+                        valueName={node.ownerName}
+                        onSelect={(person) =>
+                          nodeUpdate(node.id, {
+                            ownerKind: 'account',
+                            ownerUserId: person?.id ?? null,
+                            ownerName: person?.fullName ?? null,
+                            ownerRole: null,
+                            ...(person ? { label: person.fullName } : {}),
+                          })
+                        }
+                      />
                     ) : (
                       <Select
                         label={t('canvas.ownerRole')}
