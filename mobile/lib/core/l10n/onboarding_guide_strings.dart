@@ -192,7 +192,10 @@ const _en = <String, String>{
       'fields the two types share, so you do not type them again. The '
       'parent code shows live on the dependent paper, and the '
       'dependent paper\'s code and state show live on the parent — '
-      'change one and the other updates.',
+      'change one and the other updates. Both carry the same Navision '
+      'serial, issued by Navision alone. You only see papers you are '
+      'allowed: a dependent paper you are not allowed stays unseen '
+      'until it is granted to you.',
   'guide.entry.documents.title': 'Documents',
   'guide.entry.documents.body':
       'Create, attach, submit and track. A draft is yours alone until '
@@ -228,7 +231,9 @@ const _en = <String, String>{
       'Navision user name and password — only yours, never someone '
       'else\'s. Flow then sees exactly what your Navision permissions '
       'allow, and only the services Navision has published. Papers '
-      'move both ways through your link. The Tax Authority portal is '
+      'move both ways through your link, entered once — Navision is '
+      'the only source of the serial, and dependent papers carry the '
+      'same code. The Tax Authority portal is '
       'different: it needs the company\'s credentials and its signer.',
   'guide.entry.notifications.title': 'Notifications',
   'guide.entry.notifications.body':
@@ -480,7 +485,9 @@ const _ar = <String, String>{
       'الورقة التابعة تبدأ من ورقة أصل وترث الحقول المشتركة بين '
       'النوعين، فلا تكتبها من جديد. كود الأصل يظهر مباشرة على الورقة '
       'التابعة، وكود الورقة التابعة وحالتها يظهران مباشرة على الأصل — '
-      'غيّر واحدة فتتحدث الأخرى.',
+      'غيّر واحدة فتتحدث الأخرى. وكلتاهما تحمل سيريال نافيجن نفسه، '
+      'يصدره نافيجن وحده. ولا ترى إلا الأوراق المسموحة لك: الورقة '
+      'التابعة غير المسموحة لك تبقى غير ظاهرة حتى تُمنح لك.',
   'guide.entry.documents.title': 'المستندات',
   'guide.entry.documents.body':
       'أنشئ وأرفق وقدّم وتتبع. المسودة لك وحدك حتى تقدمها '
@@ -512,7 +519,9 @@ const _ar = <String, String>{
       'أدخل عنوان خادم Navision أو رقمه، واسم مستخدمك وكلمة مرورك في '
       'Navision — حسابك أنت فقط، لا حساب غيرك أبداً. عندها يرى Flow '
       'بالضبط ما تسمح به صلاحياتك في Navision، والخدمات المنشورة فقط. '
-      'الأوراق تتحرك في الاتجاهين عبر ربطك. أما بوابة مصلحة الضرائب '
+      'الأوراق تتحرك في الاتجاهين عبر ربطك، وتُدخل مرة واحدة — '
+      'نافيجن هو المصدر الوحيد للسيريال، والأوراق التابعة تحمل الكود '
+      'نفسه. أما بوابة مصلحة الضرائب '
       'فمختلفة: تحتاج بيانات الشركة وموقّعها.',
   'guide.entry.notifications.title': 'التنبيهات',
   'guide.entry.notifications.body':

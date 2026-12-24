@@ -2038,7 +2038,8 @@
     "produced": "أوراق صادرة عن هذه الورقة",
     "required": "مطلوبة",
     "informational": "للعلم",
-    "noNumber": "بلا رقم بعد"
+    "noNumber": "بلا رقم بعد",
+    "navCode": "نافيجن {{code}}"
   },
   "automation": {
     "title": "الأتمتة",
