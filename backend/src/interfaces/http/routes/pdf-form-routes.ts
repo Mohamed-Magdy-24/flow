@@ -22,7 +22,7 @@ export function pdfFormRoutes(app: FastifyInstance, s: Services): void {
   app.post('/admin/document-types/:id/pdf-template', guardAdmin, async (req, reply) => {
     const { id } = parse(idParam, req.params);
     const file = await req.file({ limits: { fileSize: 20 * 1024 * 1024 + 1, files: 1 } });
-    if (!file) throw invalid('A PDF file is required');
+    if (!file) throw invalid('A PDF or photo of the paper is required');
     const bytes = await file.toBuffer();
     return reply.status(201).send(await s.pdfForms.uploadTemplate(requirePrincipal(req), id, file.filename, bytes));
   });
@@ -30,6 +30,15 @@ export function pdfFormRoutes(app: FastifyInstance, s: Services): void {
   app.get('/admin/document-types/:id/pdf-template', guardAdmin, async (req) =>
     s.pdfForms.templateOf(parse(idParam, req.params).id),
   );
+
+  app.get('/admin/document-types/:id/pdf-template/page/:page', guardAdmin, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const page = Number((req.params as { page: string }).page);
+    if (!Number.isInteger(page) || page < 0 || page > 200) throw invalid('Page out of range');
+    const png = await s.pdfForms.templatePageImage(id, page);
+    reply.header('cache-control', 'private, no-store');
+    return reply.type('image/png').send(png);
+  });
 
   app.put('/admin/document-types/:id/pdf-template/map', guardAdmin, async (req) =>
     s.pdfForms.saveMap(requirePrincipal(req), parse(idParam, req.params).id, parse(pdfMapInput, req.body)),

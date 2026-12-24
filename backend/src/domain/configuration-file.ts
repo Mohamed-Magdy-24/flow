@@ -29,12 +29,12 @@ export const configStep = z
     /** The named holder of this stage, by email: ids mean nothing across installations. */
     assigneeEmail: z.string().trim().toLowerCase().email().max(254).transform(normalizeEmail).nullable().default(null),
     resolver: z.enum(['creator_department_manager', 'creator_factory_manager', 'fixed_role']),
-    actionKind: z.enum(['approve', 'receive_and_approve']),
+    actionKind: z.enum(['approve', 'receive_and_approve', 'subflow']),
     returnTo: z.enum(RETURN_TARGETS as unknown as [string, ...string[]]),
     requiresSignature: z.boolean(),
   })
   .strict()
-  .refine((s) => s.roleCode !== null || s.assigneeEmail !== null, 'holder');
+  .refine((s) => s.actionKind === 'subflow' || s.roleCode !== null || s.assigneeEmail !== null, 'holder');
 
 export const configStatus = z
   .object({
