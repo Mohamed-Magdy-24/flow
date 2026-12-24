@@ -50,7 +50,7 @@ ALTER TABLE handover_log ADD CONSTRAINT handover_log_kind_check
 CREATE OR REPLACE FUNCTION flow_refresh_stage_rules(wf uuid) RETURNS void
 LANGUAGE plpgsql AS $$
 BEGIN
-  DELETE FROM access_rules WHERE resource_step_id IN (SELECT id FROM workflow_steps WHERE workflow_id = wf);
+  DELETE FROM access_rules WHERE origin = 'generated' AND resource_step_id IN (SELECT id FROM workflow_steps WHERE workflow_id = wf);
 
   -- The role the stage names holds it, when the stage is a role stage.
   INSERT INTO access_rules (code, subject_kind, subject_role_code, action, resource_kind, resource_step_id, effect, origin, note)
