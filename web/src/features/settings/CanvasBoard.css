@@ -211,6 +211,12 @@
   background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface-muted));
 }
 
+/* A subflow card invokes another paper's cycle, so its border is dashed: the route leaves this
+   board and comes back through the true or false side. */
+.cboard__node--subflow {
+  border-style: dashed;
+}
+
 .cboard__icon {
   display: inline-flex;
   align-items: center;
