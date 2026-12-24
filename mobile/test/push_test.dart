@@ -26,7 +26,7 @@ class _Bridge implements PushNativeBridge {
 
   bool configured;
   bool permission;
-  String? currentToken = 'fcm-token-1';
+  String? currentToken;
   void Function(String token)? tokenHandler;
   void Function(Object? payload)? tapHandler;
 
