@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/archive/domain/repositories/archive_repository.dart';
