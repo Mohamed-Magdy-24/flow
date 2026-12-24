@@ -570,7 +570,7 @@ export class ODataSourceService {
     try {
       const res = await this.callSource(
         request.url,
-        { method: request.method, headers: { 'content-type': 'application/json', ...this.headersFor(source) }, body: JSON.stringify(request.values) },
+        { method: request.method, headers: { 'content-type': 'application/json', ...this.headersFor(source) }, body: request.method === 'DELETE' ? undefined : JSON.stringify(request.values) },
         controller.signal,
         source,
       );
@@ -786,6 +786,151 @@ export class ODataSourceService {
       mine: usable.mine,
       ownerName: (owner?.full_name as string | undefined) ?? null,
     };
+  }
+
+  /**
+   * The Navision modules this person may open: every published record set reachable through a
+   * connection they own (their own NAV sign-in) or one shared with them, provided their Flow
+   * role lets them link or browse at all. A module is a mirror, not a copy: records are read
+   * live from NAV and writes go straight back, so both sides echo each other within the time
+   * NAV itself takes to answer — there is no generic NAV push, so screens re-read on a short
+   * poll. Only published services appear, and NAV's permission sets decide what the signed-in
+   * NAV user may see or change inside each one; Flow widens nothing.
+   */
+  async modules(p: Principal) {
+    if (!can(p, 'integrations.ownAccount') && !can(p, 'admin.integrations') && !can(p, 'archive.view')) return [];
+    const sources = await this.usableSources(p);
+    return sources.map((s) => ({ ...s, writable: s.mine || can(p, 'admin.integrations') }));
+  }
+
+  private assertModuleRole(p: Principal): void {
+    if (!can(p, 'integrations.ownAccount') && !can(p, 'admin.integrations') && !can(p, 'archive.view')) {
+      throw forbidden('Navision modules are not open to your account');
+    }
+  }
+
+  /** One module's records, read live through the connection's own NAV sign-in. */
+  async moduleRecords(p: Principal, integrationId: string, sourceId: string, f: { q?: string; limit: number; offset: number }) {
+    this.assertModuleRole(p);
+    const usable = await this.integrations.assertUsable(p, integrationId);
+    if (!can(p, 'archive.view', usable.siteId ?? undefined) && !usable.mine && !can(p, 'admin.integrations')) {
+      throw forbidden('Navision modules are not open to your account');
+    }
+    const loaded = await this.load(integrationId, sourceId);
+    const source = loaded.source;
+    const url = this.pullUrl(source, 200);
+    const started = Date.now();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20_000);
+    let status = 0;
+    let text = '';
+    try {
+      const res = await this.callSource(url, { headers: this.headersFor(source) }, controller.signal, source);
+      status = res.status;
+      text = res.text;
+    } catch (err) {
+      throw conflict(`Navision could not be reached: ${(err as Error).message}`);
+    } finally {
+      clearTimeout(timer);
+    }
+    if (status < 200 || status >= 300) {
+      throw conflict(status === 401 || status === 403 ? 'Navision refused the sign-in on this connection' : `Navision answered ${status}`);
+    }
+    let records: Record<string, unknown>[];
+    try {
+      records = readPage(JSON.parse(text) as unknown).records;
+    } catch {
+      throw conflict('Navision did not answer with records');
+    }
+    const keyField = String(source.key_field ?? 'id');
+    const items = records.map((record) => {
+      const fields: Record<string, string> = {};
+      for (const [name, value] of Object.entries(record)) {
+        if (name === '__metadata' || name.startsWith('@odata')) continue;
+        const textValue = asText(value) ?? isoDate(value) ?? null;
+        if (textValue !== null) fields[name] = textValue.slice(0, 500);
+      }
+      return { key: asText(record[keyField]) ?? '', fields };
+    });
+    const q = f.q?.trim().toLowerCase();
+    const filtered = q ? items.filter((r) => Object.values(r.fields).some((v) => v.toLowerCase().includes(q))) : items;
+    await withTransaction(this.pool, async (tx) => {
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'integration',
+        entityId: integrationId,
+        action: 'browse_nav_module',
+        before: null,
+        after: { sourceId, entitySet: String(source.entity_set), records: records.length, shown: filtered.length, latencyMs: Date.now() - started },
+      });
+    });
+    return {
+      items: filtered.slice(f.offset, f.offset + f.limit),
+      total: filtered.length,
+      truncated: records.length >= 200,
+      keyField,
+      entitySet: String(source.entity_set),
+      writable: usable.mine || can(p, 'admin.integrations'),
+      latencyMs: Date.now() - started,
+    };
+  }
+
+  /**
+   * Full control inside a permitted module: create, update or delete one record through the
+   * person's own NAV sign-in (a shared connection is read-only here; an administrator may write
+   * through a company connection). NAV answers with its real status — a module the NAV user may
+   * not change refuses there, and that refusal is returned, never dressed as success. Every
+   * write is recorded and audit-logged with the fields sent.
+   */
+  async moduleWrite(
+    p: Principal,
+    integrationId: string,
+    sourceId: string,
+    input: { action: 'create' | 'update' | 'delete'; key?: string; values?: Record<string, unknown> },
+  ): Promise<{ ok: boolean; status: number; body: string; latencyMs: number }> {
+    this.assertModuleRole(p);
+    const usable = await this.integrations.assertUsable(p, integrationId);
+    if (!usable.mine && !can(p, 'admin.integrations')) {
+      throw forbidden('This Navision link belongs to someone else; link your own Navision user to change records');
+    }
+    const loaded = await this.load(integrationId, sourceId);
+    const source = loaded.source;
+    const entitySet = String(source.entity_set);
+    const values = input.values ?? {};
+    if (input.action !== 'delete' && Object.keys(values).length === 0) throw invalid('Send at least one field', { values: 'required' });
+    if (input.action !== 'create' && !input.key) throw invalid('Name the record by its key', { key: 'required' });
+    const started = Date.now();
+    const answer =
+      input.action === 'create'
+        ? await this.send(source, { url: this.recordSetUrl(source, entitySet), method: 'POST', values })
+        : input.action === 'update'
+          ? await this.send(source, { url: this.recordUrl(source, entitySet, input.key!), method: 'PATCH', values })
+          : await this.send(source, { url: this.recordUrl(source, entitySet, input.key!), method: 'DELETE', values: {} });
+    const latencyMs = Date.now() - started;
+    await this.recordCall(
+      integrationId,
+      answer.url,
+      `odata.module.${input.action}`,
+      null,
+      { sourceId, entitySet, key: input.key ?? null, values },
+      answer.status || null,
+      answer.ok ? 'delivered' : 'dead',
+      answer.failure,
+      latencyMs,
+      answer.body.slice(0, 2000),
+      { actorId: p.id, ownerId: usable.ownerId, shareId: usable.shareId },
+    );
+    await withTransaction(this.pool, async (tx) => {
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'integration',
+        entityId: integrationId,
+        action: `nav_module_${input.action}`,
+        before: null,
+        after: { sourceId, entitySet, key: input.key ?? null, fields: Object.keys(values), status: answer.status, ok: answer.ok },
+      });
+    });
+    return { ok: answer.ok, status: answer.status, body: answer.body, latencyMs };
   }
 
   private async load(integrationId: string, sourceId: string): Promise<{ source: Record<string, unknown> }> {

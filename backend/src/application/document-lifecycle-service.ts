@@ -635,12 +635,9 @@ export class DocumentLifecycleService extends DocumentSubflowCore {
       const siteCode = await this.docs.siteCode(tx, input.doc.siteId);
       const number = await this.docs.issueNumber(tx, type, input.doc.siteId, siteCode, new Date().getUTCFullYear());
       await this.docs.setNumber(tx, child.id, number);
+      await this.inheritReferenceValues(tx, input.doc.id, child.id, type);
       await tx.query('INSERT INTO document_links (parent_document_id, child_document_id, node_id, required, created_by) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING', [
-        input.doc.id,
-        child.id,
-        node.rows[0].id,
-        spawn.required !== false,
-        input.approverId,
+        input.doc.id, child.id, node.rows[0].id, spawn.required !== false, input.approverId,
       ]);
       await this.notifications.insertMany(tx, [{ userId: input.doc.creatorId, documentId: child.id, event: 'paper_spawned', payload: { typeCode: type.code, number, parentNumber: input.doc.number } }]);
       await this.audit.append(tx, { actorId: input.approverId, entity: 'document', entityId: child.id, action: 'spawned_from_parent', before: null, after: { parentId: input.doc.id, number, required: spawn.required !== false } });
