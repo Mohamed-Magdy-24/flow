@@ -1,4 +1,5 @@
-// Onboarding + Guide strings, and the Locations rename.
+// Onboarding + Guide strings, the mobile-only push strings, and the
+// Locations rename.
 //
 // The ARB catalogue is synced from the web (tool/arb_from_web.py) and the
 // generated lookup is rebuilt from it, so these keys live here — keyed by the
@@ -70,8 +71,9 @@ const _en = <String, String>{
           'first approval.',
   'onboarding.notifications.title': 'Set up: notifications',
   'onboarding.notifications.body':
-      'Choose which events land in your notifications list, so a document '
-          'waiting on you never sits unseen.',
+      'Choose which events land in your notifications list, and turn on '
+          'phone notifications there so a document waiting on you reaches '
+          'you even when the app is closed.',
   'onboarding.locations.title': 'Set up: locations',
   'onboarding.locations.body':
       'Locations are the places your company works from. Create each one, '
@@ -241,7 +243,14 @@ const _en = <String, String>{
   'guide.entry.notifications.title': 'Notifications',
   'guide.entry.notifications.body':
       'Which events reach your notifications list. Turn off the noise, '
-          'keep the ones that wait on you.',
+          'keep the ones that wait on you. On Android you can also turn on '
+          'phone notifications in the same screen: Flow then alerts this '
+          'phone even when the app is closed, and tapping an alert opens '
+          'the document it is about. It needs the app\'s Firebase '
+          'configuration and the server\'s Firebase credentials — the '
+          'screen says plainly which of the two is still missing. '
+          'Outside-app alerts on iPhone are not available yet: there is '
+          'no iOS app, and Apple push (APNs) comes with it.',
   'guide.entry.pdfForm.title': 'PDF form',
   'guide.entry.pdfForm.body':
       'Upload a PDF when you create a document type and Flow detects '
@@ -343,6 +352,26 @@ const _en = <String, String>{
   'guide.entry.users.body':
       'Create people, set their roles and locations, suspend an account, '
           'reset a password, or end its signed-in devices.',
+  'push.title': 'Phone notifications',
+  'push.body':
+      'Flow alerts on this phone even when the app is closed — a document '
+          'waiting on you reaches you outside the app. Tapping one opens '
+          'that document, or your notifications list.',
+  'push.status.disabled': 'Off on this phone. Turn it on to be reached outside the app.',
+  'push.status.enabled': 'On — this phone is registered for Flow alerts.',
+  'push.status.notConfigured':
+      'Not set up in this build yet: the app still needs its Firebase '
+          'configuration (google-services.json) and a rebuild.',
+  'push.status.serverNotConfigured':
+      'This phone is ready, but the server cannot send push yet — its '
+          'Firebase credentials are not set up.',
+  'push.status.permissionDenied':
+      'Android is blocking notifications for Flow. Allow them in the '
+          'phone settings, then turn this on again.',
+  'push.status.failed': 'Could not register this phone. Check the connection and try again.',
+  'push.status.unknown': 'Checking this phone…',
+  'push.test': 'Send a test',
+  'push.testSent': 'Test sent — it should arrive on this phone in a moment.',
 };
 
 const _ar = <String, String>{
@@ -377,8 +406,9 @@ const _ar = <String, String>{
           'الاعتمادات تحمل التوقيع النشط، فجهّزه قبل أول اعتماد لك.',
   'onboarding.notifications.title': 'الإعداد: التنبيهات',
   'onboarding.notifications.body':
-      'اختر الأحداث التي تصل إلى قائمة تنبيهاتك، حتى لا يبقى مستند '
-          'ينتظرك دون أن تراه.',
+      'اختر الأحداث التي تصل إلى قائمة تنبيهاتك، وفعّل إشعارات '
+          'الهاتف من هناك ليصلك المستند الذي ينتظرك حتى عندما يكون '
+          'التطبيق مغلقاً.',
   'onboarding.locations.title': 'الإعداد: المواقع',
   'onboarding.locations.body':
       'المواقع هي الأماكن التي تعمل منها شركتك. أنشئ كل موقع، '
@@ -532,7 +562,13 @@ const _ar = <String, String>{
   'guide.entry.notifications.title': 'التنبيهات',
   'guide.entry.notifications.body':
       'الأحداث التي تصل إلى قائمة تنبيهاتك. أوقف الضوضاء، '
-          'وأبقِ ما ينتظرك.',
+          'وأبقِ ما ينتظرك. وعلى أندرويد يمكنك أيضاً تفعيل إشعارات '
+          'الهاتف من الشاشة نفسها: عندها ينبّه Flow هذا الهاتف حتى '
+          'والتطبيق مغلق، والضغط على التنبيه يفتح المستند المقصود. '
+          'يحتاج ذلك إعداد Firebase في التطبيق وبيانات Firebase على '
+          'الخادم — والشاشة تقول بوضوح أيهما ما زال ناقصاً. '
+          'التنبيهات خارج التطبيق على آيفون غير متاحة بعد: لا يوجد '
+          'تطبيق iOS، وإشعارات Apple ‏(APNs) تأتي معه.',
   'guide.entry.pdfForm.title': 'نموذج الملف',
   'guide.entry.pdfForm.body':
       'ارفع ملف المستند عند إنشاء نوع مستند فيكتشف Flow حقوله. الشخص '
@@ -623,4 +659,24 @@ const _ar = <String, String>{
   'guide.entry.users.body':
       'أنشئ أشخاصاً واضبط أدوارهم ومواقعهم، أو علّق حساباً، '
           'أو أعد تعيين كلمة مرور، أو أنهِ أجهزته المسجلة.',
+  'push.title': 'إشعارات الهاتف',
+  'push.body':
+      'تنبيهات Flow على هذا الهاتف حتى عندما يكون التطبيق مغلقاً — '
+          'المستند الذي ينتظرك يصلك خارج التطبيق. والضغط على التنبيه '
+          'يفتح ذلك المستند أو قائمة إشعاراتك.',
+  'push.status.disabled': 'موقوفة على هذا الهاتف. فعّلها ليصلك التنبيه خارج التطبيق.',
+  'push.status.enabled': 'مفعّلة — هذا الهاتف مسجل لتنبيهات Flow.',
+  'push.status.notConfigured':
+      'غير مهيأة في هذا الإصدار بعد: ما زال التطبيق يحتاج إعداد '
+          'Firebase ‏(google-services.json) وإعادة بناء.',
+  'push.status.serverNotConfigured':
+      'هذا الهاتف جاهز، لكن الخادم لا يستطيع إرسال الإشعارات بعد — '
+          'بيانات Firebase الخاصة به غير مهيأة.',
+  'push.status.permissionDenied':
+      'أندرويد يحظر إشعارات Flow. اسمح بها من إعدادات الهاتف ثم '
+          'فعّلها هنا من جديد.',
+  'push.status.failed': 'تعذّر تسجيل هذا الهاتف. تحقق من الاتصال وحاول من جديد.',
+  'push.status.unknown': 'جارٍ فحص هذا الهاتف…',
+  'push.test': 'إرسال اختبار',
+  'push.testSent': 'أُرسل الاختبار — سيصل إلى هذا الهاتف بعد لحظات.',
 };

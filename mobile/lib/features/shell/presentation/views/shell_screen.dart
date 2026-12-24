@@ -32,6 +32,7 @@ import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
 import 'package:flow_mobile/features/shell/presentation/views/document_filters_sheet.dart';
 import 'package:flow_mobile/features/shell/presentation/widgets/shell_widgets.dart';
+import 'package:flow_mobile/features/push/push_service.dart';
 
 /// The app shell, same structure as the web phone shell: topbar with menu, bell and language, a drawer with the desk and support groups, a user box and sign-out.
 class DocumentsScreen extends StatelessWidget {
@@ -63,6 +64,40 @@ class _ShellViewState extends State<_ShellView> {
   /// account signature; the Guide itself acks them as tutorials complete.
   int _guideBadge = 0;
   String? _guideCheckedFor;
+
+  PushService? _push;
+
+  @override
+  void initState() {
+    super.initState();
+    // A tapped outside-app notification lands here: the document it names,
+    // or the notifications list. The cold-start tap is read now that the
+    // shell (and the sign-in behind it) exists.
+    _push = context.read<PushService>();
+    _push!.pendingTarget.addListener(_openPushTarget);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _push?.loadInitialTarget();
+      _openPushTarget();
+    });
+  }
+
+  @override
+  void dispose() {
+    _push?.pendingTarget.removeListener(_openPushTarget);
+    super.dispose();
+  }
+
+  void _openPushTarget() {
+    final target = _push?.pendingTarget.value;
+    if (target == null || !mounted) return;
+    _push!.pendingTarget.value = null;
+    final documentId = target.documentId;
+    if (documentId != null) {
+      _openDoc(documentId);
+    } else {
+      _open(ShellView.notifications);
+    }
+  }
 
   ShellCubit get _cubit => context.read<ShellCubit>();
   ShellState get _st => _cubit.state;
@@ -345,7 +380,7 @@ class _ShellViewState extends State<_ShellView> {
                 if (roles.isNotEmpty) Text(roles, maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tXs, color: Palette.muted)),
               ])),
               const SizedBox(width: Tk.s2),
-              RoundIconButton(icon: LucideIcons.logOut, tooltip: t('signOut'), onPressed: () async { final auth = context.read<AuthCubit>(); await _cubit.logout(); auth.signedOutExternally(); }),
+              RoundIconButton(icon: LucideIcons.logOut, tooltip: t('signOut'), onPressed: () async { final auth = context.read<AuthCubit>(); final push = context.read<PushService>(); await push.unregisterForLogout(); await _cubit.logout(); auth.signedOutExternally(); }),
             ]),
           ]),
         ),
