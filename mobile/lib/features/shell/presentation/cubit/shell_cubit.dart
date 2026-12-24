@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flow_mobile/core/error/error_reporting.dart';
 
@@ -66,6 +68,22 @@ class ShellState {
 class ShellCubit extends Cubit<ShellState> {
   ShellCubit(this._shell, this._profile) : super(const ShellState()) {
     _loadMe();
+    // Live notifications, same channel as the web: a ping refetches the
+    // counters and, when a live list is open, that list. No polling.
+    _pings = _shell.realtimePings().listen((_) {
+      if (isClosed) return;
+      _loadCounts();
+      if (state.view == ShellView.notifications || state.view == ShellView.approvals || state.view == ShellView.messages) {
+        open(state.view, query: state.query, status: state.status, type: state.type, sort: state.sort, filters: state.filters);
+      }
+    }, onError: (_) {});
+  }
+  late final StreamSubscription<void> _pings;
+
+  @override
+  Future<void> close() async {
+    await _pings.cancel();
+    return super.close();
   }
   final ShellRepository _shell;
   final ProfileRepository _profile;
