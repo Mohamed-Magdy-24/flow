@@ -469,7 +469,7 @@ void main() {
   });
 
   testWidgets('doc type editor: create posts code and the approval cycle; edit puts it back', (tester) async {
-    tester.view.physicalSize = const Size(800, 2600);
+    tester.view.physicalSize = const Size(800, 5200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     const s = Strings('en');
