@@ -302,10 +302,13 @@ void main() {
             'resilience',
             'accountSecurity',
             'signatures',
+            'liveGraph',
           ]));
       for (final gated in [
         'canvas',
         'pdfForm',
+        'subflowNode',
+        'scanForm',
         'navisionLink',
         'productionOps',
         'securityReference',
@@ -325,6 +328,8 @@ void main() {
           containsAll([
             'canvas',
             'pdfForm',
+            'subflowNode',
+            'scanForm',
             'navisionLink',
             'productionOps',
             'securityReference',
@@ -333,6 +338,9 @@ void main() {
       const parity = [
         'startHere',
         'canvas',
+        'subflowNode',
+        'scanForm',
+        'liveGraph',
         'dependentPapers',
         'navisionLink',
         'pdfForm',
@@ -372,8 +380,15 @@ void main() {
       expect(ids.first, 'startHere');
       expect(
           ids,
-          containsAllInOrder(
-              ['canvas', 'pdfForm', 'navisionLink', 'securityReference']));
+          containsAllInOrder([
+            'canvas',
+            'subflowNode',
+            'pdfForm',
+            'scanForm',
+            'liveGraph',
+            'navisionLink',
+            'securityReference'
+          ]));
     });
 
     test('new grants diff against the baseline, never on first sight', () {

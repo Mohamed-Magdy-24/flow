@@ -10,6 +10,8 @@ import { withTransaction } from '../infrastructure/db/pool.js';
 import { stageGrant } from './stage-holders.js';
 import { attachmentSlotsSchema } from '../domain/paper-form.js';
 import { approvalOrder, branchGraphProblem } from '../domain/canvas-routing.js';
+import { subflowTypeCode } from '../domain/subflow.js';
+import { checkSubflowTargets } from './subflow-canvas-validation.js';
 
 /** A node on either canvas: a soft card with an icon, a label, a position and an owner. */
 export interface CanvasNode {
@@ -105,7 +107,7 @@ function spawnsOf(config: Record<string, unknown>): { typeCode: string; required
     .filter((x) => x.typeCode.length > 0);
 }
 
-const CYCLE_KINDS = ['trigger', 'approval', 'action'];
+const CYCLE_KINDS = ['trigger', 'approval', 'action', 'subflow'];
 const TYPE_KINDS = ['field_group', 'attachment', 'cycle_link'];
 
 /**
@@ -160,7 +162,7 @@ export class CanvasService {
         // that started on it. The list says so instead of showing it as a live, empty board.
         inUse: (row.doc_type_code as string | null) !== null,
         terminalState: row.terminal_state as string,
-        stepCount: canvas.nodes.filter((n) => n.kind === 'approval').length,
+        stepCount: canvas.nodes.filter((n) => n.kind === 'approval' || n.kind === 'subflow').length,
       });
     }
     return out;
@@ -169,10 +171,22 @@ export class CanvasService {
   async saveCycle(p: Principal, workflowId: string, input: CanvasInput): Promise<Canvas> {
     this.requireManager(p);
     this.checkKinds(input, CYCLE_KINDS, 'cycle');
-    // A cycle with no approval stage would leave every paper of its type unable to move, so it is
-    // refused here rather than discovered at submit.
-    if (input.nodes.filter((n) => n.kind === 'approval').length === 0) {
+    // A cycle with no stage at all would leave every paper of its type unable to move, so it is
+    // refused here rather than discovered at submit. A subflow is a stage: the paper waits there
+    // on the linked paper, so a cycle that only invokes another cycle is a route.
+    if (input.nodes.filter((n) => n.kind === 'approval' || n.kind === 'subflow').length === 0) {
       throw invalid('A cycle needs at least one approval stage', { nodes: 'no_approval' });
+    }
+    // A subflow names the paper type it invokes and nobody holds it: a holder on the node would
+    // promise a person a stage the engine never gives them.
+    for (const node of input.nodes) {
+      if (node.kind !== 'subflow') continue;
+      if (!subflowTypeCode(node.config)) {
+        throw invalid('A subflow stage needs the paper type it invokes', { subflow: 'no_type' });
+      }
+      if (node.ownerUserId || node.ownerRole) {
+        throw invalid('A subflow stage is held by nobody; the linked paper decides it', { subflow: 'has_holder' });
+      }
     }
     // Every approval node names its holder: a role, or one employee. A node with
     // neither would derive no stage and the paper would silently skip it.
@@ -184,6 +198,7 @@ export class CanvasService {
     return withTransaction(this.pool, async (tx) => {
       const wf = await tx.query('SELECT id, code, name, terminal_state FROM workflows WHERE id = $1', [workflowId]);
       if (wf.rowCount === 0) throw notFound('Cycle not found');
+      await checkSubflowTargets(tx, workflowId, input.nodes.filter((n) => n.kind === 'subflow').map((n) => subflowTypeCode(n.config)!));
       const used = await tx.query('SELECT count(*)::int AS n FROM documents WHERE workflow_id = $1', [workflowId]);
       // With no paper on this route the board can be rewritten in place: there is nobody to disturb.
       if (used.rows[0].n === 0) {
@@ -225,7 +240,7 @@ export class CanvasService {
     // changing the value a condition reads, changes where papers in flight go even when the stage
     // list itself is identical, so it versions the cycle like any other route change.
     const route = await tx.query(
-      `SELECT n.step_no, n.condition, e.branch, t.step_no AS to_step
+      `SELECT n.step_no, n.kind, n.config->>'subflowTypeCode' AS subflow_type, n.condition, e.branch, t.step_no AS to_step
          FROM cycle_nodes n
          LEFT JOIN cycle_edges e ON e.from_node = n.id
          LEFT JOIN cycle_nodes t ON t.id = e.to_node
@@ -234,7 +249,7 @@ export class CanvasService {
       [workflowId],
     );
     const edges = route.rows
-      .map((x) => [x.step_no, JSON.stringify(x.condition ?? null), x.branch, x.to_step].join(':'))
+      .map((x) => [x.step_no, x.kind, x.subflow_type, JSON.stringify(x.condition ?? null), x.branch, x.to_step].join(':'))
       .join('|');
     return `${steps}#${edges}`;
   }
@@ -388,8 +403,12 @@ export class CanvasService {
           `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_user_id, owner_role, step_no, config, condition, spawns)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
           [
-            ownerId, node.kind, node.label, node.icon, node.posX, node.posY, node.ownerKind, node.ownerUserId ?? null,
-            node.ownerRole ?? null, node.stepNo ?? null, JSON.stringify(node.config), node.condition ? JSON.stringify(node.condition) : null,
+            ownerId, node.kind, node.label, node.icon, node.posX, node.posY,
+            // A subflow stage is held by nobody, whatever the client sent as its owner.
+            node.kind === 'subflow' ? 'none' : node.ownerKind,
+            node.kind === 'subflow' ? null : (node.ownerUserId ?? null),
+            node.kind === 'subflow' ? null : (node.ownerRole ?? null),
+            node.stepNo ?? null, JSON.stringify(node.config), node.condition ? JSON.stringify(node.condition) : null,
             // The papers a stage raises live in their own column: that is the one the engine reads
             // when the stage is approved, so the panel and the engine share one source of truth.
             JSON.stringify(spawnsOf(node.config)),
@@ -449,13 +468,28 @@ export class CanvasService {
     // A stage keeps the routing it already had: the resolver lives with the runtime step, so a save
     // that only moves cards must never quietly turn a routed stage into a fixed-role one.
     const existing = (await tx.query('SELECT role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1', [workflowId])).rows;
-    const routing = new Map(existing.map((r) => [(r.assignee_user_id as string | null) ?? (r.role_code as string), r]));
+    const routing = new Map(
+      existing
+        .filter((r) => (r.assignee_user_id as string | null) !== null || (r.role_code as string | null) !== null)
+        .map((r) => [(r.assignee_user_id as string | null) ?? (r.role_code as string), r]),
+    );
     await tx.query('DELETE FROM workflow_steps WHERE workflow_id = $1', [workflowId]);
     // Stage numbers are unique per cycle, so they are cleared before the new order is written;
     // otherwise renumbering a board collides with the number a stage still holds.
     await tx.query('UPDATE cycle_nodes SET step_no = NULL WHERE workflow_id = $1', [workflowId]);
     for (const [index, node] of order.entries()) {
       const config = (node.config ?? {}) as { resolver?: string; actionKind?: string; returnTo?: string; requiresSignature?: boolean; roleCode?: string };
+      if (node.kind === 'subflow') {
+        // Held by nobody: the step exists so the paper has somewhere to wait, and its outcome
+        // arrives from the linked paper, never from a person deciding this stage.
+        await tx.query(
+          `INSERT INTO workflow_steps (workflow_id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature)
+           VALUES ($1,$2,NULL,NULL,'fixed_role','subflow','creator',false)`,
+          [workflowId, index + 1],
+        );
+        await tx.query('UPDATE cycle_nodes SET step_no = $2, updated_at = now() WHERE id = $1', [node.id, index + 1]);
+        continue;
+      }
       // A person node derives a stage held by that employee alone; a role node
       // derives the role stage it always did. The node is the cycle, either way.
       const assigneeUserId = (node.owner_user_id as string | null) ?? null;
