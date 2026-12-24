@@ -116,4 +116,24 @@ describe('simulate', () => {
     expect(evaluateNode(node('a', 'approval'), {})).toBeNull();
     expect(simulate({ nodes: [], edges: [] }, {})).toEqual({ steps: [], stop: 'empty', missingSide: null });
   });
+  it('walks a subflow stage down the side the linked paper outcome chooses', () => {
+    const board: SimBoard = {
+      nodes: [
+        node('start', 'trigger'),
+        node('invoke', 'subflow', { config: { subflowTypeCode: 'CDV' } }),
+        node('accounting', 'approval'),
+        node('accounts', 'approval'),
+      ],
+      edges: [
+        { from: 'start', to: 'invoke', branch: null },
+        { from: 'invoke', to: 'accounting', branch: 'true' },
+        { from: 'invoke', to: 'accounts', branch: 'false' },
+      ],
+    };
+    expect(conditionFields(board)).toContain('subflow:CDV');
+    expect(simulate(board, {}).steps.map((x) => x.nodeId)).toEqual(['start', 'invoke', 'accounting']);
+    const failed = simulate(board, { 'subflow:CDV': 'false' });
+    expect(failed.steps.map((x) => x.nodeId)).toEqual(['start', 'invoke', 'accounts']);
+    expect(failed.steps[1]).toMatchObject({ side: 'false' });
+  });
 });

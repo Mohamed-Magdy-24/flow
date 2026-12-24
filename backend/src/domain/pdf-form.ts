@@ -21,8 +21,12 @@ export interface PdfField {
   y: number;
   width: number;
   height: number;
-  /** How the field was found: a real AcroForm widget, a writing line, a box, or a checkbox. */
-  source: 'acroform' | 'line' | 'box' | 'checkbox';
+  /** How the field was found: a real AcroForm widget, a writing line, a box, a checkbox, or OCR of a scan/photo. */
+  source: 'acroform' | 'line' | 'box' | 'checkbox' | 'ocr';
+  /** OCR proposals only: 0..1, how sure the scan reading is. A person confirms every proposal. */
+  confidence?: number;
+  /** The same rectangle normalized to the page (0..1, origin top-left), for overlays on a page image. */
+  norm?: { x: number; y: number; width: number; height: number };
   /** Signature fields only: the stage role whose approver signs here. Null until mapped. */
   roleCode?: string | null;
   /** AcroForm fields only: the widget's own name, so its value can be set natively. */
@@ -35,6 +39,64 @@ export interface PdfInspection {
   pages: { width: number; height: number }[];
   fields: PdfField[];
   textChars: number;
+  /** Scan only: the fields are OCR proposals from the page image, to confirm or adjust by hand. */
+  ocr?: boolean;
+}
+
+/** Fills each field's normalized rectangle from its page size, when the page is known. */
+export function withNorm(fields: PdfField[], pages: { width: number; height: number }[]): PdfField[] {
+  return fields.map((f) => {
+    const page = pages[f.page];
+    if (!page || page.width <= 0 || page.height <= 0) return f;
+    const round = (n: number) => Math.round(n * 10000) / 10000;
+    return {
+      ...f,
+      norm: {
+        x: round(f.x / page.width),
+        y: round(1 - (f.y + f.height) / page.height),
+        width: round(f.width / page.width),
+        height: round(f.height / page.height),
+      },
+    };
+  });
+}
+
+export interface SignaturePlacement {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Where the signer's name goes: under the mark, inside the box when the box is tall enough. */
+  nameY: number;
+  nameCentered: boolean;
+}
+
+/**
+ * Where a signature image lands for a field, sized by the blank itself. A tall empty box
+ * (the scanned "Manager" box) holds the mark inside it, scaled to the box with a strip at
+ * the bottom for the signer's name; a writing line keeps the mark directly above the line
+ * with the name under it. The mark never spills past the blank's width.
+ */
+export function signaturePlacement(field: PdfField, imageAspect: number): SignaturePlacement {
+  const aspect = imageAspect > 0 && Number.isFinite(imageAspect) ? imageAspect : 3;
+  if (field.height >= 30) {
+    const nameStrip = field.height >= 44 ? 14 : 4;
+    const availWidth = Math.max(10, field.width - 8);
+    const availHeight = Math.max(8, field.height - nameStrip - 4);
+    const width = Math.min(availWidth, availHeight * aspect);
+    const height = width / aspect;
+    return {
+      x: field.x + (field.width - width) / 2,
+      y: field.y + nameStrip + Math.max(0, (availHeight - height) / 2),
+      width,
+      height,
+      nameY: field.y + 3,
+      nameCentered: true,
+    };
+  }
+  const width = Math.min(field.width, 150);
+  const height = Math.min(44, width / aspect);
+  return { x: field.x, y: field.y + 3, width, height, nameY: field.y - 11, nameCentered: false };
 }
 
 /** One run of printed text with its baseline position, as read from the content stream. */
