@@ -639,5 +639,22 @@
   "capabilitiesReadOnlyOn": "capabilities.readOnlyOn",
   "capabilitiesReadOnlyOff": "capabilities.readOnlyOff",
   "kindTransfer": "kind.transfer",
-  "capabilitiesNameIntegrationsOwnAccount": "capabilities.name.integrations.ownAccount"
+  "capabilitiesNameIntegrationsOwnAccount": "capabilities.name.integrations.ownAccount",
+  "notifprefsEventAccessRequestSubmitted": "notifprefs.event.access_request_submitted",
+  "notifprefsEventAccessRequestApproved": "notifprefs.event.access_request_approved",
+  "notifprefsEventAccessRequestRejected": "notifprefs.event.access_request_rejected",
+  "notifprefsEventDraftCreatedForYou": "notifprefs.event.draft_created_for_you",
+  "notifprefsEventDocumentForwarded": "notifprefs.event.document_forwarded",
+  "notifprefsEventDocumentReassigned": "notifprefs.event.document_reassigned",
+  "notifprefsEventBreakGlass": "notifprefs.event.break_glass",
+  "notifprefsEventAnnouncement": "notifprefs.event.announcement",
+  "notifprefsEventDelegationRequested": "notifprefs.event.delegation_requested",
+  "notifprefsEventPaperTransferred": "notifprefs.event.paper_transferred",
+  "notifprefsEventDocumentCreated": "notifprefs.event.document_created",
+  "notifprefsEventCycleCreated": "notifprefs.event.cycle_created",
+  "notifprefsEventResubmitDueSoon": "notifprefs.event.resubmit_due_soon",
+  "notifprefsEventResubmitOverdue": "notifprefs.event.resubmit_overdue",
+  "notifprefsEventPaperSpawned": "notifprefs.event.paper_spawned",
+  "notifprefsEventAutomationNotify": "notifprefs.event.automation_notify",
+  "notifprefsEventAutomationRunFailed": "notifprefs.event.automation_run_failed"
 }

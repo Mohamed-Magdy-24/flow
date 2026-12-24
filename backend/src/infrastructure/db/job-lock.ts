@@ -37,4 +37,5 @@ export const JOB_LOCK = {
   deadlineSweep: 7_104n,
   integrationDispatch: 7_105n,
   automationDispatch: 7_106n,
+  pushDispatch: 7_107n,
 } as const;
