@@ -821,7 +821,7 @@ class _NodeCard extends StatelessWidget {
                     child: Wrap(spacing: Tk.s1, children: [
                       if (node.hasCondition)
                         _Chip(icon: LucideIcons.gitBranch, label: takenSide == null ? t('canvas.condition') : t('canvas.branch.$takenSide')),
-                      if (node.requiresSignature) _Chip(label: t('flow.signs')),
+                      if (node.requiresSignature) _Chip(label: t('flow.needsSignature')),
                     ]),
                   ),
               ]),
