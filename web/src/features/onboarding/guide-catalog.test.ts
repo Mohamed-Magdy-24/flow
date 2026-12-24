@@ -15,6 +15,15 @@ describe('guide catalogue', () => {
     expect(ids).toContain('home');
     expect(ids).toContain('signatures');
     expect(ids).toContain('guide');
+    expect(ids).toContain('startHere');
+    expect(ids).toContain('dependentPapers');
+    expect(ids).toContain('transferPaper');
+    expect(ids).toContain('resilience');
+    expect(ids).toContain('accountSecurity');
+    expect(ids).not.toContain('canvas');
+    expect(ids).not.toContain('pdfForm');
+    expect(ids).not.toContain('productionOps');
+    expect(ids).not.toContain('securityReference');
     expect(ids).not.toContain('locations');
     expect(ids).not.toContain('users');
     expect(ids).not.toContain('approvals');
@@ -35,6 +44,7 @@ describe('guide catalogue', () => {
   it('shows integrations to a person with a usable connection', () => {
     const ids = visibleGuideEntries({ can: () => false, integrationsUsable: 1 }).map((e) => e.id);
     expect(ids).toContain('integrations');
+    expect(ids).toContain('navisionLink');
   });
 
   it('every entry has title, body and action in both languages, and an exact route', () => {
@@ -51,23 +61,30 @@ describe('guide catalogue', () => {
   it('routes are unique per entry except shared screens', () => {
     const byRoute = new Map<string, string[]>();
     for (const e of GUIDE_ENTRIES) byRoute.set(e.route, [...(byRoute.get(e.route) ?? []), e.id]);
-    // Departments live on the Locations screen; paper tools open from My documents.
+    // Shared screens: several entries explain different features of one screen.
     expect(byRoute.get('/settings/locations')).toEqual(['departments', 'locations']);
-    expect(byRoute.get('/documents')).toEqual(['myDocuments', 'paperTools']);
+    expect(byRoute.get('/documents')).toEqual(['dependentPapers', 'myDocuments', 'paperTools', 'transferPaper']);
+    expect(byRoute.get('/settings/account')).toEqual(['account', 'accountSecurity']);
+    expect(byRoute.get('/settings/cycles')).toEqual(['canvas', 'cycles']);
+    expect(byRoute.get('/settings/document-types')).toEqual(['documentTypes', 'pdfForm']);
+    expect(byRoute.get('/settings/integrations')).toEqual(['integrations', 'navisionLink']);
+    expect(byRoute.get('/documents/new')).toEqual(['newDocument', 'resilience']);
+    expect(byRoute.get('/settings/audit')).toEqual(['audit', 'productionOps', 'securityReference']);
+    expect(byRoute.get('/?onboarding=replay')).toEqual(['startHere']);
   });
 });
 
 describe('onboarding steps', () => {
-  it('a standard user gets welcome, signatures and the guide — no setup they cannot do', () => {
+  it('a standard user gets welcome, signatures, a first paper and the guide — no setup they cannot do', () => {
     expect(visibleOnboardingSteps(nobody).map((s) => s.id)).toEqual([
-      'welcome', 'cycle', 'privacy', 'signatures', 'ready',
+      'welcome', 'cycle', 'privacy', 'signatures', 'firstPaper', 'ready',
     ]);
   });
 
   it('an administrator gets the full setup in build order', () => {
     expect(visibleOnboardingSteps(admin).map((s) => s.id)).toEqual([
       'welcome', 'cycle', 'privacy', 'location', 'usersRoles', 'departments',
-      'documentTypesCycles', 'signatures', 'integrations', 'ready',
+      'documentTypesCycles', 'canvasTest', 'signatures', 'integrations', 'firstPaper', 'ready',
     ]);
   });
 
@@ -77,6 +94,8 @@ describe('onboarding steps', () => {
     expect(routes.usersRoles).toBe('/settings/users');
     expect(routes.departments).toBe('/settings/locations');
     expect(routes.documentTypesCycles).toBe('/settings/document-types');
+    expect(routes.canvasTest).toBe('/settings/cycles');
+    expect(routes.firstPaper).toBe('/documents/new');
     expect(routes.signatures).toBe('/settings/signatures');
     expect(routes.integrations).toBe('/settings/integrations');
   });

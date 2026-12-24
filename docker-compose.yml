@@ -1,6 +1,9 @@
+# Log retention target: ~30 days per container. json-file rotates by size,
+# not age, so the cap is sized generously (500MB/container) and bounded so
+# logs can never fill the disk. Ship logs off-host for a hard 30-day record.
 x-logging: &default-logging
   driver: json-file
-  options: { max-size: "10m", max-file: "5" }
+  options: { max-size: "50m", max-file: "10" }
 
 x-api-env: &api-env
   NODE_ENV: production
@@ -42,6 +45,24 @@ x-api-env: &api-env
   TOTP_CHALLENGE_MAX_ATTEMPTS: ${TOTP_CHALLENGE_MAX_ATTEMPTS:-5}
   TOTP_ENROLLMENT_TTL_MINUTES: ${TOTP_ENROLLMENT_TTL_MINUTES:-15}
   TOTP_RECOVERY_CODE_COUNT: ${TOTP_RECOVERY_CODE_COUNT:-10}
+  # Operator alerts (docs/PRODUCTION_RUNBOOK.md). Empty = alerting off; the API
+  # treats an empty value as unset, so these are safe to leave blank in .env.
+  ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+  ALERT_SERVER_ERROR_THRESHOLD: ${ALERT_SERVER_ERROR_THRESHOLD:-10}
+  ALERT_AUTH_FAILURE_THRESHOLD: ${ALERT_AUTH_FAILURE_THRESHOLD:-20}
+  # Optional scale-out / integration wiring. Empty = built-in default.
+  REDIS_URL: ${REDIS_URL:-}
+  DATABASE_DIRECT_URL: ${DATABASE_DIRECT_URL:-}
+  INSTALLATION_CURRENCY: ${INSTALLATION_CURRENCY:-EGP}
+  RETURN_RESUBMIT_HOURS: ${RETURN_RESUBMIT_HOURS:-72}
+  RETURN_REMIND_HOURS: ${RETURN_REMIND_HOURS:-12}
+  DEADLINE_SWEEP_MINUTES: ${DEADLINE_SWEEP_MINUTES:-15}
+  SIGNATURE_MAX_BYTES: ${SIGNATURE_MAX_BYTES:-524288}
+  BULK_ZIP_MAX_ENTRIES: ${BULK_ZIP_MAX_ENTRIES:-200}
+  BULK_ZIP_MAX_TOTAL_BYTES: ${BULK_ZIP_MAX_TOTAL_BYTES:-209715200}
+  ETA_SIGNING_BRIDGE_URL: ${ETA_SIGNING_BRIDGE_URL:-}
+  ETA_SIGNING_BRIDGE_TOKEN: ${ETA_SIGNING_BRIDGE_TOKEN:-}
+  WEB_URL: ${WEB_URL:-}
 
 services:
   db:
@@ -51,7 +72,12 @@ services:
       POSTGRES_DB: flow
       POSTGRES_USER: flow
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
-    volumes: [dbdata:/var/lib/postgresql/data]
+      # Fresh volumes only: init script creates the least-privilege runtime
+      # role. Existing volumes: run ops/db-roles.sh once (docs/DATABASE.md).
+      FLOW_APP_PASSWORD: ${FLOW_APP_PASSWORD:?set in .env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./ops/db-init:/docker-entrypoint-initdb.d:ro
     security_opt: ["no-new-privileges:true"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U flow -d flow"]
@@ -77,7 +103,13 @@ services:
     depends_on:
       db: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
-    environment: *api-env
+    # Runtime connects as flow_app (DML only, RLS-bound), never as the owner.
+    # The shared anchor still carries owner values for migrate; override here.
+    environment:
+      <<: *api-env
+      DATABASE_URL: postgres://flow_app@db:5432/flow
+      DATABASE_DIRECT_URL: postgres://flow_app@db:5432/flow
+      DB_PASSWORD: ${FLOW_APP_PASSWORD:?set in .env}
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     read_only: true
