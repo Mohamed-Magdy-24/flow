@@ -4,6 +4,7 @@ import { Badge, Card, QueryError, SkeletonRows, useToast } from '../../design-sy
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
 import { useApiError } from '../../shared/hooks/useApiError';
+import { WebPushCard } from './WebPushCard';
 import './NotificationPrefsPage.css';
 
 const EVENTS = [
@@ -24,10 +25,20 @@ const EVENTS = [
   'access_request_rejected',
   'step_reminder',
   'step_escalated',
+  'draft_created_for_you',
+  'document_forwarded',
+  'document_reassigned',
+  'break_glass',
+  'announcement',
+  'delegation_requested',
+  'paper_transferred',
   'document_created',
   'cycle_created',
   'resubmit_due_soon',
   'resubmit_overdue',
+  'paper_spawned',
+  'automation_notify',
+  'automation_run_failed',
 ];
 
 export function NotificationPrefsPage() {
@@ -58,6 +69,7 @@ export function NotificationPrefsPage() {
   return (
     <>
       <PageHeader title={t('notifprefs.title')} subtitle={t('notifprefs.subtitle')} />
+      <WebPushCard />
       <Card>
         {prefs.isLoading ? (
           <SkeletonRows label={t('common.loading')} />

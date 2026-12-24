@@ -16,6 +16,7 @@ import type { SlaService } from '../../application/sla-service.js';
 import type { DeadlineService } from '../../application/deadline-service.js';
 import type { RetentionService } from '../../application/retention-service.js';
 import type { TrackingService } from '../../application/tracking-service.js';
+import type { PushService } from '../../application/push-service.js';
 import type { DashboardService } from '../../application/dashboard-service.js';
 import type { AccountService } from '../../application/account-service.js';
 import type { AccessRequestService } from '../../application/access-request-service.js';
@@ -76,6 +77,7 @@ export interface Services {
   dms: DmService;
   dashboards: DashboardService;
   tracking: TrackingService;
+  push: PushService;
   sla: SlaService;
   deadlines: DeadlineService;
   retention: RetentionService;
