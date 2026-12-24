@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Outside-app push. The server sends title/body in the person's
+         language; these are the channel name and the generic fallback. -->
+    <string name="flow_notification_channel_name">Flow notifications</string>
+    <string name="flow_notification_channel_description">Documents waiting on you and other Flow events</string>
+    <string name="flow_notification_fallback_title">Flow</string>
+    <string name="flow_notification_fallback_body">You have a new notification</string>
+</resources>
