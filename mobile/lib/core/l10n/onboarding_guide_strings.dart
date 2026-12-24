@@ -231,7 +231,10 @@ const _en = <String, String>{
       'Navision user name and password — only yours, never someone '
       'else\'s. Flow then sees exactly what your Navision permissions '
       'allow, and only the services Navision has published. Papers '
-      'move both ways through your link, entered once — Navision is '
+      'move both ways through your link, entered once. Your permitted '
+      'Navision modules open from the drawer: control their records '
+      'live through your own sign-in, published services only, '
+      're-read every few seconds. Navision is '
       'the only source of the serial, and dependent papers carry the '
       'same code. The Tax Authority portal is '
       'different: it needs the company\'s credentials and its signer.',
@@ -519,7 +522,10 @@ const _ar = <String, String>{
       'أدخل عنوان خادم Navision أو رقمه، واسم مستخدمك وكلمة مرورك في '
       'Navision — حسابك أنت فقط، لا حساب غيرك أبداً. عندها يرى Flow '
       'بالضبط ما تسمح به صلاحياتك في Navision، والخدمات المنشورة فقط. '
-      'الأوراق تتحرك في الاتجاهين عبر ربطك، وتُدخل مرة واحدة — '
+      'الأوراق تتحرك في الاتجاهين عبر ربطك، وتُدخل مرة واحدة. وحدات '
+      'نافيجن المسموحة لك تُفتح من القائمة: تحكم في سجلاتها مباشرة '
+      'عبر تسجيل دخولك، الخدمات المنشورة فقط، وتُعاد قراءتها كل بضع '
+      'ثوانٍ. '
       'نافيجن هو المصدر الوحيد للسيريال، والأوراق التابعة تحمل الكود '
       'نفسه. أما بوابة مصلحة الضرائب '
       'فمختلفة: تحتاج بيانات الشركة وموقّعها.',

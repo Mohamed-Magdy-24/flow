@@ -61,6 +61,12 @@ function startExternalSystem(): Promise<string> {
         res.end(JSON.stringify({ No: code, Description: body.Description ?? '' }));
         return;
       }
+      if (req.method === 'DELETE' && url.startsWith('/Documents')) {
+        external.updates.push({ url, method: req.method, body });
+        res.writeHead(204);
+        res.end();
+        return;
+      }
       if ((req.method === 'PATCH' || req.method === 'MERGE') && url.startsWith('/Documents')) {
         external.updates.push({ url, method: req.method, body });
         res.writeHead(204);
@@ -455,5 +461,53 @@ describe('a connection that belongs to one person', () => {
     expect(token.every((t: { revoked_at: Date | null }) => t.revoked_at !== null)).toBe(true);
     const closed = await h.call('POST', '/integrations/webhook/flow_thisTokenWasRevokedWithTheConnection', { body: { eventId: 'x' } });
     expect(closed.status).toBeGreaterThanOrEqual(400);
+  });
+});
+
+describe('the Navision modules mirror', () => {
+  it('lists only permitted modules and controls records through the owner sign-in', async () => {
+    external.documents = [{ No: 'NAV-100001', Description: 'Module record', Document_Type: 'Invoice' }];
+    const modules = await h.call('GET', '/navision/modules', { token: tokens.cfo! });
+    expect(modules.status).toBe(200);
+    const mine = modules.body.items.find((m: { sourceId: string }) => m.sourceId === sourceId);
+    expect(mine).toBeTruthy();
+    expect(mine.writable).toBe(true);
+    expect(mine.entitySet).toBe('Documents');
+
+    const records = await h.call('GET', `/navision/modules/${integrationId}/${sourceId}/records`, { token: tokens.cfo! });
+    expect(records.status).toBe(200);
+    expect(records.body.writable).toBe(true);
+    expect(records.body.items[0].key).toBe('NAV-100001');
+    expect(records.body.items[0].fields.Description).toBe('Module record');
+
+    const created = await h.call('POST', `/navision/modules/${integrationId}/${sourceId}/records`, {
+      token: tokens.cfo!,
+      body: { action: 'create', values: { Description: 'Created in Flow' } },
+    });
+    expect(created.status).toBe(200);
+    expect(created.body.ok).toBe(true);
+
+    const updated = await h.call('POST', `/navision/modules/${integrationId}/${sourceId}/records`, {
+      token: tokens.cfo!,
+      body: { action: 'update', key: 'NAV-100001', values: { Description: 'Changed in Flow' } },
+    });
+    expect(updated.status).toBe(200);
+    expect(external.updates.some((u) => u.method === 'PATCH' && u.body.Description === 'Changed in Flow')).toBe(true);
+
+    const deleted = await h.call('POST', `/navision/modules/${integrationId}/${sourceId}/records`, {
+      token: tokens.cfo!,
+      body: { action: 'delete', key: 'NAV-100001' },
+    });
+    expect(deleted.status).toBe(200);
+    expect(external.updates.some((u) => u.method === 'DELETE')).toBe(true);
+
+    // Someone the link was never shared with sees no module and cannot write through it.
+    const theirs = await h.call('GET', '/navision/modules', { token: tokens.employee! });
+    expect(theirs.body.items.find((m: { sourceId: string }) => m.sourceId === sourceId)).toBeUndefined();
+    const refused = await h.call('POST', `/navision/modules/${integrationId}/${sourceId}/records`, {
+      token: tokens.employee!,
+      body: { action: 'create', values: { Description: 'Not mine' } },
+    });
+    expect([403, 404]).toContain(refused.status);
   });
 });
