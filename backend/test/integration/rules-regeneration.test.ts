@@ -41,4 +41,22 @@ describe('regenerating a person’s rules', () => {
     const regenerated = await h.pool.query(`SELECT count(*)::int AS n FROM access_rules WHERE subject_user_id = $1 AND origin = 'generated'`, [userId]);
     expect(regenerated.rows[0].n).toBeGreaterThan(0);
   }, 60_000);
+
+  it('keeps manual stage rules when generated rules refresh', async () => {
+    const step = await h.pool.query<{ resource_step_id: string; workflow_id: string }>(
+      `SELECT r.resource_step_id, s.workflow_id
+         FROM access_rules r JOIN workflow_steps s ON s.id = r.resource_step_id
+        WHERE r.origin = 'generated' AND r.resource_step_id IS NOT NULL
+        LIMIT 1`,
+    );
+    await h.pool.query(
+      `INSERT INTO access_rules (code, subject_kind, subject_user_id, action, resource_kind, resource_step_id, effect, origin)
+       VALUES ('manual:stage-refresh-test', 'person', $1, 'documents.cancel', 'step', $2, 'allow', 'manual')
+       ON CONFLICT (code) DO NOTHING`,
+      [h.ids.employee, step.rows[0]!.resource_step_id],
+    );
+    await h.pool.query('SELECT flow_refresh_stage_rules($1)', [step.rows[0]!.workflow_id]);
+    const manual = await h.pool.query("SELECT 1 FROM access_rules WHERE code = 'manual:stage-refresh-test'");
+    expect(manual.rowCount).toBe(1);
+  });
 });
