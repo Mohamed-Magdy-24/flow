@@ -1400,6 +1400,15 @@ export interface NavArchiveSource {
   siteNameAr: string | null;
 }
 
+export interface NavModule extends NavArchiveSource {
+  writable: boolean;
+}
+
+export interface NavModuleRecord {
+  key: string;
+  fields: Record<string, string>;
+}
+
 export interface NavArchivePaper {
   key: string;
   title: string;
