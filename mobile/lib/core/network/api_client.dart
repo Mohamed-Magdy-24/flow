@@ -297,34 +297,77 @@ class ApiClient {
   /// changed". Reconnects with backoff up to 30s and pings once after a reopen,
   /// because pings sent while the socket was down are lost. No polling, no
   /// payload on the wire — the counters refetch through the normal API.
-  Stream<void> realtimePings() async* {
-    var attempts = 0;
-    var openedBefore = false;
-    while (true) {
-      WebSocket? socket;
-      try {
-        if (baseUrl.isEmpty || _access == null) throw StateError('not signed in');
-        final ticket = (await postMap('/realtime/ticket', const {}))['ticket'] as String;
-        final wsBase = baseUrl.replaceAll(RegExp(r'/+$'), '').replaceFirst(RegExp(r'^http'), 'ws');
-        socket = await WebSocket.connect('$wsBase${AppConfig.apiPrefix}/ws?ticket=${Uri.encodeQueryComponent(ticket)}')
-            .timeout(requestTimeout);
-        attempts = 0;
-        if (openedBefore) yield null;
-        openedBefore = true;
-        await for (final message in socket) {
-          try {
-            if ((jsonDecode('$message') as Map)['type'] == 'invalidate') yield null;
-          } catch (_) {
-            // ignore malformed payloads
-          }
-        }
-      } catch (_) {
-        // fall through to the backoff below
-      } finally {
-        await socket?.close();
-      }
-      attempts += 1;
-      await _sleep(Duration(milliseconds: attempts >= 5 ? 30000 : 1000 * (1 << attempts)));
+  Stream<void> realtimePings() {
+    // A controller, not async*: cancelling must also cancel the backoff
+    // timer and close the socket at once, or a disposed shell leaves a
+    // pending timer behind (the widget tests caught exactly that).
+    late StreamController<void> controller;
+    var stopped = false;
+    WebSocket? activeSocket;
+    Timer? backoffTimer;
+    Completer<void>? backoffDone;
+    Future<void> backoff(Duration delay) {
+      backoffDone = Completer<void>();
+      backoffTimer = Timer(delay, () {
+        if (!(backoffDone?.isCompleted ?? true)) backoffDone!.complete();
+      });
+      return backoffDone!.future;
     }
+    Future<void> run() async {
+      var attempts = 0;
+      var openedBefore = false;
+      while (!stopped) {
+        WebSocket? socket;
+        try {
+          if (baseUrl.isEmpty || _access == null) {
+            throw StateError('not signed in');
+          }
+          final ticket =
+              (await postMap('/realtime/ticket', const {}))['ticket'] as String;
+          final wsBase = baseUrl
+              .replaceAll(RegExp(r'/+$'), '')
+              .replaceFirst(RegExp(r'^http'), 'ws');
+          socket = await WebSocket.connect(
+            '$wsBase${AppConfig.apiPrefix}/ws?ticket=${Uri.encodeQueryComponent(ticket)}',
+          ).timeout(requestTimeout);
+          activeSocket = socket;
+          if (stopped) return;
+          attempts = 0;
+          if (openedBefore) controller.add(null);
+          openedBefore = true;
+          await for (final message in socket) {
+            if (stopped) return;
+            try {
+              if (message is String &&
+                  (jsonDecode(message) as Map)['type'] == 'ping') {
+                controller.add(null);
+              }
+            } catch (_) {
+              // Not JSON, or not a ping: nothing to refresh.
+            }
+          }
+        } catch (_) {
+          // fall through to the backoff below
+        } finally {
+          if (identical(activeSocket, socket)) activeSocket = null;
+          await socket?.close();
+        }
+        if (stopped) return;
+        attempts += 1;
+        await backoff(
+          Duration(milliseconds: attempts >= 5 ? 30000 : 1000 * (1 << attempts)),
+        );
+      }
+    }
+    controller = StreamController<void>(
+      onListen: () => unawaited(run()),
+      onCancel: () {
+        stopped = true;
+        backoffTimer?.cancel();
+        if (!(backoffDone?.isCompleted ?? true)) backoffDone!.complete();
+        unawaited(activeSocket?.close() ?? Future<void>.value());
+      },
+    );
+    return controller.stream;
   }
 }
