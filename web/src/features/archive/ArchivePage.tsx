@@ -16,6 +16,7 @@ import { DateFieldValue, DateText } from '../../shared/DateText';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { NavisionArchive } from './NavisionArchive';
 import './ArchivePage.css';
+import { useDebouncedCallback } from '../../shared/hooks/useDebouncedCallback';
 
 const formatSize = (bytes: number): string => {
   if (bytes < 1024) return `${bytes} B`;
@@ -49,6 +50,9 @@ export function ArchivePage() {
     next.delete('page');
     setParams(next);
   };
+  // Typing searches after a short pause instead of on blur; the debounce
+  // keeps one request per pause, never one per keystroke.
+  const debouncedUpdate = useDebouncedCallback(update, 300);
 
 
   const columns: Column<ArchiveItem>[] = [
@@ -98,9 +102,9 @@ export function ArchivePage() {
         <>
       <form className="docfilters" onSubmit={(e) => e.preventDefault()}>
         <div className="docfilters__search">
-          <Input label={t('common.search')} defaultValue={params.get('q') ?? ''} placeholder={can('archiveCrossSearch') ? t('archive.searchPlaceholderCross') : t('archive.searchPlaceholder')} maxLength={100} onBlur={(e) => update('q', e.target.value.trim())} />
+          <Input label={t('common.search')} defaultValue={params.get('q') ?? ''} placeholder={can('archiveCrossSearch') ? t('archive.searchPlaceholderCross') : t('archive.searchPlaceholder')} maxLength={100} onChange={(e) => debouncedUpdate('q', e.target.value.trim())} />
         </div>
-        <Input label={t('common.type')} defaultValue={params.get('type') ?? ''} placeholder={t('archive.typePlaceholder')} maxLength={40} onBlur={(e) => update('type', e.target.value.trim())} />
+        <Input label={t('common.type')} defaultValue={params.get('type') ?? ''} placeholder={t('archive.typePlaceholder')} maxLength={40} onChange={(e) => debouncedUpdate('type', e.target.value.trim())} />
         <Select label={t('common.factory')} value={siteFilter} onChange={(e) => update('site_id', e.target.value)}>
           <option value="">{t('topbar.allFactories')}</option>
           {(profile?.sites ?? []).map((s) => (

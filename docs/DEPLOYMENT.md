@@ -50,16 +50,26 @@ curl -fsS http://localhost:8080/api/v1/health
 `.env` must carry real secrets before the first boot: `POSTGRES_PASSWORD`,
 a random `JWT_ACCESS_SECRET` (`openssl rand -hex 32` — production refuses
 to start with the sample value), and `CORS_ORIGINS` for the public origin.
-The API prints a one-time setup code in its logs while no Administrator
-exists (`docker compose logs api | grep "SETUP CODE"`); register the
-Administrator with it, as described in the README.
+While no Administrator exists, the API writes a one-time setup code to a
+file inside the API container — it is **never printed in production logs**.
+Read it once with `docker compose exec api cat /tmp/flow-setup-code`, then
+register the Administrator with it (sign-up page → Administrator), as
+described in the README. The code is consumed by that registration.
+
+Production checklist beyond the first boot (details:
+`docs/PRODUCTION_RUNBOOK.md`): serve the site over HTTPS behind a TLS
+reverse proxy and keep `COOKIE_SECURE=true` (plain HTTP is for a temporary
+LAN test only, with `COOKIE_SECURE=false`); set `ALERT_WEBHOOK_URL` in
+`.env` so error/sign-in bursts page the operator; install the nightly
+backup and per-minute uptime cron lines and copy backups off-host; point
+an external uptime monitor at the public `/api/v1/ready` URL.
 
 **Clean delivery, zero demo data.** A fresh deployment contains no demo
-papers, users, factories, document types or cycles. Migrations seed only
+papers, users, locations, document types or cycles. Migrations seed only
 reference data (the role catalogue and its capability bundles); the compose
 stack runs migrations only, never the demo seed, and `SEED_DEMO=true` is
 refused outright when `NODE_ENV=production`. The first Administrator is
-created by the owner through the setup-code sign-up above; factories, paper
+created by the owner through the setup-code sign-up above; locations, paper
 types and cycles are then configured in the product. Demo content exists
 only behind `SEED_DEMO=true` in development and test fixtures.
 

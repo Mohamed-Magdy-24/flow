@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { DashboardsPage } from './features/dashboards/DashboardsPage';
 import { EmptyState, LoadingMark } from './design-system/components';
@@ -9,9 +9,9 @@ import { ArchivePage } from './features/archive/ArchivePage';
 import { PortalPage } from './features/portal/PortalPage';
 import { BudgetsPage } from './features/budgets/BudgetsPage';
 import { MonitoringPage } from './features/monitoring/MonitoringPage';
-import { AdminHubPage } from './features/settings/AdminHubPage';
-import { GuidePage } from './features/settings/GuidePage';
-import { ConfigurationTransferPage } from './features/settings/ConfigurationTransferPage';
+const AdminHubPage = lazy(() => import('./features/settings/AdminHubPage').then((m) => ({ default: m.AdminHubPage })));
+const GuidePage = lazy(() => import('./features/settings/GuidePage').then((m) => ({ default: m.GuidePage })));
+const ConfigurationTransferPage = lazy(() => import('./features/settings/ConfigurationTransferPage').then((m) => ({ default: m.ConfigurationTransferPage })));
 import { InboxPage } from './features/inbox/InboxPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { DocumentDetailPage } from './features/documents/DocumentDetailPage';
@@ -20,29 +20,29 @@ import { DocumentListPage } from './features/documents/DocumentListPage';
 import { PrintSheetPage } from './features/documents/PrintSheetPage';
 import { HomePage } from './features/home/HomePage';
 import { NotificationsPage } from './features/notifications/NotificationsPage';
-import { FactoriesPage } from './features/settings/FactoriesPage';
-import { MyActivityPage } from './features/settings/MyActivityPage';
-import { DelegationsPage } from './features/settings/DelegationsPage';
-import { UsersPage } from './features/settings/UsersPage';
-import { RolesPage } from './features/settings/RolesPage';
-import { AuditPage } from './features/settings/AuditPage';
-import { NotificationPrefsPage } from './features/settings/NotificationPrefsPage';
+const FactoriesPage = lazy(() => import('./features/settings/FactoriesPage').then((m) => ({ default: m.FactoriesPage })));
+const MyActivityPage = lazy(() => import('./features/settings/MyActivityPage').then((m) => ({ default: m.MyActivityPage })));
+const DelegationsPage = lazy(() => import('./features/settings/DelegationsPage').then((m) => ({ default: m.DelegationsPage })));
+const UsersPage = lazy(() => import('./features/settings/UsersPage').then((m) => ({ default: m.UsersPage })));
+const RolesPage = lazy(() => import('./features/settings/RolesPage').then((m) => ({ default: m.RolesPage })));
+const AuditPage = lazy(() => import('./features/settings/AuditPage').then((m) => ({ default: m.AuditPage })));
+const NotificationPrefsPage = lazy(() => import('./features/settings/NotificationPrefsPage').then((m) => ({ default: m.NotificationPrefsPage })));
 import { AccountPage } from './features/account/AccountPage';
-import { SignaturesPage } from './features/settings/SignaturesPage';
-import { AccessPage } from './features/settings/AccessPage';
-import { PaperPermissionsPage } from './features/settings/PaperPermissionsPage';
-import { RulesPage } from './features/settings/RulesPage';
-import { IntegrationsPage } from './features/settings/IntegrationsPage';
-import { AccessRequestsPage } from './features/settings/AccessRequestsPage';
-import { DocTypesPage } from './features/settings/DocTypesPage';
-import { DocTypeEditorPage } from './features/settings/DocTypeEditorPage';
-import { CyclesPage } from './features/settings/CyclesPage';
-import { AutomationPage } from './features/settings/AutomationPage';
-import { WorkflowsPage } from './features/settings/automation/WorkflowsPage';
-import { RunsPage } from './features/settings/automation/RunsPage';
-import { WorkflowCanvasPage } from './features/settings/automation/WorkflowCanvasPage';
-import { TypeCanvasPage } from './features/settings/TypeCanvasPage';
-import { EtaSettingsPage } from './features/eta/EtaSettingsPage';
+const SignaturesPage = lazy(() => import('./features/settings/SignaturesPage').then((m) => ({ default: m.SignaturesPage })));
+const AccessPage = lazy(() => import('./features/settings/AccessPage').then((m) => ({ default: m.AccessPage })));
+const PaperPermissionsPage = lazy(() => import('./features/settings/PaperPermissionsPage').then((m) => ({ default: m.PaperPermissionsPage })));
+const RulesPage = lazy(() => import('./features/settings/RulesPage').then((m) => ({ default: m.RulesPage })));
+const IntegrationsPage = lazy(() => import('./features/settings/IntegrationsPage').then((m) => ({ default: m.IntegrationsPage })));
+const AccessRequestsPage = lazy(() => import('./features/settings/AccessRequestsPage').then((m) => ({ default: m.AccessRequestsPage })));
+const DocTypesPage = lazy(() => import('./features/settings/DocTypesPage').then((m) => ({ default: m.DocTypesPage })));
+const DocTypeEditorPage = lazy(() => import('./features/settings/DocTypeEditorPage').then((m) => ({ default: m.DocTypeEditorPage })));
+const CyclesPage = lazy(() => import('./features/settings/CyclesPage').then((m) => ({ default: m.CyclesPage })));
+const AutomationPage = lazy(() => import('./features/settings/AutomationPage').then((m) => ({ default: m.AutomationPage })));
+const WorkflowsPage = lazy(() => import('./features/settings/automation/WorkflowsPage').then((m) => ({ default: m.WorkflowsPage })));
+const RunsPage = lazy(() => import('./features/settings/automation/RunsPage').then((m) => ({ default: m.RunsPage })));
+const WorkflowCanvasPage = lazy(() => import('./features/settings/automation/WorkflowCanvasPage').then((m) => ({ default: m.WorkflowCanvasPage })));
+const TypeCanvasPage = lazy(() => import('./features/settings/TypeCanvasPage').then((m) => ({ default: m.TypeCanvasPage })));
+const EtaSettingsPage = lazy(() => import('./features/eta/EtaSettingsPage').then((m) => ({ default: m.EtaSettingsPage })));
 import { EtaPaperPage } from './features/eta/EtaPaperPage';
 import { AppShell } from './layout/AppShell';
 import { ExperienceGate } from './features/onboarding/ExperienceGate';
@@ -119,6 +119,7 @@ const canApprove = (auth: AuthState) =>
 
 export function App() {
   return (
+    <Suspense fallback={<LoadingMark variant="screen" />}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route element={<ProtectedSheet />}>
@@ -174,5 +175,6 @@ export function App() {
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }

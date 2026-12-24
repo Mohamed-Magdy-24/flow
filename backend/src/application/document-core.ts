@@ -11,7 +11,7 @@ import { resolveStageHolderIds, resolveStageHolders } from './stage-holders.js';
 import * as state from '../domain/document-state.js';
 import { buildPayloadValidator } from '../domain/form-schema.js';
 import type { WorkflowDefinition, WorkflowStep } from '../domain/workflow.js';
-import { chooseBranch, type BranchChoice } from './cycle-branch.js';
+import { chooseNextStage, type BranchChoice } from './cycle-branch.js';
 import type {
   DocumentRepository,
   DocumentRow,
@@ -30,6 +30,8 @@ import type { DocumentLinkService } from './document-link-service.js';
 import type { BudgetService } from './budget-service.js';
 import type { IntegrationService } from './integration-service.js';
 import { dueAt, type DeadlineWindow } from '../domain/deadline.js';
+import { withTransaction } from '../infrastructure/db/pool.js';
+import { idempotencyRequestHash, isIdempotencyClaimConflict } from '../domain/idempotency.js';
 import type { CreationNoticeService } from './creation-notice-service.js';
 import type { ReferenceService } from './reference-service.js';
 import type { AutomationEvents, AutomationEventInput, PaperSnapshot } from './automation-events.js';
@@ -44,6 +46,13 @@ export interface DraftInput {
   onBehalfOfId?: string | undefined;
   /** Set when an automation raises the paper: one paper per step, whatever happens to the process. */
   automationStepId?: string | undefined;
+}
+
+/** The client's Idempotency-Key for one intended document action, with the operation it was sent to. */
+export interface IdempotentRequest {
+  readonly key: string;
+  readonly method: string;
+  readonly path: string;
 }
 
 export interface Page {
@@ -131,6 +140,54 @@ export abstract class DocumentCore {
     this.integrations = deps.integrations ?? null;
     this.referenceValues = deps.references ?? null;
     this.automation = deps.automation ?? null;
+  }
+
+
+  /**
+   * Runs one document action under the client's Idempotency-Key, when one was
+   * sent. The claim is taken inside the action's own transaction -- the same
+   * pattern creation uses -- so a double-submit waits on the claim's primary
+   * key, rolls its own work back, and replays the first answer; a retry after
+   * a lost response (a timeout on the phone) replays instead of meeting the
+   * version conflict the first, successful attempt left behind. The same key
+   * with a different request is refused, and a refused action leaves the key
+   * free, so a corrected retry is a new attempt. Returns true when the stored
+   * answer was replayed and no work ran.
+   */
+  protected async runIdempotentAction(
+    p: Principal,
+    documentId: string,
+    idem: IdempotentRequest | null | undefined,
+    body: unknown,
+    work: (tx: Tx) => Promise<void>,
+  ): Promise<boolean> {
+    if (!idem) {
+      await withTransaction(this.pool, work);
+      return false;
+    }
+    const requestHash = idempotencyRequestHash(idem.method, idem.path, body);
+    const replay = async (): Promise<boolean> => {
+      const stored = await this.idempotency.find(this.pool, p.id, idem.key);
+      if (!stored) return false;
+      if (stored.requestHash !== requestHash) {
+        throw conflict('This Idempotency-Key was already used for a different request. Send a new key for a new action.', {
+          idempotencyKey: 'reused_with_different_request',
+        });
+      }
+      return true;
+    };
+    if (await replay()) return true;
+    try {
+      await withTransaction(this.pool, async (tx) => {
+        await this.idempotency.claim(tx, { userId: p.id, key: idem.key, method: idem.method, path: idem.path, requestHash });
+        await work(tx);
+        await this.idempotency.complete(tx, { userId: p.id, key: idem.key, responseStatus: 204, responseBody: {}, documentId });
+      });
+      return false;
+    } catch (err) {
+      if (isIdempotencyClaimConflict(err) && (await replay())) return true;
+      throw err;
+    }
   }
 
   /**
@@ -318,12 +375,14 @@ export abstract class DocumentCore {
     wf: WorkflowDefinition,
     stepNo: number,
   ): Promise<{ next: WorkflowStep | null; branch: BranchChoice | null }> {
-    const branch = await chooseBranch(tx, {
+    const branch = await chooseNextStage(tx, {
       workflowId: doc.workflowId,
       stepNo,
       paper: { amount: doc.amount, payload: doc.payload },
     });
-    if (branch) {
+    if (branch.fromCanvas) {
+      // The canvas decided: its true/false side, its single connection, or the end of the cycle.
+      // Never the next number, which would walk the paper through the side it did not take.
       return { next: branch.nextStep === null ? null : (wf.steps.find((s) => s.stepNo === branch.nextStep) ?? null), branch };
     }
     const current = wf.steps.find((s) => s.stepNo === stepNo);

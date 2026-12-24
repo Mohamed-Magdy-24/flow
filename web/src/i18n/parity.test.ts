@@ -25,7 +25,7 @@ describe('translations', () => {
 
   it('no UI string says factory or مصنع: the unit is a Location', () => {
     const flat = (o: Record<string, unknown>): string[] => Object.values(o).flatMap((v) => (v && typeof v === 'object' ? flat(v as Record<string, unknown>) : [String(v)]));
-    for (const value of flat(en)) expect(value).not.toMatch(/factor/i);
+    for (const value of flat(en)) expect(value).not.toMatch(/factories|factory/i);
     for (const value of flat(ar)) expect(value).not.toContain('مصنع');
     for (const value of flat(ar)) expect(value).not.toContain('مصانع');
   });

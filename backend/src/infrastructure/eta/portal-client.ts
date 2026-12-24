@@ -22,6 +22,11 @@
  *                         receiverName, totalAmount, currency }], total }
  *   GET  /api/v1.0/portal/documents/{uuid}/pdf
  *     Authorization: Bearer <accessToken> -> 200 application/pdf
+ *   POST /api/v1.0/portal/documents/{uuid}/action   { action, reason? }
+ *     Authorization: Bearer <accessToken>
+ *     -> 200 { uuid, status }   action: accept | reject | cancel
+ *     The same control the portal itself offers on a paper, exercised from inside Flow through
+ *     the owner's own sign-in; reject and cancel carry the reason the portal records.
  *
  * The password is sent once per sign-in, held by the caller sealed, and never
  * written to a message, a log line or an error.
@@ -50,6 +55,8 @@ export interface PortalPaper {
   totalAmount: string | null;
   currency: string | null;
 }
+
+export type PortalAction = 'accept' | 'reject' | 'cancel';
 
 export interface PortalSearch {
   q?: string;
@@ -217,5 +224,36 @@ export class EtaPortalClient {
       throw new PortalRefused(response.status, 'The Tax Portal answered with something that is not a PDF');
     }
     return bytes;
+  }
+
+  /**
+   * Controls a portal paper from inside Flow: accept it, reject it with a reason, or cancel it
+   * with a reason — through the connection owner's own sign-in, exactly as the portal would.
+   * Answers with the status the portal now holds for the paper.
+   */
+  async action(
+    environment: PortalEnvironment,
+    token: string,
+    uuid: string,
+    action: PortalAction,
+    reason?: string,
+  ): Promise<{ uuid: string; status: string | null }> {
+    const response = await this.call(environment, `/api/v1.0/portal/documents/${encodeURIComponent(uuid)}/action`, {
+      method: 'POST',
+      token,
+      body: { action, ...(reason ? { reason } : {}) },
+    });
+    if (!response.ok) {
+      throw new PortalRefused(
+        response.status,
+        response.status === 401
+          ? 'The Tax Portal sign-in has expired'
+          : response.status === 404
+            ? 'The Tax Portal has no such paper for this company'
+            : `The Tax Portal refused to ${action} this paper (HTTP ${response.status})`,
+      );
+    }
+    const body = (await response.json().catch(() => null)) as { uuid?: unknown; status?: unknown } | null;
+    return { uuid: asString(body?.uuid) ?? uuid, status: asString(body?.status) };
   }
 }

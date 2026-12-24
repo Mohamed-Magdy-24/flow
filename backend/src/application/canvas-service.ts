@@ -9,6 +9,7 @@ import type { DocumentStatusRepository } from '../infrastructure/repositories/do
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { stageGrant } from './stage-holders.js';
 import { attachmentSlotsSchema } from '../domain/paper-form.js';
+import { approvalOrder, branchGraphProblem } from '../domain/canvas-routing.js';
 
 /** A node on either canvas: a soft card with an icon, a label, a position and an owner. */
 export interface CanvasNode {
@@ -65,7 +66,15 @@ const nodeInput = z
     ownerRole: z.string().trim().max(40).nullable().optional(),
     stepNo: z.number().int().min(0).max(99).nullable().optional(),
     config: z.record(z.string(), z.unknown()).default({}),
-    condition: z.record(z.string(), z.unknown()).nullable().optional(),
+    condition: z
+      .object({
+        field: z.string().trim().regex(/^[A-Za-z][A-Za-z0-9_.-]{0,63}$/),
+        op: z.enum(['gt', 'gte', 'lt', 'lte', 'eq', 'neq', 'contains']),
+        value: z.string().trim().min(1).max(200),
+      })
+      .strict()
+      .nullable()
+      .optional(),
     // Server-computed and ignored on save: a client that loads a board and sends it back carries it,
     // and the holder is never something the board decides.
     stageGrant: z.unknown().optional(),
@@ -159,7 +168,7 @@ export class CanvasService {
 
   async saveCycle(p: Principal, workflowId: string, input: CanvasInput): Promise<Canvas> {
     this.requireManager(p);
-    this.checkKinds(input, CYCLE_KINDS);
+    this.checkKinds(input, CYCLE_KINDS, 'cycle');
     // A cycle with no approval stage would leave every paper of its type unable to move, so it is
     // refused here rather than discovered at submit.
     if (input.nodes.filter((n) => n.kind === 'approval').length === 0) {
@@ -211,7 +220,23 @@ export class CanvasService {
       'SELECT step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
       [workflowId],
     );
-    return r.rows.map((x) => [x.step_no, x.role_code, x.assignee_user_id, x.resolver, x.action_kind, x.return_to, x.requires_signature].join(':')).join('|');
+    const steps = r.rows.map((x) => [x.step_no, x.role_code, x.assignee_user_id, x.resolver, x.action_kind, x.return_to, x.requires_signature].join(':')).join('|');
+    // The route is the edges and the conditions too: rewiring a true side to another stage, or
+    // changing the value a condition reads, changes where papers in flight go even when the stage
+    // list itself is identical, so it versions the cycle like any other route change.
+    const route = await tx.query(
+      `SELECT n.step_no, n.condition, e.branch, t.step_no AS to_step
+         FROM cycle_nodes n
+         LEFT JOIN cycle_edges e ON e.from_node = n.id
+         LEFT JOIN cycle_nodes t ON t.id = e.to_node
+        WHERE n.workflow_id = $1
+        ORDER BY n.step_no NULLS LAST, e.branch NULLS LAST, t.step_no NULLS LAST`,
+      [workflowId],
+    );
+    const edges = route.rows
+      .map((x) => [x.step_no, JSON.stringify(x.condition ?? null), x.branch, x.to_step].join(':'))
+      .join('|');
+    return `${steps}#${edges}`;
   }
 
   /**
@@ -307,7 +332,7 @@ export class CanvasService {
 
   async saveTypeCanvas(p: Principal, docTypeId: string, input: CanvasInput): Promise<Canvas> {
     this.requireManager(p);
-    this.checkKinds(input, TYPE_KINDS);
+    this.checkKinds(input, TYPE_KINDS, 'type');
     return withTransaction(this.pool, async (tx) => {
       const t = await tx.query('SELECT id FROM document_types WHERE id = $1', [docTypeId]);
       if (t.rowCount === 0) throw notFound('Document type not found');
@@ -320,15 +345,32 @@ export class CanvasService {
     });
   }
 
-  private checkKinds(input: CanvasInput, allowed: string[]): void {
+  private checkKinds(input: CanvasInput, allowed: string[], which: 'cycle' | 'type'): void {
     for (const node of input.nodes) {
       if (!allowed.includes(node.kind)) throw invalid('Unknown node kind', { kind: node.kind });
+      if (!node.id) throw invalid('Every card on the canvas needs an id so its connections can point at it', { nodes: 'no_id' });
     }
-    const ids = new Set(input.nodes.map((n) => n.id).filter(Boolean) as string[]);
-    for (const edge of input.edges) {
-      if (!ids.has(edge.from) || !ids.has(edge.to)) throw invalid('An edge points at a node that is not on the canvas', { edge: 'dangling' });
-      if (edge.from === edge.to) throw invalid('A node cannot point at itself', { edge: 'self' });
+    if (new Set(input.nodes.map((n) => n.id)).size !== input.nodes.length) {
+      throw invalid('Two cards on the canvas carry the same id', { nodes: 'duplicate_id' });
     }
+    if (which === 'type') {
+      // Conditions and true/false connections are cycle routing; a type canvas says what a paper
+      // carries, so carrying them there would save a route nothing ever reads.
+      if (input.nodes.some((n) => n.condition) || input.edges.some((e) => e.branch)) {
+        throw invalid('A condition belongs on a cycle stage, not on a document type', { condition: 'wrong_canvas' });
+      }
+      const ids = new Set(input.nodes.map((n) => n.id as string));
+      for (const edge of input.edges) {
+        if (!ids.has(edge.from) || !ids.has(edge.to)) throw invalid('An edge points at a node that is not on the canvas', { edge: 'dangling' });
+        if (edge.from === edge.to) throw invalid('A node cannot point at itself', { edge: 'self' });
+      }
+      return;
+    }
+    const problem = branchGraphProblem(
+      input.nodes.map((n) => ({ id: n.id as string, kind: n.kind, condition: n.condition ?? null })),
+      input.edges.map((e) => ({ from: e.from, to: e.to, branch: e.branch ?? null })),
+    );
+    if (problem) throw invalid(problem, { branch: 'invalid_route' });
   }
 
   /** Replaces a canvas in one go: the editor owns the whole picture, so the save is the whole picture. */
@@ -386,32 +428,24 @@ export class CanvasService {
    * trigger, falling back to their position on the canvas when the edges do not form a single line.
    */
   private async deriveSteps(tx: pg.PoolClient, workflowId: string): Promise<void> {
-    const nodes = (await tx.query('SELECT id, kind, owner_role, owner_user_id, step_no, config, pos_x, pos_y FROM cycle_nodes WHERE workflow_id = $1', [workflowId])).rows;
-    const edges = (await tx.query('SELECT from_node, to_node FROM cycle_edges WHERE workflow_id = $1', [workflowId])).rows;
-    const next = new Map<string, string>();
-    for (const edge of edges) next.set(edge.from_node as string, edge.to_node as string);
+    const nodes = (await tx.query('SELECT id, kind, owner_role, owner_user_id, step_no, config, pos_x, pos_y, condition FROM cycle_nodes WHERE workflow_id = $1', [workflowId])).rows;
+    const edges = (await tx.query('SELECT from_node, to_node, branch FROM cycle_edges WHERE workflow_id = $1', [workflowId])).rows;
+    // Both sides of a condition are real stages and both are numbered, true side first. The old
+    // single-line walk followed whichever edge the database returned last and left the other side
+    // as a leftover, so numbering — and the route papers took — depended on row order.
     const byId = new Map(nodes.map((n) => [n.id as string, n]));
-    const order: typeof nodes = [];
-    const seen = new Set<string>();
-    const start = nodes.find((n) => n.kind === 'trigger') ?? nodes.find((n) => !edges.some((e) => e.to_node === n.id));
-    let cursor = start ? (start.id as string) : null;
-    while (cursor && byId.has(cursor) && !seen.has(cursor)) {
-      seen.add(cursor);
-      const node = byId.get(cursor)!;
-      if (node.kind === 'approval') order.push(node);
-      cursor = next.get(cursor) ?? null;
-    }
-    const leftovers = nodes
-      .filter((n) => n.kind === 'approval' && !seen.has(n.id as string))
-      // A card the edges do not reach keeps the stage it already had, so moving cards around the board
-      // never silently reshuffles the order a paper is approved in.
-      .sort(
-        (a, b) =>
-          ((a.step_no as number | null) ?? 999) - ((b.step_no as number | null) ?? 999) ||
-          (a.pos_y as number) - (b.pos_y as number) ||
-          (a.pos_x as number) - (b.pos_x as number),
-      );
-    order.push(...leftovers);
+    const sorted = [...nodes].sort(
+      (a, b) =>
+        ((a.step_no as number | null) ?? 999) - ((b.step_no as number | null) ?? 999) ||
+        (a.pos_y as number) - (b.pos_y as number) ||
+        (a.pos_x as number) - (b.pos_x as number),
+    );
+    const order = approvalOrder(
+      sorted.map((n) => ({ id: n.id as string, kind: n.kind as string, condition: n.condition ?? null })),
+      edges.map((e) => ({ from: e.from_node as string, to: e.to_node as string, branch: (e.branch as 'true' | 'false' | null) ?? null })),
+    )
+      .map((id) => byId.get(id)!)
+      .filter(Boolean);
     // A stage keeps the routing it already had: the resolver lives with the runtime step, so a save
     // that only moves cards must never quietly turn a routed stage into a fixed-role one.
     const existing = (await tx.query('SELECT role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1', [workflowId])).rows;
