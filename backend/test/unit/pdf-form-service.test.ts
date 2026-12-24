@@ -3,6 +3,7 @@ import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { describe, expect, it, vi } from 'vitest';
 import { PdfFormService } from '../../src/application/pdf-form-service.js';
 import { inspectPdf, renderFilledPdf } from '../../src/infrastructure/pdf/pdf-form.js';
+import { imageToPdfTemplate } from '../../src/infrastructure/pdf/scan-ocr.js';
 
 async function template(): Promise<Buffer> {
   const doc = await PDFDocument.create();
@@ -75,7 +76,7 @@ function harness(bytes: Buffer) {
     signatures as never,
     store as never,
     audit as never,
-    { inspect: inspectPdf, render: renderFilledPdf },
+    { inspect: inspectPdf, render: renderFilledPdf, imageToPdf: imageToPdfTemplate },
   );
   return { service, type, audit, store };
 }
@@ -100,6 +101,18 @@ describe('the PDF form behind a paper type', () => {
     expect(Buffer.from(full.bytes).subarray(0, 5).toString()).toBe('%PDF-');
     const inputs = await service.renderPaper(principal, 'doc-1', 'inputs');
     expect(inputs.fileName).toBe('CDV-1-inputs.pdf');
+  });
+
+  it('accepts a photo of the paper and stores it as a PDF template', async () => {
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAFElEQVR4nGNgYGBg+M8ABUMAA6sEAQ8F6V8AAAAASUVORK5CYII=',
+      'base64',
+    );
+    const { service, store } = harness(png);
+    const inspection = await service.uploadTemplate(principal, 'type-1', 'paper.jpg', png);
+    expect(inspection.photo).toBe(true);
+    expect(inspection.kind).toBe('scan');
+    expect(store.put).toHaveBeenCalled();
   });
 
   it('refuses a non-PDF template', async () => {
