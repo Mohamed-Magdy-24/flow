@@ -3177,5 +3177,15 @@
   "canvasSubflowWaiting": "بانتظار {type}",
   "detailKindSubflowStart": "أُصدرت ورقة مرتبطة",
   "detailKindSubflowTrue": "اكتملت الورقة المرتبطة",
-  "detailKindSubflowFalse": "لم تكتمل الورقة المرتبطة"
+  "detailKindSubflowFalse": "لم تكتمل الورقة المرتبطة",
+  "notifprefsEventDraftCreatedForYou": "مسودة أُنشئت لي",
+  "notifprefsEventDocumentForwarded": "ورقة حُوّلت إليّ",
+  "notifprefsEventDocumentReassigned": "ورقة أُعيد إسنادها إليّ",
+  "notifprefsEventBreakGlass": "استخدام وصول طارئ",
+  "notifprefsEventAnnouncement": "الإعلانات",
+  "notifprefsEventDelegationRequested": "طلب تفويض مني",
+  "notifprefsEventPaperTransferred": "تسليم أصل ورقة لي",
+  "notifprefsEventPaperSpawned": "إنشاء ورقة مرتبطة",
+  "notifprefsEventAutomationNotify": "إشعارات الأتمتة",
+  "notifprefsEventAutomationRunFailed": "فشل تشغيل أتمتة"
 }
