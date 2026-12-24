@@ -102,6 +102,14 @@ export abstract class DocumentSubflowCore extends DocumentCore {
     const siteCode = await this.docs.siteCode(tx, doc.siteId);
     const number = await this.docs.issueNumber(tx, type, doc.siteId, siteCode, new Date().getUTCFullYear());
     await this.docs.setNumber(tx, child.id, number);
+    if (this.referenceValues) {
+      await this.referenceValues.inheritFromParent(
+        tx,
+        doc.id,
+        child.id,
+        type.formSchema.fields.filter((f) => f.reference === true).map((f) => f.key),
+      );
+    }
     await tx.query(
       `INSERT INTO document_links (parent_document_id, child_document_id, node_id, required, created_by, kind, parent_step_no, parent_revision)
        VALUES ($1,$2,$3,false,$4,'subflow',$5,$6)`,

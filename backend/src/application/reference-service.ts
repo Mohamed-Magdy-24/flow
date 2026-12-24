@@ -86,8 +86,88 @@ export class ReferenceService {
         });
       }
       await this.record(tx, input, value);
+      await this.propagate(tx, input, value);
       return 'written';
     });
+  }
+
+  /**
+   * The code belongs to the work, not to one sheet of it. A dependent paper raised from this one —
+   * spawned by a stage or invoked as a subflow — carries the same Navision serial when its type
+   * declares the same reference field, so the accountant never re-enters or re-issues it and the
+   * child can send it back to Navision as its own. Navision stays the only source: the value is
+   * copied from the parent's system-written row, never typed by a person, and a child already
+   * carrying a different code stops the write instead of being silently renumbered.
+   */
+  private async propagate(tx: Db, input: ReferenceWrite, value: string): Promise<void> {
+    const children = await tx.query<{ id: string }>(
+      `WITH RECURSIVE tree(id, depth) AS (
+         SELECT child_document_id, 1 FROM document_links WHERE parent_document_id = $1
+         UNION ALL
+         SELECT l.child_document_id, t.depth + 1 FROM document_links l JOIN tree t ON l.parent_document_id = t.id
+          WHERE t.depth < 10
+       )
+       SELECT DISTINCT t.id FROM tree t
+       JOIN documents d ON d.id = t.id
+       JOIN document_types ty ON ty.id = d.doc_type_id
+       WHERE EXISTS (
+         SELECT 1 FROM jsonb_array_elements(COALESCE(ty.form_schema->'fields', '[]'::jsonb)) f
+          WHERE f->>'key' = $2 AND f->>'reference' = 'true'
+       )`,
+      [input.documentId, input.fieldKey],
+    );
+    for (const child of children.rows) {
+      const inserted = await tx.query(
+        `INSERT INTO document_reference_values (document_id, field_key, value, integration_id, call_id)
+         VALUES ($1, $2, $3, $4, $5) ON CONFLICT (document_id, field_key) DO NOTHING RETURNING value`,
+        [child.id, input.fieldKey, value, input.integrationId, input.callId],
+      );
+      if (inserted.rowCount === 0) {
+        const existing = await tx.query('SELECT value FROM document_reference_values WHERE document_id = $1 AND field_key = $2', [
+          child.id,
+          input.fieldKey,
+        ]);
+        const current = existing.rows[0]?.value as string | undefined;
+        if (current !== value) {
+          throw conflict(
+            `A dependent paper already carries ${current} for that field, and a code Navision issued is not overwritten`,
+            { field: input.fieldKey },
+          );
+        }
+        continue;
+      }
+      await this.record(tx, { ...input, documentId: child.id }, value);
+    }
+  }
+
+  /**
+   * A dependent paper born after Navision already numbered its parent starts with that serial,
+   * for every reference field its own type declares. Runs inside the spawn/subflow transaction,
+   * so the child is never visible without the code its parent already carries.
+   */
+  async inheritFromParent(
+    tx: Db,
+    parentId: string,
+    childId: string,
+    childReferenceKeys: readonly string[],
+  ): Promise<number> {
+    if (childReferenceKeys.length === 0) return 0;
+    const inherited = await tx.query<{ field_key: string; value: string; integration_id: string | null; call_id: string | null }>(
+      `INSERT INTO document_reference_values (document_id, field_key, value, integration_id, call_id)
+       SELECT $2, field_key, value, integration_id, call_id FROM document_reference_values
+        WHERE document_id = $1 AND field_key = ANY($3::text[])
+       ON CONFLICT (document_id, field_key) DO NOTHING
+       RETURNING field_key, value, integration_id, call_id`,
+      [parentId, childId, [...childReferenceKeys]],
+    );
+    for (const row of inherited.rows) {
+      await this.record(
+        tx,
+        { documentId: childId, fieldKey: row.field_key, value: row.value, integrationId: row.integration_id, callId: row.call_id },
+        row.value,
+      );
+    }
+    return inherited.rowCount ?? 0;
   }
 
   private async record(tx: Db, input: ReferenceWrite, value: string): Promise<void> {

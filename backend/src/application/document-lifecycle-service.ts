@@ -635,6 +635,15 @@ export class DocumentLifecycleService extends DocumentSubflowCore {
       const siteCode = await this.docs.siteCode(tx, input.doc.siteId);
       const number = await this.docs.issueNumber(tx, type, input.doc.siteId, siteCode, new Date().getUTCFullYear());
       await this.docs.setNumber(tx, child.id, number);
+      // Born after Navision numbered the parent: the child starts with that serial, not a blank.
+      if (this.referenceValues) {
+        await this.referenceValues.inheritFromParent(
+          tx,
+          input.doc.id,
+          child.id,
+          type.formSchema.fields.filter((f) => f.reference === true).map((f) => f.key),
+        );
+      }
       await tx.query('INSERT INTO document_links (parent_document_id, child_document_id, node_id, required, created_by) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING', [
         input.doc.id,
         child.id,
