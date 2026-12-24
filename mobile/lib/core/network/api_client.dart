@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -26,12 +27,44 @@ class SecureTokenStore implements TokenStore {
 }
 
 class ApiClient {
-  ApiClient({http.Client? client, TokenStore? storage})
-      : _http = client ?? http.Client(),
-        _storage = storage ?? const SecureTokenStore();
+  ApiClient({
+    http.Client? client,
+    TokenStore? storage,
+    this.requestTimeout = const Duration(seconds: 20),
+    this.transferTimeout = const Duration(seconds: 90),
+    this.maxAttempts = 3,
+    this.retryBaseDelay = const Duration(milliseconds: 300),
+    Future<void> Function(Duration)? sleeper,
+  })  : _http = client ?? http.Client(),
+        _storage = storage ?? const SecureTokenStore(),
+        _sleep = sleeper ?? ((d) => Future<void>.delayed(d));
 
   final http.Client _http;
   final TokenStore _storage;
+
+  /// No call waits forever: a hung connection is a network failure the person
+  /// can retry, not a spinner that never ends. File transfers get longer.
+  final Duration requestTimeout;
+  final Duration transferTimeout;
+
+  /// Attempts for a call that is safe to repeat (a read, or a write carrying
+  /// an idempotency key) when the transport itself fails -- a timeout or a
+  /// dropped connection. A write without a key is never repeated: the first
+  /// attempt may have landed, and repeating it could do the thing twice.
+  final int maxAttempts;
+  final Duration retryBaseDelay;
+  final Future<void> Function(Duration) _sleep;
+
+  bool _isTransport(Object e) => e is TimeoutException || e is http.ClientException;
+
+  Future<void> _backoff(int attempt) => _sleep(retryBaseDelay * (1 << (attempt - 1)));
+
+  /// The whole exchange under one deadline: sending and reading the answer.
+  /// Timing out only the read would let a hung send wait forever.
+  Future<http.Response> _exchange(http.BaseRequest req, Duration timeout) async {
+    Future<http.Response> run() async => http.Response.fromStream(await _http.send(req));
+    return run().timeout(timeout);
+  }
   String? _access;
   /// Refresh token of a "remember me off" session: held for this run only, never written to the keystore.
   String? _sessionRefresh;
@@ -55,6 +88,11 @@ class ApiClient {
       return await _refresh();
     } on ApiException {
       return false;
+    } catch (e) {
+      // A timeout or dropped connection at start-up is not a sign-out: the
+      // saved token stays, and the person can sign in or retry.
+      if (_isTransport(e)) return false;
+      rethrow;
     }
   }
 
@@ -69,7 +107,7 @@ class ApiClient {
   /// Creates a zero-permission account (same call as the web form) and signs it in.
   Future<void> register(String server, {required String fullName, required String email, required String password, required String departmentId, required String jobTitle, String? locale}) async {
     await useServer(server);
-    final res = await _http.post(_uri(ApiPaths.register), headers: {'content-type': 'application/json'}, body: jsonEncode({'fullName': fullName, 'email': email, 'password': password, 'departmentId': departmentId, 'jobTitle': jobTitle.trim(), 'locale': ?locale}));
+    final res = await _http.post(_uri(ApiPaths.register), headers: {'content-type': 'application/json'}, body: jsonEncode({'fullName': fullName, 'email': email, 'password': password, 'departmentId': departmentId, 'jobTitle': jobTitle.trim(), 'locale': ?locale})).timeout(requestTimeout);
     // Sign-up is session-only: the refresh token is held for this run and not written to the keystore.
     // Keeping the sign-in past a restart is an explicit "remember me" choice at sign-in.
     await _takeSession(res, persist: false);
@@ -85,7 +123,7 @@ class ApiClient {
   /// second-factor code (nothing is signed in yet), or null when the session is complete.
   Future<String?> login(String server, String email, String password, {bool rememberMe = true}) async {
     await useServer(server);
-    final res = await _http.post(_uri(ApiPaths.login), headers: {'content-type': 'application/json'}, body: jsonEncode({'email': email, 'password': password, 'rememberMe': rememberMe}));
+    final res = await _http.post(_uri(ApiPaths.login), headers: {'content-type': 'application/json'}, body: jsonEncode({'email': email, 'password': password, 'rememberMe': rememberMe})).timeout(requestTimeout);
     if (res.statusCode == 200) {
       final body = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
       if (body['twoFactorRequired'] == true) return body['challengeToken'] as String?;
@@ -98,7 +136,7 @@ class ApiClient {
   Future<void> verifyTotp(String challengeToken, String code, {bool rememberMe = true}) async {
     final res = await _http.post(_uri(ApiPaths.loginTotp),
         headers: {'content-type': 'application/json'},
-        body: jsonEncode({'challengeToken': challengeToken, 'code': code, 'rememberMe': rememberMe}));
+        body: jsonEncode({'challengeToken': challengeToken, 'code': code, 'rememberMe': rememberMe})).timeout(requestTimeout);
     await _takeSession(res, persist: rememberMe);
   }
 
@@ -106,7 +144,7 @@ class ApiClient {
     final token = await _readRefresh();
     if (token != null && baseUrl.isNotEmpty) {
       try {
-        await _http.post(_uri(ApiPaths.logout), headers: {AppConfig.csrfHeader: AppConfig.csrfValue, 'cookie': '${AppConfig.refreshCookie}=$token'});
+        await _http.post(_uri(ApiPaths.logout), headers: {AppConfig.csrfHeader: AppConfig.csrfValue, 'cookie': '${AppConfig.refreshCookie}=$token'}).timeout(requestTimeout);
       } catch (_) {/* signing out locally is enough */}
     }
     await _storage.delete(AppConfig.refreshCookie);
@@ -133,7 +171,7 @@ class ApiClient {
   Future<bool> _refresh() async {
     final token = await _readRefresh();
     if (token == null) return false;
-    final res = await _http.post(_uri(ApiPaths.refresh), headers: {AppConfig.csrfHeader: AppConfig.csrfValue, 'cookie': '${AppConfig.refreshCookie}=$token'});
+    final res = await _http.post(_uri(ApiPaths.refresh), headers: {AppConfig.csrfHeader: AppConfig.csrfValue, 'cookie': '${AppConfig.refreshCookie}=$token'}).timeout(requestTimeout);
     if (res.statusCode != 200) {
       // Only a refusal ends the session. A rate limit or server error keeps the saved token and reports its cause.
       if (res.statusCode == 401 || res.statusCode == 403) { await _storage.delete(AppConfig.refreshCookie); _sessionRefresh = null; }
@@ -154,7 +192,35 @@ class ApiClient {
     }
   }
 
-  Future<dynamic> _send(String method, String path, {Object? body, bool retried = false, String? idempotencyKey}) async {
+  Future<dynamic> _send(String method, String path, {Object? body, String? idempotencyKey}) async {
+    // Safe to repeat: a read changes nothing, and a keyed write replays on
+    // the server instead of landing twice. Everything else gets one attempt.
+    final repeatable = method == 'GET' || method == 'HEAD' || idempotencyKey != null;
+    var refreshed = false;
+    var attempt = 0;
+    while (true) {
+      attempt++;
+      final http.Response res;
+      try {
+        res = await _sendOnce(method, path, body: body, idempotencyKey: idempotencyKey);
+      } catch (e) {
+        if (repeatable && _isTransport(e) && attempt < maxAttempts) {
+          await _backoff(attempt);
+          continue;
+        }
+        rethrow;
+      }
+      if (res.statusCode == 401 && !refreshed && await _refresh()) {
+        refreshed = true;
+        attempt = 0;
+        continue;
+      }
+      if (res.statusCode >= 400) throw ApiException(res.statusCode, _decode(res));
+      return res.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
+    }
+  }
+
+  Future<http.Response> _sendOnce(String method, String path, {Object? body, String? idempotencyKey}) async {
     final req = http.Request(method, _uri(path));
     if (_access != null) req.headers['authorization'] = 'Bearer $_access';
     // One key per intended creation: the retry after a refresh (and any later
@@ -172,10 +238,7 @@ class ApiClient {
       req.headers['content-type'] = 'application/json';
       req.body = jsonEncode(body);
     }
-    final res = await http.Response.fromStream(await _http.send(req));
-    if (res.statusCode == 401 && !retried && await _refresh()) return _send(method, path, body: body, retried: true, idempotencyKey: idempotencyKey);
-    if (res.statusCode >= 400) throw ApiException(res.statusCode, _decode(res));
-    return res.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
+    return _exchange(req, requestTimeout);
   }
 
   /// Factory chosen in the switcher; null means all factories.
@@ -189,17 +252,27 @@ class ApiClient {
     if (_access != null) req.headers['authorization'] = 'Bearer $_access';
     fields.forEach((k, v) => req.fields[k] = v);
     req.files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
-    final res = await http.Response.fromStream(await _http.send(req));
+    final res = await _exchange(req, transferTimeout);
     if (res.statusCode == 401 && !retried && await _refresh()) return uploadMap(path, filename, bytes, fields: fields, retried: true);
     if (res.statusCode >= 400) throw ApiException(res.statusCode, _decode(res));
     return res.bodyBytes.isEmpty ? <String, dynamic>{} : jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
   }
 
-  /// Authenticated file download.
-  Future<List<int>> download(String path, {bool retried = false}) async {
+  /// Authenticated file download. A read, so a timeout or dropped
+  /// connection is retried the same way a JSON read is.
+  Future<List<int>> download(String path, {bool retried = false, int attempt = 1}) async {
     final req = http.Request('GET', _uri(path));
     if (_access != null) req.headers['authorization'] = 'Bearer $_access';
-    final res = await http.Response.fromStream(await _http.send(req));
+    final http.Response res;
+    try {
+      res = await _exchange(req, transferTimeout);
+    } catch (e) {
+      if (_isTransport(e) && attempt < maxAttempts) {
+        await _backoff(attempt);
+        return download(path, retried: retried, attempt: attempt + 1);
+      }
+      rethrow;
+    }
     if (res.statusCode == 401 && !retried && await _refresh()) return download(path, retried: true);
     if (res.statusCode >= 400) throw ApiException(res.statusCode, _decode(res));
     return res.bodyBytes;
@@ -210,11 +283,11 @@ class ApiClient {
   /// Changes the password. The server signs out every other device and answers with this device's new session.
   Future<void> changePassword(String current, String next) async {
     final token = await _readRefresh();
-    final res = await _http.post(_uri(ApiPaths.password), headers: {'content-type': 'application/json', 'authorization': 'Bearer ${_access ?? ''}', AppConfig.csrfHeader: AppConfig.csrfValue, if (token != null) 'cookie': '${AppConfig.refreshCookie}=$token'}, body: jsonEncode({'currentPassword': current, 'newPassword': next}));
+    final res = await _http.post(_uri(ApiPaths.password), headers: {'content-type': 'application/json', 'authorization': 'Bearer ${_access ?? ''}', AppConfig.csrfHeader: AppConfig.csrfValue, if (token != null) 'cookie': '${AppConfig.refreshCookie}=$token'}, body: jsonEncode({'currentPassword': current, 'newPassword': next})).timeout(requestTimeout);
     await _takeSession(res);
   }
   Future<Map<String, dynamic>> getMap(String path) async => (await _send('GET', path)) as Map<String, dynamic>;
-  Future<void> post(String path, Object body) => _send('POST', path, body: body);
+  Future<void> post(String path, Object body, {String? idempotencyKey}) => _send('POST', path, body: body, idempotencyKey: idempotencyKey);
   Future<Map<String, dynamic>> postMap(String path, Object body, {String? idempotencyKey}) async =>
       (await _send('POST', path, body: body, idempotencyKey: idempotencyKey)) as Map<String, dynamic>;
 }
