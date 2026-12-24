@@ -143,16 +143,17 @@ class _DocTypeEditorFormState extends State<_DocTypeEditorForm> {
   Future<void> _uploadTemplate() async {
     final typeId = widget.typeId;
     if (typeId == null || _templateBusy) return;
+    final repository = context.read<AdminRepository>();
     fp.PlatformFile? picked;
     try {
       picked = await fp.FilePicker.pickFile(type: fp.FileType.custom, allowedExtensions: const ['pdf', 'png', 'jpg', 'jpeg']);
     } catch (_) {
       return;
     }
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() => _templateBusy = true);
     try {
-      final result = await context.read<AdminRepository>().uploadPdfTemplate(typeId, picked.name, await picked.readAsBytes());
+      final result = await repository.uploadPdfTemplate(typeId, picked.name, await picked.readAsBytes());
       if (!mounted) return;
       setState(() {
         _templateFields = [for (final f in (result['fields'] as List? ?? const [])) Map<String, dynamic>.from(f as Map)];
