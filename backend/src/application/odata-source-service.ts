@@ -570,7 +570,7 @@ export class ODataSourceService {
     try {
       const res = await this.callSource(
         request.url,
-        { method: request.method, headers: { 'content-type': 'application/json', ...this.headersFor(source) }, body: JSON.stringify(request.values) },
+        { method: request.method, headers: { 'content-type': 'application/json', ...this.headersFor(source) }, body: request.method === 'DELETE' ? undefined : JSON.stringify(request.values) },
         controller.signal,
         source,
       );
