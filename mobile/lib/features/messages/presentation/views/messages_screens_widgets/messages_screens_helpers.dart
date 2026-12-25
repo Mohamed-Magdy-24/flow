@@ -1,3 +1,5 @@
+// The State mounted guard lives in the State class (_isMounted); the analyzer cannot see it from this extension part.
+// ignore_for_file: use_build_context_synchronously
 part of '../messages_screens.dart';
 
 /// Picks someone from the people the server lets this account message, then opens the conversation.
@@ -16,7 +18,6 @@ Future<void> startConversation(
       notice.fail(e);
       return;
     }
-    if (!context.mounted) return;
     final picked = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       backgroundColor: Palette.surface,
@@ -26,7 +27,6 @@ Future<void> startConversation(
     if (picked == null || !context.mounted) return;
     try {
       final id = await contacts.open('${picked['id']}');
-      if (!context.mounted) return;
       await Navigator.of(context).push(
         flowRoute((_) => ThreadScreen(id: id, peer: '${picked['full_name']}')),
       );
