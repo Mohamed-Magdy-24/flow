@@ -1,0 +1,18 @@
+part of '../cycle_board_screen.dart';
+
+class _CycleBoardScreenState extends State<CycleBoardScreen> {
+  JsonMap? _canvas;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  Widget build(BuildContext context) => _buildImpl(context);
+
+  void _updateState(VoidCallback fn) => setState(fn);
+  bool get _isMounted => mounted;
+}

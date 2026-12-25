@@ -1,0 +1,76 @@
+part of '../users_screen.dart';
+
+class _RolesSheetState extends State<_RolesSheet> {
+  late final Set<String> _sel = {
+    ...(widget.user['roleCodes'] as List? ?? const []).cast<String>(),
+  };
+  bool _busy = false;
+  Strings get t => context.read<LocaleCubit>().state;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(
+      Tk.s4,
+      Tk.s4,
+      Tk.s4,
+      MediaQuery.of(context).viewInsets.bottom + Tk.s4,
+    ),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            t('settings.editRolesFor')
+                .replaceAll('{name}', '${widget.user['fullName']}'),
+            style: flowText(Tk.tLg, w: FontWeight.w600),
+          ),
+          for (final r in widget.roles)
+            CheckboxListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text(t('roles.$r'), style: flowText(Tk.tSm)),
+              value: _sel.contains(r),
+              onChanged: (v) =>
+                  setState(() => v == true ? _sel.add(r) : _sel.remove(r)),
+            ),
+          const SizedBox(height: Tk.s3),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: Tk.s2,
+            runSpacing: Tk.s2,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(t('cancel')),
+              ),
+              FilledButton(
+                onPressed: _sel.isEmpty || _busy
+                    ? null
+                    : () async {
+                        setState(() => _busy = true);
+                        try {
+                          await widget.cubit.setUserRoles(
+                            '${widget.user['id']}',
+                            _sel.toList(),
+                          );
+                          // ignore: use_build_context_synchronously
+                          if (!mounted) return;
+                          gToast(context, t('settings.saved'));
+                          Navigator.of(context).pop(true);
+                        } catch (e) {
+                          // ignore: use_build_context_synchronously
+                          if (!mounted) return;
+                          setState(() => _busy = false);
+                          gToast(context, failureText(t, e));
+                        }
+                      },
+                child: Text(t('save')),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
