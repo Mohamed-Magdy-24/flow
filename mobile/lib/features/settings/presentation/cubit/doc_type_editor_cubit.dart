@@ -8,29 +8,48 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 /// What the editor opens with: the roles to choose from and, when editing, the current definition.
 class DocTypeEditorData {
-  const DocTypeEditorData(this.roles, this.definition, [this.people = const []]);
+  const DocTypeEditorData(
+    this.roles,
+    this.definition, [
+    this.people = const [],
+  ]);
   final List<String> roles;
   final JsonMap? definition;
   final List<JsonMap> people;
 }
 
 class DocTypeEditorCubit extends ResourceCubit<DocTypeEditorData> {
-  DocTypeEditorCubit(AdminRepository admin, ProfileRepository profile, this._notice, this.typeId)
-      : _admin = admin,
-        super(() => _load(admin, profile, typeId));
+  DocTypeEditorCubit(
+    AdminRepository admin,
+    ProfileRepository profile,
+    this._notice,
+    this.typeId,
+  ) : _admin = admin,
+      super(() => _load(admin, profile, typeId));
   final AdminRepository _admin;
   final NoticeCubit _notice;
   final String? typeId;
   bool get creating => typeId == null;
 
-  static Future<DocTypeEditorData> _load(AdminRepository admin, ProfileRepository profile, String? typeId) async {
+  static Future<DocTypeEditorData> _load(
+    AdminRepository admin,
+    ProfileRepository profile,
+    String? typeId,
+  ) async {
     final me = await profile.me();
-    var roles = (((me['catalog'] as Map<String, dynamic>?)?['roles'] as List<dynamic>?) ?? const []).cast<String>();
+    var roles =
+        (((me['catalog'] as Map<String, dynamic>?)?['roles']
+                    as List<dynamic>?) ??
+                const [])
+            .cast<String>();
     if (roles.isEmpty) roles = AppConfig.fallbackRoles;
     JsonMap? definition;
     if (typeId != null) {
       final items = await admin.documentTypes();
-      definition = items.firstWhere((x) => x['id'] == typeId, orElse: () => throw ApiException(404));
+      definition = items.firstWhere(
+        (x) => x['id'] == typeId,
+        orElse: () => throw ApiException(404),
+      );
     }
     var people = const <JsonMap>[];
     try {

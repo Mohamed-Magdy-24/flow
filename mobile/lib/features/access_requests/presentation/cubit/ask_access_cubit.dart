@@ -9,10 +9,22 @@ class AskAccessCubit extends Cubit<bool> {
   final AccessRequestRepository _repo;
   final NoticeCubit _notice;
 
-  Future<bool> send({required String reason, required Set<String> roles, required Set<String> types, required Set<String> sites, required Set<String> capabilities}) async {
+  Future<bool> send({
+    required String reason,
+    required Set<String> roles,
+    required Set<String> types,
+    required Set<String> sites,
+    required Set<String> capabilities,
+  }) async {
     emit(true);
     try {
-      await _repo.submit(reason: reason.trim(), roles: roles.toList(), types: types.toList(), sites: sites.toList(), capabilities: capabilities.toList());
+      await _repo.submit(
+        reason: reason.trim(),
+        roles: roles.toList(),
+        types: types.toList(),
+        sites: sites.toList(),
+        capabilities: capabilities.toList(),
+      );
       return true;
     } catch (e) {
       emit(false);

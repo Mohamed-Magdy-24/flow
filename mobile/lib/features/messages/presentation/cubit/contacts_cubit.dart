@@ -5,7 +5,9 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 /// The people this account may message, loaded for the new-conversation sheet.
 /// Nothing loads until [load] is called: the sheet decides when.
 class ContactsCubit extends ResourceCubit<List<JsonMap>> {
-  ContactsCubit(MessagingRepository repo) : _repo = repo, super(repo.contacts, autoLoad: false);
+  ContactsCubit(MessagingRepository repo)
+    : _repo = repo,
+      super(repo.contacts, autoLoad: false);
   final MessagingRepository _repo;
 
   // load() is inherited: it returns the list and rethrows on failure, so the
