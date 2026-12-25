@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, EmptyState, Input, PasswordInput, Select, SkeletonRows, Table, useToast, type Column } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
@@ -96,7 +96,10 @@ export function EtaSettingsPage() {
   // An Administrator is often not assigned to a factory, so the list comes from the factories screen
   // rather than from the account's own memberships.
   const sitesQuery = useQuery({ queryKey: ['sites'], queryFn: () => api<{ items: { id: string; code: string; nameEn: string; nameAr: string }[] }>('/sites') });
-  const sites = sitesQuery.data?.items ?? me?.sites ?? [];
+  const sites = useMemo(
+    () => sitesQuery.data?.items ?? me?.sites ?? [],
+    [sitesQuery.data?.items, me?.sites],
+  );
   const [siteId, setSiteId] = useState<string>(() => (activeSite !== 'ALL' ? activeSite : ''));
   const [form, setForm] = useState<FormState>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
