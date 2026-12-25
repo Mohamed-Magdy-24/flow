@@ -19,7 +19,9 @@ String automationName(Strings t, JsonMap workflow) {
 /// A reason code as its sentence, or the sentence that says the engine did not say why.
 String reasonSentence(Strings t, Object? code) {
   final value = '${code ?? ''}'.trim();
-  if (value.isEmpty) return '';
+  if (value.isEmpty) {
+    return '';
+  }
   final key = 'errors.detail.$value';
   final sentence = t(key);
   return sentence == key ? t('automationRunsReasonUnknown') : sentence;
@@ -28,7 +30,9 @@ String reasonSentence(Strings t, Object? code) {
 /// The canvas card's name, so a step reads as what it did rather than as a node id.
 String nodeLabel(Strings t, JsonMap? version, String nodeId) {
   final definition = version?['definition'];
-  final nodes = definition is Map ? (definition['nodes'] as List<dynamic>? ?? const []) : const <dynamic>[];
+  final nodes = definition is Map
+      ? (definition['nodes'] as List<dynamic>? ?? const [])
+      : const <dynamic>[];
   for (final raw in nodes) {
     if (raw is! Map) continue;
     if ('${raw['id']}' != nodeId) continue;
@@ -43,12 +47,20 @@ String nodeLabel(Strings t, JsonMap? version, String nodeId) {
 /// How long a run took, in the reader's units. A run still going is measured to now, like the web.
 String durationLine(Strings t, JsonMap run) {
   final started = DateTime.tryParse('${run['startedAt'] ?? ''}');
-  if (started == null) return '—';
-  final finished = DateTime.tryParse('${run['finishedAt'] ?? ''}') ?? DateTime.now();
+  if (started == null) {
+    return '—';
+  }
+  final finished =
+      DateTime.tryParse('${run['finishedAt'] ?? ''}') ?? DateTime.now();
   final ms = finished.difference(started).inMilliseconds;
-  String withValue(String key, int value) => t(key).replaceAll('{value}', '$value');
-  if (ms < 1000) return withValue('automationRunsDurationMs', ms < 0 ? 0 : ms);
-  if (ms < 60000) return withValue('automationRunsDurationSeconds', (ms / 1000).round());
+  String withValue(String key, int value) =>
+      t(key).replaceAll('{value}', '$value');
+  if (ms < 1000) {
+    return withValue('automationRunsDurationMs', ms < 0 ? 0 : ms);
+  }
+  if (ms < 60000) {
+    return withValue('automationRunsDurationSeconds', (ms / 1000).round());
+  }
   return withValue('automationRunsDurationMinutes', (ms / 60000).round());
 }
 
@@ -68,19 +80,30 @@ String didLine(Strings t, JsonMap step, JsonMap? attempt) {
     final request = attempt?['request'];
     final requested = request is Map ? request['until'] : null;
     final until = '${requested ?? step['waitUntil'] ?? ''}'.trim();
-    return until.isEmpty ? t('automationRunsDidWaitShort') : t('automationRunsDidWait').replaceAll('{until}', formatTimestamp(until, isAr: t.isAr));
+    return until.isEmpty
+        ? t('automationRunsDidWaitShort')
+        : t('automationRunsDidWait')
+              .replaceAll('{until}', formatTimestamp(until, isAr: t.isAr));
   }
   final output = step['output'];
-  if (output is Map && '${output['paperId'] ?? ''}'.isNotEmpty) return t('automationRunsDidRaisePaper');
-  if ('${step['nodeKind']}' == 'trigger') return t('automationRunsDidStart');
+  if (output is Map && '${output['paperId'] ?? ''}'.isNotEmpty) {
+    return t('automationRunsDidRaisePaper');
+  }
+  if ('${step['nodeKind']}' == 'trigger') {
+    return t('automationRunsDidStart');
+  }
   return t('automationRunsDidNothing');
 }
 
 /// What came back: the status and the head of the body, or the failure the call ended on.
 String returnedLine(JsonMap? attempt) {
-  if (attempt == null) return '—';
+  if (attempt == null) {
+    return '—';
+  }
   final status = attempt['responseStatus'];
-  if (status != null) return '$status ${short('${attempt['responseBody'] ?? ''}')}'.trim();
+  if (status != null) {
+    return '$status ${short('${attempt['responseBody'] ?? ''}')}'.trim();
+  }
   final error = '${attempt['error'] ?? ''}'.trim();
   return error.isEmpty ? '—' : short(error);
 }
@@ -92,14 +115,20 @@ String leftOutLine(Strings t, JsonMap? attempt) {
       .map((e) => '$e'.trim())
       .where((e) => e.isNotEmpty)
       .toList();
-  if (dropped.isEmpty) return '';
+  if (dropped.isEmpty) {
+    return '';
+  }
   return t('automationRunsLeftOut').replaceAll('{fields}', dropped.join(', '));
 }
 
 /// The newest attempt that actually ran, which is the one that says what the step last did.
 JsonMap? lastAttempt(JsonMap step) {
-  final attempts = ((step['attempts'] as List<dynamic>?) ?? const []).whereType<Map>().toList();
-  if (attempts.isEmpty) return null;
+  final attempts = ((step['attempts'] as List<dynamic>?) ?? const [])
+      .whereType<Map>()
+      .toList();
+  if (attempts.isEmpty) {
+    return null;
+  }
   int no(Map a) => int.tryParse('${a['attemptNo'] ?? 0}') ?? 0;
   attempts.sort((a, b) => no(b).compareTo(no(a)));
   return attempts.first.cast<String, dynamic>();
@@ -116,10 +145,15 @@ String short(String text, [int max = 400]) {
 String verdictLine(Strings t, JsonMap detail) {
   final run = (detail['run'] as JsonMap?) ?? const <String, dynamic>{};
   final version = detail['version'] as JsonMap?;
-  final steps = ((detail['steps'] as List<dynamic>?) ?? const []).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+  final steps = ((detail['steps'] as List<dynamic>?) ?? const [])
+      .whereType<Map>()
+      .map((e) => e.cast<String, dynamic>())
+      .toList();
   JsonMap? withStatus(String status) {
     for (final s in steps) {
-      if ('${s['status']}' == status) return s;
+      if ('${s['status']}' == status) {
+        return s;
+      }
     }
     return null;
   }
@@ -128,13 +162,17 @@ String verdictLine(Strings t, JsonMap detail) {
   final failed = withStatus('failed');
   final waiting = withStatus('waiting');
   final stopped = dead ?? failed ?? waiting;
-  final where = stopped == null ? '' : '${t('automationRunsStep')} ${stopped['seq']} · ${nodeLabel(t, version, '${stopped['nodeId']}')}';
+  final where = stopped == null
+      ? ''
+      : '${t('automationRunsStep')} ${stopped['seq']} · ${nodeLabel(t, version, '${stopped['nodeId']}')}';
   final why = stopped == null ? '' : reasonSentence(t, stopped['reasonCode']);
 
   switch ('${run['status']}') {
     case 'cancelled':
       final by = '${detail['cancelledByName'] ?? ''}'.trim();
-      return by.isEmpty ? t('automationRunsVerdictCancelled') : t('automationRunsVerdictCancelledBy').replaceAll('{name}', by);
+      return by.isEmpty
+          ? t('automationRunsVerdictCancelled')
+          : t('automationRunsVerdictCancelledBy').replaceAll('{name}', by);
     case 'succeeded':
       return t('automationRunsVerdictSucceeded');
     case 'failed':
@@ -144,21 +182,30 @@ String verdictLine(Strings t, JsonMap detail) {
         if (dead != null) t('automationRunsVerdictReplay'),
       ].where((part) => part.isNotEmpty).join(' — ');
     case 'waiting':
-      final until = formatTimestamp('${waiting?['waitUntil'] ?? ''}', isAr: t.isAr);
+      final until = formatTimestamp(
+        '${waiting?['waitUntil'] ?? ''}',
+        isAr: t.isAr,
+      );
       return '${t('automationRunsVerdictWaiting').replaceAll('{where}', where)} ${t('automationRunsVerdictWaitingUntil').replaceAll('{until}', until)}';
     case 'running':
     case 'queued':
       return t('automationRunsVerdictRunning');
   }
   final reason = reasonSentence(t, run['reasonCode']);
-  if (reason.isNotEmpty) return reason;
-  return '${run['error'] ?? ''}'.trim().isEmpty ? '' : t('automationRunsReasonUnknown');
+  if (reason.isNotEmpty) {
+    return reason;
+  }
+  return '${run['error'] ?? ''}'.trim().isEmpty
+      ? ''
+      : t('automationRunsReasonUnknown');
 }
 
 /// The trigger kind, the way the web names it, or nothing when the catalogue has no word for it.
 String triggerName(Strings t, Object? type) {
   final value = '${type ?? ''}'.trim();
-  if (value.isEmpty) return '—';
+  if (value.isEmpty) {
+    return '—';
+  }
   final key = 'automation.triggerKind.$value';
   final sentence = t(key);
   return sentence == key ? t('automationRunsReasonUnknown') : sentence;
