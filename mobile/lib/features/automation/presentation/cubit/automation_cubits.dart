@@ -20,14 +20,17 @@ class RunsData {
 /// The runs, and the status filter the web puts above them.
 class RunsCubit extends ResourceCubit<RunsData> {
   RunsCubit(AutomationRepository repo)
-      : _repo = repo,
-        super(() => _load(repo, ''));
+    : _repo = repo,
+      super(() => _load(repo, ''));
   final AutomationRepository _repo;
 
   /// Empty means every status, which is the web's "any status".
   String status = '';
 
-  static Future<RunsData> _load(AutomationRepository repo, String status) async {
+  static Future<RunsData> _load(
+    AutomationRepository repo,
+    String status,
+  ) async {
     final workflows = await repo.workflows();
     final runs = await repo.runs(status: status);
     return RunsData(runs, {for (final w in workflows) '${w['id']}': w});
@@ -42,6 +45,7 @@ class RunsCubit extends ResourceCubit<RunsData> {
 
 /// One run, with everything the record holds: the event, the steps, what each sent and got back.
 class RunDetailCubit extends ResourceCubit<JsonMap> {
-  RunDetailCubit(AutomationRepository repo, this.id) : super(() => repo.run(id));
+  RunDetailCubit(AutomationRepository repo, this.id)
+    : super(() => repo.run(id));
   final String id;
 }
