@@ -8,7 +8,7 @@ Cloud Messaging. There is no FlutterFire/pub dependency: the Android side
 ## Turning it live (two halves, both required)
 
 1. **App half.** In the Firebase console, register an Android app with
-   package name `com.flow.flow_mobile`, download `google-services.json`,
+   package name `com.Flow.Flow`, download `google-services.json`,
    and place it at `android/app/google-services.json` (next to
    `android/app/build.gradle.kts`). Rebuild/reinstall the app. The
    google-services Gradle plugin is applied only when that file exists, so
