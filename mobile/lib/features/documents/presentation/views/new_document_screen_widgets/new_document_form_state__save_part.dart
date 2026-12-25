@@ -1,3 +1,5 @@
+// The State mounted guard lives in the State class (_isMounted); the analyzer cannot see it from this extension part.
+// ignore_for_file: use_build_context_synchronously
 part of '../new_document_screen.dart';
 
 extension _NewDocumentFormStateParts3 on _NewDocumentFormState {
