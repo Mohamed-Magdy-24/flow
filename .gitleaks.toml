@@ -4,10 +4,11 @@ title = "gitleaks config"
 useDefault = true
 
 [allowlist]
-description = "CI-only ephemeral demo credentials, documented placeholders, and integration-test fixture values"
+description = "CI-only ephemeral demo credentials, documented placeholders, integration-test fixture values, and Firebase client config (google-services.json holds a client API key identifier, not a server secret; FCM service-account credentials stay in server env)"
 paths = [
   '''\.env\.example$''',
   '''config\.example$''',
+  '''^mobile/android/app/google-services\.json$''',
 ]
 regexes = [
   '''CHANGEME''',
