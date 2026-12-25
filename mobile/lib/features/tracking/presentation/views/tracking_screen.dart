@@ -1,8 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/tracking/domain/repositories/tracking_repository.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
@@ -12,103 +10,8 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/tracking/presentation/cubit/tracking_cubit.dart';
 
 /// Formats a waiting time as days and hours, the same way the web does.
-String waitedText(Strings t, int hours) {
-  if (hours >= 24) {
-    final d = hours ~/ 24, h = hours % 24;
-    return h == 0 ? t('tracking.daysOnly').replaceAll('{days}', '$d') : t('tracking.daysHours').replaceAll('{days}', '$d').replaceAll('{hours}', '$h');
-  }
-  return t('tracking.hoursOnly').replaceAll('{hours}', '$hours');
-}
 
-/// Paper tracking: documents that stopped moving, and who holds how many. The server scopes both lists to the factories this account may see.
-class TrackingScreen extends StatelessWidget {
-  const TrackingScreen({super.key, required this.onOpenDoc, this.sites = const []});
-  final void Function(String id) onOpenDoc;
-  final List<Map<String, dynamic>> sites;
-
-  @override
-  Widget build(BuildContext context) => BlocProvider(
-        create: (context) => TrackingCubit(context.read<TrackingRepository>()),
-        child: _TrackingView(onOpenDoc: onOpenDoc, sites: sites),
-      );
-}
-
-class _TrackingView extends StatelessWidget {
-  const _TrackingView({required this.onOpenDoc, required this.sites});
-  final void Function(String id) onOpenDoc;
-  final List<Map<String, dynamic>> sites;
-
-  Widget _section(Strings t, ResourceState<List<JsonMap>> state, String empty, Widget Function(JsonMap) row) => switch (state) {
-        ResourceLoading<List<JsonMap>>() => const FlowCard(child: Center(child: FlowLoading(size: 64))),
-        ResourceFailed<List<JsonMap>>(:final failure) => FlowCard(child: Text(failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted))),
-        ResourceLoaded<List<JsonMap>>(:final data) => data.isEmpty ? FlowEmpty(empty) : Column(children: [for (final r in data) Padding(padding: const EdgeInsets.only(bottom: Tk.s3), child: row(r))]),
-      };
-
-  @override
-  Widget build(BuildContext context) => BlocBuilder<TrackingCubit, TrackingState>(builder: (context, state) => _page(context, state));
-
-  Widget _page(BuildContext context, TrackingState state) {
-    final t = context.watch<LocaleCubit>().state;
-    final cubit = context.read<TrackingCubit>();
-    return Scaffold(
-      appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
-      body: ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [
-        Text(t('tracking.title'), style: flowText(Tk.tDisplay, w: FontWeight.w600, height: 1.15, letter: -0.68)),
-        const SizedBox(height: Tk.s2),
-        Text(t('tracking.subtitle'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
-        const SizedBox(height: Tk.s5),
-        if (sites.length > 1) Padding(padding: const EdgeInsets.only(bottom: Tk.s4), child: DropdownButton<String?>(
-          isExpanded: true,
-          value: state.siteId,
-          hint: Text(t('factory')),
-          items: [DropdownMenuItem(value: null, child: Text(t('allFactories'))), for (final si in sites) DropdownMenuItem(value: '${si['id']}', child: Text('${si['code'] ?? si['nameEn']}'))],
-          onChanged: cubit.setSite,
-        )),
-        Text(t('tracking.stuckTitle'), style: flowText(Tk.tMd, w: FontWeight.w600)),
-        const SizedBox(height: Tk.s3),
-        Text(t('tracking.waitingAtLeast'), style: flowText(Tk.tXs, color: Palette.muted)),
-        const SizedBox(height: Tk.s2),
-        Wrap(spacing: Tk.s2, runSpacing: Tk.s2, children: [
-          for (final h in TrackingCubit.hourChoices)
-            ChoiceChip(
-              label: Text(waitedText(t, h)),
-              selected: state.hours == h,
-              onSelected: (_) => cubit.setHours(h),
-            ),
-        ]),
-        const SizedBox(height: Tk.s3),
-        _section(t, state.stuck, t('tracking.noneStuck'), (r) {
-          final role = '${r['roleCode'] ?? ''}';
-          return FlowCard(
-            onTap: () => onOpenDoc('${r['id']}'),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: Text('${r['number'] ?? '-'}', textDirection: TextDirection.ltr, style: flowText(Tk.tMd, w: FontWeight.w600))),
-                FlowBadge(waitedText(t, (r['hours'] as num?)?.toInt() ?? 0), tone: Tone.warning),
-              ]),
-              const SizedBox(height: Tk.s1),
-              Text('${r['summary'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
-              const SizedBox(height: Tk.s1),
-              Text('${r['typeCode'] ?? ''} · ${r['siteCode'] ?? ''} · ${t('tracking.stepN').replaceAll('{step}', '${r['step']}')}${role.isEmpty ? '' : ' · ${t('roles.$role')}'}', style: flowText(Tk.tXs, color: Palette.subtle)),
-            ]),
-          );
-        }),
-        const SizedBox(height: Tk.s5),
-        Text(t('tracking.loadTitle'), style: flowText(Tk.tMd, w: FontWeight.w600)),
-        const SizedBox(height: Tk.s3),
-        _section(t, state.workload, t('tracking.noneHeld'), (r) => FlowCard(
-              onTap: r['oldestDocumentId'] == null ? null : () => onOpenDoc('${r['oldestDocumentId']}'),
-              child: Row(children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${r['name']}', style: flowText(Tk.tMd, w: FontWeight.w600)),
-                  const SizedBox(height: Tk.s1),
-                  if (r['oldestNumber'] != null || r['oldestHours'] is num)
-                    Text('${t('tracking.oldest')}: ${[if (r['oldestNumber'] case final String number) number, if (r['oldestHours'] case final num hours) waitedText(t, hours.toInt())].join(' · ')}', textDirection: TextDirection.ltr, style: flowText(Tk.tXs, color: Palette.subtle)),
-                ])),
-                FlowBadge('${r['count']}', tone: Tone.info),
-              ]),
-            )),
-      ]),
-    );
-  }
-}
+part 'tracking_screen_widgets/tracking_screen_helpers.dart';
+part 'tracking_screen_widgets/tracking_screen.dart';
+part 'tracking_screen_widgets/tracking_view.dart';
+part 'tracking_screen_widgets/tracking_view_function_part.dart';
