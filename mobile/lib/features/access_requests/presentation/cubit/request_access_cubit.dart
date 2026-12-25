@@ -13,8 +13,8 @@ class MyRequests {
 
 class RequestAccessCubit extends ResourceCubit<MyRequests> {
   RequestAccessCubit(AccessRequestRepository repo, this._notice)
-      : _repo = repo,
-        super(() => _load(repo));
+    : _repo = repo,
+      super(() => _load(repo));
   final AccessRequestRepository _repo;
   final NoticeCubit _notice;
 
