@@ -5,8 +5,8 @@ import 'package:flow_mobile/features/insight/domain/repositories/insight_reposit
 /// One year of budgets. Moving the year re-reads it; nothing on this screen changes one.
 class BudgetsCubit extends ResourceCubit<List<JsonMap>> {
   BudgetsCubit(InsightRepository repo, this.year)
-      : _repo = repo,
-        super(() => repo.budgets(year));
+    : _repo = repo,
+      super(() => repo.budgets(year));
   final InsightRepository _repo;
   int year;
 

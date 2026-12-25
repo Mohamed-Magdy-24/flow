@@ -40,15 +40,14 @@ class OnboardingState {
     int? step,
     bool? busy,
     Failure? failure,
-  }) =>
-      OnboardingState(
-        phase: phase ?? this.phase,
-        me: me ?? this.me,
-        steps: steps ?? this.steps,
-        step: step ?? this.step,
-        busy: busy ?? this.busy,
-        failure: failure ?? this.failure,
-      );
+  }) => OnboardingState(
+    phase: phase ?? this.phase,
+    me: me ?? this.me,
+    steps: steps ?? this.steps,
+    step: step ?? this.step,
+    busy: busy ?? this.busy,
+    failure: failure ?? this.failure,
+  );
 }
 
 /// The first-sign-in gate. Reads the account once: a stamped
@@ -60,9 +59,11 @@ class OnboardingState {
 /// appears after the baseline this device recorded, a notice points at the
 /// Guide, whose role tutorial explains the new grant step by step.
 class OnboardingCubit extends Cubit<OnboardingState> {
-  OnboardingCubit(this._profile, this._notice,
-      {this._store = const SecureGuideProgressStore()}) :
-        super(const OnboardingState()) {
+  OnboardingCubit(
+    this._profile,
+    this._notice, {
+    this._store = const SecureGuideProgressStore(),
+  }) : super(const OnboardingState()) {
     load();
   }
   final ProfileRepository _profile;
@@ -80,16 +81,22 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         emit(OnboardingState(phase: OnboardingPhase.done, me: me));
         await _announceNewGrants(me);
       } else {
-        emit(OnboardingState(
-          phase: OnboardingPhase.tour,
-          me: me,
-          steps: onboardingStepsFor(me),
-        ));
+        emit(
+          OnboardingState(
+            phase: OnboardingPhase.tour,
+            me: me,
+            steps: onboardingStepsFor(me),
+          ),
+        );
       }
     } catch (e) {
       if (!isClosed) {
-        emit(OnboardingState(
-            phase: OnboardingPhase.failed, failure: Failure.from(e)));
+        emit(
+          OnboardingState(
+            phase: OnboardingPhase.failed,
+            failure: Failure.from(e),
+          ),
+        );
       }
     }
   }
