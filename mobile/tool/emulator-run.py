@@ -6,7 +6,7 @@ Env: DEMO_PASSWORD, SEED_EMAIL_DOMAIN. The server address is typed into the app'
 """
 import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
 
-PKG = 'com.flow.flow_mobile'
+PKG = 'com.Flow.Flow'
 SERVER = 'http://10.0.2.2:4000'
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
