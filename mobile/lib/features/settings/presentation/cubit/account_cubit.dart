@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flow_mobile/core/error/error_reporting.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,22 +10,39 @@ import 'package:flow_mobile/features/settings/domain/repositories/profile_reposi
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 
 class AccountState {
-  const AccountState({this.me, this.failure, this.avatar, this.sessions = const [], this.saving = false, this.changing = false, this.photoBusy = false});
+  const AccountState({
+    this.me,
+    this.failure,
+    this.avatar,
+    this.sessions = const [],
+    this.saving = false,
+    this.changing = false,
+    this.photoBusy = false,
+  });
   final JsonMap? me;
   final Failure? failure;
   final List<int>? avatar;
   final List<JsonMap> sessions;
   final bool saving, changing, photoBusy;
 
-  AccountState copyWith({JsonMap? me, Failure? failure, List<int>? avatar, bool clearAvatar = false, List<JsonMap>? sessions, bool? saving, bool? changing, bool? photoBusy}) => AccountState(
-        me: me ?? this.me,
-        failure: failure ?? this.failure,
-        avatar: clearAvatar ? null : (avatar ?? this.avatar),
-        sessions: sessions ?? this.sessions,
-        saving: saving ?? this.saving,
-        changing: changing ?? this.changing,
-        photoBusy: photoBusy ?? this.photoBusy,
-      );
+  AccountState copyWith({
+    JsonMap? me,
+    Failure? failure,
+    List<int>? avatar,
+    bool clearAvatar = false,
+    List<JsonMap>? sessions,
+    bool? saving,
+    bool? changing,
+    bool? photoBusy,
+  }) => AccountState(
+    me: me ?? this.me,
+    failure: failure ?? this.failure,
+    avatar: clearAvatar ? null : (avatar ?? this.avatar),
+    sessions: sessions ?? this.sessions,
+    saving: saving ?? this.saving,
+    changing: changing ?? this.changing,
+    photoBusy: photoBusy ?? this.photoBusy,
+  );
 }
 
 /// The account page: profile, photo, password and signed-in devices.
@@ -56,14 +74,18 @@ class AccountCubit extends Cubit<AccountState> {
     try {
       final bytes = await _repo.avatar('${me['id']}');
       if (!isClosed) emit(state.copyWith(avatar: bytes));
-    } catch (e, st) { FlowErrorLog.swallowed('account', e, st); }
+    } catch (e, st) {
+      FlowErrorLog.swallowed('account', e, st);
+    }
   }
 
   Future<void> _loadSessions() async {
     try {
       final items = await _repo.sessions();
       if (!isClosed) emit(state.copyWith(sessions: items));
-    } catch (e, st) { FlowErrorLog.swallowed('account', e, st); }
+    } catch (e, st) {
+      FlowErrorLog.swallowed('account', e, st);
+    }
   }
 
   Future<void> uploadPhoto(String filename, List<int> bytes) async {
@@ -73,7 +95,11 @@ class AccountCubit extends Cubit<AccountState> {
       _notice.show('account.photoSaved');
       await load();
     } catch (e) {
-      _notice.show(e is ApiException && e.status == 400 ? 'account.photoTooBig' : Failure.from(e).messageKey);
+      _notice.show(
+        e is ApiException && e.status == 400
+            ? 'account.photoTooBig'
+            : Failure.from(e).messageKey,
+      );
     } finally {
       if (!isClosed) emit(state.copyWith(photoBusy: false));
     }
@@ -92,10 +118,18 @@ class AccountCubit extends Cubit<AccountState> {
     }
   }
 
-  Future<void> saveProfile({required String name, required String job, required String phone}) async {
+  Future<void> saveProfile({
+    required String name,
+    required String job,
+    required String phone,
+  }) async {
     emit(state.copyWith(saving: true));
     try {
-      await _repo.updateProfile(fullName: name.trim(), jobTitle: job.trim().isEmpty ? null : job.trim(), phone: phone.trim().isEmpty ? null : phone.trim());
+      await _repo.updateProfile(
+        fullName: name.trim(),
+        jobTitle: job.trim().isEmpty ? null : job.trim(),
+        phone: phone.trim().isEmpty ? null : phone.trim(),
+      );
       _notice.show('saved');
       await load();
     } catch (e) {

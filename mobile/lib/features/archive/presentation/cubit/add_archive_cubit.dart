@@ -11,10 +11,24 @@ class AddArchiveCubit extends Cubit<ArchiveSheetState> {
   final ArchiveRepository _repo;
   final NoticeCubit _notice;
 
-  Future<bool> save({required String siteId, required String typeCode, required String title, required String reference, required DateTime date, required String notes}) async {
+  Future<bool> save({
+    required String siteId,
+    required String typeCode,
+    required String title,
+    required String reference,
+    required DateTime date,
+    required String notes,
+  }) async {
     emit(const ArchiveSheetState(busy: true));
     try {
-      await _repo.create(siteId: siteId, typeCode: typeCode.trim(), title: title.trim(), referenceNo: reference.trim().isEmpty ? null : reference.trim(), docDate: isoDate(date), notes: notes.trim().isEmpty ? null : notes.trim());
+      await _repo.create(
+        siteId: siteId,
+        typeCode: typeCode.trim(),
+        title: title.trim(),
+        referenceNo: reference.trim().isEmpty ? null : reference.trim(),
+        docDate: isoDate(date),
+        notes: notes.trim().isEmpty ? null : notes.trim(),
+      );
       return true;
     } catch (e) {
       emit(const ArchiveSheetState());

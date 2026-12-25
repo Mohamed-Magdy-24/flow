@@ -1,0 +1,76 @@
+part of '../home_screen.dart';
+
+extension _HomeBodyParts2Section2 on _HomeBody {
+  Widget _homeBodyPagePartSection2(
+    dynamic maxCount,
+    dynamic pending,
+    dynamic pendingTotal,
+    dynamic returnedPct,
+    dynamic submitted,
+    dynamic t,
+  ) {
+    return PageIn(
+      child: FlowCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CardTitle(t('home.stageMix'), icon: LucideIcons.chartBar),
+            Text(
+              t('home.stageMixSub').replaceAll('{total}', '$pendingTotal'),
+              style: flowText(Tk.tXs, color: Palette.muted),
+            ),
+            const SizedBox(height: Tk.s3),
+            if (pending.isEmpty)
+              Text(
+                t('home.noPending'),
+                style: flowText(Tk.tSm, color: Palette.muted),
+              ),
+            for (final s in pending)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Tk.s3),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${t('home.stage').replaceAll('{n}', '${s['stepNo']}')}  ·  ${t('roles.${s['roleCode']}') == 'roles.${s['roleCode']}' ? Strings.iso('${s['roleCode']}') : t('roles.${s['roleCode']}')}',
+                            style: flowText(Tk.tSm, color: Palette.muted),
+                          ),
+                        ),
+                        Text(
+                          '${s['count']}',
+                          textDirection: TextDirection.ltr,
+                          style: flowText(
+                            Tk.tSm,
+                            w: FontWeight.w700,
+                            color: Palette.text,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(Tk.rXs),
+                      child: LinearProgressIndicator(
+                        value: (s['count'] as num) / maxCount,
+                        minHeight: 4,
+                        backgroundColor: Palette.surfaceMuted,
+                        color: Palette.accent,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            if (submitted != null && submitted > 0 && returnedPct != null)
+              Text(
+                t('home.cleanRate').replaceAll('{pct}', '${100 - returnedPct}'),
+                style: flowText(Tk.tXs, color: Palette.muted, height: 1.5),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
