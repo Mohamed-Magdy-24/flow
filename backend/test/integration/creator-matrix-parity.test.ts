@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -193,7 +193,7 @@ describe('the role and capability matrix both clients read', () => {
   });
 
   it('neither client hardcodes the admin-grant-only roles; both filter on the catalogue flag', () => {
-    const mobileUsers = readFileSync(path.join(ROOT, 'mobile/lib/features/settings/presentation/views/users_screen.dart'), 'utf8');
+    const usersDir = path.join(ROOT, 'mobile/lib/features/settings/presentation/views'); const mobileUsers = [readFileSync(path.join(usersDir, 'users_screen.dart'), 'utf8'), ...readdirSync(path.join(usersDir, 'users_screen_widgets')).filter((f) => f.endsWith('.dart')).map((f) => readFileSync(path.join(usersDir, 'users_screen_widgets', f), 'utf8'))].join('\n');
     const webUsers = readFileSync(path.join(ROOT, 'web/src/features/settings/UsersPage.tsx'), 'utf8');
     for (const [name, src] of [['mobile', mobileUsers], ['web', webUsers]] as const) {
       expect(src, name).toContain('adminGrantOnly');

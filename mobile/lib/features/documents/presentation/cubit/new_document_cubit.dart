@@ -9,7 +9,15 @@ import 'package:flow_mobile/features/documents/domain/repositories/document_repo
 
 /// What the form sends. The server decides what is valid; the form only collects it.
 class DocumentDraft {
-  const DocumentDraft({required this.typeCode, required this.siteId, this.onBehalfOfId, required this.summary, this.amount, this.currency, required this.payload});
+  const DocumentDraft({
+    required this.typeCode,
+    required this.siteId,
+    this.onBehalfOfId,
+    required this.summary,
+    this.amount,
+    this.currency,
+    required this.payload,
+  });
   final String typeCode;
   final String siteId;
   final String? onBehalfOfId;
@@ -18,7 +26,15 @@ class DocumentDraft {
   final String? currency;
   final JsonMap payload;
 
-  JsonMap toJson() => {'typeCode': typeCode, 'siteId': siteId, if (onBehalfOfId != null) 'onBehalfOfId': onBehalfOfId, 'summary': summary, 'amount': amount, 'currency': currency, 'payload': payload};
+  JsonMap toJson() => {
+    'typeCode': typeCode,
+    'siteId': siteId,
+    if (onBehalfOfId != null) 'onBehalfOfId': onBehalfOfId,
+    'summary': summary,
+    'amount': amount,
+    'currency': currency,
+    'payload': payload,
+  };
 }
 
 /// How a save ended. [draftId] is set whenever a draft exists, even when submitting it failed, so the screen opens it and nothing is created twice.
@@ -29,7 +45,11 @@ class SaveOutcome {
 }
 
 class NewDocumentState {
-  const NewDocumentState({this.busy = false, this.errorKey, this.fieldErrors = const {}});
+  const NewDocumentState({
+    this.busy = false,
+    this.errorKey,
+    this.fieldErrors = const {},
+  });
   final bool busy;
 
   /// String-table key of the last refusal, shown under the form.
@@ -81,7 +101,13 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
       final body = draft.toJson();
       final created = await _docs.create(body, idempotencyKey: _keyFor(body));
       id = created['id'] as String;
-      if (submit) await _docs.submit(id, created['version'], idempotencyKey: _keyForSubmit(id, created['version']));
+      if (submit) {
+        await _docs.submit(
+          id,
+          created['version'],
+          idempotencyKey: _keyForSubmit(id, created['version']),
+        );
+      }
       emit(const NewDocumentState());
       return SaveOutcome(draftId: id);
     } catch (e) {
@@ -97,13 +123,19 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
       final fieldErrors = <String, String>{};
       if (fields is Map) {
         for (final entry in fields.entries) {
-          if (entry.key is String && entry.value is String) fieldErrors[entry.key as String] = entry.value as String;
+          if (entry.key is String && entry.value is String) {
+            fieldErrors[entry.key as String] = entry.value as String;
+          }
         }
       }
-      emit(NewDocumentState(
-        errorKey: e is ApiException && e.status == 422 ? 'fieldsRequired' : Failure.from(e).messageKey,
-        fieldErrors: fieldErrors,
-      ));
+      emit(
+        NewDocumentState(
+          errorKey: e is ApiException && e.status == 422
+              ? 'fieldsRequired'
+              : Failure.from(e).messageKey,
+          fieldErrors: fieldErrors,
+        ),
+      );
       return null;
     }
   }

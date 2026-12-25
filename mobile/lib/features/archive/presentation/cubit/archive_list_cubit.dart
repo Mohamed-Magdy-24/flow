@@ -5,7 +5,16 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 /// What the archive search is asking for.
 class ArchiveQuery {
-  const ArchiveQuery({this.text = '', this.siteId, this.type, this.dateFrom, this.dateTo, this.mine = false, this.hasFiles, this.sort});
+  const ArchiveQuery({
+    this.text = '',
+    this.siteId,
+    this.type,
+    this.dateFrom,
+    this.dateTo,
+    this.mine = false,
+    this.hasFiles,
+    this.sort,
+  });
   final String text;
   final String? siteId;
   final String? type;
@@ -19,8 +28,8 @@ class ArchiveQuery {
 /// The archive list: search text and factory filter drive one request; every change shows the loading state again.
 class ArchiveListCubit extends ResourceCubit<JsonMap> {
   ArchiveListCubit(ArchiveRepository repo, this._notice)
-      : _repo = repo,
-        super(() => repo.search(query: '', siteId: null));
+    : _repo = repo,
+      super(() => repo.search(query: '', siteId: null));
   final ArchiveRepository _repo;
   final NoticeCubit _notice;
   ArchiveQuery _query = const ArchiveQuery();
@@ -29,7 +38,18 @@ class ArchiveListCubit extends ResourceCubit<JsonMap> {
 
   Future<void> search(ArchiveQuery query) async {
     _query = query;
-    retarget(() => _repo.search(query: query.text.trim(), siteId: query.siteId, type: query.type, dateFrom: query.dateFrom, dateTo: query.dateTo, mine: query.mine, hasFiles: query.hasFiles, sort: query.sort));
+    retarget(
+      () => _repo.search(
+        query: query.text.trim(),
+        siteId: query.siteId,
+        type: query.type,
+        dateFrom: query.dateFrom,
+        dateTo: query.dateTo,
+        mine: query.mine,
+        hasFiles: query.hasFiles,
+        sort: query.sort,
+      ),
+    );
     await reload();
   }
 

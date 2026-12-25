@@ -15,7 +15,11 @@ class ThreadData {
 }
 
 class ThreadState {
-  const ThreadState({this.data = const ResourceLoading(), this.sending = false, this.failure});
+  const ThreadState({
+    this.data = const ResourceLoading(),
+    this.sending = false,
+    this.failure,
+  });
   final ResourceState<ThreadData> data;
   final bool sending;
 
@@ -24,7 +28,8 @@ class ThreadState {
 }
 
 class ThreadCubit extends Cubit<ThreadState> {
-  ThreadCubit(this._messages, this._profile, this.id) : super(const ThreadState()) {
+  ThreadCubit(this._messages, this._profile, this.id)
+    : super(const ThreadState()) {
     _load();
   }
   final MessagingRepository _messages;
@@ -36,12 +41,18 @@ class ThreadCubit extends Cubit<ThreadState> {
     try {
       try {
         _me = (await _profile.me())['id'] as String?;
-      } catch (e, st) { FlowErrorLog.swallowed('thread', e, st); }
+      } catch (e, st) {
+        FlowErrorLog.swallowed('thread', e, st);
+      }
       final items = await _messages.messages(id);
       try {
         await _messages.markRead(id);
-      } catch (e, st) { FlowErrorLog.swallowed('thread', e, st); }
-      if (!isClosed) emit(ThreadState(data: ResourceLoaded(ThreadData(items, _me))));
+      } catch (e, st) {
+        FlowErrorLog.swallowed('thread', e, st);
+      }
+      if (!isClosed) {
+        emit(ThreadState(data: ResourceLoaded(ThreadData(items, _me))));
+      }
     } catch (e) {
       if (!isClosed) emit(ThreadState(data: ResourceFailed(Failure.from(e))));
     }
@@ -58,7 +69,9 @@ class ThreadCubit extends Cubit<ThreadState> {
       if (!isClosed) emit(ThreadState(data: state.data));
       return true;
     } catch (e) {
-      if (!isClosed) emit(ThreadState(data: state.data, failure: Failure.from(e)));
+      if (!isClosed) {
+        emit(ThreadState(data: state.data, failure: Failure.from(e)));
+      }
       return false;
     }
   }
