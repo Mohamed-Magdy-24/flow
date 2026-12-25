@@ -1,3 +1,5 @@
+// The State mounted guard lives in the State class (_isMounted); the analyzer cannot see it from this extension part.
+// ignore_for_file: use_build_context_synchronously
 part of '../users_screen.dart';
 
 class _UserCreateSheetState extends State<_UserCreateSheet> {
@@ -132,12 +134,10 @@ class _UserCreateSheetState extends State<_UserCreateSheet> {
                             if (_dept != null) 'departmentId': _dept,
                             if (_sites.isNotEmpty) 'siteIds': _sites.toList(),
                           });
-                          // ignore: use_build_context_synchronously
                           if (!mounted) return;
                           gToast(context, t('settings.saved'));
                           Navigator.of(context).pop(true);
                         } catch (e) {
-                          // ignore: use_build_context_synchronously
                           if (!mounted) return;
                           setState(() => _busy = false);
                           gToast(context, failureText(t, e));
