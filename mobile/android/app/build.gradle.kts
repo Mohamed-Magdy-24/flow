@@ -9,7 +9,7 @@ plugins {
 // Firebase (outside-app push) is optional at build time: the
 // google-services plugin is applied only when google-services.json sits in
 // this folder (android/app), downloaded from the Firebase console for
-// applicationId com.flow.flow_mobile. Without it the app builds and runs
+// applicationId com.Flow.Flow. Without it the app builds and runs
 // as before and push reports "not configured"; with it, plus the backend's
 // FCM service-account credentials, push is live. The service-account key
 // itself never belongs in the app or the repository.
@@ -41,7 +41,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.flow.flow_mobile"
+        applicationId = "com.Flow.Flow"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
