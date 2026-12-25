@@ -15,26 +15,39 @@ class ApprovalInbox {
 }
 
 class AccessRequestsCubit extends ResourceCubit<ApprovalInbox> {
-  AccessRequestsCubit(AccessRequestRepository repo, ProfileRepository profile, this._notice)
-      : _repo = repo,
-        super(() => _load(repo, profile));
+  AccessRequestsCubit(
+    AccessRequestRepository repo,
+    ProfileRepository profile,
+    this._notice,
+  ) : _repo = repo,
+      super(() => _load(repo, profile));
   final AccessRequestRepository _repo;
   final NoticeCubit _notice;
 
   /// Only the inbox can fail this load; a missing profile just means the approver cannot grant roles.
-  static Future<ApprovalInbox> _load(AccessRequestRepository repo, ProfileRepository profile) async {
+  static Future<ApprovalInbox> _load(
+    AccessRequestRepository repo,
+    ProfileRepository profile,
+  ) async {
     final items = await repo.forApproval();
     final options = await repo.options();
     var canRoles = false;
     try {
-      canRoles = ((await profile.me())['effective'] as Map?)?['manageUserRoles'] == true;
+      canRoles =
+          ((await profile.me())['effective'] as Map?)?['manageUserRoles'] ==
+          true;
     } catch (e, st) {
       FlowErrorLog.swallowed('accessRequests:profile', e, st);
     }
     return ApprovalInbox(items, options, canRoles);
   }
 
-  Future<void> decide(String id, String action, JsonMap body, String okKey) async {
+  Future<void> decide(
+    String id,
+    String action,
+    JsonMap body,
+    String okKey,
+  ) async {
     try {
       await _repo.decide(id, action, body);
       _notice.show(okKey);

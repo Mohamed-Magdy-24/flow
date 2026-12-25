@@ -9,5 +9,6 @@ class FactoriesCubit extends ResourceCubit<List<JsonMap>> {
 
   Future<void> createSite(JsonMap site) => _repo.createSite(site);
 
-  Future<void> updateSite(String id, JsonMap site) => _repo.updateSite(id, site);
+  Future<void> updateSite(String id, JsonMap site) =>
+      _repo.updateSite(id, site);
 }

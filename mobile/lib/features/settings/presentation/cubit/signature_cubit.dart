@@ -44,15 +44,14 @@ class SignatureState {
     Uint8List? draft,
     bool clearDraft = false,
     bool? busy,
-  }) =>
-      SignatureState(
-        loading: loading ?? this.loading,
-        failure: clearFailure ? null : (failure ?? this.failure),
-        items: items ?? this.items,
-        images: images ?? this.images,
-        draft: clearDraft ? null : (draft ?? this.draft),
-        busy: busy ?? this.busy,
-      );
+  }) => SignatureState(
+    loading: loading ?? this.loading,
+    failure: clearFailure ? null : (failure ?? this.failure),
+    items: items ?? this.items,
+    images: images ?? this.images,
+    draft: clearDraft ? null : (draft ?? this.draft),
+    busy: busy ?? this.busy,
+  );
 }
 
 /// The signatures on this account: several may be kept, one is active and
@@ -68,7 +67,8 @@ class SignatureCubit extends Cubit<SignatureState> {
   /// How a row is named in [SignatureState.images]. The single signature of
   /// a single-signature server has no id; it is the active one by definition.
   static String keyOf(JsonMap item) => '${item['id'] ?? 'active'}';
-  static bool isActive(JsonMap item) => item['active'] == true || item['isActive'] == true;
+  static bool isActive(JsonMap item) =>
+      item['active'] == true || item['isActive'] == true;
 
   Future<void> load() async {
     if (!isClosed) emit(state.copyWith(loading: true, clearFailure: true));
@@ -78,7 +78,9 @@ class SignatureCubit extends Cubit<SignatureState> {
       emit(state.copyWith(loading: false, items: items));
       await _loadImages(items);
     } catch (e) {
-      if (!isClosed) emit(state.copyWith(loading: false, failure: Failure.from(e)));
+      if (!isClosed) {
+        emit(state.copyWith(loading: false, failure: Failure.from(e)));
+      }
     }
   }
 
@@ -97,8 +99,12 @@ class SignatureCubit extends Cubit<SignatureState> {
   }
 
   /// The pad's PNG as base64, or null once the pad is cleared.
-  void draftDrawn(String? base64Png) =>
-      emit(state.copyWith(draft: base64Png == null ? null : base64Decode(base64Png), clearDraft: base64Png == null));
+  void draftDrawn(String? base64Png) => emit(
+    state.copyWith(
+      draft: base64Png == null ? null : base64Decode(base64Png),
+      clearDraft: base64Png == null,
+    ),
+  );
 
   /// A photo of the signature on paper: extract the ink, keep only that.
   /// True when a draft is ready to preview and save.
@@ -122,7 +128,11 @@ class SignatureCubit extends Cubit<SignatureState> {
   /// Saves the draft as another signature on the account, named and made
   /// active when asked; with [replacingId] it replaces that signature's
   /// picture in place instead (PATCH), keeping its label and active flag.
-  Future<void> saveDraft({String? label, bool activate = false, String? replacingId}) async {
+  Future<void> saveDraft({
+    String? label,
+    bool activate = false,
+    String? replacingId,
+  }) async {
     final draft = state.draft;
     if (draft == null || state.busy) return;
     emit(state.copyWith(busy: true));
@@ -130,7 +140,12 @@ class SignatureCubit extends Cubit<SignatureState> {
       if (replacingId != null) {
         await _repo.updateSignature(replacingId, data: base64Encode(draft));
       } else {
-        await _repo.addSignature('image/png', base64Encode(draft), label: label, activate: activate);
+        await _repo.addSignature(
+          'image/png',
+          base64Encode(draft),
+          label: label,
+          activate: activate,
+        );
       }
       _notice.show('account.signatureSaved');
       if (!isClosed) emit(state.copyWith(clearDraft: true));
