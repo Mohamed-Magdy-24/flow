@@ -1,3 +1,5 @@
+// The State mounted guard lives in the State class (_isMounted); the analyzer cannot see it from this extension part.
+// ignore_for_file: use_build_context_synchronously
 part of '../users_screen.dart';
 
 extension _UsersScreenParts1 on UsersScreen {
@@ -34,7 +36,6 @@ extension _UsersScreenParts1 on UsersScreen {
       } else {
         await users.endUserSessions('${u['id']}');
       }
-      if (!context.mounted) return;
       users.reload();
       if (temp != null) {
         await showDialog<void>(

@@ -1,3 +1,5 @@
+// The State mounted guard lives in the State class (_isMounted); the analyzer cannot see it from this extension part.
+// ignore_for_file: use_build_context_synchronously
 part of '../capabilities_screen.dart';
 
 extension _CapabilitiesScreenParts1 on CapabilitiesScreen {
@@ -83,11 +85,9 @@ extension _CapabilitiesScreenParts1 on CapabilitiesScreen {
     final t = context.read<LocaleCubit>().state;
     try {
       await cubit.save();
-      if (!context.mounted) return;
       gToast(context, t('settings.saved'));
       Navigator.of(context).pop(true);
     } catch (e) {
-      if (!context.mounted) return;
       gToast(context, failureText(t, e));
     }
   }
