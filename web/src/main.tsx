@@ -10,6 +10,7 @@ import { App } from './App';
 import { ToastProvider } from './design-system/components';
 import { AuthProvider } from './shared/auth/AuthContext';
 import { env } from './config/env';
+import { ApiProvider } from './shared/api/ApiContext';
 
 // Retries live in the API client, which knows which requests are safe to repeat;
 // a second retry layer here would multiply attempts and could replay a write.
@@ -24,9 +25,11 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
         <ToastProvider>
           <BrowserRouter>
-            <AuthProvider>
-              <App />
-            </AuthProvider>
+            <ApiProvider>
+              <AuthProvider>
+                <App />
+              </AuthProvider>
+            </ApiProvider>
           </BrowserRouter>
         </ToastProvider>
     </QueryClientProvider>
