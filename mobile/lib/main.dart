@@ -6,6 +6,7 @@ import 'package:flow_mobile/core/error/error_reporting.dart';
 import 'package:flow_mobile/core/l10n/prepare.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
 import 'package:flow_mobile/core/app/flow_app.dart';
+import 'package:flow_mobile/core/di/service_locator.dart';
 
 Future<void> main() async {
   // One guarded zone for the whole app: binding, startup and runApp share
@@ -14,6 +15,8 @@ Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();
     installErrorReporting();
     await prepareLocaleData();
-    runApp(FlowApp(api: ApiClient()));
+    final api = ApiClient();
+    configureDependencies(api: api);
+    runApp(FlowApp(api: api));
   }, (error, stack) => FlowErrorLog.error('zone', error, stack));
 }
