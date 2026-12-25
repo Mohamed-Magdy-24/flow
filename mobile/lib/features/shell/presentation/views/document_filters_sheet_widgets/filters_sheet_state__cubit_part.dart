@@ -1,3 +1,5 @@
+// The State mounted guard lives in the State class (_isMounted); the analyzer cannot see it from this extension part.
+// ignore_for_file: use_build_context_synchronously
 part of '../document_filters_sheet.dart';
 
 extension _FiltersSheetStateParts1 on _FiltersSheetState {
