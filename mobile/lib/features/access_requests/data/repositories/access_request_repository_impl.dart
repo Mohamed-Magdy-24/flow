@@ -3,28 +3,47 @@ import 'package:flow_mobile/features/access_requests/domain/entities/access_opti
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/access_requests/domain/repositories/access_request_repository.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
+import 'package:flow_mobile/features/access_requests/data/dtos/access_options_dto.dart';
 
 class AccessRequestRepositoryImpl implements AccessRequestRepository {
   const AccessRequestRepositoryImpl(this._api);
   final ApiClient _api;
 
   @override
-  Future<AccessOptions> options() async => AccessOptions.fromJson(await _api.getMap(ApiPaths.accessRequestOptions));
+  Future<AccessOptions> options() async => AccessOptionsDto.fromJson(
+    await _api.getMap(ApiPaths.accessRequestOptions),
+  ).toEntity();
 
   @override
-  Future<List<JsonMap>> mine() async => (await _api.getMap(ApiPaths.accessRequestsMine)).list('items');
+  Future<List<JsonMap>> mine() async =>
+      (await _api.getMap(ApiPaths.accessRequestsMine)).list('items');
 
   @override
-  Future<List<JsonMap>> forApproval() async => (await _api.getMap(ApiPaths.accessRequests)).list('items');
+  Future<List<JsonMap>> forApproval() async =>
+      (await _api.getMap(ApiPaths.accessRequests)).list('items');
 
   @override
-  Future<void> submit({required String reason, required List<String> roles, required List<String> types, required List<String> sites, required List<String> capabilities}) async {
-    await _api.postMap(ApiPaths.accessRequests, {'reason': reason, 'roleCodes': roles, 'typeCodes': types, 'siteIds': sites, 'capabilityKeys': capabilities});
+  Future<void> submit({
+    required String reason,
+    required List<String> roles,
+    required List<String> types,
+    required List<String> sites,
+    required List<String> capabilities,
+  }) async {
+    await _api.postMap(ApiPaths.accessRequests, {
+      'reason': reason,
+      'roleCodes': roles,
+      'typeCodes': types,
+      'siteIds': sites,
+      'capabilityKeys': capabilities,
+    });
   }
 
   @override
-  Future<void> cancel(String id) => _api.post(ApiPaths.accessRequestAction(id, 'cancel'), {});
+  Future<void> cancel(String id) =>
+      _api.post(ApiPaths.accessRequestAction(id, 'cancel'), {});
 
   @override
-  Future<void> decide(String id, String action, JsonMap body) => _api.post(ApiPaths.accessRequestAction(id, action), body);
+  Future<void> decide(String id, String action, JsonMap body) =>
+      _api.post(ApiPaths.accessRequestAction(id, action), body);
 }
