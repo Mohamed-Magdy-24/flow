@@ -46,9 +46,11 @@ class GuideState {
 /// state. Marking a step done persists locally; a persist failure is a
 /// notice and the step rolls back — state for loads, notice for actions.
 class GuideCubit extends Cubit<GuideState> {
-  GuideCubit(this._profile, this._notice,
-      {this._store = const SecureGuideProgressStore()}) :
-        super(const GuideState()) {
+  GuideCubit(
+    this._profile,
+    this._notice, {
+    this._store = const SecureGuideProgressStore(),
+  }) : super(const GuideState()) {
     load();
   }
   final ProfileRepository _profile;
@@ -75,18 +77,19 @@ class GuideCubit extends Cubit<GuideState> {
       var progress = await _store.read();
       final fresh = <String>{
         for (final role in pending) 'role:$role',
-        ...newGrantsOf(me, progress)
-            .where((grant) => grant.startsWith('cap:')),
+        ...newGrantsOf(me, progress).where((grant) => grant.startsWith('cap:')),
       };
       progress = progress.copyWith(seenGrants: grantsOf(me));
       await _store.write(progress);
       if (!isClosed) {
-        emit(GuideState(
-          me: me,
-          progress: progress,
-          newGrants: fresh,
-          pendingRoles: pending,
-        ));
+        emit(
+          GuideState(
+            me: me,
+            progress: progress,
+            newGrants: fresh,
+            pendingRoles: pending,
+          ),
+        );
       }
     } catch (e) {
       if (!isClosed) emit(GuideState(failure: Failure.from(e)));
@@ -104,22 +107,26 @@ class GuideCubit extends Cubit<GuideState> {
       steps.remove(stepId);
     }
     final next = previous.copyWith(doneSteps: steps);
-    emit(GuideState(
-      me: me,
-      progress: next,
-      newGrants: state.newGrants,
-      pendingRoles: state.pendingRoles,
-    ));
+    emit(
+      GuideState(
+        me: me,
+        progress: next,
+        newGrants: state.newGrants,
+        pendingRoles: state.pendingRoles,
+      ),
+    );
     try {
       await _store.write(next);
     } catch (e) {
       if (!isClosed) {
-        emit(GuideState(
-          me: me,
-          progress: previous,
-          newGrants: state.newGrants,
-          pendingRoles: state.pendingRoles,
-        ));
+        emit(
+          GuideState(
+            me: me,
+            progress: previous,
+            newGrants: state.newGrants,
+            pendingRoles: state.pendingRoles,
+          ),
+        );
       }
       _notice.fail(e);
       return;
@@ -133,15 +140,17 @@ class GuideCubit extends Cubit<GuideState> {
       try {
         await _profile.ackGuides([role]);
         if (!isClosed) {
-          emit(GuideState(
-            me: me,
-            progress: next,
-            newGrants: state.newGrants,
-            pendingRoles: [
-              for (final r in state.pendingRoles)
-                if (r != role) r,
-            ],
-          ));
+          emit(
+            GuideState(
+              me: me,
+              progress: next,
+              newGrants: state.newGrants,
+              pendingRoles: [
+                for (final r in state.pendingRoles)
+                  if (r != role) r,
+              ],
+            ),
+          );
         }
       } catch (e, st) {
         // The tutorial is done either way; the ack retries next visit.

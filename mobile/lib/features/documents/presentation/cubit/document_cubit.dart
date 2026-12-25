@@ -13,7 +13,15 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 /// Everything the document page draws: the document, custody data (only for accounts that hold tracking) and the account's capabilities.
 class DocumentDetail {
-  const DocumentDetail(this.doc, this.paper, this.trail, this.canPaper, this.eff, this.attachments, this.links);
+  const DocumentDetail(
+    this.doc,
+    this.paper,
+    this.trail,
+    this.canPaper,
+    this.eff,
+    this.attachments,
+    this.links,
+  );
   final JsonMap doc;
   final JsonMap? paper;
   final List<dynamic>? trail;
@@ -26,14 +34,16 @@ class DocumentDetail {
 }
 
 class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
-  DocumentCubit(this._docs, this._profile, this._notice, this.id) : super(const ResourceLoading()) {
+  DocumentCubit(this._docs, this._profile, this._notice, this.id)
+    : super(const ResourceLoading()) {
     reload();
     // Live: while the paper walks its cycle, re-read it every few seconds so the strip,
     // percentages and timeline move the moment a real transition happens, whoever decided it.
     // A settled paper stops being polled; there is no replay or simulated playback anywhere.
     _live = Timer.periodic(const Duration(seconds: 5), (_) {
       final current = state;
-      if (current is ResourceLoaded<DocumentDetail> && current.data.doc['status'] == 'IN_REVIEW') {
+      if (current is ResourceLoaded<DocumentDetail> &&
+          current.data.doc['status'] == 'IN_REVIEW') {
         reload(silent: true);
       }
     });
@@ -45,6 +55,7 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
     _live?.cancel();
     return super.close();
   }
+
   /// One change at a time: a double tap while an action is in flight is
   /// dropped here, and the idempotency key each action carries makes the
   /// server replay a retry instead of deciding the paper twice.
@@ -67,7 +78,9 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
     if (!silent) emit(const ResourceLoading());
     try {
       final me = await _profile.me();
-      final eff = (me['effective'] as Map<String, dynamic>?) ?? const <String, dynamic>{};
+      final eff =
+          (me['effective'] as Map<String, dynamic>?) ??
+          const <String, dynamic>{};
       capabilities = eff;
       final doc = await _docs.get(id);
       JsonMap? paper;
@@ -93,7 +106,21 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
         FlowErrorLog.swallowed('document:links', e, st);
         links = null;
       }
-      if (!isClosed) emit(ResourceLoaded(DocumentDetail(doc, paper, trail, eff['trackingPaper'] == true, eff, attachments, links)));
+      if (!isClosed) {
+        emit(
+          ResourceLoaded(
+            DocumentDetail(
+              doc,
+              paper,
+              trail,
+              eff['trackingPaper'] == true,
+              eff,
+              attachments,
+              links,
+            ),
+          ),
+        );
+      }
     } catch (e) {
       // A failed live refresh keeps the state already on screen; the next tick retries.
       if (!isClosed && !silent) emit(ResourceFailed(Failure.from(e)));
@@ -104,10 +131,19 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
     if (_acting) return;
     _acting = true;
     try {
-      await _docs.approve(id, version, signature: signature, idempotencyKey: _keyFor('approve', version));
+      await _docs.approve(
+        id,
+        version,
+        signature: signature,
+        idempotencyKey: _keyFor('approve', version),
+      );
       _notice.show('approved');
     } catch (e) {
-      _notice.show(e is ApiException && e.status == 409 ? 'changed' : Failure.from(e).messageKey);
+      _notice.show(
+        e is ApiException && e.status == 409
+            ? 'changed'
+            : Failure.from(e).messageKey,
+      );
     } finally {
       _acting = false;
     }
@@ -115,7 +151,11 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
   }
 
   /// Runs one change and refreshes the page. Returns true when [leave] is set and the change went through, so the screen can close.
-  Future<bool> _run(Future<void> Function() job, String okKey, {bool leave = false}) async {
+  Future<bool> _run(
+    Future<void> Function() job,
+    String okKey, {
+    bool leave = false,
+  }) async {
     if (_acting) return false;
     _acting = true;
     try {
@@ -133,10 +173,23 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
 
   /// Sends the paper back with a reason: to its writer, or to the accounts admin.
   Future<void> returnDocument(Object? version, String comment, String to) =>
-      _run(() => _docs.returnDocument(id, version, comment, to, idempotencyKey: _keyFor('return', version, '$to:$comment')), 'g.returned');
+      _run(
+        () => _docs.returnDocument(
+          id,
+          version,
+          comment,
+          to,
+          idempotencyKey: _keyFor('return', version, '$to:$comment'),
+        ),
+        'g.returned',
+      );
 
   /// Adds one file to the paper, then refreshes so the list shows it.
-  Future<void> uploadAttachment(String fileName, List<int> bytes, {String? slotKey}) async {
+  Future<void> uploadAttachment(
+    String fileName,
+    List<int> bytes, {
+    String? slotKey,
+  }) async {
     if (_acting) return;
     _acting = true;
     try {
@@ -168,11 +221,16 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
     }
   }
 
-  Future<void> forward(String userId) => _run(() => _docs.forward(id, userId), 'g.forwarded');
-  Future<void> reassign(Object? version, String userId) => _run(() => _docs.reassign(id, version, userId), 'g.reassigned');
-  Future<bool> deleteDraft(Object? version) => _run(() => _docs.deleteDraft(id, version), 'g.deleted', leave: true);
-  Future<void> breakGlass(String reason) => _run(() => _docs.breakGlass(id, reason), 'g.glassOpened');
-  Future<void> transfer(String userId) => _run(() => _docs.transfer(id, userId), 'g.transferred');
+  Future<void> forward(String userId) =>
+      _run(() => _docs.forward(id, userId), 'g.forwarded');
+  Future<void> reassign(Object? version, String userId) =>
+      _run(() => _docs.reassign(id, version, userId), 'g.reassigned');
+  Future<bool> deleteDraft(Object? version) =>
+      _run(() => _docs.deleteDraft(id, version), 'g.deleted', leave: true);
+  Future<void> breakGlass(String reason) =>
+      _run(() => _docs.breakGlass(id, reason), 'g.glassOpened');
+  Future<void> transfer(String userId) =>
+      _run(() => _docs.transfer(id, userId), 'g.transferred');
 
   Future<void> remind() async {
     try {
@@ -182,9 +240,16 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
     }
   }
 
-  Future<void> savePaper({required String holder, required String location}) async {
+  Future<void> savePaper({
+    required String holder,
+    required String location,
+  }) async {
     try {
-      await _docs.savePaper(id, holder: holder.trim().isEmpty ? null : holder.trim(), location: location.trim().isEmpty ? null : location.trim());
+      await _docs.savePaper(
+        id,
+        holder: holder.trim().isEmpty ? null : holder.trim(),
+        location: location.trim().isEmpty ? null : location.trim(),
+      );
       _notice.show('paperSaved');
       await reload();
     } catch (e) {

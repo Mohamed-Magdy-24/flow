@@ -11,7 +11,10 @@ class CollaborationCubit extends Cubit<void> {
 
   Future<void> announce(String title, String body) async {
     try {
-      _notice.show('g.announced', args: {'count': '${await _repo.announce(title, body)}'});
+      _notice.show(
+        'g.announced',
+        args: {'count': '${await _repo.announce(title, body)}'},
+      );
     } catch (e) {
       _notice.fail(e);
     }

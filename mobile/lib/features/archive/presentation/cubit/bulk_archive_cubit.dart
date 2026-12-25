@@ -12,10 +12,22 @@ class BulkArchiveCubit extends Cubit<ArchiveSheetState> {
   final ArchiveRepository _repo;
   final NoticeCubit _notice;
 
-  Future<JsonMap?> run({required String siteId, required String typeCode, required DateTime date, required String filename, required List<int> bytes}) async {
+  Future<JsonMap?> run({
+    required String siteId,
+    required String typeCode,
+    required DateTime date,
+    required String filename,
+    required List<int> bytes,
+  }) async {
     emit(const ArchiveSheetState(busy: true));
     try {
-      return await _repo.importZip(siteId: siteId, typeCode: typeCode.trim(), docDate: isoDate(date), filename: filename, bytes: bytes);
+      return await _repo.importZip(
+        siteId: siteId,
+        typeCode: typeCode.trim(),
+        docDate: isoDate(date),
+        filename: filename,
+        bytes: bytes,
+      );
     } catch (e) {
       emit(const ArchiveSheetState());
       _notice.fail(e);
