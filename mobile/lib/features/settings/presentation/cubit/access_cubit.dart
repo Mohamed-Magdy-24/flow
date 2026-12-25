@@ -20,5 +20,6 @@ class AccessCubit extends ResourceCubit<AccessData> {
   }
 
   /// Saves one person's types, factories and department. Throws so the sheet can say why.
-  Future<void> saveAccess(String userId, JsonMap access) => _repo.saveAccess(userId, access);
+  Future<void> saveAccess(String userId, JsonMap access) =>
+      _repo.saveAccess(userId, access);
 }

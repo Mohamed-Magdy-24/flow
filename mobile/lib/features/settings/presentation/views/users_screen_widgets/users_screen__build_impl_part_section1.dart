@@ -1,0 +1,46 @@
+part of '../users_screen.dart';
+
+extension _UsersScreenParts2Section1 on UsersScreen {
+  Widget _usersScreenBuildImplPartSection1(
+    BuildContext context,
+    dynamic t,
+    dynamic u,
+    dynamic users,
+  ) {
+    return Wrap(
+      spacing: Tk.s2,
+      runSpacing: Tk.s1,
+      children: [
+        if (eff['users.suspend'] == true)
+          OutlinedButton.icon(
+            onPressed: () => _account(
+              context,
+              u,
+              u['status'] == 'disabled' ? 'reactivate' : 'suspend',
+            ),
+            icon: Icon(
+              u['status'] == 'disabled'
+                  ? LucideIcons.userCheck
+                  : LucideIcons.userX,
+              size: 14,
+            ),
+            label: Text(
+              u['status'] == 'disabled' ? t('g.reactivate') : t('g.suspend'),
+            ),
+          ),
+        if (eff['users.resetPassword'] == true)
+          OutlinedButton.icon(
+            onPressed: () => _account(context, u, 'reset'),
+            icon: const Icon(LucideIcons.keyRound, size: 14),
+            label: Text(t('g.resetPassword')),
+          ),
+        if (eff['security.sessions'] == true)
+          OutlinedButton.icon(
+            onPressed: () => _account(context, u, 'sessions'),
+            icon: const Icon(LucideIcons.logOut, size: 14),
+            label: Text(t('g.endSessions')),
+          ),
+      ],
+    );
+  }
+}
