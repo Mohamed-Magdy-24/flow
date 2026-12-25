@@ -17,34 +17,35 @@ import 'package:flow_mobile/features/settings/presentation/views/users_screen.da
 /// the same arguments the drawer passes. Null for a target with no screen
 /// (the topic is explained, and lived, on the desk).
 Widget? guideTargetScreen(String? target, JsonMap me) => switch (target) {
-      'account' => const AccountScreen(),
-      'notifications' => const NotificationPrefsScreen(),
-      'locations' => const LocationsScreen(),
-      'people' || 'users' => UsersScreen(
-          myId: me['id'] as String?,
-          eff: (me['effective'] as Map<String, dynamic>?) ?? const {},
-          roleCatalog: (((me['catalog'] as Map<String, dynamic>?)?['roles']
-                      as List<dynamic>?) ??
-                  AppConfig.fallbackRoles)
-              .cast<String>(),
-          roleDetails: (((me['catalog']
-                      as Map<String, dynamic>?)?['roleDetails']
-                  as List<dynamic>?) ??
-              AppConfig.fallbackRoleDetails)
-              .cast<Map<String, dynamic>>(),
-        ),
-      'access' => const AccessScreen(),
-      'accessRequests' => const AccessRequestsScreen(),
-      'types' => const DocTypesScreen(),
-      'integrations' => const IntegrationsScreen(),
-      'delegations' => DelegationsScreen(
-          myId: me['id'] as String?,
-          myName: '${me['fullName'] ?? ''}',
-          canManage: me['effective']?['manageDelegations'] == true,
-        ),
-      'audit' => const AuditScreen(),
-      'portal' => const PortalScreen(),
-      'automation' => const AutomationWorkflowsScreen(),
-      'guide' => const GuideScreen(),
-      _ => null,
-    };
+  'account' => const AccountScreen(),
+  'notifications' => const NotificationPrefsScreen(),
+  'locations' => const LocationsScreen(),
+  'people' || 'users' => UsersScreen(
+    myId: me['id'] as String?,
+    eff: (me['effective'] as Map<String, dynamic>?) ?? const {},
+    roleCatalog:
+        (((me['catalog'] as Map<String, dynamic>?)?['roles']
+                    as List<dynamic>?) ??
+                AppConfig.fallbackRoles)
+            .cast<String>(),
+    roleDetails:
+        (((me['catalog'] as Map<String, dynamic>?)?['roleDetails']
+                    as List<dynamic>?) ??
+                AppConfig.fallbackRoleDetails)
+            .cast<Map<String, dynamic>>(),
+  ),
+  'access' => const AccessScreen(),
+  'accessRequests' => const AccessRequestsScreen(),
+  'types' => const DocTypesScreen(),
+  'integrations' => const IntegrationsScreen(),
+  'delegations' => DelegationsScreen(
+    myId: me['id'] as String?,
+    myName: '${me['fullName'] ?? ''}',
+    canManage: me['effective']?['manageDelegations'] == true,
+  ),
+  'audit' => const AuditScreen(),
+  'portal' => const PortalScreen(),
+  'automation' => const AutomationWorkflowsScreen(),
+  'guide' => const GuideScreen(),
+  _ => null,
+};
