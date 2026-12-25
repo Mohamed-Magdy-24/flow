@@ -32,16 +32,14 @@ jobs:
           def tryout(*a):
               r=subprocess.run(a,text=True,capture_output=True)
               return r.stdout+r.stderr, r.returncode
-          allow=re.compile(r'Mohamed-Magdy|Mohamed-Magdy-24|github-actions|dependabot|web-flow',re.I)
+          old=re.compile(r'mohamedmagdy@users\.noreply\.github\.com',re.I)
           def identities(rev):
               txt=out('git','log',rev,'--format=%an <%ae>%n%cn <%ce>%n%(trailers:key=Co-authored-by,valueonly)')
               vals=[x.strip() for x in txt.splitlines() if x.strip()]
               from collections import Counter
               return Counter(vals)
           def bad(counter):
-              return {k:v for k,v in counter.items() if not allow.search(k)}
-          print('== refs ==')
-          print(out('git','for-each-ref','--format=%(refname) %(objecttype) %(objectname:short) tagger=%(taggername) <%(taggeremail)>'))
+              return {k:v for k,v in counter.items() if old.search(k)}
           print('== main identities ==')
           main_id=identities('origin/main')
           for k,v in main_id.most_common(): print(v,k)
@@ -56,14 +54,12 @@ jobs:
               extra=identities(f'origin/main..refs/tags/{tag}')
               b=bad(extra)
               tagger=out('git','for-each-ref',f'refs/tags/{tag}','--format=%(taggername) <%(taggeremail)>').strip()
-              tagger_bad=bool(tagger.strip('<> ')) and not allow.search(tagger)
-              anc=subprocess.run(['git','merge-base','--is-ancestor',f'refs/tags/{tag}','origin/main']).returncode==0
-              print(f'TAG {tag} ancestor_of_main={anc} extra_commits={sum(extra.values())//2 if extra else 0} bad={b} tagger={tagger}')
-              if b or tagger_bad: bad_tags.append(tag)
+              tagger_bad=bool(old.search(tagger))
+              if b or tagger_bad:
+                  bad_tags.append(tag)
+                  print(f'BAD_TAG {tag} bad={b} tagger={tagger}')
           print('BAD_TAGS',json.dumps(bad_tags))
-          print('== releases ==')
-          rel_txt,_=tryout('gh','api','--paginate',f"repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=100",'--jq','.[] | [.tag_name,.author.login,.name] | @tsv')
-          print(rel_txt)
+          rel_txt,_=tryout('gh','api','--paginate',f"repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=100",'--jq','.[] | [.tag_name,.author.login] | @tsv')
           rels=[]
           for line in rel_txt.splitlines():
               p=line.split('\t')
@@ -73,10 +69,14 @@ jobs:
           print('RELEASE_AUTHORS',Counter(a for _,a in rels))
           bad_rels=[t for t,a in rels if a.lower()=='mohamedmagdy']
           print('BAD_RELEASE_TAGS',bad_rels)
+          keep=[r for r in rels if r[0]==os.environ['KEEP_TAG']]
+          print('KEEP_RELEASE',keep)
           if os.environ.get('MODE')!='cleanup':
               print('AUDIT_ONLY'); sys.exit(0)
           if bad(main_id):
-              print('ABORT main contains bad identity, rewrite needed'); sys.exit(2)
+              print('ABORT main contains bad identity'); sys.exit(2)
+          if not keep:
+              print('ABORT keep release missing'); sys.exit(3)
           targets=sorted(set(bad_tags+bad_rels)-{os.environ['KEEP_TAG']})
           print('DELETE_TARGETS',targets)
           for tag in targets:
