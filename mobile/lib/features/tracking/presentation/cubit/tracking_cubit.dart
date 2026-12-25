@@ -6,7 +6,12 @@ import 'package:flow_mobile/features/tracking/domain/repositories/tracking_repos
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 class TrackingState {
-  const TrackingState({this.hours = TrackingCubit.defaultHours, this.siteId, this.stuck = const ResourceLoading(), this.workload = const ResourceLoading()});
+  const TrackingState({
+    this.hours = TrackingCubit.defaultHours,
+    this.siteId,
+    this.stuck = const ResourceLoading(),
+    this.workload = const ResourceLoading(),
+  });
   final int hours;
   final String? siteId;
   final ResourceState<List<JsonMap>> stuck;
@@ -27,12 +32,37 @@ class TrackingCubit extends Cubit<TrackingState> {
 
   void _refresh(int hours, String? siteId) {
     emit(TrackingState(hours: hours, siteId: siteId));
-    _fetch<List<JsonMap>>(_repo.stuck(hours: hours, siteId: siteId), hours, siteId, (s, r) => TrackingState(hours: s.hours, siteId: s.siteId, stuck: r, workload: s.workload));
-    _fetch<List<JsonMap>>(_repo.workload(siteId: siteId), hours, siteId, (s, r) => TrackingState(hours: s.hours, siteId: s.siteId, stuck: s.stuck, workload: r));
+    _fetch<List<JsonMap>>(
+      _repo.stuck(hours: hours, siteId: siteId),
+      hours,
+      siteId,
+      (s, r) => TrackingState(
+        hours: s.hours,
+        siteId: s.siteId,
+        stuck: r,
+        workload: s.workload,
+      ),
+    );
+    _fetch<List<JsonMap>>(
+      _repo.workload(siteId: siteId),
+      hours,
+      siteId,
+      (s, r) => TrackingState(
+        hours: s.hours,
+        siteId: s.siteId,
+        stuck: s.stuck,
+        workload: r,
+      ),
+    );
   }
 
   /// Applies one list's result, unless the filters changed while it was loading.
-  Future<void> _fetch<T>(Future<T> job, int hours, String? siteId, TrackingState Function(TrackingState, ResourceState<T>) apply) async {
+  Future<void> _fetch<T>(
+    Future<T> job,
+    int hours,
+    String? siteId,
+    TrackingState Function(TrackingState, ResourceState<T>) apply,
+  ) async {
     ResourceState<T> result;
     try {
       result = ResourceLoaded(await job);
