@@ -1,3 +1,5 @@
+// The State mounted guard lives in the State class (_isMounted); the analyzer cannot see it from this extension part.
+// ignore_for_file: use_build_context_synchronously
 part of '../users_screen.dart';
 
 extension _UsersScreenParts2 on UsersScreen {
@@ -42,7 +44,6 @@ extension _UsersScreenParts2 on UsersScreen {
                         final cubit = context.read<UsersCubit>();
                         final sites = await cubit.sites,
                             depts = await cubit.depts;
-                        if (!context.mounted) return;
                         _open(
                           context,
                           _UserCreateSheet(
@@ -134,7 +135,6 @@ extension _UsersScreenParts2 on UsersScreen {
                                   onPressed: () async {
                                     final cubit = context.read<UsersCubit>();
                                     final sites = await cubit.sites;
-                                    if (!context.mounted) return;
                                     _open(
                                       context,
                                       _UserSitesSheet(

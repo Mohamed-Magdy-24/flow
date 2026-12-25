@@ -2,7 +2,7 @@ part of '../portal_screen.dart';
 
 extension _PortalViewStateParts2Section2 on _PortalViewState {
   Widget _portalViewStateBuildImplPartSection2(
-    dynamic _isMounted,
+    dynamic isMounted,
     BuildContext context,
     dynamic t,
   ) {
@@ -50,7 +50,7 @@ extension _PortalViewStateParts2Section2 on _PortalViewState {
                 password: _password.text,
                 environment: _environment,
               );
-              if (ok && _isMounted) {
+              if (ok && isMounted) {
                 _password.clear();
                 _connectionId = null;
                 _papersLoaded = false;
