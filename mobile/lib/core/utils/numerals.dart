@@ -25,4 +25,5 @@ String normalizeNumerals(String text) {
 
 /// Parses a number field's text in either digit system, or null when the
 /// text is not a number in any of them.
-num? parseLocalizedNumber(String text) => num.tryParse(normalizeNumerals(text.trim()));
+num? parseLocalizedNumber(String text) =>
+    num.tryParse(normalizeNumerals(text.trim()));
