@@ -3,6 +3,7 @@ import 'package:flow_mobile/features/home/domain/entities/home_summary.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/home/domain/repositories/home_repository.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
+import 'package:flow_mobile/features/home/data/dtos/home_summary_dto.dart';
 
 class HomeRepositoryImpl implements HomeRepository {
   HomeRepositoryImpl(this._api);
@@ -26,12 +27,12 @@ class HomeRepositoryImpl implements HomeRepository {
         ? await _api.getMap(ApiPaths.dashboardSummary)
         : null;
     final recent = (await _api.getMap(ApiPaths.recentMine)).list('items');
-    return HomeSummary(
+    return HomeSummaryDto(
       awaiting: approver ? await _total(ApiPaths.inboxCount) : 0,
       review: await _total(ApiPaths.mineCount('IN_REVIEW')),
       returned: await _total(ApiPaths.mineCount('RETURNED')),
       dashboard: dash,
       recent: recent,
-    );
+    ).toEntity();
   }
 }
