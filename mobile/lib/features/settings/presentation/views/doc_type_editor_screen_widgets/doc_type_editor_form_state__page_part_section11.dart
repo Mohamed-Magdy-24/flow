@@ -3,7 +3,7 @@ part of '../doc_type_editor_screen.dart';
 extension _DocTypeEditorFormStateParts5Section11 on _DocTypeEditorFormState {
   Widget _docTypeEditorFormStatePagePartSection11(
     BuildContext context,
-    dynamic t,
+    Strings t,
   ) {
     return FlowCard(
       child: ActionTile(
