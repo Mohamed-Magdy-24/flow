@@ -1,21 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { CheckCircle2, Check, List, Columns3, Plus, RotateCcw } from 'lucide-react';
+import { List, Columns3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Avatar, Badge, Button, Card, Dialog, EmptyState, SkeletonRows, useToast } from '../../../design-system/components';
+import { useSearchParams } from 'react-router-dom';
+import { Button, Card, EmptyState, SkeletonRows, useToast } from '../../../design-system/components';
 import { FactoryScope } from '../../../layout/FactoryScope';
 import { PageHeader } from '../../../layout/PageHeader';
 import { api, fetchBlobUrl } from '../../../shared/api/client';
 import { queries } from '../../../shared/api/queries';
-import { appLocale, formatAmount } from '../../../shared/format';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { useApiError } from '../../../shared/hooks/useApiError';
 import type { DocumentListItem } from '../../../shared/api/types';
-import { DocumentTable } from '../../documents/DocumentTable';
-import { DEFAULT_SIGNATURE_MAX_BYTES, SignaturePad, type SignatureValue } from '../../documents/SignaturePad';
+import type { SignatureValue } from '../../documents/SignaturePad';
 import '.././ApprovalsPage.css';
-import { DocCard } from './part_1';
+import { ApprovalDialogs } from './part_5';
+import { ApprovalInboxList, ApprovalKanban, ReturnedToRelay } from './part_6';
 
 export function ApprovalsPage() {
   const { t, i18n } = useTranslation();
@@ -145,24 +144,7 @@ export function ApprovalsPage() {
     <>
       <FactoryScope />
       <PageHeader title={t('approvals.title')} subtitle={t('approvals.subtitle')} />
-      {relayDocs.length > 0 && (
-        <Card className="approvals-relay">
-          <div className="approvals-relay__head">
-            <RotateCcw size={15} />
-            <strong>{t('approvals.returnedToRelay')}</strong>
-            <Badge tone="warning">{relayDocs.length}</Badge>
-          </div>
-          <p className="approvals-relay__note">{t('approvals.returnedToRelayNote')}</p>
-          <ul className="approvals-relay__list">
-            {relayDocs.map((d) => (
-              <li key={d.id}>
-                <Link to={`/documents/${d.id}`} className="doc-number-link">{d.number ?? t('approvals.noNumberYet')}</Link>
-                <span>{d.summary}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+      {relayDocs.length > 0 && <ReturnedToRelay docs={relayDocs} />}
       <div className="viewtabs">
         <button type="button" className={`viewtabs__tab${view === 'pipeline' ? ' is-active' : ''}`} onClick={() => setView('pipeline')}>
           <Columns3 size={15} />
@@ -173,130 +155,46 @@ export function ApprovalsPage() {
           {t('approvals.list')}
         </button>
       </div>
-      {view === 'list' ? (
-        <Card flush>
-          {inbox.isLoading ? (
-            <SkeletonRows label={t('common.loading')} />
-          ) : inbox.isError ? (
-            <EmptyState tone="error" title={t('errors.unknown')} action={<Button variant="secondary" onClick={() => void inbox.refetch()}>{t('common.retry')}</Button>} />
-          ) : (
-            <>
-              {selected.size > 0 && (
-                <div className="bulkbar">
-                  <span>{t('approvals.selected', { count: selected.size })}</span>
-                  <Button loading={checkingSignature} onClick={() => void openBulkApprove()}>{t('approvals.approveSelected')}</Button>
-                  <Button variant="ghost" onClick={() => setSelected(new Set())}>{t('approvals.clearSelection')}</Button>
-                </div>
-              )}
-              <DocumentTable
-                data={inbox.data!}
-                emptyTitle={t('approvals.empty')}
-                onPage={(p) => setParams(new URLSearchParams({ view: 'list', page: String(p) }))}
-                {...(can('approvals.bulkApprove') ? { selection: { selected, onToggle: toggle, onToggleAll: toggleAll } } : {})}
-              />
-            </>
-          )}
-        </Card>
-      ) : (
-        <div className="kanban">
-          {STAGE_ROLES.map((role, i) => {
-            const stage = i + 1;
-            const docs = byStage.get(stage) ?? [];
-            return (
-              <section key={role} className="kanban-col">
-                <header className="kanban-col__head">
-                  <span className="kanban-col__num">{stage}</span>
-                  <span className="kanban-col__name">{t(`roles.${role}`)}</span>
-                  {pipeline.isSuccess && <span className="kanban-col__count">{docs.length}</span>}
-                </header>
-                <div className="kanban-col__body">
-                  {pipeline.isLoading ? (
-                    <SkeletonRows rows={1} label={t('common.loading')} />
-                  ) : pipeline.isError ? (
-                    <button type="button" onClick={() => void pipeline.refetch()}>{t('common.retry')}</button>
-                  ) : docs.length === 0 ? (
-                    <div className="kanban-col__empty">{t('approvals.noDocs')}</div>
-                  ) : (
-                    docs.map((d) => <DocCard key={d.id} doc={d} stageTotal={STAGE_ROLES.length} typeName={typeName} />)
-                  )}
-                </div>
-              </section>
-            );
-          })}
-          <section className="kanban-col kanban-col--final">
-            <header className="kanban-col__head">
-              <span className="kanban-col__num kanban-col__num--done">
-                <CheckCircle2 size={14} />
-              </span>
-              <span className="kanban-col__name">{t('status.APPROVED')}</span>
-              {approved.isSuccess && <span className="kanban-col__count">{approved.data.total}</span>}
-            </header>
-            <div className="kanban-col__body">
-              <Badge tone="success">{t('approvals.readyToPay')}</Badge>
-              <p className="kanban-col__note">{t('approvals.finalNote')}</p>
-              <Link to="/documents/all?status=APPROVED" className="kanban-card__action kanban-card__action--ghost">
-                <Plus size={14} />
-                {t('approvals.viewApproved')}
-              </Link>
-            </div>
-          </section>
-        </div>
-      )}
-      {promptSignature && (
-        <Dialog
-          title={t('approvals.bulkNeedsSignatureTitle')}
-          onClose={() => setPromptSignature(false)}
-          actions={
-            <>
-              <Button variant="ghost" onClick={() => setPromptSignature(false)}>{t('common.cancel')}</Button>
-              <Button disabled={!signatureDraft} loading={saveSignature.isPending} onClick={() => saveSignature.mutate()}>
-                {t('account.signatureSave')}
-              </Button>
-            </>
-          }
-        >
-          <p>{t('approvals.bulkNeedsSignature')}</p>
-          <SignaturePad value={signatureDraft} onChange={setSignatureDraft} maxBytes={DEFAULT_SIGNATURE_MAX_BYTES} />
-          <p className="bulkbar__sign">
-            {t('approvals.bulkSignatureManage')}{' '}
-            <Link to="/settings/signatures">{t('nav.signatures')}</Link>
-          </p>
-        </Dialog>
-      )}
-      {confirmBulk && (
-        <Dialog
-          title={t('approvals.bulkTitle', { count: selected.size })}
-          onClose={() => setConfirmBulk(false)}
-          actions={
-            <>
-              <Button variant="ghost" onClick={() => setConfirmBulk(false)}>{t('common.cancel')}</Button>
-              <Button
-                loading={bulk.isPending}
-                onClick={() => {
-                  const items = (inbox.data?.items ?? []).filter((d) => selected.has(d.id));
-                  setConfirmBulk(false);
-                  bulk.mutate(items);
-                }}
-              >
-                {t('approvals.approveSelected')}
-              </Button>
-            </>
-          }
-        >
-          <p>{t('approvals.bulkBody', { count: selected.size })}</p>
-          <p className="bulkbar__sign">{t('approvals.bulkSignature', { count: selected.size })}</p>
-          <ul className="bulkbar__list">
-            {(inbox.data?.items ?? [])
-              .filter((d) => selected.has(d.id))
-              .map((d) => (
-                <li key={d.id}>
-                  <span className="bulkbar__num">{d.number ?? t('approvals.noNumberYet')}</span>
-                  <span className="bulkbar__summary">{d.summary}</span>
-                </li>
-              ))}
-          </ul>
-        </Dialog>
-      )}
+      {view === 'list' ? <ApprovalInboxList
+        data={inbox.data}
+        loading={inbox.isLoading}
+        error={inbox.isError}
+        selected={selected}
+        bulkAllowed={can('approvals.bulkApprove')}
+        checkingSignature={checkingSignature}
+        onRetry={() => void inbox.refetch()}
+        onPage={(page) => setParams(new URLSearchParams({ view: 'list', page: String(page) }))}
+        onToggle={toggle}
+        onToggleAll={toggleAll}
+        onApprove={() => void openBulkApprove()}
+        onClear={() => setSelected(new Set())}
+      /> : <ApprovalKanban
+        roles={STAGE_ROLES}
+        byStage={byStage}
+        loading={pipeline.isLoading}
+        error={pipeline.isError}
+        approvedTotal={approved.isSuccess ? approved.data.total : undefined}
+        onRetry={() => void pipeline.refetch()}
+        typeName={typeName}
+      />}
+      <ApprovalDialogs
+        promptSignature={promptSignature}
+        confirmBulk={confirmBulk}
+        selectedCount={selected.size}
+        signatureDraft={signatureDraft}
+        selectedDocs={(inbox.data?.items ?? []).filter((doc) => selected.has(doc.id))}
+        savingSignature={saveSignature.isPending}
+        approvingBulk={bulk.isPending}
+        onCloseSignature={() => setPromptSignature(false)}
+        onCloseBulk={() => setConfirmBulk(false)}
+        onSignatureChange={setSignatureDraft}
+        onSaveSignature={() => saveSignature.mutate()}
+        onApproveBulk={() => {
+          const items = (inbox.data?.items ?? []).filter((doc) => selected.has(doc.id));
+          setConfirmBulk(false);
+          bulk.mutate(items);
+        }}
+      />
     </>
   );
 }
