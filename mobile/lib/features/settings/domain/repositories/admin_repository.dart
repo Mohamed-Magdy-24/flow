@@ -8,7 +8,11 @@ abstract interface class AdminRepository {
 
   /// Uploads the printed form behind a type - a PDF, a scan, or a photo of the paper -
   /// and returns the field map the server detected or proposed by OCR, to confirm.
-  Future<JsonMap> uploadPdfTemplate(String id, String filename, List<int> bytes);
+  Future<JsonMap> uploadPdfTemplate(
+    String id,
+    String filename,
+    List<int> bytes,
+  );
 
   /// Every approval cycle with its board: the stages, what each one decides, whether it needs a
   /// signature, and the branch with its condition and where each side goes.
@@ -16,7 +20,10 @@ abstract interface class AdminRepository {
 
   /// The connections this installation has, and the log of what crossed them.
   Future<List<JsonMap>> integrations();
-  Future<List<JsonMap>> integrationCalls({String direction = '', String state = ''});
+  Future<List<JsonMap>> integrationCalls({
+    String direction = '',
+    String state = '',
+  });
   Future<void> replayIntegrationCall(String id);
 
   /// Raw access pages: the server decides who appears. Options carry the departments, types and factories to offer.

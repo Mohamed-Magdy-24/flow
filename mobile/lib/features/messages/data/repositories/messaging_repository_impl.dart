@@ -8,16 +8,21 @@ class MessagingRepositoryImpl implements MessagingRepository {
   final ApiClient _api;
 
   @override
-  Future<List<JsonMap>> contacts() async => (await _api.getMap(ApiPaths.dmContacts)).list('items');
+  Future<List<JsonMap>> contacts() async =>
+      (await _api.getMap(ApiPaths.dmContacts)).list('items');
 
   @override
-  Future<String> open(String userId) async => (await _api.postMap(ApiPaths.dmConversations, {'userId': userId}))['id'] as String;
+  Future<String> open(String userId) async =>
+      (await _api.postMap(ApiPaths.dmConversations, {'userId': userId}))['id']
+          as String;
 
   @override
-  Future<List<JsonMap>> messages(String conversationId) async => (await _api.getMap(ApiPaths.dmMessages(conversationId))).list('items');
+  Future<List<JsonMap>> messages(String conversationId) async =>
+      (await _api.getMap(ApiPaths.dmMessages(conversationId))).list('items');
 
   @override
-  Future<void> markRead(String conversationId) => _api.post(ApiPaths.dmRead(conversationId), {});
+  Future<void> markRead(String conversationId) =>
+      _api.post(ApiPaths.dmRead(conversationId), {});
 
   @override
   Future<void> send(String conversationId, String body) async {

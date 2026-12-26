@@ -10,7 +10,12 @@ abstract interface class CollaborationRepository {
 
   Future<List<JsonMap>> delegations();
   Future<void> deleteDelegation(String id);
-  Future<void> createDelegation({required String delegateId, String? delegatorId, required DateTime startsAt, required DateTime endsAt});
+  Future<void> createDelegation({
+    required String delegateId,
+    String? delegatorId,
+    required DateTime startsAt,
+    required DateTime endsAt,
+  });
   Future<List<JsonMap>> contacts();
   Future<List<JsonMap>> users();
 

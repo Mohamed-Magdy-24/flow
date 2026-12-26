@@ -86,7 +86,7 @@ extension _CapabilitiesScreenParts1 on CapabilitiesScreen {
     try {
       await cubit.save();
       gToast(context, t('settings.saved'));
-      Navigator.of(context).pop(true);
+      context.safePop(true);
     } catch (e) {
       gToast(context, failureText(t, e));
     }

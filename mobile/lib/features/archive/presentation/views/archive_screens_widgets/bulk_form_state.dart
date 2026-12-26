@@ -29,7 +29,7 @@ class _BulkFormState extends State<_BulkForm> {
       bytes: await _file!.readAsBytes(),
     );
     if (r != null && mounted) {
-      Navigator.of(context).pop(
+      context.safePop(
         t('archive.importSummary')
             .replaceAll('{created}', '${r['created'] ?? 0}')
             .replaceAll('{duplicates}', '${r['duplicates'] ?? 0}')
@@ -51,7 +51,10 @@ class _BulkFormState extends State<_BulkForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(t('archive.bulk'), style: flowText(Tk.tLg, w: FontWeight.w600)),
+            Text(
+              t('archive.bulk'),
+              style: flowText(Tk.tLg, w: FontWeight.w600),
+            ),
             const SizedBox(height: Tk.s2),
             Text(
               t('archive.bulkHint'),
@@ -101,7 +104,7 @@ class _BulkFormState extends State<_BulkForm> {
               runSpacing: Tk.s2,
               children: [
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(null),
+                  onPressed: () => context.safePop(null),
                   child: Text(t('cancel')),
                 ),
                 FilledButton(

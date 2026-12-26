@@ -138,4 +138,10 @@ Security hardening release. Version is the same across the backend, the web app 
 - The Chromium version in the backend image is not pinned.
 - The mobile sign-in screen does not yet map 429 and 5xx responses to their own messages.
 - Mobile Dart code was edited without a Flutter toolchain in this environment and has not been compiled or run here. It needs a build and test on a machine with Flutter.
-- Duplicate sign-up does not send an email notice to the existing owner; the attempt is recorded in the audit trail only.
+- Duplicate sign-up does not send an email notice to the existing owner; the attempt is recorded in the audit trail only.## [1.5.3] - 2026-12-26
+
+- Mobile navigation now runs on go_router with typed FlowRoute paths, typed route-argument DTOs, an auth redirect guard, and safePop for dialogs and root screens.
+- Added DocumentStatus enum and SiteDto, wired into the cycle graph and the new-document route arguments; reusable FlowLoadingView/FlowEmptyView/FlowErrorView state views.
+- Document cards render through ListView.builder; architecture guard ratchets cap imperative pushes, StatefulWidget files, and Map< use in features; CI cancels superseded pull-request runs.
+
+

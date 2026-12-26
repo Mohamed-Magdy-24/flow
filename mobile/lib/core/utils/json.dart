@@ -3,5 +3,6 @@ typedef JsonMap = Map<String, dynamic>;
 
 extension JsonMapReads on JsonMap {
   /// The list under [key] as maps, empty when the server left it out.
-  List<JsonMap> list(String key) => ((this[key] as List<dynamic>?) ?? const []).cast<JsonMap>();
+  List<JsonMap> list(String key) =>
+      ((this[key] as List<dynamic>?) ?? const []).cast<JsonMap>();
 }

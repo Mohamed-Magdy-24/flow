@@ -8,7 +8,7 @@ extension _ArchiveListViewStateParts2 on _ArchiveListViewState {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.safePop(),
         ),
       ),
       body: BlocBuilder<ArchiveListCubit, ResourceState<JsonMap>>(

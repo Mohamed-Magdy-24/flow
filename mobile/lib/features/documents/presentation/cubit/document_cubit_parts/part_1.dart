@@ -179,5 +179,4 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
       return null;
     }
   }
-
 }

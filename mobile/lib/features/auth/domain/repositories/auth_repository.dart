@@ -6,11 +6,28 @@ abstract interface class AuthRepository {
   Future<bool> restore();
 
   /// A challenge token when a second-factor code is still owed, else null (signed in).
-  Future<String?> signIn({required String server, required String email, required String password, required bool rememberMe});
+  Future<String?> signIn({
+    required String server,
+    required String email,
+    required String password,
+    required bool rememberMe,
+  });
 
-  Future<void> verifyTwoFactor({required String challengeToken, required String code, required bool rememberMe});
+  Future<void> verifyTwoFactor({
+    required String challengeToken,
+    required String code,
+    required bool rememberMe,
+  });
 
-  Future<void> register({required String server, required String fullName, required String email, required String password, required String departmentId, required String jobTitle, required String locale});
+  Future<void> register({
+    required String server,
+    required String fullName,
+    required String email,
+    required String password,
+    required String departmentId,
+    required String jobTitle,
+    required String locale,
+  });
 
   Future<List<Department>> departments(String server);
 
