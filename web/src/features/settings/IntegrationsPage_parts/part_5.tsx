@@ -1,11 +1,11 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, EmptyState, Select, SkeletonRows, Table, type Column } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
 import { DateText } from '../../../shared/DateText';
 import type { IntegrationCall } from '../../../shared/api/types';
 
-export function IntegrationCallLog({ data, loading, filter, setFilter, replay, onRowClick }: any) {
+export function IntegrationCallLog({ data, loading, filter, setFilter, replay, onRowClick }: PayloadDto) {
   const { t } = useTranslation();
   const callColumns: Column<IntegrationCall>[] = [
     { key: 'when', header: t('integrations.when'), render: (c) => <DateText value={c.createdAt} withTime /> },

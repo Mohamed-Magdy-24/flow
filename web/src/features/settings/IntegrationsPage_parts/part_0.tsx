@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../shared/payload';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -40,7 +40,7 @@ export function IntegrationsPage() {
   const [testResult, setTestResult] = useState<string | null>(null);
   const [shareForm, setShareForm] = useState({ subjectKind: 'user' as 'user' | 'role' | 'site', userId: '', role: '', siteId: '' });
   const [mapping, setMapping] = useState({ targetKind: 'create_document' as 'create_document' | 'change_status', typeCode: '', siteId: '', userId: '', statusCode: '', idempotencyField: 'id', required: '', fieldMap: '' });
-  const [openCall, setOpenCall] = useState<any>(null);
+  const [openCall, setOpenCall] = useState<PayloadDto | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState(false);
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['integrations'] });
@@ -80,7 +80,7 @@ export function IntegrationsPage() {
           setConfirmRevoke={setConfirmRevoke} />
       )}
       <IntegrationCallLog data={log.data} loading={log.isLoading} filter={filter} setFilter={setFilter} replay={mappingActions.replay}
-        onRowClick={(call: any) => setOpenCall(call)} />
+        onRowClick={(call: PayloadDto) => setOpenCall(call)} />
       <IntegrationDialogs openCall={openCall} setOpenCall={setOpenCall} confirmRevoke={confirmRevoke}
         setConfirmRevoke={setConfirmRevoke} revoke={connectionActions.revoke} />
     </>

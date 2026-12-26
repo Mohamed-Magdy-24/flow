@@ -1,4 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { AccessRule } from '../../../shared/api/types';
+import type { PayloadDto } from '../../../shared/payload';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -35,10 +36,10 @@ export function RulesPage() {
     const needle = c.filter.trim().toLowerCase();
     return all.filter((r) => r.action.toLowerCase().includes(needle) || r.code.toLowerCase().includes(needle) || (r.note ?? '').toLowerCase().includes(needle));
   }, [catalog.data, manual, c.showGenerated, c.filter]);
-  const wordsOf = (snapshot: Record<string, unknown> | null) => snapshot ? String((snapshot as any).code ?? '') : '';
+  const wordsOf = (snapshot: Record<string, unknown> | null) => snapshot ? String((snapshot as PayloadDto).code ?? '') : '';
   if (catalog.isLoading) return <SkeletonRows label={t('common.loading')} />;
   if (catalog.isError) return <QueryError onRetry={() => { void catalog.refetch(); }} />;
-  const onEdit = (rule: any) => {
+  const onEdit = (rule: AccessRule) => {
     if (!rule) { c.setEditingId(null); c.setDraft({ subject: { kind: 'person' }, action: '', resource: { kind: 'global' }, effect: 'allow', priority: 0 }); c.setCondition({ mode: 'all', terms: [] }); return; }
     c.setEditingId(rule.id); c.setDraft(toDraft(rule)); c.setCondition(termsOf(rule.condition));
   };

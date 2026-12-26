@@ -1,4 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { TFunction } from 'i18next';
+import type { PayloadDto } from '../../../shared/payload';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -41,7 +42,7 @@ export function useDocTypeSaveMutation(state: State | null, creating: boolean, i
   });
 }
 
-export function docTypeReasons(state: State | null, creating: boolean, t: any) {
+export function docTypeReasons(state: State | null, creating: boolean, t: TFunction<'translation', undefined>) {
   if (!state) return [];
   const reasons: string[] = [];
   if (creating && !/^[A-Z]{2,6}$/.test(state.code)) reasons.push(t('docadmin.reason.code'));
