@@ -1,0 +1,33 @@
+@keyframes splash-wake {
+  0% { opacity: 0.55; transform: scale(0.82); }
+  8% { opacity: 1; transform: scale(1.18); }
+  13% { transform: scale(1); }
+  86% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0.55; transform: scale(0.82); }
+}
+@keyframes splash-travel {
+  0% { transform: translate(0, 0); opacity: 0; }
+  2% { opacity: 1; }
+  10% { transform: translate(var(--tx), var(--ty)); opacity: 1; }
+  13%, 100% { transform: translate(var(--tx), var(--ty)); opacity: 0; }
+}
+@keyframes splash-heart {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.14); }
+  24% { transform: scale(1); }
+  37% { transform: scale(1.14); }
+  49% { transform: scale(1); }
+  62% { transform: scale(1.14); }
+  74% { transform: scale(1); }
+  87% { transform: scale(1.14); }
+}
+@keyframes splash-heart-ring {
+  0% { transform: scale(0.7); opacity: 0.55; }
+  24% { transform: scale(1.6); opacity: 0; }
+  25% { transform: scale(0.7); opacity: 0.55; }
+  49% { transform: scale(1.6); opacity: 0; }
+  50% { transform: scale(0.7); opacity: 0.55; }
+  74% { transform: scale(1.6); opacity: 0; }
+  75% { transform: scale(0.7); opacity: 0.55; }
+  99%, 100% { transform: scale(1.6); opacity: 0; }
+}

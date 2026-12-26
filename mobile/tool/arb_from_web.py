@@ -67,13 +67,23 @@ def to_mobile(text):
     return PLACEHOLDER.sub(one, str(text))
 
 
+def load_web(lang):
+    merged = {}
+    def merge(dst, src):
+        for k, v in src.items():
+            if isinstance(v, dict) and isinstance(dst.get(k), dict): merge(dst[k], v)
+            else: dst[k] = v
+    for part in sorted((WEB / f"{lang}_parts").glob("part_*.json"), key=lambda p: int(p.stem.split("_")[1])):
+        merge(merged, json.loads(part.read_text(encoding="utf-8")))
+    return merged
+
 def main():
     write = "--write" in sys.argv
     # The web is where the rules and the capabilities are corrected, so where the two already
     # disagree the web wins. --reconcile writes that decision; without it the script only reports.
     reconcile = "--reconcile" in sys.argv
-    en_web = dict(flatten(json.loads((WEB / "en.json").read_text(encoding="utf-8"))))
-    ar_web = dict(flatten(json.loads((WEB / "ar.json").read_text(encoding="utf-8"))))
+    en_web = dict(flatten(load_web("en")))
+    ar_web = dict(flatten(load_web("ar")))
     # Both locales must gain the same keys, so the files keep identical key sets (the app's own
     # rule, and what gen_strings_lookup checks). A key the web has in one language only is skipped
     # and reported: the phone never invents a translation the web does not have.

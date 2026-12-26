@@ -1,0 +1,37 @@
+/* The return branch: a hairline that leaves the stage downward, labelled once. */
+.cycle__branch {
+  position: absolute;
+  inset-block-end: calc(-1 * var(--space-2) - 2px);
+  inset-inline-start: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.625rem;
+  letter-spacing: 0.02em;
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+.cycle__branch::before {
+  content: '';
+  position: absolute;
+  inset-block-end: calc(100% + 1px);
+  inset-inline-start: 3px;
+  inline-size: 1px;
+  block-size: 6px;
+  background: var(--color-rule);
+}
+.cycle__branchdot {
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-text-subtle);
+}
+
+@media (max-width: 900px) {
+  .cycle {
+    padding: var(--space-3) var(--space-4);
+  }
+  .cycle__item {
+    min-inline-size: 7.5rem;
+  }
+}
