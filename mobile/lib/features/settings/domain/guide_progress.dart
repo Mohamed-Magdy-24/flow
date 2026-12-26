@@ -48,5 +48,6 @@ Set<String> newGrantsOf(JsonMap me, GuideProgress progress) {
 }
 
 /// Roles of [me], in the order the server sent them.
-List<String> rolesOf(JsonMap me) =>
-    [for (final role in (me['roles'] as List<dynamic>? ?? const [])) '$role'];
+List<String> rolesOf(JsonMap me) => [
+  for (final role in (me['roles'] as List<dynamic>? ?? const [])) '$role',
+];

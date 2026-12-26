@@ -1,3 +1,6 @@
+import 'package:flow_mobile/core/router/flow_pop.dart';
+import 'package:flow_mobile/core/router/flow_routes.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart' as fp;
@@ -11,7 +14,6 @@ import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/doc_type_editor_cubit.dart';
-import 'package:flow_mobile/features/settings/presentation/views/cycle_board_screen.dart';
 
 /// One editable form field row.
 

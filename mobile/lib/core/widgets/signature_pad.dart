@@ -13,7 +13,12 @@ import 'package:flow_mobile/core/theme/theme.dart';
 /// [onChanged] receives the PNG as base64 (no `data:` prefix) after every stroke, and null
 /// once the pad is cleared, so a caller can refuse to send an empty signature.
 class SignaturePad extends StatefulWidget {
-  const SignaturePad({super.key, required this.t, required this.onChanged, this.height = 176});
+  const SignaturePad({
+    super.key,
+    required this.t,
+    required this.onChanged,
+    this.height = 176,
+  });
   final Strings t;
   final ValueChanged<String?> onChanged;
   final double height;
@@ -34,9 +39,15 @@ class _SignaturePadState extends State<SignaturePad> {
     }
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
-    canvas.drawRect(Offset.zero & _size, Paint()..color = const Color(0xFFFFFFFF));
+    canvas.drawRect(
+      Offset.zero & _size,
+      Paint()..color = const Color(0xFFFFFFFF),
+    );
     _paint(canvas);
-    final image = await recorder.endRecording().toImage(_size.width.round(), _size.height.round());
+    final image = await recorder.endRecording().toImage(
+      _size.width.round(),
+      _size.height.round(),
+    );
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     if (data == null) {
       widget.onChanged(null);
@@ -54,7 +65,11 @@ class _SignaturePadState extends State<SignaturePad> {
       ..style = PaintingStyle.stroke;
     for (final stroke in _strokes) {
       if (stroke.length == 1) {
-        canvas.drawCircle(stroke.first, 1.6, Paint()..color = const Color(0xFF111111));
+        canvas.drawCircle(
+          stroke.first,
+          1.6,
+          Paint()..color = const Color(0xFF111111),
+        );
         continue;
       }
       final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
@@ -76,42 +91,51 @@ class _SignaturePadState extends State<SignaturePad> {
   @override
   Widget build(BuildContext context) {
     final t = widget.t;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(t('actionsSignatureHint'), style: flowText(Tk.tSm, color: Palette.muted, height: 1.5)),
-      const SizedBox(height: Tk.s2),
-      LayoutBuilder(builder: (context, constraints) {
-        _size = Size(constraints.maxWidth, widget.height);
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFFFFF),
-            border: Border.all(color: Palette.borderStrong),
-            borderRadius: BorderRadius.circular(Tk.rMd),
-          ),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onPanDown: (d) => setState(() {
-              _current = [d.localPosition];
-              _strokes.add(_current!);
-            }),
-            onPanUpdate: (d) => setState(() => _current?.add(d.localPosition)),
-            onPanEnd: (_) {
-              _current = null;
-              _emit();
-            },
-            child: CustomPaint(size: _size, painter: _PadPainter(_strokes)),
-          ),
-        );
-      }),
-      const SizedBox(height: Tk.s2),
-      Align(
-        alignment: AlignmentDirectional.centerEnd,
-        child: TextButton.icon(
-          onPressed: _strokes.isEmpty ? null : _clear,
-          icon: const Icon(Icons.refresh, size: 16),
-          label: Text(t('actionsSignatureClear')),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          t('actionsSignatureHint'),
+          style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
         ),
-      ),
-    ]);
+        const SizedBox(height: Tk.s2),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            _size = Size(constraints.maxWidth, widget.height);
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFFFF),
+                border: Border.all(color: Palette.borderStrong),
+                borderRadius: BorderRadius.circular(Tk.rMd),
+              ),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onPanDown: (d) => setState(() {
+                  _current = [d.localPosition];
+                  _strokes.add(_current!);
+                }),
+                onPanUpdate: (d) =>
+                    setState(() => _current?.add(d.localPosition)),
+                onPanEnd: (_) {
+                  _current = null;
+                  _emit();
+                },
+                child: CustomPaint(size: _size, painter: _PadPainter(_strokes)),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: Tk.s2),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            onPressed: _strokes.isEmpty ? null : _clear,
+            icon: const Icon(Icons.refresh, size: 16),
+            label: Text(t('actionsSignatureClear')),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -129,7 +153,11 @@ class _PadPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     for (final stroke in strokes) {
       if (stroke.length == 1) {
-        canvas.drawCircle(stroke.first, 1.6, Paint()..color = const Color(0xFF111111));
+        canvas.drawCircle(
+          stroke.first,
+          1.6,
+          Paint()..color = const Color(0xFF111111),
+        );
         continue;
       }
       final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);

@@ -19,7 +19,11 @@ abstract interface class ProfileRepository {
   Future<List<int>> avatar(String userId);
   Future<void> uploadAvatar(String filename, List<int> bytes);
   Future<void> removeAvatar();
-  Future<void> updateProfile({required String fullName, String? jobTitle, String? phone});
+  Future<void> updateProfile({
+    required String fullName,
+    String? jobTitle,
+    String? phone,
+  });
   Future<List<JsonMap>> sessions();
 
   /// Ends one device, or every other device when [id] is null.
@@ -41,7 +45,12 @@ abstract interface class ProfileRepository {
   /// Adds a signature from its extracted PNG as base64, optionally named
   /// and made the active one. On a single-signature server this replaces
   /// the signature on file.
-  Future<void> addSignature(String mime, String data, {String? label, bool activate = false});
+  Future<void> addSignature(
+    String mime,
+    String data, {
+    String? label,
+    bool activate = false,
+  });
 
   /// Renames one signature, replaces its picture, or both (PATCH).
   Future<void> updateSignature(String id, {String? label, String? data});
