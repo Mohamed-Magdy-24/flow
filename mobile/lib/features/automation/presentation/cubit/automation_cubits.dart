@@ -3,7 +3,7 @@ import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/automation/domain/repositories/automation_repository.dart';
 
 /// The workflow list. Read-only: the phone shows what a workflow is and what it has done.
-class WorkflowsCubit extends ResourceCubit<List<JsonMap>> {
+class WorkflowsCubit extends ResourceCubit<List<PayloadDto>> {
   WorkflowsCubit(AutomationRepository repo) : super(repo.workflows);
 }
 
@@ -11,10 +11,10 @@ class WorkflowsCubit extends ResourceCubit<List<JsonMap>> {
 /// workflow is gone still shows, under the sentence that says the workflow is no longer there.
 class RunsData {
   const RunsData(this.runs, this.workflows);
-  final List<JsonMap> runs;
-  final Map<String, JsonMap> workflows;
+  final List<PayloadDto> runs;
+  final Map<String, PayloadDto> workflows;
 
-  JsonMap? workflowOf(JsonMap run) => workflows['${run['workflowId']}'];
+  PayloadDto? workflowOf(PayloadDto run) => workflows['${run['workflowId']}'];
 }
 
 /// The runs, and the status filter the web puts above them.
@@ -44,7 +44,7 @@ class RunsCubit extends ResourceCubit<RunsData> {
 }
 
 /// One run, with everything the record holds: the event, the steps, what each sent and got back.
-class RunDetailCubit extends ResourceCubit<JsonMap> {
+class RunDetailCubit extends ResourceCubit<PayloadDto> {
   RunDetailCubit(AutomationRepository repo, this.id)
     : super(() => repo.run(id));
   final String id;

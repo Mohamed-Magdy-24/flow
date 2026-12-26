@@ -27,8 +27,7 @@ extension _ShellViewStateParts2 on _ShellViewState {
             : Builder(
                 builder: (context) {
                   final listState = state.items;
-                  if (listState
-                      is ResourceLoading<List<Map<String, dynamic>>>) {
+                  if (listState is ResourceLoading<List<PayloadDto>>) {
                     return ListView(
                       padding: EdgeInsets.all(context.pagePad),
                       children: [
@@ -39,7 +38,7 @@ extension _ShellViewStateParts2 on _ShellViewState {
                       ],
                     );
                   }
-                  if (listState is ResourceFailed<List<Map<String, dynamic>>>) {
+                  if (listState is ResourceFailed<List<PayloadDto>>) {
                     return Padding(
                       padding: EdgeInsets.all(context.pagePad),
                       child: FlowFailed(
@@ -50,8 +49,7 @@ extension _ShellViewStateParts2 on _ShellViewState {
                     );
                   }
                   final items =
-                      (listState as ResourceLoaded<List<Map<String, dynamic>>>)
-                          .data;
+                      (listState as ResourceLoaded<List<PayloadDto>>).data;
                   final isNotes = _current == ShellView.notifications;
                   return FlowRefreshIndicator(
                     onRefresh: _cubit.reload,

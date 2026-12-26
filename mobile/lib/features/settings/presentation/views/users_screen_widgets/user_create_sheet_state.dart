@@ -126,14 +126,16 @@ class _UserCreateSheetState extends State<_UserCreateSheet> {
                     : () async {
                         setState(() => _busy = true);
                         try {
-                          await widget.cubit.createUser({
-                            'email': _email.text.trim(),
-                            'fullName': _name.text.trim(),
-                            'password': _password.text,
-                            'roleCodes': _roles.toList(),
-                            if (_dept != null) 'departmentId': _dept,
-                            if (_sites.isNotEmpty) 'siteIds': _sites.toList(),
-                          });
+                          await widget.cubit.createUser(
+                            PayloadDto({
+                              'email': _email.text.trim(),
+                              'fullName': _name.text.trim(),
+                              'password': _password.text,
+                              'roleCodes': _roles.toList(),
+                              if (_dept != null) 'departmentId': _dept,
+                              if (_sites.isNotEmpty) 'siteIds': _sites.toList(),
+                            }),
+                          );
                           if (!mounted) return;
                           gToast(context, t('settings.saved'));
                           context.safePop(true);

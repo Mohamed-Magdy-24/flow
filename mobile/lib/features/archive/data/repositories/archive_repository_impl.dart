@@ -8,7 +8,7 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
   final ApiClient _api;
 
   @override
-  Future<JsonMap> search({
+  Future<PayloadDto> search({
     String? query,
     String? siteId,
     String? type,
@@ -17,7 +17,7 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
     bool mine = false,
     bool? hasFiles,
     String? sort,
-  }) => _api.getMap(
+  }) => _api.getDto(
     ApiPaths.archiveSearch(
       query: query,
       siteId: siteId,
@@ -31,17 +31,17 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
   );
 
   @override
-  Future<JsonMap> navSources() => _api.getMap(ApiPaths.navArchiveSources);
+  Future<PayloadDto> navSources() => _api.getDto(ApiPaths.navArchiveSources);
 
   @override
-  Future<JsonMap> navPapers(
+  Future<PayloadDto> navPapers(
     String integrationId,
     String sourceId, {
     String? query,
     String? type,
     String? from,
     String? to,
-  }) => _api.getMap(
+  }) => _api.getDto(
     ApiPaths.navArchivePapers(
       integrationId,
       sourceId,
@@ -53,30 +53,30 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
   );
 
   @override
-  Future<JsonMap> navModules() => _api.getMap(ApiPaths.navModules);
+  Future<PayloadDto> navModules() => _api.getDto(ApiPaths.navModules);
 
   @override
-  Future<JsonMap> navModuleRecords(
+  Future<PayloadDto> navModuleRecords(
     String integrationId,
     String sourceId, {
     String? query,
-  }) => _api.getMap(
+  }) => _api.getDto(
     ApiPaths.navModuleRecords(integrationId, sourceId, query: query),
   );
 
   @override
-  Future<JsonMap> navModuleWrite(
+  Future<PayloadDto> navModuleWrite(
     String integrationId,
     String sourceId,
-    Map<String, dynamic> body,
-  ) => _api.postMap(ApiPaths.navModuleRecords(integrationId, sourceId), body);
+    PayloadDto body,
+  ) => _api.postDto(ApiPaths.navModuleRecords(integrationId, sourceId), body);
 
   @override
-  Future<JsonMap> item(String id) => _api.getMap(ApiPaths.archiveItem(id));
+  Future<PayloadDto> item(String id) => _api.getDto(ApiPaths.archiveItem(id));
 
   @override
   Future<int> autoArchiveDays() async =>
-      ((await _api.getMap(ApiPaths.archivePolicy))['autoArchiveDays'] as num)
+      ((await _api.getDto(ApiPaths.archivePolicy))['autoArchiveDays'] as num)
           .toInt();
 
   @override
@@ -92,7 +92,7 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
     required String docDate,
     String? notes,
   }) async {
-    await _api.postMap(ApiPaths.archiveItems, {
+    await _api.postDto(ApiPaths.archiveItems, {
       'siteId': siteId,
       'typeCode': typeCode,
       'title': title,
@@ -103,13 +103,13 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
   }
 
   @override
-  Future<JsonMap> importZip({
+  Future<PayloadDto> importZip({
     required String siteId,
     required String typeCode,
     required String docDate,
     required String filename,
     required List<int> bytes,
-  }) => _api.uploadMap(
+  }) => _api.uploadDto(
     ApiPaths.archiveImport,
     filename,
     bytes,
@@ -118,7 +118,7 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
 
   @override
   Future<void> addFile(String id, String filename, List<int> bytes) async {
-    await _api.uploadMap(ApiPaths.archiveItemFiles(id), filename, bytes);
+    await _api.uploadDto(ApiPaths.archiveItemFiles(id), filename, bytes);
   }
 
   @override
@@ -127,7 +127,7 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
 
   @override
   Future<void> link(String id, String documentNumber) async {
-    await _api.postMap(ApiPaths.archiveItemLinks(id), {
+    await _api.postDto(ApiPaths.archiveItemLinks(id), {
       'documentNumber': documentNumber,
     });
   }

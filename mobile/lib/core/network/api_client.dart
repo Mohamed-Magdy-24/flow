@@ -1,3 +1,5 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -61,10 +63,10 @@ class ApiClient {
     '${AppConfig.apiPrefix}$path',
   );
 
-  Map<String, dynamic>? _decode(http.Response response) {
+  PayloadDto? _decode(http.Response response) {
     try {
       final value = jsonDecode(utf8.decode(response.bodyBytes));
-      return value is Map<String, dynamic> ? value : null;
+      return value is PayloadDto ? value : null;
     } catch (_) {
       return null;
     }

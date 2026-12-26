@@ -1,7 +1,7 @@
 part of '../new_document_screen.dart';
 
 class _NewDocumentFormState extends State<_NewDocumentForm> {
-  Map<String, dynamic>? _type;
+  PayloadDto? _type;
   String? _siteId;
   String? _onBehalfId;
   final _summary = TextEditingController();

@@ -1,12 +1,13 @@
 part of '../document_filters_sheet.dart';
 
 extension _FiltersSheetStateParts4 on _FiltersSheetState {
-  Future<void> _share(Strings t, ShellState state, JsonMap saved) async {
+  Future<void> _share(Strings t, ShellState state, PayloadDto saved) async {
     final id = '${saved['id']}';
     var kind = 'user';
     var target = '';
     final shares = ((saved['shares'] as List<dynamic>?) ?? const [])
-        .cast<JsonMap>();
+        .map(PayloadDto.fromDynamic)
+        .toList();
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,

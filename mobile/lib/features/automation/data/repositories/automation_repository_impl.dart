@@ -8,15 +8,15 @@ class AutomationRepositoryImpl implements AutomationRepository {
   final ApiClient _api;
 
   @override
-  Future<List<JsonMap>> workflows() async =>
-      (await _api.getMap(ApiPaths.automationWorkflows)).list('items');
+  Future<List<PayloadDto>> workflows() async =>
+      (await _api.getDto(ApiPaths.automationWorkflows)).list('items');
 
   @override
-  Future<List<JsonMap>> runs({String? status, String? workflowId}) async =>
-      (await _api.getMap(
+  Future<List<PayloadDto>> runs({String? status, String? workflowId}) async =>
+      (await _api.getDto(
         ApiPaths.automationRuns(status: status, workflowId: workflowId),
       )).list('items');
 
   @override
-  Future<JsonMap> run(String id) => _api.getMap(ApiPaths.automationRun(id));
+  Future<PayloadDto> run(String id) => _api.getDto(ApiPaths.automationRun(id));
 }

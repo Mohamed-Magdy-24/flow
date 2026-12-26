@@ -13,7 +13,7 @@ class OnboardingStep {
 }
 
 /// Whether [me] holds any of [capabilities] in its effective map.
-bool hasAnyCapability(JsonMap me, List<String> capabilities) {
+bool hasAnyCapability(PayloadDto me, List<String> capabilities) {
   final effective = me['effective'];
   if (effective is! Map) return false;
   return capabilities.any((c) => effective[c] == true);
@@ -23,7 +23,7 @@ bool hasAnyCapability(JsonMap me, List<String> capabilities) {
 /// tutorial step by step, with only the setup steps this account can
 /// actually perform. A standard user is never walked through creating
 /// locations; a system admin is.
-List<OnboardingStep> onboardingStepsFor(JsonMap me) => [
+List<OnboardingStep> onboardingStepsFor(PayloadDto me) => [
   const OnboardingStep('welcome'),
   const OnboardingStep('documents'),
   const OnboardingStep('approvals'),
@@ -50,7 +50,7 @@ List<OnboardingStep> onboardingStepsFor(JsonMap me) => [
 /// True when the account has already finished (or skipped) the tour.
 /// The server stamps `onboardingCompletedAt` on PATCH /me/onboarding;
 /// a missing or empty stamp is a first sign-in.
-bool onboardingDone(JsonMap me) {
+bool onboardingDone(PayloadDto me) {
   final at = me['onboardingCompletedAt'];
   return at is String && at.isNotEmpty;
 }

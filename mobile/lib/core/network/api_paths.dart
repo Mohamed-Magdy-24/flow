@@ -15,14 +15,27 @@ abstract final class ApiPaths {
   static String archiveItem(String id) => '/archive/items/$id';
   static String archiveItemFiles(String id) => '/archive/items/$id/files';
   static String archiveItemLinks(String id) => '/archive/items/$id/links';
-  static String archiveItemLink(String id, String documentId) => '/archive/items/$id/links/$documentId';
-  static String archiveFileDownload(String fileId) => '/archive/files/$fileId/download';
-  static String archiveSearch({String? query, String? siteId, String? type, String? dateFrom, String? dateTo, bool mine = false, bool? hasFiles, String? sort}) {
+  static String archiveItemLink(String id, String documentId) =>
+      '/archive/items/$id/links/$documentId';
+  static String archiveFileDownload(String fileId) =>
+      '/archive/files/$fileId/download';
+  static String archiveSearch({
+    String? query,
+    String? siteId,
+    String? type,
+    String? dateFrom,
+    String? dateTo,
+    bool mine = false,
+    bool? hasFiles,
+    String? sort,
+  }) {
     final params = <String>[
       'page=1',
-      if (query != null && query.isNotEmpty) 'q=${Uri.encodeQueryComponent(query)}',
+      if (query != null && query.isNotEmpty)
+        'q=${Uri.encodeQueryComponent(query)}',
       if (siteId != null) 'site_id=${Uri.encodeQueryComponent(siteId)}',
-      if (type != null && type.isNotEmpty) 'type=${Uri.encodeQueryComponent(type)}',
+      if (type != null && type.isNotEmpty)
+        'type=${Uri.encodeQueryComponent(type)}',
       if (dateFrom != null && dateFrom.isNotEmpty) 'date_from=$dateFrom',
       if (dateTo != null && dateTo.isNotEmpty) 'date_to=$dateTo',
       if (mine) 'mine=1',
@@ -35,13 +48,26 @@ abstract final class ApiPaths {
   // The Navision archive: read live through the reader's own connection.
   static const String navArchiveSources = '/archive/navision/sources';
   static const String navModules = '/navision/modules';
-  static String navModuleRecords(String integrationId, String sourceId, {String? query}) =>
+  static String navModuleRecords(
+    String integrationId,
+    String sourceId, {
+    String? query,
+  }) =>
       '/navision/modules/$integrationId/$sourceId/records?page=1&page_size=50${query == null || query.isEmpty ? '' : '&q=${Uri.encodeQueryComponent(query)}'}';
-  static String navArchivePapers(String integrationId, String sourceId, {String? query, String? type, String? from, String? to}) {
+  static String navArchivePapers(
+    String integrationId,
+    String sourceId, {
+    String? query,
+    String? type,
+    String? from,
+    String? to,
+  }) {
     final params = <String>[
       'page=1',
-      if (query != null && query.isNotEmpty) 'q=${Uri.encodeQueryComponent(query)}',
-      if (type != null && type.isNotEmpty) 'type=${Uri.encodeQueryComponent(type)}',
+      if (query != null && query.isNotEmpty)
+        'q=${Uri.encodeQueryComponent(query)}',
+      if (type != null && type.isNotEmpty)
+        'type=${Uri.encodeQueryComponent(type)}',
       if (from != null && from.isNotEmpty) 'from=$from',
       if (to != null && to.isNotEmpty) 'to=$to',
     ];
@@ -51,24 +77,36 @@ abstract final class ApiPaths {
   // The Portal: the person's own Tax Portal sign-in and their company papers.
   static const String portalConnections = '/portal/connections';
   static String portalConnection(String id) => '/portal/connections/$id';
-  static String portalPapers(String id, {String? query, String? type, String? from, String? to}) {
+  static String portalPapers(
+    String id, {
+    String? query,
+    String? type,
+    String? from,
+    String? to,
+  }) {
     final params = <String>[
       'page=1',
-      if (query != null && query.isNotEmpty) 'q=${Uri.encodeQueryComponent(query)}',
-      if (type != null && type.isNotEmpty) 'type=${Uri.encodeQueryComponent(type)}',
+      if (query != null && query.isNotEmpty)
+        'q=${Uri.encodeQueryComponent(query)}',
+      if (type != null && type.isNotEmpty)
+        'type=${Uri.encodeQueryComponent(type)}',
       if (from != null && from.isNotEmpty) 'from=$from',
       if (to != null && to.isNotEmpty) 'to=$to',
     ];
     return '/portal/connections/$id/papers?${params.join('&')}';
   }
-  static String portalPaperPdf(String id, String uuid) => '/portal/connections/$id/papers/${Uri.encodeComponent(uuid)}/pdf?download=1';
-  static String portalPaperAction(String id, String uuid) => '/portal/connections/$id/papers/${Uri.encodeComponent(uuid)}/action';
+
+  static String portalPaperPdf(String id, String uuid) =>
+      '/portal/connections/$id/papers/${Uri.encodeComponent(uuid)}/pdf?download=1';
+  static String portalPaperAction(String id, String uuid) =>
+      '/portal/connections/$id/papers/${Uri.encodeComponent(uuid)}/action';
 
   // Access requests
   static const String accessRequests = '/access-requests';
   static const String accessRequestOptions = '/access-requests/options';
   static const String accessRequestsMine = '/access-requests/mine';
-  static String accessRequestAction(String id, String action) => '/access-requests/$id/$action';
+  static String accessRequestAction(String id, String action) =>
+      '/access-requests/$id/$action';
 
   // Profile, sessions, notification preferences
   static const String me = '/me';
@@ -81,7 +119,8 @@ abstract final class ApiPaths {
   static const String mySessions = '/me/sessions';
   static const String revokeOtherSessions = '/me/sessions/revoke-others';
   static String mySession(String id) => '/me/sessions/$id';
-  static String userAvatar(String id, int version) => '/users/$id/avatar?v=$version';
+  static String userAvatar(String id, int version) =>
+      '/users/$id/avatar?v=$version';
   static const String notificationPrefs = '/notification-prefs';
 
   // Outside-app push (Android FCM): whether the server can send, this
@@ -99,12 +138,15 @@ abstract final class ApiPaths {
   static const String automationOverview = '/automation/overview';
   static String automationRuns({String? status, String? workflowId}) {
     final query = <String>[
-      if (status != null && status.isNotEmpty) 'status=${Uri.encodeQueryComponent(status)}',
-      if (workflowId != null && workflowId.isNotEmpty) 'workflowId=${Uri.encodeQueryComponent(workflowId)}',
+      if (status != null && status.isNotEmpty)
+        'status=${Uri.encodeQueryComponent(status)}',
+      if (workflowId != null && workflowId.isNotEmpty)
+        'workflowId=${Uri.encodeQueryComponent(workflowId)}',
       'limit=100',
     ].join('&');
     return '/automation/runs?$query';
   }
+
   static String automationRun(String id) => '/automation/runs/$id';
 
   // Audit log, delegations, contacts
@@ -120,33 +162,45 @@ abstract final class ApiPaths {
   static const String directory = '/directory';
   static const String announce = '/announce';
   static const String myAudit = '/me/audit';
-  static String attachmentsZip(String documentId) => '/documents/$documentId/attachments.zip';
+  static String attachmentsZip(String documentId) =>
+      '/documents/$documentId/attachments.zip';
 
   // Documents and custody tracking
   static String document(String id) => '/documents/$id';
-  static String documentAction(String id, String action) => '/documents/$id/$action';
-  static String documentDelete(String id, Object? version) => '/documents/$id?version=$version';
+  static String documentAction(String id, String action) =>
+      '/documents/$id/$action';
+  static String documentDelete(String id, Object? version) =>
+      '/documents/$id?version=$version';
   static String trackingPaper(String id) => '/tracking/documents/$id/paper';
   static String trackingTrail(String id) => '/tracking/documents/$id/trail';
-  static String trackingAction(String id, String action) => '/tracking/documents/$id/$action';
+  static String trackingAction(String id, String action) =>
+      '/tracking/documents/$id/$action';
 
   static const String dmContacts = '/dm/contacts';
   static const String dmConversations = '/dm/conversations';
-  static String dmMessages(String conversationId) => '/dm/conversations/$conversationId/messages';
-  static String dmRead(String conversationId) => '/dm/conversations/$conversationId/read';
-  static String trackingStuck(int hours, String? siteId) => '/tracking/stuck?hours=$hours${siteId == null ? '' : '&siteId=${Uri.encodeQueryComponent(siteId)}'}';
-  static String trackingWorkload(String? siteId) => '/tracking/workload${siteId == null ? '' : '?siteId=${Uri.encodeQueryComponent(siteId)}'}';
+  static String dmMessages(String conversationId) =>
+      '/dm/conversations/$conversationId/messages';
+  static String dmRead(String conversationId) =>
+      '/dm/conversations/$conversationId/read';
+  static String trackingStuck(int hours, String? siteId) =>
+      '/tracking/stuck?hours=$hours${siteId == null ? '' : '&siteId=${Uri.encodeQueryComponent(siteId)}'}';
+  static String trackingWorkload(String? siteId) =>
+      '/tracking/workload${siteId == null ? '' : '?siteId=${Uri.encodeQueryComponent(siteId)}'}';
   static const String documents = '/documents';
   static const String savedFilters = '/saved-filters';
   static String savedFilter(String id) => '/saved-filters/$id';
   static String savedFilterShares(String id) => '/saved-filters/$id/shares';
-  static String savedFilterShare(String id, String shareId) => '/saved-filters/$id/shares/$shareId';
+  static String savedFilterShare(String id, String shareId) =>
+      '/saved-filters/$id/shares/$shareId';
   static String documentSubmit(String id) => '/documents/$id/submit';
   static String documentAttachments(String id) => '/documents/$id/attachments';
-  static String attachmentDownload(String fileId) => '/attachments/$fileId/download';
+  static String attachmentDownload(String fileId) =>
+      '/attachments/$fileId/download';
   static String documentLinks(String id) => '/documents/$id/links';
-  static String documentSignature(String id, int stepNo, int revision) => '/documents/$id/signatures/$stepNo?revision=$revision';
-  static String documentPdfForm(String id, String mode) => '/documents/$id/pdf-form?mode=$mode';
+  static String documentSignature(String id, int stepNo, int revision) =>
+      '/documents/$id/signatures/$stepNo?revision=$revision';
+  static String documentPdfForm(String id, String mode) =>
+      '/documents/$id/pdf-form?mode=$mode';
   static const String mySignature = '/me/signature';
   // The account's signatures: list, add, read one, make one the active
   // signature approvals carry, delete one. /me/signature above stays the
@@ -158,28 +212,32 @@ abstract final class ApiPaths {
   static const String inboxCount = '/inbox?page=1&page_size=1';
   static const String dashboardSummary = '/dashboards/summary?months=12';
   static const String recentMine = '/documents?scope=mine&page=1&page_size=5';
-  static String mineCount(String status) => '/documents?status=$status&scope=mine&page=1&page_size=1';
+  static String mineCount(String status) =>
+      '/documents?status=$status&scope=mine&page=1&page_size=1';
   static const String adminDocumentTypes = '/admin/document-types';
   static String adminDocumentType(String id) => '/admin/document-types/$id';
-  static String adminPdfTemplate(String id) => '/admin/document-types/$id/pdf-template';
-  static String adminTypeCanvas(String id) => '/admin/document-types/$id/canvas';
+  static String adminPdfTemplate(String id) =>
+      '/admin/document-types/$id/pdf-template';
+  static String adminTypeCanvas(String id) =>
+      '/admin/document-types/$id/canvas';
   static const String adminCycles = '/admin/cycles';
   static const String integrations = '/integrations';
   static String integrationCalls({String direction = '', String state = ''}) =>
-      '/integrations/calls?${[
-        if (direction.isNotEmpty) 'direction=$direction',
-        if (state.isNotEmpty) 'state=$state',
-      ].join('&')}';
-  static String integrationCallReplay(String id) => '/integrations/calls/$id/replay';
+      '/integrations/calls?${[if (direction.isNotEmpty) 'direction=$direction', if (state.isNotEmpty) 'state=$state'].join('&')}';
+  static String integrationCallReplay(String id) =>
+      '/integrations/calls/$id/replay';
   static const String accessUsers = '/access/users';
   static const String accessOptions = '/access/options';
   static String accessUser(String id) => '/access/users/$id';
   static String accessUserStatus(String id) => '/access/users/$id/status';
-  static String accessUserPasswordReset(String id) => '/access/users/$id/password-reset';
+  static String accessUserPasswordReset(String id) =>
+      '/access/users/$id/password-reset';
   static String accessUserSessions(String id) => '/access/users/$id/sessions';
-  static String accessUserCapabilities(String id) => '/access/users/$id/capabilities';
+  static String accessUserCapabilities(String id) =>
+      '/access/users/$id/capabilities';
   static String accessUserReadOnly(String id) => '/access/users/$id/read-only';
-  static String userList({bool includeDisabled = false}) => includeDisabled ? '/users?includeDisabled=1' : '/users';
+  static String userList({bool includeDisabled = false}) =>
+      includeDisabled ? '/users?includeDisabled=1' : '/users';
   static String userRoles(String id) => '/users/$id/roles';
   static String userSites(String id) => '/users/$id/sites';
   static const String sites = '/sites';

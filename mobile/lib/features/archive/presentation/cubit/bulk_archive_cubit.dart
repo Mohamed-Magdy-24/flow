@@ -12,7 +12,7 @@ class BulkArchiveCubit extends Cubit<ArchiveSheetState> {
   final ArchiveRepository _repo;
   final NoticeCubit _notice;
 
-  Future<JsonMap?> run({
+  Future<PayloadDto?> run({
     required String siteId,
     required String typeCode,
     required DateTime date,

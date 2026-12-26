@@ -5,7 +5,7 @@ import 'package:flow_mobile/features/portal/domain/repositories/portal_repositor
 
 /// The Portal connections this person holds. Signing in and disconnecting
 /// reload the list; failures are said through the notice, never swallowed.
-class PortalCubit extends ResourceCubit<JsonMap> {
+class PortalCubit extends ResourceCubit<PayloadDto> {
   PortalCubit(PortalRepository repo, this._notice)
     : _repo = repo,
       super(repo.connections);
@@ -42,7 +42,7 @@ class PortalCubit extends ResourceCubit<JsonMap> {
     }
   }
 
-  Future<JsonMap?> papers(
+  Future<PayloadDto?> papers(
     String id, {
     String? query,
     String? type,

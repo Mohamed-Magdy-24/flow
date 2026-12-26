@@ -8,12 +8,14 @@ extension _DocTypeEditorFormStateParts5Section3 on _DocTypeEditorFormState {
           onPressed: _steps.length >= 15
               ? null
               : () => _updateState(
-                  () => _steps.add({
-                    'roleCode': 'accounts_manager',
-                    'actionKind': 'approve',
-                    'returnTo': 'creator',
-                    'requiresSignature': false,
-                  }),
+                  () => _steps.add(
+                    PayloadDto({
+                      'roleCode': 'accounts_manager',
+                      'actionKind': 'approve',
+                      'returnTo': 'creator',
+                      'requiresSignature': false,
+                    }),
+                  ),
                 ),
           child: Text(t('docadmin.addStage')),
         );

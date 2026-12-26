@@ -28,7 +28,7 @@ extension ApiClientRealtime on ApiClient {
             throw StateError('not signed in');
           }
           final ticket =
-              (await postMap('/realtime/ticket', const {}))['ticket'] as String;
+              (await postDto('/realtime/ticket', const {}))['ticket'] as String;
           final wsBase = baseUrl
               .replaceAll(RegExp(r'/+$'), '')
               .replaceFirst(RegExp(r'^http'), 'ws');

@@ -2,10 +2,10 @@ part of '../cycle_graph.dart';
 
 /// The graph to draw for this paper: the server's saved canvas with its states when it
 /// sent one, otherwise a linear canvas synthesised from the stages, states derived here.
-CycleGraphData graphForDocument(JsonMap doc) {
+CycleGraphData graphForDocument(PayloadDto doc) {
   final sent = doc['cycleGraph'];
   if (sent is Map) {
-    final graph = Map<String, dynamic>.from(sent);
+    final graph = PayloadDto.fromDynamic(sent);
     final nodes = _maps(graph['nodes'])
         .map(
           (n) => CycleGraphNodeData(
