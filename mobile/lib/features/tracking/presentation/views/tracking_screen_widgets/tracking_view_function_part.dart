@@ -8,7 +8,7 @@ extension _TrackingViewParts1 on _TrackingView {
     Widget Function(JsonMap) row,
   ) => switch (state) {
     ResourceLoading<List<JsonMap>>() => const FlowCard(
-      child: Center(child: FlowLoading(size: 64)),
+      child: FlowLoadingView(size: 64),
     ),
     ResourceFailed<List<JsonMap>>(:final failure) => FlowCard(
       child: Text(

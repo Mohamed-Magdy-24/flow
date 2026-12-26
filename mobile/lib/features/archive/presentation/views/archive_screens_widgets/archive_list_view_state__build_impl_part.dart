@@ -152,7 +152,7 @@ extension _ArchiveListViewStateParts2 on _ArchiveListViewState {
                   ),
                 ),
               if (state is ResourceLoading<JsonMap>)
-                const FlowCard(child: Center(child: FlowLoading(size: 64)))
+                FlowLoadingView(size: 64, inCard: true)
               else if (state is ResourceFailed<JsonMap>)
                 FlowCard(
                   child: Text(
