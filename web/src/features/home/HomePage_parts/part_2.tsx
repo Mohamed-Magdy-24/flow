@@ -10,14 +10,12 @@ import { useAuth } from '../../../shared/auth/AuthContext';
 import '.././HomePage.css';
 import { one } from './part_0';
 import { monthLabel } from './part_1';
-
 export function HomePage() {
   const { t, i18n } = useTranslation();
   const { profile, can, activeSite } = useAuth();
   const approver = can('documents.approve');
   const canDash = can('dashboards');
   const locale = appLocale(i18n.language);
-
   const awaiting = useQuery({ queryKey: ['inbox-count', activeSite], queryFn: () => queries.inbox(one(), activeSite), enabled: approver });
   const review = useQuery({ queryKey: ['home-review', activeSite], queryFn: () => queries.documents(new URLSearchParams({ status: 'IN_REVIEW', scope: 'mine', page: '1', page_size: '1' }), activeSite) });
   const returned = useQuery({ queryKey: ['home-returned', activeSite], queryFn: () => queries.documents(new URLSearchParams({ status: 'RETURNED', scope: 'mine', page: '1', page_size: '1' }), activeSite) });
@@ -27,15 +25,12 @@ export function HomePage() {
     queryFn: () => queries.dashboard(new URLSearchParams({ months: '12' }), activeSite),
     enabled: canDash,
   });
-
   const summary = dash.isSuccess ? dash.data : undefined;
   const byMonth = summary?.byMonth ?? [];
   const thisMonth = byMonth[byMonth.length - 1];
   const lastMonth = byMonth[byMonth.length - 2];
   const pendingTotal = summary?.pendingByStage.reduce((a, s) => a + s.count, 0);
   const returnedPct = summary && summary.returnedRate.submitted > 0 ? Math.round((summary.returnedRate.returned / summary.returnedRate.submitted) * 100) : null;
-  // A percentage needs something to be a percentage of: with nothing submitted there is no rate to
-  // report, so the card says so instead of claiming a perfect score out of zero.
   const cleanPct = returnedPct === null ? null : 100 - returnedPct;
   const delta = thisMonth && lastMonth && lastMonth.submitted > 0 ? Math.round(((thisMonth.submitted - lastMonth.submitted) / lastMonth.submitted) * 100) : null;
   const deltaApproved = thisMonth && lastMonth && lastMonth.approved > 0 ? Math.round(((thisMonth.approved - lastMonth.approved) / lastMonth.approved) * 100) : null;
@@ -51,7 +46,6 @@ export function HomePage() {
     : awaitingTotal === undefined ? null : t('home.subtitle', { awaiting: awaitingTotal, mine });
   const hour = new Date().getHours();
   const greeting = hour < 12 ? t('home.morning') : hour < 18 ? t('home.afternoon') : t('home.evening');
-
   return (
     <div className="home">
       <header className="home__head">
@@ -75,7 +69,6 @@ export function HomePage() {
           )}
         </div>
       </header>
-
       {/* The throughput plate and the stage mix are the aggregate view: a person without the dashboards
           right gets their own desk instead of an empty instrument. Nothing is invented to fill it. */}
       {canDash && (dash.isError ? (
@@ -124,7 +117,6 @@ export function HomePage() {
             />
           ) : null}
         </section>
-
         <section className="card stagemix">
           <div className="stagemix__head">
             <div>
@@ -157,7 +149,6 @@ export function HomePage() {
         </section>
       </div>
       ))}
-
       <div className="tiles">
         {[
           { icon: <Inbox size={16} />, label: t('home.awaiting'), value: awaitingTotal, data: spark, to: '/approvals', show: approver, hl: true },
@@ -185,7 +176,6 @@ export function HomePage() {
             </Link>
           ))}
       </div>
-
       <section className="card recent">
         <div className="recent__head">
           <h3 className="card__title">{t('home.recent')}</h3>

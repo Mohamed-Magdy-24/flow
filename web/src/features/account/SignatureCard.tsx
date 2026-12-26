@@ -1,12 +1,2 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, QueryError, SkeletonRows, useToast } from '../../design-system/components';
-import { fetchBlobUrl } from '../../shared/api/client';
-import { queries } from '../../shared/api/queries';
-import type { MySignature } from '../../shared/api/types';
-import { useApiError } from '../../shared/hooks/useApiError';
-import { DEFAULT_SIGNATURE_MAX_BYTES, SignaturePad, type SignatureValue } from '../documents/SignaturePad';
-import './SignatureCard.css';
 export { SignatureThumbnail } from './SignatureCard_parts/part_0';
 export { SignatureCard } from './SignatureCard_parts/part_1';
