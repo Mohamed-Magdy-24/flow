@@ -6,7 +6,6 @@ class _HomeBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<HomeCubit, ResourceState<HomeSummary>>(
-        builder: (context, state) => _page(context, state),
+      BlocSelector<HomeCubit, ResourceState<HomeSummary>, ResourceState<HomeSummary>>(selector: (state) => state, builder: (context, state) => _page(context, state),
       );
 }

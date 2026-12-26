@@ -19,8 +19,7 @@ class _RequestAccessView extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.watch<LocaleCubit>().state;
     final cubit = context.read<RequestAccessCubit>();
-    return BlocBuilder<RequestAccessCubit, ResourceState<MyRequests>>(
-      builder: (context, state) {
+    return BlocSelector<RequestAccessCubit, ResourceState<MyRequests>, ResourceState<MyRequests>>(selector: (state) => state, builder: (context, state) {
         final data = state is ResourceLoaded<MyRequests> ? state.data : null;
         final items = data?.items ?? const <PayloadDto>[];
         final opts = data?.options;

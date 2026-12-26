@@ -97,8 +97,7 @@ class AccessScreen extends StatelessWidget {
       create: (context) => AccessCubit(context.read<AdminRepository>()),
       child: Scaffold(
         appBar: adminBar(t, context),
-        body: BlocBuilder<AccessCubit, ResourceState<AccessData>>(
-          builder: (context, state) => _body(context, t, state),
+        body: BlocSelector<AccessCubit, ResourceState<AccessData>, ResourceState<AccessData>>(selector: (state) => state, builder: (context, state) => _body(context, t, state),
         ),
       ),
     );

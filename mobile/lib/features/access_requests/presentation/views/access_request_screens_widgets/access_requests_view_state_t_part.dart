@@ -67,8 +67,7 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
           onPressed: () => context.safePop(),
         ),
       ),
-      body: BlocBuilder<AccessRequestsCubit, ResourceState<ApprovalInbox>>(
-        builder: (context, state) {
+      body: BlocSelector<AccessRequestsCubit, ResourceState<ApprovalInbox>, ResourceState<ApprovalInbox>>(selector: (state) => state, builder: (context, state) {
           if (state is ResourceFailed<ApprovalInbox>) {
             return FlowErrorView(message: state.failure.sentence(t));
           }
