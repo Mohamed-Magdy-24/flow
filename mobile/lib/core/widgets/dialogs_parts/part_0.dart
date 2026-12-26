@@ -54,13 +54,11 @@ class _PersonSheetState extends State<_PersonSheet> {
           Expanded(
             child: BlocBuilder<ResourceCubit<List<JsonMap>>, ResourceState<List<JsonMap>>>(
               builder: (context, state) {
-                if (state is ResourceLoading<List<JsonMap>>) return const FlowCard(child: Center(child: FlowLoading(size: 64)));
-                if (state is ResourceFailed<List<JsonMap>>) return Text(state.failure.sentence(t), style: flowText(Tk.tSm, color: Palette.muted));
+                if (state is ResourceLoading<List<JsonMap>>) return const FlowLoadingView(inCard: true);
+                if (state is ResourceFailed<List<JsonMap>>) return FlowErrorView(message: state.failure.sentence(t));
                 final q = _q.text.trim().toLowerCase();
                 final rows = (state as ResourceLoaded<List<JsonMap>>).data.where((u) => q.isEmpty || '${u['fullName']}'.toLowerCase().contains(q)).toList();
-                return ListView(children: [
-                  for (final u in rows)
-                    Padding(
+                return ListView.builder( itemCount: rows.length, itemBuilder: (context, index) { final u = rows[index]; return Padding(
                       padding: const EdgeInsets.only(bottom: Tk.s2),
                       child: FlowCard(
                         padding: const EdgeInsets.all(Tk.s3),
@@ -71,8 +69,7 @@ class _PersonSheetState extends State<_PersonSheet> {
                           Expanded(child: Text(Strings.iso('${u['fullName']}'), style: flowText(Tk.tSm))),
                         ]),
                       ),
-                    ),
-                ]);
+                    ); });
               },
             ),
           ),
