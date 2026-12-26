@@ -9,8 +9,8 @@ class SignatureCubit extends Cubit<SignatureState> {
 
   /// How a row is named in [SignatureState.images]. The single signature of
   /// a single-signature server has no id; it is the active one by definition.
-  static String keyOf(JsonMap item) => '${item['id'] ?? 'active'}';
-  static bool isActive(JsonMap item) =>
+  static String keyOf(PayloadDto item) => '${item['id'] ?? 'active'}';
+  static bool isActive(PayloadDto item) =>
       item['active'] == true || item['isActive'] == true;
 
   Future<void> load() async {
@@ -27,7 +27,7 @@ class SignatureCubit extends Cubit<SignatureState> {
     }
   }
 
-  Future<void> _loadImages(List<JsonMap> items) async {
+  Future<void> _loadImages(List<PayloadDto> items) async {
     final images = <String, List<int>>{};
     for (final item in items) {
       try {
@@ -101,7 +101,7 @@ class SignatureCubit extends Cubit<SignatureState> {
   }
 
   /// Renames one signature (PATCH); its picture and active flag stay.
-  Future<void> rename(JsonMap item, String label) async {
+  Future<void> rename(PayloadDto item, String label) async {
     final id = item['id']?.toString();
     if (id == null || label.trim().isEmpty || state.busy) return;
     emit(state.copyWith(busy: true));
@@ -117,7 +117,7 @@ class SignatureCubit extends Cubit<SignatureState> {
   }
 
   /// Makes this the signature approvals carry.
-  Future<void> activate(JsonMap item) async {
+  Future<void> activate(PayloadDto item) async {
     final id = item['id']?.toString();
     if (id == null || isActive(item) || state.busy) return;
     emit(state.copyWith(busy: true));
@@ -132,7 +132,7 @@ class SignatureCubit extends Cubit<SignatureState> {
     }
   }
 
-  Future<void> remove(JsonMap item) async {
+  Future<void> remove(PayloadDto item) async {
     if (state.busy) return;
     emit(state.copyWith(busy: true));
     try {

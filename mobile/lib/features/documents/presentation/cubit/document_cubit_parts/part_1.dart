@@ -38,19 +38,17 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
   final String id;
 
   /// The account's capabilities, known as soon as the profile has loaded, even when the document itself is refused.
-  JsonMap capabilities = const {};
+  PayloadDto capabilities = const PayloadDto.empty();
 
   /// [silent] re-reads without blanking the page: the live refresh behind a walking paper.
   Future<void> reload({bool silent = false}) async {
     if (!silent) emit(const ResourceLoading());
     try {
       final me = await _profile.me();
-      final eff =
-          (me['effective'] as Map<String, dynamic>?) ??
-          const <String, dynamic>{};
+      final eff = PayloadDto.fromDynamic(me['effective']);
       capabilities = eff;
       final doc = await _docs.get(id);
-      JsonMap? paper;
+      PayloadDto? paper;
       List<dynamic>? trail;
       // Shown only when the account holds the capability; the server enforces it too.
       if (eff['tracking'] == true) {
@@ -60,7 +58,7 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
       // The panel and the tree are additions to the page: when the server refuses one, the paper
       // still opens and says nothing it cannot back up, instead of showing an empty card.
       List<dynamic> attachments = const [];
-      JsonMap? links;
+      PayloadDto? links;
       try {
         attachments = await _docs.attachments(id);
       } catch (e, st) {

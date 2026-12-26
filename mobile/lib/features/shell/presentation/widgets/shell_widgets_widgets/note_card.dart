@@ -7,12 +7,12 @@ class NoteCard extends StatelessWidget {
     required this.t,
     required this.onTap,
   });
-  final Map<String, dynamic> note;
+  final PayloadDto note;
   final Strings t;
   final VoidCallback onTap;
   String _text() {
     final event = '${note['event']}';
-    final p = (note['payload'] as Map<String, dynamic>?) ?? const {};
+    final p = PayloadDto.fromDynamic(note['payload']);
     // A granted role/capability reuses access_granted with kind role_guide:
     // its sentence points at the Guide, where the new grant is named and
     // explained step by step. Tapping the card opens the Guide (shell).

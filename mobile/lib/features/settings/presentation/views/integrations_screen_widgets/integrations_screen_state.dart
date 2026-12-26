@@ -1,8 +1,8 @@
 part of '../integrations_screen.dart';
 
 class _IntegrationsScreenState extends State<IntegrationsScreen> {
-  List<JsonMap>? _items;
-  List<JsonMap>? _calls;
+  List<PayloadDto>? _items;
+  List<PayloadDto>? _calls;
   String _direction = '';
   String _state = '';
   Object? _error;

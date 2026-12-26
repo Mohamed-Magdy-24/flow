@@ -6,8 +6,8 @@ class _DepartmentsView extends StatelessWidget {
   Widget _body(
     BuildContext context,
     Strings t,
-    ResourceState<JsonMap> state,
-    List<JsonMap> rows,
+    ResourceState<PayloadDto> state,
+    List<PayloadDto> rows,
   ) {
     return Scaffold(
       appBar: _bar(t, context),
@@ -34,16 +34,16 @@ class _DepartmentsView extends StatelessWidget {
             style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
           ),
           const SizedBox(height: Tk.s4),
-          if (state is ResourceFailed<JsonMap>)
+          if (state is ResourceFailed<PayloadDto>)
             FlowCard(
               child: Text(
                 t(state.failure.messageKey),
                 style: flowText(Tk.tSm, color: Palette.muted),
               ),
             ),
-          if (state is ResourceLoading<JsonMap>)
+          if (state is ResourceLoading<PayloadDto>)
             FlowLoadingView(size: 64, inCard: true),
-          if (state is ResourceLoaded<JsonMap> && rows.isEmpty)
+          if (state is ResourceLoaded<PayloadDto> && rows.isEmpty)
             FlowCard(
               child: Text(
                 t('dashboardEmpty'),
@@ -88,11 +88,11 @@ class _DepartmentsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.read<LocaleCubit>().state;
-    return BlocBuilder<DepartmentsCubit, ResourceState<JsonMap>>(
+    return BlocBuilder<DepartmentsCubit, ResourceState<PayloadDto>>(
       builder: (context, state) {
-        final rows = state is ResourceLoaded<JsonMap>
+        final rows = state is ResourceLoaded<PayloadDto>
             ? state.data.list('byDepartment')
-            : const <JsonMap>[];
+            : const <PayloadDto>[];
         return _body(context, t, state, rows);
       },
     );

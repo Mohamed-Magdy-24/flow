@@ -4,13 +4,15 @@ import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 /// The delegations list, and what a manager or requester can do with it.
-class DelegationsCubit extends ResourceCubit<List<JsonMap>> {
+class DelegationsCubit extends ResourceCubit<List<PayloadDto>> {
   DelegationsCubit(
     CollaborationRepository repo,
     this._notice, {
     required this.canManage,
   }) : _repo = repo,
-       super(() => canManage ? repo.delegations() : Future.value(<JsonMap>[]));
+       super(
+         () => canManage ? repo.delegations() : Future.value(<PayloadDto>[]),
+       );
   final CollaborationRepository _repo;
   final NoticeCubit _notice;
   final bool canManage;
@@ -26,7 +28,7 @@ class DelegationsCubit extends ResourceCubit<List<JsonMap>> {
   }
 
   /// The people a delegation can go to, or null (reason shown) when the list could not be read.
-  Future<List<JsonMap>?> contacts() async {
+  Future<List<PayloadDto>?> contacts() async {
     try {
       return await _repo.contacts();
     } catch (e) {

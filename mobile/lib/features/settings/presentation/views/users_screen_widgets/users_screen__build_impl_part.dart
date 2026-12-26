@@ -22,11 +22,11 @@ extension _UsersScreenParts2 on UsersScreen {
       ),
       child: Scaffold(
         appBar: adminBar(t, context),
-        body: BlocBuilder<UsersCubit, ResourceState<List<JsonMap>>>(
+        body: BlocBuilder<UsersCubit, ResourceState<List<PayloadDto>>>(
           builder: (context, state) {
-            final users = state is ResourceLoaded<List<JsonMap>>
+            final users = state is ResourceLoaded<List<PayloadDto>>
                 ? state.data
-                : const <JsonMap>[];
+                : const <PayloadDto>[];
             return ListView(
               padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
               children: [
@@ -59,9 +59,9 @@ extension _UsersScreenParts2 on UsersScreen {
                   ),
                   const SizedBox(height: Tk.s4),
                 ],
-                if (state is ResourceLoading<List<JsonMap>>)
+                if (state is ResourceLoading<List<PayloadDto>>)
                   FlowLoadingView(size: 64, inCard: true)
-                else if (state is ResourceFailed<List<JsonMap>>)
+                else if (state is ResourceFailed<List<PayloadDto>>)
                   FlowFailed(
                     message: failureText(t, state.failure),
                     onRetry: () => context.read<UsersCubit>().reload(),

@@ -22,7 +22,7 @@ class _TourView extends StatefulWidget {
     required this.onBack,
     required this.onFinish,
   });
-  final JsonMap me;
+  final PayloadDto me;
   final List<OnboardingStep> steps;
   final int step;
   final bool busy;

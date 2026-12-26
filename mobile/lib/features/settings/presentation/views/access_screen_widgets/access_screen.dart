@@ -26,7 +26,7 @@ class AccessScreen extends StatelessWidget {
     }
     final data = (state as ResourceLoaded<AccessData>).data;
     final users = ((data.users['items'] as List<dynamic>?) ?? const [])
-        .cast<Map<String, dynamic>>();
+        .cast<PayloadDto>();
     return ListView(
       padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
       children: [
@@ -67,7 +67,7 @@ class AccessScreen extends StatelessWidget {
                           style: flowText(Tk.tXs, color: Palette.muted),
                         ),
                         Text(
-                          '${t('access.canCreate')}: ${((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty ? t('access.none') : (u['typeCodes'] as List).join(' · ')}',
+                          '${t('access.canCreate')}: ${((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty ? t('access.none') : u.strings('typeCodes').join(' · ')}',
                           style: flowText(Tk.tXs, color: Palette.muted),
                         ),
                       ],

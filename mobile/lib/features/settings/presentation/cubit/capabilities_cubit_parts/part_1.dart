@@ -28,14 +28,15 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     try {
       final me = await _profile.me();
       final caps =
-          ((((me['catalog'] as Map<String, dynamic>?)?['capabilities']
+          (((PayloadDto.fromDynamic(me['catalog'])['capabilities']
                           as List<dynamic>?) ??
                       const [])
-                  .cast<JsonMap>())
+                  .map(PayloadDto.fromDynamic)
+                  .toList())
               .where((c) => c['enforced'] == true)
               .toList();
-      List<JsonMap> sites = const [];
-      List<JsonMap> deptList = const [];
+      List<PayloadDto> sites = const [];
+      List<PayloadDto> deptList = const [];
       try {
         sites = await _admin.sites();
       } catch (e, st) {
@@ -49,15 +50,17 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       final cur = await _admin.capabilities(userId);
       final depts = <String>{};
       final values = <String, Map<String, String>>{};
-      final orig = <String, JsonMap>{};
+      final orig = <String, PayloadDto>{};
       for (final o
-          in ((cur['overrides'] as List?) ?? const []).cast<JsonMap>()) {
+          in ((cur['overrides'] as List?) ?? const [])
+              .map(PayloadDto.fromDynamic)
+              .toList()) {
         final dept = '${o['departmentId'] ?? ''}';
         final scope = '${o['siteId'] ?? ''}';
-        orig['${o['key']}|$scope|$dept'] = {
+        orig['${o['key']}|$scope|$dept'] = PayloadDto({
           'effect': '${o['effect']}',
           'expiresAt': o['expiresAt'],
-        };
+        });
         if (dept.isNotEmpty) {
           depts.add(dept);
           continue;
@@ -98,11 +101,11 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
   void setDept(String id, bool on) =>
       emit(state.copyWith(depts: {...state.depts}..toggle(id, on)));
 
-  bool heldByRole(JsonMap c) =>
+  bool heldByRole(PayloadDto c) =>
       c['everyone'] == true ||
       ((c['roles'] as List?) ?? const []).any(roleCodes.contains);
 
-  bool defaultState(JsonMap c) {
+  bool defaultState(PayloadDto c) {
     if (state.scope == global) return heldByRole(c);
     final g = state.values[global]?['${c['key']}'];
     if (g == 'allow') return true;
@@ -110,15 +113,17 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     return heldByRole(c);
   }
 
-  JsonMap _expiry(String id, String effect) {
+  PayloadDto _expiry(String id, String effect) {
     final o = state.orig[id];
     if (o != null && o['effect'] == effect) {
-      return o['expiresAt'] == null ? const {} : {'expiresAt': o['expiresAt']};
+      return PayloadDto({'expiresAt': o['expiresAt']});
     }
     final d = durations[state.dur];
     return d == null
-        ? const {}
-        : {'expiresAt': DateTime.now().toUtc().add(d).toIso8601String()};
+        ? const PayloadDto.empty()
+        : PayloadDto({
+            'expiresAt': DateTime.now().toUtc().add(d).toIso8601String(),
+          });
   }
 
   /// Saves the overrides. Throws the original error after resetting [CapabilitiesState.saving] so the screen can say why.
@@ -128,19 +133,19 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       for (final e in state.values.entries)
         for (final kv in e.value.entries)
           if (kv.value != 'default' && kv.key != specific)
-            {
+            PayloadDto({
               'key': kv.key,
               'effect': kv.value,
               if (e.key.isNotEmpty) 'siteId': e.key,
               ..._expiry('${kv.key}|${e.key}|', kv.value),
-            },
+            }),
       for (final d in state.depts)
-        {
+        PayloadDto({
           'key': specific,
           'effect': 'allow',
           'departmentId': d,
           ..._expiry('$specific||$d', 'allow'),
-        },
+        }),
     ];
     try {
       await _admin.saveCapabilities(userId, overrides);

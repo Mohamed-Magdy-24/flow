@@ -7,8 +7,8 @@ class _BudgetsView extends StatelessWidget {
     BuildContext context,
     Strings t,
     BudgetsCubit cubit,
-    ResourceState<List<JsonMap>> state,
-    List<JsonMap> rows,
+    ResourceState<List<PayloadDto>> state,
+    List<PayloadDto> rows,
   ) {
     return Scaffold(
       appBar: _bar(t, context),
@@ -57,16 +57,16 @@ class _BudgetsView extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Tk.s4),
-          if (state is ResourceFailed<List<JsonMap>>)
+          if (state is ResourceFailed<List<PayloadDto>>)
             FlowCard(
               child: Text(
                 t(state.failure.messageKey),
                 style: flowText(Tk.tSm, color: Palette.muted),
               ),
             ),
-          if (state is ResourceLoading<List<JsonMap>>)
+          if (state is ResourceLoading<List<PayloadDto>>)
             FlowLoadingView(size: 64, inCard: true),
-          if (state is ResourceLoaded<List<JsonMap>> && rows.isEmpty)
+          if (state is ResourceLoaded<List<PayloadDto>> && rows.isEmpty)
             FlowCard(
               child: Text(
                 t('budgetsEmpty'),
@@ -87,12 +87,12 @@ class _BudgetsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.read<LocaleCubit>().state;
-    return BlocBuilder<BudgetsCubit, ResourceState<List<JsonMap>>>(
+    return BlocBuilder<BudgetsCubit, ResourceState<List<PayloadDto>>>(
       builder: (context, state) {
         final cubit = context.read<BudgetsCubit>();
-        final rows = state is ResourceLoaded<List<JsonMap>>
+        final rows = state is ResourceLoaded<List<PayloadDto>>
             ? state.data
-            : const <JsonMap>[];
+            : const <PayloadDto>[];
         return _body(context, t, cubit, state, rows);
       },
     );
