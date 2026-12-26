@@ -112,7 +112,7 @@ class DocTypesScreen extends StatelessWidget {
       create: (context) => DocTypesCubit(context.read<AdminRepository>()),
       child: Scaffold(
         appBar: adminBar(t, context),
-        body: BlocBuilder<DocTypesCubit, ResourceState<List<PayloadDto>>>(
+        body: BlocSelector<DocTypesCubit, ResourceState<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(selector: (state) => state, 
           builder: (context, state) => _body(context, t, state),
         ),
       ),

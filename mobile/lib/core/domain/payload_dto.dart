@@ -14,6 +14,7 @@ final class PayloadDto extends MapBase<String, dynamic> {
   final Map<String, dynamic> _values;
 
   /// Wraps any decoded JSON value; non-objects become an empty DTO.
+  factory PayloadDto.fromJson(Object? value) => PayloadDto.fromDynamic(value);
   factory PayloadDto.fromDynamic(Object? value) {
     if (value is PayloadDto) return value;
     if (value is Map) {

@@ -96,7 +96,7 @@ class FactoriesScreen extends StatelessWidget {
       create: (context) => FactoriesCubit(context.read<AdminRepository>()),
       child: Scaffold(
         appBar: adminBar(t, context),
-        body: BlocBuilder<FactoriesCubit, ResourceState<List<PayloadDto>>>(
+        body: BlocSelector<FactoriesCubit, ResourceState<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(selector: (state) => state, 
           builder: (context, state) => _body(context, t, state),
         ),
       ),
