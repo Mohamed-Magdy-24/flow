@@ -7,13 +7,11 @@ import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
 import './DocumentTable.css';
 import { DateText } from '../../shared/DateText';
-
 interface Selection {
   selected: Set<string>;
   onToggle: (id: string) => void;
   onToggleAll: (ids: string[], on: boolean) => void;
 }
-
 interface Props {
   data: Paged<DocumentListItem>;
   emptyTitle: string;
@@ -21,15 +19,7 @@ interface Props {
   onPage?: (page: number) => void;
   selection?: Selection;
 }
-
-export function DocumentTable({ data, emptyTitle, emptyBody, onPage, selection }: Props) {
-  const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const columns: Column<DocumentListItem>[] = [
-    ...(selection
-      ? [
-          {
-            key: 'select',
+export function DocumentTable({ data, emptyTitle, emptyBody, onPage, selection }: Props) { const { t, i18n } = useTranslation(); const navigate = useNavigate(); const columns: Column<DocumentListItem>[] = [ ...(selection ? [ { key: 'select',
             header: (
               <input
                 type="checkbox"
@@ -62,7 +52,6 @@ export function DocumentTable({ data, emptyTitle, emptyBody, onPage, selection }
           t('common.draftNumber')
         ),
     },
-    // The type's own name in the reader's language, never the stored code.
     {
       key: 'type',
       header: t('common.type'),
