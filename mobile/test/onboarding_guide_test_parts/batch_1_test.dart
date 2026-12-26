@@ -1,28 +1,16 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/l10n/delegates.dart';
-import 'package:flow_mobile/core/l10n/onboarding_guide_strings.dart';
-import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/utils/json.dart';
-import 'package:flow_mobile/features/onboarding/domain/onboarding_steps.dart';
 import 'package:flow_mobile/features/onboarding/presentation/cubit/onboarding_cubit.dart';
-import 'package:flow_mobile/features/onboarding/presentation/views/onboarding_screen.dart';
 import 'package:flow_mobile/features/settings/data/guide_progress_store.dart';
-import 'package:flow_mobile/features/settings/domain/guide_entries.dart';
 import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
-import 'package:flow_mobile/features/settings/presentation/cubit/guide_cubit.dart';
-import 'package:flow_mobile/features/settings/presentation/views/factories_screen.dart';
-import 'package:flow_mobile/features/settings/presentation/views/guide_screen.dart';
-import 'package:flow_mobile/features/settings/presentation/views/guide_targets.dart';
 
 JsonMap me({
   String? onboardingCompletedAt,

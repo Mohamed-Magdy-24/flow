@@ -1,27 +1,17 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
-import 'package:flow_mobile/core/error/failure.dart';
 import 'package:flow_mobile/core/l10n/delegates.dart';
-import 'package:flow_mobile/core/l10n/onboarding_guide_strings.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/utils/json.dart';
-import 'package:flow_mobile/features/onboarding/domain/onboarding_steps.dart';
-import 'package:flow_mobile/features/onboarding/presentation/cubit/onboarding_cubit.dart';
-import 'package:flow_mobile/features/onboarding/presentation/views/onboarding_screen.dart';
 import 'package:flow_mobile/features/settings/data/guide_progress_store.dart';
 import 'package:flow_mobile/features/settings/domain/guide_entries.dart';
 import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
-import 'package:flow_mobile/features/settings/presentation/cubit/guide_cubit.dart';
-import 'package:flow_mobile/features/settings/presentation/views/factories_screen.dart';
-import 'package:flow_mobile/features/settings/presentation/views/guide_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/guide_targets.dart';
+
 JsonMap me({
   String? onboardingCompletedAt,
   List<String> roles = const ['standard_user'],
@@ -33,6 +23,7 @@ JsonMap me({
   'roles': roles,
   'effective': effective,
 };
+
 class _Profile implements ProfileRepository {
   _Profile(this.account);
   JsonMap account;
@@ -46,12 +37,14 @@ class _Profile implements ProfileRepository {
     if (meError != null) throw meError!;
     return account;
   }
+
   @override
   Future<void> completeOnboarding() async {
     if (completeError != null) throw completeError!;
     completions++;
     account = {...account, 'onboardingCompletedAt': '2026-12-23T00:00:00Z'};
   }
+
   @override
   Future<JsonMap> guideState() async => {
     'pendingGuideRoles': pending,
@@ -62,6 +55,7 @@ class _Profile implements ProfileRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
 class _Store implements GuideProgressStore {
   GuideProgress progress = const GuideProgress();
   Object? writeError;
@@ -73,6 +67,7 @@ class _Store implements GuideProgressStore {
     progress = next;
   }
 }
+
 Widget _app(ProfileRepository profile, Widget home, {String locale = 'en'}) =>
     MultiBlocProvider(
       providers: [
@@ -89,6 +84,7 @@ Widget _app(ProfileRepository profile, Widget home, {String locale = 'en'}) =>
         ),
       ),
     );
+
 /// The Aurora hero is the repeating Flow loading mark, so the tour never
 /// "settles": pump fixed frames instead of pumpAndSettle.
 Future<void> _pumpTour(WidgetTester tester) async {
@@ -97,6 +93,7 @@ Future<void> _pumpTour(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 250));
   }
 }
+
 void main() {
   test('parity entries: everyone vs capability-gated, targets resolve', () {
     const t = Strings('en');

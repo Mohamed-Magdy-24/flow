@@ -1,10 +1,6 @@
 part of '../brand_widgets.dart';
 
-void _paintFlowMark(
-  Canvas canvas,
-  Size size,
-  _FlowMarkPainter painter,
-) {
+void _paintFlowMark(Canvas canvas, Size size, _FlowMarkPainter painter) {
   final k = size.width;
   Offset at(Offset o) => Offset(o.dx * k, o.dy * k);
   const centre = Offset(0.5, 0.5);
@@ -22,7 +18,7 @@ void _paintFlowMark(
 
   canvas.drawCircle(
     at(centre),
-    _FlowMarkPainter.outerRing * k,
+    _FlowMarkPainter._outerRing * k,
     Paint()
       ..color = painter.line.withValues(alpha: painter.line.a * 0.7)
       ..style = PaintingStyle.stroke
@@ -38,7 +34,7 @@ void _paintFlowMark(
     canvas.drawArc(
       Rect.fromCircle(
         center: at(centre),
-        radius: _FlowMarkPainter.innerRing * k,
+        radius: _FlowMarkPainter._innerRing * k,
       ),
       angle + i * 2 * math.pi / dashes,
       2 * math.pi / dashes * 0.55,
@@ -47,34 +43,55 @@ void _paintFlowMark(
     );
   }
 
-  const diagonal =
-      _FlowMarkPainter.outerRing / math.sqrt2;
+  const diagonal = _FlowMarkPainter._outerRing / math.sqrt2;
   final stages = <(Offset, double, bool)>[
-    (const Offset(0.5, 0.5 - _FlowMarkPainter.outerRing),
-        _FlowMarkPainter.cardinalRadius, true),
-    (const Offset(0.5 + diagonal, 0.5 - diagonal),
-        _FlowMarkPainter.diagonalRadius, false),
-    (const Offset(0.5 + _FlowMarkPainter.outerRing, 0.5),
-        _FlowMarkPainter.cardinalRadius, true),
-    (const Offset(0.5 + diagonal, 0.5 + diagonal),
-        _FlowMarkPainter.diagonalRadius, false),
-    (const Offset(0.5, 0.5 + _FlowMarkPainter.outerRing),
-        _FlowMarkPainter.cardinalRadius, true),
-    (const Offset(0.5 - diagonal, 0.5 + diagonal),
-        _FlowMarkPainter.diagonalRadius, false),
-    (const Offset(0.5 - _FlowMarkPainter.outerRing, 0.5),
-        _FlowMarkPainter.cardinalRadius, true),
-    (const Offset(0.5 - diagonal, 0.5 - diagonal),
-        _FlowMarkPainter.diagonalRadius, false),
+    (
+      const Offset(0.5, 0.5 - _FlowMarkPainter._outerRing),
+      _FlowMarkPainter._cardinalRadius,
+      true,
+    ),
+    (
+      const Offset(0.5 + diagonal, 0.5 - diagonal),
+      _FlowMarkPainter._diagonalRadius,
+      false,
+    ),
+    (
+      const Offset(0.5 + _FlowMarkPainter._outerRing, 0.5),
+      _FlowMarkPainter._cardinalRadius,
+      true,
+    ),
+    (
+      const Offset(0.5 + diagonal, 0.5 + diagonal),
+      _FlowMarkPainter._diagonalRadius,
+      false,
+    ),
+    (
+      const Offset(0.5, 0.5 + _FlowMarkPainter._outerRing),
+      _FlowMarkPainter._cardinalRadius,
+      true,
+    ),
+    (
+      const Offset(0.5 - diagonal, 0.5 + diagonal),
+      _FlowMarkPainter._diagonalRadius,
+      false,
+    ),
+    (
+      const Offset(0.5 - _FlowMarkPainter._outerRing, 0.5),
+      _FlowMarkPainter._cardinalRadius,
+      true,
+    ),
+    (
+      const Offset(0.5 - diagonal, 0.5 - diagonal),
+      _FlowMarkPainter._diagonalRadius,
+      false,
+    ),
   ];
   Offset edgePoint(Offset nodeCentre) {
     final direction = nodeCentre - centre;
     final unit = direction / direction.distance;
     final edge = math.min(
-      (_FlowMarkPainter.docRight - 0.5) /
-          unit.dx.abs().clamp(0.001, 1.0),
-      (_FlowMarkPainter.docBottom - 0.5) /
-          unit.dy.abs().clamp(0.001, 1.0),
+      (_FlowMarkPainter._docRight - 0.5) / unit.dx.abs().clamp(0.001, 1.0),
+      (_FlowMarkPainter._docBottom - 0.5) / unit.dy.abs().clamp(0.001, 1.0),
     );
     return centre + unit * edge;
   }
@@ -82,9 +99,7 @@ void _paintFlowMark(
   final accentStrength = t == null
       ? 1.0
       : ease((t / 0.06).clamp(0.0, 1.0)) *
-          (t < 0.86
-              ? 1.0
-              : 1 - ease(((t - 0.86) / 0.08).clamp(0.0, 1.0)));
+            (t < 0.86 ? 1.0 : 1 - ease(((t - 0.86) / 0.08).clamp(0.0, 1.0)));
   final nodes = <(Offset, double, bool, bool, double, double)>[];
   for (var i = 0; i < stages.length; i++) {
     final (base, radius, cardinal) = stages[i];
@@ -106,8 +121,7 @@ void _paintFlowMark(
     }
     final start = i * (400 / 3600);
     final drawn = ease(((t - start) / 0.10).clamp(0.0, 1.0));
-    final fade =
-        t < 0.86 ? 1.0 : 1 - ease(((t - 0.86) / 0.08).clamp(0.0, 1.0));
+    final fade = t < 0.86 ? 1.0 : 1 - ease(((t - 0.86) / 0.08).clamp(0.0, 1.0));
     final awake = drawn * fade;
     if (drawn > 0) {
       canvas.drawLine(
@@ -126,8 +140,7 @@ void _paintFlowMark(
         at(Offset.lerp(nodeCentre, edge, drawn)!),
         0.012 * k,
         Paint()
-          ..color =
-              painter.accent.withValues(alpha: math.sin(math.pi * drawn)),
+          ..color = painter.accent.withValues(alpha: math.sin(math.pi * drawn)),
       );
     }
   }
