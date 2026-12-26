@@ -1,6 +1,6 @@
 part of '../shell_cubit.dart';
 
-extension _ShellCubitSavedActions on ShellCubit {
+extension ShellCubitSavedActions on ShellCubit {
   Future<void> _savedChanged(Future<void> Function() job) async {
     await job();
     await loadFilterSheet();
