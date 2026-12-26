@@ -1,9 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, EmptyState } from '../../design-system/components';
 import { EtaAttemptsTable } from './EtaAttemptsTable';
 
-export function EtaPreviewCard({ document, payloadText, can, sendBlocked, noCredentials, noBridge, bridgeConfigured, actions, attempts, attemptsAllowed }: any) {
+export function EtaPreviewCard({ document, payloadText, can, sendBlocked, noCredentials, noBridge, bridgeConfigured, actions, attempts, attemptsAllowed }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <>
@@ -44,7 +44,7 @@ export function EtaPreviewCard({ document, payloadText, can, sendBlocked, noCred
   );
 }
 
-function EtaDocumentFacts({ document }: { document: any }) {
+function EtaDocumentFacts({ document }: { document: PayloadDto }) {
   const { t } = useTranslation();
   return (
     <div className="eta__facts">

@@ -42,7 +42,7 @@ export function parseAmountInput(raw: string): string | null {
   return /^\d{1,16}(\.\d{1,2})?$/.test(normalized) ? normalized : null;
 }
 
-/** A free number field: any finite decimal, returned as a number. */
+/** A free number field: PayloadDto finite decimal, returned as a number. */
 export function parseNumberInput(raw: string): number | null {
   const normalized = normalizeNumerals(raw.trim());
   if (!/^-?\d+(\.\d+)?$/.test(normalized)) return null;

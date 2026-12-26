@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Input, Select, Textarea } from '../../../../design-system/components';
 import { PersonMentionPicker } from '../../PersonMentionPicker';
@@ -7,10 +7,10 @@ import { COMPARISONS } from './part_4';
 import { PAPER_COLUMNS } from './part_3';
 import { WorkflowActionFields, WorkflowLoopFields, WorkflowTriggerFields, WorkflowWaitFields } from './part_9';
 
-export function WorkflowInspector({ node, labels, setLabels, types, people, roles, ar, fieldOptions, t, updateNode, setConfig }: any) {
+export function WorkflowInspector({ node, labels, setLabels, types, people, roles, ar, fieldOptions, t, updateNode, setConfig }: PayloadDto) {
   const cfg = node.config as Record<string, unknown>;
   const label = labels[node.id] ?? { en: node.label, ar: node.label };
-  const setLabel = (patch: Partial<{ en: string; ar: string }>) => setLabels((l: any) => ({ ...l, [node.id]: { ...label, ...patch } }));
+  const setLabel = (patch: Partial<{ en: string; ar: string }>) => setLabels((l: PayloadDto) => ({ ...l, [node.id]: { ...label, ...patch } }));
   const conditionEditor = (value: unknown, onChange: (next: unknown) => void) => {
     const leaf = (value ?? { field: PAPER_COLUMNS[0], cmp: 'eq', value: '' }) as { field: string; cmp: string; value?: string };
     return <>
@@ -27,11 +27,11 @@ export function WorkflowInspector({ node, labels, setLabels, types, people, role
       <Input label={t('automation.canvas.labelEn')} value={label.en} onChange={(e) => setLabel({ en: e.target.value })} />
       <Input label={t('automation.canvas.labelAr')} value={label.ar} onChange={(e) => setLabel({ ar: e.target.value })} />
       <p className="automation__hint">{t(`automation.canvas.kindHint.${node.kind}`)}</p>
-      {node.kind === 'trigger' && <WorkflowTriggerFields cfg={cfg} setConfig={(patch: any) => setConfig(node, patch)} conditionEditor={conditionEditor} t={t} />}
+      {node.kind === 'trigger' && <WorkflowTriggerFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} conditionEditor={conditionEditor} t={t} />}
       {node.kind === 'condition' && conditionEditor(cfg.condition, (next) => setConfig(node, { condition: next }))}
-      {node.kind === 'action' && <WorkflowActionFields cfg={cfg} setConfig={(patch: any) => setConfig(node, patch)} types={types} people={people} roles={roles} ar={ar} fieldOptions={fieldOptions} t={t} />}
-      {node.kind === 'wait' && <WorkflowWaitFields cfg={cfg} setConfig={(patch: any) => setConfig(node, patch)} t={t} />}
-      {node.kind === 'loop' && <WorkflowLoopFields cfg={cfg} setConfig={(patch: any) => setConfig(node, patch)} t={t} />}
+      {node.kind === 'action' && <WorkflowActionFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} types={types} people={people} roles={roles} ar={ar} fieldOptions={fieldOptions} t={t} />}
+      {node.kind === 'wait' && <WorkflowWaitFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} t={t} />}
+      {node.kind === 'loop' && <WorkflowLoopFields cfg={cfg} setConfig={(patch: PayloadDto) => setConfig(node, patch)} t={t} />}
     </div>
   );
 }

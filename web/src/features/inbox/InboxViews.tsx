@@ -1,10 +1,10 @@
+import type { PayloadDto } from '../../shared/payload';
 import { FileText, Search, Send, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Avatar, Button, EmptyState, SkeletonRows } from '../../design-system/components';
 
-export function InboxPicker({ state }: { state: any }) {
+export function InboxPicker({ state }: { state: PayloadDto }) {
   const { t } = useTranslation();
   if (!state.pickerOpen) return null;
   return (
@@ -23,10 +23,10 @@ export function InboxPicker({ state }: { state: any }) {
         {state.contacts.isLoading ? <SkeletonRows label={t('common.loading')} /> : (
           <ul className="inbox__contacts">
             {(state.contacts.data?.items ?? [])
-              .filter((contact: any) => !state.pickerTerm.trim()
+              .filter((contact: PayloadDto) => !state.pickerTerm.trim()
                 || contact.full_name.toLowerCase().includes(state.pickerTerm.trim().toLowerCase())
                 || contact.email.toLowerCase().includes(state.pickerTerm.trim().toLowerCase()))
-              .map((contact: any) => (
+              .map((contact: PayloadDto) => (
                 <li key={contact.id}>
                   <button type="button" className="inbox__row"
                     onClick={() => state.openConv.mutate(contact.id)} disabled={state.openConv.isPending}>
@@ -48,7 +48,7 @@ export function InboxPicker({ state }: { state: any }) {
     </div>
   );
 }
-export function InboxThreadList({ state }: { state: any }) {
+export function InboxThreadList({ state }: { state: PayloadDto }) {
   const { t } = useTranslation();
   return (
     <section className="inbox__list">
@@ -60,7 +60,7 @@ export function InboxThreadList({ state }: { state: any }) {
       {state.list.isLoading ? <SkeletonRows label={t('common.loading')} /> :
         state.filtered.length === 0 ? <EmptyState title={t('inbox.empty')} body={t('inbox.emptyHint')} /> : (
           <ul className="inbox__threads">
-            {state.filtered.map((conversation: any) => (
+            {state.filtered.map((conversation: PayloadDto) => (
               <li key={conversation.id}>
                 <button type="button"
                   className={`inbox__row${conversation.id === state.activeId ? ' is-active' : ''}`}
@@ -88,7 +88,7 @@ export function InboxThreadList({ state }: { state: any }) {
   );
 }
 
-export function InboxDetail({ state }: { state: any }) {
+export function InboxDetail({ state }: { state: PayloadDto }) {
   const { t } = useTranslation();
   const active = state.active;
   if (!active) return <section className="inbox__detail"><EmptyState title={t('inbox.pick')} /></section>;
@@ -107,7 +107,7 @@ export function InboxDetail({ state }: { state: any }) {
       </header>
       <div className="inbox__messages">
         {state.messages.isLoading ? <SkeletonRows label={t('common.loading')} /> :
-          (state.messages.data?.items ?? []).map((message: any) => {
+          (state.messages.data?.items ?? []).map((message: PayloadDto) => {
             const own = message.sender_id === state.profile?.id;
             return (
               <div key={message.id} className={`inbox__msg${own ? ' inbox__msg--own' : ''}`}>
