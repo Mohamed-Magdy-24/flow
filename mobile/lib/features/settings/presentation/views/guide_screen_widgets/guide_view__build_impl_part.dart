@@ -8,7 +8,7 @@ extension _GuideViewParts2 on _GuideView {
       body: BlocBuilder<GuideCubit, GuideState>(
         builder: (context, state) {
           if (state.loading) {
-            return const Center(child: FlowLoading(size: 64));
+            return FlowLoadingView(size: 64);
           }
           if (state.failure != null) {
             return Padding(
