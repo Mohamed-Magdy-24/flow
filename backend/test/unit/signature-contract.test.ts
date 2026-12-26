@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -23,7 +23,12 @@ describe('signature wire contract (backend, web, mobile)', () => {
   });
 
   it('the web reads isActive, never sends label: null, and can rename/replace', () => {
-    const types = read('web/src/shared/api/types.ts');
+    const typeParts = readdirSync(join(ROOT, 'web/src/shared/api/types_parts'))
+      .filter((name) => name.endsWith('.ts'))
+      .sort()
+      .map((name) => read(`web/src/shared/api/types_parts/${name}`))
+      .join('\n');
+    const types = `${read('web/src/shared/api/types.ts')}\n${typeParts}`;
     const mine = /export interface MySignature \{[^}]+\}/.exec(types)?.[0] ?? '';
     expect(mine).toContain('isActive: boolean');
     expect(mine).toContain('label: string;');
