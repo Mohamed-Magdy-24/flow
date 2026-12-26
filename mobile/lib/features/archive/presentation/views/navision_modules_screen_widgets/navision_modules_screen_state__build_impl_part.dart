@@ -32,7 +32,7 @@ extension _NavisionModulesScreenStateParts3 on _NavisionModulesScreenState {
           if (_modules.isEmpty && _loaded)
             FlowEmpty(t('archive.navNoSources'))
           else if (_modules.isEmpty)
-            const FlowCard(child: Center(child: FlowLoading(size: 64)))
+            FlowLoadingView(size: 64, inCard: true)
           else ...[
             DropdownButton<JsonMap>(
               isExpanded: true,

@@ -26,7 +26,7 @@ extension _HomeBodyParts2Section1 on _HomeBody {
             ),
             const SizedBox(height: Tk.s3),
             if (state is ResourceLoading<HomeSummary>)
-              const Center(child: FlowLoading(size: 64)),
+              FlowLoadingView(size: 64),
             if (d != null && d.recent.isEmpty)
               Text(
                 t('home.recentEmpty'),

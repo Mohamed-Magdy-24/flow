@@ -8,7 +8,7 @@ class _ContactSheetState extends State<_ContactSheet> {
     final q = _q.text.trim().toLowerCase();
     final shown = widget.contacts
         .where(
-          (c) => q.isEmpty || '${c['full_name']}'.toLowerCase().contains(q),
+          (c) => c.matches(q),
         )
         .toList();
     return Padding(
@@ -40,30 +40,18 @@ class _ContactSheetState extends State<_ContactSheet> {
             const SizedBox(height: Tk.s3),
             Expanded(
               child: shown.isEmpty
-                  ? Center(
-                      child: Text(
-                        t('noMatches'),
-                        style: flowText(Tk.tSm, color: Palette.muted),
-                      ),
-                    )
-                  : ListView(
-                      children: [
-                        for (final c in shown)
-                          ListTile(
+                  ? FlowEmptyView(message: t('noMatches'))
+                  : ListView.builder( itemCount: shown.length, itemBuilder: (context, index) { final c = shown[index]; return ListTile(
                             title: Text(
-                              '${c['full_name']}',
+                              c.fullName,
                               style: flowText(Tk.tMd, w: FontWeight.w600),
                             ),
                             subtitle: Text(
-                              ((c['roles'] as List<dynamic>?) ?? const [])
-                                  .map((r) => t('roles.$r'))
-                                  .join(' · '),
+                              c.roles.map((r) => t('roles.$r')).join(', '),
                               style: flowText(Tk.tXs, color: Palette.muted),
                             ),
                             onTap: () => context.safePop(c),
-                          ),
-                      ],
-                    ),
+                          ); }),
             ),
           ],
         ),
