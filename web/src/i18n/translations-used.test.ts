@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import ar from './ar.json';
-import en from './en.json';
+import { arJson as ar, enJson as en } from './resources';
 
 /**
  * Every label a screen asks for has to exist in both languages. A key that is missing does not
