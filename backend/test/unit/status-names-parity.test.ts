@@ -51,8 +51,8 @@ describe('one paper, one description of its status', () => {
 
 describe('a configured option prints its name, not its stored token', () => {
   it('prints the words the screen shows, in both languages', () => {
-    const en = JSON.parse(readFileSync(path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../web/src/i18n/en.json'), 'utf8')) as { forms: { options: Record<string, string> } };
-    const ar = JSON.parse(readFileSync(path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../web/src/i18n/ar.json'), 'utf8')) as { forms: { options: Record<string, string> } };
+    const en = { forms: { options: webDictionaryForms('en') } };
+    const ar = { forms: { options: webDictionaryForms('ar') } };
     for (const [value, names] of Object.entries(OPTION_NAMES)) {
       expect(en.forms.options[value], `option ${value} is missing on the web`).toBe(names.en);
       expect(ar.forms.options[value], `option ${value} is missing on the web`).toBe(names.ar);
@@ -84,3 +84,13 @@ describe('the status words the server prints', () => {
     }
   });
 });
+
+function webDictionaryForms(lang: 'en' | 'ar'): Record<string, string> {
+  const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), `../../../web/src/i18n/${lang}_parts`);
+  const options: Record<string, string> = {};
+  for (const f of readdirSync(dir).sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0]))) {
+    const parsed = JSON.parse(readFileSync(path.join(dir, f), 'utf8')) as { forms?: { options?: Record<string, string> } };
+    Object.assign(options, parsed.forms?.options ?? {});
+  }
+  return options;
+}
