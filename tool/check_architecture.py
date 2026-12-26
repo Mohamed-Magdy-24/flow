@@ -1,9 +1,14 @@
 from pathlib import Path
 import re
 import sys
+import argparse
 
 root = Path(__file__).resolve().parents[1]
 web_src = root / 'web/src'
+
+parser = argparse.ArgumentParser(description='Check hand-written web architecture constraints')
+parser.add_argument('--all', action='store_true', help='check all hand-written files')
+args = parser.parse_args()
 
 # Generated route and i18n assets are exempt. They are produced by their tools
 # and must not be hand-split.
