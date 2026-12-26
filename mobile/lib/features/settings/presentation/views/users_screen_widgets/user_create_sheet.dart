@@ -8,8 +8,8 @@ class _UserCreateSheet extends StatefulWidget {
     required this.cubit,
   });
   final List<String> roles;
-  final List<Map<String, dynamic>> sites;
-  final List<Map<String, dynamic>> depts;
+  final List<PayloadDto> sites;
+  final List<PayloadDto> depts;
   final UsersCubit cubit;
   @override
   State<_UserCreateSheet> createState() => _UserCreateSheetState();

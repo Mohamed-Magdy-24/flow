@@ -8,10 +8,10 @@ class TrackingRepositoryImpl implements TrackingRepository {
   final ApiClient _api;
 
   @override
-  Future<List<JsonMap>> stuck({required int hours, String? siteId}) async =>
-      (await _api.getMap(ApiPaths.trackingStuck(hours, siteId))).list('items');
+  Future<List<PayloadDto>> stuck({required int hours, String? siteId}) async =>
+      (await _api.getDto(ApiPaths.trackingStuck(hours, siteId))).list('items');
 
   @override
-  Future<List<JsonMap>> workload({String? siteId}) async =>
-      (await _api.getMap(ApiPaths.trackingWorkload(siteId))).list('holders');
+  Future<List<PayloadDto>> workload({String? siteId}) async =>
+      (await _api.getDto(ApiPaths.trackingWorkload(siteId))).list('holders');
 }

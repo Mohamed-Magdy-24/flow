@@ -3,8 +3,8 @@ part of '../automation_screens.dart';
 class _StepCard extends StatelessWidget {
   const _StepCard({required this.t, required this.step, this.version});
   final Strings t;
-  final JsonMap step;
-  final JsonMap? version;
+  final PayloadDto step;
+  final PayloadDto? version;
 
   @override
   Widget build(BuildContext context) {

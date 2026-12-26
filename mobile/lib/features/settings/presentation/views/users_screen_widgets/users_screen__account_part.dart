@@ -3,11 +3,7 @@
 part of '../users_screen.dart';
 
 extension _UsersScreenParts1 on UsersScreen {
-  Future<void> _account(
-    BuildContext context,
-    Map<String, dynamic> u,
-    String kind,
-  ) async {
+  Future<void> _account(BuildContext context, PayloadDto u, String kind) async {
     final t = context.read<LocaleCubit>().state;
     final name = Strings.iso('${u['fullName']}');
     final icon = switch (kind) {

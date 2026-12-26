@@ -77,15 +77,23 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           LucideIcons.users,
           t('navUsers'),
           active: false,
-          onTap: () => context.pushNamed(FlowRoute.users.name, extra: UsersArgs(myId: _me?['id'] as String?, eff: (_me?['effective'] as Map<String, dynamic>?) ?? const {}, roleCatalog:
-                    (((_me?['catalog'] as Map<String, dynamic>?)?['roles']
-                                as List<dynamic>?) ??
-                            AppConfig.fallbackRoles)
-                        .cast<String>(), roleDetails:
-                    (((_me?['catalog'] as Map<String, dynamic>?)?['roleDetails']
-                                as List<dynamic>?) ??
-                            AppConfig.fallbackRoleDetails)
-                        .cast<Map<String, dynamic>>())),
+          onTap: () => context.pushNamed(
+            FlowRoute.users.name,
+            extra: UsersArgs(
+              myId: _me?['id'] as String?,
+              eff: PayloadDto.fromDynamic(_me?['effective']),
+              roleCatalog:
+                  ((PayloadDto.fromDynamic(_me?['catalog'])['roles']
+                              as List<dynamic>?) ??
+                          AppConfig.fallbackRoles)
+                      .cast<String>(),
+              roleDetails:
+                  ((PayloadDto.fromDynamic(_me?['catalog'])['roleDetails']
+                              as List<dynamic>?) ??
+                          AppConfig.fallbackRoleDetails)
+                      .cast<PayloadDto>(),
+            ),
+          ),
         ),
       if (_me?['effective']?['manageSites'] == true)
         item(

@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 class _Shell implements ShellRepository {
   Map<String, String> lastFilters = const {};
   String lastStatus = '';
-  List<JsonMap> saved = const [];
+  List<PayloadDto> saved = const [];
   Map<String, String>? createdParams;
   Map<String, String>? sharedBody;
 
@@ -17,28 +17,46 @@ class _Shell implements ShellRepository {
   @override
   Stream<void> realtimePings() => const Stream.empty();
   @override
-  Future<List<JsonMap>> documentTypes() async => const [];
+  Future<List<PayloadDto>> documentTypes() async => const [];
   @override
-  Future<ShellCounts> counts({required bool approver, required bool manageRequests}) async => const ShellCounts();
+  Future<ShellCounts> counts({
+    required bool approver,
+    required bool manageRequests,
+  }) async => const ShellCounts();
   @override
-  Future<List<JsonMap>> list(ShellView view, {String query = '', String status = '', String type = '', String sort = '', Map<String, String> filters = const {}}) async {
+  Future<List<PayloadDto>> list(
+    ShellView view, {
+    String query = '',
+    String status = '',
+    String type = '',
+    String sort = '',
+    Map<String, String> filters = const {},
+  }) async {
     lastFilters = filters;
     lastStatus = status;
     return const [];
   }
 
   @override
-  Future<List<JsonMap>> directory() async => const [
-        {'id': 'u2', 'fullName': 'Omar Employee'}
-      ];
+  Future<List<PayloadDto>> directory() async => const [
+    PayloadDto({'id': 'u2', 'fullName': 'Omar Employee'}),
+  ];
   @override
-  Future<List<JsonMap>> savedFilters() async => saved;
+  Future<List<PayloadDto>> savedFilters() async => saved;
   @override
-  Future<void> createSavedFilter(String name, Map<String, String> params) async => createdParams = params;
+  Future<void> createSavedFilter(
+    String name,
+    Map<String, String> params,
+  ) async => createdParams = params;
   @override
-  Future<void> updateSavedFilter(String id, {String? name, Map<String, String>? params}) async {}
+  Future<void> updateSavedFilter(
+    String id, {
+    String? name,
+    Map<String, String>? params,
+  }) async {}
   @override
-  Future<void> shareSavedFilter(String id, Map<String, String> body) async => sharedBody = body;
+  Future<void> shareSavedFilter(String id, Map<String, String> body) async =>
+      sharedBody = body;
   @override
   Future<void> unshareSavedFilter(String id, String shareId) async {}
   @override
@@ -53,7 +71,11 @@ class _Shell implements ShellRepository {
 
 class _Profile implements ProfileRepository {
   @override
-  Future<JsonMap> me() async => const {'fullName': 'Sara', 'roles': ['standard_user'], 'sites': []};
+  Future<PayloadDto> me() async => PayloadDto({
+    'fullName': 'Sara',
+    'roles': ['standard_user'],
+    'sites': [],
+  });
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -63,7 +85,12 @@ void main() {
     final shell = _Shell();
     final cubit = ShellCubit(shell, _Profile());
     await cubit.open(ShellView.mine);
-    await cubit.applyFilters({'amountMin': '1000', 'handlerId': 'u2', 'payee': 'Delta', 'currency': ''});
+    await cubit.applyFilters({
+      'amountMin': '1000',
+      'handlerId': 'u2',
+      'payee': 'Delta',
+      'currency': '',
+    });
     expect(shell.lastFilters, {'amountMin': '1000', 'handlerId': 'u2'});
     expect(cubit.state.currentParams, {'amountMin': '1000', 'handlerId': 'u2'});
     await cubit.close();
@@ -73,14 +100,23 @@ void main() {
     final shell = _Shell();
     final cubit = ShellCubit(shell, _Profile());
     await cubit.open(ShellView.all);
-    await cubit.applySavedFilter({
-      'id': 'f1',
-      'name': 'Big papers',
-      'mine': false,
-      'params': {'status': 'IN_REVIEW', 'amountMin': '5000', 'createdFrom': '2026-12-01'},
-    });
+    await cubit.applySavedFilter(
+      PayloadDto({
+        'id': 'f1',
+        'name': 'Big papers',
+        'mine': false,
+        'params': {
+          'status': 'IN_REVIEW',
+          'amountMin': '5000',
+          'createdFrom': '2026-12-01',
+        },
+      }),
+    );
     expect(shell.lastStatus, 'IN_REVIEW');
-    expect(shell.lastFilters, {'createdFrom': '2026-12-01', 'amountMin': '5000'});
+    expect(shell.lastFilters, {
+      'createdFrom': '2026-12-01',
+      'amountMin': '5000',
+    });
     await cubit.close();
   });
 

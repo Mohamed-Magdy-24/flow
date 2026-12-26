@@ -10,54 +10,111 @@ void main() {
   const en = Strings('en');
   const ar = Strings('ar');
 
-  JsonMap step({String status = 'succeeded', Map<String, dynamic>? request, List<String> dropped = const []}) => <String, dynamic>{
-        'id': 's1',
-        'nodeId': 'n1',
-        'nodeKind': 'action',
-        'seq': 2,
-        'status': status,
-        'attempt': 1,
-        'reasonCode': null,
-        'attempts': [
-          {'attemptNo': 1, 'request': request, 'responseStatus': 200, 'responseBody': '{"ok":true}', 'droppedFields': dropped},
-        ],
-      };
-
-  JsonMap detail({String status = 'succeeded', List<JsonMap>? steps, String? reason}) => <String, dynamic>{
-        'run': {'status': status, 'reasonCode': reason, 'startedAt': '2026-12-14T07:00:00Z', 'finishedAt': '2026-12-14T07:00:04Z'},
-        'workflow': {'nameEn': 'Escalate late papers', 'nameAr': 'تصعيد الأوراق المتأخرة'},
-        'version': {
-          'versionNo': 3,
-          'definition': {
-            'nodes': [
-              {'id': 'n1', 'kind': 'action', 'labelEn': 'Call the supplier', 'labelAr': 'الاتصال بالمورد'},
-            ],
-          },
-        },
-        'steps': steps ?? [step()],
-      };
-
-  test('a finished run says so in both languages, in the catalogue\'s words', () {
-    expect(verdictLine(en, detail()), en('automationRunsVerdictSucceeded'));
-    expect(verdictLine(ar, detail()), ar('automationRunsVerdictSucceeded'));
+  PayloadDto step({
+    String status = 'succeeded',
+    PayloadDto? request,
+    List<String> dropped = const [],
+  }) => PayloadDto({
+    'id': 's1',
+    'nodeId': 'n1',
+    'nodeKind': 'action',
+    'seq': 2,
+    'status': status,
+    'attempt': 1,
+    'reasonCode': null,
+    'attempts': [
+      {
+        'attemptNo': 1,
+        'request': request,
+        'responseStatus': 200,
+        'responseBody': '{"ok":true}',
+        'droppedFields': dropped,
+      },
+    ],
   });
 
+  PayloadDto detail({
+    String status = 'succeeded',
+    List<PayloadDto>? steps,
+    String? reason,
+  }) => PayloadDto({
+    'run': {
+      'status': status,
+      'reasonCode': reason,
+      'startedAt': '2026-12-14T07:00:00Z',
+      'finishedAt': '2026-12-14T07:00:04Z',
+    },
+    'workflow': {
+      'nameEn': 'Escalate late papers',
+      'nameAr': 'تصعيد الأوراق المتأخرة',
+    },
+    'version': {
+      'versionNo': 3,
+      'definition': {
+        'nodes': [
+          {
+            'id': 'n1',
+            'kind': 'action',
+            'labelEn': 'Call the supplier',
+            'labelAr': 'الاتصال بالمورد',
+          },
+        ],
+      },
+    },
+    'steps': steps ?? [step()],
+  });
+
+  test(
+    'a finished run says so in both languages, in the catalogue\'s words',
+    () {
+      expect(verdictLine(en, detail()), en('automationRunsVerdictSucceeded'));
+      expect(verdictLine(ar, detail()), ar('automationRunsVerdictSucceeded'));
+    },
+  );
+
   test('a failed run names the step, the catalogue\'s sentence for its reason, and the way forward', () {
-    final line = verdictLine(en, detail(status: 'failed', steps: [step(status: 'dead')..['reasonCode'] = 'no_holder']));
+    final line = verdictLine(
+      en,
+      detail(
+        status: 'failed',
+        steps: [step(status: 'dead')..['reasonCode'] = 'no_holder'],
+      ),
+    );
     expect(line, contains('Step 2'));
     expect(line, contains('Call the supplier'));
     expect(line, contains('Nobody would receive this stage'));
     expect(line, contains('Replay'));
   });
 
-  test('a reason code the catalogue does not know is never printed as a code', () {
-    final line = reasonSentence(en, 'some_future_code');
-    expect(line, isNot(contains('some_future_code')));
-    expect(line, en('automationRunsReasonUnknown'));
-  });
+  test(
+    'a reason code the catalogue does not know is never printed as a code',
+    () {
+      final line = reasonSentence(en, 'some_future_code');
+      expect(line, isNot(contains('some_future_code')));
+      expect(line, en('automationRunsReasonUnknown'));
+    },
+  );
 
   test('what a step sent is the address and the body as it left', () {
-    final line = didLine(en, step(request: {'method': 'POST', 'url': 'https://erp.example/hook', 'body': {'amount': 1250}}), lastAttempt(step(request: {'method': 'POST', 'url': 'https://erp.example/hook', 'body': {'amount': 1250}})));
+    final line = didLine(
+      en,
+      step(
+        request: PayloadDto({
+          'method': 'POST',
+          'url': 'https://erp.example/hook',
+          'body': {'amount': 1250},
+        }),
+      ),
+      lastAttempt(
+        step(
+          request: PayloadDto({
+            'method': 'POST',
+            'url': 'https://erp.example/hook',
+            'body': {'amount': 1250},
+          }),
+        ),
+      ),
+    );
     expect(line, 'POST https://erp.example/hook {"amount":1250}');
   });
 
@@ -68,8 +125,11 @@ void main() {
     expect(leftOutLine(en, lastAttempt(step())), isEmpty);
   });
 
-  test('a step that raised a paper says so instead of showing an empty body', () {
-    final s = step()..['output'] = {'paperId': 'p1'};
-    expect(didLine(en, s, lastAttempt(s)), en('automationRunsDidRaisePaper'));
-  });
+  test(
+    'a step that raised a paper says so instead of showing an empty body',
+    () {
+      final s = step()..['output'] = {'paperId': 'p1'};
+      expect(didLine(en, s, lastAttempt(s)), en('automationRunsDidRaisePaper'));
+    },
+  );
 }

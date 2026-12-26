@@ -10,9 +10,7 @@ extension _DocumentViewParts5 on _DocumentView {
           if (state is ResourceLoading<DocumentDetail>) {
             return ListView(
               padding: const EdgeInsets.all(Tk.s4),
-              children: const [
-                FlowCard(child: FlowLoadingView()),
-              ],
+              children: const [FlowCard(child: FlowLoadingView())],
             );
           }
           if (state is ResourceFailed<DocumentDetail>) {
@@ -28,8 +26,8 @@ extension _DocumentViewParts5 on _DocumentView {
           }
           final d = (state as ResourceLoaded<DocumentDetail>).data;
           final doc = d.doc;
-          final where = doc['where'] as Map<String, dynamic>?;
-          final actions = (doc['actions'] as Map<String, dynamic>?) ?? const {};
+          final where = PayloadDto.fromDynamic(doc['where']);
+          final actions = PayloadDto.fromDynamic(doc['actions']);
           final status = doc['status'] as String;
           final cards = <Widget>[
             // The number is the paper's identity, not its title: small, mono, accent. The summary is
@@ -58,20 +56,19 @@ extension _DocumentViewParts5 on _DocumentView {
             const SizedBox(height: Tk.s4),
             _documentViewBuildImplPartSection3(doc, status, t),
             CycleGraphSection(doc: doc, t: t),
-            if (where != null)
-              _Section(t('whereNow'), LucideIcons.mapPin, [
-                Text(
-                  '${t('stageN')} ${where['step']}',
-                  style: flowText(Tk.tMd, w: FontWeight.w600),
-                ),
-                const SizedBox(height: Tk.s1),
-                Text(
-                  (where['holders'] as List).isEmpty
-                      ? t('noHolder')
-                      : '${t('heldBy')} ${_holders(where['holders'] as List, t)}',
-                  style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
-                ),
-              ]),
+            _Section(t('whereNow'), LucideIcons.mapPin, [
+              Text(
+                '${t('stageN')} ${where['step']}',
+                style: flowText(Tk.tMd, w: FontWeight.w600),
+              ),
+              const SizedBox(height: Tk.s1),
+              Text(
+                (where['holders'] as List).isEmpty
+                    ? t('noHolder')
+                    : '${t('heldBy')} ${_holders(where['holders'] as List, t)}',
+                style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
+              ),
+            ]),
             if (d.paper != null)
               _Section(t('trackingPaperTitle'), LucideIcons.fileText, [
                 if (d.canPaper)
@@ -113,7 +110,7 @@ extension _DocumentViewParts5 on _DocumentView {
                     (d.paper != null && d.eff['tracking.reminders'] == true)))
               _documentViewBuildImplPartSection1(actions, context, d, doc, t),
             LinksSection(
-              links: d.links ?? const <String, dynamic>{},
+              links: d.links ?? const PayloadDto.empty(),
               t: t,
               onOpen: (id) =>
                   Navigator.of(context)
@@ -142,7 +139,7 @@ extension _DocumentViewParts5 on _DocumentView {
                   Padding(
                     padding: const EdgeInsets.only(bottom: Tk.s1),
                     child: Text(
-                      _trailLine(t, e as Map<String, dynamic>),
+                      _trailLine(t, PayloadDto.fromDynamic(e)),
                       style: flowText(Tk.tSm, height: 1.5),
                     ),
                   ),
@@ -164,7 +161,8 @@ extension _DocumentViewParts5 on _DocumentView {
           ];
           return ListView.builder(
             padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
-            itemCount: cards.length, itemBuilder: (context, i) => PageIn(child: cards[i]),
+            itemCount: cards.length,
+            itemBuilder: (context, i) => PageIn(child: cards[i]),
           );
         },
       ),

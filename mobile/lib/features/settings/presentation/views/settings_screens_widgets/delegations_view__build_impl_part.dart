@@ -7,11 +7,11 @@ extension _DelegationsViewParts2 on _DelegationsView {
     final cubit = context.read<DelegationsCubit>();
     return Scaffold(
       appBar: _backBar(t, context),
-      body: BlocBuilder<DelegationsCubit, ResourceState<List<JsonMap>>>(
+      body: BlocBuilder<DelegationsCubit, ResourceState<List<PayloadDto>>>(
         builder: (context, state) {
-          final items = state is ResourceLoaded<List<JsonMap>>
+          final items = state is ResourceLoaded<List<PayloadDto>>
               ? state.data
-              : const <JsonMap>[];
+              : const <PayloadDto>[];
           return ListView(
             padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
             children: [
@@ -44,9 +44,9 @@ extension _DelegationsViewParts2 on _DelegationsView {
                       ),
               ),
               const SizedBox(height: Tk.s4),
-              if (state is ResourceLoading<List<JsonMap>>)
+              if (state is ResourceLoading<List<PayloadDto>>)
                 FlowLoadingView(size: 64, inCard: true)
-              else if (state is ResourceFailed<List<JsonMap>>)
+              else if (state is ResourceFailed<List<PayloadDto>>)
                 FlowFailed(
                   message: state.failure.sentence(t),
                   onRetry: () => context.read<DelegationsCubit>().reload(),

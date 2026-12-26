@@ -8,7 +8,7 @@ extension _ShellViewStateParts3 on _ShellViewState {
           .push(flowRoute((_) => DocumentScreen(id: id)))
           .then((_) => _reload());
 
-  Future<void> _openNote(Map<String, dynamic> n) async {
+  Future<void> _openNote(PayloadDto n) async {
     await _cubit.openNotification(n);
     if (!_isMounted) return;
     // A granted role/capability notification opens the Guide, where the new

@@ -44,7 +44,7 @@ class FlowMaterialAppState extends State<FlowMaterialApp> {
     final api = context.read<ApiClient>();
     final themes = context.read<ThemeCubit>();
     api
-        .getMap(ApiPaths.me)
+        .getDto(ApiPaths.me)
         .then((me) {
           if (!mounted) return;
           themes.apply(me['theme'] as String?, me['accent'] as String?);

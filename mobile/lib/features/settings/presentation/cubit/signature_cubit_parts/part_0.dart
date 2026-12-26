@@ -15,7 +15,7 @@ class SignatureState {
 
   /// The account's signatures as the server lists them; the active one —
   /// the one approvals carry — is flagged `active`.
-  final List<JsonMap> items;
+  final List<PayloadDto> items;
 
   /// Each signature's picture by [SignatureCubit.keyOf], for the list.
   final Map<String, List<int>> images;
@@ -29,7 +29,7 @@ class SignatureState {
     bool? loading,
     Failure? failure,
     bool clearFailure = false,
-    List<JsonMap>? items,
+    List<PayloadDto>? items,
     Map<String, List<int>>? images,
     Uint8List? draft,
     bool clearDraft = false,
