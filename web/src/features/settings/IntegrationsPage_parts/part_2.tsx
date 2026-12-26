@@ -1,8 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, EmptyState, Input, Select } from '../../../design-system/components';
 import { PageHeader } from '../../../layout/PageHeader';
-import type { Integration } from '../../../shared/api/types';
+import type { Integration, Profile } from '../../../shared/api/types';
 import { IntegrationConnectionCards } from './part_3';
 import { IntegrationMappingCard, IntegrationShareCard, IntegrationStopCard } from './part_4';
 
@@ -29,11 +29,11 @@ export function IntegrationOverview({
   ar: boolean;
   canConnect: boolean;
   isAdmin: boolean;
-  profile: any;
+  profile: Profile | null;
   form: { code: string; nameEn: string; nameAr: string; siteId: string };
   setForm: (next: typeof form) => void;
-  create: any;
-  sites: any[];
+  create: PayloadDto;
+  sites: PayloadDto[];
   selectedId: string | null;
   setSelectedId: (id: string) => void;
 }) {
@@ -67,7 +67,7 @@ export function IntegrationOverview({
   );
 }
 
-function IntegrationMineList({ mine, name, ar, selectedId, setSelectedId, healthBadge }: any) {
+function IntegrationMineList({ mine, name, ar, selectedId, setSelectedId, healthBadge }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <Card title={t('integrations.mine')}>
@@ -87,7 +87,7 @@ function IntegrationMineList({ mine, name, ar, selectedId, setSelectedId, health
   );
 }
 
-function IntegrationSharedList({ shared, name, ar, healthBadge }: any) {
+function IntegrationSharedList({ shared, name, ar, healthBadge }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <Card title={t('integrations.sharedWithMe')}>
@@ -101,7 +101,7 @@ function IntegrationSharedList({ shared, name, ar, healthBadge }: any) {
   );
 }
 
-function IntegrationOthersList({ others, name, ar, healthBadge }: any) {
+function IntegrationOthersList({ others, name, ar, healthBadge }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <Card title={t('integrations.everyConnection')}>
@@ -115,7 +115,7 @@ function IntegrationOthersList({ others, name, ar, healthBadge }: any) {
   );
 }
 
-export function IntegrationDetailCards(props: any) {
+export function IntegrationDetailCards(props: PayloadDto) {
   return (
     <>
       <IntegrationConnectionCards detailData={props.detailData} personalLink={props.personalLink} profile={props.profile}

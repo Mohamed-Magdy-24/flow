@@ -1,9 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Card, Input, Select } from '../../../design-system/components';
 import { CORE_APPROVAL_KEYS } from './part_10';
 
-export function DocTypeBasicsCard({ state, set, creating, roles, roleName }: any) {
+export function DocTypeBasicsCard({ state, set, creating, roles, roleName }: PayloadDto) {
   const { t, i18n } = useTranslation();
   return (
     <Card>
@@ -21,7 +21,7 @@ export function DocTypeBasicsCard({ state, set, creating, roles, roleName }: any
         <legend className="field__label">{t('docadmin.approvalFields')}</legend>
         <div className="docedit__checks">
           {[...CORE_APPROVAL_KEYS.map((key) => ({ key, label: t(`common.${key}`) })),
-            ...state.fields.filter((f: any) => f.key && !f.reference && !CORE_APPROVAL_KEYS.includes(f.key)).map((f: any) => ({ key: f.key, label: i18n.language === 'ar' ? f.labelAr : f.labelEn }))].map(({ key, label }, i) => (
+            ...state.fields.filter((f: PayloadDto) => f.key && !f.reference && !CORE_APPROVAL_KEYS.includes(f.key)).map((f: PayloadDto) => ({ key: f.key, label: i18n.language === 'ar' ? f.labelAr : f.labelEn }))].map(({ key, label }, i) => (
             <label key={`${key}:${i}`} className="docedit__check"><input type="checkbox" checked={state.approvalFields.includes(key)} onChange={(e) => set({ approvalFields: e.target.checked ? [...state.approvalFields, key] : state.approvalFields.filter((x: string) => x !== key) })} />{label || t('docadmin.unnamedApprovalField')}</label>
           ))}
         </div>

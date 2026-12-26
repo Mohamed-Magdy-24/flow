@@ -1,12 +1,14 @@
+import type { Dispatch, SetStateAction } from 'react';
+export type EtaReceiver = { type: 'B' | 'P' | 'F'; id: string; name: string; address: Record<string, string>; invoiceDate: string; paymentTerms: string };
+import type { PayloadDto } from '../../shared/payload';
 import { useTranslation } from 'react-i18next';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Button, Card, Input, Select, Textarea } from '../../design-system/components';
 import { DateField } from '../../shared/DateField';
 import type { LineDraft } from './EtaPaperPage_parts/part_0';
 import { EMPTY_LINE } from './EtaPaperPage_parts/part_1';
 
 export function EtaReceiverCard({ receiver, setReceiver, errors, canEdit }: {
-  receiver: any; setReceiver: (receiver: any) => void;
+  receiver: EtaReceiver; setReceiver: Dispatch<SetStateAction<EtaReceiver>>;
   errors: Record<string, string>; canEdit: boolean;
 }) {
   const { t } = useTranslation();
@@ -45,7 +47,7 @@ export function EtaReceiverCard({ receiver, setReceiver, errors, canEdit }: {
 
 export function EtaLinesCard({ lines, setLines, codes, canEdit, amount }: {
   lines: LineDraft[]; setLines: (lines: LineDraft[]) => void;
-  codes: any[]; canEdit: boolean; amount: string | null;
+  codes: PayloadDto[]; canEdit: boolean; amount: string | null;
 }) {
   const { t } = useTranslation();
   return (

@@ -1,23 +1,24 @@
+import type { PayloadDto } from '../../shared/payload';
+import type { MySignature } from '../../shared/api/types';
 import { Badge, Button, QueryError, SkeletonRows } from '../../design-system/components';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { DEFAULT_SIGNATURE_MAX_BYTES, SignaturePad } from '../documents/SignaturePad';
 import { SignatureThumbnail } from './SignatureCard_parts/part_0';
 
-export function SignatureList({ state }: { state: any }) {
+export function SignatureList({ state }: { state: PayloadDto }) {
   const { t } = state;
   if (state.signatures.isLoading) return <SkeletonRows rows={2} label={t('common.loading')} />;
   if (state.signatures.isError) return <QueryError onRetry={() => { void state.signatures.refetch(); }} />;
   if (state.items.length === 0) return <p className="signature-card__hint">{t('account.signatureNone')}</p>;
   return (
     <ul className="signature-card__list">
-      {state.items.map((signature: any) => (
+      {state.items.map((signature: MySignature) => (
         <SignatureRow key={signature.id} signature={signature} state={state} />
       ))}
     </ul>
   );
 }
 
-export function SignatureEditor({ state }: { state: any }) {
+export function SignatureEditor({ state }: { state: PayloadDto }) {
   const { t } = state;
   return (
     <div className="signature-card__add">
@@ -53,7 +54,7 @@ export function SignatureEditor({ state }: { state: any }) {
   );
 }
 
-function SignatureRow({ signature, state }: { signature: any; state: any }) {
+function SignatureRow({ signature, state }: { signature: MySignature; state: PayloadDto }) {
   return (
     <li className={`signature-card__item${signature.isActive ? ' is-active' : ''}`}>
       <SignatureThumbnail signature={signature} />
@@ -63,7 +64,7 @@ function SignatureRow({ signature, state }: { signature: any; state: any }) {
   );
 }
 
-function SignatureMeta({ signature, state }: { signature: any; state: any }) {
+function SignatureMeta({ signature, state }: { signature: MySignature; state: PayloadDto }) {
   const { t, i18n } = state;
   return (
     <div className="signature-card__meta">
@@ -81,7 +82,7 @@ function SignatureMeta({ signature, state }: { signature: any; state: any }) {
   );
 }
 
-function SignatureActions({ signature, state }: { signature: any; state: any }) {
+function SignatureActions({ signature, state }: { signature: MySignature; state: PayloadDto }) {
   const { t } = state;
   return (
     <div className="signature-card__item-actions">

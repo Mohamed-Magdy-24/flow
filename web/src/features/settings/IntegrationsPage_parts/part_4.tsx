@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, Input, Select, Textarea } from '../../../design-system/components';
 import type { IntegrationDetail, IntegrationShare } from '../../../shared/api/types';
@@ -6,7 +6,7 @@ import { SourcesCard, PushRuleCard } from '.././NavLinkCards';
 
 export function IntegrationMappingCard({
   detailData, personalLink, ar, mapping, setMapping, mappingTypes, users, sites, mappingActions,
-}: any) {
+}: PayloadDto) {
   const { t } = useTranslation();
   return (
     <Card title={t('integrations.mappings')}>
@@ -18,14 +18,14 @@ export function IntegrationMappingCard({
         {personalLink || mapping.targetKind === 'create_document' ? (
           <>
             <Select label={t('integrations.documentType')} value={mapping.typeCode} onChange={(e) => setMapping({ ...mapping, typeCode: e.target.value })} required>
-              <option value="">—</option>{mappingTypes.map((tp: any) => <option key={tp.code} value={tp.code}>{ar ? tp.nameAr : tp.nameEn}</option>)}
+              <option value="">—</option>{mappingTypes.map((tp: PayloadDto) => <option key={tp.code} value={tp.code}>{ar ? tp.nameAr : tp.nameEn}</option>)}
             </Select>
             {!personalLink && <>
               <Select label={t('integrations.factory')} value={mapping.siteId} onChange={(e) => setMapping({ ...mapping, siteId: e.target.value })} required>
-                <option value="">—</option>{sites.map((s: any) => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}
+                <option value="">—</option>{sites.map((s: PayloadDto) => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}
               </Select>
               <Select label={t('integrations.createdFor')} value={mapping.userId} onChange={(e) => setMapping({ ...mapping, userId: e.target.value })} required>
-                <option value="">—</option>{users.map((u: any) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
+                <option value="">—</option>{users.map((u: PayloadDto) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
               </Select>
             </>}
           </>
@@ -36,8 +36,8 @@ export function IntegrationMappingCard({
         <Button type="submit" loading={mappingActions.addMapping.isPending}>{t('common.add')}</Button>
       </form>
       {mappingTypes.length === 0 && <p className="integrations__hint">{t('integrations.noTypesYet')}</p>}
-      {detailData.mappings.filter((m: any) => m.targetKind !== 'push_document').length === 0 ? <p className="integrations__hint">{t('integrations.noMappings')}</p> : (
-        <ul className="integrations__endpoints">{detailData.mappings.filter((m: any) => m.targetKind !== 'push_document').map((m: any) => (
+      {detailData.mappings.filter((m: PayloadDto) => m.targetKind !== 'push_document').length === 0 ? <p className="integrations__hint">{t('integrations.noMappings')}</p> : (
+        <ul className="integrations__endpoints">{detailData.mappings.filter((m: PayloadDto) => m.targetKind !== 'push_document').map((m: PayloadDto) => (
           <li key={m.id}><Badge tone="neutral">{t(`integrations.eventKind.${m.targetKind}`, { defaultValue: m.targetKind })}</Badge>
             <span dir="ltr">{m.targetKind === 'create_document' ? `${m.typeCode ?? ''} ${ar ? '←' : '→'} ${m.siteId ?? ''}` : m.statusCode ?? ''}</span>
             <span className="integrations__code">{t('integrations.keyedOn', { field: m.idempotencyField })}</span>
@@ -51,7 +51,7 @@ export function IntegrationMappingCard({
   );
 }
 
-export function IntegrationShareCard({ detailData, boundLink, personalLink, ar, profile, users, sites, shareForm, setShareForm, shareActions }: any) {
+export function IntegrationShareCard({ detailData, boundLink, personalLink, ar, profile, users, sites, shareForm, setShareForm, shareActions }: PayloadDto) {
   const { t } = useTranslation();
   if (boundLink) return null;
   return (
@@ -62,13 +62,13 @@ export function IntegrationShareCard({ detailData, boundLink, personalLink, ar, 
           <option value="user">{t('integrations.subjectKind.user')}</option><option value="role">{t('integrations.subjectKind.role')}</option><option value="site">{t('integrations.subjectKind.site')}</option>
         </Select>
         {shareForm.subjectKind === 'user' && <Select label={t('integrations.person')} value={shareForm.userId} onChange={(e) => setShareForm({ ...shareForm, userId: e.target.value })} required>
-          <option value="">—</option>{users.filter((u: any) => u.id !== profile?.id).map((u: any) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
+          <option value="">—</option>{users.filter((u: PayloadDto) => u.id !== profile?.id).map((u: PayloadDto) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
         </Select>}
         {shareForm.subjectKind === 'role' && <Select label={t('integrations.role')} value={shareForm.role} onChange={(e) => setShareForm({ ...shareForm, role: e.target.value })} required>
           <option value="">—</option>{(profile?.catalog?.roles ?? []).map((r: string) => <option key={r} value={r}>{t(`roles.${r}`, { defaultValue: r })}</option>)}
         </Select>}
         {shareForm.subjectKind === 'site' && <Select label={t('integrations.factory')} value={shareForm.siteId} onChange={(e) => setShareForm({ ...shareForm, siteId: e.target.value })} required>
-          <option value="">—</option>{sites.map((s: any) => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}
+          <option value="">—</option>{sites.map((s: PayloadDto) => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}
         </Select>}
         <Button type="submit" loading={shareActions.share.isPending}>{t('integrations.share')}</Button>
       </form>
@@ -84,7 +84,7 @@ export function IntegrationShareCard({ detailData, boundLink, personalLink, ar, 
   );
 }
 
-export function IntegrationStopCard({ confirmRevoke, setConfirmRevoke, revoke }: any) {
+export function IntegrationStopCard({ confirmRevoke, setConfirmRevoke, revoke }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <Card title={t('integrations.stop')}>

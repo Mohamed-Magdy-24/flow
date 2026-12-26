@@ -1,8 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, Input, Select } from '../../../design-system/components';
 import { DateText } from '../../../shared/DateText';
-import type { IntegrationDetail } from '../../../shared/api/types';
+import type { IntegrationDetail, Profile } from '../../../shared/api/types';
 
 export function IntegrationConnectionCards({
   detailData,
@@ -17,13 +17,13 @@ export function IntegrationConnectionCards({
 }: {
   detailData: IntegrationDetail;
   personalLink: boolean;
-  profile: any;
-  endpoint: any;
-  setEndpoint: (next: any) => void;
+  profile: Profile | null;
+  endpoint: PayloadDto;
+  setEndpoint: (next: PayloadDto) => void;
   issuedToken: string | null;
   testResult: string | null;
-  cycles: any[];
-  connectionActions: any;
+  cycles: PayloadDto[];
+  connectionActions: PayloadDto;
 }) {
   const { t } = useTranslation();
   if (personalLink) return null;

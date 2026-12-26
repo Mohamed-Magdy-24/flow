@@ -1,12 +1,12 @@
+import type { PayloadDto } from '../../shared/payload';
 import { type FormEvent } from 'react';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useTranslation } from 'react-i18next';
 import { Button, Input, PasswordInput } from '../../design-system/components';
 import { DateText } from '../../shared/DateText';
 import { QrCode } from './TwoFactorCard';
 
 export function PasswordCodeForm({ state, submit, hint, label, busy }: {
-  state: any; submit: () => void; hint: string; label: string; busy: boolean;
+  state: PayloadDto; submit: () => void; hint: string; label: string; busy: boolean;
 }) {
   const { t } = state;
   return (
@@ -25,7 +25,7 @@ export function PasswordCodeForm({ state, submit, hint, label, busy }: {
   );
 }
 
-export function TwoFactorEnroll({ state }: { state: any }) {
+export function TwoFactorEnroll({ state }: { state: PayloadDto }) {
   const { t } = useTranslation();
   if (state.step !== 'enroll') return null;
   return (
@@ -42,7 +42,7 @@ export function TwoFactorEnroll({ state }: { state: any }) {
   );
 }
 
-export function TwoFactorConfirm({ state }: { state: any }) {
+export function TwoFactorConfirm({ state }: { state: PayloadDto }) {
   const { t } = useTranslation();
   if (state.step !== 'confirm' || !state.enrollment) return null;
   return (
@@ -63,7 +63,7 @@ export function TwoFactorConfirm({ state }: { state: any }) {
   );
 }
 
-export function TwoFactorCodes({ state }: { state: any }) {
+export function TwoFactorCodes({ state }: { state: PayloadDto }) {
   const { t } = useTranslation();
   if (state.step !== 'codes') return null;
   return (
@@ -80,7 +80,7 @@ export function TwoFactorCodes({ state }: { state: any }) {
   );
 }
 
-export function TwoFactorIdle({ state }: { state: any }) {
+export function TwoFactorIdle({ state }: { state: PayloadDto }) {
   const { t } = useTranslation();
   const status = state.status.data;
   if (!status || state.step !== 'idle') return null;

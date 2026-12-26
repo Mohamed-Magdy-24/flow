@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { Button, Card, IconButton, Input, Select } from '../../../design-system/components';
@@ -7,14 +7,14 @@ import { PdfTemplatePanel } from '.././PdfTemplatePanel';
 import { FIELD_TYPES } from './part_1';
 import { move } from './part_12';
 
-export function DocTypeStatusesFieldsAndSave({ state, set, setStatus, setField, labelPatch, keyLocked, keyOk, creating, id, valid, reasons, save, errors, setErrors }: any) {
+export function DocTypeStatusesFieldsAndSave({ state, set, setStatus, setField, labelPatch, keyLocked, keyOk, creating, id, valid, reasons, save, errors, setErrors }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <>
       <Card>
         <h3 className="card__title">{t('docadmin.statuses')}</h3>
         <p className="field__hint docedit__note">{t('docadmin.statusesHint')}</p>
-        <ol className="docedit__list">{state.statuses.map((s: any, i: number) => (
+        <ol className="docedit__list">{state.statuses.map((s: PayloadDto, i: number) => (
           <li key={s.code} className="docedit__row docedit__row--status">
             <span className="docedit__num">{i + 1}</span><span className="docedit__status">{s.code}</span>
             <Input label={t('docadmin.labelEn')} value={s.nameEn ?? ''} onChange={(e) => setStatus(i, { nameEn: e.target.value })} maxLength={80} />
@@ -29,7 +29,7 @@ export function DocTypeStatusesFieldsAndSave({ state, set, setStatus, setField, 
       <Card>
         <h3 className="card__title">{t('docadmin.fields')}</h3>
         {state.fields.length === 0 && <p className="field__hint">{t('docadmin.noFields')}</p>}
-        <ol className="docedit__list">{state.fields.map((f: any, i: number) => (
+        <ol className="docedit__list">{state.fields.map((f: PayloadDto, i: number) => (
           <li key={i} className="docedit__row docedit__row--field">
             <Input label={t('docadmin.fieldKey')} value={f.key} disabled={keyLocked(f)} hint={f.keyManual || keyLocked(f) ? t('docadmin.fieldKeyHint') : undefined} error={keyOk(f) ? undefined : t('docadmin.fieldKeyInvalid')} onChange={(e) => setField(i, { key: e.target.value, keyManual: true, ...((f.labelKey ?? '').startsWith('custom.') || !f.labelKey ? { labelKey: `custom.${e.target.value}` } : {}) })} maxLength={40} />
             <Input label={t('docadmin.labelEn')} value={f.labelEn ?? ''} onChange={(e) => setField(i, labelPatch({ labelEn: e.target.value }, f))} maxLength={80} />
@@ -43,13 +43,13 @@ export function DocTypeStatusesFieldsAndSave({ state, set, setStatus, setField, 
             <span className="docedit__tools">
               <IconButton label={t('docadmin.up')} variant="ghost" onClick={() => set({ fields: move(state.fields, i, -1) })}><ArrowUp size={15} /></IconButton>
               <IconButton label={t('docadmin.down')} variant="ghost" onClick={() => set({ fields: move(state.fields, i, 1) })}><ArrowDown size={15} /></IconButton>
-              <IconButton label={t('docadmin.remove')} variant="ghost" onClick={() => set({ fields: state.fields.filter((_: any, k: number) => k !== i) })}><Trash2 size={15} /></IconButton>
+              <IconButton label={t('docadmin.remove')} variant="ghost" onClick={() => set({ fields: state.fields.filter((_: PayloadDto, k: number) => k !== i) })}><Trash2 size={15} /></IconButton>
             </span>
           </li>
         ))}</ol>
         <div className="docedit__foot"><Button variant="secondary" size="sm" disabled={state.fields.length >= 30} onClick={() => set({ fields: [...state.fields, { key: '', type: 'text', required: false, labelKey: '', labelEn: '', labelAr: '' }] })}>{t('docadmin.addField')}</Button></div>
       </Card>
-      {!creating && id && <PdfTemplatePanel typeId={id} stageRoles={[...new Set(state.steps.map((s: any) => s.roleCode).filter((r: string | null): r is string => Boolean(r)))] as string[]} />}
+      {!creating && id && <PdfTemplatePanel typeId={id} stageRoles={[...new Set(state.steps.map((s: PayloadDto) => s.roleCode).filter((r: string | null): r is string => Boolean(r)))] as string[]} />}
       <div className="docedit__save">
         {!valid && <p className="field__hint" role="status" data-save-reasons="true">{t('docadmin.reason.title')}: {reasons.join(' · ')}</p>}
         <Button disabled={!valid} loading={save.isPending} onClick={() => { setErrors({}); save.mutate(); }}>{creating ? t('docadmin.create') : t('docadmin.save')}</Button>
