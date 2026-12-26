@@ -3,7 +3,7 @@ part of '../document_screen.dart';
 extension _DocumentViewParts5Section6 on _DocumentView {
   PreferredSizeWidget _documentViewBuildImplPartSection6(
     BuildContext context,
-    String Function(String) t,
+    dynamic t,
   ) {
     return FlowTopBar(
       leading: RoundIconButton(

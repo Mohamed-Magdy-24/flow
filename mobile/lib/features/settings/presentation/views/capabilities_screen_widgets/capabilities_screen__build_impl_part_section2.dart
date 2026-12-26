@@ -3,7 +3,7 @@ part of '../capabilities_screen.dart';
 extension _CapabilitiesScreenParts2Section2 on CapabilitiesScreen {
   Widget _capabilitiesScreenBuildImplPartSection2(
     BuildContext context,
-    String Function(String) t,
+    dynamic t,
   ) {
     return FlowCard(
       child: Column(

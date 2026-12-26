@@ -4,7 +4,7 @@ extension _DocumentViewParts5Section5 on _DocumentView {
   Widget _documentViewBuildImplPartSection5(
     BuildContext context,
     dynamic doc,
-    String Function(String) t,
+    dynamic t,
   ) {
     return Padding(
       padding: const EdgeInsets.only(top: Tk.s4),

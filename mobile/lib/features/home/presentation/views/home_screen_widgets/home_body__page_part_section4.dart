@@ -1,7 +1,7 @@
 part of '../home_screen.dart';
 
 extension _HomeBodyParts2Section4 on _HomeBody {
-  Widget _homeBodyPagePartSection4(dynamic d, String Function(String) t) {
+  Widget _homeBodyPagePartSection4(dynamic d, dynamic t) {
     return PageIn(
       child: LayoutBuilder(
         builder: (context, box) {

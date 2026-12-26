@@ -4,7 +4,7 @@ extension _CapabilitiesScreenParts2Section1 on CapabilitiesScreen {
   Widget _capabilitiesScreenBuildImplPartSection1(
     dynamic cubit,
     dynamic state,
-    String Function(String) t,
+    dynamic t,
   ) {
     return FlowCard(
       child: Column(

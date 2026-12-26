@@ -1,7 +1,7 @@
 part of '../new_document_screen.dart';
 
 extension _NewDocumentFormStateParts4Section5 on _NewDocumentFormState {
-  Widget _newDocumentFormStatePagePartSection5(dynamic state, String Function(String) t) {
+  Widget _newDocumentFormStatePagePartSection5(dynamic state, dynamic t) {
     return Row(
       children: [
         Expanded(
