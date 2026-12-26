@@ -37,7 +37,7 @@ class _RunView extends StatelessWidget {
                   ),
                 ),
               if (state is ResourceLoading<JsonMap>)
-                const FlowCard(child: Center(child: FlowLoading(size: 64))),
+                FlowLoadingView(size: 64, inCard: true),
               if (detail != null) ...[
                 FlowCard(
                   child: Text(
