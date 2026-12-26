@@ -16,66 +16,55 @@ class GuideEntry {
 
 const _allEntries = <GuideEntry>[
   GuideEntry('access', capabilities: ['manageAccess'], target: 'access'),
-  GuideEntry(
-    'accessRequests',
-    capabilities: ['manageAccess', 'manageUserRoles'],
-    target: 'accessRequests',
-  ),
+  GuideEntry('accessRequests',
+      capabilities: ['manageAccess', 'manageUserRoles'],
+      target: 'accessRequests'),
   GuideEntry('account', target: 'account'),
   GuideEntry('accountSecurity', target: 'account'),
   GuideEntry('approvals', capabilities: ['documents.approve']),
   GuideEntry('archive', capabilities: ['archive']),
   GuideEntry('audit', capabilities: ['viewAudit'], target: 'audit'),
-  GuideEntry(
-    'automation',
-    capabilities: ['admin.automations'],
-    target: 'automation',
-  ),
+  GuideEntry('automation',
+      capabilities: ['admin.automations'], target: 'automation'),
   GuideEntry('budgets', capabilities: ['budgets', 'dashboards']),
   GuideEntry('canvas', capabilities: ['manageDocuments'], target: 'types'),
-  GuideEntry(
-    'delegations',
-    capabilities: ['manageDelegations', 'delegations.selfRequest'],
-    target: 'delegations',
-  ),
+  GuideEntry('delegations',
+      capabilities: ['manageDelegations', 'delegations.selfRequest'],
+      target: 'delegations'),
   GuideEntry('dependentPapers'),
   GuideEntry('documents'),
-  GuideEntry(
-    'integrations',
-    capabilities: ['admin.integrations', 'integrations.ownAccount'],
-    target: 'integrations',
-  ),
+  GuideEntry('integrations',
+      capabilities: ['admin.integrations', 'integrations.ownAccount'],
+      target: 'integrations'),
   GuideEntry('liveGraph'),
   GuideEntry('locations', capabilities: ['manageSites'], target: 'locations'),
   GuideEntry('messages', capabilities: ['communication.dm']),
-  GuideEntry(
-    'navisionLink',
-    capabilities: ['admin.integrations', 'integrations.ownAccount'],
-    target: 'integrations',
-  ),
+  GuideEntry('navisionLink',
+      capabilities: ['admin.integrations', 'integrations.ownAccount'],
+      target: 'integrations'),
   GuideEntry('notifications', target: 'notifications'),
   GuideEntry('pdfForm', capabilities: ['manageDocuments'], target: 'types'),
   GuideEntry('portal', capabilities: ['etaInvoice'], target: 'portal'),
   GuideEntry('productionOps', capabilities: ['viewAudit'], target: 'audit'),
   GuideEntry('resilience'),
   GuideEntry('scanForm', capabilities: ['manageDocuments'], target: 'types'),
-  GuideEntry('securityReference', capabilities: ['viewAudit'], target: 'audit'),
+  GuideEntry('securityReference',
+      capabilities: ['viewAudit'], target: 'audit'),
   GuideEntry('signatures', target: 'account'),
   GuideEntry('startHere', target: 'guide'),
-  GuideEntry('subflowNode', capabilities: ['manageDocuments'], target: 'types'),
+  GuideEntry('subflowNode',
+      capabilities: ['manageDocuments'], target: 'types'),
   GuideEntry('tracking', capabilities: ['tracking']),
   GuideEntry('transferPaper'),
   GuideEntry('types', capabilities: ['manageDocuments'], target: 'types'),
-  GuideEntry(
-    'users',
-    capabilities: [
-      'manageUserRoles',
-      'users.suspend',
-      'users.resetPassword',
-      'security.sessions',
-    ],
-    target: 'users',
-  ),
+  GuideEntry('users',
+      capabilities: [
+        'manageUserRoles',
+        'users.suspend',
+        'users.resetPassword',
+        'security.sessions',
+      ],
+      target: 'users'),
 ];
 
 GuideEntry? guideEntryById(String id) {
@@ -95,7 +84,8 @@ bool _visible(PayloadDto me, GuideEntry entry) {
     final effective = me['effective'];
     return effective is! Map || effective['communication.dm'] != false;
   }
-  return entry.capabilities.isEmpty || hasAnyCapability(me, entry.capabilities);
+  return entry.capabilities.isEmpty ||
+      hasAnyCapability(me, entry.capabilities);
 }
 
 List<GuideEntry> guideEntriesFor(PayloadDto me, Strings t) {
@@ -110,157 +100,67 @@ List<GuideEntry> guideEntriesFor(PayloadDto me, Strings t) {
 /// whatever their capabilities add through the A–Z list.
 const _rolePaths = <String, List<String>>{
   'standard_user': [
-    'startHere',
-    'account',
-    'signatures',
-    'documents',
-    'liveGraph',
+    'startHere', 'account', 'signatures', 'documents', 'liveGraph',
     'dependentPapers',
-    'transferPaper',
-    'resilience',
-    'accountSecurity',
-    'notifications',
-    'messages',
+    'transferPaper', 'resilience', 'accountSecurity', 'notifications',
+    'messages'
   ],
   'dept_manager': [
-    'startHere',
-    'account',
-    'approvals',
-    'documents',
-    'delegations',
-    'notifications',
+    'startHere', 'account', 'approvals', 'documents', 'delegations',
+    'notifications'
   ],
   'factory_manager': [
-    'startHere',
-    'account',
-    'approvals',
-    'tracking',
-    'archive',
-    'notifications',
+    'startHere', 'account', 'approvals', 'tracking', 'archive',
+    'notifications'
   ],
   'accounts_admin': [
-    'startHere',
-    'account',
-    'approvals',
-    'archive',
-    'tracking',
-    'notifications',
+    'startHere', 'account', 'approvals', 'archive', 'tracking', 'notifications'
   ],
   'accountant': [
-    'startHere',
-    'account',
-    'documents',
-    'archive',
-    'notifications',
+    'startHere', 'account', 'documents', 'archive', 'notifications'
   ],
   'accounts_supervisor': [
-    'startHere',
-    'account',
-    'approvals',
-    'archive',
-    'delegations',
-    'notifications',
+    'startHere', 'account', 'approvals', 'archive', 'delegations',
+    'notifications'
   ],
   'accounts_manager': [
-    'startHere',
-    'account',
-    'approvals',
-    'budgets',
-    'delegations',
-    'audit',
+    'startHere', 'account', 'approvals', 'budgets', 'delegations', 'audit'
   ],
   'finance_manager': [
-    'startHere',
-    'account',
-    'approvals',
-    'accessRequests',
-    'budgets',
-    'delegations',
-    'audit',
+    'startHere', 'account', 'approvals', 'accessRequests', 'budgets',
+    'delegations', 'audit'
   ],
   'treasury_manager': [
-    'startHere',
-    'account',
-    'approvals',
-    'budgets',
-    'notifications',
+    'startHere', 'account', 'approvals', 'budgets', 'notifications'
   ],
   'treasury_officer': [
-    'startHere',
-    'account',
-    'approvals',
-    'documents',
-    'notifications',
+    'startHere', 'account', 'approvals', 'documents', 'notifications'
   ],
   'cfo': [
-    'startHere',
-    'account',
-    'approvals',
-    'accessRequests',
-    'budgets',
-    'types',
-    'audit',
+    'startHere', 'account', 'approvals', 'accessRequests', 'budgets',
+    'types', 'audit'
   ],
   'gm': ['startHere', 'account', 'approvals', 'budgets', 'tracking', 'audit'],
   'purchasing_manager': [
-    'startHere',
-    'account',
-    'approvals',
-    'tracking',
-    'archive',
-    'notifications',
+    'startHere', 'account', 'approvals', 'tracking', 'archive',
+    'notifications'
   ],
   'purchasing_officer': [
-    'startHere',
-    'account',
-    'documents',
-    'tracking',
-    'notifications',
+    'startHere', 'account', 'documents', 'tracking', 'notifications'
   ],
   'auditor': ['startHere', 'account', 'audit', 'archive', 'tracking'],
   'system_admin': [
-    'startHere',
-    'account',
-    'signatures',
-    'accountSecurity',
-    'locations',
-    'users',
-    'access',
-    'types',
-    'canvas',
-    'subflowNode',
-    'pdfForm',
-    'scanForm',
-    'liveGraph',
-    'integrations',
-    'navisionLink',
-    'automation',
-    'productionOps',
-    'securityReference',
+    'startHere', 'account', 'signatures', 'accountSecurity', 'locations',
+    'users', 'access', 'types', 'canvas', 'subflowNode', 'pdfForm',
+    'scanForm', 'liveGraph', 'integrations',
+    'navisionLink', 'automation', 'productionOps', 'securityReference'
   ],
   'administrator': [
-    'startHere',
-    'account',
-    'signatures',
-    'accountSecurity',
-    'locations',
-    'users',
-    'access',
-    'accessRequests',
-    'types',
-    'canvas',
-    'subflowNode',
-    'pdfForm',
-    'scanForm',
-    'liveGraph',
-    'dependentPapers',
-    'transferPaper',
-    'integrations',
-    'navisionLink',
-    'resilience',
-    'productionOps',
-    'securityReference',
-    'audit',
+    'startHere', 'account', 'signatures', 'accountSecurity', 'locations',
+    'users', 'access', 'accessRequests', 'types', 'canvas', 'subflowNode',
+    'pdfForm', 'scanForm', 'liveGraph',
+    'dependentPapers', 'transferPaper', 'integrations', 'navisionLink',
+    'resilience', 'productionOps', 'securityReference', 'audit'
   ],
 };
 
