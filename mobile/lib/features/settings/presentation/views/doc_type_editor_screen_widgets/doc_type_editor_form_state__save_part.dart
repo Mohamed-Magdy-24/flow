@@ -58,7 +58,7 @@ extension _DocTypeEditorFormStateParts3 on _DocTypeEditorFormState {
       ],
     };
     final ok = await context.read<DocTypeEditorCubit>().save(
-      body,
+      PayloadDto.fromDynamic(body),
       code: _code.text.trim(),
     );
     if (!_isMounted) return;

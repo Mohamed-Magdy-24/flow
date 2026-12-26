@@ -17,7 +17,7 @@ class GuideState {
     this.pendingRoles = const [],
     this.failure,
   });
-  final JsonMap? me;
+  final PayloadDto? me;
   final GuideProgress progress;
 
   /// What is new for this account: server-pending role guides

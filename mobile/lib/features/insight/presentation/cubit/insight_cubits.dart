@@ -3,7 +3,7 @@ import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/insight/domain/repositories/insight_repository.dart';
 
 /// One year of budgets. Moving the year re-reads it; nothing on this screen changes one.
-class BudgetsCubit extends ResourceCubit<List<JsonMap>> {
+class BudgetsCubit extends ResourceCubit<List<PayloadDto>> {
   BudgetsCubit(InsightRepository repo, this.year)
     : _repo = repo,
       super(() => repo.budgets(year));
@@ -18,6 +18,6 @@ class BudgetsCubit extends ResourceCubit<List<JsonMap>> {
 }
 
 /// The dashboard summary, read for its by-department rows.
-class DepartmentsCubit extends ResourceCubit<JsonMap> {
+class DepartmentsCubit extends ResourceCubit<PayloadDto> {
   DepartmentsCubit(InsightRepository repo) : super(repo.summary);
 }

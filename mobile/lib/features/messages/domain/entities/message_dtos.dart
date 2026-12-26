@@ -1,3 +1,5 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+
 /// Typed DTOs for the direct-messages API payloads. Parsing happens once at
 /// the boundary; screens and cubits never index raw JSON maps.
 class ContactDto {
@@ -6,7 +8,7 @@ class ContactDto {
     required this.fullName,
     this.roles = const [],
   });
-  factory ContactDto.fromJson(Map<String, dynamic> json) => ContactDto(
+  factory ContactDto.fromJson(PayloadDto json) => ContactDto(
     id: '${json['id'] ?? ''}',
     fullName: '${json['full_name'] ?? ''}',
     roles: [for (final r in (json['roles'] as List? ?? const [])) '$r'],
@@ -25,13 +27,12 @@ class ConversationDto {
     this.lastBody,
     this.unread = 0,
   });
-  factory ConversationDto.fromJson(Map<String, dynamic> json) =>
-      ConversationDto(
-        peerName: '${json['peer_name'] ?? ''}',
-        documentNumber: json['document_number'] as String?,
-        lastBody: json['last_body'] as String?,
-        unread: (json['unread'] as num?)?.toInt() ?? 0,
-      );
+  factory ConversationDto.fromJson(PayloadDto json) => ConversationDto(
+    peerName: '${json['peer_name'] ?? ''}',
+    documentNumber: json['document_number'] as String?,
+    lastBody: json['last_body'] as String?,
+    unread: (json['unread'] as num?)?.toInt() ?? 0,
+  );
   final String peerName;
   final String? documentNumber;
   final String? lastBody;
@@ -40,7 +41,7 @@ class ConversationDto {
 
 class MessageDto {
   const MessageDto({required this.senderId, required this.body});
-  factory MessageDto.fromJson(Map<String, dynamic> json) => MessageDto(
+  factory MessageDto.fromJson(PayloadDto json) => MessageDto(
     senderId: '${json['sender_id'] ?? ''}',
     body: '${json['body'] ?? ''}',
   );

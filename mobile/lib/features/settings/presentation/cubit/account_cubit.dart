@@ -19,18 +19,18 @@ class AccountState {
     this.changing = false,
     this.photoBusy = false,
   });
-  final JsonMap? me;
+  final PayloadDto? me;
   final Failure? failure;
   final List<int>? avatar;
-  final List<JsonMap> sessions;
+  final List<PayloadDto> sessions;
   final bool saving, changing, photoBusy;
 
   AccountState copyWith({
-    JsonMap? me,
+    PayloadDto? me,
     Failure? failure,
     List<int>? avatar,
     bool clearAvatar = false,
-    List<JsonMap>? sessions,
+    List<PayloadDto>? sessions,
     bool? saving,
     bool? changing,
     bool? photoBusy,

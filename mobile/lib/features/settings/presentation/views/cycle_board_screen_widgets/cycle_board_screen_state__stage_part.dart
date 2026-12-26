@@ -3,16 +3,16 @@ part of '../cycle_board_screen.dart';
 extension _CycleBoardScreenStateParts2 on _CycleBoardScreenState {
   Widget _stage(
     Strings t,
-    JsonMap node,
-    List<JsonMap> edges,
-    Map<String, JsonMap> byId,
+    PayloadDto node,
+    List<PayloadDto> edges,
+    Map<String, PayloadDto> byId,
   ) {
     final id = _text(node['id']);
-    final config = (node['config'] as Map?) ?? const {};
+    final config = (node['config'] as Map?);
     final condition = (node['condition'] as Map?);
     final stepNo = (node['stepNo'] as num?)?.toInt();
     final isSubflow = _text(node['kind']) == 'subflow';
-    final subflowType = _text(config['subflowTypeCode']);
+    final subflowType = _text(config?['subflowTypeCode']);
     final holder = isSubflow
         ? '${t('canvas.kind.subflow')}${subflowType.isEmpty ? '' : ' · @${Strings.ltr(subflowType)}'}'
         : _text(node['ownerName']).isNotEmpty
@@ -45,7 +45,7 @@ extension _CycleBoardScreenStateParts2 on _CycleBoardScreenState {
                       style: flowText(Tk.tMd, w: FontWeight.w600),
                     ),
                   ),
-                  if (config['requiresSignature'] == true)
+                  if (config?['requiresSignature'] == true)
                     FlowBadge(t('cycleNeedsSignature'), tone: Tone.warning),
                 ],
               ),
@@ -53,8 +53,8 @@ extension _CycleBoardScreenStateParts2 on _CycleBoardScreenState {
               Text(
                 isSubflow
                     ? t('canvas.subflowHint')
-                    : '${t('docadmin.action')}: ${t('docadmin.${_text(config['actionKind']) == 'receive_and_approve' ? 'receiveApprove' : 'approve'}')}'
-                          ' · ${t('docadmin.returnTo')}: ${_text(config['returnTo']) == 'accounts_admin' ? t('actions.sendToAdmin') : t('actions.returnToWriter')}',
+                    : '${t('docadmin.action')}: ${t('docadmin.${_text(config?['actionKind']) == 'receive_and_approve' ? 'receiveApprove' : 'approve'}')}'
+                          ' · ${t('docadmin.returnTo')}: ${_text(config?['returnTo']) == 'accounts_admin' ? t('actions.sendToAdmin') : t('actions.returnToWriter')}',
                 style: flowText(Tk.tXs, color: Palette.muted, height: 1.5),
               ),
               if ((condition != null && condition.isNotEmpty) || isSubflow) ...[

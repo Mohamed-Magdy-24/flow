@@ -9,7 +9,7 @@ class _EditGrantSheetState extends State<_EditGrantSheet> {
   void initState() {
     super.initState();
     final r = widget.request;
-    final u = ((r['requester'] as Map?) ?? const {});
+    final u = PayloadDto.fromDynamic(r['requester']);
     _roles = {
       ...?(u['roleCodes'] as List?),
       ...?(r['roleCodes'] as List?),

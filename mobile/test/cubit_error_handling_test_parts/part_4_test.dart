@@ -57,7 +57,7 @@ void main() {
   test('UsersCubit side lists fall back to empty and are logged', () async {
     final cubit = UsersCubit(_Admin(), includeDisabled: false);
     await pumpEventQueue();
-    expect((cubit.state as ResourceLoaded<List<JsonMap>>).data.length, 1);
+    expect((cubit.state as ResourceLoaded<List<PayloadDto>>).data.length, 1);
     expect(await cubit.sites, isEmpty);
     expect(await cubit.depts, isEmpty);
     expect(
@@ -89,7 +89,7 @@ void main() {
 class _Archive implements ArchiveRepository {
   final queries = <(String?, String?)>[];
   @override
-  Future<JsonMap> search({
+  Future<PayloadDto> search({
     String? query,
     String? siteId,
     String? type,
@@ -119,13 +119,13 @@ class _Home implements HomeRepository {
 
 class _Admin implements AdminRepository {
   @override
-  Future<List<JsonMap>> users({bool includeDisabled = false}) async => [
+  Future<List<PayloadDto>> users({bool includeDisabled = false}) async => [
     {'id': 'u1'},
   ];
   @override
-  Future<List<JsonMap>> sites() async => throw ApiException(500);
+  Future<List<PayloadDto>> sites() async => throw ApiException(500);
   @override
-  Future<JsonMap> accessOptions() async => throw ApiException(500);
+  Future<PayloadDto> accessOptions() async => throw ApiException(500);
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

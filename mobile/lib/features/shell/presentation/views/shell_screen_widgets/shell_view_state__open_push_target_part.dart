@@ -15,11 +15,11 @@ extension _ShellViewStateParts1 on _ShellViewState {
 
   ShellCubit get _cubit => context.read<ShellCubit>();
   ShellState get _st => _cubit.state;
-  Map<String, dynamic>? get _me => _st.me;
+  PayloadDto? get _me => _st.me;
   bool get _approver => _st.approver;
   ShellView get _current => _st.view;
-  List<Map<String, dynamic>> get _sites => _st.sites;
-  List<Map<String, dynamic>> get _types => _st.types;
+  List<PayloadDto> get _sites => _st.sites;
+  List<PayloadDto> get _types => _st.types;
 
   void _checkGuideBadge() {
     final me = _me;
@@ -43,7 +43,15 @@ extension _ShellViewStateParts1 on _ShellViewState {
   }
 
   Future<void> _newDocument() async {
-    final id = await context.pushNamed<String>(FlowRoute.newDocument.name, extra: NewDocumentArgs(types: _types, sites: [for (final s in _sites) SiteDto.fromJson(s)], canOnBehalf: _me?['effective']?['documents.createOnBehalf'] == true, ownerId: _me?['id'] as String?));
+    final id = await context.pushNamed<String>(
+      FlowRoute.newDocument.name,
+      extra: NewDocumentArgs(
+        types: _types,
+        sites: [for (final s in _sites) SiteDto.fromJson(s)],
+        canOnBehalf: _me?['effective']?['documents.createOnBehalf'] == true,
+        ownerId: _me?['id'] as String?,
+      ),
+    );
     if (id == null || !_isMounted) return;
     _reload();
     _openDoc(id);

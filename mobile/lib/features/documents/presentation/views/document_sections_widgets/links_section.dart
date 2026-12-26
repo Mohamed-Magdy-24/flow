@@ -8,13 +8,13 @@ class LinksSection extends StatelessWidget {
     required this.t,
     required this.onOpen,
   });
-  final JsonMap links;
+  final PayloadDto links;
   final Strings t;
   final ValueChanged<String> onOpen;
 
   Widget _group(
     String heading,
-    List<JsonMap> rows,
+    List<PayloadDto> rows,
     String idKey,
     String numberKey,
     String navCodeKey,

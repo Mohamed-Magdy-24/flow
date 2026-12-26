@@ -57,7 +57,7 @@ extension ApiClientAuth on ApiClient {
 
   Future<List<dynamic>> registrationDepartments(String server) async {
     await useServer(server);
-    return (await getMap(ApiPaths.registrationOptions))['departments']
+    return (await getDto(ApiPaths.registrationOptions))['departments']
         as List<dynamic>;
   }
 
@@ -80,8 +80,9 @@ extension ApiClientAuth on ApiClient {
         )
         .timeout(requestTimeout);
     if (response.statusCode == 200) {
-      final body =
-          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      final body = PayloadDto.fromDynamic(
+        jsonDecode(utf8.decode(response.bodyBytes)),
+      );
       if (body['twoFactorRequired'] == true) {
         return body['challengeToken'] as String?;
       }

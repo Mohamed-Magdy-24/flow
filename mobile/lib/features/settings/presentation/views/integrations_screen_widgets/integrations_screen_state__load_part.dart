@@ -21,7 +21,7 @@ extension _IntegrationsScreenStateParts1 on _IntegrationsScreenState {
     }
   }
 
-  Future<void> _replay(JsonMap call) async {
+  Future<void> _replay(PayloadDto call) async {
     final notice = context.read<NoticeCubit>();
     try {
       await context.read<AdminRepository>().replayIntegrationCall(
@@ -50,7 +50,7 @@ extension _IntegrationsScreenStateParts1 on _IntegrationsScreenState {
       : Tone.warning;
 
   /// The web translates the event code too, and falls back to the code when it has no wording.
-  String _eventLabel(Strings t, JsonMap call) {
+  String _eventLabel(Strings t, PayloadDto call) {
     final event = '${call['event'] ?? ''}';
     if (event.isEmpty) return '${call['endpointUrl'] ?? '-'}';
     final key = 'integrations.eventKind.$event';

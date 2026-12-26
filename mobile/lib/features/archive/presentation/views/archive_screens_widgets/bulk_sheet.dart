@@ -3,7 +3,7 @@ part of '../archive_screens.dart';
 /// Bulk import: one archive (zip) of legacy files with the factory, type code and date the web form asks for.
 class _BulkSheet extends StatelessWidget {
   const _BulkSheet({required this.sites});
-  final List<Map<String, dynamic>> sites;
+  final List<PayloadDto> sites;
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (context) => BulkArchiveCubit(
