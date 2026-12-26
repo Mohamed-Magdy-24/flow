@@ -7,7 +7,7 @@ extension _HomeBodyParts2Section5 on _HomeBody {
     dynamic first,
     dynamic greeting,
     dynamic state,
-    dynamic t,
+    String Function(String) t,
   ) {
     return FlowRefreshIndicator(
       onRefresh: cubit.reload,

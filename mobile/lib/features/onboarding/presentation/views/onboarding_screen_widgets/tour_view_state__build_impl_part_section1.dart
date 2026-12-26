@@ -4,7 +4,7 @@ extension _TourViewStateParts1Section1 on _TourViewState {
   Widget _tourViewStateBuildImplPartSection1(
     dynamic isLast,
     dynamic rtl,
-    dynamic t,
+    String Function(String) t,
   ) {
     return DecoratedBox(
       decoration: BoxDecoration(

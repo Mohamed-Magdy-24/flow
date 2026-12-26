@@ -6,7 +6,7 @@ extension _DocumentViewParts5Section1 on _DocumentView {
     BuildContext context,
     dynamic d,
     dynamic doc,
-    dynamic t,
+    String Function(String) t,
   ) {
     return FlowCard(
       child: Column(

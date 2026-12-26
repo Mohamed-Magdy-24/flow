@@ -1,7 +1,7 @@
 part of '../doc_type_editor_screen.dart';
 
 extension _DocTypeEditorFormStateParts5Section14 on _DocTypeEditorFormState {
-  Widget _docTypeEditorFormStatePagePartSection14(dynamic t) {
+  Widget _docTypeEditorFormStatePagePartSection14(String Function(String) t) {
     return Material(
       type: MaterialType.transparency,
       child: SwitchListTile(

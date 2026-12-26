@@ -5,7 +5,7 @@ extension _ArchiveItemViewParts2Section1 on _ArchiveItemView {
     BuildContext context,
     dynamic cubit,
     dynamic links,
-    dynamic t,
+    String Function(String) t,
   ) {
     return FlowCard(
       child: Column(

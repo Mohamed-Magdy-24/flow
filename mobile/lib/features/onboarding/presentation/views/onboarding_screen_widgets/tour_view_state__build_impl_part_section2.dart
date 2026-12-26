@@ -4,7 +4,7 @@ extension _TourViewStateParts1Section2 on _TourViewState {
   Widget _tourViewStateBuildImplPartSection2(
     dynamic isLast,
     dynamic stepOf,
-    dynamic t,
+    String Function(String) t,
   ) {
     return Row(
       children: [

@@ -43,8 +43,7 @@ class _NewDocumentFormState extends State<_NewDocumentForm> {
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<NewDocumentCubit, NewDocumentState>(
-        builder: (context, state) => _page(context, state),
+      BlocSelector<NewDocumentCubit, NewDocumentState, NewDocumentState>(selector: (state) => state, builder: (context, state) => _page(context, state),
       );
 
   void _updateState(VoidCallback fn) => setState(fn);

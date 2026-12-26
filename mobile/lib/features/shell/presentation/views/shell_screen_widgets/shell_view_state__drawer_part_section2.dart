@@ -5,7 +5,7 @@ extension _ShellViewStateParts4Section2 on _ShellViewState {
     BuildContext context,
     dynamic name,
     dynamic roles,
-    dynamic t,
+    String Function(String) t,
   ) {
     return Row(
       children: [

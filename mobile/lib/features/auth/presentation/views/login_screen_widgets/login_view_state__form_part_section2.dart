@@ -4,7 +4,7 @@ extension _LoginViewStateParts2Section2 on _LoginViewState {
   Widget _loginViewStateFormPartSection2(
     dynamic cubit,
     dynamic state,
-    dynamic t,
+    String Function(String) t,
   ) {
     return DecoratedBox(
       decoration: BoxDecoration(

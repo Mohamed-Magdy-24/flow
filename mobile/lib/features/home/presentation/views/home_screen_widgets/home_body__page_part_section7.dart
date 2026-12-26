@@ -8,7 +8,7 @@ extension _HomeBodyParts2Section7 on _HomeBody {
     dynamic pendingTotal,
     dynamic returnedPct,
     dynamic submitted,
-    dynamic t,
+    String Function(String) t,
     dynamic thisMonth,
   ) {
     return Column(
