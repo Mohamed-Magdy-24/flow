@@ -143,7 +143,6 @@ class _Collaboration implements CollaborationRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
-
 class _Profile implements ProfileRepository {
   @override
   Future<Set<String>> mutedEvents() async => {'paid'};
@@ -153,7 +152,6 @@ class _Profile implements ProfileRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
-
 class _Archive implements ArchiveRepository {
   final queries = <(String?, String?)>[];
   @override
@@ -170,11 +168,9 @@ class _Archive implements ArchiveRepository {
     queries.add((query, siteId));
     return {'items': []};
   }
-
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
-
 class _Home implements HomeRepository {
   @override
   String? activeSite;
@@ -184,7 +180,6 @@ class _Home implements HomeRepository {
     required bool dashboards,
   }) async => throw ApiException(503);
 }
-
 class _Admin implements AdminRepository {
   @override
   Future<List<JsonMap>> users({bool includeDisabled = false}) async => [
@@ -197,7 +192,6 @@ class _Admin implements AdminRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
-
 class _Auth implements AuthRepository {
   @override
   Future<bool> restore() async => throw ApiException(401);
