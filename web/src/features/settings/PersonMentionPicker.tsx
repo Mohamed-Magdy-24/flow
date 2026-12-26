@@ -1,6 +1,6 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AtSign, X } from 'lucide-react';
+import { MentionCombobox, MentionOptions } from './MentionOptions';
 import './PersonMentionPicker.css';
 
 export interface MentionPerson {
@@ -47,7 +47,6 @@ export function PersonMentionPicker({ label, people, value, valueName, onSelect 
   const listId = `${inputId}-list`;
   const [query, setQuery] = useState<string | null>(null);
   const [active, setActive] = useState(0);
-  const input = useRef<HTMLInputElement | null>(null);
 
   const chosen = people.find((p) => p.id === value) ?? (value ? { id: value, fullName: valueName ?? value } : null);
   const open = query !== null;
@@ -70,81 +69,34 @@ export function PersonMentionPicker({ label, people, value, valueName, onSelect 
       <label className="field__label" htmlFor={inputId}>
         {label}
       </label>
-      <div className="mention__box">
-        <AtSign size={14} className="mention__at" aria-hidden="true" />
-        <input
-          ref={input}
-          id={inputId}
-          className="field__control mention__input"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-activedescendant={open && matches[active] ? `${listId}-${matches[active]!.id}` : undefined}
-          autoComplete="off"
-          placeholder={t('canvas.mentionPlaceholder')}
-          value={open ? query : chosen ? `@${chosen.fullName}` : ''}
-          onFocus={() => {
-            setQuery('');
-            setActive(0);
-          }}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setActive(0);
-          }}
-          onBlur={() => {
-            // A name half-typed is not a choice: the field falls back to whoever is actually named.
-            window.setTimeout(() => setQuery(null), 120);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-              e.preventDefault();
-              setActive((current) => {
-                const next = current + (e.key === 'ArrowDown' ? 1 : -1);
-                return matches.length === 0 ? 0 : (next + matches.length) % matches.length;
-              });
-            } else if (e.key === 'Enter' && open && matches[active]) {
-              e.preventDefault();
-              pick(matches[active]!);
-            } else if (e.key === 'Escape') {
-              setQuery(null);
-              input.current?.blur();
-            }
-          }}
-        />
-        {chosen && !open && (
-          <button
-            type="button"
-            className="mention__clear"
-            aria-label={t('canvas.mentionClear', { name: chosen.fullName })}
-            onClick={() => onSelect(null)}
-          >
-            <X size={13} />
-          </button>
-        )}
-      </div>
-      {open && (
-        <ul className="mention__list" id={listId} role="listbox" aria-label={label}>
-          {matches.map((person, index) => (
-            <li key={person.id}>
-              <button
-                type="button"
-                id={`${listId}-${person.id}`}
-                role="option"
-                aria-selected={person.id === value}
-                className={`mention__option${index === active ? ' is-active' : ''}`}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => pick(person)}
-              >
-                <span className="mention__avatar" aria-hidden="true">
-                  {initials(person.fullName)}
-                </span>
-                <span className="mention__name">@{person.fullName}</span>
-              </button>
-            </li>
-          ))}
-          {matches.length === 0 && <li className="mention__none">{t('canvas.mentionNone')}</li>}
-        </ul>
-      )}
+      <MentionCombobox
+        inputId={inputId}
+        listId={listId}
+        query={query}
+        active={active}
+        displayValue={chosen ? `@${chosen.fullName}` : ''}
+        placeholder={t('canvas.mentionPlaceholder')}
+        activeDescendantId={open && matches[active] ? `${listId}-${matches[active]!.id}` : undefined}
+        clearLabel={chosen && !open ? t('canvas.mentionClear', { name: chosen.fullName }) : undefined}
+        optionCount={matches.length}
+        onQueryChange={setQuery}
+        onActiveChange={setActive}
+        onPick={(index) => { if (matches[index]) pick(matches[index]!); }}
+        onClear={() => onSelect(null)}
+        onClose={() => setQuery(null)}
+      />
+      {open && <MentionOptions
+        listId={listId}
+        label={label}
+        selectedId={value}
+        active={active}
+        options={matches.map((person) => ({ id: person.id, label: person.fullName, initials: initials(person.fullName) }))}
+        emptyText={t('canvas.mentionNone')}
+        onPick={(id) => {
+          const person = matches.find((match) => match.id === id);
+          if (person) pick(person);
+        }}
+      />}
       <span className="field__hint">{t('canvas.mentionHint')}</span>
     </div>
   );
