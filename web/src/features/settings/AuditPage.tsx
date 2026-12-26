@@ -1,14 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
-import { Button, Card, EmptyState, Input, SkeletonRows, Table, Pager, type Column } from '../../design-system/components';
+import { EmptyState } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { queries } from '../../shared/api/queries';
-import type { AuditEntry } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
-import { DateText } from '../../shared/DateText';
-import { detailsOf } from './auditDetails';
+import { useSearchParams } from 'react-router-dom';
+import { AuditFilters, AuditResults } from './AuditPageParts';
 
 export function AuditPage() {
   const { t, i18n } = useTranslation();
@@ -17,13 +15,7 @@ export function AuditPage() {
   const [user, setUser] = useState(params.get('user') ?? '');
   const [document, setDocument] = useState(params.get('document') ?? '');
   const allowed = can('viewAudit');
-
-  const query = useQuery({
-    queryKey: ['audit-log', params.toString()],
-    queryFn: () => queries.auditLog(params),
-    enabled: allowed,
-  });
-
+  const query = useQuery({ queryKey: ['audit-log', params.toString()], queryFn: () => queries.auditLog(params), enabled: allowed });
   const apply = (key: string, value: string) => {
     const next = new URLSearchParams(params);
     if (value.trim()) next.set(key, value.trim());
@@ -31,73 +23,24 @@ export function AuditPage() {
     next.delete('page');
     setParams(next);
   };
-
   if (!allowed) return <EmptyState title={t('errors.forbidden', { defaultValue: 'Not allowed' })} />;
-
-  const columns: Column<AuditEntry>[] = [
-    // Seconds here and nowhere else: the audit log is the record where two events share a minute.
-    { key: 'when', header: t('audit.colWhen'), render: (r) => <DateText value={r.at} withTime seconds /> },
-    {
-      key: 'user',
-      header: t('audit.colUser'),
-      render: (r) => (r.actorName ? `${r.actorName} (${r.actorEmail})` : t('audit.system')),
-    },
-    { key: 'action', header: t('audit.colAction'), render: (r) => t(`audit.action.${r.action}`, { defaultValue: r.action }) },
-    { key: 'entity', header: t('audit.colEntity'), render: (r) => t(`audit.entity.${r.entity}`, { defaultValue: r.entity }) },
-    { key: 'doc', header: t('audit.colDocument'), render: (r) => r.documentNumber ?? '—' },
-    { key: 'details', header: t('audit.colDetails'), render: (r) => <span title={JSON.stringify({ before: r.before, after: r.after })}>{detailsOf(r, t, i18n.language)}</span> },
-  ];
-
-  const data = query.data;
   return (
     <>
       <PageHeader title={t('audit.title')} subtitle={t('audit.subtitle')} />
-      <form className="docfilters" onSubmit={(e) => e.preventDefault()}>
-        <Input
-          label={t('audit.userFilter')}
-          aria-label={t('audit.userFilter')}
-          placeholder={t('audit.userFilter')}
-          value={user}
-          onChange={(e) => setUser(e.target.value)}
-          onBlur={() => apply('user', user)}
-          onKeyDown={(e) => { if (e.key === 'Enter') apply('user', user); }}
-        />
-        <Input
-          label={t('audit.docFilter')}
-          aria-label={t('audit.docFilter')}
-          placeholder={t('audit.docFilter')}
-          value={document}
-          onChange={(e) => setDocument(e.target.value)}
-          onBlur={() => apply('document', document)}
-          onKeyDown={(e) => { if (e.key === 'Enter') apply('document', document); }}
-        />
-      </form>
-      <Card flush>
-        {query.isLoading ? (
-          <SkeletonRows label={t('common.loading')} />
-        ) : query.isError ? (
-          <EmptyState tone="error" title={t('errors.unknown')} action={<Button variant="secondary" onClick={() => void query.refetch()}>{t('common.retry')}</Button>} />
-        ) : !data || data.items.length === 0 ? (
-          <EmptyState title={t('audit.empty')} />
-        ) : (
-          <>
-            <Table columns={columns} rows={data.items} rowKey={(r) => String(r.seq)} />
-            <Pager
-              page={data.page}
-              pageSize={data.pageSize}
-              total={data.total}
-              summary={t('common.pageSummary', { from: (data.page - 1) * data.pageSize + 1, to: Math.min(data.total, (data.page - 1) * data.pageSize + data.items.length), total: data.total })}
-              previousLabel={t('common.previous')}
-              nextLabel={t('common.next')}
-              onPage={(p) => {
-                const next = new URLSearchParams(params);
-                next.set('page', String(p));
-                setParams(next);
-              }}
-            />
-          </>
-        )}
-      </Card>
+      <AuditFilters user={user} document={document} t={t} onUser={setUser} onDocument={setDocument} onApply={apply} />
+      <AuditResults
+        data={query.data}
+        loading={query.isLoading}
+        error={query.isError}
+        t={t}
+        language={i18n.language}
+        onRetry={() => void query.refetch()}
+        onPage={(page) => {
+          const next = new URLSearchParams(params);
+          next.set('page', String(page));
+          setParams(next);
+        }}
+      />
     </>
   );
 }

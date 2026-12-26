@@ -38,10 +38,7 @@ class _BulkFormState extends State<_BulkForm> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final t = context.watch<LocaleCubit>().state;
-    final busy = context.watch<BulkArchiveCubit>().state.busy;
+  Widget _body(Strings t, bool busy) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         Tk.s4,
@@ -54,10 +51,7 @@ class _BulkFormState extends State<_BulkForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              t('archive.bulk'),
-              style: flowText(Tk.tLg, w: FontWeight.w600),
-            ),
+            Text(t('archive.bulk'), style: flowText(Tk.tLg, w: FontWeight.w600)),
             const SizedBox(height: Tk.s2),
             Text(
               t('archive.bulkHint'),
@@ -120,5 +114,12 @@ class _BulkFormState extends State<_BulkForm> {
         ),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<LocaleCubit>().state;
+    final busy = context.watch<BulkArchiveCubit>().state.busy;
+    return _body(t, busy);
   }
 }

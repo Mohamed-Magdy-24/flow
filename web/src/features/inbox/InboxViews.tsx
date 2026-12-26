@@ -1,0 +1,142 @@
+import { FileText, Search, Send, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Avatar, Button, EmptyState, SkeletonRows } from '../../design-system/components';
+
+export function InboxPicker({ state }: { state: any }) {
+  const { t } = useTranslation();
+  if (!state.pickerOpen) return null;
+  return (
+    <div className="inbox__overlay" role="dialog" aria-modal="true" aria-label={t('inbox.new')}>
+      <div className="inbox__picker">
+        <div className="inbox__pickerhead">
+          <span className="inbox__pickertitle">{t('inbox.new')}</span>
+          <button type="button" className="inbox__pickerclose" onClick={() => state.setPickerOpen(false)}
+            aria-label={t('common.close')}><X size={16} /></button>
+        </div>
+        <div className="inbox__search">
+          <Search size={15} aria-hidden="true" />
+          <input autoFocus value={state.pickerTerm} onChange={(event) => state.setPickerTerm(event.target.value)}
+            placeholder={t('inbox.searchPeople')} aria-label={t('inbox.searchPeople')} />
+        </div>
+        {state.contacts.isLoading ? <SkeletonRows label={t('common.loading')} /> : (
+          <ul className="inbox__contacts">
+            {(state.contacts.data?.items ?? [])
+              .filter((contact: any) => !state.pickerTerm.trim()
+                || contact.full_name.toLowerCase().includes(state.pickerTerm.trim().toLowerCase())
+                || contact.email.toLowerCase().includes(state.pickerTerm.trim().toLowerCase()))
+              .map((contact: any) => (
+                <li key={contact.id}>
+                  <button type="button" className="inbox__row"
+                    onClick={() => state.openConv.mutate(contact.id)} disabled={state.openConv.isPending}>
+                    <Avatar name={contact.full_name} userId={contact.id} hasPhoto={contact.has_avatar} />
+                    <span className="inbox__rowmain">
+                      <span className="inbox__name">{contact.full_name}{contact.public_id ? ` · ${contact.public_id}` : ''}</span>
+                      <span className="inbox__preview">
+                        {contact.roles.filter((role: string) => role !== 'standard_user')
+                          .map((role: string) => t(`roles.${role}`, { defaultValue: role })).join(' · ')
+                          || t('roles.standard_user')}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+export function InboxThreadList({ state }: { state: any }) {
+  const { t } = useTranslation();
+  return (
+    <section className="inbox__list">
+      <div className="inbox__search">
+        <Search size={15} aria-hidden="true" />
+        <input value={state.term} onChange={(event) => state.setTerm(event.target.value)}
+          placeholder={t('inbox.search')} aria-label={t('inbox.search')} />
+      </div>
+      {state.list.isLoading ? <SkeletonRows label={t('common.loading')} /> :
+        state.filtered.length === 0 ? <EmptyState title={t('inbox.empty')} body={t('inbox.emptyHint')} /> : (
+          <ul className="inbox__threads">
+            {state.filtered.map((conversation: any) => (
+              <li key={conversation.id}>
+                <button type="button"
+                  className={`inbox__row${conversation.id === state.activeId ? ' is-active' : ''}`}
+                  onClick={() => state.setParams(conversation.id === state.activeId ? {} : { c: conversation.id })}>
+                  <Avatar name={conversation.peer_name} userId={conversation.peer_id} hasPhoto={conversation.peer_has_avatar} />
+                  <span className="inbox__rowmain">
+                    <span className="inbox__rowtop">
+                      <span className="inbox__name">{conversation.peer_name}
+                        {conversation.unread > 0 &&
+                          <span className="inbox__dot" aria-label={t('inbox.unread', { count: conversation.unread })} />}
+                      </span>
+                      <span className="inbox__time">{conversation.last_at ? state.fmtTime(conversation.last_at) : ''}</span>
+                    </span>
+                    {conversation.document_number && (
+                      <span className="inbox__doc"><FileText size={12} aria-hidden="true" /> {conversation.document_number}</span>
+                    )}
+                    <span className="inbox__preview">{conversation.last_body ?? t('inbox.noMessages')}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+    </section>
+  );
+}
+
+export function InboxDetail({ state }: { state: any }) {
+  const { t } = useTranslation();
+  const active = state.active;
+  if (!active) return <section className="inbox__detail"><EmptyState title={t('inbox.pick')} /></section>;
+  return (
+    <section className="inbox__detail">
+      <header className="inbox__peer">
+        <Avatar name={active.peer_name} userId={active.peer_id} hasPhoto={active.peer_has_avatar} />
+        <div className="inbox__peermeta">
+          <div className="inbox__peername">{active.peer_name}{active.peer_public_id ? ` · ${active.peer_public_id}` : ''}</div>
+          <div className="inbox__peerroles">{active.peer_roles.map((role: string) => t(`roles.${role}`, { defaultValue: role })).join(' · ')}</div>
+        </div>
+        {active.document_id && active.document_number &&
+          <Link to={`/documents/${active.document_id}`} className="inbox__doclink">
+            <FileText size={14} aria-hidden="true" /> {active.document_number}
+          </Link>}
+      </header>
+      <div className="inbox__messages">
+        {state.messages.isLoading ? <SkeletonRows label={t('common.loading')} /> :
+          (state.messages.data?.items ?? []).map((message: any) => {
+            const own = message.sender_id === state.profile?.id;
+            return (
+              <div key={message.id} className={`inbox__msg${own ? ' inbox__msg--own' : ''}`}>
+                <div className="inbox__bubble">
+                  {!own && <div className="inbox__sender">{message.sender_name}</div>}
+                  <div className="inbox__body">{message.body}</div>
+                  <div className="inbox__msgtime">{state.fmtTime(message.created_at)}</div>
+                </div>
+              </div>
+            );
+          })}
+        <div ref={state.bottomRef} />
+      </div>
+      <footer className="inbox__composer">
+        <textarea value={state.draft} onChange={(event) => state.setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+              event.preventDefault();
+              const body = state.draft.trim();
+              if (body && state.activeId) state.send.mutate({ id: state.activeId, body });
+            }
+          }} placeholder={t('inbox.composer')} rows={1}
+          maxLength={4000} aria-label={t('inbox.composer')} />
+        <Button variant="primary" onClick={() => {
+          const body = state.draft.trim();
+          if (body && state.activeId) state.send.mutate({ id: state.activeId, body });
+        }} disabled={!state.draft.trim() || state.send.isPending}
+          aria-label={t('inbox.send')}><Send size={15} /></Button>
+      </footer>
+    </section>
+  );
+}
