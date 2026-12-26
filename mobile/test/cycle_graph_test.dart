@@ -69,7 +69,7 @@ PayloadDto _doc(String adminState, String cfoState, String deptState, int curren
         ],
         'takenBranchByNode': adminState == 'completed' ? {'admin': 'false'} : <String, String>{},
       },
-    };
+    });
 
 void main() {
   test('the admin node is current while the paper waits there, both branches ahead', () {
