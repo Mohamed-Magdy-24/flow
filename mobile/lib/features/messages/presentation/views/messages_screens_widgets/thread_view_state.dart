@@ -20,7 +20,7 @@ class _ThreadViewState extends State<_ThreadView> {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => context.safePop(),
+          onPressed: () => context.safePop<Object?>(),
         ),
         actions: [
           Padding(

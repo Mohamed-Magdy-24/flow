@@ -9,7 +9,7 @@ extension _ArchiveItemViewParts2 on _ArchiveItemView {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => context.safePop(),
+          onPressed: () => context.safePop<Object?>(),
         ),
         actions: [
           if (w.canDelete)

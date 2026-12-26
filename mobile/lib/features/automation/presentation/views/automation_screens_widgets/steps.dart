@@ -9,7 +9,7 @@ class _Steps extends StatelessWidget {
   Widget build(BuildContext context) {
     final version = PayloadDto.fromDynamic(detail['version']);
     final steps = ((detail['steps'] as List<dynamic>?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<String, Object?>>()
         .map((e) => e.cast<String, dynamic>())
         .toList();
     if (steps.isEmpty) {

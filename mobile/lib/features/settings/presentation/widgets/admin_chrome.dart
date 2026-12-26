@@ -10,7 +10,7 @@ PreferredSizeWidget adminBar(Strings t, BuildContext context) => FlowTopBar(
   leading: RoundIconButton(
     icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
     tooltip: t('back'),
-    onPressed: () => context.safePop(),
+    onPressed: () => context.safePop<Object?>(),
   ),
 );
 

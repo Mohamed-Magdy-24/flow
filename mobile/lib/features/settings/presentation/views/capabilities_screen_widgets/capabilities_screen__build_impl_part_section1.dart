@@ -2,9 +2,9 @@ part of '../capabilities_screen.dart';
 
 extension _CapabilitiesScreenParts2Section1 on CapabilitiesScreen {
   Widget _capabilitiesScreenBuildImplPartSection1(
-    dynamic cubit,
-    dynamic state,
-    dynamic t,
+    CapabilitiesCubit cubit,
+    CapabilitiesState state,
+    Strings t,
   ) {
     return FlowCard(
       child: Column(

@@ -4,7 +4,7 @@ String verdictLine(Strings t, PayloadDto detail) {
   final run = (PayloadDto.fromDynamic(detail['run']));
   final version = PayloadDto.fromDynamic(detail['version']);
   final steps = ((detail['steps'] as List<dynamic>?) ?? const [])
-      .whereType<Map>()
+      .whereType<Map<String, Object?>>()
       .map((e) => e.cast<String, dynamic>())
       .toList();
   PayloadDto? withStatus(String status) {

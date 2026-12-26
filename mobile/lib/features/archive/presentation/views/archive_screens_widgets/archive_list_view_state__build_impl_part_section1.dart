@@ -4,7 +4,7 @@ extension _ArchiveListViewStateParts2Section1 on _ArchiveListViewState {
   Widget _archiveListViewStateBuildImplPartSection1(
     BuildContext context,
     dynamic r,
-    dynamic t,
+    Strings t,
   ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: Tk.s3),

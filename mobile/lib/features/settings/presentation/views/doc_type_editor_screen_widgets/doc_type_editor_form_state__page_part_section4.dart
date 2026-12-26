@@ -1,7 +1,7 @@
 part of '../doc_type_editor_screen.dart';
 
 extension _DocTypeEditorFormStateParts5Section4 on _DocTypeEditorFormState {
-  Widget _docTypeEditorFormStatePagePartSection4(dynamic t) {
+  Widget _docTypeEditorFormStatePagePartSection4(Strings t) {
     return LayoutBuilder(
       builder: (context, box) {
         // One column on a foldable, two on a phone, three on a tablet.

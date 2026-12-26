@@ -4,8 +4,8 @@ extension _ShellViewStateParts2Section2 on _ShellViewState {
   Widget _shellViewStatePagePartSection2(
     BuildContext context,
     dynamic isNotes,
-    dynamic raw,
-    dynamic t,
+    PayloadDto raw,
+    Strings t,
   ) {
     return PageIn(
       child: Padding(
@@ -16,7 +16,7 @@ extension _ShellViewStateParts2Section2 on _ShellViewState {
                 t: t,
                 onTap: () => Navigator.of(context)
                     .push(
-                      flowRoute(
+                      flowRoute<Object?>(
                         (_) => ThreadScreen(
                           id: raw['id'] as String,
                           peer: '${raw['peer_name']}',
@@ -25,7 +25,7 @@ extension _ShellViewStateParts2Section2 on _ShellViewState {
                     )
                     .then((_) => _reload()),
               )
-            : isNotes
+            : (isNotes as bool)
             ? NoteCard(note: raw, t: t, onTap: () => _openNote(raw))
             : DocCard(
                 doc: raw,

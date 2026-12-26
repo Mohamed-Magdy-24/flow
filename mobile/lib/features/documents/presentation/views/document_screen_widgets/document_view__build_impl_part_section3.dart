@@ -2,14 +2,14 @@ part of '../document_screen.dart';
 
 extension _DocumentViewParts5Section3 on _DocumentView {
   Widget _documentViewBuildImplPartSection3(
-    dynamic doc,
+    PayloadDto doc,
     dynamic status,
-    dynamic t,
+    Strings t,
   ) {
     return FlowCard(
       child: Column(
         children: [
-          _Row(t('status'), t(status)),
+          _Row(t('status'), t((status as String))),
           // Grouped the same way the budget screen groups it: one paper must not read as two numbers.
           _Row(
             t('amount'),
