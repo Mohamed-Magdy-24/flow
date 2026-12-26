@@ -60,39 +60,45 @@ class _ThreadViewState extends State<_ThreadView> {
                   return FlowEmptyView(message: t('noMessages'));
                 }
                 return ListView.builder(
-                  padding: const EdgeInsets.all(Tk.s4), itemCount: items.length, itemBuilder: (context, index) { final m = items[index]; return Align(
-                        alignment: m.senderId == me
-                            ? AlignmentDirectional.centerEnd
-                            : AlignmentDirectional.centerStart,
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: Tk.s2),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Tk.s3,
-                            vertical: Tk.s2,
-                          ),
-                          constraints: BoxConstraints(
-                            maxWidth: (MediaQuery.sizeOf(context).width * 0.82)
-                                .clamp(0.0, 560.0),
-                          ),
-                          decoration: BoxDecoration(
+                  padding: const EdgeInsets.all(Tk.s4),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    final m = items[index];
+                    return Align(
+                      alignment: m.senderId == me
+                          ? AlignmentDirectional.centerEnd
+                          : AlignmentDirectional.centerStart,
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: Tk.s2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Tk.s3,
+                          vertical: Tk.s2,
+                        ),
+                        constraints: BoxConstraints(
+                          maxWidth: (MediaQuery.sizeOf(context).width * 0.82)
+                              .clamp(0.0, 560.0),
+                        ),
+                        decoration: BoxDecoration(
+                          color: m.senderId == me
+                              ? Palette.inverseBg
+                              : Palette.surface,
+                          borderRadius: BorderRadius.circular(Tk.rMd),
+                          border: Border.all(color: Palette.border),
+                        ),
+                        child: Text(
+                          m.body,
+                          style: flowText(
+                            Tk.tSm,
                             color: m.senderId == me
-                                ? Palette.inverseBg
-                                : Palette.surface,
-                            borderRadius: BorderRadius.circular(Tk.rMd),
-                            border: Border.all(color: Palette.border),
-                          ),
-                          child: Text(
-                            m.body,
-                            style: flowText(
-                              Tk.tSm,
-                              color: m.senderId == me
-                                  ? Palette.inverseText
-                                  : Palette.text,
-                              height: 1.5,
-                            ),
+                                ? Palette.inverseText
+                                : Palette.text,
+                            height: 1.5,
                           ),
                         ),
-                      ); });
+                      ),
+                    );
+                  },
+                );
               },
             ),
           ),

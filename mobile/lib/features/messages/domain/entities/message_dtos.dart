@@ -1,12 +1,16 @@
 /// Typed DTOs for the direct-messages API payloads. Parsing happens once at
 /// the boundary; screens and cubits never index raw JSON maps.
 class ContactDto {
-  const ContactDto({required this.id, required this.fullName, this.roles = const []});
+  const ContactDto({
+    required this.id,
+    required this.fullName,
+    this.roles = const [],
+  });
   factory ContactDto.fromJson(Map<String, dynamic> json) => ContactDto(
-        id: '${json['id'] ?? ''}',
-        fullName: '${json['full_name'] ?? ''}',
-        roles: [for (final r in (json['roles'] as List? ?? const [])) '$r'],
-      );
+    id: '${json['id'] ?? ''}',
+    fullName: '${json['full_name'] ?? ''}',
+    roles: [for (final r in (json['roles'] as List? ?? const [])) '$r'],
+  );
   final String id;
   final String fullName;
   final List<String> roles;
@@ -15,8 +19,14 @@ class ContactDto {
 }
 
 class ConversationDto {
-  const ConversationDto({required this.peerName, this.documentNumber, this.lastBody, this.unread = 0});
-  factory ConversationDto.fromJson(Map<String, dynamic> json) => ConversationDto(
+  const ConversationDto({
+    required this.peerName,
+    this.documentNumber,
+    this.lastBody,
+    this.unread = 0,
+  });
+  factory ConversationDto.fromJson(Map<String, dynamic> json) =>
+      ConversationDto(
         peerName: '${json['peer_name'] ?? ''}',
         documentNumber: json['document_number'] as String?,
         lastBody: json['last_body'] as String?,
@@ -31,9 +41,9 @@ class ConversationDto {
 class MessageDto {
   const MessageDto({required this.senderId, required this.body});
   factory MessageDto.fromJson(Map<String, dynamic> json) => MessageDto(
-        senderId: '${json['sender_id'] ?? ''}',
-        body: '${json['body'] ?? ''}',
-      );
+    senderId: '${json['sender_id'] ?? ''}',
+    body: '${json['body'] ?? ''}',
+  );
   final String senderId;
   final String body;
 }
