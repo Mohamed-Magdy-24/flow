@@ -12,62 +12,62 @@ void _paintFlowMarkPaper(
 
   final doc = Path()
     ..moveTo(
-      (_FlowMarkPainter.docLeft + _FlowMarkPainter.docRadius) * k,
-      _FlowMarkPainter.docTop * k,
+      (_FlowMarkPainter._docLeft + _FlowMarkPainter._docRadius) * k,
+      _FlowMarkPainter._docTop * k,
     )
     ..lineTo(
-      (_FlowMarkPainter.docRight - _FlowMarkPainter.fold) * k,
-      _FlowMarkPainter.docTop * k,
+      (_FlowMarkPainter._docRight - _FlowMarkPainter._fold) * k,
+      _FlowMarkPainter._docTop * k,
     )
     ..lineTo(
-      _FlowMarkPainter.docRight * k,
-      (_FlowMarkPainter.docTop + _FlowMarkPainter.fold) * k,
+      _FlowMarkPainter._docRight * k,
+      (_FlowMarkPainter._docTop + _FlowMarkPainter._fold) * k,
     )
     ..lineTo(
-      _FlowMarkPainter.docRight * k,
-      (_FlowMarkPainter.docBottom - _FlowMarkPainter.docRadius) * k,
+      _FlowMarkPainter._docRight * k,
+      (_FlowMarkPainter._docBottom - _FlowMarkPainter._docRadius) * k,
     )
     ..quadraticBezierTo(
-      _FlowMarkPainter.docRight * k,
-      _FlowMarkPainter.docBottom * k,
-      (_FlowMarkPainter.docRight - _FlowMarkPainter.docRadius) * k,
-      _FlowMarkPainter.docBottom * k,
+      _FlowMarkPainter._docRight * k,
+      _FlowMarkPainter._docBottom * k,
+      (_FlowMarkPainter._docRight - _FlowMarkPainter._docRadius) * k,
+      _FlowMarkPainter._docBottom * k,
     )
     ..lineTo(
-      (_FlowMarkPainter.docLeft + _FlowMarkPainter.docRadius) * k,
-      _FlowMarkPainter.docBottom * k,
+      (_FlowMarkPainter._docLeft + _FlowMarkPainter._docRadius) * k,
+      _FlowMarkPainter._docBottom * k,
     )
     ..quadraticBezierTo(
-      _FlowMarkPainter.docLeft * k,
-      _FlowMarkPainter.docBottom * k,
-      _FlowMarkPainter.docLeft * k,
-      (_FlowMarkPainter.docBottom - _FlowMarkPainter.docRadius) * k,
+      _FlowMarkPainter._docLeft * k,
+      _FlowMarkPainter._docBottom * k,
+      _FlowMarkPainter._docLeft * k,
+      (_FlowMarkPainter._docBottom - _FlowMarkPainter._docRadius) * k,
     )
     ..lineTo(
-      _FlowMarkPainter.docLeft * k,
-      (_FlowMarkPainter.docTop + _FlowMarkPainter.docRadius) * k,
+      _FlowMarkPainter._docLeft * k,
+      (_FlowMarkPainter._docTop + _FlowMarkPainter._docRadius) * k,
     )
     ..quadraticBezierTo(
-      _FlowMarkPainter.docLeft * k,
-      _FlowMarkPainter.docTop * k,
-      (_FlowMarkPainter.docLeft + _FlowMarkPainter.docRadius) * k,
-      _FlowMarkPainter.docTop * k,
+      _FlowMarkPainter._docLeft * k,
+      _FlowMarkPainter._docTop * k,
+      (_FlowMarkPainter._docLeft + _FlowMarkPainter._docRadius) * k,
+      _FlowMarkPainter._docTop * k,
     )
     ..close();
   canvas.drawPath(doc, Paint()..color = painter.paper);
   canvas.drawPath(
     Path()
       ..moveTo(
-        (_FlowMarkPainter.docRight - _FlowMarkPainter.fold) * k,
-        _FlowMarkPainter.docTop * k,
+        (_FlowMarkPainter._docRight - _FlowMarkPainter._fold) * k,
+        _FlowMarkPainter._docTop * k,
       )
       ..lineTo(
-        (_FlowMarkPainter.docRight - _FlowMarkPainter.fold) * k,
-        (_FlowMarkPainter.docTop + _FlowMarkPainter.fold) * k,
+        (_FlowMarkPainter._docRight - _FlowMarkPainter._fold) * k,
+        (_FlowMarkPainter._docTop + _FlowMarkPainter._fold) * k,
       )
       ..lineTo(
-        _FlowMarkPainter.docRight * k,
-        (_FlowMarkPainter.docTop + _FlowMarkPainter.fold) * k,
+        _FlowMarkPainter._docRight * k,
+        (_FlowMarkPainter._docTop + _FlowMarkPainter._fold) * k,
       )
       ..close(),
     Paint()..color = painter.accent,
@@ -85,11 +85,7 @@ void _paintFlowMarkPaper(
     ..color = painter.muted.withValues(alpha: painter.muted.a * 0.9)
     ..strokeWidth = math.max(1.1, 0.014 * k)
     ..strokeCap = StrokeCap.round;
-  for (final (y, endX) in [
-    (0.425, 0.565),
-    (0.475, 0.565),
-    (0.525, 0.53),
-  ]) {
+  for (final (y, endX) in [(0.425, 0.565), (0.475, 0.565), (0.525, 0.53)]) {
     canvas.drawLine(at(Offset(0.435, y)), at(Offset(endX, y)), linePaint);
   }
 
@@ -99,8 +95,8 @@ void _paintFlowMarkPaper(
     badgeScale = 1 + 0.12 * beat;
     final ringPhase = (t * 4) % 1;
     canvas.drawCircle(
-      at(_FlowMarkPainter.checkCentre),
-      _FlowMarkPainter.checkRadius * (0.7 + 1.0 * ringPhase) * k,
+      at(_FlowMarkPainter._checkCentre),
+      _FlowMarkPainter._checkRadius * (0.7 + 1.0 * ringPhase) * k,
       Paint()
         ..color = painter.accent.withValues(alpha: 0.5 * (1 - ringPhase))
         ..style = PaintingStyle.stroke
@@ -108,17 +104,17 @@ void _paintFlowMarkPaper(
     );
   }
   canvas.drawCircle(
-    at(_FlowMarkPainter.checkCentre),
-    (_FlowMarkPainter.checkRadius * badgeScale + 0.007) * k,
+    at(_FlowMarkPainter._checkCentre),
+    (_FlowMarkPainter._checkRadius * badgeScale + 0.007) * k,
     Paint()..color = painter.paper,
   );
   canvas.drawCircle(
-    at(_FlowMarkPainter.checkCentre),
-    _FlowMarkPainter.checkRadius * badgeScale * k,
+    at(_FlowMarkPainter._checkCentre),
+    _FlowMarkPainter._checkRadius * badgeScale * k,
     Paint()..color = painter.accent,
   );
   Offset checkPoint(double dx, double dy) =>
-      at(_FlowMarkPainter.checkCentre + Offset(dx, dy) * badgeScale);
+      at(_FlowMarkPainter._checkCentre + Offset(dx, dy) * badgeScale);
   final checkStart = checkPoint(-0.022, 0.0);
   final checkMid = checkPoint(-0.007, 0.016);
   final checkEnd = checkPoint(0.024, -0.018);
@@ -135,8 +131,7 @@ void _paintFlowMarkPaper(
       ..strokeJoin = StrokeJoin.round,
   );
 
-  for (final (nodeCentre, radius, cardinal, accentNode, awake, fade)
-      in nodes) {
+  for (final (nodeCentre, radius, cardinal, accentNode, awake, fade) in nodes) {
     final envelope = t == null ? 1.0 : 0.45 + 0.55 * awake;
     final fill = accentNode
         ? Color.lerp(painter.paper, painter.accent, accentStrength)!
@@ -149,8 +144,8 @@ void _paintFlowMarkPaper(
     final rim = accentNode
         ? Color.lerp(painter.muted, painter.accent, accentStrength)!
         : cardinal
-            ? painter.ink
-            : painter.muted;
+        ? painter.ink
+        : painter.muted;
     canvas.drawCircle(
       at(nodeCentre),
       radius * k,
@@ -162,13 +157,11 @@ void _paintFlowMarkPaper(
     final dot = accentNode
         ? Color.lerp(painter.muted, painter.accentInk, accentStrength)!
         : cardinal
-            ? painter.ink
-            : Color.lerp(painter.muted, painter.ink, t == null ? 0.0 : awake)!;
+        ? painter.ink
+        : Color.lerp(painter.muted, painter.ink, t == null ? 0.0 : awake)!;
     canvas.drawCircle(
       at(nodeCentre),
-      (cardinal ? 0.0135 : 0.0085) *
-          k *
-          (t == null ? 1.0 : fade * 0.3 + 0.7),
+      (cardinal ? 0.0135 : 0.0085) * k * (t == null ? 1.0 : fade * 0.3 + 0.7),
       Paint()..color = dot.withValues(alpha: dot.a * envelope),
     );
   }
