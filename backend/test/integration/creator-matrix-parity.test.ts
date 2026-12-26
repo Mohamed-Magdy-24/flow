@@ -219,7 +219,7 @@ describe('the role and capability matrix both clients read', () => {
     const canvas = readFileSync(path.join(ROOT, 'web/src/features/settings/CanvasBoard.css'), 'utf8');
     expect(canvas).not.toMatch(/transition:[^;]*\d+ms/);
     expect(motion).toContain('--duration-draw:');
-    const motionCss = readFileSync(path.join(ROOT, 'web/src/design-system/components/Motion/Motion.css'), 'utf8');
+    const motionDir = path.join(ROOT, 'web/src/design-system/components/Motion/Motion_parts'); const motionCss = readdirSync(motionDir).sort().map((f) => readFileSync(path.join(motionDir, f), 'utf8')).join('\n');
     expect(motionCss.match(/var\(--duration-draw\)/g)!.length).toBeGreaterThanOrEqual(2);
   });
 });
