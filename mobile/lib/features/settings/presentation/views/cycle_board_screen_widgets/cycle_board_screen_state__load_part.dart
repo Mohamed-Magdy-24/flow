@@ -73,9 +73,7 @@ extension _CycleBoardScreenStateParts1 on _CycleBoardScreenState {
           : _canvas == null
           ? ListView(
               padding: const EdgeInsets.all(Tk.s4),
-              children: const [
-                FlowCard(child: Center(child: FlowLoading(size: 64))),
-              ],
+              children: const [FlowLoadingView(size: 64, inCard: true)],
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
