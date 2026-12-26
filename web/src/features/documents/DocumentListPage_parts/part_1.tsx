@@ -3,7 +3,7 @@ import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Card, Dialog, EmptyState, Input, Select, SkeletonRows, useToast } from '../../../design-system/components';
+import { Button, Card, EmptyState, SkeletonRows, useToast } from '../../../design-system/components';
 import { FactoryScope } from '../../../layout/FactoryScope';
 import { PageHeader } from '../../../layout/PageHeader';
 import '.././DocumentListPage.css';
@@ -12,9 +12,8 @@ import { useApiError } from '../../../shared/hooks/useApiError';
 import type { DocumentType, SavedFilter } from '../../../shared/api/types';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { DocumentTable } from '.././DocumentTable';
-import { PersonSelect } from '.././PersonSelect';
 import { useDebouncedCallback } from '../../../shared/hooks/useDebouncedCallback';
-import { STATUSES } from './part_0';
+import { DocumentListControls } from './part_2';
 
 export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
   const { t, i18n } = useTranslation();
@@ -143,187 +142,27 @@ export function DocumentListPage({ scope }: { scope: 'mine' | 'visible' }) {
   // keeps one request per pause, never one per keystroke.
   const debouncedUpdate = useDebouncedCallback(update, 300);
 
-  return (
-    <>
-      <FactoryScope />
-      <PageHeader
-        title={scope === 'mine' ? t('documents.mineTitle') : t('documents.allTitle')}
-        actions={
-          can('reports.export') ? (
-            <Button variant="secondary" onClick={() => void exportCsv()} disabled={exporting}>
-              <Download size={15} />
-              {t('dashboard.export')}
-            </Button>
-          ) : undefined
-        }
-      />
-      <form className="docfilters" onSubmit={(e) => e.preventDefault()}>
-        <div className="docfilters__search">
-          <Input label={t('common.search')} defaultValue={params.get('q') ?? ''} placeholder={t('documents.searchPlaceholder')} maxLength={100} onChange={(e) => debouncedUpdate('q', e.target.value.trim())} />
-        </div>
-        <Select label={t('common.type')} value={params.get('type') ?? ''} onChange={(e) => update('type', e.target.value)}>
-          <option value="">{t('common.all')} · {t('common.type')}</option>
-          {(types.data?.items ?? []).map((ty) => (
-            <option key={ty.code} value={ty.code}>
-              {typeName(ty)}
-            </option>
-          ))}
-        </Select>
-        <Select label={t('documents.sortLabel')} value={params.get('sort') ?? ''} onChange={(e) => update('sort', e.target.value)}>
-          <option value="">{t('documents.sortUpdated')}</option>
-          <option value="waiting">{t('documents.sortWaiting')}</option>
-        </Select>
-        <Select
-          label={t('documents.savedFilters')}
-          value={managedSaved?.id ?? ''}
-          onChange={(e) => {
-            const f = savedFilters.data?.items.find((x) => x.id === e.target.value);
-            setSelectedSavedId(e.target.value);
-            if (f) {
-              const next = new URLSearchParams();
-              for (const [k, v] of Object.entries(f.params)) if (v) next.set(k, String(v));
-              setParams(next);
-            }
-          }}
-        >
-          <option value="">{t('documents.savedFiltersPlaceholder')}</option>
-          {(savedFilters.data?.items ?? []).map((f) => (
-            <option key={f.id} value={f.id}>{f.mine ? f.name : `${f.name} · ${t('documents.sharedBy', { name: f.ownerName })}`}</option>
-          ))}
-        </Select>
-        <div className="docfilters__actions">
-          <Button variant="secondary" type="button" onClick={() => setSaveOpen(true)}>{t('documents.saveFilter')}</Button>
-          {managedSaved?.mine && (
-            <>
-              <Button variant="ghost" type="button" onClick={() => { setRenameName(managedSaved.name); setRenameOpen(true); }}>{t('documents.renameFilter')}</Button>
-              <Button variant="ghost" type="button" loading={updateMut.isPending} onClick={() => updateMut.mutate({ params: currentFilterParams() })}>{t('documents.editFilter')}</Button>
-              <Button variant="ghost" type="button" onClick={() => setShareOpen(true)}>{t('documents.shareFilter')}</Button>
-              <Button variant="ghost" type="button" loading={delMut.isPending} onClick={() => delMut.mutate(managedSaved.id)}>{t('common.delete')}</Button>
-            </>
-          )}
-          {FILTER_KEYS.some((k) => params.get(k)) && (
-            <Button variant="ghost" type="button" onClick={() => setParams(new URLSearchParams())}>{t('documents.clearFilters')}</Button>
-          )}
-        </div>
-        <Select label={t('common.status')} value={params.get('status') ?? ''} onChange={(e) => update('status', e.target.value)}>
-          <option value="">{t('common.all')} · {t('common.status')}</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(`status.${s}`)}
-            </option>
-          ))}
-        </Select>
-        <Input label={t('documents.createdFrom')} type="date" value={params.get('createdFrom') ?? ''} onChange={(e) => update('createdFrom', e.target.value)} />
-        <Input label={t('documents.createdTo')} type="date" value={params.get('createdTo') ?? ''} onChange={(e) => update('createdTo', e.target.value)} />
-        <Input label={t('documents.amountMin')} inputMode="decimal" placeholder={t('documents.amountMin')} defaultValue={params.get('amountMin') ?? ''} key={`amountMin-${params.get('amountMin') ?? ''}`} onBlur={(e) => update('amountMin', e.target.value.trim())} />
-        <Input label={t('documents.amountMax')} inputMode="decimal" placeholder={t('documents.amountMax')} defaultValue={params.get('amountMax') ?? ''} key={`amountMax-${params.get('amountMax') ?? ''}`} onBlur={(e) => update('amountMax', e.target.value.trim())} />
-        <Input label={t('documents.currency')} placeholder={t('documents.currency')} maxLength={3} defaultValue={params.get('currency') ?? ''} key={`currency-${params.get('currency') ?? ''}`} onBlur={(e) => update('currency', e.target.value.trim().toUpperCase())} />
-        <PersonSelect label={t('documents.creator')} value={params.get('creatorId') ?? ''} includeSelf emptyLabel={`${t('documents.anyPerson')} · ${t('documents.creator')}`} onChange={(id) => update('creatorId', id)} />
-        <PersonSelect label={t('documents.handler')} value={params.get('handlerId') ?? ''} includeSelf emptyLabel={`${t('documents.anyPerson')} · ${t('documents.handler')}`} onChange={(id) => update('handlerId', id)} />
-        <Select label={t('documents.factory')} value={params.get('siteId') ?? ''} onChange={(e) => update('siteId', e.target.value)}>
-          <option value="">{t('documents.allFactories')}</option>
-          {(profile?.sites ?? []).map((site) => (
-            <option key={site.id} value={site.id}>{i18n.language === 'ar' ? site.nameAr : site.nameEn}</option>
-          ))}
-        </Select>
-      </form>
-      {saveOpen && (
-        <Dialog
-          title={t('documents.saveFilterTitle')}
-          onClose={() => setSaveOpen(false)}
-          actions={
-            <>
-              <Button variant="ghost" onClick={() => setSaveOpen(false)}>{t('common.cancel')}</Button>
-              <Button disabled={!filterName.trim()} loading={saveMut.isPending} onClick={() => saveMut.mutate()}>{t('documents.saveFilter')}</Button>
-            </>
-          }
-        >
-          <Input label={t('documents.filterName')} value={filterName} onChange={(e) => setFilterName(e.target.value)} maxLength={60} />
-        </Dialog>
-      )}
-      {renameOpen && managedSaved && (
-        <Dialog
-          title={t('documents.renameFilter')}
-          onClose={() => setRenameOpen(false)}
-          actions={
-            <>
-              <Button variant="ghost" onClick={() => setRenameOpen(false)}>{t('common.cancel')}</Button>
-              <Button disabled={!renameName.trim()} loading={updateMut.isPending} onClick={() => updateMut.mutate({ name: renameName.trim() })}>{t('common.save')}</Button>
-            </>
-          }
-        >
-          <Input label={t('documents.filterName')} value={renameName} onChange={(e) => setRenameName(e.target.value)} maxLength={60} />
-        </Dialog>
-      )}
-      {shareOpen && managedSaved?.mine && (
-        <Dialog
-          title={t('documents.shareFilterTitle')}
-          onClose={() => setShareOpen(false)}
-          actions={
-            <>
-              <Button variant="ghost" onClick={() => setShareOpen(false)}>{t('common.close')}</Button>
-              <Button disabled={!shareTarget} loading={shareMut.isPending} onClick={() => shareMut.mutate()}>{t('documents.shareFilter')}</Button>
-            </>
-          }
-        >
-          <p>{t('documents.shareHint')}</p>
-          <Select label={t('documents.shareFilter')} value={shareKind} onChange={(e) => { setShareKind(e.target.value as typeof shareKind); setShareTarget(''); }}>
-            <option value="user">{t('documents.shareWithPerson')}</option>
-            <option value="role">{t('documents.shareWithRole')}</option>
-            <option value="site">{t('documents.shareWithFactory')}</option>
-          </Select>
-          {shareKind === 'user' && (
-            <PersonSelect label={t('documents.shareWithPerson')} value={shareTarget} onChange={setShareTarget} />
-          )}
-          {shareKind === 'role' && (
-            <Select label={t('documents.shareWithRole')} value={shareTarget} onChange={(e) => setShareTarget(e.target.value)}>
-              <option value="">{t('common.choose')}</option>
-              {(profile?.catalog?.roles ?? []).map((role) => (
-                <option key={role} value={role}>{t(`roles.${role}`, { defaultValue: role })}</option>
-              ))}
-            </Select>
-          )}
-          {shareKind === 'site' && (
-            <Select label={t('documents.shareWithFactory')} value={shareTarget} onChange={(e) => setShareTarget(e.target.value)}>
-              <option value="">{t('common.choose')}</option>
-              {(profile?.sites ?? []).map((site) => (
-                <option key={site.id} value={site.id}>{i18n.language === 'ar' ? site.nameAr : site.nameEn}</option>
-              ))}
-            </Select>
-          )}
-          {managedSaved.shares.length === 0 ? (
-            <p>{t('documents.noShares')}</p>
-          ) : (
-            <ul>
-              {managedSaved.shares.map((share) => (
-                <li key={share.id}>
-                  {share.subjectUserName ?? (share.subjectRole ? t(`roles.${share.subjectRole}`, { defaultValue: share.subjectRole }) : share.subjectSiteCode)}
-                  {' '}
-                  <Button variant="ghost" type="button" loading={unshareMut.isPending} onClick={() => unshareMut.mutate(share.id)}>{t('common.delete')}</Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Dialog>
-      )}
-      <Card flush>
-        {query.isLoading ? (
-          <SkeletonRows label={t('common.loading')} />
-        ) : query.isError ? (
-          <EmptyState tone="error" title={t('errors.unknown')} action={<Button variant="secondary" onClick={() => void query.refetch()}>{t('common.retry')}</Button>} />
-        ) : (
-          <DocumentTable
-            data={query.data!}
-            emptyTitle={t('documents.empty')}
-            emptyBody={t('documents.emptyHint')}
-            onPage={(p) => {
-              const next = new URLSearchParams(params);
-              next.set('page', String(p));
-              setParams(next);
-            }}
-          />
-        )}
-      </Card>
-    </>
-  );
+  return <>
+    <FactoryScope />
+    <PageHeader title={scope === 'mine' ? t('documents.mineTitle') : t('documents.allTitle')} actions={can('reports.export') ? <Button variant="secondary" onClick={() => void exportCsv()} disabled={exporting}><Download size={15} />{t('dashboard.export')}</Button> : undefined} />
+    <DocumentListControls
+      scope={scope} params={params} types={types.data?.items ?? []} typeName={typeName} savedFilters={savedFilters.data?.items ?? []} managedSaved={managedSaved} profile={profile}
+      hasFilters={FILTER_KEYS.some((key) => params.get(key))} saveOpen={saveOpen} filterName={filterName} renameOpen={renameOpen} renameName={renameName} shareOpen={shareOpen} shareKind={shareKind} shareTarget={shareTarget}
+      savePending={saveMut.isPending} updatePending={updateMut.isPending} deletePending={delMut.isPending} sharePending={shareMut.isPending} unsharePending={unshareMut.isPending}
+      update={update} debouncedUpdate={debouncedUpdate}
+      onChooseSaved={(id) => { const filter = savedFilters.data?.items.find((item) => item.id === id); setSelectedSavedId(id); if (filter) { const next = new URLSearchParams(); for (const [key, value] of Object.entries(filter.params)) if (value) next.set(key, String(value)); setParams(next); } }}
+      onSaveOpen={() => setSaveOpen(true)} onRenameOpen={() => { setRenameName(managedSaved!.name); setRenameOpen(true); }} onShareOpen={() => setShareOpen(true)}
+      onSaveClose={() => setSaveOpen(false)} onRenameClose={() => setRenameOpen(false)} onShareClose={() => setShareOpen(false)}
+      onFilterNameChange={setFilterName} onRenameNameChange={setRenameName} onSave={() => saveMut.mutate()}
+      onUpdateFilters={() => updateMut.mutate({ params: currentFilterParams() })} onRename={() => updateMut.mutate({ name: renameName.trim() })}
+      onDelete={() => delMut.mutate(managedSaved!.id)} onShare={() => shareMut.mutate()} onUnshare={(id) => unshareMut.mutate(id)}
+      onShareKindChange={(kind) => { setShareKind(kind); setShareTarget(''); }} onShareTargetChange={setShareTarget} onClear={() => setParams(new URLSearchParams())}
+    />
+    <Card flush>
+      {query.isLoading ? <SkeletonRows label={t('common.loading')} /> : query.isError ? <EmptyState tone="error" title={t('errors.unknown')} action={<Button variant="secondary" onClick={() => void query.refetch()}>{t('common.retry')}</Button>} /> : <DocumentTable
+        data={query.data!} emptyTitle={t('documents.empty')} emptyBody={t('documents.emptyHint')}
+        onPage={(page) => { const next = new URLSearchParams(params); next.set('page', String(page)); setParams(next); }}
+      />}
+    </Card>
+  </>;
 }
