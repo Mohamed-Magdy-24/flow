@@ -15,6 +15,7 @@ import 'package:flow_mobile/features/home/domain/repositories/home_repository.da
 import 'package:flow_mobile/features/home/presentation/cubit/home_cubit.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/users_cubit.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 late List<String> lines;
 
@@ -100,7 +101,7 @@ class _Archive implements ArchiveRepository {
     String? sort,
   }) async {
     queries.add((query, siteId));
-    return {'items': []};
+    return PayloadDto({'items': []});
   }
 
   @override
@@ -120,7 +121,7 @@ class _Home implements HomeRepository {
 class _Admin implements AdminRepository {
   @override
   Future<List<PayloadDto>> users({bool includeDisabled = false}) async => [
-    {'id': 'u1'},
+    PayloadDto({'id': 'u1'}),
   ];
   @override
   Future<List<PayloadDto>> sites() async => throw ApiException(500);

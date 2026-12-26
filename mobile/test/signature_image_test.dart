@@ -7,6 +7,7 @@ import 'package:flow_mobile/core/utils/signature_image.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/signature_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 /// A photo of ink on paper: bright paper, one dark stroke in the middle.
 Uint8List _photo({int width = 200, int height = 100, int paper = 242, int ink = 30}) {

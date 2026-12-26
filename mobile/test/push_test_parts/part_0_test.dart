@@ -70,7 +70,7 @@ class _Store implements PushLocalStore {
 _harness({
   bool configured = true,
   bool permission = true,
-  PayloadDto config = const {'enabled': true},
+  PayloadDto config = const PayloadDto({'enabled': true}),
 }) {
   final calls = <String>[];
   final mock = MockClient((req) async {

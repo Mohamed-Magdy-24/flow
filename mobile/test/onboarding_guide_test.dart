@@ -9,6 +9,7 @@ import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/data/guide_progress_store.dart';
 import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 PayloadDto me({
   String? onboardingCompletedAt,

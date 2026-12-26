@@ -13,6 +13,7 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 ApiClient? _api;
 Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
@@ -35,11 +36,11 @@ void main() {
     await tester.pumpWidget(
       _app(
         CapabilitiesScreen(
-          user: const {
+          user: const PayloadDto({
             'id': 'u5',
             'fullName': 'New Nadia',
             'roleCodes': ['standard_user'],
-          },
+          }),
         ),
         s,
       ),
@@ -91,7 +92,7 @@ void main() {
             crossSearch: false,
             onOpenDoc: (_) {},
             sites: const [
-              {'id': 's1', 'code': 'F1'},
+              PayloadDto({'id': 's1', 'code': 'F1'}),
             ],
             canUpload: true,
           ),
@@ -153,13 +154,13 @@ void main() {
       _app(
         Scaffold(
           body: RequestAccessCard(
-            me: {
+            me: PayloadDto({
               'roles': ['standard_user'],
               'typeCodes': ['CDV'],
               'sites': [
                 {'id': 's1', 'code': 'F1'},
               ],
-            },
+            }),
           ),
         ),
         s,
