@@ -1,0 +1,165 @@
+.chart-bars__fill {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--radius-xs);
+  background: var(--color-accent);
+  transform-origin: left;
+  animation: growBar var(--duration-4) var(--ease-out) both;
+}
+[dir='rtl'] .chart-bars__fill {
+  transform-origin: right;
+}
+@keyframes growBar {
+  from {
+    transform: scaleX(0);
+  }
+}
+.chart-bars__value {
+  inline-size: 2.75rem;
+  text-align: end;
+  color: var(--color-text);
+  font-variant-numeric: var(--numeric);
+  font-weight: var(--weight-semibold);
+}
+
+/* Donut */
+.chart-pie {
+  display: flex;
+  gap: var(--space-5);
+  align-items: center;
+}
+.chart-pie svg {
+  inline-size: 9.5rem;
+  flex-shrink: 0;
+}
+.chart-pie__slice {
+  transform-origin: 21px 21px;
+  animation: chartFade var(--duration-4) var(--ease-standard) both;
+  transition: stroke-width var(--duration-2) var(--ease-standard);
+}
+.chart-pie__center {
+  fill: var(--color-text);
+  font-size: 4.2px;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: var(--numeric);
+  letter-spacing: -0.05em;
+}
+.chart-pie__sub {
+  fill: var(--color-text-subtle);
+  font-size: 2.2px;
+  letter-spacing: 0.08em;
+}
+.chart-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+}
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  min-width: 0;
+}
+.chart-legend__dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--radius-xs);
+  flex-shrink: 0;
+}
+.chart-legend__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chart-legend__value {
+  margin-inline-start: auto;
+  color: var(--color-text);
+  font-variant-numeric: var(--numeric);
+  font-weight: var(--weight-semibold);
+}
+.chart-legend__pct {
+  color: var(--color-text-subtle);
+  font-variant-numeric: var(--numeric);
+  min-inline-size: 2.25rem;
+  text-align: end;
+}
+
+/* Sparkline */
+.sparkline {
+  opacity: 0;
+  animation: chartFade var(--duration-4) var(--ease-standard) 0.2s both;
+}
+.sparkline__line {
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.sparkline__fill {
+  fill: var(--color-accent);
+  opacity: 0.1;
+}
+
+/* Progress rows */
+.prow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.prow__meta {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 6.5rem;
+}
+.prow__label {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+.prow__caption {
+  font-size: var(--text-2xs);
+  color: var(--color-text-subtle);
+}
+.prow__track {
+  flex: 1;
+  block-size: 0.25rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+.prow__bar {
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transform-origin: left;
+  animation: growBar var(--duration-4) var(--ease-out) both;
+}
+[dir='rtl'] .prow__bar {
+  transform-origin: right;
+}
+.prow__value {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  min-inline-size: 2rem;
+  text-align: end;
+  font-variant-numeric: var(--numeric);
+}
+
+@media (max-width: 900px) {
+  .chart-pie {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .chart-legend {
+    flex: 1 1 12rem;
+  }
+  .chart-bars__text {
+    inline-size: 7rem;
+  }
+}
+

@@ -1,0 +1,183 @@
+{
+  "@@locale": "en",
+  "appName": "Flow",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "title": "Sign in to Flow",
+  "tagline": "Every document, from request to approval",
+  "newHere": "New here? Create an account",
+  "haveAccount": "Already have an account? Sign in",
+  "regTitle": "Create your Flow account",
+  "regNote": "A new account has no permissions. The finance manager gives you access afterwards.",
+  "regSubmit": "Create account",
+  "fullName": "Full name",
+  "factory": "Factory",
+  "factoryPick": "Pick your factory",
+  "department": "Department",
+  "departmentPick": "Pick your department",
+  "position": "Position",
+  "confirmPassword": "Confirm password",
+  "weak": "Use at least 8 characters.",
+  "mismatch": "Passwords do not match.",
+  "exists": "An account with this email already exists.",
+  "fieldsRequired": "Fill in every field.",
+  "signIn": "Sign in",
+  "email": "Email",
+  "password": "Password",
+  "server": "Server address",
+  "serverHint": "https://flow.example.com",
+  "signOut": "Sign out",
+  "invalidLogin": "Wrong email or password.",
+  "rememberMe": "Remember me on this device",
+  "twoFactorTitle": "Two-step verification",
+  "twoFactorHint": "Enter the 6-digit code from your authenticator app. Lost your phone? Enter a recovery code instead.",
+  "twoFactorCode": "Verification code",
+  "twoFactorSubmit": "Verify and sign in",
+  "twoFactorInvalid": "That code is not right, or it has expired. Try the current code from your app.",
+  "twoFactorBack": "Back to sign in",
+  "network": "Could not reach the server.",
+  "rateLimited": "Too many attempts. Wait a few minutes, then try again.",
+  "sessionEnded": "Your session ended. Sign in again.",
+  "serverProblem": "The server has a problem. Try again later.",
+  "failed": "Something went wrong. Try again.",
+  "documents": "Documents",
+  "empty": "No documents yet.",
+  "retry": "Try again",
+  "language": "العربية",
+  "amount": "Amount",
+  "status": "Status",
+  "creator": "Created by",
+  "stage": "Stage",
+  "whereNow": "Where it is now",
+  "heldBy": "Held by",
+  "noHolder": "Nobody holds it",
+  "onBehalf": "on behalf of",
+  "paperHolder": "Held by",
+  "paperLocation": "Kept at",
+  "trail": "Custody trail",
+  "approve": "Approve",
+  "approveTitle": "Approve this document?",
+  "approveBody": "It moves to the next stage and cannot be undone by you.",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "approved": "Approved",
+  "changed": "This document changed. Reloaded the latest version.",
+  "statusDraft": "Draft",
+  "statusInReview": "In review",
+  "statusAtPurchasing": "At purchasing",
+  "statusReturnedToAdmin": "Returned to accounts admin",
+  "statusReturned": "Returned",
+  "statusApproved": "Approved",
+  "statusPaid": "Paid",
+  "statusCancelled": "Cancelled",
+  "kindArrived": "Reached the stage",
+  "kindReceived": "Paper received",
+  "kindApproved": "Approved",
+  "kindReturned": "Returned",
+  "kindSubmit": "Submitted",
+  "kindRelay": "Relayed",
+  "kindWithdraw": "Withdrawn",
+  "kindTransfer": "Paper handed over",
+  "stageN": "Stage",
+  "navDesk": "Desk",
+  "navSupport": "Support",
+  "navMine": "My Documents",
+  "navApprovals": "Approvals",
+  "navAll": "All Documents",
+  "navNotifications": "Notifications",
+  "menu": "Menu",
+  "notifEmpty": "You are all caught up.",
+  "notifMarkAll": "Mark all as read",
+  "evAwaitingAction": "{type} is waiting for your action",
+  "@evAwaitingAction": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evReturned": "Your {type} was returned",
+  "@evReturned": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evApproved": "Your {type} was approved",
+  "@evApproved": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evAtPurchasing": "Your {type} reached Purchasing",
+  "@evAtPurchasing": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evReturnToRelay": "A returned {type} needs your relay",
+  "@evReturnToRelay": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDmMessage": "{sender}: {excerpt}",
+  "@evDmMessage": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "excerpt": {
+        "type": "String"
+      }
+    }
+  },
+  "evPurchased": "Your {type} was purchased",
+  "@evPurchased": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evPaid": "Your {type} was paid",
+  "@evPaid": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDelegationStarted": "You were delegated approval authority until {endsAt}",
+  "@evDelegationStarted": {
+    "placeholders": {
+      "endsAt": {
+        "type": "String"
+      }
+    }
+  },
+  "evCancelled": "Your {type} was cancelled",
+  "@evCancelled": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evAccessGranted": "Your account access was updated. You can create: {types}",
+  "@evAccessGranted": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "evStepReminder": "{type} has been waiting for you for {hours} hours"
+}

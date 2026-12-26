@@ -1,0 +1,163 @@
+.lgraph__node-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+.lgraph__node-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.lgraph__node-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lgraph__node-sub {
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+  line-height: var(--leading-snug);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lgraph__node-chips {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+.lgraph__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-style: normal;
+  font-size: 0.625rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-xs);
+  padding: 0 0.3rem;
+}
+/* Completed: filled, quiet, checked — the path already walked. */
+.lgraph__node--completed {
+  background: var(--color-surface-muted);
+  border-color: var(--color-border-strong);
+}
+.lgraph__node--completed .lgraph__node-icon {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+/* Current: the accent frame, a soft tint, and a dot that breathes. This is the paper. */
+.lgraph__node--current {
+  border-color: var(--color-accent);
+  border-width: 2px;
+  background: linear-gradient(165deg, var(--color-accent-soft), var(--color-surface-raised) 65%);
+  box-shadow: 0 0 0 4px var(--color-accent-soft), 0 14px 30px -14px var(--color-accent-line);
+}
+.lgraph__node--current .lgraph__node-icon {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.lgraph__node--current .lgraph__node-label {
+  color: var(--color-accent-strong);
+}
+.lgraph__pulse {
+  position: absolute;
+  inset-block-start: -5px;
+  inset-inline-end: -5px;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  border: 2px solid var(--color-surface-raised);
+  animation: lgraphPulse 1.8s var(--ease-in-out) infinite;
+}
+@keyframes lgraphPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--color-accent-soft);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 7px var(--color-accent-soft);
+    opacity: 0.65;
+  }
+}
+/* Ahead: an outline, plainly not reached yet. */
+.lgraph__node--upcoming {
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+}
+/* The branch not taken: dimmed, dashed, still readable — decided, not forgotten. */
+.lgraph__node--not_taken {
+  opacity: 0.48;
+  border-style: dashed;
+  background: var(--color-surface);
+}
+.lgraph__node--returned {
+  border-color: var(--color-warning);
+  background: var(--color-warning-bg);
+}
+.lgraph__node--returned .lgraph__node-icon {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.lgraph__legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+}
+.lgraph__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.lgraph__swatch {
+  inline-size: 14px;
+  block-size: 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-muted);
+}
+.lgraph__swatch--current {
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.lgraph__swatch--upcoming {
+  border-style: dashed;
+  background: var(--color-surface-raised);
+}
+.lgraph__swatch--not_taken {
+  border-style: dashed;
+  background: var(--color-surface);
+  opacity: 0.48;
+}
+.lgraph__hint {
+  margin-inline-start: auto;
+  color: var(--color-text-subtle);
+}
+@media (max-width: 900px) {
+  .lgraph {
+    padding: var(--space-3) var(--space-4);
+  }
+  .lgraph__viewport {
+    block-size: 340px;
+  }
+  .lgraph__hint {
+    display: none;
+  }
+}

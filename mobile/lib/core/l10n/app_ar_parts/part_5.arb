@@ -1,0 +1,185 @@
+{
+  "gPerson": "الشخص",
+  "gSend": "إرسال",
+  "gNote": "الرسالة",
+  "gDone": "تم",
+  "gForward": "مشاركة",
+  "gForwardTitle": "مشاركة هذا المستند",
+  "gForwardBody": "يستطيع الشخص فتح المستند وقراءته ويصله إشعار. لا يتغير شيء آخر.",
+  "gForwarded": "تمت المشاركة",
+  "gReassign": "تحويل إلى زميل",
+  "gReassignTitle": "تحويل هذه الخطوة إلى زميل",
+  "gReassignBody": "اختر شخصًا يستطيع العمل على هذه الخطوة. يصله إشعار ويُسجَّل التحويل.",
+  "gReassigned": "تم التحويل",
+  "gDeleteDraft": "حذف المسودة",
+  "gDeleteTitle": "حذف هذه المسودة؟",
+  "gDeleteBody": "تُحذف المسودة نهائيًا.",
+  "gDeleted": "تم حذف المسودة",
+  "gOnBehalf": "إنشاء نيابة عن (اختياري)",
+  "gGlassTitle": "وصول طارئ",
+  "gGlassBody": "افتح هذا المستند خارج نطاقك المعتاد. السبب إلزامي ويُسجَّل، ويصل إشعار فوري للرئيس المالي والمدير العام.",
+  "gReason": "السبب",
+  "gReasonHint": "10 أحرف على الأقل",
+  "gGlassOpen": "فتح بوصول طارئ",
+  "gGlassOpened": "سُجّل الوصول الطارئ",
+  "gTransfer": "تسليم الورق",
+  "gTransferTitle": "تسليم الأصل الورقي",
+  "gTransferBody": "يصبح الشخص حامل الأصل المسجّل ويصله إشعار.",
+  "gTransferred": "تم تسليم الورق",
+  "gRemind": "تذكير الحاملين",
+  "gReminded": "أُرسل التذكير إلى {count} أشخاص",
+  "@gReminded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gAnnounce": "إعلان",
+  "gAnnounceTitle": "إرسال إعلان",
+  "gAudience": "الجمهور",
+  "gAllCompany": "الشركة كلها",
+  "gAnnounceSubject": "الموضوع",
+  "gAnnounced": "أُرسل إلى {count} أشخاص",
+  "@gAnnounced": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gRequestDelegation": "طلب تفويض",
+  "gRequestDelegationBody": "يصل إشعار لمن يستطيع إعداد التفويض. لا يُنشأ شيء حتى ينفذه أحدهم.",
+  "gRequested": "أُرسل الطلب",
+  "gSuspend": "إيقاف",
+  "gReactivate": "إعادة تفعيل",
+  "gResetPassword": "إعادة تعيين كلمة المرور",
+  "gEndSessions": "إنهاء الجلسات",
+  "gSuspended": "موقوف",
+  "gActive": "نشط",
+  "gConfirmSuspend": "إيقاف {name}؟",
+  "@gConfirmSuspend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmReactivate": "إعادة تفعيل {name}؟",
+  "@gConfirmReactivate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmReset": "إعادة تعيين كلمة مرور {name}؟",
+  "@gConfirmReset": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmSessions": "إنهاء كل جلسات {name}؟",
+  "@gConfirmSessions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmBodySuspend": "لن يستطيع الدخول حتى تعيد تفعيل الحساب. تنتهي جلساته الآن.",
+  "gConfirmBodyReactivate": "يستطيع الدخول مرة أخرى.",
+  "gConfirmBodyReset": "تظهر كلمة مرور مؤقتة مرة واحدة. تنتهي جلساته الآن.",
+  "gConfirmBodySessions": "يُسجَّل خروجه من كل مكان ويجب أن يدخل من جديد.",
+  "gDownloadAll": "تنزيل الكل (zip)",
+  "gActivityTitle": "نشاطي",
+  "gActivitySubtitle": "ما فعلته في النظام. أفعالك أنت فقط.",
+  "gTempPasswordTitle": "كلمة مرور مؤقتة",
+  "gTempPasswordNote": "أعطها للشخص الآن. تظهر مرة واحدة فقط.",
+  "gNavActivity": "نشاطي",
+  "gBulkApprove": "اعتماد المحدد",
+  "gCapDept": "القسم",
+  "gCapDuration": "المدة",
+  "gDurNone": "بلا تاريخ انتهاء",
+  "gDurDay": "يوم",
+  "gDurWeek": "أسبوع",
+  "gDurMonth": "30 يومًا",
+  "gAllDepts": "كل الأقسام",
+  "gNavUsersAdmin": "الحسابات",
+  "gDeptPick": "القسم (اختياري)",
+  "evDraftCreatedForYou": "أُنشئت لك مسودة {type}",
+  "@evDraftCreatedForYou": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDocumentForwarded": "شُورك معك مستند {type}",
+  "@evDocumentForwarded": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDocumentReassigned": "حُوّلت إليك خطوة في {type}",
+  "@evDocumentReassigned": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evBreakGlass": "وصول طارئ إلى مستند: {reason}",
+  "@evBreakGlass": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "evAnnouncement": "{title}",
+  "@evAnnouncement": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "evDelegationRequested": "{from} طلب تفويضًا: {note}",
+  "@evDelegationRequested": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "evPaperTransferred": "أصبحت تحمل أصلًا ورقيًا",
+  "capabilitiesExpiry": "مدة المنح",
+  "capabilitiesDepartments": "الأقسام التي يمكن لهذا الشخص رؤيتها",
+  "capabilitiesReadOnly": "وضع القراءة فقط",
+  "capabilitiesReadOnlyHint": "يوقف كل إجراءات الكتابة لهذا الحساب. تبقى القراءة كما هي.",
+  "capabilitiesReadOnlyOn": "تحويل إلى قراءة فقط",
+  "capabilitiesReadOnlyOff": "السماح بالكتابة مرة أخرى",
+  "accessEdit": "تحديد الصلاحيات",
+  "accessId": "الرقم",
+  "accessJoined": "تاريخ التسجيل",
+  "accessRoles": "أدوار الاعتماد (للمدير المالي التنفيذي والمدير العام والمشرف العام)",
+  "accessRolesLocked": "هذا الحساب يحمل أدوار اعتماد. المشرف العام وحده يستطيع تغييره.",
+  "accessStatus": "الحالة",
+  "accessUser": "المستخدم",
+  "accountLanguage": "اللغة",
+  "accountMobile": "تطبيق الموبايل",
+  "accountMobileText": "سجّل الدخول إلى تطبيق Flow على الموبايل بنفس البريد وكلمة المرور. رقمك واسمك وصورتك وصلاحياتك هي نفسها هناك.",
+  "accountNotifications": "إعدادات الإشعارات",
+  "accountNotificationsHint": "اختر الأحداث التي تصلك عنها إشعارات.",
+  "accountOpenSettings": "فتح إعدادات الحساب",
+  "accountOtherDevice": "جهاز آخر",
+  "accountPendingText": "رقمك في Flow هو {id}. أرسله للمدير المالي التنفيذي ليمنحك صلاحية أنواع المستندات والمصنع المطلوبين."
+}

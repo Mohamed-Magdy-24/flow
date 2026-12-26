@@ -1,0 +1,141 @@
+{
+  "rolesAdmin": {
+    "title": "الأدوار",
+    "subtitle": "الأدوار الوظيفية بيانات: أنشئ دورًا وحدد خصائصه وما يستطيع فعله افتراضيًا، فيعمل فورًا.",
+    "newRole": "دور جديد",
+    "editRole": "تعديل الدور — {{name}}",
+    "codeHint": "حروف صغيرة وأرقام وشرطات سفلية. لا يتغير الرمز بعد الإنشاء.",
+    "flags": "الخصائص",
+    "bundle": "الصلاحيات الافتراضية",
+    "holders": "الحاملون",
+    "system": "نظامي",
+    "bundleHint": "ما يستطيع حامل هذا الدور فعله افتراضيًا. تظل الاستثناءات الفردية في شاشة الوصول سارية فوقه.",
+    "activeHint": "الدور غير النشط لا يمكن إسناده ويتوقف عن الاحتساب لمن يحملونه.",
+    "claimScope": "الاستحقاق",
+    "flag": {
+      "allSites": "كل المصانع",
+      "siteWideView": "رؤية شاملة للمصنع",
+      "topApprover": "معتمد أعلى",
+      "adminGrantOnly": "يمنحه المشرف العام فقط",
+      "signupOffered": "يُعرض عند التسجيل"
+    },
+    "flagHint": {
+      "allSites": "يصل حاملوه إلى كل مصنع، مُسندًا إليهم أم لا.",
+      "siteWideView": "يرى حاملوه كل مستندات المصانع التي يصلون إليها.",
+      "topApprover": "يعتمد حاملوه في أعلى سلسلة أي مصنع.",
+      "adminGrantOnly": "المشرف العام وحده يمنح هذا الدور؛ لا يستطيع من دونه.",
+      "signupOffered": "يظهر في نموذج التسجيل ما دام استحقاقه شاغرًا."
+    },
+    "claim": {
+      "none": "يُحمل بحرية",
+      "global": "مرة واحدة على مستوى الشركة",
+      "factory": "مرة واحدة لكل مصنع",
+      "department": "مرة واحدة لكل قسم"
+    }
+  },
+  "docTypes": {
+    "PR": "طلب شراء",
+    "CDV": "إذن صرف نقدية",
+    "PCV": "إذن صرف عهدة"
+  },
+  "forms": {
+    "pr": {
+      "description": "المطلوب",
+      "requiredBy": "مطلوب قبل",
+      "justification": "المبررات"
+    },
+    "cdv": {
+      "payee": "المستفيد",
+      "paymentMethod": "طريقة الدفع",
+      "purpose": "الغرض"
+    },
+    "pcv": {
+      "payee": "المستفيد",
+      "purpose": "الغرض"
+    },
+    "options": {
+      "cash": "نقدًا",
+      "cheque": "شيك",
+      "transfer": "تحويل بنكي"
+    }
+  },
+  "home": {
+    "greeting": "مرحبًا، {{name}}",
+    "subtitle": "{{awaiting}} في انتظار إجرائك. لديك {{mine}} مستند مفتوح.",
+    "subtitleMine": "لديك {{mine}} مستندات مفتوحة.",
+    "subtitleUnknown": "تعذّر تحميل أرقامك حالياً.",
+    "awaiting": "في انتظارك",
+    "inReview": "مستنداتك قيد المراجعة",
+    "returned": "مُرتجعة إليك",
+    "recent": "آخر مستنداتك",
+    "recentEmpty": "لم تنشئ أي مستند بعد.",
+    "open": "فتح",
+    "morning": "صباح الخير",
+    "afternoon": "مساء الخير",
+    "evening": "مساء الخير",
+    "queue": "طابور الموافقات",
+    "throughput": "المقدَّم هذا الشهر",
+    "thisMonth": "هذا الشهر",
+    "vsLastMonth": "مقارنة بالشهر الماضي",
+    "pendingNow": "معلَّق الآن",
+    "returnedRate": "المرتجع",
+    "approvedMonth": "اعتُمد هذا الشهر",
+    "stageMix": "التوزيع على المراحل",
+    "stageMixSub": "{{total}} مستند في المسار",
+    "stage": "المرحلة {{n}}",
+    "noPending": "لا يوجد شيء معلَّق في المسار.",
+    "cleanRate": "{{pct}}٪ من المستندات المقدَّمة لم تُرجَع أبدًا.",
+    "viewAll": "عرض الكل",
+    "chartApproved": "المعتمدة",
+    "noSubmittedYet": "لم يُقدَّم أي مستند بعد، فلا يوجد معدل إرجاع لعرضه."
+  },
+  "documents": {
+    "mineTitle": "مستنداتي",
+    "allTitle": "كل المستندات",
+    "empty": "لا توجد مستندات تطابق هذه الفلاتر.",
+    "emptyHint": "أنشئ مستندًا أو غيّر الفلاتر.",
+    "searchPlaceholder": "الرقم أو الملخص",
+    "newTitle": "مستند جديد",
+    "chooseType": "نوع المستند",
+    "chooseFactory": "المصنع",
+    "saveDraft": "حفظ كمسودة",
+    "saveAndSubmit": "حفظ وإرسال",
+    "draftRestored": "تمت استعادة اختياراتك السابقة في هذا النموذج. لا تُحفظ المبالغ ولا التفاصيل المكتوبة على هذا الجهاز أبدًا.",
+    "noTypes": "صلاحياتك لا تسمح بإنشاء مستندات.",
+    "sortLabel": "الترتيب",
+    "sortUpdated": "الأحدث تحديثًا",
+    "sortWaiting": "الأطول انتظارًا",
+    "savedFilters": "الفلاتر المحفوظة",
+    "savedFiltersPlaceholder": "تطبيق فلتر محفوظ",
+    "saveFilter": "حفظ الفلتر",
+    "saveFilterTitle": "حفظ الفلاتر الحالية",
+    "filterName": "اسم الفلتر",
+    "filterSaved": "تم حفظ الفلتر",
+    "filterDeleted": "تم حذف الفلتر",
+    "formCode": "نموذج {{code}}",
+    "createdFrom": "أُنشئ من",
+    "createdTo": "أُنشئ إلى",
+    "amountMin": "المبلغ من",
+    "amountMax": "المبلغ إلى",
+    "currency": "العملة",
+    "creator": "المنشئ",
+    "handler": "المسؤول الحالي",
+    "factory": "المصنع",
+    "allFactories": "كل المصانع",
+    "anyPerson": "أي شخص",
+    "clearFilters": "مسح الفلاتر",
+    "renameFilter": "إعادة تسمية",
+    "editFilter": "تحديث بالفلاتر الحالية",
+    "shareFilter": "مشاركة",
+    "shareFilterTitle": "مشاركة هذا الفلتر",
+    "shareWithPerson": "شخص",
+    "shareWithRole": "دور",
+    "shareWithFactory": "مصنع",
+    "sharedBy": "شاركه {{name}}",
+    "filterUpdated": "تم تحديث الفلتر",
+    "filterShared": "تمت مشاركة الفلتر",
+    "filterUnshared": "أُزيلت المشاركة",
+    "noShares": "غير مشترك مع أحد بعد.",
+    "shareHint": "يمكنهم تطبيق هذا الفلتر. لا يمنحهم أي صلاحية وصول للمستندات."
+  }
+}

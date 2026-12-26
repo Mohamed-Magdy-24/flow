@@ -1,0 +1,172 @@
+.hero__kpiv {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-figure);
+  font-variant-numeric: var(--numeric);
+  line-height: 1.1;
+}
+.hero__kpil {
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-hero-muted);
+}
+.hero__nochart {
+  min-height: 4rem;
+}
+/* The plot takes whatever height the plate has left, so a tall stage mix beside it never leaves a hole. */
+.hero > .chart {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-block-size: 210px;
+}
+/* The chart on the dark plate reads the plate's own ink, not the page's. */
+.hero .chart__grid {
+  stroke: var(--color-hero-rule);
+}
+.hero .chart__tick,
+.hero .chart__label {
+  fill: var(--color-hero-muted);
+}
+.hero .chart__line {
+  stroke: var(--color-accent);
+}
+.hero .chart__compare {
+  stroke: var(--color-hero-muted);
+}
+.hero .chart__fill-top {
+  stop-color: var(--color-accent);
+  stop-opacity: 0.28;
+}
+.hero .chart__crosshair circle {
+  stroke: var(--color-hero-bg);
+}
+
+/* ---------------------------------------------------------------- stage mix */
+.stagemix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+.stagemix__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.stagemix__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-subtle);
+  transition: color var(--duration-2) var(--ease-standard), border-color var(--duration-2) var(--ease-standard);
+}
+.stagemix__link:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+.stagemix__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+}
+.stagemix__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-block-start: 1px solid var(--color-rule-soft);
+  padding-block-start: var(--space-3);
+  margin-block-start: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.stagemix__thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-rule);
+  color: var(--color-text-subtle);
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------- counters */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: var(--space-3);
+}
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color var(--duration-2) var(--ease-standard), background var(--duration-2) var(--ease-standard);
+}
+.tile:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-raised);
+}
+/* The one counter that is waiting on the reader carries the accent edge. */
+.tile--hl {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-line);
+}
+.tile--hl::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  background: var(--color-accent);
+  border-start-start-radius: var(--radius-lg);
+  border-end-start-radius: var(--radius-lg);
+}
+.tile__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-subtle);
+}
+.tile__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-subtle);
+}
+.tile__label {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.tile__value {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-figure);
+  font-variant-numeric: var(--numeric);
+  line-height: 1;
+}
+.tile__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: 1.75rem;
+}

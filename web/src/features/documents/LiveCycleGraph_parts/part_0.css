@@ -1,0 +1,178 @@
+/*
+ * The live cycle graph: the editor's cards and wires, read-only, wearing the paper's place
+ * on them. Completed is filled and quiet with a check; the node holding the paper carries
+ * the accent frame, a soft tint and a breathing dot, and the wire arriving at it travels;
+ * what is ahead is an outline; the side of a branch the paper did not take is dimmed but
+ * still legible, because it is part of the route a reader is checking. Theme tokens only,
+ * so every appearance keeps the same contrast story.
+ */
+.lgraph {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+}
+.lgraph:fullscreen {
+  border-radius: 0;
+  background: var(--color-bg);
+}
+.lgraph__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.lgraph__now {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-accent-strong);
+}
+.lgraph__tools {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.lgraph__tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.lgraph__tools button:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+.lgraph__tools button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.lgraph__zoom {
+  min-inline-size: 3.2em;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  font-variant-numeric: var(--numeric);
+}
+.lgraph__viewport {
+  position: relative;
+  block-size: 420px;
+  overflow: hidden;
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(circle, var(--color-rule-soft) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--color-canvas);
+  cursor: grab;
+  touch-action: none;
+}
+.lgraph:fullscreen .lgraph__viewport {
+  flex: 1;
+  block-size: auto;
+}
+.lgraph__viewport:active {
+  cursor: grabbing;
+}
+.lgraph__surface {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  transform-origin: 0 0;
+}
+.lgraph__wires {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.lgraph__wire {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 1.6;
+  transition: stroke var(--duration-3) var(--ease-standard), opacity var(--duration-3) var(--ease-standard);
+}
+.lgraph__wire--taken {
+  stroke: var(--color-accent);
+  stroke-width: 2.2;
+}
+.lgraph__wire--current {
+  stroke: var(--color-accent);
+  stroke-width: 2.2;
+}
+.lgraph__wire--upcoming {
+  stroke: var(--color-border-strong);
+  stroke-dasharray: 5 5;
+  opacity: 0.75;
+}
+.lgraph__wire--not_taken {
+  stroke: var(--color-rule);
+  stroke-dasharray: 2 6;
+  opacity: 0.55;
+}
+.lgraph__arrowhead {
+  fill: var(--color-border-strong);
+}
+/* The wire the paper is travelling: a dash that keeps moving toward the node holding it. */
+.lgraph__wire-flow {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 7 13;
+  animation: lgraphFlow 800ms linear infinite;
+}
+@keyframes lgraphFlow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+.lgraph__branch {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 1px var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.lgraph__branch--taken,
+.lgraph__branch--current {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+.lgraph__branch--not_taken {
+  opacity: 0.55;
+}
+.lgraph__nodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lgraph__node {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  box-sizing: border-box;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  transition: border-color var(--duration-3) var(--ease-standard), background var(--duration-3) var(--ease-standard),
+    box-shadow var(--duration-3) var(--ease-standard), opacity var(--duration-3) var(--ease-standard);
+}
