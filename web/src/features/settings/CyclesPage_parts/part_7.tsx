@@ -1,0 +1,21 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { Input } from '../../../design-system/components';
+import { CyclesApprovalFields } from './part_9';
+import { CyclesOwnerFields, CyclesSubflowFields } from './part_8';
+
+export function CyclesInspector({
+  node, board, types, people, roles, i18n, active, labelOf, roleName, nodeUpdate, setBranchTarget, resolverFor,
+}: any) {
+  const { t } = useTranslation();
+  return (
+    <div className="cboard__fields">
+      {node.kind === 'approval' && <p className="cboard__hint">{t('canvas.whoPrints')} · <Link to="/settings/paper-permissions">{t('canvas.whoPrintsHint')}</Link></p>}
+      <Input label={t('canvas.label')} value={labelOf(node)} maxLength={80} onChange={(e) => nodeUpdate(node.id, { label: e.target.value })} />
+      {node.kind === 'subflow' && <CyclesSubflowFields node={node} board={board} types={types} i18n={i18n} active={active} labelOf={labelOf} setBranchTarget={setBranchTarget} nodeUpdate={nodeUpdate} />}
+      {node.kind !== 'trigger' && node.kind !== 'subflow' && <CyclesOwnerFields node={node} people={people} roles={roles} i18n={i18n} roleName={roleName} resolverFor={resolverFor} nodeUpdate={nodeUpdate} />}
+      {node.kind === 'approval' && <CyclesApprovalFields node={node} board={board} types={types} i18n={i18n} labelOf={labelOf} roleName={roleName} nodeUpdate={nodeUpdate} setBranchTarget={setBranchTarget} />}
+    </div>
+  );
+}
