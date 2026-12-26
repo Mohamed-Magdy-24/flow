@@ -62,7 +62,7 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.safePop(),
         ),
       ),
       body: BlocBuilder<AccessRequestsCubit, ResourceState<ApprovalInbox>>(

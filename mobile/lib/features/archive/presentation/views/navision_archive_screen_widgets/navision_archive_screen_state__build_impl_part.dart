@@ -8,7 +8,7 @@ extension _NavisionArchiveScreenStateParts2 on _NavisionArchiveScreenState {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.safePop(),
         ),
       ),
       body: ListView(

@@ -112,7 +112,7 @@ extension _FiltersSheetStateParts2 on _FiltersSheetState {
                       FilledButton(
                         onPressed: () async {
                           await _cubit.applyFilters(_values());
-                          if (context.mounted) Navigator.of(context).pop();
+                          if (context.mounted) context.safePop();
                         },
                         child: Text(t('documents.apply')),
                       ),
@@ -120,7 +120,7 @@ extension _FiltersSheetStateParts2 on _FiltersSheetState {
                       TextButton(
                         onPressed: () async {
                           await _cubit.clearFilters();
-                          if (context.mounted) Navigator.of(context).pop();
+                          if (context.mounted) context.safePop();
                         },
                         child: Text(t('documents.clearFilters')),
                       ),

@@ -183,5 +183,4 @@ class PushService {
       rethrow;
     }
   }
-
 }
