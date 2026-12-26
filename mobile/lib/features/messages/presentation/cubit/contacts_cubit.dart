@@ -1,10 +1,10 @@
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/messages/domain/entities/message_dtos.dart';
 import 'package:flow_mobile/features/messages/domain/repositories/messaging_repository.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 /// The people this account may message, loaded for the new-conversation sheet.
 /// Nothing loads until [load] is called: the sheet decides when.
-class ContactsCubit extends ResourceCubit<List<JsonMap>> {
+class ContactsCubit extends ResourceCubit<List<ContactDto>> {
   ContactsCubit(MessagingRepository repo)
     : _repo = repo,
       super(repo.contacts, autoLoad: false);

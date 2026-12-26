@@ -49,32 +49,19 @@ class _ThreadViewState extends State<_ThreadView> {
             child: Builder(
               builder: (context) {
                 if (data is ResourceLoading<ThreadData>) {
-                  return const Center(child: FlowLoading(size: 64));
+                  return FlowLoadingView(size: 64);
                 }
                 if (data is ResourceFailed<ThreadData>) {
-                  return Center(
-                    child: Text(
-                      data.failure.sentence(t),
-                      style: flowText(Tk.tSm, color: Palette.muted),
-                    ),
-                  );
+                  return FlowErrorView(message: data.failure.sentence(t));
                 }
                 final items =
                     (data as ResourceLoaded<ThreadData>).data.messages;
                 if (items.isEmpty) {
-                  return Center(
-                    child: Text(
-                      t('noMessages'),
-                      style: flowText(Tk.tSm, color: Palette.muted),
-                    ),
-                  );
+                  return FlowEmptyView(message: t('noMessages'));
                 }
-                return ListView(
-                  padding: const EdgeInsets.all(Tk.s4),
-                  children: [
-                    for (final m in items)
-                      Align(
-                        alignment: m['sender_id'] == me
+                return ListView.builder(
+                  padding: const EdgeInsets.all(Tk.s4), itemCount: items.length, itemBuilder: (context, index) { final m = items[index]; return Align(
+                        alignment: m.senderId == me
                             ? AlignmentDirectional.centerEnd
                             : AlignmentDirectional.centerStart,
                         child: Container(
@@ -88,26 +75,24 @@ class _ThreadViewState extends State<_ThreadView> {
                                 .clamp(0.0, 560.0),
                           ),
                           decoration: BoxDecoration(
-                            color: m['sender_id'] == me
+                            color: m.senderId == me
                                 ? Palette.inverseBg
                                 : Palette.surface,
                             borderRadius: BorderRadius.circular(Tk.rMd),
                             border: Border.all(color: Palette.border),
                           ),
                           child: Text(
-                            '${m['body']}',
+                            m.body,
                             style: flowText(
                               Tk.tSm,
-                              color: m['sender_id'] == me
+                              color: m.senderId == me
                                   ? Palette.inverseText
                                   : Palette.text,
                               height: 1.5,
                             ),
                           ),
                         ),
-                      ),
-                  ],
-                );
+                      ); });
               },
             ),
           ),
