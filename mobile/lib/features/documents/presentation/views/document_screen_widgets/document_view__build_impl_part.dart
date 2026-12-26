@@ -50,20 +50,20 @@ extension _DocumentViewParts5 on _DocumentView {
               const SizedBox(height: Tk.s3),
               _HeaderStrip(
                 step: (doc['currentStep'] as num).toInt(),
-                total: (doc['workflowSteps'] as List).length,
+                total: doc.list('workflowSteps').length,
               ),
             ],
             const SizedBox(height: Tk.s4),
             _documentViewBuildImplPartSection3(doc, status, t),
             CycleGraphSection(doc: doc, t: t),
-            _Section(t('whereNow'), LucideIcons.mapPin, [
+            if (where.isNotEmpty) _Section(t('whereNow'), LucideIcons.mapPin, [
               Text(
                 '${t('stageN')} ${where['step']}',
                 style: flowText(Tk.tMd, w: FontWeight.w600),
               ),
               const SizedBox(height: Tk.s1),
               Text(
-                (where['holders'] as List).isEmpty
+                where.list('holders').isEmpty
                     ? t('noHolder')
                     : '${t('heldBy')} ${_holders(where['holders'] as List, t)}',
                 style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),

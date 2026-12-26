@@ -8,6 +8,7 @@ import 'package:flow_mobile/features/archive/presentation/views/archive_screens.
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 ApiClient? _api;
 Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
@@ -60,7 +61,7 @@ void main() {
             crossSearch: false,
             onOpenDoc: (_) {},
             sites: const [
-              {'id': 's1', 'code': 'F1'},
+              PayloadDto({'id': 's1', 'code': 'F1'}),
             ],
             canUpload: true,
             canManage: true,

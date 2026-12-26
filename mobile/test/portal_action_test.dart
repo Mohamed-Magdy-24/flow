@@ -5,6 +5,7 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/portal/domain/repositories/portal_repository.dart';
 import 'package:flow_mobile/features/portal/presentation/cubit/portal_cubit.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 class _FakePortalRepository implements PortalRepository {
   String? lastAction;

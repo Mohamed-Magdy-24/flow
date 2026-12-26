@@ -11,18 +11,19 @@ import 'package:flow_mobile/features/onboarding/presentation/cubit/onboarding_cu
 import 'package:flow_mobile/features/settings/data/guide_progress_store.dart';
 import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 PayloadDto me({
   String? onboardingCompletedAt,
   List<String> roles = const ['standard_user'],
   PayloadDto effective = const PayloadDto.empty(),
-}) => {
+}) => PayloadDto({
   'id': 'u1',
   'fullName': 'Test User',
   'onboardingCompletedAt': onboardingCompletedAt,
   'roles': roles,
   'effective': effective,
-};
+});
 
 class _Profile implements ProfileRepository {
   _Profile(this.account);
@@ -43,14 +44,14 @@ class _Profile implements ProfileRepository {
   Future<void> completeOnboarding() async {
     if (completeError != null) throw completeError!;
     completions++;
-    account = {...account, 'onboardingCompletedAt': '2026-12-23T00:00:00Z'};
+    account = PayloadDto({...account, 'onboardingCompletedAt': '2026-12-23T00:00:00Z'});
   }
 
   @override
-  Future<PayloadDto> guideState() async => {
+  Future<PayloadDto> guideState() async => PayloadDto({
     'pendingGuideRoles': pending,
     'guideSeenRoles': const [],
-  };
+  });
 
   @override
   Future<void> ackGuides(List<String> roleCodes) async => acks.add(roleCodes);

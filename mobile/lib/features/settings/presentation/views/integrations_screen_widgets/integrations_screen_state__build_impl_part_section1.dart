@@ -33,9 +33,9 @@ extension _IntegrationsScreenStateParts3Section1 on _IntegrationsScreenState {
                 ),
               ],
               if (c['endpoints'] is List &&
-                  (c['endpoints'] as List).isNotEmpty) ...[
+                  c.list('endpoints').isNotEmpty) ...[
                 const SizedBox(height: Tk.s2),
-                for (final e in (c['endpoints'] as List).whereType<Map>())
+                for (final e in c.list('endpoints'))
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(

@@ -7,6 +7,7 @@ import 'package:flow_mobile/features/documents/data/draft_autosave_store.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 class _Store implements TokenStore {
   final m = <String, String>{};
@@ -31,7 +32,7 @@ class _DraftStore implements DraftAutosaveStore {
 
 class _FakeProfile implements ProfileRepository {
   @override
-  Future<PayloadDto> me() async => {'effective': <String, dynamic>{}};
+  Future<PayloadDto> me() async => PayloadDto({'effective': <String, dynamic>{}});
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -45,7 +46,7 @@ class _FakeDocs implements DocumentRepository {
   Future<PayloadDto> create(PayloadDto draft, {String? idempotencyKey}) async {
     creates++;
     createdBody = draft;
-    return {'id': 'doc-1', 'version': 1};
+    return PayloadDto({'id': 'doc-1', 'version': 1});
   }
 
   @override
@@ -60,7 +61,7 @@ class _FakeDocs implements DocumentRepository {
   final approveKeys = <String?>[];
 
   @override
-  Future<PayloadDto> get(String id) async => {'status': 'APPROVED'};
+  Future<PayloadDto> get(String id) async => PayloadDto({'status': 'APPROVED'});
 
   @override
   Future<void> approve(
