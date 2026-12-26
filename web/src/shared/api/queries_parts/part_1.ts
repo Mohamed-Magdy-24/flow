@@ -2,27 +2,14 @@ import { api, uploadFile } from '.././client';
 import type { AccessOptions, AccessRequestItem, AccessRequestOptions, AccessRule, AccessUser, AdminDocType, ArchiveFile, ArchiveItem, ArchiveLink, ArchiveLinkedItem, AttachmentItem, AuditEntry, AutomationDefinition, AutomationDelivery, AutomationOverview, AutomationRun, AutomationRunDetail, AutomationWorkflow, AutomationWorkflowDetail, ChatMessage, CycleCanvas, DashboardSummary, Delegation, Department, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, DocumentMovement, DocumentType, HolderLoad, Integration, IntegrationCall, IntegrationDetail, IntegrationShare, IntegrationSource, MovementTargets, MySignature, NavArchivePaper, NavArchiveSource, NavModule, NavModuleRecord, PortalConnection, PortalPaper, SourceTestResult, NotificationItem, OpenReceipt, Paged, PaperGrant, PaperGrantRow, PaperPermissionOverview, PaperState, PersonAccess, PrintRecord, PrintSheet, RuleActionOption, RuleBody, RuleHistoryEntry, SavedFilter, Site, StuckDocument, TrailEvent, UserWithSites, WhyAnswer } from '.././types';
 import { ALL_SITES } from '../../auth/AuthContext';
 import { siteOf } from './part_0';
-
 export const queries = {
-  rules: () => api<{ rules: AccessRule[]; actions: RuleActionOption[] }>('/rules'),
-  createRule: (body: RuleBody) => api<{ id: string; code: string }>('/rules', { method: 'POST', body }),
-  updateRule: (id: string, body: RuleBody) => api<void>(`/rules/${id}`, { method: 'PATCH', body }),
-  deleteRule: (id: string) => api<void>(`/rules/${id}`, { method: 'DELETE' }),
-  ruleStages: () => api<{ items: { id: string; label: string; cycle: string; stepNo: number; roleCode: string; typeCodes: string[] }[] }>('/rules/stages'),
-  ruleHistory: (code?: string) => api<{ entries: RuleHistoryEntry[] }>(`/rules/history${code ? `?code=${encodeURIComponent(code)}` : ''}`),
-  rulesWhy: (params: { userId: string; documentId?: string; action?: string }) => {
-    const q = new URLSearchParams(Object.entries(params).filter(([, v]) => Boolean(v)) as [string, string][]).toString();
-    return api<WhyAnswer>(`/rules/why?${q}`);
-  },
-  rulesWhoPerson: (userId: string) => api<PersonAccess>(`/rules/who/person/${userId}`),
-
+  rules: () => api<{ rules: AccessRule[]; actions: RuleActionOption[] }>('/rules'), createRule: (body: RuleBody) => api<{ id: string; code: string }>('/rules', { method: 'POST', body }), updateRule: (id: string, body: RuleBody) => api<void>(`/rules/${id}`, { method: 'PATCH', body }), deleteRule: (id: string) => api<void>(`/rules/${id}`, { method: 'DELETE' }), ruleStages: () => api<{ items: { id: string; label: string; cycle: string; stepNo: number; roleCode: string; typeCodes: string[] }[] }>('/rules/stages'), ruleHistory: (code?: string) => api<{ entries: RuleHistoryEntry[] }>(`/rules/history${code ? `?code=${encodeURIComponent(code)}` : ''}`), rulesWhy: (params: { userId: string; documentId?: string; action?: string }) => { const q = new URLSearchParams(Object.entries(params).filter(([, v]) => Boolean(v)) as [string, string][]).toString(); return api<WhyAnswer>(`/rules/why?${q}`); }, rulesWhoPerson: (userId: string) => api<PersonAccess>(`/rules/who/person/${userId}`),
   types: () => api<{ items: DocumentType[] }>('/document-types'),
   sites: () => api<{ items: Site[] }>('/sites'),
   users: () => api<{ items: UserWithSites[] }>('/users'),
   departments: () => api<{ items: Department[] }>('/departments'),
   adminCycles: () => api<{ items: CycleCanvas[] }>('/admin/cycles'),
   integrations: () => api<{ items: Integration[] }>('/integrations'),
-  /** Only the connections this account can use right now: its own, and the ones shared with it. */
   usableIntegrations: () => api<{ items: Integration[] }>('/integrations/usable'),
   integration: (id: string) => api<IntegrationDetail>(`/integrations/${id}`),
   integrationShares: (id: string) => api<{ items: IntegrationShare[] }>(`/integrations/${id}/shares`),
@@ -106,9 +93,6 @@ export const queries = {
   inbox: (params: URLSearchParams, activeSite: string) => api<Paged<DocumentListItem>>(`/inbox?${params.toString()}`, { siteId: siteOf(activeSite) }),
   detail: (id: string) => api<DocumentDetail>(`/documents/${id}`),
   documentOpens: (id: string) => api<{ items: OpenReceipt[] }>(`/documents/${id}/opens`),
-  // The account's signatures: several may be kept, exactly one is active, and approvals carry
-  // the active one. GET /me/signature (the active signature's image) stays the read every
-  // approval surface uses; the collection below is how the person manages the set.
   mySignatures: () => api<{ items: MySignature[] }>('/me/signatures'),
   addMySignature: (body: { mime: 'image/png'; data: string; label?: string; activate?: boolean }) =>
     api<MySignature>('/me/signatures', { method: 'POST', body }),
@@ -118,7 +102,6 @@ export const queries = {
   removeMySignature: (id: string) => api<void>(`/me/signatures/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   attachments: (id: string) => api<{ items: AttachmentItem[] }>(`/documents/${id}/attachments`),
   messages: (id: string) => api<{ items: ChatMessage[] }>(`/documents/${id}/messages`),
-  // The month buckets are the viewer's months, so the zone travels with the request.
   dashboard: (params: URLSearchParams, activeSite: string) => {
     const withZone = new URLSearchParams(params);
     if (!withZone.has('tz')) withZone.set('tz', Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -141,7 +124,6 @@ export const queries = {
   savedFilterRemove: (id: string) => api<void>(`/saved-filters/${id}`, { method: 'DELETE' }),
   auditLog: (params: URLSearchParams) => api<Paged<AuditEntry>>(`/audit-log?${params.toString()}`),
   adminDocTypes: () => api<{ items: AdminDocType[] }>('/admin/document-types'),
-  /** The types this account may raise, with their own names: a filter never carries a fixed code list. */
   documentTypes: () => api<{ items: DocumentType[] }>('/document-types'),
   accessUsers: () => api<{ items: AccessUser[] }>('/access/users'),
   accessOptions: () => api<AccessOptions>('/access/options'),
@@ -156,7 +138,6 @@ export const queries = {
   accessRequests: () => api<{ items: AccessRequestItem[]; pending: number }>('/access-requests'),
   notificationPrefs: () => api<{ muted: string[] }>('/notification-prefs'),
   setNotificationPref: (event: string, muted: boolean) => api<void>('/notification-prefs', { method: 'PUT', body: { event, muted } }),
-  /** Outside-app push: which channels this installation can send on, and the Web Push public key. */
   pushConfig: () => api<{ fcmConfigured: boolean; webPushConfigured: boolean; webPushPublicKey: string | null }>('/push/config'),
   putPushSubscription: (body: {
     channel: 'web';
@@ -202,8 +183,6 @@ export const queries = {
   archiveAutomationWorkflow: (id: string) => api<void>(`/automation/workflows/${id}`, { method: 'DELETE' }),
   saveAutomationDefinition: (id: string, definition: AutomationDefinition) =>
     api<{ versionId: string; versionNo: number; issues: { code: string; nodeId?: string; detail?: string }[] }>(`/automation/workflows/${id}/definition`, { method: 'PUT', body: { definition } }),
-  // The version saved a moment ago, named explicitly: what gets published is the board the person
-  // was looking at, not whatever happens to be the latest row by the time the call lands.
   publishAutomationWorkflow: (id: string, versionId?: string) =>
     api<{ versionId: string; versionNo: number }>(`/automation/workflows/${id}/publish`, { method: 'POST', ...(versionId ? { body: { versionId } } : {}) }),
   pauseAutomationWorkflow: (id: string) => api<void>(`/automation/workflows/${id}/pause`, { method: 'POST' }),

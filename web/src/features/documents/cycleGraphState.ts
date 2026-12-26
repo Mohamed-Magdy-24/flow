@@ -1,4 +1,4 @@
-import type { CycleEdgeState, CycleGraph, CycleNodeState, DocumentDetail } from '../../shared/api/types';
+import type { CycleEdgeState, CycleNodeState } from '../../shared/api/types';
 export type { CycleEdgeState, CycleNodeState };
 export type { CycleBranch } from './cycleGraphState_parts/part_0';
 export type { CycleGraphNodeInput } from './cycleGraphState_parts/part_1';
