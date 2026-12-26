@@ -13,3 +13,4 @@ import 'package:flow_mobile/features/push/push_route.dart';
 part 'push_service_parts/part_0.dart';
 part 'push_service_parts/part_1.dart';
 part 'push_service_parts/part_2.dart';
+part 'push_service_parts/part_3.dart';
