@@ -1,7 +1,7 @@
 part of '../shell_screen.dart';
 
 extension _ShellViewStateParts4Section3 on _ShellViewState {
-  Widget _shellViewStateDrawerPartSection3(String Function(String) t) {
+  Widget _shellViewStateDrawerPartSection3(dynamic t) {
     return Row(
       children: [
         const FlowLogo(size: 36),

@@ -1,7 +1,7 @@
 part of '../doc_type_editor_screen.dart';
 
 extension _DocTypeEditorFormStateParts5Section3 on _DocTypeEditorFormState {
-  Widget _docTypeEditorFormStatePagePartSection3(String Function(String) t) {
+  Widget _docTypeEditorFormStatePagePartSection3(dynamic t) {
     return LayoutBuilder(
       builder: (context, box) {
         final addStage = TextButton(

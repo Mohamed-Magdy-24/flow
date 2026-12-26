@@ -4,7 +4,7 @@ extension _DocumentViewParts5Section4 on _DocumentView {
   Widget _documentViewBuildImplPartSection4(
     dynamic doc,
     dynamic status,
-    String Function(String) t,
+    dynamic t,
   ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

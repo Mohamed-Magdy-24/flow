@@ -7,7 +7,7 @@ extension _AccountViewStateParts2Section2 on _AccountViewState {
     dynamic me,
     dynamic photoBusy,
     dynamic state,
-    String Function(String) t,
+    dynamic t,
   ) {
     return FlowCard(
       child: Column(

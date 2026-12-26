@@ -4,7 +4,7 @@ extension _DocumentViewParts5Section3 on _DocumentView {
   Widget _documentViewBuildImplPartSection3(
     dynamic doc,
     dynamic status,
-    String Function(String) t,
+    dynamic t,
   ) {
     return FlowCard(
       child: Column(

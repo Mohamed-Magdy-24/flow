@@ -3,7 +3,7 @@ part of '../onboarding_screen.dart';
 extension _TourViewStateParts1Section3 on _TourViewState {
   Widget _tourViewStateBuildImplPartSection3(
     BuildContext context,
-    String Function(String) t,
+    dynamic t,
     dynamic target,
   ) {
     return OutlinedButton.icon(
