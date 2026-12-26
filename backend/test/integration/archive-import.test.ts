@@ -120,8 +120,14 @@ describe('archive content search', () => {
     const payload = [`--${b}`, 'Content-Disposition: form-data; name="file"; filename="scan001.txt"', 'Content-Type: text/plain', '', 'Settlement with Zephyrine Logistics for pallet rental', `--${b}--`, ''].join('\r\n');
     const up = await h.app.inject({ method: 'POST', url: `/api/v1/archive/items/${item.body.id}/files`, headers: { authorization: `Bearer ${tokens.accountsadmin!}`, 'content-type': `multipart/form-data; boundary=${b}` }, payload });
     expect(up.statusCode).toBe(201);
-    const hit = await h.call('GET', '/archive/items?q=zephyrine', { token: tokens.accountsadmin! });
-    expect((hit.body.items as { id: string }[]).map((i) => i.id)).toContain(item.body.id);
+    // Text extraction runs in the background; poll until the record is searchable.
+    let ids: string[] = [];
+    for (let attempt = 0; attempt < 50 && !ids.includes(item.body.id); attempt++) {
+      const hit = await h.call('GET', '/archive/items?q=zephyrine', { token: tokens.accountsadmin! });
+      ids = (hit.body.items as { id: string }[]).map((i) => i.id);
+      if (!ids.includes(item.body.id)) await new Promise((r) => setTimeout(r, 100));
+    }
+    expect(ids).toContain(item.body.id);
     const miss = await h.call('GET', '/archive/items?q=nonexistentword', { token: tokens.accountsadmin! });
     expect(miss.body.items).toHaveLength(0);
   });
