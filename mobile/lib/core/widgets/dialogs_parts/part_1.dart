@@ -27,7 +27,7 @@ class _MyActivityView extends StatelessWidget {
     final t = context.watch<LocaleCubit>().state;
     return Scaffold(
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
-      body: BlocBuilder<ResourceCubit<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(
+      body: BlocSelector<ResourceCubit<List<PayloadDto>>, ResourceState<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(selector: (state) => state, 
         builder: (context, state) {
           final rows = state is ResourceLoaded<List<PayloadDto>> ? state.data : const <PayloadDto>[];
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [

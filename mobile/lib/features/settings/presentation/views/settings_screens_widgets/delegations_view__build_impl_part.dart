@@ -7,7 +7,7 @@ extension _DelegationsViewParts2 on _DelegationsView {
     final cubit = context.read<DelegationsCubit>();
     return Scaffold(
       appBar: _backBar(t, context),
-      body: BlocBuilder<DelegationsCubit, ResourceState<List<PayloadDto>>>(
+      body: BlocSelector<DelegationsCubit, ResourceState<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(selector: (state) => state, 
         builder: (context, state) {
           final items = state is ResourceLoaded<List<PayloadDto>>
               ? state.data
