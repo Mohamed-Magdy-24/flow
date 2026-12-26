@@ -50,7 +50,6 @@ class DocCard extends StatelessWidget {
     final total =
         (doc['workflowSteps'] as List?)?.length ?? (doc['stepTotal'] as num?);
     final amount = doc['amount'];
-    final currency = '${doc['currency'] ?? ''}';
     return FlowCard(
       onTap: onTap,
       padding: const EdgeInsets.all(Tk.s3),
