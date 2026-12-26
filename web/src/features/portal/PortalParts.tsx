@@ -1,5 +1,5 @@
+import type { PayloadDto } from '../../shared/payload';
 import { useTranslation } from 'react-i18next';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Download, ExternalLink, Printer } from 'lucide-react';
 import { Badge, Button, Card, EmptyState, Input, Pager, Select, SkeletonRows, Table, type Column } from '../../design-system/components';
 import { DateField } from '../../shared/DateField';
@@ -9,7 +9,7 @@ import type { PortalPaper } from '../../shared/api/types';
 export function PortalView({
   profile, connections, selected, items, form, setForm, connect, disconnect, q, setQ, type, setType,
   from, setFrom, to, setTo, page: _page, setPage, setSelectedId, papers, data, openPdf, downloadPdf,
-}: any) {
+}: PayloadDto) {
   const { t } = useTranslation();
   const columns: Column<PortalPaper>[] = [
     { key: 'date', header: t('portal.date'), render: (row) => row.issueDate ? <DateFieldValue value={row.issueDate.slice(0, 10)} /> : '—' },
@@ -37,7 +37,7 @@ export function PortalView({
             <option value="production">{t('portal.production')}</option><option value="preproduction">{t('portal.preproduction')}</option>
           </Select>
           <Select label={t('portal.factory')} value={form.siteId} onChange={(event) => setForm({ ...form, siteId: event.target.value })}>
-            <option value="">{t('portal.noFactory')}</option>{(profile?.sites ?? []).map((site: any) => <option key={site.id} value={site.id}>{site.code}</option>)}
+            <option value="">{t('portal.noFactory')}</option>{(profile?.sites ?? []).map((site: PayloadDto) => <option key={site.id} value={site.id}>{site.code}</option>)}
           </Select>
           <Button type="submit" loading={connect.isPending}>{t('portal.connect')}</Button>
         </form>
@@ -47,7 +47,7 @@ export function PortalView({
         <>
           <form className="docfilters" onSubmit={(event) => event.preventDefault()}>
             <Select label={t('portal.selectConnection')} value={selected?.id ?? ''} onChange={(event) => { setSelectedId(event.target.value); setPage(1); }}>
-              {items.map((item: any) => <option key={item.id} value={item.id}>{`${item.companyName ?? item.username} · ${item.taxRegistrationNo ?? ''} · ${t(`portal.${item.environment}`)}`}</option>)}
+              {items.map((item: PayloadDto) => <option key={item.id} value={item.id}>{`${item.companyName ?? item.username} · ${item.taxRegistrationNo ?? ''} · ${t(`portal.${item.environment}`)}`}</option>)}
             </Select>
             <div className="docfilters__search"><Input label={t('portal.search')} defaultValue={q} maxLength={100} onBlur={(event) => { setQ(event.target.value); setPage(1); }} /></div>
             <Input label={t('portal.type')} defaultValue={type} maxLength={40} onBlur={(event) => { setType(event.target.value); setPage(1); }} />

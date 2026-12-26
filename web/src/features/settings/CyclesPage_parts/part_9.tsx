@@ -1,13 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button, IconButton, Input, Select } from '../../../design-system/components';
 import { spawnsOf } from './part_3';
 
-export function CyclesApprovalFields({ node, board, types, i18n, labelOf, roleName, nodeUpdate, setBranchTarget }: any) {
+export function CyclesApprovalFields({ node, board, types, i18n, labelOf, roleName, nodeUpdate, setBranchTarget }: PayloadDto) {
   const { t } = useTranslation();
-  const conditionOf = (n: any): { field: string; op: string; value: string } | null => {
+  const conditionOf = (n: PayloadDto): { field: string; op: string; value: string } | null => {
     const c = n.condition as { field?: unknown; op?: unknown; value?: unknown } | null;
     if (!c || typeof c.field !== 'string') return null;
     return { field: c.field, op: typeof c.op === 'string' ? c.op : 'gt', value: typeof c.value === 'string' ? c.value : '' };
@@ -28,13 +28,13 @@ export function CyclesApprovalFields({ node, board, types, i18n, labelOf, roleNa
       </Select>
       <div className="cycles__spawns">
         <p className="cycles__spawnsHead">{t('canvas.spawns')}</p>
-        {spawnsOf(node).map((spawn: any, i: number) => (
+        {spawnsOf(node).map((spawn: PayloadDto, i: number) => (
           <div key={i} className="cycles__spawnRow">
-            <Select label={t('canvas.spawnType')} value={spawn.typeCode} onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, spawns: spawnsOf(node).map((x: any, k: number) => (k === i ? { ...x, typeCode: e.target.value } : x)) } })}>
-              <option value="">{t('canvas.spawnNone')}</option>{(types.data?.items ?? []).filter((ty: any) => ty.enabled !== false).map((ty: any) => <option key={ty.id} value={ty.code}>{i18n.language === 'ar' ? ty.nameAr : ty.nameEn}</option>)}
+            <Select label={t('canvas.spawnType')} value={spawn.typeCode} onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, spawns: spawnsOf(node).map((x: PayloadDto, k: number) => (k === i ? { ...x, typeCode: e.target.value } : x)) } })}>
+              <option value="">{t('canvas.spawnNone')}</option>{(types.data?.items ?? []).filter((ty: PayloadDto) => ty.enabled !== false).map((ty: PayloadDto) => <option key={ty.id} value={ty.code}>{i18n.language === 'ar' ? ty.nameAr : ty.nameEn}</option>)}
             </Select>
-            <label className="cycles__check"><input type="checkbox" checked={spawn.required} onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, spawns: spawnsOf(node).map((x: any, k: number) => (k === i ? { ...x, required: e.target.checked } : x)) } })} />{t('canvas.spawnRequired')}</label>
-            <IconButton label={t('canvas.delete')} onClick={() => nodeUpdate(node.id, { config: { ...node.config, spawns: spawnsOf(node).filter((_: any, k: number) => k !== i) } })}><Trash2 size={13} /></IconButton>
+            <label className="cycles__check"><input type="checkbox" checked={spawn.required} onChange={(e) => nodeUpdate(node.id, { config: { ...node.config, spawns: spawnsOf(node).map((x: PayloadDto, k: number) => (k === i ? { ...x, required: e.target.checked } : x)) } })} />{t('canvas.spawnRequired')}</label>
+            <IconButton label={t('canvas.delete')} onClick={() => nodeUpdate(node.id, { config: { ...node.config, spawns: spawnsOf(node).filter((_: PayloadDto, k: number) => k !== i) } })}><Trash2 size={13} /></IconButton>
           </div>
         ))}
         <Button variant="secondary" size="sm" onClick={() => nodeUpdate(node.id, { config: { ...node.config, spawns: [...spawnsOf(node), { typeCode: '', required: true }] } })}><Plus size={14} />{t('canvas.addSpawn')}</Button>
@@ -46,10 +46,10 @@ export function CyclesApprovalFields({ node, board, types, i18n, labelOf, roleNa
   );
 }
 
-function CyclesConditionFields({ node, board, labelOf, nodeUpdate, setBranchTarget }: any) {
+function CyclesConditionFields({ node, board, labelOf, nodeUpdate, setBranchTarget }: PayloadDto) {
   const { t } = useTranslation();
   const condition = node.condition as { field: string; op: string; value: string } | null;
-  const targetOf = (branch: 'true' | 'false') => board.edges.find((e: any) => e.from === node.id && e.branch === branch)?.to ?? '';
+  const targetOf = (branch: 'true' | 'false') => board.edges.find((e: PayloadDto) => e.from === node.id && e.branch === branch)?.to ?? '';
   return condition ? (
     <div className="cycles__condition">
       <Input label={t('canvas.conditionField')} hint={t('canvas.conditionFieldHint')} value={condition.field} maxLength={40} onChange={(e) => nodeUpdate(node.id, { condition: { ...condition, field: e.target.value } })} />
@@ -58,7 +58,7 @@ function CyclesConditionFields({ node, board, labelOf, nodeUpdate, setBranchTarg
       </Select>
       <Input label={t('canvas.conditionValue')} value={condition.value} maxLength={40} onChange={(e) => nodeUpdate(node.id, { condition: { ...condition, value: e.target.value } })} />
       {(['true', 'false'] as const).map((branch) => <Select key={branch} label={t(`canvas.branch.${branch}`)} value={targetOf(branch)} onChange={(e) => setBranchTarget(node.id, branch, e.target.value || null)}>
-        <option value="">{t('canvas.branchNone')}</option>{board.nodes.filter((n: any) => n.id !== node.id).map((n: any) => <option key={n.id} value={n.id}>{labelOf(n)}</option>)}
+        <option value="">{t('canvas.branchNone')}</option>{board.nodes.filter((n: PayloadDto) => n.id !== node.id).map((n: PayloadDto) => <option key={n.id} value={n.id}>{labelOf(n)}</option>)}
       </Select>)}
       <Button variant="secondary" size="sm" onClick={() => nodeUpdate(node.id, { condition: null })}>{t('canvas.conditionRemove')}</Button>
     </div>

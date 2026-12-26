@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation, Trans } from 'react-i18next';
 import { Badge, Button, Card, EmptyState, Input, Select, Table, type Column } from '../../../design-system/components';
 import { DateText } from '../../../shared/DateText';
@@ -7,7 +7,7 @@ import { describeCondition } from './part_14';
 import { toDraft } from './part_15';
 import { termsOf } from './part_9';
 
-export function RulesListCard({ catalog, c, mayWrite, manual, generatedCount, rules, onEdit }: any) {
+export function RulesListCard({ catalog, c, mayWrite, manual, generatedCount, rules, onEdit }: PayloadDto) {
   const { t } = useTranslation();
   const describeSubject = (r: AccessRule) => `${t(`rules.subject.${r.subject.kind}`)}:${r.subject.kind}`;
   const columns: Column<AccessRule>[] = [
@@ -29,15 +29,15 @@ export function RulesListCard({ catalog, c, mayWrite, manual, generatedCount, ru
   );
 }
 
-export function RulesWhyCard({ c, users, catalog, sentenceOf }: any) {
+export function RulesWhyCard({ c, users, catalog, sentenceOf }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <Card title={t('rules.why.title')}>
       <p className="rules__hint">{t('rules.why.intro')}</p>
       <div className="rules__row">
-        <Select label={t('rules.why.person')} value={c.whyUser} onChange={(e) => c.setWhyUser(e.target.value)}><option value="">{t('rules.choose')}</option>{(users.data?.items ?? []).map((u: any) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</Select>
+        <Select label={t('rules.why.person')} value={c.whyUser} onChange={(e) => c.setWhyUser(e.target.value)}><option value="">{t('rules.choose')}</option>{(users.data?.items ?? []).map((u: PayloadDto) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</Select>
         <Input label={t('rules.why.paper')} value={c.whyPaper} onChange={(e) => c.setWhyPaper(e.target.value)} />
-        <Select label={t('rules.why.action')} value={c.whyAction} onChange={(e) => c.setWhyAction(e.target.value)}>{(catalog.data?.actions ?? []).map((a: any) => <option key={a.code} value={a.code}>{a.code}</option>)}</Select>
+        <Select label={t('rules.why.action')} value={c.whyAction} onChange={(e) => c.setWhyAction(e.target.value)}>{(catalog.data?.actions ?? []).map((a: PayloadDto) => <option key={a.code} value={a.code}>{a.code}</option>)}</Select>
         <Button variant="secondary" disabled={!c.whyUser} onClick={() => c.askWhy.mutate()}>{t('rules.why.ask')}</Button>
       </div>
       {c.why && c.why.length > 0 && <div className="why">{c.why.map((row: WhyRow) => (
@@ -47,7 +47,7 @@ export function RulesWhyCard({ c, users, catalog, sentenceOf }: any) {
   );
 }
 
-export function RulesWhoCard({ c, users, who }: any) {
+export function RulesWhoCard({ c, users, who }: PayloadDto) {
   const { t } = useTranslation();
   const columns: Column<PersonAccessRow>[] = [
     { key: 'action', header: t('rules.column.action'), render: (r) => <span dir="ltr">{r.action}</span> },
@@ -56,7 +56,7 @@ export function RulesWhoCard({ c, users, who }: any) {
   return (
     <Card title={t('rules.who.title')}>
       <p className="rules__hint">{t('rules.who.intro')}</p>
-      <Select label={t('rules.why.person')} value={c.whoUser} onChange={(e) => c.setWhoUser(e.target.value)}><option value="">{t('rules.choose')}</option>{(users.data?.items ?? []).map((u: any) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</Select>
+      <Select label={t('rules.why.person')} value={c.whoUser} onChange={(e) => c.setWhoUser(e.target.value)}><option value="">{t('rules.choose')}</option>{(users.data?.items ?? []).map((u: PayloadDto) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</Select>
       {who.data && <><p className="rules__hint">{who.data.person.name}</p><Table columns={columns} rows={who.data.rows} rowKey={(r) => r.action} /></>}
     </Card>
   );

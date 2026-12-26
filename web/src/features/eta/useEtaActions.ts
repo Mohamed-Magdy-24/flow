@@ -1,11 +1,11 @@
+import type { PayloadDto } from '../../shared/payload';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
 import { api } from '../../shared/api/client';
 import { useApiError } from '../../shared/hooks/useApiError';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
-export function useEtaActions(id: string, receiver: any, lines: any[], setErrors: (errors: Record<string, string>) => void) {
+export function useEtaActions(id: string, receiver: PayloadDto, lines: PayloadDto[], setErrors: (errors: Record<string, string>) => void) {
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();

@@ -1,20 +1,20 @@
+import type { PayloadDto } from '../../shared/payload';
 import { useTranslation } from 'react-i18next';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Button, Card, EmptyState, Input, Pager, Select, SkeletonRows, Table, type Column } from '../../design-system/components';
 import { DateField } from '../../shared/DateField';
 import { DateFieldValue } from '../../shared/DateText';
-import type { ArchiveItem } from '../../shared/api/types';
+import type { ArchiveItem, Profile } from '../../shared/api/types';
 
 export function ArchiveLocalView({
   params, profile, can, siteFilter, update, debouncedUpdate, query, filtered, setOpenId, setParams,
 }: {
   params: URLSearchParams;
-  profile: any;
+  profile: Profile | null;
   can: (action: string) => boolean;
   siteFilter: string;
   update: (key: string, value: string) => void;
   debouncedUpdate: (key: string, value: string) => void;
-  query: any;
+  query: PayloadDto;
   filtered: boolean;
   setOpenId: (id: string) => void;
   setParams: (params: URLSearchParams) => void;
@@ -42,7 +42,7 @@ export function ArchiveLocalView({
           onChange={(event) => debouncedUpdate('type', event.target.value.trim())} />
         <Select label={t('common.factory')} value={siteFilter} onChange={(event) => update('site_id', event.target.value)}>
           <option value="">{t('topbar.allFactories')}</option>
-          {(profile?.sites ?? []).map((site: any) => <option key={site.id} value={site.id}>{site.code}</option>)}
+          {(profile?.sites ?? []).map((site: PayloadDto) => <option key={site.id} value={site.id}>{site.code}</option>)}
         </Select>
         <Input label={t('archive.year')} type="number" min={1900} max={2100}
           placeholder={t('archive.year')} value={params.get('year') ?? ''}

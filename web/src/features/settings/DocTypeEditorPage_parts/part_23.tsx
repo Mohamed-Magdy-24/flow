@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { Button, Card, IconButton, Input, Select } from '../../../design-system/components';
@@ -7,7 +7,7 @@ import type { State } from './part_7';
 import { resolverFor } from './part_0';
 import { move } from './part_12';
 
-export function DocTypeStepsCard({ state, set, setSteps, setStep, creating, existing, roles, people, roleName }: any) {
+export function DocTypeStepsCard({ state, set, setSteps, setStep, creating, existing, roles, people, roleName }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <Card>
@@ -20,7 +20,7 @@ export function DocTypeStepsCard({ state, set, setSteps, setStep, creating, exis
             <Select label={t('docadmin.holder')} value={s.assigneeUserId ? 'person' : 'role'} onChange={(e) => setStep(i, e.target.value === 'person' ? { assigneeUserId: people[0]?.id ?? '', roleCode: null, resolver: 'fixed_role' } : { assigneeUserId: null, roleCode: 'accounts_manager', resolver: 'fixed_role' })}>
               <option value="role">{t('docadmin.holderRole')}</option><option value="person">{t('docadmin.holderPerson')}</option>
             </Select>
-            {s.assigneeUserId ? <Select label={t('docadmin.person')} value={s.assigneeUserId} onChange={(e) => setStep(i, { assigneeUserId: e.target.value })}><option value="">{t('docadmin.choosePerson')}</option>{people.map((u: any) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</Select>
+            {s.assigneeUserId ? <Select label={t('docadmin.person')} value={s.assigneeUserId} onChange={(e) => setStep(i, { assigneeUserId: e.target.value })}><option value="">{t('docadmin.choosePerson')}</option>{people.map((u: PayloadDto) => <option key={u.id} value={u.id}>{u.fullName}</option>)}</Select>
               : <Select label={t('docadmin.role')} value={s.roleCode ?? ''} onChange={(e) => setStep(i, { roleCode: e.target.value, resolver: resolverFor(e.target.value) })}>{roles.map((r: string) => <option key={r} value={r}>{roleName(r)}</option>)}</Select>}
             <Select label={t('docadmin.action')} value={s.actionKind} onChange={(e) => setStep(i, { actionKind: e.target.value as AdminStep['actionKind'] })}><option value="approve">{t('docadmin.approve')}</option><option value="receive_and_approve">{t('docadmin.receiveApprove')}</option></Select>
             <Select label={t('docadmin.returnTo')} value={s.returnTo} onChange={(e) => setStep(i, { returnTo: e.target.value as AdminStep['returnTo'] })}><option value="creator">{t('docadmin.returnCreator')}</option><option value="accounts_admin">{t('docadmin.returnAccountsAdmin')}</option></Select>
@@ -28,7 +28,7 @@ export function DocTypeStepsCard({ state, set, setSteps, setStep, creating, exis
             <span className="docedit__tools">
               <IconButton label={t('docadmin.up')} variant="ghost" onClick={() => setSteps(move(state.steps, i, -1))}><ArrowUp size={15} /></IconButton>
               <IconButton label={t('docadmin.down')} variant="ghost" onClick={() => setSteps(move(state.steps, i, 1))}><ArrowDown size={15} /></IconButton>
-              <IconButton label={t('docadmin.remove')} variant="ghost" disabled={state.steps.length === 1} onClick={() => setSteps(state.steps.filter((_: any, k: number) => k !== i))}><Trash2 size={15} /></IconButton>
+              <IconButton label={t('docadmin.remove')} variant="ghost" disabled={state.steps.length === 1} onClick={() => setSteps(state.steps.filter((_: PayloadDto, k: number) => k !== i))}><Trash2 size={15} /></IconButton>
             </span>
           </li>
         ))}

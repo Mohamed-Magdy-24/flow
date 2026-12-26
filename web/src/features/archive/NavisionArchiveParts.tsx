@@ -1,11 +1,11 @@
+import type { PayloadDto } from '../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Card, EmptyState, Input, Pager, Select, SkeletonRows, Table, type Column } from '../../design-system/components';
 import { DateField } from '../../shared/DateField';
 import { DateFieldValue } from '../../shared/DateText';
 import type { NavArchivePaper } from '../../shared/api/types';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-export function NavisionArchiveView({ sources, selected, sourceKey: _sourceKey, setSourceKey, q, setQ, type, setType, from, setFrom, to, setTo, page: _page, setPage, papers, data }: any) {
+export function NavisionArchiveView({ sources, selected, sourceKey: _sourceKey, setSourceKey, q, setQ, type, setType, from, setFrom, to, setTo, page: _page, setPage, papers, data }: PayloadDto) {
   const { t, i18n } = useTranslation();
   const columns: Column<NavArchivePaper>[] = [
     { key: 'date', header: t('archive.navDate'), render: (row) => row.date ? <DateFieldValue value={row.date} /> : '—' },
@@ -19,7 +19,7 @@ export function NavisionArchiveView({ sources, selected, sourceKey: _sourceKey, 
       <form className="docfilters" onSubmit={(event) => event.preventDefault()}>
         <Select label={t('archive.navSource')} value={selected ? `${selected.integrationId}:${selected.sourceId}` : ''}
           onChange={(event) => { setSourceKey(event.target.value); setPage(1); }}>
-          {sources.map((source: any) => (
+          {sources.map((source: PayloadDto) => (
             <option key={`${source.integrationId}:${source.sourceId}`} value={`${source.integrationId}:${source.sourceId}`}>
               {`${i18n.language === 'ar' ? source.connectionNameAr : source.connectionNameEn} · ${source.name}${source.siteId ? ` · ${i18n.language === 'ar' ? source.siteNameAr ?? source.siteNameEn ?? '' : source.siteNameEn ?? source.siteNameAr ?? ''}` : ''} (${source.mine ? t('archive.navMine') : t('archive.navSharedBy', { name: source.ownerName ?? '' })})`}
             </option>

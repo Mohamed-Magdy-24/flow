@@ -1,5 +1,5 @@
+import type { PayloadDto } from '../../shared/payload';
 import { Link } from 'react-router-dom';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useTranslation } from 'react-i18next';
 import { Avatar, Badge, Button, Card, Input } from '../../design-system/components';
 import { SecurityCard } from './SecurityCard';
@@ -8,7 +8,7 @@ import { RequestAccessCard } from '../settings/RequestAccessCard';
 export function AccountProfile({
   profile, fullName, setFullName, jobTitle, setJobTitle, phone, setPhone,
   valid, dirty, pending, uploading, removing, fileRef, onSave, onUpload, onRemove,
-}: any) {
+}: PayloadDto) {
   const { t } = useTranslation();
   return (
     <Card>
@@ -41,7 +41,7 @@ export function AccountProfile({
   );
 }
 
-export function AccountSide({ profile, language, onLanguage }: any) {
+export function AccountSide({ profile, language, onLanguage }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <div className="account__side">
@@ -71,7 +71,7 @@ export function AccountSide({ profile, language, onLanguage }: any) {
           <div className="field__label">{t('account.types')}</div>
           <div className="account__badges">{profile.typeCodes.length ? profile.typeCodes.map((code: string) => <Badge key={code} tone="neutral">{t(`docTypes.${code}`, { defaultValue: code })}</Badge>) : <span className="account__hint">{t('account.noTypes')}</span>}</div>
           <div className="field__label">{t('account.sites')}</div>
-          <div className="account__badges">{profile.sites.length ? profile.sites.map((site: any) => <Badge key={site.id} tone="neutral">{site.code}</Badge>) : <span className="account__hint">{t('account.noSites')}</span>}</div>
+          <div className="account__badges">{profile.sites.length ? profile.sites.map((site: PayloadDto) => <Badge key={site.id} tone="neutral">{site.code}</Badge>) : <span className="account__hint">{t('account.noSites')}</span>}</div>
           <span className="account__hint">{t('account.accessNote')}</span>
         </div>
       </Card>
