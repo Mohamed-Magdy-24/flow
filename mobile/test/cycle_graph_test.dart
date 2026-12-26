@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/documents/presentation/views/cycle_graph.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 /// Trigger -> admin (condition) --true--> CFO -> GM; --false--> dept manager -> GM.
 CycleGraphNodeData _node(String id, String kind, int? stepNo) => CycleGraphNodeData(

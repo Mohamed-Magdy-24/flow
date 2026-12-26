@@ -5,6 +5,7 @@ import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/documents/data/draft_autosave_store.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 class _Store implements TokenStore {
   final m = <String, String>{};

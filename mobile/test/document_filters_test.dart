@@ -3,6 +3,7 @@ import 'package:flow_mobile/features/settings/domain/repositories/profile_reposi
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 class _Shell implements ShellRepository {
   Map<String, String> lastFilters = const {};

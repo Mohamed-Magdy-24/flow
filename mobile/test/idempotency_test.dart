@@ -8,6 +8,7 @@ import 'package:flow_mobile/features/documents/presentation/cubit/new_document_c
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 class _Store implements TokenStore {
   final m = <String, String>{};
