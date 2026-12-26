@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Input } from '../../../design-system/components';
@@ -7,7 +7,7 @@ import { CyclesOwnerFields, CyclesSubflowFields } from './part_8';
 
 export function CyclesInspector({
   node, board, types, people, roles, i18n, active, labelOf, roleName, nodeUpdate, setBranchTarget, resolverFor,
-}: any) {
+}: PayloadDto) {
   const { t } = useTranslation();
   return (
     <div className="cboard__fields">

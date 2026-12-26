@@ -1,5 +1,6 @@
+import type { AccessRequestOptions } from '../../shared/api/types';
+import type { PayloadDto } from '../../shared/payload';
 import { useTranslation } from 'react-i18next';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Button, Dialog, Textarea } from '../../design-system/components';
 
 function Checks({ items, value, onChange }: {
@@ -28,7 +29,7 @@ export function AccessRequestDialog({
   capabilityKeys, setCapabilityKeys, chosen, createNeedsType, pending, onClose, onSubmit,
 }: {
   open: boolean;
-  opt: any;
+  opt: AccessRequestOptions | undefined;
   ar: boolean;
   profileTypeCodes: string[];
   profileSiteIds: string[];
@@ -47,7 +48,7 @@ export function AccessRequestDialog({
   const { t } = useTranslation();
   if (!open || !opt) return null;
   const typeLabel = (code: string) => t(`docTypes.${code}`, {
-    defaultValue: opt.types.find((item: any) => item.code === code)?.[ar ? 'nameAr' : 'nameEn'] ?? code,
+    defaultValue: opt.types.find((item: PayloadDto) => item.code === code)?.[ar ? 'nameAr' : 'nameEn'] ?? code,
   });
   return (
     <Dialog title={t('req.requestTitle')} onClose={onClose} actions={<>
@@ -60,14 +61,14 @@ export function AccessRequestDialog({
           onChange={(event) => setReason(event.target.value)} minLength={3} maxLength={500} required />
         <Checks items={opt.roles.map((role: string) => ({ key: role, label: t(`roles.${role}`, { defaultValue: role }) }))}
           value={roleCodes} onChange={setRoleCodes} />
-        <Checks items={opt.types.filter((item: any) => !profileTypeCodes.includes(item.code))
-          .map((item: any) => ({ key: item.code, label: typeLabel(item.code) }))}
+        <Checks items={opt.types.filter((item: PayloadDto) => !profileTypeCodes.includes(item.code))
+          .map((item: PayloadDto) => ({ key: item.code, label: typeLabel(item.code) }))}
           value={typeCodes} onChange={setTypeCodes} />
-        <Checks items={opt.sites.filter((site: any) => !profileSiteIds.includes(site.id))
-          .map((site: any) => ({ key: site.id, label: `${site.code} · ${ar ? site.nameAr : site.nameEn}` }))}
+        <Checks items={opt.sites.filter((site: PayloadDto) => !profileSiteIds.includes(site.id))
+          .map((site: PayloadDto) => ({ key: site.id, label: `${site.code} · ${ar ? site.nameAr : site.nameEn}` }))}
           value={siteIds} onChange={setSiteIds} />
-        <Checks items={(opt.capabilities ?? []).filter((capability: any) => capability.key !== 'documents.create')
-          .map((capability: any) => ({ key: capability.key, label: t(`capabilities.name.${capability.key}`, { defaultValue: capability.key }) }))}
+        <Checks items={(opt.capabilities ?? []).filter((capability: PayloadDto) => capability.key !== 'documents.create')
+          .map((capability: PayloadDto) => ({ key: capability.key, label: t(`capabilities.name.${capability.key}`, { defaultValue: capability.key }) }))}
           value={capabilityKeys} onChange={setCapabilityKeys} />
         {chosen === 0 && <div className="field__hint">{t('req.nothingChosen')}</div>}
         {createNeedsType && (
