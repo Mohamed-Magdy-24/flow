@@ -48,7 +48,7 @@ void main() {
         await pumpEventQueue();
         expect(repo.calls, 0);
         await expectLater(cubit.load(), throwsA(isA<ApiException>()));
-        expect(cubit.state, isA<ResourceFailed<List<JsonMap>>>());
+        expect(cubit.state, isA<ResourceFailed<List<ContactDto>>>());
         await cubit.close();
       },
     );
