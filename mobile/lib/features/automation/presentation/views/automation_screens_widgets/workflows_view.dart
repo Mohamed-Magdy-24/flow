@@ -6,7 +6,7 @@ class _WorkflowsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.read<LocaleCubit>().state;
-    return BlocBuilder<WorkflowsCubit, ResourceState<List<PayloadDto>>>(
+    return BlocSelector<WorkflowsCubit, ResourceState<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(selector: (state) => state, 
       builder: (context, state) {
         final rows = state is ResourceLoaded<List<PayloadDto>>
             ? state.data

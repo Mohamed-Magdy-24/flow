@@ -81,7 +81,7 @@ class _NotificationPrefsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.watch<LocaleCubit>().state;
     final cubit = context.read<NotificationPrefsCubit>();
-    return BlocBuilder<NotificationPrefsCubit, ResourceState<Set<String>>>(
+    return BlocSelector<NotificationPrefsCubit, ResourceState<Set<String>>, ResourceState<Set<String>>>(selector: (state) => state, 
       builder: (context, state) => _body(context, t, cubit, state),
     );
   }
