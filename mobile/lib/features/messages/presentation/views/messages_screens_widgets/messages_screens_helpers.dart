@@ -11,14 +11,14 @@ Future<void> startConversation(
   final notice = context.read<NoticeCubit>();
   final contacts = ContactsCubit(context.read<MessagingRepository>());
   try {
-    final List<Map<String, dynamic>> people;
+    final List<ContactDto> people;
     try {
-      people = (await contacts.load()).cast<Map<String, dynamic>>();
+      people = await contacts.load();
     } catch (e) {
       notice.fail(e);
       return;
     }
-    final picked = await showModalBottomSheet<Map<String, dynamic>>(
+    final picked = await showModalBottomSheet<ContactDto>(
       context: context,
       backgroundColor: Palette.surface,
       isScrollControlled: true,
@@ -26,7 +26,7 @@ Future<void> startConversation(
     );
     if (picked == null || !context.mounted) return;
     try {
-      final id = await contacts.open('${picked['id']}');
+      final id = await contacts.open(picked.id);
       await context.pushNamed(
         FlowRoute.thread.name,
         pathParameters: {'id': id},
