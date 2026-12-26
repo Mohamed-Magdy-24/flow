@@ -8,7 +8,7 @@ extension _DocTypeEditorFormStateParts5 on _DocTypeEditorFormState {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => context.safePop(),
+          onPressed: () => context.safePop<Object?>(),
         ),
       ),
       body: state is! ResourceLoaded<DocTypeEditorData>

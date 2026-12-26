@@ -4,12 +4,12 @@ extension _NewDocumentFormStateParts4Section2 on _NewDocumentFormState {
   Widget _newDocumentFormStatePagePartSection2(
     dynamic f,
     dynamic index,
-    dynamic state,
+    NewDocumentState state,
     dynamic type,
   ) {
     return FlowField(
       key: _keyFor('${f['key']}'),
-      label: _fieldLabel(f),
+      label: _fieldLabel((f as PayloadDto)),
       controller: _controllerFor('${f['key']}'),
       rtlAware: f['type'] != 'number',
       maxLines: f['type'] == 'longtext' ? 4 : 1,

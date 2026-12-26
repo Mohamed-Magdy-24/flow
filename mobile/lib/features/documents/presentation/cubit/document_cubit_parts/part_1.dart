@@ -77,10 +77,10 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
             DocumentDetail(
               doc,
               paper,
-              trail,
+              PayloadDto.listFromDynamic(trail),
               eff['trackingPaper'] == true,
               eff,
-              attachments,
+              PayloadDto.listFromDynamic(attachments),
               links,
             ),
           ),

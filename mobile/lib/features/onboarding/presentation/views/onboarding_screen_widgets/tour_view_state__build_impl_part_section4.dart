@@ -6,7 +6,7 @@ extension _TourViewStateParts1Section4 on _TourViewState {
     dynamic current,
     dynamic hero,
     dynamic step,
-    dynamic t,
+    Strings t,
     dynamic target,
   ) {
     return Expanded(
@@ -21,10 +21,10 @@ extension _TourViewStateParts1Section4 on _TourViewState {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _Hero(
-                  size: hero,
+                  size: (hero as double),
                   drift: _drift,
-                  step: step,
-                  stepIcon: _stepIcon(current.id),
+                  step: (step as int),
+                  stepIcon: _stepIcon((current.id as String)),
                   t: t,
                 ),
                 const SizedBox(height: Tk.s4),
@@ -34,7 +34,7 @@ extension _TourViewStateParts1Section4 on _TourViewState {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        t(current.titleKey),
+                        t((current.titleKey as String)),
                         textAlign: TextAlign.center,
                         style: flowText(
                           context.isCompact ? Tk.t2xl : Tk.tHero,
@@ -46,7 +46,7 @@ extension _TourViewStateParts1Section4 on _TourViewState {
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 440),
                         child: Text(
-                          t(current.bodyKey),
+                          t((current.bodyKey as String)),
                           textAlign: TextAlign.center,
                           style: flowText(
                             Tk.tMd,

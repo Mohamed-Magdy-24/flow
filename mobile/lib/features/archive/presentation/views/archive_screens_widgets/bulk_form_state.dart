@@ -29,7 +29,7 @@ class _BulkFormState extends State<_BulkForm> {
       bytes: await _file!.readAsBytes(),
     );
     if (r != null && mounted) {
-      context.safePop(
+      context.safePop<Object?>(
         t('archive.importSummary')
             .replaceAll('{created}', '${r['created'] ?? 0}')
             .replaceAll('{duplicates}', '${r['duplicates'] ?? 0}')
@@ -104,7 +104,7 @@ class _BulkFormState extends State<_BulkForm> {
               runSpacing: Tk.s2,
               children: [
                 TextButton(
-                  onPressed: () => context.safePop(null),
+                  onPressed: () => context.safePop<Object?>(null),
                   child: Text(t('cancel')),
                 ),
                 FilledButton(

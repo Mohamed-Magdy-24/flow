@@ -83,7 +83,7 @@ extension _DocumentViewParts3 on _DocumentView {
       return;
     }
     if (await cubit.deleteDraft(doc['version']) && context.mounted) {
-      context.safePop();
+      context.safePop<Object?>();
     }
   }
 

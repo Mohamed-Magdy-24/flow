@@ -21,7 +21,7 @@ extension _CycleBoardScreenStateParts1 on _CycleBoardScreenState {
   }
 
   List<PayloadDto> _list(Object? raw) => (raw as List<dynamic>? ?? const [])
-      .whereType<Map>()
+      .whereType<Map<String, Object?>>()
       .map((e) => PayloadDto.fromDynamic(e))
       .toList();
 

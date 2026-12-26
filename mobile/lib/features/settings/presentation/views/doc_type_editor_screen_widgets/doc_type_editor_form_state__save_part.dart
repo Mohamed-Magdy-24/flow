@@ -63,7 +63,7 @@ extension _DocTypeEditorFormStateParts3 on _DocTypeEditorFormState {
     );
     if (!_isMounted) return;
     if (ok) {
-      context.safePop(true);
+      context.safePop<Object?>(true);
     } else {
       _updateState(() => _saving = false);
     }
