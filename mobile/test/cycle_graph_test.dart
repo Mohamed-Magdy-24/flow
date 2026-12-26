@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/documents/presentation/views/cycle_graph.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 /// Trigger -> admin (condition) --true--> CFO -> GM; --false--> dept manager -> GM.
 CycleGraphNodeData _node(String id, String kind, int? stepNo) => CycleGraphNodeData(
@@ -43,15 +44,15 @@ CycleDecisionData _approved(int stepNo, String at) => CycleDecisionData(
       branchSide: null,
     );
 
-JsonMap _doc(String adminState, String cfoState, String deptState, int currentStep) => {
+PayloadDto _doc(String adminState, String cfoState, String deptState, int currentStep) => PayloadDto({
       'status': 'IN_REVIEW',
       'currentStep': currentStep,
       'revision': 1,
       'pendingHolders': [
         {'id': 'u1', 'name': 'Mona Admin'},
       ],
-      'steps': <JsonMap>[],
-      'workflowSteps': <JsonMap>[],
+      'steps': <PayloadDto>[],
+      'workflowSteps': <PayloadDto>[],
       'cycleGraph': {
         'nodes': [
           {'id': 'trigger', 'kind': 'trigger', 'label': 'canvas.triggerLabel', 'posX': 40, 'posY': 160, 'ownerName': null, 'ownerRole': null, 'stepNo': null, 'condition': null, 'requiresSignature': false, 'state': 'completed'},
@@ -69,7 +70,7 @@ JsonMap _doc(String adminState, String cfoState, String deptState, int currentSt
         ],
         'takenBranchByNode': adminState == 'completed' ? {'admin': 'false'} : <String, String>{},
       },
-    };
+    });
 
 void main() {
   test('the admin node is current while the paper waits there, both branches ahead', () {
@@ -102,7 +103,7 @@ void main() {
   });
 
   test('a payload without a canvas synthesises the graph from the stages', () {
-    final graph = graphForDocument({
+    final graph = graphForDocument(PayloadDto({
       'status': 'IN_REVIEW',
       'currentStep': 2,
       'revision': 1,
@@ -114,8 +115,8 @@ void main() {
       'steps': [
         {'step_no': 1, 'revision': 1, 'decision': 'approved', 'decided_at': '2026-12-24T10:00:00Z'},
       ],
-    });
-    expect(graph.nodes.map((n) => n.state), [
+    }));
+expect(graph.nodes.map((n) => n.state), [
       CycleNodeState.completed,
       CycleNodeState.completed,
       CycleNodeState.current,

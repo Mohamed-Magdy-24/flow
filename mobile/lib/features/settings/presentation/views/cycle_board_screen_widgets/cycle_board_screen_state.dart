@@ -1,7 +1,7 @@
 part of '../cycle_board_screen.dart';
 
 class _CycleBoardScreenState extends State<CycleBoardScreen> {
-  JsonMap? _canvas;
+  PayloadDto? _canvas;
   Object? _error;
 
   @override

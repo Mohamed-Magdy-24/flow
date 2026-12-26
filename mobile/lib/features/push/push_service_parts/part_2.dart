@@ -138,7 +138,7 @@ class PushService {
   /// Asks the server to send a test push to this account's devices.
   /// Throws on refusal so the screen can show the server's reason.
   Future<void> sendTest() =>
-      _api.post(ApiPaths.pushTest, const <String, dynamic>{});
+      _api.post(ApiPaths.pushTest, const PayloadDto.empty());
 
   void _tokenRefreshed(String token) {
     unawaited(() async {
@@ -160,7 +160,7 @@ class PushService {
   /// older server without push.
   Future<bool> _serverConfigured() async {
     try {
-      final config = await _api.getMap(ApiPaths.pushConfig);
+      final config = await _api.getDto(ApiPaths.pushConfig);
       for (final key in const [
         'enabled',
         'configured',

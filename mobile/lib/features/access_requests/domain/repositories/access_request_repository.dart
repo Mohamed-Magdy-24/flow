@@ -5,10 +5,10 @@ abstract interface class AccessRequestRepository {
   Future<AccessOptions> options();
 
   /// The requests this account sent.
-  Future<List<JsonMap>> mine();
+  Future<List<PayloadDto>> mine();
 
   /// The requests waiting for this account to answer, and the answered ones.
-  Future<List<JsonMap>> forApproval();
+  Future<List<PayloadDto>> forApproval();
 
   Future<void> submit({
     required String reason,
@@ -20,5 +20,5 @@ abstract interface class AccessRequestRepository {
   Future<void> cancel(String id);
 
   /// [action] is approve or reject; [body] carries the final grant or the note.
-  Future<void> decide(String id, String action, JsonMap body);
+  Future<void> decide(String id, String action, PayloadDto body);
 }

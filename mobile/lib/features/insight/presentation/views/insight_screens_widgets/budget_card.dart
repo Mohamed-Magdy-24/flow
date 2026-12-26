@@ -3,7 +3,7 @@ part of '../insight_screens.dart';
 class _BudgetCard extends StatelessWidget {
   const _BudgetCard({required this.t, required this.line});
   final Strings t;
-  final JsonMap line;
+  final PayloadDto line;
 
   @override
   Widget build(BuildContext context) {

@@ -10,11 +10,11 @@ class HomeSummaryDto {
     required this.recent,
   });
 
-  factory HomeSummaryDto.fromJson(JsonMap json) => HomeSummaryDto(
+  factory HomeSummaryDto.fromJson(PayloadDto json) => HomeSummaryDto(
     awaiting: (json['awaiting'] as num?)?.toInt() ?? 0,
     review: (json['review'] as num?)?.toInt() ?? 0,
     returned: (json['returned'] as num?)?.toInt() ?? 0,
-    dashboard: json['dashboard'] as JsonMap?,
+    dashboard: PayloadDto.fromDynamic(json['dashboard']),
     recent: json.list('recent'),
   );
 
@@ -29,8 +29,8 @@ class HomeSummaryDto {
   final int awaiting;
   final int review;
   final int returned;
-  final JsonMap? dashboard;
-  final List<JsonMap> recent;
+  final PayloadDto? dashboard;
+  final List<PayloadDto> recent;
 
   HomeSummary toEntity() => HomeSummary(
     awaiting: awaiting,
@@ -40,11 +40,11 @@ class HomeSummaryDto {
     recent: recent,
   );
 
-  JsonMap toJson() => {
+  PayloadDto toJson() => PayloadDto({
     'awaiting': awaiting,
     'review': review,
     'returned': returned,
     'dashboard': dashboard,
     'recent': recent,
-  };
+  });
 }

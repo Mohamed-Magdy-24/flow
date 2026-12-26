@@ -16,7 +16,7 @@ class ShellCounts {
 }
 
 abstract interface class ShellRepository {
-  Future<List<JsonMap>> documentTypes();
+  Future<List<PayloadDto>> documentTypes();
 
   /// Each count is optional: a failure counts as zero so the shell stays usable.
   Future<ShellCounts> counts({
@@ -27,7 +27,7 @@ abstract interface class ShellRepository {
   /// Items of one list. [query] filters the document lists only. [filters] carries the
   /// rest of the document-filter vocabulary (dates, amounts, creator, handler, factory),
   /// keyed exactly as the API names them.
-  Future<List<JsonMap>> list(
+  Future<List<PayloadDto>> list(
     ShellView view, {
     String query = '',
     String status = '',
@@ -37,10 +37,10 @@ abstract interface class ShellRepository {
   });
 
   /// Colleagues the creator and handler pickers offer.
-  Future<List<JsonMap>> directory();
+  Future<List<PayloadDto>> directory();
 
   /// Saved filters: the reader's own, and the ones shared with them (read-only).
-  Future<List<JsonMap>> savedFilters();
+  Future<List<PayloadDto>> savedFilters();
   Future<void> createSavedFilter(String name, Map<String, String> params);
   Future<void> updateSavedFilter(
     String id, {

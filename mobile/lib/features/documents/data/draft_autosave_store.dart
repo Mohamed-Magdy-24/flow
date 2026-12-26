@@ -1,3 +1,5 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -48,7 +50,7 @@ final _sensitiveKey = RegExp(
 /// Whether a form field's value may be autosaved. Figures (number fields)
 /// and anything named like a credential or an identity stay out, whatever
 /// type the field declares.
-bool autosavableField(Map<String, dynamic> field) {
+bool autosavableField(PayloadDto field) {
   final key = '${field['key'] ?? ''}';
   if (key.isEmpty || _sensitiveKey.hasMatch(key)) return false;
   return switch (field['type']) {
@@ -60,7 +62,7 @@ bool autosavableField(Map<String, dynamic> field) {
 /// The values worth keeping from [typed], given the type's [fields]: only
 /// autosavable fields, bounded so a pasted essay cannot bloat the keystore.
 Map<String, String> autosavableValues(
-  List<Map<String, dynamic>> fields,
+  List<PayloadDto> fields,
   Map<String, String> typed,
 ) {
   final out = <String, String>{};
@@ -89,7 +91,7 @@ class SecureDraftAutosaveStore implements DraftAutosaveStore {
     try {
       final raw = await _storage.read(key: _key(ownerId));
       if (raw == null) return null;
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final decoded = PayloadDto.fromDynamic(jsonDecode(raw));
       final savedAt =
           DateTime.tryParse('${decoded['savedAt'] ?? ''}') ??
           DateTime.fromMillisecondsSinceEpoch(0);
@@ -103,9 +105,7 @@ class SecureDraftAutosaveStore implements DraftAutosaveStore {
         summary: '${decoded['summary'] ?? ''}',
         currency: '${decoded['currency'] ?? 'EGP'}',
         values: {
-          for (final e
-              in (decoded['values'] as Map<String, dynamic>? ?? const {})
-                  .entries)
+          for (final e in (PayloadDto.fromDynamic(decoded['values'])).entries)
             e.key: '${e.value}',
         },
         savedAt: savedAt,

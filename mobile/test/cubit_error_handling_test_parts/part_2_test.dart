@@ -15,6 +15,7 @@ import 'package:flow_mobile/features/messages/domain/repositories/messaging_repo
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/collaboration_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 /// Captured structured log lines for one test.
 late List<String> lines;
@@ -45,10 +46,10 @@ void main() {
 class _Insight implements InsightRepository {
   final years = <int>[];
   @override
-  Future<List<JsonMap>> budgets(int year) async {
+  Future<List<PayloadDto>> budgets(int year) async {
     years.add(year);
     return [
-      {'year': year},
+      PayloadDto({'year': year}),
     ];
   }
 
@@ -71,7 +72,7 @@ class _Messaging implements MessagingRepository {
 class _Collaboration implements CollaborationRepository {
   var listCalls = 0;
   @override
-  Future<List<JsonMap>> delegations() async {
+  Future<List<PayloadDto>> delegations() async {
     listCalls++;
     return [];
   }
@@ -96,7 +97,7 @@ class _Profile implements ProfileRepository {
 class _Archive implements ArchiveRepository {
   final queries = <(String?, String?)>[];
   @override
-  Future<JsonMap> search({
+  Future<PayloadDto> search({
     String? query,
     String? siteId,
     String? type,
@@ -107,7 +108,7 @@ class _Archive implements ArchiveRepository {
     String? sort,
   }) async {
     queries.add((query, siteId));
-    return {'items': []};
+    return PayloadDto({'items': []});
   }
 
   @override
@@ -126,13 +127,13 @@ class _Home implements HomeRepository {
 
 class _Admin implements AdminRepository {
   @override
-  Future<List<JsonMap>> users({bool includeDisabled = false}) async => [
-    {'id': 'u1'},
+  Future<List<PayloadDto>> users({bool includeDisabled = false}) async => [
+    PayloadDto({'id': 'u1'}),
   ];
   @override
-  Future<List<JsonMap>> sites() async => throw ApiException(500);
+  Future<List<PayloadDto>> sites() async => throw ApiException(500);
   @override
-  Future<JsonMap> accessOptions() async => throw ApiException(500);
+  Future<PayloadDto> accessOptions() async => throw ApiException(500);
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

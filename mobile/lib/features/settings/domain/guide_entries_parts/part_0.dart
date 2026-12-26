@@ -79,7 +79,7 @@ GuideEntry? guideEntryById(String id) {
 /// so Arabic sorts by Arabic, not by the English the ids happen to carry.
 /// Messages is the one default-on capability: the shell shows it unless the
 /// server explicitly turned it off, and the Guide matches the shell.
-bool _visible(JsonMap me, GuideEntry entry) {
+bool _visible(PayloadDto me, GuideEntry entry) {
   if (entry.id == 'messages') {
     final effective = me['effective'];
     return effective is! Map || effective['communication.dm'] != false;
@@ -88,7 +88,7 @@ bool _visible(JsonMap me, GuideEntry entry) {
       hasAnyCapability(me, entry.capabilities);
 }
 
-List<GuideEntry> guideEntriesFor(JsonMap me, Strings t) {
+List<GuideEntry> guideEntriesFor(PayloadDto me, Strings t) {
   final entries = _allEntries.where((e) => _visible(me, e)).toList()
     ..sort((a, b) => t(a.titleKey).compareTo(t(b.titleKey)));
   return entries;

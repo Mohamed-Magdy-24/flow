@@ -1,3 +1,4 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/features/auth/domain/entities/department.dart';
 import 'package:flow_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
@@ -47,7 +48,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<List<Department>> departments(String server) async => [
     for (final d in await _api.registrationDepartments(server))
-      DepartmentDto.fromJson(d as Map<String, dynamic>).toEntity(),
+      DepartmentDto.fromJson(PayloadDto.fromDynamic(d)).toEntity(),
   ];
 
   @override

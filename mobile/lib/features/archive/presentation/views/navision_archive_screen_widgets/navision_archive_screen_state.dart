@@ -3,9 +3,9 @@ part of '../navision_archive_screen.dart';
 class _NavisionArchiveScreenState extends State<NavisionArchiveScreen> {
   final _q = TextEditingController();
   final _type = TextEditingController();
-  List<JsonMap> _sources = const [];
-  JsonMap? _selected;
-  List<JsonMap> _papers = const [];
+  List<PayloadDto> _sources = const [];
+  PayloadDto? _selected;
+  List<PayloadDto> _papers = const [];
   bool _loaded = false;
   bool _truncated = false;
   String? _from;
