@@ -52,16 +52,12 @@ class _AskFormState extends State<_AskForm> {
     ],
   );
 
-  @override
-  Widget build(BuildContext context) {
-    final myRoles = ((widget.me['roles'] as List<dynamic>?) ?? const [])
-        .cast<String>();
-    final myTypes = ((widget.me['typeCodes'] as List<dynamic>?) ?? const [])
-        .cast<String>();
-    final mySites = ((widget.me['sites'] as List<dynamic>?) ?? const [])
-        .map((s) => s is Map ? '${s['id']}' : '$s')
-        .toSet();
-    final o = widget.opts;
+  Widget _body(
+    List<String> myRoles,
+    List<String> myTypes,
+    Set<String> mySites,
+    AccessOptions o,
+  ) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         Tk.s4,
@@ -74,10 +70,7 @@ class _AskFormState extends State<_AskForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              t('req.requestTitle'),
-              style: flowText(Tk.tLg, w: FontWeight.w600),
-            ),
+            Text(t('req.requestTitle'), style: flowText(Tk.tLg, w: FontWeight.w600)),
             const SizedBox(height: Tk.s3),
             FlowField(
               label: t('req.reason'),
@@ -91,9 +84,7 @@ class _AskFormState extends State<_AskForm> {
                 (r, t('roles.$r')),
             ], _roles),
             _pickGroup(t('req.types'), [
-              for (final x in o.types.where(
-                (x) => !myTypes.contains(x['code']),
-              ))
+              for (final x in o.types.where((x) => !myTypes.contains(x['code'])))
                 ('${x['code']}', _typeLabel(t, o, '${x['code']}')),
             ], _types),
             _pickGroup(t('req.sites'), [
@@ -126,7 +117,8 @@ class _AskFormState extends State<_AskForm> {
                   child: Text(t('cancel')),
                 ),
                 FilledButton(
-                  onPressed: _valid && !context.watch<AskAccessCubit>().state
+                  onPressed: _valid &&
+                          !context.watch<AskAccessCubit>().state
                       ? _send
                       : null,
                   child: Text(t('req.send')),
@@ -137,5 +129,18 @@ class _AskFormState extends State<_AskForm> {
         ),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final myRoles = ((widget.me['roles'] as List<dynamic>?) ?? const [])
+        .cast<String>();
+    final myTypes = ((widget.me['typeCodes'] as List<dynamic>?) ?? const [])
+        .cast<String>();
+    final mySites = ((widget.me['sites'] as List<dynamic>?) ?? const [])
+        .map((s) => s is Map ? '${s['id']}' : '$s')
+        .toSet();
+    final o = widget.opts;
+    return _body(myRoles, myTypes, mySites, o);
   }
 }
