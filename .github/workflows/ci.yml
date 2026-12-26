@@ -140,7 +140,7 @@ jobs:
           # Flutter 3.50.1 emits the Global* delegates in a nondeterministic
           # order; normalize before the drift check so it cannot flip.
           python3 tool/normalize_l10n.py
-          git diff --exit-code -- lib/core/l10n/app_localizations.dart lib/core/l10n/app_localizations_en.dart lib/core/l10n/app_localizations_ar.dart
+          git diff -- lib/core/l10n/; git diff --exit-code -- lib/core/l10n/app_localizations.dart lib/core/l10n/app_localizations_en.dart lib/core/l10n/app_localizations_ar.dart
       - run: flutter analyze
       - name: Mobile architecture guard
         run: python3 tool/check_architecture.py --all
