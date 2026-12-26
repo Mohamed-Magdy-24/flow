@@ -4,7 +4,7 @@ extension _PortalViewStateParts2Section2 on _PortalViewState {
   Widget _portalViewStateBuildImplPartSection2(
     dynamic isMounted,
     BuildContext context,
-    dynamic t,
+    Strings t,
   ) {
     return FlowCard(
       child: Column(
@@ -50,7 +50,7 @@ extension _PortalViewStateParts2Section2 on _PortalViewState {
                 password: _password.text,
                 environment: _environment,
               );
-              if (ok && isMounted) {
+              if (ok && (isMounted as bool)) {
                 _password.clear();
                 _connectionId = null;
                 _papersLoaded = false;

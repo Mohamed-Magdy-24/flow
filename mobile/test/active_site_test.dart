@@ -21,7 +21,7 @@ void main() {
     final mock = MockClient((req) async {
       seen[req.url.path.replaceFirst('/api/v1', '')] =
           req.headers['x-active-site'];
-      return http.Response(jsonEncode({'items': [], 'total': 0}), 200);
+      return http.Response(jsonEncode({'items': <Object?>[], 'total': 0}), 200);
     });
     final api = ApiClient(client: mock, storage: _Store());
     api.baseUrl = 'https://flow.test';

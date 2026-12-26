@@ -113,7 +113,7 @@ extension _DocumentViewParts5 on _DocumentView {
               t: t,
               onOpen: (id) =>
                   Navigator.of(context)
-                      .push(flowRoute((_) => DocumentScreen(id: id))),
+                      .push(flowRoute<Object?>((_) => DocumentScreen(id: id))),
             ),
             FieldsSection(doc: doc, t: t),
             StatusListSection(doc: doc, t: t),

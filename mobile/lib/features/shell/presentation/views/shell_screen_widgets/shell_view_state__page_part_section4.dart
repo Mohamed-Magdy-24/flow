@@ -1,7 +1,7 @@
 part of '../shell_screen.dart';
 
 extension _ShellViewStateParts2Section4 on _ShellViewState {
-  Widget _shellViewStatePagePartSection4(BuildContext context, dynamic t) {
+  Widget _shellViewStatePagePartSection4(BuildContext context, Strings t) {
     return PageIn(
       child: Padding(
         padding: const EdgeInsets.only(bottom: Tk.s4),

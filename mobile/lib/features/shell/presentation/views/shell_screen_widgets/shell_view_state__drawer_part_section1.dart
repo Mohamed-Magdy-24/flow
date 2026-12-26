@@ -2,7 +2,7 @@ part of '../shell_screen.dart';
 
 extension _ShellViewStateParts4Section1 on _ShellViewState {
   Widget _shellViewStateDrawerPartSection1(
-    dynamic active,
+    bool active,
     dynamic badge,
     BuildContext context,
     dynamic icon,
@@ -12,7 +12,7 @@ extension _ShellViewStateParts4Section1 on _ShellViewState {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        context.safePop();
+        context.safePop<Object?>();
         onTap();
       },
       child: Container(
@@ -24,11 +24,11 @@ extension _ShellViewStateParts4Section1 on _ShellViewState {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: active ? Palette.text : Palette.muted),
+            Icon((icon as IconData?), size: 18, color: active ? Palette.text : Palette.muted),
             const SizedBox(width: Tk.s3),
             Expanded(
               child: Text(
-                label,
+                (label as String),
                 style: flowText(
                   Tk.tSm,
                   w: active ? FontWeight.w600 : FontWeight.w500,
@@ -36,7 +36,7 @@ extension _ShellViewStateParts4Section1 on _ShellViewState {
                 ),
               ),
             ),
-            if (badge != null && badge > 0) CountBadge(badge),
+            if (badge != null && (badge as num) > 0) CountBadge((badge as int)),
           ],
         ),
       ),

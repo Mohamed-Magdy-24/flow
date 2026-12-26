@@ -5,7 +5,7 @@ extension _DocumentViewParts5Section2 on _DocumentView {
     BuildContext context,
     dynamic failure,
     dynamic forbidden,
-    dynamic t,
+    Strings t,
   ) {
     return ListView(
       padding: const EdgeInsets.all(Tk.s4),
@@ -15,11 +15,11 @@ extension _DocumentViewParts5Section2 on _DocumentView {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                Failure.from(failure).sentence(t),
+                Failure.from((failure as Object)).sentence(t),
                 style: flowText(Tk.tSm, color: Palette.muted),
               ),
               // Emergency access: shown only with security.breakGlass; the reason is required and logged.
-              if (forbidden &&
+              if ((forbidden as bool) &&
                   _cubit(context).capabilities['security.breakGlass'] ==
                       true) ...[
                 const SizedBox(height: Tk.s3),

@@ -2,9 +2,9 @@ part of '../login_screen.dart';
 
 extension _LoginViewStateParts2Section2 on _LoginViewState {
   Widget _loginViewStateFormPartSection2(
-    dynamic cubit,
-    dynamic state,
-    dynamic t,
+    LoginCubit cubit,
+    LoginState state,
+    Strings t,
   ) {
     return DecoratedBox(
       decoration: BoxDecoration(

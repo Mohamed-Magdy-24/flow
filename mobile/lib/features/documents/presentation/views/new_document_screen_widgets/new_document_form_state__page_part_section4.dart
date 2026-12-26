@@ -1,7 +1,7 @@
 part of '../new_document_screen.dart';
 
 extension _NewDocumentFormStateParts4Section4 on _NewDocumentFormState {
-  Widget _newDocumentFormStatePagePartSection4(dynamic t) {
+  Widget _newDocumentFormStatePagePartSection4(Strings t) {
     return Padding(
       padding: const EdgeInsets.only(top: Tk.s4),
       child: Row(

@@ -120,14 +120,14 @@ String leftOutLine(Strings t, PayloadDto? attempt) {
 /// The newest attempt that actually ran, which is the one that says what the step last did.
 PayloadDto? lastAttempt(PayloadDto step) {
   final attempts = ((step['attempts'] as List<dynamic>?) ?? const [])
-      .whereType<Map>()
+      .map(PayloadDto.fromDynamic)
       .toList();
   if (attempts.isEmpty) {
     return null;
   }
-  int no(Map a) => int.tryParse('${a['attemptNo'] ?? 0}') ?? 0;
+  int no(PayloadDto a) => int.tryParse('${a['attemptNo'] ?? 0}') ?? 0;
   attempts.sort((a, b) => no(b).compareTo(no(a)));
-  return PayloadDto.fromDynamic(attempts.first);
+  return attempts.first;
 }
 
 /// One line of machine text, shortened for a phone. The full value stays in the tooltip on the web;

@@ -48,7 +48,7 @@ class _UserSitesSheetState extends State<_UserSitesSheet> {
             runSpacing: Tk.s2,
             children: [
               TextButton(
-                onPressed: () => context.safePop(false),
+                onPressed: () => context.safePop<Object?>(false),
                 child: Text(t('cancel')),
               ),
               FilledButton(
@@ -63,7 +63,7 @@ class _UserSitesSheetState extends State<_UserSitesSheet> {
                           );
                           if (!mounted) return;
                           gToast(context, t('settings.saved'));
-                          context.safePop(true);
+                          context.safePop<Object?>(true);
                         } catch (e) {
                           if (!mounted) return;
                           setState(() => _busy = false);

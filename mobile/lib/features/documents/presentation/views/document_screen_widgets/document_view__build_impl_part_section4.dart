@@ -2,9 +2,9 @@ part of '../document_screen.dart';
 
 extension _DocumentViewParts5Section4 on _DocumentView {
   Widget _documentViewBuildImplPartSection4(
-    dynamic doc,
+    PayloadDto doc,
     dynamic status,
-    dynamic t,
+    Strings t,
   ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -22,7 +22,7 @@ extension _DocumentViewParts5Section4 on _DocumentView {
             textAlign: t.isAr ? TextAlign.right : TextAlign.left,
           ),
         ),
-        FlowBadge(t(status), tone: statusTone(status)),
+        FlowBadge(t((status as String)), tone: statusTone(status)),
       ],
     );
   }

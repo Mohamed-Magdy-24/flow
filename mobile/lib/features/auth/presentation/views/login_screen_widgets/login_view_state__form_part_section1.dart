@@ -2,9 +2,9 @@ part of '../login_screen.dart';
 
 extension _LoginViewStateParts2Section1 on _LoginViewState {
   Widget _loginViewStateFormPartSection1(
-    dynamic cubit,
-    dynamic state,
-    dynamic t,
+    LoginCubit cubit,
+    LoginState state,
+    Strings t,
   ) {
     return InkWell(
       onTap: () => cubit.setRememberMe(!state.rememberMe),

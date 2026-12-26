@@ -38,7 +38,7 @@ class _DelegationFormState extends State<_DelegationForm> {
       start: _start!,
       end: _end!,
     );
-    if (ok && mounted) context.safePop(true);
+    if (ok && mounted) context.safePop<Object?>(true);
   }
 
   Widget _body(DelegationFormState form, List<PayloadDto> people) {
@@ -133,7 +133,7 @@ class _DelegationFormState extends State<_DelegationForm> {
               runSpacing: Tk.s2,
               children: [
                 TextButton(
-                  onPressed: () => context.safePop(false),
+                  onPressed: () => context.safePop<Object?>(false),
                   child: Text(t('cancel')),
                 ),
                 FilledButton(

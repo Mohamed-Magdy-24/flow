@@ -102,7 +102,7 @@ extension _GuideViewParts2 on _GuideView {
                 child: TextButton.icon(
                   onPressed: () =>
                       Navigator.of(context)
-                          .push(flowRoute((_) => OnboardingTourScreen(me: me))),
+                          .push(flowRoute<Object?>((_) => OnboardingTourScreen(me: me))),
                   icon: const Icon(LucideIcons.rotateCcw, size: 16),
                   label: Text(t('guide.replayTour')),
                 ),

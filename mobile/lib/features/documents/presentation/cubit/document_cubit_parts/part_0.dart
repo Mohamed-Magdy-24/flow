@@ -13,11 +13,12 @@ class DocumentDetail {
   );
   final PayloadDto doc;
   final PayloadDto? paper;
-  final List<dynamic>? trail;
+  final List<PayloadDto>? trail;
   final bool canPaper;
   final PayloadDto eff;
-  final List<dynamic> attachments;
+  final List<PayloadDto> attachments;
 
   /// Parents and children in the paper tree; empty when it stands alone.
   final PayloadDto? links;
+  Object? operator [](String key) => eff[key];
 }

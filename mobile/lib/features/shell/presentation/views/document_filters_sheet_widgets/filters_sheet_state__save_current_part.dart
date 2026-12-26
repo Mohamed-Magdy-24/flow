@@ -43,7 +43,7 @@ extension _FiltersSheetStateParts3 on _FiltersSheetState {
                 TextButton(
                   onPressed: () async {
                     await _cubit.applySavedFilter(saved);
-                    if (_isMounted) context.safePop();
+                    if (_isMounted) context.safePop<Object?>();
                   },
                   child: Text(t('documents.apply')),
                 ),

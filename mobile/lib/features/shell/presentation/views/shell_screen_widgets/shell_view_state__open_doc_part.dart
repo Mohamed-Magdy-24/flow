@@ -5,7 +5,7 @@ part of '../shell_screen.dart';
 extension _ShellViewStateParts3 on _ShellViewState {
   void _openDoc(String id) =>
       Navigator.of(context)
-          .push(flowRoute((_) => DocumentScreen(id: id)))
+          .push(flowRoute<Object?>((_) => DocumentScreen(id: id)))
           .then((_) => _reload());
 
   Future<void> _openNote(PayloadDto n) async {

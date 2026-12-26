@@ -50,7 +50,7 @@ class _ContactSheetState extends State<_ContactSheet> {
                             c.roles.map((r) => t('roles.$r')).join(', '),
                             style: flowText(Tk.tXs, color: Palette.muted),
                           ),
-                          onTap: () => context.safePop(c),
+                          onTap: () => context.safePop<Object?>(c),
                         );
                       },
                     ),

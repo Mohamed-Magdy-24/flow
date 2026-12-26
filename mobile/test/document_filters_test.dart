@@ -75,7 +75,7 @@ class _Profile implements ProfileRepository {
   Future<PayloadDto> me() async => PayloadDto({
     'fullName': 'Sara',
     'roles': ['standard_user'],
-    'sites': [],
+    'sites': <Object?>[],
   });
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

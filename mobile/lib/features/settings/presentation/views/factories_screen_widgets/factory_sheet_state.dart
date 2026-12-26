@@ -82,7 +82,7 @@ class _FactorySheetState extends State<_FactorySheet> {
             runSpacing: Tk.s2,
             children: [
               TextButton(
-                onPressed: () => context.safePop(false),
+                onPressed: () => context.safePop<Object?>(false),
                 child: Text(t('cancel')),
               ),
               FilledButton(
@@ -114,7 +114,7 @@ class _FactorySheetState extends State<_FactorySheet> {
                           }
                           if (!mounted) return;
                           gToast(context, t('settings.saved'));
-                          context.safePop(true);
+                          context.safePop<Object?>(true);
                         } catch (e) {
                           if (!mounted) return;
                           setState(() => _busy = false);
