@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.4
+
+Deferred mobile refactor tranche: reusable FlowLoadingView/FlowEmptyView/FlowErrorView adopted across feature screens (ad-hoc centered loading states eliminated), ListView.builder for the message thread, contact sheet and person picker, typed ContactDto/ConversationDto/MessageDto at the messaging repository boundary, and tightened architecture ratchets (Map< in features, builder and state-view baselines). StatefulWidget form controllers remain at their capped baseline; they own text/scroll controllers whose lifecycle is the widget's.
+
 ## Unreleased
 
 Mobile form resilience and idempotent document actions: every mobile API call now times out (20 s; 90 s for file transfers) instead of hanging, and reads plus idempotency-keyed writes retry timeouts/dropped connections with backoff while unkeyed writes are never repeated. The server honours `Idempotency-Key` on every document action (submit, receive, approve, return, relay, purchase, pay, cancel, withdraw) with the claim inside the action's transaction, so a double tap or a retry after a lost answer replays the first 204 instead of a version conflict; mobile sends one key per intended submit/approve/return and locks actions while one is in flight. The new-document form autosaves its non-sensitive part to the device keystore (account-scoped, 7-day expiry, cleared on save; figures, the on-behalf person and credential-named fields are never kept), accepts Arabic-Indic numerals in amount/number fields, shows refusals inline under their field (including the server's per-field reasons), and the keyboard Next key walks the form keeping the focused field visible above the keyboard on small screens.
