@@ -10,6 +10,7 @@ import 'package:flow_mobile/features/auth/domain/repositories/auth_repository.da
 import 'package:flow_mobile/features/home/domain/entities/home_summary.dart';
 import 'package:flow_mobile/features/home/domain/repositories/home_repository.dart';
 import 'package:flow_mobile/features/insight/domain/repositories/insight_repository.dart';
+import 'package:flow_mobile/features/messages/domain/entities/message_dtos.dart';
 import 'package:flow_mobile/features/messages/domain/repositories/messaging_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/collaboration_repository.dart';
@@ -58,7 +59,7 @@ class _Insight implements InsightRepository {
 class _Messaging implements MessagingRepository {
   var calls = 0;
   @override
-  Future<List<JsonMap>> contacts() async {
+  Future<List<ContactDto>> contacts() async {
     calls++;
     throw ApiException(500);
   }
