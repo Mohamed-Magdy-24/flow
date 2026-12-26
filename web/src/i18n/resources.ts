@@ -65,10 +65,10 @@ function merge(base: Dict, extra: Dict): Dict {
  * they prove is what a person reads.
  */
 export const enResources: Dict = applyTerminology(
-  merge([en0, en1, en2, en3, en4, en5, en6, en7, en8, en9, en10, en11, en12, en13, en14, en15, en16, en17, en18, en19, en20].reduce<Dict>((a,p)=>merge(a,p as Dict),{}), guideEn as unknown as Dict),
+  merge(enJson, guideEn as unknown as Dict),
   'en',
 );
 export const arResources: Dict = applyTerminology(
-  merge([ar0, ar1, ar2, ar3, ar4, ar5, ar6, ar7, ar8, ar9, ar10, ar11, ar12, ar13, ar14, ar15, ar16, ar17, ar18, ar19, ar20].reduce<Dict>((a,p)=>merge(a,p as Dict),{}), guideAr as unknown as Dict),
+  merge(arJson, guideAr as unknown as Dict),
   'ar',
 );
