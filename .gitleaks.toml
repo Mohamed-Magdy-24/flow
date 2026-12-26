@@ -4,24 +4,30 @@ title = "gitleaks config"
 useDefault = true
 
 [allowlist]
-description = "CI-only ephemeral demo credentials, documented placeholders, integration-test fixture values, and Firebase client config (google-services.json holds a client API key identifier, not a server secret; FCM service-account credentials stay in server env)"
+description = "Exact documented placeholders and reviewed test fixture values only; never allowlist by value shape (see issue #196)"
 paths = [
   '''\.env\.example$''',
   '''config\.example$''',
   '''^mobile/android/app/google-services\.json$''',
 ]
 regexes = [
-  '''CHANGEME''',
-  '''REPLACE_WITH''',
-  '''flow\.demo''',
-  # Integration-test fixtures only (backend/test/integration): values
-  # such as test-integration-key-0123456789 and
-  # eta-test-integration-secret-key-1234. A real credential must never
-  # contain a test- segment; production secrets stay fully scanned.
-  '''(?i)(^|[-_])test[-_]''',
+  # Documented placeholders, anchored so a real credential merely
+  # containing one of these segments is still reported.
+  '''^CHANGEME.*$''',
+  '''^REPLACE_WITH.*$''',
+  '''^flow\.demo$''',
+  # Exact integration-test fixture values (backend/test). Listed
+  # value-by-value: any new fixture secret fails the scan until it is
+  # reviewed and added here explicitly.
+  '''^test-integration-key-0123456789$''',
+  '''^eta-test-integration-secret-key-1234$''',
+  '''^test-secret-test-secret-test-secret-123$''',
+  '''^test-secret-test-secret-test-secret-1234$''',
+  '''^test-secret-that-is-long-enough-123456$''',
+  '''^a-very-long-test-secret-that-is-not-a-sample-value-123456$''',
+  '''^rate-limit-key-test-secret-0123456789$''',
   # Exact auth-lifecycle test passwords (backend/test/integration/
-  # auth-lifecycle.test.ts). Listed value-by-value, not by path, so a
-  # new fixture password still fails the scan until reviewed here.
+  # auth-lifecycle.test.ts).
   '''^Password123$''',
   '''^employee-Strong-42$''',
   '''^Quiet-Harbor-Lantern-77$''',
