@@ -80,6 +80,6 @@ extension _ArchiveItemViewParts1 on _ArchiveItemView {
       ),
     );
     if (ok != true) return;
-    if (await cubit.delete() && context.mounted) Navigator.of(context).pop();
+    if (await cubit.delete() && context.mounted) context.safePop();
   }
 }

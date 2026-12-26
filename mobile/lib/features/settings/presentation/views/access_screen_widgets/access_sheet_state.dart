@@ -27,7 +27,7 @@ class _AccessSheetState extends State<_AccessSheet> {
       });
       if (!mounted) return;
       gToast(context, t('access.saved'));
-      Navigator.of(context).pop(true);
+      context.safePop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -128,7 +128,7 @@ class _AccessSheetState extends State<_AccessSheet> {
               runSpacing: Tk.s2,
               children: [
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
+                  onPressed: () => context.safePop(false),
                   child: Text(t('cancel')),
                 ),
                 FilledButton(

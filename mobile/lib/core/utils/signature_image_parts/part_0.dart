@@ -24,7 +24,10 @@ String? signatureMimeOf(List<int> bytes) {
     }
     if (match) return 'image/png';
   }
-  if (bytes.length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) {
+  if (bytes.length >= 3 &&
+      bytes[0] == 0xFF &&
+      bytes[1] == 0xD8 &&
+      bytes[2] == 0xFF) {
     return 'image/jpeg';
   }
   return null;
@@ -47,7 +50,9 @@ class SignaturePixels {
 /// no contrast, or a frame the ink fills (not paper) — so the caller can
 /// refuse rather than store the whole photo.
 SignaturePixels? extractSignaturePixels(Uint8List rgba, int width, int height) {
-  if (width <= 0 || height <= 0 || rgba.length < width * height * 4) return null;
+  if (width <= 0 || height <= 0 || rgba.length < width * height * 4) {
+    return null;
+  }
   final count = width * height;
   final lum = Uint8List(count);
   final hist = List<int>.filled(256, 0);
