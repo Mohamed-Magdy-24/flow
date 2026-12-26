@@ -1,12 +1,12 @@
+import type { PayloadDto } from '../../shared/payload';
 import { useTranslation } from 'react-i18next';
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Badge, Button, Card, EmptyState, Input } from '../../design-system/components';
 
 export function NavisionRecordView({
   data, q, setQ, editing, setEditing, draft, setDraft, notice, startEdit, write,
-}: any) {
+}: PayloadDto) {
   const { t } = useTranslation();
-  const columns = [...new Set(data.items.flatMap((record: any) => Object.keys(record.fields)))].slice(0, 8) as string[];
+  const columns = [...new Set(data.items.flatMap((record: PayloadDto) => Object.keys(record.fields)))].slice(0, 8) as string[];
   return (
     <>
       <p className="archive-hint">
@@ -34,7 +34,7 @@ export function NavisionRecordView({
           <div style={{ overflowX: 'auto' }}>
             <table>
               <thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}{data.writable && <th>{t('navision.actions')}</th>}</tr></thead>
-              <tbody>{data.items.map((record: any) => (
+              <tbody>{data.items.map((record: PayloadDto) => (
                 <tr key={record.key}>
                   {columns.map((column) => <td key={column} dir="ltr">{record.fields[column] ?? ''}</td>)}
                   {data.writable && <td>
