@@ -1,9 +1,14 @@
 from pathlib import Path
 import re
 import sys
+import argparse
 
 root = Path(__file__).resolve().parents[1]
 repo = root.parent
+
+parser = argparse.ArgumentParser(description='Check hand-written mobile architecture constraints')
+parser.add_argument('--all', action='store_true', help='check all hand-written files')
+parser.parse_args()
 
 # Generated localization sources under core/l10n are produced by flutter gen-l10n
 # and are intentionally exempt from the hand-written 200-line limit.
