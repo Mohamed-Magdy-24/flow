@@ -11,3 +11,4 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 part 'shell_cubit_parts/part_0.dart';
 part 'shell_cubit_parts/part_1.dart';
+part 'shell_cubit_parts/part_2.dart';
