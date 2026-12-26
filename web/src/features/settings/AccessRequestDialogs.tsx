@@ -1,0 +1,71 @@
+import type { TFunction } from 'i18next';
+import { Button, Dialog, Textarea } from '../../design-system/components';
+import type { AccessRequestItem } from '../../shared/api/types';
+
+interface CheckItem {
+  key: string;
+  label: string;
+}
+
+function Checks({ items, value, onChange }: { items: CheckItem[]; value: string[]; onChange: (value: string[]) => void }) {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-2)' }}>
+      {items.map((item) => (
+        <label key={item.key} style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', fontSize: 'var(--text-sm)', cursor: 'pointer' }}>
+          <input type="checkbox" checked={value.includes(item.key)} onChange={(event) => onChange(event.target.checked ? [...value, item.key] : value.filter((key) => key !== item.key))} />
+          {item.label}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export function EditAccessRequestDialog({ item, canRoles, pending, roleItems, typeItems, siteItems, capabilityItems, roleCodes, typeCodes, siteIds, capabilityKeys, note, t, onRoleCodes, onTypeCodes, onSiteIds, onCapabilityKeys, onNote, onClose, onSave }: {
+  item: AccessRequestItem;
+  canRoles: boolean;
+  pending: boolean;
+  roleItems: CheckItem[];
+  typeItems: CheckItem[];
+  siteItems: CheckItem[];
+  capabilityItems: CheckItem[];
+  roleCodes: string[];
+  typeCodes: string[];
+  siteIds: string[];
+  capabilityKeys: string[];
+  note: string;
+  t: TFunction;
+  onRoleCodes: (value: string[]) => void;
+  onTypeCodes: (value: string[]) => void;
+  onSiteIds: (value: string[]) => void;
+  onCapabilityKeys: (value: string[]) => void;
+  onNote: (value: string) => void;
+  onClose: () => void;
+  onSave: () => void;
+}) {
+  return (
+    <Dialog title={t('req.edit')} onClose={onClose} actions={<><Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button><Button loading={pending} onClick={onSave}>{t('req.approve')}</Button></>}>
+      <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+        {canRoles && <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.roles')}</div><Checks items={roleItems} value={roleCodes} onChange={onRoleCodes} /></div>}
+        <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.types')}</div><Checks items={typeItems} value={typeCodes} onChange={onTypeCodes} /></div>
+        <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.sites')}</div><Checks items={siteItems} value={siteIds} onChange={onSiteIds} /></div>
+        {canRoles && item.capabilityKeys.length > 0 && <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.caps')}</div><Checks items={capabilityItems} value={capabilityKeys} onChange={onCapabilityKeys} /></div>}
+        <Textarea label={t('req.note')} value={note} onChange={(event) => onNote(event.target.value)} maxLength={500} />
+      </div>
+    </Dialog>
+  );
+}
+
+export function RejectAccessRequestDialog({ pending, note, t, onNote, onClose, onReject }: {
+  pending: boolean;
+  note: string;
+  t: TFunction;
+  onNote: (value: string) => void;
+  onClose: () => void;
+  onReject: () => void;
+}) {
+  return (
+    <Dialog title={t('req.rejectTitle')} onClose={onClose} actions={<><Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button><Button variant="danger" loading={pending} onClick={onReject}>{t('req.reject')}</Button></>}>
+      <Textarea label={t('req.note')} value={note} onChange={(event) => onNote(event.target.value)} maxLength={500} />
+    </Dialog>
+  );
+}
