@@ -20,7 +20,7 @@ extension _SignatureViewStateParts3 on _SignatureViewState {
             if (state.loading)
               const Padding(
                 padding: EdgeInsets.only(top: Tk.s3),
-                child: Center(child: FlowLoading(size: 56)),
+                child: FlowLoadingView(size: 56),
               )
             else if (state.failure != null)
               Padding(
