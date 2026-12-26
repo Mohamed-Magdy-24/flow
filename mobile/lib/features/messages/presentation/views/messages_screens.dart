@@ -12,6 +12,7 @@ import 'package:flow_mobile/core/app/locale_cubit.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/messages/presentation/cubit/contacts_cubit.dart';
+import 'package:flow_mobile/features/messages/domain/entities/message_dtos.dart';
 import 'package:flow_mobile/features/messages/presentation/cubit/thread_cubit.dart';
 
 /// One conversation row, as the web inbox shows it: the other person, the last message, an unread count.
