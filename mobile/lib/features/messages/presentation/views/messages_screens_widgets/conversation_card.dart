@@ -7,14 +7,14 @@ class ConversationCard extends StatelessWidget {
     required this.t,
     required this.onTap,
   });
-  final Map<String, dynamic> conv;
+  final ConversationDto conv;
   final Strings t;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final unread = (conv['unread'] as num?)?.toInt() ?? 0;
-    final last = conv['last_body'] as String?;
-    final doc = conv['document_number'] as String?;
+    final unread = conv.unread;
+    final last = conv.lastBody;
+    final doc = conv.documentNumber;
     return FlowCard(
       onTap: onTap,
       child: Row(
@@ -25,7 +25,7 @@ class ConversationCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${conv['peer_name']}',
+                  conv.peerName,
                   style: flowText(Tk.tMd, w: FontWeight.w600),
                 ),
                 if (doc != null)

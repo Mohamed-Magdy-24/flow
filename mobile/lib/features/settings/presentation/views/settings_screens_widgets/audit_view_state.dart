@@ -90,7 +90,7 @@ class _AuditViewState extends State<_AuditView> {
               ),
             ),
           if (state.loading)
-            const FlowCard(child: Center(child: FlowLoading(size: 64))),
+            FlowLoadingView(size: 64, inCard: true),
           if (!state.loading && rows.length < state.total)
             Align(
               alignment: AlignmentDirectional.centerStart,

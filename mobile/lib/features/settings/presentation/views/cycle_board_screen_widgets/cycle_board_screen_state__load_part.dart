@@ -74,7 +74,7 @@ extension _CycleBoardScreenStateParts1 on _CycleBoardScreenState {
           ? ListView(
               padding: const EdgeInsets.all(Tk.s4),
               children: const [
-                FlowCard(child: Center(child: FlowLoading(size: 64))),
+                FlowLoadingView(size: 64, inCard: true),
               ],
             )
           : ListView(
