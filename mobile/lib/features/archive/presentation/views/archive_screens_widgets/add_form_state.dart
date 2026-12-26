@@ -23,7 +23,7 @@ class _AddFormState extends State<_AddForm> {
       date: _date!,
       notes: _notes.text,
     );
-    if (ok && mounted) context.safePop(true);
+    if (ok && mounted) context.safePop<Object?>(true);
   }
 
   Widget _body(Strings t, bool busy) {
@@ -101,7 +101,7 @@ class _AddFormState extends State<_AddForm> {
               runSpacing: Tk.s2,
               children: [
                 TextButton(
-                  onPressed: () => context.safePop(false),
+                  onPressed: () => context.safePop<Object?>(false),
                   child: Text(t('cancel')),
                 ),
                 FilledButton(

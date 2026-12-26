@@ -8,7 +8,7 @@ extension _PortalViewStateParts2 on _PortalViewState {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => context.safePop(),
+          onPressed: () => context.safePop<Object?>(),
         ),
       ),
       body: BlocSelector<PortalCubit, ResourceState<PayloadDto>, ResourceState<PayloadDto>>(selector: (state) => state, builder: (context, state) {

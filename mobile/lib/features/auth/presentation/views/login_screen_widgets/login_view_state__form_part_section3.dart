@@ -1,7 +1,7 @@
 part of '../login_screen.dart';
 
 extension _LoginViewStateParts2Section3 on _LoginViewState {
-  Widget _loginViewStateFormPartSection3(dynamic state, dynamic t) {
+  Widget _loginViewStateFormPartSection3(LoginState state, Strings t) {
     return Text(
       t(
         state.awaitingCode

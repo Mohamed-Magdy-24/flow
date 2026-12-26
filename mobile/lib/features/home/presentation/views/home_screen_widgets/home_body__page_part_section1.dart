@@ -1,7 +1,7 @@
 part of '../home_screen.dart';
 
 extension _HomeBodyParts2Section1 on _HomeBody {
-  Widget _homeBodyPagePartSection1(dynamic d, dynamic state, dynamic t) {
+  Widget _homeBodyPagePartSection1(HomeSummary? d, ResourceState<HomeSummary> state, Strings t) {
     return PageIn(
       child: FlowCard(
         child: Column(

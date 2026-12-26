@@ -2,13 +2,13 @@ part of '../home_screen.dart';
 
 extension _HomeBodyParts2Section7 on _HomeBody {
   Widget _homeBodyPagePartSection7(
-    dynamic byMonth,
+    List<PayloadDto> byMonth,
     BuildContext context,
     dynamic delta,
     dynamic pendingTotal,
     dynamic returnedPct,
     dynamic submitted,
-    dynamic t,
+    Strings t,
     dynamic thisMonth,
   ) {
     return Column(
@@ -35,7 +35,7 @@ extension _HomeBodyParts2Section7 on _HomeBody {
                 borderRadius: BorderRadius.circular(Tk.rXs),
               ),
               child: Text(
-                '${delta >= 0 ? '+' : '-'}${delta.abs()}% ${t('home.vsLastMonth')}',
+                '${(delta as num) >= 0 ? '+' : '-'}${delta.abs()}% ${t('home.vsLastMonth')}',
                 textDirection: TextDirection.ltr,
                 style: flowText(
                   Tk.t2xs,
@@ -57,7 +57,7 @@ extension _HomeBodyParts2Section7 on _HomeBody {
         ),
         // A line needs a history to draw. One month of data, or a run of empty months,
         // is a straight diagonal that means nothing, so nothing is drawn instead.
-        if (byMonth.where((m) => (m['submitted'] as num) > 0).length > 1) ...[
+        if (byMonth.where((PayloadDto m) => (m['submitted'] as num) > 0).length > 1) ...[
           const SizedBox(height: Tk.s4),
           SizedBox(
             height: (MediaQuery.sizeOf(context).width * 0.25).clamp(
