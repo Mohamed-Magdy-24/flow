@@ -1,0 +1,124 @@
+.tour__chip svg { flex: none; }
+.tour__chip--live svg { color: var(--color-live); }
+.tour__chip--signed svg { color: var(--color-accent); }
+.tour__chip--approved svg { color: var(--color-success); }
+.tour__chip--locations svg { color: var(--color-info); }
+.tour__chip--pos-0 {
+  inset-block-start: var(--space-4);
+  inset-inline-start: var(--space-4);
+}
+.tour__chip--pos-1 {
+  inset-block-start: 38%;
+  inset-inline-end: var(--space-3);
+  animation-delay: calc(var(--duration-flow) * -0.5);
+}
+.tour__chip--pos-2 {
+  inset-block-end: var(--space-4);
+  inset-inline-start: var(--space-5);
+  animation-delay: calc(var(--duration-flow) * -1);
+}
+@keyframes tour-chip-float {
+  from { transform: translateY(calc(var(--space-1) * -1)); }
+  to { transform: translateY(var(--space-1)); }
+}
+
+.tour__eyebrow {
+  margin-block-start: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
+}
+.tour__count {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric);
+}
+
+/* Centred copy, arriving afresh on each step. */
+.tour__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  animation: tour-copy-in var(--duration-4) var(--ease-out) both;
+}
+@keyframes tour-copy-in {
+  from { opacity: 0; transform: translateY(var(--space-2)); }
+}
+.tour__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+  outline: none;
+  text-wrap: balance;
+}
+.tour__body {
+  margin: 0;
+  max-inline-size: 38ch;
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+
+/* The deep link to the exact screen, a drawn pill under the copy. */
+.tour__open {
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface-raised) 65%, transparent);
+}
+
+/* Progress as pills: the current step stretches, finished steps stay lit. */
+.tour__dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+.tour__dot {
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+  transition: inline-size var(--duration-3) var(--ease-spring), background var(--duration-3) var(--ease-standard);
+}
+.tour__dot--done {
+  background: color-mix(in srgb, var(--color-accent) 75%, transparent);
+}
+.tour__dot--now {
+  inline-size: var(--space-7);
+  background: var(--color-accent);
+}
+
+/* One full-width pill carries the tour forward, glowing in the accent. */
+.tour__next {
+  margin-block-start: var(--space-2);
+  min-height: var(--touch-target);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-md);
+  box-shadow: 0 var(--space-2) var(--space-5) color-mix(in srgb, var(--color-accent) 38%, transparent);
+}
+
+@media (max-width: 640px) {
+  .tour__stage {
+    padding-block: var(--space-5) var(--space-3);
+  }
+  .tour__ring--outer {
+    inline-size: 13.5rem;
+    block-size: 13.5rem;
+  }
+  .tour__ring--inner {
+    inline-size: 10rem;
+    block-size: 10rem;
+  }
+  .tour__chip--pos-1 {
+    inset-inline-end: var(--space-2);
+  }
+  .tour__chip--pos-2 {
+    inset-inline-start: var(--space-3);
+  }
+}

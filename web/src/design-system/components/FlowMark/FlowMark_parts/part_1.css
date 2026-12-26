@@ -1,0 +1,43 @@
+@keyframes flow-mark-heart {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.14); }
+  24% { transform: scale(1); }
+  37% { transform: scale(1.14); }
+  49% { transform: scale(1); }
+  62% { transform: scale(1.14); }
+  74% { transform: scale(1); }
+  87% { transform: scale(1.14); }
+}
+@keyframes flow-mark-heart-ring {
+  0% { transform: scale(0.7); opacity: 0.55; }
+  24% { transform: scale(1.6); opacity: 0; }
+  25% { transform: scale(0.7); opacity: 0.55; }
+  49% { transform: scale(1.6); opacity: 0; }
+  50% { transform: scale(0.7); opacity: 0.55; }
+  74% { transform: scale(1.6); opacity: 0; }
+  75% { transform: scale(0.7); opacity: 0.55; }
+  99%, 100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* The loading plate. Screen fills the viewport at app start; inline centres inside its plate.
+   Direction-agnostic: the drawing is symmetric and the label follows the document direction. */
+.loading-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* safe: on a screen shorter than the mark, centring must not clip its top out of reach. */
+  justify-content: safe center;
+  gap: var(--space-4);
+  max-width: 100%;
+}
+.loading-mark--screen {
+  min-height: 100%;
+  min-height: 100dvh;
+  padding: max(var(--space-6), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-6), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+  overflow-y: auto;
+  background: var(--color-bg);
+}
+.loading-mark--inline {
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}

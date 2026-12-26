@@ -1,0 +1,185 @@
+{
+  "gPerson": "Person",
+  "gSend": "Send",
+  "gNote": "Message",
+  "gDone": "Done",
+  "gForward": "Share",
+  "gForwardTitle": "Share this document",
+  "gForwardBody": "The person can open and read this document. They get a notice. Nothing else changes.",
+  "gForwarded": "Shared",
+  "gReassign": "Hand to colleague",
+  "gReassignTitle": "Hand this step to a colleague",
+  "gReassignBody": "Choose someone who can act on this step. They get a notice and the move is recorded.",
+  "gReassigned": "Handed over",
+  "gDeleteDraft": "Delete draft",
+  "gDeleteTitle": "Delete this draft?",
+  "gDeleteBody": "The draft is removed for good.",
+  "gDeleted": "Draft deleted",
+  "gOnBehalf": "Create on behalf of (optional)",
+  "gGlassTitle": "Emergency access",
+  "gGlassBody": "Open this document outside your normal scope. The reason is required, it is logged, and the CFO and GM are told at once.",
+  "gReason": "Reason",
+  "gReasonHint": "At least 10 characters",
+  "gGlassOpen": "Open with emergency access",
+  "gGlassOpened": "Emergency access logged",
+  "gTransfer": "Hand over paper",
+  "gTransferTitle": "Hand over the paper original",
+  "gTransferBody": "The person becomes the recorded holder and gets a notice.",
+  "gTransferred": "Paper handed over",
+  "gRemind": "Remind holders",
+  "gReminded": "Reminder sent to {count} people",
+  "@gReminded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gAnnounce": "Announce",
+  "gAnnounceTitle": "Send an announcement",
+  "gAudience": "Audience",
+  "gAllCompany": "Whole company",
+  "gAnnounceSubject": "Subject",
+  "gAnnounced": "Sent to {count} people",
+  "@gAnnounced": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gRequestDelegation": "Ask for a delegation",
+  "gRequestDelegationBody": "The people who can set up delegations are told. Nothing is created until one of them does it.",
+  "gRequested": "Request sent",
+  "gSuspend": "Suspend",
+  "gReactivate": "Reactivate",
+  "gResetPassword": "Reset password",
+  "gEndSessions": "End sessions",
+  "gSuspended": "Suspended",
+  "gActive": "Active",
+  "gConfirmSuspend": "Suspend {name}?",
+  "@gConfirmSuspend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmReactivate": "Reactivate {name}?",
+  "@gConfirmReactivate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmReset": "Reset password for {name}?",
+  "@gConfirmReset": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmSessions": "End all sessions for {name}?",
+  "@gConfirmSessions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gConfirmBodySuspend": "They cannot sign in until you reactivate the account. Their sessions end now.",
+  "gConfirmBodyReactivate": "They can sign in again.",
+  "gConfirmBodyReset": "A temporary password is shown once. Their sessions end now.",
+  "gConfirmBodySessions": "They are signed out everywhere and must sign in again.",
+  "gDownloadAll": "Download all (zip)",
+  "gActivityTitle": "My activity",
+  "gActivitySubtitle": "What you did in the system. Only your own actions.",
+  "gTempPasswordTitle": "Temporary password",
+  "gTempPasswordNote": "Give this to the person now. It is shown only once.",
+  "gNavActivity": "My activity",
+  "gBulkApprove": "Approve selected",
+  "gCapDept": "Department",
+  "gCapDuration": "Duration",
+  "gDurNone": "No end date",
+  "gDurDay": "1 day",
+  "gDurWeek": "1 week",
+  "gDurMonth": "30 days",
+  "gAllDepts": "All departments",
+  "gNavUsersAdmin": "Accounts",
+  "gDeptPick": "Department (optional)",
+  "evDraftCreatedForYou": "A {type} draft was created for you",
+  "@evDraftCreatedForYou": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDocumentForwarded": "A {type} was shared with you",
+  "@evDocumentForwarded": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDocumentReassigned": "A {type} step was handed to you",
+  "@evDocumentReassigned": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evBreakGlass": "Emergency access to a document: {reason}",
+  "@evBreakGlass": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "evAnnouncement": "{title}",
+  "@evAnnouncement": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "evDelegationRequested": "{from} asked for a delegation: {note}",
+  "@evDelegationRequested": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "evPaperTransferred": "You now hold a paper original",
+  "capabilitiesExpiry": "Grant lasts",
+  "capabilitiesDepartments": "Departments this person can see",
+  "capabilitiesReadOnly": "Read-only mode",
+  "capabilitiesReadOnlyHint": "Turns every write action off for this account. Reading stays as it is.",
+  "capabilitiesReadOnlyOn": "Make read-only",
+  "capabilitiesReadOnlyOff": "Allow writing again",
+  "accessEdit": "Set access",
+  "accessId": "ID",
+  "accessJoined": "Registered",
+  "accessRoles": "Approval roles (CFO, GM and Administrator)",
+  "accessRolesLocked": "This account holds approval roles. Only the Administrator can change it.",
+  "accessStatus": "Status",
+  "accessUser": "User",
+  "accountLanguage": "Language",
+  "accountMobile": "Mobile app",
+  "accountMobileText": "Sign in to the Flow mobile app with this email and password. Your ID, name, photo and permissions are the same there.",
+  "accountNotifications": "Notification settings",
+  "accountNotificationsHint": "Choose which events notify you.",
+  "accountOpenSettings": "Open account settings",
+  "accountOtherDevice": "Other device",
+  "accountPendingText": "Your Flow ID is {id}. Send it to the finance manager so they can give you access to the document types and factory you need."
+}
