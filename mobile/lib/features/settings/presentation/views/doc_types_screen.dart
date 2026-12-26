@@ -1,3 +1,5 @@
+import 'package:flow_mobile/core/router/flow_routes.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flow_mobile/features/settings/presentation/cubit/doc_types_cubit.dart';
@@ -21,7 +23,7 @@ class DocTypesScreen extends StatelessWidget {
     final ok = await Navigator.of(context)
         .push<bool>(flowRoute((_) => DocTypeEditorScreen(typeId: id)));
     if (ok == true && context.mounted) {
-      Navigator.of(context).pushReplacement(flowRoute((_) => DocTypesScreen()));
+      context.goNamed(FlowRoute.documentTypes.name);
     }
   }
 

@@ -15,7 +15,12 @@ class ApiException implements Exception {
 /// Why a request failed, so each cause gets its own sentence. Anything the server did not answer is a network failure.
 /// Cubits hold a [Failure] in their state; screens only translate it to text.
 sealed class Failure {
-  const Failure(this.messageKey, {this.code, this.reasons = const [], this.details = const {}});
+  const Failure(
+    this.messageKey, {
+    this.code,
+    this.reasons = const [],
+    this.details = const {},
+  });
 
   /// Key of the sentence in the string table.
   final String messageKey;
@@ -39,7 +44,8 @@ sealed class Failure {
     final details = <String, String>{
       if (fields is Map)
         for (final entry in fields.entries)
-          if (entry.key is String && entry.value is String) entry.key as String: entry.value as String,
+          if (entry.key is String && entry.value is String)
+            entry.key as String: entry.value as String,
     };
     final reasons = <String>[
       if (details['reason'] case final String reason) reason,
@@ -47,10 +53,25 @@ sealed class Failure {
         for (final value in fields.values)
           if (value is String && value.isNotEmpty) value,
     ];
-    if (error.status == 429) return RateLimitedFailure(code: code, reasons: reasons, details: details);
-    if (error.status == 401) return SessionEndedFailure(code: code, reasons: reasons, details: details);
-    if (error.status >= 500) return ServerFailure(code: code, reasons: reasons, details: details);
-    return RejectedFailure(error.status, code: code, reasons: reasons, details: details);
+    if (error.status == 429) {
+      return RateLimitedFailure(code: code, reasons: reasons, details: details);
+    }
+    if (error.status == 401) {
+      return SessionEndedFailure(
+        code: code,
+        reasons: reasons,
+        details: details,
+      );
+    }
+    if (error.status >= 500) {
+      return ServerFailure(code: code, reasons: reasons, details: details);
+    }
+    return RejectedFailure(
+      error.status,
+      code: code,
+      reasons: reasons,
+      details: details,
+    );
   }
 
   /// The sentence a person reads, resolved in the web's own order so a refusal explains itself the
@@ -61,14 +82,20 @@ sealed class Failure {
       final key = 'errors.detail.$reason';
       final template = t(key);
       if (template != key) {
-        return template.replaceAllMapped(RegExp(r'\{(stage|rule|amount)\}'), (match) {
+        return template.replaceAllMapped(RegExp(r'\{(stage|rule|amount)\}'), (
+          match,
+        ) {
           final field = match[1]!;
           final value = details[field];
           if (value == null) return match[0]!;
           // A figure and a rule code are read left to right, and only Arabic text needs the marks
           // that say so: in English they would be invisible characters inside the sentence.
-          if (!t.isAr) return field == 'amount' ? formatMoney(value, '') : value;
-          return field == 'amount' ? Strings.ltr(formatMoney(value, '')) : Strings.iso(value);
+          if (!t.isAr) {
+            return field == 'amount' ? formatMoney(value, '') : value;
+          }
+          return field == 'amount'
+              ? Strings.ltr(formatMoney(value, ''))
+              : Strings.iso(value);
         });
       }
     }
@@ -85,25 +112,31 @@ sealed class Failure {
 }
 
 class NetworkFailure extends Failure {
-  const NetworkFailure({super.code, super.reasons, super.details}) : super('network');
+  const NetworkFailure({super.code, super.reasons, super.details})
+    : super('network');
 }
 
 class RateLimitedFailure extends Failure {
-  const RateLimitedFailure({super.code, super.reasons, super.details}) : super('rateLimited');
+  const RateLimitedFailure({super.code, super.reasons, super.details})
+    : super('rateLimited');
 }
 
 class SessionEndedFailure extends Failure {
-  const SessionEndedFailure({super.code, super.reasons, super.details}) : super('sessionEnded');
+  const SessionEndedFailure({super.code, super.reasons, super.details})
+    : super('sessionEnded');
 }
 
 class ServerFailure extends Failure {
-  const ServerFailure({super.code, super.reasons, super.details}) : super('serverProblem');
+  const ServerFailure({super.code, super.reasons, super.details})
+    : super('serverProblem');
 }
 
 class RejectedFailure extends Failure {
-  const RejectedFailure(this.status, {super.code, super.reasons, super.details}) : super('failed');
+  const RejectedFailure(this.status, {super.code, super.reasons, super.details})
+    : super('failed');
   final int status;
 }
 
 /// True when the transport itself failed (no route, timeout), the only case worth retrying silently.
-bool isTransportError(Object error) => error is http.ClientException || error is TimeoutException;
+bool isTransportError(Object error) =>
+    error is http.ClientException || error is TimeoutException;
