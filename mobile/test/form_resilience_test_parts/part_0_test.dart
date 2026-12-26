@@ -31,18 +31,18 @@ class _DraftStore implements DraftAutosaveStore {
 
 class _FakeProfile implements ProfileRepository {
   @override
-  Future<JsonMap> me() async => {'effective': <String, dynamic>{}};
+  Future<PayloadDto> me() async => {'effective': <String, dynamic>{}};
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeDocs implements DocumentRepository {
-  JsonMap? createdBody;
+  PayloadDto? createdBody;
   String? submitKey;
   var creates = 0;
 
   @override
-  Future<JsonMap> create(JsonMap draft, {String? idempotencyKey}) async {
+  Future<PayloadDto> create(PayloadDto draft, {String? idempotencyKey}) async {
     creates++;
     createdBody = draft;
     return {'id': 'doc-1', 'version': 1};
@@ -60,7 +60,7 @@ class _FakeDocs implements DocumentRepository {
   final approveKeys = <String?>[];
 
   @override
-  Future<JsonMap> get(String id) async => {'status': 'APPROVED'};
+  Future<PayloadDto> get(String id) async => {'status': 'APPROVED'};
 
   @override
   Future<void> approve(

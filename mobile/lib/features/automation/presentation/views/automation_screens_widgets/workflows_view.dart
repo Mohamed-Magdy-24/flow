@@ -6,11 +6,11 @@ class _WorkflowsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.read<LocaleCubit>().state;
-    return BlocBuilder<WorkflowsCubit, ResourceState<List<JsonMap>>>(
+    return BlocBuilder<WorkflowsCubit, ResourceState<List<PayloadDto>>>(
       builder: (context, state) {
-        final rows = state is ResourceLoaded<List<JsonMap>>
+        final rows = state is ResourceLoaded<List<PayloadDto>>
             ? state.data
-            : const <JsonMap>[];
+            : const <PayloadDto>[];
         return Scaffold(
           appBar: _bar(t, context),
           body: ListView(
@@ -31,15 +31,15 @@ class _WorkflowsView extends StatelessWidget {
                 style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
               ),
               const SizedBox(height: Tk.s4),
-              if (state is ResourceFailed<List<JsonMap>>)
+              if (state is ResourceFailed<List<PayloadDto>>)
                 FlowCard(
                   child: Text(
                     t(state.failure.messageKey),
                     style: flowText(Tk.tSm, color: Palette.muted),
                   ),
                 ),
-              if (state is! ResourceLoading<List<JsonMap>> &&
-                  state is! ResourceFailed<List<JsonMap>> &&
+              if (state is! ResourceLoading<List<PayloadDto>> &&
+                  state is! ResourceFailed<List<PayloadDto>> &&
                   rows.isEmpty)
                 FlowCard(
                   child: Column(
@@ -67,7 +67,7 @@ class _WorkflowsView extends StatelessWidget {
                 ),
                 const SizedBox(height: Tk.s3),
               ],
-              if (state is ResourceLoading<List<JsonMap>>)
+              if (state is ResourceLoading<List<PayloadDto>>)
                 FlowLoadingView(size: 64, inCard: true),
             ],
           ),

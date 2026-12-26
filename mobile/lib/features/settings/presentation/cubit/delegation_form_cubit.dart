@@ -7,7 +7,7 @@ import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 
 class DelegationFormState {
   const DelegationFormState({this.users = const [], this.busy = false});
-  final List<JsonMap> users;
+  final List<PayloadDto> users;
   final bool busy;
 }
 

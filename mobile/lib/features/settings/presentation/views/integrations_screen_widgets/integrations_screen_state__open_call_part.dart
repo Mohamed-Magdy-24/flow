@@ -1,7 +1,7 @@
 part of '../integrations_screen.dart';
 
 extension _IntegrationsScreenStateParts2 on _IntegrationsScreenState {
-  void _openCall(Strings t, JsonMap call) {
+  void _openCall(Strings t, PayloadDto call) {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Palette.surface,

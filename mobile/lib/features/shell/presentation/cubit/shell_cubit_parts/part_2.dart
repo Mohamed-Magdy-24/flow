@@ -21,7 +21,7 @@ extension ShellCubitSavedActions on ShellCubit {
   Future<void> deleteSavedFilter(String id) =>
       _savedChanged(() => _shell.deleteSavedFilter(id));
 
-  Future<void> openNotification(JsonMap note) async {
+  Future<void> openNotification(PayloadDto note) async {
     if (note['readAt'] == null) {
       try {
         await _shell.markNotificationRead('${note['id']}');

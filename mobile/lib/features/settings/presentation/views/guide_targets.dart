@@ -16,23 +16,22 @@ import 'package:flow_mobile/features/settings/presentation/views/users_screen.da
 /// The configure screen behind a Guide/onboarding target name, built with
 /// the same arguments the drawer passes. Null for a target with no screen
 /// (the topic is explained, and lived, on the desk).
-Widget? guideTargetScreen(String? target, JsonMap me) => switch (target) {
+Widget? guideTargetScreen(String? target, PayloadDto me) => switch (target) {
   'account' => const AccountScreen(),
   'notifications' => const NotificationPrefsScreen(),
   'locations' => const LocationsScreen(),
   'people' || 'users' => UsersScreen(
     myId: me['id'] as String?,
-    eff: (me['effective'] as Map<String, dynamic>?) ?? const {},
+    eff: PayloadDto.fromDynamic(me['effective']),
     roleCatalog:
-        (((me['catalog'] as Map<String, dynamic>?)?['roles']
-                    as List<dynamic>?) ??
+        ((PayloadDto.fromDynamic(me['catalog'])['roles'] as List<dynamic>?) ??
                 AppConfig.fallbackRoles)
             .cast<String>(),
     roleDetails:
-        (((me['catalog'] as Map<String, dynamic>?)?['roleDetails']
+        ((PayloadDto.fromDynamic(me['catalog'])['roleDetails']
                     as List<dynamic>?) ??
                 AppConfig.fallbackRoleDetails)
-            .cast<Map<String, dynamic>>(),
+            .cast<PayloadDto>(),
   ),
   'access' => const AccessScreen(),
   'accessRequests' => const AccessRequestsScreen(),

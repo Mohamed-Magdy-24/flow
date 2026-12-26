@@ -6,7 +6,7 @@ class _RolesSheet extends StatefulWidget {
     required this.roles,
     required this.cubit,
   });
-  final Map<String, dynamic> user;
+  final PayloadDto user;
   final List<String> roles;
   final UsersCubit cubit;
   @override

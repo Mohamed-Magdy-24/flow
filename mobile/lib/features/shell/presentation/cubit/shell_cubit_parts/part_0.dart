@@ -30,10 +30,10 @@ class ShellState {
     this.directory = const [],
   });
   final ShellView view;
-  final JsonMap? me;
-  final List<JsonMap> types;
+  final PayloadDto? me;
+  final List<PayloadDto> types;
   final ShellCounts counts;
-  final ResourceState<List<JsonMap>> items;
+  final ResourceState<List<PayloadDto>> items;
   final String query;
 
   /// The filters the web's list offers beside the search: a status, a document type and a sort.
@@ -43,8 +43,8 @@ class ShellState {
 
   /// The rest of the filter vocabulary, from the filter sheet or an applied saved filter.
   final Map<String, String> filters;
-  final List<JsonMap> savedFilters;
-  final List<JsonMap> directory;
+  final List<PayloadDto> savedFilters;
+  final List<PayloadDto> directory;
   bool get filtered =>
       query.isNotEmpty ||
       status.isNotEmpty ||
@@ -62,33 +62,32 @@ class ShellState {
       if (e.value.isNotEmpty) e.key: e.value,
   };
 
-  JsonMap get effective =>
-      (me?['effective'] as Map<String, dynamic>?) ?? const {};
+  PayloadDto get effective => PayloadDto.fromDynamic(me?['effective']);
   bool get approver => ((me?['roles'] as List<dynamic>?) ?? const []).any(
     (r) => r != 'standard_user',
   );
-  List<JsonMap> get sites =>
-      ((me?['sites'] as List<dynamic>?) ?? const []).cast<JsonMap>();
+  List<PayloadDto> get sites => ((me?['sites'] as List<dynamic>?) ?? const [])
+      .map(PayloadDto.fromDynamic)
+      .toList();
   List<String> get roles =>
-      (((me?['catalog'] as Map<String, dynamic>?)?['roles']
-                  as List<dynamic>?) ??
+      ((PayloadDto.fromDynamic(me?['catalog'])['roles'] as List<dynamic>?) ??
               const [])
           .map((r) => '$r')
           .toList();
 
   ShellState copy({
     ShellView? view,
-    JsonMap? me,
-    List<JsonMap>? types,
+    PayloadDto? me,
+    List<PayloadDto>? types,
     ShellCounts? counts,
-    ResourceState<List<JsonMap>>? items,
+    ResourceState<List<PayloadDto>>? items,
     String? query,
     String? status,
     String? type,
     String? sort,
     Map<String, String>? filters,
-    List<JsonMap>? savedFilters,
-    List<JsonMap>? directory,
+    List<PayloadDto>? savedFilters,
+    List<PayloadDto>? directory,
   }) => ShellState(
     view: view ?? this.view,
     me: me ?? this.me,

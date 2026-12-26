@@ -1,3 +1,5 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -15,7 +17,9 @@ import 'package:flow_mobile/core/l10n/strings.dart';
 ///   3. no translated value is itself a catalogue key or a dotted key, so nothing renders one.
 void main() {
   Map<String, String> arb(String name) {
-    final raw = jsonDecode(File('lib/core/l10n/$name').readAsStringSync()) as Map<String, dynamic>;
+    final raw = PayloadDto.fromDynamic(
+      jsonDecode(File('lib/core/l10n/$name').readAsStringSync()),
+    );
     return {
       for (final e in raw.entries)
         if (!e.key.startsWith('@')) e.key: '${e.value}',
@@ -28,8 +32,16 @@ void main() {
   const arStrings = Strings('ar');
 
   test('both catalogues carry the same keys', () {
-    expect(en.keys.toSet().difference(ar.keys.toSet()), isEmpty, reason: 'keys missing from Arabic');
-    expect(ar.keys.toSet().difference(en.keys.toSet()), isEmpty, reason: 'keys missing from English');
+    expect(
+      en.keys.toSet().difference(ar.keys.toSet()),
+      isEmpty,
+      reason: 'keys missing from Arabic',
+    );
+    expect(
+      ar.keys.toSet().difference(en.keys.toSet()),
+      isEmpty,
+      reason: 'keys missing from English',
+    );
   });
 
   test('no value is a catalogue key or a dotted key', () {
@@ -44,21 +56,32 @@ void main() {
         }
       }
     }
-    expect(offenders, isEmpty, reason: 'a value that is itself a key renders as a key:\n${offenders.join('\n')}');
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'a value that is itself a key renders as a key:\n${offenders.join('\n')}',
+    );
   });
 
   test('every key the screens ask for resolves in both languages', () {
     // Literal keys only: a key built from a variable is checked by the screens' own tests.
     final call = RegExp(r"""\bt\(\s*'([^'$\\]+)'\s*\)""");
     final used = <String>{};
-    for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
+    for (final file in Directory(
+      'lib',
+    ).listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
       if (file.path.contains('core/l10n/')) continue;
       for (final m in call.allMatches(file.readAsStringSync())) {
         used.add(m.group(1)!);
       }
     }
-    expect(used.length, greaterThan(100), reason: 'the scan found too few keys to be meaningful');
+    expect(
+      used.length,
+      greaterThan(100),
+      reason: 'the scan found too few keys to be meaningful',
+    );
     final missing = <String>[];
     for (final key in used) {
       final english = enStrings(key);
@@ -66,6 +89,11 @@ void main() {
       if (english == key) missing.add('$key (English)');
       if (arabic == key) missing.add('$key (Arabic)');
     }
-    expect(missing.toSet(), isEmpty, reason: 'the phone asks for keys the catalogue does not have:\n${missing.toSet().join('\n')}');
+    expect(
+      missing.toSet(),
+      isEmpty,
+      reason:
+          'the phone asks for keys the catalogue does not have:\n${missing.toSet().join('\n')}',
+    );
   });
 }

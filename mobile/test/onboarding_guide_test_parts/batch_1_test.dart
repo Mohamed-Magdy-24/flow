@@ -12,10 +12,10 @@ import 'package:flow_mobile/features/settings/data/guide_progress_store.dart';
 import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 
-JsonMap me({
+PayloadDto me({
   String? onboardingCompletedAt,
   List<String> roles = const ['standard_user'],
-  Map<String, dynamic> effective = const {},
+  PayloadDto effective = const PayloadDto.empty(),
 }) => {
   'id': 'u1',
   'fullName': 'Test User',
@@ -26,7 +26,7 @@ JsonMap me({
 
 class _Profile implements ProfileRepository {
   _Profile(this.account);
-  JsonMap account;
+  PayloadDto account;
   int completions = 0;
   List<String> pending = const [];
   final List<List<String>> acks = [];
@@ -34,7 +34,7 @@ class _Profile implements ProfileRepository {
   Object? meError;
 
   @override
-  Future<JsonMap> me() async {
+  Future<PayloadDto> me() async {
     if (meError != null) throw meError!;
     return account;
   }
@@ -47,7 +47,7 @@ class _Profile implements ProfileRepository {
   }
 
   @override
-  Future<JsonMap> guideState() async => {
+  Future<PayloadDto> guideState() async => {
     'pendingGuideRoles': pending,
     'guideSeenRoles': const [],
   };
