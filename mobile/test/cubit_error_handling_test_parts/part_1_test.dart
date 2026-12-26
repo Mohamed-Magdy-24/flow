@@ -102,3 +102,105 @@ void main() {
     });
   });
 }
+
+class _Insight implements InsightRepository {
+  final years = <int>[];
+  @override
+  Future<List<JsonMap>> budgets(int year) async {
+    years.add(year);
+    return [
+      {'year': year},
+    ];
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Messaging implements MessagingRepository {
+  var calls = 0;
+  @override
+  Future<List<JsonMap>> contacts() async {
+    calls++;
+    throw ApiException(500);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Collaboration implements CollaborationRepository {
+  var listCalls = 0;
+  @override
+  Future<List<JsonMap>> delegations() async {
+    listCalls++;
+    return [];
+  }
+
+  @override
+  Future<void> deleteDelegation(String id) async => throw ApiException(500);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Profile implements ProfileRepository {
+  @override
+  Future<Set<String>> mutedEvents() async => {'paid'};
+  @override
+  Future<void> setEventMuted(String event, bool muted) async =>
+      throw ApiException(500);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Archive implements ArchiveRepository {
+  final queries = <(String?, String?)>[];
+  @override
+  Future<JsonMap> search({
+    String? query,
+    String? siteId,
+    String? type,
+    String? dateFrom,
+    String? dateTo,
+    bool mine = false,
+    bool? hasFiles,
+    String? sort,
+  }) async {
+    queries.add((query, siteId));
+    return {'items': []};
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Home implements HomeRepository {
+  @override
+  String? activeSite;
+  @override
+  Future<HomeSummary> summary({
+    required bool approver,
+    required bool dashboards,
+  }) async => throw ApiException(503);
+}
+
+class _Admin implements AdminRepository {
+  @override
+  Future<List<JsonMap>> users({bool includeDisabled = false}) async => [
+    {'id': 'u1'},
+  ];
+  @override
+  Future<List<JsonMap>> sites() async => throw ApiException(500);
+  @override
+  Future<JsonMap> accessOptions() async => throw ApiException(500);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Auth implements AuthRepository {
+  @override
+  Future<bool> restore() async => throw ApiException(401);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
