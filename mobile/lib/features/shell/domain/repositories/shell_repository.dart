@@ -5,7 +5,13 @@ enum ShellView { home, mine, approvals, all, notifications, messages }
 
 /// The numbers beside the drawer items and the bell.
 class ShellCounts {
-  const ShellCounts({this.unread = 0, this.inbox = 0, this.mine = 0, this.messages = 0, this.requests = 0});
+  const ShellCounts({
+    this.unread = 0,
+    this.inbox = 0,
+    this.mine = 0,
+    this.messages = 0,
+    this.requests = 0,
+  });
   final int unread, inbox, mine, messages, requests;
 }
 
@@ -13,12 +19,22 @@ abstract interface class ShellRepository {
   Future<List<JsonMap>> documentTypes();
 
   /// Each count is optional: a failure counts as zero so the shell stays usable.
-  Future<ShellCounts> counts({required bool approver, required bool manageRequests});
+  Future<ShellCounts> counts({
+    required bool approver,
+    required bool manageRequests,
+  });
 
   /// Items of one list. [query] filters the document lists only. [filters] carries the
   /// rest of the document-filter vocabulary (dates, amounts, creator, handler, factory),
   /// keyed exactly as the API names them.
-  Future<List<JsonMap>> list(ShellView view, {String query = '', String status = '', String type = '', String sort = '', Map<String, String> filters = const {}});
+  Future<List<JsonMap>> list(
+    ShellView view, {
+    String query = '',
+    String status = '',
+    String type = '',
+    String sort = '',
+    Map<String, String> filters = const {},
+  });
 
   /// Colleagues the creator and handler pickers offer.
   Future<List<JsonMap>> directory();
@@ -26,7 +42,11 @@ abstract interface class ShellRepository {
   /// Saved filters: the reader's own, and the ones shared with them (read-only).
   Future<List<JsonMap>> savedFilters();
   Future<void> createSavedFilter(String name, Map<String, String> params);
-  Future<void> updateSavedFilter(String id, {String? name, Map<String, String>? params});
+  Future<void> updateSavedFilter(
+    String id, {
+    String? name,
+    Map<String, String>? params,
+  });
   Future<void> shareSavedFilter(String id, Map<String, String> body);
   Future<void> unshareSavedFilter(String id, String shareId);
   Future<void> deleteSavedFilter(String id);

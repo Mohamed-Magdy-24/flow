@@ -9,8 +9,7 @@ class _NotificationPrefsView extends StatelessWidget {
     NotificationPrefsCubit cubit,
     ResourceState<Set<String>> state,
   ) {
-    final muted =
-        state is ResourceLoaded<Set<String>> ? state.data : null;
+    final muted = state is ResourceLoaded<Set<String>> ? state.data : null;
     return Scaffold(
       appBar: _backBar(t, context),
       body: muted == null
@@ -23,12 +22,7 @@ class _NotificationPrefsView extends StatelessWidget {
                     ),
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(
-                Tk.s4,
-                Tk.s5,
-                Tk.s4,
-                Tk.s8,
-              ),
+              padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
               children: [
                 Text(
                   t('notifprefs.title'),
@@ -42,11 +36,7 @@ class _NotificationPrefsView extends StatelessWidget {
                 const SizedBox(height: Tk.s2),
                 Text(
                   t('notifprefs.subtitle'),
-                  style: flowText(
-                    Tk.tSm,
-                    color: Palette.muted,
-                    height: 1.5,
-                  ),
+                  style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
                 ),
                 const SizedBox(height: Tk.s4),
                 const _PushCard(),

@@ -13,7 +13,14 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// lives in the platform keystore, scoped to the account that typed it, and
 /// expires after a week.
 class LocalDraft {
-  const LocalDraft({required this.typeCode, required this.siteId, required this.summary, required this.currency, required this.values, required this.savedAt});
+  const LocalDraft({
+    required this.typeCode,
+    required this.siteId,
+    required this.summary,
+    required this.currency,
+    required this.values,
+    required this.savedAt,
+  });
   final String? typeCode;
   final String? siteId;
   final String summary;
@@ -23,7 +30,8 @@ class LocalDraft {
   final Map<String, String> values;
   final DateTime savedAt;
 
-  bool get isEmpty => summary.trim().isEmpty && values.values.every((v) => v.trim().isEmpty);
+  bool get isEmpty =>
+      summary.trim().isEmpty && values.values.every((v) => v.trim().isEmpty);
 }
 
 abstract interface class DraftAutosaveStore {
@@ -43,18 +51,26 @@ final _sensitiveKey = RegExp(
 bool autosavableField(Map<String, dynamic> field) {
   final key = '${field['key'] ?? ''}';
   if (key.isEmpty || _sensitiveKey.hasMatch(key)) return false;
-  return switch (field['type']) { 'text' || 'longtext' || 'select' || 'date' => true, _ => false };
+  return switch (field['type']) {
+    'text' || 'longtext' || 'select' || 'date' => true,
+    _ => false,
+  };
 }
 
 /// The values worth keeping from [typed], given the type's [fields]: only
 /// autosavable fields, bounded so a pasted essay cannot bloat the keystore.
-Map<String, String> autosavableValues(List<Map<String, dynamic>> fields, Map<String, String> typed) {
+Map<String, String> autosavableValues(
+  List<Map<String, dynamic>> fields,
+  Map<String, String> typed,
+) {
   final out = <String, String>{};
   for (final field in fields) {
     if (!autosavableField(field)) continue;
     final value = typed['${field['key']}']?.trim() ?? '';
     if (value.isEmpty) continue;
-    out['${field['key']}'] = value.length > 2000 ? value.substring(0, 2000) : value;
+    out['${field['key']}'] = value.length > 2000
+        ? value.substring(0, 2000)
+        : value;
     if (out.length >= 50) break;
   }
   return out;
@@ -65,7 +81,8 @@ class SecureDraftAutosaveStore implements DraftAutosaveStore {
   static const _storage = FlutterSecureStorage();
   static const _maxAge = Duration(days: 7);
 
-  String _key(String? ownerId) => 'new_document_draft:${ownerId ?? 'anonymous'}';
+  String _key(String? ownerId) =>
+      'new_document_draft:${ownerId ?? 'anonymous'}';
 
   @override
   Future<LocalDraft?> read(String? ownerId) async {
@@ -73,7 +90,9 @@ class SecureDraftAutosaveStore implements DraftAutosaveStore {
       final raw = await _storage.read(key: _key(ownerId));
       if (raw == null) return null;
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      final savedAt = DateTime.tryParse('${decoded['savedAt'] ?? ''}') ?? DateTime.fromMillisecondsSinceEpoch(0);
+      final savedAt =
+          DateTime.tryParse('${decoded['savedAt'] ?? ''}') ??
+          DateTime.fromMillisecondsSinceEpoch(0);
       if (DateTime.now().difference(savedAt) > _maxAge) {
         await clear(ownerId);
         return null;
@@ -83,7 +102,12 @@ class SecureDraftAutosaveStore implements DraftAutosaveStore {
         siteId: decoded['siteId'] as String?,
         summary: '${decoded['summary'] ?? ''}',
         currency: '${decoded['currency'] ?? 'EGP'}',
-        values: {for (final e in (decoded['values'] as Map<String, dynamic>? ?? const {}).entries) e.key: '${e.value}'},
+        values: {
+          for (final e
+              in (decoded['values'] as Map<String, dynamic>? ?? const {})
+                  .entries)
+            e.key: '${e.value}',
+        },
         savedAt: savedAt,
       );
     } catch (_) {
@@ -94,16 +118,18 @@ class SecureDraftAutosaveStore implements DraftAutosaveStore {
 
   @override
   Future<void> write(String? ownerId, LocalDraft draft) => _storage.write(
-        key: _key(ownerId),
-        value: jsonEncode({
-          'typeCode': draft.typeCode,
-          'siteId': draft.siteId,
-          'summary': draft.summary.length > 300 ? draft.summary.substring(0, 300) : draft.summary,
-          'currency': draft.currency,
-          'values': draft.values,
-          'savedAt': draft.savedAt.toIso8601String(),
-        }),
-      );
+    key: _key(ownerId),
+    value: jsonEncode({
+      'typeCode': draft.typeCode,
+      'siteId': draft.siteId,
+      'summary': draft.summary.length > 300
+          ? draft.summary.substring(0, 300)
+          : draft.summary,
+      'currency': draft.currency,
+      'values': draft.values,
+      'savedAt': draft.savedAt.toIso8601String(),
+    }),
+  );
 
   @override
   Future<void> clear(String? ownerId) => _storage.delete(key: _key(ownerId));

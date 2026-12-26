@@ -41,8 +41,7 @@ extension _ShellViewStateDrawerDesk on _ShellViewState {
         active: _current == ShellView.mine,
         onTap: () => _open(ShellView.mine),
       ),
-      if (_approver &&
-          _me?['effective']?['visibility.pipeline'] != false)
+      if (_approver && _me?['effective']?['visibility.pipeline'] != false)
         item(
           LucideIcons.squareCheck,
           t('navApprovals'),
@@ -62,10 +61,9 @@ extension _ShellViewStateDrawerDesk on _ShellViewState {
           LucideIcons.route,
           t('navTracking'),
           active: false,
-          onTap: () => Navigator.of(context).push(
-            flowRoute(
-              (_) => TrackingScreen(onOpenDoc: _openDoc, sites: _sites),
-            ),
+          onTap: () => context.pushNamed(
+            FlowRoute.tracking.name,
+            extra: TrackingArgs(sites: _sites),
           ),
         ),
       if (_me?['effective']?['archive'] == true)
@@ -73,17 +71,14 @@ extension _ShellViewStateDrawerDesk on _ShellViewState {
           LucideIcons.archive,
           t('navArchive'),
           active: false,
-          onTap: () => Navigator.of(context).push(
-            flowRoute(
-              (_) => ArchiveScreen(
-                crossSearch:
-                    _me?['effective']?['archiveCrossSearch'] == true,
-                onOpenDoc: _openDoc,
-                sites: _sites,
-                canUpload: _me?['effective']?['archiveUpload'] == true,
-                canManage: _me?['effective']?['archiveManage'] == true,
-                canDelete: _me?['effective']?['archiveDelete'] == true,
-              ),
+          onTap: () => context.pushNamed(
+            FlowRoute.archive.name,
+            extra: ArchiveArgs(
+              crossSearch: _me?['effective']?['archiveCrossSearch'] == true,
+              sites: _sites,
+              canUpload: _me?['effective']?['archiveUpload'] == true,
+              canManage: _me?['effective']?['archiveManage'] == true,
+              canDelete: _me?['effective']?['archiveDelete'] == true,
             ),
           ),
         ),
@@ -92,8 +87,9 @@ extension _ShellViewStateDrawerDesk on _ShellViewState {
           LucideIcons.landmark,
           t('nav.portal'),
           active: false,
-          onTap: () => Navigator.of(context)
-              .push(flowRoute((_) => const PortalScreen())),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(flowRoute((_) => const PortalScreen())),
         ),
       if (_me?['effective']?['integrations.ownAccount'] == true ||
           _me?['effective']?['admin.integrations'] == true ||
@@ -102,16 +98,16 @@ extension _ShellViewStateDrawerDesk on _ShellViewState {
           LucideIcons.plug,
           t('archive.tabNavision'),
           active: false,
-          onTap: () => Navigator.of(context)
-              .push(flowRoute((_) => const NavisionModulesScreen())),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(flowRoute((_) => const NavisionModulesScreen())),
         ),
       if (_me?['effective']?['viewAudit'] == true)
         item(
           LucideIcons.scrollText,
           t('navAudit'),
           active: false,
-          onTap: () =>
-              Navigator.of(context).push(flowRoute((_) => const AuditScreen())),
+          onTap: () => context.pushNamed(FlowRoute.audit.name),
         ),
     ];
   }
