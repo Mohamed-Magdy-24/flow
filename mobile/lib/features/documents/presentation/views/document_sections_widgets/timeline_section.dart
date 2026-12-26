@@ -10,7 +10,7 @@ class TimelineSection extends StatelessWidget {
     required this.signature,
   });
   final Future<List<int>?> Function(int stepNo, int revision) signature;
-  final JsonMap doc;
+  final PayloadDto doc;
   final Strings t;
 
   @override

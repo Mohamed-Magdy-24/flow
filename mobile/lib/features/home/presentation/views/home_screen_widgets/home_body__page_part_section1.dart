@@ -36,7 +36,7 @@ extension _HomeBodyParts2Section1 on _HomeBody {
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () =>
-                    onOpenDoc((raw as Map<String, dynamic>)['id'] as String),
+                    onOpenDoc(PayloadDto.fromDynamic(raw)['id'] as String),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: Tk.s2),
                   child: Row(

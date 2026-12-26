@@ -1,7 +1,7 @@
 part of '../api_client.dart';
 
 extension ApiClientPublic on ApiClient {
-  Future<Map<String, dynamic>> uploadMap(
+  Future<PayloadDto> uploadDto(
     String path,
     String filename,
     List<int> bytes, {
@@ -18,14 +18,14 @@ extension ApiClientPublic on ApiClient {
     );
     final response = await _exchange(request, transferTimeout);
     if (response.statusCode == 401 && !retried && await _refresh()) {
-      return uploadMap(path, filename, bytes, fields: fields, retried: true);
+      return uploadDto(path, filename, bytes, fields: fields, retried: true);
     }
     if (response.statusCode >= 400) {
       throw ApiException(response.statusCode, _decode(response));
     }
     return response.bodyBytes.isEmpty
-        ? <String, dynamic>{}
-        : jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+        ? const PayloadDto.empty()
+        : PayloadDto.fromDynamic(jsonDecode(utf8.decode(response.bodyBytes)));
   }
 
   Future<List<int>> download(
@@ -79,17 +79,17 @@ extension ApiClientPublic on ApiClient {
     await _takeSession(response);
   }
 
-  Future<Map<String, dynamic>> getMap(String path) async =>
-      (await _send('GET', path)) as Map<String, dynamic>;
+  Future<PayloadDto> getDto(String path) async =>
+      PayloadDto.fromDynamic(await _send('GET', path));
 
   Future<void> post(String path, Object body, {String? idempotencyKey}) =>
       _send('POST', path, body: body, idempotencyKey: idempotencyKey);
 
-  Future<Map<String, dynamic>> postMap(
+  Future<PayloadDto> postDto(
     String path,
     Object body, {
     String? idempotencyKey,
-  }) async =>
-      (await _send('POST', path, body: body, idempotencyKey: idempotencyKey))
-          as Map<String, dynamic>;
+  }) async => PayloadDto.fromDynamic(
+    await _send('POST', path, body: body, idempotencyKey: idempotencyKey),
+  );
 }

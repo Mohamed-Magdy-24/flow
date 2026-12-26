@@ -20,7 +20,7 @@ extension _FiltersSheetStateParts3 on _FiltersSheetState {
     );
   }
 
-  Widget _savedRow(Strings t, ShellState state, JsonMap saved) {
+  Widget _savedRow(Strings t, ShellState state, PayloadDto saved) {
     final mine = saved['mine'] == true;
     final id = '${saved['id']}';
     return Padding(

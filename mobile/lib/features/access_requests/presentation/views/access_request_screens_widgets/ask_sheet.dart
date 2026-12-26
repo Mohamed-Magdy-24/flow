@@ -4,7 +4,7 @@ part of '../access_request_screens.dart';
 class _AskSheet extends StatelessWidget {
   const _AskSheet({required this.opts, required this.me});
   final AccessOptions opts;
-  final JsonMap me;
+  final PayloadDto me;
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (context) => AskAccessCubit(

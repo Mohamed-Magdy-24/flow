@@ -3,7 +3,7 @@ part of '../automation_screens.dart';
 class _WorkflowCard extends StatelessWidget {
   const _WorkflowCard({required this.t, required this.workflow});
   final Strings t;
-  final JsonMap workflow;
+  final PayloadDto workflow;
 
   @override
   Widget build(BuildContext context) {

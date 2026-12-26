@@ -1,3 +1,5 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+
 import 'dart:async';
 
 import 'package:http/http.dart' as http;
@@ -9,7 +11,7 @@ import 'package:flow_mobile/core/utils/format.dart';
 class ApiException implements Exception {
   ApiException(this.status, [this.body]);
   final int status;
-  final Map<String, dynamic>? body;
+  final PayloadDto? body;
 }
 
 /// Why a request failed, so each cause gets its own sentence. Anything the server did not answer is a network failure.
@@ -38,9 +40,9 @@ sealed class Failure {
     if (error is Failure) return error;
     if (error is! ApiException) return const NetworkFailure();
     final body = error.body;
-    final err = body?['error'] as Map<String, dynamic>?;
-    final code = err?['code']?.toString();
-    final fields = err?['fields'];
+    final err = PayloadDto.fromDynamic(body?['error']);
+    final code = err['code']?.toString();
+    final fields = err['fields'];
     final details = <String, String>{
       if (fields is Map)
         for (final entry in fields.entries)

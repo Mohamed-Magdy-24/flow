@@ -26,7 +26,9 @@ extension _DocTypeEditorFormStateParts5Section10 on _DocTypeEditorFormState {
             child: TextButton(
               onPressed: _fields.length >= 30
                   ? null
-                  : () => _updateState(() => _fields.add(_F(const {}))),
+                  : () => _updateState(
+                      () => _fields.add(_F(const PayloadDto.empty())),
+                    ),
               child: Text(t('docadmin.addField')),
             ),
           ),
