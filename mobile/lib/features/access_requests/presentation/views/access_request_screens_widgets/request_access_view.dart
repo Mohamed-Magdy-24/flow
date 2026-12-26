@@ -2,7 +2,7 @@ part of '../access_request_screens.dart';
 
 class _RequestAccessView extends StatelessWidget {
   const _RequestAccessView({required this.me});
-  final JsonMap me;
+  final PayloadDto me;
 
   Future<void> _ask(BuildContext context, AccessOptions opts) async {
     final cubit = context.read<RequestAccessCubit>();
@@ -22,7 +22,7 @@ class _RequestAccessView extends StatelessWidget {
     return BlocBuilder<RequestAccessCubit, ResourceState<MyRequests>>(
       builder: (context, state) {
         final data = state is ResourceLoaded<MyRequests> ? state.data : null;
-        final items = data?.items ?? const <JsonMap>[];
+        final items = data?.items ?? const <PayloadDto>[];
         final opts = data?.options;
         final pend = items.where((x) => x['status'] == 'pending').firstOrNull;
         final hist = items.where((x) => x['status'] != 'pending').take(5);

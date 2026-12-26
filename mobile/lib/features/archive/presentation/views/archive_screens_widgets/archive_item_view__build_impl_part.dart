@@ -20,19 +20,19 @@ extension _ArchiveItemViewParts2 on _ArchiveItemView {
             ),
         ],
       ),
-      body: BlocBuilder<ArchiveItemCubit, ResourceState<JsonMap>>(
+      body: BlocBuilder<ArchiveItemCubit, ResourceState<PayloadDto>>(
         builder: (context, state) {
-          if (state is ResourceLoading<JsonMap>) {
+          if (state is ResourceLoading<PayloadDto>) {
             return const Padding(
               padding: EdgeInsets.all(Tk.s4),
               child: FlowLoadingView(size: 64, inCard: true),
             );
           }
-          if (state is ResourceFailed<JsonMap>) {
+          if (state is ResourceFailed<PayloadDto>) {
             return FlowErrorView(message: state.failure.sentence(t));
           }
-          final data = (state as ResourceLoaded<JsonMap>).data;
-          final item = data['item'] as JsonMap;
+          final data = (state as ResourceLoaded<PayloadDto>).data;
+          final item = PayloadDto.fromDynamic(data['item']);
           final files = data.list('files');
           final links = data.list('links');
           Widget row(String k, String v) => Padding(

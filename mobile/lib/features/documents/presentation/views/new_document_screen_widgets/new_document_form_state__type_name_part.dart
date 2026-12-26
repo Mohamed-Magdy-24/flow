@@ -1,8 +1,7 @@
 part of '../new_document_screen.dart';
 
 extension _NewDocumentFormStateParts2 on _NewDocumentFormState {
-  String _typeName(Map<String, dynamic> x) =>
-      '${t.isAr ? x['nameAr'] : x['nameEn']}';
+  String _typeName(PayloadDto x) => '${t.isAr ? x['nameAr'] : x['nameEn']}';
 
   /// Checks the form where the person can see it: every refusal lands under
   /// its own field, and the first one is scrolled into view. Numbers typed
@@ -18,7 +17,7 @@ extension _NewDocumentFormStateParts2 on _NewDocumentFormState {
     }
     final amount = normalizeNumerals(_amount.text.trim());
     final amountRequired =
-        (type['formSchema'] as Map<String, dynamic>)['amountRequired'] == true;
+        PayloadDto.fromDynamic(type['formSchema'])['amountRequired'] == true;
     if (amount.isEmpty) {
       if (amountRequired) errors['amount'] = 'errors.field.required';
     } else if (!RegExp(r'^\d{1,16}(\.\d{1,2})?$').hasMatch(amount)) {

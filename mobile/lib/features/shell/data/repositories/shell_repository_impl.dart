@@ -18,12 +18,12 @@ class ShellRepositoryImpl implements ShellRepository {
   Stream<void> realtimePings() => _api.realtimePings();
 
   @override
-  Future<List<JsonMap>> documentTypes() async =>
-      (await _api.getMap(ApiPaths.documentTypes)).list('items');
+  Future<List<PayloadDto>> documentTypes() async =>
+      (await _api.getDto(ApiPaths.documentTypes)).list('items');
 
   Future<int> _count(String path, String key) async {
     try {
-      return ((await _api.getMap(path))[key] as num?)?.toInt() ?? 0;
+      return ((await _api.getDto(path))[key] as num?)?.toInt() ?? 0;
     } catch (_) {
       return 0;
     }
@@ -44,7 +44,7 @@ class ShellRepositoryImpl implements ShellRepository {
   );
 
   @override
-  Future<List<JsonMap>> list(
+  Future<List<PayloadDto>> list(
     ShellView view, {
     String query = '',
     String status = '',
@@ -69,16 +69,16 @@ class ShellRepositoryImpl implements ShellRepository {
       ShellView.notifications => ApiPaths.notificationList,
       ShellView.messages => ApiPaths.conversations,
     };
-    return (await _api.getMap(path)).list('items');
+    return (await _api.getDto(path)).list('items');
   }
 
   @override
-  Future<List<JsonMap>> directory() async =>
-      (await _api.getMap(ApiPaths.directory)).list('items');
+  Future<List<PayloadDto>> directory() async =>
+      (await _api.getDto(ApiPaths.directory)).list('items');
 
   @override
-  Future<List<JsonMap>> savedFilters() async =>
-      (await _api.getMap(ApiPaths.savedFilters)).list('items');
+  Future<List<PayloadDto>> savedFilters() async =>
+      (await _api.getDto(ApiPaths.savedFilters)).list('items');
 
   @override
   Future<void> createSavedFilter(String name, Map<String, String> params) =>

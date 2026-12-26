@@ -9,7 +9,7 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 /// What the approver screen shows: the requests, the options and whether this approver may grant roles.
 class ApprovalInbox {
   const ApprovalInbox(this.items, this.options, this.canGrantRoles);
-  final List<JsonMap> items;
+  final List<PayloadDto> items;
   final AccessOptions options;
   final bool canGrantRoles;
 }
@@ -45,7 +45,7 @@ class AccessRequestsCubit extends ResourceCubit<ApprovalInbox> {
   Future<void> decide(
     String id,
     String action,
-    JsonMap body,
+    PayloadDto body,
     String okKey,
   ) async {
     try {

@@ -3,7 +3,7 @@ part of '../cycle_graph.dart';
 /// The live graph as a section of the document screen, with its legend under it.
 class CycleGraphSection extends StatelessWidget {
   const CycleGraphSection({super.key, required this.doc, required this.t});
-  final JsonMap doc;
+  final PayloadDto doc;
   final Strings t;
 
   @override

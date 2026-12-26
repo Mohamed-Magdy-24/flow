@@ -7,6 +7,7 @@ import 'package:flow_mobile/core/utils/signature_image.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/signature_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 /// A photo of ink on paper: bright paper, one dark stroke in the middle.
 Uint8List _photo({int width = 200, int height = 100, int paper = 242, int ink = 30}) {
@@ -128,15 +129,15 @@ void main() {
 
 /// Two signatures on the account; the first starts active.
 class _Profile implements ProfileRepository {
-  final items = <JsonMap>[
-    {'id': 's1', 'label': 'Formal', 'isActive': true},
-    {'id': 's2', 'label': 'Quick', 'isActive': false},
+  final items = <PayloadDto>[
+    PayloadDto({'id': 's1', 'label': 'Formal', 'isActive': true}),
+    PayloadDto({'id': 's2', 'label': 'Quick', 'isActive': false}),
   ];
   String? activated, deleted, addedMime, addedLabel, updatedId, updatedLabel;
   bool? addedActivate;
 
   @override
-  Future<List<JsonMap>> mySignatures() async => items;
+  Future<List<PayloadDto>> mySignatures() async => items;
   @override
   Future<List<int>?> signatureImage(String? id) async => [0x89, 0x50];
   @override

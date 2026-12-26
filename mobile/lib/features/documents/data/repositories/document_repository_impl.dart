@@ -12,12 +12,12 @@ class DocumentRepositoryImpl implements DocumentRepository {
   final ApiClient _api;
 
   @override
-  Future<JsonMap> get(String id) => _api.getMap(ApiPaths.document(id));
+  Future<PayloadDto> get(String id) => _api.getDto(ApiPaths.document(id));
 
   @override
-  Future<JsonMap?> paper(String id) async {
+  Future<PayloadDto?> paper(String id) async {
     try {
-      return await _api.getMap(ApiPaths.trackingPaper(id));
+      return await _api.getDto(ApiPaths.trackingPaper(id));
     } on ApiException {
       return null;
     }
@@ -26,7 +26,7 @@ class DocumentRepositoryImpl implements DocumentRepository {
   @override
   Future<List<dynamic>?> trail(String id) async {
     try {
-      return (await _api.getMap(ApiPaths.trackingTrail(id)))['events']
+      return (await _api.getDto(ApiPaths.trackingTrail(id)))['events']
           as List<dynamic>;
     } on ApiException {
       return null;
@@ -75,7 +75,7 @@ class DocumentRepositoryImpl implements DocumentRepository {
 
   @override
   Future<void> breakGlass(String id, String reason) async {
-    await _api.postMap(ApiPaths.documentAction(id, 'break-glass'), {
+    await _api.postDto(ApiPaths.documentAction(id, 'break-glass'), {
       'reason': reason,
     });
   }
@@ -86,7 +86,7 @@ class DocumentRepositoryImpl implements DocumentRepository {
 
   @override
   Future<int> remind(String id) async =>
-      ((await _api.postMap(ApiPaths.trackingAction(id, 'remind'), {}))['sent']
+      ((await _api.postDto(ApiPaths.trackingAction(id, 'remind'), {}))['sent']
               as num?)
           ?.toInt() ??
       0;
@@ -104,7 +104,7 @@ class DocumentRepositoryImpl implements DocumentRepository {
 
   @override
   Future<List<dynamic>> attachments(String id) async =>
-      ((await _api.getMap(ApiPaths.documentAttachments(id)))['items']
+      ((await _api.getDto(ApiPaths.documentAttachments(id)))['items']
           as List<dynamic>?) ??
       const [];
 
@@ -114,7 +114,7 @@ class DocumentRepositoryImpl implements DocumentRepository {
     String fileName,
     List<int> bytes, {
     String? slotKey,
-  }) => _api.uploadMap(
+  }) => _api.uploadDto(
     '${ApiPaths.documentAttachments(id)}${slotKey == null ? '' : '?slot=${Uri.encodeQueryComponent(slotKey)}'}',
     fileName,
     bytes,
@@ -129,7 +129,8 @@ class DocumentRepositoryImpl implements DocumentRepository {
       _api.download(ApiPaths.documentPdfForm(id, mode));
 
   @override
-  Future<JsonMap> links(String id) => _api.getMap(ApiPaths.documentLinks(id));
+  Future<PayloadDto> links(String id) =>
+      _api.getDto(ApiPaths.documentLinks(id));
 
   @override
   Future<List<int>> signatureBytes(String id, int stepNo, int revision) =>
@@ -149,8 +150,8 @@ class DocumentRepositoryImpl implements DocumentRepository {
   }, idempotencyKey: idempotencyKey);
 
   @override
-  Future<JsonMap> create(JsonMap draft, {String? idempotencyKey}) =>
-      _api.postMap(ApiPaths.documents, draft, idempotencyKey: idempotencyKey);
+  Future<PayloadDto> create(PayloadDto draft, {String? idempotencyKey}) =>
+      _api.postDto(ApiPaths.documents, draft, idempotencyKey: idempotencyKey);
 
   @override
   Future<void> submit(String id, Object? version, {String? idempotencyKey}) =>

@@ -1,16 +1,16 @@
 part of '../automation_text.dart';
 
-String verdictLine(Strings t, JsonMap detail) {
-  final run = (detail['run'] as JsonMap?) ?? const <String, dynamic>{};
-  final version = detail['version'] as JsonMap?;
+String verdictLine(Strings t, PayloadDto detail) {
+  final run = (PayloadDto.fromDynamic(detail['run']));
+  final version = PayloadDto.fromDynamic(detail['version']);
   final steps = ((detail['steps'] as List<dynamic>?) ?? const [])
       .whereType<Map>()
       .map((e) => e.cast<String, dynamic>())
       .toList();
-  JsonMap? withStatus(String status) {
+  PayloadDto? withStatus(String status) {
     for (final s in steps) {
       if ('${s['status']}' == status) {
-        return s;
+        return PayloadDto.fromDynamic(s);
       }
     }
     return null;

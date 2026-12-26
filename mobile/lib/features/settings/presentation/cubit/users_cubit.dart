@@ -4,7 +4,7 @@ import 'package:flow_mobile/features/settings/domain/repositories/admin_reposito
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 /// Users list. Sites and departments load alongside, each falling back to empty, and are awaited only when a sheet opens.
-class UsersCubit extends ResourceCubit<List<JsonMap>> {
+class UsersCubit extends ResourceCubit<List<PayloadDto>> {
   UsersCubit(AdminRepository repo, {required this.includeDisabled})
     : _repo = repo,
       super(() => repo.users(includeDisabled: includeDisabled)) {
@@ -12,21 +12,21 @@ class UsersCubit extends ResourceCubit<List<JsonMap>> {
     // an empty picker with no trace is indistinguishable from no sites.
     sites = _repo.sites().catchError((Object e, StackTrace st) {
       FlowErrorLog.swallowed('users:sites', e, st);
-      return <JsonMap>[];
+      return <PayloadDto>[];
     });
     depts = _repo.accessOptions().then((m) => m.list('departments')).catchError(
       (Object e, StackTrace st) {
         FlowErrorLog.swallowed('users:departments', e, st);
-        return <JsonMap>[];
+        return <PayloadDto>[];
       },
     );
   }
   final AdminRepository _repo;
   final bool includeDisabled;
-  late final Future<List<JsonMap>> sites;
-  late final Future<List<JsonMap>> depts;
+  late final Future<List<PayloadDto>> sites;
+  late final Future<List<PayloadDto>> depts;
 
-  Future<void> createUser(JsonMap user) => _repo.createUser(user);
+  Future<void> createUser(PayloadDto user) => _repo.createUser(user);
 
   Future<void> setUserRoles(String userId, List<String> roleCodes) =>
       _repo.setUserRoles(userId, roleCodes);

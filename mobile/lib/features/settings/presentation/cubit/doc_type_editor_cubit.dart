@@ -14,8 +14,8 @@ class DocTypeEditorData {
     this.people = const [],
   ]);
   final List<String> roles;
-  final JsonMap? definition;
-  final List<JsonMap> people;
+  final PayloadDto? definition;
+  final List<PayloadDto> people;
 }
 
 class DocTypeEditorCubit extends ResourceCubit<DocTypeEditorData> {
@@ -38,12 +38,11 @@ class DocTypeEditorCubit extends ResourceCubit<DocTypeEditorData> {
   ) async {
     final me = await profile.me();
     var roles =
-        (((me['catalog'] as Map<String, dynamic>?)?['roles']
-                    as List<dynamic>?) ??
+        ((PayloadDto.fromDynamic(me['catalog'])['roles'] as List<dynamic>?) ??
                 const [])
             .cast<String>();
     if (roles.isEmpty) roles = AppConfig.fallbackRoles;
-    JsonMap? definition;
+    PayloadDto? definition;
     if (typeId != null) {
       final items = await admin.documentTypes();
       definition = items.firstWhere(
@@ -51,7 +50,7 @@ class DocTypeEditorCubit extends ResourceCubit<DocTypeEditorData> {
         orElse: () => throw ApiException(404),
       );
     }
-    var people = const <JsonMap>[];
+    var people = const <PayloadDto>[];
     try {
       people = await admin.users();
     } catch (_) {
@@ -61,10 +60,10 @@ class DocTypeEditorCubit extends ResourceCubit<DocTypeEditorData> {
   }
 
   /// Saves the whole definition. Returns true when the server accepted it.
-  Future<bool> save(JsonMap body, {String? code}) async {
+  Future<bool> save(PayloadDto body, {String? code}) async {
     try {
       if (creating) {
-        await _admin.createDocumentType({...body, 'code': code});
+        await _admin.createDocumentType(PayloadDto({...body, 'code': code}));
       } else {
         await _admin.updateDocumentType(typeId!, body);
       }

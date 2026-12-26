@@ -4,7 +4,7 @@ part of '../document_sections.dart';
 /// with the paper, so the phone never guesses a translation key the way a second catalogue would.
 class FieldsSection extends StatelessWidget {
   const FieldsSection({super.key, required this.doc, required this.t});
-  final JsonMap doc;
+  final PayloadDto doc;
   final Strings t;
 
   String _label(String key) {
@@ -33,8 +33,7 @@ class FieldsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final payload =
-        (doc['payload'] as Map<String, dynamic>?) ?? const <String, dynamic>{};
+    final payload = PayloadDto.fromDynamic(doc['payload']);
     final rows = <Widget>[
       _DetailRow(t('commonFactory'), Strings.ltr('${doc['siteCode'] ?? ''}')),
       _DetailRow(t('commonType'), Strings.ltr('${doc['typeCode'] ?? ''}')),

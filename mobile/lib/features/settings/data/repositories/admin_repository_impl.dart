@@ -8,32 +8,34 @@ class AdminRepositoryImpl implements AdminRepository {
   final ApiClient _api;
 
   @override
-  Future<List<JsonMap>> documentTypes() async =>
-      (await _api.getMap(ApiPaths.adminDocumentTypes)).list('items');
+  Future<List<PayloadDto>> documentTypes() async =>
+      (await _api.getDto(ApiPaths.adminDocumentTypes)).list('items');
 
   @override
-  Future<void> createDocumentType(JsonMap definition) async {
-    await _api.postMap(ApiPaths.adminDocumentTypes, definition);
+  Future<void> createDocumentType(PayloadDto definition) async {
+    await _api.postDto(ApiPaths.adminDocumentTypes, definition);
   }
 
   @override
-  Future<List<JsonMap>> cycles() async =>
-      ((await _api.getMap(ApiPaths.adminCycles))['items'] as List<dynamic>? ??
+  Future<List<PayloadDto>> cycles() async =>
+      ((await _api.getDto(ApiPaths.adminCycles))['items'] as List<dynamic>? ??
               const [])
-          .cast<JsonMap>();
+          .map(PayloadDto.fromDynamic)
+          .toList();
 
   @override
-  Future<List<JsonMap>> integrations() async =>
-      ((await _api.getMap(ApiPaths.integrations))['items'] as List<dynamic>? ??
+  Future<List<PayloadDto>> integrations() async =>
+      ((await _api.getDto(ApiPaths.integrations))['items'] as List<dynamic>? ??
               const [])
-          .cast<JsonMap>();
+          .map(PayloadDto.fromDynamic)
+          .toList();
 
   @override
-  Future<List<JsonMap>> integrationCalls({
+  Future<List<PayloadDto>> integrationCalls({
     String direction = '',
     String state = '',
   }) async =>
-      ((await _api.getMap(
+      ((await _api.getDto(
                     ApiPaths.integrationCalls(
                       direction: direction,
                       state: state,
@@ -41,53 +43,56 @@ class AdminRepositoryImpl implements AdminRepository {
                   ))['items']
                   as List<dynamic>? ??
               const [])
-          .cast<JsonMap>();
+          .map(PayloadDto.fromDynamic)
+          .toList();
 
   @override
   Future<void> replayIntegrationCall(String id) =>
       _api.post(ApiPaths.integrationCallReplay(id), {});
 
   @override
-  Future<void> updateDocumentType(String id, JsonMap definition) =>
+  Future<void> updateDocumentType(String id, PayloadDto definition) =>
       _api.put(ApiPaths.adminDocumentType(id), definition);
 
   @override
-  Future<JsonMap> uploadPdfTemplate(
+  Future<PayloadDto> uploadPdfTemplate(
     String id,
     String filename,
     List<int> bytes,
-  ) => _api.uploadMap(ApiPaths.adminPdfTemplate(id), filename, bytes);
+  ) => _api.uploadDto(ApiPaths.adminPdfTemplate(id), filename, bytes);
 
   @override
-  Future<JsonMap> accessUsers() => _api.getMap(ApiPaths.accessUsers);
+  Future<PayloadDto> accessUsers() => _api.getDto(ApiPaths.accessUsers);
 
   @override
-  Future<JsonMap> accessOptions() => _api.getMap(ApiPaths.accessOptions);
+  Future<PayloadDto> accessOptions() => _api.getDto(ApiPaths.accessOptions);
 
   @override
-  Future<void> saveAccess(String userId, JsonMap access) =>
+  Future<void> saveAccess(String userId, PayloadDto access) =>
       _api.put(ApiPaths.accessUser(userId), access);
 
   @override
-  Future<JsonMap> capabilities(String userId) =>
-      _api.getMap(ApiPaths.accessUserCapabilities(userId));
+  Future<PayloadDto> capabilities(String userId) =>
+      _api.getDto(ApiPaths.accessUserCapabilities(userId));
 
   @override
-  Future<void> saveCapabilities(String userId, List<JsonMap> overrides) => _api
-      .put(ApiPaths.accessUserCapabilities(userId), {'overrides': overrides});
+  Future<void> saveCapabilities(String userId, List<PayloadDto> overrides) =>
+      _api.put(ApiPaths.accessUserCapabilities(userId), {
+        'overrides': overrides,
+      });
 
   @override
   Future<void> setReadOnly(String userId, bool readOnly) =>
       _api.put(ApiPaths.accessUserReadOnly(userId), {'readOnly': readOnly});
 
   @override
-  Future<List<JsonMap>> users({bool includeDisabled = false}) async =>
-      (await _api.getMap(ApiPaths.userList(includeDisabled: includeDisabled)))
+  Future<List<PayloadDto>> users({bool includeDisabled = false}) async =>
+      (await _api.getDto(ApiPaths.userList(includeDisabled: includeDisabled)))
           .list('items');
 
   @override
-  Future<void> createUser(JsonMap user) async {
-    await _api.postMap(ApiPaths.users, user);
+  Future<void> createUser(PayloadDto user) async {
+    await _api.postDto(ApiPaths.users, user);
   }
 
   @override
@@ -106,7 +111,7 @@ class AdminRepositoryImpl implements AdminRepository {
 
   @override
   Future<String?> resetPassword(String userId) async =>
-      (await _api.postMap(
+      (await _api.postDto(
             ApiPaths.accessUserPasswordReset(userId),
             {},
           ))['temporaryPassword']
@@ -117,15 +122,15 @@ class AdminRepositoryImpl implements AdminRepository {
       _api.delete(ApiPaths.accessUserSessions(userId));
 
   @override
-  Future<List<JsonMap>> sites() async =>
-      (await _api.getMap(ApiPaths.sites)).list('items');
+  Future<List<PayloadDto>> sites() async =>
+      (await _api.getDto(ApiPaths.sites)).list('items');
 
   @override
-  Future<void> createSite(JsonMap site) async {
-    await _api.postMap(ApiPaths.sites, site);
+  Future<void> createSite(PayloadDto site) async {
+    await _api.postDto(ApiPaths.sites, site);
   }
 
   @override
-  Future<void> updateSite(String id, JsonMap site) =>
+  Future<void> updateSite(String id, PayloadDto site) =>
       _api.patch(ApiPaths.site(id), site);
 }

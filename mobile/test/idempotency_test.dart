@@ -8,6 +8,7 @@ import 'package:flow_mobile/features/documents/presentation/cubit/new_document_c
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 class _Store implements TokenStore {
   final m = <String, String>{};
@@ -26,11 +27,11 @@ class _FakeDocs implements DocumentRepository {
   var attempts = 0;
 
   @override
-  Future<JsonMap> create(JsonMap draft, {String? idempotencyKey}) async {
+  Future<PayloadDto> create(PayloadDto draft, {String? idempotencyKey}) async {
     keys.add(idempotencyKey);
     attempts++;
     if (attempts == 1) throw Exception('answer lost');
-    return {'id': 'doc-1', 'version': 1};
+    return PayloadDto({'id': 'doc-1', 'version': 1});
   }
 
   @override
@@ -38,29 +39,42 @@ class _FakeDocs implements DocumentRepository {
 }
 
 void main() {
-  test('postMap sends the idempotency key header when one is provided, and only then', () async {
+  test('postDto sends the idempotency key header when one is provided, and only then', () async {
     final seen = <String?>[];
     final mock = MockClient((req) async {
       seen.add(req.headers['idempotency-key']);
       return http.Response(jsonEncode({'id': 'doc-1'}), 201);
     });
-    final api = ApiClient(client: mock, storage: _Store())..baseUrl = 'https://flow.test';
-    await api.postMap('/documents', {'summary': 'x'}, idempotencyKey: 'key-123');
-    await api.postMap('/documents', {'summary': 'x'});
+    final api = ApiClient(client: mock, storage: _Store())
+      ..baseUrl = 'https://flow.test';
+    await api.postDto('/documents', {
+      'summary': 'x',
+    }, idempotencyKey: 'key-123');
+    await api.postDto('/documents', {'summary': 'x'});
     expect(seen, ['key-123', null]);
   });
 
   test('a retry of the same body reuses the key, and an edited body mints a fresh one', () async {
     final docs = _FakeDocs();
     final cubit = NewDocumentCubit(docs);
-    const draft = DocumentDraft(typeCode: 'CDV', siteId: 's1', summary: 'Paper', payload: {});
+    final draft = DocumentDraft(
+      typeCode: 'CDV',
+      siteId: 's1',
+      summary: 'Paper',
+      payload: PayloadDto({}),
+    );
     expect(await cubit.save(draft, submit: false), isNull); // first answer lost
     final saved = await cubit.save(draft, submit: false); // retry, same body
     expect(saved?.draftId, 'doc-1');
     expect(docs.keys[0], isNotNull);
     expect(docs.keys[1], docs.keys[0]);
 
-    const edited = DocumentDraft(typeCode: 'CDV', siteId: 's1', summary: 'Paper, corrected', payload: {});
+    final edited = DocumentDraft(
+      typeCode: 'CDV',
+      siteId: 's1',
+      summary: 'Paper, corrected',
+      payload: PayloadDto({}),
+    );
     await cubit.save(edited, submit: false);
     expect(docs.keys[2], isNot(docs.keys[0]));
     await cubit.close();
@@ -70,6 +84,13 @@ void main() {
     final a = newIdempotencyKey();
     final b = newIdempotencyKey();
     expect(a, isNot(b));
-    expect(a, matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));
+    expect(
+      a,
+      matches(
+        RegExp(
+          r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+        ),
+      ),
+    );
   });
 }

@@ -2,10 +2,10 @@ import 'package:flow_mobile/core/utils/json.dart';
 
 /// One document and the custody tracking around it.
 abstract interface class DocumentRepository {
-  Future<JsonMap> get(String id);
+  Future<PayloadDto> get(String id);
 
   /// Null when the account may not see tracking data for this document.
-  Future<JsonMap?> paper(String id);
+  Future<PayloadDto?> paper(String id);
   Future<List<dynamic>?> trail(String id);
 
   /// Approving, with the signature drawn here when the stage needs one. The picture is saved to the
@@ -40,7 +40,7 @@ abstract interface class DocumentRepository {
   Future<List<int>> pdfFormBytes(String id, String mode);
 
   /// The paper's place in the tree: the papers it came from and the papers it produced.
-  Future<JsonMap> links(String id);
+  Future<PayloadDto> links(String id);
 
   /// The picture one stage's approver gave, for the timeline.
   Future<List<int>> signatureBytes(String id, int stepNo, int revision);
@@ -57,7 +57,7 @@ abstract interface class DocumentRepository {
   /// Creates a draft and returns it (id and version). [idempotencyKey] names
   /// this intended paper: a retry with the same key and body replays the
   /// first answer, never a duplicate.
-  Future<JsonMap> create(JsonMap draft, {String? idempotencyKey});
+  Future<PayloadDto> create(PayloadDto draft, {String? idempotencyKey});
 
   /// Submits a draft. [idempotencyKey] names this intended submit: a retry
   /// after a timeout replays the first answer instead of a version conflict.

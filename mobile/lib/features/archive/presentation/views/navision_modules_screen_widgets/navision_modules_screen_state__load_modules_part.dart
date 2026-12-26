@@ -38,7 +38,7 @@ extension _NavisionModulesScreenStateParts1 on _NavisionModulesScreenState {
     }
   }
 
-  Future<void> _write(Map<String, dynamic> body) async {
+  Future<void> _write(PayloadDto body) async {
     final module = _selected;
     if (module == null) return;
     try {

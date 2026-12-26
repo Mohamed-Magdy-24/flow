@@ -34,7 +34,7 @@ extension _PortalViewStateParts1 on _PortalViewState {
     await _loadPapers();
   }
 
-  Future<void> _openPdf(JsonMap paper) async {
+  Future<void> _openPdf(PayloadDto paper) async {
     final id = _connectionId;
     if (id == null) return;
     final bytes = await context.read<PortalCubit>().paperPdf(
@@ -52,7 +52,7 @@ extension _PortalViewStateParts1 on _PortalViewState {
     }
   }
 
-  Future<void> _act(JsonMap paper, String action) async {
+  Future<void> _act(PayloadDto paper, String action) async {
     final id = _connectionId;
     if (id == null) return;
     final t = context.read<LocaleCubit>().state;

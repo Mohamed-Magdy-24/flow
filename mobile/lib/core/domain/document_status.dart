@@ -12,18 +12,18 @@ enum DocumentStatus {
   final String wire;
 
   static DocumentStatus fromWire(Object? value) => switch (value) {
-        'DRAFT' => draft,
-        'IN_REVIEW' => inReview,
-        'APPROVED' => approved,
-        'PAID' => paid,
-        'REJECTED' => rejected,
-        'CANCELLED' => cancelled,
-        _ => unknown,
-      };
+    'DRAFT' => draft,
+    'IN_REVIEW' => inReview,
+    'APPROVED' => approved,
+    'PAID' => paid,
+    'REJECTED' => rejected,
+    'CANCELLED' => cancelled,
+    _ => unknown,
+  };
 
   bool get isTerminal => switch (this) {
-        approved || paid || rejected || cancelled => true,
-        draft || inReview || unknown => false,
-      };
+    approved || paid || rejected || cancelled => true,
+    draft || inReview || unknown => false,
+  };
   bool get isOpen => !isTerminal && this != unknown;
 }

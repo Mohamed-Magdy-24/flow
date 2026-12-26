@@ -12,7 +12,7 @@ class AuditState {
     this.loading = true,
     this.failure,
   });
-  final List<JsonMap> rows;
+  final List<PayloadDto> rows;
   final int page, total;
   final bool loading;
   final Failure? failure;

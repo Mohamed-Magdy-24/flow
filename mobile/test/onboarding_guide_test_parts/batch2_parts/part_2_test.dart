@@ -11,29 +11,30 @@ import 'package:flow_mobile/features/settings/domain/guide_entries.dart';
 import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/views/guide_targets.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
-JsonMap me({
+PayloadDto me({
   String? onboardingCompletedAt,
   List<String> roles = const ['standard_user'],
-  Map<String, dynamic> effective = const {},
-}) => {
+  PayloadDto effective = const PayloadDto.empty(),
+}) => PayloadDto({
   'id': 'u1',
   'fullName': 'Test User',
   'onboardingCompletedAt': onboardingCompletedAt,
   'roles': roles,
   'effective': effective,
-};
+});
 
 class _Profile implements ProfileRepository {
   _Profile(this.account);
-  JsonMap account;
+  PayloadDto account;
   int completions = 0;
   List<String> pending = const [];
   final List<List<String>> acks = [];
   Object? completeError;
   Object? meError;
   @override
-  Future<JsonMap> me() async {
+  Future<PayloadDto> me() async {
     if (meError != null) throw meError!;
     return account;
   }
@@ -42,14 +43,14 @@ class _Profile implements ProfileRepository {
   Future<void> completeOnboarding() async {
     if (completeError != null) throw completeError!;
     completions++;
-    account = {...account, 'onboardingCompletedAt': '2026-12-23T00:00:00Z'};
+    account = PayloadDto({...account, 'onboardingCompletedAt': '2026-12-23T00:00:00Z'});
   }
 
   @override
-  Future<JsonMap> guideState() async => {
+  Future<PayloadDto> guideState() async => PayloadDto({
     'pendingGuideRoles': pending,
     'guideSeenRoles': const [],
-  };
+  });
   @override
   Future<void> ackGuides(List<String> roleCodes) async => acks.add(roleCodes);
   @override
@@ -123,11 +124,11 @@ void main() {
     }
     final admin = guideEntriesFor(
       me(
-        effective: {
+        effective: PayloadDto({
           'manageDocuments': true,
           'integrations.ownAccount': true,
           'viewAudit': true,
-        },
+        }),
       ),
       t,
     );
