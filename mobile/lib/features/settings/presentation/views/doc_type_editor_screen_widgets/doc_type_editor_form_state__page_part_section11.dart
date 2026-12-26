@@ -9,12 +9,11 @@ extension _DocTypeEditorFormStateParts5Section11 on _DocTypeEditorFormState {
       child: ActionTile(
         icon: LucideIcons.workflow,
         label: t('canvas.cycles'),
-        onTap: () => Navigator.of(context).push(
-          flowRoute(
-            (_) => CycleBoardScreen(
-              typeCode: _code.text,
-              title: '${_code.text} · ${t.isAr ? _nameAr.text : _nameEn.text}',
-            ),
+        onTap: () => context.pushNamed(
+          FlowRoute.cycleBoard.name,
+          extra: CycleBoardArgs(
+            typeCode: _code.text,
+            title: '${_code.text} · ${t.isAr ? _nameAr.text : _nameEn.text}',
           ),
         ),
       ),

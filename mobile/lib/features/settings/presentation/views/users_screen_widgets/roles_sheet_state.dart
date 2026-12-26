@@ -43,7 +43,7 @@ class _RolesSheetState extends State<_RolesSheet> {
             runSpacing: Tk.s2,
             children: [
               TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
+                onPressed: () => context.safePop(false),
                 child: Text(t('cancel')),
               ),
               FilledButton(
@@ -58,7 +58,7 @@ class _RolesSheetState extends State<_RolesSheet> {
                           );
                           if (!mounted) return;
                           gToast(context, t('settings.saved'));
-                          Navigator.of(context).pop(true);
+                          context.safePop(true);
                         } catch (e) {
                           if (!mounted) return;
                           setState(() => _busy = false);

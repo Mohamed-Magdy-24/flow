@@ -33,14 +33,12 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           LucideIcons.userCheck,
           t('navDelegations'),
           active: false,
-          onTap: () => Navigator.of(context).push(
-            flowRoute(
-              (_) => DelegationsScreen(
-                myId: _me?['id'] as String?,
-                myName: '${_me?['fullName'] ?? ''}',
-                canManage:
-                    _me?['effective']?['manageDelegations'] == true,
-              ),
+          onTap: () => context.pushNamed(
+            FlowRoute.delegations.name,
+            extra: DelegationsArgs(
+              myId: _me?['id'] as String?,
+              myName: '${_me?['fullName'] ?? ''}',
+              canManage: _me?['effective']?['manageDelegations'] == true,
             ),
           ),
         ),
@@ -49,16 +47,16 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           LucideIcons.history,
           t('g.navActivity'),
           active: false,
-          onTap: () => Navigator.of(context)
-              .push(flowRoute((_) => const MyActivityScreen())),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(flowRoute((_) => const MyActivityScreen())),
         ),
       if (_me?['effective']?['manageAccess'] == true)
         item(
           LucideIcons.shieldCheck,
           t('navAccess'),
           active: false,
-          onTap: () =>
-              Navigator.of(context).push(flowRoute((_) => const AccessScreen())),
+          onTap: () => context.pushNamed(FlowRoute.access.name),
         ),
       if (_me?['effective']?['manageAccess'] == true ||
           _me?['effective']?['manageUserRoles'] == true)
@@ -67,8 +65,9 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           t('navAccessRequests'),
           badge: counts.requests,
           active: false,
-          onTap: () => Navigator.of(context)
-              .push(flowRoute((_) => const AccessRequestsScreen())),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(flowRoute((_) => const AccessRequestsScreen())),
         ),
       if (_me?['effective']?['manageUserRoles'] == true ||
           _me?['effective']?['users.suspend'] == true ||
@@ -78,40 +77,31 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           LucideIcons.users,
           t('navUsers'),
           active: false,
-          onTap: () => Navigator.of(context).push(
-            flowRoute(
-              (_) => UsersScreen(
-                myId: _me?['id'] as String?,
-                eff: (_me?['effective'] as Map<String, dynamic>?) ?? const {},
-                roleCatalog:
+          onTap: () => context.pushNamed(FlowRoute.users.name, extra: UsersArgs(myId: _me?['id'] as String?, eff: (_me?['effective'] as Map<String, dynamic>?) ?? const {}, roleCatalog:
                     (((_me?['catalog'] as Map<String, dynamic>?)?['roles']
                                 as List<dynamic>?) ??
                             AppConfig.fallbackRoles)
-                        .cast<String>(),
-                roleDetails:
+                        .cast<String>(), roleDetails:
                     (((_me?['catalog'] as Map<String, dynamic>?)?['roleDetails']
                                 as List<dynamic>?) ??
                             AppConfig.fallbackRoleDetails)
-                        .cast<Map<String, dynamic>>(),
-              ),
-            ),
-          ),
+                        .cast<Map<String, dynamic>>())),
         ),
       if (_me?['effective']?['manageSites'] == true)
         item(
           LucideIcons.mapPin,
           t('navFactories'),
           active: false,
-          onTap: () => Navigator.of(context)
-              .push(flowRoute((_) => const LocationsScreen())),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(flowRoute((_) => const LocationsScreen())),
         ),
       if (_me?['effective']?['manageDocuments'] == true)
         item(
           LucideIcons.fileCog,
           t('navDocTypes'),
           active: false,
-          onTap: () =>
-              Navigator.of(context).push(flowRoute((_) => const DocTypesScreen())),
+          onTap: () => context.pushNamed(FlowRoute.documentTypes.name),
         ),
       if (_me?['effective']?['admin.integrations'] == true ||
           _me?['effective']?['integrations.ownAccount'] == true)
@@ -119,16 +109,18 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           LucideIcons.plug,
           t('navIntegrations'),
           active: false,
-          onTap: () => Navigator.of(context)
-              .push(flowRoute((_) => const IntegrationsScreen())),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(flowRoute((_) => const IntegrationsScreen())),
         ),
       if (_me?['effective']?['dashboards'] == true)
         item(
           LucideIcons.chartColumn,
           t('navDashboards'),
           active: false,
-          onTap: () => Navigator.of(context)
-              .push(flowRoute((_) => const DepartmentsScreen())),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(flowRoute((_) => const DepartmentsScreen())),
         ),
       if (_me?['effective']?['budgets'] == true ||
           _me?['effective']?['dashboards'] == true)
@@ -136,8 +128,7 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           LucideIcons.wallet,
           t('budgetsTitle'),
           active: false,
-          onTap: () =>
-              Navigator.of(context).push(flowRoute((_) => const BudgetsScreen())),
+          onTap: () => context.pushNamed(FlowRoute.budgets.name),
         ),
       if (_me?['effective']?['admin.automations'] == true) ...[
         group(t('automationTitle')),
@@ -145,16 +136,17 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           LucideIcons.workflow,
           t('automationTabsWorkflows'),
           active: false,
-          onTap: () => Navigator.of(context).push(
-            flowRoute((_) => const AutomationWorkflowsScreen()),
-          ),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(flowRoute((_) => const AutomationWorkflowsScreen())),
         ),
         item(
           LucideIcons.playCircle,
           t('automationTabsRuns'),
           active: false,
-          onTap: () => Navigator.of(context)
-              .push(flowRoute((_) => const AutomationRunsScreen())),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(flowRoute((_) => const AutomationRunsScreen())),
         ),
       ],
     ];
