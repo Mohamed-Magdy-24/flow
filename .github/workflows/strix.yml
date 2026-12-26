@@ -1,0 +1,79 @@
+name: strix-pentest
+
+# Code-only AI penetration test with Strix (usestrix/strix).
+# Runs only when an LLM key is configured: add the LLM_API_KEY secret
+# (and optionally the STRIX_LLM variable, e.g. openai/gpt-5.4) under
+# Settings > Secrets and variables > Actions. Without the secret the
+# job reports that it was skipped instead of silently passing a scan.
+"on":
+  workflow_dispatch:
+    inputs:
+      scan_mode:
+        description: Strix scan mode
+        type: choice
+        options: [quick, standard, deep]
+        default: quick
+      max_budget_usd:
+        description: Maximum LLM spend for this run (USD)
+        type: string
+        default: "10"
+  schedule:
+    # Weekly, Monday 03:17 UTC.
+    - cron: "17 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strix-pentest-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  strix:
+    name: Strix code pentest
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      STRIX_LLM: ${{ vars.STRIX_LLM || 'openai/gpt-5.4' }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+    steps:
+      - name: Check LLM key is configured
+        id: gate
+        run: |
+          if [ -z "$LLM_API_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Strix pentest skipped"
+              echo "No LLM_API_KEY secret is configured, so no scan ran."
+              echo "Add LLM_API_KEY (and optionally STRIX_LLM) under Settings > Secrets and variables > Actions, then re-run this workflow."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Strix scan skipped: LLM_API_KEY secret is not configured."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out repository
+        if: steps.gate.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Install Strix
+        if: steps.gate.outputs.configured == 'true'
+        run: curl -sSL https://strix.ai/install | bash
+
+      - name: Run Strix against the codebase
+        if: steps.gate.outputs.configured == 'true'
+        env:
+          SCAN_MODE: ${{ inputs.scan_mode || 'quick' }}
+          MAX_BUDGET_USD: ${{ inputs.max_budget_usd || '10' }}
+        run: |
+          export PATH="$HOME/.strix/bin:$PATH"
+          strix -n -t ./ --scan-mode "$SCAN_MODE" --max-budget "$MAX_BUDGET_USD"
+
+      - name: Upload Strix report
+        if: always() && steps.gate.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: strix-report-${{ github.run_id }}
+          path: strix_runs/
+          if-no-files-found: ignore
+          retention-days: 30
