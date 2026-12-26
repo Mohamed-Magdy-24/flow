@@ -7,7 +7,7 @@ extension _HomeBodyParts2Section2 on _HomeBody {
     dynamic pendingTotal,
     dynamic returnedPct,
     dynamic submitted,
-    String Function(String) t,
+    dynamic t,
   ) {
     return PageIn(
       child: FlowCard(

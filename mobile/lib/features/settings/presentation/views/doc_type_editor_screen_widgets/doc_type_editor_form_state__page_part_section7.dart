@@ -1,7 +1,7 @@
 part of '../doc_type_editor_screen.dart';
 
 extension _DocTypeEditorFormStateParts5Section7 on _DocTypeEditorFormState {
-  Widget _docTypeEditorFormStatePagePartSection7(String Function(String) t, dynamic i) {
+  Widget _docTypeEditorFormStatePagePartSection7(dynamic t, dynamic i) {
     return Row(
       children: [
         Text(

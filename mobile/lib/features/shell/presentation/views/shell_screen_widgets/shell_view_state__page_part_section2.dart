@@ -5,7 +5,7 @@ extension _ShellViewStateParts2Section2 on _ShellViewState {
     BuildContext context,
     dynamic isNotes,
     dynamic raw,
-    String Function(String) t,
+    dynamic t,
   ) {
     return PageIn(
       child: Padding(

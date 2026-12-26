@@ -1,7 +1,7 @@
 part of '../doc_type_editor_screen.dart';
 
 extension _DocTypeEditorFormStateParts5Section10 on _DocTypeEditorFormState {
-  Widget _docTypeEditorFormStatePagePartSection10(String Function(String) t) {
+  Widget _docTypeEditorFormStatePagePartSection10(dynamic t) {
     return FlowCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
