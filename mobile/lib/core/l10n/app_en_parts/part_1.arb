@@ -1,0 +1,185 @@
+{
+  "@evStepReminder": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "evStepEscalated": "{type} has been stuck at stage {step} for {hours} hours",
+  "@evStepEscalated": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "evChatMessage": "New message on {type}",
+  "@evChatMessage": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "roleStandardUser": "Standard User",
+  "roleDeptManager": "Department Manager",
+  "roleFactoryManager": "Factory Manager",
+  "roleAccountsAdmin": "Accounts Admin",
+  "roleAccountant": "Accountant",
+  "roleAccountsSupervisor": "Accounts Supervisor",
+  "roleAccountsManager": "Accounts Manager",
+  "roleTreasuryOfficer": "Treasury Officer",
+  "roleFinanceManager": "Finance Manager",
+  "roleTreasuryManager": "Treasury Manager",
+  "roleCfo": "CFO",
+  "roleGm": "General Manager",
+  "roleAuditor": "Auditor",
+  "rolePurchasingManager": "Purchasing Manager",
+  "rolePurchasingOfficer": "Purchasing Officer",
+  "roleSystemAdmin": "System Admin",
+  "typePr": "Purchase Requisition",
+  "typeCdv": "Cash Disbursement Voucher",
+  "typePcv": "Petty Cash Voucher",
+  "search": "Search by number or summary",
+  "back": "Back",
+  "inboxTitle": "Inbox",
+  "inboxEmpty": "No conversations yet",
+  "inboxHint": "A conversation starts when a manager or admin messages you, or when you message your manager about a returned paper.",
+  "noMessages": "No messages yet",
+  "composer": "Write a message",
+  "send": "Send",
+  "newConv": "New conversation",
+  "searchPeople": "Search people",
+  "unreadN": "{count} unread",
+  "@unreadN": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noMatches": "No results.",
+  "newTitle": "New Document",
+  "chooseType": "Document type",
+  "chooseFactory": "Factory",
+  "saveDraft": "Save draft",
+  "saveAndSubmit": "Save and submit",
+  "optional": "Optional",
+  "currencyLabel": "Currency",
+  "newBtn": "New",
+  "needsAttach": "This type needs {count} attachment(s). Save the draft, attach the files on the document page, then submit.",
+  "@needsAttach": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noTypes": "Your roles cannot create documents.",
+  "summaryLabel": "Summary",
+  "optCash": "Cash",
+  "optCheque": "Cheque",
+  "optTransfer": "Bank transfer",
+  "saved": "Saved",
+  "homeSubtitle": "{awaiting} waiting for your action. {mine} documents of yours are open.",
+  "@homeSubtitle": {
+    "placeholders": {
+      "awaiting": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAwaiting": "Waiting for you",
+  "homeInReview": "Your documents in review",
+  "homeReturned": "Returned to you",
+  "homeRecent": "Your recent documents",
+  "homeRecentEmpty": "You have not created any documents yet.",
+  "homeMorning": "Good morning",
+  "homeAfternoon": "Good afternoon",
+  "homeEvening": "Good evening",
+  "homeQueue": "Approval queue",
+  "homeThroughput": "Submitted this month",
+  "homeThisMonth": "this month",
+  "homeVsLastMonth": "vs last month",
+  "homePendingNow": "Pending now",
+  "homeReturnedRate": "Returned",
+  "homeApprovedMonth": "Approved this month",
+  "homeStageMix": "Stage mix",
+  "homeStageMixSub": "{total} documents in the pipeline",
+  "@homeStageMixSub": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStage": "Stage {n}",
+  "@homeStage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoPending": "Nothing is waiting in the pipeline.",
+  "homeCleanRate": "{pct}% of submitted documents were never returned.",
+  "@homeCleanRate": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "homeViewAll": "View all",
+  "homeChartApproved": "Approved",
+  "navHome": "Home",
+  "trackingTitle": "Paper tracking",
+  "trackingSubtitle": "Where each document is now, who holds it, and what has stopped moving.",
+  "trackingStuckTitle": "Stuck documents",
+  "trackingLoadTitle": "Who holds how many",
+  "trackingWaitingAtLeast": "Waiting at least",
+  "trackingOldest": "Oldest",
+  "trackingNoneStuck": "Nothing is stuck for this long",
+  "trackingNoneHeld": "No document is waiting on anyone",
+  "trackingDaysOnly": "{days}d",
+  "@trackingDaysOnly": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingDaysHours": "{days}d {hours}h",
+  "@trackingDaysHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingHoursOnly": "{hours}h",
+  "@trackingHoursOnly": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingStepN": "Stage {step}"
+}

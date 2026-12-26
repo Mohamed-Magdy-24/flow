@@ -1,0 +1,141 @@
+{
+  "rolesAdmin": {
+    "title": "Roles",
+    "subtitle": "Position roles are data: create one, set its flags and what it may do by default, and it works at once.",
+    "newRole": "New role",
+    "editRole": "Edit role — {{name}}",
+    "codeHint": "Lower-case letters, digits and underscores. The code never changes after creation.",
+    "flags": "Flags",
+    "bundle": "Default capabilities",
+    "holders": "Holders",
+    "system": "System",
+    "bundleHint": "What a holder of this role may do by default. Per-person overrides on the access screen still apply on top.",
+    "activeHint": "An inactive role cannot be assigned and stops counting for the people who hold it.",
+    "claimScope": "Claimed",
+    "flag": {
+      "allSites": "Every factory",
+      "siteWideView": "Site-wide view",
+      "topApprover": "Top approver",
+      "adminGrantOnly": "Administrator grants only",
+      "signupOffered": "Offered at sign-up"
+    },
+    "flagHint": {
+      "allSites": "Holders reach every factory, assigned or not.",
+      "siteWideView": "Holders see every document of the factories they can access.",
+      "topApprover": "Holders approve at the top of any factory's chain.",
+      "adminGrantOnly": "Only the Administrator may grant this role; lower admins cannot.",
+      "signupOffered": "Shown on the sign-up form while its claim is free."
+    },
+    "claim": {
+      "none": "Freely held",
+      "global": "Once, company-wide",
+      "factory": "Once per factory",
+      "department": "Once per department"
+    }
+  },
+  "docTypes": {
+    "PR": "Purchase Requisition",
+    "CDV": "Cash Disbursement Voucher",
+    "PCV": "Petty Cash Voucher"
+  },
+  "forms": {
+    "pr": {
+      "description": "What is needed",
+      "requiredBy": "Required by",
+      "justification": "Justification"
+    },
+    "cdv": {
+      "payee": "Payee",
+      "paymentMethod": "Payment method",
+      "purpose": "Purpose"
+    },
+    "pcv": {
+      "payee": "Payee",
+      "purpose": "Purpose"
+    },
+    "options": {
+      "cash": "Cash",
+      "cheque": "Cheque",
+      "transfer": "Bank transfer"
+    }
+  },
+  "home": {
+    "greeting": "Hello, {{name}}",
+    "subtitle": "{{awaiting}} waiting for your action. {{mine}} documents of yours are open.",
+    "subtitleMine": "{{mine}} documents of yours are open.",
+    "subtitleUnknown": "Your counts could not be loaded just now.",
+    "awaiting": "Waiting for you",
+    "inReview": "Your documents in review",
+    "returned": "Returned to you",
+    "recent": "Your recent documents",
+    "recentEmpty": "You have not created any documents yet.",
+    "open": "Open",
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "queue": "Approval queue",
+    "throughput": "Submitted this month",
+    "thisMonth": "this month",
+    "vsLastMonth": "vs last month",
+    "pendingNow": "Pending now",
+    "returnedRate": "Returned",
+    "approvedMonth": "Approved this month",
+    "stageMix": "Stage mix",
+    "stageMixSub": "{{total}} documents in the pipeline",
+    "stage": "Stage {{n}}",
+    "noPending": "Nothing is waiting in the pipeline.",
+    "cleanRate": "{{pct}}% of submitted documents were never returned.",
+    "viewAll": "View all",
+    "chartApproved": "Approved",
+    "noSubmittedYet": "Nothing submitted yet, so there is no return rate to show."
+  },
+  "documents": {
+    "mineTitle": "My Documents",
+    "allTitle": "All Documents",
+    "empty": "No documents match these filters.",
+    "emptyHint": "Create a document or change the filters.",
+    "searchPlaceholder": "Number or summary",
+    "newTitle": "New Document",
+    "chooseType": "Document type",
+    "chooseFactory": "Factory",
+    "saveDraft": "Save draft",
+    "saveAndSubmit": "Save and submit",
+    "draftRestored": "Your earlier choices on this form were restored. Amounts and written details are never kept on this device.",
+    "noTypes": "Your roles cannot create documents.",
+    "sortLabel": "Sort",
+    "sortUpdated": "Recently updated",
+    "sortWaiting": "Waiting longest",
+    "savedFilters": "Saved filters",
+    "savedFiltersPlaceholder": "Apply a saved filter",
+    "saveFilter": "Save filter",
+    "saveFilterTitle": "Save current filters",
+    "filterName": "Filter name",
+    "filterSaved": "Filter saved",
+    "filterDeleted": "Filter deleted",
+    "formCode": "Form {{code}}",
+    "createdFrom": "Created from",
+    "createdTo": "Created to",
+    "amountMin": "Amount from",
+    "amountMax": "Amount to",
+    "currency": "Currency",
+    "creator": "Creator",
+    "handler": "Current handler",
+    "factory": "Factory",
+    "allFactories": "All factories",
+    "anyPerson": "Anyone",
+    "clearFilters": "Clear filters",
+    "renameFilter": "Rename",
+    "editFilter": "Update to current filters",
+    "shareFilter": "Share",
+    "shareFilterTitle": "Share this filter",
+    "shareWithPerson": "A person",
+    "shareWithRole": "A role",
+    "shareWithFactory": "A factory",
+    "sharedBy": "Shared by {{name}}",
+    "filterUpdated": "Filter updated",
+    "filterShared": "Filter shared",
+    "filterUnshared": "Share removed",
+    "noShares": "Not shared with anyone yet.",
+    "shareHint": "They can apply this filter. It gives them no document access of their own."
+  }
+}

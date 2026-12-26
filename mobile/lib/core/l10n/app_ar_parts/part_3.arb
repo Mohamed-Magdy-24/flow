@@ -1,0 +1,185 @@
+{
+  "accessEditFor": "صلاحيات {name}",
+  "@accessEditFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accessTypes": "أنواع المستندات التي يمكن لهذا الحساب إنشاءها",
+  "accessSites": "المصانع",
+  "accessSaved": "تم حفظ الصلاحيات",
+  "accessNoUsers": "لا توجد حسابات بعد.",
+  "accessDepartmentHint": "مطلوب حتى يصل المستند إلى أول موافقة (مدير القسم).",
+  "accessPending": "بلا صلاحيات",
+  "accessActive": "نشط",
+  "accessNone": "لا شيء",
+  "settingsFactoriesTitle": "المصانع",
+  "settingsFactoriesSubtitle": "أنشئ المصانع واربط الأشخاص بها. للمدير المالي التنفيذي والمشرف العام.",
+  "settingsNewFactory": "مصنع جديد",
+  "settingsNameEn": "الاسم (إنجليزي)",
+  "settingsNameAr": "الاسم (عربي)",
+  "settingsCodeHint": "حروف وأرقام حتى 8. يُستخدم في أرقام المستندات.",
+  "settingsUsersPageTitle": "المستخدمون",
+  "settingsUsersPageSubtitle": "أنشئ المستخدمين وعيّن الأدوار والمصانع.",
+  "settingsNewUser": "مستخدم جديد",
+  "settingsCreateUser": "إنشاء المستخدم",
+  "settingsEditRoles": "تعديل الأدوار",
+  "settingsEditRolesFor": "أدوار {name}",
+  "@settingsEditRolesFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPassword": "كلمة المرور",
+  "settingsPasswordHint": "٨ أحرف على الأقل",
+  "settingsRoles": "الأدوار",
+  "settingsSites": "المصانع",
+  "settingsDepartment": "القسم",
+  "settingsSaved": "تم الحفظ",
+  "docadminTitle": "أنواع المستندات ودورات الاعتماد",
+  "docadminSubtitle": "حدد كل مستند ومن يستطيع إنشاءه وحقوله ومرفقاته ودورة اعتماده. للمدير المالي التنفيذي والمدير العام والمشرف العام.",
+  "docadminEnabled": "مفعّل",
+  "docadminDisabled": "معطّل",
+  "docadminSteps": "دورة الاعتماد",
+  "docadminFields": "حقول النموذج",
+  "docadminInFlight": "قيد المراجعة",
+  "navAccess": "صلاحيات الحسابات",
+  "navUsers": "المستخدمون",
+  "navFactories": "المصانع",
+  "navDocTypes": "أنواع المستندات",
+  "inactive": "غير نشط",
+  "address": "العنوان",
+  "docadminNew": "نوع مستند جديد",
+  "docadminCode": "الرمز",
+  "docadminCodeHint": "من 2 إلى 6 أحرف كبيرة. يُستخدم في ترقيم المستندات ولا يمكن تغييره لاحقًا.",
+  "docadminNameEn": "الاسم (إنجليزي)",
+  "docadminNameAr": "الاسم (عربي)",
+  "docadminCreators": "الأدوار التي يمكنها إنشاؤه",
+  "docadminCreatorsHint": "يمكن أيضًا منح هذا النوع لحسابات بعينها من شاشة الصلاحيات.",
+  "docadminStandardCreatorHint": "الدور القياسي وحده لا يمنح الإنشاء أبداً: امنح هذا النوع لكل حساب من شاشة الصلاحيات، أو سمِّ دوراً وظيفياً أعلاه.",
+  "docadminAmountRequired": "المبلغ مطلوب",
+  "docadminMinAttachments": "المرفقات المطلوبة",
+  "docadminMinAttachmentsHint": "لا يمكن إرسال المستند بأقل من هذا العدد من الملفات.",
+  "docadminTerminal": "عند انتهاء الدورة",
+  "docadminTerminalApproved": "يُعتمد المستند",
+  "docadminTerminalPurchasing": "يذهب إلى المشتريات",
+  "docadminStage": "المرحلة {n}",
+  "@docadminStage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminRole": "الدور في هذه المرحلة",
+  "docadminAction": "الإجراء",
+  "docadminApprove": "اعتماد",
+  "docadminReceiveApprove": "استلام ثم اعتماد",
+  "docadminAddStage": "إضافة مرحلة",
+  "docadminAddField": "إضافة حقل",
+  "docadminFieldKey": "المفتاح",
+  "docadminLabelEn": "العنوان (إنجليزي)",
+  "docadminLabelAr": "العنوان (عربي)",
+  "docadminFieldType": "النوع",
+  "docadminRequired": "مطلوب",
+  "docadminOptions": "الخيارات مفصولة بفاصلة",
+  "docadminTypeText": "نص قصير",
+  "docadminTypeLongtext": "نص طويل",
+  "docadminTypeNumber": "رقم",
+  "docadminTypeDate": "تاريخ",
+  "docadminTypeSelect": "اختيار",
+  "docadminUp": "أعلى",
+  "docadminDown": "أسفل",
+  "docadminRemove": "حذف",
+  "docadminSave": "حفظ التغييرات",
+  "docadminCreate": "إنشاء نوع المستند",
+  "docadminBack": "العودة إلى أنواع المستندات",
+  "docadminSaved": "تم حفظ نوع المستند",
+  "docadminCreated": "تم إنشاء نوع المستند",
+  "docadminNewCycleNote": "تغيير دورة الاعتماد يسري على المستندات الجديدة. {count} مستندات قيد المراجعة تبقى على دورتها الحالية.",
+  "@docadminNewCycleNote": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminNoFields": "لا توجد حقول إضافية. كل مستند يحتوي دائمًا على ملخص ومبلغ.",
+  "docadminAt": "{count} على الأقل",
+  "@docadminAt": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminAttachmentsNeeded": "أرفق {count} ملف على الأقل قبل الإرسال.",
+  "@docadminAttachmentsNeeded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminNeedsAttachments": "هذا النوع يحتاج {count} مرفقات. احفظ المسودة وأرفق الملفات من صفحة المستند ثم أرسله.",
+  "@docadminNeedsAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminEdit": "تعديل",
+  "docadminStepsCountZero": "{count} مراحل",
+  "@docadminStepsCountZero": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountOne": "مرحلة واحدة",
+  "@docadminStepsCountOne": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountTwo": "مرحلتان",
+  "@docadminStepsCountTwo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountFew": "{count} مراحل",
+  "@docadminStepsCountFew": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountMany": "{count} مرحلة",
+  "@docadminStepsCountMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "docadminStepsCountOther": "{count} مرحلة",
+  "@docadminStepsCountOther": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -1,0 +1,172 @@
+/*
+ * The appearance control. An option is not a colour chip: it is a miniature of the product wearing
+ * that appearance, drawn from the same tokens the screens use. An element can wear an appearance of
+ * its own (the token layer is not tied to the root), so a preview inside a dark screen can show the
+ * light one and still be telling the truth.
+ */
+.theme__hint {
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  max-width: 46rem;
+}
+.theme__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-rule-soft);
+}
+.theme__section + .theme__section {
+  margin-block-start: var(--space-4);
+}
+/* Three equal columns, so no option is wider or taller than the one it is judged against. */
+.theme__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: stretch;
+}
+.theme__option {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: var(--space-1);
+  text-align: start;
+  padding: var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color var(--duration-2) var(--ease-standard), box-shadow var(--duration-2) var(--ease-standard);
+}
+.theme__option:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+}
+.theme__option--active {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-soft);
+}
+.theme__option:disabled {
+  cursor: progress;
+}
+/* The selected option carries a stamp of its own, so the choice survives a glance and a screenshot. */
+.theme__check {
+  position: absolute;
+  inset-block-start: -0.45rem;
+  inset-inline-end: -0.45rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.theme__check svg {
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.theme__name {
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+  padding-inline: var(--space-1);
+}
+.theme__note {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: var(--leading-snug);
+  padding-inline: var(--space-1);
+  padding-block-end: var(--space-1);
+}
+
+/* ------------------------------------------------------------ the miniature */
+.theme__mini {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr);
+  block-size: 7.5rem;
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+  background: var(--color-canvas);
+  margin-block-end: var(--space-2);
+}
+.theme__mini-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.35rem 0.25rem;
+  background: var(--color-sidebar-bg);
+  border-inline-end: 1px solid var(--color-rule);
+}
+.theme__mini-logo {
+  block-size: 0.5rem;
+  border-radius: 2px;
+  background: var(--color-inverse-bg);
+  margin-block-end: 0.25rem;
+}
+.theme__mini-nav {
+  block-size: 0.2rem;
+  border-radius: 1px;
+  background: var(--color-rule);
+}
+.theme__mini-nav[data-on='true'] {
+  background: var(--color-accent);
+}
+.theme__mini-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  min-inline-size: 0;
+}
+.theme__mini-plate {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  min-inline-size: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--elev-plate);
+}
+.theme__mini-head {
+  block-size: 0.25rem;
+  inline-size: 62%;
+  border-radius: 1px;
+  background: var(--color-text);
+}
+.theme__mini-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding-block-start: 0.25rem;
+  border-block-start: 1px solid var(--color-rule-soft);
+}
+.theme__mini-cell {
+  flex: 1 1 auto;
+  max-inline-size: 58%;
+  block-size: 0.16rem;
+  border-radius: 1px;
+  background: var(--color-text-subtle);
+}
+.theme__mini-cell--short {
+  max-inline-size: 34%;
+}
+/* A status stamp, squared and tracked like the real one, in the tone that means "moving". */
+.theme__mini-stamp {
+  margin-inline-start: auto;
+  inline-size: 1.7rem;
+  block-size: 0.45rem;
+  border-radius: 1px;
+  background: var(--color-live-bg);
+  border: 1px solid color-mix(in srgb, var(--color-live) 34%, transparent);
+}

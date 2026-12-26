@@ -1,0 +1,174 @@
+.cboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+}
+
+.cboard__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cboard__toolsLabel {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  margin-inline-end: var(--space-1);
+}
+
+.cboard__tools .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cboard__pending {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-info-bg);
+  color: var(--color-info);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cboard__cancel {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The board and its inspector sit side by side: a panel below the fold is a panel nobody sees, and a
+   person who selects a card and sees nothing happen concludes the feature is missing. It wraps to a
+   column on a narrow screen, where beside is not possible. */
+.cboard__split {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.cboard__viewport {
+  /* A canvas is a work surface, so it occupies the page: the pane takes the page height, the board
+     sits at its top-left corner, and a taller cycle scrolls inside it. */
+  /* Beside the inspector, not under it: the board keeps a floor width so the two share a row on a normal
+     screen, and wraps to one column when there is genuinely no room. */
+  flex: 1 1 460px;
+  min-width: 0;
+  /* dvh follows phone chrome; the 85dvh cap keeps a short landscape screen
+     from being handed a board taller than itself. */
+  height: min(clamp(420px, calc(100dvh - 240px), 1200px), 85dvh);
+  overflow: auto;
+  border-radius: var(--radius-lg, 20px);
+}
+
+.cboard__frame {
+  position: relative;
+}
+
+.cboard__surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  overflow: hidden;
+  border-radius: var(--radius-lg, 20px);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.cboard__surface--linking {
+  cursor: crosshair;
+  border-color: var(--color-info);
+}
+
+.cboard__edges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.cboard__edge {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: cboard-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.cboard__edge:hover {
+  stroke: var(--color-text-muted);
+}
+
+.cboard__edge--active {
+  stroke: var(--color-danger);
+  stroke-width: 2.4;
+}
+
+.cboard__arrowhead {
+  fill: var(--color-border-strong);
+}
+
+@keyframes cboard-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A dash that travels from card to card, so a connector reads as a route rather than a drawn line.
+   Slow and quiet on purpose: this is a board somebody reads, not a screen saver. The pulse is a second
+   path over the first, so the solid-versus-dashed meaning of the edge underneath is untouched. */
+.cboard__pulse {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 7 41;
+  opacity: 0.55;
+  animation: cboard-travel 2.8s linear infinite;
+  pointer-events: none;
+}
+
+.cboard__pulse--back {
+  animation-direction: reverse;
+}
+
+@keyframes cboard-travel {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+/* A card arrives rather than appearing: a short fade and a few pixels of rise. Fast enough that it never
+   delays a reader, and it uses the `translate` property so the card's own positioning transform is not
+   disturbed. */
+@keyframes cboard-node-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

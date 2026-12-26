@@ -10,11 +10,16 @@ parser = argparse.ArgumentParser(description='Check hand-written web architectur
 parser.add_argument('--all', action='store_true', help='check all hand-written files')
 args = parser.parse_args()
 
-# Generated route and i18n assets are exempt. They are produced by their tools
-# and must not be hand-split.
+# Truly generated files only are exempt from the 200-line limit: produced by
+# their tools from hand-written parts/sources, never hand-edited.
 generated = {
-    'web/src/routeTree.gen.ts',
+    'web/src/routeTree.gen.ts',  # TanStack Router codegen
+    'mobile/lib/core/l10n/app_en.arb',  # tool/merge_arb.py from app_en_parts/
+    'mobile/lib/core/l10n/app_ar.arb',  # tool/merge_arb.py from app_ar_parts/
+    'mobile/tool/arb_key_map.json',  # generated key map
 }
+generated_prefixes = ('mobile/lib/core/l10n/app_localizations',)  # flutter gen-l10n
+generated_suffixes = ('.g.dart', '.gen.ts')
 
 failures = []
 
@@ -101,5 +106,23 @@ if failures:
     print('Architecture guard failed:')
     for failure in failures:
         print(f'  - {failure}')
+    sys.exit(1)
+# Rule 1 (<=200 lines) for EVERY hand-written mobile/web file: code, CSS,
+# Python tools, i18n JSON/ARB parts. Only truly generated files exempt above.
+import subprocess as _sp
+for _rel in _sp.check_output(['git','ls-files','mobile','web'],text=True,cwd=root).splitlines():
+    _p=root/_rel
+    if _p.suffix not in ('.dart','.ts','.tsx','.js','.jsx','.css','.py','.json','.arb','.html'): continue
+    if _rel in generated or _rel.startswith(generated_prefixes) or _rel.endswith(generated_suffixes): continue
+    if _p.name in ('package-lock.json','pubspec.lock'): continue  # generated lockfiles
+    _n=len(_p.read_text(errors='ignore').splitlines())
+    if _n>200: failures.append(f'{_rel}: {_n} lines (limit 200)')
+# Generated ARB must match its hand-written parts.
+import subprocess as _sp2
+_r=_sp2.run(['python3',str(root/'tool/merge_arb.py'),'--check'],cwd=root,capture_output=True,text=True)
+if _r.returncode: failures.append('generated ARB stale: run python3 tool/merge_arb.py')
+if failures:
+    print('Architecture guard failed:')
+    for failure in failures: print(f' - {failure}')
     sys.exit(1)
 print('Architecture guard passed')

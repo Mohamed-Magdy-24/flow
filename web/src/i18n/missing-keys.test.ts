@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import i18n from './index';
-import ar from './ar.json';
-import en from './en.json';
+import { arJson as ar, enJson as en } from './resources';
 
 /**
  * A screen must never print a dictionary key.
