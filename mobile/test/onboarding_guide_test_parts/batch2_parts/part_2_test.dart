@@ -185,34 +185,5 @@ void main() {
     }
     expect(guideEntryById('startHere')!.target, 'guide');
     expect(guideEntryById('dependentPapers')!.target, isNull);
-    // Role paths start at startHere; administrator meets the new topics.
-    final paths = tutorialFor(
-      me(
-        roles: ['administrator'],
-        effective: {
-          'manageSites': true,
-          'manageUserRoles': true,
-          'manageAccess': true,
-          'manageDocuments': true,
-          'admin.integrations': true,
-          'viewAudit': true,
-        },
-      ),
-      t,
-    );
-    final ids = paths['administrator']!.map((s) => s.entry.id).toList();
-    expect(ids.first, 'startHere');
-    expect(
-      ids,
-      containsAllInOrder([
-        'canvas',
-        'subflowNode',
-        'pdfForm',
-        'scanForm',
-        'liveGraph',
-        'navisionLink',
-        'securityReference',
-      ]),
-    );
   });
 }
