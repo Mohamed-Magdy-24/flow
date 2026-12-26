@@ -87,8 +87,8 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
     GlobalWidgetsLocalizations.delegate,
       ];
 
