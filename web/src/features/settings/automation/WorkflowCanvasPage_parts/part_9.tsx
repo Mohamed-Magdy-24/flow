@@ -1,0 +1,47 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Input, Select, Textarea } from '../../../../design-system/components';
+import { PersonMentionPicker } from '../../PersonMentionPicker';
+import { ACTIONS } from './part_2';
+
+export function WorkflowTriggerFields({ cfg, setConfig, conditionEditor, t }: any) {
+  return (
+    <>
+      <Select label={t('automation.canvas.triggerType')} value={String(cfg.type ?? 'paper_submitted')} onChange={(e) => setConfig({ type: e.target.value })}>
+        {['paper_created', 'paper_submitted', 'stage_approved', 'stage_returned', 'paper_status', 'deadline_passed', 'field_changed', 'webhook', 'schedule'].map((type) => <option key={type} value={type}>{t(`automation.triggerKind.${type}`)}</option>)}
+      </Select>
+      {cfg.type === 'paper_status' && <Input label={t('automation.canvas.statuses')} hint={t('automation.canvas.statusesHint')} value={Array.isArray(cfg.statuses) ? (cfg.statuses as string[]).join(', ') : ''} onChange={(e) => setConfig({ statuses: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} />}
+      {cfg.type === 'field_changed' && <Select label={t('automation.canvas.field')} value={String(cfg.field ?? '')} onChange={(e) => setConfig({ field: e.target.value })}><option value="">—</option></Select>}
+      {cfg.type === 'schedule' && <Select label={t('automation.canvas.scheduleKind')} value={String((cfg.schedule as any)?.kind ?? 'every_minutes')} onChange={(e) => setConfig({ schedule: e.target.value === 'daily' ? { kind: 'daily', time: '08:00' } : { kind: 'every_minutes', minutes: 60 } })}><option value="every_minutes">{t('automation.canvas.everyMinutes')}</option><option value="daily">{t('automation.canvas.dailyAt')}</option></Select>}
+      <p className="automation__hint">{t('automation.canvas.conditionOptional')}</p>
+      {conditionEditor(cfg.condition, (next: unknown) => setConfig({ condition: next }))}
+    </>
+  );
+}
+
+export function WorkflowActionFields({ cfg, setConfig, types, people, roles, ar, fieldOptions, t }: any) {
+  return (
+    <>
+      <Select label={t('automation.canvas.actionType')} value={String(cfg.action ?? 'create_paper')} onChange={(e) => setConfig({ action: e.target.value })}>{ACTIONS.map((action) => <option key={action} value={action}>{t(`automation.action.${action}`)}</option>)}</Select>
+      {cfg.action === 'create_paper' && <>
+        <Select label={t('automation.canvas.documentType')} value={String(cfg.typeCode ?? '')} onChange={(e) => setConfig({ typeCode: e.target.value })}><option value="">—</option>{(types.data?.items ?? []).map((type: any) => <option key={type.code} value={type.code}>{ar ? type.nameAr : type.nameEn}</option>)}</Select>
+        <Input label={t('automation.canvas.summary')} hint={t('automation.canvas.templateHint')} value={String(cfg.summary ?? '')} onChange={(e) => setConfig({ summary: e.target.value })} />
+        <Input label={t('automation.canvas.amount')} value={String(cfg.amount ?? '')} onChange={(e) => setConfig({ amount: e.target.value })} />
+        <label className="automation__check"><input type="checkbox" checked={Boolean(cfg.submit)} onChange={(e) => setConfig({ submit: e.target.checked })} />{t('automation.canvas.submitIt')}</label>
+      </>}
+      {cfg.action === 'set_field' && <><Select label={t('automation.canvas.target')} value={String(cfg.target ?? 'trigger_paper')} onChange={(e) => setConfig({ target: e.target.value })}><option value="trigger_paper">{t('automation.canvas.triggerPaper')}</option><option value="created_paper">{t('automation.canvas.createdPaper')}</option></Select><Select label={t('automation.canvas.field')} value={String(cfg.field ?? '')} onChange={(e) => setConfig({ field: e.target.value })}><option value="">—</option>{['amount', 'summary', 'currency', ...fieldOptions].map((key) => <option key={key} value={key}>{key}</option>)}</Select><Input label={t('automation.canvas.value')} value={String(cfg.value ?? '')} onChange={(e) => setConfig({ value: e.target.value })} /></>}
+      {cfg.action === 'assign_stage' && <><Select label={t('automation.canvas.target')} value={String(cfg.target ?? 'trigger_paper')} onChange={(e) => setConfig({ target: e.target.value })}><option value="trigger_paper">{t('automation.canvas.triggerPaper')}</option><option value="created_paper">{t('automation.canvas.createdPaper')}</option></Select><Select label={t('automation.canvas.role')} value={String(cfg.toRole ?? '')} onChange={(e) => setConfig({ toRole: e.target.value })}><option value="">—</option>{roles.map((role: string) => <option key={role} value={role}>{t(`roles.${role}`, { defaultValue: role })}</option>)}</Select></>}
+      {cfg.action === 'decide' && <><Select label={t('automation.canvas.target')} value={String(cfg.target ?? 'trigger_paper')} onChange={(e) => setConfig({ target: e.target.value })}><option value="trigger_paper">{t('automation.canvas.triggerPaper')}</option><option value="created_paper">{t('automation.canvas.createdPaper')}</option></Select><Select label={t('automation.canvas.decision')} value={String(cfg.decision ?? 'approve')} onChange={(e) => setConfig({ decision: e.target.value })}><option value="approve">{t('automation.canvas.approve')}</option><option value="return">{t('automation.canvas.return')}</option></Select><Input label={t('automation.canvas.comment')} value={String(cfg.comment ?? '')} onChange={(e) => setConfig({ comment: e.target.value })} /></>}
+      {cfg.action === 'webhook' && <><Input label={t('automation.canvas.url')} value={String(cfg.url ?? '')} onChange={(e) => setConfig({ url: e.target.value })} /><Select label={t('automation.canvas.method')} value={String(cfg.method ?? 'POST')} onChange={(e) => setConfig({ method: e.target.value })}><option value="POST">POST</option><option value="PUT">PUT</option><option value="PATCH">PATCH</option></Select><Textarea label={t('automation.canvas.body')} value={String(cfg.body ?? '{}')} onChange={(e) => setConfig({ body: e.target.value })} /></>}
+      {cfg.action === 'notify' && <><Select label={t('automation.canvas.audience')} value={String(cfg.audience ?? 'owner')} onChange={(e) => setConfig({ audience: e.target.value })}>{['owner', 'creator', 'step_holder', 'user', 'role'].map((audience) => <option key={audience} value={audience}>{t(`automation.audience.${audience}`)}</option>)}</Select>{cfg.audience === 'user' && <PersonMentionPicker label={t('canvas.ownerPerson')} people={people} value={typeof cfg.userId === 'string' ? cfg.userId : null} valueName={null} onSelect={(person: any) => setConfig({ userId: person?.id ?? null })} />}<Input label={t('automation.canvas.subjectEn')} value={String(cfg.subjectEn ?? '')} onChange={(e) => setConfig({ subjectEn: e.target.value })} /><Input label={t('automation.canvas.subjectAr')} value={String(cfg.subjectAr ?? '')} onChange={(e) => setConfig({ subjectAr: e.target.value })} /><Textarea label={t('automation.canvas.bodyEn')} value={String(cfg.bodyEn ?? '')} onChange={(e) => setConfig({ bodyEn: e.target.value })} /><Textarea label={t('automation.canvas.bodyAr')} value={String(cfg.bodyAr ?? '')} onChange={(e) => setConfig({ bodyAr: e.target.value })} /></>}
+      {cfg.action === 'start_workflow' && <Input label={t('automation.canvas.workflowId')} value={String(cfg.workflowId ?? '')} onChange={(e) => setConfig({ workflowId: e.target.value })} />}
+    </>
+  );
+}
+
+export function WorkflowWaitFields({ cfg, setConfig, t }: any) {
+  return <><Select label={t('automation.canvas.waitKind')} value={String(cfg.kind ?? 'duration')} onChange={(e) => setConfig({ kind: e.target.value })}><option value="duration">{t('automation.canvas.waitDuration')}</option><option value="until">{t('automation.canvas.waitUntil')}</option></Select>{cfg.kind === 'until' ? <Input label={t('automation.canvas.waitAt')} value={String(cfg.at ?? '')} onChange={(e) => setConfig({ at: e.target.value })} /> : <Input label={t('automation.canvas.waitSeconds')} value={String(cfg.seconds ?? 0)} onChange={(e) => setConfig({ seconds: Number(e.target.value) || 0 })} />}</>;
+}
+
+export function WorkflowLoopFields({ cfg, setConfig, t }: any) {
+  return <><Input label={t('automation.canvas.loopItems')} value={String(cfg.items ?? '')} onChange={(e) => setConfig({ items: e.target.value })} /><Input label={t('automation.canvas.loopMax')} value={String(cfg.maxIterations ?? 10)} onChange={(e) => setConfig({ maxIterations: Number(e.target.value) || 1 })} /><p className="automation__hint">{t('automation.canvas.loopHint')}</p></>;
+}
