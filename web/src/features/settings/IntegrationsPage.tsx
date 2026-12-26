@@ -1,13 +1,1 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, Dialog, EmptyState, Input, QueryError, Select, SkeletonRows, Table, Textarea, type Column, useToast } from '../../design-system/components';
-import { PageHeader } from '../../layout/PageHeader';
-import { queries } from '../../shared/api/queries';
-import type { Integration, IntegrationCall, IntegrationDetail, IntegrationShare } from '../../shared/api/types';
-import { useAuth } from '../../shared/auth/AuthContext';
-import { useApiError } from '../../shared/hooks/useApiError';
-import { PushRuleCard, SourcesCard } from './NavLinkCards';
-import './IntegrationsPage.css';
-import { DateText } from '../../shared/DateText';
 export { IntegrationsPage } from './IntegrationsPage_parts/part_0';
