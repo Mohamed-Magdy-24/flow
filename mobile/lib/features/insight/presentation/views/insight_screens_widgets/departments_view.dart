@@ -42,7 +42,7 @@ class _DepartmentsView extends StatelessWidget {
               ),
             ),
           if (state is ResourceLoading<JsonMap>)
-            const FlowCard(child: Center(child: FlowLoading(size: 64))),
+            FlowLoadingView(size: 64, inCard: true),
           if (state is ResourceLoaded<JsonMap> && rows.isEmpty)
             FlowCard(
               child: Text(

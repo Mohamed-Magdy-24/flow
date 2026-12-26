@@ -1,11 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flow_mobile/core/theme/brand_widgets.dart';
+import 'package:flow_mobile/core/theme/surfaces.dart';
+
 /// Shared loading / empty / error states (reusable across features).
 class FlowLoadingView extends StatelessWidget {
-  const FlowLoadingView({super.key});
+  const FlowLoadingView({super.key, this.size = 64, this.inCard = false});
+  final double size;
+  final bool inCard;
   @override
-  Widget build(BuildContext context) =>
-      const Center(child: CircularProgressIndicator());
+  Widget build(BuildContext context) {
+    final loading = Center(child: FlowLoading(size: size));
+    return inCard ? FlowCard(child: loading) : loading;
+  }
 }
 
 class FlowEmptyView extends StatelessWidget {

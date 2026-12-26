@@ -19,6 +19,7 @@ import 'package:flow_mobile/core/widgets/dialogs.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen.dart';
 import 'package:flow_mobile/features/home/presentation/views/home_screen.dart';
+import 'package:flow_mobile/features/messages/domain/entities/message_dtos.dart';
 import 'package:flow_mobile/features/messages/presentation/views/messages_screens.dart';
 import 'package:flow_mobile/features/settings/presentation/views/integrations_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/views/factories_screen.dart';

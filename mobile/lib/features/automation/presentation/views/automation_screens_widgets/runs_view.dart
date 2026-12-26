@@ -37,7 +37,7 @@ class _RunsView extends StatelessWidget {
                   ),
                 ),
               if (state is ResourceLoading<RunsData>)
-                const FlowCard(child: Center(child: FlowLoading(size: 64))),
+                FlowLoadingView(size: 64, inCard: true),
               if (data != null && data.runs.isEmpty)
                 FlowCard(
                   child: Text(
