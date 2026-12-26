@@ -67,11 +67,17 @@ push = sum(t.count("Navigator.of(context).push") for t in texts.values())
 stateful = sum("StatefulWidget" in t for t in texts.values())
 maps = sum(t.count("Map<") for f, t in texts.items() if "features" in f.parts)
 builders = sum(t.count("ListView.builder") for t in texts.values())
-for name, got, limit in [("imperative push", push, 1), ("StatefulWidget files", stateful, 37), ("Map< in features", maps, 174)]:
+loading_views = sum(t.count("FlowLoadingView") for t in texts.values())
+adhoc_loading = sum(t.count("Center(child: FlowLoading") for f, t in texts.items() if "features" in f.parts)
+for name, got, limit in [("imperative push", push, 1), ("StatefulWidget files", stateful, 37), ("Map< in features", maps, 172)]:
     if got > limit:
         failures.append(f"ratchet {name}: {got} > baseline {limit}")
-if builders < 1:
-    failures.append("ratchet ListView.builder: none left")
+if builders < 4:
+    failures.append(f"ratchet ListView.builder: {builders} < baseline 4")
+if loading_views < 25:
+    failures.append(f"ratchet FlowLoadingView: {loading_views} < baseline 25")
+if adhoc_loading:
+    failures.append(f"ratchet ad-hoc Center(FlowLoading) in features: {adhoc_loading} > 0")
 
 if failures:
     print('Mobile architecture guard failed:')

@@ -9,7 +9,11 @@ class MessagingRepositoryImpl implements MessagingRepository {
   final ApiClient _api;
 
   @override
-  Future<List<ContactDto>> contacts() async => (await _api.getMap(ApiPaths.dmContacts)).list('items').map(ContactDto.fromJson).toList();
+  Future<List<ContactDto>> contacts() async =>
+      (await _api.getMap(ApiPaths.dmContacts))
+          .list('items')
+          .map(ContactDto.fromJson)
+          .toList();
 
   @override
   Future<String> open(String userId) async =>
@@ -17,7 +21,11 @@ class MessagingRepositoryImpl implements MessagingRepository {
           as String;
 
   @override
-  Future<List<MessageDto>> messages(String conversationId) async => (await _api.getMap(ApiPaths.dmMessages(conversationId))).list('items').map(MessageDto.fromJson).toList();
+  Future<List<MessageDto>> messages(String conversationId) async =>
+      (await _api.getMap(ApiPaths.dmMessages(conversationId)))
+          .list('items')
+          .map(MessageDto.fromJson)
+          .toList();
 
   @override
   Future<void> markRead(String conversationId) =>
