@@ -10,6 +10,7 @@ import 'package:flow_mobile/features/settings/presentation/views/users_screen.da
 import 'package:flow_mobile/core/l10n/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 ApiClient? _api;
 Future<(ApiClient, List<String>)> _client({required bool privileged}) async {
@@ -55,7 +56,7 @@ void main() {
           key: UniqueKey(),
           child: _app(
             UsersScreen(
-              eff: const {'manageUserRoles': true},
+              eff: const PayloadDto({'manageUserRoles': true}),
               roleCatalog: const ['standard_user', 'dept_manager'],
             ),
             s,
