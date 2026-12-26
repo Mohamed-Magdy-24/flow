@@ -11,8 +11,7 @@ extension _PortalViewStateParts2 on _PortalViewState {
           onPressed: () => context.safePop(),
         ),
       ),
-      body: BlocBuilder<PortalCubit, ResourceState<PayloadDto>>(
-        builder: (context, state) {
+      body: BlocSelector<PortalCubit, ResourceState<PayloadDto>, ResourceState<PayloadDto>>(selector: (state) => state, builder: (context, state) {
           final connections = state is ResourceLoaded<PayloadDto>
               ? state.data.list('items')
               : const <PayloadDto>[];

@@ -7,8 +7,7 @@ class _OnboardingTourBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final steps = onboardingStepsFor(me);
-    return BlocBuilder<OnboardingTourCubit, int>(
-      builder: (context, step) => _TourView(
+    return BlocSelector<OnboardingTourCubit, int, int>(selector: (state) => state, builder: (context, step) => _TourView(
         me: me,
         steps: steps,
         step: step,

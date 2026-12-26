@@ -14,7 +14,7 @@ class MyActivityScreen extends StatelessWidget {
 /// with a label reads as a sentence, and a code with none keeps the code rather than a blank. This screen
 /// printed the code straight from the row, so an automation entry read `publish` on an Arabic page while
 /// the same entry in settings read its sentence.
-String _auditName(String Function(String) t, String prefix, String key) {
+String _auditName(dynamic t, String prefix, String key) {
   if (key.isEmpty) return '';
   final v = t('$prefix.$key');
   return v == '$prefix.$key' ? key : v;
@@ -27,7 +27,7 @@ class _MyActivityView extends StatelessWidget {
     final t = context.watch<LocaleCubit>().state;
     return Scaffold(
       appBar: FlowTopBar(leading: RoundIconButton(icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft, tooltip: t('back'), onPressed: () => Navigator.of(context).pop())),
-      body: BlocBuilder<ResourceCubit<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(
+      body: BlocSelector<ResourceCubit<List<PayloadDto>>, ResourceState<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(selector: (state) => state, 
         builder: (context, state) {
           final rows = state is ResourceLoaded<List<PayloadDto>> ? state.data : const <PayloadDto>[];
           return ListView(padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8), children: [

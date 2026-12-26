@@ -22,7 +22,7 @@ extension _UsersScreenParts2 on UsersScreen {
       ),
       child: Scaffold(
         appBar: adminBar(t, context),
-        body: BlocBuilder<UsersCubit, ResourceState<List<PayloadDto>>>(
+        body: BlocSelector<UsersCubit, ResourceState<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(selector: (state) => state, 
           builder: (context, state) {
             final users = state is ResourceLoaded<List<PayloadDto>>
                 ? state.data

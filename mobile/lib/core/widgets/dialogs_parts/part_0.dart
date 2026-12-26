@@ -52,7 +52,7 @@ class _PersonSheetState extends State<_PersonSheet> {
           FlowField(label: t('search'), controller: _q, rtlAware: true, onChanged: (_) => setState(() {})),
           const SizedBox(height: Tk.s3),
           Expanded(
-            child: BlocBuilder<ResourceCubit<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(
+            child: BlocSelector<ResourceCubit<List<PayloadDto>>, ResourceState<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(selector: (state) => state, 
               builder: (context, state) {
                 if (state is ResourceLoading<List<PayloadDto>>) return const FlowLoadingView(inCard: true);
                 if (state is ResourceFailed<List<PayloadDto>>) return FlowErrorView(message: state.failure.sentence(t));

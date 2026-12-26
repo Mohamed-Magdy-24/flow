@@ -7,7 +7,6 @@ class _TrackingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<TrackingCubit, TrackingState>(
-        builder: (context, state) => _page(context, state),
+      BlocSelector<TrackingCubit, TrackingState, TrackingState>(selector: (state) => state, builder: (context, state) => _page(context, state),
       );
 }

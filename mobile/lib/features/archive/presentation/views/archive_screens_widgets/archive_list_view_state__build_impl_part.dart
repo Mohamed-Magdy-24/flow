@@ -11,8 +11,7 @@ extension _ArchiveListViewStateParts2 on _ArchiveListViewState {
           onPressed: () => context.safePop(),
         ),
       ),
-      body: BlocBuilder<ArchiveListCubit, ResourceState<PayloadDto>>(
-        builder: (context, state) {
+      body: BlocSelector<ArchiveListCubit, ResourceState<PayloadDto>, ResourceState<PayloadDto>>(selector: (state) => state, builder: (context, state) {
           final items = state is ResourceLoaded<PayloadDto>
               ? state.data.list('items')
               : const <PayloadDto>[];

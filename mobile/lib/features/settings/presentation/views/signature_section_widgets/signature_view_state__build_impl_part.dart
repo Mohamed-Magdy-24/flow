@@ -3,8 +3,7 @@ part of '../signature_section.dart';
 extension _SignatureViewStateParts3 on _SignatureViewState {
   Widget _buildImpl(BuildContext context) {
     final cubit = context.read<SignatureCubit>();
-    return BlocBuilder<SignatureCubit, SignatureState>(
-      builder: (context, state) => FlowCard(
+    return BlocSelector<SignatureCubit, SignatureState, SignatureState>(selector: (state) => state, builder: (context, state) => FlowCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

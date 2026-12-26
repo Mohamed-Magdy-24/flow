@@ -87,7 +87,7 @@ class _BudgetsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.read<LocaleCubit>().state;
-    return BlocBuilder<BudgetsCubit, ResourceState<List<PayloadDto>>>(
+    return BlocSelector<BudgetsCubit, ResourceState<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(selector: (state) => state, 
       builder: (context, state) {
         final cubit = context.read<BudgetsCubit>();
         final rows = state is ResourceLoaded<List<PayloadDto>>
