@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Badge, Button, Card, Dialog, EmptyState, Input, Pager, QueryError, Select, SkeletonRows, Textarea, useToast } from '../../design-system/components';
+import { Button, Card, EmptyState, QueryError, SkeletonRows, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
 import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
@@ -11,6 +11,7 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import type { NotificationItem } from '../../shared/api/types';
 import { DateText } from '../../shared/DateText';
+import { AnnouncementDialog, NotificationList } from './NotificationsContent';
 
 /**
  * What a notice says, in words a person can read. A notice whose type has a sentence gets it; an
@@ -110,18 +111,17 @@ export function NotificationsPage() {
           </span>
         }
       />
-      {announcing && (
-        <Dialog title={t('granular.announceTitle')} onClose={() => setAnnouncing(false)} actions={<><Button variant="ghost" onClick={() => setAnnouncing(false)}>{t('common.cancel')}</Button><Button disabled={ann.title.trim().length < 2 || ann.body.trim().length < 2} loading={announce.isPending} onClick={() => announce.mutate()}>{t('granular.send')}</Button></>}>
-          <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
-            <Select label={t('granular.audience')} value={ann.siteId} onChange={(e) => setAnn({ ...ann, siteId: e.target.value })}>
-              {can('visibility.otherFactories') && <option value="">{t('granular.allCompany')}</option>}
-              {(profile?.sites ?? []).map((s) => <option key={s.id} value={s.id}>{i18n.language === 'ar' ? s.nameAr : s.nameEn}</option>)}
-            </Select>
-            <Input label={t('granular.announceSubject')} value={ann.title} onChange={(e) => setAnn({ ...ann, title: e.target.value })} maxLength={120} />
-            <Textarea label={t('granular.note')} value={ann.body} onChange={(e) => setAnn({ ...ann, body: e.target.value })} maxLength={2000} />
-          </div>
-        </Dialog>
-      )}
+      {announcing && <AnnouncementDialog
+        value={ann}
+        sites={profile?.sites ?? []}
+        canChooseAll={can('visibility.otherFactories')}
+        pending={announce.isPending}
+        t={t}
+        language={i18n.language}
+        onChange={setAnn}
+        onClose={() => setAnnouncing(false)}
+        onSend={() => announce.mutate()}
+      />}
       <Card flush>
         {query.isLoading ? (
           <SkeletonRows label={t('common.loading')} />
@@ -130,42 +130,21 @@ export function NotificationsPage() {
         ) : data.items.length === 0 ? (
           <EmptyState title={t('notifications.empty')} />
         ) : (
-          <>
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              {data.items.map((n) => (
-                <li key={n.id} style={{ borderBlockEnd: '1px solid var(--color-border)' }}>
-                  <button
-                    type="button"
-                    className="btn btn--ghost"
-                    style={{ width: '100%', height: 'auto', padding: 'var(--space-4)', justifyContent: 'space-between', textAlign: 'start' }}
-                    onClick={() => {
-                      if (!n.readAt) readOne.mutate(n.id);
-                      if (n.event === 'dm_message' && n.payload.conversationId) navigate(`/inbox?c=${String(n.payload.conversationId)}`);
-                      else if (n.event === 'cycle_created') navigate('/settings/document-types');
-                      else if (n.documentId) navigate(`/documents/${n.documentId}`);
-                    }}
-                  >
-                    <span>
-                      {noticeBody(n, t, i18n.language)}
-                      <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}><DateText value={n.createdAt} withTime /></span>
-                    </span>
-                    {!n.readAt && <Badge tone="info">{t('home.open')}</Badge>}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {data.total > data.pageSize && (
-              <Pager
-                page={data.page}
-                pageSize={data.pageSize}
-                total={data.total}
-                summary={t('common.pageSummary', { from: (data.page - 1) * data.pageSize + 1, to: Math.min(data.total, data.page * data.pageSize), total: data.total })}
-                previousLabel={t('common.previous')}
-                nextLabel={t('common.next')}
-                onPage={(p) => setParams(new URLSearchParams({ page: String(p) }))}
-              />
-            )}
-          </>
+          <NotificationList
+            items={data.items}
+            page={data.page}
+            pageSize={data.pageSize}
+            total={data.total}
+            t={t}
+            renderBody={(item) => noticeBody(item, t, i18n.language)}
+            onOpen={(item) => {
+              if (!item.readAt) readOne.mutate(item.id);
+              if (item.event === 'dm_message' && item.payload.conversationId) navigate(`/inbox?c=${String(item.payload.conversationId)}`);
+              else if (item.event === 'cycle_created') navigate('/settings/document-types');
+              else if (item.documentId) navigate(`/documents/${item.documentId}`);
+            }}
+            onPage={(page) => setParams(new URLSearchParams({ page: String(page) }))}
+          />
         )}
       </Card>
     </>
