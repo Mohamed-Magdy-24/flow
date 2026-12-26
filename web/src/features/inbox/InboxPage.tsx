@@ -1,11 +1,1 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileText, Search, Send, UserPlus, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Avatar, Button, EmptyState, SkeletonRows } from '../../design-system/components';
-import { PageHeader } from '../../layout/PageHeader';
-import { queries } from '../../shared/api/queries';
-import { useAuth } from '../../shared/auth/AuthContext';
-import './InboxPage.css';
 export { InboxPage } from './InboxPage_parts/part_0';
