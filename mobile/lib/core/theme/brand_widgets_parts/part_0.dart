@@ -36,9 +36,9 @@ class FlowLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, box) {
-          final capped = _markSize(context, size, box);
-          return SizedBox(
+    builder: (context, box) {
+      final capped = _markSize(context, size, box);
+      return SizedBox(
         width: capped,
         height: capped,
         child: CustomPaint(
@@ -52,9 +52,9 @@ class FlowLogo extends StatelessWidget {
             paper: Palette.surface,
           ),
         ),
-          );
-        },
       );
+    },
+  );
 }
 
 /// The loading state of the whole app: the Flow mark, animated.
@@ -120,38 +120,45 @@ class _FlowLoadingState extends State<FlowLoading>
       builder: (context, box) {
         final capped = _markSize(context, widget.size, box);
         return RepaintBoundary(
-      child: SizedBox(
-        width: capped,
-        height: capped,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) => CustomPaint(
-            painter: _FlowMarkPainter(
-              phase: _controller.value,
-              ink: ink,
-              muted: widget.ink == null
-                  ? Palette.muted
-                  : ink.withValues(alpha: 0.55),
-              line: widget.ink == null
-                  ? Palette.borderStrong
-                  : ink.withValues(alpha: 0.35),
-              accent: widget.accent ?? Palette.accent,
-              // On an inverse surface the badge wears the caller's accent, so
-              // its check takes the inverse ground to stay legible on it.
-              accentInk: widget.accent == null
-                  ? Palette.accentInk
-                  : Palette.inverseBg,
-              paper: widget.ink == null ? Palette.surface : Colors.transparent,
+          child: SizedBox(
+            width: capped,
+            height: capped,
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) => CustomPaint(
+                painter: _FlowMarkPainter(
+                  phase: _controller.value,
+                  ink: ink,
+                  muted: widget.ink == null
+                      ? Palette.muted
+                      : ink.withValues(alpha: 0.55),
+                  line: widget.ink == null
+                      ? Palette.borderStrong
+                      : ink.withValues(alpha: 0.35),
+                  accent: widget.accent ?? Palette.accent,
+                  // On an inverse surface the badge wears the caller's accent, so
+                  // its check takes the inverse ground to stay legible on it.
+                  accentInk: widget.accent == null
+                      ? Palette.accentInk
+                      : Palette.inverseBg,
+                  paper: widget.ink == null
+                      ? Palette.surface
+                      : Colors.transparent,
+                ),
+              ),
             ),
           ),
-        ),
-        ),
         );
       },
     );
     final label = widget.semanticsLabel;
     if (label == null) return mark;
-    return Semantics(container: true, liveRegion: true, label: label, child: mark);
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: label,
+      child: mark,
+    );
   }
 }
 

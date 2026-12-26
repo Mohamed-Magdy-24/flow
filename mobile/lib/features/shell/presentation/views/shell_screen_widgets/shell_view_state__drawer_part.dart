@@ -34,7 +34,7 @@ extension _ShellViewStateParts4 on _ShellViewState {
                 child: LangPill(
                   label: t('language'),
                   onPressed: () {
-                    Navigator.of(context).pop();
+                    context.safePop();
                     context.read<LocaleCubit>().toggle();
                   },
                 ),

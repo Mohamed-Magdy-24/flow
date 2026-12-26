@@ -47,11 +47,7 @@ class _RunsView extends StatelessWidget {
                 ),
               for (final run in data?.runs ?? const <JsonMap>[]) ...[
                 FlowCard(
-                  onTap: () => Navigator.of(context).push(
-                    flowRoute(
-                      (_) => AutomationRunScreen(runId: '${run['id']}'),
-                    ),
-                  ),
+                  onTap: () => context.pushNamed(FlowRoute.automationRun.name),
                   child: _RunCard(
                     t: t,
                     run: run,
