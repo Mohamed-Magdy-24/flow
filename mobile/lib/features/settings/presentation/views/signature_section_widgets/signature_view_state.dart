@@ -6,7 +6,7 @@ class _SignatureViewState extends State<_SignatureView> {
   int _padEpoch = 0;
   final _label = TextEditingController();
   bool _activateOnAdd = true;
-  JsonMap? _replacing;
+  PayloadDto? _replacing;
 
   @override
   void dispose() {

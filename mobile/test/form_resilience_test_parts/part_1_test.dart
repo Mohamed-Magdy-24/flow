@@ -9,6 +9,7 @@ import 'package:flow_mobile/features/settings/domain/repositories/profile_reposi
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 class _Store implements TokenStore {
   final m = <String, String>{};
@@ -33,21 +34,21 @@ class _DraftStore implements DraftAutosaveStore {
 
 class _FakeProfile implements ProfileRepository {
   @override
-  Future<JsonMap> me() async => {'effective': <String, dynamic>{}};
+  Future<PayloadDto> me() async => PayloadDto({'effective': <String, dynamic>{}});
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeDocs implements DocumentRepository {
-  JsonMap? createdBody;
+  PayloadDto? createdBody;
   String? submitKey;
   var creates = 0;
 
   @override
-  Future<JsonMap> create(JsonMap draft, {String? idempotencyKey}) async {
+  Future<PayloadDto> create(PayloadDto draft, {String? idempotencyKey}) async {
     creates++;
     createdBody = draft;
-    return {'id': 'doc-1', 'version': 1};
+    return PayloadDto({'id': 'doc-1', 'version': 1});
   }
 
   @override
@@ -62,7 +63,7 @@ class _FakeDocs implements DocumentRepository {
   final approveKeys = <String?>[];
 
   @override
-  Future<JsonMap> get(String id) async => {'status': 'APPROVED'};
+  Future<PayloadDto> get(String id) async => PayloadDto({'status': 'APPROVED'});
 
   @override
   Future<void> approve(
@@ -101,7 +102,7 @@ void main() {
           }
           return http.Response(jsonEncode({'ok': true}), 200);
         });
-        expect(await client(mock, sleeps).getMap('/documents'), {'ok': true});
+        expect(await client(mock, sleeps).getDto('/documents'), {'ok': true});
         expect(attempts, 3);
         expect(sleeps, [
           const Duration(milliseconds: 300),
@@ -120,7 +121,7 @@ void main() {
         return http.Response(jsonEncode({'id': 'doc-1'}), 201);
       });
       final api = client(mock, []);
-      await api.postMap('/documents', {
+      await api.postDto('/documents', {
         'summary': 'x',
       }, idempotencyKey: 'key-1');
       expect(keys, ['key-1', 'key-1']);

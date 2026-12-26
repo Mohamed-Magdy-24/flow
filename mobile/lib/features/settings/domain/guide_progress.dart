@@ -24,7 +24,7 @@ class GuideProgress {
 }
 
 /// Every grant [me] currently holds, as `role:<code>` / `cap:<key>`.
-Set<String> grantsOf(JsonMap me) {
+Set<String> grantsOf(PayloadDto me) {
   final grants = <String>{
     for (final role in (me['roles'] as List<dynamic>? ?? const []))
       'role:$role',
@@ -41,13 +41,13 @@ Set<String> grantsOf(JsonMap me) {
 /// Grants the account holds now that this device has not shown before.
 /// Empty until a baseline exists, so an existing account opening the app
 /// after an update is not told everything it has is new.
-Set<String> newGrantsOf(JsonMap me, GuideProgress progress) {
+Set<String> newGrantsOf(PayloadDto me, GuideProgress progress) {
   final seen = progress.seenGrants;
   if (seen == null) return const {};
   return grantsOf(me).difference(seen);
 }
 
 /// Roles of [me], in the order the server sent them.
-List<String> rolesOf(JsonMap me) => [
+List<String> rolesOf(PayloadDto me) => [
   for (final role in (me['roles'] as List<dynamic>? ?? const [])) '$role',
 ];

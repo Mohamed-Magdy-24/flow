@@ -8,48 +8,66 @@ void main() {
   for (final lang in ['en', 'ar']) {
     final s = Strings(lang);
 
-    testWidgets('$lang: password field starts hidden, the eye shows and hides the text, and keeps the value', (tester) async {
-      final controller = TextEditingController(text: 'secret-123');
-      addTearDown(controller.dispose);
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: FlowField(
-            label: s('password'),
-            controller: controller,
-            obscure: true,
-            showLabel: s('showPassword'),
-            hideLabel: s('hidePassword'),
+    testWidgets(
+      '$lang: password field starts hidden, the eye shows and hides the text, and keeps the value',
+      (tester) async {
+        final controller = TextEditingController(text: 'secret-123');
+        addTearDown(controller.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: FlowField(
+                label: s('password'),
+                controller: controller,
+                obscure: true,
+                showLabel: s('showPassword'),
+                hideLabel: s('hidePassword'),
+              ),
+            ),
           ),
-        ),
-      ));
+        );
 
-      EditableText field() => tester.widget<EditableText>(find.byType(EditableText));
-      expect(field().obscureText, isTrue);
-      expect(find.byTooltip(s('showPassword')), findsOneWidget);
+        EditableText field() =>
+            tester.widget<EditableText>(find.byType(EditableText));
+        expect(field().obscureText, isTrue);
+        expect(find.byTooltip(s('showPassword')), findsOneWidget);
 
-      await tester.tap(find.byTooltip(s('showPassword')));
-      await tester.pump();
-      expect(field().obscureText, isFalse);
-      expect(find.byTooltip(s('hidePassword')), findsOneWidget);
-      expect(controller.text, 'secret-123');
+        await tester.tap(find.byTooltip(s('showPassword')));
+        await tester.pump();
+        expect(field().obscureText, isFalse);
+        expect(find.byTooltip(s('hidePassword')), findsOneWidget);
+        expect(controller.text, 'secret-123');
 
-      await tester.tap(find.byTooltip(s('hidePassword')));
-      await tester.pump();
-      expect(field().obscureText, isTrue);
-      expect(find.byTooltip(s('showPassword')), findsOneWidget);
-      expect(controller.text, 'secret-123');
-    });
+        await tester.tap(find.byTooltip(s('hidePassword')));
+        await tester.pump();
+        expect(field().obscureText, isTrue);
+        expect(find.byTooltip(s('showPassword')), findsOneWidget);
+        expect(controller.text, 'secret-123');
+      },
+    );
 
-    testWidgets('$lang: a plain field has no show or hide button', (tester) async {
+    testWidgets('$lang: a plain field has no show or hide button', (
+      tester,
+    ) async {
       final controller = TextEditingController();
       addTearDown(controller.dispose);
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: FlowField(label: s('password'), controller: controller, showLabel: s('showPassword'), hideLabel: s('hidePassword')),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FlowField(
+              label: s('password'),
+              controller: controller,
+              showLabel: s('showPassword'),
+              hideLabel: s('hidePassword'),
+            ),
+          ),
         ),
-      ));
+      );
       expect(find.byTooltip(s('showPassword')), findsNothing);
-      expect(tester.widget<EditableText>(find.byType(EditableText)).obscureText, isFalse);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).obscureText,
+        isFalse,
+      );
     });
   }
 

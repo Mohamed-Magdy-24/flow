@@ -92,22 +92,24 @@ class _FactorySheetState extends State<_FactorySheet> {
                         setState(() => _busy = true);
                         try {
                           if (widget.site == null) {
-                            await widget.cubit.createSite({
-                              'code': _code.text.trim(),
-                              'nameEn': _en.text.trim(),
-                              'nameAr': _ar.text.trim(),
-                              if (_address.text.trim().isNotEmpty)
-                                'address': _address.text.trim(),
-                            });
+                            await widget.cubit.createSite(
+                              PayloadDto({
+                                'code': _code.text.trim(),
+                                'nameEn': _en.text.trim(),
+                                'nameAr': _ar.text.trim(),
+                                if (_address.text.trim().isNotEmpty)
+                                  'address': _address.text.trim(),
+                              }),
+                            );
                           } else {
                             await widget.cubit.updateSite(
                               '${widget.site!['id']}',
-                              {
+                              PayloadDto({
                                 'nameEn': _en.text.trim(),
                                 'nameAr': _ar.text.trim(),
                                 'address': _address.text.trim(),
                                 'active': _active,
-                              },
+                              }),
                             );
                           }
                           if (!mounted) return;

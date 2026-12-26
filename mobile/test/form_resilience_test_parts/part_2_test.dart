@@ -6,6 +6,7 @@ import 'package:flow_mobile/features/documents/data/draft_autosave_store.dart';
 import 'package:flow_mobile/features/documents/domain/repositories/document_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 class _Store implements TokenStore {
   final m = <String, String>{};
@@ -30,21 +31,21 @@ class _DraftStore implements DraftAutosaveStore {
 
 class _FakeProfile implements ProfileRepository {
   @override
-  Future<JsonMap> me() async => {'effective': <String, dynamic>{}};
+  Future<PayloadDto> me() async => PayloadDto({'effective': <String, dynamic>{}});
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeDocs implements DocumentRepository {
-  JsonMap? createdBody;
+  PayloadDto? createdBody;
   String? submitKey;
   var creates = 0;
 
   @override
-  Future<JsonMap> create(JsonMap draft, {String? idempotencyKey}) async {
+  Future<PayloadDto> create(PayloadDto draft, {String? idempotencyKey}) async {
     creates++;
     createdBody = draft;
-    return {'id': 'doc-1', 'version': 1};
+    return PayloadDto({'id': 'doc-1', 'version': 1});
   }
 
   @override
@@ -59,7 +60,7 @@ class _FakeDocs implements DocumentRepository {
   final approveKeys = <String?>[];
 
   @override
-  Future<JsonMap> get(String id) async => {'status': 'APPROVED'};
+  Future<PayloadDto> get(String id) async => PayloadDto({'status': 'APPROVED'});
 
   @override
   Future<void> approve(
@@ -80,12 +81,12 @@ class _FakeDocs implements DocumentRepository {
 void main() {
   group('autosave keeps only the non-sensitive part', () {
     test('figures and credential-named fields stay out', () {
-      final fields = <Map<String, dynamic>>[
-        {'key': 'payee', 'type': 'text'},
-        {'key': 'qty', 'type': 'number'},
-        {'key': 'ibanNumber', 'type': 'text'},
-        {'key': 'note', 'type': 'longtext'},
-        {'key': 'when', 'type': 'date'},
+      final fields = <PayloadDto>[
+        PayloadDto({'key': 'payee', 'type': 'text'}),
+        PayloadDto({'key': 'qty', 'type': 'number'}),
+        PayloadDto({'key': 'ibanNumber', 'type': 'text'}),
+        PayloadDto({'key': 'note', 'type': 'longtext'}),
+        PayloadDto({'key': 'when', 'type': 'date'}),
       ];
       final kept = autosavableValues(fields, {
         'payee': 'Acme',

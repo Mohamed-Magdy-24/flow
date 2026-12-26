@@ -1,3 +1,5 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -24,12 +26,12 @@ class SecureGuideProgressStore implements GuideProgressStore {
     try {
       final raw = await _storage.read(key: _key);
       if (raw == null) return const GuideProgress();
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final decoded = PayloadDto.fromDynamic(jsonDecode(raw));
       Set<String>? strings(String key) =>
           (decoded[key] as List<dynamic>?)?.map((e) => '$e').toSet();
       return GuideProgress(
         seenGrants: strings('seenGrants'),
-        doneSteps: strings('doneSteps') ?? const {},
+        doneSteps: strings('doneSteps') ?? const <String>{},
       );
     } catch (_) {
       return const GuideProgress();
@@ -38,10 +40,10 @@ class SecureGuideProgressStore implements GuideProgressStore {
 
   @override
   Future<void> write(GuideProgress progress) => _storage.write(
-        key: _key,
-        value: jsonEncode({
-          'seenGrants': progress.seenGrants?.toList(),
-          'doneSteps': progress.doneSteps.toList(),
-        }),
-      );
+    key: _key,
+    value: jsonEncode({
+      'seenGrants': progress.seenGrants?.toList(),
+      'doneSteps': progress.doneSteps.toList(),
+    }),
+  );
 }

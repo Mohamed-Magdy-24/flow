@@ -11,7 +11,7 @@ Future<String?> pickPerson(BuildContext context, {String? title}) {
     isScrollControlled: true,
     backgroundColor: Palette.surface,
     builder: (_) => BlocProvider(
-      create: (context) => ResourceCubit<List<JsonMap>>(context.read<CollaborationRepository>().directory),
+      create: (context) => ResourceCubit<List<PayloadDto>>(context.read<CollaborationRepository>().directory),
       child: _PersonSheet(title: title ?? t('g.choose')),
     ),
   );
@@ -52,12 +52,12 @@ class _PersonSheetState extends State<_PersonSheet> {
           FlowField(label: t('search'), controller: _q, rtlAware: true, onChanged: (_) => setState(() {})),
           const SizedBox(height: Tk.s3),
           Expanded(
-            child: BlocBuilder<ResourceCubit<List<JsonMap>>, ResourceState<List<JsonMap>>>(
+            child: BlocBuilder<ResourceCubit<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(
               builder: (context, state) {
-                if (state is ResourceLoading<List<JsonMap>>) return const FlowLoadingView(inCard: true);
-                if (state is ResourceFailed<List<JsonMap>>) return FlowErrorView(message: state.failure.sentence(t));
+                if (state is ResourceLoading<List<PayloadDto>>) return const FlowLoadingView(inCard: true);
+                if (state is ResourceFailed<List<PayloadDto>>) return FlowErrorView(message: state.failure.sentence(t));
                 final q = _q.text.trim().toLowerCase();
-                final rows = (state as ResourceLoaded<List<JsonMap>>).data.where((u) => q.isEmpty || '${u['fullName']}'.toLowerCase().contains(q)).toList();
+                final rows = (state as ResourceLoaded<List<PayloadDto>>).data.where((u) => q.isEmpty || '${u['fullName']}'.toLowerCase().contains(q)).toList();
                 return ListView.builder( itemCount: rows.length, itemBuilder: (context, index) { final u = rows[index]; return Padding(
                       padding: const EdgeInsets.only(bottom: Tk.s2),
                       child: FlowCard(

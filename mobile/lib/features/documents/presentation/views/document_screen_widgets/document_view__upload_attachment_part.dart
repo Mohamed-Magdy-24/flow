@@ -22,10 +22,7 @@ extension _DocumentViewParts3 on _DocumentView {
     );
   }
 
-  Future<void> _downloadAttachment(
-    BuildContext context,
-    Map<String, dynamic> a,
-  ) async {
+  Future<void> _downloadAttachment(BuildContext context, PayloadDto a) async {
     final cubit = _cubit(context);
     final bytes = await cubit.attachmentBytes('${a['id']}');
     if (bytes == null) return;
@@ -64,7 +61,7 @@ extension _DocumentViewParts3 on _DocumentView {
     await cubit.forward(id);
   }
 
-  Future<void> _reassign(BuildContext context, Map<String, dynamic> doc) async {
+  Future<void> _reassign(BuildContext context, PayloadDto doc) async {
     final t = _t(context);
     final cubit = _cubit(context);
     final id = await pickPerson(context, title: t('g.reassignTitle'));
@@ -72,10 +69,7 @@ extension _DocumentViewParts3 on _DocumentView {
     await cubit.reassign(doc['version'], id);
   }
 
-  Future<void> _deleteDraft(
-    BuildContext context,
-    Map<String, dynamic> doc,
-  ) async {
+  Future<void> _deleteDraft(BuildContext context, PayloadDto doc) async {
     final t = _t(context);
     final cubit = _cubit(context);
     if (!await confirmDialog(

@@ -4,8 +4,8 @@ import 'package:flow_mobile/core/utils/json.dart';
 /// department the work is piling up in. Both are read on the phone and set on the web.
 abstract interface class InsightRepository {
   /// Every budget line for [year]: department, document type, and the four money figures.
-  Future<List<JsonMap>> budgets(int year);
+  Future<List<PayloadDto>> budgets(int year);
 
   /// The dashboard summary the home screen already reads, for its by-department rows.
-  Future<JsonMap> summary();
+  Future<PayloadDto> summary();
 }

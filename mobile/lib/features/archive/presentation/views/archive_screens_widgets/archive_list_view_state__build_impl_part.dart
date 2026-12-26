@@ -11,11 +11,11 @@ extension _ArchiveListViewStateParts2 on _ArchiveListViewState {
           onPressed: () => context.safePop(),
         ),
       ),
-      body: BlocBuilder<ArchiveListCubit, ResourceState<JsonMap>>(
+      body: BlocBuilder<ArchiveListCubit, ResourceState<PayloadDto>>(
         builder: (context, state) {
-          final items = state is ResourceLoaded<JsonMap>
+          final items = state is ResourceLoaded<PayloadDto>
               ? state.data.list('items')
-              : const <JsonMap>[];
+              : const <PayloadDto>[];
           return ListView(
             padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
             children: [
@@ -151,9 +151,9 @@ extension _ArchiveListViewStateParts2 on _ArchiveListViewState {
                     ],
                   ),
                 ),
-              if (state is ResourceLoading<JsonMap>)
+              if (state is ResourceLoading<PayloadDto>)
                 FlowLoadingView(size: 64, inCard: true)
-              else if (state is ResourceFailed<JsonMap>)
+              else if (state is ResourceFailed<PayloadDto>)
                 FlowCard(
                   child: Text(
                     state.failure.sentence(t),
