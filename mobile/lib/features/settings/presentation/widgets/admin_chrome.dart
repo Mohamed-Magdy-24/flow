@@ -1,3 +1,4 @@
+import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +10,7 @@ PreferredSizeWidget adminBar(Strings t, BuildContext context) => FlowTopBar(
   leading: RoundIconButton(
     icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
     tooltip: t('back'),
-    onPressed: () => Navigator.of(context).pop(),
+    onPressed: () => context.safePop(),
   ),
 );
 

@@ -26,16 +26,24 @@ class DocumentRepositoryImpl implements DocumentRepository {
   @override
   Future<List<dynamic>?> trail(String id) async {
     try {
-      return (await _api.getMap(ApiPaths.trackingTrail(id)))['events'] as List<dynamic>;
+      return (await _api.getMap(ApiPaths.trackingTrail(id)))['events']
+          as List<dynamic>;
     } on ApiException {
       return null;
     }
   }
 
   @override
-  Future<void> approve(String id, Object? version, {String? signature, String? idempotencyKey}) async {
+  Future<void> approve(
+    String id,
+    Object? version, {
+    String? signature,
+    String? idempotencyKey,
+  }) async {
     if (signature != null) await setMySignature(signature);
-    await _api.post(ApiPaths.documentAction(id, 'approve'), {'version': version}, idempotencyKey: idempotencyKey);
+    await _api.post(ApiPaths.documentAction(id, 'approve'), {
+      'version': version,
+    }, idempotencyKey: idempotencyKey);
   }
 
   @override
@@ -45,62 +53,108 @@ class DocumentRepositoryImpl implements DocumentRepository {
     if (signatureMimeOf(base64Decode(signature)) != 'image/png') {
       throw StateError('A stored signature must be an extracted PNG');
     }
-    return _api.put(ApiPaths.mySignature, {'mime': 'image/png', 'data': signature});
+    return _api.put(ApiPaths.mySignature, {
+      'mime': 'image/png',
+      'data': signature,
+    });
   }
 
   @override
-  Future<void> forward(String id, String userId) => _api.post(ApiPaths.documentAction(id, 'forward'), {'userId': userId});
+  Future<void> forward(String id, String userId) =>
+      _api.post(ApiPaths.documentAction(id, 'forward'), {'userId': userId});
 
   @override
-  Future<void> reassign(String id, Object? version, String userId) => _api.post(ApiPaths.documentAction(id, 'reassign'), {'version': version, 'userId': userId});
+  Future<void> reassign(String id, Object? version, String userId) => _api.post(
+    ApiPaths.documentAction(id, 'reassign'),
+    {'version': version, 'userId': userId},
+  );
 
   @override
-  Future<void> deleteDraft(String id, Object? version) => _api.delete(ApiPaths.documentDelete(id, version));
+  Future<void> deleteDraft(String id, Object? version) =>
+      _api.delete(ApiPaths.documentDelete(id, version));
 
   @override
   Future<void> breakGlass(String id, String reason) async {
-    await _api.postMap(ApiPaths.documentAction(id, 'break-glass'), {'reason': reason});
+    await _api.postMap(ApiPaths.documentAction(id, 'break-glass'), {
+      'reason': reason,
+    });
   }
 
   @override
-  Future<void> transfer(String id, String userId) => _api.post(ApiPaths.trackingAction(id, 'transfer'), {'userId': userId});
+  Future<void> transfer(String id, String userId) =>
+      _api.post(ApiPaths.trackingAction(id, 'transfer'), {'userId': userId});
 
   @override
-  Future<int> remind(String id) async => ((await _api.postMap(ApiPaths.trackingAction(id, 'remind'), {}))['sent'] as num?)?.toInt() ?? 0;
+  Future<int> remind(String id) async =>
+      ((await _api.postMap(ApiPaths.trackingAction(id, 'remind'), {}))['sent']
+              as num?)
+          ?.toInt() ??
+      0;
 
   @override
-  Future<void> savePaper(String id, {String? holder, String? location}) => _api.put(ApiPaths.trackingPaper(id), {'holder': holder, 'location': location});
+  Future<void> savePaper(String id, {String? holder, String? location}) =>
+      _api.put(ApiPaths.trackingPaper(id), {
+        'holder': holder,
+        'location': location,
+      });
 
   @override
-  Future<List<int>> attachmentsZip(String id) => _api.download(ApiPaths.attachmentsZip(id));
+  Future<List<int>> attachmentsZip(String id) =>
+      _api.download(ApiPaths.attachmentsZip(id));
 
   @override
-  Future<List<dynamic>> attachments(String id) async => ((await _api.getMap(ApiPaths.documentAttachments(id)))['items'] as List<dynamic>?) ?? const [];
+  Future<List<dynamic>> attachments(String id) async =>
+      ((await _api.getMap(ApiPaths.documentAttachments(id)))['items']
+          as List<dynamic>?) ??
+      const [];
 
   @override
-  Future<void> uploadAttachment(String id, String fileName, List<int> bytes, {String? slotKey}) =>
-      _api.uploadMap('${ApiPaths.documentAttachments(id)}${slotKey == null ? '' : '?slot=${Uri.encodeQueryComponent(slotKey)}'}', fileName, bytes);
+  Future<void> uploadAttachment(
+    String id,
+    String fileName,
+    List<int> bytes, {
+    String? slotKey,
+  }) => _api.uploadMap(
+    '${ApiPaths.documentAttachments(id)}${slotKey == null ? '' : '?slot=${Uri.encodeQueryComponent(slotKey)}'}',
+    fileName,
+    bytes,
+  );
 
   @override
-  Future<List<int>> attachmentBytes(String fileId) => _api.download(ApiPaths.attachmentDownload(fileId));
+  Future<List<int>> attachmentBytes(String fileId) =>
+      _api.download(ApiPaths.attachmentDownload(fileId));
 
   @override
-  Future<List<int>> pdfFormBytes(String id, String mode) => _api.download(ApiPaths.documentPdfForm(id, mode));
+  Future<List<int>> pdfFormBytes(String id, String mode) =>
+      _api.download(ApiPaths.documentPdfForm(id, mode));
 
   @override
   Future<JsonMap> links(String id) => _api.getMap(ApiPaths.documentLinks(id));
 
   @override
-  Future<List<int>> signatureBytes(String id, int stepNo, int revision) => _api.download(ApiPaths.documentSignature(id, stepNo, revision));
+  Future<List<int>> signatureBytes(String id, int stepNo, int revision) =>
+      _api.download(ApiPaths.documentSignature(id, stepNo, revision));
 
   @override
-  Future<void> returnDocument(String id, Object? version, String comment, String to, {String? idempotencyKey}) =>
-      _api.post(ApiPaths.documentAction(id, 'return'), {'version': version, 'comment': comment, 'to': to}, idempotencyKey: idempotencyKey);
+  Future<void> returnDocument(
+    String id,
+    Object? version,
+    String comment,
+    String to, {
+    String? idempotencyKey,
+  }) => _api.post(ApiPaths.documentAction(id, 'return'), {
+    'version': version,
+    'comment': comment,
+    'to': to,
+  }, idempotencyKey: idempotencyKey);
 
   @override
-  Future<JsonMap> create(JsonMap draft, {String? idempotencyKey}) => _api.postMap(ApiPaths.documents, draft, idempotencyKey: idempotencyKey);
+  Future<JsonMap> create(JsonMap draft, {String? idempotencyKey}) =>
+      _api.postMap(ApiPaths.documents, draft, idempotencyKey: idempotencyKey);
 
   @override
   Future<void> submit(String id, Object? version, {String? idempotencyKey}) =>
-      _api.post(ApiPaths.documentSubmit(id), {'version': version}, idempotencyKey: idempotencyKey);
+      _api.post(ApiPaths.documentSubmit(id), {
+        'version': version,
+      }, idempotencyKey: idempotencyKey);
 }

@@ -9,15 +9,9 @@ extension _ArchiveListViewStateParts2Section1 on _ArchiveListViewState {
     return Padding(
       padding: const EdgeInsets.only(bottom: Tk.s3),
       child: FlowCard(
-        onTap: () => Navigator.of(context).push(
-          flowRoute(
-            (_) => ArchiveItemScreen(
-              id: '${r['id']}',
-              onOpenDoc: w.onOpenDoc,
-              canUpload: w.canUpload,
-              canDelete: w.canDelete,
-            ),
-          ),
+        onTap: () => context.pushNamed(
+          FlowRoute.archiveItem.name,
+          pathParameters: {'id': '${r['id']}'},
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

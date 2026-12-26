@@ -8,7 +8,8 @@ class InsightRepositoryImpl implements InsightRepository {
   final ApiClient _api;
 
   @override
-  Future<List<JsonMap>> budgets(int year) async => (await _api.getMap(ApiPaths.budgets(year))).list('items');
+  Future<List<JsonMap>> budgets(int year) async =>
+      (await _api.getMap(ApiPaths.budgets(year))).list('items');
 
   @override
   Future<JsonMap> summary() => _api.getMap(ApiPaths.dashboardSummary);

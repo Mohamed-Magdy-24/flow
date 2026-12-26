@@ -27,9 +27,10 @@ CycleGraphStates cycleGraphStates({
     outgoing.putIfAbsent(edges[i].from, () => []).add(i);
   }
 
-  final finished = status == 'APPROVED' || status == 'PAID';
-  final inReview = status == 'IN_REVIEW';
-  final draft = status == 'DRAFT';
+  final st = DocumentStatus.fromWire(status);
+  final finished = st == DocumentStatus.approved || st == DocumentStatus.paid;
+  final inReview = st == DocumentStatus.inReview;
+  final draft = st == DocumentStatus.draft;
   final returnedPaper = status.startsWith('RETURNED');
 
   final latest = <int, CycleDecisionData>{};
