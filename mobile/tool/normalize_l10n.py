@@ -16,7 +16,7 @@ while i < len(lines):
         j = i
         while j < len(lines) and delegate.match(lines[j]):
             j += 1
-        lines[i:j] = ["    " + line.strip() + "\n" for line in sorted(lines[i:j], key=str.strip)]
+        lines[i:j] = ["        " + line.strip() + "\n" for line in sorted(lines[i:j], key=str.strip)]
         i = j
     else:
         i += 1
