@@ -1,39 +1,19 @@
 from pathlib import Path
 import re
 import sys
-import subprocess
 
 root = Path(__file__).resolve().parents[1]
 repo = root.parent
 
-
-def changed_paths() -> set[Path]:
-    paths: set[Path] = set()
-    commands = [
-        ['git', '-C', str(repo), 'diff', '--name-only', 'origin/main...HEAD'],
-        ['git', '-C', str(repo), 'diff', '--name-only'],
-        ['git', '-C', str(repo), 'diff', '--cached', '--name-only'],
-        ['git', '-C', str(repo), 'ls-files', '--others', '--exclude-standard'],
-    ]
-    for command in commands:
-        result = subprocess.run(command, capture_output=True, text=True, check=False)
-        for name in result.stdout.splitlines():
-            name = name.strip()
-            if name.startswith('mobile/'):
-                paths.add(repo / name)
-    return paths
-
-
-files = []
-for path in changed_paths():
-    if path.suffix != '.dart':
-        continue
-    if path.exists():
-        files.append(path)
-
-if not files:
-    print('Mobile architecture guard passed (no changed Dart files)')
-    sys.exit(0)
+# Generated localization sources under core/l10n are produced by flutter gen-l10n
+# and are intentionally exempt from the hand-written 200-line limit.
+generated_l10n_prefix = 'mobile/lib/core/l10n/'
+files = [
+    path
+    for directory in (repo / 'mobile/lib', repo / 'mobile/test')
+    for path in directory.rglob('*.dart')
+    if path.is_file()
+]
 failures = []
 
 for path in files:
