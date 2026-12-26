@@ -1,9 +1,11 @@
+import 'package:flow_mobile/core/router/flow_pop.dart';
+import 'package:flow_mobile/core/router/flow_routes.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flow_mobile/core/config/app_config.dart';
 import 'package:flow_mobile/core/widgets/dialogs.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/users_cubit.dart';
-import 'package:flow_mobile/features/settings/presentation/views/capabilities_screen.dart';
 import 'package:flow_mobile/features/settings/presentation/widgets/admin_chrome.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flow_mobile/core/utils/json.dart';

@@ -12,7 +12,7 @@ extension _ShellViewStateParts4Section1 on _ShellViewState {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        Navigator.of(context).pop();
+        context.safePop();
         onTap();
       },
       child: Container(

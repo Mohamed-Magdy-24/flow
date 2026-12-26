@@ -33,8 +33,7 @@ class _FlowMarkPainter extends CustomPainter {
   static const _checkRadius = 0.047;
 
   @override
-  void paint(Canvas canvas, Size size) =>
-      _paintFlowMark(canvas, size, this);
+  void paint(Canvas canvas, Size size) => _paintFlowMark(canvas, size, this);
 
   @override
   bool shouldRepaint(covariant _FlowMarkPainter old) =>

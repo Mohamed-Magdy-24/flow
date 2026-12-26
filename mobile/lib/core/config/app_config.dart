@@ -7,7 +7,11 @@ abstract final class AppConfig {
   static const bool emulatorBuild = bool.fromEnvironment('FLOW_EMULATOR_BUILD');
 
   /// The only plain-http hosts the emulator build may talk to.
-  static const Set<String> emulatorHosts = {'10.0.2.2', 'localhost', '127.0.0.1'};
+  static const Set<String> emulatorHosts = {
+    '10.0.2.2',
+    'localhost',
+    '127.0.0.1',
+  };
 
   static const String apiPrefix = '/api/v1';
   static const String csrfHeader = 'x-requested-with';
@@ -17,10 +21,15 @@ abstract final class AppConfig {
   static const String serverKey = 'server';
 
   /// Requests that carry the factory switcher, like the web header.
-  static const List<String> activeSitePaths = ['/documents?', '/inbox', '/dashboards/'];
+  static const List<String> activeSitePaths = [
+    '/documents?',
+    '/inbox',
+    '/dashboards/',
+  ];
 
   /// Requests that carry this device's refresh cookie so the server can tell sessions apart.
-  static bool carriesSessionCookie(String path) => path.startsWith('/me/sessions') || path == '/me/password';
+  static bool carriesSessionCookie(String path) =>
+      path.startsWith('/me/sessions') || path == '/me/password';
 
   static bool get serverIsCompiled => compiledApiUrl.isNotEmpty;
 
@@ -42,18 +51,32 @@ abstract final class AppConfig {
     {'code': 'factory_manager', 'adminGrantOnly': false, 'topApprover': false},
     {'code': 'accounts_admin', 'adminGrantOnly': false, 'topApprover': false},
     {'code': 'accountant', 'adminGrantOnly': false, 'topApprover': false},
-    {'code': 'accounts_supervisor', 'adminGrantOnly': false, 'topApprover': false},
+    {
+      'code': 'accounts_supervisor',
+      'adminGrantOnly': false,
+      'topApprover': false,
+    },
     {'code': 'accounts_manager', 'adminGrantOnly': false, 'topApprover': false},
     {'code': 'finance_manager', 'adminGrantOnly': false, 'topApprover': false},
     {'code': 'treasury_manager', 'adminGrantOnly': false, 'topApprover': false},
     {'code': 'treasury_officer', 'adminGrantOnly': false, 'topApprover': false},
     {'code': 'cfo', 'adminGrantOnly': true, 'topApprover': true},
     {'code': 'gm', 'adminGrantOnly': true, 'topApprover': true},
-    {'code': 'purchasing_manager', 'adminGrantOnly': false, 'topApprover': false},
-    {'code': 'purchasing_officer', 'adminGrantOnly': false, 'topApprover': false},
+    {
+      'code': 'purchasing_manager',
+      'adminGrantOnly': false,
+      'topApprover': false,
+    },
+    {
+      'code': 'purchasing_officer',
+      'adminGrantOnly': false,
+      'topApprover': false,
+    },
     {'code': 'system_admin', 'adminGrantOnly': false, 'topApprover': false},
     {'code': 'administrator', 'adminGrantOnly': true, 'topApprover': false},
   ];
 
-  static List<String> get fallbackRoles => [for (final r in fallbackRoleDetails) r['code'] as String];
+  static List<String> get fallbackRoles => [
+    for (final r in fallbackRoleDetails) r['code'] as String,
+  ];
 }

@@ -37,7 +37,12 @@ class FlowErrorLog {
     if (kDebugMode) sink('[flow] level=debug source=$source $message');
   }
 
-  static void _write(String level, String source, Object error, StackTrace? stack) {
+  static void _write(
+    String level,
+    String source,
+    Object error,
+    StackTrace? stack,
+  ) {
     sink('[flow] level=$level source=$source error=${describe(error)}');
     if (stack != null) sink('[flow] level=$level source=$source stack=$stack');
   }
@@ -72,7 +77,10 @@ class FlowBlocObserver extends BlocObserver {
   @override
   void onChange(BlocBase<dynamic> bloc, Change<dynamic> change) {
     super.onChange(bloc, change);
-    FlowErrorLog.debug('bloc:${bloc.runtimeType}', 'state ${change.currentState.runtimeType} -> ${change.nextState.runtimeType}');
+    FlowErrorLog.debug(
+      'bloc:${bloc.runtimeType}',
+      'state ${change.currentState.runtimeType} -> ${change.nextState.runtimeType}',
+    );
   }
 
   @override
@@ -96,7 +104,11 @@ void installErrorReporting() {
   Bloc.observer = const FlowBlocObserver();
   final previous = FlutterError.onError;
   FlutterError.onError = (details) {
-    FlowErrorLog.error('flutter${details.library == null ? '' : ':${details.library}'}', details.exception, details.stack);
+    FlowErrorLog.error(
+      'flutter${details.library == null ? '' : ':${details.library}'}',
+      details.exception,
+      details.stack,
+    );
     // Keep the framework's own presentation (red screen / console dump in
     // debug) exactly as it was; logging is additive.
     (previous ?? FlutterError.presentError)(details);

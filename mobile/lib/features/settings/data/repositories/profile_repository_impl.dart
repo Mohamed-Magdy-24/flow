@@ -23,7 +23,9 @@ class ProfileRepositoryImpl implements ProfileRepository {
       _api.post(ApiPaths.myGuidesAck, {'roleCodes': roleCodes});
 
   @override
-  Future<List<int>> avatar(String userId) => _api.download(ApiPaths.userAvatar(userId, DateTime.now().millisecondsSinceEpoch));
+  Future<List<int>> avatar(String userId) => _api.download(
+    ApiPaths.userAvatar(userId, DateTime.now().millisecondsSinceEpoch),
+  );
 
   @override
   Future<void> uploadAvatar(String filename, List<int> bytes) async {
@@ -34,45 +36,73 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<void> removeAvatar() => _api.delete(ApiPaths.myAvatar);
 
   @override
-  Future<void> updateProfile({required String fullName, String? jobTitle, String? phone}) => _api.patch(ApiPaths.me, {'fullName': fullName, 'jobTitle': jobTitle, 'phone': phone});
+  Future<void> updateProfile({
+    required String fullName,
+    String? jobTitle,
+    String? phone,
+  }) => _api.patch(ApiPaths.me, {
+    'fullName': fullName,
+    'jobTitle': jobTitle,
+    'phone': phone,
+  });
 
   @override
-  Future<List<JsonMap>> sessions() async => ((await _api.getMap(ApiPaths.mySessions))['items'] as List<dynamic>).cast<JsonMap>();
+  Future<List<JsonMap>> sessions() async =>
+      ((await _api.getMap(ApiPaths.mySessions))['items'] as List<dynamic>)
+          .cast<JsonMap>();
 
   @override
-  Future<void> endSession(String? id) => id == null ? _api.post(ApiPaths.revokeOtherSessions, {}) : _api.delete(ApiPaths.mySession(id));
+  Future<void> endSession(String? id) => id == null
+      ? _api.post(ApiPaths.revokeOtherSessions, {})
+      : _api.delete(ApiPaths.mySession(id));
 
   @override
-  Future<void> changePassword({required String current, required String next}) => _api.changePassword(current, next);
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) => _api.changePassword(current, next);
 
   @override
-  Future<Set<String>> mutedEvents() async => ((((await _api.getMap(ApiPaths.notificationPrefs))['muted']) as List<dynamic>?) ?? const []).cast<String>().toSet();
+  Future<Set<String>> mutedEvents() async =>
+      ((((await _api.getMap(ApiPaths.notificationPrefs))['muted'])
+                  as List<dynamic>?) ??
+              const [])
+          .cast<String>()
+          .toSet();
 
   @override
-  Future<void> setEventMuted(String event, bool muted) => _api.put(ApiPaths.notificationPrefs, {'event': event, 'muted': muted});
+  Future<void> setEventMuted(String event, bool muted) =>
+      _api.put(ApiPaths.notificationPrefs, {'event': event, 'muted': muted});
 
   /// A server without the signatures list answers 404 (or 405) for it; that
   /// is the single-signature server, and /me/signature is its whole API.
-  static bool _singleSignature(Object e) => e is ApiException && (e.status == 404 || e.status == 405);
+  static bool _singleSignature(Object e) =>
+      e is ApiException && (e.status == 404 || e.status == 405);
 
   @override
   Future<List<JsonMap>> mySignatures() async {
     try {
       final body = await _api.getMap(ApiPaths.mySignatures);
-      return ((body['items'] ?? body['signatures']) as List<dynamic>? ?? const []).cast<JsonMap>();
+      return ((body['items'] ?? body['signatures']) as List<dynamic>? ??
+              const [])
+          .cast<JsonMap>();
     } catch (e) {
       if (!_singleSignature(e)) rethrow;
       // One signature, active by definition, and no id to name it by.
-      return await signatureImage(null) == null ? const <JsonMap>[] : <JsonMap>[
-        {'active': true},
-      ];
+      return await signatureImage(null) == null
+          ? const <JsonMap>[]
+          : <JsonMap>[
+              {'active': true},
+            ];
     }
   }
 
   @override
   Future<List<int>?> signatureImage(String? id) async {
     try {
-      return await _api.download(id == null ? ApiPaths.mySignature : ApiPaths.mySignatureImage(id));
+      return await _api.download(
+        id == null ? ApiPaths.mySignature : ApiPaths.mySignatureImage(id),
+      );
     } on ApiException catch (e) {
       if (e.status == 404) return null; // No signature on the account.
       rethrow;
@@ -80,7 +110,12 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
-  Future<void> addSignature(String mime, String data, {String? label, bool activate = false}) async {
+  Future<void> addSignature(
+    String mime,
+    String data, {
+    String? label,
+    bool activate = false,
+  }) async {
     try {
       final trimmed = label?.trim();
       await _api.post(ApiPaths.mySignatures, {
@@ -96,15 +131,20 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
-  Future<void> updateSignature(String id, {String? label, String? data}) => _api.patch(ApiPaths.mySignatureItem(id), {
+  Future<void> updateSignature(String id, {String? label, String? data}) =>
+      _api.patch(ApiPaths.mySignatureItem(id), {
         'label': ?label,
-        'signature': ?(data == null ? null : {'mime': 'image/png', 'data': data}),
+        'signature': ?(data == null
+            ? null
+            : {'mime': 'image/png', 'data': data}),
       });
 
   @override
-  Future<void> activateSignature(String id) => _api.post(ApiPaths.mySignatureActivate(id), {});
+  Future<void> activateSignature(String id) =>
+      _api.post(ApiPaths.mySignatureActivate(id), {});
 
   @override
-  Future<void> deleteSignature(String? id) =>
-      _api.delete(id == null ? ApiPaths.mySignature : ApiPaths.mySignatureItem(id));
+  Future<void> deleteSignature(String? id) => _api.delete(
+    id == null ? ApiPaths.mySignature : ApiPaths.mySignatureItem(id),
+  );
 }

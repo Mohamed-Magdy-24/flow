@@ -79,9 +79,7 @@ class FactoriesScreen extends StatelessWidget {
                   ),
                   FlowBadge(
                     si['active'] == false ? t('inactive') : t('active'),
-                    tone: si['active'] == false
-                        ? Tone.neutral
-                        : Tone.success,
+                    tone: si['active'] == false ? Tone.neutral : Tone.success,
                   ),
                 ],
               ),

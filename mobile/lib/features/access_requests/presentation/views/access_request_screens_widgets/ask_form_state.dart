@@ -17,7 +17,7 @@ class _AskFormState extends State<_AskForm> {
       sites: _sites,
       capabilities: _caps,
     );
-    if (ok && mounted) Navigator.of(context).pop(true);
+    if (ok && mounted) context.safePop(true);
   }
 
   Widget _pickGroup(
@@ -70,7 +70,10 @@ class _AskFormState extends State<_AskForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(t('req.requestTitle'), style: flowText(Tk.tLg, w: FontWeight.w600)),
+            Text(
+              t('req.requestTitle'),
+              style: flowText(Tk.tLg, w: FontWeight.w600),
+            ),
             const SizedBox(height: Tk.s3),
             FlowField(
               label: t('req.reason'),
@@ -84,7 +87,9 @@ class _AskFormState extends State<_AskForm> {
                 (r, t('roles.$r')),
             ], _roles),
             _pickGroup(t('req.types'), [
-              for (final x in o.types.where((x) => !myTypes.contains(x['code'])))
+              for (final x in o.types.where(
+                (x) => !myTypes.contains(x['code']),
+              ))
                 ('${x['code']}', _typeLabel(t, o, '${x['code']}')),
             ], _types),
             _pickGroup(t('req.sites'), [
@@ -113,12 +118,11 @@ class _AskFormState extends State<_AskForm> {
               runSpacing: Tk.s2,
               children: [
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
+                  onPressed: () => context.safePop(false),
                   child: Text(t('cancel')),
                 ),
                 FilledButton(
-                  onPressed: _valid &&
-                          !context.watch<AskAccessCubit>().state
+                  onPressed: _valid && !context.watch<AskAccessCubit>().state
                       ? _send
                       : null,
                   child: Text(t('req.send')),
