@@ -1,39 +1,21 @@
 from pathlib import Path
 import re
 import sys
-import subprocess
 
 root = Path(__file__).resolve().parents[1]
+web_src = root / 'web/src'
 
-
-def changed_paths() -> set[Path]:
-    paths: set[Path] = set()
-    commands = [
-        ['git', '-C', str(root), 'diff', '--name-only', 'origin/main...HEAD'],
-        ['git', '-C', str(root), 'diff', '--name-only'],
-        ['git', '-C', str(root), 'diff', '--cached', '--name-only'],
-        ['git', '-C', str(root), 'ls-files', '--others', '--exclude-standard'],
-    ]
-    for command in commands:
-        result = subprocess.run(command, capture_output=True, text=True, check=False)
-        for name in result.stdout.splitlines():
-            name = name.strip()
-            if name.startswith('web/src/') and name.endswith(('.ts', '.tsx')):
-                paths.add(root / name)
-    return paths
-
-
-files = [path for path in changed_paths() if path.exists()]
-if not files:
-    print('Web architecture guard passed (no changed TypeScript files)')
-    sys.exit(0)
-
-generated = (
+# Generated route and i18n assets are exempt. They are produced by their tools
+# and must not be hand-split.
+generated = {
     'web/src/routeTree.gen.ts',
-)
+}
+
 failures = []
 
-for path in files:
+for path in web_src.rglob('*'):
+    if not path.is_file() or path.suffix not in ('.ts', '.tsx'):
+        continue
     relative = path.relative_to(root).as_posix()
     if relative in generated:
         continue
