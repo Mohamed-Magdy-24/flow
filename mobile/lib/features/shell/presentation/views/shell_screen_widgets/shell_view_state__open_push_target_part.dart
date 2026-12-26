@@ -43,16 +43,7 @@ extension _ShellViewStateParts1 on _ShellViewState {
   }
 
   Future<void> _newDocument() async {
-    final id = await Navigator.of(context).push<String>(
-      flowRoute(
-        (_) => NewDocumentScreen(
-          types: _types,
-          sites: _sites,
-          canOnBehalf: _me?['effective']?['documents.createOnBehalf'] == true,
-          ownerId: _me?['id'] as String?,
-        ),
-      ),
-    );
+    final id = await context.pushNamed<String>(FlowRoute.newDocument.name, extra: NewDocumentArgs(types: _types, sites: [for (final s in _sites) SiteDto.fromJson(s)], canOnBehalf: _me?['effective']?['documents.createOnBehalf'] == true, ownerId: _me?['id'] as String?));
     if (id == null || !_isMounted) return;
     _reload();
     _openDoc(id);

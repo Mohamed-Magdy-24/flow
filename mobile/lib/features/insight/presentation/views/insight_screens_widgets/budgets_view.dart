@@ -74,7 +74,9 @@ class _BudgetsView extends StatelessWidget {
               ),
             ),
           for (final line in rows) ...[
-            FlowCard(child: _BudgetCard(t: t, line: line)),
+            FlowCard(
+              child: _BudgetCard(t: t, line: line),
+            ),
             const SizedBox(height: Tk.s3),
           ],
         ],

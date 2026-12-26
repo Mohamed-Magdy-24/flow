@@ -11,7 +11,7 @@ extension _DocumentViewParts5 on _DocumentView {
             return ListView(
               padding: const EdgeInsets.all(Tk.s4),
               children: const [
-                FlowCard(child: Center(child: FlowLoading(size: 64))),
+                FlowCard(child: FlowLoadingView()),
               ],
             );
           }
@@ -162,9 +162,9 @@ extension _DocumentViewParts5 on _DocumentView {
             if (actions['approve'] == true)
               _documentViewBuildImplPartSection5(context, doc, t),
           ];
-          return ListView(
+          return ListView.builder(
             padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
-            children: [for (final c in cards) PageIn(child: c)],
+            itemCount: cards.length, itemBuilder: (context, i) => PageIn(child: cards[i]),
           );
         },
       ),

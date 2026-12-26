@@ -9,7 +9,7 @@ extension _TourViewStateParts1Section3 on _TourViewState {
     return OutlinedButton.icon(
       onPressed: widget.busy
           ? null
-          : () => Navigator.of(context).push(flowRoute((_) => target)),
+          : () => context.pushNamed(FlowRoute.guideTarget.name, extra: target),
       style: OutlinedButton.styleFrom(
         foregroundColor: Palette.accentStrong,
         backgroundColor: Palette.accentSoft,

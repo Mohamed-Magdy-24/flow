@@ -25,8 +25,12 @@ int _crc32(List<int> bytes) {
 Uint8List encodePngRgba(Uint8List rgba, int width, int height) {
   final raw = Uint8List(height * (1 + width * 4));
   for (var y = 0; y < height; y++) {
-    raw.setRange(y * (1 + width * 4) + 1, (y + 1) * (1 + width * 4),
-        rgba, y * width * 4);
+    raw.setRange(
+      y * (1 + width * 4) + 1,
+      (y + 1) * (1 + width * 4),
+      rgba,
+      y * width * 4,
+    );
   }
   final ihdr = ByteData(13)
     ..setUint32(0, width)
@@ -58,7 +62,11 @@ Uint8List encodePngRgba(Uint8List rgba, int width, int height) {
 Future<Uint8List?> extractSignaturePng(Uint8List photo) async {
   ui.Codec codec;
   try {
-    codec = await ui.instantiateImageCodec(photo, targetWidth: 1400, allowUpscaling: false);
+    codec = await ui.instantiateImageCodec(
+      photo,
+      targetWidth: 1400,
+      allowUpscaling: false,
+    );
   } catch (_) {
     return null; // Not a picture this device can read.
   }
@@ -69,7 +77,10 @@ Future<Uint8List?> extractSignaturePng(Uint8List photo) async {
       final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
       if (data == null) return null;
       final extracted = extractSignaturePixels(
-          data.buffer.asUint8List(), image.width, image.height);
+        data.buffer.asUint8List(),
+        image.width,
+        image.height,
+      );
       if (extracted == null) return null;
       var pixels = extracted;
       var png = encodePngRgba(pixels.rgba, pixels.width, pixels.height);

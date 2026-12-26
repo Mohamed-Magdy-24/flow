@@ -184,5 +184,4 @@ class ShellCubit extends Cubit<ShellState> {
       },
     );
   }
-
 }

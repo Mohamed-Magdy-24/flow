@@ -113,10 +113,9 @@ extension _UsersScreenParts2 on UsersScreen {
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
                                 TextButton(
-                                  onPressed: () => Navigator.of(context).push(
-                                    flowRoute(
-                                      (_) => CapabilitiesScreen(user: u),
-                                    ),
+                                  onPressed: () => context.pushNamed(
+                                    FlowRoute.capabilities.name,
+                                    extra: u,
                                   ),
                                   child: Text(t('capabilities.button')),
                                 ),
