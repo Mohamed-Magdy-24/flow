@@ -37,6 +37,7 @@ part 'cycle_graph_widgets/graph_board_state__layout_part.dart';
 part 'cycle_graph_widgets/graph_board_state__sub_line_part.dart';
 part 'cycle_graph_widgets/graph_board_state__build_impl_part.dart';
 part 'cycle_graph_widgets/cycle_graph_helpers_7.dart';
+part 'cycle_graph_widgets/cycle_graph_helpers_8.dart';
 part 'cycle_graph_widgets/branch_chip.dart';
 part 'cycle_graph_widgets/node_card.dart';
 part 'cycle_graph_widgets/node_card__build_impl_part.dart';
