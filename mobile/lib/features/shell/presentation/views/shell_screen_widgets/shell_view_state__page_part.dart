@@ -34,9 +34,7 @@ extension _ShellViewStateParts2 on _ShellViewState {
                       children: [
                         const Padding(
                           padding: EdgeInsets.only(bottom: Tk.s3),
-                          child: FlowCard(
-                            child: FlowLoadingView(size: 64),
-                          ),
+                          child: FlowCard(child: FlowLoadingView(size: 64)),
                         ),
                       ],
                     );
