@@ -15,6 +15,7 @@ import 'package:flow_mobile/features/settings/domain/repositories/collaboration_
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/delegations_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/notification_prefs_cubit.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 late List<String> lines;
 
@@ -92,7 +93,7 @@ class _Insight implements InsightRepository {
   Future<List<PayloadDto>> budgets(int year) async {
     years.add(year);
     return [
-      {'year': year},
+      PayloadDto({'year': year}),
     ];
   }
 

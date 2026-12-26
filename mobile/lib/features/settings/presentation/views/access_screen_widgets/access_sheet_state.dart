@@ -67,12 +67,9 @@ class _AccessSheetState extends State<_AccessSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final types = ((widget.options['types'] as List?) ?? const [])
-        .cast<PayloadDto>();
-    final sites = ((widget.options['sites'] as List?) ?? const [])
-        .cast<PayloadDto>();
-    final depts = ((widget.options['departments'] as List?) ?? const [])
-        .cast<PayloadDto>();
+    final types = widget.options.list('types');
+    final sites = widget.options.list('sites');
+    final depts = widget.options.list('departments');
     return Padding(
       padding: EdgeInsets.fromLTRB(
         Tk.s4,
