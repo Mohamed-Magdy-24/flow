@@ -6,9 +6,9 @@ class _RunView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.read<LocaleCubit>().state;
-    return BlocBuilder<RunDetailCubit, ResourceState<JsonMap>>(
+    return BlocBuilder<RunDetailCubit, ResourceState<PayloadDto>>(
       builder: (context, state) {
-        final detail = state is ResourceLoaded<JsonMap> ? state.data : null;
+        final detail = state is ResourceLoaded<PayloadDto> ? state.data : null;
         return Scaffold(
           appBar: _bar(t, context),
           body: ListView(
@@ -29,14 +29,14 @@ class _RunView extends StatelessWidget {
                 style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
               ),
               const SizedBox(height: Tk.s4),
-              if (state is ResourceFailed<JsonMap>)
+              if (state is ResourceFailed<PayloadDto>)
                 FlowCard(
                   child: Text(
                     t(state.failure.messageKey),
                     style: flowText(Tk.tSm, color: Palette.muted),
                   ),
                 ),
-              if (state is ResourceLoading<JsonMap>)
+              if (state is ResourceLoading<PayloadDto>)
                 FlowLoadingView(size: 64, inCard: true),
               if (detail != null) ...[
                 FlowCard(

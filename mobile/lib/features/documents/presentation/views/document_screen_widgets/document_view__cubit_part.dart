@@ -8,7 +8,7 @@ extension _DocumentViewParts1 on _DocumentView {
   /// Approving: a stage that requires a signature will not accept one that was not drawn, so the
   /// pad comes up and the approve button stays disabled until something is on it. A signature drawn
   /// here is saved to the account first, like the web, and signs every approval after this one.
-  Future<void> _approve(BuildContext context, Map<String, dynamic> doc) async {
+  Future<void> _approve(BuildContext context, PayloadDto doc) async {
     final t = _t(context);
     final cubit = _cubit(context);
     final onFile = doc['signatureOnFile'] == true;
@@ -34,7 +34,7 @@ extension _DocumentViewParts1 on _DocumentView {
                 if (onFile)
                   // The sentence names the person and their Flow ID, so it is filled from the account
                   // rather than printed with its placeholders showing.
-                  FutureBuilder<JsonMap>(
+                  FutureBuilder<PayloadDto>(
                     future: context.read<ProfileRepository>().me(),
                     builder: (c, snap) {
                       final me = snap.data;

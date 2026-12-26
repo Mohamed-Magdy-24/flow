@@ -9,8 +9,8 @@ class _NewDocumentForm extends StatefulWidget {
     required this.autosaveStore,
   });
   final bool canOnBehalf;
-  final List<Map<String, dynamic>> types;
-  final List<Map<String, dynamic>> sites;
+  final List<PayloadDto> types;
+  final List<PayloadDto> sites;
   final String? ownerId;
   final DraftAutosaveStore autosaveStore;
   @override

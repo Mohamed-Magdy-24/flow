@@ -13,8 +13,8 @@ extension _HomeBodyParts2 on _HomeBody {
     final first = '${me?['fullName'] ?? ''}'.split(' ').first;
     final d = state is ResourceLoaded<HomeSummary> ? state.data : null;
     final dash = d?.dashboard;
-    final byMonth = d?.byMonth ?? const <Map<String, dynamic>>[];
-    final pending = d?.pendingByStage ?? const <Map<String, dynamic>>[];
+    final byMonth = d?.byMonth ?? const <PayloadDto>[];
+    final pending = d?.pendingByStage ?? const <PayloadDto>[];
     final submitted = d?.submitted;
     final returnedPct = d?.returnedPercent;
     final thisMonth = d?.thisMonth;

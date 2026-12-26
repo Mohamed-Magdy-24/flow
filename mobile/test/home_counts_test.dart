@@ -1,3 +1,5 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+
 import 'dart:async';
 
 import 'package:flow_mobile/core/app/locale_cubit.dart';
@@ -31,7 +33,7 @@ Widget _app(_HomeRepository repository) =>
           theme: flowTheme(),
           home: Scaffold(
             body: HomeView(
-              me: const {'fullName': 'Sara'},
+              me: PayloadDto({'fullName': 'Sara'}),
               approver: true,
               onOpenDoc: (_) {},
               onGo: (_) {},

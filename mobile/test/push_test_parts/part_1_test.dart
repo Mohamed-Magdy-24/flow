@@ -1,3 +1,5 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+
 import 'dart:convert';
 
 import 'package:flow_mobile/core/network/api_client.dart';
@@ -67,7 +69,7 @@ class _Store implements PushLocalStore {
 _harness({
   bool configured = true,
   bool permission = true,
-  Map<String, dynamic> config = const {'enabled': true},
+  PayloadDto config = const PayloadDto({'enabled': true}),
 }) {
   final calls = <String>[];
   final mock = MockClient((req) async {
@@ -123,7 +125,7 @@ void main() {
     );
 
     test('a server without FCM credentials is its own status', () async {
-      final h = _harness(config: const {'enabled': false});
+      final h = _harness(config: const PayloadDto({'enabled': false}));
       await h.push.enable('en');
       expect(h.push.state.value.phase, PushPhase.serverNotConfigured);
       expect(h.calls.where((c) => c.startsWith('PUT')), isEmpty);

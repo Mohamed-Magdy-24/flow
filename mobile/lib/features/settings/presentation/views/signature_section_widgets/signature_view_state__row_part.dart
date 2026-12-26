@@ -1,7 +1,7 @@
 part of '../signature_section.dart';
 
 extension _SignatureViewStateParts2 on _SignatureViewState {
-  Widget _row(SignatureCubit cubit, SignatureState state, JsonMap item) {
+  Widget _row(SignatureCubit cubit, SignatureState state, PayloadDto item) {
     final active = SignatureCubit.isActive(item);
     return Padding(
       padding: const EdgeInsets.only(top: Tk.s3),

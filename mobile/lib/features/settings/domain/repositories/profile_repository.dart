@@ -2,7 +2,7 @@ import 'package:flow_mobile/core/utils/json.dart';
 
 /// The signed-in person: profile, photo, signed-in devices and notification preferences.
 abstract interface class ProfileRepository {
-  Future<JsonMap> me();
+  Future<PayloadDto> me();
 
   /// Stamps `onboardingCompletedAt` on the account (PATCH /me/onboarding):
   /// the welcome tour was finished or skipped and must not be offered again.
@@ -12,7 +12,7 @@ abstract interface class ProfileRepository {
   /// those already seen (`guideSeenRoles`). A newly granted role or
   /// capability lands here server-side, with an `access_granted`
   /// notification whose payload kind is `role_guide`.
-  Future<JsonMap> guideState();
+  Future<PayloadDto> guideState();
 
   /// Marks role guides as seen once their tutorial is done.
   Future<void> ackGuides(List<String> roleCodes);
@@ -24,7 +24,7 @@ abstract interface class ProfileRepository {
     String? jobTitle,
     String? phone,
   });
-  Future<List<JsonMap>> sessions();
+  Future<List<PayloadDto>> sessions();
 
   /// Ends one device, or every other device when [id] is null.
   Future<void> endSession(String? id);
@@ -36,7 +36,7 @@ abstract interface class ProfileRepository {
   /// The account's signatures, the active one flagged. Each row carries its
   /// `id` and whether it is the one approvals use. On a server that still
   /// holds a single signature this is that one row, with no `id`, or empty.
-  Future<List<JsonMap>> mySignatures();
+  Future<List<PayloadDto>> mySignatures();
 
   /// One signature's picture, or null when it is gone. A null [id] reads the
   /// active signature, which is the only one a single-signature server has.

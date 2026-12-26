@@ -12,7 +12,7 @@ class ArchiveScreen extends StatelessWidget {
   });
   final bool crossSearch;
   final void Function(String id) onOpenDoc;
-  final List<Map<String, dynamic>> sites;
+  final List<PayloadDto> sites;
   final bool canUpload;
   final bool canManage;
   final bool canDelete;

@@ -24,9 +24,9 @@ class DocumentDraft {
   final String summary;
   final String? amount;
   final String? currency;
-  final JsonMap payload;
+  final PayloadDto payload;
 
-  JsonMap toJson() => {
+  PayloadDto toJson() => PayloadDto({
     'typeCode': typeCode,
     'siteId': siteId,
     if (onBehalfOfId != null) 'onBehalfOfId': onBehalfOfId,
@@ -34,7 +34,7 @@ class DocumentDraft {
     'amount': amount,
     'currency': currency,
     'payload': payload,
-  };
+  });
 }
 
 /// How a save ended. [draftId] is set whenever a draft exists, even when submitting it failed, so the screen opens it and nothing is created twice.
@@ -84,7 +84,7 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
     return _submitKey!;
   }
 
-  String _keyFor(JsonMap body) {
+  String _keyFor(PayloadDto body) {
     final fingerprint = jsonEncode(body);
     if (_createBody != fingerprint || _createKey == null) {
       _createBody = fingerprint;

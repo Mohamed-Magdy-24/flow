@@ -62,21 +62,21 @@ void main() {
     test('a server problem while refreshing keeps the saved token and reports the server problem', () async {
       final store = _MemoryStore()..m['flow_rt'] = 'abc';
       final api = _expiredClient(store, () => _json({'error': {'code': 'internal'}}, 503));
-      await expectLater(api.getMap('/documents'), throwsA(isA<ApiException>().having(Failure.from, 'failure', isA<ServerFailure>())));
+      await expectLater(api.getDto('/documents'), throwsA(isA<ApiException>().having(Failure.from, 'failure', isA<ServerFailure>())));
       expect(store.m['flow_rt'], 'abc');
     });
 
     test('a rate-limited refresh during a request reports too many attempts and keeps the token', () async {
       final store = _MemoryStore()..m['flow_rt'] = 'abc';
       final api = _expiredClient(store, () => _json({'error': {'code': 'rate_limited'}}, 429));
-      await expectLater(api.getMap('/documents'), throwsA(isA<ApiException>().having(Failure.from, 'failure', isA<RateLimitedFailure>())));
+      await expectLater(api.getDto('/documents'), throwsA(isA<ApiException>().having(Failure.from, 'failure', isA<RateLimitedFailure>())));
       expect(store.m['flow_rt'], 'abc');
     });
 
     test('a refused refresh during a request reports that the session ended and drops the token', () async {
       final store = _MemoryStore()..m['flow_rt'] = 'abc';
       final api = _expiredClient(store, () => _json({'error': {'code': 'unauthorized'}}, 401));
-      await expectLater(api.getMap('/documents'), throwsA(isA<ApiException>().having(Failure.from, 'failure', isA<SessionEndedFailure>())));
+      await expectLater(api.getDto('/documents'), throwsA(isA<ApiException>().having(Failure.from, 'failure', isA<SessionEndedFailure>())));
       expect(store.m.containsKey('flow_rt'), isFalse);
     });
 

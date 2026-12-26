@@ -7,7 +7,7 @@ class DocCard extends StatelessWidget {
     required this.t,
     required this.onTap,
   });
-  final Map<String, dynamic> doc;
+  final PayloadDto doc;
   final Strings t;
   final VoidCallback onTap;
 

@@ -13,7 +13,7 @@ extension _CapabilitiesScreenParts2 on CapabilitiesScreen {
       child: BlocBuilder<CapabilitiesCubit, CapabilitiesState>(
         builder: (context, state) {
           final cubit = context.read<CapabilitiesCubit>();
-          final areas = <String, List<Map<String, dynamic>>>{};
+          final areas = <String, List<PayloadDto>>{};
           for (final c in state.caps) {
             if (c['key'] == CapabilitiesCubit.specific) continue;
             areas.putIfAbsent('${c['area']}', () => []).add(c);
