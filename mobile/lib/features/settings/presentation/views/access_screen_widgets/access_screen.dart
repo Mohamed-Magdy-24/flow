@@ -67,7 +67,7 @@ class AccessScreen extends StatelessWidget {
                           style: flowText(Tk.tXs, color: Palette.muted),
                         ),
                         Text(
-                          '${t('access.canCreate')}: ${((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty ? t('access.none') : (u['typeCodes'] as List).join(' · ')}',
+                          '${t('access.canCreate')}: ${((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty ? t('access.none') : u.strings('typeCodes').join(' · ')}',
                           style: flowText(Tk.tXs, color: Palette.muted),
                         ),
                       ],
