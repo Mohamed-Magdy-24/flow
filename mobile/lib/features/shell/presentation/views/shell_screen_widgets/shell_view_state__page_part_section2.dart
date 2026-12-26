@@ -12,7 +12,7 @@ extension _ShellViewStateParts2Section2 on _ShellViewState {
         padding: const EdgeInsets.only(bottom: Tk.s3),
         child: _current == ShellView.messages
             ? ConversationCard(
-                conv: raw,
+                conv: ConversationDto.fromJson(raw),
                 t: t,
                 onTap: () => Navigator.of(context)
                     .push(
