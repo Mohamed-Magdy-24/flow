@@ -5,8 +5,7 @@ extension _DocumentViewParts5 on _DocumentView {
     final t = context.watch<LocaleCubit>().state;
     return Scaffold(
       appBar: _documentViewBuildImplPartSection6(context, t),
-      body: BlocBuilder<DocumentCubit, ResourceState<DocumentDetail>>(
-        builder: (context, state) {
+      body: BlocSelector<DocumentCubit, ResourceState<DocumentDetail>, ResourceState<DocumentDetail>>(selector: (state) => state, builder: (context, state) {
           if (state is ResourceLoading<DocumentDetail>) {
             return ListView(
               padding: const EdgeInsets.all(Tk.s4),
