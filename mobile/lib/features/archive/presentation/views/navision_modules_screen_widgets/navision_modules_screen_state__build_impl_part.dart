@@ -8,7 +8,7 @@ extension _NavisionModulesScreenStateParts3 on _NavisionModulesScreenState {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.safePop(),
         ),
       ),
       body: ListView(

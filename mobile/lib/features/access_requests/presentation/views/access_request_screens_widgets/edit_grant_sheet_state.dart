@@ -102,11 +102,11 @@ class _EditGrantSheetState extends State<_EditGrantSheet> {
               runSpacing: Tk.s2,
               children: [
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(null),
+                  onPressed: () => context.safePop(null),
                   child: Text(t('cancel')),
                 ),
                 FilledButton(
-                  onPressed: () => Navigator.of(context).pop({
+                  onPressed: () => context.safePop({
                     'roleCodes': _roles.toList(),
                     'typeCodes': _types.toList(),
                     'siteIds': _sites.toList(),
