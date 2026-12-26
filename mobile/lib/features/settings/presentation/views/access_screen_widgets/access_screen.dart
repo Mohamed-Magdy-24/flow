@@ -11,7 +11,7 @@ class AccessScreen extends StatelessWidget {
     if (state is ResourceLoading<AccessData>) {
       return const Padding(
         padding: EdgeInsets.all(Tk.s4),
-        child: FlowCard(child: Center(child: FlowLoading(size: 64))),
+        child: FlowLoadingView(size: 64, inCard: true),
       );
     }
     if (state is ResourceFailed<AccessData>) {
