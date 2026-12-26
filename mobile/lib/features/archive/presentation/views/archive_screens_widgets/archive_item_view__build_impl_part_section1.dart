@@ -3,9 +3,9 @@ part of '../archive_screens.dart';
 extension _ArchiveItemViewParts2Section1 on _ArchiveItemView {
   Widget _archiveItemViewBuildImplPartSection1(
     BuildContext context,
-    dynamic cubit,
+    ArchiveItemCubit cubit,
     dynamic links,
-    dynamic t,
+    Strings t,
   ) {
     return FlowCard(
       child: Column(
@@ -27,12 +27,12 @@ extension _ArchiveItemViewParts2Section1 on _ArchiveItemView {
             ],
           ),
           const SizedBox(height: Tk.s2),
-          if (links.isEmpty)
+          if ((links.isEmpty as bool))
             Text(
               t('archive.noLinks'),
               style: flowText(Tk.tSm, color: Palette.muted),
             ),
-          for (final l in links)
+          for (final l in (links as List<PayloadDto>))
             Row(
               children: [
                 Expanded(

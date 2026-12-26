@@ -4,7 +4,7 @@ extension _TourViewStateParts1Section1 on _TourViewState {
   Widget _tourViewStateBuildImplPartSection1(
     dynamic isLast,
     dynamic rtl,
-    dynamic t,
+    Strings t,
   ) {
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -24,7 +24,7 @@ extension _TourViewStateParts1Section1 on _TourViewState {
         key: const ValueKey('onboarding-next'),
         onPressed: widget.busy
             ? null
-            : (isLast ? widget.onFinish : widget.onNext),
+            : ((isLast as bool) ? widget.onFinish : widget.onNext),
         style: FilledButton.styleFrom(
           backgroundColor: Palette.accent,
           foregroundColor: Palette.accentInk,
@@ -43,7 +43,7 @@ extension _TourViewStateParts1Section1 on _TourViewState {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(t(isLast ? 'onboarding.finish' : 'onboarding.next')),
+            Text(t((isLast as bool) ? 'onboarding.finish' : 'onboarding.next')),
             const SizedBox(width: Tk.s2),
             if (widget.busy)
               FlowLoading(
@@ -55,7 +55,7 @@ extension _TourViewStateParts1Section1 on _TourViewState {
               Icon(
                 isLast
                     ? LucideIcons.check
-                    : rtl
+                    : (rtl as bool)
                     ? LucideIcons.arrowLeft
                     : LucideIcons.arrowRight,
                 size: 20,

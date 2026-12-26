@@ -1,11 +1,11 @@
 part of '../portal_screen.dart';
 
 extension _PortalViewStateParts2Section1 on _PortalViewState {
-  Widget _portalViewStateBuildImplPartSection1(dynamic paper, dynamic t) {
+  Widget _portalViewStateBuildImplPartSection1(dynamic paper, Strings t) {
     return Padding(
       padding: const EdgeInsets.only(bottom: Tk.s3),
       child: FlowCard(
-        onTap: () => _openPdf(paper),
+        onTap: () => _openPdf((paper as PayloadDto)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -42,15 +42,15 @@ extension _PortalViewStateParts2Section1 on _PortalViewState {
               spacing: Tk.s2,
               children: [
                 FilledButton(
-                  onPressed: () => _act(paper, 'accept'),
+                  onPressed: () => _act((paper as PayloadDto), 'accept'),
                   child: Text(t('portal.accept')),
                 ),
                 OutlinedButton(
-                  onPressed: () => _act(paper, 'reject'),
+                  onPressed: () => _act((paper as PayloadDto), 'reject'),
                   child: Text(t('portal.reject')),
                 ),
                 OutlinedButton(
-                  onPressed: () => _act(paper, 'cancel'),
+                  onPressed: () => _act((paper as PayloadDto), 'cancel'),
                   child: Text(t('portal.cancelPaper')),
                 ),
               ],

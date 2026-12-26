@@ -1,7 +1,7 @@
 part of '../doc_type_editor_screen.dart';
 
 extension _DocTypeEditorFormStateParts5Section18 on _DocTypeEditorFormState {
-  Widget _docTypeEditorFormStatePagePartSection18(dynamic t) {
+  Widget _docTypeEditorFormStatePagePartSection18(Strings t) {
     return Padding(
       padding: const EdgeInsets.only(top: Tk.s2),
       child: Text(

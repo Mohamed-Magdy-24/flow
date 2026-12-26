@@ -21,7 +21,7 @@ class DocTypesScreen extends StatelessWidget {
 
   Future<void> _openEditor(BuildContext context, {String? id}) async {
     final ok = await Navigator.of(context)
-        .push<bool>(flowRoute((_) => DocTypeEditorScreen(typeId: id)));
+        .push<bool>(flowRoute<bool>((_) => DocTypeEditorScreen(typeId: id)));
     if (ok == true && context.mounted) {
       context.goNamed(FlowRoute.documentTypes.name);
     }
@@ -87,10 +87,10 @@ class DocTypesScreen extends StatelessWidget {
                   const SizedBox(height: Tk.s1),
                   Text(
                     [
-                      if (d['steps'] case final List steps)
+                      if (d['steps'] case final List<Object?> steps)
                         '${t('docadmin.steps')}: ${steps.length}',
                       if ((d['formSchema'] as Map?)?['fields']
-                          case final List fields)
+                          case final List<Object?> fields)
                         '${t('docadmin.fields')}: ${fields.length}',
                       if (d['inFlight'] case final num count when count > 0)
                         '${t('docadmin.inFlight')}: $count',

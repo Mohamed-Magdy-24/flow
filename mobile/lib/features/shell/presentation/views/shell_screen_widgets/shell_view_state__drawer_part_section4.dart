@@ -89,7 +89,7 @@ extension _ShellViewStateDrawerDesk on _ShellViewState {
           active: false,
           onTap: () =>
               Navigator.of(context)
-                  .push(flowRoute((_) => const PortalScreen())),
+                  .push(flowRoute<Object?>((_) => const PortalScreen())),
         ),
       if (_me?['effective']?['integrations.ownAccount'] == true ||
           _me?['effective']?['admin.integrations'] == true ||
@@ -100,7 +100,7 @@ extension _ShellViewStateDrawerDesk on _ShellViewState {
           active: false,
           onTap: () =>
               Navigator.of(context)
-                  .push(flowRoute((_) => const NavisionModulesScreen())),
+                  .push(flowRoute<Object?>((_) => const NavisionModulesScreen())),
         ),
       if (_me?['effective']?['viewAudit'] == true)
         item(

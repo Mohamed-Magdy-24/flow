@@ -3,11 +3,11 @@ part of '../home_screen.dart';
 extension _HomeBodyParts2Section5 on _HomeBody {
   Widget _homeBodyPagePartSection5(
     BuildContext context,
-    dynamic cubit,
+    HomeCubit cubit,
     dynamic first,
     dynamic greeting,
-    dynamic state,
-    dynamic t,
+    ResourceFailed<HomeSummary> state,
+    Strings t,
   ) {
     return FlowRefreshIndicator(
       onRefresh: cubit.reload,
@@ -22,7 +22,7 @@ extension _HomeBodyParts2Section5 on _HomeBody {
         children: [
           PageIn(
             child: Text(
-              '$greeting${t.isAr ? '، ' : ', '}${Strings.iso(first)}',
+              '$greeting${t.isAr ? '، ' : ', '}${Strings.iso((first as String))}',
               style: flowText(Tk.tXl, w: FontWeight.w600, height: 1.2),
             ),
           ),

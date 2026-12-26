@@ -1,7 +1,7 @@
 part of '../settings_screens.dart';
 
 extension _AccountViewStateParts2Section3 on _AccountViewState {
-  Widget _accountViewStatePagePartSection3(dynamic me, dynamic t) {
+  Widget _accountViewStatePagePartSection3(PayloadDto me, Strings t) {
     return FlowCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

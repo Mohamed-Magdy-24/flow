@@ -38,7 +38,7 @@ extension _TrackingViewParts1 on _TrackingView {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => context.safePop(),
+          onPressed: () => context.safePop<Object?>(),
         ),
       ),
       body: ListView(

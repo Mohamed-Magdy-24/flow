@@ -39,7 +39,7 @@ extension _NewDocumentFormStateParts3 on _NewDocumentFormState {
       final needs = (type['minAttachments'] as num?)?.toInt() ?? 0;
       if (needs > 0) notice.show('needsAttach', args: {'count': '$needs'});
     }
-    context.safePop(outcome.draftId);
+    context.safePop<Object?>(outcome.draftId);
   }
 
   Widget _dropdown<T>({

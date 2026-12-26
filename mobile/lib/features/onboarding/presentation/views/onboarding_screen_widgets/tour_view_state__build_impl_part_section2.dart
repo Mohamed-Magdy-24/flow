@@ -4,7 +4,7 @@ extension _TourViewStateParts1Section2 on _TourViewState {
   Widget _tourViewStateBuildImplPartSection2(
     dynamic isLast,
     dynamic stepOf,
-    dynamic t,
+    Strings t,
   ) {
     return Row(
       children: [
@@ -16,7 +16,7 @@ extension _TourViewStateParts1Section2 on _TourViewState {
               vertical: Tk.s1,
             ),
             child: Text(
-              Strings.ltr(stepOf),
+              Strings.ltr((stepOf as String)),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: flowText(Tk.tXs, w: FontWeight.w600, color: Palette.muted),
@@ -24,7 +24,7 @@ extension _TourViewStateParts1Section2 on _TourViewState {
           ),
         ),
         const Spacer(),
-        if (!isLast)
+        if (!(isLast as bool))
           Flexible(
             child: _Glass(
               key: const ValueKey('onboarding-skip'),

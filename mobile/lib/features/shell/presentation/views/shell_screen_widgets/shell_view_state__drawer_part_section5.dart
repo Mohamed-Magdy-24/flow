@@ -49,7 +49,7 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           active: false,
           onTap: () =>
               Navigator.of(context)
-                  .push(flowRoute((_) => const MyActivityScreen())),
+                  .push(flowRoute<Object?>((_) => const MyActivityScreen())),
         ),
       if (_me?['effective']?['manageAccess'] == true)
         item(
@@ -67,7 +67,7 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           active: false,
           onTap: () =>
               Navigator.of(context)
-                  .push(flowRoute((_) => const AccessRequestsScreen())),
+                  .push(flowRoute<Object?>((_) => const AccessRequestsScreen())),
         ),
       if (_me?['effective']?['manageUserRoles'] == true ||
           _me?['effective']?['users.suspend'] == true ||
@@ -102,7 +102,7 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           active: false,
           onTap: () =>
               Navigator.of(context)
-                  .push(flowRoute((_) => const LocationsScreen())),
+                  .push(flowRoute<Object?>((_) => const LocationsScreen())),
         ),
       if (_me?['effective']?['manageDocuments'] == true)
         item(
@@ -119,7 +119,7 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           active: false,
           onTap: () =>
               Navigator.of(context)
-                  .push(flowRoute((_) => const IntegrationsScreen())),
+                  .push(flowRoute<Object?>((_) => const IntegrationsScreen())),
         ),
       if (_me?['effective']?['dashboards'] == true)
         item(
@@ -128,7 +128,7 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           active: false,
           onTap: () =>
               Navigator.of(context)
-                  .push(flowRoute((_) => const DepartmentsScreen())),
+                  .push(flowRoute<Object?>((_) => const DepartmentsScreen())),
         ),
       if (_me?['effective']?['budgets'] == true ||
           _me?['effective']?['dashboards'] == true)
@@ -146,7 +146,7 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           active: false,
           onTap: () =>
               Navigator.of(context)
-                  .push(flowRoute((_) => const AutomationWorkflowsScreen())),
+                  .push(flowRoute<Object?>((_) => const AutomationWorkflowsScreen())),
         ),
         item(
           LucideIcons.playCircle,
@@ -154,7 +154,7 @@ extension _ShellViewStateDrawerAdmin on _ShellViewState {
           active: false,
           onTap: () =>
               Navigator.of(context)
-                  .push(flowRoute((_) => const AutomationRunsScreen())),
+                  .push(flowRoute<Object?>((_) => const AutomationRunsScreen())),
         ),
       ],
     ];

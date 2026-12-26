@@ -17,7 +17,7 @@ class _AskFormState extends State<_AskForm> {
       sites: _sites,
       capabilities: _caps,
     );
-    if (ok && mounted) context.safePop(true);
+    if (ok && mounted) context.safePop<Object?>(true);
   }
 
   Widget _pickGroup(
@@ -118,7 +118,7 @@ class _AskFormState extends State<_AskForm> {
               runSpacing: Tk.s2,
               children: [
                 TextButton(
-                  onPressed: () => context.safePop(false),
+                  onPressed: () => context.safePop<Object?>(false),
                   child: Text(t('cancel')),
                 ),
                 FilledButton(

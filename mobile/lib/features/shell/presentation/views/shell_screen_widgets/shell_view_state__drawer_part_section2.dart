@@ -5,7 +5,7 @@ extension _ShellViewStateParts4Section2 on _ShellViewState {
     BuildContext context,
     dynamic name,
     dynamic roles,
-    dynamic t,
+    Strings t,
   ) {
     return Row(
       children: [
@@ -14,14 +14,14 @@ extension _ShellViewStateParts4Section2 on _ShellViewState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                name,
+                (name as String),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: flowText(Tk.tSm, w: FontWeight.w600),
               ),
-              if (roles.isNotEmpty)
+              if ((roles.isNotEmpty as bool))
                 Text(
-                  roles,
+                  (roles as String),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: flowText(Tk.tXs, color: Palette.muted),

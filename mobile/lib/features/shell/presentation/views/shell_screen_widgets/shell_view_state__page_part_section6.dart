@@ -3,7 +3,7 @@ part of '../shell_screen.dart';
 extension _ShellViewStateParts2Section6 on _ShellViewState {
   PreferredSizeWidget _shellViewStatePagePartSection6(
     dynamic counts,
-    dynamic t,
+    Strings t,
   ) {
     return FlowTopBar(
       leading: RoundIconButton(
@@ -17,7 +17,7 @@ extension _ShellViewStateParts2Section6 on _ShellViewState {
             _me?['effective']?['documents.create'] != false)
           NewButton(tooltip: t('newBtn'), onPressed: _newDocument),
         ShellBell(
-          count: counts.unread,
+          count: (counts.unread as int),
           tooltip: t('navNotifications'),
           onPressed: () => _open(ShellView.notifications),
         ),

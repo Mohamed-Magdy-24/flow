@@ -8,7 +8,7 @@ extension _ArchiveListViewStateParts2 on _ArchiveListViewState {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => context.safePop(),
+          onPressed: () => context.safePop<Object?>(),
         ),
       ),
       body: BlocSelector<ArchiveListCubit, ResourceState<PayloadDto>, ResourceState<PayloadDto>>(selector: (state) => state, builder: (context, state) {
@@ -62,7 +62,7 @@ extension _ArchiveListViewStateParts2 on _ArchiveListViewState {
                     OutlinedButton(
                       onPressed: () => Navigator.of(
                         context,
-                      ).push(flowRoute((_) => const NavisionArchiveScreen())),
+                      ).push(flowRoute<Object?>((_) => const NavisionArchiveScreen())),
                       child: Text(t('archive.tabNavision')),
                     ),
                   ],

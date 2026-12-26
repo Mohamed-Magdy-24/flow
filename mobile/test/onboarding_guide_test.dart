@@ -27,7 +27,7 @@ class _Profile implements ProfileRepository {
   _Profile(this.account);
   PayloadDto account;
   int completions = 0;
-  List<String> pending = const [];
+  List<String> pending = const <String>[];
   final List<List<String>> acks = [];
   Object? completeError;
   Object? meError;
@@ -50,7 +50,7 @@ class _Profile implements ProfileRepository {
 
   @override
   Future<PayloadDto> guideState() async =>
-      PayloadDto({'pendingGuideRoles': pending, 'guideSeenRoles': const []});
+      PayloadDto({'pendingGuideRoles': pending, 'guideSeenRoles': const <String>[]});
 
   @override
   Future<void> ackGuides(List<String> roleCodes) async => acks.add(roleCodes);

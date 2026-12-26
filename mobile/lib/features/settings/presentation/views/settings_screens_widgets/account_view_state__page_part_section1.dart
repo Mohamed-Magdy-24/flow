@@ -3,10 +3,10 @@ part of '../settings_screens.dart';
 extension _AccountViewStateParts2Section1 on _AccountViewState {
   Widget _accountViewStatePagePartSection1(
     dynamic avatar,
-    dynamic cubit,
-    dynamic me,
+    AccountCubit cubit,
+    PayloadDto me,
     dynamic photoBusy,
-    dynamic t,
+    Strings t,
   ) {
     return Row(
       children: [
@@ -15,7 +15,7 @@ extension _AccountViewStateParts2Section1 on _AccountViewState {
           backgroundColor: Palette.surfaceHover,
           backgroundImage: avatar == null
               ? null
-              : MemoryImage(Uint8List.fromList(avatar)),
+              : MemoryImage(Uint8List.fromList((avatar as List<int>))),
           child: avatar == null
               ? Text(
                   '${me['fullName'] ?? ''}'.trim().isEmpty
@@ -33,7 +33,7 @@ extension _AccountViewStateParts2Section1 on _AccountViewState {
                 spacing: Tk.s2,
                 children: [
                   OutlinedButton(
-                    onPressed: photoBusy ? null : _uploadPhoto,
+                    onPressed: (photoBusy as bool) ? null : _uploadPhoto,
                     child: Text(t('account.upload')),
                   ),
                   if (me['hasAvatar'] == true)
