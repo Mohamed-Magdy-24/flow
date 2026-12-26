@@ -4,7 +4,7 @@ extension _GuideViewParts4 on _GuideView {
   Widget _tutorialCard(
     BuildContext context,
     Strings t,
-    JsonMap me,
+    PayloadDto me,
     GuideState state,
     Map<String, List<TutorialStep>> tutorial,
   ) {

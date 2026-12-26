@@ -11,11 +11,11 @@ extension _PortalViewStateParts2 on _PortalViewState {
           onPressed: () => context.safePop(),
         ),
       ),
-      body: BlocBuilder<PortalCubit, ResourceState<JsonMap>>(
+      body: BlocBuilder<PortalCubit, ResourceState<PayloadDto>>(
         builder: (context, state) {
-          final connections = state is ResourceLoaded<JsonMap>
+          final connections = state is ResourceLoaded<PayloadDto>
               ? state.data.list('items')
-              : const <JsonMap>[];
+              : const <PayloadDto>[];
           if (_connectionId == null && connections.isNotEmpty) {
             _connectionId = '${connections.first['id']}';
             WidgetsBinding.instance.addPostFrameCallback((_) => _loadPapers());
@@ -45,9 +45,9 @@ extension _PortalViewStateParts2 on _PortalViewState {
               const SizedBox(height: Tk.s4),
               _portalViewStateBuildImplPartSection2(_isMounted, context, t),
               const SizedBox(height: Tk.s4),
-              if (state is ResourceLoading<JsonMap>)
+              if (state is ResourceLoading<PayloadDto>)
                 FlowLoadingView(size: 64, inCard: true)
-              else if (state is ResourceFailed<JsonMap>)
+              else if (state is ResourceFailed<PayloadDto>)
                 FlowCard(
                   child: Text(
                     state.failure.sentence(t),

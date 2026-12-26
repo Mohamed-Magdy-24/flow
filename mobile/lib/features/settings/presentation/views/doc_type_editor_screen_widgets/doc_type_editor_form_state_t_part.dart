@@ -15,7 +15,7 @@ extension _DocTypeEditorFormStateParts1 on _DocTypeEditorFormState {
     _nameAr.text = '${d['nameAr']}';
     _enabled = d['enabled'] != false;
     _amountRequired =
-        (d['formSchema'] as Map<String, dynamic>?)?['amountRequired'] == true;
+        PayloadDto.fromDynamic(d['formSchema'])['amountRequired'] == true;
     _minAttachments = (d['minAttachments'] as num?)?.toInt() ?? 0;
     _minAttachmentsCtl.text = '$_minAttachments';
     _terminal = '${d['terminalState'] ?? 'APPROVED'}';
@@ -32,11 +32,11 @@ extension _DocTypeEditorFormStateParts1 on _DocTypeEditorFormState {
     _signaturePlacements = (d['signaturePlacements'] as List?) ?? const [];
     _slots = [
       for (final x in (d['attachmentSlots'] as List? ?? const []))
-        Map<String, dynamic>.from(x as Map),
+        PayloadDto.fromDynamic(x as Map),
     ];
     _steps = [
       for (final raw in (d['steps'] as List? ?? const []))
-        {
+        PayloadDto({
           'roleCode': (raw as Map)['roleCode'],
           'assigneeUserId': raw['assigneeUserId'],
           'assigneeName': raw['assigneeName'],
@@ -44,12 +44,12 @@ extension _DocTypeEditorFormStateParts1 on _DocTypeEditorFormState {
           'actionKind': '${raw['actionKind']}',
           'returnTo': '${raw['returnTo'] ?? 'creator'}',
           'requiresSignature': raw['requiresSignature'] == true,
-        },
+        }),
     ];
     _fields = [
       for (final f
           in (((d['formSchema'] as Map?)?['fields'] as List?) ?? const []))
-        _F((f as Map).cast<String, dynamic>()),
+        _F(PayloadDto.fromDynamic((f as Map).cast<String, dynamic>())),
     ];
     _inFlight = (d['inFlight'] as num?)?.toInt() ?? 0;
   }

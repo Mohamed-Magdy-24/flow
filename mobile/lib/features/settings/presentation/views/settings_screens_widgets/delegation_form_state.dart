@@ -41,7 +41,7 @@ class _DelegationFormState extends State<_DelegationForm> {
     if (ok && mounted) context.safePop(true);
   }
 
-  Widget _body(DelegationFormState form, List<JsonMap> people) {
+  Widget _body(DelegationFormState form, List<PayloadDto> people) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         Tk.s4,

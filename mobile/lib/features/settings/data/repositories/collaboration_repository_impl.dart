@@ -8,12 +8,12 @@ class CollaborationRepositoryImpl implements CollaborationRepository {
   final ApiClient _api;
 
   @override
-  Future<List<JsonMap>> directory() async =>
-      (await _api.getMap(ApiPaths.directory)).list('items');
+  Future<List<PayloadDto>> directory() async =>
+      (await _api.getDto(ApiPaths.directory)).list('items');
 
   @override
   Future<int> announce(String title, String body) async {
-    final res = await _api.postMap(ApiPaths.announce, {
+    final res = await _api.postDto(ApiPaths.announce, {
       'title': title,
       'body': body.isEmpty ? title : body,
     });
@@ -25,9 +25,10 @@ class CollaborationRepositoryImpl implements CollaborationRepository {
       _api.post(ApiPaths.delegationRequest, {'note': note});
 
   @override
-  Future<List<JsonMap>> delegations() async =>
-      ((await _api.getMap(ApiPaths.delegations))['items'] as List<dynamic>)
-          .cast<JsonMap>();
+  Future<List<PayloadDto>> delegations() async =>
+      ((await _api.getDto(ApiPaths.delegations))['items'] as List<dynamic>)
+          .map(PayloadDto.fromDynamic)
+          .toList();
 
   @override
   Future<void> deleteDelegation(String id) =>
@@ -47,19 +48,20 @@ class CollaborationRepositoryImpl implements CollaborationRepository {
   });
 
   @override
-  Future<List<JsonMap>> contacts() async =>
-      ((await _api.getMap(ApiPaths.contacts))['items'] as List<dynamic>)
-          .cast<JsonMap>();
+  Future<List<PayloadDto>> contacts() async =>
+      ((await _api.getDto(ApiPaths.contacts))['items'] as List<dynamic>)
+          .map(PayloadDto.fromDynamic)
+          .toList();
 
   @override
-  Future<List<JsonMap>> users() async =>
-      (await _api.getMap(ApiPaths.users)).list('items');
+  Future<List<PayloadDto>> users() async =>
+      (await _api.getDto(ApiPaths.users)).list('items');
 
   @override
-  Future<JsonMap> auditPage({required int page, String? document}) =>
-      _api.getMap(ApiPaths.auditLog(page: page, document: document));
+  Future<PayloadDto> auditPage({required int page, String? document}) =>
+      _api.getDto(ApiPaths.auditLog(page: page, document: document));
 
   @override
-  Future<List<JsonMap>> myActivity() async =>
-      (await _api.getMap(ApiPaths.myAudit)).list('items');
+  Future<List<PayloadDto>> myActivity() async =>
+      (await _api.getDto(ApiPaths.myAudit)).list('items');
 }

@@ -1,7 +1,7 @@
 part of '../doc_type_editor_screen.dart';
 
 class _F {
-  _F(Map<String, dynamic> f)
+  _F(PayloadDto f)
     : key = TextEditingController(text: '${f['key'] ?? ''}'),
       en = TextEditingController(text: '${f['labelEn'] ?? f['key'] ?? ''}'),
       ar = TextEditingController(text: '${f['labelAr'] ?? f['key'] ?? ''}'),

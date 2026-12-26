@@ -23,7 +23,7 @@ extension _CapabilitiesScreenParts1 on CapabilitiesScreen {
     Strings t,
     CapabilitiesCubit cubit,
     CapabilitiesState state,
-    Map<String, dynamic> c,
+    PayloadDto c,
   ) {
     final cur = state.values[state.scope]?['${c['key']}'] ?? 'default';
     Widget chip(String v, String label) {

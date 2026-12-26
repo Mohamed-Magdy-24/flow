@@ -26,7 +26,7 @@ class ArchiveQuery {
 }
 
 /// The archive list: search text and factory filter drive one request; every change shows the loading state again.
-class ArchiveListCubit extends ResourceCubit<JsonMap> {
+class ArchiveListCubit extends ResourceCubit<PayloadDto> {
   ArchiveListCubit(ArchiveRepository repo, this._notice)
     : _repo = repo,
       super(() => repo.search(query: '', siteId: null));

@@ -10,23 +10,22 @@ class HomeSummary {
     required this.recent,
   });
   final int awaiting, review, returned;
-  final JsonMap? dashboard;
-  final List<JsonMap> recent;
+  final PayloadDto? dashboard;
+  final List<PayloadDto> recent;
 
-  List<JsonMap> get byMonth => dashboard.listOf('byMonth');
-  List<JsonMap> get pendingByStage => dashboard.listOf('pendingByStage');
+  List<PayloadDto> get byMonth => dashboard.listOf('byMonth');
+  List<PayloadDto> get pendingByStage => dashboard.listOf('pendingByStage');
   int? get submitted =>
-      ((dashboard?['returnedRate'] as Map<String, dynamic>?)?['submitted']
-              as num?)
+      (PayloadDto.fromDynamic(dashboard?['returnedRate'])['submitted'] as num?)
           ?.toInt();
   int? get returnedPercent {
     final submitted = this.submitted;
     if (submitted == null || submitted <= 0) return null;
-    final rate = dashboard!['returnedRate'] as Map<String, dynamic>;
+    final rate = PayloadDto.fromDynamic(dashboard!['returnedRate']);
     return ((rate['returned'] as num) / submitted * 100).round();
   }
 
-  JsonMap? get thisMonth => byMonth.isEmpty ? null : byMonth.last;
+  PayloadDto? get thisMonth => byMonth.isEmpty ? null : byMonth.last;
 
   /// Change in submitted documents against the month before, in percent. Null when there is nothing to compare.
   int? get monthDelta {
@@ -44,7 +43,9 @@ class HomeSummary {
   );
 }
 
-extension on JsonMap? {
-  List<JsonMap> listOf(String key) =>
-      ((this?[key] as List<dynamic>?) ?? const []).cast<JsonMap>();
+extension on PayloadDto? {
+  List<PayloadDto> listOf(String key) =>
+      ((this?[key] as List<dynamic>?) ?? const [])
+          .map(PayloadDto.fromDynamic)
+          .toList();
 }

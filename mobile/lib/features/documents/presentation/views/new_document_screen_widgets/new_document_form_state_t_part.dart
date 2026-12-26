@@ -62,11 +62,11 @@ extension _NewDocumentFormStateParts1 on _NewDocumentFormState {
     });
   }
 
-  List<Map<String, dynamic>> get _fields =>
-      ((_type?['formSchema'] as Map<String, dynamic>?)?['fields']
+  List<PayloadDto> get _fields =>
+      (PayloadDto.fromDynamic(_type?['formSchema'])['fields']
                   as List<dynamic>? ??
               const [])
-          .cast<Map<String, dynamic>>();
+          .cast<PayloadDto>();
 
   /// A field's label is the type's own text for this language when the type carries it, and
   /// otherwise the catalogue entry its key names. The demo types ship a key and no per-language
@@ -76,7 +76,7 @@ extension _NewDocumentFormStateParts1 on _NewDocumentFormState {
   /// When the type has no text and the catalogue has no entry, the label is left empty on purpose.
   /// A key on screen looks plausible and ships; a missing label looks wrong and gets fixed, and the
   /// log names the type and the field so it can be found without opening every form.
-  String _fieldLabel(Map<String, dynamic> f) {
+  String _fieldLabel(PayloadDto f) {
     final own = '${(t.isAr ? f['labelAr'] : f['labelEn']) ?? ''}'.trim();
     if (own.isNotEmpty) return own;
     final key = '${f['labelKey'] ?? ''}'.trim();

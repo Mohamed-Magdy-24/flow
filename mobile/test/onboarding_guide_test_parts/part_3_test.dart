@@ -14,10 +14,10 @@ import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/guide_cubit.dart';
 
-JsonMap me({
+PayloadDto me({
   String? onboardingCompletedAt,
   List<String> roles = const ['standard_user'],
-  Map<String, dynamic> effective = const {},
+  PayloadDto effective = const PayloadDto.empty(),
 }) => {
   'id': 'u1',
   'fullName': 'Test User',
@@ -28,7 +28,7 @@ JsonMap me({
 
 class _Profile implements ProfileRepository {
   _Profile(this.account);
-  JsonMap account;
+  PayloadDto account;
   int completions = 0;
   List<String> pending = const [];
   final List<List<String>> acks = [];
@@ -36,7 +36,7 @@ class _Profile implements ProfileRepository {
   Object? meError;
 
   @override
-  Future<JsonMap> me() async {
+  Future<PayloadDto> me() async {
     if (meError != null) throw meError!;
     return account;
   }
@@ -49,7 +49,7 @@ class _Profile implements ProfileRepository {
   }
 
   @override
-  Future<JsonMap> guideState() async => {
+  Future<PayloadDto> guideState() async => {
     'pendingGuideRoles': pending,
     'guideSeenRoles': const [],
   };
@@ -108,7 +108,7 @@ void main() {
         .setMockMethodCallHandler(
           const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
           (call) async {
-            final args = (call.arguments as Map?) ?? const {};
+            final args = (call.arguments as Map?) ?? const PayloadDto.empty();
             switch (call.method) {
               case 'read':
                 return secure[args['key']];

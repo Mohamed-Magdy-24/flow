@@ -1,8 +1,8 @@
 part of '../cycle_graph.dart';
 
-List<JsonMap> _maps(Object? value) => (value as List<dynamic>? ?? const [])
+List<PayloadDto> _maps(Object? value) => (value as List<dynamic>? ?? const [])
     .whereType<Map>()
-    .map((e) => Map<String, dynamic>.from(e))
+    .map((e) => PayloadDto.fromDynamic(e))
     .toList();
 
 CycleNodeState _nodeState(Object? raw) => switch (raw) {
