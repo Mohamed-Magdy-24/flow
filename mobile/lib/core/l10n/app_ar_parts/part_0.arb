@@ -1,0 +1,183 @@
+{
+  "@@locale": "ar",
+  "appName": "Flow",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "title": "تسجيل الدخول إلى Flow",
+  "tagline": "كل مستند، من الطلب إلى الاعتماد",
+  "newHere": "مستخدم جديد؟ أنشئ حسابًا",
+  "haveAccount": "لديك حساب؟ سجّل الدخول",
+  "regTitle": "أنشئ حسابك في Flow",
+  "regNote": "الحساب الجديد بلا صلاحيات. المدير المالي التنفيذي يمنحك الصلاحيات بعد ذلك.",
+  "regSubmit": "إنشاء الحساب",
+  "fullName": "الاسم الكامل",
+  "factory": "المصنع",
+  "factoryPick": "اختر مصنعك",
+  "department": "القسم",
+  "departmentPick": "اختر قسمك",
+  "position": "المنصب",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "weak": "استخدم 8 أحرف على الأقل.",
+  "mismatch": "كلمتا المرور غير متطابقتين.",
+  "exists": "يوجد حساب بهذا البريد بالفعل.",
+  "fieldsRequired": "املأ كل الحقول.",
+  "signIn": "دخول",
+  "email": "البريد الإلكتروني",
+  "password": "كلمة المرور",
+  "server": "عنوان الخادم",
+  "serverHint": "https://flow.example.com",
+  "signOut": "تسجيل الخروج",
+  "invalidLogin": "البريد أو كلمة المرور غير صحيحة.",
+  "rememberMe": "تذكرني على هذا الجهاز",
+  "twoFactorTitle": "التحقق بخطوتين",
+  "twoFactorHint": "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة. فقدت هاتفك؟ أدخل رمز استرداد بدلًا من ذلك.",
+  "twoFactorCode": "رمز التحقق",
+  "twoFactorSubmit": "تحقق وسجّل الدخول",
+  "twoFactorInvalid": "هذا الرمز غير صحيح أو انتهت صلاحيته. جرّب الرمز الحالي من التطبيق.",
+  "twoFactorBack": "عودة إلى تسجيل الدخول",
+  "network": "تعذر الوصول إلى الخادم.",
+  "rateLimited": "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.",
+  "sessionEnded": "انتهت جلستك. سجّل الدخول مرة أخرى.",
+  "serverProblem": "الخادم يواجه مشكلة. حاول لاحقًا.",
+  "failed": "حدث خطأ. حاول مرة أخرى.",
+  "documents": "المستندات",
+  "empty": "لا توجد مستندات بعد.",
+  "retry": "حاول مرة أخرى",
+  "language": "English",
+  "amount": "المبلغ",
+  "status": "الحالة",
+  "creator": "أنشأه",
+  "stage": "المرحلة",
+  "whereNow": "مكانه الآن",
+  "heldBy": "لدى",
+  "noHolder": "لا يوجد من يملك الإجراء",
+  "onBehalf": "نيابة عن",
+  "paperHolder": "لدى",
+  "paperLocation": "مكان الحفظ",
+  "trail": "مسار التسليم",
+  "approve": "اعتماد",
+  "approveTitle": "اعتماد هذا المستند؟",
+  "approveBody": "سينتقل إلى المرحلة التالية ولا يمكنك التراجع.",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "approved": "تم الاعتماد",
+  "changed": "تغيّر هذا المستند. تم تحميل أحدث نسخة.",
+  "statusDraft": "مسودة",
+  "statusInReview": "قيد المراجعة",
+  "statusAtPurchasing": "لدى المشتريات",
+  "statusReturnedToAdmin": "مُرتجع إلى أدمن الحسابات",
+  "statusReturned": "مُرتجع",
+  "statusApproved": "معتمد",
+  "statusPaid": "مدفوع",
+  "statusCancelled": "ملغي",
+  "kindArrived": "وصل إلى المرحلة",
+  "kindReceived": "استلام الورقة",
+  "kindApproved": "اعتماد",
+  "kindReturned": "إرجاع",
+  "kindSubmit": "تقديم",
+  "kindRelay": "إعادة توجيه",
+  "kindWithdraw": "سحب",
+  "kindTransfer": "تسليم الأصل الورقي",
+  "stageN": "المرحلة",
+  "navDesk": "المكتب",
+  "navSupport": "الدعم",
+  "navMine": "مستنداتي",
+  "navApprovals": "الموافقات",
+  "navAll": "كل المستندات",
+  "navNotifications": "الإشعارات",
+  "menu": "القائمة",
+  "notifEmpty": "لا توجد إشعارات جديدة.",
+  "notifMarkAll": "تحديد الكل كمقروء",
+  "evAwaitingAction": "{type} في انتظار إجرائك",
+  "@evAwaitingAction": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evReturned": "تم إرجاع {type} الخاص بك",
+  "@evReturned": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evApproved": "تم اعتماد {type} الخاص بك",
+  "@evApproved": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evAtPurchasing": "وصل {type} الخاص بك إلى المشتريات",
+  "@evAtPurchasing": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evReturnToRelay": "{type} مُرتجع يحتاج تحويلك",
+  "@evReturnToRelay": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDmMessage": "{sender}: {excerpt}",
+  "@evDmMessage": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "excerpt": {
+        "type": "String"
+      }
+    }
+  },
+  "evPurchased": "تم شراء {type} الخاص بك",
+  "@evPurchased": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evPaid": "تم صرف {type} الخاص بك",
+  "@evPaid": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evDelegationStarted": "فُوِّضت إليك صلاحية الاعتماد حتى {endsAt}",
+  "@evDelegationStarted": {
+    "placeholders": {
+      "endsAt": {
+        "type": "String"
+      }
+    }
+  },
+  "evCancelled": "تم إلغاء {type} الخاص بك",
+  "@evCancelled": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "evAccessGranted": "تم تحديث صلاحيات حسابك. يمكنك إنشاء: {types}",
+  "@evAccessGranted": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "evStepReminder": "{type} في انتظارك منذ {hours} ساعة"
+}

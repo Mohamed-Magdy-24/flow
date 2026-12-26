@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.6
+
+- Split every hand-written mobile/web file over 200 lines (HomePage.css 443, all CSS, i18n/ARB parts, emulator tool); architecture guard now enforces <=200 for all hand-written mobile/web files, exempting only truly generated files.
+
 ## 1.5.5
 
 Final Map DTO / Stateful tranche: every API, repository, Cubit and UI boundary now carries PayloadDto (or a feature DTO built from one) instead of a raw Map/JsonMap; the raw JSON map lives only inside PayloadDto, with typed display accessors and content equality. The onboarding tour step moved from StatefulWidget to OnboardingTourCubit, and the architecture guard now fails on any returning raw Map boundary or unclassified StatefulWidget. Remaining StatefulWidgets own controllers/lifecycle or isolated ephemeral sheet/gesture/drawing state.

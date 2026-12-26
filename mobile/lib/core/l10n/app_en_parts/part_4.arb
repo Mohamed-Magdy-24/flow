@@ -1,0 +1,185 @@
+{
+  "capabilitiesButton": "Capabilities",
+  "capabilitiesTitle": "Capabilities for {name}",
+  "@capabilitiesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesNote": "Override what this person's position roles allow. Default follows the roles. Only capabilities the server enforces are listed.",
+  "capabilitiesScope": "Apply to",
+  "capabilitiesDefault": "Default ({state})",
+  "@capabilitiesDefault": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesHas": "allowed",
+  "capabilitiesHasNot": "not allowed",
+  "capabilitiesAllow": "Always allow",
+  "capabilitiesDeny": "Always deny",
+  "capabilitiesAreaDocuments": "Document work",
+  "capabilitiesAreaFiles": "Files",
+  "capabilitiesAreaVisibility": "Visibility",
+  "capabilitiesAreaReports": "Reports",
+  "capabilitiesAreaCommunication": "Communication",
+  "capabilitiesAreaAdmin": "Administration",
+  "capabilitiesAreaArchive": "Archive",
+  "capabilitiesAreaTracking": "Paper tracking",
+  "capabilitiesAreaApprovals": "Approvals",
+  "capabilitiesAreaUsers": "Accounts",
+  "capabilitiesAreaSecurity": "Security",
+  "capabilitiesAreaDelegations": "Delegations",
+  "capabilitiesNameDocumentsPay": "Record payment",
+  "capabilitiesNameDocumentsPurchase": "Close purchase requisitions",
+  "capabilitiesNameDocumentsCancel": "Cancel documents in review",
+  "capabilitiesNameDocumentsExportPdf": "Download document PDF",
+  "capabilitiesNameFilesUpload": "Attach files",
+  "capabilitiesNameFilesDownload": "Open and download files",
+  "capabilitiesNameReportsDashboards": "Open dashboards",
+  "capabilitiesNameReportsExport": "Export data (CSV)",
+  "capabilitiesNameVisibilityOtherFactories": "See other factories",
+  "capabilitiesNameCommunicationModerate": "Hide chat messages",
+  "capabilitiesNameCommunicationChat": "Write in document chats",
+  "capabilitiesNameCommunicationDm": "Send direct messages",
+  "capabilitiesNameCommunicationDmAnyone": "Message anyone in scope, not only managers",
+  "capabilitiesNameCommunicationDmCrossSite": "Message people in other factories",
+  "capabilitiesNameAdminAccess": "Grant document types and factories",
+  "capabilitiesNameAdminUserRoles": "Manage accounts and roles",
+  "capabilitiesNameAdminFactories": "Manage factories",
+  "capabilitiesNameAdminDocumentTypes": "Manage document types",
+  "capabilitiesNameAdminDelegations": "Set up delegations for others",
+  "capabilitiesNameAdminAudit": "Read the audit log",
+  "capabilitiesNameArchiveView": "Open the archive",
+  "capabilitiesNameArchiveUpload": "Upload to the archive",
+  "capabilitiesNameArchiveDelete": "Delete archive records",
+  "capabilitiesNameArchiveManage": "Set the archive rule and archive documents now",
+  "capabilitiesNameTrackingView": "See where documents are and who holds them",
+  "capabilitiesNameArchiveCrossSearch": "Find archive records by linked document number or supplier",
+  "capabilitiesNameTrackingPaper": "Record who holds the paper original and where it is",
+  "archiveBulk": "Create one record per file",
+  "archiveBulkHint": "Each file becomes its own record, titled with the file name.",
+  "archiveImportDone": "{count} records imported",
+  "@archiveImportDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveImportSummary": "Imported {created}, duplicates skipped {duplicates}, failed {failed}",
+  "@archiveImportSummary": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "duplicates": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveImportDuplicate": "Already archived",
+  "save": "Save",
+  "reqTitle": "Access requests",
+  "reqSubtitle": "People asking for roles, factories, document types or capabilities.",
+  "reqRequest": "Request access",
+  "reqRequestTitle": "Ask for access",
+  "reqReason": "Why do you need it?",
+  "reqReasonHint": "A short note for whoever answers.",
+  "reqRoles": "Approval roles",
+  "reqTypes": "Document types",
+  "reqSites": "Factories",
+  "reqCaps": "Capabilities",
+  "reqSend": "Send request",
+  "reqSent": "Request sent",
+  "reqPending": "Waiting for an answer",
+  "reqCancel": "Withdraw request",
+  "reqCancelled": "Request withdrawn",
+  "reqApprove": "Approve as asked",
+  "reqEdit": "Edit and approve",
+  "reqReject": "Reject",
+  "reqRejectTitle": "Reject the request",
+  "reqNote": "Note to the requester (optional)",
+  "reqApproved": "Approved",
+  "reqRejected": "Rejected",
+  "reqWithdrawn": "Withdrawn",
+  "reqEmpty": "No requests yet.",
+  "reqHistory": "Earlier requests",
+  "reqAskedFor": "Asked for",
+  "reqCurrent": "Has today",
+  "reqNeedsTop": "This request includes roles or capabilities. Only the CFO, the GM or the Administrator can grant those.",
+  "reqDecidedBy": "Answered by {name}",
+  "@reqDecidedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reqNothingChosen": "Choose at least one role, factory, document type or capability",
+  "reqYourPending": "Your request is waiting for an answer",
+  "navAccessRequests": "Access requests",
+  "evAccessRequestSubmitted": "{sender} asked for access",
+  "@evAccessRequestSubmitted": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "evAccessRequestApproved": "Your access request was approved. {note}",
+  "@evAccessRequestApproved": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "evAccessRequestRejected": "Your access request was rejected. {note}",
+  "@evAccessRequestRejected": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesNameDocumentsCreate": "Create documents",
+  "capabilitiesNameDocumentsApprove": "Act on approval steps",
+  "capabilitiesNameVisibilityPipeline": "See the approval pipeline",
+  "capabilitiesNameDepartmentsViewOwn": "See my own department's documents",
+  "capabilitiesNameDepartmentsViewSpecific": "See chosen other departments",
+  "capabilitiesNameDepartmentsViewAll": "See all departments in my factories",
+  "capabilitiesNameReportsViewSummary": "Open the summary report",
+  "capabilitiesNameReportsDownloadSummary": "Download the summary report",
+  "capabilitiesNameDocumentsViewCreator": "See who created a document",
+  "capabilitiesNameDocumentsViewHandlers": "See who handled each step",
+  "capabilitiesNameDocumentsEditAfterSubmit": "Edit a document while in review",
+  "capabilitiesNameDocumentsDeleteDraft": "Delete my draft documents",
+  "capabilitiesNameDocumentsCreateOnBehalf": "Create a document on someone's behalf",
+  "capabilitiesNameDocumentsForward": "Share a document with a colleague",
+  "capabilitiesNameFilesDownloadBulk": "Download all files of a document at once",
+  "capabilitiesNameApprovalsReassign": "Hand a step to a colleague",
+  "capabilitiesNameApprovalsBulkApprove": "Approve several documents at once",
+  "capabilitiesNameArchiveDownload": "Download archive files",
+  "capabilitiesNameTrackingTransfer": "Hand over the paper original",
+  "capabilitiesNameTrackingCrossSite": "Track paper in other factories",
+  "capabilitiesNameTrackingReminders": "Send reminders to document holders",
+  "capabilitiesNameUsersViewDirectory": "See the staff directory",
+  "capabilitiesNameSitesViewDirectory": "See the factory list",
+  "capabilitiesNameUsersSuspend": "Suspend or reactivate accounts",
+  "capabilitiesNameUsersResetPassword": "Reset someone's password",
+  "capabilitiesNameSecuritySessions": "End someone's sessions",
+  "capabilitiesNameSecurityResetTwoFactor": "Reset someone's two-step verification",
+  "capabilitiesNameSecurityOwnAudit": "Read my own audit trail",
+  "capabilitiesNameSecurityBreakGlass": "Emergency access to one document (reason required, logged)",
+  "capabilitiesNameCommunicationAnnounce": "Send announcements",
+  "capabilitiesNameDelegationsSelfRequest": "Ask for a delegation",
+  "gChoose": "Choose a person"
+}
