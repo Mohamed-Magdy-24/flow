@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -18,7 +18,7 @@ const union = /export interface TrailEvent \{\s*kind: ([^;]+);/.exec(tracking);
 const kinds = [...(union?.[1]?.matchAll(/'([a-z]+)'/g) ?? [])].map((m) => m[1]!);
 
 const webKinds = (lang: 'en' | 'ar'): Record<string, string> =>
-  (JSON.parse(readFileSync(join(ROOT, `web/src/i18n/${lang}.json`), 'utf8')) as {
+  (loadWebI18n(lang) as {
     tracking: { kind: Record<string, string> };
   }).tracking.kind;
 

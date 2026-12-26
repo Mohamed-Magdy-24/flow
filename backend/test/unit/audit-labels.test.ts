@@ -55,7 +55,7 @@ for (const file of sourceFiles(join(ROOT, 'backend/src'))) {
 }
 
 const dictionary = (lang: 'en' | 'ar') =>
-  JSON.parse(readFileSync(join(ROOT, `web/src/i18n/${lang}.json`), 'utf8')) as {
+  loadWebI18n(lang) as {
     audit: { action: Record<string, string>; entity: Record<string, string> };
   };
 
