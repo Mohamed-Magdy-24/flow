@@ -118,7 +118,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      FLUTTER_VERSION: 3.50.1
+      FLUTTER_VERSION: 3.50.4
     defaults: { run: { working-directory: mobile } }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -137,7 +137,7 @@ jobs:
       - name: Generated localizations match the generator
         run: |
           flutter gen-l10n
-          # Flutter 3.50.1 emits the Global* delegates in a nondeterministic
+          # Flutter 3.50.4 emits the Global* delegates in a nondeterministic
           # order; normalize before the drift check so it cannot flip.
           python3 tool/normalize_l10n.py
           git diff -- lib/core/l10n/; git diff --exit-code -- lib/core/l10n/app_localizations.dart lib/core/l10n/app_localizations_en.dart lib/core/l10n/app_localizations_ar.dart
