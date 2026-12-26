@@ -64,6 +64,8 @@ function merge(base: Dict, extra: Dict): Dict {
  * applied over every string. Tests import these, not the raw JSON, so what
  * they prove is what a person reads.
  */
+export const enJson: Dict = [en0, en1, en2, en3, en4, en5, en6, en7, en8, en9, en10, en11, en12, en13, en14, en15, en16, en17, en18, en19, en20].reduce((a,p)=>merge(a,p as Dict),{} as Dict);
+export const arJson: Dict = [ar0, ar1, ar2, ar3, ar4, ar5, ar6, ar7, ar8, ar9, ar10, ar11, ar12, ar13, ar14, ar15, ar16, ar17, ar18, ar19, ar20].reduce((a,p)=>merge(a,p as Dict),{} as Dict);
 export const enResources: Dict = applyTerminology(
   merge(enJson, guideEn as unknown as Dict),
   'en',
