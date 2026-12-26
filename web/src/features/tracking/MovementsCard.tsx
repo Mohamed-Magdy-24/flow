@@ -7,23 +7,7 @@ import { queries } from '../../shared/api/queries';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { iso } from '../../shared/bidi';
 import './MovementsCard.css';
-
-/**
- * The paper original moving from factory to factory: who sent it, who signed for it and when.
- * A movement nobody has signed for yet is still on its way; once it is signed for, the
- * "where is it now" card follows the paper.
- *
- * The paper leaves from the factory it is in, not the one that raised it, so the dialog asks the
- * server which factories this account may send it on to from there.
- */
-export function MovementsCard({ documentId, lang }: { documentId: string; lang: string }) {
-  const { t } = useTranslation();
-  const toast = useToast();
-  const apiError = useApiError();
-  const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const [target, setTarget] = useState('');
-  const [note, setNote] = useState('');
+export function MovementsCard({ documentId, lang }: { documentId: string; lang: string }) { const { t } = useTranslation(); const toast = useToast(); const apiError = useApiError(); const queryClient = useQueryClient(); const [open, setOpen] = useState(false); const [target, setTarget] = useState(''); const [note, setNote] = useState('');
   const list = useQuery({ queryKey: ['tracking-movements', documentId], queryFn: () => queries.trackingMovements(documentId) });
   const targets = useQuery({ queryKey: ['tracking-movement-targets', documentId], queryFn: () => queries.trackingMovementTargets(documentId) });
   const close = () => { setOpen(false); setTarget(''); setNote(''); };
@@ -45,7 +29,6 @@ export function MovementsCard({ documentId, lang }: { documentId: string; lang: 
   const items = list.data?.items ?? [];
   const places = targets.data?.items ?? [];
   const from = targets.data?.currentSiteCode ?? '';
-
   return (
     <Card>
       <div className="movements__head">
