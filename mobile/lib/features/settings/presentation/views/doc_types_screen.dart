@@ -11,6 +11,7 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 import 'package:flow_mobile/core/widgets/failure_text.dart';
 import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
 
 /// Document types and their approval cycles. The list opens the same full editor the web has.
 class DocTypesScreen extends StatelessWidget {

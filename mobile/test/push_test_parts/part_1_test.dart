@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flow_mobile/core/network/api_client.dart';
-import 'package:flow_mobile/features/push/push_route.dart';
 import 'package:flow_mobile/features/push/push_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
