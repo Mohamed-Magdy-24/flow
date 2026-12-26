@@ -26,10 +26,7 @@ class _AddFormState extends State<_AddForm> {
     if (ok && mounted) Navigator.of(context).pop(true);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final t = context.watch<LocaleCubit>().state;
-    final busy = context.watch<AddArchiveCubit>().state.busy;
+  Widget _body(Strings t, bool busy) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         Tk.s4,
@@ -117,5 +114,12 @@ class _AddFormState extends State<_AddForm> {
         ),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<LocaleCubit>().state;
+    final busy = context.watch<AddArchiveCubit>().state.busy;
+    return _body(t, busy);
   }
 }

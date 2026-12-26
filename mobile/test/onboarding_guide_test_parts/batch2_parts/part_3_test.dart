@@ -119,4 +119,36 @@ void main() {
     );
     expect(fresh, {'role:cfo', 'cap:budgets'});
   });
+
+  test('administrator tutorial includes administrator-only topics', () {
+    const t = Strings('en');
+    final paths = tutorialFor(
+      me(
+        roles: ['administrator'],
+        effective: {
+          'manageSites': true,
+          'manageUserRoles': true,
+          'manageAccess': true,
+          'manageDocuments': true,
+          'admin.integrations': true,
+          'viewAudit': true,
+        },
+      ),
+      t,
+    );
+    final ids = paths['administrator']!.map((s) => s.entry.id).toList();
+    expect(ids.first, 'startHere');
+    expect(
+      ids,
+      containsAllInOrder([
+        'canvas',
+        'subflowNode',
+        'pdfForm',
+        'scanForm',
+        'liveGraph',
+        'navisionLink',
+        'securityReference',
+      ]),
+    );
+  });
 }
