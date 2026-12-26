@@ -1,6 +1,6 @@
 part of '../document_cubit.dart';
 
-extension _DocumentCubitActions on DocumentCubit {
+extension DocumentCubitActions on DocumentCubit {
   Future<List<int>?> signatureBytes(int stepNo, int revision) async {
     try {
       return await _docs.signatureBytes(id, stepNo, revision);

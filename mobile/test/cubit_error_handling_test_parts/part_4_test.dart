@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
@@ -15,9 +14,6 @@ import 'package:flow_mobile/features/home/domain/entities/home_summary.dart';
 import 'package:flow_mobile/features/home/domain/repositories/home_repository.dart';
 import 'package:flow_mobile/features/home/presentation/cubit/home_cubit.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
-import 'package:flow_mobile/features/settings/domain/repositories/collaboration_repository.dart';
-import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
-import 'package:flow_mobile/features/settings/presentation/cubit/delegations_cubit.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/users_cubit.dart';
 
 late List<String> lines;
@@ -29,23 +25,24 @@ void main() {
   });
   tearDown(() => FlowErrorLog.sink = debugPrint);
 
-  test('ArchiveListCubit search retargets; refresh repeats the same query', () async {
-    final repo = _Archive();
-    final notice = NoticeCubit();
-    final cubit = ArchiveListCubit(repo, notice);
-    await pumpEventQueue();
-    await cubit.search(
-      const ArchiveQuery(text: '  contract ', siteId: 's1'),
-    );
-    await cubit.refresh();
-    expect(repo.queries, [
-      ('', null),
-      ('contract', 's1'),
-      ('contract', 's1'),
-    ]);
-    await cubit.close();
-    await notice.close();
-  });
+  test(
+    'ArchiveListCubit search retargets; refresh repeats the same query',
+    () async {
+      final repo = _Archive();
+      final notice = NoticeCubit();
+      final cubit = ArchiveListCubit(repo, notice);
+      await pumpEventQueue();
+      await cubit.search(const ArchiveQuery(text: '  contract ', siteId: 's1'));
+      await cubit.refresh();
+      expect(repo.queries, [
+        ('', null),
+        ('contract', 's1'),
+        ('contract', 's1'),
+      ]);
+      await cubit.close();
+      await notice.close();
+    },
+  );
 
   test('HomeCubit failure is a ResourceFailed, not a throw', () async {
     final cubit = HomeCubit(_Home(), approver: true, dashboards: false);
@@ -65,8 +62,8 @@ void main() {
     expect(await cubit.depts, isEmpty);
     expect(
       lines.any(
-        (l) => l.contains('level=swallowed') &&
-            l.contains('source=users:sites'),
+        (l) =>
+            l.contains('level=swallowed') && l.contains('source=users:sites'),
       ),
       isTrue,
     );
@@ -80,8 +77,8 @@ void main() {
     expect(cubit.state, AuthStatus.signedOut);
     expect(
       lines.any(
-        (l) => l.contains('level=swallowed') &&
-            l.contains('source=auth:restore'),
+        (l) =>
+            l.contains('level=swallowed') && l.contains('source=auth:restore'),
       ),
       isTrue,
     );
@@ -105,6 +102,7 @@ class _Archive implements ArchiveRepository {
     queries.add((query, siteId));
     return {'items': []};
   }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

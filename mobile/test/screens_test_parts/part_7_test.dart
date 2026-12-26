@@ -1,24 +1,13 @@
 import 'dart:convert';
 
 import 'package:flow_mobile/core/network/api_client.dart';
-import 'package:flow_mobile/features/auth/presentation/views/login_screen.dart';
-import 'package:flow_mobile/features/documents/presentation/views/document_screen.dart';
 import 'package:flow_mobile/features/shell/presentation/views/shell_screen.dart';
 
 import '../support/fake_server.dart';
 import '../support/harness.dart';
 
-import 'package:flow_mobile/features/settings/presentation/views/settings_screens.dart';
-import 'package:flow_mobile/features/archive/presentation/views/archive_screens.dart';
 import 'package:flow_mobile/features/access_requests/presentation/views/access_request_screens.dart';
-import 'package:flow_mobile/features/settings/presentation/views/access_screen.dart';
-import 'package:flow_mobile/features/settings/presentation/views/capabilities_screen.dart';
-import 'package:flow_mobile/features/settings/presentation/views/doc_types_screen.dart';
-import 'package:flow_mobile/features/settings/presentation/views/factories_screen.dart';
-import 'package:flow_mobile/features/settings/presentation/views/users_screen.dart';
-import 'package:flow_mobile/features/settings/presentation/views/doc_type_editor_screen.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -73,14 +62,15 @@ void main() {
     (tester) async {
       final mock = MockClient((req) async {
         final p = req.url.path.replaceFirst('/api/v1', '');
-        if (p == '/auth/login')
+        if (p == '/auth/login') {
           return http.Response(
             jsonEncode({'accessToken': 't', 'expiresIn': 900}),
             200,
             headers: {'set-cookie': 'flow_rt=r1; Path=/'},
           );
+        }
         Object? body;
-        if (p == '/me')
+        if (p == '/me') {
           body = {
             'fullName': 'Test User',
             'roles': ['standard_user', 'dept_manager'],
@@ -98,7 +88,8 @@ void main() {
               'communication.dm': false,
             },
           };
-        if (p == '/document-types')
+        }
+        if (p == '/document-types') {
           body = {
             'items': [
               {
@@ -110,11 +101,13 @@ void main() {
               },
             ],
           };
+        }
         if (p == '/documents' ||
             p == '/inbox' ||
             p == '/notifications' ||
-            p == '/dm/conversations')
+            p == '/dm/conversations') {
           body = {'items': [], 'total': 0, 'unread': 0, 'unreadTotal': 0};
+        }
         return body == null
             ? http.Response('{}', 404)
             : http.Response(jsonEncode(body), 200);
