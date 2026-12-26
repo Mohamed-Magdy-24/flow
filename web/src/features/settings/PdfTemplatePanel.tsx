@@ -1,10 +1,3 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button, Card, Input, Select, useToast } from '../../design-system/components';
-import { api, fetchBlobUrl, uploadFile } from '../../shared/api/client';
-import { useApiError } from '../../shared/hooks/useApiError';
-import './PdfTemplatePanel.css';
 export type { PdfField } from './PdfTemplatePanel_parts/part_0';
 export type { TemplateState } from './PdfTemplatePanel_parts/part_1';
 export { round2 } from './PdfTemplatePanel_parts/part_2';

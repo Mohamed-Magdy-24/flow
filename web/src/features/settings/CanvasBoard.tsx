@@ -1,10 +1,3 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Circle, GitBranch, ListTree, Maximize2, Minimize2, Paperclip, Play, Plus, Route, Trash2, UserCheck, Workflow, Zap } from 'lucide-react';
-import { Button, IconButton } from '../../design-system/components';
-import { conditionFields, simulate, type SimResult } from './canvasSimulation';
-import './CanvasBoard.css';
 export type { BoardNode } from './CanvasBoard_parts/part_0';
 export type { BoardEdge } from './CanvasBoard_parts/part_1';
 export type { Board } from './CanvasBoard_parts/part_2';
