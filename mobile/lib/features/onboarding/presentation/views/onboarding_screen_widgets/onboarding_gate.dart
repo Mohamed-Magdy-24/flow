@@ -15,7 +15,7 @@ class OnboardingGate extends StatelessWidget {
         final t = context.watch<LocaleCubit>().state;
         return switch (state.phase) {
           OnboardingPhase.loading => Scaffold(
-            body: Center(child: FlowLoading(size: flowScreenMarkSize(context))),
+            body: FlowLoadingView(size: flowScreenMarkSize(context)),
           ),
           OnboardingPhase.failed => Scaffold(
             body: Padding(

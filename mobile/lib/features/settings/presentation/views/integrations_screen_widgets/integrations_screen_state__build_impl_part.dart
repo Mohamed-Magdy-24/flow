@@ -32,9 +32,7 @@ extension _IntegrationsScreenStateParts3 on _IntegrationsScreenState {
           : _items == null
           ? ListView(
               padding: const EdgeInsets.all(Tk.s4),
-              children: const [
-                FlowLoadingView(size: 64, inCard: true),
-              ],
+              children: const [FlowLoadingView(size: 64, inCard: true)],
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
