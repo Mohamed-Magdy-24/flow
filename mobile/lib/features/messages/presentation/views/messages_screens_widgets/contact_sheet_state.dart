@@ -60,7 +60,7 @@ class _ContactSheetState extends State<_ContactSheet> {
                                   .join(' · '),
                               style: flowText(Tk.tXs, color: Palette.muted),
                             ),
-                            onTap: () => Navigator.of(context).pop(c),
+                            onTap: () => context.safePop(c),
                           ),
                       ],
                     ),

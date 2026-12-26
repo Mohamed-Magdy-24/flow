@@ -20,7 +20,11 @@ extension FlowResponsive on BuildContext {
 
   /// Frame padding for a screen's scroll body: 16 on a phone, 24 then 32 as room allows —
   /// the same ramp the web page padding climbs.
-  double get pagePad => isCompact ? Tk.s4 : isMedium ? Tk.s6 : Tk.s8;
+  double get pagePad => isCompact
+      ? Tk.s4
+      : isMedium
+      ? Tk.s6
+      : Tk.s8;
 
   /// The drawer never takes the whole of a small phone: at most 84% of the width, the same
   /// share the web drawer takes, and never more than its drawn measure.
@@ -36,10 +40,10 @@ class FlowContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: Tk.contentMax),
-          child: child,
-        ),
-      );
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: Tk.contentMax),
+      child: child,
+    ),
+  );
 }

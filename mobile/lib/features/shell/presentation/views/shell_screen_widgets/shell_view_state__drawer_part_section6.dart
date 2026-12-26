@@ -49,26 +49,23 @@ extension _ShellViewStateDrawerSupport on _ShellViewState {
         t('navGuide'),
         badge: _guideBadge,
         active: false,
-        onTap: () =>
-            Navigator.of(context).push(flowRoute((_) => const GuideScreen())).then(
-                  (_) {
-                    _guideCheckedFor = null;
-                  },
-                ),
+        onTap: () => context.pushNamed(FlowRoute.guide.name).then((_) {
+          _guideCheckedFor = null;
+        }),
       ),
       item(
         LucideIcons.userCog,
         t('navAccount'),
         active: false,
-        onTap: () =>
-            Navigator.of(context).push(flowRoute((_) => const AccountScreen())),
+        onTap: () => context.pushNamed(FlowRoute.account.name),
       ),
       item(
         LucideIcons.bellRing,
         t('navNotifPrefs'),
         active: false,
-        onTap: () => Navigator.of(context)
-            .push(flowRoute((_) => const NotificationPrefsScreen())),
+        onTap: () =>
+            Navigator.of(context)
+                .push(flowRoute((_) => const NotificationPrefsScreen())),
       ),
     ];
   }

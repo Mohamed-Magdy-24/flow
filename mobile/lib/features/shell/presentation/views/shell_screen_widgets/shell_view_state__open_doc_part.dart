@@ -15,7 +15,7 @@ extension _ShellViewStateParts3 on _ShellViewState {
     // grant is explained step by step.
     final payload = n['payload'];
     if (payload is Map && payload['kind'] == 'role_guide') {
-      await Navigator.of(context).push(flowRoute((_) => const GuideScreen()));
+      await context.pushNamed(FlowRoute.guide.name);
       _guideCheckedFor = null;
       _reload();
       return;

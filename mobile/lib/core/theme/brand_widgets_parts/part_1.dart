@@ -33,8 +33,7 @@ class _FlowRefreshIndicatorState extends State<FlowRefreshIndicator> {
   }
 
   bool _onNotification(ScrollNotification notification) {
-    if (notification.depth != 0 ||
-        notification.metrics.axis != Axis.vertical) {
+    if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
       return false;
     }
     if (_refreshing) return false;
@@ -72,7 +71,9 @@ class _FlowRefreshIndicatorState extends State<FlowRefreshIndicator> {
                 child: Center(
                   child: Opacity(
                     opacity: progress,
-                    child: FlowLoading(size: _markSize * (0.5 + 0.5 * progress)),
+                    child: FlowLoading(
+                      size: _markSize * (0.5 + 0.5 * progress),
+                    ),
                   ),
                 ),
               ),

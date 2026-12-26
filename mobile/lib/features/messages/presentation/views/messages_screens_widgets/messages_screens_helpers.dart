@@ -27,8 +27,9 @@ Future<void> startConversation(
     if (picked == null || !context.mounted) return;
     try {
       final id = await contacts.open('${picked['id']}');
-      await Navigator.of(context).push(
-        flowRoute((_) => ThreadScreen(id: id, peer: '${picked['full_name']}')),
+      await context.pushNamed(
+        FlowRoute.thread.name,
+        pathParameters: {'id': id},
       );
       onDone?.call();
     } catch (e) {

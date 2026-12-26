@@ -24,23 +24,28 @@ bool hasAnyCapability(JsonMap me, List<String> capabilities) {
 /// actually perform. A standard user is never walked through creating
 /// locations; a system admin is.
 List<OnboardingStep> onboardingStepsFor(JsonMap me) => [
-      const OnboardingStep('welcome'),
-      const OnboardingStep('documents'),
-      const OnboardingStep('approvals'),
-      const OnboardingStep('account', target: 'account'),
-      const OnboardingStep('notifications', target: 'notifications'),
-      if (hasAnyCapability(me, const ['manageSites']))
-        const OnboardingStep('locations', target: 'locations'),
-      if (hasAnyCapability(
-          me, const ['manageUserRoles', 'manageAccess', 'users.suspend']))
-        const OnboardingStep('people', target: 'people'),
-      if (hasAnyCapability(me, const ['manageDocuments']))
-        const OnboardingStep('types', target: 'types'),
-      if (hasAnyCapability(
-          me, const ['admin.integrations', 'integrations.ownAccount']))
-        const OnboardingStep('integrations', target: 'integrations'),
-      const OnboardingStep('guide', target: 'guide'),
-    ];
+  const OnboardingStep('welcome'),
+  const OnboardingStep('documents'),
+  const OnboardingStep('approvals'),
+  const OnboardingStep('account', target: 'account'),
+  const OnboardingStep('notifications', target: 'notifications'),
+  if (hasAnyCapability(me, const ['manageSites']))
+    const OnboardingStep('locations', target: 'locations'),
+  if (hasAnyCapability(me, const [
+    'manageUserRoles',
+    'manageAccess',
+    'users.suspend',
+  ]))
+    const OnboardingStep('people', target: 'people'),
+  if (hasAnyCapability(me, const ['manageDocuments']))
+    const OnboardingStep('types', target: 'types'),
+  if (hasAnyCapability(me, const [
+    'admin.integrations',
+    'integrations.ownAccount',
+  ]))
+    const OnboardingStep('integrations', target: 'integrations'),
+  const OnboardingStep('guide', target: 'guide'),
+];
 
 /// True when the account has already finished (or skipped) the tour.
 /// The server stamps `onboardingCompletedAt` on PATCH /me/onboarding;
