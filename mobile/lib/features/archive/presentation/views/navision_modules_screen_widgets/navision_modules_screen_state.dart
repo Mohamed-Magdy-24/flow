@@ -2,9 +2,9 @@ part of '../navision_modules_screen.dart';
 
 class _NavisionModulesScreenState extends State<NavisionModulesScreen> {
   final _q = TextEditingController();
-  List<JsonMap> _modules = const [];
-  JsonMap? _selected;
-  List<JsonMap> _records = const [];
+  List<PayloadDto> _modules = const [];
+  PayloadDto? _selected;
+  List<PayloadDto> _records = const [];
   bool _loaded = false;
   bool _writable = false;
   Timer? _poll;

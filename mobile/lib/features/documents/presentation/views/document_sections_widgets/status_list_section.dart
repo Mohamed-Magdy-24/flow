@@ -4,15 +4,15 @@ part of '../document_sections.dart';
 /// status list. The words come from the type's own list, not from a fixed set in the app.
 class StatusListSection extends StatelessWidget {
   const StatusListSection({super.key, required this.doc, required this.t});
-  final JsonMap doc;
+  final PayloadDto doc;
   final Strings t;
 
   @override
   Widget build(BuildContext context) {
     final statuses = _maps(doc['statuses']);
-    final current = doc['currentStatus'] as JsonMap?;
+    final current = PayloadDto.fromDynamic(doc['currentStatus']);
     if (statuses.isEmpty) return const SizedBox.shrink();
-    String label(JsonMap e) {
+    String label(PayloadDto e) {
       final own = t.isAr
           ? e['nameAr'] ?? e['nameEn']
           : e['nameEn'] ?? e['nameAr'];
@@ -31,11 +31,11 @@ class StatusListSection extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                '${e['code']}' == '${current?['code']}'
+                '${e['code']}' == '${current['code']}'
                     ? LucideIcons.circleDot
                     : LucideIcons.circle,
                 size: 14,
-                color: '${e['code']}' == '${current?['code']}'
+                color: '${e['code']}' == '${current['code']}'
                     ? Palette.accent
                     : Palette.subtle,
               ),
@@ -45,7 +45,7 @@ class StatusListSection extends StatelessWidget {
                   label(e),
                   style: flowText(
                     Tk.tSm,
-                    w: '${e['code']}' == '${current?['code']}'
+                    w: '${e['code']}' == '${current['code']}'
                         ? FontWeight.w600
                         : FontWeight.w400,
                   ),

@@ -30,11 +30,11 @@ class DocTypesScreen extends StatelessWidget {
   Widget _body(
     BuildContext context,
     Strings t,
-    ResourceState<List<JsonMap>> state,
+    ResourceState<List<PayloadDto>> state,
   ) {
-    final items = state is ResourceLoaded<List<JsonMap>>
+    final items = state is ResourceLoaded<List<PayloadDto>>
         ? state.data
-        : const <JsonMap>[];
+        : const <PayloadDto>[];
     return ListView(
       padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
       children: [
@@ -50,9 +50,9 @@ class DocTypesScreen extends StatelessWidget {
             ),
           ),
         ),
-        if (state is ResourceLoading<List<JsonMap>>)
+        if (state is ResourceLoading<List<PayloadDto>>)
           FlowLoadingView(size: 64, inCard: true)
-        else if (state is ResourceFailed<List<JsonMap>>)
+        else if (state is ResourceFailed<List<PayloadDto>>)
           FlowFailed(
             message: failureText(t, state.failure),
             onRetry: () => context.read<DocTypesCubit>().reload(),
@@ -112,7 +112,7 @@ class DocTypesScreen extends StatelessWidget {
       create: (context) => DocTypesCubit(context.read<AdminRepository>()),
       child: Scaffold(
         appBar: adminBar(t, context),
-        body: BlocBuilder<DocTypesCubit, ResourceState<List<JsonMap>>>(
+        body: BlocBuilder<DocTypesCubit, ResourceState<List<PayloadDto>>>(
           builder: (context, state) => _body(context, t, state),
         ),
       ),

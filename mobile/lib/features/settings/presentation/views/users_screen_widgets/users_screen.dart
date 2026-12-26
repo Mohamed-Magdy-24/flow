@@ -5,16 +5,16 @@ class UsersScreen extends StatelessWidget {
     super.key,
     required this.roleCatalog,
     this.roleDetails = const [],
-    this.eff = const {},
+    this.eff = const PayloadDto.empty(),
     this.myId,
   });
-  final Map<String, dynamic> eff;
+  final PayloadDto eff;
   final String? myId;
   final List<String> roleCatalog;
 
   /// The catalogue rows behind [roleCatalog] (code + flags) from /me; empty in tests
   /// and offline, where the seeded fallback flags answer instead.
-  final List<Map<String, dynamic>> roleDetails;
+  final List<PayloadDto> roleDetails;
 
   @override
   Widget build(BuildContext context) => _buildImpl(context);

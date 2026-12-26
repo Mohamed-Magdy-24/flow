@@ -20,11 +20,14 @@ class _AccessSheetState extends State<_AccessSheet> {
   Future<void> _save() async {
     setState(() => _busy = true);
     try {
-      await widget.cubit.saveAccess('${widget.user['id']}', {
-        'typeCodes': _types.toList(),
-        'siteIds': _sites.toList(),
-        'departmentId': _dept,
-      });
+      await widget.cubit.saveAccess(
+        '${widget.user['id']}',
+        PayloadDto({
+          'typeCodes': _types.toList(),
+          'siteIds': _sites.toList(),
+          'departmentId': _dept,
+        }),
+      );
       if (!mounted) return;
       gToast(context, t('access.saved'));
       context.safePop(true);
@@ -37,10 +40,10 @@ class _AccessSheetState extends State<_AccessSheet> {
 
   Widget _checks(
     String label,
-    List<Map<String, dynamic>> items,
+    List<PayloadDto> items,
     Set<String> selected,
-    String Function(Map<String, dynamic>) idOf,
-    String Function(Map<String, dynamic>) nameOf,
+    String Function(PayloadDto) idOf,
+    String Function(PayloadDto) nameOf,
   ) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -64,12 +67,9 @@ class _AccessSheetState extends State<_AccessSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final types = ((widget.options['types'] as List?) ?? const [])
-        .cast<Map<String, dynamic>>();
-    final sites = ((widget.options['sites'] as List?) ?? const [])
-        .cast<Map<String, dynamic>>();
-    final depts = ((widget.options['departments'] as List?) ?? const [])
-        .cast<Map<String, dynamic>>();
+    final types = widget.options.list('types');
+    final sites = widget.options.list('sites');
+    final depts = widget.options.list('departments');
     return Padding(
       padding: EdgeInsets.fromLTRB(
         Tk.s4,

@@ -14,8 +14,8 @@ class TrackingState {
   });
   final int hours;
   final String? siteId;
-  final ResourceState<List<JsonMap>> stuck;
-  final ResourceState<List<JsonMap>> workload;
+  final ResourceState<List<PayloadDto>> stuck;
+  final ResourceState<List<PayloadDto>> workload;
 }
 
 /// The two tracking lists and the filters (waiting time, factory) that drive them.
@@ -32,7 +32,7 @@ class TrackingCubit extends Cubit<TrackingState> {
 
   void _refresh(int hours, String? siteId) {
     emit(TrackingState(hours: hours, siteId: siteId));
-    _fetch<List<JsonMap>>(
+    _fetch<List<PayloadDto>>(
       _repo.stuck(hours: hours, siteId: siteId),
       hours,
       siteId,
@@ -43,7 +43,7 @@ class TrackingCubit extends Cubit<TrackingState> {
         workload: s.workload,
       ),
     );
-    _fetch<List<JsonMap>>(
+    _fetch<List<PayloadDto>>(
       _repo.workload(siteId: siteId),
       hours,
       siteId,

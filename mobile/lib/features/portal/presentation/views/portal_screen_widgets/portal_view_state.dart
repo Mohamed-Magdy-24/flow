@@ -9,7 +9,7 @@ class _PortalViewState extends State<_PortalView> {
   String? _connectionId;
   String? _from;
   String? _to;
-  List<JsonMap> _papers = const [];
+  List<PayloadDto> _papers = const [];
   bool _papersLoaded = false;
 
   @override

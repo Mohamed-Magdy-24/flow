@@ -34,7 +34,7 @@ extension _NavisionModulesScreenStateParts3 on _NavisionModulesScreenState {
           else if (_modules.isEmpty)
             FlowLoadingView(size: 64, inCard: true)
           else ...[
-            DropdownButton<JsonMap>(
+            DropdownButton<PayloadDto>(
               isExpanded: true,
               value: _selected,
               items: [
@@ -63,8 +63,8 @@ extension _NavisionModulesScreenStateParts3 on _NavisionModulesScreenState {
                 onPressed: () => _edit(
                   '',
                   _records.isEmpty
-                      ? const {}
-                      : Map<String, dynamic>.from(
+                      ? const PayloadDto.empty()
+                      : PayloadDto.from(
                           (_records.first['fields'] as Map).map(
                             (k, v) => MapEntry('$k', ''),
                           ),
@@ -95,15 +95,17 @@ extension _NavisionModulesScreenStateParts3 on _NavisionModulesScreenState {
                           TextButton(
                             onPressed: () => _edit(
                               '${r['key']}',
-                              Map<String, dynamic>.from(r['fields'] as Map),
+                              PayloadDto.fromDynamic(r['fields'] as Map),
                             ),
                             child: Text(t('commonEdit')),
                           ),
                           TextButton(
-                            onPressed: () => _write({
-                              'action': 'delete',
-                              'key': '${r['key']}',
-                            }),
+                            onPressed: () => _write(
+                              PayloadDto({
+                                'action': 'delete',
+                                'key': '${r['key']}',
+                              }),
+                            ),
                             child: Text(t('delete')),
                           ),
                         ],

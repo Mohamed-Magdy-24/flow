@@ -1,4 +1,3 @@
-import 'package:flow_mobile/core/router/flow_pop.dart';
 import 'package:flow_mobile/core/router/flow_routes.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,6 +14,7 @@ import 'package:flow_mobile/core/theme/theme.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/onboarding/domain/onboarding_steps.dart';
 import 'package:flow_mobile/features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:flow_mobile/features/onboarding/presentation/cubit/onboarding_tour_cubit.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/views/guide_targets.dart';
 

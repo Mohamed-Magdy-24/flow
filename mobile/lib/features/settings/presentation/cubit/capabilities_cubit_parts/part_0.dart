@@ -18,7 +18,7 @@ class CapabilitiesState {
 
   final bool loading;
   final Object? error;
-  final List<JsonMap> caps, sites, deptList;
+  final List<PayloadDto> caps, sites, deptList;
   final String scope, dur;
   final Set<String> depts;
 
@@ -26,20 +26,20 @@ class CapabilitiesState {
   final Map<String, Map<String, String>> values;
 
   /// key|site|department -> what is stored now, so an unchanged grant keeps its own end date.
-  final Map<String, JsonMap> orig;
+  final Map<String, PayloadDto> orig;
   final bool saving;
 
   CapabilitiesState copyWith({
     bool? loading,
     Object? error,
-    List<JsonMap>? caps,
-    List<JsonMap>? sites,
-    List<JsonMap>? deptList,
+    List<PayloadDto>? caps,
+    List<PayloadDto>? sites,
+    List<PayloadDto>? deptList,
     String? scope,
     String? dur,
     Set<String>? depts,
     Map<String, Map<String, String>>? values,
-    Map<String, JsonMap>? orig,
+    Map<String, PayloadDto>? orig,
     bool? saving,
   }) => CapabilitiesState(
     loading: loading ?? this.loading,

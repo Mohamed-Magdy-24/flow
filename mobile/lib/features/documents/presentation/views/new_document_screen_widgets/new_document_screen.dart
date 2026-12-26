@@ -10,8 +10,8 @@ class NewDocumentScreen extends StatelessWidget {
     this.autosaveStore = const SecureDraftAutosaveStore(),
   });
   final bool canOnBehalf;
-  final List<Map<String, dynamic>> types;
-  final List<Map<String, dynamic>> sites;
+  final List<PayloadDto> types;
+  final List<PayloadDto> sites;
 
   /// The signed-in account, so an autosaved form is only ever restored to
   /// the person who typed it.

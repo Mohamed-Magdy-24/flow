@@ -9,8 +9,9 @@ extension ApiClientTransport on ApiClient {
       throw ApiException(response.statusCode, _decode(response));
     }
     _access =
-        (jsonDecode(utf8.decode(response.bodyBytes))
-                as Map<String, dynamic>)['accessToken']
+        PayloadDto.fromDynamic(
+              jsonDecode(utf8.decode(response.bodyBytes)),
+            )['accessToken']
             as String?;
     final cookie = RegExp('${AppConfig.refreshCookie}=([^;]+)')
         .firstMatch(response.headers['set-cookie'] ?? '');

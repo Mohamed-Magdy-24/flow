@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.5
+
+Final Map DTO / Stateful tranche: every API, repository, Cubit and UI boundary now carries PayloadDto (or a feature DTO built from one) instead of a raw Map/JsonMap; the raw JSON map lives only inside PayloadDto, with typed display accessors and content equality. The onboarding tour step moved from StatefulWidget to OnboardingTourCubit, and the architecture guard now fails on any returning raw Map boundary or unclassified StatefulWidget. Remaining StatefulWidgets own controllers/lifecycle or isolated ephemeral sheet/gesture/drawing state.
+
 ## 1.5.4
 
 Deferred mobile refactor tranche: reusable FlowLoadingView/FlowEmptyView/FlowErrorView adopted across feature screens (ad-hoc centered loading states eliminated), ListView.builder for the message thread, contact sheet and person picker, typed ContactDto/ConversationDto/MessageDto at the messaging repository boundary, and tightened architecture ratchets (Map< in features, builder and state-view baselines). StatefulWidget form controllers remain at their capped baseline; they own text/scroll controllers whose lifecycle is the widget's.

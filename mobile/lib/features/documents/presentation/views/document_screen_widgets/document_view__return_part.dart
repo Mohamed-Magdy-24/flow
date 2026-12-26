@@ -3,7 +3,7 @@ part of '../document_screen.dart';
 extension _DocumentViewParts2 on _DocumentView {
   /// Sending it back with a reason: to the writer, or to the accounts admin. The reason is required
   /// and the same length rule as the web applies, so a paper never comes back with nothing on it.
-  Future<void> _return(BuildContext context, Map<String, dynamic> doc) async {
+  Future<void> _return(BuildContext context, PayloadDto doc) async {
     final t = _t(context);
     final cubit = _cubit(context);
     final comment = TextEditingController();

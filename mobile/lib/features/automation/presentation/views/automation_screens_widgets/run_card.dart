@@ -3,8 +3,8 @@ part of '../automation_screens.dart';
 class _RunCard extends StatelessWidget {
   const _RunCard({required this.t, required this.run, this.workflow});
   final Strings t;
-  final JsonMap run;
-  final JsonMap? workflow;
+  final PayloadDto run;
+  final PayloadDto? workflow;
 
   @override
   Widget build(BuildContext context) {

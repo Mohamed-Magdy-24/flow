@@ -11,13 +11,13 @@ class DocumentDetail {
     this.attachments,
     this.links,
   );
-  final JsonMap doc;
-  final JsonMap? paper;
+  final PayloadDto doc;
+  final PayloadDto? paper;
   final List<dynamic>? trail;
   final bool canPaper;
-  final JsonMap eff;
+  final PayloadDto eff;
   final List<dynamic> attachments;
 
   /// Parents and children in the paper tree; empty when it stands alone.
-  final JsonMap? links;
+  final PayloadDto? links;
 }
