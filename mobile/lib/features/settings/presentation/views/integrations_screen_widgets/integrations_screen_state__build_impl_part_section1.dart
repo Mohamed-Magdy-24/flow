@@ -1,7 +1,7 @@
 part of '../integrations_screen.dart';
 
 extension _IntegrationsScreenStateParts3Section1 on _IntegrationsScreenState {
-  Widget _integrationsScreenStateBuildImplPartSection1(dynamic c, dynamic t) {
+  Widget _integrationsScreenStateBuildImplPartSection1(dynamic c, String Function(String) t) {
     return PageIn(
       child: Padding(
         padding: const EdgeInsets.only(bottom: Tk.s3),

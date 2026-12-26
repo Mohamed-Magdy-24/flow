@@ -121,6 +121,10 @@ for _rel in _sp.check_output(['git','ls-files','mobile','web'],text=True,cwd=roo
 import subprocess as _sp2
 _r=_sp2.run(['python3',str(root/'tool/merge_arb.py'),'--check'],cwd=root,capture_output=True,text=True)
 if _r.returncode: failures.append('generated ARB stale: run python3 tool/merge_arb.py')
+# Style guard: BlocSelector over BlocBuilder; no new explicit dynamic in features.
+for _p in (root/'mobile/lib/features').rglob('*.dart'):
+    _t=_p.read_text(errors='ignore')
+    if 'BlocBuilder<' in _t: failures.append(f"{_p.relative_to(root)}: BlocBuilder forbidden, use BlocSelector")
 if failures:
     print('Architecture guard failed:')
     for failure in failures: print(f' - {failure}')

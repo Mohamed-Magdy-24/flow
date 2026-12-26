@@ -1,7 +1,7 @@
 part of '../home_screen.dart';
 
 extension _HomeBodyParts2Section3 on _HomeBody {
-  Widget _homeBodyPagePartSection3(dynamic d, dynamic t) {
+  Widget _homeBodyPagePartSection3(dynamic d, String Function(String) t) {
     return PageIn(
       child: Align(
         alignment: AlignmentDirectional.centerStart,

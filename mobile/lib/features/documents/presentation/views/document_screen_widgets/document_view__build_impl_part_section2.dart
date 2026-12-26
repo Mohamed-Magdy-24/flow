@@ -5,7 +5,7 @@ extension _DocumentViewParts5Section2 on _DocumentView {
     BuildContext context,
     dynamic failure,
     dynamic forbidden,
-    dynamic t,
+    String Function(String) t,
   ) {
     return ListView(
       padding: const EdgeInsets.all(Tk.s4),

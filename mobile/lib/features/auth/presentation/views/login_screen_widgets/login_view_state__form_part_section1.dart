@@ -4,7 +4,7 @@ extension _LoginViewStateParts2Section1 on _LoginViewState {
   Widget _loginViewStateFormPartSection1(
     dynamic cubit,
     dynamic state,
-    dynamic t,
+    String Function(String) t,
   ) {
     return InkWell(
       onTap: () => cubit.setRememberMe(!state.rememberMe),

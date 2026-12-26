@@ -10,8 +10,7 @@ extension _CapabilitiesScreenParts2 on CapabilitiesScreen {
         userId: '${user['id']}',
         roleCodes: (user['roleCodes'] as List?) ?? const [],
       ),
-      child: BlocBuilder<CapabilitiesCubit, CapabilitiesState>(
-        builder: (context, state) {
+      child: BlocSelector<CapabilitiesCubit, CapabilitiesState, CapabilitiesState>(selector: (state) => state, builder: (context, state) {
           final cubit = context.read<CapabilitiesCubit>();
           final areas = <String, List<PayloadDto>>{};
           for (final c in state.caps) {

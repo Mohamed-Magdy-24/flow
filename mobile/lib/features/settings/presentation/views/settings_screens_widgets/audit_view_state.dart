@@ -14,8 +14,7 @@ class _AuditViewState extends State<_AuditView> {
   String _when(String iso) => formatTimestamp(iso, isAr: t.isAr, seconds: true);
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<AuditCubit, AuditState>(
-    builder: (context, state) => _page(context, state),
+  Widget build(BuildContext context) => BlocSelector<AuditCubit, AuditState, AuditState>(selector: (state) => state, builder: (context, state) => _page(context, state),
   );
 
   Widget _page(BuildContext context, AuditState state) {

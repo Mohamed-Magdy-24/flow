@@ -6,7 +6,7 @@ extension _AccountViewStateParts2Section1 on _AccountViewState {
     dynamic cubit,
     dynamic me,
     dynamic photoBusy,
-    dynamic t,
+    String Function(String) t,
   ) {
     return Row(
       children: [

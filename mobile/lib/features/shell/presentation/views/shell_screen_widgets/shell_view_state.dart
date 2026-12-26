@@ -32,8 +32,7 @@ class _ShellViewState extends State<_ShellView> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<ShellCubit, ShellState>(
-    builder: (context, state) => _page(context, state),
+  Widget build(BuildContext context) => BlocSelector<ShellCubit, ShellState, ShellState>(selector: (state) => state, builder: (context, state) => _page(context, state),
   );
 
   void _updateState(VoidCallback fn) => setState(fn);

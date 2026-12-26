@@ -3,7 +3,7 @@ part of '../home_screen.dart';
 extension _HomeBodyParts2Section6 on _HomeBody {
   Widget _homeBodyPagePartSection6(
     dynamic submitted,
-    dynamic t,
+    String Function(String) t,
     dynamic thisMonth,
   ) {
     return Row(

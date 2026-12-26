@@ -3,7 +3,7 @@ part of '../shell_screen.dart';
 extension _ShellViewStateParts2Section6 on _ShellViewState {
   PreferredSizeWidget _shellViewStatePagePartSection6(
     dynamic counts,
-    dynamic t,
+    String Function(String) t,
   ) {
     return FlowTopBar(
       leading: RoundIconButton(

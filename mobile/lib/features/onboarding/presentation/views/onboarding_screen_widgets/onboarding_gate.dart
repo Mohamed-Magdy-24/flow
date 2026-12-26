@@ -10,8 +10,7 @@ class OnboardingGate extends StatelessWidget {
       context.read<ProfileRepository>(),
       context.read<NoticeCubit>(),
     ),
-    child: BlocBuilder<OnboardingCubit, OnboardingState>(
-      builder: (context, state) {
+    child: BlocSelector<OnboardingCubit, OnboardingState, OnboardingState>(selector: (state) => state, builder: (context, state) {
         final t = context.watch<LocaleCubit>().state;
         return switch (state.phase) {
           OnboardingPhase.loading => Scaffold(

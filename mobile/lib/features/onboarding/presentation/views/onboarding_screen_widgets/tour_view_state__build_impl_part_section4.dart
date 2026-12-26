@@ -6,7 +6,7 @@ extension _TourViewStateParts1Section4 on _TourViewState {
     dynamic current,
     dynamic hero,
     dynamic step,
-    dynamic t,
+    String Function(String) t,
     dynamic target,
   ) {
     return Expanded(

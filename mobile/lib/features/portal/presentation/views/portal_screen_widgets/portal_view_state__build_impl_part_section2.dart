@@ -4,7 +4,7 @@ extension _PortalViewStateParts2Section2 on _PortalViewState {
   Widget _portalViewStateBuildImplPartSection2(
     dynamic isMounted,
     BuildContext context,
-    dynamic t,
+    String Function(String) t,
   ) {
     return FlowCard(
       child: Column(

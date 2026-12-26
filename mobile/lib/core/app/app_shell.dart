@@ -7,8 +7,7 @@ import 'package:flow_mobile/core/app/locale_cubit.dart';
 
 /// Wraps every route: reading direction follows the language, and every [Notice] from a cubit becomes a snack bar.
 Widget flowAppBuilder(BuildContext context, Widget? child) =>
-    BlocBuilder<LocaleCubit, Strings>(
-      builder: (context, strings) => MediaQuery(
+    BlocSelector<LocaleCubit, Strings, Strings>(selector: (state) => state, builder: (context, strings) => MediaQuery(
         // Honour the system text size, bounded: below 0.85 the label steps stop reading, above
         // 1.3 the drawn plates (a stamp, a count, a table row) break apart instead of growing.
         data: MediaQuery.of(context).copyWith(

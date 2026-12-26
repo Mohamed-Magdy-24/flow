@@ -3,7 +3,7 @@ part of '../users_screen.dart';
 extension _UsersScreenParts2Section1 on UsersScreen {
   Widget _usersScreenBuildImplPartSection1(
     BuildContext context,
-    dynamic t,
+    String Function(String) t,
     dynamic u,
     dynamic users,
   ) {
