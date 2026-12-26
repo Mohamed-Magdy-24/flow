@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { useToast } from '../../design-system/components';
+import { api } from '../../shared/api/client';
+import type { RoleRecord } from '../../shared/api/types';
+import { useAuth } from '../../shared/auth/AuthContext';
+import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
+import type { RoleForm } from './RoleFormDialog';
+
+export const EMPTY_ROLE: RoleForm = {
+  code: '', nameEn: '', nameAr: '', active: true,
+  allSites: false, siteWideView: false, topApprover: false,
+  adminGrantOnly: false, signupOffered: false, claimScope: 'none', capabilities: [],
+};
+
+export function useRolesPage() {
+  const { t, i18n } = useTranslation();
+  const { can, profile } = useAuth();
+  const toast = useToast();
+  const apiError = useApiError();
+  const fieldErrors = useFieldErrors();
+  const queryClient = useQueryClient();
+  const allowed = can('manageUserRoles');
+  const roles = useQuery({ queryKey: ['roles'], queryFn: () => api<{ items: RoleRecord[] }>('/roles'), enabled: allowed });
+  const [editing, setEditing] = useState<RoleRecord | 'new' | null>(null);
+  const [form, setForm] = useState<RoleForm>(EMPTY_ROLE);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const open = (role: RoleRecord | 'new') => {
+    setErrors({});
+    setForm(role === 'new' ? EMPTY_ROLE : {
+      code: role.code, nameEn: role.nameEn, nameAr: role.nameAr, active: role.active,
+      allSites: role.allSites, siteWideView: role.siteWideView, topApprover: role.topApprover,
+      adminGrantOnly: role.adminGrantOnly, signupOffered: role.signupOffered,
+      claimScope: role.claimScope, capabilities: [...role.capabilities],
+    });
+    setEditing(role);
+  };
+  const save = useMutation({
+    mutationFn: () => {
+      const { code, ...rest } = form;
+      return editing === 'new'
+        ? api('/roles', { method: 'POST', body: { code: code.trim().toLowerCase(), ...rest } })
+        : api(`/roles/${code}`, { method: 'PUT', body: rest });
+    },
+    onSuccess: async () => {
+      setEditing(null);
+      toast('success', t('settings.saved'));
+      await queryClient.invalidateQueries({ queryKey: ['roles'] });
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+    },
+    onError: (error) => { setErrors(fieldErrors(error)); toast('error', apiError(error)); },
+  });
+  const caps = (profile?.catalog?.capabilities ?? []).filter((capability) => capability.enforced);
+  const byArea = caps.reduce<Record<string, typeof caps>>((acc, capability) => ({
+    ...acc,
+    [capability.area]: [...(acc[capability.area] ?? []), capability],
+  }), {});
+  return { t, allowed, roles, editing, setEditing, form, setForm, errors, ar: i18n.language === 'ar',
+    byArea, open, save };
+}
