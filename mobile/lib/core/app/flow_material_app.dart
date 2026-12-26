@@ -1,3 +1,5 @@
+import '../router/flow_router.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +27,10 @@ class FlowMaterialApp extends StatefulWidget {
 }
 
 class FlowMaterialAppState extends State<FlowMaterialApp> {
+  late final _router = buildFlowRouter(
+    home: (ctx) =>
+        _homeFor(ctx.watch<AuthCubit>().state, ctx.watch<LocaleCubit>().state),
+  );
   bool _asked = false;
   String? _pushLocale;
 
@@ -78,7 +84,7 @@ class FlowMaterialAppState extends State<FlowMaterialApp> {
     if (auth == AuthStatus.signedOut) _pushLocale = null;
   }
 
-  Widget _materialApp(Strings strings, AuthStatus auth) => MaterialApp(
+  Widget _materialApp(Strings strings, AuthStatus auth) => MaterialApp.router(
     title: strings('appName'),
     locale: strings.isAr ? const Locale('ar') : Locale(strings.code),
     supportedLocales: AppLocalizations.supportedLocales,
@@ -90,7 +96,7 @@ class FlowMaterialAppState extends State<FlowMaterialApp> {
     debugShowCheckedModeBanner: false,
     theme: flowTheme(),
     builder: flowAppBuilder,
-    home: _homeFor(auth, strings),
+    routerConfig: _router,
   );
 
   @override

@@ -33,7 +33,8 @@ class ResourceFailed<T> extends ResourceState<T> {
 /// that repeats the latest request. Pass `autoLoad: false` when the first
 /// load is the caller's decision, not the constructor's.
 class ResourceCubit<T> extends Cubit<ResourceState<T>> {
-  ResourceCubit(this._loader, {bool autoLoad = true}) : super(const ResourceLoading()) {
+  ResourceCubit(this._loader, {bool autoLoad = true})
+    : super(const ResourceLoading()) {
     if (autoLoad) reload();
   }
 

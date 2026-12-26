@@ -60,6 +60,19 @@ for path in files:
                 f'{build_lines} lines (limit 80)'
             )
 
+# Ratchets: baselines may only move down (2026-12-26).
+lib = root / "lib"
+texts = {f: f.read_text(errors="ignore") for f in lib.rglob("*.dart")}
+push = sum(t.count("Navigator.of(context).push") for t in texts.values())
+stateful = sum("StatefulWidget" in t for t in texts.values())
+maps = sum(t.count("Map<") for f, t in texts.items() if "features" in f.parts)
+builders = sum(t.count("ListView.builder") for t in texts.values())
+for name, got, limit in [("imperative push", push, 1), ("StatefulWidget files", stateful, 37), ("Map< in features", maps, 174)]:
+    if got > limit:
+        failures.append(f"ratchet {name}: {got} > baseline {limit}")
+if builders < 1:
+    failures.append("ratchet ListView.builder: none left")
+
 if failures:
     print('Mobile architecture guard failed:')
     for failure in failures:
