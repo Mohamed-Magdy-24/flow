@@ -1,10 +1,1 @@
-import { useMemo, type CSSProperties, type ReactNode } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
-import { Check } from 'lucide-react';
-import type { DocumentDetail } from '../../shared/api/types';
-import { iso } from '../../shared/bidi';
-import { appLocale, DEFAULT_CURRENCY, formatAmount } from '../../shared/format';
-import { DateText } from '../../shared/DateText';
-import { DotMatrix, NetworkGraph, StatCards, StepTimeline, type DotCell, type GraphNode, type TimelineStep } from '../../design-system/components';
-import './FlowView.css';
 export { FlowView } from './FlowView_parts/part_0';
