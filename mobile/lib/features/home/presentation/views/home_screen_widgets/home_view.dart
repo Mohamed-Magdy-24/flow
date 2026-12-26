@@ -11,11 +11,11 @@ class HomeView extends StatelessWidget {
     this.onSite,
     this.now,
   });
-  final Map<String, dynamic>? me;
+  final PayloadDto? me;
   final bool approver;
   final void Function(String id) onOpenDoc;
   final void Function(String target) onGo;
-  final List<Map<String, dynamic>> sites;
+  final List<PayloadDto> sites;
   final VoidCallback? onSite;
 
   /// Clock for the greeting; tests inject a fixed time. Defaults to the real clock.
@@ -27,9 +27,7 @@ class HomeView extends StatelessWidget {
       context.read<HomeRepository>(),
       approver: approver,
       dashboards:
-          ((me?['effective'] as Map<String, dynamic>?) ??
-              const {})['dashboards'] ==
-          true,
+          (PayloadDto.fromDynamic(me?['effective']))['dashboards'] == true,
     ),
     child: _HomeBody(screen: this),
   );

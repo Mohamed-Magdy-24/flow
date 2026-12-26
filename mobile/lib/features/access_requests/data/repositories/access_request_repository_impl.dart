@@ -11,16 +11,16 @@ class AccessRequestRepositoryImpl implements AccessRequestRepository {
 
   @override
   Future<AccessOptions> options() async => AccessOptionsDto.fromJson(
-    await _api.getMap(ApiPaths.accessRequestOptions),
+    await _api.getDto(ApiPaths.accessRequestOptions),
   ).toEntity();
 
   @override
-  Future<List<JsonMap>> mine() async =>
-      (await _api.getMap(ApiPaths.accessRequestsMine)).list('items');
+  Future<List<PayloadDto>> mine() async =>
+      (await _api.getDto(ApiPaths.accessRequestsMine)).list('items');
 
   @override
-  Future<List<JsonMap>> forApproval() async =>
-      (await _api.getMap(ApiPaths.accessRequests)).list('items');
+  Future<List<PayloadDto>> forApproval() async =>
+      (await _api.getDto(ApiPaths.accessRequests)).list('items');
 
   @override
   Future<void> submit({
@@ -30,7 +30,7 @@ class AccessRequestRepositoryImpl implements AccessRequestRepository {
     required List<String> sites,
     required List<String> capabilities,
   }) async {
-    await _api.postMap(ApiPaths.accessRequests, {
+    await _api.postDto(ApiPaths.accessRequests, {
       'reason': reason,
       'roleCodes': roles,
       'typeCodes': types,
@@ -44,6 +44,6 @@ class AccessRequestRepositoryImpl implements AccessRequestRepository {
       _api.post(ApiPaths.accessRequestAction(id, 'cancel'), {});
 
   @override
-  Future<void> decide(String id, String action, JsonMap body) =>
+  Future<void> decide(String id, String action, PayloadDto body) =>
       _api.post(ApiPaths.accessRequestAction(id, action), body);
 }

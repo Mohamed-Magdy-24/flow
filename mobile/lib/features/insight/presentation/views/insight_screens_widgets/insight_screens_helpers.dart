@@ -17,7 +17,7 @@ String _count(Strings t, Object? value) =>
 
 /// A row's name in the reader's language. The budget lines name their department and type with a
 /// prefix; the dashboard's by-department rows carry a plain name pair.
-String _name(Strings t, JsonMap row, String prefix) {
+String _name(Strings t, PayloadDto row, String prefix) {
   String pick(String a, String b) =>
       t.isAr ? (a.isEmpty ? b : a) : (b.isEmpty ? a : b);
   final prefixed = pick(

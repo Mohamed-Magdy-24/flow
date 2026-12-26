@@ -59,18 +59,36 @@ void main() {
     expect(Tk.dShimmer.inMilliseconds, 1600);
   });
 
-  testWidgets('the responsive frame steps phone, foldable, tablet', (tester) async {
-    Future<({bool compact, bool medium, bool expanded, double pad, double drawer})> probe(double width) async {
+  testWidgets('the responsive frame steps phone, foldable, tablet', (
+    tester,
+  ) async {
+    Future<
+      ({bool compact, bool medium, bool expanded, double pad, double drawer})
+    >
+    probe(double width) async {
       tester.view.physicalSize = Size(width, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      late ({bool compact, bool medium, bool expanded, double pad, double drawer}) seen;
+      late ({
+        bool compact,
+        bool medium,
+        bool expanded,
+        double pad,
+        double drawer,
+      })
+      seen;
       await tester.pumpWidget(
         MediaQuery(
           data: MediaQueryData(size: Size(width, 800)),
           child: Builder(
             builder: (context) {
-              seen = (compact: context.isCompact, medium: context.isMedium, expanded: context.isExpanded, pad: context.pagePad, drawer: context.drawerWidth);
+              seen = (
+                compact: context.isCompact,
+                medium: context.isMedium,
+                expanded: context.isExpanded,
+                pad: context.pagePad,
+                drawer: context.drawerWidth,
+              );
               return const SizedBox.shrink();
             },
           ),
@@ -82,7 +100,10 @@ void main() {
     final phone = await probe(320);
     expect(phone.compact, isTrue);
     expect(phone.pad, Tk.s4);
-    expect(phone.drawer, closeTo(320 * 0.84, 0.01)); // never the whole of a small phone
+    expect(
+      phone.drawer,
+      closeTo(320 * 0.84, 0.01),
+    ); // never the whole of a small phone
 
     final foldable = await probe(700);
     expect(foldable.medium, isTrue);
@@ -94,7 +115,9 @@ void main() {
     expect(tablet.pad, Tk.s8);
   });
 
-  testWidgets('expanded content centres at the readable measure', (tester) async {
+  testWidgets('expanded content centres at the readable measure', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -103,7 +126,9 @@ void main() {
         data: MediaQueryData(size: Size(1280, 800)),
         child: Directionality(
           textDirection: TextDirection.ltr,
-          child: FlowContent(child: SizedBox(width: double.infinity, height: 10)),
+          child: FlowContent(
+            child: SizedBox(width: double.infinity, height: 10),
+          ),
         ),
       ),
     );

@@ -14,7 +14,7 @@ extension _NewDocumentFormStateParts4Section1 on _NewDocumentFormState {
           child: FlowField(
             key: _keyFor('amount'),
             label:
-                '${t('amount')}${(type['formSchema'] as Map<String, dynamic>)['amountRequired'] == true ? '' : ' (${t('optional')})'}',
+                '${t('amount')}${PayloadDto.fromDynamic(type['formSchema'])['amountRequired'] == true ? '' : ' (${t('optional')})'}',
             controller: _amount,
             keyboard: const TextInputType.numberWithOptions(decimal: true),
             errorText: _errorFor('amount', state),

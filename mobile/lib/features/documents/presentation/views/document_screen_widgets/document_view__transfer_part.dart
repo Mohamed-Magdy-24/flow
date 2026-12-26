@@ -12,7 +12,7 @@ extension _DocumentViewParts4 on _DocumentView {
   /// One custody-trail line: the kind in words, its stage when it has one (a hand-over has
   /// none), and who it names. A kind the catalogue does not know reads as its code, never as
   /// the lookup key.
-  String _trailLine(Strings t, Map<String, dynamic> e) {
+  String _trailLine(Strings t, PayloadDto e) {
     final kind = '${e['kind']}';
     final label = t('kind.$kind');
     return [
@@ -24,7 +24,7 @@ extension _DocumentViewParts4 on _DocumentView {
 
   String _holders(List<dynamic> holders, Strings t) => holders
       .map((h) {
-        final m = h as Map<String, dynamic>;
+        final m = PayloadDto.fromDynamic(h);
         final name = Strings.iso(m['name'] as String);
         final on = m['onBehalfOfName'] as String?;
         return on == null
@@ -34,10 +34,7 @@ extension _DocumentViewParts4 on _DocumentView {
       .join(t.isAr ? '، ' : ', ');
 
   /// Records who holds the paper original and where it is. tracking.paper accounts only; the server enforces it too.
-  Future<void> _editPaper(
-    BuildContext context,
-    Map<String, dynamic> paper,
-  ) async {
+  Future<void> _editPaper(BuildContext context, PayloadDto paper) async {
     final t = _t(context);
     final cubit = _cubit(context);
     final holder = TextEditingController(text: '${paper['holder'] ?? ''}');

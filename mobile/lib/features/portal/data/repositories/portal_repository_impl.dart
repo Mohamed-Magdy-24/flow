@@ -8,14 +8,14 @@ class PortalRepositoryImpl implements PortalRepository {
   final ApiClient _api;
 
   @override
-  Future<JsonMap> connections() => _api.getMap(ApiPaths.portalConnections);
+  Future<PayloadDto> connections() => _api.getDto(ApiPaths.portalConnections);
 
   @override
-  Future<JsonMap> connect({
+  Future<PayloadDto> connect({
     required String username,
     required String password,
     required String environment,
-  }) => _api.postMap(ApiPaths.portalConnections, {
+  }) => _api.postDto(ApiPaths.portalConnections, {
     'username': username,
     'password': password,
     'environment': environment,
@@ -26,13 +26,13 @@ class PortalRepositoryImpl implements PortalRepository {
       _api.delete(ApiPaths.portalConnection(id));
 
   @override
-  Future<JsonMap> papers(
+  Future<PayloadDto> papers(
     String id, {
     String? query,
     String? type,
     String? from,
     String? to,
-  }) => _api.getMap(
+  }) => _api.getDto(
     ApiPaths.portalPapers(id, query: query, type: type, from: from, to: to),
   );
 
@@ -41,12 +41,12 @@ class PortalRepositoryImpl implements PortalRepository {
       _api.download(ApiPaths.portalPaperPdf(id, uuid));
 
   @override
-  Future<JsonMap> act(
+  Future<PayloadDto> act(
     String id,
     String uuid, {
     required String action,
     String? reason,
-  }) => _api.postMap(ApiPaths.portalPaperAction(id, uuid), {
+  }) => _api.postDto(ApiPaths.portalPaperAction(id, uuid), {
     'action': action,
     if (reason != null && reason.isNotEmpty) 'reason': reason,
   });

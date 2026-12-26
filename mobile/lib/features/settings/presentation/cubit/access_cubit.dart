@@ -5,8 +5,8 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 /// What the access screen needs: the people and the types, factories and departments they can get.
 class AccessData {
   const AccessData(this.users, this.options);
-  final JsonMap users;
-  final JsonMap options;
+  final PayloadDto users;
+  final PayloadDto options;
 }
 
 /// Account access list: loads people and options together, reloads after a save.
@@ -20,6 +20,6 @@ class AccessCubit extends ResourceCubit<AccessData> {
   }
 
   /// Saves one person's types, factories and department. Throws so the sheet can say why.
-  Future<void> saveAccess(String userId, JsonMap access) =>
+  Future<void> saveAccess(String userId, PayloadDto access) =>
       _repo.saveAccess(userId, access);
 }

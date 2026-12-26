@@ -3,11 +3,11 @@ part of '../automation_screens.dart';
 class _Steps extends StatelessWidget {
   const _Steps({required this.t, required this.detail});
   final Strings t;
-  final JsonMap detail;
+  final PayloadDto detail;
 
   @override
   Widget build(BuildContext context) {
-    final version = detail['version'] as JsonMap?;
+    final version = PayloadDto.fromDynamic(detail['version']);
     final steps = ((detail['steps'] as List<dynamic>?) ?? const [])
         .whereType<Map>()
         .map((e) => e.cast<String, dynamic>())
@@ -24,7 +24,7 @@ class _Steps extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final step in steps) ...[
-          _StepCard(t: t, version: version, step: step),
+          _StepCard(t: t, version: version, step: PayloadDto.fromDynamic(step)),
           const SizedBox(height: Tk.s3),
         ],
       ],

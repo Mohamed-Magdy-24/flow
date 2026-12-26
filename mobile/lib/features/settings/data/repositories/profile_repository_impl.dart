@@ -9,14 +9,14 @@ class ProfileRepositoryImpl implements ProfileRepository {
   final ApiClient _api;
 
   @override
-  Future<JsonMap> me() => _api.getMap(ApiPaths.me);
+  Future<PayloadDto> me() => _api.getDto(ApiPaths.me);
 
   @override
   Future<void> completeOnboarding() =>
       _api.patch(ApiPaths.onboarding, {'completed': true});
 
   @override
-  Future<JsonMap> guideState() => _api.getMap(ApiPaths.myGuides);
+  Future<PayloadDto> guideState() => _api.getDto(ApiPaths.myGuides);
 
   @override
   Future<void> ackGuides(List<String> roleCodes) =>
@@ -29,7 +29,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
 
   @override
   Future<void> uploadAvatar(String filename, List<int> bytes) async {
-    await _api.uploadMap(ApiPaths.myAvatar, filename, bytes);
+    await _api.uploadDto(ApiPaths.myAvatar, filename, bytes);
   }
 
   @override
@@ -47,9 +47,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
   });
 
   @override
-  Future<List<JsonMap>> sessions() async =>
-      ((await _api.getMap(ApiPaths.mySessions))['items'] as List<dynamic>)
-          .cast<JsonMap>();
+  Future<List<PayloadDto>> sessions() async =>
+      ((await _api.getDto(ApiPaths.mySessions))['items'] as List<dynamic>)
+          .map(PayloadDto.fromDynamic)
+          .toList();
 
   @override
   Future<void> endSession(String? id) => id == null
@@ -64,7 +65,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
 
   @override
   Future<Set<String>> mutedEvents() async =>
-      ((((await _api.getMap(ApiPaths.notificationPrefs))['muted'])
+      ((((await _api.getDto(ApiPaths.notificationPrefs))['muted'])
                   as List<dynamic>?) ??
               const [])
           .cast<String>()
@@ -80,19 +81,20 @@ class ProfileRepositoryImpl implements ProfileRepository {
       e is ApiException && (e.status == 404 || e.status == 405);
 
   @override
-  Future<List<JsonMap>> mySignatures() async {
+  Future<List<PayloadDto>> mySignatures() async {
     try {
-      final body = await _api.getMap(ApiPaths.mySignatures);
+      final body = await _api.getDto(ApiPaths.mySignatures);
       return ((body['items'] ?? body['signatures']) as List<dynamic>? ??
               const [])
-          .cast<JsonMap>();
+          .map(PayloadDto.fromDynamic)
+          .toList();
     } catch (e) {
       if (!_singleSignature(e)) rethrow;
       // One signature, active by definition, and no id to name it by.
       return await signatureImage(null) == null
-          ? const <JsonMap>[]
-          : <JsonMap>[
-              {'active': true},
+          ? const <PayloadDto>[]
+          : <PayloadDto>[
+              PayloadDto({'active': true}),
             ];
     }
   }

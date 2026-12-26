@@ -27,27 +27,37 @@ void main() {
         tester.view.physicalSize = const Size(412, 915);
         addTearDown(tester.view.reset);
         final (api, _) = await fakeServerClient(privileged: true);
-        await tester.pumpWidget(flowTestApp(
-          api,
-          Strings(lang),
-          const LoginScreen(),
-          themed: true,
-          locale: Locale(lang),
-          delegates: appLocalizationsDelegates,
-        ));
+        await tester.pumpWidget(
+          flowTestApp(
+            api,
+            Strings(lang),
+            const LoginScreen(),
+            themed: true,
+            locale: Locale(lang),
+            delegates: appLocalizationsDelegates,
+          ),
+        );
         await tester.pumpAndSettle();
         final screen = tester.element(find.byType(LoginScreen));
         expect(
-          Localizations.of<MaterialLocalizations>(screen, MaterialLocalizations),
+          Localizations.of<MaterialLocalizations>(
+            screen,
+            MaterialLocalizations,
+          ),
           isNotNull,
-          reason: '$lang: no MaterialLocalizations in the tree at the sign-in screen, so Material '
+          reason:
+              '$lang: no MaterialLocalizations in the tree at the sign-in screen, so Material '
               'is speaking English or nothing at all on this screen',
         );
         final fields = find.byType(TextField);
         expect(fields, findsNWidgets(3));
         for (final element in fields.evaluate()) {
           final size = (element.renderObject! as RenderBox).size;
-          expect(size.height, lessThan(120), reason: 'a sign-in field grew to ${size.height}');
+          expect(
+            size.height,
+            lessThan(120),
+            reason: 'a sign-in field grew to ${size.height}',
+          );
         }
         expect(tester.takeException(), isNull);
       },

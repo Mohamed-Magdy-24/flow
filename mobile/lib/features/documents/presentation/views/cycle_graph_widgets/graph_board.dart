@@ -8,7 +8,7 @@ class _GraphBoard extends StatefulWidget {
     required this.height,
     required this.expandable,
   });
-  final JsonMap doc;
+  final PayloadDto doc;
   final CycleGraphData graph;
   final Strings t;
   final double height;

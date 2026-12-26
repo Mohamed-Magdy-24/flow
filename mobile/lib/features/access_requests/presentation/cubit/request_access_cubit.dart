@@ -7,7 +7,7 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 /// The account-screen card: the requests this person sent plus what the form offers.
 class MyRequests {
   const MyRequests(this.items, this.options);
-  final List<JsonMap> items;
+  final List<PayloadDto> items;
   final AccessOptions options;
 }
 
