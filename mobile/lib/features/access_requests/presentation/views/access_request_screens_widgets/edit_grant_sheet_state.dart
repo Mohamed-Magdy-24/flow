@@ -88,9 +88,9 @@ class _EditGrantSheetState extends State<_EditGrantSheet> {
             ], _sites),
             if (widget.canRoles &&
                 widget.request['capabilityKeys'] != null &&
-                (widget.request['capabilityKeys'] as List).isNotEmpty)
+                widget.request.list('capabilityKeys').isNotEmpty)
               _group(t('req.caps'), [
-                for (final c in (widget.request['capabilityKeys'] as List))
+                for (final c in widget.request.list('capabilityKeys'))
                   ('$c', t('capabilities.name.$c')),
               ], _caps),
             const SizedBox(height: Tk.s3),

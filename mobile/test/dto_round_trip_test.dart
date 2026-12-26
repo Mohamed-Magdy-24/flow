@@ -6,6 +6,7 @@ import 'package:flow_mobile/features/auth/data/dtos/department_dto.dart';
 import 'package:flow_mobile/features/auth/domain/entities/department.dart';
 import 'package:flow_mobile/features/home/data/dtos/home_summary_dto.dart';
 import 'package:flow_mobile/features/home/domain/entities/home_summary.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 void main() {
   test('department DTO round trips through JSON and entity', () {

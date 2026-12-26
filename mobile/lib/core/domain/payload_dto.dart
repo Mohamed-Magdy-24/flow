@@ -28,7 +28,15 @@ final class PayloadDto extends MapBase<String, dynamic> {
       value is List ? value.map(PayloadDto.fromDynamic).toList() : const [];
 
   @override
-  dynamic operator [](Object? key) => _values[key];
+  dynamic operator [](Object? key) {
+    final value = _values[key];
+    if (value is PayloadDto) return value;
+    if (value is Map) return PayloadDto.fromDynamic(value);
+    if (value is List && value.any((e) => e is Map)) {
+      return PayloadDto.listFromDynamic(value);
+    }
+    return value;
+  }
   @override
   void operator []=(String key, dynamic value) => _values[key] = value;
 
