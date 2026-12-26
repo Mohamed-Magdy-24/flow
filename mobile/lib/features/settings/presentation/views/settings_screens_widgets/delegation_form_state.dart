@@ -38,7 +38,7 @@ class _DelegationFormState extends State<_DelegationForm> {
       start: _start!,
       end: _end!,
     );
-    if (ok && mounted) Navigator.of(context).pop(true);
+    if (ok && mounted) context.safePop(true);
   }
 
   Widget _body(DelegationFormState form, List<JsonMap> people) {
@@ -54,12 +54,19 @@ class _DelegationFormState extends State<_DelegationForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(t('delegation.new'), style: flowText(Tk.tLg, w: FontWeight.w600)),
+            Text(
+              t('delegation.new'),
+              style: flowText(Tk.tLg, w: FontWeight.w600),
+            ),
             const SizedBox(height: Tk.s3),
             if (form.users.isNotEmpty) ...[
               Text(
                 t('delegation.delegator'),
-                style: flowText(Tk.tSm, w: FontWeight.w500, color: Palette.muted),
+                style: flowText(
+                  Tk.tSm,
+                  w: FontWeight.w500,
+                  color: Palette.muted,
+                ),
               ),
               const SizedBox(height: Tk.s2),
               DropdownButton<String?>(
@@ -69,10 +76,13 @@ class _DelegationFormState extends State<_DelegationForm> {
                   DropdownMenuItem(
                     value: null,
                     child: Text(
-                      t('delegation.myself').replaceAll('{name}', widget.myName),
+                      t('delegation.myself')
+                          .replaceAll('{name}', widget.myName),
                     ),
                   ),
-                  for (final u in form.users.where((u) => u['id'] != widget.myId))
+                  for (final u in form.users.where(
+                    (u) => u['id'] != widget.myId,
+                  ))
                     DropdownMenuItem(
                       value: '${u['id']}',
                       child: Text('${u['fullName']}'),
@@ -123,7 +133,7 @@ class _DelegationFormState extends State<_DelegationForm> {
               runSpacing: Tk.s2,
               children: [
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
+                  onPressed: () => context.safePop(false),
                   child: Text(t('cancel')),
                 ),
                 FilledButton(

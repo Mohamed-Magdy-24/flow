@@ -13,7 +13,7 @@ class _OnboardingTourScreenState extends State<OnboardingTourScreen> {
       busy: false,
       onNext: () => setState(() => _step++),
       onBack: () => setState(() => _step--),
-      onFinish: () => Navigator.of(context).pop(),
+      onFinish: () => context.safePop(),
     );
   }
 }

@@ -25,9 +25,8 @@ class AccessScreen extends StatelessWidget {
       );
     }
     final data = (state as ResourceLoaded<AccessData>).data;
-    final users =
-        ((data.users['items'] as List<dynamic>?) ?? const [])
-            .cast<Map<String, dynamic>>();
+    final users = ((data.users['items'] as List<dynamic>?) ?? const [])
+        .cast<Map<String, dynamic>>();
     return ListView(
       padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
       children: [
@@ -78,8 +77,8 @@ class AccessScreen extends StatelessWidget {
                     ((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty
                         ? t('access.pending')
                         : t('access.active'),
-                    tone: ((u['typeCodes'] as List<dynamic>?) ?? const [])
-                            .isEmpty
+                    tone:
+                        ((u['typeCodes'] as List<dynamic>?) ?? const []).isEmpty
                         ? Tone.warning
                         : Tone.success,
                   ),
