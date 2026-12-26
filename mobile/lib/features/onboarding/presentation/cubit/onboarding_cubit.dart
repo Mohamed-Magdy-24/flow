@@ -20,7 +20,7 @@ class OnboardingState {
     this.failure,
   });
   final OnboardingPhase phase;
-  final JsonMap? me;
+  final PayloadDto? me;
   final List<OnboardingStep> steps;
   final int step;
 
@@ -35,7 +35,7 @@ class OnboardingState {
 
   OnboardingState copyWith({
     OnboardingPhase? phase,
-    JsonMap? me,
+    PayloadDto? me,
     List<OnboardingStep>? steps,
     int? step,
     bool? busy,
@@ -106,7 +106,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// when the Guide is opened (GuideCubit), so the drawer badge and the
   /// Guide's "new for you" section still show it until then. First load on
   /// a device records the baseline silently.
-  Future<void> _announceNewGrants(JsonMap me) async {
+  Future<void> _announceNewGrants(PayloadDto me) async {
     // The server marks a granted role/capability's guide pending and sends
     // the access_granted notification; this notice is the in-app pointer to
     // the Guide the moment the person signs in.

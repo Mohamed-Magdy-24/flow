@@ -243,9 +243,9 @@ runs `docker compose up -d --build`; migrations apply automatically before
 the API starts. There is no Kubernetes and no image registry. Full model,
 upgrade, and rollback notes: `docs/DEPLOYMENT.md`.
 
-Version state: one product version, 1.5.4, across `backend/package.json`,
-`web/package.json` and the mobile app (1.5.4+14); `CHANGELOG.md` carries
-the 1.5.4 section, and every merge publishes a `build-1.5.4-<run>`
+Version state: one product version, 1.5.5, across `backend/package.json`,
+`web/package.json` and the mobile app (1.5.5+15); `CHANGELOG.md` carries
+the 1.5.5 section, and every merge publishes a `build-1.5.5-<run>`
 release. `docs/DEPLOYMENT.md` describes the one-version model.
 
 ## Documentation

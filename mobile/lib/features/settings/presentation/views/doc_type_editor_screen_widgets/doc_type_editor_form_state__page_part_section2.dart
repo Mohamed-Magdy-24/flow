@@ -34,12 +34,14 @@ extension _DocTypeEditorFormStateParts5Section2 on _DocTypeEditorFormState {
               onPressed: _slots.length >= 20
                   ? null
                   : () => _updateState(
-                      () => _slots.add({
-                        'key': 'slot_${_slots.length + 1}',
-                        'nameEn': '',
-                        'nameAr': '',
-                        'required': true,
-                      }),
+                      () => _slots.add(
+                        PayloadDto({
+                          'key': 'slot_${_slots.length + 1}',
+                          'nameEn': '',
+                          'nameAr': '',
+                          'required': true,
+                        }),
+                      ),
                     ),
               child: Text(t('docadmin.addSlot')),
             ),

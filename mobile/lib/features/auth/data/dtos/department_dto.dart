@@ -1,3 +1,4 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/features/auth/domain/entities/department.dart';
 
 class DepartmentDto {
@@ -8,7 +9,7 @@ class DepartmentDto {
     required this.nameAr,
   });
 
-  factory DepartmentDto.fromJson(Map<String, dynamic> json) => DepartmentDto(
+  factory DepartmentDto.fromJson(PayloadDto json) => DepartmentDto(
     id: json['id'] as String,
     siteCode: json['siteCode'] as String,
     nameEn: json['nameEn'] as String,
@@ -30,10 +31,10 @@ class DepartmentDto {
   Department toEntity() =>
       Department(id: id, siteCode: siteCode, nameEn: nameEn, nameAr: nameAr);
 
-  Map<String, dynamic> toJson() => {
+  PayloadDto toJson() => PayloadDto({
     'id': id,
     'siteCode': siteCode,
     'nameEn': nameEn,
     'nameAr': nameAr,
-  };
+  });
 }

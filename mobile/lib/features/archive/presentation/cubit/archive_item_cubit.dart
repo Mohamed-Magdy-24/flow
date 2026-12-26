@@ -4,7 +4,7 @@ import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 /// One archive record with its files and linked documents, and everything a person can do to it.
-class ArchiveItemCubit extends ResourceCubit<JsonMap> {
+class ArchiveItemCubit extends ResourceCubit<PayloadDto> {
   ArchiveItemCubit(ArchiveRepository repo, this._notice, this.id)
     : _repo = repo,
       super(() => repo.item(id));

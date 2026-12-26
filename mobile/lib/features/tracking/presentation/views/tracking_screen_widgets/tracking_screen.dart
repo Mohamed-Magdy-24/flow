@@ -8,7 +8,7 @@ class TrackingScreen extends StatelessWidget {
     this.sites = const [],
   });
   final void Function(String id) onOpenDoc;
-  final List<Map<String, dynamic>> sites;
+  final List<PayloadDto> sites;
 
   @override
   Widget build(BuildContext context) => BlocProvider(

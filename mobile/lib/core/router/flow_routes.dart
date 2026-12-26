@@ -1,4 +1,7 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+
 import '../domain/site_dto.dart';
+
 /// Typed route table for the mobile app (go_router).
 enum FlowRoute {
   home('/'),
@@ -36,8 +39,8 @@ final class CycleBoardArgs {
 
 final class TrackingArgs {
   const TrackingArgs({this.sites = const [], this.types = const []});
-  final List<Map<String, dynamic>> sites;
-  final List<Map<String, dynamic>> types;
+  final List<PayloadDto> sites;
+  final List<PayloadDto> types;
 }
 
 final class ArchiveArgs {
@@ -49,7 +52,7 @@ final class ArchiveArgs {
     this.canDelete = false,
   });
   final bool crossSearch;
-  final List<Map<String, dynamic>> sites;
+  final List<PayloadDto> sites;
   final bool canUpload;
   final bool canManage;
   final bool canDelete;
@@ -75,7 +78,7 @@ final class NewDocumentArgs {
     this.canOnBehalf = false,
     this.ownerId,
   });
-  final List<Map<String, dynamic>> types;
+  final List<PayloadDto> types;
   final List<SiteDto> sites;
   final bool canOnBehalf;
   final String? ownerId;
@@ -85,12 +88,12 @@ final class UsersArgs {
   const UsersArgs({
     this.roleCatalog = const [],
     this.roleDetails = const [],
-    this.eff = const {},
+    this.eff = const PayloadDto.empty(),
     this.myId,
   });
   final List<String> roleCatalog;
-  final List<Map<String, dynamic>> roleDetails;
-  final Map<String, dynamic> eff;
+  final List<PayloadDto> roleDetails;
+  final PayloadDto eff;
   final String? myId;
 }
 

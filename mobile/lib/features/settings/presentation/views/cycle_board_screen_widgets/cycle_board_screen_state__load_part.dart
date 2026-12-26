@@ -20,9 +20,9 @@ extension _CycleBoardScreenStateParts1 on _CycleBoardScreenState {
     }
   }
 
-  List<JsonMap> _list(Object? raw) => (raw as List<dynamic>? ?? const [])
+  List<PayloadDto> _list(Object? raw) => (raw as List<dynamic>? ?? const [])
       .whereType<Map>()
-      .map((e) => Map<String, dynamic>.from(e))
+      .map((e) => PayloadDto.fromDynamic(e))
       .toList();
 
   String _text(Object? value) => value == null ? '' : '$value';

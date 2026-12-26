@@ -15,7 +15,7 @@ class AttachmentsSection extends StatelessWidget {
   final List<dynamic> items;
   final List<dynamic> slots;
   final Strings t;
-  final void Function(Map<String, dynamic> attachment) onDownload;
+  final void Function(PayloadDto attachment) onDownload;
   final void Function(String? slotKey) onUpload;
   final bool canUpload;
 
@@ -33,7 +33,7 @@ class AttachmentsSection extends StatelessWidget {
       if (rawSlot is Map)
         Builder(
           builder: (context) {
-            final slot = Map<String, dynamic>.from(rawSlot);
+            final slot = PayloadDto.fromDynamic(rawSlot);
             final filled = items.any(
               (a) => a is Map && a['slotKey'] == slot['key'],
             );
@@ -77,7 +77,7 @@ class AttachmentsSection extends StatelessWidget {
       Builder(
         builder: (context) {
           if (raw is! Map) return const SizedBox.shrink();
-          final a = Map<String, dynamic>.from(raw);
+          final a = PayloadDto.fromDynamic(raw);
           return Padding(
             padding: const EdgeInsets.only(bottom: Tk.s2),
             child: Row(

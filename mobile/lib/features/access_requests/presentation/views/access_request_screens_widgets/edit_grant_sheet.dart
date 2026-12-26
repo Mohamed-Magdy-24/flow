@@ -7,7 +7,7 @@ class _EditGrantSheet extends StatefulWidget {
     required this.opts,
     required this.canRoles,
   });
-  final Map<String, dynamic> request;
+  final PayloadDto request;
   final AccessOptions opts;
   final bool canRoles;
   @override

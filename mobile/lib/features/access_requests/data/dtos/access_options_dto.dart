@@ -9,7 +9,7 @@ class AccessOptionsDto {
     required this.capabilities,
   });
 
-  factory AccessOptionsDto.fromJson(JsonMap json) => AccessOptionsDto(
+  factory AccessOptionsDto.fromJson(PayloadDto json) => AccessOptionsDto(
     roles: ((json['roles'] as List<dynamic>?) ?? const []).cast<String>(),
     types: json.list('types'),
     sites: json.list('sites'),
@@ -24,9 +24,9 @@ class AccessOptionsDto {
   );
 
   final List<String> roles;
-  final List<JsonMap> types;
-  final List<JsonMap> sites;
-  final List<JsonMap> capabilities;
+  final List<PayloadDto> types;
+  final List<PayloadDto> sites;
+  final List<PayloadDto> capabilities;
 
   AccessOptions toEntity() => AccessOptions(
     roles: roles,
@@ -35,10 +35,10 @@ class AccessOptionsDto {
     capabilities: capabilities,
   );
 
-  JsonMap toJson() => {
+  PayloadDto toJson() => PayloadDto({
     'roles': roles,
     'types': types,
     'sites': sites,
     'capabilities': capabilities,
-  };
+  });
 }

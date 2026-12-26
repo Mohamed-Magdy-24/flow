@@ -25,7 +25,7 @@ extension _AccountViewStateParts2Section3 on _AccountViewState {
           _label(t('account.sites')),
           _chips(
             ((me['sites'] as List<dynamic>?) ?? const [])
-                .map((s) => (s as Map<String, dynamic>)['code'] ?? s['nameEn'])
+                .map((s) => PayloadDto.fromDynamic(s)['code'] ?? s['nameEn'])
                 .toList(),
             t('account.noSites'),
           ),

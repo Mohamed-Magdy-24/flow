@@ -1,4 +1,7 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+
 import '../domain/site_dto.dart';
+
 import 'package:flow_mobile/features/settings/presentation/views/access_screen.dart';
 import 'package:flow_mobile/features/archive/presentation/views/archive_screens.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens.dart';
@@ -23,12 +26,17 @@ import 'flow_routes.dart';
 GoRoute _route(FlowRoute r, Widget Function(BuildContext, GoRouterState) b) =>
     GoRoute(path: r.path, name: r.name, builder: b);
 
-GoRouter buildFlowRouter({required Widget Function(BuildContext) home, bool guardAuth = true}) {
+GoRouter buildFlowRouter({
+  required Widget Function(BuildContext) home,
+  bool guardAuth = true,
+}) {
   return GoRouter(
     initialLocation: FlowRoute.home.path,
     redirect: (context, state) {
       final signedOut = context.read<AuthCubit>().state == AuthStatus.signedOut;
-      if (guardAuth && signedOut && state.matchedLocation != FlowRoute.home.path) {
+      if (guardAuth &&
+          signedOut &&
+          state.matchedLocation != FlowRoute.home.path) {
         return FlowRoute.home.path;
       }
       return null;
@@ -107,7 +115,7 @@ GoRouter buildFlowRouter({required Widget Function(BuildContext) home, bool guar
         return UsersScreen(
           roleCatalog: a?.roleCatalog ?? const [],
           roleDetails: a?.roleDetails ?? const [],
-          eff: a?.eff ?? const {},
+          eff: PayloadDto.fromDynamic(a?.eff),
           myId: a?.myId,
         );
       }),
@@ -120,7 +128,7 @@ GoRouter buildFlowRouter({required Widget Function(BuildContext) home, bool guar
       ),
       _route(
         FlowRoute.capabilities,
-        (c, s) => CapabilitiesScreen(user: s.extra as Map<String, dynamic>),
+        (c, s) => CapabilitiesScreen(user: PayloadDto.fromDynamic(s.extra)),
       ),
       _route(
         FlowRoute.automationWorkflows,

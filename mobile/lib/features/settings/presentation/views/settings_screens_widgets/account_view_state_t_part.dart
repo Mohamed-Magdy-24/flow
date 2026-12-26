@@ -4,7 +4,7 @@ extension _AccountViewStateParts1 on _AccountViewState {
   Strings get t => context.read<LocaleCubit>().state;
 
   /// The profile as the server last sent it, for the unsaved-changes check.
-  JsonMap? get _me => context.read<AccountCubit>().state.me;
+  PayloadDto? get _me => context.read<AccountCubit>().state.me;
 
   Future<void> _uploadPhoto() async {
     final cubit = context.read<AccountCubit>();

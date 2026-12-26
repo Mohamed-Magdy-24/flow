@@ -126,7 +126,7 @@ extension _IntegrationsScreenStateParts3 on _IntegrationsScreenState {
                       ),
                     ),
                   ),
-                for (final call in _calls ?? const <JsonMap>[])
+                for (final call in _calls ?? const <PayloadDto>[])
                   PageIn(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: Tk.s2),

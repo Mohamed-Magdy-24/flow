@@ -54,9 +54,52 @@ for path in web_src.rglob('*'):
         if end_line - start + 1 > 80:
             failures.append(f'{path.relative_to(root)}: component/function at line {start} exceeds 80 lines')
 
+# --- Mobile DTO / Stateful guard (rules 11-12) ---
+# Raw JSON maps may only live inside PayloadDto; every API/repository/
+# Cubit/UI boundary carries PayloadDto or a feature DTO built from one.
+# A StatefulWidget must own a disposable controller/timer/animation/
+# focus/scroll/subscription, or be listed below as isolated ephemeral
+# state that cannot live in a Cubit without changing behaviour.
+ISOLATED_STATEFUL = {
+    'FlowMaterialApp',  # app root: router + push/locale lifecycle
+    'FlowRefreshIndicator',  # pull gesture physics
+    'SignaturePad',  # drawing strokes
+    'AccessRequestsView',  # sheet-local load/selection
+    '_AccessSheet',  # sheet-local form selection
+    'CycleBoardScreen',  # board-local canvas selection
+    'IntegrationsScreen',  # screen-local integration probe
+    '_DelegationForm',  # sheet-local date selection
+    '_PushCard',  # card-local test toggle
+    '_RolesSheet',  # sheet-local role selection
+    '_UserSitesSheet',  # sheet-local site selection
+}
+STATEFUL_OWNERS = (
+    'Controller', 'FocusNode', 'Timer', 'Animation', 'StreamSubscription',
+    'GlobalKey', 'ValueNotifier', 'addListener',
+)
+mobile_lib = root / 'mobile' / 'lib'
+dart_texts = {}
+for path in sorted(mobile_lib.rglob('*.dart')):
+    text = path.read_text(encoding='utf-8')
+    dart_texts[path] = text
+    rel = path.relative_to(root).as_posix()
+    if 'Map<String, dynamic>' in text and not rel.endswith('core/domain/payload_dto.dart'):
+        failures.append(f'{rel}: raw Map<String, dynamic> boundary; use PayloadDto/feature DTO')
+    if 'JsonMap' in text:
+        failures.append(f'{rel}: JsonMap boundary is retired; use PayloadDto')
+all_dart = '\n'.join(dart_texts.values())
+for match in re.finditer(r'class (\w+) extends StatefulWidget', all_dart):
+    name = match.group(1)
+    if name in ISOLATED_STATEFUL:
+        continue
+    state = re.search(r'class _?' + name + r'State extends State<' + name + r'>', all_dart)
+    body = all_dart[state.start():state.start() + 6000] if state else ''
+    if not any(owner in body for owner in STATEFUL_OWNERS):
+        failures.append(f'{name}: StatefulWidget owns no controller/lifecycle; use Cubit/Stateless')
+
 if failures:
-    print('Web architecture guard failed:')
+    print('Architecture guard failed:')
     for failure in failures:
         print(f'  - {failure}')
     sys.exit(1)
-print('Web architecture guard passed')
+print('Architecture guard passed')

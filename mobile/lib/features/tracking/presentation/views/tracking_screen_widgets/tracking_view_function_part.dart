@@ -3,20 +3,20 @@ part of '../tracking_screen.dart';
 extension _TrackingViewParts1 on _TrackingView {
   Widget _section(
     Strings t,
-    ResourceState<List<JsonMap>> state,
+    ResourceState<List<PayloadDto>> state,
     String empty,
-    Widget Function(JsonMap) row,
+    Widget Function(PayloadDto) row,
   ) => switch (state) {
-    ResourceLoading<List<JsonMap>>() => const FlowCard(
+    ResourceLoading<List<PayloadDto>>() => const FlowCard(
       child: FlowLoadingView(size: 64),
     ),
-    ResourceFailed<List<JsonMap>>(:final failure) => FlowCard(
+    ResourceFailed<List<PayloadDto>>(:final failure) => FlowCard(
       child: Text(
         failure.sentence(t),
         style: flowText(Tk.tSm, color: Palette.muted),
       ),
     ),
-    ResourceLoaded<List<JsonMap>>(:final data) =>
+    ResourceLoaded<List<PayloadDto>>(:final data) =>
       data.isEmpty
           ? FlowEmpty(empty)
           : Column(

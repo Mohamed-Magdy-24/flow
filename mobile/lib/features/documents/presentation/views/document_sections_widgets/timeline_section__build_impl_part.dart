@@ -19,7 +19,7 @@ extension _TimelineSectionParts2 on TimelineSection {
               'signed': false,
             },
           ]
-        : <JsonMap>[];
+        : <PayloadDto>[];
     final rows = [...decided, ...pending];
     if (rows.isEmpty) {
       return _Section(t('detailTabsTimeline'), LucideIcons.history, [

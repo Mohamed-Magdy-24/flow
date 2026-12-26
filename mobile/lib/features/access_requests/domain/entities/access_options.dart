@@ -10,7 +10,7 @@ class AccessOptions {
   });
 
   final List<String> roles;
-  final List<JsonMap> types;
-  final List<JsonMap> sites;
-  final List<JsonMap> capabilities;
+  final List<PayloadDto> types;
+  final List<PayloadDto> sites;
+  final List<PayloadDto> capabilities;
 }

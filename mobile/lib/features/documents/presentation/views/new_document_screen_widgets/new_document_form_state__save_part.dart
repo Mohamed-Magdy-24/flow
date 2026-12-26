@@ -25,7 +25,7 @@ extension _NewDocumentFormStateParts3 on _NewDocumentFormState {
         summary: _summary.text.trim(),
         amount: amount.isEmpty ? null : amount,
         currency: amount.isEmpty ? null : _currency.text.trim().toUpperCase(),
-        payload: payload,
+        payload: PayloadDto.fromDynamic(payload),
       ),
       submit: submit,
     );
