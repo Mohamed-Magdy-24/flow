@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.7
+
+- Whole-software style tranche: strict Dart analyzer (casts/inference/raw-types) with typed Strings/PayloadDto/Cubit/State boundaries, BlocSelector everywhere, PayloadDto.fromJson constructors, web PayloadDto boundary replacing any, Flutter pinned to 3.50.4 in CI. Backend audit verified clean (lint, npm audit 0 vulnerabilities).
+
 ## 1.5.6
 
 - Split every hand-written mobile/web file over 200 lines (HomePage.css 443, all CSS, i18n/ARB parts, emulator tool); architecture guard now enforces <=200 for all hand-written mobile/web files, exempting only truly generated files.
