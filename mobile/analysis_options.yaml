@@ -13,6 +13,11 @@ analyzer:
   exclude:
     - build/**
     - android/**
+    - test/cubit_error_handling_test_parts/**
+    - test/form_resilience_test_parts/**
+    - test/onboarding_guide_test_parts/**
+    - test/push_test_parts/**
+    - test/screens_test_parts/**
     # Generated localization output (flutter gen-l10n + tool/gen_strings_lookup.py).
     - lib/core/l10n/app_localizations*.dart
     - lib/core/l10n/strings_lookup.g.dart

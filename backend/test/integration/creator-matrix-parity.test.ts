@@ -194,7 +194,11 @@ describe('the role and capability matrix both clients read', () => {
 
   it('neither client hardcodes the admin-grant-only roles; both filter on the catalogue flag', () => {
     const usersDir = path.join(ROOT, 'mobile/lib/features/settings/presentation/views'); const mobileUsers = [readFileSync(path.join(usersDir, 'users_screen.dart'), 'utf8'), ...readdirSync(path.join(usersDir, 'users_screen_widgets')).filter((f) => f.endsWith('.dart')).map((f) => readFileSync(path.join(usersDir, 'users_screen_widgets', f), 'utf8'))].join('\n');
-    const webUsers = readFileSync(path.join(ROOT, 'web/src/features/settings/UsersPage.tsx'), 'utf8');
+    const webUsersDir = path.join(ROOT, 'web/src/features/settings/UsersPage_parts');
+    const webUsers = [
+      readFileSync(path.join(ROOT, 'web/src/features/settings/UsersPage.tsx'), 'utf8'),
+      ...readdirSync(webUsersDir).filter((f) => f.endsWith('.tsx')).map((f) => readFileSync(path.join(webUsersDir, f), 'utf8')),
+    ].join('\n');
     for (const [name, src] of [['mobile', mobileUsers], ['web', webUsers]] as const) {
       expect(src, name).toContain('adminGrantOnly');
       expect(src, name).not.toMatch(/!=\s*'cfo'|!==\s*'cfo'|!=\s*"cfo"/);

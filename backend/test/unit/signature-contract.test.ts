@@ -33,11 +33,26 @@ describe('signature wire contract (backend, web, mobile)', () => {
     expect(mine).toContain('isActive: boolean');
     expect(mine).toContain('label: string;');
     expect(mine).not.toContain('active: boolean');
-    const queries = read('web/src/shared/api/queries.ts');
+    const queryParts = readdirSync(join(ROOT, 'web/src/shared/api/queries_parts'))
+      .filter((name) => name.endsWith('.ts'))
+      .sort()
+      .map((name) => read(`web/src/shared/api/queries_parts/${name}`))
+      .join('\n');
+    const queries = `${read('web/src/shared/api/queries.ts')}\n${queryParts}`;
     expect(queries).toContain('updateMySignature');
     expect(queries).toContain("method: 'PATCH'");
     expect(queries).not.toContain('label?: string | null');
-    const card = read('web/src/features/account/SignatureCard.tsx');
+    const cardParts = readdirSync(join(ROOT, 'web/src/features/account/SignatureCard_parts'))
+      .filter((name) => name.endsWith('.tsx'))
+      .sort()
+      .map((name) => read(`web/src/features/account/SignatureCard_parts/${name}`))
+      .join('\n');
+    const card = [
+      read('web/src/features/account/SignatureCard.tsx'),
+      cardParts,
+      read('web/src/features/account/SignatureCardViews.tsx'),
+      read('web/src/features/account/useSignatureCard.ts'),
+    ].join('\n');
     expect(card).toContain('signature.isActive');
     expect(card).not.toContain('label: label.trim() || null');
     expect(card).toContain('updateMySignature');
@@ -59,7 +74,12 @@ describe('signature wire contract (backend, web, mobile)', () => {
     expect(docRepo).not.toContain("?? 'image/png'");
     const screen = read('mobile/lib/features/documents/presentation/views/document_screen.dart');
     expect(screen).not.toContain('return base64Encode(bytes)');
-    const webValue = read('web/src/features/documents/signatureImage.ts');
+    const webValueParts = readdirSync(join(ROOT, 'web/src/features/documents/signatureImage_parts'))
+      .filter((name) => name.endsWith('.ts'))
+      .sort()
+      .map((name) => read(`web/src/features/documents/signatureImage_parts/${name}`))
+      .join('\n');
+    const webValue = `${read('web/src/features/documents/signatureImage.ts')}\n${webValueParts}`;
     expect(webValue).toContain("mime: 'image/png';");
     expect(webValue).not.toContain("'image/png' | 'image/jpeg'");
   });
