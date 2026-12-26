@@ -1,0 +1,131 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { Board } from './part_2';
+import type { BoardEdge } from './part_1';
+import type { BoardNode } from './part_0';
+import { NODE_W } from './part_3';
+import { NODE_H } from './part_4';
+import { PORT_Y } from './part_5';
+import { MIN_W } from './part_14';
+import { MIN_H } from './part_15';
+import { conditionFields, type SimResult } from '.././canvasSimulation';
+import type { Props } from './part_22';
+import { useCanvasLinkActions, useCanvasNodeActions } from './part_29';
+import { useCanvasBoardChrome } from './part_30';
+
+export function useCanvasSides(sideKinds?: Record<string, readonly string[]>) {
+  const { t } = useTranslation();
+  const sidesOf = useCallback(
+    (node: BoardNode): readonly string[] | null => {
+      const declared = sideKinds?.[node.kind];
+      if (declared && declared.length > 0) return declared;
+      if (node.kind === 'condition') return ['true', 'false'];
+      if (node.kind === 'approval' && node.condition) return ['true', 'false'];
+      if (node.kind === 'subflow') return ['true', 'false'];
+      return null;
+    },
+    [sideKinds],
+  );
+  const sideLabel = (side: string): string =>
+    t(`canvas.side.${side}`, { defaultValue: t(`canvas.branch.${side}`, { defaultValue: side }) });
+  const portY = (node: BoardNode, side: string | null | undefined): number => {
+    const sides = sidesOf(node);
+    if (!sides || !side) return PORT_Y;
+    const index = sides.indexOf(side);
+    return index < 0 ? PORT_Y : 22 + index * 30;
+  };
+  const branchLabel = (board: Board, edge: BoardEdge, side: string): string => {
+    const source = board.nodes.find((node) => node.id === edge.from);
+    if (source?.kind === 'subflow') return t(`canvas.subflowBranch.${side}`, { defaultValue: sideLabel(side) });
+    if (side !== 'true') return t(`canvas.branch.${side}`, { defaultValue: sideLabel(side) });
+    const raw = (source?.condition ?? source?.config?.condition) as
+      | { field?: unknown; op?: unknown; cmp?: unknown; value?: unknown } | null | undefined;
+    const op = typeof raw?.op === 'string' ? raw.op : typeof raw?.cmp === 'string' ? raw.cmp : null;
+    if (!raw || typeof raw.field !== 'string' || !op) return sideLabel(side);
+    const field = raw.field.replace(/^paper\.field\./, '').replace(/^paper\./, '');
+    return t('canvas.branch.condition', {
+      field: t(`canvas.field.${field}`, { defaultValue: t(`automation.field.paper.${field}`, { defaultValue: field }) }),
+      op: t(`canvas.op.${op}`, { defaultValue: t(`automation.compare.${op}`, { defaultValue: op }) }),
+      value: String(raw.value ?? ''),
+    });
+  };
+  return { sidesOf, sideLabel, portY, branchLabel };
+}
+
+export function useCanvasKeyboard(
+  readOnly: boolean,
+  selectedId: string | null,
+  removeNode: (id: string) => void,
+  disarm: () => void,
+  setSelectedEdge: (value: number | null) => void,
+) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        disarm();
+        setSelectedEdge(null);
+      }
+      const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes((event.target as HTMLElement | null)?.tagName ?? '');
+      if (readOnly || typing) return;
+      if ((event.key === 'Delete' || event.key === 'Backspace') && selectedId) {
+        event.preventDefault();
+        removeNode(selectedId);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [readOnly, selectedId, removeNode, disarm, setSelectedEdge]);
+}
+
+export function getCanvasDimensions(board: Board) {
+  const width = Math.max(MIN_W, ...board.nodes.map((node) => node.posX + NODE_W + 120));
+  const height = Math.max(MIN_H, ...board.nodes.map((node) => node.posY + NODE_H + 120));
+  return { width, height };
+}
+
+export function getCanvasRejoins(board: Board): { from: string; to: string }[] {
+  const rejoins: { from: string; to: string }[] = [];
+  for (const node of board.nodes) {
+    const sides = board.edges.filter((edge) => edge.from === node.id && edge.branch);
+    if (sides.length < 2) continue;
+    const withApprover = sides.find((edge) => edge.branch === 'true');
+    const straight = sides.find((edge) => edge.branch === 'false');
+    if (!withApprover || !straight || withApprover.to === straight.to) continue;
+    const approverNode = board.nodes.find((item) => item.id === withApprover.to);
+    const straightNode = board.nodes.find((item) => item.id === straight.to);
+    const meets = approverNode?.stepNo != null && straightNode?.stepNo != null && approverNode.stepNo + 1 === straightNode.stepNo;
+    const continues = board.edges.some((edge) => edge.from === withApprover.to);
+    if (meets && !continues) rejoins.push({ from: withApprover.to, to: straight.to });
+  }
+  return rejoins;
+}
+
+export function useCanvasBoardController(props: Props) {
+  const { board, onChange, onRefuse, readOnly, sideKinds } = props;
+  const [selectedEdge, setSelectedEdge] = useState<number | null>(null);
+  const [simOpen, setSimOpen] = useState(false);
+  const [simInputs, setSimInputs] = useState<Record<string, string>>({});
+  const [simResult, setSimResult] = useState<SimResult | null>(null);
+  const nodeActions = useCanvasNodeActions(board, onChange, setSelectedEdge);
+  const sides = useCanvasSides(sideKinds);
+  const dimensions = getCanvasDimensions(board);
+  const chrome = useCanvasBoardChrome(board, nodeActions.selectedId, dimensions.width, dimensions.height);
+  const links = useCanvasLinkActions(
+    board, onChange, onRefuse, sides.sidesOf, sides.sideLabel,
+    nodeActions.setSelectedId, setSelectedEdge, chrome.zoom,
+  );
+  useCanvasKeyboard(readOnly ?? false, nodeActions.selectedId, nodeActions.removeNode, links.disarm, setSelectedEdge);
+  useEffect(() => setSimResult(null), [board]);
+  const simFields = simOpen ? conditionFields(board) : [];
+  const simNodes = new Set(simResult?.steps.map((step) => step.nodeId) ?? []);
+  const simEdges = new Set(simResult?.steps.map((step) => step.edgeIndex).filter((index): index is number => index !== null) ?? []);
+  const simOrder = new Map<string, number>();
+  simResult?.steps.forEach((step, index) => {
+    if (!simOrder.has(step.nodeId)) simOrder.set(step.nodeId, index + 1);
+  });
+  const rejoins = getCanvasRejoins(board);
+  return {
+    selectedEdge, setSelectedEdge, simOpen, setSimOpen, simInputs, setSimInputs, simResult, setSimResult,
+    nodeActions, sides, dimensions, chrome, links, simFields, simNodes, simEdges, simOrder, rejoins,
+  };
+}

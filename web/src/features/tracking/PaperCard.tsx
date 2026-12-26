@@ -10,28 +10,7 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import { PersonSelect } from '../documents/PersonSelect';
 import { api } from '../../shared/api/client';
 import { useApiError } from '../../shared/hooks/useApiError';
-
-/** Who holds the paper original and where it is kept. The record is visible with tracking.view and
- * editable with tracking.paper; handing the paper on is tracking.transfer, which every account
- * holds, so a holder without tracking.view still gets the hand-over button on its own. */
-export function PaperCard({ documentId }: { documentId: string }) {
-  const { t } = useTranslation();
-  const { can } = useAuth();
-  const toast = useToast();
-  const apiError = useApiError();
-  const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const query = useQuery({ queryKey: ['tracking-paper', documentId], queryFn: () => queries.trackingPaper(documentId) });
-  const paper = query.data;
-  const close = useCallback(() => setOpen(false), []);
-  const [xfer, setXfer] = useState<null | string>(null);
-  const [holder, setHolder] = useState('');
-  const [location, setLocation] = useState('');
-  const save = useMutation({
-    mutationFn: () => queries.trackingSetPaper(documentId, { holder: holder.trim() || null, location: location.trim() || null }),
-    onSuccess: async () => { setOpen(false); toast('success', t('tracking.paperSaved')); await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] }); },
-    onError: (e) => toast('error', apiError(e)),
-  });
+export function PaperCard({ documentId }: { documentId: string }) { const { t } = useTranslation(); const { can } = useAuth(); const toast = useToast(); const apiError = useApiError(); const queryClient = useQueryClient(); const [open, setOpen] = useState(false); const query = useQuery({ queryKey: ['tracking-paper', documentId], queryFn: () => queries.trackingPaper(documentId) }); const paper = query.data; const close = useCallback(() => setOpen(false), []); const [xfer, setXfer] = useState<null | string>(null); const [holder, setHolder] = useState(''); const [location, setLocation] = useState(''); const save = useMutation({ mutationFn: () => queries.trackingSetPaper(documentId, { holder: holder.trim() || null, location: location.trim() || null }), onSuccess: async () => { setOpen(false); toast('success', t('tracking.paperSaved')); await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] }); }, onError: (e) => toast('error', apiError(e)), });
   const transfer = useMutation({
     mutationFn: () => api(`/tracking/documents/${documentId}/transfer`, { method: 'POST', body: { userId: xfer } }),
     onSuccess: async () => { setXfer(null); toast('success', t('granular.transferred')); await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] }); await queryClient.invalidateQueries({ queryKey: ['tracking-trail', documentId] }); },
@@ -43,7 +22,6 @@ export function PaperCard({ documentId }: { documentId: string }) {
     onError: (e) => toast('error', apiError(e)),
   });
   if (!paper) {
-    // No tracking.view: the record itself is refused, but the holder may still hand the paper on.
     if (query.isLoading || !can('tracking.transfer')) return null;
     return (
       <Card>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, useToast } from '../../design-system/components';
+import { Card, useToast } from '../../design-system/components';
 import { useApiError } from '../../shared/hooks/useApiError';
 import {
   disableWebPush,
@@ -13,6 +13,7 @@ import {
   type WebPushState,
 } from '../../shared/push/web-push';
 import './WebPushCard.css';
+import { WebPushControls } from './WebPushControls';
 
 type UiState = WebPushState | 'checking' | 'unknown';
 
@@ -96,46 +97,16 @@ export function WebPushCard() {
   const hint = HINT_KEY[state];
   return (
     <Card title={t('notifprefs.push.title')}>
-      <div className="webpush">
-        <p className="webpush__body">{t('notifprefs.push.body')}</p>
-        <div className="webpush__row">
-          <Badge tone={state === 'on' ? 'success' : state === 'denied' ? 'danger' : 'neutral'}>{t(STATUS_KEY[state])}</Badge>
-          <div className="webpush__actions">
-            {state === 'on' ? (
-              <>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  loading={busy === 'test'}
-                  disabled={busy !== null}
-                  onClick={() => void act('test', sendTestWebPush, 'notifprefs.push.testToast')}
-                >
-                  {t('notifprefs.push.test')}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  loading={busy === 'disable'}
-                  disabled={busy !== null}
-                  onClick={() => void act('disable', disableWebPush, 'notifprefs.push.disabledToast')}
-                >
-                  {t('notifprefs.push.disable')}
-                </Button>
-              </>
-            ) : (
-              <Button
-                size="sm"
-                loading={busy === 'enable'}
-                disabled={busy !== null || state !== 'off'}
-                onClick={() => void act('enable', () => enableWebPush(locale), 'notifprefs.push.enabledToast')}
-              >
-                {t('notifprefs.push.enable')}
-              </Button>
-            )}
-          </div>
-        </div>
-        {hint && <p className="webpush__hint">{t(hint)}</p>}
-      </div>
+      <WebPushControls
+        state={state}
+        busy={busy}
+        statusText={t(STATUS_KEY[state])}
+        hint={hint}
+        t={t}
+        onTest={() => void act('test', sendTestWebPush, 'notifprefs.push.testToast')}
+        onDisable={() => void act('disable', disableWebPush, 'notifprefs.push.disabledToast')}
+        onEnable={() => void act('enable', () => enableWebPush(locale), 'notifprefs.push.enabledToast')}
+      />
     </Card>
   );
 }

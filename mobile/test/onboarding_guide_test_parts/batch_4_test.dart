@@ -1,0 +1,125 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/cubit/notice_cubit.dart';
+import 'package:flow_mobile/core/l10n/delegates.dart';
+import 'package:flow_mobile/core/l10n/onboarding_guide_strings.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/settings/data/guide_progress_store.dart';
+import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
+import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
+
+JsonMap me({
+  String? onboardingCompletedAt,
+  List<String> roles = const ['standard_user'],
+  Map<String, dynamic> effective = const {},
+}) => {
+  'id': 'u1',
+  'fullName': 'Test User',
+  'onboardingCompletedAt': onboardingCompletedAt,
+  'roles': roles,
+  'effective': effective,
+};
+
+class _Profile implements ProfileRepository {
+  _Profile(this.account);
+  JsonMap account;
+  int completions = 0;
+  List<String> pending = const [];
+  final List<List<String>> acks = [];
+  Object? completeError;
+  Object? meError;
+
+  @override
+  Future<JsonMap> me() async {
+    if (meError != null) throw meError!;
+    return account;
+  }
+
+  @override
+  Future<void> completeOnboarding() async {
+    if (completeError != null) throw completeError!;
+    completions++;
+    account = {...account, 'onboardingCompletedAt': '2026-12-23T00:00:00Z'};
+  }
+
+  @override
+  Future<JsonMap> guideState() async => {
+    'pendingGuideRoles': pending,
+    'guideSeenRoles': const [],
+  };
+
+  @override
+  Future<void> ackGuides(List<String> roleCodes) async => acks.add(roleCodes);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Store implements GuideProgressStore {
+  GuideProgress progress = const GuideProgress();
+  Object? writeError;
+  @override
+  Future<GuideProgress> read() async => progress;
+  @override
+  Future<void> write(GuideProgress next) async {
+    if (writeError != null) throw writeError!;
+    progress = next;
+  }
+}
+
+Widget _app(ProfileRepository profile, Widget home, {String locale = 'en'}) =>
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => LocaleCubit(locale)),
+        BlocProvider(create: (_) => NoticeCubit()),
+      ],
+      child: RepositoryProvider<ProfileRepository>.value(
+        value: profile,
+        child: MaterialApp(
+          locale: Locale(locale),
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          localizationsDelegates: appLocalizationsDelegates,
+          home: home,
+        ),
+      ),
+    );
+
+/// The Aurora hero is the repeating Flow loading mark, so the tour never
+/// "settles": pump fixed frames instead of pumpAndSettle.
+Future<void> _pumpTour(WidgetTester tester) async {
+  await tester.pump();
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+}
+
+void main() {
+  group('locations rename', () {
+    test('every factory sentence reads as location, en and ar', () {
+      const en = Strings('en');
+      expect(en('factory'), 'Location');
+      expect(en('accountSites'), 'Locations');
+      expect(en('accountNoSites'), 'No locations');
+      expect(en('role.factory_manager'), 'Location Manager');
+      const ar = Strings('ar');
+      expect(ar('factory'), isNot(contains('مصنع')));
+      expect(
+        renameToLocations('المصانع والمصنع', isAr: true),
+        'المواقع والموقع',
+      );
+    });
+
+    test('onboarding/guide strings exist in both languages', () {
+      expect(onboardingGuideEnKeys.difference(onboardingGuideArKeys), isEmpty);
+      expect(onboardingGuideArKeys.difference(onboardingGuideEnKeys), isEmpty);
+      for (final key in onboardingGuideEnKeys) {
+        expect(const Strings('en')(key), isNot(key), reason: key);
+        expect(const Strings('ar')(key), isNot(key), reason: key);
+      }
+    });
+  });
+}

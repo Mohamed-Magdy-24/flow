@@ -1,0 +1,127 @@
+part of '../surfaces.dart';
+
+class FlowEmpty extends StatelessWidget {
+  const FlowEmpty(
+    this.title, {
+    super.key,
+    this.body,
+    this.action,
+    this.icon = LucideIcons.inbox,
+  });
+  final String title;
+  final String? body;
+  final Widget? action;
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: FlowCard(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Tk.s4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Squared like every other stamp in the product: a circle here would be the one bubble left.
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Palette.surfaceMuted,
+                  border: Border.all(color: Palette.borderStrong),
+                  borderRadius: BorderRadius.circular(Tk.rSm),
+                ),
+                child: Icon(icon, size: 20, color: Palette.subtle),
+              ),
+              const SizedBox(height: Tk.s3),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: flowText(
+                  Tk.tSm,
+                  w: FontWeight.w600,
+                  color: Palette.text,
+                ),
+              ),
+              if (body != null) ...[
+                const SizedBox(height: Tk.s2),
+                Text(
+                  body!,
+                  textAlign: TextAlign.center,
+                  style: flowText(Tk.tXs, color: Palette.muted, height: 1.5),
+                ),
+              ],
+              if (action != null) ...[const SizedBox(height: Tk.s3), action!],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A list that could not load says what happened and offers the way back, instead of a sentence with
+/// nothing to press.
+class FlowFailed extends StatelessWidget {
+  const FlowFailed({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.retryLabel,
+  });
+  final String message;
+  final VoidCallback? onRetry;
+  final String? retryLabel;
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: FlowCard(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Tk.s4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Palette.dangerBg,
+                  border: Border.all(color: Palette.danger),
+                  borderRadius: BorderRadius.circular(Tk.rSm),
+                ),
+                child: Icon(
+                  LucideIcons.triangleAlert,
+                  size: 20,
+                  color: Palette.danger,
+                ),
+              ),
+              const SizedBox(height: Tk.s3),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: flowText(Tk.tSm, color: Palette.text, height: 1.5),
+              ),
+              if (onRetry != null) ...[
+                const SizedBox(height: Tk.s3),
+                OutlinedButton(
+                  onPressed: onRetry,
+                  child: Text(retryLabel ?? ''),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Same tones as StatusBadge.tsx.
+Tone statusTone(String status) => switch (status) {
+  'IN_REVIEW' || 'AT_PURCHASING' => Tone.info,
+  'RETURNED_TO_ADMIN' || 'RETURNED' => Tone.warning,
+  'APPROVED' || 'PAID' => Tone.success,
+  'CANCELLED' => Tone.danger,
+  _ => Tone.neutral,
+};
