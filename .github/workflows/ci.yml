@@ -87,6 +87,8 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: npm ci
       - run: npm run lint
+      - name: Web architecture guard
+        run: python3 ../tool/check_architecture.py --all
       - run: npm test
       - name: Coverage (thresholds enforced)
         run: npm run test:coverage
@@ -133,6 +135,8 @@ jobs:
           flutter gen-l10n
           git diff --exit-code -- lib/core/l10n/app_localizations.dart lib/core/l10n/app_localizations_en.dart lib/core/l10n/app_localizations_ar.dart
       - run: flutter analyze
+      - name: Mobile architecture guard
+        run: python3 tool/check_architecture.py --all
       - run: flutter test
       - name: Coverage report
         run: bash tool/coverage.sh
