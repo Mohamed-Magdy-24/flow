@@ -45,7 +45,7 @@ extension _DelegationsViewParts2 on _DelegationsView {
               ),
               const SizedBox(height: Tk.s4),
               if (state is ResourceLoading<List<JsonMap>>)
-                const FlowCard(child: Center(child: FlowLoading(size: 64)))
+                FlowLoadingView(size: 64, inCard: true)
               else if (state is ResourceFailed<List<JsonMap>>)
                 FlowFailed(
                   message: state.failure.sentence(t),

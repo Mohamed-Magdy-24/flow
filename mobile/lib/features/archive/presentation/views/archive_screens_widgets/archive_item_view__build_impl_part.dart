@@ -25,16 +25,11 @@ extension _ArchiveItemViewParts2 on _ArchiveItemView {
           if (state is ResourceLoading<JsonMap>) {
             return const Padding(
               padding: EdgeInsets.all(Tk.s4),
-              child: FlowCard(child: Center(child: FlowLoading(size: 64))),
+              child: FlowLoadingView(size: 64, inCard: true),
             );
           }
           if (state is ResourceFailed<JsonMap>) {
-            return Center(
-              child: Text(
-                state.failure.sentence(t),
-                style: flowText(Tk.tSm, color: Palette.muted),
-              ),
-            );
+            return FlowErrorView(message: state.failure.sentence(t));
           }
           final data = (state as ResourceLoaded<JsonMap>).data;
           final item = data['item'] as JsonMap;
