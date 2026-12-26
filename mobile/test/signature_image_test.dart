@@ -9,24 +9,14 @@ import 'package:flow_mobile/features/settings/presentation/cubit/signature_cubit
 import 'package:flutter_test/flutter_test.dart';
 
 /// A photo of ink on paper: bright paper, one dark stroke in the middle.
-Uint8List _photo({
-  int width = 200,
-  int height = 100,
-  int paper = 242,
-  int ink = 30,
-}) {
+Uint8List _photo({int width = 200, int height = 100, int paper = 242, int ink = 30}) {
   final rgba = Uint8List(width * height * 4);
   for (var i = 0; i < width * height; i++) {
     rgba.setRange(i * 4, i * 4 + 4, [paper, paper, paper, 255]);
   }
   for (var y = 45; y < 55; y++) {
     for (var x = 60; x < 140; x++) {
-      rgba.setRange((y * width + x) * 4, (y * width + x) * 4 + 4, [
-        ink,
-        ink,
-        ink + 40,
-        255,
-      ]);
+      rgba.setRange((y * width + x) * 4, (y * width + x) * 4 + 4, [ink, ink, ink + 40, 255]);
     }
   }
   return rgba;
@@ -35,20 +25,7 @@ Uint8List _photo({
 void main() {
   group('signatureMimeOf', () {
     test('names PNG and JPEG by their bytes, not a file name', () {
-      expect(
-        signatureMimeOf(const [
-          0x89,
-          0x50,
-          0x4E,
-          0x47,
-          0x0D,
-          0x0A,
-          0x1A,
-          0x0A,
-          1,
-        ]),
-        'image/png',
-      );
+      expect(signatureMimeOf(const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1]), 'image/png');
       expect(signatureMimeOf(const [0xFF, 0xD8, 0xFF, 0xE0, 1]), 'image/jpeg');
       expect(signatureMimeOf(const [0x47, 0x49, 0x46, 0x38]), isNull);
       expect(signatureMimeOf(const []), isNull);
@@ -70,21 +47,12 @@ void main() {
     });
 
     test('a blank page and a dark frame are not signatures', () {
-      expect(
-        extractSignaturePixels(_photo(paper: 242, ink: 242), 200, 100),
-        isNull,
-      );
-      expect(
-        extractSignaturePixels(_photo(paper: 20, ink: 10), 200, 100),
-        isNull,
-      );
+      expect(extractSignaturePixels(_photo(paper: 242, ink: 242), 200, 100), isNull);
+      expect(extractSignaturePixels(_photo(paper: 20, ink: 10), 200, 100), isNull);
     });
 
     test('faint ink on grey paper still separates', () {
-      expect(
-        extractSignaturePixels(_photo(paper: 190, ink: 110), 200, 100),
-        isNotNull,
-      );
+      expect(extractSignaturePixels(_photo(paper: 190, ink: 110), 200, 100), isNotNull);
     });
   });
 
@@ -110,18 +78,15 @@ void main() {
     });
   });
 
-  test(
-    'extractSignaturePng stores the signature alone, never the photo',
-    () async {
-      final photo = encodePngRgba(_photo(), 200, 100);
-      final png = (await extractSignaturePng(photo))!;
-      expect(signatureMimeOf(png), 'image/png');
-      final view = ByteData.sublistView(png);
-      expect(view.getUint32(16), lessThan(200));
-      expect(view.getUint32(20), lessThan(100));
-      expect(await extractSignaturePng(Uint8List.fromList([1, 2, 3])), isNull);
-    },
-  );
+  test('extractSignaturePng stores the signature alone, never the photo', () async {
+    final photo = encodePngRgba(_photo(), 200, 100);
+    final png = (await extractSignaturePng(photo))!;
+    expect(signatureMimeOf(png), 'image/png');
+    final view = ByteData.sublistView(png);
+    expect(view.getUint32(16), lessThan(200));
+    expect(view.getUint32(20), lessThan(100));
+    expect(await extractSignaturePng(Uint8List.fromList([1, 2, 3])), isNull);
+  });
 
   group('SignatureCubit', () {
     test('lists, activates, deletes and adds', () async {
@@ -175,12 +140,7 @@ class _Profile implements ProfileRepository {
   @override
   Future<List<int>?> signatureImage(String? id) async => [0x89, 0x50];
   @override
-  Future<void> addSignature(
-    String mime,
-    String data, {
-    String? label,
-    bool activate = false,
-  }) async {
+  Future<void> addSignature(String mime, String data, {String? label, bool activate = false}) async {
     addedMime = mime;
     addedLabel = label;
     addedActivate = activate;
@@ -191,7 +151,6 @@ class _Profile implements ProfileRepository {
     updatedId = id;
     updatedLabel = label;
   }
-
   @override
   Future<void> activateSignature(String id) async {
     activated = id;
