@@ -89,7 +89,7 @@ class ShellCubit extends Cubit<ShellState> {
         types: state.types,
         counts: state.counts,
         items: view == ShellView.home
-            ? const ResourceLoaded(<JsonMap>[])
+            ? const ResourceLoaded(<PayloadDto>[])
             : const ResourceLoading(),
         query: q,
         status: st,
@@ -168,10 +168,9 @@ class ShellCubit extends Cubit<ShellState> {
   }
 
   /// Applies a saved filter whole: search, status, type, sort and the extra set.
-  Future<void> applySavedFilter(JsonMap saved) {
-    final params = ((saved['params'] as Map<String, dynamic>?) ?? const {}).map(
-      (k, v) => MapEntry(k, '$v'),
-    );
+  Future<void> applySavedFilter(PayloadDto saved) {
+    final params = (PayloadDto.fromDynamic(saved['params']))
+        .map((k, v) => MapEntry(k, '$v'));
     return open(
       state.view,
       query: params['q'] ?? '',

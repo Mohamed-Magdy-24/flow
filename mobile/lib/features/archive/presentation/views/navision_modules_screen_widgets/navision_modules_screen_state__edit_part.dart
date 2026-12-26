@@ -1,7 +1,7 @@
 part of '../navision_modules_screen.dart';
 
 extension _NavisionModulesScreenStateParts2 on _NavisionModulesScreenState {
-  Future<void> _edit(String key, Map<String, dynamic> fields) async {
+  Future<void> _edit(String key, PayloadDto fields) async {
     final t = context.read<LocaleCubit>().state;
     final controllers = {
       for (final e in fields.entries)
@@ -33,14 +33,16 @@ extension _NavisionModulesScreenStateParts2 on _NavisionModulesScreenState {
       ),
     );
     if (saved == true) {
-      await _write({
-        'action': key.isEmpty ? 'create' : 'update',
-        if (key.isNotEmpty) 'key': key,
-        'values': {
-          for (final e in controllers.entries)
-            if (e.value.text.isNotEmpty) e.key: e.value.text,
-        },
-      });
+      await _write(
+        PayloadDto({
+          'action': key.isEmpty ? 'create' : 'update',
+          if (key.isNotEmpty) 'key': key,
+          'values': {
+            for (final e in controllers.entries)
+              if (e.value.text.isNotEmpty) e.key: e.value.text,
+          },
+        }),
+      );
     }
     for (final c in controllers.values) {
       c.dispose();

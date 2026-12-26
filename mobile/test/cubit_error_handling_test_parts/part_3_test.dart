@@ -60,7 +60,7 @@ void main() {
         final notice = NoticeCubit();
         final cubit = DelegationsCubit(repo, notice, canManage: false);
         await pumpEventQueue();
-        expect((cubit.state as ResourceLoaded<List<JsonMap>>).data, isEmpty);
+        expect((cubit.state as ResourceLoaded<List<PayloadDto>>).data, isEmpty);
         expect(repo.listCalls, 0);
         await cubit.delete('g1');
         expect(notice.state!.failure, isA<ServerFailure>());
@@ -89,7 +89,7 @@ void main() {
 class _Insight implements InsightRepository {
   final years = <int>[];
   @override
-  Future<List<JsonMap>> budgets(int year) async {
+  Future<List<PayloadDto>> budgets(int year) async {
     years.add(year);
     return [
       {'year': year},
@@ -115,7 +115,7 @@ class _Messaging implements MessagingRepository {
 class _Collaboration implements CollaborationRepository {
   var listCalls = 0;
   @override
-  Future<List<JsonMap>> delegations() async {
+  Future<List<PayloadDto>> delegations() async {
     listCalls++;
     return [];
   }

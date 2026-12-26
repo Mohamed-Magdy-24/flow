@@ -15,7 +15,7 @@ extension _ArchiveItemViewParts1 on _ArchiveItemView {
     await cubit.upload(f.name, await f.readAsBytes());
   }
 
-  Future<void> _download(BuildContext context, JsonMap f) async {
+  Future<void> _download(BuildContext context, PayloadDto f) async {
     final bytes = await context.read<ArchiveItemCubit>().download('${f['id']}');
     if (bytes == null) return;
     try {

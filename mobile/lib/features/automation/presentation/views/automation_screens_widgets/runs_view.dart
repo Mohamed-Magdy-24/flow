@@ -45,7 +45,7 @@ class _RunsView extends StatelessWidget {
                     style: flowText(Tk.tSm, color: Palette.muted),
                   ),
                 ),
-              for (final run in data?.runs ?? const <JsonMap>[]) ...[
+              for (final run in data?.runs ?? const <PayloadDto>[]) ...[
                 FlowCard(
                   onTap: () => context.pushNamed(FlowRoute.automationRun.name),
                   child: _RunCard(

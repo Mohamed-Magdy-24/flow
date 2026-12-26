@@ -24,16 +24,16 @@ void main() {
   });
 
   test('access options DTO round trips through JSON and entity', () {
-    const entity = AccessOptions(
+    final entity = AccessOptions(
       roles: ['READER'],
-      types: <JsonMap>[
-        {'code': 'LETTER'},
+      types: <PayloadDto>[
+        PayloadDto({'code': 'LETTER'}),
       ],
-      sites: <JsonMap>[
-        {'id': 'site-1'},
+      sites: <PayloadDto>[
+        PayloadDto({'id': 'site-1'}),
       ],
-      capabilities: <JsonMap>[
-        {'key': 'report'},
+      capabilities: <PayloadDto>[
+        PayloadDto({'key': 'report'}),
       ],
     );
     final dto = AccessOptionsDto.fromEntity(entity);
@@ -45,13 +45,13 @@ void main() {
   });
 
   test('home summary DTO round trips through JSON and entity', () {
-    const entity = HomeSummary(
+    final entity = HomeSummary(
       awaiting: 2,
       review: 3,
       returned: 1,
-      dashboard: <String, dynamic>{'byMonth': <JsonMap>[]},
-      recent: <JsonMap>[
-        {'id': 'document-1'},
+      dashboard: PayloadDto({'byMonth': <PayloadDto>[]}),
+      recent: <PayloadDto>[
+        PayloadDto({'id': 'document-1'}),
       ],
     );
     final dto = HomeSummaryDto.fromEntity(entity);

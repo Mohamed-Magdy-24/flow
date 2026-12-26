@@ -6,7 +6,7 @@ class _DelegationForm extends StatefulWidget {
     required this.myId,
     required this.myName,
   });
-  final List<Map<String, dynamic>> contacts;
+  final List<PayloadDto> contacts;
   final String? myId;
   final String myName;
   @override

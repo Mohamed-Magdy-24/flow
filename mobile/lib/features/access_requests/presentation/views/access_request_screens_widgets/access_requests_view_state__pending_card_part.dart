@@ -1,8 +1,8 @@
 part of '../access_request_screens.dart';
 
 extension _AccessRequestsViewStateParts2 on _AccessRequestsViewState {
-  Widget _pendingCard(Map<String, dynamic> r, AccessOptions opts) {
-    final u = ((r['requester'] as Map?) ?? const {}).cast<String, dynamic>();
+  Widget _pendingCard(PayloadDto r, AccessOptions opts) {
+    final u = PayloadDto.fromDynamic(r['requester']);
     final hasTopAsk =
         ((r['roleCodes'] as List?) ?? const []).isNotEmpty ||
         ((r['capabilityKeys'] as List?) ?? const []).isNotEmpty;
@@ -91,7 +91,7 @@ extension _AccessRequestsViewStateParts2 on _AccessRequestsViewState {
                     : () => context.read<AccessRequestsCubit>().decide(
                         '${r['id']}',
                         'approve',
-                        {},
+                        PayloadDto({}),
                         'settings.saved',
                       ),
                 child: Text(t('req.approve')),

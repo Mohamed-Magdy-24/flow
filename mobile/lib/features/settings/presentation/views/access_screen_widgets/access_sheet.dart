@@ -6,8 +6,8 @@ class _AccessSheet extends StatefulWidget {
     required this.options,
     required this.cubit,
   });
-  final Map<String, dynamic> user;
-  final Map<String, dynamic> options;
+  final PayloadDto user;
+  final PayloadDto options;
   final AccessCubit cubit;
   @override
   State<_AccessSheet> createState() => _AccessSheetState();

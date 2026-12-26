@@ -5,7 +5,7 @@ part of '../access_request_screens.dart';
 extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
   Strings get t => context.read<LocaleCubit>().state;
 
-  Future<void> _reject(Map<String, dynamic> r) async {
+  Future<void> _reject(PayloadDto r) async {
     final note = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
@@ -38,15 +38,17 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
       context.read<AccessRequestsCubit>().decide(
         '${r['id']}',
         'reject',
-        note.text.trim().isEmpty ? {} : {'note': note.text.trim()},
+        note.text.trim().isEmpty
+            ? const PayloadDto.empty()
+            : PayloadDto({'note': note.text.trim()}),
         'settings.saved',
       );
     }
   }
 
-  Future<void> _edit(Map<String, dynamic> r, AccessOptions opts) async {
+  Future<void> _edit(PayloadDto r, AccessOptions opts) async {
     final cubit = context.read<AccessRequestsCubit>();
-    final ok = await showModalBottomSheet<Map<String, dynamic>>(
+    final ok = await showModalBottomSheet<PayloadDto>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Palette.surface,

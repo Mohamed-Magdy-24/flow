@@ -4,7 +4,7 @@ extension _GuideViewParts5 on _GuideView {
   Widget _stepRow(
     BuildContext context,
     Strings t,
-    JsonMap me,
+    PayloadDto me,
     GuideState state,
     TutorialStep step,
     int number, {
