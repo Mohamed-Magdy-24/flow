@@ -3,7 +3,7 @@ part of '../new_document_screen.dart';
 extension _NewDocumentFormStateParts4Section3 on _NewDocumentFormState {
   Widget _newDocumentFormStatePagePartSection3(
     BuildContext context,
-    dynamic t,
+    String Function(String) t,
   ) {
     return FlowCard(
       padding: const EdgeInsets.symmetric(horizontal: Tk.s4),

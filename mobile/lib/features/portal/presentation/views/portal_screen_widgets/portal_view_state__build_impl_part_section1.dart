@@ -1,7 +1,7 @@
 part of '../portal_screen.dart';
 
 extension _PortalViewStateParts2Section1 on _PortalViewState {
-  Widget _portalViewStateBuildImplPartSection1(dynamic paper, dynamic t) {
+  Widget _portalViewStateBuildImplPartSection1(dynamic paper, String Function(String) t) {
     return Padding(
       padding: const EdgeInsets.only(bottom: Tk.s3),
       child: FlowCard(
