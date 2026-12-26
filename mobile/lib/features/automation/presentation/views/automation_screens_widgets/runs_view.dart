@@ -6,8 +6,7 @@ class _RunsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.read<LocaleCubit>().state;
-    return BlocBuilder<RunsCubit, ResourceState<RunsData>>(
-      builder: (context, state) {
+    return BlocSelector<RunsCubit, ResourceState<RunsData>, ResourceState<RunsData>>(selector: (state) => state, builder: (context, state) {
         final data = state is ResourceLoaded<RunsData> ? state.data : null;
         return Scaffold(
           appBar: _bar(t, context),

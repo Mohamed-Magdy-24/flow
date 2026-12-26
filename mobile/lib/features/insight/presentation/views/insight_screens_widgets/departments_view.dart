@@ -88,8 +88,7 @@ class _DepartmentsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.read<LocaleCubit>().state;
-    return BlocBuilder<DepartmentsCubit, ResourceState<PayloadDto>>(
-      builder: (context, state) {
+    return BlocSelector<DepartmentsCubit, ResourceState<PayloadDto>, ResourceState<PayloadDto>>(selector: (state) => state, builder: (context, state) {
         final rows = state is ResourceLoaded<PayloadDto>
             ? state.data.list('byDepartment')
             : const <PayloadDto>[];

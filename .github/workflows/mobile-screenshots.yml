@@ -79,9 +79,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install Flutter 3.50.1
+      - name: Install Flutter 3.50.4
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/flutter.tar.xz" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.1-stable.tar.xz"
+          curl -fsSL -o "$RUNNER_TEMP/flutter.tar.xz" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.4-stable.tar.xz"
           tar xf "$RUNNER_TEMP/flutter.tar.xz" -C "$HOME"
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
       - name: Build the emulator APK (release build of this commit, http to 10.0.2.2 allowed; never published)

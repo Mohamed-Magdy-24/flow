@@ -5,8 +5,7 @@ extension _GuideViewParts2 on _GuideView {
     final t = context.watch<LocaleCubit>().state;
     return Scaffold(
       appBar: adminBar(t, context),
-      body: BlocBuilder<GuideCubit, GuideState>(
-        builder: (context, state) {
+      body: BlocSelector<GuideCubit, GuideState, GuideState>(selector: (state) => state, builder: (context, state) {
           if (state.loading) {
             return FlowLoadingView(size: 64);
           }
