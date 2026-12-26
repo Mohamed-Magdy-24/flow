@@ -110,7 +110,7 @@ if failures:
 # Rule 1 (<=200 lines) for EVERY hand-written mobile/web file: code, CSS,
 # Python tools, i18n JSON/ARB parts. Only truly generated files exempt above.
 import subprocess as _sp
-for _rel in _sp.check_output(['git','ls-files','mobile','web'],text=True).splitlines():
+for _rel in _sp.check_output(['git','ls-files','mobile','web'],text=True,cwd=root).splitlines():
     _p=root/_rel
     if _p.suffix not in ('.dart','.ts','.tsx','.js','.jsx','.css','.py','.json','.arb','.html'): continue
     if _rel in generated or _rel.startswith(generated_prefixes) or _rel.endswith(generated_suffixes): continue
@@ -119,7 +119,7 @@ for _rel in _sp.check_output(['git','ls-files','mobile','web'],text=True).splitl
     if _n>200: failures.append(f'{_rel}: {_n} lines (limit 200)')
 # Generated ARB must match its hand-written parts.
 import subprocess as _sp2
-_r=_sp2.run(['python3','tool/merge_arb.py','--check'],capture_output=True,text=True)
+_r=_sp2.run(['python3',str(root/'tool/merge_arb.py'),'--check'],cwd=root,capture_output=True,text=True)
 if _r.returncode: failures.append('generated ARB stale: run python3 tool/merge_arb.py')
 if failures:
     print('Architecture guard failed:')
