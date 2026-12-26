@@ -1,0 +1,23 @@
+part of '../document_cubit.dart';
+
+/// Everything the document page draws: the document, custody data (only for accounts that hold tracking) and the account's capabilities.
+class DocumentDetail {
+  const DocumentDetail(
+    this.doc,
+    this.paper,
+    this.trail,
+    this.canPaper,
+    this.eff,
+    this.attachments,
+    this.links,
+  );
+  final JsonMap doc;
+  final JsonMap? paper;
+  final List<dynamic>? trail;
+  final bool canPaper;
+  final JsonMap eff;
+  final List<dynamic> attachments;
+
+  /// Parents and children in the paper tree; empty when it stands alone.
+  final JsonMap? links;
+}

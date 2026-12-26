@@ -97,4 +97,3 @@ Future<(ApiClient, List<String>)> fakeServerClient({required bool privileged}) a
   await api.login('https://flow.test', 'a@b.c', 'x');
   return (api, calls);
 }
-
