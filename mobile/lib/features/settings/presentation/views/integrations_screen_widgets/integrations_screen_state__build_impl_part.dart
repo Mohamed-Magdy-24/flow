@@ -33,7 +33,7 @@ extension _IntegrationsScreenStateParts3 on _IntegrationsScreenState {
           ? ListView(
               padding: const EdgeInsets.all(Tk.s4),
               children: const [
-                FlowCard(child: Center(child: FlowLoading(size: 64))),
+                FlowLoadingView(size: 64, inCard: true),
               ],
             )
           : ListView(

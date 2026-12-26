@@ -1,8 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:flow_mobile/features/messages/domain/entities/message_dtos.dart';
 import 'package:flow_mobile/core/error/error_reporting.dart';
 
 import 'package:flow_mobile/core/error/failure.dart';
-import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/messages/domain/repositories/messaging_repository.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
@@ -10,7 +11,7 @@ import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 /// The messages of one conversation plus who "me" is, so bubbles know their side.
 class ThreadData {
   const ThreadData(this.messages, this.myId);
-  final List<JsonMap> messages;
+  final List<MessageDto> messages;
   final String? myId;
 }
 

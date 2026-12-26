@@ -68,7 +68,7 @@ class _WorkflowsView extends StatelessWidget {
                 const SizedBox(height: Tk.s3),
               ],
               if (state is ResourceLoading<List<JsonMap>>)
-                const FlowCard(child: Center(child: FlowLoading(size: 64))),
+                FlowLoadingView(size: 64, inCard: true),
             ],
           ),
         );

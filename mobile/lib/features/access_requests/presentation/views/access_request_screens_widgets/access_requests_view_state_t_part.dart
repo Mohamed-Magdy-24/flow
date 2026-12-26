@@ -68,26 +68,16 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
       body: BlocBuilder<AccessRequestsCubit, ResourceState<ApprovalInbox>>(
         builder: (context, state) {
           if (state is ResourceFailed<ApprovalInbox>) {
-            return Center(
-              child: Text(
-                state.failure.sentence(t),
-                style: flowText(Tk.tSm, color: Palette.muted),
-              ),
-            );
+            return FlowErrorView(message: state.failure.sentence(t));
           }
           if (state is! ResourceLoaded<ApprovalInbox>) {
-            return const Center(child: FlowLoading(size: 64));
+            return FlowLoadingView(size: 64);
           }
           final items = state.data.items;
           final opts = state.data.options;
           _canRoles = state.data.canGrantRoles;
           if (items.isEmpty) {
-            return Center(
-              child: Text(
-                t('req.empty'),
-                style: flowText(Tk.tSm, color: Palette.muted),
-              ),
-            );
+            return FlowEmptyView(message: t('req.empty'));
           }
           final pend = items.where((x) => x['status'] == 'pending').toList();
           final hist = items.where((x) => x['status'] != 'pending').toList();
