@@ -58,7 +58,7 @@ app.post('/auth/register', loginLimit, async (req, reply) => {
     const body = parse(registerBody, req.body);
     const rememberMe = body.rememberMe === true;
     const { rememberMe: _choice, ...account } = body;
-    const created = await s.accounts.register(account);
+    const created = await runAsSystem(() => s.accounts.register(account));
     if (!created) {
       // Same status, shape and cookie as a new account, but no real session: the owner of that email is told through the audit trail.
       await runAsSystem(() => s.auth.burnPasswordCheck(body.password));
@@ -69,7 +69,7 @@ app.post('/auth/register', loginLimit, async (req, reply) => {
     if (outcome.kind !== 'session') throw unauthorized('Invalid credentials');
     return reply.status(201).send(sendSession(reply, outcome.pair, rememberMe));
   });
-app.get('/auth/registration-options', async () => s.accounts.registrationOptions());
+app.get('/auth/registration-options', async () => runAsSystem(() => s.accounts.registrationOptions()));
 app.post('/auth/refresh', async (req, reply) => {
     if (!hasCsrfHeader(req.headers)) throw forbidden('Missing request header');
     const token = readCookie(req.headers.cookie, REFRESH_COOKIE);
