@@ -1,3 +1,3 @@
-export * from './rules-model.test_parts/part_0.js';
-export * from './rules-model.test_parts/part_1.js';
-export * from './rules-model.test_parts/part_2.js';
+export * from './rules-model/action-catalog.js';
+export * from './rules-model/specificity-precedence-documented-order.js';
+export * from './rules-model/conditions-read-paper-person.js';

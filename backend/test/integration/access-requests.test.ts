@@ -59,7 +59,9 @@ describe('access requests', () => {
 
   it('a scoped approver sees only their factory and cannot answer a request from another one', async () => {
     // Give the F2 employee admin.access: they belong to F2 only, so factory isolation scopes them to F2 requests.
-    expect((await h.call('PUT', `/access/users/${h.ids.employee2}/capabilities`, { token: tokens.cfo!, body: { overrides: [{ key: 'admin.access', effect: 'allow' }] } })).status).toBe(204);
+    const grant = await h.call('PUT', `/access/users/${h.ids.employee2}/capabilities`, { token: tokens.cfo!, body: { overrides: [{ key: 'admin.access', effect: 'allow' }] } });
+    expect(grant.status).toBe(202);
+    expect((await h.call('POST', `/privilege-changes/${grant.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} })).status).toBe(200);
     const t2 = await h.login('employee2');
     const f2 = await inbox(t2);
     expect(f2.status).toBe(200);

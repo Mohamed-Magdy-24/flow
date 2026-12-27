@@ -7,14 +7,20 @@ const tokens: Record<string, string> = {};
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['cfo', 'employee', 'deptmanager']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'gm', 'employee', 'deptmanager']) tokens[key] = await h.login(key);
 }, 180_000);
 
 afterAll(async () => {
   await h?.stop();
 });
 
-const setOv = (userKey: string, overrides: unknown[]) => h.call('PUT', `/access/users/${h.ids[userKey]}/capabilities`, { token: tokens.cfo!, body: { overrides } });
+// Maker-checker: an expanding override waits (202); the GM checks the CFO's.
+const setOv = async (userKey: string, overrides: unknown[]) => {
+  const r = await h.call('PUT', `/access/users/${h.ids[userKey]}/capabilities`, { token: tokens.cfo!, body: { overrides } });
+  if (r.status !== 202) return r;
+  const approved = await h.call('POST', `/privilege-changes/${r.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} });
+  return { ...r, status: approved.status === 200 ? 204 : approved.status };
+};
 
 async function submittedDoc(): Promise<string> {
   const r = await h.call('POST', '/documents', { token: tokens.employee!, body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'UI contract', amount: '20.00', currency: 'EGP', payload: { payee: 'Y', paymentMethod: 'cash', purpose: 'Test' } } });

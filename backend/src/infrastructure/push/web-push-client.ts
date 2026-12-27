@@ -2,6 +2,8 @@ import { createCipheriv, createECDH, createHmac, createPrivateKey, createSign, r
 import type { WebPushConfig } from '../../config/push-config.js';
 import { PushSendError, type PushMessage } from '../../domain/push.js';
 import type { PushFetch } from './fcm-client.js';
+import { publicDestination } from '../../domain/approved-destination.js';
+import { pinnedRequest } from '../../shared/pinned-outbound.js';
 
 const b64url = (value: string): string => Buffer.from(value, 'utf8').toString('base64url');
 const hmac = (key: Buffer, data: Buffer): Buffer => createHmac('sha256', key).update(data).digest();
@@ -77,7 +79,7 @@ export class WebPushClient {
     private readonly config: WebPushConfig,
     private readonly timeoutMs: number,
     private readonly ttlSeconds: number,
-    private readonly fetchFn: PushFetch = (url, init) => fetch(url, init),
+    private readonly fetchFn?: PushFetch,
     private readonly now: () => number = Date.now,
   ) {}
 
@@ -88,18 +90,26 @@ export class WebPushClient {
     const payload = Buffer.from(JSON.stringify(message), 'utf8');
     let res: Response;
     try {
-      res = await this.fetchFn(subscription.endpoint, {
-        method: 'POST',
-        headers: {
-          authorization: `vapid t=${vapidJwt(this.config, subscription.endpoint, Math.floor(this.now() / 1000))}, k=${this.config.publicKey}`,
-          'content-encoding': 'aes128gcm',
-          'content-type': 'application/octet-stream',
-          ttl: String(this.ttlSeconds),
-          urgency: 'high',
-        },
-        body: new Uint8Array(encryptWebPushPayload(payload, subscription.keys)),
-        signal: AbortSignal.timeout(this.timeoutMs),
-      });
+      // A subscription endpoint is user-supplied, so it is a public
+      // destination: https, public DNS answers only, pinned socket, and no
+      // redirect leaves the push service origin. The payload is encrypted
+      // to the subscription keys either way.
+      const destination = publicDestination(subscription.endpoint, '/');
+      const headers = {
+        authorization: `vapid t=${vapidJwt(this.config, subscription.endpoint, Math.floor(this.now() / 1000))}, k=${this.config.publicKey}`,
+        'content-encoding': 'aes128gcm',
+        'content-type': 'application/octet-stream',
+        ttl: String(this.ttlSeconds),
+        urgency: 'high',
+      };
+      const body = new Uint8Array(encryptWebPushPayload(payload, subscription.keys));
+      const signal = AbortSignal.timeout(this.timeoutMs);
+      if (this.fetchFn) {
+        res = await this.fetchFn(subscription.endpoint, { method: 'POST', headers, body, signal });
+      } else {
+        const pinned = await pinnedRequest(subscription.endpoint, { destination, method: 'POST', headers, body, signal });
+        res = { status: pinned.status, ok: pinned.ok, headers: new Headers(pinned.headers) } as Response;
+      }
     } catch {
       throw new PushSendError('webpush_unreachable', true);
     }

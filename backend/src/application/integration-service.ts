@@ -6,7 +6,6 @@ import type { DocumentRepository } from '../infrastructure/repositories/document
 import type { RoleRepository } from '../infrastructure/repositories/role-repository.js';
 import type { UserRepository } from '../infrastructure/repositories/user-repository.js';
 import type { IntegrationSecret } from '../infrastructure/security/integration-secret.js';
-import { DEFAULT_INSTALLATION_CURRENCY } from '../domain/currency.js';
 import type { Principal } from '../domain/authorization.js';
 import type {
   CallRecord,
@@ -19,6 +18,7 @@ import type {
   ShareRecord,
 } from './integration-core.js';
 import { IntegrationConnectionService } from './integration-connection-service.js';
+import type { DestinationGate } from './outbound-destination-service.js';
 import { IntegrationDispatchService } from './integration-dispatch-service.js';
 
 export {
@@ -60,11 +60,12 @@ export class IntegrationService {
     roles: RoleRepository,
     users: UserRepository,
     docs: DocumentRepository,
-    references?: ReferenceService,
-    installationCurrency: string = DEFAULT_INSTALLATION_CURRENCY,
+    references: ReferenceService | undefined,
+    installationCurrency: string,
+    destinations: DestinationGate,
   ) {
-    this.connections = new IntegrationConnectionService(pool, audit, secrets, transport, roles, users, docs, references, installationCurrency);
-    this.dispatch = new IntegrationDispatchService(pool, audit, secrets, transport, roles, users, docs, references, installationCurrency);
+    this.connections = new IntegrationConnectionService(pool, audit, secrets, transport, roles, users, docs, references, installationCurrency, destinations);
+    this.dispatch = new IntegrationDispatchService(pool, audit, secrets, transport, roles, users, docs, references, installationCurrency, destinations);
   }
 
   async assertOwnerOf(p: Principal, integrationId: string): Promise<{ siteId: string | null }> {
@@ -103,7 +104,7 @@ export class IntegrationService {
     return this.connections.detail(p, id);
   }
 
-  async addEndpoint(p: Principal, integrationId: string, input: EndpointInput): Promise<{ id: string }> {
+  async addEndpoint(p: Principal, integrationId: string, input: EndpointInput): Promise<{ id: string; destination: { id: string; status: string } | null }> {
     return this.connections.addEndpoint(p, integrationId, input);
   }
 
@@ -170,7 +171,7 @@ export class IntegrationService {
     return this.dispatch.send(p, integrationId, paper);
   }
 
-  async dispatchDue(limit = 20): Promise<{ sent: number; failed: number; dead: number; stopped: number }> {
+  async dispatchDue(limit = 20): Promise<{ sent: number; failed: number; dead: number; held: number; stopped: number }> {
     return this.dispatch.dispatchDue(limit);
   }
 

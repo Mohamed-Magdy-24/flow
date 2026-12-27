@@ -22,6 +22,8 @@ export interface WorkflowStep {
   readonly actionKind: ActionKind;
   readonly returnTo: ReturnTarget;
   readonly requiresSignature: boolean;
+  /** Distinct approvers this stage needs before the paper moves (#15); absent means 1. */
+  readonly approvalQuorum?: number;
 }
 
 export interface WorkflowDefinition {
@@ -38,15 +40,17 @@ interface StepInput {
   actionKind?: ActionKind;
   returnTo?: ReturnTarget;
   requiresSignature?: boolean;
+  approvalQuorum?: number;
 }
 
-const step = ({ stepNo, roleCode, resolver, actionKind = 'approve', returnTo = 'creator', requiresSignature = false }: StepInput): WorkflowStep => ({
+const step = ({ stepNo, roleCode, resolver, actionKind = 'approve', returnTo = 'creator', requiresSignature = false, approvalQuorum = 1 }: StepInput): WorkflowStep => ({
   stepNo,
   roleCode,
   resolver,
   actionKind,
   returnTo,
   requiresSignature,
+  approvalQuorum,
 });
 
 /** Default workflows from spec section 4.2. Seeded into the database; the engine only reads definitions passed to it. */

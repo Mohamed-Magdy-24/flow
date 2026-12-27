@@ -13,7 +13,14 @@ afterAll(async () => {
   await h?.stop();
 });
 
-const put = (userKey: string, token: string, overrides: unknown[]) => h.call('PUT', `/access/users/${h.ids[userKey]}/capabilities`, { token, body: { overrides } });
+// Maker-checker: an expanding override waits (202); the other top approver checks it.
+const put = async (userKey: string, token: string, overrides: unknown[]) => {
+  const r = await h.call('PUT', `/access/users/${h.ids[userKey]}/capabilities`, { token, body: { overrides } });
+  if (r.status !== 202) return r;
+  const checker = token === tokens.cfo ? tokens.gm! : tokens.cfo!;
+  const approved = await h.call('POST', `/privilege-changes/${r.body.privilegeChangeRequestId}/approve`, { token: checker, body: {} });
+  return { ...r, status: approved.status === 200 ? 204 : approved.status };
+};
 
 describe('per-user capability overrides', () => {
   it('an allow gives an employee a capability their roles lack, and a deny takes one away', async () => {

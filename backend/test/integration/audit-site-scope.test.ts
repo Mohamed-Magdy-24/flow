@@ -46,7 +46,8 @@ describe('audit log factory scope', () => {
       token: tok.cfo!,
       body: { overrides: [{ key: 'admin.audit', effect: 'allow' }] },
     });
-    expect(grant.status).toBe(204);
+    expect(grant.status).toBe(202);
+    expect((await h.call('POST', `/privilege-changes/${grant.body.privilegeChangeRequestId}/approve`, { token: tok.gm!, body: {} })).status).toBe(200);
     const r = await h.call('GET', '/audit-log', { token: tok.factorymanager! });
     expect(r.status).toBe(200);
     const items = (r.body as { items: { entity: string; entityId: string }[] }).items;

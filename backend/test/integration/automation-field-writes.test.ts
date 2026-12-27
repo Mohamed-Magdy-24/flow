@@ -1,3 +1,3 @@
-export * from './automation-field-writes.test_parts/part_0.js';
-export * from './automation-field-writes.test_parts/part_1.js';
-export * from './automation-field-writes.test_parts/part_2.js';
+export * from './automation-field-writes/setup.js';
+export * from './automation-field-writes/what-workflow-may-write-paper.js';
+export * from './automation-field-writes/protects-only-declared-fields-keeps.js';

@@ -10,8 +10,14 @@ import { AsyncLocalStorage } from 'node:async_hooks';
  */
 export interface TenantContext {
   userId: string;
-  /** Sites the principal may reach; 'all' for cross-site roles. */
-  siteIds: readonly string[] | 'all'; roles?: readonly string[];
+  /**
+   * Sites the principal may reach; 'all' for cross-site roles. With
+   * excludedSiteIds set, 'all' means every site except those — the typed
+   * allExcept scope, which a plain id list cannot write.
+   */
+  siteIds: readonly string[] | 'all';
+  excludedSiteIds?: readonly string[];
+  roles?: readonly string[];
 }
 
 const storage = new AsyncLocalStorage<TenantContext>();
@@ -40,10 +46,16 @@ export function currentTenant(): TenantContext | undefined {
   return storage.getStore();
 }
 
-/** GUC value for app.site_ids: comma-joined uuids, '*' for all, '' when no context (jobs/bootstrap). */
+/**
+ * GUC value for app.site_ids: comma-joined uuids, '*' for all, '!id,id' for
+ * all-except (migration 113 teaches the RLS policies to read it; a policy
+ * that does not know the '!' form matches no site, so it fails closed),
+ * '' when no context (jobs/bootstrap).
+ */
 export function tenantSiteGuc(ctx: TenantContext | undefined): string {
   if (!ctx) return '';
-  return ctx.siteIds === 'all' ? '*' : ctx.siteIds.join(',');
+  if (ctx.siteIds !== 'all') return ctx.siteIds.join(',');
+  return ctx.excludedSiteIds?.length ? `!${ctx.excludedSiteIds.join(',')}` : '*';
 }
 
 export function tenantRolesGuc(roles:readonly string[]):string{return roles.join(',');}

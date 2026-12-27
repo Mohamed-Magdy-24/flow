@@ -2,10 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 function loadWebI18n(lang: string): Record<string, unknown> {
-  const dir = join(ROOT, `web/src/i18n/${lang}_parts`);
+  const dir = join(ROOT, `web/src/i18n/${lang}`);
   const out: Record<string, unknown> = {};
   const merge = (a: Record<string, unknown>, b: Record<string, unknown>) => { for (const [k, v] of Object.entries(b)) { if (v && typeof v === 'object' && !Array.isArray(v) && a[k] && typeof a[k] === 'object') merge(a[k] as Record<string, unknown>, v as Record<string, unknown>); else a[k] = v; } };
-  for (const f of readdirSync(dir).sort((x, y) => Number(x.match(/\d+/)![0]) - Number(y.match(/\d+/)![0]))) merge(out, JSON.parse(readFileSync(join(dir, f), 'utf8')) as Record<string, unknown>);
+  for (const f of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) merge(out, JSON.parse(readFileSync(join(dir, f), 'utf8')) as Record<string, unknown>);
   return out;
 }
 
@@ -19,14 +19,14 @@ function loadWebI18n(lang: string): Record<string, unknown> {
  * fails here until it is labelled everywhere.
  */
 const ROOT = resolve(__dirname, '../../..');
-const readWithParts = (path: string): string => {
-  const stem = path.replace(/\.ts$/, '_parts');
+const readModule = (path: string): string => {
+  const stem = path.replace(/\.ts$/, '');
   let extra = '';
-  try { extra = readdirSync(join(ROOT, stem)).sort().map((f) => readFileSync(join(ROOT, stem, f), 'utf8')).join('\n'); } catch { /* no parts */ }
+  try { extra = readdirSync(join(ROOT, stem)).filter((f) => f.endsWith('.ts')).sort().map((f) => readFileSync(join(ROOT, stem, f), 'utf8')).join('\n'); } catch { /* no module directory */ }
   return readFileSync(join(ROOT, path), 'utf8') + '\n' + extra;
 };
 
-const tracking = readWithParts('backend/src/application/tracking-service.ts');
+const tracking = readModule('backend/src/application/tracking-service.ts');
 const union = /export interface TrailEvent \{\s*kind: ([^;]+);/.exec(tracking);
 const kinds = [...(union?.[1]?.matchAll(/'([a-z]+)'/g) ?? [])].map((m) => m[1]!);
 

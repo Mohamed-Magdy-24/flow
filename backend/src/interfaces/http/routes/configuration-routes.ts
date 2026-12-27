@@ -25,11 +25,13 @@ export function configurationRoutes(app: FastifyInstance, s: Services): void {
 
   // Reading a file back. dryRun does the whole import and rolls it back, so the preview is the change
   // set itself rather than a guess at it.
-  app.post('/configuration/import', { preHandler: authenticateWith(s, 'admin.configTransfer'), bodyLimit: CONFIG_IMPORT_MAX_BYTES }, async (req) => {
+  app.post('/configuration/import', { preHandler: authenticateWith(s, 'admin.configTransfer'), bodyLimit: CONFIG_IMPORT_MAX_BYTES }, async (req, reply) => {
     const { file, dryRun } = parse(importRequest, req.body);
     const principal = requirePrincipal(req);
     try {
-      return dryRun ? await s.configImport.preview(principal, file) : await s.configImport.apply(principal, file);
+      const report = dryRun ? await s.configImport.preview(principal, file) : await s.configImport.apply(principal, file);
+      // Maker-checker: an expanding import waits whole for a checker (202).
+      return reply.status(report.status === 'pending' ? 202 : 200).send(report);
     } catch (e) {
       // A rule the database refuses (a create grant with no type, a capability with no rules) is a
       // statement about the file, so the person is told what is wrong with it instead of getting a 500.

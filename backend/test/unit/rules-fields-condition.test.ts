@@ -1,3 +1,3 @@
-export * from './rules-fields-condition.test_parts/part_0.js';
-export * from './rules-fields-condition.test_parts/part_1.js';
-export * from './rules-fields-condition.test_parts/part_2.js';
+export * from './rules-fields-condition/field-visibility-under-rules.js';
+export * from './rules-fields-condition/rule-conditions.js';
+export * from './rules-fields-condition/capability-questions-name-their-scope.js';

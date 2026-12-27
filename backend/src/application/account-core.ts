@@ -53,7 +53,7 @@ export const WRITE_CAPS: string[] = ['documents.create', 'documents.approve', 'd
  */
 export abstract class AccountCore {
   constructor(
-    protected readonly pool: pg.Pool,
+    readonly pool: pg.Pool,
     protected readonly audit: AuditRepository,
     protected readonly avatarMaxBytes: number,
     protected readonly hasher: PasswordHasher,

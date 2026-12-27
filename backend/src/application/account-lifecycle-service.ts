@@ -1,3 +1,4 @@
+import type pg from 'pg';
 import { conflict, forbidden, notFound } from '../shared/errors.js';
 import type { Principal } from '../domain/authorization.js';
 import { assertUserInScope } from './user-scope.js';
@@ -5,14 +6,44 @@ import { can } from '../domain/capabilities.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { revokeConnectionsOwnedBy } from './integration-service.js';
 import { AccountCore } from './account-core.js';
+import type { PrivilegeChangeService } from './privilege-change-service.js';
+import { requirePrivilege, type PendingPrivilegeOutcome } from './privilege-outcome.js';
+import { AccountStatus, type AccountSetStatus } from '../domain/account-status.js';
+import { gateAccountAccessChange } from './account-access-privilege.js';
+import type { PasswordHasher } from './ports.js';
+import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
+import type { RoleClaimRepository, SetupCodeRepository } from '../infrastructure/repositories/role-claim-repository.js';
+import type { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
 
 /** Account lifecycle: suspension, deletion (sessions end with both), and your own audit trail. */
 export class AccountLifecycleService extends AccountCore {
-  /** Suspend or reactivate an account. Not yourself, not CFO/GM. */
-  async setStatus(p: Principal, userId: string, status: 'active' | 'disabled'): Promise<void> {
+  constructor(
+    pool: pg.Pool, audit: AuditRepository, avatarMaxBytes: number, hasher: PasswordHasher,
+    notifications: NotificationRepository, roleClaims: RoleClaimRepository, setupCodes: SetupCodeRepository,
+    refreshTokens: RefreshTokenRepository,
+    private readonly privilege?: PrivilegeChangeService,
+  ) {
+    super(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
+  }
+
+  /** Suspend (immediate) or reactivate (restores all access, so a checker decides). Not yourself, not CFO/GM. */
+  async setStatus(p: Principal, userId: string, status: AccountSetStatus): Promise<PendingPrivilegeOutcome | null> {
     if (!can(p, 'users.suspend')) throw forbidden('Not allowed to suspend accounts');
     if (userId === p.id) throw forbidden('You cannot change your own status');
-    await withTransaction(this.pool, async (tx) => {
+    if (status === 'active') {
+      return gateAccountAccessChange(requirePrivilege(this.privilege), this.pool, p, userId,
+        'reactivate', { userId, reactivate: true }, (tx) => this.applySetStatus(tx, p, userId, status));
+    }
+    await withTransaction(this.pool, (tx) => this.applySetStatus(tx, p, userId, status));
+    return null;
+  }
+
+  /** The status change itself, inside the caller's transaction. */
+  async applySetStatus(tx: pg.PoolClient, p: Principal, userId: string, status: AccountSetStatus): Promise<void> {
+    if (!can(p, 'users.suspend')) throw forbidden('Not allowed to suspend accounts');
+    if (userId === p.id) throw forbidden('You cannot change your own status');
+    {
       const u = await tx.query('SELECT status FROM users WHERE id = $1', [userId]);
       if (!u.rows.length) throw notFound('User not found');
       await assertUserInScope(tx, p, userId);
@@ -26,7 +57,7 @@ export class AccountLifecycleService extends AccountCore {
         ? await revokeConnectionsOwnedBy(tx, userId, 'account_suspended', p.id)
         : { connections: 0, stoppedCalls: 0 };
       await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: status === 'disabled' ? 'suspend' : 'reactivate', before: { status: u.rows[0].status }, after: { status, ...connections } });
-    });
+    }
   }
 
   /** Delete an account: the Administrator only. Frees its role claims, ends its sessions and hides it
@@ -48,7 +79,7 @@ export class AccountLifecycleService extends AccountCore {
       // and stays, with the audit trail still naming whose connection it was.
       const connections = await revokeConnectionsOwnedBy(tx, userId, 'account_deleted', p.id);
       await tx.query(`UPDATE users SET status = 'deleted', updated_at = now() WHERE id = $1`, [userId]);
-      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: 'delete', before: { status: u.rows[0].status }, after: { status: 'deleted', ...connections } });
+      await this.audit.append(tx, { actorId: p.id, entity: 'user', entityId: userId, action: 'delete', before: { status: u.rows[0].status }, after: { status: AccountStatus.Deleted, ...connections } });
     });
   }
 

@@ -1,3 +1,3 @@
-export * from './budget-limits.test_parts/part_0.js';
-export * from './budget-limits.test_parts/part_1.js';
-export * from './budget-limits.test_parts/part_2.js';
+export * from './budget-limits/setup.js';
+export * from './budget-limits/department-budget-limit.js';
+export * from './budget-limits/judges-changed-amount-again-approval.js';

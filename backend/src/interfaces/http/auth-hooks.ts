@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { forbidden, passwordChangeRequired, unauthorized } from '../../shared/errors.js';
-import { hasSiteAccess, visibleSiteIds } from '../../domain/authorization.js';
+import { hasSiteAccess, siteScope } from '../../domain/authorization.js';
 import { enterTenant } from '../../infrastructure/db/tenant-context.js';
 import { capabilityDecision, type CapabilityKey } from '../../domain/capabilities.js';
 import type { Services } from './context.js';
@@ -25,7 +25,14 @@ export function authenticate(services: Services) {
     if (principal.mustChangePassword && req.routeOptions.config?.allowWhilePasswordChangeRequired !== true) throw passwordChangeRequired();
     req.principal = principal;
     // Tenant resolver: sites from the principal's server-side reach, never client input.
-    enterTenant({ userId: principal.id, siteIds: visibleSiteIds(principal), roles: principal.roles });
+    // The typed scope carries a denied factory as an exclusion, so RLS sees it too.
+    const scope = siteScope(principal);
+    enterTenant({
+      userId: principal.id,
+      siteIds: scope.kind === 'sites' ? scope.ids : 'all',
+      ...(scope.kind === 'allExcept' ? { excludedSiteIds: scope.excludedIds } : {}),
+      roles: principal.roles,
+    });
   };
 }
 

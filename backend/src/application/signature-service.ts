@@ -1,2 +1,2 @@
-export * from './signature-service_parts/part_0.js';
-export * from './signature-service_parts/part_1.js';
+export * from './signature-service/signature-service.js';
+export * from './signature-service/signature-setting-and-views.js';

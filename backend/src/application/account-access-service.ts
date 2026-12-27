@@ -1,12 +1,11 @@
 import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
-import { scopeIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
+import { resolveScopeSiteIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope, stopBoundCallsForRemovedSites } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
 import { DEFAULT_SITE_RIGHTS, normaliseGrants, type PaperGrantInput } from '../domain/paper-permissions.js';
 import { claimScopeFor, isClaimedScope } from '../domain/role-claims.js';
 import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
-import { withTransaction } from '../infrastructure/db/pool.js';
 import type { PasswordHasher } from './ports.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
@@ -15,6 +14,9 @@ import type { RefreshTokenRepository } from '../infrastructure/repositories/refr
 import type { PaperPermissionRepository } from '../infrastructure/repositories/paper-permission-repository.js';
 import { AccountCore, type AccessUser } from './account-core.js';
 import { markGuidesPending } from './guide-state.js';
+import type { PrivilegeChangeService } from './privilege-change-service.js';
+import { requirePrivilege, type PendingPrivilegeOutcome } from './privilege-outcome.js';
+import { gateAccountAccess } from './account-access-privilege.js';
 
 /** The access grants: which document types, locations, department and roles an account holds. */
 export class AccountAccessService extends AccountCore {
@@ -28,10 +30,11 @@ export class AccountAccessService extends AccountCore {
     setupCodes: SetupCodeRepository,
     refreshTokens: RefreshTokenRepository,
     private readonly paperGrants: PaperPermissionRepository,
+    private readonly privilege?: PrivilegeChangeService,
   ) {
     super(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
   }
-  private requireAccess(p: Principal): void {
+  requireAccess(p: Principal): void {
     if (!can(p, 'admin.access')) throw forbidden('Only the finance manager or a top approver can grant access');
   }
 
@@ -39,14 +42,14 @@ export class AccountAccessService extends AccountCore {
   async accessOptions(p: Principal): Promise<{ types: { code: string; nameEn: string; nameAr: string }[]; sites: { id: string; code: string; nameEn: string; nameAr: string }[]; departments: { id: string; siteId: string; nameEn: string; nameAr: string }[] }> {
     this.requireAccess(p);
     const t = await this.pool.query('SELECT code, name_en, name_ar FROM document_types WHERE enabled ORDER BY code');
-    const vis = siteScope(p);
+    const resolved = await resolveScopeSiteIds(this.pool, siteScope(p));
     const s = await this.pool.query(
       'SELECT id, code, name_en, name_ar FROM sites WHERE active AND ($1::bool OR id = ANY($2::uuid[])) ORDER BY code',
-      [vis.kind==='all', vis.kind==='all' ? [] : [...scopeIds(vis)]],
+      [resolved === null, resolved ?? []],
     );
     const d = await this.pool.query(
       'SELECT id, site_id, name_en, name_ar FROM departments WHERE ($1::bool OR site_id = ANY($2::uuid[])) ORDER BY site_id, name_en',
-      [vis.kind==='all', vis.kind==='all' ? [] : [...scopeIds(vis)]],
+      [resolved === null, resolved ?? []],
     );
     return {
       departments: d.rows.map((x) => ({ id: x.id, siteId: x.site_id, nameEn: x.name_en, nameAr: x.name_ar })),
@@ -57,7 +60,7 @@ export class AccountAccessService extends AccountCore {
 
   async listAccess(p: Principal): Promise<AccessUser[]> {
     this.requireAccess(p);
-    const vis = siteScope(p);
+    const resolved = await resolveScopeSiteIds(this.pool, siteScope(p));
     const r = await this.pool.query(
       `SELECT u.id, u.public_id, u.full_name, u.email, u.created_at, u.avatar IS NOT NULL AS has_avatar, u.department_id,
          COALESCE((SELECT array_agg(ro.code) FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS role_codes,
@@ -66,7 +69,7 @@ export class AccountAccessService extends AccountCore {
        FROM users u WHERE u.status = 'active'
          AND ($1::boolean OR u.id = $3 OR EXISTS (SELECT 1 FROM user_sites v WHERE v.user_id = u.id AND v.site_id = ANY($2::uuid[])) OR u.department_id IN (SELECT id FROM departments WHERE site_id = ANY($2::uuid[])))
        ORDER BY (SELECT count(*) FROM user_roles x WHERE x.user_id = u.id) , u.created_at DESC`,
-      [vis.kind==='all', vis.kind==='all' ? [] : [...scopeIds(vis)], p.id],
+      [resolved === null, resolved ?? [], p.id],
     );
     return r.rows.map((x) => ({
       id: x.id, publicId: x.public_id, fullName: x.full_name, email: x.email, roleCodes: x.role_codes, siteIds: x.site_ids,
@@ -78,10 +81,10 @@ export class AccountAccessService extends AccountCore {
    * Finance manager, CFO and GM can set which document types an account may create and which locations it works in.
    * Changing role codes stays with the CFO and GM, because roles carry approval authority.
    */
-  async setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined; paperPermissions?: PaperGrantInput[] | undefined }): Promise<void> {
-    this.requireAccess(p);
-    await withTransaction(this.pool, (tx) => this.applyAccess(tx, p, userId, input));
+  async setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined; paperPermissions?: PaperGrantInput[] | undefined }): Promise<PendingPrivilegeOutcome | null> {
+    return gateAccountAccess(this, requirePrivilege(this.privilege), p, userId, input);
   }
+
 
   /** The grant itself, inside the caller's transaction, so an access-request decision and its grant commit together. */
   async applyAccess(tx: pg.PoolClient, p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined; paperPermissions?: PaperGrantInput[] | undefined }): Promise<void> {
@@ -122,7 +125,7 @@ export class AccountAccessService extends AccountCore {
       // A scoped administrator replaces only locations in their scope;
       // grants elsewhere are preserved (and their bound links keep working).
       const vis = siteScope(p);
-      const preserved = vis.kind==='all' ? [] : [...prevSites].filter((x) => !scopeAllowsSite(vis,x));
+      const preserved = [...prevSites].filter((x) => !scopeAllowsSite(vis,x));
       const effectiveSiteIds = [...new Set([...siteIds, ...preserved])];
       await tx.query('DELETE FROM user_sites WHERE user_id = $1', [userId]);
       if (effectiveSiteIds.length) await tx.query('INSERT INTO user_sites (user_id, site_id, is_default, assigned_by) SELECT $1, site_id, site_id = $3, $4 FROM unnest($2::uuid[]) AS site_id', [userId, effectiveSiteIds, effectiveSiteIds[0], p.id]);

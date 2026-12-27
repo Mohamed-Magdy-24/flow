@@ -8,12 +8,13 @@ const win = () => ({ startsAt: new Date().toISOString(), endsAt: new Date(Date.n
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const k of ['cfo', 'factorymanager', 'employee2']) tok[k] = await h.login(k);
+  for (const k of ['cfo', 'gm', 'factorymanager', 'employee2']) tok[k] = await h.login(k);
   const g = await h.call('PUT', `/access/users/${h.ids.factorymanager}/capabilities`, {
     token: tok.cfo!,
     body: { overrides: ['admin.access', 'admin.delegations', 'admin.userRoles'].map((key) => ({ key, effect: 'allow' })) },
   });
-  expect(g.status).toBe(204);
+  expect(g.status).toBe(202);
+  expect((await h.call('POST', `/privilege-changes/${g.body.privilegeChangeRequestId}/approve`, { token: tok.gm!, body: {} })).status).toBe(200);
 }, 180_000);
 afterAll(async () => { await h?.stop(); });
 

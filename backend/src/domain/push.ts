@@ -19,8 +19,8 @@ export function subscriptionFingerprint(input: PushSubscriptionInput): string {
  * A Web Push endpoint is a URL the server will POST to, so it is held to the shape real
  * push services use: https, default port, a public host name. IP literals, loopback and
  * private suffixes are refused so a registration cannot aim the dispatcher at the LAN.
- * (A public name that resolves privately is still possible; the payload is encrypted to
- * the subscription keys and carries no credentials, and docs/PUSH_NOTIFICATIONS.md says so.)
+ * At send time the endpoint is a public destination on the pinned transport, so a
+ * name resolving privately or to a metadata address is refused before the dial.
  */
 export function isSafePushEndpoint(value: string): boolean {
   let url: URL;
@@ -102,6 +102,13 @@ export const PUSH_LABELS: Record<NotificationEvent, Label> = {
   paper_spawned: { en: 'A linked paper was created from yours', ar: 'تم إنشاء ورقة مرتبطة من ورقتك' },
   automation_notify: { en: 'An automation sent you a notice', ar: 'أرسلت لك أتمتة إشعارًا' },
   automation_run_failed: { en: 'An automation run failed', ar: 'فشل تشغيل أتمتة' },
+  privilege_change_submitted: { en: 'A privilege change is waiting for a checker', ar: 'يوجد تغيير صلاحية بانتظار مراجع' },
+  privilege_change_approved: { en: 'A privilege change was approved', ar: 'تمت الموافقة على تغيير صلاحية' },
+  privilege_change_rejected: { en: 'A privilege change was declined', ar: 'تم رفض تغيير صلاحية' },
+  privilege_change_cancelled: { en: 'A privilege change was cancelled', ar: 'تم إلغاء تغيير صلاحية' },
+  privilege_change_conflict: { en: 'A privilege change needs proposing again', ar: 'يحتاج تغيير صلاحية إلى إعادة تقديم' },
+  followed_paper_update: { en: 'A paper you follow moved', ar: 'تحرك مستند تتابعه' },
+  recurring_paper_created: { en: 'Your recurring paper was raised', ar: 'تم إنشاء مستندك المتكرر' },
 };
 
 const FALLBACK: Label = { en: 'You have a new notification', ar: 'لديك إشعار جديد' };

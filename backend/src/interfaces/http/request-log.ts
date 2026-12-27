@@ -7,6 +7,6 @@ export function requestLogView(req: { method?: string; url?: string; id?: unknow
     method: req.method,
     url: (req.url ?? '').split('?')[0] ?? '',
     id: req.id,
-    ...(tenant ? { sites: tenant.siteIds === 'all' ? '*' : tenant.siteIds.join(',') } : {}),
+    ...(tenant ? { sites: tenant.siteIds === 'all' ? (tenant.excludedSiteIds?.length ? `!${tenant.excludedSiteIds.join(',')}` : '*') : tenant.siteIds.join(',') } : {}),
   };
 }

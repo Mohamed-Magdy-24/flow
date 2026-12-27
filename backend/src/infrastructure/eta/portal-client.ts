@@ -1,2 +1,2 @@
-export * from './portal-client_parts/part_0.js';
-export * from './portal-client_parts/part_1.js';
+export * from './portal-client/eta-portal-client.js';
+export * from './portal-client/portal-types.js';

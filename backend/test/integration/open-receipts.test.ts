@@ -72,7 +72,9 @@ describe('opened receipts', () => {
     expect((await receipts(id, 'finance')).status).toBe(403);
     const asCfo = await receipts(id, 'cfo');
     expect(asCfo.body.items.some((x: { name: string }) => x.name === 'Fares Finance Manager')).toBe(false);
-    expect((await h.call('PUT', `/access/users/${h.ids.finance!}/capabilities`, { token: tokens.cfo!, body: { overrides: [] } })).status).toBe(204);
+    const cleared = await h.call('PUT', `/access/users/${h.ids.finance!}/capabilities`, { token: tokens.cfo!, body: { overrides: [] } });
+    expect(cleared.status).toBe(202);
+    expect((await h.call('POST', `/privilege-changes/${cleared.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} })).status).toBe(200);
     expect((await receipts(id, 'finance')).status).toBe(200);
   });
 });

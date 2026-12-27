@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isBlockedAddress, judgeOutboundUrl } from '../../src/domain/outbound-url.js';
 import { ODataSourceService, sourceInput } from '../../src/application/odata-source-service.js';
+import { approvingGate } from '../fixtures/approved-destination.js';
 
 describe('the outbound-address policy', () => {
   it('refuses cloud metadata however it is spelled', () => {
@@ -77,7 +78,7 @@ function serviceWith(net: { resolveHost?: (h: string) => Promise<readonly string
     {} as never,
     { available: true, open: () => 'the-secret', seal: () => 'sealed' } as never,
     {} as never,
-    net,
+    { ...net, destinations: approvingGate },
   );
 }
 
@@ -107,7 +108,7 @@ describe('calling a source under the policy', () => {
     expect(answer.failure).toContain('metadata');
   });
 
-  it('drops the saved secret when a redirect crosses to another origin, and keeps it on the same one', async () => {
+  it('refuses a redirect that crosses to another origin; the saved secret never leaves', async () => {
     const seen: (string | undefined)[] = [];
     let hop = 0;
     const service = serviceWith({
@@ -120,8 +121,9 @@ describe('calling a source under the policy', () => {
       }) as typeof fetch,
     });
     const answer = await service.createRecord('i', 's', 'Invoices', { No: '1' });
-    expect(answer.ok).toBe(true);
-    expect(seen).toEqual(['Bearer the-secret', undefined]);
+    expect(answer.ok).toBe(false);
+    expect(answer.failure).toContain('outside the approved destination');
+    expect(seen).toHaveLength(1);
   });
 
   it('still calls a LAN address that resolves inside the network', async () => {

@@ -59,7 +59,10 @@ describe('creating a document names its type', () => {
       token: cfo,
       body: { subject: { kind: 'person', userId: h.ids.employee }, action: 'documents.create', resource: { kind: 'documentType', documentTypeId: cdv.id }, effect: 'allow' },
     });
-    expect(granted.status).toBe(201);
+    // Maker-checker: the allow waits for a checker (the GM) before it grants anything.
+    expect(granted.status).toBe(202);
+    const gm = await h.login('gm');
+    expect((await h.call('POST', `/privilege-changes/${granted.body.privilegeChangeRequestId}/approve`, { token: gm, body: {} })).status).toBe(200);
 
     const offered = (await h.call('GET', '/document-types', { token: employee })).body.items.map((t: { code: string }) => t.code);
     expect(offered).toContain('CDV');

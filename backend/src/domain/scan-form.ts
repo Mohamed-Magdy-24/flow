@@ -1,3 +1,3 @@
-export * from './scan-form_parts/part_0.js';
-export * from './scan-form_parts/part_1.js';
-export * from './scan-form_parts/part_2.js';
+export * from './scan-form/ink-geometry.js';
+export * from './scan-form/label-grouping.js';
+export * from './scan-form/scan-page-classification.js';

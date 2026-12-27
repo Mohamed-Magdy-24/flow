@@ -1,2 +1,2 @@
-export * from './push-service_parts/part_1.js';
-export * from './push-service_parts/part_0.js';
+export * from './push-service/delivery.js';
+export * from './push-service/push-service.js';

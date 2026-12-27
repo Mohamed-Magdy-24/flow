@@ -51,8 +51,9 @@ export function accessRequestRoutes(app: FastifyInstance, s: Services): void {
   app.get('/access-requests', guard, async (req) => s.accessRequests.list(requirePrincipal(req), parse(listQuery, req.query).status));
 
   app.post('/access-requests/:id/approve', guard, async (req, reply) => {
-    await s.accessRequests.approve(requirePrincipal(req), parse(idParam, req.params).id, parse(approveBody, req.body));
-    return reply.status(204).send();
+    // Granting beyond the ask waits for a second checker (202); as asked applies (204).
+    const outcome = await s.accessRequests.approve(requirePrincipal(req), parse(idParam, req.params).id, parse(approveBody, req.body));
+    return outcome.status === 'pending' ? reply.status(202).send(outcome) : reply.status(204).send();
   });
 
   app.post('/access-requests/:id/reject', guard, async (req, reply) => {

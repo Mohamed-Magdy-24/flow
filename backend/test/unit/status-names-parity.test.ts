@@ -10,9 +10,9 @@ import { OPTION_NAMES, optionName } from '../../src/domain/form-schema.js';
  * together, so a status renamed on one side cannot quietly print two different words for one paper.
  */
 const webDictionary = (lang: 'en' | 'ar'): Record<string, string> => {
-  const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), `../../../web/src/i18n/${lang}_parts`);
+  const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), `../../../web/src/i18n/${lang}`);
   const status: Record<string, string> = {};
-  for (const f of readdirSync(dir).sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0]))) {
+  for (const f of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
     const parsed = JSON.parse(readFileSync(path.join(dir, f), 'utf8')) as { status?: Record<string, string> };
     Object.assign(status, parsed.status ?? {});
   }
@@ -86,9 +86,9 @@ describe('the status words the server prints', () => {
 });
 
 function webDictionaryForms(lang: 'en' | 'ar'): Record<string, string> {
-  const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), `../../../web/src/i18n/${lang}_parts`);
+  const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), `../../../web/src/i18n/${lang}`);
   const options: Record<string, string> = {};
-  for (const f of readdirSync(dir).sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0]))) {
+  for (const f of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
     const parsed = JSON.parse(readFileSync(path.join(dir, f), 'utf8')) as { forms?: { options?: Record<string, string> } };
     Object.assign(options, parsed.forms?.options ?? {});
   }

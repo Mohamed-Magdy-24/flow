@@ -1,2 +1,2 @@
-export * from './stage-holders.test_parts/part_0.js';
-export * from './stage-holders.test_parts/part_1.js';
+export * from './stage-holders/who-can-hold-stage-route.js';
+export * from './stage-holders/stage-only-paper-creator-could.js';

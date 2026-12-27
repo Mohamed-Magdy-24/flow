@@ -13,6 +13,11 @@ import { AccountAccessService } from './account-access-service.js';
 import { AccountCapabilityService } from './account-capability-service.js';
 import { AccountLifecycleService } from './account-lifecycle-service.js';
 import { AccountCommunicationService } from './account-communication-service.js';
+import type { PrivilegeApplier, PrivilegeChangeService } from './privilege-change-service.js';
+import { requirePrivilege, type PendingPrivilegeOutcome } from './privilege-outcome.js';
+import type { AccountSetStatus } from '../domain/account-status.js';
+import { accountAccessPrivilegeApplier } from './account-access-privilege.js';
+import type { SiteService } from './site-service.js';
 
 export { sniffImage, WRITE_CAPS, type AccessUser, type CapabilityOverrideInput, type StoredOverride } from './account-core.js';
 
@@ -42,12 +47,13 @@ export class AccountService {
     setupCodes: SetupCodeRepository,
     refreshTokens: RefreshTokenRepository,
     paperGrants: PaperPermissionRepository,
+    private readonly privilege?: PrivilegeChangeService,
   ) {
     this.registration = new AccountRegistrationService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
     this.profile = new AccountProfileService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
-    this.access = new AccountAccessService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens, paperGrants);
-    this.capabilities = new AccountCapabilityService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
-    this.lifecycle = new AccountLifecycleService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
+    this.access = new AccountAccessService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens, paperGrants, privilege);
+    this.capabilities = new AccountCapabilityService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens, privilege);
+    this.lifecycle = new AccountLifecycleService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens, privilege);
     this.communication = new AccountCommunicationService(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
   }
 
@@ -110,7 +116,7 @@ export class AccountService {
     return this.access.listAccess(p);
   }
 
-  setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined }): Promise<void> {
+  setAccess(p: Principal, userId: string, input: { typeCodes: string[]; siteIds: string[]; roleCodes?: string[] | undefined; departmentId?: string | null | undefined }): Promise<PendingPrivilegeOutcome | null> {
     return this.access.setAccess(p, userId, input);
   }
 
@@ -122,7 +128,7 @@ export class AccountService {
     return this.capabilities.listCapabilityOverrides(p, userId);
   }
 
-  setCapabilityOverrides(p: Principal, userId: string, overrides: CapabilityOverrideInput[]): Promise<void> {
+  setCapabilityOverrides(p: Principal, userId: string, overrides: CapabilityOverrideInput[]): Promise<PendingPrivilegeOutcome | null> {
     return this.capabilities.setCapabilityOverrides(p, userId, overrides);
   }
 
@@ -130,11 +136,19 @@ export class AccountService {
     return this.capabilities.applyCapabilityOverrides(tx, p, userId, overrides);
   }
 
-  setReadOnly(p: Principal, userId: string, on: boolean): Promise<void> {
+  setReadOnly(p: Principal, userId: string, on: boolean): Promise<PendingPrivilegeOutcome | null> {
     return this.capabilities.setReadOnly(p, userId, on);
   }
 
-  setStatus(p: Principal, userId: string, status: 'active' | 'disabled'): Promise<void> {
+  accountAccessApplier(site: () => SiteService): PrivilegeApplier {
+    return accountAccessPrivilegeApplier({ account: this.access, lifecycle: this.lifecycle, site }, requirePrivilege(this.privilege));
+  }
+
+  capabilityApplier(): PrivilegeApplier {
+    return this.capabilities.privilegeApplier();
+  }
+
+  setStatus(p: Principal, userId: string, status: AccountSetStatus): Promise<PendingPrivilegeOutcome | null> {
     return this.lifecycle.setStatus(p, userId, status);
   }
 

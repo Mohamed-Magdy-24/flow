@@ -8,7 +8,7 @@ let employeeRoles: string[] = [];
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['cfo', 'employee', 'finance']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'gm', 'employee', 'finance']) tokens[key] = await h.login(key);
   const me = await h.call('GET', '/me', { token: tokens.employee! });
   employeeRoles = me.body.roles as string[];
 }, 180_000);
@@ -19,6 +19,11 @@ afterAll(async () => {
 
 const guides = async (key: string) => (await h.call('GET', '/me/guides', { token: tokens[key]! })).body as {
   pendingGuideRoles: string[]; guideSeenRoles: string[];
+};
+const checked = async (r: { status: number; body: { privilegeChangeRequestId?: string } }) => {
+  if (r.status !== 202) return r.status;
+  const approved = await h.call('POST', `/privilege-changes/${r.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} });
+  return approved.status === 200 ? 204 : approved.status;
 };
 const guideNotifications = async (key: string) => {
   const r = await h.call('GET', '/notifications?page_size=100', { token: tokens[key]! });
@@ -66,7 +71,7 @@ describe('a granted role makes its guide pending and notifies the account', () =
     const put = await h.call('PUT', `/users/${h.ids.employee}/roles`, {
       token: tokens.cfo!, body: { roleCodes: [...employeeRoles, 'accountant'] },
     });
-    expect(put.status).toBe(204);
+    expect(await checked(put)).toBe(204);
 
     expect((await guides('employee')).pendingGuideRoles).toContain('accountant');
     expect((await guides('finance')).pendingGuideRoles).not.toContain('accountant');
@@ -93,7 +98,7 @@ describe('a granted role makes its guide pending and notifies the account', () =
     const put = await h.call('PUT', `/access/users/${h.ids.employee}/capabilities`, {
       token: tokens.cfo!, body: { overrides: [{ key: 'reports.dashboards', effect: 'allow' }] },
     });
-    expect(put.status).toBe(204);
+    expect(await checked(put)).toBe(204);
     const state = await guides('employee');
     expect(state.pendingGuideRoles).toContain('accountant');
     expect(state.guideSeenRoles).not.toContain('accountant');
@@ -102,9 +107,9 @@ describe('a granted role makes its guide pending and notifies the account', () =
 
     // Clearing the override notifies as an access change but pends nothing new.
     const before = (await guideNotifications('employee')).length;
-    expect((await h.call('PUT', `/access/users/${h.ids.employee}/capabilities`, {
+    expect(await checked(await h.call('PUT', `/access/users/${h.ids.employee}/capabilities`, {
       token: tokens.cfo!, body: { overrides: [] },
-    })).status).toBe(204);
+    }))).toBe(204);
     const after = await guideNotifications('employee');
     expect(after.length).toBe(before + 1);
     expect(after[0]!.payload.kind).toBe('access_changed');
@@ -115,7 +120,7 @@ describe('a granted role makes its guide pending and notifies the account', () =
     const put = await h.call('PUT', `/users/${h.ids.employee}/roles`, {
       token: tokens.cfo!, body: { roleCodes: employeeRoles },
     });
-    expect(put.status).toBe(204);
+    expect(await checked(put)).toBe(204);
     expect((await guides('employee')).pendingGuideRoles).not.toContain('accountant');
     const notes = await guideNotifications('employee');
     expect(notes.some((n) => (n.payload.removedRoleCodes as string[] | undefined)?.includes('accountant'))).toBe(true);

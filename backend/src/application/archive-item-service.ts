@@ -2,7 +2,7 @@ import { can } from '../domain/capabilities.js';
 import { Readable } from 'node:stream';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { scopeIds, siteScope, type Principal } from '../domain/authorization.js';
+import { resolveScopeSiteIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 import type { ArchiveItemRow, ArchiveFileRow } from '../infrastructure/repositories/archive-repository.js';
 import { uploadRefused } from '../domain/upload-policy.js';
 import { peekHead } from '../shared/peek-stream.js';
@@ -17,7 +17,7 @@ export class ArchiveItemService extends ArchiveCore {
     if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType })) throw invalid('This file type is not allowed');
     const item = await this.repo.findItem(this.pool, itemId);
     if (!item) throw notFound('Archive record not found');
-    if (!can(p, 'archive.upload', item.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
+    if (!can(p, 'archive.upload', item.siteId) || !scopeAllowsSite(siteScope(p), item.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
     const { head, stream } = await peekHead(file.data, PROGRAM_SNIFF_BYTES);
     if (uploadRefused(this.uploads, { fileName: file.fileName, mimeType: file.mimeType, head })) throw invalid('This file type is not allowed');
     // Staged first so the content can be checked for an existing copy before anything is kept.
@@ -39,8 +39,8 @@ export class ArchiveItemService extends ArchiveCore {
     if (f.siteId && !siteIds.includes(f.siteId)) return { items: [], total: 0, totalCapped: false };
     let linkedSiteIds: string[] | undefined;
     if (f.q && can(p, 'archive.crossSearch')) {
-      const vis = siteScope(p);
-      linkedSiteIds = vis.kind==='all' ? (await this.pool.query('SELECT id FROM sites')).rows.map((r) => r.id as string) : [...scopeIds(vis)];
+      const resolved = await resolveScopeSiteIds(this.pool, siteScope(p));
+      linkedSiteIds = resolved ?? (await this.pool.query('SELECT id FROM sites')).rows.map((r) => r.id as string);
     }
     const { mine, ...rest } = f;
     return this.repo.search(this.pool, { ...rest, ...(mine ? { creatorId: p.id } : {}), siteIds, ...(linkedSiteIds ? { linkedSiteIds } : {}) });
@@ -68,7 +68,7 @@ export class ArchiveItemService extends ArchiveCore {
   async remove(p: Principal, id: string): Promise<void> {
     const item = await this.repo.findItem(this.pool, id);
     if (!item) throw notFound('Archive record not found');
-    if (!can(p, 'archive.delete', item.siteId)) throw forbidden('Deleting archive records is not allowed for your account');
+    if (!can(p, 'archive.delete', item.siteId) || !scopeAllowsSite(siteScope(p), item.siteId)) throw forbidden('Deleting archive records is not allowed for your account');
     await withTransaction(this.pool, async (tx) => {
       await this.repo.softDelete(tx, id, p.id);
       await this.audit.append(tx, {

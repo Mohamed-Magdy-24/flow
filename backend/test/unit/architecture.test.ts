@@ -58,11 +58,24 @@ describe('layering', () => {
     const knownDebt = new Set<string>([
     ]);
     const over: string[] = [];
-    for (const dir of ['application', 'domain', 'infrastructure', 'interfaces']) {
-      for (const [f, code] of files(dir)) {
-        if (code.split('\n').length > cap && !knownDebt.has(f)) over.push(f);
-      }
+    for (const entry of readdirSync(src, { recursive: true })) {
+      if (typeof entry !== 'string' || !entry.endsWith('.ts')) continue;
+      const code = readFileSync(join(src, entry), 'utf8');
+      if (code.split('\n').length > cap && !knownDebt.has(entry)) over.push(entry);
     }
     expect(over).toEqual([]);
+  });
+
+  /**
+   * Named modules only: a split lands in a directory named after its barrel
+   * (auth-service.ts beside auth-service/) with files named for what they
+   * hold. The old mechanical split — a `_parts` directory of `part_N.ts`
+   * files — says nothing about what is inside and must not come back.
+   */
+  it('no mechanical part files or directories remain in src', () => {
+    const mechanical = readdirSync(src, { recursive: true })
+      .filter((entry): entry is string => typeof entry === 'string')
+      .filter((entry) => entry.split('/').some((segment) => segment.endsWith('_parts') || /^part_\d+\.ts$/.test(segment)));
+    expect(mechanical).toEqual([]);
   });
 });

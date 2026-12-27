@@ -62,10 +62,12 @@ export function siteRoutes(app: FastifyInstance, s: Services): void {
     s.sites.update(requirePrincipal(req), parse(id, req.params).id, parse(updateBody, req.body)),
   );
   app.get('/users', guard, async (req) => ({ items: await s.sites.listUsers(requirePrincipal(req), (req.query as {[key: string]: unknown}).includeDisabled === '1') }));
-  app.post('/users', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => reply.status(201).send(await s.sites.createUser(requirePrincipal(req), parse(createUserBody, req.body))));
+  // Maker-checker: a new account waits bare and disabled for a checker (202).
+  app.post('/users', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) =>
+    reply.status(202).send(await s.sites.createUser(requirePrincipal(req), parse(createUserBody, req.body))));
   app.put('/users/:id/roles', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => {
-    await s.sites.assignUserRoles(requirePrincipal(req), parse(id, req.params).id, parse(rolesBody, req.body).roleCodes);
-    return reply.status(204).send();
+    const pending = await s.sites.assignUserRoles(requirePrincipal(req), parse(id, req.params).id, parse(rolesBody, req.body).roleCodes);
+    return pending ? reply.status(202).send(pending) : reply.status(204).send();
   });
   app.get('/departments', guard, async (req) => ({ items: await s.sites.listDepartments(requirePrincipal(req)) }));
   app.post('/departments', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) =>
@@ -76,7 +78,7 @@ export function siteRoutes(app: FastifyInstance, s: Services): void {
     return reply.status(204).send();
   });
   app.put('/users/:id/sites', { preHandler: authenticateWith(s, 'admin.access') }, async (req, reply) => {
-    await s.sites.assignUserSites(requirePrincipal(req), parse(id, req.params).id, parse(assignBody, req.body).siteIds);
-    return reply.status(204).send();
+    const pending = await s.sites.assignUserSites(requirePrincipal(req), parse(id, req.params).id, parse(assignBody, req.body).siteIds);
+    return pending ? reply.status(202).send(pending) : reply.status(204).send();
   });
 }

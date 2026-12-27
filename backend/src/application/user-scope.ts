@@ -1,15 +1,16 @@
 import type pg from 'pg';
 import { forbidden, notFound } from '../shared/errors.js';
-import { scopeIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
+import { resolveScopeSiteIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 
 /** A reader who sees every factory is unrestricted; anyone else (an admin capability granted to a one-factory account) is held to their factories. */
 export async function assertUserInScope(db: pg.Pool | pg.PoolClient, p: Principal, userId: string): Promise<void> {
-  const vis = siteScope(p);
-  if (vis.kind==='all' || userId === p.id) return;
+  if (userId === p.id) return;
+  const resolved = await resolveScopeSiteIds(db, siteScope(p));
+  if (resolved === null) return;
   const r = await db.query(
     `SELECT 1 FROM users u LEFT JOIN departments d ON d.id = u.department_id
      WHERE u.id = $1 AND (d.site_id = ANY($2::uuid[]) OR EXISTS (SELECT 1 FROM user_sites s WHERE s.user_id = u.id AND s.site_id = ANY($2::uuid[])))`,
-    [userId, [...scopeIds(vis)]],
+    [userId, resolved],
   );
   if (r.rows.length === 0) throw notFound('User not found');
 }
@@ -41,6 +42,5 @@ export async function stopBoundCallsForRemovedSites(
 
 export function assertSitesInScope(p: Principal, siteIds: readonly string[]): void {
   const vis = siteScope(p);
-  if (vis.kind==='all') return;
   if (siteIds.some((s) => !scopeAllowsSite(vis,s))) throw forbidden('You can only use factories you can access');
 }

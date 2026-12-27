@@ -1,2 +1,2 @@
-export * from './portal-service_parts/part_0.js';
-export * from './portal-service_parts/part_1.js';
+export * from './portal-service/portal-service.js';
+export * from './portal-service/actions-and-papers.js';

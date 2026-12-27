@@ -34,9 +34,10 @@ export class AccountRegistrationService extends AccountCore {
     if (role === ROLE.STANDARD_USER && !input.departmentId) throw invalid('Pick a department', { departmentId: 'required' });
     const hash = await this.hasher.hash(input.password);
     try {
-      // Named auth caller: sign-up is unauthenticated and reads/writes
-      // site-scoped rows (department, user_sites), so it runs explicitly as
-      // system instead of relying on a no-context default.
+      // Sign-up is unauthenticated and reads/writes site-scoped rows
+      // (department, user_sites): the auth route, as the named system
+      // caller, wraps this in runAsSystem (application code must not
+      // import infrastructure; see architecture.test.ts).
       return await withTransaction(this.pool, async (tx) => {
         const dup = await tx.query('SELECT id FROM users WHERE lower(email) = $1', [email]);
         if (dup.rows.length) {
@@ -87,9 +88,10 @@ export class AccountRegistrationService extends AccountCore {
     takenDepartmentIds: string[];
     administratorNeedsCode: boolean;
   }> {
-    // Named auth caller, in one transaction so the system GUCs are pinned:
-    // departments are site-scoped rows and a bare pool query carries no
-    // tenant context for the restrictive RLS policy to admit.
+    // One transaction so the caller's system GUCs are pinned (the auth
+    // route wraps this in runAsSystem): departments are site-scoped rows
+    // and a bare pool query carries no tenant context for the restrictive
+    // RLS policy to admit.
     const { dep, sites, claims, catalogue } = await withTransaction(this.pool, async (tx) => ({
       dep: await tx.query(`SELECT d.id, d.site_id, s.code AS site_code, d.name_en, d.name_ar FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.active ORDER BY s.code, d.name_en`),
       sites: await tx.query('SELECT id, code, name_en, name_ar FROM sites WHERE active ORDER BY code'),

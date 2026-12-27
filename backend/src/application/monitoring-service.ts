@@ -1,2 +1,2 @@
-export * from './monitoring-service_parts/part_1.js';
-export * from './monitoring-service_parts/part_0.js';
+export * from './monitoring-service/paper-aggregates.js';
+export * from './monitoring-service/monitoring-service.js';

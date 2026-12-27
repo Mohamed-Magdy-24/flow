@@ -19,7 +19,7 @@ const stepOf = (roleCode: string) => ({
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['cfo', 'employee', 'deptmanager']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'gm', 'employee', 'deptmanager']) tokens[key] = await h.login(key);
   const made = await h.call('POST', '/admin/document-types', {
     token: tokens.cfo!,
     body: {
@@ -47,7 +47,8 @@ beforeAll(async () => {
     token: tokens.cfo!,
     body: { typeCodes: ['CVX'], siteIds: [h.sites.F1] },
   });
-  expect(granted.status).toBe(204);
+  expect(granted.status).toBe(202);
+  expect((await h.call('POST', `/privilege-changes/${granted.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} })).status).toBe(200);
 
   // A paper that has actually started on the route.
   const created = await h.call('POST', '/documents', {

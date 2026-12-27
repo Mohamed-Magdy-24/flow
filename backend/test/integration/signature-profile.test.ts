@@ -1,2 +1,2 @@
-export * from './signature-profile.test_parts/part_0.js';
-export * from './signature-profile.test_parts/part_1.js';
+export * from './signature-profile/signature-per-manager-set-once.js';
+export * from './signature-profile/several-signatures-per-account-exactly.js';

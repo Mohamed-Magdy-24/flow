@@ -1,7 +1,7 @@
 import { NO_MATCH_ID } from '../shared/constants.js';
 import type pg from 'pg';
 import { forbidden } from '../shared/errors.js';
-import { hasAnyRole, hasRole, scopeIds, siteScope, type Principal } from '../domain/authorization.js';
+import { hasAnyRole, hasRole, resolveScopeSiteIds, scopeAllowsSite, siteScope, type Principal, type SiteScope } from '../domain/authorization.js';
 import { ROLE } from '../domain/roles.js';
 import { can } from '../domain/capabilities.js';
 import { LruCache } from '../shared/lru-cache.js';
@@ -61,11 +61,13 @@ export class DashboardService {
 
   async summary(p: Principal, f: DashboardFilters): Promise<DashboardSummary> {
     if (!can(p, 'reports.dashboards') || !can(p, 'reports.view.summary')) throw forbidden('No access to dashboards');
-    // Scope: all factories when the account holds visibility.otherFactories; otherwise the factories it can see.
+    // Scope: the typed site scope, resolved to concrete ids so a factory a
+    // deny closes never reaches the aggregates. A named factory outside the
+    // scope is refused here too, not only by the active-site header check.
     const vis = siteScope(p);
-    const siteIds = vis.kind==='all' ? null : scopeIds(vis);
-    const deptIds = hasRole(p, ROLE.DEPT_MANAGER) && !hasAnyRole(p, [ROLE.FACTORY_MANAGER]) && siteIds !== null ? p.managedDepartmentIds : null;
-    const key = JSON.stringify({ s: siteIds, d: deptIds, f });
+    if (f.siteId && !scopeAllowsSite(vis, f.siteId)) throw forbidden('No access to this location');
+    const deptIds = hasRole(p, ROLE.DEPT_MANAGER) && !hasAnyRole(p, [ROLE.FACTORY_MANAGER]) && vis.kind === 'sites' ? p.managedDepartmentIds : null;
+    const key = JSON.stringify({ s: vis, d: deptIds, f });
     const hit = this.cache.get(key);
     if (hit && Date.now() - hit.at < CACHE_TTL_MS + ttlJitterMs(key)) return hit.value;
     if (hit) this.cache.delete(key);
@@ -73,7 +75,7 @@ export class DashboardService {
     const inflightKey = `${generation}:${key}`;
     const running = this.inflight.get(inflightKey);
     if (running) return running;
-    const computation = this.compute(siteIds, deptIds, f).then((value) => {
+    const computation = this.compute(vis, deptIds, f).then((value) => {
       if (generation === this.generation) this.cache.set(key, { at: Date.now(), value });
       return value;
     });
@@ -85,7 +87,11 @@ export class DashboardService {
     }
   }
 
-  private async compute(siteIds: readonly string[] | null, deptIds: readonly string[] | null, f: DashboardFilters): Promise<DashboardSummary> {
+  private async compute(scope: SiteScope, deptIds: readonly string[] | null, f: DashboardFilters): Promise<DashboardSummary> {
+    // Resolved here, on a cache miss only: allExcept reads the sites table,
+    // the other scopes never touch it.
+    const siteIds = scope.kind === 'allExcept' ? await resolveScopeSiteIds(this.pool, scope)
+      : scope.kind === 'sites' ? scope.ids : null;
     const where: string[] = ["d.status <> 'DRAFT'"];
     const params: unknown[] = [];
     if (f.siteId) { params.push(f.siteId); where.push(`d.site_id = $${params.length}`); }

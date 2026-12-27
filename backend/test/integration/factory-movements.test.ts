@@ -6,7 +6,7 @@ const tokens: Record<string, string> = {};
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['cfo', 'employee', 'deptmanager', 'factorymanager', 'accountsadmin']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'gm', 'employee', 'deptmanager', 'factorymanager', 'accountsadmin']) tokens[key] = await h.login(key);
 }, 180_000);
 
 afterAll(async () => {
@@ -40,7 +40,11 @@ async function createType(code: string): Promise<void> {
     token: tokens.cfo!,
     body: { typeCodes: types.body.items.map((x: { code: string }) => x.code), siteIds: [h.sites.F1] },
   });
-  expect(grant.status).toBe(204);
+  if (grant.status === 202) {
+    expect((await h.call('POST', `/privilege-changes/${grant.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} })).status).toBe(200);
+  } else {
+    expect(grant.status).toBe(204);
+  }
 }
 
 async function draft(code: string) {

@@ -1,6 +1,7 @@
 import type { Db } from '../db/pool.js';
 import { GENESIS_HASH, chainHash, type AuditEntryInput } from '../security/audit-hash.js';
 import { escapeLike } from '../db/like.js';
+import { resolveScopeSiteIds, type SiteScope } from '../../domain/site-scope.js';
 
 const AUDIT_LOCK_KEY = 727_002;
 
@@ -8,8 +9,8 @@ const AUDIT_LOCK_KEY = 727_002;
 export interface AuditListFilters {
   user?: string;
   document?: string;
-  /** Factories the reader may see; 'all' for readers who see every factory. Entries with no factory need 'all'. */
-  siteIds: readonly string[] | 'all';
+  /** Factories the reader may see, as a typed scope: a denied factory's entries stay out. Entries with no factory need an open-ended scope. */
+  scope: SiteScope;
 }
 
 /** The factory an audit entry belongs to, worked out from what it is about. NULL when the entity has no factory. */
@@ -72,6 +73,7 @@ export class AuditRepository {
     filters: AuditListFilters,
     page: { limit: number; offset: number },
   ): Promise<{ items: AuditListItem[]; total: number }> {
+    const resolved = await resolveScopeSiteIds(db, filters.scope);
     const res = await db.query(
       `SELECT a.seq, a.entity, a.entity_id, a.action, a.before, a.after, a.at,
               u.full_name AS actor_name, u.email AS actor_email,
@@ -82,7 +84,7 @@ export class AuditRepository {
        LEFT JOIN documents d ON a.entity = 'document' AND d.id = a.entity_id
        WHERE ($1::text IS NULL OR u.full_name ILIKE '%' || $1 || '%' OR u.email ILIKE '%' || $1 || '%')
          AND ($2::text IS NULL OR d.number ILIKE '%' || $2 || '%' OR a.entity_id::text = $2)
-         AND ($5::boolean OR a.site_id = ANY($6::uuid[]))
+         AND ($5::boolean OR a.site_id = ANY($6::uuid[]) OR ($7::boolean AND a.site_id IS NULL))
        ORDER BY a.seq DESC
        LIMIT $3 OFFSET $4`,
       [
@@ -90,8 +92,9 @@ export class AuditRepository {
         filters.document ? escapeLike(filters.document) : null,
         page.limit,
         page.offset,
-        filters.siteIds === 'all',
-        filters.siteIds === 'all' ? [] : [...filters.siteIds],
+        resolved === null,
+        resolved ?? [],
+        filters.scope.kind !== 'sites',
       ],
     );
     const items = res.rows.map((r) => ({

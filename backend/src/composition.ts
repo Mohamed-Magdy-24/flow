@@ -1,2 +1,2 @@
-export * from './composition_parts/part_0.js';
-export * from './composition_parts/part_1.js';
+export * from './composition/infrastructure-services.js';
+export * from './composition/application-services.js';

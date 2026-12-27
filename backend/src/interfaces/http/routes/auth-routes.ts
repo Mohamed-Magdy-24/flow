@@ -1,2 +1,2 @@
-export * from './auth-routes_parts/part_0.js';
-export * from './auth-routes_parts/part_1.js';
+export * from './auth-routes/auth-route-inputs.js';
+export * from './auth-routes/auth-routes.js';

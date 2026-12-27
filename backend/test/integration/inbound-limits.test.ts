@@ -14,7 +14,7 @@ let fieldsToken = '';
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['cfo', 'employee', 'deptmanager']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'gm', 'employee', 'deptmanager']) tokens[key] = await h.login(key);
   const integration = await h.call('POST', '/integrations', { token: tokens.cfo!, body: { code: 'NAVLIM', nameEn: 'NAV limits', nameAr: 'حدود', enabled: true } });
   expect(integration.status).toBe(201);
   integrationId = (integration.body as { id: string }).id;
@@ -64,7 +64,10 @@ async function makeType(code: string): Promise<string> {
     [id],
   );
   const me = await h.call('GET', '/me', { token: tokens.employee! });
-  await h.call('PUT', `/access/users/${(me.body as { id: string }).id}`, { token: tokens.cfo!, body: { typeCodes: [code], siteIds: [h.sites.F1] } });
+  const accessGrant = await h.call('PUT', `/access/users/${(me.body as { id: string }).id}`, { token: tokens.cfo!, body: { typeCodes: [code], siteIds: [h.sites.F1] } });
+  if (accessGrant.status === 202) {
+    expect((await h.call('POST', `/privilege-changes/${accessGrant.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} })).status).toBe(200);
+  }
   return id;
 }
 

@@ -1,3 +1,3 @@
-export * from './acceptance-integrations.test_parts/part_0.js';
-export * from './acceptance-integrations.test_parts/part_1.js';
-export * from './acceptance-integrations.test_parts/part_2.js';
+export * from './acceptance-integrations/setup.js';
+export * from './acceptance-integrations/item-7-navision-auth-modes.js';
+export * from './acceptance-integrations/item-10-portal-against-mock.js';

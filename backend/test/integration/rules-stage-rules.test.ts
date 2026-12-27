@@ -73,6 +73,7 @@ describe('a stage of an approval cycle', () => {
 
   it('lets a person write a rule about one stage, which is what the screen offers', async () => {
     const cfo = await h.login('cfo');
+    const gm = await h.login('gm');
     const stages = await h.call('GET', '/rules/stages', { token: cfo });
     expect(stages.status).toBe(200);
     expect(stages.body.items.length).toBeGreaterThan(0);
@@ -96,7 +97,7 @@ describe('a stage of an approval cycle', () => {
     // A deny written on the screen is a hard deny: the word the person used does the thing they meant.
     expect(row.hardDeny).toBe(true);
 
-    await h.call('DELETE', `/rules/${made.body.id}`, { token: cfo });
+    { const del = await h.call('DELETE', `/rules/${made.body.id}`, { token: cfo }); if (del.status === 202) await h.call('POST', `/privilege-changes/${del.body.privilegeChangeRequestId}/approve`, { token: gm, body: {} }); }
   });
 
   it('keeps the rules true when a stage is added to a cycle', async () => {

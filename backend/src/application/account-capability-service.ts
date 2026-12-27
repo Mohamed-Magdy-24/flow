@@ -6,10 +6,28 @@ import { can, capabilityRefusal, CAPABILITIES } from '../domain/capabilities.js'
 import { GLOBAL_SITE } from '../shared/constants.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { AccountCore, WRITE_CAPS, type CapabilityOverrideInput, type StoredOverride } from './account-core.js';
+import { CHECKER_CAPABILITIES, classifyPrivilegeChange, type CapabilityOverrideSnapshot } from '../domain/privilege-change/classify.js';
+import type { PrivilegeApplier, PrivilegeChangeService } from './privilege-change-service.js';
+import { dryRun, pendingOutcome, requirePrivilege, type PendingPrivilegeOutcome } from './privilege-outcome.js';
+import type { PrivilegeChangeRow } from '../infrastructure/repositories/privilege-change-repository.js';
+import type { PasswordHasher } from './ports.js';
+import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
+import type { RoleClaimRepository, SetupCodeRepository } from '../infrastructure/repositories/role-claim-repository.js';
+import type { RefreshTokenRepository } from '../infrastructure/repositories/refresh-token-repository.js';
 import { markGuidesPending } from './guide-state.js';
 
 /** Per-user capability overrides, including the read-only mode built on them. */
 export class AccountCapabilityService extends AccountCore {
+  constructor(
+    pool: pg.Pool, audit: AuditRepository, avatarMaxBytes: number, hasher: PasswordHasher,
+    notifications: NotificationRepository, roleClaims: RoleClaimRepository, setupCodes: SetupCodeRepository,
+    refreshTokens: RefreshTokenRepository,
+    private readonly privilege?: PrivilegeChangeService,
+  ) {
+    super(pool, audit, avatarMaxBytes, hasher, notifications, roleClaims, setupCodes, refreshTokens);
+  }
+
   /** Per-user capability overrides. Managed by whoever holds admin.userRoles (CFO and GM by default). */
   async listCapabilityOverrides(p: Principal, userId: string): Promise<StoredOverride[]> {
     if (!can(p, 'admin.userRoles')) throw capabilityRefusal(p, 'admin.userRoles', 'Only a top approver can manage capabilities');
@@ -19,8 +37,72 @@ export class AccountCapabilityService extends AccountCore {
   }
 
   /** Replaces the user's overrides. Only enforced capabilities can be overridden; CFO and GM accounts and your own account are fixed. An override can be global, limited to one location, or (departments.viewSpecific only) to one department, and can expire. */
-  async setCapabilityOverrides(p: Principal, userId: string, overrides: CapabilityOverrideInput[]): Promise<void> {
-    await withTransaction(this.pool, (tx) => this.applyCapabilityOverrides(tx, p, userId, overrides));
+  async setCapabilityOverrides(p: Principal, userId: string, overrides: CapabilityOverrideInput[]): Promise<PendingPrivilegeOutcome | null> {
+    return this.gate(p, userId, overrides, 'replace');
+  }
+
+  /**
+   * Maker-checker gate: classify the dry-run replace. A new allow, a lifted deny
+   * (read-only off) or a longer allow waits for a checker; a new deny (read-only
+   * on) or a removed allow lands at once.
+   */
+  private async gate(p: Principal, userId: string, input: CapabilityOverrideInput[] | ((tx: pg.PoolClient) => Promise<CapabilityOverrideInput[]>), operation: string): Promise<PendingPrivilegeOutcome | null> {
+    const privilege = requirePrivilege(this.privilege);
+    return withTransaction(this.pool, async (tx) => {
+      const overrides = typeof input === 'function' ? await input(tx) : input;
+      const before = await this.snapshot(tx, userId);
+      const after = await dryRun(tx, async () => {
+        await this.applyCapabilityOverrides(tx, p, userId, overrides);
+        return this.snapshot(tx, userId);
+      });
+      const classification = classifyPrivilegeChange({ kind: 'capability', makerId: p.id, targetUserId: userId, before, after });
+      if (classification.decision === 'pending') {
+        const id = await privilege.proposeTx(tx, {
+          kind: 'capability', operation, makerId: p.id, targetId: userId, classification,
+          beneficiaryUserId: userId, subject: { kind: 'person', userId },
+          payload: { userId, overrides }, baseSnapshot: before,
+        });
+        return pendingOutcome(id, classification);
+      }
+      await this.applyCapabilityOverrides(tx, p, userId, overrides);
+      await this.assertCheckerSurvives(tx, before, after);
+      return null;
+    });
+  }
+
+  private async snapshot(tx: pg.PoolClient, userId: string): Promise<CapabilityOverrideSnapshot[]> {
+    const rows = await this.listStored(tx, userId);
+    return rows
+      .map((o) => ({ key: o.key, effect: o.effect, siteId: o.siteId, departmentId: o.departmentId, expiresAt: o.expiresAt }))
+      .sort((a, b) => `${a.key}|${a.siteId ?? ''}|${a.departmentId ?? ''}`.localeCompare(`${b.key}|${b.siteId ?? ''}|${b.departmentId ?? ''}`));
+  }
+
+  /** Denying or un-allowing a checker capability must leave a checker for it standing. */
+  private async assertCheckerSurvives(tx: pg.PoolClient, before: readonly CapabilityOverrideSnapshot[], after: readonly CapabilityOverrideSnapshot[]): Promise<void> {
+    const privilege = requirePrivilege(this.privilege);
+    const touched = CHECKER_CAPABILITIES.filter((cap) => [...before, ...after].some((o) => o.key === cap));
+    for (const cap of touched) await privilege.assertCheckerSurvives(tx, [cap as never]);
+  }
+
+  privilegeApplier(): PrivilegeApplier {
+    return {
+      checkerCapabilities: () => ['admin.userRoles'],
+      assertChecker: async (tx, checker, row: PrivilegeChangeRow) => {
+        if (!can(checker, 'admin.userRoles')) throw capabilityRefusal(checker, 'admin.userRoles', 'Only a top approver can manage capabilities');
+        const payload = row.payload as { userId: string; overrides: CapabilityOverrideInput[] };
+        await assertUserInScope(tx, checker, payload.userId);
+        assertSitesInScope(checker, payload.overrides.map((o) => o.siteId).filter((x): x is string => Boolean(x)));
+      },
+      currentBase: (tx, row) => this.snapshot(tx, (row.payload as { userId: string }).userId),
+      apply: async (tx, maker, row: PrivilegeChangeRow) => {
+        const payload = row.payload as { userId: string; overrides: CapabilityOverrideInput[] };
+        const before = await this.snapshot(tx, payload.userId);
+        await this.applyCapabilityOverrides(tx, maker, payload.userId, payload.overrides);
+        const after = await this.snapshot(tx, payload.userId);
+        await this.assertCheckerSurvives(tx, before, after);
+        return { userId: payload.userId, overrides: after };
+      },
+    };
   }
 
   /** The override replace itself, inside the caller's transaction, so an access-request decision and its grant commit together. */
@@ -51,7 +133,7 @@ export class AccountCapabilityService extends AccountCore {
     if (deptIds.length) {
       const ok = await tx.query('SELECT s.id AS site_id FROM departments d JOIN sites s ON s.id = d.site_id WHERE d.id = ANY($1)', [deptIds]);
       if (ok.rows.length !== deptIds.length) throw invalid('Unknown department', { overrides: 'unknown' });
-      if (!can(p, 'visibility.otherFactories')) assertSitesInScope(p, ok.rows.map((r) => r.site_id as string));
+      assertSitesInScope(p, ok.rows.map((r) => r.site_id as string));
     }
     const before = await this.listStored(tx, userId);
     await tx.query('DELETE FROM user_capabilities WHERE user_id = $1', [userId]);
@@ -84,12 +166,14 @@ export class AccountCapabilityService extends AccountCore {
     return r.rows.map((x) => ({ key: x.capability, effect: x.effect, siteId: x.site_id === GLOBAL_SITE ? null : x.site_id, departmentId: x.department_id === GLOBAL_SITE ? null : x.department_id, expiresAt: x.expires_at ? (x.expires_at as Date).toISOString() : null }));
   }
 
-  /** Read-only mode: denies every write capability to the user via global deny overrides, restoring when switched off. */
-  async setReadOnly(p: Principal, userId: string, on: boolean): Promise<void> {
+  /** Read-only mode: denies every write capability to the user via global deny overrides, restoring when switched off. Switching on restricts (immediate); switching off lifts denies, so it waits for a checker. */
+  async setReadOnly(p: Principal, userId: string, on: boolean): Promise<PendingPrivilegeOutcome | null> {
     if (!can(p, 'admin.userRoles')) throw capabilityRefusal(p, 'admin.userRoles', 'Only a top approver can manage capabilities');
-    const keep = (await this.listStored(this.pool, userId)).filter((o) => !(o.effect === 'deny' && !o.siteId && !o.departmentId && WRITE_CAPS.includes(o.key)));
-    const next: CapabilityOverrideInput[] = keep.map((o) => ({ key: o.key, effect: o.effect, ...(o.siteId ? { siteId: o.siteId } : {}), ...(o.departmentId ? { departmentId: o.departmentId } : {}), ...(o.expiresAt ? { expiresAt: o.expiresAt } : {}) }));
-    if (on) for (const k of WRITE_CAPS) next.push({ key: k, effect: 'deny' });
-    await withTransaction(this.pool, (tx) => this.applyCapabilityOverrides(tx, p, userId, next));
+    return this.gate(p, userId, async (tx) => {
+      const keep = (await this.listStored(tx, userId)).filter((o) => !(o.effect === 'deny' && !o.siteId && !o.departmentId && WRITE_CAPS.includes(o.key)));
+      const next: CapabilityOverrideInput[] = keep.map((o) => ({ key: o.key, effect: o.effect, ...(o.siteId ? { siteId: o.siteId } : {}), ...(o.departmentId ? { departmentId: o.departmentId } : {}), ...(o.expiresAt ? { expiresAt: o.expiresAt } : {}) }));
+      if (on) for (const k of WRITE_CAPS) next.push({ key: k, effect: 'deny' });
+      return next;
+    }, on ? 'read-only-on' : 'read-only-off');
   }
 }

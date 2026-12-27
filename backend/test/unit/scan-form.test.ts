@@ -1,2 +1,2 @@
-export * from './scan-form.test_parts/part_0.js';
-export * from './scan-form.test_parts/part_1.js';
+export * from './scan-form/ink-geometry-scanned-page.js';
+export * from './scan-form/signature-placement-sized-blank.js';

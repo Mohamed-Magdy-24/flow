@@ -109,10 +109,23 @@ export async function resolveStageHolders(
   }
   const holders: StageHolder[] = direct.map(({ id }) => ({ id }));
   const byId = new Map(direct.map((p) => [p.id, p]));
-  for (const { delegatorId, delegateId } of await deps.delegations.activeDelegatesOf(db, [...byId.keys()], doc.docTypeId)) {
+  for (const { delegatorId, delegateId } of await deps.delegations.activeDelegatesOf(db, [...byId.keys()], doc.docTypeId, doc.id)) {
     if (holders.some((h) => h.id === delegateId)) continue;
     const delegate = await load(delegateId);
     if (delegate && canActOnBehalf(delegate, [byId.get(delegatorId)!], step, ctx)) holders.push({ id: delegateId, delegatorId });
+  }
+  // A quorum seat that already voted (#15) is not waiting on anyone: the paper
+  // waits on the seats that have not. Only the open stage has votes to read.
+  let openHolders = holders;
+  if (step.stepNo !== undefined && doc.currentStep === step.stepNo && doc.status === 'IN_REVIEW') {
+    const voted = await db.query(
+      'SELECT approver_id, authority_id FROM step_approvals WHERE document_id = $1 AND revision = $2 AND step_no = $3',
+      [doc.id, doc.revision, step.stepNo],
+    );
+    if ((voted.rowCount ?? 0) > 0) {
+      const seats = new Set(voted.rows.flatMap((r) => [r.approver_id as string, r.authority_id as string]));
+      openHolders = holders.filter((h) => !seats.has(h.id) && !(h.delegatorId && seats.has(h.delegatorId)));
+    }
   }
   const creator = ids.includes(doc.creatorId) ? await load(doc.creatorId) : null;
   const onlyCreatorHolds = holders.length === 0 && creator !== null
@@ -121,7 +134,7 @@ export async function resolveStageHolders(
   // a stage whose only candidate is the creator is answered by onlyCreatorHolds below.
   const candidateCount = ids.filter((id) => id !== doc.creatorId).length;
   const sod=await db.query("select 1 from sod_rules where enabled and action='approve' limit 1");
-  const effHolders=sod.rowCount?holders.filter((h)=>h.id!==doc.creatorId):holders;
+  const effHolders=sod.rowCount?openHolders.filter((h)=>h.id!==doc.creatorId):openHolders;
   if(effHolders.length===0){await db.query('insert into vacant_role_escalations(site_id,role,fallback_role) select $1,$2,$3 where not exists(select 1 from vacant_role_escalations where role=$2 and site_id is not distinct from $1 and resolved_at is null)',[doc.siteId,step.roleCode??'stage','administrator']);}
   else{await db.query('update vacant_role_escalations set resolved_at=now() where role=$1 and site_id is not distinct from $2 and resolved_at is null',[step.roleCode??'stage',doc.siteId]);}
   return { holders: effHolders, onlyCreatorHolds, candidateCount, blockingRules };

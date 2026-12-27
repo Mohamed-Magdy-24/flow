@@ -12,7 +12,7 @@ const tokens: Record<string, string> = {};
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['cfo', 'employee', 'employee2']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'gm', 'employee', 'employee2']) tokens[key] = await h.login(key);
 }, 180_000);
 
 afterAll(async () => {
@@ -32,6 +32,14 @@ const roleBody = (over: Record<string, unknown> = {}) => ({
   capabilities: ['archive.view'],
   ...over,
 });
+
+// Maker-checker: an expanding role change waits (202); the GM checks the CFO's.
+const approvePending = async (r: { status: number; body: { privilegeChangeRequestId?: string } }) => {
+  if (r.status !== 202) return r;
+  return h.call('POST', `/privilege-changes/${r.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} });
+};
+const roleOf = async (code: string) =>
+  ((await h.call('GET', '/roles', { token: tokens.cfo! })).body.items as Record<string, unknown>[]).find((r) => r.code === code)!;
 
 describe('role catalogue', () => {
   it('seeds the sixteen system roles with the flags the code used to hardcode', async () => {
@@ -65,10 +73,12 @@ describe('role catalogue', () => {
   });
 
   it('creates a role that is assignable, offered in /me, enforced and audit-logged', async () => {
-    const created = await h.call('POST', '/roles', { token: tokens.cfo!, body: roleBody() });
-    expect(created.status).toBe(201);
-    expect(created.body.code).toBe('quality_inspector');
-    expect(created.body.capabilities).toEqual(['archive.view']);
+    const proposed = await h.call('POST', '/roles', { token: tokens.cfo!, body: roleBody() });
+    expect(proposed.status).toBe(202);
+    expect((await approvePending(proposed)).status).toBe(200);
+    const created = await roleOf('quality_inspector');
+    expect(created.code).toBe('quality_inspector');
+    expect(created.capabilities).toEqual(['archive.view']);
 
     // Duplicate code and unknown capability are refused.
     expect((await h.call('POST', '/roles', { token: tokens.cfo!, body: roleBody() })).status).toBe(409);
@@ -85,7 +95,8 @@ describe('role catalogue', () => {
       token: tokens.cfo!,
       body: { roleCodes: ['standard_user', 'quality_inspector'] },
     });
-    expect(assign.status).toBeLessThan(300);
+    expect(assign.status).toBe(202);
+    expect((await approvePending(assign)).status).toBe(200);
     const me = await h.call('GET', '/me', { token: tokens.employee! });
     expect(me.body.roles).toContain('quality_inspector');
     expect(me.body.catalog.roles).toContain('quality_inspector');
@@ -102,9 +113,10 @@ describe('role catalogue', () => {
 
   it('edits flags and bundle, and deactivation stops the role counting for its holder', async () => {
     const { code: _code, ...rest } = roleBody({ capabilities: ['archive.view', 'tracking.view'] });
-    const updated = await h.call('PUT', '/roles/quality_inspector', { token: tokens.cfo!, body: { ...rest, active: true } });
-    expect(updated.status).toBe(200);
-    expect(updated.body.capabilities.sort()).toEqual(['archive.view', 'tracking.view']);
+    const proposed = await h.call('PUT', '/roles/quality_inspector', { token: tokens.cfo!, body: { ...rest, active: true } });
+    expect(proposed.status).toBe(202);
+    expect((await approvePending(proposed)).status).toBe(200);
+    expect(((await roleOf('quality_inspector')).capabilities as string[]).sort()).toEqual(['archive.view', 'tracking.view']);
     let me = await h.call('GET', '/me', { token: tokens.employee! });
     expect(me.body.effective['tracking.view']).toBe(true);
 

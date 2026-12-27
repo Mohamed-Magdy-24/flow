@@ -39,4 +39,5 @@ export const JOB_LOCK = {
   integrationDispatch: 7_105n,
   automationDispatch: 7_106n,
   pushDispatch: 7_107n,
+  recurringPapers: 7_108n,
 } as const;

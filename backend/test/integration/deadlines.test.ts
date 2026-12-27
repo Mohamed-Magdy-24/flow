@@ -1,2 +1,2 @@
-export * from './deadlines.test_parts/part_0.js';
-export * from './deadlines.test_parts/part_1.js';
+export * from './deadlines/return-comes-back-deadline.js';
+export * from './deadlines/resubmission-starts-new-deadline.js';

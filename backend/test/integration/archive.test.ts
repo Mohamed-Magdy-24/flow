@@ -11,7 +11,7 @@ let fileId = '';
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['cfo', 'accountsadmin', 'accountant', 'employee', 'factorymanager']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'gm', 'accountsadmin', 'accountant', 'employee', 'factorymanager']) tokens[key] = await h.login(key);
 }, 180_000);
 
 afterAll(async () => {
@@ -28,7 +28,12 @@ const uploadTo = async (itemId: string, token: string, name: string, content = '
   return { status: res.statusCode, body: res.body ? JSON.parse(res.body) : null };
 };
 
-const setOv = (userKey: string, overrides: unknown[]) => h.call('PUT', `/access/users/${h.ids[userKey]}/capabilities`, { token: tokens.cfo!, body: { overrides } });
+const setOv = async (userKey: string, overrides: unknown[]) => {
+  const r = await h.call('PUT', `/access/users/${h.ids[userKey]}/capabilities`, { token: tokens.cfo!, body: { overrides } });
+  if (r.status !== 202) return r;
+  const approved = await h.call('POST', `/privilege-changes/${r.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} });
+  return { ...r, status: approved.status === 200 ? 204 : approved.status };
+};
 
 describe('archive', () => {
   it('create, upload, search with filters, detail and download work for an uploader role', async () => {
