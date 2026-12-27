@@ -1,9 +1,117 @@
-part of '../settings_screens.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 
-class _DelegationsView extends StatelessWidget {
-  const _DelegationsView({required this.screen});
-  final DelegationsScreen screen;
+import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/cubit/resource_cubit.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/core/widgets/dialogs.dart';
+import 'package:flow_mobile/features/settings/presentation/cubit/delegations_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/delegation_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/delegation_card.dart';
+import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/delegation_sheet.dart';
+import 'package:flow_mobile/features/settings/presentation/widgets/admin_chrome.dart';
+
+/// The delegations page: who approves for whom, and when. A manager
+/// creates one; anyone else asks for one.
+class DelegationsView extends StatelessWidget {
+  const DelegationsView({
+    super.key,
+    required this.myId,
+    required this.myName,
+    required this.canManage,
+  });
+
+  final String? myId;
+  final String myName;
+  final bool canManage;
+
+  Future<void> _create(BuildContext context) async {
+    final cubit = context.read<DelegationsCubit>();
+    final contacts = await cubit.contacts();
+    if (contacts == null || !context.mounted) return;
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Palette.surface,
+      builder: (_) =>
+          DelegationSheet(contacts: contacts, myId: myId, myName: myName),
+    );
+    if (ok == true) cubit.reload();
+  }
 
   @override
-  Widget build(BuildContext context) => _buildImpl(context);
+  Widget build(BuildContext context) {
+    final strings = context.watch<LocaleCubit>().state;
+    final cubit = context.read<DelegationsCubit>();
+    return Scaffold(
+      appBar: adminBar(strings, context),
+      body:
+          BlocSelector<
+            DelegationsCubit,
+            ResourceState<List<PayloadDto>>,
+            ResourceState<List<PayloadDto>>
+          >(
+            selector: (state) => state,
+            builder: (context, state) {
+              final delegations = state is ResourceLoaded<List<PayloadDto>>
+                  ? DelegationDto.listFromPayloads(
+                      state.data,
+                      now: DateTime.now(),
+                      strings: strings,
+                    )
+                  : const <DelegationDto>[];
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
+                children: [
+                  Text(
+                    strings('delegation.title'),
+                    style: flowText(
+                      Tk.tDisplay,
+                      w: FontWeight.w600,
+                      height: 1.15,
+                      letter: -0.68,
+                    ),
+                  ),
+                  const SizedBox(height: Tk.s2),
+                  Text(
+                    strings('delegation.subtitle'),
+                    style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
+                  ),
+                  const SizedBox(height: Tk.s4),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: canManage
+                        ? FilledButton(
+                            onPressed: () => _create(context),
+                            child: Text(strings('delegation.new')),
+                          )
+                        : FilledButton.icon(
+                            onPressed: () => delegationRequest(context),
+                            icon: const Icon(LucideIcons.userCheck, size: 16),
+                            label: Text(strings('g.requestDelegation')),
+                          ),
+                  ),
+                  const SizedBox(height: Tk.s4),
+                  if (state is ResourceLoading<List<PayloadDto>>)
+                    FlowLoadingView(size: 64, inCard: true)
+                  else if (state is ResourceFailed<List<PayloadDto>>)
+                    FlowFailed(
+                      message: state.failure.sentence(strings),
+                      onRetry: () => context.read<DelegationsCubit>().reload(),
+                      retryLabel: strings('retry'),
+                    ),
+                  for (final delegation in delegations)
+                    DelegationCard(
+                      strings: strings,
+                      delegation: delegation,
+                      onDelete: () => cubit.delete(delegation.id),
+                    ),
+                ],
+              );
+            },
+          ),
+    );
+  }
 }

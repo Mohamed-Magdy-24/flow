@@ -1,7 +1,10 @@
 import 'package:flow_mobile/core/network/api_paths.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/outbound_destination_dto.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
+import 'package:flow_mobile/features/pending_changes/data/dtos/pending_change_dto.dart';
+import 'package:flow_mobile/features/pending_changes/domain/entities/pending_change.dart';
 
 class AdminRepositoryImpl implements AdminRepository {
   const AdminRepositoryImpl(this._api);
@@ -51,6 +54,51 @@ class AdminRepositoryImpl implements AdminRepository {
       _api.post(ApiPaths.integrationCallReplay(id), {});
 
   @override
+  Future<List<OutboundDestinationDto>> outboundDestinations() async =>
+      (await _api.getDto(ApiPaths.outboundDestinations))
+          .list('items')
+          .map(OutboundDestinationDto.fromPayload)
+          .whereType<OutboundDestinationDto>()
+          .toList();
+
+  @override
+  Future<OutboundDestinationDto> requestOutboundDestination({
+    required String url,
+    required DestinationPurpose purpose,
+    String? note,
+  }) async => _destination(
+    await _api.postDto(ApiPaths.outboundDestinations, {
+      'url': url,
+      'purpose': purpose.wire,
+      'note': note,
+    }),
+  );
+
+  @override
+  Future<OutboundDestinationDto> approveOutboundDestination(
+    String id, {
+    required bool allowPrivate,
+  }) async => _destination(
+    await _api.postDto(ApiPaths.outboundDestinationApprove(id), {
+      'allowPrivate': allowPrivate,
+    }),
+  );
+
+  @override
+  Future<OutboundDestinationDto> revokeOutboundDestination(String id) async =>
+      _destination(
+        await _api.postDto(ApiPaths.outboundDestinationRevoke(id), {}),
+      );
+
+  OutboundDestinationDto _destination(PayloadDto payload) {
+    final destination = OutboundDestinationDto.fromPayload(payload);
+    if (destination == null) {
+      throw StateError('The destination answer could not be read');
+    }
+    return destination;
+  }
+
+  @override
   Future<void> updateDocumentType(String id, PayloadDto definition) =>
       _api.put(ApiPaths.adminDocumentType(id), definition);
 
@@ -68,22 +116,32 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<PayloadDto> accessOptions() => _api.getDto(ApiPaths.accessOptions);
 
   @override
-  Future<void> saveAccess(String userId, PayloadDto access) =>
-      _api.put(ApiPaths.accessUser(userId), access);
+  Future<PendingOutcome?> saveAccess(String userId, PayloadDto access) async =>
+      PendingChangeDto.outcome(
+        await _api.putDto(ApiPaths.accessUser(userId), access),
+      );
 
   @override
   Future<PayloadDto> capabilities(String userId) =>
       _api.getDto(ApiPaths.accessUserCapabilities(userId));
 
   @override
-  Future<void> saveCapabilities(String userId, List<PayloadDto> overrides) =>
-      _api.put(ApiPaths.accessUserCapabilities(userId), {
-        'overrides': overrides,
-      });
+  Future<PendingOutcome?> saveCapabilities(
+    String userId,
+    List<PayloadDto> overrides,
+  ) async => PendingChangeDto.outcome(
+    await _api.putDto(ApiPaths.accessUserCapabilities(userId), {
+      'overrides': overrides,
+    }),
+  );
 
   @override
-  Future<void> setReadOnly(String userId, bool readOnly) =>
-      _api.put(ApiPaths.accessUserReadOnly(userId), {'readOnly': readOnly});
+  Future<PendingOutcome?> setReadOnly(String userId, bool readOnly) async =>
+      PendingChangeDto.outcome(
+        await _api.putDto(ApiPaths.accessUserReadOnly(userId), {
+          'readOnly': readOnly,
+        }),
+      );
 
   @override
   Future<List<PayloadDto>> users({bool includeDisabled = false}) async =>

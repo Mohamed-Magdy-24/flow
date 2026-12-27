@@ -15,6 +15,7 @@ import 'package:flow_mobile/features/home/domain/repositories/home_repository.da
 import 'package:flow_mobile/features/home/presentation/cubit/home_cubit.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/admin_repository.dart';
 import 'package:flow_mobile/features/settings/presentation/cubit/users_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/settings_user_dto.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 late List<String> lines;
@@ -58,7 +59,7 @@ void main() {
   test('UsersCubit side lists fall back to empty and are logged', () async {
     final cubit = UsersCubit(_Admin(), includeDisabled: false);
     await pumpEventQueue();
-    expect((cubit.state as ResourceLoaded<List<PayloadDto>>).data.length, 1);
+    expect((cubit.state as ResourceLoaded<List<SettingsUserDto>>).data.length, 1);
     expect(await cubit.sites, isEmpty);
     expect(await cubit.depts, isEmpty);
     expect(

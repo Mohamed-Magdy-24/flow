@@ -1,0 +1,104 @@
+{
+  "@@locale": "ar",
+  "destinationsAllowPrivate": "قد يُحلّ هذا العنوان داخل الشبكة المحلية",
+  "destinationsAllowPrivateAck": "أفهم أن فلو قد يتصل داخل الشبكة المحلية لهذا العنوان بالضبط.",
+  "destinationsApprove": "اعتماد",
+  "destinationsDecided": "تم الحفظ",
+  "destinationsEmpty": "لا عنوان هنا",
+  "destinationsEndpointWaiting": "حُفظت نقطة الاتصال. عنوانها في انتظار الاعتماد، فلن يناديها فلو بعد.",
+  "destinationsFilterAll": "كل العناوين",
+  "destinationsHint": "لا ينادي فلو إلا عنوانًا اعتمده مسؤول التكاملات كما هو مكتوب تمامًا: البروتوكول والمضيف والمنفذ والمسار. العنوان المنتظر أو الملغي لا يتلقى أي نداء.",
+  "destinationsNote": "ملاحظة لمن يعتمد",
+  "destinationsPendingReason": "في انتظار اعتماد مسؤول لهذا العنوان؛ لا يناديه فلو بعد.",
+  "destinationsPrivateBadge": "قد يُحلّ داخل الشبكة المحلية",
+  "destinationsPurpose": "لأي غرض",
+  "destinationsPurposeKindAutomationWebhook": "خطاف أتمتة",
+  "destinationsPurposeKindIntegrationEndpoint": "نقطة اتصال ربط",
+  "destinationsPurposeKindManual": "شيء آخر",
+  "destinationsPurposeKindOdataSource": "مصدر نظام",
+  "destinationsQueueHint": "الاعتماد يشمل البروتوكول والمضيف والمنفذ والمسار المعروضة فقط، ولا شيء آخر على ذلك المضيف.",
+  "destinationsQueueTitle": "قائمة الاعتماد",
+  "destinationsReject": "رفض",
+  "destinationsRequest": "اطلب الاعتماد",
+  "destinationsRequestedApproved": "هذا العنوان معتمد بالفعل.",
+  "destinationsRequestedPending": "سُجّل منتظرًا. لن يناديه فلو حتى يعتمده مسؤول.",
+  "destinationsRequestedRevoked": "هذا العنوان أُلغي. لن يناديه فلو.",
+  "destinationsRequestedBy": "طلبه {name}",
+  "destinationsRevoke": "إلغاء",
+  "destinationsRevokedReason": "ألغى مسؤول هذا العنوان؛ لا يناديه فلو.",
+  "destinationsSelectHint": "اختيار عنوان معتمد يملأ عنوان الخدمة. العنوان الجديد يُسجَّل منتظرًا عند حفظ المصدر.",
+  "destinationsSelectLabel": "عنوان معتمد",
+  "destinationsSelectNew": "اكتب عنوانًا جديدًا بالأسفل",
+  "destinationsSourceWaiting": "حُفظ المصدر. عنوانه في انتظار الاعتماد، فلن يناديه فلو بعد.",
+  "destinationsStatusKindApproved": "معتمد",
+  "destinationsStatusKindPending": "في انتظار الاعتماد",
+  "destinationsStatusKindRevoked": "ملغي",
+  "destinationsTitle": "العناوين التي يستطيع فلو مناداتها",
+  "destinationsUrl": "العنوان",
+  "destinationsUrlHint": "العنوان كاملاً، بما فيه جزء الشركة إن وُجد. الطلب يسجّله منتظرًا؛ ولا يُنادى حتى يُعتمد.",
+  "extrasFollow": "تابع هذا المستند",
+  "extrasUnfollow": "تتابعه — أوقف",
+  "extrasFollowers": "{count} يتابعونه",
+  "@extrasFollowers": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "extrasAmountWords": "المبلغ بالحروف",
+  "extrasQrHint": "امسح لفتح هذا المستند في Flow.",
+  "extrasRecurring": "اجعله متكرراً",
+  "extrasRecurringMake": "ابدأ التكرار",
+  "extrasCadenceWeekly": "أسبوعياً",
+  "extrasCadenceMonthly": "شهرياً",
+  "extrasCadenceQuarterly": "ربع سنوي",
+  "extrasCadenceYearly": "سنوياً",
+  "extrasPaused": "موقوف",
+  "extrasPause": "إيقاف مؤقت",
+  "extrasResume": "استئناف",
+  "extrasDelete": "حذف",
+  "extrasFailed": "لم يتم ذلك. حاول مجدداً.",
+  "extrasBulkSelected": "تم اختيار {count}",
+  "@extrasBulkSelected": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "extrasBulkConfirm": "اعتماد {count} مستنداً؟",
+  "@extrasBulkConfirm": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "extrasBulkDone": "اعتُمد {count} من {total}",
+  "@extrasBulkDone": {
+    "placeholders": {
+      "count": {},
+      "total": {}
+    }
+  },
+  "canvasAutobuild": "بناء تلقائي للدورة",
+  "canvasAutobuildHint": "أعد بناء هذه اللوحة من معتمديها بالترتيب، مع معتمد إضافي اختياري فوق مبلغ معين.",
+  "canvasAutobuildThreshold": "فوق هذا المبلغ، أضف",
+  "canvasAutobuildThresholdRole": "معتمد إضافي",
+  "canvasAutobuildBuild": "ابنِ واحفظ",
+  "canvasAutobuildDone": "أُعيد بناء الدورة وحُفظت",
+  "canvasAutobuildConfirm": "سيستبدل هذا اللوحة المرسومة بالمُولّدة. المستندات على المسار القديم تبقى عليه.",
+  "canvasCopyCycle": "انسخ هذه الدورة",
+  "canvasCopyDone": "نُسخت الدورة",
+  "canvasNodeComments": "تعليقات البطاقة",
+  "notificationsEventsFollowedPaperUpdate": "تحرك مستند تتابعه: {type} {number}",
+  "@notificationsEventsFollowedPaperUpdate": {
+    "placeholders": {
+      "type": {},
+      "number": {}
+    }
+  },
+  "notificationsEventsRecurringPaperCreated": "تم إنشاء مستندك المتكرر {type}",
+  "@notificationsEventsRecurringPaperCreated": {
+    "placeholders": {
+      "type": {}
+    }
+  },
+  "notifprefsEventFollowedPaperUpdate": "يتحرك مستند أتابعه",
+  "notifprefsEventRecurringPaperCreated": "يُنشأ مستندي المتكرر"
+}

@@ -1,7 +1,17 @@
 import 'package:flow_mobile/core/utils/json.dart';
 
-/// The lists the shell can show.
-enum ShellView { home, mine, approvals, all, notifications, messages }
+/// The lists the shell can show; each carries its title's translation key.
+enum ShellView {
+  home('navHome'),
+  mine('navMine'),
+  approvals('navApprovals'),
+  all('navAll'),
+  notifications('navNotifications'),
+  messages('inboxTitle');
+
+  const ShellView(this.labelKey);
+  final String labelKey;
+}
 
 /// The numbers beside the drawer items and the bell.
 class ShellCounts {
@@ -11,8 +21,23 @@ class ShellCounts {
     this.mine = 0,
     this.messages = 0,
     this.requests = 0,
+    this.pendingChanges = 0,
   });
-  final int unread, inbox, mine, messages, requests;
+  final int unread, inbox, mine, messages, requests, pendingChanges;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ShellCounts &&
+      unread == other.unread &&
+      inbox == other.inbox &&
+      mine == other.mine &&
+      messages == other.messages &&
+      requests == other.requests &&
+      pendingChanges == other.pendingChanges;
+
+  @override
+  int get hashCode =>
+      Object.hash(unread, inbox, mine, messages, requests, pendingChanges);
 }
 
 abstract interface class ShellRepository {
@@ -22,6 +47,7 @@ abstract interface class ShellRepository {
   Future<ShellCounts> counts({
     required bool approver,
     required bool manageRequests,
+    bool checkPendingChanges = false,
   });
 
   /// Items of one list. [query] filters the document lists only. [filters] carries the

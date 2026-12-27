@@ -1,10 +1,14 @@
-part of '../onboarding_screen.dart';
+import 'dart:ui' show ImageFilter;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'package:flow_mobile/core/theme/theme.dart';
 
 /// Frosted glass over the aurora: blur, a translucent surface role, a
 /// hairline edge and a soft sheen from the top. Used for the card, the
 /// chips, the skip corner and the dots pill so they read as one material.
-class _Glass extends StatelessWidget {
-  const _Glass({
+class OnboardingGlass extends StatelessWidget {
+  const OnboardingGlass({
     super.key,
     required this.child,
     required this.radius,

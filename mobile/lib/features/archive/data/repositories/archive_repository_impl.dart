@@ -1,6 +1,7 @@
 import 'package:flow_mobile/core/network/api_paths.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/archive/domain/repositories/archive_repository.dart';
+import 'package:flow_mobile/features/archive/data/dtos/archive_policy_dto.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
 
 class ArchiveRepositoryImpl implements ArchiveRepository {
@@ -75,9 +76,14 @@ class ArchiveRepositoryImpl implements ArchiveRepository {
   Future<PayloadDto> item(String id) => _api.getDto(ApiPaths.archiveItem(id));
 
   @override
-  Future<int> autoArchiveDays() async =>
-      ((await _api.getDto(ApiPaths.archivePolicy))['autoArchiveDays'] as num)
-          .toInt();
+  Future<int> autoArchiveDays() async {
+    final policy = ArchivePolicyDto.fromPayload(
+      await _api.getDto(ApiPaths.archivePolicy),
+    );
+    // The server contract always sends the number; a missing one is a
+    // failure the caller shows, never a rule invented here.
+    return policy.days!;
+  }
 
   @override
   Future<void> setAutoArchiveDays(int days) =>

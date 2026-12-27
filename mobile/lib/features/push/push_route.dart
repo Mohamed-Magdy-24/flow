@@ -52,7 +52,8 @@ PushTarget parsePushTarget(Object? payload) {
   return const PushTarget();
 }
 
-Map<dynamic, dynamic>? _asMap(Object? value) => value is Map ? value : null;
+Map<Object?, Object?>? _asMap(Object? value) =>
+    value is Map ? value.cast<Object?, Object?>() : null;
 
 String? _cleanId(Object? value) {
   if (value is! String) return null;

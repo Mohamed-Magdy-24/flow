@@ -1,18 +1,25 @@
-part of '../tracking_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Paper tracking: documents that stopped moving, and who holds how many. The server scopes both lists to the factories this account may see.
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/tracking/domain/repositories/tracking_repository.dart';
+import 'package:flow_mobile/features/tracking/presentation/cubit/tracking_cubit.dart';
+import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen_widgets/tracking_view.dart';
+
+/// The tracking screen, with its cubit.
 class TrackingScreen extends StatelessWidget {
   const TrackingScreen({
     super.key,
     required this.onOpenDoc,
     this.sites = const [],
   });
+
   final void Function(String id) onOpenDoc;
   final List<PayloadDto> sites;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (context) => TrackingCubit(context.read<TrackingRepository>()),
-    child: _TrackingView(onOpenDoc: onOpenDoc, sites: sites),
+    child: TrackingView(onOpenDoc: onOpenDoc, sites: sites),
   );
 }

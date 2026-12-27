@@ -41,7 +41,7 @@ class ThreadCubit extends Cubit<ThreadState> {
   Future<void> _load() async {
     try {
       try {
-        _me = (await _profile.me())['id'] as String?;
+        _me = (await _profile.me()).string('id');
       } catch (e, st) {
         FlowErrorLog.swallowed('thread', e, st);
       }

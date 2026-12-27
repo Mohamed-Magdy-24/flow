@@ -1,8 +1,12 @@
-part of '../shell_widgets.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:material_ui/material_ui.dart';
 
+/// The number beside a drawer item, capped so the row never stretches.
 class CountBadge extends StatelessWidget {
   const CountBadge(this.count, {super.key});
+
   final int count;
+
   @override
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(minWidth: 20),

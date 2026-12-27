@@ -1,6 +1,5 @@
-import 'dart:io' show ZLibEncoder;
-import 'dart:typed_data';
-import 'dart:ui' as ui;
+/// Reading a signature out of a photo and encoding it as a PNG.
+library;
 
-part 'signature_image_parts/part_0.dart';
-part 'signature_image_parts/part_1.dart';
+export 'signature_pixels.dart';
+export 'signature_png.dart';

@@ -1,0 +1,105 @@
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/features/settings/presentation/cubit/doc_type_editor_cubit.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_editor_draft.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_editor_dto.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_field_draft.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_summary_dto.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  const strings = Strings('en');
+
+  group('DocTypeEditorDraft', () {
+    DocTypeEditorDraft loadedDraft() {
+      final draft = DocTypeEditorDraft();
+      draft.applyData(
+        const DocTypeEditorData(
+          ['standard_user', 'dept_manager'],
+          PayloadDto({
+            'code': 'CDV',
+            'nameEn': 'Cash Voucher',
+            'nameAr': 'سند صرف',
+            'enabled': true,
+            'terminalState': 'AT_PURCHASING',
+            'creatorRoles': ['standard_user'],
+            'minAttachments': 1,
+            'inFlight': 2,
+            'formSchema': {
+              'amountRequired': true,
+              'fields': [
+                {
+                  'key': 'amount',
+                  'labelEn': 'Amount',
+                  'labelAr': 'المبلغ',
+                  'type': 'number',
+                },
+              ],
+            },
+            'steps': [
+              {
+                'roleCode': 'dept_manager',
+                'actionKind': 'approve',
+                'returnTo': 'creator',
+                'requiresSignature': true,
+              },
+            ],
+            'attachmentSlots': [
+              {'key': 'receipt', 'nameEn': 'Receipt', 'required': true},
+            ],
+            'statuses': [
+              {'code': 'DRAFT', 'nameEn': 'Draft', 'nameAr': 'مسودة'},
+            ],
+          }),
+          [DocTypePersonDto(id: 'u1', fullName: 'Nadia')],
+        ),
+      );
+      return draft;
+    }
+
+    test('applying a definition fills the draft and its save body', () {
+      final draft = loadedDraft();
+      expect(draft.code.text, 'CDV');
+      expect(draft.amountRequired, isTrue);
+      expect(draft.terminal, DocTypeTerminalState.atPurchasing);
+      expect(draft.inFlight, 2);
+      expect(draft.isValid(creating: false), isTrue);
+      expect(draft.titleFor(strings, creating: false), 'CDV · Cash Voucher');
+
+      final body = draft.saveBody();
+      expect(body.string('terminalState'), 'AT_PURCHASING');
+      expect(body.integer('minAttachments'), 1);
+      final steps = body.list('steps');
+      expect(steps.single.string('resolver'), 'creator_department_manager');
+      expect(steps.single.boolean('requiresSignature'), isTrue);
+      expect(body.list('fields').single.string('key'), 'amount');
+      expect(body.list('attachmentSlots').single.string('key'), 'receipt');
+      expect(body.list('statuses').single.string('code'), 'DRAFT');
+    });
+
+    test('creating needs a code, both names, creators and unique fields', () {
+      final draft = DocTypeEditorDraft();
+      expect(draft.isValid(creating: true), isFalse);
+      draft.code.text = 'XVR';
+      draft.nameEn.text = 'Extra Voucher';
+      draft.nameAr.text = 'سند إضافي';
+      expect(draft.isValid(creating: true), isTrue);
+      draft.fields = [
+        DocTypeFieldDraft(
+          const PayloadDto({'key': 'note', 'labelEn': 'N', 'labelAr': 'ن'}),
+        ),
+        DocTypeFieldDraft(
+          const PayloadDto({'key': 'note', 'labelEn': 'N', 'labelAr': 'ن'}),
+        ),
+      ];
+      expect(draft.fieldsValid, isFalse);
+      expect(draft.isValid(creating: true), isFalse);
+    });
+
+    test('moving a row swaps it and stops at both ends', () {
+      expect(DocTypeEditorDraft.moved(['a', 'b', 'c'], 0, 1), ['b', 'a', 'c']);
+      expect(DocTypeEditorDraft.moved(['a', 'b'], 0, -1), ['a', 'b']);
+      expect(DocTypeEditorDraft.moved(['a', 'b'], 1, 1), ['a', 'b']);
+    });
+  });
+}

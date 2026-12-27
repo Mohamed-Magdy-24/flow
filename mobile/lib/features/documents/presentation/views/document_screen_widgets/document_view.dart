@@ -1,14 +1,57 @@
-part of '../document_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/cubit/resource_cubit.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/documents/presentation/cubit/document_cubit.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_actions_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_page_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/document_failed_view.dart';
+import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/document_page.dart';
+import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/document_people_actions.dart';
+import 'package:flow_mobile/features/documents/presentation/views/document_screen_widgets/document_top_bar.dart';
 
-class _DocumentView extends StatelessWidget {
-  const _DocumentView();
-
-  /// The web's rule for a return or a cancel reason: at least 10 characters, at most 2000.
-  static bool _commentOk(String text) {
-    final trimmed = text.trim();
-    return trimmed.length >= 10 && trimmed.length <= 2000;
-  }
+/// Turns the cubit state into a [DocumentPageDto] and picks the
+/// page for it. All parsing lives in the DTO; this only wires it.
+class DocumentView extends StatelessWidget {
+  const DocumentView({super.key});
 
   @override
-  Widget build(BuildContext context) => _buildImpl(context);
+  Widget build(BuildContext context) {
+    final t = context.watch<LocaleCubit>().state;
+    return Scaffold(
+      appBar: DocumentTopBar(t: t),
+      body:
+          BlocSelector<
+            DocumentCubit,
+            ResourceState<DocumentDetail>,
+            ResourceState<DocumentDetail>
+          >(
+            selector: (state) => state,
+            builder: (context, state) {
+              if (state is ResourceLoading<DocumentDetail>) {
+                return ListView(
+                  padding: const EdgeInsets.all(Tk.s4),
+                  children: const [FlowCard(child: FlowLoadingView())],
+                );
+              }
+              if (state is ResourceFailed<DocumentDetail>) {
+                return DocumentFailedView(
+                  failure: state.failure,
+                  canBreakGlass: DocumentCapabilitiesDto.fromPayload(
+                    context.read<DocumentCubit>().capabilities,
+                  ).breakGlass,
+                  t: t,
+                  onBreakGlass: () => breakDocumentGlass(context, t),
+                );
+              }
+              final detail = (state as ResourceLoaded<DocumentDetail>).data;
+              return DocumentPage(
+                dto: DocumentPageDto.fromDetail(detail, t),
+                t: t,
+              );
+            },
+          ),
+    );
+  }
 }

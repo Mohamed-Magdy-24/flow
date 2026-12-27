@@ -1,100 +1,82 @@
-part of '../insight_screens.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 
-class _BudgetsView extends StatelessWidget {
-  const _BudgetsView();
+import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/cubit/resource_cubit.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/insight/presentation/cubit/insight_cubits.dart';
+import 'package:flow_mobile/features/insight/presentation/dtos/budget_dto.dart';
+import 'package:flow_mobile/features/insight/presentation/dtos/insight_phase.dart';
+import 'package:flow_mobile/features/insight/presentation/views/insight_screens_widgets/budget_card.dart';
+import 'package:flow_mobile/features/insight/presentation/views/insight_screens_widgets/insight_top_bar.dart';
 
-  Widget _body(
-    BuildContext context,
-    Strings t,
-    BudgetsCubit cubit,
-    ResourceState<List<PayloadDto>> state,
-    List<PayloadDto> rows,
-  ) {
-    return Scaffold(
-      appBar: _bar(t, context),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
-        children: [
-          Text(
-            t('budgetsTitle'),
-            style: flowText(
-              Tk.tDisplay,
-              w: FontWeight.w600,
-              height: 1.15,
-              letter: -0.68,
-            ),
-          ),
-          const SizedBox(height: Tk.s2),
-          Text(
-            t('budgetsSubtitle'),
-            style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
-          ),
-          const SizedBox(height: Tk.s2),
-          Text(
-            t('budgetsReadOnly'),
-            style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
-          ),
-          const SizedBox(height: Tk.s4),
-          Row(
-            children: [
-              RoundIconButton(
-                icon: LucideIcons.chevronRight,
-                tooltip: t('budgetsPreviousYear'),
-                onPressed: () => cubit.moveYear(-1),
-              ),
-              Expanded(
-                child: Text(
-                  Strings.ltr('${cubit.year}'),
-                  textAlign: TextAlign.center,
-                  style: flowText(Tk.tLg, w: FontWeight.w600),
-                ),
-              ),
-              RoundIconButton(
-                icon: LucideIcons.chevronLeft,
-                tooltip: t('budgetsNextYear'),
-                onPressed: () => cubit.moveYear(1),
-              ),
-            ],
-          ),
-          const SizedBox(height: Tk.s4),
-          if (state is ResourceFailed<List<PayloadDto>>)
-            FlowCard(
-              child: Text(
-                t(state.failure.messageKey),
-                style: flowText(Tk.tSm, color: Palette.muted),
-              ),
-            ),
-          if (state is ResourceLoading<List<PayloadDto>>)
-            FlowLoadingView(size: 64, inCard: true),
-          if (state is ResourceLoaded<List<PayloadDto>> && rows.isEmpty)
-            FlowCard(
-              child: Text(
-                t('budgetsEmpty'),
-                style: flowText(Tk.tSm, color: Palette.muted),
-              ),
-            ),
-          for (final line in rows) ...[
-            FlowCard(
-              child: _BudgetCard(t: t, line: line),
-            ),
-            const SizedBox(height: Tk.s3),
-          ],
-        ],
-      ),
-    );
-  }
+/// One year of budgets, with the year stepper above them.
+class BudgetsView extends StatelessWidget {
+  const BudgetsView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final t = context.read<LocaleCubit>().state;
-    return BlocSelector<BudgetsCubit, ResourceState<List<PayloadDto>>, ResourceState<List<PayloadDto>>>(selector: (state) => state, 
-      builder: (context, state) {
-        final cubit = context.read<BudgetsCubit>();
-        final rows = state is ResourceLoaded<List<PayloadDto>>
-            ? state.data
-            : const <PayloadDto>[];
-        return _body(context, t, cubit, state, rows);
-      },
+    final t = context.watch<LocaleCubit>().state;
+    return Scaffold(
+      appBar: const InsightTopBar(),
+      body:
+          BlocSelector<
+            BudgetsCubit,
+            ResourceState<List<PayloadDto>>,
+            BudgetsViewDto
+          >(
+            selector: (state) => BudgetsViewDto.fromState(
+              state,
+              strings: t,
+              year: context.read<BudgetsCubit>().year,
+              now: DateTime.now(),
+            ),
+            builder: (context, dto) => ListView(
+              padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
+              children: [
+                const InsightScreenHead(
+                  titleKey: 'budgetsTitle',
+                  subtitleKey: 'budgetsSubtitle',
+                  readOnlyKey: 'budgetsReadOnly',
+                ),
+                Row(
+                  children: [
+                    RoundIconButton(
+                      icon: LucideIcons.chevronRight,
+                      tooltip: t('budgetsPreviousYear'),
+                      onPressed: () =>
+                          context.read<BudgetsCubit>().moveYear(-1),
+                    ),
+                    Expanded(
+                      child: Text(
+                        dto.yearLabel,
+                        textAlign: TextAlign.center,
+                        style: flowText(Tk.tLg, w: FontWeight.w600),
+                      ),
+                    ),
+                    RoundIconButton(
+                      icon: LucideIcons.chevronLeft,
+                      tooltip: t('budgetsNextYear'),
+                      onPressed: () => context.read<BudgetsCubit>().moveYear(1),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Tk.s4),
+                if (dto.failureLabel case final String message)
+                  InsightMessageCard(message: message),
+                if (dto.phase == InsightPhase.loading)
+                  FlowLoadingView(size: 64, inCard: true),
+                if (dto.showEmpty)
+                  InsightMessageCard(message: t('budgetsEmpty')),
+                for (final line in dto.rows) ...[
+                  FlowCard(child: BudgetCard(line: line)),
+                  const SizedBox(height: Tk.s3),
+                ],
+              ],
+            ),
+          ),
     );
   }
 }

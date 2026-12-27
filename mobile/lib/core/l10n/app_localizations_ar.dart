@@ -163,6 +163,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get heldBy => 'لدى';
 
   @override
+  String quorumApprovers(String approved, String required) {
+    return '$approved من $required موافقين';
+  }
+
+  @override
+  String quorumNeeded(String required) {
+    return 'يحتاج $required موافقين';
+  }
+
+  @override
   String get noHolder => 'لا يوجد من يملك الإجراء';
 
   @override
@@ -9186,4 +9196,409 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifprefsEventAutomationRunFailed => 'فشل تشغيل أتمتة';
+
+  @override
+  String get adminDescPendingChanges =>
+      'تغييرات الصلاحيات التي توسّع الوصول، في انتظار شخص ثانٍ يراجعها قبل أن تُطبَّق.';
+
+  @override
+  String get navPendingChanges => 'تغييرات في الانتظار';
+
+  @override
+  String get pendingChangesAfter => 'بعد';
+
+  @override
+  String get pendingChangesAll => 'الكل';
+
+  @override
+  String get pendingChangesApprove => 'اعتماد وتطبيق';
+
+  @override
+  String get pendingChangesApproveHint =>
+      'يُطبَّق التغيير كما هو معروض تمامًا، باسم من اقترحه.';
+
+  @override
+  String get pendingChangesApproveTitle => 'اعتماد هذا التغيير؟';
+
+  @override
+  String get pendingChangesApproved => 'اعتُمد وطُبِّق.';
+
+  @override
+  String get pendingChangesBefore => 'قبل';
+
+  @override
+  String get pendingChangesCancelHint =>
+      'لا يُطبَّق شيء، ويخرج الاقتراح من قائمة الانتظار.';
+
+  @override
+  String get pendingChangesCancelMine => 'سحب';
+
+  @override
+  String get pendingChangesCancelTitle => 'سحب هذا التغيير؟';
+
+  @override
+  String get pendingChangesCancelled => 'سُحب، ولم يُطبَّق شيء.';
+
+  @override
+  String get pendingChangesCheckedBy => 'راجعه';
+
+  @override
+  String get pendingChangesClassificationExpansion => 'يوسّع الصلاحيات';
+
+  @override
+  String get pendingChangesClassificationNeutral => 'لا تغيير في الصلاحيات';
+
+  @override
+  String get pendingChangesClassificationRestrictive => 'يضيّق الصلاحيات';
+
+  @override
+  String get pendingChangesClassificationUnclassifiable => 'تعذّر إثبات أمانه';
+
+  @override
+  String get pendingChangesDecisionNote => 'ملحوظة القرار';
+
+  @override
+  String get pendingChangesDiff => 'ما الذي يتغيّر';
+
+  @override
+  String get pendingChangesDirectionExpansion => 'يوسّع';
+
+  @override
+  String get pendingChangesDirectionNeutral => 'محايد';
+
+  @override
+  String get pendingChangesDirectionRestrictive => 'يضيّق';
+
+  @override
+  String get pendingChangesDirectionUnknown => 'غير مؤكد';
+
+  @override
+  String get pendingChangesEmpty => 'لا شيء في انتظار المراجعة.';
+
+  @override
+  String get pendingChangesEmptyHint =>
+      'حين يوسّع تغييرٌ ما الصلاحيات، سيبقى هنا حتى يعتمده شخص ثانٍ.';
+
+  @override
+  String get pendingChangesKindAccessRequest => 'طلب صلاحيات';
+
+  @override
+  String get pendingChangesKindAccountAccess => 'صلاحيات حساب';
+
+  @override
+  String get pendingChangesKindCapability => 'قدرة';
+
+  @override
+  String get pendingChangesKindConfigImport => 'استيراد الإعدادات';
+
+  @override
+  String get pendingChangesKindPaperPermissions => 'صلاحيات الأوراق';
+
+  @override
+  String get pendingChangesKindRole => 'دور';
+
+  @override
+  String get pendingChangesKindRules => 'قاعدة';
+
+  @override
+  String get pendingChangesLockoutRisk =>
+      'قد لا يبقى من يستطيع مراجعة التغييرات';
+
+  @override
+  String get pendingChangesMine => 'تغييراتي';
+
+  @override
+  String get pendingChangesNoDiff => 'لم يُسجَّل فرق سطرًا بسطر.';
+
+  @override
+  String get pendingChangesProposedBy => 'اقترحه';
+
+  @override
+  String get pendingChangesReason => 'السبب (اختياري)';
+
+  @override
+  String get pendingChangesReasonHint =>
+      'يُكتب في السجل ويصل إلى من اقترح التغيير.';
+
+  @override
+  String get pendingChangesReasons => 'لماذا ينتظر';
+
+  @override
+  String get pendingChangesReject => 'رفض';
+
+  @override
+  String get pendingChangesRejectHint => 'لا يُطبَّق شيء، ويُبلَّغ من اقترحه.';
+
+  @override
+  String get pendingChangesRejectTitle => 'رفض هذا التغيير؟';
+
+  @override
+  String get pendingChangesRejected => 'رُفض، ولم يُطبَّق شيء.';
+
+  @override
+  String get pendingChangesSelfBenefit => 'من اقترح التغيير يستفيد منه';
+
+  @override
+  String get pendingChangesStatusApproved => 'اعتُمد';
+
+  @override
+  String get pendingChangesStatusCancelled => 'سُحب';
+
+  @override
+  String get pendingChangesStatusConflict => 'لم يعد قابلًا للتطبيق';
+
+  @override
+  String get pendingChangesStatusPending => 'في الانتظار';
+
+  @override
+  String get pendingChangesStatusRejected => 'رُفض';
+
+  @override
+  String get pendingChangesSubmitted =>
+      'لم يُطبَّق بعد: هذا يوسّع الصلاحيات، فهو في انتظار شخص ثانٍ يراجعه في «تغييرات في الانتظار».';
+
+  @override
+  String get pendingChangesSubtitle =>
+      'التغيير الذي يوسّع ما يستطيع شخص فعله لا يُطبَّق فورًا. يراجعه هنا أولًا شخص غير من اقترحه، وغير من يستفيد منه.';
+
+  @override
+  String get pendingChangesTitle => 'تغييرات في الانتظار';
+
+  @override
+  String get pendingChangesToCheck => 'للمراجعة';
+
+  @override
+  String get destinationsAllowPrivate =>
+      'قد يُحلّ هذا العنوان داخل الشبكة المحلية';
+
+  @override
+  String get destinationsAllowPrivateAck =>
+      'أفهم أن فلو قد يتصل داخل الشبكة المحلية لهذا العنوان بالضبط.';
+
+  @override
+  String get destinationsApprove => 'اعتماد';
+
+  @override
+  String get destinationsDecided => 'تم الحفظ';
+
+  @override
+  String get destinationsEmpty => 'لا عنوان هنا';
+
+  @override
+  String get destinationsEndpointWaiting =>
+      'حُفظت نقطة الاتصال. عنوانها في انتظار الاعتماد، فلن يناديها فلو بعد.';
+
+  @override
+  String get destinationsFilterAll => 'كل العناوين';
+
+  @override
+  String get destinationsHint =>
+      'لا ينادي فلو إلا عنوانًا اعتمده مسؤول التكاملات كما هو مكتوب تمامًا: البروتوكول والمضيف والمنفذ والمسار. العنوان المنتظر أو الملغي لا يتلقى أي نداء.';
+
+  @override
+  String get destinationsNote => 'ملاحظة لمن يعتمد';
+
+  @override
+  String get destinationsPendingReason =>
+      'في انتظار اعتماد مسؤول لهذا العنوان؛ لا يناديه فلو بعد.';
+
+  @override
+  String get destinationsPrivateBadge => 'قد يُحلّ داخل الشبكة المحلية';
+
+  @override
+  String get destinationsPurpose => 'لأي غرض';
+
+  @override
+  String get destinationsPurposeKindAutomationWebhook => 'خطاف أتمتة';
+
+  @override
+  String get destinationsPurposeKindIntegrationEndpoint => 'نقطة اتصال ربط';
+
+  @override
+  String get destinationsPurposeKindManual => 'شيء آخر';
+
+  @override
+  String get destinationsPurposeKindOdataSource => 'مصدر نظام';
+
+  @override
+  String get destinationsQueueHint =>
+      'الاعتماد يشمل البروتوكول والمضيف والمنفذ والمسار المعروضة فقط، ولا شيء آخر على ذلك المضيف.';
+
+  @override
+  String get destinationsQueueTitle => 'قائمة الاعتماد';
+
+  @override
+  String get destinationsReject => 'رفض';
+
+  @override
+  String get destinationsRequest => 'اطلب الاعتماد';
+
+  @override
+  String get destinationsRequestedApproved => 'هذا العنوان معتمد بالفعل.';
+
+  @override
+  String get destinationsRequestedPending =>
+      'سُجّل منتظرًا. لن يناديه فلو حتى يعتمده مسؤول.';
+
+  @override
+  String get destinationsRequestedRevoked =>
+      'هذا العنوان أُلغي. لن يناديه فلو.';
+
+  @override
+  String destinationsRequestedBy(Object name) {
+    return 'طلبه $name';
+  }
+
+  @override
+  String get destinationsRevoke => 'إلغاء';
+
+  @override
+  String get destinationsRevokedReason =>
+      'ألغى مسؤول هذا العنوان؛ لا يناديه فلو.';
+
+  @override
+  String get destinationsSelectHint =>
+      'اختيار عنوان معتمد يملأ عنوان الخدمة. العنوان الجديد يُسجَّل منتظرًا عند حفظ المصدر.';
+
+  @override
+  String get destinationsSelectLabel => 'عنوان معتمد';
+
+  @override
+  String get destinationsSelectNew => 'اكتب عنوانًا جديدًا بالأسفل';
+
+  @override
+  String get destinationsSourceWaiting =>
+      'حُفظ المصدر. عنوانه في انتظار الاعتماد، فلن يناديه فلو بعد.';
+
+  @override
+  String get destinationsStatusKindApproved => 'معتمد';
+
+  @override
+  String get destinationsStatusKindPending => 'في انتظار الاعتماد';
+
+  @override
+  String get destinationsStatusKindRevoked => 'ملغي';
+
+  @override
+  String get destinationsTitle => 'العناوين التي يستطيع فلو مناداتها';
+
+  @override
+  String get destinationsUrl => 'العنوان';
+
+  @override
+  String get destinationsUrlHint =>
+      'العنوان كاملاً، بما فيه جزء الشركة إن وُجد. الطلب يسجّله منتظرًا؛ ولا يُنادى حتى يُعتمد.';
+
+  @override
+  String get extrasFollow => 'تابع هذا المستند';
+
+  @override
+  String get extrasUnfollow => 'تتابعه — أوقف';
+
+  @override
+  String extrasFollowers(Object count) {
+    return '$count يتابعونه';
+  }
+
+  @override
+  String get extrasAmountWords => 'المبلغ بالحروف';
+
+  @override
+  String get extrasQrHint => 'امسح لفتح هذا المستند في Flow.';
+
+  @override
+  String get extrasRecurring => 'اجعله متكرراً';
+
+  @override
+  String get extrasRecurringMake => 'ابدأ التكرار';
+
+  @override
+  String get extrasCadenceWeekly => 'أسبوعياً';
+
+  @override
+  String get extrasCadenceMonthly => 'شهرياً';
+
+  @override
+  String get extrasCadenceQuarterly => 'ربع سنوي';
+
+  @override
+  String get extrasCadenceYearly => 'سنوياً';
+
+  @override
+  String get extrasPaused => 'موقوف';
+
+  @override
+  String get extrasPause => 'إيقاف مؤقت';
+
+  @override
+  String get extrasResume => 'استئناف';
+
+  @override
+  String get extrasDelete => 'حذف';
+
+  @override
+  String get extrasFailed => 'لم يتم ذلك. حاول مجدداً.';
+
+  @override
+  String extrasBulkSelected(Object count) {
+    return 'تم اختيار $count';
+  }
+
+  @override
+  String extrasBulkConfirm(Object count) {
+    return 'اعتماد $count مستنداً؟';
+  }
+
+  @override
+  String extrasBulkDone(Object count, Object total) {
+    return 'اعتُمد $count من $total';
+  }
+
+  @override
+  String get canvasAutobuild => 'بناء تلقائي للدورة';
+
+  @override
+  String get canvasAutobuildHint =>
+      'أعد بناء هذه اللوحة من معتمديها بالترتيب، مع معتمد إضافي اختياري فوق مبلغ معين.';
+
+  @override
+  String get canvasAutobuildThreshold => 'فوق هذا المبلغ، أضف';
+
+  @override
+  String get canvasAutobuildThresholdRole => 'معتمد إضافي';
+
+  @override
+  String get canvasAutobuildBuild => 'ابنِ واحفظ';
+
+  @override
+  String get canvasAutobuildDone => 'أُعيد بناء الدورة وحُفظت';
+
+  @override
+  String get canvasAutobuildConfirm =>
+      'سيستبدل هذا اللوحة المرسومة بالمُولّدة. المستندات على المسار القديم تبقى عليه.';
+
+  @override
+  String get canvasCopyCycle => 'انسخ هذه الدورة';
+
+  @override
+  String get canvasCopyDone => 'نُسخت الدورة';
+
+  @override
+  String get canvasNodeComments => 'تعليقات البطاقة';
+
+  @override
+  String notificationsEventsFollowedPaperUpdate(Object type, Object number) {
+    return 'تحرك مستند تتابعه: $type $number';
+  }
+
+  @override
+  String notificationsEventsRecurringPaperCreated(Object type) {
+    return 'تم إنشاء مستندك المتكرر $type';
+  }
+
+  @override
+  String get notifprefsEventFollowedPaperUpdate => 'يتحرك مستند أتابعه';
+
+  @override
+  String get notifprefsEventRecurringPaperCreated => 'يُنشأ مستندي المتكرر';
 }

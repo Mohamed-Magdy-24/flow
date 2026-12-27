@@ -7,6 +7,8 @@ import 'package:flow_mobile/core/network/api_client.dart';
 import 'package:flow_mobile/core/theme/theme_cubit.dart';
 import 'package:flow_mobile/features/access_requests/data/repositories/access_request_repository_impl.dart';
 import 'package:flow_mobile/features/access_requests/domain/repositories/access_request_repository.dart';
+import 'package:flow_mobile/features/pending_changes/data/repositories/pending_change_repository_impl.dart';
+import 'package:flow_mobile/features/pending_changes/domain/repositories/pending_change_repository.dart';
 import 'package:flow_mobile/features/archive/data/repositories/archive_repository_impl.dart';
 import 'package:flow_mobile/features/archive/domain/repositories/archive_repository.dart';
 import 'package:flow_mobile/features/auth/data/repositories/auth_repository_impl.dart';
@@ -58,6 +60,9 @@ void configureDependencies({ApiClient? api, bool reset = true}) {
   );
   getIt.registerLazySingleton<AccessRequestRepository>(
     () => AccessRequestRepositoryImpl(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<PendingChangeRepository>(
+    () => PendingChangeRepositoryImpl(getIt<ApiClient>()),
   );
   getIt.registerLazySingleton<AutomationRepository>(
     () => AutomationRepositoryImpl(getIt<ApiClient>()),

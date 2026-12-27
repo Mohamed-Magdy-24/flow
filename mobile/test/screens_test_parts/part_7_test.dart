@@ -50,6 +50,8 @@ void main() {
       await tester.pump();
       await tester.tap(approveBtn);
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirm'));
+      await tester.pumpAndSettle();
       expect(
         calls.any((c) => c == 'POST /api/v1/access-requests/r1/approve'),
         isTrue,

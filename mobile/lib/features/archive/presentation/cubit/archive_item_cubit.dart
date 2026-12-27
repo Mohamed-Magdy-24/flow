@@ -1,13 +1,13 @@
-import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/archive/presentation/dtos/archive_view_dto.dart';
 import 'package:flow_mobile/features/archive/domain/repositories/archive_repository.dart';
 import 'package:flow_mobile/core/cubit/notice_cubit.dart';
 import 'package:flow_mobile/core/cubit/resource_cubit.dart';
 
 /// One archive record with its files and linked documents, and everything a person can do to it.
-class ArchiveItemCubit extends ResourceCubit<PayloadDto> {
+class ArchiveItemCubit extends ResourceCubit<ArchiveItemDto> {
   ArchiveItemCubit(ArchiveRepository repo, this._notice, this.id)
     : _repo = repo,
-      super(() => repo.item(id));
+      super(() async => ArchiveItemDto.fromPayload(await repo.item(id)));
   final ArchiveRepository _repo;
   final NoticeCubit _notice;
   final String id;

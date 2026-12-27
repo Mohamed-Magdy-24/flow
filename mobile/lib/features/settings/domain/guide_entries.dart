@@ -1,7 +1,6 @@
-import 'package:flow_mobile/core/l10n/strings.dart';
-import 'package:flow_mobile/core/utils/json.dart';
-import 'package:flow_mobile/features/onboarding/domain/onboarding_steps.dart';
-import 'package:flow_mobile/features/settings/domain/guide_progress.dart';
+/// The Guide catalogue, its entries and the per-role tutorial paths.
+library;
 
-part 'guide_entries_parts/part_0.dart';
-part 'guide_entries_parts/part_1.dart';
+export 'guide_catalogue.dart';
+export 'guide_entry.dart';
+export 'guide_role_paths.dart';

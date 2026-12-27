@@ -105,7 +105,9 @@ class SecureDraftAutosaveStore implements DraftAutosaveStore {
         summary: '${decoded.value('summary') ?? ''}',
         currency: '${decoded.value('currency') ?? 'EGP'}',
         values: {
-          for (final e in (PayloadDto.fromDynamic(decoded.value('values'))).entries)
+          for (final e in (PayloadDto.fromDynamic(
+            decoded.value('values'),
+          )).entries)
             e.key: '${e.value}',
         },
         savedAt: savedAt,

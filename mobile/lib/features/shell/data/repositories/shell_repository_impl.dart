@@ -1,4 +1,5 @@
 import 'package:flow_mobile/core/network/api_paths.dart';
+import 'package:flow_mobile/features/shell/data/dtos/shell_count_dto.dart';
 import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/core/network/api_client.dart';
@@ -14,7 +15,6 @@ class ShellRepositoryImpl implements ShellRepository {
   set activeSite(String? siteId) => _api.activeSite = siteId;
 
   @override
-  @override
   Stream<void> realtimePings() => _api.realtimePings();
 
   @override
@@ -23,7 +23,7 @@ class ShellRepositoryImpl implements ShellRepository {
 
   Future<int> _count(String path, String key) async {
     try {
-      return ((await _api.getDto(path))[key] as num?)?.toInt() ?? 0;
+      return ShellCountDto.fromPayload(await _api.getDto(path), key).count;
     } catch (_) {
       return 0;
     }
@@ -33,6 +33,7 @@ class ShellRepositoryImpl implements ShellRepository {
   Future<ShellCounts> counts({
     required bool approver,
     required bool manageRequests,
+    bool checkPendingChanges = false,
   }) async => ShellCounts(
     unread: await _count(ApiPaths.notificationsUnread, 'unread'),
     inbox: approver ? await _count(ApiPaths.inboxCount, 'total') : 0,
@@ -40,6 +41,9 @@ class ShellRepositoryImpl implements ShellRepository {
     messages: await _count(ApiPaths.conversations, 'unreadTotal'),
     requests: manageRequests
         ? await _count(ApiPaths.accessRequestsList, 'pending')
+        : 0,
+    pendingChanges: checkPendingChanges
+        ? await _count(ApiPaths.privilegeChanges(), 'pending')
         : 0,
   );
 

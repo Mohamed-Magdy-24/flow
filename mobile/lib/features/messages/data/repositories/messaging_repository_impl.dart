@@ -15,9 +15,10 @@ class MessagingRepositoryImpl implements MessagingRepository {
           .toList();
 
   @override
-  Future<String> open(String userId) async =>
-      (await _api.postDto(ApiPaths.dmConversations, {'userId': userId}))['id']
-          as String;
+  Future<String> open(String userId) async => (await _api.postDto(
+    ApiPaths.dmConversations,
+    {'userId': userId},
+  )).string('id')!;
 
   @override
   Future<List<MessageDto>> messages(String conversationId) async =>

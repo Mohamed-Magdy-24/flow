@@ -2,6 +2,7 @@ import 'package:flow_mobile/core/utils/json.dart';
 import 'package:flow_mobile/features/settings/domain/repositories/profile_repository.dart';
 import 'package:flow_mobile/features/shell/domain/repositories/shell_repository.dart';
 import 'package:flow_mobile/features/shell/presentation/cubit/shell_cubit.dart';
+import 'package:flow_mobile/features/shell/presentation/dtos/shell_saved_filter_dto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 
@@ -15,7 +16,6 @@ class _Shell implements ShellRepository {
   @override
   String? activeSite;
   @override
-  @override
   Stream<void> realtimePings() => const Stream.empty();
   @override
   Future<List<PayloadDto>> documentTypes() async => const [];
@@ -23,6 +23,7 @@ class _Shell implements ShellRepository {
   Future<ShellCounts> counts({
     required bool approver,
     required bool manageRequests,
+    bool checkPendingChanges = false,
   }) async => const ShellCounts();
   @override
   Future<List<PayloadDto>> list(
@@ -102,16 +103,18 @@ void main() {
     final cubit = ShellCubit(shell, _Profile());
     await cubit.open(ShellView.all);
     await cubit.applySavedFilter(
-      PayloadDto({
-        'id': 'f1',
-        'name': 'Big papers',
-        'mine': false,
-        'params': {
-          'status': 'IN_REVIEW',
-          'amountMin': '5000',
-          'createdFrom': '2026-12-01',
-        },
-      }),
+      ShellSavedFilterDto.fromPayload(
+        PayloadDto({
+          'id': 'f1',
+          'name': 'Big papers',
+          'mine': false,
+          'params': {
+            'status': 'IN_REVIEW',
+            'amountMin': '5000',
+            'createdFrom': '2026-12-01',
+          },
+        }),
+      ),
     );
     expect(shell.lastStatus, 'IN_REVIEW');
     expect(shell.lastFilters, {

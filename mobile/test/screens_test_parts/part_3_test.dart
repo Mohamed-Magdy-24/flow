@@ -1,4 +1,5 @@
 import 'package:flow_mobile/core/network/api_client.dart';
+import 'package:flow_mobile/features/archive/presentation/dtos/archive_view_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/views/document_screen.dart';
 
 import '../support/fake_server.dart';
@@ -61,7 +62,7 @@ void main() {
             crossSearch: false,
             onOpenDoc: (_) {},
             sites: const [
-              PayloadDto({'id': 's1', 'code': 'F1'}),
+              ArchiveSiteDto(id: 's1', label: 'F1'),
             ],
             canUpload: true,
             canManage: true,

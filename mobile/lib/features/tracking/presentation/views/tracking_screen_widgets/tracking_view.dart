@@ -1,12 +1,83 @@
-part of '../tracking_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 
-class _TrackingView extends StatelessWidget {
-  const _TrackingView({required this.onOpenDoc, required this.sites});
+import 'package:flow_mobile/core/app/locale_cubit.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/core/router/flow_pop.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/tracking/presentation/cubit/tracking_cubit.dart';
+import 'package:flow_mobile/features/tracking/presentation/dtos/tracking_view_dto.dart';
+import 'package:flow_mobile/features/tracking/presentation/views/tracking_screen_widgets/tracking_sections.dart';
+
+/// Paper tracking: documents that stopped moving, and who holds how many.
+/// The server scopes both lists to the factories this account may see.
+class TrackingView extends StatelessWidget {
+  const TrackingView({super.key, required this.onOpenDoc, required this.sites});
+
   final void Function(String id) onOpenDoc;
   final List<PayloadDto> sites;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocSelector<TrackingCubit, TrackingState, TrackingState>(selector: (state) => state, builder: (context, state) => _page(context, state),
-      );
+  Widget build(BuildContext context) {
+    final t = context.watch<LocaleCubit>().state;
+    return Scaffold(
+      appBar: FlowTopBar(
+        leading: RoundIconButton(
+          icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
+          tooltip: t('back'),
+          onPressed: () => context.safePop<Object?>(),
+        ),
+      ),
+      body: BlocSelector<TrackingCubit, TrackingState, TrackingViewDto>(
+        selector: (state) => TrackingViewDto.fromState(
+          state,
+          sites: sites,
+          strings: t,
+          now: DateTime.now(),
+        ),
+        builder: (context, dto) => ListView(
+          padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
+          children: [
+            Text(
+              t('tracking.title'),
+              style: flowText(
+                Tk.tDisplay,
+                w: FontWeight.w600,
+                height: 1.15,
+                letter: -0.68,
+              ),
+            ),
+            const SizedBox(height: Tk.s2),
+            Text(
+              t('tracking.subtitle'),
+              style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
+            ),
+            const SizedBox(height: Tk.s5),
+            if (dto.showSitePicker) TrackingSitePicker(dto: dto),
+            Text(
+              t('tracking.stuckTitle'),
+              style: flowText(Tk.tMd, w: FontWeight.w600),
+            ),
+            const SizedBox(height: Tk.s3),
+            Text(
+              t('tracking.waitingAtLeast'),
+              style: flowText(Tk.tXs, color: Palette.muted),
+            ),
+            const SizedBox(height: Tk.s2),
+            TrackingHourChips(choices: dto.hourChoices),
+            const SizedBox(height: Tk.s3),
+            TrackingStuckSection(list: dto.stuck, onOpenDoc: onOpenDoc),
+            const SizedBox(height: Tk.s5),
+            Text(
+              t('tracking.loadTitle'),
+              style: flowText(Tk.tMd, w: FontWeight.w600),
+            ),
+            const SizedBox(height: Tk.s3),
+            TrackingWorkloadSection(list: dto.workload, onOpenDoc: onOpenDoc),
+          ],
+        ),
+      ),
+    );
+  }
 }

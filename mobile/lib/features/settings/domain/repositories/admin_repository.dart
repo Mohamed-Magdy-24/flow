@@ -1,4 +1,6 @@
 import 'package:flow_mobile/core/utils/json.dart';
+import 'package:flow_mobile/features/settings/presentation/dtos/outbound_destination_dto.dart';
+import 'package:flow_mobile/features/pending_changes/domain/entities/pending_change.dart';
 
 /// Administration: document types today; users, factories and access follow.
 abstract interface class AdminRepository {
@@ -26,13 +28,33 @@ abstract interface class AdminRepository {
   });
   Future<void> replayIntegrationCall(String id);
 
+  /// The outbound destination registry. Listing and deciding are
+  /// administrator acts; requesting registers a pending destination and is
+  /// open to any signed-in account. Pending means zero outbound calls.
+  Future<List<OutboundDestinationDto>> outboundDestinations();
+  Future<OutboundDestinationDto> requestOutboundDestination({
+    required String url,
+    required DestinationPurpose purpose,
+    String? note,
+  });
+  Future<OutboundDestinationDto> approveOutboundDestination(
+    String id, {
+    required bool allowPrivate,
+  });
+  Future<OutboundDestinationDto> revokeOutboundDestination(String id);
+
   /// Raw access pages: the server decides who appears. Options carry the departments, types and factories to offer.
   Future<PayloadDto> accessUsers();
   Future<PayloadDto> accessOptions();
-  Future<void> saveAccess(String userId, PayloadDto access);
+
+  /// Null when applied at once; the pending outcome when held for a checker (202).
+  Future<PendingOutcome?> saveAccess(String userId, PayloadDto access);
   Future<PayloadDto> capabilities(String userId);
-  Future<void> saveCapabilities(String userId, List<PayloadDto> overrides);
-  Future<void> setReadOnly(String userId, bool readOnly);
+  Future<PendingOutcome?> saveCapabilities(
+    String userId,
+    List<PayloadDto> overrides,
+  );
+  Future<PendingOutcome?> setReadOnly(String userId, bool readOnly);
 
   Future<List<PayloadDto>> users({bool includeDisabled = false});
   Future<void> createUser(PayloadDto user);
