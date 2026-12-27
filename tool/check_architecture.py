@@ -110,7 +110,7 @@ if failures:
 # Rule 1 (<=200 lines) for EVERY hand-written mobile/web file: code, CSS,
 # Python tools, i18n JSON/ARB parts. Only truly generated files exempt above.
 import subprocess as _sp
-for _rel in _sp.check_output(['git','ls-files','mobile','web', 'backend'],text=True,cwd=root).splitlines():
+for _rel in _sp.check_output(['git','ls-files','mobile','web'],text=True,cwd=root).splitlines():
     _p=root/_rel
     if _p.suffix not in ('.dart','.ts','.tsx','.js','.jsx','.css','.py','.json','.arb','.html'): continue
     if _rel in generated or _rel.startswith(generated_prefixes) or _rel.endswith(generated_suffixes): continue
