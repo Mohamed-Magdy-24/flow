@@ -11,7 +11,6 @@ import type { AttachmentStore, StagedFile } from '../infrastructure/storage/loca
 import type { BoundedQueue } from '../infrastructure/jobs/bounded-queue.js';
 import type { ConcurrencySlots } from '../infrastructure/jobs/concurrency-slots.js';
 import type { UploadPolicy } from '../domain/upload-policy.js';
-
 /** Column length limits mirrored from the archive schema (migration 018); inputs are clipped, never rejected. */
 export const ARCHIVE_TITLE_MAX = 200;
 export const ARCHIVE_TYPE_CODE_MAX = 40;
@@ -19,30 +18,25 @@ export const ARCHIVE_REFERENCE_MAX = 80;
 export const ARCHIVE_NOTES_MAX = 2000;
 export const ARCHIVE_FILE_NAME_MAX = 200;
 export const ISO_DATE_LENGTH = 10;
-
 /** Enough leading bytes to recognise a Windows, Linux or macOS program. */
 export const PROGRAM_SNIFF_BYTES = 4;
-
 export async function streamToBuffer(stream: Readable): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const c of stream) chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c));
   return Buffer.concat(chunks);
 }
-
 export interface ImportResult {
   created: number;
   duplicates: number;
   failed: number;
   rows: { file: string; status: 'created' | 'duplicate' | 'failed'; itemId?: string; error?: string }[];
 }
-
 export const MIME_BY_EXT: Record<string, string> = {
   pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', tif: 'image/tiff', tiff: 'image/tiff',
   txt: 'text/plain', csv: 'text/csv', doc: 'application/msword',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
-
 /** Parses a small CSV (quotes, commas, CRLF). Returns rows of cells. */
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
@@ -68,7 +62,6 @@ export function parseCsv(text: string): string[][] {
   if (row.some((x) => x.trim() !== '')) rows.push(row);
   return rows;
 }
-
 export interface LinkedDocument {
   documentId: string;
   number: string | null;
@@ -76,7 +69,6 @@ export interface LinkedDocument {
   status: string;
   typeCode: string;
 }
-
 export interface NewArchiveItem {
   siteId: string;
   typeCode: string;
@@ -85,9 +77,7 @@ export interface NewArchiveItem {
   docDate: string;
   notes: string | null;
 }
-
 export type ClosedDocRow = { id: string; number: string; summary: string; siteId: string; creatorId: string; doneAt: Date; typeCode: string };
-
 /**
  * Shared dependencies and internals for the archive services. Every archive
  * service extends this; endpoints used across concerns live here too.
@@ -107,7 +97,6 @@ export abstract class ArchiveCore {
     protected readonly listCap: number,
     protected readonly uploads: UploadPolicy,
   ) {}
-
   /**
    * Schedules text extraction for a stored file on the bounded background queue, so the
    * request never waits for OCR. When the backlog is full the file stays searchable by name only.
@@ -118,14 +107,12 @@ export abstract class ArchiveCore {
       if (ex) await this.repo.setFileText(this.pool, fileId, ex.text, ex.source);
     });
   }
-
   /** Factories whose archive the account may read: visible factories that also pass archive.view. */
   protected async readableSiteIds(p: Principal): Promise<string[]> {
     const vis = visibleSiteIds(p);
     const all = vis === 'all' ? (await this.pool.query('SELECT id FROM sites')).rows.map((r) => r.id as string) : [...vis];
     return all.filter((id) => can(p, 'archive.view', id));
   }
-
   async createItem(p: Principal, input: NewArchiveItem): Promise<ArchiveItemRow> {
     if (!can(p, 'archive.upload', input.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
     const site = await this.pool.query('SELECT id FROM sites WHERE id = $1', [input.siteId]);

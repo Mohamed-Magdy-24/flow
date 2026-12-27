@@ -10,14 +10,20 @@ import { describe, expect, it } from 'vitest';
  * every side so the three cannot drift apart again.
  */
 const ROOT = resolve(__dirname, '../../..');
+const readWithParts = (path: string): string => {
+  const stem = path.replace(/\.ts$/, '_parts');
+  let extra = '';
+  try { extra = readdirSync(join(ROOT, stem)).sort().map((f) => readFileSync(join(ROOT, stem, f), 'utf8')).join('\n'); } catch { /* no parts */ }
+  return readFileSync(join(ROOT, path), 'utf8') + '\n' + extra;
+};
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 
 describe('signature wire contract (backend, web, mobile)', () => {
   it('the backend view carries isActive and a string label', () => {
-    const service = read('backend/src/application/signature-service.ts');
+    const service = readWithParts('backend/src/application/signature-service.ts');
     expect(service).toContain('isActive: boolean');
     expect(service).toContain('label: string');
-    const routes = read('backend/src/interfaces/http/routes/signature-routes.ts');
+    const routes = readWithParts('backend/src/interfaces/http/routes/signature-routes.ts');
     expect(routes).toContain("app.patch('/me/signatures/:id'");
     expect(routes).toContain("app.get('/me/signatures/:id/image'");
   });

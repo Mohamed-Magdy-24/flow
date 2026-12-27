@@ -1,5 +1,4 @@
 import { Redis } from 'ioredis';
-
 /**
  * Where rate-limit counters live.
  *
@@ -22,14 +21,12 @@ import { Redis } from 'ioredis';
  * when the window ends. That matches what the in-process limiter always did, so switching stores
  * does not change the shape of a limit, only who shares it.
  */
-
 export interface RateLimitCount {
   /** Requests counted in the current window, including this one. */
   readonly current: number;
   /** Milliseconds until the window resets. */
   readonly ttlMs: number;
 }
-
 export interface RateLimitCounter {
   incr(key: string, windowMs: number): Promise<RateLimitCount>;
   /** True when the store itself answers. Readiness reports it; counting falls back either way. */
@@ -37,13 +34,10 @@ export interface RateLimitCounter {
   /** Releases the underlying connection, when there is one. */
   close(): Promise<void>;
 }
-
 /** Fixed-window counters in this process. */
 export class MemoryRateLimitCounter implements RateLimitCounter {
   private readonly windows = new Map<string, { start: number; count: number }>();
-
   constructor(private readonly now: () => number = () => Date.now()) {}
-
   async incr(key: string, windowMs: number): Promise<RateLimitCount> {
     const at = this.now();
     const current = this.windows.get(key);
@@ -55,24 +49,19 @@ export class MemoryRateLimitCounter implements RateLimitCounter {
     current.count += 1;
     return { current: current.count, ttlMs: Math.max(0, current.start + windowMs - at) };
   }
-
   async ping(): Promise<boolean> {
     return true;
   }
-
   async close(): Promise<void> {}
-
   private sweep(at: number, windowMs: number): void {
     for (const [key, window] of this.windows) if (at - window.start >= windowMs) this.windows.delete(key);
   }
 }
-
 /** The slice of a Redis client the counter needs; a fake with this shape is enough to test it. */
 export interface RedisEvalClient {
   eval(script: string, numberOfKeys: number, ...args: (string | number)[]): Promise<unknown>;
   quit(): Promise<unknown>;
 }
-
 /**
  * Increment and expiry in one script, so two replicas racing on a fresh key cannot leave it
  * without a TTL (a counter that never resets would lock its key out for good).
@@ -87,29 +76,24 @@ if ttl < 0 then
 end
 return {current, ttl}
 `;
-
 /** Fixed-window counters in a shared Redis, under one key prefix. */
 export class RedisRateLimitCounter implements RateLimitCounter {
   constructor(
     private readonly client: RedisEvalClient,
     private readonly keyPrefix: string,
   ) {}
-
   async incr(key: string, windowMs: number): Promise<RateLimitCount> {
     const reply = (await this.client.eval(INCR_SCRIPT, 1, `${this.keyPrefix}${key}`, windowMs)) as [number, number];
     return { current: Number(reply[0]), ttlMs: Number(reply[1]) };
   }
-
   async ping(): Promise<boolean> {
     const reply = await this.client.eval("return redis.call('PING')", 0);
     return reply === 'PONG';
   }
-
   async close(): Promise<void> {
     await this.client.quit().catch(() => undefined);
   }
 }
-
 /** Counts in the primary store, and in memory while the primary is not answering. */
 export class FallbackRateLimitCounter implements RateLimitCounter {
   private warned = false;
