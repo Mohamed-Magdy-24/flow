@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 
 import 'dart:async';
