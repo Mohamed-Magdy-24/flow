@@ -1,5 +1,5 @@
 import type { Db } from '../../db/pool.js';
-import { canActOnBehalf, canRelay, stepAuthorityDecision, visibleSiteIds, scopeIds, siteScope, type Principal, type StepContext } from '../../../domain/authorization.js';
+import { canActOnBehalf, canRelay, stepAuthorityDecision, scopeIds, siteScope, type Principal, type StepContext } from '../../../domain/authorization.js';
 import { UserRepository } from '../user-repository.js';
 import { containsPattern } from '../../db/like.js';
 import { DocumentRepository } from './part_0.js';

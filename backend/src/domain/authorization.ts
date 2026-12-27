@@ -55,7 +55,6 @@ export function hasSiteAccess(p: Principal, siteId: string): boolean {
  */
 export type StageAuthorityStep = { id?: string | null; roleCode: string | null; resolver: string; assigneeUserId?: string | null; actionKind?: string };
 const approvalFacts = (ctx: StepContext) => ({ ...ctx.paper, siteId: ctx.siteId, creatorId: ctx.creatorId });
-
 /** The account-level gate and segregation apply to direct and delegated decisions alike. */
 function mayDecide(p: Principal, ctx: StepContext, ignoreCreator = false): boolean {
   return !p.mustChangePassword && (ignoreCreator || p.id !== ctx.creatorId) && !ctx.priorApproverIds.includes(p.id)
@@ -198,8 +197,4 @@ export function canView(p: Principal, doc: ViewContext): boolean {
   });
 }
 
-export type SiteScope={kind:'all'}|{kind:'sites';ids:readonly string[]};
-export function siteScope(principal:Principal):SiteScope{const v=visibleSiteIds(principal);return v==='all'?{kind:'all'}:{kind:'sites',ids:v};}
-export function scopeAllowsSite(scope:SiteScope,siteId:string|null|undefined):boolean{return scope.kind==='all'||!siteId||scope.ids.includes(siteId);}
-export function scopeSiteIdsOrNull(scope:SiteScope):readonly string[]|null{return scope.kind==='all'?null:scope.ids;}
-export function scopeIds(scope:SiteScope):readonly string[]{return scope.kind==='all'?[]:scope.ids;}
+export * from './site-scope.js';
