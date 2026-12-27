@@ -60,11 +60,9 @@ function mayDecide(p: Principal, ctx: StepContext, ignoreCreator = false): boole
   return !p.mustChangePassword && (ignoreCreator || p.id !== ctx.creatorId) && !ctx.priorApproverIds.includes(p.id)
     && can(p, 'documents.approve', ctx.siteId, approvalFacts(ctx));
 }
-
 export function canActOnStep(p: Principal, step: StageAuthorityStep, ctx: StepContext): boolean {
   return stepAuthorityDecision(p, step, ctx).allowed;
 }
-
 /** Diagnostic only: is the paper's creator otherwise the stage holder? Never grants a decision. */
 export function creatorWouldHoldStep(p: Principal, step: StageAuthorityStep, ctx: StepContext): boolean {
   return p.id === ctx.creatorId && stepAuthorityDecision(p, step, ctx, true).allowed;
