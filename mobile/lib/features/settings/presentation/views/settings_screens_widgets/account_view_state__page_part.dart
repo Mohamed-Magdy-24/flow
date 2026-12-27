@@ -146,16 +146,16 @@ extension _AccountViewStateParts2 on _AccountViewState {
                                   ],
                                 ),
                               ),
-                              if (s['current'] != true)
+                              if (s.value('current') != true)
                                 TextButton(
                                   onPressed: () =>
-                                      cubit.endSession('${s['id']}'),
+                                      cubit.endSession('${s.value('id')}'),
                                   child: Text(t('account.endSession')),
                                 ),
                             ],
                           ),
                         ),
-                      if (sessions.where((s) => s['current'] != true).isEmpty)
+                      if (sessions.where((s) => s.value('current') != true).isEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: Tk.s2),
                           child: Text(

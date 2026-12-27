@@ -84,7 +84,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<List<PayloadDto>> mySignatures() async {
     try {
       final body = await _api.getDto(ApiPaths.mySignatures);
-      return ((body['items'] ?? body['signatures']) as List<dynamic>? ??
+      return ((body.value('items') ?? body.value('signatures')) as List<dynamic>? ??
               const [])
           .map(PayloadDto.fromDynamic)
           .toList();

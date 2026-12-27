@@ -43,7 +43,7 @@ extension _NavisionArchiveScreenStateParts2 on _NavisionArchiveScreenState {
                   DropdownMenuItem(
                     value: s,
                     child: Text(
-                      '${t.isAr ? s['connectionNameAr'] : s['connectionNameEn']} · ${s['name']}${s.hasValue('siteId') ? ' · ${t.isAr ? s['siteNameAr'] ?? s['siteNameEn'] ?? '' : s['siteNameEn'] ?? s['siteNameAr'] ?? ''}' : ''} (${s.boolean('mine') == true ? t('archive.navMine') : s['ownerName'] ?? ''})',
+                      '${t.isAr ? s.value('connectionNameAr') : s.value('connectionNameEn')} · ${s.value('name')}${s.hasValue('siteId') ? ' · ${t.isAr ? s.value('siteNameAr') ?? s.value('siteNameEn') ?? '' : s.value('siteNameEn') ?? s.value('siteNameAr') ?? ''}' : ''} (${s.boolean('mine') == true ? t('archive.navMine') : s.value('ownerName') ?? ''})',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -105,18 +105,18 @@ extension _NavisionArchiveScreenStateParts2 on _NavisionArchiveScreenState {
                           children: [
                             Expanded(
                               child: Text(
-                                '${paper['title']}',
+                                '${paper.value('title')}',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: flowText(Tk.tMd, w: FontWeight.w600),
                               ),
                             ),
-                            FlowBadge('${paper['type']}', tone: Tone.neutral),
+                            FlowBadge('${paper.value('type')}', tone: Tone.neutral),
                           ],
                         ),
                         const SizedBox(height: Tk.s1),
                         Text(
-                          '${paper['key']} · ${paper['date'] ?? ''}',
+                          '${paper.value('key')} · ${paper.value('date') ?? ''}',
                           textDirection: TextDirection.ltr,
                           style: flowText(Tk.tXs, color: Palette.subtle),
                         ),

@@ -13,12 +13,12 @@ extension _DocumentViewParts4 on _DocumentView {
   /// none), and who it names. A kind the catalogue does not know reads as its code, never as
   /// the lookup key.
   String _trailLine(Strings t, PayloadDto e) {
-    final kind = '${e['kind']}';
+    final kind = '${e.value('kind')}';
     final label = t('kind.$kind');
     return [
       label == 'kind.$kind' ? kind : label,
-      if (e.hasValue('step')) '${t('stageN')} ${e['step']}',
-      if (e.hasValue('actor')) Strings.iso('${e['actor']}'),
+      if (e.hasValue('step')) '${t('stageN')} ${e.value('step')}',
+      if (e.hasValue('actor')) Strings.iso('${e.value('actor')}'),
     ].join(' · ');
   }
 
@@ -37,8 +37,8 @@ extension _DocumentViewParts4 on _DocumentView {
   Future<void> _editPaper(BuildContext context, PayloadDto paper) async {
     final t = _t(context);
     final cubit = _cubit(context);
-    final holder = TextEditingController(text: '${paper['holder'] ?? ''}');
-    final location = TextEditingController(text: '${paper['location'] ?? ''}');
+    final holder = TextEditingController(text: '${paper.value('holder') ?? ''}');
+    final location = TextEditingController(text: '${paper.value('location') ?? ''}');
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(

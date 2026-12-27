@@ -7,7 +7,7 @@ class _BudgetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currency = '${line['currency'] ?? 'EGP'}';
+    final currency = '${line.value('currency') ?? 'EGP'}';
     final allocated = line.number('allocated') ?? 0;
     final remaining = line.number('remaining') ?? 0;
     return Column(
@@ -38,7 +38,7 @@ class _BudgetCard extends StatelessWidget {
               child: _figure(
                 t,
                 t('budgetsSpent'),
-                _money(t, line['spent'], currency),
+                _money(t, line.value('spent'), currency),
               ),
             ),
           ],
@@ -50,7 +50,7 @@ class _BudgetCard extends StatelessWidget {
               child: _figure(
                 t,
                 t('budgetsConsumed'),
-                _money(t, line['consumed'], currency),
+                _money(t, line.value('consumed'), currency),
               ),
             ),
             // Red means one thing: an allocation exists and the money has gone past it. Nothing allocated

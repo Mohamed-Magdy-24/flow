@@ -49,7 +49,7 @@ extension _NewDocumentFormStateParts4 on _NewDocumentFormState {
                   ],
                   onChanged: (c) {
                     _updateState(() {
-                      _type = widget.types.firstWhere((x) => x['code'] == c);
+                      _type = widget.types.firstWhere((x) => x.value('code') == c);
                       for (final v in _values.values) {
                         v.clear();
                       }
@@ -66,7 +66,7 @@ extension _NewDocumentFormStateParts4 on _NewDocumentFormState {
                     for (final s in widget.sites)
                       DropdownMenuItem(
                         value: s.string('id')!,
-                        child: Text('${t.isAr ? s['nameAr'] : s['nameEn']}'),
+                        child: Text('${t.isAr ? s.value('nameAr') : s.value('nameEn')}'),
                       ),
                   ],
                   onChanged: (v) {
@@ -96,15 +96,15 @@ extension _NewDocumentFormStateParts4 on _NewDocumentFormState {
                   _newDocumentFormStatePagePartSection1(state, t, type),
                   for (final (index, f) in _fields.indexed) ...[
                     const SizedBox(height: Tk.s4),
-                    if (f['type'] == 'select')
+                    if (f.value('type') == 'select')
                       _dropdown<String>(
                         label: _fieldLabel(f),
-                        value: (_values[f['key']]?.text.isEmpty ?? true)
+                        value: (_values[f.value('key')]?.text.isEmpty ?? true)
                             ? null
-                            : _values[f['key']]!.text,
+                            : _values[f.value('key')]!.text,
                         items: [
                           for (final o
-                              in (f['options'] as List<dynamic>? ?? const []))
+                              in (f.value('options') as List<dynamic>? ?? const []))
                             DropdownMenuItem(
                               value: '$o',
                               child: Text(
@@ -114,16 +114,16 @@ extension _NewDocumentFormStateParts4 on _NewDocumentFormState {
                         ],
                         onChanged: (v) {
                           _updateState(() {
-                            _controllerFor('${f['key']}').text = v ?? '';
-                            _errors.remove('${f['key']}');
+                            _controllerFor('${f.value('key')}').text = v ?? '';
+                            _errors.remove('${f.value('key')}');
                           });
                           _scheduleAutosave();
                         },
                       )
-                    else if (f['type'] == 'date')
+                    else if (f.value('type') == 'date')
                       _DateField(
                         label: _fieldLabel(f),
-                        controller: _controllerFor('${f['key']}'),
+                        controller: _controllerFor('${f.value('key')}'),
                       )
                     else
                       _newDocumentFormStatePagePartSection2(
@@ -132,12 +132,12 @@ extension _NewDocumentFormStateParts4 on _NewDocumentFormState {
                         state,
                         type,
                       ),
-                    if (_errorFor('${f['key']}', state) != null &&
-                        (f['type'] == 'select' || f['type'] == 'date'))
+                    if (_errorFor('${f.value('key')}', state) != null &&
+                        (f.value('type') == 'select' || f.value('type') == 'date'))
                       Padding(
                         padding: const EdgeInsets.only(top: Tk.s2),
                         child: Text(
-                          _errorFor('${f['key']}', state)!,
+                          _errorFor('${f.value('key')}', state)!,
                           style: flowText(Tk.tXs, color: Palette.danger),
                         ),
                       ),

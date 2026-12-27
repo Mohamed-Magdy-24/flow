@@ -39,8 +39,8 @@ extension _DocumentViewParts1 on _DocumentView {
                     builder: (c, snap) {
                       final me = snap.data;
                       if (me == null) return const FlowLoading(size: 28);
-                      final name = '${me['fullName'] ?? ''}';
-                      final id = '${me['publicId'] ?? ''}';
+                      final name = '${me.value('fullName') ?? ''}';
+                      final id = '${me.value('publicId') ?? ''}';
                       return Text(
                         t('actionsSignatureOnFile')
                             .replaceAll('{name}', name)
@@ -85,6 +85,6 @@ extension _DocumentViewParts1 on _DocumentView {
       ),
     );
     if (ok != true) return;
-    await cubit.approve(doc['version'], signature: onFile ? null : drawn);
+    await cubit.approve(doc.value('version'), signature: onFile ? null : drawn);
   }
 }

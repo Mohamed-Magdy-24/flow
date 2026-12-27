@@ -28,7 +28,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     try {
       final me = await _profile.me();
       final caps =
-          (((PayloadDto.fromDynamic(me['catalog'])['capabilities']
+          (((PayloadDto.fromDynamic(me.value('catalog'))['capabilities']
                           as List<dynamic>?) ??
                       const [])
                   .map(PayloadDto.fromDynamic)
@@ -52,20 +52,20 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       final values = <String, Map<String, String>>{};
       final orig = <String, PayloadDto>{};
       for (final o
-          in ((cur['overrides'] as List?) ?? const [])
+          in ((cur.value('overrides') as List?) ?? const [])
               .map(PayloadDto.fromDynamic)
               .toList()) {
-        final dept = '${o['departmentId'] ?? ''}';
-        final scope = '${o['siteId'] ?? ''}';
-        orig['${o['key']}|$scope|$dept'] = PayloadDto({
-          'effect': '${o['effect']}',
-          'expiresAt': o['expiresAt'],
+        final dept = '${o.value('departmentId') ?? ''}';
+        final scope = '${o.value('siteId') ?? ''}';
+        orig['${o.value('key')}|$scope|$dept'] = PayloadDto({
+          'effect': '${o.value('effect')}',
+          'expiresAt': o.value('expiresAt'),
         });
         if (dept.isNotEmpty) {
           depts.add(dept);
           continue;
         }
-        values[scope] = {...?values[scope], '${o['key']}': '${o['effect']}'};
+        values[scope] = {...?values[scope], '${o.value('key')}': '${o.value('effect')}'};
       }
       if (!isClosed) {
         emit(
@@ -103,11 +103,11 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
 
   bool heldByRole(PayloadDto c) =>
       c.boolean('everyone') == true ||
-      ((c['roles'] as List?) ?? const []).any(roleCodes.contains);
+      ((c.value('roles') as List?) ?? const []).any(roleCodes.contains);
 
   bool defaultState(PayloadDto c) {
     if (state.scope == global) return heldByRole(c);
-    final g = state.values[global]?['${c['key']}'];
+    final g = state.values[global]?['${c.value('key')}'];
     if (g == 'allow') return true;
     if (g == 'deny') return false;
     return heldByRole(c);
@@ -115,8 +115,8 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
 
   PayloadDto _expiry(String id, String effect) {
     final o = state.orig[id];
-    if (o != null && o['effect'] == effect) {
-      return PayloadDto({'expiresAt': o['expiresAt']});
+    if (o != null && o.value('effect') == effect) {
+      return PayloadDto({'expiresAt': o.value('expiresAt')});
     }
     final d = durations[state.dur];
     return d == null

@@ -6,8 +6,8 @@ extension _CycleBoardScreenStateParts1 on _CycleBoardScreenState {
       final cycles = await context.read<AdminRepository>().cycles();
       // The cycle that runs this type: the one the type points at, or the one built on its code.
       final mine = cycles.where((c) {
-        final code = '${c['docTypeCode'] ?? ''}';
-        final cycleCode = '${c['code'] ?? ''}';
+        final code = '${c.value('docTypeCode') ?? ''}';
+        final cycleCode = '${c.value('code') ?? ''}';
         return code == widget.typeCode ||
             cycleCode == widget.typeCode ||
             cycleCode.startsWith('${widget.typeCode}_');
@@ -32,8 +32,8 @@ extension _CycleBoardScreenStateParts1 on _CycleBoardScreenState {
         _list(_canvas?['nodes'])
             .where(
               (n) =>
-                  _text(n['kind']) == 'approval' ||
-                  _text(n['kind']) == 'subflow',
+                  _text(n.value('kind')) == 'approval' ||
+                  _text(n.value('kind')) == 'subflow',
             )
             .toList()
           ..sort(
@@ -42,7 +42,7 @@ extension _CycleBoardScreenStateParts1 on _CycleBoardScreenState {
             ),
           );
     final edges = _list(_canvas?['edges']);
-    final byId = {for (final n in _list(_canvas?['nodes'])) _text(n['id']): n};
+    final byId = {for (final n in _list(_canvas?['nodes'])) _text(n.value('id')): n};
 
     return Scaffold(
       appBar: FlowTopBar(

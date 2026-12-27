@@ -34,8 +34,8 @@ extension _ShellViewStateParts2Section1 on _ShellViewState {
               options: () => {
                 '': t('common.all'),
                 for (final ty in _types)
-                  '${ty['code']}':
-                      '${t.isAr ? ty['nameAr'] ?? ty['nameEn'] : ty['nameEn'] ?? ty['nameAr'] ?? ty['code']}',
+                  '${ty.value('code')}':
+                      '${t.isAr ? ty.value('nameAr') ?? ty.value('nameEn') : ty.value('nameEn') ?? ty.value('nameAr') ?? ty.value('code')}',
               },
               onChanged: (v) => _cubit.filter(type: v),
             );

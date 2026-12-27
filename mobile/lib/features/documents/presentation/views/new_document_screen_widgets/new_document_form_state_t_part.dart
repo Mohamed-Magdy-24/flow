@@ -21,10 +21,10 @@ extension _NewDocumentFormStateParts1 on _NewDocumentFormState {
     }
     _updateState(() {
       final type = widget.types
-          .where((x) => x['code'] == draft.typeCode)
+          .where((x) => x.value('code') == draft.typeCode)
           .firstOrNull;
       if (type != null) _type = type;
-      if (widget.sites.any((s) => s['id'] == draft.siteId)) {
+      if (widget.sites.any((s) => s.value('id') == draft.siteId)) {
         _siteId = draft.siteId;
       }
       _summary.text = draft.summary;
@@ -77,13 +77,13 @@ extension _NewDocumentFormStateParts1 on _NewDocumentFormState {
   /// A key on screen looks plausible and ships; a missing label looks wrong and gets fixed, and the
   /// log names the type and the field so it can be found without opening every form.
   String _fieldLabel(PayloadDto f) {
-    final own = '${(t.isAr ? f['labelAr'] : f['labelEn']) ?? ''}'.trim();
+    final own = '${(t.isAr ? f.value('labelAr') : f.value('labelEn')) ?? ''}'.trim();
     if (own.isNotEmpty) return own;
-    final key = '${f['labelKey'] ?? ''}'.trim();
+    final key = '${f.value('labelKey') ?? ''}'.trim();
     final word = key.isEmpty ? '' : t(key);
     if (word.isNotEmpty && word != key) return word;
     debugPrint(
-      'MISSING FIELD LABEL: type=${_type?['code']} field=${f['key']} '
+      'MISSING FIELD LABEL: type=${_type?['code']} field=${f.value('key')} '
       'key=${key.isEmpty ? '(none)' : key} - the type carries no ${t.isAr ? 'Arabic' : 'English'} '
       'label and the catalogue has no entry, so the field is shown without one',
     );

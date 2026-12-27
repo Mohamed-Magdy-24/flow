@@ -12,20 +12,20 @@ extension _AccountViewStateParts2Section3 on _AccountViewState {
           ),
           _label(t('account.roles')),
           _chips(
-            ((me['roles'] as List<dynamic>?) ?? const [])
+            ((me.value('roles') as List<dynamic>?) ?? const [])
                 .map((r) => t('roles.$r'))
                 .toList(),
             t('account.noRoles'),
           ),
           _label(t('account.types')),
           _chips(
-            (me['typeCodes'] as List<dynamic>?) ?? const [],
+            (me.value('typeCodes') as List<dynamic>?) ?? const [],
             t('account.noTypes'),
           ),
           _label(t('account.sites')),
           _chips(
-            ((me['sites'] as List<dynamic>?) ?? const [])
-                .map((s) => PayloadDto.fromDynamic(s)['code'] ?? s['nameEn'])
+            ((me.value('sites') as List<dynamic>?) ?? const [])
+                .map((s) => PayloadDto.fromDynamic(s)['code'] ?? s.value('nameEn'))
                 .toList(),
             t('account.noSites'),
           ),

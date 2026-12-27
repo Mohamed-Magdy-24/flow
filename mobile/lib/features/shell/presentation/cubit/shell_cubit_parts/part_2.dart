@@ -24,12 +24,12 @@ extension ShellCubitSavedActions on ShellCubit {
   Future<void> openNotification(PayloadDto note) async {
     if (!note.hasValue('readAt')) {
       try {
-        await _shell.markNotificationRead('${note['id']}');
+        await _shell.markNotificationRead('${note.value('id')}');
       } catch (e, st) {
         FlowErrorLog.swallowed('shell', e, st);
       }
     }
-    if ('${note['event']}'.startsWith('access_')) _loadMe();
+    if ('${note.value('event')}'.startsWith('access_')) _loadMe();
   }
 
   Future<void> markAllRead() async {

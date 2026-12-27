@@ -10,7 +10,7 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
     _live = Timer.periodic(const Duration(seconds: 5), (_) {
       final current = state;
       if (current is ResourceLoaded<DocumentDetail> &&
-          current.data.doc['status'] == 'IN_REVIEW') {
+          current.data.doc.value('status') == 'IN_REVIEW') {
         reload(silent: true);
       }
     });
@@ -45,7 +45,7 @@ class DocumentCubit extends Cubit<ResourceState<DocumentDetail>> {
     if (!silent) emit(const ResourceLoading());
     try {
       final me = await _profile.me();
-      final eff = PayloadDto.fromDynamic(me['effective']);
+      final eff = PayloadDto.fromDynamic(me.value('effective'));
       capabilities = eff;
       final doc = await _docs.get(id);
       PayloadDto? paper;

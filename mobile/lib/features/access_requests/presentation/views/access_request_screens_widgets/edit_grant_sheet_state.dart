@@ -9,20 +9,20 @@ class _EditGrantSheetState extends State<_EditGrantSheet> {
   void initState() {
     super.initState();
     final r = widget.request;
-    final u = PayloadDto.fromDynamic(r['requester']);
+    final u = PayloadDto.fromDynamic(r.value('requester'));
     _roles = {
-      ...?(u['roleCodes'] as List?),
-      ...?(r['roleCodes'] as List?),
+      ...?(u.value('roleCodes') as List?),
+      ...?(r.value('roleCodes') as List?),
     }.cast<String>();
     _types = {
-      ...?(u['typeCodes'] as List?),
-      ...?(r['typeCodes'] as List?),
+      ...?(u.value('typeCodes') as List?),
+      ...?(r.value('typeCodes') as List?),
     }.cast<String>();
     _sites = {
-      ...?(u['siteIds'] as List?),
-      ...?(r['siteIds'] as List?),
+      ...?(u.value('siteIds') as List?),
+      ...?(r.value('siteIds') as List?),
     }.cast<String>();
-    _caps = {...?(r['capabilityKeys'] as List?)}.cast<String>();
+    _caps = {...?(r.value('capabilityKeys') as List?)}.cast<String>();
   }
 
   Widget _group(
@@ -77,13 +77,13 @@ class _EditGrantSheetState extends State<_EditGrantSheet> {
               ], _roles),
             _group(t('req.types'), [
               for (final x in o.types)
-                ('${x['code']}', _typeLabel(t, o, '${x['code']}')),
+                ('${x.value('code')}', _typeLabel(t, o, '${x.value('code')}')),
             ], _types),
             _group(t('req.sites'), [
               for (final s in o.sites)
                 (
-                  '${s['id']}',
-                  '${s['code']} · ${t.isAr ? s['nameAr'] : s['nameEn']}',
+                  '${s.value('id')}',
+                  '${s.value('code')} · ${t.isAr ? s.value('nameAr') : s.value('nameEn')}',
                 ),
             ], _sites),
             if (widget.canRoles &&

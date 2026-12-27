@@ -25,7 +25,7 @@ extension _IntegrationsScreenStateParts2 on _IntegrationsScreenState {
                 ),
                 const SizedBox(height: Tk.s2),
                 Text(
-                  '${call['endpointUrl'] ?? ''}',
+                  '${call.value('endpointUrl') ?? ''}',
                   style: flowText(Tk.tXs, color: Palette.muted),
                   textDirection: TextDirection.ltr,
                 ),
@@ -47,7 +47,7 @@ extension _IntegrationsScreenStateParts2 on _IntegrationsScreenState {
                   ),
                   child: SingleChildScrollView(
                     child: SelectableText(
-                      _json(call['request']),
+                      _json(call.value('request')),
                       style: flowText(12, height: 1.45),
                       textDirection: TextDirection.ltr,
                     ),
@@ -64,16 +64,16 @@ extension _IntegrationsScreenStateParts2 on _IntegrationsScreenState {
                 ),
                 Text(
                   call.hasValue('error')
-                      ? '${call['error']}'
-                      : '${t('common.status')}: ${call['responseStatus'] ?? '-'}',
+                      ? '${call.value('error')}'
+                      : '${t('common.status')}: ${call.value('responseStatus') ?? '-'}',
                   style: flowText(Tk.tSm, height: 1.5),
                   textDirection: call.hasValue('error')
                       ? null
                       : TextDirection.ltr,
                 ),
                 if (call.boolean('mine') == true &&
-                    call['direction'] == 'outbound' &&
-                    (call['state'] == 'dead' || call['state'] == 'failed'))
+                    call.value('direction') == 'outbound' &&
+                    (call.value('state') == 'dead' || call.value('state') == 'failed'))
                   Padding(
                     padding: const EdgeInsets.only(top: Tk.s4),
                     child: FilledButton(

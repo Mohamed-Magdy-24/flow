@@ -9,9 +9,9 @@ extension _NewDocumentFormStateParts3 on _NewDocumentFormState {
     if (!_validate()) return;
     final payload = <String, dynamic>{};
     for (final f in _fields) {
-      final raw = (_values[f['key']]?.text ?? '').trim();
+      final raw = (_values[f.value('key')]?.text ?? '').trim();
       if (raw.isEmpty) continue;
-      payload['${f['key']}'] = f['type'] == 'number'
+      payload['${f.value('key')}'] = f.value('type') == 'number'
           ? parseLocalizedNumber(raw) ?? raw
           : raw;
     }
@@ -19,7 +19,7 @@ extension _NewDocumentFormStateParts3 on _NewDocumentFormState {
     final notice = context.read<NoticeCubit>();
     final outcome = await context.read<NewDocumentCubit>().save(
       DocumentDraft(
-        typeCode: '${type['code']}',
+        typeCode: '${type.value('code')}',
         siteId: _siteId!,
         onBehalfOfId: _onBehalfId,
         summary: _summary.text.trim(),

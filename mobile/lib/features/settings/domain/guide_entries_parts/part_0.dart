@@ -81,7 +81,7 @@ GuideEntry? guideEntryById(String id) {
 /// server explicitly turned it off, and the Guide matches the shell.
 bool _visible(PayloadDto me, GuideEntry entry) {
   if (entry.id == 'messages') {
-    final effective = me['effective'];
+    final effective = me.value('effective');
     return effective is! Map || effective['communication.dm'] != false;
   }
   return entry.capabilities.isEmpty ||

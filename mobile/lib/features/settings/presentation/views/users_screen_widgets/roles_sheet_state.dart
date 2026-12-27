@@ -4,7 +4,7 @@ part of '../users_screen.dart';
 
 class _RolesSheetState extends State<_RolesSheet> {
   late final Set<String> _sel = {
-    ...(widget.user['roleCodes'] as List? ?? const []).cast<String>(),
+    ...(widget.user.value('roleCodes') as List? ?? const []).cast<String>(),
   };
   bool _busy = false;
   Strings get t => context.read<LocaleCubit>().state;
@@ -24,7 +24,7 @@ class _RolesSheetState extends State<_RolesSheet> {
         children: [
           Text(
             t('settings.editRolesFor')
-                .replaceAll('{name}', '${widget.user['fullName']}'),
+                .replaceAll('{name}', '${widget.user.value('fullName')}'),
             style: flowText(Tk.tLg, w: FontWeight.w600),
           ),
           for (final r in widget.roles)
@@ -53,7 +53,7 @@ class _RolesSheetState extends State<_RolesSheet> {
                         setState(() => _busy = true);
                         try {
                           await widget.cubit.setUserRoles(
-                            '${widget.user['id']}',
+                            '${widget.user.value('id')}',
                             _sel.toList(),
                           );
                           if (!mounted) return;

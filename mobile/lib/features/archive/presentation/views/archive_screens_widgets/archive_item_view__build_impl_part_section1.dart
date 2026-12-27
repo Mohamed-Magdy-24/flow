@@ -38,19 +38,19 @@ extension _ArchiveItemViewParts2Section1 on _ArchiveItemView {
                 Expanded(
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => w.onOpenDoc('${l['documentId']}'),
+                    onTap: () => w.onOpenDoc('${l.value('documentId')}'),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: Tk.s2),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${l['number'] ?? '-'}',
+                            '${l.value('number') ?? '-'}',
                             textDirection: TextDirection.ltr,
                             style: flowText(Tk.tSm, w: FontWeight.w600),
                           ),
                           Text(
-                            '${l['summary'] ?? ''}',
+                            '${l.value('summary') ?? ''}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: flowText(Tk.tXs, color: Palette.muted),
@@ -64,7 +64,7 @@ extension _ArchiveItemViewParts2Section1 on _ArchiveItemView {
                   IconButton(
                     icon: const Icon(LucideIcons.unlink, size: 18),
                     tooltip: t('archive.unlink'),
-                    onPressed: () => cubit.unlink('${l['documentId']}'),
+                    onPressed: () => cubit.unlink('${l.value('documentId')}'),
                   ),
               ],
             ),

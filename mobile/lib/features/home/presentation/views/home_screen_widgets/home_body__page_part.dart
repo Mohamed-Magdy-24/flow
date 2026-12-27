@@ -53,8 +53,8 @@ extension _HomeBodyParts2 on _HomeBody {
                   DropdownMenuItem(value: null, child: Text(t('allFactories'))),
                   for (final si in sites)
                     DropdownMenuItem(
-                      value: '${si['id']}',
-                      child: Text('${si['code'] ?? si['nameEn']}'),
+                      value: '${si.value('id')}',
+                      child: Text('${si.value('code') ?? si.value('nameEn')}'),
                     ),
                 ],
                 onChanged: (v) {

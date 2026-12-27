@@ -62,7 +62,7 @@ class DocTypesScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: Tk.s3),
             child: FlowCard(
-              onTap: () => _openEditor(context, id: '${d['id']}'),
+              onTap: () => _openEditor(context, id: '${d.value('id')}'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -70,15 +70,15 @@ class DocTypesScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '${d['code']} · ${t.isAr ? d['nameAr'] : d['nameEn']}',
+                          '${d.value('code')} · ${t.isAr ? d.value('nameAr') : d.value('nameEn')}',
                           style: flowText(Tk.tMd, w: FontWeight.w600),
                         ),
                       ),
                       FlowBadge(
-                        d['enabled'] == false
+                        d.value('enabled') == false
                             ? t('docadmin.disabled')
                             : t('docadmin.enabled'),
-                        tone: d['enabled'] == false
+                        tone: d.value('enabled') == false
                             ? Tone.neutral
                             : Tone.success,
                       ),
@@ -87,12 +87,12 @@ class DocTypesScreen extends StatelessWidget {
                   const SizedBox(height: Tk.s1),
                   Text(
                     [
-                      if (d['steps'] case final List<Object?> steps)
+                      if (d.value('steps') case final List<Object?> steps)
                         '${t('docadmin.steps')}: ${steps.length}',
-                      if ((d['formSchema'] as Map?)?['fields']
+                      if ((d.value('formSchema') as Map?)?['fields']
                           case final List<Object?> fields)
                         '${t('docadmin.fields')}: ${fields.length}',
-                      if (d['inFlight'] case final num count when count > 0)
+                      if (d.value('inFlight') case final num count when count > 0)
                         '${t('docadmin.inFlight')}: $count',
                     ].join(' · '),
                     style: flowText(Tk.tXs, color: Palette.muted),

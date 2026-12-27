@@ -14,7 +14,7 @@ class HomeSummaryDto {
     awaiting: (json.number('awaiting'))?.toInt() ?? 0,
     review: (json.number('review'))?.toInt() ?? 0,
     returned: (json.number('returned'))?.toInt() ?? 0,
-    dashboard: PayloadDto.fromDynamic(json['dashboard']),
+    dashboard: PayloadDto.fromDynamic(json.value('dashboard')),
     recent: json.list('recent'),
   );
 

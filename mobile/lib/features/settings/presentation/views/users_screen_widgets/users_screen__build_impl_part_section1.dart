@@ -16,16 +16,16 @@ extension _UsersScreenParts2Section1 on UsersScreen {
             onPressed: () => _account(
               context,
               (u as PayloadDto),
-              u['status'] == 'disabled' ? 'reactivate' : 'suspend',
+              u.value('status') == 'disabled' ? 'reactivate' : 'suspend',
             ),
             icon: Icon(
-              u['status'] == 'disabled'
+              u.value('status') == 'disabled'
                   ? LucideIcons.userCheck
                   : LucideIcons.userX,
               size: 14,
             ),
             label: Text(
-              u['status'] == 'disabled' ? t('g.reactivate') : t('g.suspend'),
+              u.value('status') == 'disabled' ? t('g.reactivate') : t('g.suspend'),
             ),
           ),
         if (eff['users.resetPassword'] == true)

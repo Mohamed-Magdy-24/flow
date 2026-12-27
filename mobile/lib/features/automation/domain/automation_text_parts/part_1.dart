@@ -1,15 +1,15 @@
 part of '../automation_text.dart';
 
 String verdictLine(Strings t, PayloadDto detail) {
-  final run = (PayloadDto.fromDynamic(detail['run']));
-  final version = PayloadDto.fromDynamic(detail['version']);
-  final steps = ((detail['steps'] as List<dynamic>?) ?? const [])
+  final run = (PayloadDto.fromDynamic(detail.value('run')));
+  final version = PayloadDto.fromDynamic(detail.value('version'));
+  final steps = ((detail.value('steps') as List<dynamic>?) ?? const [])
       .whereType<Map<String, Object?>>()
       .map((e) => e.cast<String, dynamic>())
       .toList();
   PayloadDto? withStatus(String status) {
     for (final s in steps) {
-      if ('${s['status']}' == status) {
+      if ('${s.value('status')}' == status) {
         return PayloadDto.fromDynamic(s);
       }
     }
@@ -22,12 +22,12 @@ String verdictLine(Strings t, PayloadDto detail) {
   final stopped = dead ?? failed ?? waiting;
   final where = stopped == null
       ? ''
-      : '${t('automationRunsStep')} ${stopped['seq']} · ${nodeLabel(t, version, '${stopped['nodeId']}')}';
-  final why = stopped == null ? '' : reasonSentence(t, stopped['reasonCode']);
+      : '${t('automationRunsStep')} ${stopped.value('seq')} · ${nodeLabel(t, version, '${stopped.value('nodeId')}')}';
+  final why = stopped == null ? '' : reasonSentence(t, stopped.value('reasonCode'));
 
-  switch ('${run['status']}') {
+  switch ('${run.value('status')}') {
     case 'cancelled':
-      final by = '${detail['cancelledByName'] ?? ''}'.trim();
+      final by = '${detail.value('cancelledByName') ?? ''}'.trim();
       return by.isEmpty
           ? t('automationRunsVerdictCancelled')
           : t('automationRunsVerdictCancelledBy').replaceAll('{name}', by);
@@ -49,11 +49,11 @@ String verdictLine(Strings t, PayloadDto detail) {
     case 'queued':
       return t('automationRunsVerdictRunning');
   }
-  final reason = reasonSentence(t, run['reasonCode']);
+  final reason = reasonSentence(t, run.value('reasonCode'));
   if (reason.isNotEmpty) {
     return reason;
   }
-  return '${run['error'] ?? ''}'.trim().isEmpty
+  return '${run.value('error') ?? ''}'.trim().isEmpty
       ? ''
       : t('automationRunsReasonUnknown');
 }

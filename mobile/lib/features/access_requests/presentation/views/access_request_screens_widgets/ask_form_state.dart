@@ -88,20 +88,20 @@ class _AskFormState extends State<_AskForm> {
             ], _roles),
             _pickGroup(t('req.types'), [
               for (final x in o.types.where(
-                (x) => !myTypes.contains(x['code']),
+                (x) => !myTypes.contains(x.value('code')),
               ))
-                ('${x['code']}', _typeLabel(t, o, '${x['code']}')),
+                ('${x.value('code')}', _typeLabel(t, o, '${x.value('code')}')),
             ], _types),
             _pickGroup(t('req.sites'), [
-              for (final s in o.sites.where((s) => !mySites.contains(s['id'])))
+              for (final s in o.sites.where((s) => !mySites.contains(s.value('id'))))
                 (
-                  '${s['id']}',
-                  '${s['code']} · ${t.isAr ? s['nameAr'] : s['nameEn']}',
+                  '${s.value('id')}',
+                  '${s.value('code')} · ${t.isAr ? s.value('nameAr') : s.value('nameEn')}',
                 ),
             ], _sites),
             _pickGroup(t('req.caps'), [
               for (final c in o.capabilities)
-                ('${c['key']}', t('capabilities.name.${c['key']}')),
+                ('${c.value('key')}', t('capabilities.name.${c.value('key')}')),
             ], _caps),
             if (_chosen == 0)
               Padding(
@@ -137,12 +137,12 @@ class _AskFormState extends State<_AskForm> {
 
   @override
   Widget build(BuildContext context) {
-    final myRoles = ((widget.me['roles'] as List<dynamic>?) ?? const [])
+    final myRoles = ((widget.me.value('roles') as List<dynamic>?) ?? const [])
         .cast<String>();
-    final myTypes = ((widget.me['typeCodes'] as List<dynamic>?) ?? const [])
+    final myTypes = ((widget.me.value('typeCodes') as List<dynamic>?) ?? const [])
         .cast<String>();
-    final mySites = ((widget.me['sites'] as List<dynamic>?) ?? const [])
-        .map((s) => s is Map ? '${s['id']}' : '$s')
+    final mySites = ((widget.me.value('sites') as List<dynamic>?) ?? const [])
+        .map((s) => s is Map ? '${s.value('id')}' : '$s')
         .toSet();
     final o = widget.opts;
     return _body(myRoles, myTypes, mySites, o);

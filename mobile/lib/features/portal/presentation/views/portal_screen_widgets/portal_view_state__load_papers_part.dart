@@ -39,12 +39,12 @@ extension _PortalViewStateParts1 on _PortalViewState {
     if (id == null) return;
     final bytes = await context.read<PortalCubit>().paperPdf(
       id,
-      '${paper['uuid']}',
+      '${paper.value('uuid')}',
     );
     if (bytes == null) return;
     try {
       await fp.FilePicker.saveFile(
-        fileName: 'eta-${paper['uuid']}.pdf',
+        fileName: 'eta-${paper.value('uuid')}.pdf',
         bytes: Uint8List.fromList(bytes),
       );
     } catch (_) {
@@ -90,7 +90,7 @@ extension _PortalViewStateParts1 on _PortalViewState {
     }
     final ok = await context.read<PortalCubit>().act(
       id,
-      '${paper['uuid']}',
+      '${paper.value('uuid')}',
       action: action,
       reason: reason,
     );

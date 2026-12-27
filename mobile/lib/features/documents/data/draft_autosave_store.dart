@@ -51,9 +51,9 @@ final _sensitiveKey = RegExp(
 /// and anything named like a credential or an identity stay out, whatever
 /// type the field declares.
 bool autosavableField(PayloadDto field) {
-  final key = '${field['key'] ?? ''}';
+  final key = '${field.value('key') ?? ''}';
   if (key.isEmpty || _sensitiveKey.hasMatch(key)) return false;
-  return switch (field['type']) {
+  return switch (field.value('type')) {
     'text' || 'longtext' || 'select' || 'date' => true,
     _ => false,
   };
@@ -68,9 +68,9 @@ Map<String, String> autosavableValues(
   final out = <String, String>{};
   for (final field in fields) {
     if (!autosavableField(field)) continue;
-    final value = typed['${field['key']}']?.trim() ?? '';
+    final value = typed['${field.value('key')}']?.trim() ?? '';
     if (value.isEmpty) continue;
-    out['${field['key']}'] = value.length > 2000
+    out['${field.value('key')}'] = value.length > 2000
         ? value.substring(0, 2000)
         : value;
     if (out.length >= 50) break;
@@ -93,7 +93,7 @@ class SecureDraftAutosaveStore implements DraftAutosaveStore {
       if (raw == null) return null;
       final decoded = PayloadDto.fromDynamic(jsonDecode(raw));
       final savedAt =
-          DateTime.tryParse('${decoded['savedAt'] ?? ''}') ??
+          DateTime.tryParse('${decoded.value('savedAt') ?? ''}') ??
           DateTime.fromMillisecondsSinceEpoch(0);
       if (DateTime.now().difference(savedAt) > _maxAge) {
         await clear(ownerId);
@@ -102,10 +102,10 @@ class SecureDraftAutosaveStore implements DraftAutosaveStore {
       return LocalDraft(
         typeCode: decoded.string('typeCode'),
         siteId: decoded.string('siteId'),
-        summary: '${decoded['summary'] ?? ''}',
-        currency: '${decoded['currency'] ?? 'EGP'}',
+        summary: '${decoded.value('summary') ?? ''}',
+        currency: '${decoded.value('currency') ?? 'EGP'}',
         values: {
-          for (final e in (PayloadDto.fromDynamic(decoded['values'])).entries)
+          for (final e in (PayloadDto.fromDynamic(decoded.value('values'))).entries)
             e.key: '${e.value}',
         },
         savedAt: savedAt,

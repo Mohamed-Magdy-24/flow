@@ -41,8 +41,8 @@ sealed class Failure {
     if (error is! ApiException) return const NetworkFailure();
     final body = error.body;
     final err = PayloadDto.fromDynamic(body?['error']);
-    final code = err['code']?.toString();
-    final fields = err['fields'];
+    final code = err.value('code')?.toString();
+    final fields = err.value('fields');
     final details = <String, String>{
       if (fields is Map)
         for (final entry in fields.entries)
@@ -50,7 +50,7 @@ sealed class Failure {
             entry.key as String: entry.value as String,
     };
     final reasons = <String>[
-      if (details['reason'] case final String reason) reason,
+      if (details.value('reason') case final String reason) reason,
       if (fields is Map)
         for (final value in fields.values)
           if (value is String && value.isNotEmpty) value,

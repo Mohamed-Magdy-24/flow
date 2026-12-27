@@ -35,12 +35,12 @@ extension _HomeBodyParts2Section2 on _HomeBody {
                       children: [
                         Expanded(
                           child: Text(
-                            '${t('home.stage').replaceAll('{n}', '${s['stepNo']}')}  ·  ${t('roles.${s['roleCode']}') == 'roles.${s['roleCode']}' ? Strings.iso('${s['roleCode']}') : t('roles.${s['roleCode']}')}',
+                            '${t('home.stage').replaceAll('{n}', '${s.value('stepNo')}')}  ·  ${t('roles.${s.value('roleCode')}') == 'roles.${s.value('roleCode')}' ? Strings.iso('${s.value('roleCode')}') : t('roles.${s.value('roleCode')}')}',
                             style: flowText(Tk.tSm, color: Palette.muted),
                           ),
                         ),
                         Text(
-                          '${s['count']}',
+                          '${s.value('count')}',
                           textDirection: TextDirection.ltr,
                           style: flowText(
                             Tk.tSm,

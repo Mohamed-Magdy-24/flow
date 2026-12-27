@@ -115,8 +115,8 @@ extension _ArchiveListViewStateParts2 on _ArchiveListViewState {
                       ),
                       for (final si in w.sites)
                         DropdownMenuItem(
-                          value: '${si['id']}',
-                          child: Text('${si['code'] ?? si['nameEn']}'),
+                          value: '${si.value('id')}',
+                          child: Text('${si.value('code') ?? si.value('nameEn')}'),
                         ),
                     ],
                     onChanged: (v) {

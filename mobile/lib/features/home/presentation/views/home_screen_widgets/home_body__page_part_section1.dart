@@ -46,13 +46,13 @@ extension _HomeBodyParts2Section1 on _HomeBody {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${raw['summary']}',
+                              '${raw.value('summary')}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: flowText(Tk.tSm, w: FontWeight.w600),
                             ),
                             Text(
-                              '${raw['number'] ?? t('${raw['status']}')}',
+                              '${raw.value('number') ?? t('${raw.value('status')}')}',
                               textDirection: TextDirection.ltr,
                               style: flowText(Tk.tXs, color: Palette.muted),
                             ),
@@ -61,8 +61,8 @@ extension _HomeBodyParts2Section1 on _HomeBody {
                       ),
                       const SizedBox(width: Tk.s2),
                       FlowBadge(
-                        t('${raw['status']}'),
-                        tone: statusTone('${raw['status']}'),
+                        t('${raw.value('status')}'),
+                        tone: statusTone('${raw.value('status')}'),
                       ),
                     ],
                   ),

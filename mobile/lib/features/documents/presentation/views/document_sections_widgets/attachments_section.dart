@@ -35,7 +35,7 @@ class AttachmentsSection extends StatelessWidget {
           builder: (context) {
             final slot = PayloadDto.fromDynamic(rawSlot);
             final filled = items.any(
-              (a) => a is Map && a['slotKey'] == slot['key'],
+              (a) => a is Map && a.value('slotKey') == slot.value('key'),
             );
             return Padding(
               padding: const EdgeInsets.only(bottom: Tk.s2),
@@ -48,7 +48,7 @@ class AttachmentsSection extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${t.isAr ? slot['nameAr'] : slot['nameEn']}',
+                          '${t.isAr ? slot.value('nameAr') : slot.value('nameEn')}',
                           style: flowText(Tk.tSm, w: FontWeight.w500),
                         ),
                         Text(
@@ -60,7 +60,7 @@ class AttachmentsSection extends StatelessWidget {
                   ),
                   if (canUpload)
                     TextButton(
-                      onPressed: () => onUpload('${slot['key']}'),
+                      onPressed: () => onUpload('${slot.value('key')}'),
                       child: Text(t('attachments.uploadToSlot')),
                     ),
                 ],
@@ -89,16 +89,16 @@ class AttachmentsSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${a['fileName']}',
+                        '${a.value('fileName')}',
                         style: flowText(Tk.tSm, w: FontWeight.w500),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         [
-                          if (a['byteSize'] case final num bytes)
+                          if (a.value('byteSize') case final num bytes)
                             size(bytes.toInt()),
-                          if (a['uploadedByName'] case final String name)
+                          if (a.value('uploadedByName') case final String name)
                             Strings.iso(name),
                         ].join(' · '),
                         style: flowText(Tk.tXs, color: Palette.muted),
