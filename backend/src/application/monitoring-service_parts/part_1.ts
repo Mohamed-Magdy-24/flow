@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { MonitoringService } from './part_0.js';
 
-MonitoringService.prototype.papers = async function(this: MonitoringService, year: number, siteIds: readonly string[] | null) {
+const __proto_MonitoringService_papers: MonitoringService['papers'] = async function(this: MonitoringService, year: number, siteIds: readonly string[] | null) {
     const r = await this.pool.query(
       `SELECT d.creator_id, d.doc_type_id, t.code AS type_code, t.name_en AS type_name_en, t.name_ar AS type_name_ar,
               COALESCE(d.currency, '') AS currency,
@@ -49,6 +49,7 @@ MonitoringService.prototype.papers = async function(this: MonitoringService, yea
     }
     return out;
   };
+try { MonitoringService.prototype.papers = __proto_MonitoringService_papers; } catch { queueMicrotask(() => { MonitoringService.prototype.papers = __proto_MonitoringService_papers; }); }
 
 export interface MoneyTotals {
   currency: string;

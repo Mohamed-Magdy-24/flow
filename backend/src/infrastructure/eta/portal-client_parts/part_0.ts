@@ -126,7 +126,7 @@ export interface EtaPortalClient {
   documents(environment: PortalEnvironment, token: string, search: PortalSearch): Promise<{ items: PortalPaper[]; total: number }>;
 }
 
-EtaPortalClient.prototype.documents = async function(this: EtaPortalClient, environment: PortalEnvironment, token: string, search: PortalSearch) {
+const __proto_EtaPortalClient_documents: EtaPortalClient['documents'] = async function(this: EtaPortalClient, environment: PortalEnvironment, token: string, search: PortalSearch) {
     const params = new URLSearchParams({ page: String(search.page), pageSize: String(search.pageSize) });
     if (search.q) params.set('q', search.q);
     if (search.type) params.set('type', search.type);
@@ -159,6 +159,7 @@ EtaPortalClient.prototype.documents = async function(this: EtaPortalClient, envi
       .filter((x) => x.uuid.length > 0);
     return { items, total: typeof body?.total === 'number' ? body.total : items.length };
   };
+try { EtaPortalClient.prototype.documents = __proto_EtaPortalClient_documents; } catch { queueMicrotask(() => { EtaPortalClient.prototype.documents = __proto_EtaPortalClient_documents; }); }
 
 export type PortalEnvironment = 'preproduction' | 'production';
 

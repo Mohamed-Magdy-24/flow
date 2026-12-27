@@ -8,7 +8,7 @@ import type { VersionRow, WorkflowRow } from '../../infrastructure/repositories/
 import { AutomationService } from './part_0.js';
 import { shape, triggerSummary } from './part_3.js';
 
-AutomationService.prototype.saveDefinition = async function(this: AutomationService, p: Principal, id: string, raw: unknown) {
+const __proto_AutomationService_saveDefinition: AutomationService['saveDefinition'] = async function(this: AutomationService, p: Principal, id: string, raw: unknown) {
     this.require(p);
     const workflow = await this.repo.workflow(this.pool, id);
     if (!workflow) throw notFound('Workflow not found');
@@ -46,8 +46,9 @@ AutomationService.prototype.saveDefinition = async function(this: AutomationServ
     await this.audit.append(this.pool, { actorId: p.id, entity: 'automation_workflow', entityId: id, action: 'save_definition', before: null, after: { versionNo, issues: issues.length } });
     return { versionId, versionNo, issues };
   };
+try { AutomationService.prototype.saveDefinition = __proto_AutomationService_saveDefinition; } catch { queueMicrotask(() => { AutomationService.prototype.saveDefinition = __proto_AutomationService_saveDefinition; }); }
 
-AutomationService.prototype.publish = async function(this: AutomationService, p: Principal, id: string, versionId?: string) {
+const __proto_AutomationService_publish: AutomationService['publish'] = async function(this: AutomationService, p: Principal, id: string, versionId?: string) {
     this.require(p);
     const workflow = await this.repo.workflow(this.pool, id);
     if (!workflow) throw notFound('Workflow not found');
@@ -75,8 +76,9 @@ AutomationService.prototype.publish = async function(this: AutomationService, p:
     await this.audit.append(this.pool, { actorId: p.id, entity: 'automation_workflow', entityId: id, action: 'publish', before: null, after: { versionNo: version.versionNo } });
     return { versionId: version.id, versionNo: version.versionNo };
   };
+try { AutomationService.prototype.publish = __proto_AutomationService_publish; } catch { queueMicrotask(() => { AutomationService.prototype.publish = __proto_AutomationService_publish; }); }
 
-AutomationService.prototype.health = async function(this: AutomationService, workflow: WorkflowRow, version: VersionRow | null) {
+const __proto_AutomationService_health: AutomationService['health'] = async function(this: AutomationService, workflow: WorkflowRow, version: VersionRow | null) {
     const issues: { code: AutomationReason; detail: string }[] = [];
     const principal = await this.users.loadPrincipal(this.pool, workflow.actingUserId);
     if (!principal) return { ok: false, issues: [{ code: 'acting_account_unavailable', detail: workflow.actingUserId }] };
@@ -102,8 +104,9 @@ AutomationService.prototype.health = async function(this: AutomationService, wor
     }
     return { ok: issues.length === 0, issues };
   };
+try { AutomationService.prototype.health = __proto_AutomationService_health; } catch { queueMicrotask(() => { AutomationService.prototype.health = __proto_AutomationService_health; }); }
 
-AutomationService.prototype.receiveWebhook = async function(this: AutomationService, token: string, payload: unknown, headers: Record<string, string>, bodyBytes: number) {
+const __proto_AutomationService_receiveWebhook: AutomationService['receiveWebhook'] = async function(this: AutomationService, token: string, payload: unknown, headers: Record<string, string>, bodyBytes: number) {
     if (bodyBytes > this.webhookMaxBytes) throw invalid('The payload is larger than this installation accepts', { payload: 'payload_too_large' });
     const hash = createHash('sha256').update(token).digest('hex');
     const found = await this.repo.tokenWorkflow(this.pool, hash);
@@ -124,8 +127,9 @@ AutomationService.prototype.receiveWebhook = async function(this: AutomationServ
     await this.repo.touchToken(this.pool, found.tokenId);
     return { status: eventId ? 'accepted' : 'duplicate', eventId };
   };
+try { AutomationService.prototype.receiveWebhook = __proto_AutomationService_receiveWebhook; } catch { queueMicrotask(() => { AutomationService.prototype.receiveWebhook = __proto_AutomationService_receiveWebhook; }); }
 
-AutomationService.prototype.detail = async function(this: AutomationService, p: Principal, id: string) {
+const __proto_AutomationService_detail: AutomationService['detail'] = async function(this: AutomationService, p: Principal, id: string) {
     this.require(p);
     const workflow = await this.repo.workflow(this.pool, id);
     if (!workflow) throw notFound('Workflow not found');
@@ -144,8 +148,9 @@ AutomationService.prototype.detail = async function(this: AutomationService, p: 
       stats: stats.get(id) ?? { runs24h: 0, failed24h: 0, deadSteps: 0, lastRunAt: null, lastRunStatus: null },
     };
   };
+try { AutomationService.prototype.detail = __proto_AutomationService_detail; } catch { queueMicrotask(() => { AutomationService.prototype.detail = __proto_AutomationService_detail; }); }
 
-AutomationService.prototype.list = async function(this: AutomationService, p: Principal) {
+const __proto_AutomationService_list: AutomationService['list'] = async function(this: AutomationService, p: Principal) {
     this.require(p);
     const workflows = await this.repo.listWorkflows(this.pool);
     const stats = await this.repo.workflowStats(this.pool, workflows.map((w) => w.id));
@@ -163,3 +168,4 @@ AutomationService.prototype.list = async function(this: AutomationService, p: Pr
     }
     return out;
   };
+try { AutomationService.prototype.list = __proto_AutomationService_list; } catch { queueMicrotask(() => { AutomationService.prototype.list = __proto_AutomationService_list; }); }

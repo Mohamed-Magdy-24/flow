@@ -9,7 +9,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { TrackingService } from './part_0.js';
 import type { HolderLoad } from './part_2.js';
 
-TrackingService.prototype.workload = async function(this: TrackingService, p: Principal, opts: { siteId?: string | null }) {
+const __proto_TrackingService_workload: TrackingService['workload'] = async function(this: TrackingService, p: Principal, opts: { siteId?: string | null }) {
     const sites = this.scope(p);
     const open = await this.pool.query<{ id: string; number: string | null; hours: string }>(
       `SELECT d.id, d.number, EXTRACT(EPOCH FROM (now() - si.assigned_at)) / 3600 AS hours
@@ -36,8 +36,9 @@ TrackingService.prototype.workload = async function(this: TrackingService, p: Pr
     for (const l of byUser.values()) l.name = (await this.users.fullName(this.pool, l.userId)) ?? '';
     return [...byUser.values()].filter((l) => l.name).sort((a, b) => b.count - a.count || b.oldestHours - a.oldestHours);
   };
+try { TrackingService.prototype.workload = __proto_TrackingService_workload; } catch { queueMicrotask(() => { TrackingService.prototype.workload = __proto_TrackingService_workload; }); }
 
-TrackingService.prototype.trail = async function(this: TrackingService, p: Principal, documentId: string) {
+const __proto_TrackingService_trail: TrackingService['trail'] = async function(this: TrackingService, p: Principal, documentId: string) {
     await this.paperPlace(p, documentId);
     const r = await this.pool.query(
       `SELECT kind, step_no AS step, actor, at, side FROM (
@@ -62,8 +63,9 @@ TrackingService.prototype.trail = async function(this: TrackingService, p: Princ
       return { kind: x.kind, step: x.step, actor: x.actor, at: new Date(x.at).toISOString(), gapHours: gap, side: (x.side as 'true' | 'false' | null) ?? null };
     });
   };
+try { TrackingService.prototype.trail = __proto_TrackingService_trail; } catch { queueMicrotask(() => { TrackingService.prototype.trail = __proto_TrackingService_trail; }); }
 
-TrackingService.prototype.setPaper = async function(this: TrackingService, p: Principal, documentId: string, input: { holder: string | null; location: string | null }) {
+const __proto_TrackingService_setPaper: TrackingService['setPaper'] = async function(this: TrackingService, p: Principal, documentId: string, input: { holder: string | null; location: string | null }) {
     // The factory the paper is in now decides, not the one that raised it:
     // a manager of the creation factory does not rewrite custody elsewhere.
     const place = await this.paperPlace(p, documentId);
@@ -87,8 +89,9 @@ TrackingService.prototype.setPaper = async function(this: TrackingService, p: Pr
     });
     return this.paper(p, documentId);
   };
+try { TrackingService.prototype.setPaper = __proto_TrackingService_setPaper; } catch { queueMicrotask(() => { TrackingService.prototype.setPaper = __proto_TrackingService_setPaper; }); }
 
-TrackingService.prototype.stuck = async function(this: TrackingService, p: Principal, opts: { minHours: number; siteId?: string | null }) {
+const __proto_TrackingService_stuck: TrackingService['stuck'] = async function(this: TrackingService, p: Principal, opts: { minHours: number; siteId?: string | null }) {
     const sites = this.scope(p);
     const r = await this.pool.query(
       `SELECT d.id, d.number, t.code AS "typeCode", d.summary, d.site_id AS "siteId", s.code AS "siteCode",
@@ -110,8 +113,9 @@ TrackingService.prototype.stuck = async function(this: TrackingService, p: Princ
     );
     return r.rows.map((x) => ({ ...x, hours: Math.floor(Number(x.hours)) })) as StuckRow[];
   };
+try { TrackingService.prototype.stuck = __proto_TrackingService_stuck; } catch { queueMicrotask(() => { TrackingService.prototype.stuck = __proto_TrackingService_stuck; }); }
 
-TrackingService.prototype.receiveFromFactory = async function(this: TrackingService, p: Principal, documentId: string, movementId: string) {
+const __proto_TrackingService_receiveFromFactory: TrackingService['receiveFromFactory'] = async function(this: TrackingService, p: Principal, documentId: string, movementId: string) {
     await this.paperPlace(p, documentId);
     const open = await this.movementRepo.open(this.pool, documentId);
     assertCanReceive(open, movementId);
@@ -131,8 +135,9 @@ TrackingService.prototype.receiveFromFactory = async function(this: TrackingServ
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: documentId, action: 'paper_received', before: { toSiteId }, after: { movementId } });
     });
   };
+try { TrackingService.prototype.receiveFromFactory = __proto_TrackingService_receiveFromFactory; } catch { queueMicrotask(() => { TrackingService.prototype.receiveFromFactory = __proto_TrackingService_receiveFromFactory; }); }
 
-TrackingService.prototype.paperFacts = async function(this: TrackingService, documentId: string) {
+const __proto_TrackingService_paperFacts: TrackingService['paperFacts'] = async function(this: TrackingService, documentId: string) {
     const r = await this.pool.query(
       'SELECT id, site_id, department_id, doc_type_id, status, creator_id, amount, current_step FROM documents WHERE id = $1',
       [documentId],
@@ -150,6 +155,7 @@ TrackingService.prototype.paperFacts = async function(this: TrackingService, doc
       stepNo: d.current_step as number | null,
     };
   };
+try { TrackingService.prototype.paperFacts = __proto_TrackingService_paperFacts; } catch { queueMicrotask(() => { TrackingService.prototype.paperFacts = __proto_TrackingService_paperFacts; }); }
 
 export interface StuckRow {
   id: string;

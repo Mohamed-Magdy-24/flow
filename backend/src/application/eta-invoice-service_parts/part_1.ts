@@ -9,7 +9,7 @@ import { qrPayload } from '../../domain/eta/qr.js';
 import { withTransaction } from '../../infrastructure/db/pool.js';
 import { EtaInvoiceService } from './part_0.js';
 
-EtaInvoiceService.prototype.generate = async function(this: EtaInvoiceService, p: Principal, documentId: string, now = new Date()) {
+const __proto_EtaInvoiceService_generate: EtaInvoiceService['generate'] = async function(this: EtaInvoiceService, p: Principal, documentId: string, now = new Date()) {
     const paper = await this.load(p, documentId);
     this.assertEditable(p, paper);
 
@@ -150,3 +150,4 @@ EtaInvoiceService.prototype.generate = async function(this: EtaInvoiceService, p
       qr: qrPayload({ etaUuid: null, longId: null, template: profile.verificationUrlTemplate }),
     };
   };
+try { EtaInvoiceService.prototype.generate = __proto_EtaInvoiceService_generate; } catch { queueMicrotask(() => { EtaInvoiceService.prototype.generate = __proto_EtaInvoiceService_generate; }); }

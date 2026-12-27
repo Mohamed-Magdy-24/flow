@@ -118,7 +118,7 @@ export interface PortalService {
   papers(p: Principal, id: string, search: PortalSearch): Promise<{ items: PortalPaper[]; total: number; companyName: string | null; taxRegistrationNo: string | null }>;
 }
 
-PortalService.prototype.connect = async function(this: PortalService, p: Principal, input: PortalConnectInput) {
+const __proto_PortalService_connect: PortalService['connect'] = async function(this: PortalService, p: Principal, input: PortalConnectInput) {
     this.require(p);
     if (!this.secrets.available) {
       throw invalid('This installation has no INTEGRATION_SECRET_KEY, so a portal password cannot be stored safely', { password: 'no_key' });
@@ -171,3 +171,4 @@ PortalService.prototype.connect = async function(this: PortalService, p: Princip
     this.tokens.set(row.id, { token: session.token, expiresAtMs: Date.now() + session.expiresInSeconds * 1000 });
     return this.summary(row);
   };
+try { PortalService.prototype.connect = __proto_PortalService_connect; } catch { queueMicrotask(() => { PortalService.prototype.connect = __proto_PortalService_connect; }); }

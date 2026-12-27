@@ -129,7 +129,7 @@ export interface TrackingService {
   paperFacts(documentId: string): Promise<PaperFacts | null>;
 }
 
-TrackingService.prototype.transferPaper = async function(this: TrackingService, p: Principal, documentId: string, toUserId: string) {
+const __proto_TrackingService_transferPaper: TrackingService['transferPaper'] = async function(this: TrackingService, p: Principal, documentId: string, toUserId: string) {
     // Handing a paper on is everyone's capability, so it is gated on reaching the factory
     // the paper is in — not on tracking.view, which only managers hold.
     const place = await this.movementRepo.place(this.pool, documentId);
@@ -177,3 +177,4 @@ TrackingService.prototype.transferPaper = async function(this: TrackingService, 
     });
     return this.paperState(place, documentId);
   };
+try { TrackingService.prototype.transferPaper = __proto_TrackingService_transferPaper; } catch { queueMicrotask(() => { TrackingService.prototype.transferPaper = __proto_TrackingService_transferPaper; }); }

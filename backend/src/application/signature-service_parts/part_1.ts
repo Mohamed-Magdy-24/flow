@@ -5,7 +5,7 @@ import { type SignaturePayload } from '../../domain/signature.js';
 import type { UserSignatureMeta } from '../../infrastructure/repositories/user-signature-repository.js';
 import { SignatureService } from './part_0.js';
 
-SignatureService.prototype.set = async function(this: SignatureService, p: Principal, payload: SignaturePayload) {
+const __proto_SignatureService_set: SignatureService['set'] = async function(this: SignatureService, p: Principal, payload: SignaturePayload) {
     const image = this.decodeStored(payload);
     await withTransaction(this.pool, async (tx) => {
       await this.signatures.lockUser(tx, p.id);
@@ -43,6 +43,7 @@ SignatureService.prototype.set = async function(this: SignatureService, p: Princ
       });
     });
   };
+try { SignatureService.prototype.set = __proto_SignatureService_set; } catch { queueMicrotask(() => { SignatureService.prototype.set = __proto_SignatureService_set; }); }
 
 export const MAX_SIGNATURES_PER_USER = 10;
 

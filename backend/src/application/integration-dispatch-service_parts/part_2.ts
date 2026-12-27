@@ -2,7 +2,7 @@ import { backoffSeconds, givesUpAfter } from '../../domain/integration-retry.js'
 import { CALL_STOPPED_BY_REVOKED_CONNECTION, CALL_STOPPED_BY_REVOKED_SHARE } from '../integration-core.js';
 import { IntegrationDispatchService } from './part_0.js';
 
-IntegrationDispatchService.prototype.dispatchDue = async function(this: IntegrationDispatchService, limit = 20) {
+const __proto_IntegrationDispatchService_dispatchDue: IntegrationDispatchService['dispatchDue'] = async function(this: IntegrationDispatchService, limit = 20) {
     const stoppedConnection = await this.pool.query(
       `WITH stopped AS (
          UPDATE integration_calls c SET state = 'dead', error = $1, next_attempt_at = NULL, updated_at = now()
@@ -104,3 +104,4 @@ IntegrationDispatchService.prototype.dispatchDue = async function(this: Integrat
     }
     return { sent, failed, dead, stopped: (stoppedConnection.rows[0].n as number) + (stoppedShare.rows[0].n as number) + (stoppedBound.rows[0].n as number) };
   };
+try { IntegrationDispatchService.prototype.dispatchDue = __proto_IntegrationDispatchService_dispatchDue; } catch { queueMicrotask(() => { IntegrationDispatchService.prototype.dispatchDue = __proto_IntegrationDispatchService_dispatchDue; }); }

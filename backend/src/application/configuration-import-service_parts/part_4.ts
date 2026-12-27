@@ -10,7 +10,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { checksumOf } from '../configuration-export-service.js';
 import { ConfigurationImportService } from './part_0.js';
 
-ConfigurationImportService.prototype.run = async function(this: ConfigurationImportService, p: Principal, body: unknown, dryRun: boolean) {
+const __proto_ConfigurationImportService_run: ConfigurationImportService['run'] = async function(this: ConfigurationImportService, p: Principal, body: unknown, dryRun: boolean) {
     if (!can(p, 'admin.configTransfer')) throw forbidden('Only a top approver can import a configuration');
     const file = this.parse(body);
     const checksum = checksumOf(JSON.stringify(file));
@@ -55,8 +55,9 @@ ConfigurationImportService.prototype.run = async function(this: ConfigurationImp
     });
     return { ...result, dryRun: false, checksum };
   };
+try { ConfigurationImportService.prototype.run = __proto_ConfigurationImportService_run; } catch { queueMicrotask(() => { ConfigurationImportService.prototype.run = __proto_ConfigurationImportService_run; }); }
 
-ConfigurationImportService.prototype.applyFactories = async function(this: ConfigurationImportService, tx: pg.PoolClient, file: ConfigurationFile, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void) {
+const __proto_ConfigurationImportService_applyFactories: ConfigurationImportService['applyFactories'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, file: ConfigurationFile, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void) {
     const existing = new Map(
       (await tx.query('SELECT id, code, name_en, name_ar, address, active FROM sites')).rows.map((x) => [
         x.code as string,
@@ -93,8 +94,9 @@ ConfigurationImportService.prototype.applyFactories = async function(this: Confi
     }
     return existing;
   };
+try { ConfigurationImportService.prototype.applyFactories = __proto_ConfigurationImportService_applyFactories; } catch { queueMicrotask(() => { ConfigurationImportService.prototype.applyFactories = __proto_ConfigurationImportService_applyFactories; }); }
 
-ConfigurationImportService.prototype.applyDepartments = async function(this: ConfigurationImportService, tx: pg.PoolClient, file: ConfigurationFile, factories: Map<string, { id: string }>, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]) {
+const __proto_ConfigurationImportService_applyDepartments: ConfigurationImportService['applyDepartments'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, file: ConfigurationFile, factories: Map<string, { id: string }>, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]) {
     const existing = new Map<string, { id: string; nameAr: string }>();
     for (const x of (await tx.query('SELECT d.id, s.code AS site_code, d.name_en, d.name_ar FROM departments d JOIN sites s ON s.id = d.site_id')).rows) {
       existing.set(departmentKey(x.site_code as string, x.name_en as string), { id: x.id as string, nameAr: x.name_ar as string });
@@ -126,6 +128,7 @@ ConfigurationImportService.prototype.applyDepartments = async function(this: Con
     }
     return byKey;
   };
+try { ConfigurationImportService.prototype.applyDepartments = __proto_ConfigurationImportService_applyDepartments; } catch { queueMicrotask(() => { ConfigurationImportService.prototype.applyDepartments = __proto_ConfigurationImportService_applyDepartments; }); }
 
 export interface ImportReport {
   /** The history row for this transfer; null for a dry run that would change nothing. */

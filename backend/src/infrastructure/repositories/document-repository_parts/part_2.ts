@@ -6,7 +6,7 @@ import { LIST_SELECT } from './part_4.js';
 import type { ListFilters } from './part_4.js';
 import { mapItem } from './part_5.js';
 
-DocumentRepository.prototype.list = async function(this: DocumentRepository, db: Db, p: Principal, f: ListFilters, page: { limit: number; offset: number; totalCap: number }, mineOnly: boolean) {
+const __proto_DocumentRepository_list: DocumentRepository['list'] = async function(this: DocumentRepository, db: Db, p: Principal, f: ListFilters, page: { limit: number; offset: number; totalCap: number }, mineOnly: boolean) {
     const params: unknown[] = [];
     const where: string[] = [];
     if (mineOnly) {
@@ -87,8 +87,9 @@ DocumentRepository.prototype.list = async function(this: DocumentRepository, db:
     );
     return { items: r.rows.map(mapItem), total, totalCapped: total >= page.totalCap };
   };
+try { DocumentRepository.prototype.list = __proto_DocumentRepository_list; } catch { queueMicrotask(() => { DocumentRepository.prototype.list = __proto_DocumentRepository_list; }); }
 
-DocumentRepository.prototype.handlerClause = function(this: DocumentRepository, params: unknown[], handlerId: string) {
+const __proto_DocumentRepository_handlerClause: DocumentRepository['handlerClause'] = function(this: DocumentRepository, params: unknown[], handlerId: string) {
     params.push(handlerId);
     const h = `$${params.length}`;
     // Role semantics come from the catalogue flags (migration 091), not role-code lists:
@@ -140,3 +141,4 @@ DocumentRepository.prototype.handlerClause = function(this: DocumentRepository, 
       ))
     )`;
   };
+try { DocumentRepository.prototype.handlerClause = __proto_DocumentRepository_handlerClause; } catch { queueMicrotask(() => { DocumentRepository.prototype.handlerClause = __proto_DocumentRepository_handlerClause; }); }

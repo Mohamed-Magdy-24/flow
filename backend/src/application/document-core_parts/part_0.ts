@@ -109,7 +109,7 @@ export interface DocumentCore {
   requireType(code: string): Promise<DocumentTypeRow>;
 }
 
-DocumentCore.prototype.assertStageHasHolder = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, status: string, stepNo: number | null) {
+const __proto_DocumentCore_assertStageHasHolder: DocumentCore['assertStageHasHolder'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, status: string, stepNo: number | null) {
     if (status !== 'IN_REVIEW' || stepNo === null) return;
     const step = wf.steps.find((s) => s.stepNo === stepNo);
     if (!step) return;
@@ -163,3 +163,4 @@ DocumentCore.prototype.assertStageHasHolder = async function(this: DocumentCore,
       ...(step.resolver === 'creator_department_manager' ? { reason: 'manager_unset' } : {}),
     });
   };
+try { DocumentCore.prototype.assertStageHasHolder = __proto_DocumentCore_assertStageHasHolder; } catch { queueMicrotask(() => { DocumentCore.prototype.assertStageHasHolder = __proto_DocumentCore_assertStageHasHolder; }); }

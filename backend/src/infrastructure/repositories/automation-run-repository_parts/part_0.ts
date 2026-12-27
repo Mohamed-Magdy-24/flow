@@ -129,7 +129,7 @@ export interface AutomationRunRepository {
   claimDueWaits(db: Db, leaseSeconds: number): Promise<{ id: string; runId: string }[]>;
 }
 
-AutomationRunRepository.prototype.recordAttempt = async function(this: AutomationRunRepository, db: Db, p: {
+const __proto_AutomationRunRepository_recordAttempt: AutomationRunRepository['recordAttempt'] = async function(this: AutomationRunRepository, db: Db, p: {
       stepId: string;
       outcome: 'succeeded' | 'failed' | 'timeout' | 'refused';
       request: unknown;
@@ -159,3 +159,4 @@ AutomationRunRepository.prototype.recordAttempt = async function(this: Automatio
       ],
     );
   };
+try { AutomationRunRepository.prototype.recordAttempt = __proto_AutomationRunRepository_recordAttempt; } catch { queueMicrotask(() => { AutomationRunRepository.prototype.recordAttempt = __proto_AutomationRunRepository_recordAttempt; }); }
