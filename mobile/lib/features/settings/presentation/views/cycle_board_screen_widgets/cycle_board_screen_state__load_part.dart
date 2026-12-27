@@ -97,7 +97,7 @@ extension _CycleBoardScreenStateParts1 on _CycleBoardScreenState {
                   ),
                 ),
                 const SizedBox(height: Tk.s4),
-        if (_text(_canvas?['id']).isNotEmpty) CycleVersionsPanel(api: getIt<ApiClient>(), cycleId: _text(_canvas?['id'])),
+        if ((_canvas?.string('id') ?? '').isNotEmpty) CycleVersionsPanel(api: getIt<ApiClient>(), cycleId: (_canvas?.string('id') ?? '')),
                 if (nodes.isEmpty)
                   PageIn(
                     child: FlowCard(
