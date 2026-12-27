@@ -23,8 +23,8 @@ extension _NavisionModulesScreenStateParts1 on _NavisionModulesScreenState {
     if (module == null) return;
     try {
       final result = await context.read<ArchiveRepository>().navModuleRecords(
-        '${module['integrationId']}',
-        '${module['sourceId']}',
+        '${module.value('integrationId')}',
+        '${module.value('sourceId')}',
         query: _q.text.trim().isEmpty ? null : _q.text.trim(),
       );
       if (!_isMounted) return;
@@ -43,8 +43,8 @@ extension _NavisionModulesScreenStateParts1 on _NavisionModulesScreenState {
     if (module == null) return;
     try {
       await context.read<ArchiveRepository>().navModuleWrite(
-        '${module['integrationId']}',
-        '${module['sourceId']}',
+        '${module.value('integrationId')}',
+        '${module.value('sourceId')}',
         body,
       );
       await _loadRecords();

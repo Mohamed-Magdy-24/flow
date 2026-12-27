@@ -22,7 +22,7 @@ extension _FiltersSheetStateParts3 on _FiltersSheetState {
 
   Widget _savedRow(Strings t, ShellState state, PayloadDto saved) {
     final mine = saved.boolean('mine') == true;
-    final id = '${saved['id']}';
+    final id = '${saved.value('id')}';
     return Padding(
       padding: const EdgeInsets.only(bottom: Tk.s2),
       child: FlowCard(
@@ -35,8 +35,8 @@ extension _FiltersSheetStateParts3 on _FiltersSheetState {
                 Expanded(
                   child: Text(
                     mine
-                        ? '${saved['name']}'
-                        : '${saved['name']} · ${t('documents.sharedBy').replaceAll('{name}', '${saved['ownerName']}')}',
+                        ? '${saved.value('name')}'
+                        : '${saved.value('name')} · ${t('documents.sharedBy').replaceAll('{name}', '${saved.value('ownerName')}')}',
                     style: flowText(Tk.tSm, w: FontWeight.w600),
                   ),
                 ),

@@ -8,9 +8,9 @@ class _RunCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = '${run['status'] ?? ''}';
-    final why = reasonSentence(t, run['reasonCode']);
-    final paper = '${run['documentNumber'] ?? ''}'.trim();
+    final status = '${run.value('status') ?? ''}';
+    final why = reasonSentence(t, run.value('reasonCode'));
+    final paper = '${run.value('documentNumber') ?? ''}'.trim();
     final name = workflow == null
         ? t('automationRunsWorkflowGone')
         : automationName(t, workflow!);
@@ -25,7 +25,7 @@ class _RunCard extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              _when(t, run['startedAt'] ?? run['createdAt']),
+              _when(t, run.value('startedAt') ?? run.value('createdAt')),
               style: flowText(Tk.tXs, color: Palette.muted),
             ),
           ],
@@ -36,8 +36,8 @@ class _RunCard extends StatelessWidget {
         Text(
           [
             if (paper.isNotEmpty) Strings.ltr(paper),
-            if ('${run['versionNo'] ?? ''}'.trim().isNotEmpty)
-              'v${run['versionNo']}',
+            if ('${run.value('versionNo') ?? ''}'.trim().isNotEmpty)
+              'v${run.value('versionNo')}',
             '${t('automationRunsColumnsTook')} ${durationLine(t, run)}',
           ].join(' · '),
           style: flowText(Tk.tXs, color: Palette.muted),

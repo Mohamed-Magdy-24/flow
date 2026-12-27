@@ -8,8 +8,8 @@ final class SiteDto {
   final String? code;
 
   factory SiteDto.fromJson(PayloadDto json) => SiteDto(
-    id: '${json['id'] ?? ''}',
-    name: '${json['name'] ?? json['nameAr'] ?? ''}',
+    id: '${json.value('id') ?? ''}',
+    name: '${json.value('name') ?? json.value('nameAr') ?? ''}',
     code: json.string('code'),
   );
 

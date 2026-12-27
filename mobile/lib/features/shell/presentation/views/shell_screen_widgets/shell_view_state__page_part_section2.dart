@@ -19,7 +19,7 @@ extension _ShellViewStateParts2Section2 on _ShellViewState {
                       flowRoute<Object?>(
                         (_) => ThreadScreen(
                           id: raw.string('id')!,
-                          peer: '${raw['peer_name']}',
+                          peer: '${raw.value('peer_name')}',
                         ),
                       ),
                     )

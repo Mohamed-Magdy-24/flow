@@ -13,23 +13,23 @@ extension _PortalViewStateParts2Section1 on _PortalViewState {
               children: [
                 Expanded(
                   child: Text(
-                    '${paper['internalId'] ?? paper['uuid']}',
+                    '${paper.value('internalId') ?? paper.value('uuid')}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: flowText(Tk.tMd, w: FontWeight.w600),
                   ),
                 ),
-                FlowBadge('${paper['type'] ?? ''}', tone: Tone.neutral),
+                FlowBadge('${paper.value('type') ?? ''}', tone: Tone.neutral),
               ],
             ),
             const SizedBox(height: Tk.s1),
             Text(
-              '${paper['issueDate'] ?? ''} · ${paper['receiverName'] ?? ''} · ${paper['status'] ?? ''}',
+              '${paper.value('issueDate') ?? ''} · ${paper.value('receiverName') ?? ''} · ${paper.value('status') ?? ''}',
               style: flowText(Tk.tXs, color: Palette.subtle),
             ),
             const SizedBox(height: Tk.s1),
             Text(
-              '${paper['totalAmount'] ?? ''} ${paper['currency'] ?? ''} · ${t('portal.download')}',
+              '${paper.value('totalAmount') ?? ''} ${paper.value('currency') ?? ''} · ${t('portal.download')}',
               style: flowText(Tk.tXs, color: Palette.muted),
             ),
             const SizedBox(height: Tk.s2),

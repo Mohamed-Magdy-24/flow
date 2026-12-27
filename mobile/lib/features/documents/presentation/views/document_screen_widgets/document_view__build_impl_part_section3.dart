@@ -13,14 +13,14 @@ extension _DocumentViewParts5Section3 on _DocumentView {
           // Grouped the same way the budget screen groups it: one paper must not read as two numbers.
           _Row(
             t('amount'),
-            Strings.ltr(formatMoney(doc['amount'], '${doc['currency'] ?? ''}')),
+            Strings.ltr(formatMoney(doc.value('amount'), '${doc.value('currency') ?? ''}')),
           ),
-          _Row(t('creator'), Strings.iso('${doc['creatorName']}')),
+          _Row(t('creator'), Strings.iso('${doc.value('creatorName')}')),
           if (doc.hasValue('currentStep'))
             _Row(
               t('stage'),
               Strings.ltr(
-                '${doc['currentStep']} / ${(doc['workflowSteps'] as List?)?.length ?? ''}',
+                '${doc.value('currentStep')} / ${(doc.value('workflowSteps') as List?)?.length ?? ''}',
               ),
             ),
         ],

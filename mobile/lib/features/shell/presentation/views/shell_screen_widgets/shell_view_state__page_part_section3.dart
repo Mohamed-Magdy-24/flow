@@ -13,8 +13,8 @@ extension _ShellViewStateParts2Section3 on _ShellViewState {
             DropdownMenuItem(value: null, child: Text(t('allFactories'))),
             for (final si in _sites)
               DropdownMenuItem(
-                value: '${si['id']}',
-                child: Text('${si['code'] ?? si['nameEn']}'),
+                value: '${si.value('id')}',
+                child: Text('${si.value('code') ?? si.value('nameEn')}'),
               ),
           ],
           onChanged: (v) {

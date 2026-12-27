@@ -16,7 +16,7 @@ class _AddFormState extends State<_AddForm> {
 
   Future<void> _save() async {
     final ok = await context.read<AddArchiveCubit>().save(
-      siteId: _site ?? '${widget.sites.first['id']}',
+      siteId: _site ?? '${widget.sites.first.value('id')}',
       typeCode: _type.text,
       title: _title.text,
       reference: _ref.text,
@@ -52,8 +52,8 @@ class _AddFormState extends State<_AddForm> {
                 items: [
                   for (final si in widget.sites)
                     DropdownMenuItem(
-                      value: '${si['id']}',
-                      child: Text('${si['code'] ?? si['nameEn']}'),
+                      value: '${si.value('id')}',
+                      child: Text('${si.value('code') ?? si.value('nameEn')}'),
                     ),
                 ],
                 onChanged: (v) => setState(() => _site = v),

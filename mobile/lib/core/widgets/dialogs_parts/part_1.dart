@@ -46,8 +46,8 @@ class _MyActivityView extends StatelessWidget {
                     Icon(LucideIcons.history, size: 16, color: Palette.muted),
                     const SizedBox(width: Tk.s3),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(_auditName(t.call, 'audit.action', '${r['action']}'), style: flowText(Tk.tSm, w: FontWeight.w600)),
-                      Text('${_auditName(t.call, 'audit.entity', '${r['entity'] ?? ''}')} · ${'${r['at']}'.split('T').first}', style: flowText(Tk.tXs, color: Palette.muted)),
+                      Text(_auditName(t.call, 'audit.action', '${r.value('action')}'), style: flowText(Tk.tSm, w: FontWeight.w600)),
+                      Text('${_auditName(t.call, 'audit.entity', '${r.value('entity') ?? ''}')} · ${'${r.value('at')}'.split('T').first}', style: flowText(Tk.tXs, color: Palette.muted)),
                     ])),
                   ]),
                 ),

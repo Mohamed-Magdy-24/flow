@@ -36,7 +36,7 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
     );
     if (ok == true && _isMounted) {
       context.read<AccessRequestsCubit>().decide(
-        '${r['id']}',
+        '${r.value('id')}',
         'reject',
         note.text.trim().isEmpty
             ? const PayloadDto.empty()
@@ -55,7 +55,7 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
       builder: (_) =>
           _EditGrantSheet(request: r, opts: opts, canRoles: _canRoles),
     );
-    if (ok != null) cubit.decide('${r['id']}', 'approve', ok, 'settings.saved');
+    if (ok != null) cubit.decide('${r.value('id')}', 'approve', ok, 'settings.saved');
   }
 
   Widget _buildImpl(BuildContext context) {
@@ -80,8 +80,8 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
           if (items.isEmpty) {
             return FlowEmptyView(message: t('req.empty'));
           }
-          final pend = items.where((x) => x['status'] == 'pending').toList();
-          final hist = items.where((x) => x['status'] != 'pending').toList();
+          final pend = items.where((x) => x.value('status') == 'pending').toList();
+          final hist = items.where((x) => x.value('status') != 'pending').toList();
           return ListView(
             padding: const EdgeInsets.fromLTRB(Tk.s4, Tk.s5, Tk.s4, Tk.s8),
             children: [
@@ -121,11 +121,11 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
                           children: [
                             Expanded(
                               child: Text(
-                                '${(r['requester'] as Map?)?['fullName'] ?? ''}',
+                                '${(r.value('requester') as Map?)?['fullName'] ?? ''}',
                                 style: flowText(Tk.tSm, w: FontWeight.w600),
                               ),
                             ),
-                            _StatusBadge(t: t, status: '${r['status']}'),
+                            _StatusBadge(t: t, status: '${r.value('status')}'),
                           ],
                         ),
                         const SizedBox(height: Tk.s2),
@@ -134,7 +134,7 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
                           Padding(
                             padding: const EdgeInsets.only(top: Tk.s2),
                             child: Text(
-                              '${r['decisionNote']}',
+                              '${r.value('decisionNote')}',
                               style: flowText(Tk.tXs, color: Palette.muted),
                             ),
                           ),
@@ -144,7 +144,7 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
                             child: Text(
                               t(
                                 'req.decidedBy',
-                              ).replaceAll('{name}', '${r['decidedByName']}'),
+                              ).replaceAll('{name}', '${r.value('decidedByName')}'),
                               style: flowText(Tk.tXs, color: Palette.subtle),
                             ),
                           ),

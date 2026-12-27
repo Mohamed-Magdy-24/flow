@@ -2,10 +2,10 @@ part of '../document_filters_sheet.dart';
 
 extension _FiltersSheetStateParts4 on _FiltersSheetState {
   Future<void> _share(Strings t, ShellState state, PayloadDto saved) async {
-    final id = '${saved['id']}';
+    final id = '${saved.value('id')}';
     var kind = 'user';
     var target = '';
-    final shares = ((saved['shares'] as List<dynamic>?) ?? const [])
+    final shares = ((saved.value('shares') as List<dynamic>?) ?? const [])
         .map(PayloadDto.fromDynamic)
         .toList();
     await showModalBottomSheet<void>(
@@ -53,7 +53,7 @@ extension _FiltersSheetStateParts4 on _FiltersSheetState {
                       value: target.isEmpty ? null : target,
                       options: () => {
                         for (final u in state.directory)
-                          '${u['id']}': '${u['fullName']}',
+                          '${u.value('id')}': '${u.value('fullName')}',
                       },
                       onChanged: (v) => set(() => target = v),
                     )
@@ -75,8 +75,8 @@ extension _FiltersSheetStateParts4 on _FiltersSheetState {
                       value: target.isEmpty ? null : target,
                       options: () => {
                         for (final s in state.sites)
-                          '${s['id']}':
-                              '${t.isAr ? s['nameAr'] ?? s['nameEn'] : s['nameEn'] ?? s['nameAr'] ?? s['code']}',
+                          '${s.value('id')}':
+                              '${t.isAr ? s.value('nameAr') ?? s.value('nameEn') : s.value('nameEn') ?? s.value('nameAr') ?? s.value('code')}',
                       },
                       onChanged: (v) => set(() => target = v),
                     ),
@@ -120,7 +120,7 @@ extension _FiltersSheetStateParts4 on _FiltersSheetState {
                         children: [
                           Expanded(
                             child: Text(
-                              '${share['subjectUserName'] ?? share['subjectRole'] ?? share['subjectSiteCode'] ?? ''}',
+                              '${share.value('subjectUserName') ?? share.value('subjectRole') ?? share.value('subjectSiteCode') ?? ''}',
                               style: flowText(Tk.tSm),
                             ),
                           ),
@@ -130,7 +130,7 @@ extension _FiltersSheetStateParts4 on _FiltersSheetState {
                                 t,
                                 () => _cubit.unshareSavedFilter(
                                   id,
-                                  '${share['id']}',
+                                  '${share.value('id')}',
                                 ),
                                 'documents.filterUnshared',
                               );

@@ -22,7 +22,7 @@ class _BulkFormState extends State<_BulkForm> {
   Future<void> _run() async {
     final t = context.read<LocaleCubit>().state;
     final r = await context.read<BulkArchiveCubit>().run(
-      siteId: _site ?? '${widget.sites.first['id']}',
+      siteId: _site ?? '${widget.sites.first.value('id')}',
       typeCode: _type.text,
       date: _date!,
       filename: _file!.name,
@@ -31,9 +31,9 @@ class _BulkFormState extends State<_BulkForm> {
     if (r != null && mounted) {
       context.safePop<Object?>(
         t('archive.importSummary')
-            .replaceAll('{created}', '${r['created'] ?? 0}')
-            .replaceAll('{duplicates}', '${r['duplicates'] ?? 0}')
-            .replaceAll('{failed}', '${r['failed'] ?? 0}'),
+            .replaceAll('{created}', '${r.value('created') ?? 0}')
+            .replaceAll('{duplicates}', '${r.value('duplicates') ?? 0}')
+            .replaceAll('{failed}', '${r.value('failed') ?? 0}'),
       );
     }
   }
@@ -69,8 +69,8 @@ class _BulkFormState extends State<_BulkForm> {
                 items: [
                   for (final si in widget.sites)
                     DropdownMenuItem(
-                      value: '${si['id']}',
-                      child: Text('${si['code'] ?? si['nameEn']}'),
+                      value: '${si.value('id')}',
+                      child: Text('${si.value('code') ?? si.value('nameEn')}'),
                     ),
                 ],
                 onChanged: (v) => setState(() => _site = v),

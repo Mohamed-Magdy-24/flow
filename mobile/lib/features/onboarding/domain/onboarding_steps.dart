@@ -14,7 +14,7 @@ class OnboardingStep {
 
 /// Whether [me] holds any of [capabilities] in its effective map.
 bool hasAnyCapability(PayloadDto me, List<String> capabilities) {
-  final effective = me['effective'];
+  final effective = me.value('effective');
   if (effective is! Map) return false;
   return capabilities.any((c) => effective[c] == true);
 }
@@ -51,6 +51,6 @@ List<OnboardingStep> onboardingStepsFor(PayloadDto me) => [
 /// The server stamps `onboardingCompletedAt` on PATCH /me/onboarding;
 /// a missing or empty stamp is a first sign-in.
 bool onboardingDone(PayloadDto me) {
-  final at = me['onboardingCompletedAt'];
+  final at = me.value('onboardingCompletedAt');
   return at is String && at.isNotEmpty;
 }
