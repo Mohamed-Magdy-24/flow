@@ -1,7 +1,7 @@
 import { __MonitoringService_papers as __delegate_MonitoringService_papers } from './part_1.js';
 import type pg from 'pg';
 import { forbidden } from '../../shared/errors.js';
-import { visibleSiteIds, type Principal } from '../../domain/authorization.js';
+import { visibleSiteIds, scopeIds, scopeAllowsSite, siteScope, type Principal } from '../../domain/authorization.js';
 import { can } from '../../domain/capabilities.js';
 import { MONITORING_PEOPLE_LIMIT, NO_MATCH_ID } from '../../shared/constants.js';
 import { emptyCounts, addCounts, mergeMoney, moneyList } from './part_1.js';
@@ -14,8 +14,8 @@ constructor( readonly pool: pg.Pool) {}
   }
 async people(p: Principal, year: number, activeSiteId: string | undefined): Promise<PersonRow[]> {
     this.require(p);
-    const vis = visibleSiteIds(p);
-    const siteFilter = activeSiteId !== undefined ? [activeSiteId] : vis === 'all' ? null : vis.length > 0 ? [...vis] : [NO_MATCH_ID];
+    const vis = siteScope(p);
+    const siteFilter = activeSiteId !== undefined ? [activeSiteId] : vis.kind==='all' ? null : scopeIds(vis).length > 0 ? [...scopeIds(vis)] : [NO_MATCH_ID];
     const [papers, steps, accounts] = await Promise.all([this.papers(year, siteFilter), this.steps(year, siteFilter), this.accounts(p)]);
     const rows: PersonRow[] = [];
     for (const account of accounts) {
@@ -106,7 +106,7 @@ async people(p: Principal, year: number, activeSiteId: string | undefined): Prom
  async accounts(p: Principal): Promise<
     { userId: string; publicId: string; fullName: string; departmentNameEn: string | null; departmentNameAr: string | null; siteCodes: string[]; siteIds: string[]; departmentSiteId: string | null }[]
   > {
-    const vis = visibleSiteIds(p);
+    const vis = siteScope(p);
     const r = await this.pool.query(
       `SELECT u.id, u.public_id, u.full_name, dep.name_en AS department_name_en, dep.name_ar AS department_name_ar, dep.site_id AS department_site_id,
               COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = u.id), '{}') AS site_ids,
@@ -128,10 +128,10 @@ async people(p: Principal, year: number, activeSiteId: string | undefined): Prom
         departmentSiteId: (x.department_site_id as string | null) ?? null,
       }))
       .filter((u) => {
-        if (vis === 'all') return true;
+        if (vis.kind==='all') return true;
         if (u.userId === p.id) return true;
-        if (u.siteIds.some((s) => vis.includes(s))) return true;
-        return u.departmentSiteId !== null && vis.includes(u.departmentSiteId);
+        if (u.siteIds.some((s) => scopeAllowsSite(vis,s))) return true;
+        return u.departmentSiteId !== null && scopeAllowsSite(vis,u.departmentSiteId);
       });
   }
 

@@ -1,6 +1,6 @@
 import type pg from 'pg';
 import { forbidden, notFound } from '../shared/errors.js';
-import { visibleSiteIds, type Principal } from '../domain/authorization.js';
+import { visibleSiteIds, scopeIds, siteScope, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
 import { normaliseGrants, type PaperGrantInput, type PaperPermissionKind } from '../domain/paper-permissions.js';
@@ -42,7 +42,7 @@ export class PaperPermissionService {
   /** Everything the access screen needs in one read: the kinds, the factories, and the people with their rights. */
   async overview(p: Principal): Promise<PaperPermissionOverview> {
     this.requireAccess(p);
-    const vis = visibleSiteIds(p);
+    const vis = siteScope(p);
     const [kinds, sites, people] = await Promise.all([
       this.repo.kinds(this.pool),
       this.pool.query('SELECT id, code, name_en, name_ar FROM sites WHERE active ORDER BY code'),
@@ -56,7 +56,7 @@ export class PaperPermissionService {
                 OR EXISTS (SELECT 1 FROM user_sites v WHERE v.user_id = u.id AND v.site_id = ANY($2::uuid[]))
                 OR u.department_id IN (SELECT id FROM departments WHERE site_id = ANY($2::uuid[])))
          ORDER BY u.full_name`,
-        [vis === 'all', vis === 'all' ? [] : [...vis], p.id],
+        [vis.kind==='all', vis.kind==='all' ? [] : [...scopeIds(vis)], p.id],
       ),
     ]);
     const grants = await this.repo.listForUsers(this.pool, people.rows.map((x) => x.id as string));

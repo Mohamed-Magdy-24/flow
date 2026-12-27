@@ -2,7 +2,7 @@ import { can } from '../domain/capabilities.js';
 import { Readable } from 'node:stream';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { visibleSiteIds, type Principal } from '../domain/authorization.js';
+import { visibleSiteIds, scopeIds, siteScope, type Principal } from '../domain/authorization.js';
 import type { ArchiveItemRow, ArchiveFileRow } from '../infrastructure/repositories/archive-repository.js';
 import { uploadRefused } from '../domain/upload-policy.js';
 import { peekHead } from '../shared/peek-stream.js';
@@ -39,8 +39,8 @@ export class ArchiveItemService extends ArchiveCore {
     if (f.siteId && !siteIds.includes(f.siteId)) return { items: [], total: 0, totalCapped: false };
     let linkedSiteIds: string[] | undefined;
     if (f.q && can(p, 'archive.crossSearch')) {
-      const vis = visibleSiteIds(p);
-      linkedSiteIds = vis === 'all' ? (await this.pool.query('SELECT id FROM sites')).rows.map((r) => r.id as string) : [...vis];
+      const vis = siteScope(p);
+      linkedSiteIds = vis.kind==='all' ? (await this.pool.query('SELECT id FROM sites')).rows.map((r) => r.id as string) : [...scopeIds(vis)];
     }
     const { mine, ...rest } = f;
     return this.repo.search(this.pool, { ...rest, ...(mine ? { creatorId: p.id } : {}), siteIds, ...(linkedSiteIds ? { linkedSiteIds } : {}) });

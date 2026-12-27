@@ -1,6 +1,6 @@
 import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
-import { visibleSiteIds, type Principal } from '../domain/authorization.js';
+import { visibleSiteIds, scopeIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope, stopBoundCallsForRemovedSites } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
 import { DEFAULT_SITE_RIGHTS, normaliseGrants, type PaperGrantInput } from '../domain/paper-permissions.js';
@@ -39,14 +39,14 @@ export class AccountAccessService extends AccountCore {
   async accessOptions(p: Principal): Promise<{ types: { code: string; nameEn: string; nameAr: string }[]; sites: { id: string; code: string; nameEn: string; nameAr: string }[]; departments: { id: string; siteId: string; nameEn: string; nameAr: string }[] }> {
     this.requireAccess(p);
     const t = await this.pool.query('SELECT code, name_en, name_ar FROM document_types WHERE enabled ORDER BY code');
-    const vis = visibleSiteIds(p);
+    const vis = siteScope(p);
     const s = await this.pool.query(
       'SELECT id, code, name_en, name_ar FROM sites WHERE active AND ($1::bool OR id = ANY($2::uuid[])) ORDER BY code',
-      [vis === 'all', vis === 'all' ? [] : [...vis]],
+      [vis.kind==='all', vis.kind==='all' ? [] : [...scopeIds(vis)]],
     );
     const d = await this.pool.query(
       'SELECT id, site_id, name_en, name_ar FROM departments WHERE ($1::bool OR site_id = ANY($2::uuid[])) ORDER BY site_id, name_en',
-      [vis === 'all', vis === 'all' ? [] : [...vis]],
+      [vis.kind==='all', vis.kind==='all' ? [] : [...scopeIds(vis)]],
     );
     return {
       departments: d.rows.map((x) => ({ id: x.id, siteId: x.site_id, nameEn: x.name_en, nameAr: x.name_ar })),
@@ -57,7 +57,7 @@ export class AccountAccessService extends AccountCore {
 
   async listAccess(p: Principal): Promise<AccessUser[]> {
     this.requireAccess(p);
-    const vis = visibleSiteIds(p);
+    const vis = siteScope(p);
     const r = await this.pool.query(
       `SELECT u.id, u.public_id, u.full_name, u.email, u.created_at, u.avatar IS NOT NULL AS has_avatar, u.department_id,
          COALESCE((SELECT array_agg(ro.code) FROM user_roles ur JOIN roles ro ON ro.id = ur.role_id WHERE ur.user_id = u.id), '{}') AS role_codes,
@@ -66,7 +66,7 @@ export class AccountAccessService extends AccountCore {
        FROM users u WHERE u.status = 'active'
          AND ($1::boolean OR u.id = $3 OR EXISTS (SELECT 1 FROM user_sites v WHERE v.user_id = u.id AND v.site_id = ANY($2::uuid[])) OR u.department_id IN (SELECT id FROM departments WHERE site_id = ANY($2::uuid[])))
        ORDER BY (SELECT count(*) FROM user_roles x WHERE x.user_id = u.id) , u.created_at DESC`,
-      [vis === 'all', vis === 'all' ? [] : [...vis], p.id],
+      [vis.kind==='all', vis.kind==='all' ? [] : [...scopeIds(vis)], p.id],
     );
     return r.rows.map((x) => ({
       id: x.id, publicId: x.public_id, fullName: x.full_name, email: x.email, roleCodes: x.role_codes, siteIds: x.site_ids,
@@ -121,8 +121,8 @@ export class AccountAccessService extends AccountCore {
       const prevSites = new Set<string>(before.rows[0].sites);
       // A scoped administrator replaces only locations in their scope;
       // grants elsewhere are preserved (and their bound links keep working).
-      const vis = visibleSiteIds(p);
-      const preserved = vis === 'all' ? [] : [...prevSites].filter((x) => !vis.includes(x));
+      const vis = siteScope(p);
+      const preserved = vis.kind==='all' ? [] : [...prevSites].filter((x) => !scopeAllowsSite(vis,x));
       const effectiveSiteIds = [...new Set([...siteIds, ...preserved])];
       await tx.query('DELETE FROM user_sites WHERE user_id = $1', [userId]);
       if (effectiveSiteIds.length) await tx.query('INSERT INTO user_sites (user_id, site_id, is_default, assigned_by) SELECT $1, site_id, site_id = $3, $4 FROM unnest($2::uuid[]) AS site_id', [userId, effectiveSiteIds, effectiveSiteIds[0], p.id]);
