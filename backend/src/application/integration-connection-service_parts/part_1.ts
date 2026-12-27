@@ -6,7 +6,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { type MappingInput } from '../integration-core.js';
 import { IntegrationConnectionService } from './part_0.js';
 
-IntegrationConnectionService.prototype.addMapping = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, input: MappingInput) {
+const __proto_IntegrationConnectionService_addMapping: IntegrationConnectionService['addMapping'] = async function(this: IntegrationConnectionService, p: Principal, integrationId: string, input: MappingInput) {
     const row = await this.loadConnection(integrationId);
     this.assertOwner(p, row);
     this.assertLive(row);
@@ -89,8 +89,9 @@ IntegrationConnectionService.prototype.addMapping = async function(this: Integra
       return { id: r.rows[0].id as string };
     });
   };
+try { IntegrationConnectionService.prototype.addMapping = __proto_IntegrationConnectionService_addMapping; } catch { queueMicrotask(() => { IntegrationConnectionService.prototype.addMapping = __proto_IntegrationConnectionService_addMapping; }); }
 
-IntegrationConnectionService.prototype.detail = async function(this: IntegrationConnectionService, p: Principal, id: string) {
+const __proto_IntegrationConnectionService_detail: IntegrationConnectionService['detail'] = async function(this: IntegrationConnectionService, p: Principal, id: string) {
     const row = await this.loadConnection(id);
     const mine = row.owner_user_id === p.id;
     const shared = isPersonalLink(row.site_id) ? null : await this.sharedWith(p, id);
@@ -157,3 +158,4 @@ IntegrationConnectionService.prototype.detail = async function(this: Integration
       full: true as const,
     };
   };
+try { IntegrationConnectionService.prototype.detail = __proto_IntegrationConnectionService_detail; } catch { queueMicrotask(() => { IntegrationConnectionService.prototype.detail = __proto_IntegrationConnectionService_detail; }); }

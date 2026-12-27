@@ -113,7 +113,7 @@ export interface UserRepository {
   loadProfile(db: Db, userId: string): Promise<UserProfile | null>;
 }
 
-UserRepository.prototype.loadPrincipalRow = async function(this: UserRepository, db: Db, userId: string, token: { jti: string; now: Date } | null) {
+const __proto_UserRepository_loadPrincipalRow: UserRepository['loadPrincipalRow'] = async function(this: UserRepository, db: Db, userId: string, token: { jti: string; now: Date } | null) {
     const r = await db.query(
       `SELECT u.id, u.department_id, u.status, u.must_change_password,
          COALESCE((SELECT array_agg(r.code) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.active), '{}') AS roles,
@@ -145,3 +145,4 @@ UserRepository.prototype.loadPrincipalRow = async function(this: UserRepository,
       mustChangePassword: row.must_change_password === true,
     } };
   };
+try { UserRepository.prototype.loadPrincipalRow = __proto_UserRepository_loadPrincipalRow; } catch { queueMicrotask(() => { UserRepository.prototype.loadPrincipalRow = __proto_UserRepository_loadPrincipalRow; }); }

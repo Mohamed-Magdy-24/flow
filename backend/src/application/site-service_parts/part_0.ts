@@ -136,7 +136,7 @@ export interface SiteService {
   create(p: Principal, input: { code: string; nameEn: string; nameAr: string; address?: string | undefined }): Promise<SiteRow>;
 }
 
-SiteService.prototype.createUser = async function(this: SiteService, p: Principal, input: { email: string; fullName: string; password: string; roleCodes: string[]; departmentId?: string | undefined; siteIds?: string[] | undefined }) {
+const __proto_SiteService_createUser: SiteService['createUser'] = async function(this: SiteService, p: Principal, input: { email: string; fullName: string; password: string; roleCodes: string[]; departmentId?: string | undefined; siteIds?: string[] | undefined }) {
     this.requireUserAdmin(p);
     const roles = [...new Set(input.roleCodes)];
     assertNoTopRoles(await this.checkedRoles(roles), p);
@@ -172,3 +172,4 @@ SiteService.prototype.createUser = async function(this: SiteService, p: Principa
     });
     return result;
   };
+try { SiteService.prototype.createUser = __proto_SiteService_createUser; } catch { queueMicrotask(() => { SiteService.prototype.createUser = __proto_SiteService_createUser; }); }

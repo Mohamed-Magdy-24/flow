@@ -77,7 +77,7 @@ export interface ODataSourceService {
   load(integrationId: string, sourceId: string): Promise<{ source: Record<string, unknown> }>;
 }
 
-ODataSourceService.prototype.browseArchive = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, f: { q?: string; type?: string; from?: string; to?: string; limit: number; offset: number }) {
+const __proto_ODataSourceService_browseArchive: ODataSourceService['browseArchive'] = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, f: { q?: string; type?: string; from?: string; to?: string; limit: number; offset: number }) {
     // No archive right at all is a refusal before the connection is even
     // looked up, as before; an unshared connection stays a 404 for a reader
     // who holds the right, so its existence is not leaked either way.
@@ -169,3 +169,4 @@ ODataSourceService.prototype.browseArchive = async function(this: ODataSourceSer
       ownerName: (owner?.full_name as string | undefined) ?? null,
     };
   };
+try { ODataSourceService.prototype.browseArchive = __proto_ODataSourceService_browseArchive; } catch { queueMicrotask(() => { ODataSourceService.prototype.browseArchive = __proto_ODataSourceService_browseArchive; }); }

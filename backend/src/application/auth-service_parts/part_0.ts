@@ -110,7 +110,7 @@ export interface AuthService {
   issueRecoveryCodes(tx: pg.PoolClient, userId: string): Promise<string[]>;
 }
 
-AuthService.prototype.verifyTwoFactor = async function(this: AuthService, challengeToken: string, code: string, clientAddress: string) {
+const __proto_AuthService_verifyTwoFactor: AuthService['verifyTwoFactor'] = async function(this: AuthService, challengeToken: string, code: string, clientAddress: string) {
     const tokenHash = this.refreshCodec.digest(challengeToken);
     const challenge = await this.totp.findChallenge(this.pool, tokenHash);
     if (!challenge || challenge.expiresAt < new Date()) {
@@ -160,3 +160,4 @@ AuthService.prototype.verifyTwoFactor = async function(this: AuthService, challe
     if (outcome === 'refused') throw unauthorized('Invalid credentials');
     return outcome;
   };
+try { AuthService.prototype.verifyTwoFactor = __proto_AuthService_verifyTwoFactor; } catch { queueMicrotask(() => { AuthService.prototype.verifyTwoFactor = __proto_AuthService_verifyTwoFactor; }); }

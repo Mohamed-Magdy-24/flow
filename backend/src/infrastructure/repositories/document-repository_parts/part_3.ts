@@ -5,7 +5,7 @@ import { DOC_COLUMNS, mapDoc, LIST_SELECT } from './part_4.js';
 import type { DocumentTypeRow } from './part_4.js';
 import { mapItem } from './part_5.js';
 
-DocumentRepository.prototype.detail = async function(this: DocumentRepository, db: Db, id: string) {
+const __proto_DocumentRepository_detail: DocumentRepository['detail'] = async function(this: DocumentRepository, db: Db, id: string) {
     const r = await db.query(
       `SELECT ${DOC_COLUMNS}, d.created_at, t.code AS type_code, s.code AS site_code, s.name_en AS site_name_en, s.name_ar AS site_name_ar,
               dep.name_en AS department_name_en, dep.name_ar AS department_name_ar,
@@ -37,8 +37,9 @@ DocumentRepository.prototype.detail = async function(this: DocumentRepository, d
         }
       : null;
   };
+try { DocumentRepository.prototype.detail = __proto_DocumentRepository_detail; } catch { queueMicrotask(() => { DocumentRepository.prototype.detail = __proto_DocumentRepository_detail; }); }
 
-DocumentRepository.prototype.timeline = async function(this: DocumentRepository, db: Db, documentId: string) {
+const __proto_DocumentRepository_timeline: DocumentRepository['timeline'] = async function(this: DocumentRepository, db: Db, documentId: string) {
     const steps = await db.query(
       `SELECT si.step_no, si.revision, si.decision, si.comment, si.assigned_at, si.received_at, si.decided_at, si.branch_side, u.full_name AS assignee_name,
               ou.full_name AS on_behalf_name,
@@ -60,8 +61,9 @@ DocumentRepository.prototype.timeline = async function(this: DocumentRepository,
     );
     return { steps: steps.rows, handover: handover.rows };
   };
+try { DocumentRepository.prototype.timeline = __proto_DocumentRepository_timeline; } catch { queueMicrotask(() => { DocumentRepository.prototype.timeline = __proto_DocumentRepository_timeline; }); }
 
-DocumentRepository.prototype.insertDraft = async function(this: DocumentRepository, db: Db, p: {
+const __proto_DocumentRepository_insertDraft: DocumentRepository['insertDraft'] = async function(this: DocumentRepository, db: Db, p: {
       type: DocumentTypeRow;
       siteId: string;
       departmentId: string | null;
@@ -81,8 +83,9 @@ DocumentRepository.prototype.insertDraft = async function(this: DocumentReposito
     );
     return mapDoc(r.rows[0]);
   };
+try { DocumentRepository.prototype.insertDraft = __proto_DocumentRepository_insertDraft; } catch { queueMicrotask(() => { DocumentRepository.prototype.insertDraft = __proto_DocumentRepository_insertDraft; }); }
 
-DocumentRepository.prototype.visibility = function(this: DocumentRepository, p: Principal, params: unknown[], holderIds: readonly string[] = []) {
+const __proto_DocumentRepository_visibility: DocumentRepository['visibility'] = function(this: DocumentRepository, p: Principal, params: unknown[], holderIds: readonly string[] = []) {
     const parts: string[] = [];
     for (const scope of viewScopes(p)) {
       if (scope.kind === 'own') {
@@ -105,8 +108,9 @@ DocumentRepository.prototype.visibility = function(this: DocumentRepository, p: 
     params.push(p.id);
     return `(${parts.join(' OR ')}) AND (d.status <> 'DRAFT' OR d.creator_id = $${params.length})`;
   };
+try { DocumentRepository.prototype.visibility = __proto_DocumentRepository_visibility; } catch { queueMicrotask(() => { DocumentRepository.prototype.visibility = __proto_DocumentRepository_visibility; }); }
 
-DocumentRepository.prototype.loadWorkflow = async function(this: DocumentRepository, db: Db, workflowId: string) {
+const __proto_DocumentRepository_loadWorkflow: DocumentRepository['loadWorkflow'] = async function(this: DocumentRepository, db: Db, workflowId: string) {
     const w = await db.query('SELECT code, name, terminal_state FROM workflows WHERE id = $1', [workflowId]);
     const steps = await db.query(
       'SELECT id, step_no, role_code, assignee_user_id, resolver, action_kind, return_to, requires_signature FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no',
@@ -128,8 +132,9 @@ DocumentRepository.prototype.loadWorkflow = async function(this: DocumentReposit
       })),
     };
   };
+try { DocumentRepository.prototype.loadWorkflow = __proto_DocumentRepository_loadWorkflow; } catch { queueMicrotask(() => { DocumentRepository.prototype.loadWorkflow = __proto_DocumentRepository_loadWorkflow; }); }
 
-DocumentRepository.prototype.inbox = async function(this: DocumentRepository, db: Db, p: Principal, activeSiteId: string | undefined, page: { limit: number; offset: number; totalCap: number }) {
+const __proto_DocumentRepository_inbox: DocumentRepository['inbox'] = async function(this: DocumentRepository, db: Db, p: Principal, activeSiteId: string | undefined, page: { limit: number; offset: number; totalCap: number }) {
     const held = await this.holderRows(db, p, { activeSiteId });
     const total = Math.min(held.length, page.totalCap);
     const slice = held.slice(page.offset, page.offset + page.limit);
@@ -145,8 +150,9 @@ DocumentRepository.prototype.inbox = async function(this: DocumentRepository, db
       totalCapped: held.length >= page.totalCap,
     };
   };
+try { DocumentRepository.prototype.inbox = __proto_DocumentRepository_inbox; } catch { queueMicrotask(() => { DocumentRepository.prototype.inbox = __proto_DocumentRepository_inbox; }); }
 
-DocumentRepository.prototype.issueNumber = async function(this: DocumentRepository, db: Db, type: DocumentTypeRow, siteId: string, siteCode: string, year: number) {
+const __proto_DocumentRepository_issueNumber: DocumentRepository['issueNumber'] = async function(this: DocumentRepository, db: Db, type: DocumentTypeRow, siteId: string, siteCode: string, year: number) {
     const r = await db.query(
       `INSERT INTO numbering_counters (doc_type_id, year, site_id, last_value) VALUES ($1, $2, $3, 1)
        ON CONFLICT (doc_type_id, year, site_id) DO UPDATE SET last_value = numbering_counters.last_value + 1
@@ -158,11 +164,13 @@ DocumentRepository.prototype.issueNumber = async function(this: DocumentReposito
     const n = String(r.rows[0].last_value).padStart(5, '0');
     return `${type.code}-${siteCode}-${year}-${n}`;
   };
+try { DocumentRepository.prototype.issueNumber = __proto_DocumentRepository_issueNumber; } catch { queueMicrotask(() => { DocumentRepository.prototype.issueNumber = __proto_DocumentRepository_issueNumber; }); }
 
-DocumentRepository.prototype.updateContent = async function(this: DocumentRepository, db: Db, id: string, p: { amount: string | null; currency: string | null; summary: string; payload: Record<string, unknown> }) {
+const __proto_DocumentRepository_updateContent: DocumentRepository['updateContent'] = async function(this: DocumentRepository, db: Db, id: string, p: { amount: string | null; currency: string | null; summary: string; payload: Record<string, unknown> }) {
     await db.query(
       `UPDATE documents SET amount = $2, currency = $3, summary = $4, payload = $5, version = version + 1, updated_at = now()
        WHERE id = $1`,
       [id, p.amount, p.currency, p.summary, JSON.stringify(p.payload)],
     );
   };
+try { DocumentRepository.prototype.updateContent = __proto_DocumentRepository_updateContent; } catch { queueMicrotask(() => { DocumentRepository.prototype.updateContent = __proto_DocumentRepository_updateContent; }); }

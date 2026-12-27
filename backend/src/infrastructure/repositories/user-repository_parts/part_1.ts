@@ -3,7 +3,7 @@ import { RuleRepository } from '../rule-repository.js';
 import type { RoleCode } from '../../../domain/roles.js';
 import { UserRepository } from './part_0.js';
 
-UserRepository.prototype.loadProfile = async function(this: UserRepository, db: Db, userId: string) {
+const __proto_UserRepository_loadProfile: UserRepository['loadProfile'] = async function(this: UserRepository, db: Db, userId: string) {
     const u = await db.query('SELECT id, email, full_name, locale, theme, accent, onboarding_completed_at, pending_guide_roles, guide_seen_roles, public_id, job_title, phone, department_id, avatar IS NOT NULL AS has_avatar FROM users WHERE id = $1', [userId]);
     const row = u.rows[0];
     if (!row) return null;
@@ -39,6 +39,7 @@ UserRepository.prototype.loadProfile = async function(this: UserRepository, db: 
       sites: sites.rows.map((s) => ({ id: s.id, code: s.code, nameEn: s.name_en, nameAr: s.name_ar, isDefault: s.is_default })),
     };
   };
+try { UserRepository.prototype.loadProfile = __proto_UserRepository_loadProfile; } catch { queueMicrotask(() => { UserRepository.prototype.loadProfile = __proto_UserRepository_loadProfile; }); }
 
 export const RULES = new RuleRepository();
 

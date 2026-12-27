@@ -2,7 +2,7 @@ import { PushSendError, pushMessageFor, type PushMessage, type PushSubscriptionI
 import type { ClaimedDelivery } from '../../infrastructure/repositories/push-repository.js';
 import { PushService } from './part_0.js';
 
-PushService.prototype.deliver = async function(this: PushService, d: ClaimedDelivery) {
+const __proto_PushService_deliver: PushService['deliver'] = async function(this: PushService, d: ClaimedDelivery) {
     const message = pushMessageFor(d.event, d.locale, {
       notificationId: d.notificationId,
       documentId: d.documentId,
@@ -50,6 +50,7 @@ PushService.prototype.deliver = async function(this: PushService, d: ClaimedDeli
       return 'failed';
     }
   };
+try { PushService.prototype.deliver = __proto_PushService_deliver; } catch { queueMicrotask(() => { PushService.prototype.deliver = __proto_PushService_deliver; }); }
 
 export interface FcmSender {
   send(token: string, message: PushMessage): Promise<void>;

@@ -8,7 +8,7 @@ import type { AutomationVia } from '../../domain/automation-policy.js';
 import { toState, type IdempotentRequest } from '../document-core.js';
 import { DocumentLifecycleService } from './part_0.js';
 
-DocumentLifecycleService.prototype.returnDocument = async function(this: DocumentLifecycleService, p: Principal, id: string, version: number, comment: string, to?: 'creator' | 'accounts_admin', via?: AutomationVia, idem?: IdempotentRequest | null) {
+const __proto_DocumentLifecycleService_returnDocument: DocumentLifecycleService['returnDocument'] = async function(this: DocumentLifecycleService, p: Principal, id: string, version: number, comment: string, to?: 'creator' | 'accounts_admin', via?: AutomationVia, idem?: IdempotentRequest | null) {
     const clean = state.validateReturnComment(comment);
     return this.runIdempotentAction(p, id, idem, { version, comment, to: to ?? null }, async (tx) => {
       const { doc, wf, step } = await this.lockInReview(tx, id, version);
@@ -59,8 +59,9 @@ DocumentLifecycleService.prototype.returnDocument = async function(this: Documen
       await this.resolveSubflowParent(tx, { ...doc, status: t.status, currentStep: null }, p.id);
     });
   };
+try { DocumentLifecycleService.prototype.returnDocument = __proto_DocumentLifecycleService_returnDocument; } catch { queueMicrotask(() => { DocumentLifecycleService.prototype.returnDocument = __proto_DocumentLifecycleService_returnDocument; }); }
 
-DocumentLifecycleService.prototype.spawnFromNode = async function(this: DocumentLifecycleService, tx: Tx, input: { doc: DocumentRow; stepNo: number; approverId: string }) {
+const __proto_DocumentLifecycleService_spawnFromNode: DocumentLifecycleService['spawnFromNode'] = async function(this: DocumentLifecycleService, tx: Tx, input: { doc: DocumentRow; stepNo: number; approverId: string }) {
     const node = await tx.query('SELECT id, spawns FROM cycle_nodes WHERE workflow_id = $1 AND step_no = $2', [input.doc.workflowId, input.stepNo]);
     const spawns = (node.rows[0]?.spawns ?? []) as { typeCode?: string; required?: boolean }[];
     if (!node.rows[0] || spawns.length === 0) return;
@@ -111,6 +112,7 @@ DocumentLifecycleService.prototype.spawnFromNode = async function(this: Document
       await this.audit.append(tx, { actorId: input.approverId, entity: 'document', entityId: child.id, action: 'spawned_from_parent', before: null, after: { parentId: input.doc.id, number, required: spawn.required !== false } });
     }
   };
+try { DocumentLifecycleService.prototype.spawnFromNode = __proto_DocumentLifecycleService_spawnFromNode; } catch { queueMicrotask(() => { DocumentLifecycleService.prototype.spawnFromNode = __proto_DocumentLifecycleService_spawnFromNode; }); }
 
 export type Tx = pg.PoolClient;
 

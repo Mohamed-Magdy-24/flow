@@ -12,7 +12,7 @@ import { base32Decode, isRecoveryCodeShape, newTotpSecret, normalizeRecoveryCode
 import { AuthService } from './part_0.js';
 import type { TokenPair } from './part_2.js';
 
-AuthService.prototype.login = async function(this: AuthService, email: string, password: string, clientAddress: string) {
+const __proto_AuthService_login: AuthService['login'] = async function(this: AuthService, email: string, password: string, clientAddress: string) {
     const normalized = normalizeEmail(email);
     const scopes = this.loginScopes(normalized, clientAddress);
     const locked = await this.users.lockedAttemptKeys(this.pool, scopes.map((s) => s.key));
@@ -44,8 +44,9 @@ AuthService.prototype.login = async function(this: AuthService, email: string, p
     }
     return { kind: 'session', pair: await this.issue(record.id, randomUUID()) };
   };
+try { AuthService.prototype.login = __proto_AuthService_login; } catch { queueMicrotask(() => { AuthService.prototype.login = __proto_AuthService_login; }); }
 
-AuthService.prototype.refresh = async function(this: AuthService, refreshToken: string) {
+const __proto_AuthService_refresh: AuthService['refresh'] = async function(this: AuthService, refreshToken: string) {
     const outcome = await withTransaction(this.pool, async (tx): Promise<TokenPair | 'reuse' | 'invalid'> => {
       const stored = await this.refreshTokens.findForUpdate(tx, this.refreshCodec.digest(refreshToken));
       if (!stored) return 'invalid';
@@ -70,8 +71,9 @@ AuthService.prototype.refresh = async function(this: AuthService, refreshToken: 
     if (outcome === 'reuse' || outcome === 'invalid') throw unauthorized('Invalid refresh token');
     return outcome;
   };
+try { AuthService.prototype.refresh = __proto_AuthService_refresh; } catch { queueMicrotask(() => { AuthService.prototype.refresh = __proto_AuthService_refresh; }); }
 
-AuthService.prototype.beginTotpEnrollment = async function(this: AuthService, userId: string, password: string) {
+const __proto_AuthService_beginTotpEnrollment: AuthService['beginTotpEnrollment'] = async function(this: AuthService, userId: string, password: string) {
     if (!this.secrets.available) throw conflict('Two-factor authentication is not available on this installation');
     const current = await this.users.passwordHashFor(this.pool, userId);
     if (!current || !(await this.hasher.verify(current, password))) {
@@ -91,8 +93,9 @@ AuthService.prototype.beginTotpEnrollment = async function(this: AuthService, us
       expiresInSeconds: this.config.totp.enrollmentTtlMinutes * SECONDS_PER_MINUTE,
     };
   };
+try { AuthService.prototype.beginTotpEnrollment = __proto_AuthService_beginTotpEnrollment; } catch { queueMicrotask(() => { AuthService.prototype.beginTotpEnrollment = __proto_AuthService_beginTotpEnrollment; }); }
 
-AuthService.prototype.spendCode = async function(this: AuthService, tx: pg.PoolClient, userId: string, second: TotpRecord, code: string) {
+const __proto_AuthService_spendCode: AuthService['spendCode'] = async function(this: AuthService, tx: pg.PoolClient, userId: string, second: TotpRecord, code: string) {
     if (isRecoveryCodeShape(code)) {
       const spent = await this.totp.spendRecoveryCode(tx, userId, this.refreshCodec.digest(normalizeRecoveryCode(code)));
       return spent ? 'recovery' : null;
@@ -107,8 +110,9 @@ AuthService.prototype.spendCode = async function(this: AuthService, tx: pg.PoolC
     await this.totp.spendCounter(tx, userId, counter);
     return 'totp';
   };
+try { AuthService.prototype.spendCode = __proto_AuthService_spendCode; } catch { queueMicrotask(() => { AuthService.prototype.spendCode = __proto_AuthService_spendCode; }); }
 
-AuthService.prototype.confirmTotpEnrollment = async function(this: AuthService, userId: string, code: string) {
+const __proto_AuthService_confirmTotpEnrollment: AuthService['confirmTotpEnrollment'] = async function(this: AuthService, userId: string, code: string) {
     return withTransaction(this.pool, async (tx) => {
       const second = await this.totp.find(tx, userId);
       if (!second?.pendingSecretSealed || !second.pendingExpiresAt || second.pendingExpiresAt < new Date()) {
@@ -128,8 +132,9 @@ AuthService.prototype.confirmTotpEnrollment = async function(this: AuthService, 
       return { recoveryCodes };
     });
   };
+try { AuthService.prototype.confirmTotpEnrollment = __proto_AuthService_confirmTotpEnrollment; } catch { queueMicrotask(() => { AuthService.prototype.confirmTotpEnrollment = __proto_AuthService_confirmTotpEnrollment; }); }
 
-AuthService.prototype.adminResetTwoFactor = async function(this: AuthService, p: Principal, userId: string) {
+const __proto_AuthService_adminResetTwoFactor: AuthService['adminResetTwoFactor'] = async function(this: AuthService, p: Principal, userId: string) {
     if (!can(p, 'security.resetTwoFactor')) throw forbidden('Resetting two-factor authentication is not allowed for this account');
     if (userId === p.id) throw forbidden('Use the account security screen for your own account');
     await assertUserInScope(this.pool, p, userId);
@@ -147,8 +152,9 @@ AuthService.prototype.adminResetTwoFactor = async function(this: AuthService, p:
       return { wasEnabled };
     });
   };
+try { AuthService.prototype.adminResetTwoFactor = __proto_AuthService_adminResetTwoFactor; } catch { queueMicrotask(() => { AuthService.prototype.adminResetTwoFactor = __proto_AuthService_adminResetTwoFactor; }); }
 
-AuthService.prototype.issue = async function(this: AuthService, userId: string, familyId: string, db: pg.Pool | pg.PoolClient = this.pool) {
+const __proto_AuthService_issue: AuthService['issue'] = async function(this: AuthService, userId: string, familyId: string, db: pg.Pool | pg.PoolClient = this.pool) {
     const refreshToken = this.refreshCodec.generate();
     const access = await this.tokens.signAccess(userId);
     // The row keeps the access token's id and expiry, so ending the family also cuts this access token.
@@ -166,3 +172,4 @@ AuthService.prototype.issue = async function(this: AuthService, userId: string, 
       expiresIn: this.config.jwtAccessTtlSeconds,
     };
   };
+try { AuthService.prototype.issue = __proto_AuthService_issue; } catch { queueMicrotask(() => { AuthService.prototype.issue = __proto_AuthService_issue; }); }

@@ -12,7 +12,7 @@ import { toState } from '../document-core.js';
 import { DocumentReadService } from './part_0.js';
 import { paperFactsOf } from './part_2.js';
 
-DocumentReadService.prototype.detail = async function(this: DocumentReadService, p: Principal, id: string, bypassView = false) {
+const __proto_DocumentReadService_detail: DocumentReadService['detail'] = async function(this: DocumentReadService, p: Principal, id: string, bypassView = false) {
     const doc = await this.docs.detail(this.pool, id);
     if (!doc) throw notFound('Document not found');
     const wf = await this.docs.loadWorkflow(this.pool, doc.workflowId);
@@ -185,3 +185,4 @@ DocumentReadService.prototype.detail = async function(this: DocumentReadService,
       signatureOnFile: step && doc.status === 'IN_REVIEW' ? await this.userSignatures.has(this.pool, p.id) : false,
     };
   };
+try { DocumentReadService.prototype.detail = __proto_DocumentReadService_detail; } catch { queueMicrotask(() => { DocumentReadService.prototype.detail = __proto_DocumentReadService_detail; }); }

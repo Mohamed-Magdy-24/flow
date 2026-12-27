@@ -10,7 +10,7 @@ import { ConfigurationImportService } from './part_0.js';
 import { sameSteps } from './part_4.js';
 import type { WorkflowRow } from './part_4.js';
 
-ConfigurationImportService.prototype.applyAccess = async function(this: ConfigurationImportService, tx: pg.PoolClient, p: Principal, account: ConfigAccount, userId: string, ctx: { siteIds: string[]; departmentId: string | null; canTopRoles: boolean; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]) {
+const __proto_ConfigurationImportService_applyAccess: ConfigurationImportService['applyAccess'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, p: Principal, account: ConfigAccount, userId: string, ctx: { siteIds: string[]; departmentId: string | null; canTopRoles: boolean; types: Map<string, string> }, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]) {
     const held = new Set(((await tx.query('SELECT r.code FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1', [userId])).rows as { code: string }[]).map((x) => x.code));
     const wanted = account.roleCodes.length > 0 ? [...new Set(account.roleCodes)] : held.size > 0 ? [] : [ROLE.STANDARD_USER];
     const catalogue = await new RoleRepository().mapByCodes(tx, wanted);
@@ -83,8 +83,9 @@ ConfigurationImportService.prototype.applyAccess = async function(this: Configur
       record('access', `${account.email} type ${code}`, 'created');
     }
   };
+try { ConfigurationImportService.prototype.applyAccess = __proto_ConfigurationImportService_applyAccess; } catch { queueMicrotask(() => { ConfigurationImportService.prototype.applyAccess = __proto_ConfigurationImportService_applyAccess; }); }
 
-ConfigurationImportService.prototype.applyCycles = async function(this: ConfigurationImportService, tx: pg.PoolClient, file: ConfigurationFile, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void) {
+const __proto_ConfigurationImportService_applyCycles: ConfigurationImportService['applyCycles'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, file: ConfigurationFile, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void) {
     const workflows = new Map<string, WorkflowRow>();
     const steps = new Map<string, ConfigCycle['steps']>();
     for (const x of (await tx.query('SELECT id, code, name, terminal_state FROM workflows')).rows) {
@@ -136,3 +137,4 @@ ConfigurationImportService.prototype.applyCycles = async function(this: Configur
     }
     return target;
   };
+try { ConfigurationImportService.prototype.applyCycles = __proto_ConfigurationImportService_applyCycles; } catch { queueMicrotask(() => { ConfigurationImportService.prototype.applyCycles = __proto_ConfigurationImportService_applyCycles; }); }

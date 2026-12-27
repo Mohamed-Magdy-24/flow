@@ -6,7 +6,7 @@ import type { TransferChange, TransferEntity } from '../../infrastructure/reposi
 import { ConfigurationImportService } from './part_0.js';
 import { sameStatuses, canonicalJson } from './part_4.js';
 
-ConfigurationImportService.prototype.applyDocumentTypes = async function(this: ConfigurationImportService, tx: pg.PoolClient, file: ConfigurationFile, cycles: Map<string, { id: string; steps: ConfigCycle['steps'] }>, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]) {
+const __proto_ConfigurationImportService_applyDocumentTypes: ConfigurationImportService['applyDocumentTypes'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, file: ConfigurationFile, cycles: Map<string, { id: string; steps: ConfigCycle['steps'] }>, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]) {
     const existing = new Map<string, { id: string; workflowId: string; nameEn: string; nameAr: string; prefix: string; enabled: boolean; creatorRoles: string[]; minAttachments: number; requiresSignature: boolean; allowSelfPayment: boolean; approvalFields: string[]; attachmentSlots: unknown; signaturePlacements: unknown; formSchema: unknown }>();
     for (const x of (await tx.query('SELECT id, code, workflow_id, name_en, name_ar, numbering_prefix, enabled, creator_roles, min_attachments, requires_signature, allow_self_payment, approval_fields, attachment_slots, signature_placements, form_schema FROM document_types')).rows) {
       existing.set(x.code as string, {
@@ -97,3 +97,4 @@ ConfigurationImportService.prototype.applyDocumentTypes = async function(this: C
     }
     return byCode;
   };
+try { ConfigurationImportService.prototype.applyDocumentTypes = __proto_ConfigurationImportService_applyDocumentTypes; } catch { queueMicrotask(() => { ConfigurationImportService.prototype.applyDocumentTypes = __proto_ConfigurationImportService_applyDocumentTypes; }); }

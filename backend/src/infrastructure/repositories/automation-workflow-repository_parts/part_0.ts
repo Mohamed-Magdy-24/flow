@@ -129,7 +129,7 @@ export interface AutomationWorkflowRepository {
   insertWorkflow(db: Db, p: { nameEn: string; nameAr: string; siteId: string | null; ownerUserId: string; actingUserId: string; createdBy: string }): Promise<WorkflowRow>;
 }
 
-AutomationWorkflowRepository.prototype.workflowStats = async function(this: AutomationWorkflowRepository, db: Db, ids: readonly string[]) {
+const __proto_AutomationWorkflowRepository_workflowStats: AutomationWorkflowRepository['workflowStats'] = async function(this: AutomationWorkflowRepository, db: Db, ids: readonly string[]) {
     const out = new Map<string, { runs24h: number; failed24h: number; deadSteps: number; lastRunAt: Date | null; lastRunStatus: string | null }>();
     if (ids.length === 0) return out;
     const r = await db.query(
@@ -153,3 +153,4 @@ AutomationWorkflowRepository.prototype.workflowStats = async function(this: Auto
     }
     return out;
   };
+try { AutomationWorkflowRepository.prototype.workflowStats = __proto_AutomationWorkflowRepository_workflowStats; } catch { queueMicrotask(() => { AutomationWorkflowRepository.prototype.workflowStats = __proto_AutomationWorkflowRepository_workflowStats; }); }

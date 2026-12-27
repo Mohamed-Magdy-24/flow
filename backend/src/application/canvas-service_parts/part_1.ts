@@ -9,7 +9,7 @@ import { CanvasService } from './part_0.js';
 import { CYCLE_KINDS } from './part_4.js';
 import type { CanvasInput } from './part_4.js';
 
-CanvasService.prototype.deriveSteps = async function(this: CanvasService, tx: pg.PoolClient, workflowId: string) {
+const __proto_CanvasService_deriveSteps: CanvasService['deriveSteps'] = async function(this: CanvasService, tx: pg.PoolClient, workflowId: string) {
     const nodes = (await tx.query('SELECT id, kind, owner_role, owner_user_id, step_no, config, pos_x, pos_y, condition FROM cycle_nodes WHERE workflow_id = $1', [workflowId])).rows;
     const edges = (await tx.query('SELECT from_node, to_node, branch FROM cycle_edges WHERE workflow_id = $1', [workflowId])).rows;
     // Both sides of a condition are real stages and both are numbered, true side first. The old
@@ -73,8 +73,9 @@ CanvasService.prototype.deriveSteps = async function(this: CanvasService, tx: pg
       await tx.query('UPDATE cycle_nodes SET step_no = $2, updated_at = now() WHERE id = $1', [node.id, index + 1]);
     }
   };
+try { CanvasService.prototype.deriveSteps = __proto_CanvasService_deriveSteps; } catch { queueMicrotask(() => { CanvasService.prototype.deriveSteps = __proto_CanvasService_deriveSteps; }); }
 
-CanvasService.prototype.saveCycle = async function(this: CanvasService, p: Principal, workflowId: string, input: CanvasInput) {
+const __proto_CanvasService_saveCycle: CanvasService['saveCycle'] = async function(this: CanvasService, p: Principal, workflowId: string, input: CanvasInput) {
     this.requireManager(p);
     this.checkKinds(input, CYCLE_KINDS, 'cycle');
     // A cycle with no stage at all would leave every paper of its type unable to move, so it is
@@ -134,3 +135,4 @@ CanvasService.prototype.saveCycle = async function(this: CanvasService, p: Princ
       return this.loadCycle(tx, versioned);
     });
   };
+try { CanvasService.prototype.saveCycle = __proto_CanvasService_saveCycle; } catch { queueMicrotask(() => { CanvasService.prototype.saveCycle = __proto_CanvasService_saveCycle; }); }
