@@ -123,7 +123,7 @@ extension ApiClientAuth on ApiClient {
               },
             )
             .timeout(requestTimeout);
-      } catch (_) {}
+      } catch (e) { debugPrint('best-effort failed: '); }
     }
     await _storage.delete(AppConfig.refreshCookie);
     _sessionRefresh = null;

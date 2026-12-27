@@ -16,7 +16,7 @@ class _BulkFormState extends State<_BulkForm> {
     try {
       final f = await fp.FilePicker.pickFile();
       if (f != null && mounted) setState(() => _file = f);
-    } catch (_) {}
+    } catch (e) { debugPrint('best-effort failed: '); }
   }
 
   Future<void> _run() async {

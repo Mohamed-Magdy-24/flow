@@ -160,11 +160,11 @@ class ShellCubit extends Cubit<ShellState> {
     try {
       final saved = await _shell.savedFilters();
       if (!isClosed) emit(state.copy(savedFilters: saved));
-    } catch (_) {}
+    } catch (e) { debugPrint('best-effort failed: '); }
     try {
       final directory = await _shell.directory();
       if (!isClosed) emit(state.copy(directory: directory));
-    } catch (_) {}
+    } catch (e) { debugPrint('best-effort failed: '); }
   }
 
   /// Applies a saved filter whole: search, status, type, sort and the extra set.

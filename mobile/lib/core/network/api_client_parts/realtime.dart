@@ -48,7 +48,7 @@ extension ApiClientRealtime on ApiClient {
                   (jsonDecode(message) as Map)['type'] == 'ping') {
                 controller.add(null);
               }
-            } catch (_) {}
+            } catch (e) { debugPrint('best-effort failed: '); }
           }
         } catch (_) {
         } finally {
