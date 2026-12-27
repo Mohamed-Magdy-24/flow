@@ -1,0 +1,36 @@
+/* The live element on a row: an accent mark at the start, an accent dot where it stands now. */
+.theme__accentshow-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.theme__accentshow-mark {
+  inline-size: 2px;
+  block-size: 0.6rem;
+  background: var(--color-accent);
+}
+.theme__accentshow-line {
+  inline-size: 55%;
+  block-size: 0.16rem;
+  border-radius: 1px;
+  background: var(--color-text-muted);
+}
+.theme__accentshow-dot {
+  margin-inline-start: auto;
+  inline-size: 0.32rem;
+  block-size: 0.32rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+.theme__accenthint {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  max-width: 44rem;
+}
+
+@media (max-width: 780px) {
+  .theme__grid,
+  .theme__accents {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

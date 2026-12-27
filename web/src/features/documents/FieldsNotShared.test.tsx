@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import i18n from '../../i18n';
 import { FieldsNotShared } from './FieldsNotShared';
-
 /**
  * A paper with fields missing must not read as a paper nobody filled in. The line names what was
  * withheld, in the reader's language, and a paper with nothing withheld shows no line at all.

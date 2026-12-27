@@ -3,9 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../../shared/api/client';
 import { completeOnboarding, shouldShowOnboarding, type OnboardingProfile } from './onboarding-storage';
 import { clearPendingGrant, detectGrant, type PendingGrant } from './role-grant';
-import type { Profile } from '../../shared/api/types';
-import type { Location } from 'react-router-dom';
-import type { NavigateFunction } from 'react-router-dom';
+import { type Profile } from '../../shared/api/types';
+import { type Location, type NavigateFunction } from 'react-router-dom';
 
 export function useExperienceGate(
   profile: Profile | null,

@@ -1,0 +1,16 @@
+{
+  "inbox": {
+    "title": "Inbox",
+    "subtitle": "Direct messages with managers and admins about your documents.",
+    "search": "Search people or messages",
+    "empty": "No conversations yet",
+    "emptyHint": "A conversation starts when a manager or admin messages you, or when you message your manager about a returned paper.",
+    "noMessages": "No messages yet",
+    "pick": "Pick a conversation to read it.",
+    "unread": "{{count}} unread",
+    "composer": "Write a message",
+    "send": "Send",
+    "new": "New conversation",
+    "searchPeople": "Search people"
+  }
+}

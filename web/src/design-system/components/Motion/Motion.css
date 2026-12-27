@@ -1,3 +1,5 @@
-@import './Motion_parts/part_0.css';
-@import './Motion_parts/part_1.css';
-@import './Motion_parts/part_2.css';
+/* Motion styles, split into named sheets. Import order is the cascade
+   order of the original single sheet; do not reorder. */
+@import './MotionDotMatrixNetwork.css';
+@import './MotionStepTimeline.css';
+@import './MotionStatCards.css';

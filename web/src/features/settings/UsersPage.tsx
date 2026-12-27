@@ -1,2 +1,2 @@
-export { RoleChecks } from './UsersPage_parts/part_0';
-export { UsersPage } from './UsersPage_parts/part_1';
+export { RoleChecks } from './UsersPage/RoleChecks';
+export { UsersPage } from './UsersPage/UsersPage';

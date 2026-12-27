@@ -2,6 +2,8 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DocumentDetail } from '../../shared/api/types';
 import { iso } from '../../shared/bidi';
+import { PaperProgressBlocker } from './PaperProgressBlocker';
+import { documentStatusView } from './documentStatusView';
 import './CycleMap.css';
 
 interface Props {
@@ -21,8 +23,9 @@ export function CycleMap({ doc }: Props) {
   const { t } = useTranslation();
   const stages = [...doc.workflowSteps].sort((a, b) => a.stepNo - b.stepNo);
   const decisions = new Map(doc.steps.filter((s) => s.decision).map((s) => [s.step_no, s]));
-  const finished = doc.status === 'APPROVED' || doc.status === 'PAID';
-  const at = finished ? null : doc.status === 'IN_REVIEW' ? doc.currentStep : null;
+  const statusView = documentStatusView(doc.status, doc.currentStep);
+  const finished = statusView.finished;
+  const at = finished ? null : statusView.currentStage;
   const roleName = (stage: { roleCode: string | null; assigneeName?: string | null }) => stage.assigneeName ?? (stage.roleCode ? t(`roles.${stage.roleCode}`, { defaultValue: stage.roleCode }) : '');
 
   return (
@@ -31,6 +34,7 @@ export function CycleMap({ doc }: Props) {
         <span className="eyebrow">{t('flow.cycleTitle')}</span>
         <span className="cycle__count">{t('flow.stageOf', { n: at ?? stages.length, total: stages.length })}</span>
       </header>
+      <PaperProgressBlocker doc={doc} />
       <ol className="cycle__track">
         {stages.map((stage, index) => {
           const decision = decisions.get(stage.stepNo);

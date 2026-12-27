@@ -1,0 +1,18 @@
+{
+  "reference": {
+    "title": "الرمز من نظام السجلات",
+    "written": "كتبه {{connection}} في {{when}}",
+    "notYet": "لا يوجد رمز بعد. لم يُرسل شيء من أجله.",
+    "waiting": "أُرسل عبر {{connection}} في {{when}}. في انتظار الرمز.",
+    "pushFailed": "الإرسال لم يتم: {{error}} ({{when}}). سيُعاد، أو يمكن إعادته من الربط.",
+    "pushFailedUnknown": "لا إجابة",
+    "systemUpdates": "ما فعله النظام",
+    "systemNotDecision": "مكتوب من نظام آخر. هذه ليست قرارات على المستند.",
+    "kind": "ماذا",
+    "value": "القيمة",
+    "by": "بواسطة",
+    "kinds": {
+      "reference_written": "كُتب الرمز"
+    }
+  }
+}

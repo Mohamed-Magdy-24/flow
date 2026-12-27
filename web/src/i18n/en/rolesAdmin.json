@@ -1,0 +1,36 @@
+{
+  "rolesAdmin": {
+    "title": "Roles",
+    "subtitle": "Position roles are data: create one, set its flags and what it may do by default, and it works at once.",
+    "newRole": "New role",
+    "editRole": "Edit role — {{name}}",
+    "codeHint": "Lower-case letters, digits and underscores. The code never changes after creation.",
+    "flags": "Flags",
+    "bundle": "Default capabilities",
+    "holders": "Holders",
+    "system": "System",
+    "bundleHint": "What a holder of this role may do by default. Per-person overrides on the access screen still apply on top.",
+    "activeHint": "An inactive role cannot be assigned and stops counting for the people who hold it.",
+    "claimScope": "Claimed",
+    "flag": {
+      "allSites": "Every factory",
+      "siteWideView": "Site-wide view",
+      "topApprover": "Top approver",
+      "adminGrantOnly": "Administrator grants only",
+      "signupOffered": "Offered at sign-up"
+    },
+    "flagHint": {
+      "allSites": "Holders reach every factory, assigned or not.",
+      "siteWideView": "Holders see every document of the factories they can access.",
+      "topApprover": "Holders approve at the top of any factory's chain.",
+      "adminGrantOnly": "Only the Administrator may grant this role; lower admins cannot.",
+      "signupOffered": "Shown on the sign-up form while its claim is free."
+    },
+    "claim": {
+      "none": "Freely held",
+      "global": "Once, company-wide",
+      "factory": "Once per factory",
+      "department": "Once per department"
+    }
+  }
+}

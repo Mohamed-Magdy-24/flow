@@ -1,10 +1,11 @@
-import type { PayloadDto } from '../../shared/payload';
+import type { useInboxPage } from './useInboxPage';
+
+type InboxState = ReturnType<typeof useInboxPage>;
 import { FileText, Search, Send, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Avatar, Button, EmptyState, SkeletonRows } from '../../design-system/components';
-
-export function InboxPicker({ state }: { state: PayloadDto }) {
+export function InboxPicker({ state }: { state: InboxState }) {
   const { t } = useTranslation();
   if (!state.pickerOpen) return null;
   return (
@@ -23,10 +24,10 @@ export function InboxPicker({ state }: { state: PayloadDto }) {
         {state.contacts.isLoading ? <SkeletonRows label={t('common.loading')} /> : (
           <ul className="inbox__contacts">
             {(state.contacts.data?.items ?? [])
-              .filter((contact: PayloadDto) => !state.pickerTerm.trim()
+              .filter((contact) => !state.pickerTerm.trim()
                 || contact.full_name.toLowerCase().includes(state.pickerTerm.trim().toLowerCase())
                 || contact.email.toLowerCase().includes(state.pickerTerm.trim().toLowerCase()))
-              .map((contact: PayloadDto) => (
+              .map((contact) => (
                 <li key={contact.id}>
                   <button type="button" className="inbox__row"
                     onClick={() => state.openConv.mutate(contact.id)} disabled={state.openConv.isPending}>
@@ -34,8 +35,8 @@ export function InboxPicker({ state }: { state: PayloadDto }) {
                     <span className="inbox__rowmain">
                       <span className="inbox__name">{contact.full_name}{contact.public_id ? ` · ${contact.public_id}` : ''}</span>
                       <span className="inbox__preview">
-                        {contact.roles.filter((role: string) => role !== 'standard_user')
-                          .map((role: string) => t(`roles.${role}`, { defaultValue: role })).join(' · ')
+                        {contact.roles.filter((role) => role !== 'standard_user')
+                          .map((role) => t(`roles.${role}`, { defaultValue: role })).join(' · ')
                           || t('roles.standard_user')}
                       </span>
                     </span>
@@ -48,7 +49,7 @@ export function InboxPicker({ state }: { state: PayloadDto }) {
     </div>
   );
 }
-export function InboxThreadList({ state }: { state: PayloadDto }) {
+export function InboxThreadList({ state }: { state: InboxState }) {
   const { t } = useTranslation();
   return (
     <section className="inbox__list">
@@ -60,7 +61,7 @@ export function InboxThreadList({ state }: { state: PayloadDto }) {
       {state.list.isLoading ? <SkeletonRows label={t('common.loading')} /> :
         state.filtered.length === 0 ? <EmptyState title={t('inbox.empty')} body={t('inbox.emptyHint')} /> : (
           <ul className="inbox__threads">
-            {state.filtered.map((conversation: PayloadDto) => (
+            {state.filtered.map((conversation) => (
               <li key={conversation.id}>
                 <button type="button"
                   className={`inbox__row${conversation.id === state.activeId ? ' is-active' : ''}`}
@@ -88,7 +89,7 @@ export function InboxThreadList({ state }: { state: PayloadDto }) {
   );
 }
 
-export function InboxDetail({ state }: { state: PayloadDto }) {
+export function InboxDetail({ state }: { state: InboxState }) {
   const { t } = useTranslation();
   const active = state.active;
   if (!active) return <section className="inbox__detail"><EmptyState title={t('inbox.pick')} /></section>;
@@ -98,7 +99,7 @@ export function InboxDetail({ state }: { state: PayloadDto }) {
         <Avatar name={active.peer_name} userId={active.peer_id} hasPhoto={active.peer_has_avatar} />
         <div className="inbox__peermeta">
           <div className="inbox__peername">{active.peer_name}{active.peer_public_id ? ` · ${active.peer_public_id}` : ''}</div>
-          <div className="inbox__peerroles">{active.peer_roles.map((role: string) => t(`roles.${role}`, { defaultValue: role })).join(' · ')}</div>
+          <div className="inbox__peerroles">{active.peer_roles.map((role) => t(`roles.${role}`, { defaultValue: role })).join(' · ')}</div>
         </div>
         {active.document_id && active.document_number &&
           <Link to={`/documents/${active.document_id}`} className="inbox__doclink">
@@ -107,7 +108,7 @@ export function InboxDetail({ state }: { state: PayloadDto }) {
       </header>
       <div className="inbox__messages">
         {state.messages.isLoading ? <SkeletonRows label={t('common.loading')} /> :
-          (state.messages.data?.items ?? []).map((message: PayloadDto) => {
+          (state.messages.data?.items ?? []).map((message) => {
             const own = message.sender_id === state.profile?.id;
             return (
               <div key={message.id} className={`inbox__msg${own ? ' inbox__msg--own' : ''}`}>

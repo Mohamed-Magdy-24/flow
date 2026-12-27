@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
-
 export const formatInboxTime = (iso: string, locale: string) => {
   const date = new Date(iso);
   const today = new Date();
@@ -19,18 +18,20 @@ export function useInboxPage() {
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const activeId = params.get('c');
-  const [term, setTerm] = useState('');
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [pickerTerm, setPickerTerm] = useState('');
-  const [draft, setDraft] = useState('');
+  const [ui, setUi] = useState({ term: '', pickerOpen: false, pickerTerm: '', draft: '' });
+  const patch = (part: Partial<typeof ui>) => setUi((prev) => ({ ...prev, ...part }));
+  const { term, pickerOpen, pickerTerm, draft } = ui;
+  const setTerm = (term: string) => patch({ term });
+  const setPickerOpen = (pickerOpen: boolean) => patch({ pickerOpen });
+  const setPickerTerm = (pickerTerm: string) => patch({ pickerTerm });
+  const setDraft = (draft: string) => patch({ draft });
   const bottomRef = useRef<HTMLDivElement>(null);
   const list = useQuery({ queryKey: ['dm-list'], queryFn: () => queries.dmList(), refetchInterval: 15_000 });
   const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: () => queries.dmContacts(), enabled: pickerOpen });
   const openConv = useMutation({
     mutationFn: (userId: string) => queries.dmOpen(userId),
     onSuccess: (result) => {
-      setPickerOpen(false);
-      setPickerTerm('');
+      patch({ pickerOpen: false, pickerTerm: '' });
       void queryClient.invalidateQueries({ queryKey: ['dm-list'] });
       setParams({ c: result.id });
     },

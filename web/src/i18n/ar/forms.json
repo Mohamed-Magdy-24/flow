@@ -1,0 +1,23 @@
+{
+  "forms": {
+    "pr": {
+      "description": "المطلوب",
+      "requiredBy": "مطلوب قبل",
+      "justification": "المبررات"
+    },
+    "cdv": {
+      "payee": "المستفيد",
+      "paymentMethod": "طريقة الدفع",
+      "purpose": "الغرض"
+    },
+    "pcv": {
+      "payee": "المستفيد",
+      "purpose": "الغرض"
+    },
+    "options": {
+      "cash": "نقدًا",
+      "cheque": "شيك",
+      "transfer": "تحويل بنكي"
+    }
+  }
+}

@@ -1,1 +1,1 @@
-export { IntegrationsPage } from './IntegrationsPage_parts/part_0';
+export { IntegrationsPage } from './IntegrationsPage/IntegrationsPage';

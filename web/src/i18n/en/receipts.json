@@ -1,0 +1,11 @@
+{
+  "receipts": {
+    "title": "Opened by",
+    "body": "Who opened this paper and when. The GM, the CFO and the finance team see each other’s receipts.",
+    "empty": "No one in the leadership group has opened this paper yet.",
+    "first": "First opened <date/>",
+    "last": "Last opened <date/>",
+    "opens_one": "Opened once",
+    "opens_other": "Opened {{count}} times"
+  }
+}

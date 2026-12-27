@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Send } from 'lucide-react';
 import { Button, Card, EmptyState, SkeletonRows, Textarea, useToast } from '../../design-system/components';
@@ -8,10 +8,7 @@ import { queries } from '../../shared/api/queries';
 import type { ChatMessage } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
-
-import './ChatPanel.css';
 import { DateText } from '../../shared/DateText';
-
 const POLL_MS = 10_000;
 const MAX_LEN = 4000;
 
@@ -58,36 +55,35 @@ export function ChatPanel({ documentId }: { documentId: string }) {
         </ul>
       )}
       <div ref={bottomRef} />
-      <form
-        className="chat-composer"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const body = text.trim();
-          if (body) post.mutate(body);
-        }}
-      >
-        <Textarea
-          label={t('chat.placeholder')}
-          value={text}
-          maxLength={MAX_LEN}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault();
-              const body = text.trim();
-              if (body) post.mutate(body);
-            }
-          }}
-        />
-        <Button type="submit" loading={post.isPending} disabled={!text.trim()} aria-label={t('chat.send')}>
-          <Send size={16} /> {t('chat.send')}
-        </Button>
-      </form>
+      <ChatComposer text={text} pending={post.isPending} onText={setText} onSend={(body) => post.mutate(body)} />
     </Card>
   );
 }
 
-function Message({ m, mine }: { m: ChatMessage; mine: boolean }) {
+function ChatComposer({ text, pending, onText, onSend }: {
+  text: string; pending: boolean; onText: (text: string) => void; onSend: (body: string) => void;
+}) {
+  const { t } = useTranslation();
+  const submit = () => { const body = text.trim(); if (body) onSend(body); };
+  return (
+    <form className="chat-composer" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <Textarea
+        label={t('chat.placeholder')}
+        value={text}
+        maxLength={MAX_LEN}
+        onChange={(e) => onText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
+        }}
+      />
+      <Button type="submit" loading={pending} disabled={!text.trim()} aria-label={t('chat.send')}>
+        <Send size={16} /> {t('chat.send')}
+      </Button>
+    </form>
+  );
+}
+
+const Message = memo(function Message({ m, mine }: { m: ChatMessage; mine: boolean }) {
   const { t } = useTranslation();
   return (
     <li className={`chat-message${mine ? ' chat-message--mine' : ''}`}>
@@ -103,4 +99,4 @@ function Message({ m, mine }: { m: ChatMessage; mine: boolean }) {
       </div>
     </li>
   );
-}
+});

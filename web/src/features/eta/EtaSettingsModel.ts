@@ -68,3 +68,30 @@ export function etaFormFromProfile(profile: EtaProfile | undefined): EtaFormStat
 
 export const blankEta = (value: string): string | null =>
   value.trim().length === 0 ? null : value.trim();
+
+/** The profile as the API takes it: trimmed, blanks as null, the secret only when retyped. */
+export function etaProfilePayload(form: EtaFormState) {
+  return {
+    rin: form.rin.trim(),
+    name: form.name.trim(),
+    activityCode: form.activityCode.trim(),
+    branchId: form.branchId.trim(),
+    serialPrefix: blankEta(form.serialPrefix),
+    address: {
+      country: 'EG',
+      governate: form.governate.trim(),
+      regionCity: form.regionCity.trim(),
+      street: form.street.trim(),
+      buildingNumber: form.buildingNumber.trim(),
+      postalCode: blankEta(form.postalCode),
+      floor: blankEta(form.floor),
+      room: blankEta(form.room),
+      landmark: blankEta(form.landmark),
+      additionalInformation: blankEta(form.additionalInformation),
+    },
+    environment: form.environment,
+    clientId: blankEta(form.clientId),
+    ...(form.clientSecret.trim().length > 0 ? { clientSecret: form.clientSecret } : {}),
+    verificationUrlTemplate: blankEta(form.verificationUrlTemplate),
+  };
+}

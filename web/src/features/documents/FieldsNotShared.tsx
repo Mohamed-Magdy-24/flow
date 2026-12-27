@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-
 /**
  * The line under a paper's fields that says which of them were not shared with this reader, by name.
  *

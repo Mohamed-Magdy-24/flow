@@ -1,2 +1,5 @@
-@import './ApprovalsPage_parts/part_0.css';
-@import './ApprovalsPage_parts/part_1.css';
+/* ApprovalsPage styles, split into named sheets. Import order is the cascade
+   order of the original single sheet; do not reorder. */
+@import './ApprovalsKanban.css';
+@import './ApprovalsCardRelay.css';
+@import './ApprovalsResponsive.css';

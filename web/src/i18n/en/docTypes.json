@@ -1,0 +1,7 @@
+{
+  "docTypes": {
+    "PR": "Purchase Requisition",
+    "CDV": "Cash Disbursement Voucher",
+    "PCV": "Petty Cash Voucher"
+  }
+}

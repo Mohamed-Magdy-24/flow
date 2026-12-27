@@ -7,6 +7,7 @@ import type { RoleRecord } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError, useFieldErrors } from '../../shared/hooks/useApiError';
 import type { RoleForm } from './RoleFormDialog';
+import { usePendingOutcomeNotice } from './usePendingChanges';
 
 export const EMPTY_ROLE: RoleForm = {
   code: '', nameEn: '', nameAr: '', active: true,
@@ -36,6 +37,7 @@ export function useRolesPage() {
     });
     setEditing(role);
   };
+  const noticePending = usePendingOutcomeNotice();
   const save = useMutation({
     mutationFn: () => {
       const { code, ...rest } = form;
@@ -43,19 +45,19 @@ export function useRolesPage() {
         ? api('/roles', { method: 'POST', body: { code: code.trim().toLowerCase(), ...rest } })
         : api(`/roles/${code}`, { method: 'PUT', body: rest });
     },
-    onSuccess: async () => {
+    onSuccess: async (result) => {
       setEditing(null);
-      toast('success', t('settings.saved'));
+      if (!(await noticePending(result))) toast('success', t('settings.saved'));
       await queryClient.invalidateQueries({ queryKey: ['roles'] });
       await queryClient.invalidateQueries({ queryKey: ['me'] });
     },
     onError: (error) => { setErrors(fieldErrors(error)); toast('error', apiError(error)); },
   });
   const caps = (profile?.catalog?.capabilities ?? []).filter((capability) => capability.enforced);
-  const byArea = caps.reduce<Record<string, typeof caps>>((acc, capability) => ({
-    ...acc,
-    [capability.area]: [...(acc[capability.area] ?? []), capability],
-  }), {});
+  const byArea = new Map<string, typeof caps>();
+  for (const capability of caps) {
+    byArea.set(capability.area, [...(byArea.get(capability.area) ?? []), capability]);
+  }
   return { t, allowed, roles, editing, setEditing, form, setForm, errors, ar: i18n.language === 'ar',
     byArea, open, save };
 }

@@ -1,0 +1,9 @@
+{
+  "topbar": {
+    "factory": "المصنع",
+    "allFactories": "كل المصانع",
+    "language": "تبديل اللغة",
+    "signOut": "تسجيل الخروج",
+    "notifications": "الإشعارات"
+  }
+}

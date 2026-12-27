@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Select } from '../../design-system/components';
 import { api } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth/AuthContext';
-
 /** A colleague picker backed by the staff directory (needs users.viewDirectory; the list is empty without it). */
 export function PersonSelect({
   label,

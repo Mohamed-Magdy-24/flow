@@ -7,6 +7,7 @@ import { queries } from '../../shared/api/queries';
 import type { PaperGrant, PaperPermissionPerson } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { PaperPermissionsEditor, PaperPermissionsTable } from './PaperPermissionsView';
+import { usePendingOutcomeNotice } from './usePendingChanges';
 import './PaperPermissionsPage.css';
 
 const keyOf = (permission: string, siteId: string, counterpartSiteId: string | null) => `${permission}|${siteId}|${counterpartSiteId ?? ''}`;
@@ -30,11 +31,12 @@ export function PaperPermissionsPage() {
     setGrants((current) => has(permission, siteId, counterpartSiteId)
       ? current.filter((grant) => keyOf(grant.permission, grant.siteId, grant.counterpartSiteId) !== keyOf(permission, siteId, counterpartSiteId))
       : [...current, { permission, siteId, counterpartSiteId }]);
+  const noticePending = usePendingOutcomeNotice();
   const save = useMutation({
     mutationFn: () => queries.setPaperPermissions(editing!.id, grants),
-    onSuccess: async () => {
+    onSuccess: async (result) => {
       setEditing(null);
-      toast('success', t('paper.saved'));
+      if (!(await noticePending(result))) toast('success', t('paper.saved'));
       await queryClient.invalidateQueries({ queryKey: ['paper-permissions'] });
     },
     onError: (error) => toast('error', apiError(error)),

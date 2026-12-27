@@ -7,6 +7,7 @@ import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import type { Site } from '../../shared/api/types';
+import { usePendingOutcomeNotice } from './usePendingChanges';
 
 type Effect = 'default' | 'allow' | 'deny';
 type OverrideRow = { key: string; effect: 'allow' | 'deny'; siteId: string | null; departmentId?: string | null; expiresAt?: string | null };
@@ -27,6 +28,7 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
+  const noticePending = usePendingOutcomeNotice();
   const caps = (profile?.catalog?.capabilities ?? []).filter((c) => c.enforced);
   const current = useQuery({ queryKey: ['capabilities', user.id], queryFn: () => api<{ overrides: OverrideRow[] }>(`/access/users/${user.id}/capabilities`) });
   const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments });
@@ -58,7 +60,7 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
   };
   const readOnly = useMutation({
     mutationFn: (on: boolean) => api(`/access/users/${user.id}/read-only`, { method: 'PUT', body: { readOnly: on } }),
-    onSuccess: async () => { toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['capabilities', user.id] }); onClose(); },
+    onSuccess: async (result) => { if (!(await noticePending(result))) toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['capabilities', user.id] }); onClose(); },
     onError: (e) => toast('error', apiError(e)),
   });
   const save = useMutation({
@@ -76,10 +78,11 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
           ],
         },
       }),
-    onSuccess: async () => { toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['capabilities', user.id] }); onClose(); },
+    onSuccess: async (result) => { if (!(await noticePending(result))) toast('success', t('settings.saved')); await queryClient.invalidateQueries({ queryKey: ['capabilities', user.id] }); onClose(); },
     onError: (e) => toast('error', apiError(e)),
   });
-  const byArea = caps.reduce<Record<string, typeof caps>>((acc, c) => ({ ...acc, [c.area]: [...(acc[c.area] ?? []), c] }), {});
+  const byArea = new Map<string, typeof caps>();
+  for (const c of caps) byArea.set(c.area, [...(byArea.get(c.area) ?? []), c]);
   const heldByRole = (c: (typeof caps)[number]) => c.everyone === true || c.roles.some((r) => user.roleCodes.includes(r));
   /** What "Default" resolves to in the selected scope: a scoped row falls back to the global override, then the roles. */
   const defaultState = (c: (typeof caps)[number]): boolean => {
@@ -119,7 +122,7 @@ export function CapabilitiesDialog({ user, sites, onClose }: { user: { id: strin
             <option value="week">{t('capabilities.expiryWeek')}</option>
             <option value="month">{t('capabilities.expiryMonth')}</option>
           </Select>
-          {Object.entries(byArea).map(([area, items0]) => {
+          {[...byArea].map(([area, items0]) => {
             const items = items0.filter((c) => c.key !== SPECIFIC);
             return (
             <div key={area} style={{ display: 'grid', gap: 'var(--space-2)' }}>

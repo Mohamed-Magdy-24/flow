@@ -6,6 +6,25 @@ import { api } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
+import { isPendingAccessRequest } from './accessRequestGrant';
+
+/**
+ * One draft DTO for the whole card: whether the form is open, which
+ * confirmation is showing, and the ask itself, so the fields can never
+ * drift into a half-reset state.
+ */
+interface RequestAccessDraft {
+  open: boolean;
+  confirming: 'send' | 'cancel' | null;
+  reason: string;
+  roleCodes: string[];
+  typeCodes: string[];
+  siteIds: string[];
+  capabilityKeys: string[];
+}
+const EMPTY_DRAFT: RequestAccessDraft = {
+  open: false, confirming: null, reason: '', roleCodes: [], typeCodes: [], siteIds: [], capabilityKeys: [],
+};
 
 export function useRequestAccessCard() {
   const { t, i18n } = useTranslation();
@@ -15,40 +34,73 @@ export function useRequestAccessCard() {
   const queryClient = useQueryClient();
   const mine = useQuery({ queryKey: ['access-requests-mine'], queryFn: queries.myAccessRequests });
   const options = useQuery({ queryKey: ['access-request-options'], queryFn: queries.accessRequestOptions });
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState('');
-  const [roleCodes, setRoleCodes] = useState<string[]>([]);
-  const [typeCodes, setTypeCodes] = useState<string[]>([]);
-  const [siteIds, setSiteIds] = useState<string[]>([]);
-  const [capabilityKeys, setCapabilityKeys] = useState<string[]>([]);
+  const [draft, setDraft] = useState<RequestAccessDraft>(EMPTY_DRAFT);
+  const { open, reason, roleCodes, typeCodes, siteIds, capabilityKeys } = draft;
+  const patch = (next: Partial<RequestAccessDraft>) => setDraft((prev) => ({ ...prev, ...next }));
+  const setOpen = (value: boolean) => patch({ open: value });
+  const confirmingSend = draft.confirming === 'send';
+  const confirmingCancel = draft.confirming === 'cancel';
+  const setConfirmingSend = (value: boolean) => patch({ confirming: value ? 'send' : null });
+  const setConfirmingCancel = (value: boolean) => patch({ confirming: value ? 'cancel' : null });
+  const setReason = (value: string) => patch({ reason: value });
+  const setRoleCodes = (value: string[]) => patch({ roleCodes: value });
+  const setTypeCodes = (value: string[]) => patch({ typeCodes: value });
+  const setSiteIds = (value: string[]) => patch({ siteIds: value });
+  const setCapabilityKeys = (value: string[]) => patch({ capabilityKeys: value });
   const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: ['access-requests-mine'] });
-    await queryClient.invalidateQueries({ queryKey: ['me'] });
+    try {
+      await queryClient.invalidateQueries({ queryKey: ['access-requests-mine'] });
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+    } catch (error) {
+      toast('error', apiError(error));
+    }
   };
   const submit = useMutation({
     mutationFn: () => api('/access-requests', { method: 'POST', body: {
       reason: reason.trim(), roleCodes, typeCodes, siteIds, capabilityKeys,
     } }),
     onSuccess: async () => {
-      setOpen(false); setReason(''); setRoleCodes([]); setTypeCodes([]); setSiteIds([]); setCapabilityKeys([]);
+      setDraft(EMPTY_DRAFT);
       toast('success', t('req.sent')); await refresh();
     },
     onError: (error) => toast('error', apiError(error)),
   });
   const cancel = useMutation({
     mutationFn: (id: string) => api(`/access-requests/${id}/cancel`, { method: 'POST' }),
-    onSuccess: async () => { toast('success', t('req.cancelled')); await refresh(); },
+    onSuccess: async () => { setConfirmingCancel(false); toast('success', t('req.cancelled')); await refresh(); },
     onError: (error) => toast('error', apiError(error)),
   });
   const items = mine.data?.items ?? [];
-  const pendingReq = items.find((item) => item.status === 'pending');
+  const pendingReq = items.find(isPendingAccessRequest);
   const history = items.filter((item) => item.status !== 'pending');
   const chosen = roleCodes.length + typeCodes.length + siteIds.length + capabilityKeys.length;
   const createNeedsType = capabilityKeys.includes('documents.create') && typeCodes.length === 0;
+  const requestSend = () => {
+    if (submit.isPending || reason.trim().length < 3 || chosen === 0 || createNeedsType) return;
+    setConfirmingSend(true);
+  };
+  const confirmSend = () => {
+    if (submit.isPending) return;
+    submit.mutate();
+  };
+  const requestCancel = () => {
+    if (!cancel.isPending) setConfirmingCancel(true);
+  };
+  const confirmCancel = () => {
+    if (cancel.isPending || !pendingReq) return;
+    cancel.mutate(pendingReq.id);
+  };
+  const closeDialog = () => {
+    if (submit.isPending) return;
+    setConfirmingSend(false);
+    setOpen(false);
+  };
   return {
     t, ar: i18n.language === 'ar', profile, open, setOpen, reason, setReason,
     roleCodes, setRoleCodes, typeCodes, setTypeCodes, siteIds, setSiteIds,
     capabilityKeys, setCapabilityKeys, mine, options, submit, cancel,
     pendingReq, history, chosen, createNeedsType,
+    confirmingSend, setConfirmingSend, confirmingCancel, setConfirmingCancel,
+    requestSend, confirmSend, requestCancel, confirmCancel, closeDialog,
   };
 }

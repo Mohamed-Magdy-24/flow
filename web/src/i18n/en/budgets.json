@@ -1,0 +1,18 @@
+{
+  "budgets": {
+    "title": "Department budgets",
+    "subtitle": "What each department may spend per document type, and what it has used.",
+    "allocated": "Allocated",
+    "spent": "Paid out",
+    "consumed": "Committed",
+    "remaining": "Remaining",
+    "empty": "No budget lines for this year yet",
+    "emptyHint": "A budget line appears here once a department and a document type that carries an amount exist.",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "saved": "Budget saved",
+    "setAllocated": "Allocated amount for {{type}}",
+    "noLimit": "No limit",
+    "noLimitHint": "Zero means no limit: this line does not refuse anything."
+  }
+}

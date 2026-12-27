@@ -3,17 +3,19 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, SkeletonRows } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
-import { NavisionArchiveView } from './NavisionArchiveParts';
-
+import { NavisionArchiveView } from './NavisionArchiveView';
 export function NavisionArchive() {
   const { t } = useTranslation();
   const sources = useQuery({ queryKey: ['nav-archive-sources'], queryFn: queries.navArchiveSources });
-  const [sourceKey, setSourceKey] = useState('');
-  const [q, setQ] = useState('');
-  const [type, setType] = useState('');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
-  const [page, setPage] = useState(1);
+  const [filters, setFilters] = useState({ sourceKey: '', q: '', type: '', from: '', to: '', page: 1 });
+  const patch = (part: Partial<typeof filters>) => setFilters((prev) => ({ ...prev, ...part }));
+  const { sourceKey, q, type, from, to, page } = filters;
+  const setSourceKey = (sourceKey: string) => patch({ sourceKey });
+  const setQ = (q: string) => patch({ q });
+  const setType = (type: string) => patch({ type });
+  const setFrom = (from: string) => patch({ from });
+  const setTo = (to: string) => patch({ to });
+  const setPage = (page: number) => patch({ page });
   const items = sources.data?.items ?? [];
   const selected = items.find((source) => `${source.integrationId}:${source.sourceId}` === sourceKey) ?? items[0];
   const params = new URLSearchParams({ page: String(page) });

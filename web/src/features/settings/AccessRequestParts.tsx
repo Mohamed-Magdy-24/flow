@@ -26,7 +26,7 @@ function Checks({ items, value, onChange }: {
 export function AccessRequestDialog({
   open, opt, ar, profileTypeCodes, profileSiteIds, reason, setReason,
   roleCodes, setRoleCodes, typeCodes, setTypeCodes, siteIds, setSiteIds,
-  capabilityKeys, setCapabilityKeys, chosen, createNeedsType, pending, onClose, onSubmit,
+  capabilityKeys, setCapabilityKeys, chosen, createNeedsType, pending, confirming, onClose, onSubmit, onConfirm, onBack,
 }: {
   open: boolean;
   opt: AccessRequestOptions | undefined;
@@ -42,8 +42,11 @@ export function AccessRequestDialog({
   chosen: number;
   createNeedsType: boolean;
   pending: boolean;
+  confirming: boolean;
   onClose: () => void;
   onSubmit: () => void;
+  onConfirm: () => void;
+  onBack: () => void;
 }) {
   const { t } = useTranslation();
   if (!open || !opt) return null;
@@ -51,12 +54,20 @@ export function AccessRequestDialog({
     defaultValue: opt.types.find((item: PayloadDto) => item.code === code)?.[ar ? 'nameAr' : 'nameEn'] ?? code,
   });
   return (
-    <Dialog title={t('req.requestTitle')} onClose={onClose} actions={<>
-      <Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button>
+    <Dialog title={t('req.requestTitle')} onClose={onClose} actions={confirming ? <>
+      <Button variant="ghost" disabled={pending} onClick={onBack}>{t('common.cancel')}</Button>
+      <Button loading={pending} onClick={onConfirm}>{t('common.confirm')}</Button>
+    </> : <>
+      <Button variant="ghost" disabled={pending} onClick={onClose}>{t('common.cancel')}</Button>
       <Button disabled={reason.trim().length < 3 || chosen === 0 || createNeedsType}
         loading={pending} onClick={onSubmit}>{t('req.send')}</Button>
     </>}>
       <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+        {confirming && (
+          <div className="field__hint" role="status">
+            {t('req.send')}: {reason.trim()}
+          </div>
+        )}
         <Textarea label={t('req.reason')} hint={t('req.reasonHint')} value={reason}
           onChange={(event) => setReason(event.target.value)} minLength={3} maxLength={500} required />
         <Checks items={opt.roles.map((role: string) => ({ key: role, label: t(`roles.${role}`, { defaultValue: role }) }))}

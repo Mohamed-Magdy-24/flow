@@ -14,6 +14,7 @@ const AdminHubPage = lazy(() => import('./features/settings/AdminHubPage').then(
 const GuidePage = lazy(() => import('./features/settings/GuidePage').then((m) => ({ default: m.GuidePage })));
 const ConfigurationTransferPage = lazy(() => import('./features/settings/ConfigurationTransferPage').then((m) => ({ default: m.ConfigurationTransferPage })));
 import { InboxPage } from './features/inbox/InboxPage';
+import { ProductivityPage } from './features/productivity/ProductivityPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { DocumentDetailPage } from './features/documents/DocumentDetailPage';
 import { DocumentFormPage } from './features/documents/DocumentFormPage';
@@ -35,6 +36,7 @@ const PaperPermissionsPage = lazy(() => import('./features/settings/PaperPermiss
 const RulesPage = lazy(() => import('./features/settings/RulesPage').then((m) => ({ default: m.RulesPage })));
 const IntegrationsPage = lazy(() => import('./features/settings/IntegrationsPage').then((m) => ({ default: m.IntegrationsPage })));
 const AccessRequestsPage = lazy(() => import('./features/settings/AccessRequestsPage').then((m) => ({ default: m.AccessRequestsPage })));
+const PendingChangesPage = lazy(() => import('./features/settings/PendingChangesPage').then((m) => ({ default: m.PendingChangesPage })));
 const DocTypesPage = lazy(() => import('./features/settings/DocTypesPage').then((m) => ({ default: m.DocTypesPage })));
 const DocTypeEditorPage = lazy(() => import('./features/settings/DocTypeEditorPage').then((m) => ({ default: m.DocTypeEditorPage })));
 const CyclesPage = lazy(() => import('./features/settings/CyclesPage').then((m) => ({ default: m.CyclesPage })));
@@ -146,6 +148,7 @@ export function App() {
         <Route path="budgets" element={<Guard allowed={(a) => a.can('budgets') || a.can('dashboards')}><BudgetsPage /></Guard>} />
         <Route path="monitoring" element={<Guard allowed={(a) => a.can('monitoring')}><MonitoringPage /></Guard>} />
         <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="reports" element={<ProductivityPage />} />
         <Route path="settings" element={<Guard allowed={(a) => a.can('manageSites') || a.can('manageUserRoles') || a.can('manageDocuments') || a.can('manageAccess') || a.can('admin.integrations') || a.can('integrations.ownAccount') || a.can('configTransfer') || a.can('viewAudit') || a.can('security.ownAudit') || a.can('manageDelegations') || a.can('delegations.selfRequest') || a.can('users.suspend') || a.can('users.resetPassword') || a.can('security.sessions') || a.can('security.resetTwoFactor')}><AdminHubPage /></Guard>} />
         {/* The Guide is for every signed-in person; its contents follow their role. */}
         <Route path="settings/guide" element={<GuidePage />} />
@@ -164,6 +167,7 @@ export function App() {
         <Route path="settings/rules" element={<Guard allowed={(a) => a.can('rulesView') || a.can('rulesManage')}><RulesPage /></Guard>} />
         <Route path="settings/integrations" element={<Guard allowed={(a) => a.can('admin.integrations') || a.can('integrations.ownAccount') || (a.profile?.integrations?.usable ?? 0) > 0}><IntegrationsPage /></Guard>} />
         <Route path="settings/access-requests" element={<Guard allowed={(a) => a.can('manageAccess') || a.can('manageUserRoles')}><AccessRequestsPage /></Guard>} />
+        <Route path="settings/pending-changes" element={<Guard allowed={(a) => a.can('rulesManage') || a.can('manageUserRoles') || a.can('manageAccess') || a.can('configTransfer')}><PendingChangesPage /></Guard>} />
         <Route path="settings/configuration" element={<Guard allowed={(a) => a.can('configTransfer')}><ConfigurationTransferPage /></Guard>} />
         <Route path="settings/document-types" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypesPage /></Guard>} />
         <Route path="settings/document-types/:id" element={<Guard allowed={(a) => a.can('manageDocuments')}><DocTypeEditorPage /></Guard>} />

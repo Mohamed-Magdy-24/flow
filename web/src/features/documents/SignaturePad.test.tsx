@@ -1,10 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import '../../i18n';
 import { SignaturePad, type SignatureValue } from './SignaturePad';
 import { DEFAULT_SIGNATURE_MAX_BYTES, SignatureExtractionError } from './signatureImage';
-
 const extractMock = vi.hoisted(() => vi.fn());
 vi.mock('./signatureImage', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./signatureImage')>();

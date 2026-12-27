@@ -1,0 +1,97 @@
+{
+  "detail": {
+    "tabs": {
+      "details": "Details",
+      "timeline": "Timeline",
+      "handover": "Handover",
+      "attachments": "Attachments",
+      "chat": "Chat",
+      "flow": "Flow"
+    },
+    "returnedBanner": "Returned with this comment",
+    "returnDueAt": "Fix it and send it back by <date/>.",
+    "returnOverdue": "This paper was due back {{hours}} hours ago and is still with you.",
+    "stageDueAt": "Due <date/>",
+    "stageOverdue": "Past its date by {{hours}} hours",
+    "fieldsNotShared": "Not shared with you: {{fields}}",
+    "createdBy": "Created by {{name}}",
+    "inStage": "At stage {{step}}: {{role}}",
+    "withPeople": "With: {{names}}",
+    "nameSep": ", ",
+    "pendingDecision": "Pending",
+    "waitingFor": "Waiting for {{names}}",
+    "noHolder": "No one currently holds this role",
+    "revision": "Version {{revision}}",
+    "timelineEmpty": "No decisions yet.",
+    "handoverEmpty": "No movements yet.",
+    "decision": {
+      "approved": "Approved",
+      "returned": "Returned"
+    },
+    "kind": {
+      "submit": "Submitted",
+      "receive": "Received",
+      "approve": "Approved",
+      "return": "Returned",
+      "relay": "Relayed to creator",
+      "withdraw": "Withdrawn",
+      "purchase": "Purchased",
+      "pay": "Paid",
+      "cancel": "Cancelled",
+      "subflow_start": "Linked paper raised",
+      "subflow_true": "Linked paper completed",
+      "subflow_false": "Linked paper did not complete"
+    },
+    "columns": {
+      "stage": "Stage",
+      "by": "By",
+      "when": "When",
+      "action": "Action",
+      "reason": "Reason",
+      "decision": "Decision",
+      "comment": "Comment",
+      "signature": "Signature"
+    },
+    "waitingRelay": "Waiting for Accounts Admin to relay this return to the creator.",
+    "paidBy": "Paid by",
+    "paidAt": "Paid at",
+    "actingOnBehalf": "Acting on behalf of {{name}}",
+    "onBehalfOf": "on behalf of {{name}}",
+    "overview": "Overview",
+    "createdAt": "Created",
+    "stage": "Stage",
+    "waiting": "Waiting",
+    "signature": "Signature",
+    "notSigned": "No signature",
+    "statusList": "Where this paper stands",
+    "statusNow": "Status now",
+    "branchSide": {
+      "true": "branch taken",
+      "false": "branch not taken"
+    },
+    "orAnyoneGranted": ", or anyone granted this stage",
+    "extras": {
+      "follow": "Follow this paper",
+      "unfollow": "Following — stop",
+      "followers": "{{count}} following",
+      "amountWords": "Amount in words",
+      "qr": "Paper QR code",
+      "qrHint": "Scan to open this paper in Flow.",
+      "qrPrint": "Print QR label",
+      "recurring": "Make recurring",
+      "recurringMake": "Start recurring",
+      "recurringMade": "Recurring paper started — a fresh draft will be raised on schedule",
+      "cadence": {
+        "weekly": "Weekly",
+        "monthly": "Monthly",
+        "quarterly": "Quarterly",
+        "yearly": "Yearly"
+      },
+      "paused": "paused",
+      "pause": "Pause",
+      "resume": "Resume",
+      "delete": "Delete",
+      "failed": "That did not go through. Try again."
+    }
+  }
+}

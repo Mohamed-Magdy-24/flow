@@ -1,1 +1,1 @@
-export { FlowView } from './FlowView_parts/part_0';
+export { FlowView } from './FlowView/FlowView';

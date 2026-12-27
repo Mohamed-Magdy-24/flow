@@ -1,2 +1,5 @@
-@import './Chart_parts/part_0.css';
-@import './Chart_parts/part_1.css';
+/* Chart styles, split into named sheets. Import order is the cascade
+   order of the original single sheet; do not reorder. */
+@import './ChartArea.css';
+@import './ChartBarsDonut.css';
+@import './ChartSparklineProgress.css';

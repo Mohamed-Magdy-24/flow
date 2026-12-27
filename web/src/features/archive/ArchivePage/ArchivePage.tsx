@@ -1,0 +1,47 @@
+import { useTranslation } from 'react-i18next';
+import { Plus } from 'lucide-react';
+import { Button } from '../../../design-system/components';
+import { FactoryScope } from '../../../layout/FactoryScope';
+import { PageHeader } from '../../../layout/PageHeader';
+import { NavisionArchive } from '../NavisionArchive';
+import { ArchiveLocalView } from '../ArchiveLocalView';
+import { useArchivePage } from '../useArchivePage';
+import { RuleDialog } from './RuleDialog';
+import { AddDialog } from './AddDialog';
+import { DetailDialog } from './DetailDialog';
+export function ArchivePage() {
+  const { t } = useTranslation();
+  const state = useArchivePage();
+  const filtered = ['q', 'type', 'year', 'month', 'day', 'date_from', 'date_to', 'mine', 'has_files']
+    .some((key) => state.params.get(key)) || Boolean(state.siteFilter);
+  return (
+    <>
+      <FactoryScope />
+      <PageHeader title={t('archive.title')} subtitle={t('archive.subtitle')} actions={
+        <>
+          {state.can('archiveManage') && <Button variant="secondary"
+            onClick={() => state.setRuleOpen(true)}>{t('archive.ruleButton')}</Button>}
+          {state.can('archiveUpload') && <Button onClick={() => state.setAddOpen(true)}>
+            <Plus size={15} />{t('archive.add')}</Button>}
+        </>
+      } />
+      <div className="archive-tabs" role="tablist">
+        <Button type="button" variant={state.tab === 'local' ? 'primary' : 'secondary'}
+          onClick={() => state.setTab('local')}>{t('archive.tabLocal')}</Button>
+        <Button type="button" variant={state.tab === 'navision' ? 'primary' : 'secondary'}
+          onClick={() => state.setTab('navision')}>{t('archive.tabNavision')}</Button>
+      </div>
+      {state.tab === 'navision' ? <NavisionArchive /> : (
+        <ArchiveLocalView params={state.params} profile={state.profile} can={state.can}
+          siteFilter={state.siteFilter} update={state.update}
+          debouncedUpdate={state.debouncedUpdate} query={state.query}
+          filtered={filtered} setOpenId={state.setOpenId} setParams={state.setParams} />
+      )}
+      {state.ruleOpen && <RuleDialog onClose={() => state.setRuleOpen(false)} />}
+      {state.addOpen && <AddDialog onClose={() => state.setAddOpen(false)}
+        onDone={() => { state.setAddOpen(false); void state.queryClient.invalidateQueries({ queryKey: ['archive'] }); }} />}
+      {state.openId && <DetailDialog id={state.openId} onClose={() => state.setOpenId(null)}
+        onChanged={() => { state.setOpenId(null); void state.queryClient.invalidateQueries({ queryKey: ['archive'] }); }} />}
+    </>
+  );
+}

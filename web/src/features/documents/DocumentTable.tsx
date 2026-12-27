@@ -1,12 +1,12 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { EmptyState, Pager, Table, type Column } from '../../design-system/components';
-import type { DocumentListItem, Paged } from '../../shared/api/types';
+import { EmptyState, Pager, Table, type Column, Badge } from '../../design-system/components';
+import { type DocumentListItem, type Paged } from '../../shared/api/types';
 import { appLocale, formatAmount } from '../../shared/format';
-import { Badge } from '../../design-system/components';
 import { StatusBadge } from './StatusBadge';
-import './DocumentTable.css';
 import { DateText } from '../../shared/DateText';
+
 interface Selection {
   selected: Set<string>;
   onToggle: (id: string) => void;
@@ -19,7 +19,9 @@ interface Props {
   onPage?: (page: number) => void;
   selection?: Selection;
 }
-export function DocumentTable({ data, emptyTitle, emptyBody, onPage, selection }: Props) { const { t, i18n } = useTranslation(); const navigate = useNavigate(); const columns: Column<DocumentListItem>[] = [ ...(selection ? [ { key: 'select',
+function useDocumentColumns(data: Paged<DocumentListItem>, selection?: Selection): Column<DocumentListItem>[] {
+  const { t, i18n } = useTranslation();
+  return useMemo(() => [ ...(selection ? [ { key: 'select',
             header: (
               <input
                 type="checkbox"
@@ -78,7 +80,13 @@ export function DocumentTable({ data, emptyTitle, emptyBody, onPage, selection }
     { key: 'factory', header: t('common.factory'), render: (d) => d.siteCode },
     { key: 'creator', header: t('common.creator'), render: (d) => <>{d.creatorName}{d.creatorPublicId && <span style={{ display: 'block', color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}>{d.creatorPublicId}</span>}</> },
     { key: 'updated', header: t('common.updated'), render: (d) => <DateText value={d.updatedAt} withTime /> },
-  ];
+  ], [data, selection, t, i18n.language]);
+}
+
+export function DocumentTable({ data, emptyTitle, emptyBody, onPage, selection }: Props) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const columns = useDocumentColumns(data, selection);
   if (data.items.length === 0) return <EmptyState title={emptyTitle} {...(emptyBody ? { body: emptyBody } : {})} />;
   const from = (data.page - 1) * data.pageSize + 1;
   const to = Math.min(data.total, from + data.items.length - 1);

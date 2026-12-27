@@ -1,0 +1,9 @@
+{
+  "topbar": {
+    "factory": "Factory",
+    "allFactories": "All factories",
+    "language": "Switch language",
+    "signOut": "Sign out",
+    "notifications": "Notifications"
+  }
+}

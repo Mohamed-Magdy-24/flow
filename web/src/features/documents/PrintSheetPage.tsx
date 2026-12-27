@@ -3,10 +3,76 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, SkeletonRows, useToast } from '../../design-system/components';
 import { queries } from '../../shared/api/queries';
+import { api } from '../../shared/api/client';
+import { QrCode } from '../account/TwoFactorCard/QrCode';
 import { appLocale, formatAmount } from '../../shared/format';
-import './PrintSheetPage.css';
 import { DateText } from '../../shared/DateText';
-export function PrintSheetPage() { const { id = '' } = useParams(); const { t, i18n } = useTranslation(); const toast = useToast(); const ar = i18n.language === 'ar'; const sheet = useQuery({ queryKey: ['print-sheet', id], queryFn: () => queries.printSheet(id) }); const record = useMutation({ mutationFn: (copy: 'soft' | 'hard') => queries.recordPrint(id, copy) }); if (sheet.isLoading) return <SkeletonRows label={t('common.loading')} />; if (sheet.isError) { return ( <EmptyState tone="error" title={t('print.notAllowed')} body={t('print.whoMayPrint')} action={ <Link className="btn btn--ghost btn--sm" to="/settings/paper-permissions"> {t('print.whereSet')} </Link> } /> ); } const { detail, typeNameEn, typeNameAr, fields: definitions, signatures, signaturePlacements = [] } = sheet.data!; const typeName = ar ? typeNameAr : typeNameEn; const siteName = ar ? detail.siteNameAr : detail.siteNameEn; const roleOf = (stepNo: number) => { const w = detail.workflowSteps.find((x) => x.stepNo === stepNo); return w?.assigneeName ?? w?.roleCode ?? ''; }; const decidedAt = (stepNo: number) => [...detail.steps].filter((s) => s.step_no === stepNo).sort((a, b) => b.revision - a.revision)[0]; const entered = new Set(detail.steps.map((s) => s.step_no)); if (detail.currentStep !== null) entered.add(detail.currentStep); const lastEntered = entered.size ? Math.max(...entered) : 0; const printedSteps = detail.workflowSteps.filter((w) => entered.has(w.stepNo) || (w.stepNo < lastEntered && w.stepNo > 0)); const anchorOf = (sig: (typeof signatures)[number]): string => signaturePlacements.find((pl) => pl.subjectKind === 'person' && pl.userId === sig.signerUserId)?.anchor ?? signaturePlacements.find((pl) => pl.subjectKind === 'role' && pl.roleCode === sig.signerRoleCode)?.anchor ?? 'approvals'; const placedAt = (anchor: string) => signatures.filter((sig) => anchorOf(sig) === anchor); const signatureOf = (stepNo: number) => { const sig = signatures.find((s) => s.stepNo === stepNo); return sig && anchorOf(sig) === 'approvals' ? sig.dataUrl : null; }; const placedMarks = (anchor: string) => placedAt(anchor).map((sig) => ( <figure key={`${sig.stepNo}-${sig.revision}`} className="sheet__sign" style={{ display: 'inline-block', marginInlineStart: 'var(--space-3)' }}> <img src={sig.dataUrl} alt={sig.signerName ?? t('print.signature')} /> <figcaption>{[sig.signerName, sig.signerPublicId].filter(Boolean).join(' · ')}</figcaption> </figure> )); const fields = Object.entries(detail.payload).map(([key, value]) => { const definition = definitions.find((f) => f.key === key); const label = definition ? (ar ? definition.labelAr ?? definition.labelEn : definition.labelEn ?? definition.labelAr) ?? t(definition.labelKey, { defaultValue: definition.key }) : t(`forms.${detail.typeCode.toLowerCase()}.${key}`, { defaultValue: key }); return { key, label, value: typeof value === 'string' ? t(`forms.options.${value}`, { defaultValue: value }) : String(value ?? '') }; });
+import { printSheetView, type PrintSignature, type PrintStepView } from './printSheetView';
+import './PrintSheetPage.css';
+
+function PlacedSignatureMarks({ signatures }: { signatures: PrintSignature[] }) {
+  const { t } = useTranslation();
+  return <>{signatures.map((sig) => (
+    <figure key={`${sig.stepNo}-${sig.revision}`} className="sheet__sign" style={{ display: 'inline-block', marginInlineStart: 'var(--space-3)' }}>
+      <img src={sig.dataUrl} alt={sig.signerName ?? t('print.signature')} />
+      <figcaption>{[sig.signerName, sig.signerPublicId].filter(Boolean).join(' · ')}</figcaption>
+    </figure>
+  ))}</>;
+}
+
+
+function PrintApprovalsTable({ steps }: { steps: PrintStepView[] }) {
+  const { t } = useTranslation();
+  return <>
+    <h2 className="sheet__h2">{t('print.approvals')}</h2>
+    <table className="sheet__table sheet__table--steps">
+      <thead>
+        <tr>
+          <th scope="col">{t('print.stage')}</th>
+          <th scope="col">{t('print.role')}</th>
+          <th scope="col">{t('print.decidedBy')}</th>
+          <th scope="col">{t('print.decision')}</th>
+          <th scope="col">{t('print.at')}</th>
+          <th scope="col">{t('print.signature')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {steps.map((step) => (
+          <tr key={step.stepNo} className={step.skipped ? 'is-skipped' : undefined}>
+            <td>{step.stepNo}</td>
+            <td>{step.role}</td>
+            <td>{step.decidedBy}</td>
+            <td>{step.decision}</td>
+            <td>{step.decidedAt ? <DateText value={step.decidedAt} withTime /> : '—'}</td>
+            <td className="sheet__sign">{step.signatureImage ? <img src={step.signatureImage} alt={t('print.signature')} /> : null}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </>;
+}
+
+export function PrintSheetPage() {
+  const { id = '' } = useParams();
+  const { t, i18n } = useTranslation();
+  const toast = useToast();
+  const ar = i18n.language === 'ar';
+  const sheet = useQuery({ queryKey: ['print-sheet', id], queryFn: () => queries.printSheet(id) });
+  // QR print (#53) and amount in words (#52): the same extras read the paper screen uses.
+  const extras = useQuery({
+    queryKey: ['paper-extras', id],
+    queryFn: () => api<{ amountWords: { ar: string; en: string } | null; qr: { modules: string[] } }>(`/documents/${id}/extras`),
+  });
+  const record = useMutation({ mutationFn: (copy: 'soft' | 'hard') => queries.recordPrint(id, copy) });
+  if (sheet.isLoading) return <SkeletonRows label={t('common.loading')} />;
+  if (sheet.isError) {
+    return (
+      <EmptyState tone="error" title={t('print.notAllowed')} body={t('print.whoMayPrint')}
+        action={<Link className="btn btn--ghost btn--sm" to="/settings/paper-permissions">{t('print.whereSet')}</Link>} />
+    );
+  }
+  const view = printSheetView(sheet.data!, ar, t);
+  const { detail, typeName, siteName, fields, placedAt } = view;
   const print = () => {
     record.mutate('hard');
     toast('success', t('print.hardDone'));
@@ -28,56 +94,31 @@ export function PrintSheetPage() { const { id = '' } = useParams(); const { t, i
           </div>
           <div className="sheet__stamp">
             <div className="sheet__number">{detail.number ?? '—'}</div>
-            <div className="sheet__status">{(ar ? detail.currentStatus?.nameAr : detail.currentStatus?.nameEn) ?? t(`status.${detail.status}`, { defaultValue: detail.status })}</div>
+            <div className="sheet__status">{view.statusLabel}</div>
+            {extras.data && <div className="sheet__qr"><QrCode modules={extras.data.qr.modules} label={t('print.qr')} /></div>}
           </div>
         </header>
-        {placedAt('header').length > 0 && <div>{placedMarks('header')}</div>}
+        {placedAt('header').length > 0 && <div><PlacedSignatureMarks signatures={placedAt('header')} /></div>}
         <dl className="sheet__meta">
           <div><dt>{t('print.summary')}</dt><dd>{detail.summary}</dd></div>
           <div><dt>{t('print.createdBy')}</dt><dd>{detail.creatorName}</dd></div>
           <div><dt>{t('print.createdAt')}</dt><dd><DateText value={detail.createdAt} withTime /></dd></div>
           <div><dt>{t('print.amount')}</dt><dd>{detail.amount ? formatAmount(detail.amount, detail.currency, appLocale(i18n.language)) : '—'}</dd></div>
+          {extras.data?.amountWords && (
+            <div><dt>{t('print.amountWords')}</dt><dd>{ar ? extras.data.amountWords.ar : extras.data.amountWords.en}</dd></div>
+          )}
         </dl>
         {fields.length > 0 && (
           <table className="sheet__table">
             <tbody>
               {fields.map((f) => (
-                <tr key={f.key}><th scope="row">{f.label}</th><td>{f.value}{placedMarks(f.key)}</td></tr>
+                <tr key={f.key}><th scope="row">{f.label}</th><td>{f.value}<PlacedSignatureMarks signatures={placedAt(f.key)} /></td></tr>
               ))}
             </tbody>
           </table>
         )}
-        <h2 className="sheet__h2">{t('print.approvals')}</h2>
-        <table className="sheet__table sheet__table--steps">
-          <thead>
-            <tr>
-              <th scope="col">{t('print.stage')}</th>
-              <th scope="col">{t('print.role')}</th>
-              <th scope="col">{t('print.decidedBy')}</th>
-              <th scope="col">{t('print.decision')}</th>
-              <th scope="col">{t('print.at')}</th>
-              <th scope="col">{t('print.signature')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {printedSteps.map((w) => {
-              const done = decidedAt(w.stepNo);
-              const image = signatureOf(w.stepNo);
-              const skipped = !entered.has(w.stepNo);
-              return (
-                <tr key={w.stepNo} className={skipped ? 'is-skipped' : undefined}>
-                  <td>{w.stepNo}</td>
-                  <td>{t(`roles.${roleOf(w.stepNo)}`, { defaultValue: roleOf(w.stepNo) })}</td>
-                  <td>{skipped ? '—' : (done?.assignee_name ?? '—')}</td>
-                  <td>{skipped ? t('print.skipped') : done?.decision ? t(`print.decisionKind.${done.decision}`, { defaultValue: done.decision }) : t('print.pending')}</td>
-                  <td>{done?.decided_at ? <DateText value={done.decided_at} withTime /> : '—'}</td>
-                  <td className="sheet__sign">{image ? <img src={image} alt={t('print.signature')} /> : null}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        {placedAt('footer').length > 0 && <div>{placedMarks('footer')}</div>}
+        <PrintApprovalsTable steps={view.steps} />
+        {placedAt('footer').length > 0 && <div><PlacedSignatureMarks signatures={placedAt('footer')} /></div>}
         <footer className="sheet__foot">
           <span>{t('print.generated')}</span>
           <span>{detail.number ?? detail.id}</span>

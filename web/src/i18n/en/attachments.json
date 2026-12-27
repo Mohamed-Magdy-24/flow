@@ -1,0 +1,15 @@
+{
+  "attachments": {
+    "upload": "Upload",
+    "uploaded": "File uploaded",
+    "download": "Download",
+    "empty": "No attachments yet. Upload receipts, quotations or specifications.",
+    "pickerUnavailable": "This device did not open a file picker, so the attachment cannot be chosen here. Add it from the web.",
+    "slotRequired": "Required",
+    "slotOptional": "Optional",
+    "slotMissing": "Still needed",
+    "slotFilled": "Attached",
+    "uploadToSlot": "Upload",
+    "general": "Other files"
+  }
+}

@@ -1,3 +1,3 @@
-export { ENTITIES } from './ConfigurationTransferPage_parts/part_0';
-export { HISTORY_PAGE_SIZE } from './ConfigurationTransferPage_parts/part_1';
-export { ConfigurationTransferPage } from './ConfigurationTransferPage_parts/part_2';
+export { ENTITIES } from './ConfigurationTransferPage/Entities';
+export { HISTORY_PAGE_SIZE } from './ConfigurationTransferPage/HistoryPageSize';
+export { ConfigurationTransferPage } from './ConfigurationTransferPage/ConfigurationTransferPage';

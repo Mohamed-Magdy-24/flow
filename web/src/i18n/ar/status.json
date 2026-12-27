@@ -1,0 +1,14 @@
+{
+  "status": {
+    "DRAFT": "مسودة",
+    "IN_REVIEW": "قيد المراجعة",
+    "AT_PURCHASING": "لدى المشتريات",
+    "RETURNED_TO_ADMIN": "مُرتجع إلى أدمن الحسابات",
+    "RETURNED": "مُرتجع",
+    "APPROVED": "معتمد",
+    "PAID": "مدفوع",
+    "CANCELLED": "ملغي",
+    "stage_holder": "حامل المرحلة",
+    "reassignment_right": "حق إعادة الإسناد"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "detail": {
+    "tabs": {
+      "details": "التفاصيل",
+      "timeline": "الجدول الزمني",
+      "handover": "التسليم",
+      "attachments": "المرفقات",
+      "chat": "المحادثة",
+      "flow": "الحركة"
+    },
+    "returnedBanner": "تم الإرجاع مع هذا التعليق",
+    "returnDueAt": "عدّله وأرسله مرة أخرى قبل <date/>.",
+    "returnOverdue": "كان يجب إرجاع هذا المستند منذ {{hours}} ساعة وما زال معك.",
+    "stageDueAt": "الموعد النهائي <date/>",
+    "stageOverdue": "تجاوز موعده بـ {{hours}} ساعة",
+    "fieldsNotShared": "غير متاح لك: {{fields}}",
+    "createdBy": "أنشأه {{name}}",
+    "inStage": "في المرحلة {{step}}: {{role}}",
+    "withPeople": "عند: {{names}}",
+    "nameSep": "، ",
+    "pendingDecision": "قيد الانتظار",
+    "waitingFor": "في انتظار {{names}}",
+    "noHolder": "لا يوجد شخص يشغل هذا الدور حاليًا",
+    "revision": "النسخة {{revision}}",
+    "timelineEmpty": "لا توجد قرارات بعد.",
+    "handoverEmpty": "لا توجد حركات بعد.",
+    "decision": {
+      "approved": "تم الاعتماد",
+      "returned": "تم الإرجاع"
+    },
+    "kind": {
+      "submit": "تم الإرسال",
+      "receive": "تم الاستلام",
+      "approve": "تم الاعتماد",
+      "return": "تم الإرجاع",
+      "relay": "تم التحويل إلى المنشئ",
+      "withdraw": "تم السحب",
+      "purchase": "تم الشراء",
+      "pay": "صُرف",
+      "cancel": "أُلغي",
+      "subflow_start": "أُصدرت ورقة مرتبطة",
+      "subflow_true": "اكتملت الورقة المرتبطة",
+      "subflow_false": "لم تكتمل الورقة المرتبطة"
+    },
+    "columns": {
+      "stage": "المرحلة",
+      "by": "بواسطة",
+      "when": "الوقت",
+      "action": "الإجراء",
+      "reason": "السبب",
+      "decision": "القرار",
+      "comment": "التعليق",
+      "signature": "التوقيع"
+    },
+    "waitingRelay": "في انتظار أدمن الحسابات لتحويل هذا المرتجع إلى المنشئ.",
+    "paidBy": "صُرف بواسطة",
+    "paidAt": "تاريخ الصرف",
+    "actingOnBehalf": "تتصرف نيابة عن {{name}}",
+    "onBehalfOf": "نيابة عن {{name}}",
+    "overview": "نظرة عامة",
+    "createdAt": "تاريخ الإنشاء",
+    "stage": "المرحلة",
+    "waiting": "مدة الانتظار",
+    "signature": "التوقيع",
+    "notSigned": "لا يوجد توقيع",
+    "statusList": "الورقة واقفة فين",
+    "statusNow": "الحالة الآن",
+    "branchSide": {
+      "true": "سلك الفرع",
+      "false": "لم يسلك الفرع"
+    },
+    "orAnyoneGranted": "، أو أي شخص مُنح هذه المرحلة",
+    "extras": {
+      "follow": "تابع هذا المستند",
+      "unfollow": "تتابعه — أوقف",
+      "followers": "{{count}} يتابعونه",
+      "amountWords": "المبلغ بالحروف",
+      "qr": "رمز المستند",
+      "qrHint": "امسح لفتح هذا المستند في Flow.",
+      "qrPrint": "اطبع ملصق الرمز",
+      "recurring": "اجعله متكرراً",
+      "recurringMake": "ابدأ التكرار",
+      "recurringMade": "بدأ المستند المتكرر — ستُنشأ مسودة جديدة في موعدها",
+      "cadence": {
+        "weekly": "أسبوعياً",
+        "monthly": "شهرياً",
+        "quarterly": "ربع سنوي",
+        "yearly": "سنوياً"
+      },
+      "paused": "موقوف",
+      "pause": "إيقاف مؤقت",
+      "resume": "استئناف",
+      "delete": "حذف",
+      "failed": "لم يتم ذلك. حاول مجدداً."
+    }
+  }
+}

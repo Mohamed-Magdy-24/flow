@@ -1,0 +1,26 @@
+{
+  "register": {
+    "title": "Create your Flow account",
+    "submit": "Create account",
+    "have": "Already have an account? Sign in",
+    "new": "New here? Create an account",
+    "note": "A new account has no permissions. The finance manager gives you access afterwards.",
+    "exists": "An account with this email already exists.",
+    "weak": "Use at least 8 characters.",
+    "confirm": "Confirm password",
+    "mismatch": "Passwords do not match.",
+    "department": "Department",
+    "departmentPlaceholder": "Pick your department",
+    "position": "Position",
+    "positionRequired": "Enter your position",
+    "departmentRequired": "Pick your department",
+    "role": "Role",
+    "factory": "Factory",
+    "factoryPlaceholder": "Pick the factory",
+    "activationCode": "Setup code",
+    "activationCodeHint": "Shown once in the api logs on first run.",
+    "roleTaken": "This role was just claimed. Pick another one.",
+    "codeWrong": "The setup code is missing or wrong.",
+    "firstAdminNote": "This installation has no Administrator yet, so the role is set to Administrator. Enter the setup code the server printed on its first start."
+  }
+}

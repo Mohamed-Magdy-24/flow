@@ -1,2 +1,2 @@
-export { STATUSES } from './DocumentListPage_parts/part_0';
-export { DocumentListPage } from './DocumentListPage_parts/part_1';
+export { STATUSES } from './DocumentListPage/DocumentStatuses';
+export { DocumentListPage } from './DocumentListPage/DocumentListPage';

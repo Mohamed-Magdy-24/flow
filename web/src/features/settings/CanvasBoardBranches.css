@@ -1,0 +1,117 @@
+
+/* A branch side reads as its own way through the cycle: the true side solid, the false side dashed. */
+.cboard__edge--false {
+  stroke-dasharray: 6 5;
+}
+.cboard__edge--true {
+  stroke-width: 2.5;
+}
+.cboard__branch {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--color-text-muted);
+  paint-order: stroke;
+  stroke: var(--color-bg);
+  stroke-width: 4px;
+  pointer-events: none;
+}
+/* No colour on a branch label. The board is black, white and grey by design, and solid against dashed
+   already says which side is which; a green and an amber word were the only colour on the picture. */
+.cboard__branch--true,
+.cboard__branch--false {
+  fill: var(--color-text-muted);
+}
+
+/* Where a decision's two sides meet again: dashed, so it reads as a note about the route rather
+   than a hand-over somebody drew. */
+.cboard__edge--rejoin {
+  stroke-dasharray: 6 5;
+  stroke-dashoffset: 0;
+  animation: none;
+  opacity: 0.9;
+}
+
+/* Who holds a stage: the role, and any person the rules grant it to by name. Read-only here. */
+.cboard__holder {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--color-surface-muted);
+  font-size: var(--text-sm);
+}
+
+.cboard__holder-label {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.cboard__holder-state--named {
+  font-weight: 600;
+}
+
+.cboard__holder-link {
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  text-decoration: underline;
+}
+
+/* Fullscreen: the board takes the screen, the pane takes what is left under the tools. */
+.cboard:fullscreen {
+  background: var(--color-bg);
+  padding: var(--space-3);
+  overflow: auto;
+}
+.cboard:fullscreen .cboard__viewport {
+  height: calc(100dvh - 120px);
+}
+.cboard__zoom .cboard__fullscreen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* A port per side, labelled where it sits: true above, false below, each its own wire. The label
+   rides outside the card so it never covers the name of the person on it. */
+.cboard__port--side {
+  width: 16px;
+  height: 16px;
+  inset-inline-end: -8px;
+}
+.cboard__node .cboard__port--side,
+.cboard__node:hover .cboard__port--side,
+.cboard__node.is-selected .cboard__port--side {
+  opacity: 1;
+}
+.cboard__port--false {
+  border-style: dashed;
+}
+.cboard__port.is-taken {
+  background: var(--color-text);
+  border-color: var(--color-text);
+}
+.cboard__port.is-armed {
+  background: var(--color-info);
+  border-color: var(--color-info);
+  box-shadow: 0 0 0 4px var(--color-info-bg);
+}
+.cboard__portLabel {
+  position: absolute;
+  inset-inline-start: calc(100% + 5px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cboard__port--false .cboard__portLabel {
+  border-style: dashed;
+}

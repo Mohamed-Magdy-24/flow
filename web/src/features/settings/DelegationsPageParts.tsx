@@ -19,7 +19,10 @@ export function DelegationsTable({ items, now, profileId, canManageOthers, t, on
     { key: 'window', header: t('delegation.window'), render: (item) => <DirectionalPair from={<DateText value={item.startsAt} withTime />} to={<DateText value={item.endsAt} withTime />} /> },
     { key: 'state', header: t('common.status'), render: (item) => {
       const active = Date.parse(item.startsAt) <= now && now < Date.parse(item.endsAt);
-      return <Badge tone={active ? 'success' : 'neutral'}>{active ? t('common.active') : t('delegation.inactive')}</Badge>;
+      return <span style={{ display: 'inline-flex', gap: 'var(--space-2)' }}>
+        <Badge tone={active ? 'success' : 'neutral'}>{active ? t('common.active') : t('delegation.inactive')}</Badge>
+        {item.origin === 'escalation' && <Badge tone="warning">{t('delegation.escalation')}</Badge>}
+      </span>;
     } },
     { key: 'act', header: '', render: (item) => item.delegatorId === profileId || canManageOthers ? <Button size="sm" variant="danger" onClick={() => onRemove(item.id)}>{t('common.delete')}</Button> : null },
   ];

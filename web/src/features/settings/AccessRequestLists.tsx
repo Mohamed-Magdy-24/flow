@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import { Avatar, Badge, Button, Card } from '../../design-system/components';
 import type { AccessRequestItem } from '../../shared/api/types';
 import { DateText } from '../../shared/DateText';
+import { accessRequestStatusKey, accessRequestStatusTone } from './accessRequestGrant';
 
 type Label = (code: string) => string;
 
@@ -34,31 +35,31 @@ function PendingRequestCard({ item, canRoles, pending, ar, t, typeLabel, siteLab
   onEdit: () => void;
   onApprove: () => void;
 }) {
-  const user = item.requester!;
+  const user = item.requester;
   const needsTop = (item.roleCodes.length > 0 || item.capabilityKeys.length > 0) && !canRoles;
   return (
     <Card style={{ marginBlockEnd: 'var(--space-3)' }}>
       <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', marginBlockEnd: 'var(--space-3)' }}>
-        <Avatar name={user.fullName} userId={user.id} hasPhoto={user.hasAvatar} />
+        {user && <Avatar name={user.fullName} userId={user.id} hasPhoto={user.hasAvatar} />}
         <div>
-          <div>{user.fullName} <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)', fontVariantNumeric: 'tabular-nums' }}>{user.publicId}</span></div>
+          <div>{user?.fullName ?? '-'} <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)', fontVariantNumeric: 'tabular-nums' }}>{user?.publicId ?? ''}</span></div>
           <div style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}>
-            {[user.jobTitle, user.departmentId ? (ar ? user.departmentNameAr : user.departmentNameEn) : null, user.siteCodes.join(', ') || null, user.email].filter(Boolean).join(' · ')}
+            {user ? [user.jobTitle, user.departmentId ? (ar ? user.departmentNameAr : user.departmentNameEn) : null, user.siteCodes.join(', ') || null, user.email].filter(Boolean).join(' · ') : ''}
           </div>
         </div>
         <span style={{ marginInlineStart: 'auto', color: 'var(--color-text-subtle)', fontSize: 'var(--text-xs)' }}><DateText value={item.createdAt} withTime /></span>
       </div>
       <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
         <div className="field__label">{t('req.current')}</div>
-        <RequestBadges item={{ ...item, roleCodes: user.roleCodes, typeCodes: user.typeCodes, siteIds: [], capabilityKeys: [] }} typeLabel={typeLabel} siteLabel={siteLabel} t={t} tone="neutral" />
+        <RequestBadges item={{ ...item, roleCodes: user?.roleCodes ?? [], typeCodes: user?.typeCodes ?? [], siteIds: [], capabilityKeys: [] }} typeLabel={typeLabel} siteLabel={siteLabel} t={t} tone="neutral" />
         <div className="field__label">{t('req.askedFor')}</div>
         <RequestBadges item={item} typeLabel={typeLabel} siteLabel={siteLabel} t={t} />
         <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{item.reason}</div>
         {needsTop && <div className="field__hint">{t('req.needsTop')}</div>}
         <div style={{ display: 'flex', gap: 'var(--space-2)', justifyContent: 'flex-end' }}>
-          <Button variant="ghost" size="sm" onClick={onReject}>{t('req.reject')}</Button>
-          <Button variant="secondary" size="sm" onClick={onEdit}>{t('req.edit')}</Button>
-          <Button size="sm" disabled={needsTop} loading={pending} onClick={onApprove}>{t('req.approve')}</Button>
+          <Button variant="ghost" size="sm" disabled={pending} onClick={onReject}>{t('req.reject')}</Button>
+          <Button variant="secondary" size="sm" disabled={pending || !user} onClick={onEdit}>{t('req.edit')}</Button>
+          <Button size="sm" disabled={needsTop || pending} loading={pending} onClick={onApprove}>{t('req.approve')}</Button>
         </div>
       </div>
     </Card>
@@ -78,8 +79,8 @@ function RequestHistory({ items, t, typeLabel, siteLabel }: {
         {items.map((item) => (
           <div key={item.id} style={{ display: 'grid', gap: 'var(--space-1)' }}>
             <span style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
-              <span>{item.requester!.fullName}</span>
-              <Badge tone={item.status === 'approved' ? 'success' : item.status === 'rejected' ? 'danger' : 'neutral'}>{t(`req.${item.status === 'cancelled' ? 'withdrawn' : item.status}`)}</Badge>
+              <span>{item.requester?.fullName ?? '-'}</span>
+              <Badge tone={accessRequestStatusTone(item.status)}>{accessRequestStatusKey(item.status) ? t(accessRequestStatusKey(item.status)!) : item.status || '-'}</Badge>
               {item.decidedByName && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>{t('req.decidedBy', { name: item.decidedByName })}</span>}
               <span style={{ marginInlineStart: 'auto', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}><DateText value={item.createdAt} withTime /></span>
             </span>

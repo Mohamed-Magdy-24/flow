@@ -30,7 +30,7 @@ export function RoleFormDialog({
   setForm: (form: RoleForm) => void;
   errors: {[key: string]: string};
   ar: boolean;
-  byArea: Record<string, { key: string }[]>;
+  byArea: Map<string, { key: string }[]>;
   pending: boolean;
   onClose: () => void;
   onSave: () => void;
@@ -73,7 +73,7 @@ export function RoleFormDialog({
         <fieldset style={{ border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: 'var(--space-3)', display: 'grid', gap: 'var(--space-3)' }}>
           <legend style={{ fontSize: 'var(--text-sm)' }}>{t('rolesAdmin.bundle')}</legend>
           <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t('rolesAdmin.bundleHint')}</p>
-          {Object.entries(byArea).map(([area, items]) => (
+          {[...byArea].map(([area, items]) => (
             <div key={area} style={{ display: 'grid', gap: 'var(--space-2)' }}>
               <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{t(`capabilities.area.${area}`)}</div>
               <div className="roles-bundle">

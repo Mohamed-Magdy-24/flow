@@ -1,4 +1,7 @@
-@import './CanvasBoard_parts/part_0.css';
-@import './CanvasBoard_parts/part_1.css';
-@import './CanvasBoard_parts/part_2.css';
-@import './CanvasBoard_parts/part_3.css';
+/* CanvasBoard styles, split into named sheets. Import order is the cascade
+   order of the original single sheet; do not reorder. */
+@import './CanvasBoardSurface.css';
+@import './CanvasBoardNodes.css';
+@import './CanvasBoardInspector.css';
+@import './CanvasBoardBranches.css';
+@import './CanvasBoardWireSimulation.css';

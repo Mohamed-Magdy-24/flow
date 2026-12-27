@@ -1,2 +1,5 @@
-@import './TourFlow_parts/part_0.css';
-@import './TourFlow_parts/part_1.css';
+/* TourFlow styles, split into named sheets. Import order is the cascade
+   order of the original single sheet; do not reorder. */
+@import './TourFlowCardStage.css';
+@import './TourFlowOrbitChips.css';
+@import './TourFlowActions.css';

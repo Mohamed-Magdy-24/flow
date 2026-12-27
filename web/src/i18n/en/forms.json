@@ -1,0 +1,23 @@
+{
+  "forms": {
+    "pr": {
+      "description": "What is needed",
+      "requiredBy": "Required by",
+      "justification": "Justification"
+    },
+    "cdv": {
+      "payee": "Payee",
+      "paymentMethod": "Payment method",
+      "purpose": "Purpose"
+    },
+    "pcv": {
+      "payee": "Payee",
+      "purpose": "Purpose"
+    },
+    "options": {
+      "cash": "Cash",
+      "cheque": "Cheque",
+      "transfer": "Bank transfer"
+    }
+  }
+}

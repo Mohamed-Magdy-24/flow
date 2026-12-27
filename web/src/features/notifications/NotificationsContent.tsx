@@ -1,9 +1,9 @@
 import type { TFunction } from 'i18next';
-import type { ReactNode } from 'react';
+import { memo } from 'react';
 import { Badge, Button, Dialog, Input, Pager, Select, Textarea } from '../../design-system/components';
 import type { NotificationItem } from '../../shared/api/types';
 import { DateText } from '../../shared/DateText';
-
+import { NotificationNotice } from './NotificationNotice';
 interface Announcement {
   siteId: string;
   title: string;
@@ -59,7 +59,6 @@ export function NotificationList({
   t,
   onOpen,
   onPage,
-  renderBody,
 }: {
   items: NotificationItem[];
   page: number;
@@ -68,21 +67,12 @@ export function NotificationList({
   t: TFunction;
   onOpen: (item: NotificationItem) => void;
   onPage: (page: number) => void;
-  renderBody: (item: NotificationItem) => ReactNode;
 }) {
   return (
     <>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {items.map((item) => (
-          <li key={item.id} style={{ borderBlockEnd: '1px solid var(--color-border)' }}>
-            <button type="button" className="btn btn--ghost" style={{ width: '100%', height: 'auto', padding: 'var(--space-4)', justifyContent: 'space-between', textAlign: 'start' }} onClick={() => onOpen(item)}>
-              <span>
-                {renderBody(item)}
-                <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}><DateText value={item.createdAt} withTime /></span>
-              </span>
-              {!item.readAt && <Badge tone="info">{t('home.open')}</Badge>}
-            </button>
-          </li>
+          <NotificationRow key={item.id} item={item} t={t} onOpen={onOpen} />
         ))}
       </ul>
       {total > pageSize && <Pager
@@ -97,3 +87,19 @@ export function NotificationList({
     </>
   );
 }
+
+const NotificationRow = memo(function NotificationRow({ item, t, onOpen }: {
+  item: NotificationItem; t: TFunction; onOpen: (item: NotificationItem) => void;
+}) {
+  return (
+    <li style={{ borderBlockEnd: '1px solid var(--color-border)' }}>
+      <button type="button" className="btn btn--ghost" style={{ width: '100%', height: 'auto', padding: 'var(--space-4)', justifyContent: 'space-between', textAlign: 'start' }} onClick={() => onOpen(item)}>
+        <span>
+          <NotificationNotice item={item} />
+          <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--color-text-subtle)' }}><DateText value={item.createdAt} withTime /></span>
+        </span>
+        {!item.readAt && <Badge tone="info">{t('home.open')}</Badge>}
+      </button>
+    </li>
+  );
+});

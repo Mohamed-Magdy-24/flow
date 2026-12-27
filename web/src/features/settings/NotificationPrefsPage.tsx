@@ -39,6 +39,8 @@ const EVENTS = [
   'paper_spawned',
   'automation_notify',
   'automation_run_failed',
+  'followed_paper_update',
+  'recurring_paper_created',
 ];
 
 export function NotificationPrefsPage() {

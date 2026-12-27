@@ -1,0 +1,20 @@
+{
+  "roles": {
+    "standard_user": "مستخدم",
+    "dept_manager": "مدير القسم",
+    "factory_manager": "مدير المصنع",
+    "accounts_admin": "أدمن الحسابات",
+    "accountant": "محاسب",
+    "accounts_supervisor": "مشرف الحسابات",
+    "accounts_manager": "مدير الحسابات",
+    "treasury_officer": "مسؤول الخزينة",
+    "finance_manager": "المدير المالي",
+    "treasury_manager": "مدير الخزينة",
+    "cfo": "المدير المالي التنفيذي",
+    "gm": "المدير العام",
+    "purchasing_manager": "مدير المشتريات",
+    "purchasing_officer": "مسؤول مشتريات",
+    "system_admin": "مسؤول النظام",
+    "administrator": "المشرف العام"
+  }
+}
