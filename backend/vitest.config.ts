@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
-    env: {OUTBOUND_PRIVATE_ALLOWLIST:'127.0.0.1,localhost,[2001:db8::1]'},
+    env: {OUTBOUND_PRIVATE_ALLOWLIST:'127.0.0.1,localhost,[2001:db8::1],nav,192.168.1.20,10.0.0.5,[fd00::1],[::ffff:10.0.0.5],[::ffff:a00:5],[::1]'},
     testTimeout: 60_000,
     hookTimeout: 120_000,
     fileParallelism: false,
