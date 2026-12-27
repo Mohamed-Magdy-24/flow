@@ -22,7 +22,7 @@ class _NewDocumentFormState extends State<_NewDocumentForm> {
     _siteId = widget.sites.isEmpty
         ? null
         : (widget.sites.firstWhere(
-                (s) => s['isDefault'] == true,
+                (s) => s.boolean('isDefault') == true,
                 orElse: () => widget.sites.first,
               )['id']
               as String);

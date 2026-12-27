@@ -60,7 +60,7 @@ class ShellCubit extends Cubit<ShellState> {
     final counts = await _shell.counts(
       approver: state.approver,
       manageRequests:
-          eff['manageAccess'] == true || eff['manageUserRoles'] == true,
+          eff.boolean('manageAccess') == true || eff.boolean('manageUserRoles') == true,
     );
     if (!isClosed) emit(state.copy(counts: counts));
   }

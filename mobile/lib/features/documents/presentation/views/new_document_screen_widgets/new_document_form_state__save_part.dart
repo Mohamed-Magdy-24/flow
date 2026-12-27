@@ -36,7 +36,7 @@ extension _NewDocumentFormStateParts3 on _NewDocumentFormState {
     if (!_isMounted) return;
     if (outcome.submitFailed) {
       // The draft exists; open it so nothing is created twice.
-      final needs = (type['minAttachments'] as num?)?.toInt() ?? 0;
+      final needs = (type.number('minAttachments'))?.toInt() ?? 0;
       if (needs > 0) notice.show('needsAttach', args: {'count': '$needs'});
     }
     context.safePop<Object?>(outcome.draftId);

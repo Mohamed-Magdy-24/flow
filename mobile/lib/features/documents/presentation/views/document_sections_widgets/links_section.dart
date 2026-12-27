@@ -60,10 +60,10 @@ class LinksSection extends StatelessWidget {
                   FlowBadge(t('${r[statusKey]}'), tone: Tone.neutral),
                   const SizedBox(width: Tk.s1),
                   FlowBadge(
-                    r['required'] == true
+                    r.boolean('required') == true
                         ? t('linksRequired')
                         : t('linksInformational'),
-                    tone: r['required'] == true ? Tone.warning : Tone.success,
+                    tone: r.boolean('required') == true ? Tone.warning : Tone.success,
                   ),
                 ],
               ),

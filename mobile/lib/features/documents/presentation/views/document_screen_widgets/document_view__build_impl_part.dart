@@ -27,7 +27,7 @@ extension _DocumentViewParts5 on _DocumentView {
           final doc = d.doc;
           final where = PayloadDto.fromDynamic(doc['where']);
           final actions = PayloadDto.fromDynamic(doc['actions']);
-          final status = doc['status'] as String;
+          final status = doc.string('status')!;
           final cards = <Widget>[
             // The number is the paper's identity, not its title: small, mono, accent. The summary is
             // what a person reads, so it carries the size.
@@ -44,11 +44,11 @@ extension _DocumentViewParts5 on _DocumentView {
                 ),
               ),
             ),
-            if (doc['currentStep'] != null &&
+            if (doc.hasValue('currentStep') &&
                 (doc['workflowSteps'] as List?)?.length != null) ...[
               const SizedBox(height: Tk.s3),
               _HeaderStrip(
-                step: (doc['currentStep'] as num).toInt(),
+                step: (doc.number('currentStep')!).toInt(),
                 total: doc.list('workflowSteps').length,
               ),
             ],
@@ -100,9 +100,9 @@ extension _DocumentViewParts5 on _DocumentView {
                   ),
               ]),
             if (d.eff['documents.forward'] == true ||
-                actions['forward'] == true ||
-                actions['reassign'] == true ||
-                actions['delete'] == true ||
+                actions.boolean('forward') == true ||
+                actions.boolean('reassign') == true ||
+                actions.boolean('delete') == true ||
                 (d.eff['files.downloadBulk'] == true &&
                     d.eff['files.download'] == true) ||
                 (d.eff['tracking.transfer'] == true ||
@@ -143,7 +143,7 @@ extension _DocumentViewParts5 on _DocumentView {
                     ),
                   ),
               ]),
-            if (actions['return'] == true)
+            if (actions.boolean('return') == true)
               FlowCard(
                 child: Column(
                   children: [
@@ -155,7 +155,7 @@ extension _DocumentViewParts5 on _DocumentView {
                   ],
                 ),
               ),
-            if (actions['approve'] == true)
+            if (actions.boolean('approve') == true)
               _documentViewBuildImplPartSection5(context, doc, t),
           ];
           return ListView.builder(

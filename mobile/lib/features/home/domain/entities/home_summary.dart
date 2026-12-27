@@ -22,7 +22,7 @@ class HomeSummary {
     final submitted = this.submitted;
     if (submitted == null || submitted <= 0) return null;
     final rate = PayloadDto.fromDynamic(dashboard!['returnedRate']);
-    return ((rate['returned'] as num) / submitted * 100).round();
+    return ((rate.number('returned')!) / submitted * 100).round();
   }
 
   PayloadDto? get thisMonth => byMonth.isEmpty ? null : byMonth.last;
@@ -31,15 +31,15 @@ class HomeSummary {
   int? get monthDelta {
     if (byMonth.length < 2) return null;
     final last = byMonth[byMonth.length - 2]['submitted'] as num;
-    final now = byMonth.last['submitted'] as num;
+    final now = byMonth.last.number('submitted')!;
     return last > 0 ? ((now - last) / last * 100).round() : null;
   }
 
   int get pendingTotal =>
-      pendingByStage.fold<int>(0, (a, s) => a + (s['count'] as num).toInt());
+      pendingByStage.fold<int>(0, (a, s) => a + (s.number('count')!).toInt());
   int get maxPending => pendingByStage.fold<int>(
     1,
-    (a, s) => (s['count'] as num).toInt() > a ? (s['count'] as num).toInt() : a,
+    (a, s) => (s.number('count')!).toInt() > a ? (s.number('count')!).toInt() : a,
   );
 }
 

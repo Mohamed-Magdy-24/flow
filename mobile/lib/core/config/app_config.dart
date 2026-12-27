@@ -123,6 +123,6 @@ abstract final class AppConfig {
   ];
 
   static List<String> get fallbackRoles => [
-    for (final r in fallbackRoleDetails) r['code'] as String,
+    for (final r in fallbackRoleDetails) r.string('code')!,
   ];
 }

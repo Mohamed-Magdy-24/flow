@@ -63,15 +63,15 @@ extension _IntegrationsScreenStateParts2 on _IntegrationsScreenState {
                   ),
                 ),
                 Text(
-                  call['error'] != null
+                  call.hasValue('error')
                       ? '${call['error']}'
                       : '${t('common.status')}: ${call['responseStatus'] ?? '-'}',
                   style: flowText(Tk.tSm, height: 1.5),
-                  textDirection: call['error'] != null
+                  textDirection: call.hasValue('error')
                       ? null
                       : TextDirection.ltr,
                 ),
-                if (call['mine'] == true &&
+                if (call.boolean('mine') == true &&
                     call['direction'] == 'outbound' &&
                     (call['state'] == 'dead' || call['state'] == 'failed'))
                   Padding(

@@ -11,8 +11,8 @@ extension _DocumentViewParts1 on _DocumentView {
   Future<void> _approve(BuildContext context, PayloadDto doc) async {
     final t = _t(context);
     final cubit = _cubit(context);
-    final onFile = doc['signatureOnFile'] == true;
-    final required = doc['signatureRequired'] == true;
+    final onFile = doc.boolean('signatureOnFile') == true;
+    final required = doc.boolean('signatureRequired') == true;
     String? drawn;
     final ok = await showDialog<bool>(
       context: context,

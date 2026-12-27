@@ -57,7 +57,7 @@ extension _HomeBodyParts2Section7 on _HomeBody {
         ),
         // A line needs a history to draw. One month of data, or a run of empty months,
         // is a straight diagonal that means nothing, so nothing is drawn instead.
-        if (byMonth.where((PayloadDto m) => (m['submitted'] as num) > 0).length > 1) ...[
+        if (byMonth.where((PayloadDto m) => (m.number('submitted')!) > 0).length > 1) ...[
           const SizedBox(height: Tk.s4),
           SizedBox(
             height: (MediaQuery.sizeOf(context).width * 0.25).clamp(
@@ -67,8 +67,8 @@ extension _HomeBodyParts2Section7 on _HomeBody {
             width: double.infinity,
             child: CustomPaint(
               painter: _LinePainter(
-                [for (final m in byMonth) (m['submitted'] as num).toDouble()],
-                [for (final m in byMonth) (m['approved'] as num).toDouble()],
+                [for (final m in byMonth) (m.number('submitted')!).toDouble()],
+                [for (final m in byMonth) (m.number('approved')!).toDouble()],
               ),
             ),
           ),

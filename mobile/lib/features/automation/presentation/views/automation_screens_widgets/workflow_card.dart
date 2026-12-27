@@ -16,9 +16,9 @@ class _WorkflowCard extends StatelessWidget {
     final triggerType = trigger is Map ? trigger['type'] : null;
     final stats = workflow['stats'];
     final failed = stats is Map
-        ? (stats['failed24h'] as num?)?.toInt() ?? 0
+        ? (stats.number('failed24h'))?.toInt() ?? 0
         : 0;
-    final dead = stats is Map ? (stats['deadSteps'] as num?)?.toInt() ?? 0 : 0;
+    final dead = stats is Map ? (stats.number('deadSteps'))?.toInt() ?? 0 : 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

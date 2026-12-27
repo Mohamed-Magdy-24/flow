@@ -17,7 +17,7 @@ class CollaborationRepositoryImpl implements CollaborationRepository {
       'title': title,
       'body': body.isEmpty ? title : body,
     });
-    return (res['sent'] as num?)?.toInt() ?? 0;
+    return (res.number('sent'))?.toInt() ?? 0;
   }
 
   @override

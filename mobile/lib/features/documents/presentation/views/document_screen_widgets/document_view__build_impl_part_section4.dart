@@ -11,7 +11,7 @@ extension _DocumentViewParts5Section4 on _DocumentView {
       children: [
         Expanded(
           child: Text(
-            doc['number'] as String,
+            doc.string('number')!,
             style: flowText(
               Tk.t2xs,
               w: FontWeight.w700,

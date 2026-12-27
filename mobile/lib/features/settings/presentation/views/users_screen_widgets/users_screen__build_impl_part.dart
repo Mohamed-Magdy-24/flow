@@ -10,7 +10,7 @@ extension _UsersScreenParts2 on UsersScreen {
         : AppConfig.fallbackRoleDetails;
     final grantOnly = {
       for (final r in details)
-        if (r['adminGrantOnly'] == true) '${r['code']}',
+        if (r.boolean('adminGrantOnly') == true) '${r['code']}',
     };
     final roles = roleCatalog
         .where((r) => eff['users.delete'] == true || !grantOnly.contains(r))
@@ -36,7 +36,7 @@ extension _UsersScreenParts2 on UsersScreen {
                   t('settings.usersPageSubtitle'),
                 ),
                 const SizedBox(height: Tk.s4),
-                if (eff['manageUserRoles'] == true) ...[
+                if (eff.boolean('manageUserRoles') == true) ...[
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: FilledButton(
@@ -82,7 +82,7 @@ extension _UsersScreenParts2 on UsersScreen {
                                   style: flowText(Tk.tMd, w: FontWeight.w600),
                                 ),
                               ),
-                              if (u['status'] != null)
+                              if (u.hasValue('status'))
                                 FlowBadge(
                                   u['status'] == 'disabled'
                                       ? t('g.suspended')
@@ -108,7 +108,7 @@ extension _UsersScreenParts2 on UsersScreen {
                                 FlowBadge(t('roles.$r'), tone: Tone.neutral),
                             ],
                           ),
-                          if (eff['manageUserRoles'] == true)
+                          if (eff.boolean('manageUserRoles') == true)
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
