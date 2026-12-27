@@ -9,6 +9,7 @@ import type { AccessUser } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { AccessPageContent } from './AccessPageContent';
+import { usePendingOutcomeNotice } from './usePendingChanges';
 
 export function AccessPage() {
   const { t, i18n } = useTranslation();
@@ -34,11 +35,12 @@ export function AccessPage() {
     setRoleCodes(user.roleCodes);
     setDepartmentId(user.departmentId ?? '');
   };
+  const noticePending = usePendingOutcomeNotice();
   const save = useMutation({
     mutationFn: () => api(`/access/users/${editing!.id}`, { method: 'PUT', body: { typeCodes, siteIds, departmentId: departmentId || null, ...(canRoles ? { roleCodes } : {}) } }),
-    onSuccess: async () => {
+    onSuccess: async (result) => {
       setEditing(null);
-      toast('success', t('access.saved'));
+      if (!(await noticePending(result))) toast('success', t('access.saved'));
       await queryClient.invalidateQueries({ queryKey: ['access-users'] });
       await queryClient.invalidateQueries({ queryKey: ['users'] });
     },

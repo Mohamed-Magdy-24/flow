@@ -1,0 +1,64 @@
+{
+  "pendingChanges": {
+    "after": "After",
+    "all": "All",
+    "approve": "Approve and apply",
+    "approveHint": "The change applies exactly as shown, under the name of the person who proposed it.",
+    "approveTitle": "Approve this change?",
+    "approved": "Approved and applied.",
+    "before": "Before",
+    "cancelHint": "Nothing is applied, and the proposal leaves the queue.",
+    "cancelMine": "Withdraw",
+    "cancelTitle": "Withdraw this change?",
+    "cancelled": "Withdrawn. Nothing was applied.",
+    "checkedBy": "Checked by {{name}}",
+    "classification": {
+      "expansion": "Widens access",
+      "neutral": "No access change",
+      "restrictive": "Narrows access",
+      "unclassifiable": "Could not be proven safe"
+    },
+    "decisionNote": "Decision note",
+    "diff": "What changes",
+    "direction": {
+      "expansion": "Widens",
+      "neutral": "Neutral",
+      "restrictive": "Narrows",
+      "unknown": "Uncertain"
+    },
+    "empty": "Nothing is waiting for a check.",
+    "emptyHint": "When a change widens access, it will wait here until a second person approves it.",
+    "kind": {
+      "access-request": "Access request",
+      "account-access": "Account access",
+      "capability": "Capability",
+      "config-import": "Configuration import",
+      "paper-permissions": "Paper permissions",
+      "role": "Role",
+      "rules": "Rule"
+    },
+    "lockoutRisk": "Could leave nobody able to check changes",
+    "mine": "Mine",
+    "noDiff": "No line-by-line difference was recorded.",
+    "proposedBy": "Proposed by {{name}}",
+    "reason": "Reason (optional)",
+    "reasonHint": "Written on the record and sent to the person who proposed the change.",
+    "reasons": "Why it waits",
+    "reject": "Reject",
+    "rejectHint": "Nothing is applied. The person who proposed it is told.",
+    "rejectTitle": "Reject this change?",
+    "rejected": "Rejected. Nothing was applied.",
+    "selfBenefit": "The proposer gains from this change",
+    "status": {
+      "approved": "Approved",
+      "cancelled": "Withdrawn",
+      "conflict": "No longer applies",
+      "pending": "Waiting",
+      "rejected": "Rejected"
+    },
+    "submitted": "Not applied yet: this widens access, so it is waiting in Pending changes for a second person to check it.",
+    "subtitle": "A change that widens what someone may do does not apply at once. Someone other than the person who made it — and other than anyone who gains from it — checks it here first.",
+    "title": "Pending changes",
+    "toCheck": "To check"
+  }
+}

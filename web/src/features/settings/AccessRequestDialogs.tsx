@@ -20,10 +20,11 @@ function Checks({ items, value, onChange }: { items: CheckItem[]; value: string[
   );
 }
 
-export function EditAccessRequestDialog({ item, canRoles, pending, roleItems, typeItems, siteItems, capabilityItems, roleCodes, typeCodes, siteIds, capabilityKeys, note, t, onRoleCodes, onTypeCodes, onSiteIds, onCapabilityKeys, onNote, onClose, onSave }: {
+export function EditAccessRequestDialog({ item, canRoles, pending, saveDisabled, roleItems, typeItems, siteItems, capabilityItems, roleCodes, typeCodes, siteIds, capabilityKeys, note, t, onRoleCodes, onTypeCodes, onSiteIds, onCapabilityKeys, onNote, onClose, onSave }: {
   item: AccessRequestItem;
   canRoles: boolean;
   pending: boolean;
+  saveDisabled: boolean;
   roleItems: CheckItem[];
   typeItems: CheckItem[];
   siteItems: CheckItem[];
@@ -43,12 +44,13 @@ export function EditAccessRequestDialog({ item, canRoles, pending, roleItems, ty
   onSave: () => void;
 }) {
   return (
-    <Dialog title={t('req.edit')} onClose={onClose} actions={<><Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button><Button loading={pending} onClick={onSave}>{t('req.approve')}</Button></>}>
+    <Dialog title={t('req.edit')} onClose={onClose} actions={<><Button variant="ghost" disabled={pending} onClick={onClose}>{t('common.cancel')}</Button><Button loading={pending} disabled={saveDisabled} onClick={onSave}>{t('req.approve')}</Button></>}>
       <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
         {canRoles && <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.roles')}</div><Checks items={roleItems} value={roleCodes} onChange={onRoleCodes} /></div>}
         <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.types')}</div><Checks items={typeItems} value={typeCodes} onChange={onTypeCodes} /></div>
         <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.sites')}</div><Checks items={siteItems} value={siteIds} onChange={onSiteIds} /></div>
         {canRoles && item.capabilityKeys.length > 0 && <div><div className="field__label" style={{ marginBottom: 'var(--space-2)' }}>{t('req.caps')}</div><Checks items={capabilityItems} value={capabilityKeys} onChange={onCapabilityKeys} /></div>}
+        {saveDisabled && <div className="field__hint" role="status">{t('req.nothingChosen')}</div>}
         <Textarea label={t('req.note')} value={note} onChange={(event) => onNote(event.target.value)} maxLength={500} />
       </div>
     </Dialog>
@@ -64,8 +66,25 @@ export function RejectAccessRequestDialog({ pending, note, t, onNote, onClose, o
   onReject: () => void;
 }) {
   return (
-    <Dialog title={t('req.rejectTitle')} onClose={onClose} actions={<><Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button><Button variant="danger" loading={pending} onClick={onReject}>{t('req.reject')}</Button></>}>
+    <Dialog title={t('req.rejectTitle')} onClose={onClose} actions={<><Button variant="ghost" disabled={pending} onClick={onClose}>{t('common.cancel')}</Button><Button variant="danger" loading={pending} onClick={onReject}>{t('req.reject')}</Button></>}>
       <Textarea label={t('req.note')} value={note} onChange={(event) => onNote(event.target.value)} maxLength={500} />
+    </Dialog>
+  );
+}
+
+export function ConfirmApproveAccessRequestDialog({ item, pending, t, onClose, onConfirm }: {
+  item: AccessRequestItem;
+  pending: boolean;
+  t: TFunction;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Dialog title={t('req.approve')} onClose={onClose} actions={<><Button variant="ghost" disabled={pending} onClick={onClose}>{t('common.cancel')}</Button><Button loading={pending} onClick={onConfirm}>{t('common.confirm')}</Button></>}>
+      <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
+        {item.requester && <div>{item.requester.fullName}</div>}
+        <div style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>{item.reason}</div>
+      </div>
     </Dialog>
   );
 }

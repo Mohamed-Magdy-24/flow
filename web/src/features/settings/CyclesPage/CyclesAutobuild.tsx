@@ -1,0 +1,83 @@
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { Copy, Wand2 } from 'lucide-react';
+import { Button, Card, Input, Select, useToast } from '../../../design-system/components';
+import { api } from '../../../shared/api/client';
+import type { Board } from '../CanvasBoard';
+
+/**
+ * Autobuild (#2) and copy cycle (#7) for the cycles screen. Autobuild asks the server to
+ * generate a canvas from the approver roles in order (plus an optional over-threshold extra
+ * approver) and puts it on the board unsaved, so the manager reviews and edits before the
+ * existing save. Copy duplicates the active cycle server-side and selects the copy.
+ */
+export function CyclesAutobuild({ roles, roleName, activeId, onBoard, onCopied }: {
+  roles: string[];
+  roleName: (role: string) => string;
+  activeId: string;
+  onBoard: (board: Board) => void;
+  onCopied: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const [picked, setPicked] = useState<string[]>([]);
+  const [threshold, setThreshold] = useState('');
+  const [thresholdRole, setThresholdRole] = useState('');
+  const toggle = (role: string) =>
+    setPicked((current) => (current.includes(role) ? current.filter((r) => r !== role) : [...current, role]));
+  const build = useMutation({
+    mutationFn: () => api<Board>('/admin/cycles/autobuild', {
+      method: 'POST',
+      body: {
+        roles: picked,
+        threshold: threshold.trim() ? Number(threshold) : null,
+        thresholdRole: thresholdRole || null,
+      },
+    }),
+    onSuccess: (board) => { onBoard(board); toast('success', t('canvas.autobuildDone')); },
+    onError: () => toast('error', t('canvas.autobuildFailed')),
+  });
+  const copy = useMutation({
+    mutationFn: () => api<{ id: string }>(`/admin/cycles/${activeId}/copy`, { method: 'POST', body: {} }),
+    onSuccess: async (made) => {
+      await queryClient.invalidateQueries({ queryKey: ['cycles'] });
+      onCopied(made.id);
+      toast('success', t('canvas.copyDone'));
+    },
+    onError: () => toast('error', t('canvas.autobuildFailed')),
+  });
+  return (
+    <Card className="cycles__autobuild">
+      <p className="cycles__listLabel">{t('canvas.autobuild')}</p>
+      <p className="cycles__autobuildHint">{t('canvas.autobuildHint')}</p>
+      <div className="cycles__autobuildRoles">
+        {roles.map((role) => (
+          <label key={role}>
+            <input type="checkbox" checked={picked.includes(role)} onChange={() => toggle(role)} />
+            {picked.includes(role) ? `${picked.indexOf(role) + 1}. ` : ''}{roleName(role)}
+          </label>
+        ))}
+      </div>
+      <div className="cycles__autobuildRow">
+        <Input label={t('canvas.autobuildThreshold')} type="number" min="0" value={threshold}
+          onChange={(e) => setThreshold(e.target.value)} />
+        <Select label={t('canvas.autobuildThresholdRole')} value={thresholdRole}
+          onChange={(e) => setThresholdRole(e.target.value)}>
+          <option value="">{t('canvas.noCycle')}</option>
+          {roles.map((role) => <option key={role} value={role}>{roleName(role)}</option>)}
+        </Select>
+      </div>
+      <div className="cycles__autobuildRow">
+        <Button variant="primary" size="sm" disabled={picked.length === 0} loading={build.isPending}
+          onClick={() => build.mutate()}>
+          <Wand2 size={14} />{t('canvas.autobuildBuild')}
+        </Button>
+        <Button variant="secondary" size="sm" loading={copy.isPending} onClick={() => copy.mutate()}>
+          <Copy size={14} />{t('canvas.copyCycle')}
+        </Button>
+      </div>
+    </Card>
+  );
+}

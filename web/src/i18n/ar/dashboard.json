@@ -1,0 +1,31 @@
+{
+  "dashboard": {
+    "subtitle": "المستندات في نطاقك، مجمّعة كل خمس دقائق.",
+    "byDepartment": "حسب القسم",
+    "pendingByStage": "المعلّق حسب المرحلة",
+    "byMonth": "المقدَّم شهريًا",
+    "byType": "حسب نوع المستند",
+    "returnedRate": "نسبة المرتجعات",
+    "returnedNote": "{{returned}} من {{submitted}} مستندًا مقدَّمًا أُعيد مرة واحدة على الأقل.",
+    "measure": {
+      "count": "العدد",
+      "amount": "المبلغ"
+    },
+    "stage": "المرحلة",
+    "empty": "لا يوجد ما يعرض بعد.",
+    "export": "تصدير",
+    "kpi.total": "إجمالي المستندات",
+    "kpi.totalNote": "في نطاق صلاحياتك",
+    "kpi.pending": "بانتظار قرار",
+    "kpi.pendingNote": "عبر كل المراحل",
+    "kpi.submitted": "المُقدَّمة",
+    "kpi.submittedNote": "آخر ٦ شهور",
+    "kpi.returned": "معدل الإرجاع",
+    "kpi.returnedNote": "من المستندات المُقدَّمة",
+    "avgByStage": "متوسط وقت الاعتماد حسب المرحلة",
+    "hoursValue": "{{hours}} ساعة",
+    "kpi.avgDecision": "متوسط وقت القرار",
+    "kpi.avgDecisionNote": "لكل مرحلة، للخطوات المنتهية",
+    "lessThanHour": "أقل من ساعة"
+  }
+}

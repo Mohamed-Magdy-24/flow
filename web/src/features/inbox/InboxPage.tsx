@@ -1,1 +1,1 @@
-export { InboxPage } from './InboxPage_parts/part_0';
+export { InboxPage } from './InboxPage/InboxPage';

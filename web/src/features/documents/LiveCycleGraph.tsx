@@ -1,8 +1,8 @@
-export { NODE_W } from './LiveCycleGraph_parts/part_0';
-export { NODE_H } from './LiveCycleGraph_parts/part_1';
-export { PAD } from './LiveCycleGraph_parts/part_2';
-export { MIN_ZOOM } from './LiveCycleGraph_parts/part_3';
-export { MAX_ZOOM } from './LiveCycleGraph_parts/part_4';
-export { KIND_ICON } from './LiveCycleGraph_parts/part_5';
-export type { View } from './LiveCycleGraph_parts/part_6';
-export { LiveCycleGraph } from './LiveCycleGraph_parts/part_7';
+export { NODE_W } from './LiveCycleGraph/GraphNodeWidth';
+export { NODE_H } from './LiveCycleGraph/GraphNodeHeight';
+export { PAD } from './LiveCycleGraph/GraphPadding';
+export { MIN_ZOOM } from './LiveCycleGraph/GraphMinZoom';
+export { MAX_ZOOM } from './LiveCycleGraph/GraphMaxZoom';
+export { KIND_ICON } from './LiveCycleGraph/GraphKindIcon';
+export type { View } from './LiveCycleGraph/GraphViewTransform';
+export { LiveCycleGraph } from './LiveCycleGraph/LiveCycleGraph';

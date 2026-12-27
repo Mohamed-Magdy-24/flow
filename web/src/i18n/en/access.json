@@ -1,0 +1,24 @@
+{
+  "access": {
+    "title": "Account access",
+    "subtitle": "Give new accounts the document types and factories they need. Finance manager, CFO, GM and Administrator.",
+    "user": "User",
+    "id": "ID",
+    "status": "Status",
+    "pending": "No permissions",
+    "active": "Active",
+    "canCreate": "Can create",
+    "edit": "Set access",
+    "editFor": "Access for {{name}}",
+    "types": "Document types this account can create",
+    "sites": "Factories",
+    "roles": "Approval roles (CFO, GM and Administrator)",
+    "rolesLocked": "This account holds approval roles. Only the Administrator can change it.",
+    "joined": "Registered",
+    "none": "None",
+    "saved": "Access saved",
+    "noUsers": "No accounts yet.",
+    "departmentHint": "Needed so the first approval (the department manager) can find the document.",
+    "topRoleLocked": "Not granted here: {{roles}} are claimed at sign-up or given by the Administrator."
+  }
+}

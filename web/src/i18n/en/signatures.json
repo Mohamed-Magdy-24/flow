@@ -1,0 +1,11 @@
+{
+  "signatures": {
+    "subtitle": "Keep several signatures and choose the one your approvals carry.",
+    "howTitle": "Add a signature from paper",
+    "stepWrite": "Write your signature with a dark pen on plain white paper.",
+    "stepPhotograph": "Photograph it straight-on in good light, filling the frame, with no other writing in shot.",
+    "stepUpload": "Upload the photo below. The paper background is removed and the signature is cropped automatically — check the preview shows only your signature.",
+    "stepActivate": "Save it, then choose which signature is active. Approvals always use the active one; you can change it here at any time.",
+    "photoNote": "Only the extracted signature is shown and stored. The photograph itself is never saved."
+  }
+}

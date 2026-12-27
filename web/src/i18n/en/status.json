@@ -1,0 +1,14 @@
+{
+  "status": {
+    "DRAFT": "Draft",
+    "IN_REVIEW": "In review",
+    "AT_PURCHASING": "At purchasing",
+    "RETURNED_TO_ADMIN": "Returned to Accounts Admin",
+    "RETURNED": "Returned",
+    "APPROVED": "Approved",
+    "PAID": "Paid",
+    "CANCELLED": "Cancelled",
+    "stage_holder": "Stage holder",
+    "reassignment_right": "Reassignment right"
+  }
+}

@@ -1,9 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import '../../i18n';
 import { LiveCycleGraph } from './LiveCycleGraph';
 import type { CycleGraph, DocumentDetail } from '../../shared/api/types';
-
 /** Admin decides a branch: true to the CFO, false to the dept manager, both rejoin at the GM. */
 const graph = (adminState: string, cfoState: string, deptState: string): CycleGraph =>
   ({

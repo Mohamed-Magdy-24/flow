@@ -8,14 +8,13 @@ import { downloadFile, uploadFile } from '../../shared/api/client';
 import { queries } from '../../shared/api/queries';
 import type { AttachmentItem, AttachmentSlot } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
-import './AttachmentsPanel.css';
 import { DateText } from '../../shared/DateText';
 const formatSize = (bytes: number): string => {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
-export function AttachmentsPanel({ documentId, slots = [] }: { documentId: string; slots?: AttachmentSlot[] }) { const { t, i18n } = useTranslation(); const { can } = useAuth(); const toast = useToast(); const apiError = useApiError(); const queryClient = useQueryClient(); const inputRef = useRef<HTMLInputElement>(null); const slotRef = useRef<string | null>(null); const pickFor = (slot: string | null) => { slotRef.current = slot; inputRef.current?.click(); }; const query = useQuery({ queryKey: ['attachments', documentId], queryFn: () => queries.attachments(documentId) }); const upload = useMutation({ mutationFn: ({ file, slot }: { file: File; slot: string | null }) => uploadFile<AttachmentItem>(`/documents/${documentId}/attachments${slot ? `?slot=${encodeURIComponent(slot)}` : ''}`, file), onSuccess: async () => { toast('success', t('attachments.uploaded')); await queryClient.invalidateQueries({ queryKey: ['attachments', documentId] }); },
+export function AttachmentsPanel({ documentId, slots = [] }: { documentId: string; slots?: AttachmentSlot[] }) { const { t } = useTranslation(); const { can } = useAuth(); const toast = useToast(); const apiError = useApiError(); const queryClient = useQueryClient(); const inputRef = useRef<HTMLInputElement>(null); const slotRef = useRef<string | null>(null); const pickFor = (slot: string | null) => { slotRef.current = slot; inputRef.current?.click(); }; const query = useQuery({ queryKey: ['attachments', documentId], queryFn: () => queries.attachments(documentId) }); const upload = useMutation({ mutationFn: ({ file, slot }: { file: File; slot: string | null }) => uploadFile<AttachmentItem>(`/documents/${documentId}/attachments${slot ? `?slot=${encodeURIComponent(slot)}` : ''}`, file), onSuccess: async () => { toast('success', t('attachments.uploaded')); await queryClient.invalidateQueries({ queryKey: ['attachments', documentId] }); },
     onError: (err) => toast('error', apiError(err)),
   });
   const download = useMutation({
@@ -51,47 +50,61 @@ export function AttachmentsPanel({ documentId, slots = [] }: { documentId: strin
           }}
         />
       </div>
-      {slots.length > 0 && (
-        <ul className="attachment-list" style={{ marginBottom: 'var(--space-4)' }}>
-          {slots.map((slot) => {
-            const filled = items.some((a) => a.slotKey === slot.key);
-            return (
-              <li key={slot.key} className="attachment-list__item">
-                <Paperclip size={16} aria-hidden />
-                <span className="attachment-list__name">{i18n.language === 'ar' ? slot.nameAr : slot.nameEn}</span>
-                <span className="attachment-list__meta">
-                  {slot.required ? t('attachments.slotRequired') : t('attachments.slotOptional')} · {filled ? t('attachments.slotFilled') : t('attachments.slotMissing')}
-                </span>
-                {can('files.upload') && (
-                  <Button variant="secondary" size="sm" loading={upload.isPending} onClick={() => pickFor(slot.key)}>
-                    <Upload size={14} /> {t('attachments.uploadToSlot')}
-                  </Button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {items.length === 0 ? (
-        <EmptyState title={t('attachments.empty')} />
-      ) : (
-        <ul className="attachment-list">
-          {items.map((a) => (
-            <li key={a.id} className="attachment-list__item">
-              <Paperclip size={16} aria-hidden />
-              <span className="attachment-list__name">{a.fileName}</span>
-              <span className="attachment-list__meta">
-                {formatSize(a.byteSize)} · {a.uploadedByName} · <DateText value={a.createdAt} withTime />
-              </span>
-              {can('files.download') && (
-                <Button variant="ghost" size="sm" aria-label={t('attachments.download')} loading={download.isPending && download.variables?.id === a.id} onClick={() => download.mutate(a)}>
-                  <Download size={16} />
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      <AttachmentSlots slots={slots} items={items} canUpload={can('files.upload')} uploading={upload.isPending} onPick={pickFor} />
+      <AttachmentList items={items} canDownload={can('files.download')} downloadingId={download.isPending ? download.variables?.id : undefined} onDownload={(a) => download.mutate(a)} />
     </Card>
+  );
+}
+
+function AttachmentSlots({ slots, items, canUpload, uploading, onPick }: {
+  slots: AttachmentSlot[]; items: AttachmentItem[]; canUpload: boolean; uploading: boolean; onPick: (slot: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  if (slots.length === 0) return null;
+  return (
+    <ul className="attachment-list" style={{ marginBottom: 'var(--space-4)' }}>
+      {slots.map((slot) => {
+        const filled = items.some((a) => a.slotKey === slot.key);
+        return (
+          <li key={slot.key} className="attachment-list__item">
+            <Paperclip size={16} aria-hidden />
+            <span className="attachment-list__name">{i18n.language === 'ar' ? slot.nameAr : slot.nameEn}</span>
+            <span className="attachment-list__meta">
+              {slot.required ? t('attachments.slotRequired') : t('attachments.slotOptional')} · {filled ? t('attachments.slotFilled') : t('attachments.slotMissing')}
+            </span>
+            {canUpload && (
+              <Button variant="secondary" size="sm" loading={uploading} onClick={() => onPick(slot.key)}>
+                <Upload size={14} /> {t('attachments.uploadToSlot')}
+              </Button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function AttachmentList({ items, canDownload, downloadingId, onDownload }: {
+  items: AttachmentItem[]; canDownload: boolean; downloadingId?: string; onDownload: (item: AttachmentItem) => void;
+}) {
+  const { t } = useTranslation();
+  if (items.length === 0) return <EmptyState title={t('attachments.empty')} />;
+  return (
+    <ul className="attachment-list">
+      {items.map((a) => (
+        <li key={a.id} className="attachment-list__item">
+          <Paperclip size={16} aria-hidden />
+          <span className="attachment-list__name">{a.fileName}</span>
+          <span className="attachment-list__meta">
+            {formatSize(a.byteSize)} · {a.uploadedByName} · <DateText value={a.createdAt} withTime />
+          </span>
+          {canDownload && (
+            <Button variant="ghost" size="sm" aria-label={t('attachments.download')} loading={downloadingId === a.id} onClick={() => onDownload(a)}>
+              <Download size={16} />
+            </Button>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -1,2 +1,4 @@
-@import './CycleMap_parts/part_0.css';
-@import './CycleMap_parts/part_1.css';
+/* CycleMap styles, split into named sheets. Import order is the cascade
+   order of the original single sheet; do not reorder. */
+@import './CycleMapStages.css';
+@import './CycleMapLinks.css';

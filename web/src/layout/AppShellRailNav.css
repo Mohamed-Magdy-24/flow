@@ -1,0 +1,122 @@
+/* The chevron points at the inline start when it will collapse, and back out when
+   it will expand; RTL mirrors the whole gesture. */
+[dir='rtl'] .sidebar__collapse-icon {
+  transform: scaleX(-1);
+}
+.sidebar[data-collapsed='true'] .sidebar__collapse-icon {
+  transform: rotate(180deg);
+}
+[dir='rtl'] .sidebar[data-collapsed='true'] .sidebar__collapse-icon {
+  transform: scaleX(-1) rotate(180deg);
+}
+.sidebar__collapse-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}
+
+.sidebar__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  block-size: 2rem;
+  padding-inline: var(--space-2);
+  margin-block-end: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-subtle);
+  transition: border-color var(--duration-2) var(--ease-standard);
+}
+.sidebar__search:focus-within {
+  border-color: var(--color-border-strong);
+}
+.sidebar__search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-xs);
+  outline: none;
+}
+.sidebar__search input::placeholder {
+  color: var(--color-text-subtle);
+}
+.sidebar__kbd {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  color: var(--color-text-subtle);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-xs);
+  padding: 0.05rem 0.25rem;
+  background: var(--color-surface-muted);
+}
+
+/* A group is a rule with a word on it, not a heading with air around it. */
+.sidebar__group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+  padding-inline: var(--space-2);
+  margin-block: var(--space-4) var(--space-1);
+}
+.sidebar__group::after {
+  content: '';
+  flex: 1;
+  block-size: 1px;
+  background: var(--color-rule-soft);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  block-size: 2rem;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  transition: background var(--duration-2) var(--ease-standard), color var(--duration-2) var(--ease-standard);
+}
+.nav__item svg {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+.nav__item:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+.nav__item:active {
+  background: var(--color-accent-soft);
+}
+.nav__item svg {
+  transition: opacity var(--duration-2) var(--ease-standard);
+}
+.nav__item:hover svg {
+  opacity: 1;
+}
+.nav__item[aria-current='page'] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-weight: var(--weight-semibold);
+  padding-inline-start: calc(var(--space-2) + 6px);
+}
+.nav__item[aria-current='page'] svg {
+  opacity: 1;
+}

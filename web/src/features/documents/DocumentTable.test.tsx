@@ -2,11 +2,9 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import '../../i18n';
-import type { DocumentListItem, Paged } from '../../shared/api/types';
+import { DocumentListItem, Paged } from '../../shared/api/types';
 import { formatAmount } from '../../shared/format';
 import { DocumentTable } from './DocumentTable';
-
 const doc = (over: Partial<DocumentListItem> = {}): DocumentListItem => ({
   id: 'd1',
   number: 'PR-2026-001',

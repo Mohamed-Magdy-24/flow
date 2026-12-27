@@ -3,7 +3,6 @@ import { Card, Table, type Column } from '../../design-system/components';
 import type { DocumentDetail, DocumentReference, DocumentSystemEvent } from '../../shared/api/types';
 import { DateText } from '../../shared/DateText';
 import { appLocale, formatDateTime } from '../../shared/format';
-
 /**
  * The codes a system outside Flow wrote onto this paper, and the reference fields still waiting for one.
  *

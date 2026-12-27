@@ -1,0 +1,115 @@
+/* The wire the paper is travelling: a dash that keeps moving toward the node holding it. */
+.lgraph__wire-flow {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 7 13;
+  animation: lgraphFlow 800ms linear infinite;
+}
+@keyframes lgraphFlow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+.lgraph__branch {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 1px var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.lgraph__branch--taken,
+.lgraph__branch--current {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+.lgraph__branch--not_taken {
+  opacity: 0.55;
+}
+.lgraph__nodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lgraph__node {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  box-sizing: border-box;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  transition: border-color var(--duration-3) var(--ease-standard), background var(--duration-3) var(--ease-standard),
+    box-shadow var(--duration-3) var(--ease-standard), opacity var(--duration-3) var(--ease-standard);
+}
+.lgraph__node-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+.lgraph__node-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.lgraph__node-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lgraph__node-sub {
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+  line-height: var(--leading-snug);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lgraph__node-chips {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+.lgraph__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-style: normal;
+  font-size: 0.625rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-xs);
+  padding: 0 0.3rem;
+}
+/* Completed: filled, quiet, checked — the path already walked. */
+.lgraph__node--completed {
+  background: var(--color-surface-muted);
+  border-color: var(--color-border-strong);
+}
+.lgraph__node--completed .lgraph__node-icon {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}

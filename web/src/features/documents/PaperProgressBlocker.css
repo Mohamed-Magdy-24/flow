@@ -1,0 +1,44 @@
+/* Tokens only, so every theme keeps its contrast (checked by tool/contrast_audit.py). */
+.paper-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg, 20px);
+  background: var(--color-surface);
+}
+.paper-progress__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+.paper-progress__stage { font-weight: 600; }
+.paper-progress__days { color: var(--color-text-muted); }
+.paper-progress__days--overdue { color: var(--color-danger); font-weight: 600; }
+.paper-progress__bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-surface-muted, var(--color-border));
+  overflow: hidden;
+}
+.paper-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent, var(--color-text));
+  transition: width var(--duration-base) var(--ease-standard);
+}
+.paper-progress__blocker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+.paper-progress__blocked-label { color: var(--color-text-muted); font-weight: 600; }
+.paper-progress__holder { display: inline-flex; align-items: center; gap: var(--space-1, 4px); }
+.paper-progress__waiting { color: var(--color-text-muted); }

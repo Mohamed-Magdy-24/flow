@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Badge, type Tone } from '../../design-system/components';
 import type { DocumentStatus } from '../../shared/api/types';
-
 const TONE: Record<DocumentStatus, Tone> = {
   DRAFT: 'neutral',
   IN_REVIEW: 'info',

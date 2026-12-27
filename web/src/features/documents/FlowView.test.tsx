@@ -1,9 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import '../../i18n';
 import { FlowView } from './FlowView';
 import type { DocumentDetail } from '../../shared/api/types';
-
 const doc = {
   id: 'doc-1',
   number: 'CDV-F1-2026-00007',

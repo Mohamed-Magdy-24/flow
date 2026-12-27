@@ -1,5 +1,8 @@
-@import './AppShell_parts/part_0.css';
-@import './AppShell_parts/part_1.css';
-@import './AppShell_parts/part_2.css';
-@import './AppShell_parts/part_3.css';
-@import './AppShell_parts/part_4.css';
+/* AppShell styles, split into named sheets. Import order is the cascade
+   order of the original single sheet; do not reorder. */
+@import './AppShellRail.css';
+@import './AppShellRailNav.css';
+@import './AppShellNavUser.css';
+@import './AppShellTopbar.css';
+@import './AppShellContent.css';
+@import './AppShellPhone.css';

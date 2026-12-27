@@ -1,0 +1,10 @@
+{
+  "app": {
+    "name": "Flow",
+    "tagline": "Every document, from request to approval",
+    "copyright": "© Flow 2026",
+    "note": "The approval desk for every factory and department.",
+    "deskTagline": "Approval desk · {{site}}",
+    "deskTaglineAll": "Approval desk · All factories"
+  }
+}

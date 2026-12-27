@@ -1,0 +1,8 @@
+{
+  "date": {
+    "placeholder": "dd/mm/yyyy",
+    "pick": "Choose a date",
+    "timePlaceholder": "dd/mm/yyyy hh:mm",
+    "pickTime": "Choose a date and time"
+  }
+}

@@ -7,10 +7,15 @@ import { arJson as ar, enJson as en } from './resources';
  * quietly shows English. This test reads the screens' own source, collects the keys they ask for
  * and checks both dictionaries, so a label added without a translation fails here instead.
  */
-const SCREENS = ['../features/settings/PaperPermissionsPage.tsx', '../features/documents/PrintSheetPage.tsx'];
+const SCREENS = [
+  '../features/settings/PaperPermissionsPage.tsx',
+  '../features/documents/PrintSheetPage.tsx',
+  // The print decision labels are resolved in the view DTO, not the screen.
+  '../features/documents/printSheetView.ts',
+];
 
 /** The screens' own source, read by the bundler so the test needs no file system access. */
-const sources = import.meta.glob('../features/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as {[key: string]: string};
+const sources = import.meta.glob('../features/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true }) as {[key: string]: string};
 const read = (rel: string): string => {
   const source = sources[rel];
   if (typeof source !== 'string') throw new Error(`The screen ${rel} was not found next to the test`);

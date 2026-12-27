@@ -1,0 +1,37 @@
+{
+  "pdfForm": {
+    "title": "Printed PDF form",
+    "hint": "Upload the paper form as a PDF, or photograph/scan the paper (PNG or JPEG). The system scans its fields - a scan or photo is read by OCR, labels and empty boxes together - you confirm them and say which stage signs in each signature box. Papers of this type then fill the fields here and print back onto the same form.",
+    "noTemplate": "No PDF template yet",
+    "upload": "Upload PDF, scan or photo",
+    "scanned": "Scanned the form: {{count}} fields found",
+    "saved": "Field map saved",
+    "scanNote": "This file is a scan and no fields could be read from it. Try a straighter, sharper photo with the whole page in frame, or upload the digital original.",
+    "fieldLabel": "Printed label",
+    "fieldKind": "Field kind",
+    "kind": {
+      "text": "Text",
+      "number": "Number",
+      "date": "Date",
+      "checkbox": "Checkbox",
+      "signature": "Signature"
+    },
+    "signsAtStage": "Signs at stage role",
+    "chooseRole": "Choose the stage role",
+    "page": "Page {{page}}",
+    "offsetX": "Printer offset X (pt)",
+    "offsetY": "Printer offset Y (pt)",
+    "offsetHint": "Alignment calibration for inputs-only printing on pre-printed stock: shift every value and signature by these points until a test print lands exactly on the printed blanks.",
+    "saveMap": "Save field map",
+    "printFull": "Print full paper (PDF form)",
+    "printInputs": "Print inputs only (pre-printed form)",
+    "ocrNote": "These fields were proposed by reading the scan/photo. Check each box sits on its blank - drag it on the page preview or adjust its numbers - then save the map.",
+    "confidence": "Reading confidence {{percent}}%",
+    "previewHint": "Drag a box to move it; drag its corner to resize.",
+    "posX": "X (pt)",
+    "posY": "Y (pt)",
+    "posWidth": "Width (pt)",
+    "posHeight": "Height (pt)",
+    "confirmOnWeb": "Confirm and adjust the field map on the web, then papers of this type fill and sign in these boxes."
+  }
+}

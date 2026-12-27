@@ -1,0 +1,25 @@
+{
+  "delegation": {
+    "empty": "No delegations yet. Create one when a manager will be away.",
+    "title": "Delegations",
+    "subtitle": "Cover for absent managers: a delegate approves on behalf of the manager for a period.",
+    "new": "New delegation",
+    "create": "Create delegation",
+    "delegator": "Delegator",
+    "delegate": "Delegate",
+    "myself": "Myself ({{name}})",
+    "chooseDelegate": "Choose a person",
+    "startsAt": "Starts at",
+    "endsAt": "Ends at",
+    "window": "Period",
+    "inactive": "Ended",
+    "escalation": "Escalation transfer",
+    "reason": {
+      "title": "Cannot save yet",
+      "delegate": "choose who the work is delegated to",
+      "start": "choose when the delegation starts",
+      "end": "choose when the delegation ends",
+      "order": "the end must come after the start"
+    }
+  }
+}

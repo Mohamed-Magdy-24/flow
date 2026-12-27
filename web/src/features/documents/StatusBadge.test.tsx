@@ -1,9 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import '../../i18n';
-import type { DocumentStatus } from '../../shared/api/types';
+import { DocumentStatus } from '../../shared/api/types';
 import { StatusBadge } from './StatusBadge';
-
 const CASES: { status: DocumentStatus; label: string; className: string }[] = [
   { status: 'DRAFT', label: 'Draft', className: 'badge' },
   { status: 'IN_REVIEW', label: 'In review', className: 'badge badge--info' },

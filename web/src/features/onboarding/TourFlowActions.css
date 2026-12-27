@@ -1,0 +1,57 @@
+
+/* The deep link to the exact screen, a drawn pill under the copy. */
+.tour__open {
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface-raised) 65%, transparent);
+}
+
+/* Progress as pills: the current step stretches, finished steps stay lit. */
+.tour__dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+.tour__dot {
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+  transition: inline-size var(--duration-3) var(--ease-spring), background var(--duration-3) var(--ease-standard);
+}
+.tour__dot--done {
+  background: color-mix(in srgb, var(--color-accent) 75%, transparent);
+}
+.tour__dot--now {
+  inline-size: var(--space-7);
+  background: var(--color-accent);
+}
+
+/* One full-width pill carries the tour forward, glowing in the accent. */
+.tour__next {
+  margin-block-start: var(--space-2);
+  min-height: var(--touch-target);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-md);
+  box-shadow: 0 var(--space-2) var(--space-5) color-mix(in srgb, var(--color-accent) 38%, transparent);
+}
+
+@media (max-width: 640px) {
+  .tour__stage {
+    padding-block: var(--space-5) var(--space-3);
+  }
+  .tour__ring--outer {
+    inline-size: 13.5rem;
+    block-size: 13.5rem;
+  }
+  .tour__ring--inner {
+    inline-size: 10rem;
+    block-size: 10rem;
+  }
+  .tour__chip--pos-1 {
+    inset-inline-end: var(--space-2);
+  }
+  .tour__chip--pos-2 {
+    inset-inline-start: var(--space-3);
+  }
+}

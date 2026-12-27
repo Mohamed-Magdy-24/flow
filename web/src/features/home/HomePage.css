@@ -1,3 +1,6 @@
-@import './HomePage_parts/part_0.css';
-@import './HomePage_parts/part_1.css';
-@import './HomePage_parts/part_2.css';
+/* HomePage styles, split into named sheets. Import order is the cascade
+   order of the original single sheet; do not reorder. */
+@import './HomeHero.css';
+@import './HomeStageMixTiles.css';
+@import './HomeTilesRecent.css';
+@import './HomeResponsive.css';

@@ -4,14 +4,18 @@ import { useSearchParams } from 'react-router-dom';
 import { ALL_SITES, useAuth } from '../../shared/auth/AuthContext';
 import { queries } from '../../shared/api/queries';
 import { useDebouncedCallback } from '../../shared/hooks/useDebouncedCallback';
-
 export function useArchivePage() {
   const { profile, can, activeSite } = useAuth();
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
-  const [addOpen, setAddOpen] = useState(false);
-  const [ruleOpen, setRuleOpen] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(params.get('open'));
+  const [ui, setUi] = useState<{ addOpen: boolean; ruleOpen: boolean; openId: string | null }>({
+    addOpen: false, ruleOpen: false, openId: params.get('open'),
+  });
+  const patch = (part: Partial<typeof ui>) => setUi((prev) => ({ ...prev, ...part }));
+  const { addOpen, ruleOpen, openId } = ui;
+  const setAddOpen = (addOpen: boolean) => patch({ addOpen });
+  const setRuleOpen = (ruleOpen: boolean) => patch({ ruleOpen });
+  const setOpenId = (openId: string | null) => patch({ openId });
   const siteFilter = params.get('site_id') ?? (activeSite !== ALL_SITES ? activeSite : '');
   const apiParams = new URLSearchParams(params);
   apiParams.delete('tab');

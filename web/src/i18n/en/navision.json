@@ -1,0 +1,17 @@
+{
+  "navision": {
+    "hint": "Live mirror of a published Navision service through your own Navision sign-in. Only modules your Navision permissions allow appear; changes here go straight to Navision, and changes there show within a few seconds plus Navision's answer time.",
+    "writable": "You can change records",
+    "readOnly": "Read only — link your own Navision user to change records",
+    "latency": "Navision answered in {{ms}} ms",
+    "newRecord": "New record",
+    "editRecord": "Edit {{key}}",
+    "saved": "Saved in Navision ({{ms}} ms)",
+    "refused": "Navision refused that change; nothing was saved.",
+    "unreachable": "This Navision module could not be reached. Check the server address, your Navision user and password, and that the service is published.",
+    "linkMine": "Link my Navision user",
+    "empty": "No records in this module yet.",
+    "actions": "Actions",
+    "truncated": "Navision returned a full page; search to narrow it."
+  }
+}

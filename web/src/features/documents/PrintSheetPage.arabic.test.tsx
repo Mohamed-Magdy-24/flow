@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../../i18n';
 import type { PrintSheet } from '../../shared/api/types';
 import { PrintSheetPage } from './PrintSheetPage';
-
 const queriesMock = vi.hoisted(() => ({ printSheet: vi.fn(), recordPrint: vi.fn() }));
 vi.mock('../../shared/api/queries', () => ({ queries: queriesMock }));
 

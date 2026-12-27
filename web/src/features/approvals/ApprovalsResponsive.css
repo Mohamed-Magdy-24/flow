@@ -1,0 +1,31 @@
+
+@media (max-width: 900px) {
+  .kanban {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 82vw;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block-end: var(--space-4);
+    scroll-snap-type: x proximity;
+    scrollbar-width: auto;
+    scrollbar-color: var(--color-border-strong) transparent;
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+  }
+  .kanban::-webkit-scrollbar {
+    height: 10px;
+  }
+  .kanban::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: var(--radius-pill);
+  }
+  .kanban-card__action {
+    height: var(--touch-target);
+    font-size: var(--text-xs);
+  }
+  .viewtabs__tab {
+    height: var(--touch-target);
+  }
+}

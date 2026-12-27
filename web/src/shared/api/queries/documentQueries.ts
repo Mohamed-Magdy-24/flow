@@ -1,0 +1,41 @@
+import { siteOf } from './SiteOf';
+import { api } from '.././client';
+import type { AttachmentItem, ChatMessage, DashboardSummary, DmContact, DmConversation, DmMessage, DocumentDetail, DocumentListItem, MySignature, NotificationItem, OpenReceipt, Paged, SavedFilter } from '.././types';
+
+/** documentQueries — one domain slice of the queries object. */
+export const documentQueries = {
+  documents: (params: URLSearchParams, activeSite: string) =>
+    api<Paged<DocumentListItem>>(`/documents?${params.toString()}`, { siteId: siteOf(activeSite) }),
+  inbox: (params: URLSearchParams, activeSite: string) => api<Paged<DocumentListItem>>(`/inbox?${params.toString()}`, { siteId: siteOf(activeSite) }),
+  detail: (id: string) => api<DocumentDetail>(`/documents/${id}`),
+  documentOpens: (id: string) => api<{ items: OpenReceipt[] }>(`/documents/${id}/opens`),
+  mySignatures: () => api<{ items: MySignature[] }>('/me/signatures'),
+  addMySignature: (body: { mime: 'image/png'; data: string; label?: string; activate?: boolean }) =>
+    api<MySignature>('/me/signatures', { method: 'POST', body }),
+  updateMySignature: (id: string, body: { label?: string; signature?: { mime: 'image/png'; data: string } }) =>
+    api<MySignature>(`/me/signatures/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+  activateMySignature: (id: string) => api<MySignature>(`/me/signatures/${encodeURIComponent(id)}/activate`, { method: 'POST', body: {} }),
+  removeMySignature: (id: string) => api<void>(`/me/signatures/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  attachments: (id: string) => api<{ items: AttachmentItem[] }>(`/documents/${id}/attachments`),
+  messages: (id: string) => api<{ items: ChatMessage[] }>(`/documents/${id}/messages`),
+  dashboard: (params: URLSearchParams, activeSite: string) => {
+    const withZone = new URLSearchParams(params);
+    if (!withZone.has('tz')) withZone.set('tz', Intl.DateTimeFormat().resolvedOptions().timeZone);
+    return api<DashboardSummary>(`/dashboards/summary?${withZone.toString()}`, { siteId: siteOf(activeSite) });
+  },
+  notifications: (params: URLSearchParams) => api<Paged<NotificationItem> & { unread: number }>(`/notifications?${params.toString()}`),
+  dmList: () => api<{ items: DmConversation[]; unreadTotal: number }>('/dm/conversations'),
+  dmContacts: () => api<{ items: DmContact[] }>('/dm/contacts'),
+  dmOpen: (userId: string, documentId?: string) => api<{ id: string; reused: boolean }>('/dm/conversations', { method: 'POST', body: { userId, ...(documentId ? { documentId } : {}) } }),
+  dmMessages: (id: string) => api<{ items: DmMessage[] }>(`/dm/conversations/${id}/messages`),
+  dmSend: (id: string, body: string) => api<DmMessage>(`/dm/conversations/${id}/messages`, { method: 'POST', body: { body } }),
+  dmRead: (id: string) => api<void>(`/dm/conversations/${id}/read`, { method: 'POST', body: {} }),
+  savedFilters: () => api<{ items: SavedFilter[] }>('/saved-filters'),
+  savedFilterCreate: (name: string, params: SavedFilter['params']) => api<SavedFilter>('/saved-filters', { method: 'POST', body: { name, params } }),
+  savedFilterUpdate: (id: string, body: { name?: string; params?: SavedFilter['params'] }) =>
+    api<SavedFilter>(`/saved-filters/${id}`, { method: 'PATCH', body }),
+  savedFilterShare: (id: string, body: { subjectKind: 'user' | 'role' | 'site'; userId?: string; role?: string; siteId?: string }) =>
+    api<SavedFilter>(`/saved-filters/${id}/shares`, { method: 'POST', body }),
+  savedFilterUnshare: (id: string, shareId: string) => api<SavedFilter>(`/saved-filters/${id}/shares/${shareId}`, { method: 'DELETE' }),
+  savedFilterRemove: (id: string) => api<void>(`/saved-filters/${id}`, { method: 'DELETE' }),
+};

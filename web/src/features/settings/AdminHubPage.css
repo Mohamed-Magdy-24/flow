@@ -6,3 +6,4 @@
 .admin-hub__text { display: grid; gap: 2px; justify-items: start; text-align: start; }
 .admin-hub__name { font-weight: 600; }
 .admin-hub__desc { font-size: var(--text-sm); color: var(--color-text-muted); }
+.admin-hub__badge { margin-inline-start: auto; }

@@ -1,0 +1,8 @@
+{
+  "chat": {
+    "empty": "No messages yet. Start the conversation about this document.",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "edited": "edited"
+  }
+}

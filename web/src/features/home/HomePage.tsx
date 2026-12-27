@@ -1,3 +1,3 @@
-export { one } from './HomePage_parts/part_0';
-export { monthLabel } from './HomePage_parts/part_1';
-export { HomePage } from './HomePage_parts/part_2';
+export { one } from './HomePage/One';
+export { monthLabel } from './HomePage/MonthLabel';
+export { HomePage } from './HomePage/HomePage';

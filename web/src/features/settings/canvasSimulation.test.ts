@@ -39,6 +39,26 @@ describe('simulate', () => {
     expect(result.steps[1]).toMatchObject({ side: 'false' });
   });
 
+  it('adds a stage only when the amount is over the threshold (#12)', () => {
+    // Supervisor -> (amount > 5000 ? CFO, then accounts manager : accounts manager).
+    const board: SimBoard = {
+      nodes: [
+        node('start', 'trigger'),
+        node('sup', 'approval', { condition: { field: 'amount', op: 'gt', value: '5000' } }),
+        node('cfo', 'approval'),
+        node('am', 'approval'),
+      ],
+      edges: [
+        { from: 'start', to: 'sup', branch: null },
+        { from: 'sup', to: 'cfo', branch: 'true' },
+        { from: 'sup', to: 'am', branch: 'false' },
+        { from: 'cfo', to: 'am', branch: null },
+      ],
+    };
+    expect(simulate(board, { amount: '9000' }).steps.map((s) => s.nodeId)).toEqual(['start', 'sup', 'cfo', 'am']);
+    expect(simulate(board, { amount: '5000' }).steps.map((s) => s.nodeId)).toEqual(['start', 'sup', 'am']);
+  });
+
   it('reads an unreadable value as false, never a pass, like the engine', () => {
     expect(simulate(cycle(), { amount: 'lots' }).steps[1]!.side).toBe('false');
     expect(simulate(cycle(), {}).steps[1]!.side).toBe('false');

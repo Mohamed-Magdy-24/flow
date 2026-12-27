@@ -1,0 +1,7 @@
+
+@media (max-width: 480px) {
+  /* Three figure columns cannot hold their labels on a small phone; two can. */
+  .flow__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

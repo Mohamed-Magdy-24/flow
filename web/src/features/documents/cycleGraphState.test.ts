@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cycleGraphState, graphForDocument, type CycleGraphEdgeInput, type CycleGraphNodeInput } from './cycleGraphState';
 import type { DocumentDetail } from '../../shared/api/types';
-
 /** Trigger -> admin (condition) --true--> CFO -> GM; --false--> dept manager -> GM. */
 const nodes: CycleGraphNodeInput[] = [
   { id: 'trigger', kind: 'trigger', stepNo: null },

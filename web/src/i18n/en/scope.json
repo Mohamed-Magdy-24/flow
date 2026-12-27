@@ -1,0 +1,6 @@
+{
+  "scope": {
+    "showingFactory": "Showing {{factory}}",
+    "showingAll": "Showing every factory"
+  }
+}

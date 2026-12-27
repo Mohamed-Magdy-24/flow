@@ -1,1 +1,1 @@
-export { WorkflowsPage } from './WorkflowsPage_parts/part_0';
+export { WorkflowsPage } from './WorkflowsPage/WorkflowsPage';

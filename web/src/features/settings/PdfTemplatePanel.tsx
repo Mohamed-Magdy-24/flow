@@ -1,4 +1,4 @@
-export type { PdfField } from './PdfTemplatePanel_parts/part_0';
-export type { TemplateState } from './PdfTemplatePanel_parts/part_1';
-export { round2 } from './PdfTemplatePanel_parts/part_2';
-export { PdfTemplatePanel } from './PdfTemplatePanel_parts/part_3';
+export type { PdfField } from './PdfTemplatePanel/PdfField';
+export type { TemplateState } from './PdfTemplatePanel/TemplateState';
+export { round2 } from './PdfTemplatePanel/Round2';
+export { PdfTemplatePanel } from './PdfTemplatePanel/PdfTemplatePanel';

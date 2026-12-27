@@ -2,7 +2,7 @@ import type { PayloadDto } from '../../shared/payload';
 import type { MySignature } from '../../shared/api/types';
 import { Badge, Button, QueryError, SkeletonRows } from '../../design-system/components';
 import { DEFAULT_SIGNATURE_MAX_BYTES, SignaturePad } from '../documents/SignaturePad';
-import { SignatureThumbnail } from './SignatureCard_parts/part_0';
+import { SignatureThumbnail } from './SignatureCard/SignatureThumbnail';
 
 export function SignatureList({ state }: { state: PayloadDto }) {
   const { t } = state;

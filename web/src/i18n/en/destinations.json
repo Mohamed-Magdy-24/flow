@@ -1,0 +1,46 @@
+{
+  "destinations": {
+    "title": "Addresses Flow may call",
+    "hint": "Flow only calls an address an integration administrator approved exactly as written: scheme, host, port and path. A waiting or revoked address gets no call at all.",
+    "url": "Address",
+    "urlHint": "The full address, including any company part. Asking registers it as waiting; it is not called until approved.",
+    "purpose": "What it is for",
+    "purposeKind": {
+      "odata_source": "A system source (OData)",
+      "integration_endpoint": "A connection endpoint",
+      "automation_webhook": "An automation webhook",
+      "manual": "Something else"
+    },
+    "note": "Note for the approver",
+    "request": "Ask for approval",
+    "requested": {
+      "pending": "Registered as waiting. Flow will not call it until an administrator approves it.",
+      "approved": "This address is already approved.",
+      "revoked": "This address was revoked. Flow will not call it."
+    },
+    "statusKind": {
+      "pending": "Waiting for approval",
+      "approved": "Approved",
+      "revoked": "Revoked"
+    },
+    "pendingReason": "Waiting for an administrator to approve this address; Flow makes no call to it yet.",
+    "revokedReason": "An administrator revoked this address; Flow makes no call to it.",
+    "selectLabel": "Approved address",
+    "selectNew": "Type a new address below",
+    "selectHint": "Picking an approved address fills the service address. A new address is registered as waiting when the source is saved.",
+    "queueTitle": "Approval queue",
+    "queueHint": "Approving covers exactly the scheme, host, port and path shown, nothing else on that host.",
+    "filterAll": "All addresses",
+    "empty": "No address here",
+    "requestedBy": "asked by {{name}}",
+    "privateBadge": "May resolve inside the local network",
+    "allowPrivate": "This address may resolve inside the local network",
+    "allowPrivateAck": "I understand Flow may dial inside the local network for this exact address.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "revoke": "Revoke",
+    "decided": "Saved",
+    "sourceWaiting": "Source saved. Its address is waiting for approval, so Flow will not call it yet.",
+    "endpointWaiting": "Endpoint saved. Its address is waiting for approval, so Flow will not call it yet."
+  }
+}

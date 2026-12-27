@@ -4,9 +4,9 @@ import { useParams } from 'react-router-dom';
 import { api } from '../../shared/api/client';
 import type { EtaInvoiceState, EtaProfile, EtaSubmission, EtaTaxCode } from '../../shared/api/types';
 import { useAuth } from '../../shared/auth/AuthContext';
-import type { LineDraft } from './EtaPaperPage_parts/part_0';
-import { EMPTY_LINE } from './EtaPaperPage_parts/part_1';
-import { addressFields } from './EtaPaperPage_parts/part_2';
+import type { LineDraft } from './EtaPaperPage/LineDraft';
+import { EMPTY_LINE } from './EtaPaperPage/EmptyLine';
+import { addressFields } from './EtaPaperPage/AddressFields';
 
 export function useEtaPaperData() {
   const { id = '' } = useParams();

@@ -1,2 +1,5 @@
-@import './ThemePicker_parts/part_0.css';
-@import './ThemePicker_parts/part_1.css';
+/* ThemePicker styles, split into named sheets. Import order is the cascade
+   order of the original single sheet; do not reorder. */
+@import './ThemePickerOptionsMiniature.css';
+@import './ThemePickerAccents.css';
+@import './ThemePickerAccentShowcase.css';

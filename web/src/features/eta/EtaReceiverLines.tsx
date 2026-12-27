@@ -4,8 +4,8 @@ import type { PayloadDto } from '../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Input, Select, Textarea } from '../../design-system/components';
 import { DateField } from '../../shared/DateField';
-import type { LineDraft } from './EtaPaperPage_parts/part_0';
-import { EMPTY_LINE } from './EtaPaperPage_parts/part_1';
+import type { LineDraft } from './EtaPaperPage/LineDraft';
+import { EMPTY_LINE } from './EtaPaperPage/EmptyLine';
 
 export function EtaReceiverCard({ receiver, setReceiver, errors, canEdit }: {
   receiver: EtaReceiver; setReceiver: Dispatch<SetStateAction<EtaReceiver>>;

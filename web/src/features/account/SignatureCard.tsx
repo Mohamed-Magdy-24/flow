@@ -1,2 +1,2 @@
-export { SignatureThumbnail } from './SignatureCard_parts/part_0';
-export { SignatureCard } from './SignatureCard_parts/part_1';
+export { SignatureThumbnail } from './SignatureCard/SignatureThumbnail';
+export { SignatureCard } from './SignatureCard/SignatureCard';

@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import {
   ArrowLeftRight, BookOpen, FileCog, MapPin, Network, Plug, Receipt, ScrollText, ShieldCheck, UserCog, Users, Workflow, type LucideIcon,
 } from 'lucide-react';
-import { Card } from '../../design-system/components';
+import { Badge, Card } from '../../design-system/components';
+import { usePendingChangesCount } from './usePendingChanges';
 import { PageHeader } from '../../layout/PageHeader';
 import { useAuth } from '../../shared/auth/AuthContext';
 import './AdminHubPage.css';
@@ -27,6 +28,7 @@ const LINKS: { to: string; key: string; desc: string; icon: LucideIcon; allowed:
   { to: '/settings/rules', key: 'nav.rules', desc: 'admin.desc.rules', icon: ShieldCheck, allowed: (a) => a.can('rulesView') || a.can('rulesManage') },
   { to: '/settings/paper-permissions', key: 'nav.paperPermissions', desc: 'admin.desc.paperPermissions', icon: ScrollText, allowed: (a) => a.can('manageAccess') },
   { to: '/settings/access-requests', key: 'nav.accessRequests', desc: 'admin.desc.accessRequests', icon: ShieldCheck, allowed: (a) => a.can('manageAccess') || a.can('manageUserRoles') },
+  { to: '/settings/pending-changes', key: 'nav.pendingChanges', desc: 'admin.desc.pendingChanges', icon: ShieldCheck, allowed: (a) => a.can('rulesManage') || a.can('manageUserRoles') || a.can('manageAccess') || a.can('configTransfer') },
   { to: '/settings/e-invoicing', key: 'nav.eInvoicing', desc: 'admin.desc.eInvoicing', icon: Receipt, allowed: (a) => a.can('etaSettings') },
   { to: '/settings/integrations', key: 'nav.integrations', desc: 'admin.desc.integrations', icon: Plug, allowed: (a) => a.can('admin.integrations') || a.can('integrations.ownAccount') },
   { to: '/settings/configuration', key: 'nav.configTransfer', desc: 'admin.desc.configTransfer', icon: ArrowLeftRight, allowed: (a) => a.can('configTransfer') },
@@ -39,6 +41,7 @@ export function AdminHubPage() {
   const { t } = useTranslation();
   const auth = useAuth();
   const visible = LINKS.filter((l) => l.allowed(auth));
+  const pendingChanges = usePendingChangesCount();
   return (
     <>
       <PageHeader title={t('admin.title')} subtitle={t('admin.subtitle')} />
@@ -54,6 +57,9 @@ export function AdminHubPage() {
                     <span className="admin-hub__name">{t(l.key)}</span>
                     <span className="admin-hub__desc">{t(l.desc)}</span>
                   </span>
+                  {l.to === '/settings/pending-changes' && pendingChanges > 0 ? (
+                    <span className="admin-hub__badge"><Badge tone="count">{pendingChanges}</Badge></span>
+                  ) : null}
                 </Link>
               </li>
             );

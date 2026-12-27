@@ -1,0 +1,25 @@
+/* The checker queue: proposals as sheets, the diff as before/after lines. Tokens only. */
+.pending-queue { display: grid; gap: var(--space-3); }
+.pending-queue__tabs { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.pending-card { display: grid; gap: var(--space-3); }
+.pending-card__head { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.pending-card__when { margin-inline-start: auto; font-size: var(--text-xs); color: var(--color-text-subtle); }
+.pending-card__meta { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.pending-card__label { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-muted); }
+.pending-card__reasons ul { margin: var(--space-1) 0 0; padding-inline-start: var(--space-4); font-size: var(--text-sm); }
+.pending-card__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.pending-diff { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.pending-diff__row {
+  display: flex; gap: var(--space-2); align-items: baseline; flex-wrap: wrap;
+  padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); background: var(--color-surface-muted);
+}
+.pending-diff__path { font-size: var(--text-xs); color: var(--color-text-muted); overflow-wrap: anywhere; }
+.pending-diff__values { display: inline-flex; gap: var(--space-2); align-items: baseline; flex-wrap: wrap; font-size: var(--text-sm); }
+.pending-diff__label { font-size: var(--text-xs); color: var(--color-text-subtle); }
+.pending-diff__before { color: var(--color-text-muted); text-decoration: line-through; }
+.pending-diff__after { font-weight: var(--weight-semibold); }
+.pending-diff__reason { flex-basis: 100%; font-size: var(--text-xs); color: var(--color-text-muted); }
+.pending-diff__empty { margin: var(--space-2) 0 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.pending-decision__hint { margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); }
+.pending-decision__reason { display: grid; gap: var(--space-1); margin-top: var(--space-3); font-size: var(--text-sm); }

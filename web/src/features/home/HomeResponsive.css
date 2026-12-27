@@ -1,0 +1,14 @@
+
+@media (max-width: 900px) {
+  .hero__kpis {
+    flex-wrap: wrap;
+    row-gap: var(--space-3);
+    border-inline-start: 0;
+  }
+  .hero__kpi {
+    padding-inline: 0 var(--space-4);
+  }
+  .hero__top {
+    gap: var(--space-4);
+  }
+}

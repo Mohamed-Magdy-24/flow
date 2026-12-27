@@ -18,9 +18,13 @@ export function useCountUp(target: number, durationMs = 900): number {
     }
     const from = shown.current;
     let frame = 0;
-    const start = performance.now();
+    let start: number | null = null;
     const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / durationMs);
+      // The frame timestamp is the clock: performance.now() can disagree with it
+      // (jsdom, a busy main thread), which drove progress negative and the
+      // numeral below zero. First frame starts the count; clamp both ends.
+      if (start === null) start = now;
+      const progress = Math.max(0, Math.min(1, (now - start) / durationMs));
       const next = from + (target - from) * easeOut(progress);
       shown.current = next;
       setValue(next);

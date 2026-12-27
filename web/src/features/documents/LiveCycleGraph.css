@@ -1,2 +1,5 @@
-@import './LiveCycleGraph_parts/part_0.css';
-@import './LiveCycleGraph_parts/part_1.css';
+/* LiveCycleGraph styles, split into named sheets. Import order is the cascade
+   order of the original single sheet; do not reorder. */
+@import './LiveCycleGraphCanvas.css';
+@import './LiveCycleGraphNodes.css';
+@import './LiveCycleGraphStates.css';

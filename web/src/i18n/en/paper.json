@@ -1,0 +1,23 @@
+{
+  "paper": {
+    "title": "Paper permissions",
+    "subtitle": "Who may create, send, receive and print a paper, factory by factory. Finance manager, CFO, GM and Administrator.",
+    "person": "Person",
+    "factories": "Factories",
+    "rights": "Rights",
+    "edit": "Set rights",
+    "editFor": "Paper rights for {{name}}",
+    "none": "No rights",
+    "noUsers": "No accounts yet.",
+    "noFactory": "Give the account a factory on the access screen first, then set its paper rights here.",
+    "sendFrom": "Send from {{code}} to",
+    "saved": "Paper rights saved",
+    "hint": "A right belongs to the person, not to the role: one account can print in one factory and not in the other.",
+    "kind": {
+      "papers.create": "Create",
+      "papers.receive": "Receive",
+      "papers.print": "Print",
+      "papers.send": "Send"
+    }
+  }
+}

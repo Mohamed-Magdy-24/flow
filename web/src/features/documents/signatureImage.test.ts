@@ -1,14 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  DEFAULT_SIGNATURE_MAX_BYTES,
-  SignatureExtractionError,
-  dataUrlByteLength,
-  extractSignatureFromFile,
-  processSignaturePixels,
-  scaledDimensions,
-  type PixelImage,
-} from './signatureImage';
-
+import { DEFAULT_SIGNATURE_MAX_BYTES, SignatureExtractionError, dataUrlByteLength, extractSignatureFromFile, processSignaturePixels, scaledDimensions, type PixelImage } from './signatureImage';
 /** A white sheet with a solid ink block drawn on it. */
 function sheet(width: number, height: number, ink?: { x: number; y: number; w: number; h: number; rgb?: [number, number, number] }): PixelImage {
   const data = new Uint8ClampedArray(width * height * 4);
