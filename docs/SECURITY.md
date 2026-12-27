@@ -1,51 +1,48 @@
 # Security notes: outbound addresses, rate limits, installation currency
 
-## Outbound integration addresses (OData / NAV sources)
+## Outbound integration addresses (the destination registry)
 
-A source address is configuration an integration administrator types, and the server then calls it
-with the saved secret. Flow normally sits on the factory LAN next to the ERP, so the policy is
-deliberately not "public addresses only":
+Every address Flow calls is an **approved destination**: one scheme + host + port + base path.
+There is no LAN/public policy flag and no environment allowlist. The pinned transport
+(`backend/src/shared/pinned-outbound.ts`) accepts only a destination object, and containment is
+judged on the first URL and on every redirect hop — same scheme, host and port, path at or below
+the approved base path on a segment boundary. A redirect outside the destination is refused, not
+followed with headers stripped, so a saved secret can never be carried to another origin or a
+sibling path. DNS is resolved once per hop, every answer judged, and the socket dials only a
+judged address (Host header and TLS verification keep the real hostname), so rebinding cannot
+move the connection after judging. Responses are capped at 25 MiB while streaming.
 
-- **Allowed, with a warning shown to the administrator** (on save, and on every read of the source
-  list): private, loopback and single-label LAN addresses such as
-  `http://nav:7048/DynamicsNAV/OData`, and plain `http`. That is where NAV lives; blocking it
-  would break the integration this exists for. The warning says in words that the server will call
-  inside the local network with the saved secret, and that plain http crosses the network
-  unencrypted.
-- **Refused outright**: anything that is not `http://` or `https://`; credentials embedded in the
-  address (the secret has its own sealed field); and cloud metadata endpoints however spelled —
-  `169.254.0.0/16` (including `169.254.169.254`), `100.100.100.200`, `192.0.0.192`,
-  `fd00:ec2::254`, IPv6 link-local `fe80::/10`, IPv4-mapped IPv6 spellings, obfuscated IPv4
-  spellings (hex/octal/single-number, which the URL parser normalises before the check), and the
-  metadata hostnames (`metadata.google.internal`, `metadata.goog`, `metadata`, `instance-data`,
-  `instance-data.ec2.internal`).
+Three kinds of destination reach the transport, and the kind says who approved it:
 
-The address is judged when it is saved and again before every request. Before a request the
-hostname is resolved and every answer is judged with the same rule, so a harmless-looking name
-that resolves to a metadata address is refused. Redirects are followed by hand (at most three
-hops) so each hop is judged the same way, and the saved secret is dropped when a redirect crosses
-to another origin.
+- **Registry** (`outbound_destinations`, migration 114): user-configured addresses — OData/NAV
+  sources, integration endpoints, automation webhooks. Saving one registers it **pending**; an
+  integration administrator approves or revokes it through `/api/v1/outbound-destinations`
+  (audited with the exact destination). Pending and revoked mean **zero outbound calls**: source
+  tests/pulls/write-backs refuse, queued endpoint dispatch is held queued (no attempt burned),
+  and an automation webhook step fails without dialing. Addresses configured before the registry
+  existed were backfilled as pending, so they wait for one explicit approval. `allow_private`
+  records the approver's choice: a LAN NAV destination may resolve inside the network, while a
+  public name that starts resolving privately is refused at dial time. The longest matching
+  destination governs, so revoking a narrow row cannot be bypassed through a wider approval.
+- **Operator**: addresses in the installation's own configuration (the ETA signing bridge, the
+  alert webhook, overridden ETA endpoints). Configuring the server is the approval; they may live
+  on the LAN, and containment still pins every call and redirect.
+- **Public**: ETA's published endpoints, FCM, and per-subscription Web Push endpoints. Https and
+  public DNS answers only.
 
-Connection pinning closes DNS rebinding: the hostname is resolved exactly once per hop, every
-answer is judged, and the socket dials only a judged address (the agent's DNS lookup is replaced
-with one that can only return judged addresses), while the Host header and TLS verification keep
-the real hostname. A hostile DNS server answering differently a moment later is never asked
-twice. Every outbound surface goes through the same pinned transport
-(`backend/src/shared/pinned-outbound.ts`): OData/NAV sources and the signing bridge
-under the LAN policy above (explicit administrator/operator configuration, audit-logged on save,
-warned in words), the integration webhook dispatcher and automation HTTP action likewise, and
-ETA plus the Tax Portal under a public-only policy that also refuses private/loopback answers.
-Redirects are followed by hand (at most three hops), each hop resolved, judged and pinned again,
-with nothing trusted carried across origins: Authorization, every custom or secret-bearing
-header (only accept, accept-language and user-agent survive) and the request body are dropped
-when a redirect crosses origins, including on 307/308. Responses are capped at 25 MiB while
-streaming; an over-cap answer is refused by name, never truncated and parsed as whole.
+Refused for every kind, however spelled: non-http(s) schemes, credentials embedded in the
+address, and cloud metadata endpoints — `169.254.0.0/16`, `100.100.100.200`, `192.0.0.192`,
+`fd00:ec2::254`, IPv6 link-local `fe80::/10`, IPv4-mapped spellings, obfuscated IPv4 spellings
+(the URL parser normalises them before the check), and the metadata hostnames
+(`metadata.google.internal`, `metadata.goog`, `metadata`, `instance-data`,
+`instance-data.ec2.internal`). OData record-set names (`entitySet`, mapping `targetEntitySet`)
+are held to one pattern, so a push target cannot smuggle `../` or a second path under an
+approved destination.
 
-Residual risk, stated plainly: an administrator who can save an integration can still point it at
-a non-metadata system inside the LAN — that is the NAV use case itself, so it is allowed only as
-explicit configuration, warned about and audit-logged. What no configuration can reach, even with
-a compromised administrator account, is a cloud metadata endpoint, however the name resolves or
-rebinds.
+Residual risk, stated plainly: an administrator who approves a destination can approve a
+non-metadata system inside the LAN — that is the NAV use case itself, now an explicit, audited
+approval of one exact address rather than a side effect of saving a source. What no approval can
+reach is a cloud metadata endpoint, however the name resolves or rebinds.
 
 ## Rate limits and scaling out
 

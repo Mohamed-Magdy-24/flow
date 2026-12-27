@@ -93,3 +93,110 @@ reports 46–48, onboarding 49–51, extras 52–63).
 | 61 | Archive policy | EXISTS | Configurable auto-archive-after-days rule plus manual/scheduled filing, audited: `backend/src/application/archive-policy-service.ts`. |
 | 62 | Audit export | MISSING | Audit log is list-only (`GET /audit-log` is the sole route in `backend/src/interfaces/http/routes/audit-routes.ts`); no CSV/export endpoint or UI action. |
 | 63 | WhatsApp | MISSING | No WhatsApp references anywhere in the repository. |
+
+## Priority slice implemented 2026-12-27 (#3/#19/#20/#23)
+
+- #3 Live validation: `web/src/features/settings/canvasValidation.ts` mirrors the
+  server route rules (duplicate ids/edges, dangling/self edges, branch sides,
+  holderless stage, unreachable card) and `CanvasBoard_parts/part_33.tsx` renders
+  them live on every edit in the canvas. Server save validation unchanged.
+- #19 Progress: backend `domain/paper-progress.ts` + detail `progress`
+  {stage,total,percent,daysLeft,overdue}; web `PaperProgressBlocker` (bar,
+  stage x/y, days left/overdue) in CycleMap; mobile same in the cycle-graph
+  section. Days left is null when the paper has no deadline (never invented).
+- #20 Blocker: detail `blocker` {stage,roleCode,holders[{id,name,hasAvatar}],
+  waitingHours,since} plus `hasAvatar` on pendingHolders; web shows Avatar
+  photo/initials + name, mobile fetches the photo via ProfileRepository with
+  initials fallback. Name/photo obey viewHandlers masking.
+- #23 Smart notify: `awaiting_action` payload now carries number, trimmed
+  summary and stage x/y (`stageNoticePayload`, amount deliberately excluded
+  for field-visibility); web and mobile notices render the summary sentence.
+  Push payload stays generic by design. Digest/quiet-hours/snooze remain
+  PARTIAL as audited above.
+
+## Slice implemented 2026-12-27 (#12/#13/#14/#15)
+
+- #12 Conditions (amount > threshold adds a stage): already existed end to
+  end and was verified, not rebuilt. A condition stage carries
+  `{field:'amount', op:'gt', value:<threshold>}` with true/false edges
+  (`backend/src/domain/cycle-condition.ts`, `cycle-branch.ts`); the web canvas
+  edits field/operator/value and both branch targets
+  (`CyclesPage_parts/part_9.tsx`, defaulting to amount > 0), the test-route
+  simulation mirrors the engine, and mobile reads each branch with its
+  condition. Wiring the true side through an extra stage and the false side
+  past it is exactly "over the threshold adds a stage"; covered by
+  `cycle-branches.test.ts`, `cycle-condition.test.ts` and a new
+  amount-over-threshold simulation test in `canvasSimulation.test.ts`.
+- #13 Time escalation (24h manager, 48h transfer): the SLA sweep previously
+  only reminded holders at 24h and alerted CFO/GM at 48h. Now
+  `backend/src/application/sla-service.ts` + `sla-escalation.ts` also tell the
+  nearest manager level (holder's department manager, paper's department
+  manager, factory manager, then top approvers; never the creator, a prior
+  approver, a voted quorum seat, or the holders themselves) at the reminder
+  threshold, and at the escalation threshold transfer the stage: to an active
+  deputy when one exists, otherwise to that manager through a delegation
+  scoped to this one paper (`delegations.document_id`, `origin='escalation'`,
+  valid for another escalation window), with the stage assigned to them by
+  name so the original holders no longer decide it. Thresholds stay the
+  existing `SLA_REMIND_HOURS`/`SLA_ESCALATE_HOURS` config (24/48 default);
+  each kind is once-only via `step_alerts` (`manager`/`transfer` kinds,
+  migration 116), and a notice/transfer with nobody to receive it is not
+  consumed. Audited (`escalate` with level, `transfer` with via/delegation).
+- #14 Deputy: already existed (time-windowed delegations, optional type
+  scope, on-behalf marking, audit, web + mobile screens) and was verified,
+  not rebuilt. It is now also the transfer mechanism for #13, and a
+  document-scoped delegation covers that paper only everywhere authority is
+  read (step authority, detail actions, pending holders, inbox, handler
+  filter). The delegations list now carries `documentId`/`origin`; web shows
+  an "Escalation transfer" badge for automatic ones.
+- #15 Parallel approval / quorum: was MISSING; implemented as a per-stage
+  quorum rather than fork/join graph routing, which the single-current-step
+  model (inbox, SLA, progress, signatures) cannot represent honestly.
+  `workflow_steps.approval_quorum` (1–20, default 1, migration 116) is set
+  from the web canvas node config or the document-type steps input, carried
+  through canvas derivation, cycle versioning signature and configuration
+  export/import; named-person and subflow stages refuse a quorum above 1.
+  Approvals below the quorum are votes in `step_approvals`, keyed by the seat
+  (delegator when a deputy votes) so nobody counts twice; the paper stays,
+  remaining holders are notified, voted seats leave the pending/blocker/inbox
+  lists, and only the completing approval spawns, signs, advances and
+  announces. Detail carries `quorum {required, approved}`; web shows it on
+  the paper and edits it on the canvas, mobile shows it on the paper and on
+  the cycle board stage. Covered by `quorum.test.ts` and
+  `parallel-quorum-escalation.test.ts` (quorum, 24h manager, 48h transfer
+  scope/exclusivity, deputy-first transfer).
+
+## Slice implemented 2026-12-27 (#2/#5/#7/#8/#40/#52/#53/#54/#56)
+
+- #2 Autobuild: `POST /admin/cycles/autobuild` (`domain/cycle-autobuild.ts`) generates a
+  canvas from approver roles in order, with an optional over-threshold extra approver wired
+  on the true side of an amount condition (false side skips it; both sides always connected).
+  Web cycles screen puts it on the board unsaved for review; mobile cycle board regenerates
+  from its approvers and saves after confirmation.
+- #5 Undo/redo: web canvas history (`CanvasBoard/boardHistory.ts`, bounded snapshots, drag
+  streams coalesce), toolbar buttons + Ctrl/Cmd+Z / Shift+Z / Y. Mobile board is read-and-act
+  (no canvas editor), so no undo surface there.
+- #7 Copy cycle: `POST /admin/cycles/:id/copy` duplicates workflow, steps, nodes (comments
+  included) and edges under a fresh `_copy` code, audited; no type points at the copy until
+  linked. Web + mobile buttons.
+- #8 Node comments: comments live in node `config.comments` (node ids regenerate on save, so
+  a side table would orphan them) — they travel through save, draft/publish, rollback and
+  copy. Web inspector adds/lists them with a count badge on the card; mobile stage cards list
+  them.
+- #40 Follow: `document_followers` (migration 117), follow/unfollow + count on the paper
+  (web + mobile), visibility gated by opening the paper; the notification fan-out tells
+  followers (`followed_paper_update`, muteable, push-labelled) when the paper moves, payload
+  limited to type/number/summary — never the amount.
+- #52 Amount in words: `domain/amount-words.ts` Arabic tafqeet + English, printed on the
+  voucher PDF and shown on the paper and print sheet (web + mobile); a masked amount yields
+  no words.
+- #53 QR print: voucher already carried a QR; now the print sheet and the paper screen
+  (web + mobile) show a printable QR label from `GET /documents/:id/extras` (server-drawn
+  modules, link to the paper).
+- #54 Recurring papers: `recurring_papers` (migration 117) — make any paper recurring
+  (weekly/monthly/quarterly/yearly, month-end clamped) from web or mobile; a 15-minute sweep
+  raises one fresh draft through the ordinary create path, advances past missed slots,
+  notifies the owner, and pauses a rule whose owner may no longer create that type.
+- #56 Bulk approval: backend + web already existed; mobile approvals list now has tick
+  selection, a confirm, one `POST /documents/bulk-approve` call and an approved-of-total
+  report.
