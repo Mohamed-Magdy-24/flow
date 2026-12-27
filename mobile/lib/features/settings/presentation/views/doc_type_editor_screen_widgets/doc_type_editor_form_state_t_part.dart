@@ -10,45 +10,45 @@ extension _DocTypeEditorFormStateParts1 on _DocTypeEditorFormState {
     _people = data.people;
     final d = data.definition;
     if (d == null) return;
-    _code.text = '${d.value('code')}';
-    _nameEn.text = '${d.value('nameEn')}';
-    _nameAr.text = '${d.value('nameAr')}';
-    _enabled = d.value('enabled') != false;
+    _code.text = '${d['code']}';
+    _nameEn.text = '${d['nameEn']}';
+    _nameAr.text = '${d['nameAr']}';
+    _enabled = d['enabled'] != false;
     _amountRequired =
-        PayloadDto.fromDynamic(d.value('formSchema'))['amountRequired'] == true;
+        PayloadDto.fromDynamic(d['formSchema'])['amountRequired'] == true;
     _minAttachments = (d.number('minAttachments'))?.toInt() ?? 0;
     _minAttachmentsCtl.text = '$_minAttachments';
-    _terminal = '${d.value('terminalState') ?? 'APPROVED'}';
+    _terminal = '${d['terminalState'] ?? 'APPROVED'}';
     _creatorRoles
       ..clear()
-      ..addAll(((d.value('creatorRoles') as List?) ?? const []).cast<String>());
+      ..addAll(((d['creatorRoles'] as List?) ?? const []).cast<String>());
     _requiresSignature = d.boolean('requiresSignature') == true;
     _allowSelfPayment = d.boolean('allowSelfPayment') == true;
     _approvalFields =
-        ((d.value('approvalFields') as List?) ??
+        ((d['approvalFields'] as List?) ??
                 const ['amount', 'currency', 'summary'])
             .cast<String>();
-    _statuses = (d.value('statuses') as List?) ?? const [];
-    _signaturePlacements = (d.value('signaturePlacements') as List?) ?? const [];
+    _statuses = (d['statuses'] as List?) ?? const [];
+    _signaturePlacements = (d['signaturePlacements'] as List?) ?? const [];
     _slots = [
-      for (final x in (d.value('attachmentSlots') as List? ?? const []))
+      for (final x in (d['attachmentSlots'] as List? ?? const []))
         PayloadDto.fromDynamic(x as Map),
     ];
     _steps = [
-      for (final raw in (d.value('steps') as List? ?? const []))
+      for (final raw in (d['steps'] as List? ?? const []))
         PayloadDto({
           'roleCode': (raw as Map)['roleCode'],
-          'assigneeUserId': raw.value('assigneeUserId'),
-          'assigneeName': raw.value('assigneeName'),
-          'resolver': raw.value('resolver') ?? 'fixed_role',
-          'actionKind': '${raw.value('actionKind')}',
-          'returnTo': '${raw.value('returnTo') ?? 'creator'}',
+          'assigneeUserId': raw['assigneeUserId'],
+          'assigneeName': raw['assigneeName'],
+          'resolver': raw['resolver'] ?? 'fixed_role',
+          'actionKind': '${raw['actionKind']}',
+          'returnTo': '${raw['returnTo'] ?? 'creator'}',
           'requiresSignature': PayloadDto.fromJson(raw).boolean('requiresSignature') == true,
         }),
     ];
     _fields = [
       for (final f
-          in (((d.value('formSchema') as Map?)?['fields'] as List?) ?? const []))
+          in (((d['formSchema'] as Map?)?['fields'] as List?) ?? const []))
         _F(PayloadDto.fromDynamic((f as Map).cast<String, dynamic>())),
     ];
     _inFlight = (d.number('inFlight'))?.toInt() ?? 0;

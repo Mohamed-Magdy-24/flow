@@ -13,14 +13,14 @@ extension _ShellViewStateParts3 on _ShellViewState {
     if (!_isMounted) return;
     // A granted role/capability notification opens the Guide, where the new
     // grant is explained step by step.
-    final payload = n.value('payload');
-    if (payload is Map && payload.value('kind') == 'role_guide') {
+    final payload = n['payload'];
+    if (payload is Map && payload['kind'] == 'role_guide') {
       await context.pushNamed(FlowRoute.guide.name);
       _guideCheckedFor = null;
       _reload();
       return;
     }
-    final doc = n.value('documentId');
+    final doc = n['documentId'];
     if (doc is String) {
       _openDoc(doc);
     } else {

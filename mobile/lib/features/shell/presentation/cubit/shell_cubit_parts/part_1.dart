@@ -169,14 +169,14 @@ class ShellCubit extends Cubit<ShellState> {
 
   /// Applies a saved filter whole: search, status, type, sort and the extra set.
   Future<void> applySavedFilter(PayloadDto saved) {
-    final params = (PayloadDto.fromDynamic(saved.value('params')))
+    final params = (PayloadDto.fromDynamic(saved['params']))
         .map((k, v) => MapEntry(k, '$v'));
     return open(
       state.view,
-      query: params.value('q') ?? '',
-      status: params.value('status') ?? '',
-      type: params.value('type') ?? '',
-      sort: params.value('sort') ?? '',
+      query: params['q'] ?? '',
+      status: params['status'] ?? '',
+      type: params['type'] ?? '',
+      sort: params['sort'] ?? '',
       filters: {
         for (final k in extraFilterKeys)
           if ((params[k] ?? '').isNotEmpty) k: params[k]!,

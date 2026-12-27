@@ -6,7 +6,7 @@ extension _FiltersSheetStateParts2 on _FiltersSheetState {
     return BlocSelector<ShellCubit, ShellState, ShellState>(selector: (state) => state, builder: (context, state) {
         final people = {
           '': t('documents.anyPerson'),
-          for (final u in state.directory) '${u.value('id')}': '${u.value('fullName')}',
+          for (final u in state.directory) '${u['id']}': '${u['fullName']}',
         };
         return SafeArea(
           child: Padding(
@@ -31,7 +31,7 @@ extension _FiltersSheetStateParts2 on _FiltersSheetState {
                       Expanded(
                         child: FlowField(
                           label: t('documents.createdFrom'),
-                          controller: _ctls.value('createdFrom')!,
+                          controller: _ctls['createdFrom']!,
                           hint: '2026-12-01',
                         ),
                       ),
@@ -39,7 +39,7 @@ extension _FiltersSheetStateParts2 on _FiltersSheetState {
                       Expanded(
                         child: FlowField(
                           label: t('documents.createdTo'),
-                          controller: _ctls.value('createdTo')!,
+                          controller: _ctls['createdTo']!,
                           hint: '2026-12-31',
                         ),
                       ),
@@ -51,7 +51,7 @@ extension _FiltersSheetStateParts2 on _FiltersSheetState {
                       Expanded(
                         child: FlowField(
                           label: t('documents.amountMin'),
-                          controller: _ctls.value('amountMin')!,
+                          controller: _ctls['amountMin']!,
                           keyboard: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
@@ -61,7 +61,7 @@ extension _FiltersSheetStateParts2 on _FiltersSheetState {
                       Expanded(
                         child: FlowField(
                           label: t('documents.amountMax'),
-                          controller: _ctls.value('amountMax')!,
+                          controller: _ctls['amountMax']!,
                           keyboard: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
@@ -71,7 +71,7 @@ extension _FiltersSheetStateParts2 on _FiltersSheetState {
                       Expanded(
                         child: FlowField(
                           label: t('documents.currency'),
-                          controller: _ctls.value('currency')!,
+                          controller: _ctls['currency']!,
                         ),
                       ),
                     ],
@@ -100,8 +100,8 @@ extension _FiltersSheetStateParts2 on _FiltersSheetState {
                     options: () => {
                       '': t('documents.allFactories'),
                       for (final s in state.sites)
-                        '${s.value('id')}':
-                            '${t.isAr ? s.value('nameAr') ?? s.value('nameEn') : s.value('nameEn') ?? s.value('nameAr') ?? s.value('code')}',
+                        '${s['id']}':
+                            '${t.isAr ? s['nameAr'] ?? s['nameEn'] : s['nameEn'] ?? s['nameAr'] ?? s['code']}',
                     },
                     onChanged: (v) => _updateState(() => _siteId = v),
                   ),
