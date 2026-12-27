@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { type Board, type BoardEdge, type BoardNode, type Props } from './boardTypes';
 import { NODE_W, NODE_H, PORT_Y, MIN_W, MIN_H } from './boardGeometry';
@@ -7,7 +8,7 @@ import { useCanvasLinkActions, useCanvasNodeActions } from './useCanvasActions';
 import { useCanvasBoardChrome } from './useCanvasBoardChrome';
 import { emptyHistory, recordBoard, redoBoard, undoBoard, type BoardHistory } from './boardHistory';
 
-export function useCanvasSides(sideKinds?: Record<string, readonly string[]>) {
+export function useCanvasSides(sideKinds?: { [kind: string]: readonly string[] }) {
   const { t } = useTranslation();
   const sidesOf = useCallback(
     (node: BoardNode): readonly string[] | null => {
@@ -106,13 +107,20 @@ export function getCanvasRejoins(board: Board): { from: string; to: string }[] {
   return rejoins;
 }
 
+interface CanvasBoardView {
+  selectedEdge: number | null; simOpen: boolean; simInputs: { [key: string]: string };
+  simResult: SimResult | null; history: BoardHistory;
+}
+
 export function useCanvasBoardController(props: Props) {
   const { board, onChange, onRefuse, readOnly, sideKinds } = props;
-  const [selectedEdge, setSelectedEdge] = useState<number | null>(null);
-  const [simOpen, setSimOpen] = useState(false);
-  const [simInputs, setSimInputs] = useState<{[key: string]: string}>({});
-  const [simResult, setSimResult] = useState<SimResult | null>(null);
-  const [history, setHistory] = useState<BoardHistory>(emptyHistory);
+  const { state, setter } = useViewModelState<CanvasBoardView>(() => ({
+    selectedEdge: null, simOpen: false, simInputs: {}, simResult: null, history: emptyHistory(),
+  }));
+  const { selectedEdge, simOpen, simInputs, simResult, history } = state;
+  const setSelectedEdge = setter('selectedEdge'); const setSimOpen = setter('simOpen');
+  const setSimInputs = setter('simInputs'); const setSimResult = setter('simResult');
+  const setHistory = setter('history');
   const boardRef = useRef(board);
   boardRef.current = board;
   const historyRef = useRef(history);
@@ -120,15 +128,15 @@ export function useCanvasBoardController(props: Props) {
   const change = useCallback((next: Board) => {
     setHistory((h) => recordBoard(h, boardRef.current, next, Date.now()));
     onChange(next);
-  }, [onChange]);
+  }, [onChange, setHistory]);
   const undo = useCallback(() => {
     const result = undoBoard(historyRef.current, boardRef.current);
     if (result.board) { setHistory(result.history); onChange(result.board); }
-  }, [onChange]);
+  }, [onChange, setHistory]);
   const redo = useCallback(() => {
     const result = redoBoard(historyRef.current, boardRef.current);
     if (result.board) { setHistory(result.history); onChange(result.board); }
-  }, [onChange]);
+  }, [onChange, setHistory]);
   const nodeActions = useCanvasNodeActions(board, change, setSelectedEdge);
   const sides = useCanvasSides(sideKinds);
   const dimensions = getCanvasDimensions(board);
@@ -138,7 +146,7 @@ export function useCanvasBoardController(props: Props) {
     nodeActions.setSelectedId, setSelectedEdge, chrome.zoom,
   );
   useCanvasKeyboard(readOnly ?? false, nodeActions.selectedId, nodeActions.removeNode, links.disarm, setSelectedEdge, undo, redo);
-  useEffect(() => setSimResult(null), [board]);
+  useEffect(() => setSimResult(null), [board, setSimResult]);
   const simFields = simOpen ? conditionFields(board) : [];
   const simNodes = new Set(simResult?.steps.map((step) => step.nodeId) ?? []);
   const simEdges = new Set(simResult?.steps.map((step) => step.edgeIndex).filter((index): index is number => index !== null) ?? []);

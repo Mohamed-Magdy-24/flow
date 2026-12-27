@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useViewModelState } from '../hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import './KeyboardNextBar.css';
 
@@ -20,12 +21,15 @@ export function keyboardInset(viewport: { height: number; offsetTop: number }, i
   return Math.max(0, innerHeight - viewport.height - viewport.offsetTop);
 }
 
+interface KeyboardBarView { visible: boolean; inset: number; isLast: boolean }
+const INITIAL_KEYBOARD_BAR: KeyboardBarView = { visible: false, inset: 0, isLast: false };
+
 export function KeyboardNextBar() {
   const { t } = useTranslation();
   const anchorRef = useRef<HTMLSpanElement>(null);
-  const [visible, setVisible] = useState(false);
-  const [inset, setInset] = useState(0);
-  const [isLast, setIsLast] = useState(false);
+  const { state, setter } = useViewModelState(INITIAL_KEYBOARD_BAR);
+  const { visible, inset, isLast } = state;
+  const setVisible = setter('visible'); const setInset = setter('inset'); const setIsLast = setter('isLast');
 
   useEffect(() => {
     const form = anchorRef.current?.closest('form');
@@ -59,7 +63,7 @@ export function KeyboardNextBar() {
       window.visualViewport?.removeEventListener('resize', sync);
       window.visualViewport?.removeEventListener('scroll', sync);
     };
-  }, []);
+  }, [setInset, setIsLast, setVisible]);
 
   const goNext = () => {
     const form = anchorRef.current?.closest('form');

@@ -59,17 +59,21 @@ export interface ConfigTransferReport {
   transferId: string | null;
   dryRun: boolean;
   checksum: string;
-  counts: Record<ConfigTransferEntity, ConfigTransferCounts>;
+  counts: { [K in ConfigTransferEntity]: ConfigTransferCounts };
   changes: { entity: ConfigTransferEntity; key: string; action: string; detail?: {[key: string]: unknown} }[];
   warnings: string[];
   accountsNeedingPassword: string[];
 }
 
+/** Config-transfer row statuses: the one place the wire literals live. */
+export const ConfigTransferStatus = { Applied: 'applied', Preview: 'preview', Failed: 'failed' } as const;
+export type ConfigTransferStatus = typeof ConfigTransferStatus[keyof typeof ConfigTransferStatus];
+
 export interface ConfigTransferRow {
   id: string;
   kind: 'export' | 'import';
   formatVersion: number;
-  status: 'applied' | 'preview' | 'failed';
+  status: ConfigTransferStatus;
   checksum: string;
   summary: unknown;
   error: string | null;

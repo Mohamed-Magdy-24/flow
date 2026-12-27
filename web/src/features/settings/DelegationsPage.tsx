@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Button, QueryError, SkeletonRows, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
@@ -8,6 +8,8 @@ import { queries } from '../../shared/api/queries';
 import { useAuth } from '../../shared/auth/AuthContext';
 import { useApiError } from '../../shared/hooks/useApiError';
 import { DelegationDialogs, DelegationsTable, type DelegationForm } from './DelegationsPageParts';
+
+interface DelegationsView { creating: boolean; asking: boolean; askNote: string; form: DelegationForm }
 
 export function DelegationsPage() {
   const { t } = useTranslation();
@@ -19,10 +21,13 @@ export function DelegationsPage() {
   const delegations = useQuery({ queryKey: ['delegations'], queryFn: queries.delegations, enabled: canManageOthers });
   const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: queries.dmContacts, enabled: canManageOthers });
   const users = useQuery({ queryKey: ['users'], queryFn: queries.users, enabled: canManageOthers });
-  const [creating, setCreating] = useState(false);
-  const [asking, setAsking] = useState(false);
-  const [askNote, setAskNote] = useState('');
-  const [form, setForm] = useState<DelegationForm>({ delegatorId: '', delegateId: '', startsAt: '', endsAt: '' });
+  const { state, setter } = useViewModelState<DelegationsView>(() => ({
+    creating: false, asking: false, askNote: '',
+    form: { delegatorId: '', delegateId: '', startsAt: '', endsAt: '' },
+  }));
+  const { creating, asking, askNote, form } = state;
+  const setCreating = setter('creating'); const setAsking = setter('asking');
+  const setAskNote = setter('askNote'); const setForm = setter('form');
   const ask = useMutation({
     mutationFn: () => api('/delegations/request', { method: 'POST', body: { note: askNote.trim() } }),
     onSuccess: () => { setAsking(false); setAskNote(''); toast('success', t('granular.requested')); },

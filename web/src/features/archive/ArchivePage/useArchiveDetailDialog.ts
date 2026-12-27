@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../design-system/components';
 import { downloadFile } from '../../../shared/api/client';
@@ -17,8 +18,7 @@ export function useArchiveDetailDialog(id: string, onChanged: () => void) {
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [ui, setUi] = useState<DetailUiState>({ confirmDelete: false, linkNumber: '' });
-  const patch = (part: Partial<DetailUiState>) => setUi((prev) => ({ ...prev, ...part }));
+  const { state: ui, patch } = useViewModelState<DetailUiState>({ confirmDelete: false, linkNumber: '' });
   const query = useQuery({ queryKey: ['archive-item', id], queryFn: () => queries.archiveItem(id) });
   const invalidateItem = () => queryClient.invalidateQueries({ queryKey: ['archive-item', id] });
 

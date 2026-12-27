@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../../layout/PageHeader';
 import { applyLanguage, type Language } from '../../i18n';
@@ -12,6 +13,8 @@ import { SignatureCard } from './SignatureCard';
 import { AccountProfile, AccountSide } from './AccountParts';
 import './AccountPage.css';
 
+interface AccountProfileView { fullName: string; jobTitle: string; phone: string }
+
 export function AccountPage() {
   const { t, i18n } = useTranslation();
   const { profile } = useAuth();
@@ -19,9 +22,11 @@ export function AccountPage() {
   const toast = useToast();
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [fullName, setFullName] = useState(profile?.fullName ?? '');
-  const [jobTitle, setJobTitle] = useState(profile?.jobTitle ?? '');
-  const [phone, setPhone] = useState(profile?.phone ?? '');
+  const { state, setter } = useViewModelState<AccountProfileView>(() => ({
+    fullName: profile?.fullName ?? '', jobTitle: profile?.jobTitle ?? '', phone: profile?.phone ?? '',
+  }));
+  const { fullName, jobTitle, phone } = state;
+  const setFullName = setter('fullName'); const setJobTitle = setter('jobTitle'); const setPhone = setter('phone');
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['me'] });

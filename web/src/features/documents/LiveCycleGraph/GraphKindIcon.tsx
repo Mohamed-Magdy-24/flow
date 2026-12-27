@@ -5,7 +5,7 @@ import '../LiveCycleGraph.css';
 export type GraphNodeKind = 'trigger' | 'approval' | 'action';
 
 /** Icon per known node kind; an unknown kind falls back to a plain circle. */
-export const KIND_ICON: Record<GraphNodeKind, typeof Circle> = {
+export const KIND_ICON: { [K in GraphNodeKind]: typeof Circle } = {
   trigger: Play,
   approval: UserCheck,
   action: Zap,

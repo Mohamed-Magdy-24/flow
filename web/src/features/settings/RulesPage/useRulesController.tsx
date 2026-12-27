@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -10,17 +11,27 @@ import { usePendingOutcomeNotice } from '../usePendingChanges';
 import { type ConditionDraft, emptyCondition } from './ruleDraft';
 import { toCondition } from './ToCondition';
 
+interface RulesView {
+  filter: string; showGenerated: boolean; draft: RuleBody | null; condition: ConditionDraft;
+  editingId: string | null; whyUser: string; whyPaper: string; whyAction: string;
+  why: WhyRow[] | null; whoUser: string;
+}
+
 export function useRulesController(mayWrite: boolean) {
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const noticePending = usePendingOutcomeNotice();
-  const [filter, setFilter] = useState('');
-  const [showGenerated, setShowGenerated] = useState(false);
-  const [draft, setDraft] = useState<RuleBody | null>(null);
-  const [condition, setCondition] = useState<ConditionDraft>(emptyCondition());
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const { state, setter } = useViewModelState<RulesView>(() => ({
+    filter: '', showGenerated: false, draft: null, condition: emptyCondition(), editingId: null,
+    whyUser: '', whyPaper: '', whyAction: 'documents.viewAmount', why: null, whoUser: '',
+  }));
+  const { filter, showGenerated, draft, condition, editingId, whyUser, whyPaper, whyAction, why, whoUser } = state;
+  const setFilter = setter('filter'); const setShowGenerated = setter('showGenerated');
+  const setDraft = setter('draft'); const setCondition = setter('condition'); const setEditingId = setter('editingId');
+  const setWhyUser = setter('whyUser'); const setWhyPaper = setter('whyPaper'); const setWhyAction = setter('whyAction');
+  const setWhy = setter('why'); const setWhoUser = setter('whoUser');
   const [search] = useSearchParams();
   const grantStepId = search.get('stepId');
   useEffect(() => {
@@ -28,12 +39,7 @@ export function useRulesController(mayWrite: boolean) {
     setEditingId(null);
     setDraft({ subject: { kind: 'person' }, action: 'documents.approve', resource: { kind: 'step', stepId: grantStepId }, effect: 'allow' });
     setCondition(emptyCondition());
-  }, [grantStepId, mayWrite]);
-  const [whyUser, setWhyUser] = useState('');
-  const [whyPaper, setWhyPaper] = useState('');
-  const [whyAction, setWhyAction] = useState('documents.viewAmount');
-  const [why, setWhy] = useState<WhyRow[] | null>(null);
-  const [whoUser, setWhoUser] = useState('');
+  }, [grantStepId, mayWrite, setCondition, setDraft, setEditingId]);
   const save = useMutation({
     mutationFn: async () => {
       if (!draft) return;

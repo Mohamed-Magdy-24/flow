@@ -1,4 +1,10 @@
-export type DocumentStatus = 'DRAFT' | 'IN_REVIEW' | 'AT_PURCHASING' | 'RETURNED_TO_ADMIN' | 'RETURNED' | 'APPROVED' | 'PAID' | 'CANCELLED';
+/** Document lifecycle statuses: the one place the wire literals live; compare against these members. */
+export const DocumentStatus = {
+  Draft: 'DRAFT', InReview: 'IN_REVIEW', AtPurchasing: 'AT_PURCHASING',
+  ReturnedToAdmin: 'RETURNED_TO_ADMIN', Returned: 'RETURNED',
+  Approved: 'APPROVED', Paid: 'PAID', Cancelled: 'CANCELLED',
+} as const;
+export type DocumentStatus = typeof DocumentStatus[keyof typeof DocumentStatus];
 
 
 export interface Site {
@@ -59,7 +65,7 @@ export interface Profile {
     capabilities?: { key: string; area: string; roles: string[]; description: string; enforced: boolean; everyone?: boolean }[];
   };
   /** What the account may do after per-user overrides, by action name. */
-  effective?: Record<string, boolean>;
+  effective?: { [capabilityKey: string]: boolean };
   /** Whether this account may connect an account of its own, and how many connections it can use now. */
   integrations?: { canConnect: boolean; usable: number; sendable: number; sealingAvailable: boolean };
 }

@@ -1,5 +1,21 @@
 import type { AutomationHealth, AutomationStats, AutomationTrigger } from "./IntegrationAndRulesTypes";
 
+/** Automation status domains: the one place the wire literals live; compare against these members. */
+export const WorkflowStatus = { Draft: 'draft', Live: 'live', Paused: 'paused' } as const;
+export type WorkflowStatus = typeof WorkflowStatus[keyof typeof WorkflowStatus];
+export const WorkflowVersionStatus = { Draft: 'draft', Published: 'published', Superseded: 'superseded' } as const;
+export type WorkflowVersionStatus = typeof WorkflowVersionStatus[keyof typeof WorkflowVersionStatus];
+export const AutomationRunStatus = {
+  Queued: 'queued', Running: 'running', Waiting: 'waiting',
+  Succeeded: 'succeeded', Failed: 'failed', Cancelled: 'cancelled',
+} as const;
+export type AutomationRunStatus = typeof AutomationRunStatus[keyof typeof AutomationRunStatus];
+export const AutomationStepStatus = {
+  Pending: 'pending', Running: 'running', Waiting: 'waiting', Succeeded: 'succeeded',
+  Failed: 'failed', Dead: 'dead', Skipped: 'skipped', Cancelled: 'cancelled',
+} as const;
+export type AutomationStepStatus = typeof AutomationStepStatus[keyof typeof AutomationStepStatus];
+
 export interface AutomationWorkflow {
   id: string;
   nameEn: string;
@@ -7,7 +23,7 @@ export interface AutomationWorkflow {
   siteId: string | null;
   ownerUserId: string;
   actingUserId: string;
-  status: 'draft' | 'live' | 'paused';
+  status: WorkflowStatus;
   currentVersionId: string | null;
   createdAt: string;
   updatedAt: string;
@@ -42,7 +58,7 @@ export interface AutomationDefinition {
 export interface AutomationVersionSummary {
   id: string;
   versionNo: number;
-  status: 'draft' | 'published' | 'superseded';
+  status: WorkflowVersionStatus;
   createdAt: string;
   publishedAt: string | null;
   publishedBy: string | null;
@@ -69,7 +85,7 @@ export interface AutomationRun {
   versionId: string;
   eventId: string;
   documentId: string | null;
-  status: 'queued' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'cancelled';
+  status: AutomationRunStatus;
   cursor: { next?: string | null; stack?: { node: string; index: number; count: number }[]; vars?: {[key: string]: unknown} };
   depth: number;
   parentRunId: string | null;
@@ -109,7 +125,7 @@ export interface AutomationStep {
   nodeKind: string;
   loopIndex: number;
   seq: number;
-  status: 'pending' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'dead' | 'skipped' | 'cancelled';
+  status: AutomationStepStatus;
   attempt: number;
   nextAttemptAt: string | null;
   idempotencyKey: string;

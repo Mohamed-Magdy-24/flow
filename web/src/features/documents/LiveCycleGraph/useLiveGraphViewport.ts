@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import type { CycleGraph } from '../../../shared/api/types';
 import { MAX_ZOOM } from './GraphMaxZoom';
 import { MIN_ZOOM } from './GraphMinZoom';
@@ -14,14 +15,12 @@ export function useLiveGraphViewport(
   root: RootRef,
   viewport: ViewportRef,
 ) {
-  const [state, setState] = useState<{ view: View; fullscreen: boolean }>({
+  const { state, setter } = useViewModelState<{ view: View; fullscreen: boolean }>({
     view: { tx: 0, ty: 0, zoom: 1 }, fullscreen: false,
   });
   const { view, fullscreen } = state;
-  const setView = useCallback<ViewSetter>((value) => setState((prev) => ({
-    ...prev, view: typeof value === 'function' ? (value as (current: View) => View)(prev.view) : value,
-  })), []);
-  const setFullscreen = useCallback((fullscreen: boolean) => setState((prev) => ({ ...prev, fullscreen })), []);
+  const setView: ViewSetter = setter('view');
+  const setFullscreen = setter('fullscreen');
   const drag = useRef<{ startX: number; startY: number; tx: number; ty: number } | null>(null);
   const graphSignature = graph.nodes.map((node) => node.id).join('|');
 

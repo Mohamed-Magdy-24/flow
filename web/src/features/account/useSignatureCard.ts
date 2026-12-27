@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
@@ -7,18 +7,27 @@ import type { MySignature } from '../../shared/api/types';
 import { useApiError } from '../../shared/hooks/useApiError';
 import type { SignatureValue } from '../documents/SignaturePad';
 
+interface SignatureCardView {
+  draft: SignatureValue | null; label: string; activateOnAdd: boolean;
+  confirmDeleteId: string | null; renamingId: string | null; renameLabel: string;
+  replacing: MySignature | null;
+}
+const INITIAL_SIGNATURE_CARD: SignatureCardView = {
+  draft: null, label: '', activateOnAdd: true, confirmDeleteId: null,
+  renamingId: null, renameLabel: '', replacing: null,
+};
+
 export function useSignatureCard() {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState<SignatureValue | null>(null);
-  const [label, setLabel] = useState('');
-  const [activateOnAdd, setActivateOnAdd] = useState(true);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [renamingId, setRenamingId] = useState<string | null>(null);
-  const [renameLabel, setRenameLabel] = useState('');
-  const [replacing, setReplacing] = useState<MySignature | null>(null);
+  const { state, setter } = useViewModelState(INITIAL_SIGNATURE_CARD);
+  const { draft, label, activateOnAdd, confirmDeleteId, renamingId, renameLabel, replacing } = state;
+  const setDraft = setter('draft'); const setLabel = setter('label');
+  const setActivateOnAdd = setter('activateOnAdd'); const setConfirmDeleteId = setter('confirmDeleteId');
+  const setRenamingId = setter('renamingId'); const setRenameLabel = setter('renameLabel');
+  const setReplacing = setter('replacing');
   const signatures = useQuery({ queryKey: ['my-signatures'], queryFn: queries.mySignatures });
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['my-signatures'] });

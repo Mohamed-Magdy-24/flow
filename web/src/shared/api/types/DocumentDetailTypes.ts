@@ -47,7 +47,7 @@ export interface CycleGraphEdge {
 export interface CycleGraph {
   nodes: CycleGraphNode[];
   edges: CycleGraphEdge[];
-  takenBranchByNode: Record<string, 'true' | 'false'>;
+  takenBranchByNode: { [nodeId: string]: 'true' | 'false' };
 }
 
 export interface DocumentDetail {
@@ -142,6 +142,10 @@ export interface NotificationItem {
   createdAt: string;
 }
 
+/** Account statuses: the one place the wire literals live; compare against these members. */
+export const UserAccountStatus = { Active: 'active', Disabled: 'disabled' } as const;
+export type UserAccountStatus = typeof UserAccountStatus[keyof typeof UserAccountStatus];
+
 export interface UserWithSites {
   id: string;
   fullName: string;
@@ -149,7 +153,7 @@ export interface UserWithSites {
   siteIds: string[];
   roleCodes: string[];
   departmentId: string | null;
-  status?: string;
+  status?: UserAccountStatus;
 }
 
 export interface Delegation {

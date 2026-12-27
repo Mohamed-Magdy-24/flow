@@ -1,4 +1,5 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { MentionCombobox, MentionOptions } from './MentionOptions';
 import './PersonMentionPicker.css';
@@ -45,8 +46,9 @@ export function PersonMentionPicker({ label, people, value, valueName, onSelect 
   const { t } = useTranslation();
   const inputId = useId();
   const listId = `${inputId}-list`;
-  const [query, setQuery] = useState<string | null>(null);
-  const [active, setActive] = useState(0);
+  const { state, setter } = useViewModelState<{ query: string | null; active: number }>({ query: null, active: 0 });
+  const { query, active } = state;
+  const setQuery = setter('query'); const setActive = setter('active');
 
   const chosen = people.find((p) => p.id === value) ?? (value ? { id: value, fullName: valueName ?? value } : null);
   const open = query !== null;

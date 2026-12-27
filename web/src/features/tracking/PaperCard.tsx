@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { Trans, useTranslation } from 'react-i18next';
 import { DateText } from '../../shared/DateText';
 import { Link } from 'react-router-dom';
@@ -10,7 +11,9 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import { PersonSelect } from '../documents/PersonSelect';
 import { api } from '../../shared/api/client';
 import { useApiError } from '../../shared/hooks/useApiError';
-export function PaperCard({ documentId }: { documentId: string }) { const { t } = useTranslation(); const { can } = useAuth(); const toast = useToast(); const apiError = useApiError(); const queryClient = useQueryClient(); const [open, setOpen] = useState(false); const query = useQuery({ queryKey: ['tracking-paper', documentId], queryFn: () => queries.trackingPaper(documentId) }); const paper = query.data; const close = useCallback(() => setOpen(false), []); const [xfer, setXfer] = useState<null | string>(null); const [holder, setHolder] = useState(''); const [location, setLocation] = useState(''); const save = useMutation({ mutationFn: () => queries.trackingSetPaper(documentId, { holder: holder.trim() || null, location: location.trim() || null }), onSuccess: async () => { setOpen(false); toast('success', t('tracking.paperSaved')); await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] }); }, onError: (e) => toast('error', apiError(e)), });
+interface PaperCardView { open: boolean; xfer: string | null; holder: string; location: string }
+const INITIAL_PAPER_CARD: PaperCardView = { open: false, xfer: null, holder: '', location: '' };
+export function PaperCard({ documentId }: { documentId: string }) { const { t } = useTranslation(); const { can } = useAuth(); const toast = useToast(); const apiError = useApiError(); const queryClient = useQueryClient(); const { state, setter } = useViewModelState(INITIAL_PAPER_CARD); const { open, xfer, holder, location } = state; const setOpen = setter('open'); const setXfer = setter('xfer'); const setHolder = setter('holder'); const setLocation = setter('location'); const query = useQuery({ queryKey: ['tracking-paper', documentId], queryFn: () => queries.trackingPaper(documentId) }); const paper = query.data; const close = useCallback(() => setOpen(false), [setOpen]); const save = useMutation({ mutationFn: () => queries.trackingSetPaper(documentId, { holder: holder.trim() || null, location: location.trim() || null }), onSuccess: async () => { setOpen(false); toast('success', t('tracking.paperSaved')); await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] }); }, onError: (e) => toast('error', apiError(e)), });
   const transfer = useMutation({
     mutationFn: () => api(`/tracking/documents/${documentId}/transfer`, { method: 'POST', body: { userId: xfer } }),
     onSuccess: async () => { setXfer(null); toast('success', t('granular.transferred')); await queryClient.invalidateQueries({ queryKey: ['tracking-paper', documentId] }); await queryClient.invalidateQueries({ queryKey: ['tracking-trail', documentId] }); },

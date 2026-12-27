@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useViewModelState } from '../shared/hooks/useViewModelState';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
@@ -16,20 +17,23 @@ function storedCollapsed(): boolean {
   }
 }
 
+interface AppShellView { open: boolean; collapsed: boolean }
+
 export function AppShell() {
   // Phone: the rail is a drawer (open). Desktop: the rail collapses to an icon
   // strip (collapsed, remembered). The two states never fight: collapsed only
   // styles the rail above the drawer breakpoint, and the drawer only exists
   // below it.
-  const [open, setOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(storedCollapsed);
+  const { state, setter } = useViewModelState<AppShellView>(() => ({ open: false, collapsed: storedCollapsed() }));
+  const { open, collapsed } = state;
+  const setOpen = setter('open'); const setCollapsed = setter('collapsed');
   const { signOut } = useAuth();
   const { pathname } = useLocation();
   useEffect(() => {
     setOpen(false);
     // A screen opens at its own top; keeping the old scroll offset leaves its title under the bar.
     window.scrollTo({ top: 0, left: 0 });
-  }, [pathname]);
+  }, [pathname, setOpen]);
   // Growing past the drawer breakpoint (rotate, resize, dock) must not leave a
   // phantom open drawer locking the desktop page behind it.
   useEffect(() => {
@@ -38,13 +42,13 @@ export function AppShell() {
     const onChange = (e: MediaQueryListEvent) => e.matches && setOpen(false);
     wide.addEventListener('change', onChange);
     return () => wide.removeEventListener('change', onChange);
-  }, []);
+  }, [setOpen]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, setOpen]);
   // While the drawer is open the page behind it does not scroll; the rail itself does.
   useScrollLock(open);
   const toggleCollapsed = () =>

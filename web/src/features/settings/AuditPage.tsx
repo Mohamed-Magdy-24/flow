@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
@@ -8,12 +8,17 @@ import { useAuth } from '../../shared/auth/AuthContext';
 import { useSearchParams } from 'react-router-dom';
 import { AuditFilters, AuditResults } from './AuditPageParts';
 
+interface AuditFilterView { user: string; document: string }
+
 export function AuditPage() {
   const { t, i18n } = useTranslation();
   const { can } = useAuth();
   const [params, setParams] = useSearchParams();
-  const [user, setUser] = useState(params.get('user') ?? '');
-  const [document, setDocument] = useState(params.get('document') ?? '');
+  const { state, setter } = useViewModelState<AuditFilterView>(() => ({
+    user: params.get('user') ?? '', document: params.get('document') ?? '',
+  }));
+  const { user, document } = state;
+  const setUser = setter('user'); const setDocument = setter('document');
   const allowed = can('viewAudit');
   const query = useQuery({ queryKey: ['audit-log', params.toString()], queryFn: () => queries.auditLog(params), enabled: allowed });
   const apply = (key: string, value: string) => {

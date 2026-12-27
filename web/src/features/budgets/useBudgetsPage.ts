@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
@@ -18,13 +18,16 @@ export interface BudgetGroup {
   currency: string;
 }
 
+interface BudgetsView { year: number; draft: { [key: string]: string } }
+
 export function useBudgetsPage() {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const [year, setYear] = useState(() => new Date().getFullYear());
-  const [draft, setDraft] = useState<{[key: string]: string}>({});
+  const { state, setter } = useViewModelState<BudgetsView>(() => ({ year: new Date().getFullYear(), draft: {} }));
+  const { year, draft } = state;
+  const setYear = setter('year'); const setDraft = setter('draft');
   const budgets = useQuery({
     queryKey: ['budgets', year],
     queryFn: () => api<{ items: BudgetLine[] }>(`/budgets?year=${year}`),

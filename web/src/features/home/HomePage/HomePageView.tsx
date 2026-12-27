@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AreaChart, Avatar, Badge, EmptyState, ProgressRow, QueryError, SkeletonRows, Sparkline } from '../../../design-system/components';
 import { queries } from '../../../shared/api/queries';
+import { DocumentStatus } from '../../../shared/api/types';
 import { appLocale } from '../../../shared/format';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { one } from './One';
@@ -17,8 +18,8 @@ export function useHomePageModel() {
   const canDash = can('dashboards');
   const locale = appLocale(i18n.language);
   const awaiting = useQuery({ queryKey: ['inbox-count', activeSite], queryFn: () => queries.inbox(one(), activeSite), enabled: approver });
-  const review = useQuery({ queryKey: ['home-review', activeSite], queryFn: () => queries.documents(new URLSearchParams({ status: 'IN_REVIEW', scope: 'mine', page: '1', page_size: '1' }), activeSite) });
-  const returned = useQuery({ queryKey: ['home-returned', activeSite], queryFn: () => queries.documents(new URLSearchParams({ status: 'RETURNED', scope: 'mine', page: '1', page_size: '1' }), activeSite) });
+  const review = useQuery({ queryKey: ['home-review', activeSite], queryFn: () => queries.documents(new URLSearchParams({ status: DocumentStatus.InReview, scope: 'mine', page: '1', page_size: '1' }), activeSite) });
+  const returned = useQuery({ queryKey: ['home-returned', activeSite], queryFn: () => queries.documents(new URLSearchParams({ status: DocumentStatus.Returned, scope: 'mine', page: '1', page_size: '1' }), activeSite) });
   const recent = useQuery({ queryKey: ['home-recent', activeSite], queryFn: () => queries.documents(new URLSearchParams({ scope: 'mine', page: '1', page_size: '5' }), activeSite) });
   const dash = useQuery({ queryKey: ['home-dash', activeSite], queryFn: () => queries.dashboard(new URLSearchParams({ months: '12' }), activeSite), enabled: canDash });
   const summary = dash.isSuccess ? dash.data : undefined;
@@ -111,7 +112,7 @@ function HomeRecent({ model }: { model: Model }) {
       {recent.data!.items.map((doc) => <li key={doc.id}><Link to={`/documents/${doc.id}`} className="recent__row">
         <Avatar name={doc.creatorName} userId={doc.creatorUserId} hasPhoto={doc.creatorHasAvatar} />
         <div className="recent__meta"><div className="recent__title">{doc.summary}</div><div className="recent__sub">{doc.number ?? t(`status.${doc.status}`)} · {new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-Math.max(1, Math.round((Date.now() - new Date(doc.updatedAt).getTime()) / 86_400_000)), 'day')}</div></div>
-        <Badge tone={(doc.status === 'APPROVED' || doc.status === 'PAID') ? 'success' : doc.status.startsWith('RETURNED') ? 'danger' : 'neutral'}>{t(`status.${doc.status}`)}</Badge>
+        <Badge tone={(doc.status === DocumentStatus.Approved || doc.status === DocumentStatus.Paid) ? 'success' : doc.status.startsWith('RETURNED') ? 'danger' : 'neutral'}>{t(`status.${doc.status}`)}</Badge>
       </Link></li>)}
     </ul>}
   </section>;

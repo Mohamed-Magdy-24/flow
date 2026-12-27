@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, type Column } from '../../../../design-system/components';
-import type { AutomationRunDetail, AutomationStep } from '../../../../shared/api/types';
+import { AutomationStepStatus, type AutomationRunDetail, type AutomationStep } from '../../../../shared/api/types';
 import { TONE } from './runStatus';
 import { didLine } from './DidLine';
 import { returnedLine } from './ReturnedLine';
@@ -28,7 +28,7 @@ export function useRunStepColumns({ data, lang, reasonText, onReplay, replaying 
         // A step that failed and has a retry scheduled is not waiting on a person: it is waiting on the
         // external system to answer. The label says so, and the status stays `failed`, because the queue
         // picks steps in (pending, failed) and a step moved to `waiting` would never run again.
-        const retrying = s.status === 'failed' && s.nextAttemptAt !== null;
+        const retrying = s.status === AutomationStepStatus.Failed && s.nextAttemptAt !== null;
         return <Badge tone={retrying ? 'warning' : TONE[s.status] ?? 'neutral'}>{t(retrying ? 'automation.stepStatus.retrying' : `automation.stepStatus.${s.status}`)}</Badge>;
       },
     },
@@ -61,7 +61,7 @@ export function useRunStepColumns({ data, lang, reasonText, onReplay, replaying 
     {
       key: 'act',
       header: '',
-      render: (s) => (s.status === 'dead' || s.status === 'failed'
+      render: (s) => (s.status === AutomationStepStatus.Dead || s.status === AutomationStepStatus.Failed
         ? <Button size="sm" variant="secondary" loading={replaying} onClick={() => onReplay(s.id)}>{t('automation.runs.replay')}</Button>
         : null),
     },

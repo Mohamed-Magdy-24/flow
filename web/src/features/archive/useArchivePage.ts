@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { ALL_SITES, useAuth } from '../../shared/auth/AuthContext';
@@ -8,14 +8,13 @@ export function useArchivePage() {
   const { profile, can, activeSite } = useAuth();
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
-  const [ui, setUi] = useState<{ addOpen: boolean; ruleOpen: boolean; openId: string | null }>({
+  const { state: ui, setter } = useViewModelState<{ addOpen: boolean; ruleOpen: boolean; openId: string | null }>(() => ({
     addOpen: false, ruleOpen: false, openId: params.get('open'),
-  });
-  const patch = (part: Partial<typeof ui>) => setUi((prev) => ({ ...prev, ...part }));
+  }));
   const { addOpen, ruleOpen, openId } = ui;
-  const setAddOpen = (addOpen: boolean) => patch({ addOpen });
-  const setRuleOpen = (ruleOpen: boolean) => patch({ ruleOpen });
-  const setOpenId = (openId: string | null) => patch({ openId });
+  const setAddOpen = setter('addOpen');
+  const setRuleOpen = setter('ruleOpen');
+  const setOpenId = setter('openId');
   const siteFilter = params.get('site_id') ?? (activeSite !== ALL_SITES ? activeSite : '');
   const apiParams = new URLSearchParams(params);
   apiParams.delete('tab');

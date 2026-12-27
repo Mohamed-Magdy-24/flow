@@ -1,6 +1,6 @@
 import type { PayloadDto } from '../../../shared/payload';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../design-system/components';
 import { queries } from '../../../shared/api/queries';
@@ -9,6 +9,25 @@ import { useAuth } from '../../../shared/auth/AuthContext';
 import { useApiError } from '../../../shared/hooks/useApiError';
 import '.././IntegrationsPage.css';
 import { useIntegrationConnectionActions, useIntegrationMappingActions, useIntegrationShareActions } from './useIntegrationActions';
+
+interface IntegrationsView {
+  selectedId: string | null; filter: { direction: string; state: string };
+  form: { code: string; nameEn: string; nameAr: string; siteId: string };
+  endpoint: { url: string; method: string; bodyTemplate: string; timeoutMs: string; secret: string; cycleNodeId: string };
+  issuedToken: string | null; testResult: string | null;
+  shareForm: { subjectKind: 'user' | 'role' | 'site'; userId: string; role: string; siteId: string };
+  mapping: { targetKind: 'create_document' | 'change_status'; typeCode: string; siteId: string; userId: string; statusCode: string; idempotencyField: string; required: string; fieldMap: string };
+  openCall: PayloadDto | null; confirmRevoke: boolean;
+}
+const INITIAL_INTEGRATIONS: IntegrationsView = {
+  selectedId: null, filter: { direction: '', state: '' },
+  form: { code: '', nameEn: '', nameAr: '', siteId: '' },
+  endpoint: { url: '', method: 'POST', bodyTemplate: '', timeoutMs: '10000', secret: '', cycleNodeId: '' },
+  issuedToken: null, testResult: null,
+  shareForm: { subjectKind: 'user', userId: '', role: '', siteId: '' },
+  mapping: { targetKind: 'create_document', typeCode: '', siteId: '', userId: '', statusCode: '', idempotencyField: 'id', required: '', fieldMap: '' },
+  openCall: null, confirmRevoke: false,
+};
 
 export function useIntegrationsPageController() {
   const { t, i18n } = useTranslation();
@@ -27,18 +46,14 @@ export function useIntegrationsPageController() {
   const adminTypes = useQuery({ queryKey: ['admin-doc-types'], queryFn: queries.adminDocTypes, enabled: canConnect && can('manageDocuments') });
   const myTypes = useQuery({ queryKey: ['types'], queryFn: queries.types, enabled: canConnect && !can('manageDocuments') });
   const mappingTypes = adminTypes.data?.items ?? myTypes.data?.items ?? [];
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { state, setter } = useViewModelState(INITIAL_INTEGRATIONS);
+  const { selectedId, filter, form, endpoint, issuedToken, testResult, shareForm, mapping, openCall, confirmRevoke } = state;
+  const setSelectedId = setter('selectedId'); const setFilter = setter('filter'); const setForm = setter('form');
+  const setEndpoint = setter('endpoint'); const setIssuedToken = setter('issuedToken'); const setTestResult = setter('testResult');
+  const setShareForm = setter('shareForm'); const setMapping = setter('mapping');
+  const setOpenCall = setter('openCall'); const setConfirmRevoke = setter('confirmRevoke');
   const detail = useQuery({ queryKey: ['integration', selectedId], queryFn: () => queries.integration(selectedId!), enabled: Boolean(selectedId) });
-  const [filter, setFilter] = useState({ direction: '', state: '' });
   const log = useQuery({ queryKey: ['integration-calls', filter.direction, filter.state], queryFn: () => queries.integrationCalls({ direction: filter.direction || undefined, state: filter.state || undefined }) });
-  const [form, setForm] = useState({ code: '', nameEn: '', nameAr: '', siteId: '' });
-  const [endpoint, setEndpoint] = useState({ url: '', method: 'POST', bodyTemplate: '', timeoutMs: '10000', secret: '', cycleNodeId: '' });
-  const [issuedToken, setIssuedToken] = useState<string | null>(null);
-  const [testResult, setTestResult] = useState<string | null>(null);
-  const [shareForm, setShareForm] = useState({ subjectKind: 'user' as 'user' | 'role' | 'site', userId: '', role: '', siteId: '' });
-  const [mapping, setMapping] = useState({ targetKind: 'create_document' as 'create_document' | 'change_status', typeCode: '', siteId: '', userId: '', statusCode: '', idempotencyField: 'id', required: '', fieldMap: '' });
-  const [openCall, setOpenCall] = useState<PayloadDto | null>(null);
-  const [confirmRevoke, setConfirmRevoke] = useState(false);
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['integrations'] });
     await queryClient.invalidateQueries({ queryKey: ['integration'] });

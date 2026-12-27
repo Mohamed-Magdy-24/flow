@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../design-system/components';
 import { api } from '../../shared/api/client';
@@ -9,6 +9,9 @@ import { useApiError } from '../../shared/hooks/useApiError';
 
 const BLANK_CODE = { code: 'T1', subtype: 'V009', nameEn: '', nameAr: '', rate: '14', active: true };
 
+type EtaTaxCodeDraft = typeof BLANK_CODE;
+interface EtaTaxCodesView { code: EtaTaxCodeDraft; codeError: string }
+
 /** The tax rates for one factory: the list, the draft row being added, and removal. */
 export function useEtaTaxCodes(siteId: string) {
   const { t } = useTranslation();
@@ -16,8 +19,9 @@ export function useEtaTaxCodes(siteId: string) {
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const [code, setCode] = useState(BLANK_CODE);
-  const [codeError, setCodeError] = useState('');
+  const { state, setter } = useViewModelState<EtaTaxCodesView>(() => ({ code: { ...BLANK_CODE }, codeError: '' }));
+  const { code, codeError } = state;
+  const setCode = setter('code'); const setCodeError = setter('codeError');
 
   const taxCodes = useQuery({
     queryKey: ['eta-tax-codes', siteId],

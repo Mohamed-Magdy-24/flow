@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, EmptyState, Table, useToast, type Column } from '../../../design-system/components';
 import { api, downloadFile } from '../../../shared/api/client';
-import type { ConfigTransferReport, ConfigTransferRow } from '../../../shared/api/types';
+import { ConfigTransferStatus, type ConfigTransferReport, type ConfigTransferRow } from '../../../shared/api/types';
 import { useApiError } from '../../../shared/hooks/useApiError';
 import { DateText } from '../../../shared/DateText';
 import { ENTITIES } from './Entities';
@@ -11,15 +11,20 @@ import { pendingOutcome } from '../pendingChangeDto';
 import { usePendingOutcomeNotice } from '../usePendingChanges';
 import { HISTORY_PAGE_SIZE } from './HistoryPageSize';
 
+interface ConfigTransferView {
+  file: { name: string; text: string } | null; preview: ConfigTransferReport | null; showAllTransfers: boolean;
+}
+const INITIAL_CONFIG_TRANSFER: ConfigTransferView = { file: null, preview: null, showAllTransfers: false };
+
 export function useConfigurationTransferController(allowed: boolean) {
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const noticePending = usePendingOutcomeNotice();
-  const [file, setFile] = useState<{ name: string; text: string } | null>(null);
-  const [preview, setPreview] = useState<ConfigTransferReport | null>(null);
-  const [showAllTransfers, setShowAllTransfers] = useState(false);
+  const { state, setter } = useViewModelState(INITIAL_CONFIG_TRANSFER);
+  const { file, preview, showAllTransfers } = state;
+  const setFile = setter('file'); const setPreview = setter('preview'); const setShowAllTransfers = setter('showAllTransfers');
 
   const exportConfiguration = useMutation({
     mutationFn: () => downloadFile('/configuration/export', `flow-configuration-${new Date().toISOString().slice(0, 10)}.json`),
@@ -140,7 +145,7 @@ export function ConfigurationTransferHistory({
   const columns: Column<ConfigTransferRow>[] = [
     { key: 'at', header: t('configTransfer.when'), render: (row) => <DateText value={row.at} withTime /> },
     { key: 'kind', header: t('configTransfer.kind'), render: (row) => t(`configTransfer.kinds.${row.kind}`) },
-    { key: 'status', header: t('common.status'), render: (row) => <Badge tone={row.status === 'applied' ? 'success' : row.status === 'failed' ? 'danger' : 'neutral'}>{t(`configTransfer.statuses.${row.status}`)}</Badge> },
+    { key: 'status', header: t('common.status'), render: (row) => <Badge tone={row.status === ConfigTransferStatus.Applied ? 'success' : row.status === ConfigTransferStatus.Failed ? 'danger' : 'neutral'}>{t(`configTransfer.statuses.${row.status}`)}</Badge> },
     { key: 'actor', header: t('configTransfer.actor'), render: (row) => row.actorName ?? '—' },
     { key: 'checksum', header: t('configTransfer.checksum'), render: (row) => <code className="configTransfer__checksum">{row.checksum.slice(0, 12)}</code> },
   ];

@@ -5,6 +5,7 @@ import '.././automation.css';
 import { STATUSES } from './runStatus';
 import { RunBody } from './RunBody';
 import { useRunsPageController } from './useRunsPageController';
+import type { AutomationRunStatus } from '../../../../shared/api/types';
 
 export function RunsPage() {
   const c = useRunsPageController();
@@ -17,7 +18,7 @@ export function RunsPage() {
         <div className="automation-filters">
           <label>
             <span className="field__label">{t('common.status')}</span>
-            <select className="input" value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t('common.status')}>
+            <select className="input" value={status} onChange={(e) => setStatus(e.target.value as AutomationRunStatus | '')} aria-label={t('common.status')}>
               <option value="">{t('automation.runs.anyStatus')}</option>
               {STATUSES.map((s) => <option key={s} value={s}>{t(`automation.runStatus.${s}`)}</option>)}
             </select>

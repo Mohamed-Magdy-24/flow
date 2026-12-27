@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -10,6 +11,9 @@ import { useApiError } from '../../shared/hooks/useApiError';
 import type { Board } from './CanvasBoard';
 import type { FieldDraft } from './TypeCanvasFields';
 
+interface TypeCanvasView { board: Board | null; dirty: boolean }
+const INITIAL_TYPE_CANVAS: TypeCanvasView = { board: null, dirty: false };
+
 export function useTypeCanvasPage() {
   const { t, i18n } = useTranslation();
   const { id = '' } = useParams();
@@ -19,14 +23,14 @@ export function useTypeCanvasPage() {
   const types = useQuery({ queryKey: ['admin-doc-types'], queryFn: queries.adminDocTypes });
   const cycles = useQuery({ queryKey: ['cycles'], queryFn: () => api<{ items: CycleCanvas[] }>('/admin/cycles') });
   const canvas = useQuery({ queryKey: ['type-canvas', id], queryFn: () => api<Canvas>(`/admin/document-types/${id}/canvas`), enabled: Boolean(id) });
-  const [board, setBoard] = useState<Board | null>(null);
-  const [dirty, setDirty] = useState(false);
+  const { state, patch, setter } = useViewModelState(INITIAL_TYPE_CANVAS);
+  const { board, dirty } = state;
+  const setBoard = setter('board'); const setDirty = setter('dirty');
   useEffect(() => {
     if (canvas.data) {
-      setBoard({ nodes: canvas.data.nodes, edges: canvas.data.edges });
-      setDirty(false);
+      patch({ board: { nodes: canvas.data.nodes, edges: canvas.data.edges }, dirty: false });
     }
-  }, [canvas.data]);
+  }, [canvas.data, patch]);
   const save = useMutation({
     mutationFn: () => api<Canvas>(`/admin/document-types/${id}/canvas`, { method: 'PUT', body: { nodes: board!.nodes, edges: board!.edges } }),
     onSuccess: async (saved) => {

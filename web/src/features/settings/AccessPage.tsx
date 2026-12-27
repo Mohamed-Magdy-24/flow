@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, QueryError, SkeletonRows, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
@@ -11,6 +11,11 @@ import { useApiError } from '../../shared/hooks/useApiError';
 import { AccessPageContent } from './AccessPageContent';
 import { usePendingOutcomeNotice } from './usePendingChanges';
 
+interface AccessPageView {
+  editing: AccessUser | null; refusal: string | null; typeCodes: string[];
+  siteIds: string[]; roleCodes: string[]; departmentId: string;
+}
+
 export function AccessPage() {
   const { t, i18n } = useTranslation();
   const { can, profile } = useAuth();
@@ -21,12 +26,13 @@ export function AccessPage() {
   const canRoles = can('manageDocuments');
   const users = useQuery({ queryKey: ['access-users'], queryFn: queries.accessUsers, enabled: allowed });
   const options = useQuery({ queryKey: ['access-options'], queryFn: queries.accessOptions, enabled: allowed });
-  const [editing, setEditing] = useState<AccessUser | null>(null);
-  const [refusal, setRefusal] = useState<string | null>(null);
-  const [typeCodes, setTypeCodes] = useState<string[]>([]);
-  const [siteIds, setSiteIds] = useState<string[]>([]);
-  const [roleCodes, setRoleCodes] = useState<string[]>([]);
-  const [departmentId, setDepartmentId] = useState('');
+  const { state, setter } = useViewModelState<AccessPageView>(() => ({
+    editing: null, refusal: null, typeCodes: [], siteIds: [], roleCodes: [], departmentId: '',
+  }));
+  const { editing, refusal, typeCodes, siteIds, roleCodes, departmentId } = state;
+  const setEditing = setter('editing'); const setRefusal = setter('refusal');
+  const setTypeCodes = setter('typeCodes'); const setSiteIds = setter('siteIds');
+  const setRoleCodes = setter('roleCodes'); const setDepartmentId = setter('departmentId');
   const ar = i18n.language === 'ar';
   const open = (user: AccessUser) => {
     setEditing(user);

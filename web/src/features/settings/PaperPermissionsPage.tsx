@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { QueryError, SkeletonRows, useToast } from '../../design-system/components';
 import { PageHeader } from '../../layout/PageHeader';
@@ -12,18 +12,23 @@ import './PaperPermissionsPage.css';
 
 const keyOf = (permission: string, siteId: string, counterpartSiteId: string | null) => `${permission}|${siteId}|${counterpartSiteId ?? ''}`;
 
+interface PaperPermissionsView { editing: PaperPermissionPerson | null; grants: PaperGrant[] }
+
 export function PaperPermissionsPage() {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const overview = useQuery({ queryKey: ['paper-permissions'], queryFn: queries.paperPermissions });
-  const [editing, setEditing] = useState<PaperPermissionPerson | null>(null);
-  const [grants, setGrants] = useState<PaperGrant[]>([]);
+  const { state, patch, setter } = useViewModelState<PaperPermissionsView>(() => ({ editing: null, grants: [] }));
+  const { editing, grants } = state;
+  const setEditing = setter('editing'); const setGrants = setter('grants');
   const ar = i18n.language === 'ar';
   const open = (user: PaperPermissionPerson) => {
-    setEditing(user);
-    setGrants(user.grants.map(({ permission, siteId, counterpartSiteId }) => ({ permission, siteId, counterpartSiteId })));
+    patch({
+      editing: user,
+      grants: user.grants.map(({ permission, siteId, counterpartSiteId }) => ({ permission, siteId, counterpartSiteId })),
+    });
   };
   const has = (permission: string, siteId: string, counterpartSiteId: string | null = null) =>
     grants.some((grant) => keyOf(grant.permission, grant.siteId, grant.counterpartSiteId) === keyOf(permission, siteId, counterpartSiteId));

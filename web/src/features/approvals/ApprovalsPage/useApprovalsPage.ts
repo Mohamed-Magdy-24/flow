@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { queries } from '../../../shared/api/queries';
+import { DocumentStatus } from '../../../shared/api/types';
 import { useAuth } from '../../../shared/auth/AuthContext';
 import { groupPipelineByStage } from './approvalsPipeline';
 import { initialApprovalsUi, type ApprovalsUiState } from './approvalsPageState';
@@ -12,22 +14,22 @@ import { useBulkApproval } from './useBulkApproval';
 export function useApprovalsPage() {
   const { t, i18n } = useTranslation();
   const { activeSite, profile, can, hasRole } = useAuth();
-  const [ui, setUi] = useState<ApprovalsUiState>(initialApprovalsUi);
+  const { state: ui, patch, setter } = useViewModelState<ApprovalsUiState>(() => ({ ...initialApprovalsUi, selected: new Set() }));
   const [params, setParams] = useSearchParams();
-  const patch = useCallback((part: Partial<ApprovalsUiState>) => setUi((prev) => ({ ...prev, ...part })), []);
+  const setSelected = setter('selected');
 
   const { bulk, saveSignature, openBulkApprove } = useBulkApproval(ui, patch);
 
-  const toggle = useCallback((id: string) => setUi((prev) => {
-    const selected = new Set(prev.selected);
+  const toggle = useCallback((id: string) => setSelected((prev) => {
+    const selected = new Set(prev);
     if (selected.has(id)) selected.delete(id); else selected.add(id);
-    return { ...prev, selected };
-  }), []);
-  const toggleAll = useCallback((ids: string[], on: boolean) => setUi((prev) => {
-    const selected = new Set(prev.selected);
+    return selected;
+  }), [setSelected]);
+  const toggleAll = useCallback((ids: string[], on: boolean) => setSelected((prev) => {
+    const selected = new Set(prev);
     for (const id of ids) { if (on) selected.add(id); else selected.delete(id); }
-    return { ...prev, selected };
-  }), []);
+    return selected;
+  }), [setSelected]);
 
   const view = params.get('view') ?? 'pipeline';
   const inbox = useQuery({ queryKey: ['inbox', params.toString(), activeSite], queryFn: () => queries.inbox(params, activeSite) });
@@ -35,17 +37,17 @@ export function useApprovalsPage() {
   // in the pipeline. It is shown here whatever view is open; otherwise the only way to reach it is its URL.
   const relay = useQuery({
     queryKey: ['approvals-relay', activeSite],
-    queryFn: () => queries.documents(new URLSearchParams({ status: 'RETURNED_TO_ADMIN', scope: 'visible', page: '1', page_size: '10' }), activeSite),
+    queryFn: () => queries.documents(new URLSearchParams({ status: DocumentStatus.ReturnedToAdmin, scope: 'visible', page: '1', page_size: '10' }), activeSite),
     enabled: hasRole('accounts_admin'),
   });
   const pipeline = useQuery({
     queryKey: ['pipeline', activeSite],
-    queryFn: () => queries.documents(new URLSearchParams({ status: 'IN_REVIEW', scope: 'visible', page: '1', page_size: '100' }), activeSite),
+    queryFn: () => queries.documents(new URLSearchParams({ status: DocumentStatus.InReview, scope: 'visible', page: '1', page_size: '100' }), activeSite),
     enabled: view === 'pipeline',
   });
   const approved = useQuery({
     queryKey: ['pipeline-approved', activeSite],
-    queryFn: () => queries.documents(new URLSearchParams({ status: 'APPROVED', scope: 'visible', page: '1', page_size: '1' }), activeSite),
+    queryFn: () => queries.documents(new URLSearchParams({ status: DocumentStatus.Approved, scope: 'visible', page: '1', page_size: '1' }), activeSite),
     enabled: view === 'pipeline',
   });
   // The card's type reads as the type's own name, never as an i18n key for a type nobody translated.

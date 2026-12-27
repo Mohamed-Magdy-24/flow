@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -18,13 +19,12 @@ export function useInboxPage() {
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const activeId = params.get('c');
-  const [ui, setUi] = useState({ term: '', pickerOpen: false, pickerTerm: '', draft: '' });
-  const patch = (part: Partial<typeof ui>) => setUi((prev) => ({ ...prev, ...part }));
+  const { state: ui, patch, setter } = useViewModelState({ term: '', pickerOpen: false, pickerTerm: '', draft: '' });
   const { term, pickerOpen, pickerTerm, draft } = ui;
-  const setTerm = (term: string) => patch({ term });
-  const setPickerOpen = (pickerOpen: boolean) => patch({ pickerOpen });
-  const setPickerTerm = (pickerTerm: string) => patch({ pickerTerm });
-  const setDraft = (draft: string) => patch({ draft });
+  const setTerm = setter('term');
+  const setPickerOpen = setter('pickerOpen');
+  const setPickerTerm = setter('pickerTerm');
+  const setDraft = setter('draft');
   const bottomRef = useRef<HTMLDivElement>(null);
   const list = useQuery({ queryKey: ['dm-list'], queryFn: () => queries.dmList(), refetchInterval: 15_000 });
   const contacts = useQuery({ queryKey: ['dm-contacts'], queryFn: () => queries.dmContacts(), enabled: pickerOpen });

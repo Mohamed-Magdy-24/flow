@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { Card, useToast } from '../../design-system/components';
 import { useApiError } from '../../shared/hooks/useApiError';
@@ -17,7 +18,7 @@ import { WebPushControls } from './WebPushControls';
 
 type UiState = WebPushState | 'checking' | 'unknown';
 
-const STATUS_KEY: Record<UiState, string> = {
+const STATUS_KEY: { [K in UiState]: string } = {
   checking: 'notifprefs.push.statusChecking',
   unknown: 'notifprefs.push.statusUnknown',
   on: 'notifprefs.push.statusOn',
@@ -28,7 +29,7 @@ const STATUS_KEY: Record<UiState, string> = {
   'not-configured': 'notifprefs.push.statusNotConfigured',
 };
 
-const HINT_KEY: Partial<Record<UiState, string>> = {
+const HINT_KEY: { [K in UiState]?: string } = {
   denied: 'notifprefs.push.deniedHint',
   unsupported: 'notifprefs.push.unsupportedHint',
   insecure: 'notifprefs.push.insecureHint',
@@ -40,12 +41,17 @@ const HINT_KEY: Partial<Record<UiState, string>> = {
  * the worker is registered and permission requested solely from the enable
  * click, so opening this screen never prompts anyone.
  */
+type WebPushBusy = 'enable' | 'disable' | 'test' | null;
+interface WebPushView { state: UiState; busy: WebPushBusy }
+const INITIAL_WEB_PUSH: WebPushView = { state: 'checking', busy: null };
+
 export function WebPushCard() {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
-  const [state, setState] = useState<UiState>('checking');
-  const [busy, setBusy] = useState<'enable' | 'disable' | 'test' | null>(null);
+  const { state: view, setter } = useViewModelState(INITIAL_WEB_PUSH);
+  const { state, busy } = view;
+  const setState = setter('state'); const setBusy = setter('busy');
   const locale: PushLocale = i18n.language === 'ar' ? 'ar' : 'en';
   const localeRef = useRef(locale);
   localeRef.current = locale;
@@ -61,7 +67,7 @@ export function WebPushCard() {
     } catch {
       setState('unknown');
     }
-  }, []);
+  }, [setState]);
 
   useEffect(() => {
     void refresh();

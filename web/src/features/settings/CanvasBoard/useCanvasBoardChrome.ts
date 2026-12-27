@@ -1,6 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { type Board } from './boardTypes';
 import { FIT_FLOOR, READABLE_ZOOM, MIN_ZOOM, MAX_ZOOM } from './boardGeometry';
+
+interface CanvasChromeView { zoom: number; fullscreen: boolean }
+const INITIAL_CANVAS_CHROME: CanvasChromeView = { zoom: 1, fullscreen: false };
 
 export function useCanvasBoardChrome(
   board: Board,
@@ -10,8 +14,9 @@ export function useCanvasBoardChrome(
 ) {
   const root = useRef<HTMLDivElement | null>(null);
   const viewport = useRef<HTMLDivElement | null>(null);
-  const [zoom, setZoom] = useState(1);
-  const [fullscreen, setFullscreen] = useState(false);
+  const { state, setter } = useViewModelState(INITIAL_CANVAS_CHROME);
+  const { zoom, fullscreen } = state;
+  const setZoom = setter('zoom'); const setFullscreen = setter('fullscreen');
   const fit = useCallback(
     (whole = true, floor = whole ? FIT_FLOOR : READABLE_ZOOM) => {
       const pane = viewport.current;
@@ -21,7 +26,7 @@ export function useCanvasBoardChrome(
       const ratio = whole ? Math.min(byWidth, byHeight) : byWidth;
       setZoom(Number(Math.min(1, Math.max(floor, ratio)).toFixed(2)));
     },
-    [width, height],
+    [width, height, setZoom],
   );
   // Refit only when the board empties/fills or selection appears/disappears;
   // a changing fit (board extent while dragging) must not reset the zoom.
@@ -42,7 +47,7 @@ export function useCanvasBoardChrome(
     };
     document.addEventListener('fullscreenchange', onFullscreen);
     return () => document.removeEventListener('fullscreenchange', onFullscreen);
-  }, [fit]);
+  }, [fit, setFullscreen]);
   useEffect(() => {
     const pane = viewport.current;
     if (!pane) return;
@@ -53,7 +58,7 @@ export function useCanvasBoardChrome(
     };
     pane.addEventListener('wheel', onWheel, { passive: false });
     return () => pane.removeEventListener('wheel', onWheel);
-  }, []);
+  }, [setZoom]);
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     else void root.current?.requestFullscreen?.().catch(() => undefined);

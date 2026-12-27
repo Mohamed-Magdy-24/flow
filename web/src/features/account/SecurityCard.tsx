@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import type { FormEvent } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { DateText } from '../../shared/DateText';
 import { Button, Card, PasswordInput, useToast } from '../../design-system/components';
@@ -16,14 +17,17 @@ interface SessionRow {
 }
 
 /** Password change and signed-in devices. Changing the password signs out every other device. */
+interface PasswordChangeView { current: string; next: string; confirm: string }
+const INITIAL_PASSWORD_CHANGE: PasswordChangeView = { current: '', next: '', confirm: '' };
+
 export function SecurityCard() {
   const { t } = useTranslation();
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const [current, setCurrent] = useState('');
-  const [next, setNext] = useState('');
-  const [confirm, setConfirm] = useState('');
+  const { state, setter } = useViewModelState(INITIAL_PASSWORD_CHANGE);
+  const { current, next, confirm } = state;
+  const setCurrent = setter('current'); const setNext = setter('next'); const setConfirm = setter('confirm');
 
   const sessions = useQuery({
     queryKey: ['sessions'],

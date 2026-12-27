@@ -13,21 +13,21 @@ export interface TourStep {
 
 export type TourChip = 'live' | 'signed' | 'approved' | 'locations';
 
-export const CHIP_ICON: Record<TourChip, LucideIcon> = {
+export const CHIP_ICON: { [K in TourChip]: LucideIcon } = {
   live: Radar,
   signed: PenLine,
   approved: CheckCircle2,
   locations: MapPin,
 };
 
-export const CHIP_LABEL: Record<TourChip, string> = {
+export const CHIP_LABEL: { [K in TourChip]: string } = {
   live: 'tour.chip.live',
   signed: 'tour.chip.signed',
   approved: 'tour.chip.approved',
   locations: 'tour.chip.locations',
 };
 
-export const CHIPS_BY_STEP: Record<string, readonly TourChip[]> = {
+export const CHIPS_BY_STEP: { [stepId: string]: readonly TourChip[] } = {
   welcome: ['live', 'signed', 'approved'],
   intro: ['live', 'approved', 'signed'],
   cycle: ['live', 'approved', 'signed'],

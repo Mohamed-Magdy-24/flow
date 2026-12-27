@@ -1,10 +1,14 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, type FormEvent } from 'react';
+import { useViewModelState } from '../../shared/hooks/useViewModelState';
 import { useNavigate } from 'react-router-dom';
 import { useScrollIndicator } from '../../shared/hooks/useScrollIndicator';
 import { SidebarHeader } from './SidebarHeader';
 import { SidebarFooter } from './SidebarFooter';
 import { SidebarNavigation } from './SidebarNavigation';
 import { useSidebarData } from './useSidebarData';
+
+interface SidebarView { term: string; navOpen: boolean }
+const INITIAL_SIDEBAR: SidebarView = { term: '', navOpen: false };
 
 export function Sidebar({
   open, collapsed, onToggleCollapsed, onNavigate, onSignOut,
@@ -16,8 +20,9 @@ export function Sidebar({
   onSignOut: () => void;
 }) {
   const data = useSidebarData();
-  const [term, setTerm] = useState('');
-  const [navOpen, setNavOpen] = useState(false);
+  const { state, setter } = useViewModelState(INITIAL_SIDEBAR);
+  const { term, navOpen } = state;
+  const setTerm = setter('term'); const setNavOpen = setter('navOpen');
   const navigate = useNavigate();
   const rail = useRef<HTMLElement>(null);
   const railBar = useScrollIndicator(rail);

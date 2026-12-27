@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import { type Board, type BoardNode } from './boardTypes';
 import { COL_STEP, ROW_STEP, ORIGIN_X, ORIGIN_Y } from './boardGeometry';
@@ -10,7 +11,8 @@ export function useCanvasNodeActions(
   onChange: (next: Board) => void,
   setSelectedEdge: (value: number | null) => void,
 ) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { state: nodeView, setter: nodeSetter } = useViewModelState<{ selectedId: string | null }>({ selectedId: null });
+  const { selectedId } = nodeView; const setSelectedId = nodeSetter('selectedId');
   const drag = useRef<{ id: string; startX: number; startY: number; originX: number; originY: number } | null>(null);
   const selected = board.nodes.find((node) => node.id === selectedId) ?? null;
   const update = useCallback(
@@ -24,7 +26,7 @@ export function useCanvasNodeActions(
       onChange({ nodes: board.nodes.filter((node) => node.id !== id), edges: board.edges.filter((edge) => edge.from !== id && edge.to !== id) });
       setSelectedId((current) => (current === id ? null : current));
     },
-    [board, onChange],
+    [board, onChange, setSelectedId],
   );
   const removeEdge = useCallback(
     (index: number) => {
@@ -80,18 +82,19 @@ export function useCanvasLinkActions(
   zoom: number,
 ) {
   const { t } = useTranslation();
-  const [pending, setPending] = useState<{ from: string; side: string | null } | null>(null);
-  const [wireAt, setWireAt] = useState<{ x: number; y: number } | null>(null);
+  const { state: linkView, patch: patchLink, setter: linkSetter } = useViewModelState<{
+    pending: { from: string; side: string | null } | null; wireAt: { x: number; y: number } | null;
+  }>({ pending: null, wireAt: null });
+  const { pending, wireAt } = linkView;
+  const setWireAt = linkSetter('wireAt');
   const surface = useRef<HTMLDivElement | null>(null);
   const pendingFrom = pending?.from ?? null;
   const arm = useCallback((from: string, side: string | null) => {
-    setPending({ from, side });
-    setWireAt(null);
-  }, []);
+    patchLink({ pending: { from, side }, wireAt: null });
+  }, [patchLink]);
   const disarm = useCallback(() => {
-    setPending(null);
-    setWireAt(null);
-  }, []);
+    patchLink({ pending: null, wireAt: null });
+  }, [patchLink]);
   const at = (id: string) => board.nodes.find((node) => node.id === id);
   const connect = (to: string) => {
     if (!pending || pending.from === to) {

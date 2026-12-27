@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useViewModelState } from '../../../shared/hooks/useViewModelState';
 import { useTranslation } from 'react-i18next';
 import type { SavedFilter } from '../../../shared/api/types';
 import { queries } from '../../../shared/api/queries';
@@ -21,19 +21,18 @@ export function useSavedFilterActions(managedSaved?: SavedFilter) {
   const toast = useToast();
   const apiError = useApiError();
   const queryClient = useQueryClient();
-  const [ui, setUi] = useState({
+  const { state: ui, patch, setter } = useViewModelState({
     saveOpen: false, filterName: '', renameOpen: false, renameName: '',
     shareOpen: false, shareKind: 'user' as 'user' | 'role' | 'site', shareTarget: '',
   });
-  const patch = (part: Partial<typeof ui>) => setUi((prev) => ({ ...prev, ...part }));
   const { saveOpen, filterName, renameOpen, renameName, shareOpen, shareKind, shareTarget } = ui;
-  const setSaveOpen = (saveOpen: boolean) => patch({ saveOpen });
-  const setFilterName = (filterName: string) => patch({ filterName });
-  const setRenameOpen = (renameOpen: boolean) => patch({ renameOpen });
-  const setRenameName = (renameName: string) => patch({ renameName });
-  const setShareOpen = (shareOpen: boolean) => patch({ shareOpen });
-  const setShareKind = (shareKind: 'user' | 'role' | 'site') => patch({ shareKind });
-  const setShareTarget = (shareTarget: string) => patch({ shareTarget });
+  const setSaveOpen = setter('saveOpen');
+  const setFilterName = setter('filterName');
+  const setRenameOpen = setter('renameOpen');
+  const setRenameName = setter('renameName');
+  const setShareOpen = setter('shareOpen');
+  const setShareKind = setter('shareKind');
+  const setShareTarget = setter('shareTarget');
   const invalidateSaved = () => queryClient.invalidateQueries({ queryKey: ['saved-filters'] });
   const saveMut = useMutation({
     mutationFn: (params: SavedFilter['params']) => queries.savedFilterCreate(filterName.trim(), params),
