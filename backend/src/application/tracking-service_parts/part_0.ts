@@ -1,7 +1,7 @@
 import { __TrackingService_workload as __delegate_TrackingService_workload, __TrackingService_trail as __delegate_TrackingService_trail, __TrackingService_setPaper as __delegate_TrackingService_setPaper, __TrackingService_stuck as __delegate_TrackingService_stuck, __TrackingService_receiveFromFactory as __delegate_TrackingService_receiveFromFactory, __TrackingService_paperFacts as __delegate_TrackingService_paperFacts } from './part_1.js';
 import type pg from 'pg';
 import type { Principal } from '../../domain/authorization.js';
-import { hasSiteAccess, visibleSiteIds, scopeIds, siteScope } from '../../domain/authorization.js';
+import { hasSiteAccess, scopeIds, siteScope } from '../../domain/authorization.js';
 import { assertCanSend, cleanMovementNote } from '../../domain/movement.js';
 import { can } from '../../domain/capabilities.js';
 import type { PaperFacts } from '../../domain/rules/condition.js';

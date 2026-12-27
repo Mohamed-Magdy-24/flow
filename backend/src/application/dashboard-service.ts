@@ -1,7 +1,7 @@
 import { NO_MATCH_ID } from '../shared/constants.js';
 import type pg from 'pg';
 import { forbidden } from '../shared/errors.js';
-import { hasAnyRole, hasRole, visibleSiteIds, scopeIds, siteScope, type Principal } from '../domain/authorization.js';
+import { hasAnyRole, hasRole, scopeIds, siteScope, type Principal } from '../domain/authorization.js';
 import { ROLE } from '../domain/roles.js';
 import { can } from '../domain/capabilities.js';
 import { LruCache } from '../shared/lru-cache.js';

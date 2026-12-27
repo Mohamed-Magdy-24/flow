@@ -1,6 +1,6 @@
 import type pg from 'pg';
 import { forbidden, notFound } from '../shared/errors.js';
-import { visibleSiteIds, scopeIds, siteScope, type Principal } from '../domain/authorization.js';
+import { scopeIds, siteScope, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
 import { normaliseGrants, type PaperGrantInput, type PaperPermissionKind } from '../domain/paper-permissions.js';

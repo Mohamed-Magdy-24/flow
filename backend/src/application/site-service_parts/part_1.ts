@@ -3,7 +3,7 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import type { RoleRecord } from '../../domain/roles.js';
 import { isClaimedScope } from '../../domain/role-claims.js';
 import { RoleRepository } from '../../infrastructure/repositories/role-repository.js';
-import { visibleSiteIds, scopeAllowsSite, siteScope, type Principal } from '../../domain/authorization.js';
+import { scopeAllowsSite, siteScope, type Principal } from '../../domain/authorization.js';
 import { assertSitesInScope, assertUserInScope, stopBoundCallsForRemovedSites } from '../user-scope.js';
 import { can } from '../../domain/capabilities.js';
 import { markGuidesPending } from '../guide-state.js';
