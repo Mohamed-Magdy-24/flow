@@ -57,7 +57,7 @@ export const __IntegrationDispatchService_dispatchDue: IntegrationDispatchServic
         ) RETURNING id`,
       [limit],
     );
-    const due = claimed.rows.length === 0 ? { rows: [] as Record<string, unknown>[] } : await this.pool.query(
+    const due = claimed.rows.length === 0 ? { rows: [] as {[key: string]: unknown}[] } : await this.pool.query(
       `SELECT c.id, c.attempt, c.request, c.event, c.integration_id, e.url, e.method, e.headers, e.timeout_ms, e.secret_cipher
        FROM integration_calls c
        LEFT JOIN integration_endpoints e ON e.id = c.endpoint_id
@@ -74,7 +74,7 @@ export const __IntegrationDispatchService_dispatchDue: IntegrationDispatchServic
         ? await this.transport.attempt({
             url: row.url as string,
             method: (row.method as string) ?? 'POST',
-            headers: (row.headers as Record<string, string>) ?? {},
+            headers: (row.headers as {[key: string]: string}) ?? {},
             timeoutMs: (row.timeout_ms as number) ?? 10_000,
             secretCipher: (row.secret_cipher as string | null) ?? null,
             body: row.request ?? {},

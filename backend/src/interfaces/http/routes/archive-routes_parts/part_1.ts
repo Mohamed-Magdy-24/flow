@@ -34,9 +34,9 @@ app.post('/archive/items/:id/files', guard, async (req, reply) => {
     return reply.status(201).send(row);
   });
 app.get('/archive/items', guard, async (req) => {
-    const { page: _page, page_size: _pageSize, ...filterQuery } = req.query as Record<string, unknown>;
+    const { page: _page, page_size: _pageSize, ...filterQuery } = req.query as {[key: string]: unknown};
     const q = parse(searchQuery, filterQuery);
-    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    const page = pageParams(s.config, req.query as {[key: string]: unknown});
     const res = await s.archive.search(requirePrincipal(req), {
       q: q.q,
       typeCode: q.type,
@@ -111,7 +111,7 @@ app.delete('/archive/items/:id', guard, async (req, reply) => {
 app.get('/archive/navision/sources', guard, async (req) => ({ items: await s.odataSources.usableSources(requirePrincipal(req)) }));
 app.get('/archive/navision/:integrationId/:sourceId/papers', guard, async (req) => {
     const { integrationId, sourceId } = parse(z.object({ integrationId: z.string().uuid(), sourceId: z.string().uuid() }), req.params);
-    const { page: _p, page_size: _ps, ...filterQuery } = req.query as Record<string, unknown>;
+    const { page: _p, page_size: _ps, ...filterQuery } = req.query as {[key: string]: unknown};
     const q = parse(
       z
         .object({
@@ -124,7 +124,7 @@ app.get('/archive/navision/:integrationId/:sourceId/papers', guard, async (req) 
         .refine((v) => !v.from || !v.to || v.from <= v.to, { message: 'The first date is after the last date' }),
       filterQuery,
     );
-    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    const page = pageParams(s.config, req.query as {[key: string]: unknown});
     const res = await s.odataSources.browseArchive(requirePrincipal(req), integrationId, sourceId, {
       q: q.q,
       type: q.type,
@@ -138,9 +138,9 @@ app.get('/archive/navision/:integrationId/:sourceId/papers', guard, async (req) 
 app.get('/navision/modules', guard, async (req) => ({ items: await s.odataSources.modules(requirePrincipal(req)) }));
 app.get('/navision/modules/:integrationId/:sourceId/records', guard, async (req) => {
     const { integrationId, sourceId } = parse(z.object({ integrationId: z.string().uuid(), sourceId: z.string().uuid() }), req.params);
-    const { page: _p, page_size: _ps, ...filterQuery } = req.query as Record<string, unknown>;
+    const { page: _p, page_size: _ps, ...filterQuery } = req.query as {[key: string]: unknown};
     const q = parse(z.object({ q: z.string().trim().max(100).optional() }).strict(), filterQuery);
-    const page = pageParams(s.config, req.query as Record<string, unknown>);
+    const page = pageParams(s.config, req.query as {[key: string]: unknown});
     const res = await s.odataSources.moduleRecords(requirePrincipal(req), integrationId, sourceId, { q: q.q, limit: page.limit, offset: page.offset });
     return { ...res, page: page.page, pageSize: page.pageSize };
   });

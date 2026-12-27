@@ -26,7 +26,7 @@ export const __IntegrationConnectionService_test: IntegrationConnectionService['
     const result = await this.transport.attempt({
       url: ep.url as string,
       method: (ep.method as string) ?? 'POST',
-      headers: (ep.headers as Record<string, string>) ?? {},
+      headers: (ep.headers as {[key: string]: string}) ?? {},
       timeoutMs: (ep.timeout_ms as number) ?? 10_000,
       secretCipher: (ep.secret_cipher as string | null) ?? null,
       body,

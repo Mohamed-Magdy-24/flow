@@ -11,8 +11,8 @@
 export interface SimNode {
   id: string;
   kind: string;
-  condition: Record<string, unknown> | null;
-  config: Record<string, unknown>;
+  condition: {[key: string]: unknown} | null;
+  config: {[key: string]: unknown};
 }
 
 export interface SimEdge {
@@ -91,10 +91,10 @@ const compare = (left: unknown, cmp: string, right: unknown): boolean => {
   }
 };
 
-type ConditionTree = Record<string, unknown>;
+type ConditionTree = {[key: string]: unknown};
 
 /** An automation condition is a tree of leaves; a cycle condition is one leaf with `op` for the comparison. */
-const evaluateTree = (condition: unknown, inputs: Record<string, string>): boolean => {
+const evaluateTree = (condition: unknown, inputs: {[key: string]: string}): boolean => {
   if (!condition || typeof condition !== 'object') return true;
   const node = condition as ConditionTree;
   if (node.op === 'not') return !evaluateTree(node.item, inputs);
@@ -116,7 +116,7 @@ export const conditionOfNode = (node: SimNode): unknown => {
 };
 
 /** True/false for a card with a condition; null for a card that simply passes the paper on. */
-export const evaluateNode = (node: SimNode, inputs: Record<string, string>): boolean | null => {
+export const evaluateNode = (node: SimNode, inputs: {[key: string]: string}): boolean | null => {
   const condition = conditionOfNode(node);
   return condition === null ? null : evaluateTree(condition, inputs);
 };
@@ -148,7 +148,7 @@ export const conditionFields = (board: SimBoard): string[] => {
  * A loop card takes its body once and then its exit, so a drawn loop is shown, not spun. The walk
  * stops where the drawing stops and says why, rather than inventing the rest of the route.
  */
-export function simulate(board: SimBoard, inputs: Record<string, string>): SimResult {
+export function simulate(board: SimBoard, inputs: {[key: string]: string}): SimResult {
   if (board.nodes.length === 0) return { steps: [], stop: 'empty', missingSide: null };
   const incoming = new Set(board.edges.map((e) => e.to));
   let current =

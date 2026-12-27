@@ -48,7 +48,7 @@ export function tokenize(content: string): Token[] {
         const ch = content[i]!;
         if (ch === '\\') {
           const next = content[i + 1] ?? '';
-          const escapes: Record<string, string> = { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', '(': '(', ')': ')', '\\': '\\' };
+          const escapes: {[key: string]: string} = { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', '(': '(', ')': ')', '\\': '\\' };
           if (/[0-7]/.test(next)) {
             const oct = content.slice(i + 1, i + 4).match(/^[0-7]{1,3}/)![0];
             text += String.fromCharCode(parseInt(oct, 8));

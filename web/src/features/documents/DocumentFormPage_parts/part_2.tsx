@@ -17,8 +17,8 @@ import { clearDraft, loadDraft, useAutosaveDraft } from '../../../shared/drafts/
 import { KeyboardNextBar } from '../../../shared/keyboard/KeyboardNextBar';
 import { Values } from './part_1';
 
-export function toPayload(fields: FormField[], values: Values): Record<string, unknown> {
-  const payload: Record<string, unknown> = {};
+export function toPayload(fields: FormField[], values: Values): {[key: string]: unknown} {
+  const payload: {[key: string]: unknown} = {};
   for (const f of fields) {
     const raw = (values[f.key] ?? '').trim();
     if (raw === '') continue;

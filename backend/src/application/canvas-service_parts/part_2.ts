@@ -152,8 +152,8 @@ export const __CanvasService_loadCycle: CanvasService['loadCycle'] = async funct
         stepNo: (n.step_no as number | null) ?? null,
         // The papers a stage raises come back from the column the engine reads, so the panel shows
         // exactly what will run.
-        config: { ...((n.config ?? {}) as Record<string, unknown>), spawns: (n.spawns ?? []) as unknown[] },
-        condition: (n.condition ?? null) as Record<string, unknown> | null,
+        config: { ...((n.config ?? {}) as {[key: string]: unknown}), spawns: (n.spawns ?? []) as unknown[] },
+        condition: (n.condition ?? null) as {[key: string]: unknown} | null,
         stageGrant: null,
       })),
       edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string, branch: (e.branch as 'true' | 'false' | null) ?? null })),

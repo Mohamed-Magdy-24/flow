@@ -96,7 +96,7 @@ async saveTypeCanvas(p: Principal, docTypeId: string, input: CanvasInput): Promi
         ownerUserId: null,
         ownerRole: null,
         stepNo: null,
-        config: (n.config ?? {}) as Record<string, unknown>,
+        config: (n.config ?? {}) as {[key: string]: unknown},
         condition: null,
         stageGrant: null,
       })),

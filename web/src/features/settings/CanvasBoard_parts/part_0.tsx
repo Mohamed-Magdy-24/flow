@@ -19,8 +19,8 @@ export interface BoardNode {
   ownerName?: string | null;
   ownerRole: string | null;
   stepNo: number | null;
-  config: Record<string, unknown>;
-  condition: Record<string, unknown> | null;
+  config: {[key: string]: unknown};
+  condition: {[key: string]: unknown} | null;
   /**
    * Who the rules say can hold this stage, when the server sent it. The board shows it and links to the
    * rule; it never edits it, and a node the client invents has none.

@@ -114,7 +114,7 @@ export const __AutomationActionHandlers_createPaper: AutomationActionHandlers['c
           ? String(config.creatorId ?? '')
           : args.principal.id;
     if (!creatorId) throw new StepFailure('account_unknown', false, 'the trigger carried no account to raise the paper for');
-    const payload: Record<string, unknown> = {};
+    const payload: {[key: string]: unknown} = {};
     for (const [key, template] of Object.entries(config.values)) payload[key] = renderText(template, args.context);
     const amount = config.amount ? renderText(config.amount, args.context).trim() : '';
     const currency = config.currency ? renderText(config.currency, args.context).trim() : '';

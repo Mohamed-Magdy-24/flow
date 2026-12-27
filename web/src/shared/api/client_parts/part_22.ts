@@ -36,7 +36,7 @@ export async function apiOnce<T>(path: string, opts: RequestOptions): Promise<T>
       continue;
     }
     if (res.status === 204) return undefined as T;
-    const data = (await res.json().catch(() => null)) as { error?: { code: string; fields?: Record<string, string> } } | null;
+    const data = (await res.json().catch(() => null)) as { error?: { code: string; fields?: {[key: string]: string} } } | null;
     if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'unknown', data?.error?.fields);
     return data as T;
   }

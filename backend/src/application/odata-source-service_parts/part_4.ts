@@ -6,7 +6,7 @@ import { type Principal } from '../../domain/authorization.js';
 import { ODataSourceService } from './part_0.js';
 import type { WriteBackInput } from './part_5.js';
 
-export const __ODataSourceService_rawRequest: ODataSourceService['rawRequest'] = function(this: ODataSourceService, url: string, init: { method: string; headers: Record<string, string>; body?: string }, signal: AbortSignal, agent: HttpAgent | HttpsAgent) {
+export const __ODataSourceService_rawRequest: ODataSourceService['rawRequest'] = function(this: ODataSourceService, url: string, init: { method: string; headers: {[key: string]: string}; body?: string }, signal: AbortSignal, agent: HttpAgent | HttpsAgent) {
     const parsed = new URL(url);
     const send = parsed.protocol === 'https:' ? httpsRequest : httpRequest;
     return new Promise((resolve, reject) => {
@@ -26,7 +26,7 @@ export const __ODataSourceService_rawRequest: ODataSourceService['rawRequest'] =
             chunks.push(c);
           });
           res.on('end', () => {
-            const headers: Record<string, string> = {};
+            const headers: {[key: string]: string} = {};
             for (const [name, value] of Object.entries(res.headers)) {
               headers[name.toLowerCase()] = Array.isArray(value) ? value.join(', ') : String(value ?? '');
             }
@@ -117,7 +117,7 @@ export const __ODataSourceService_recordCall: ODataSourceService['recordCall'] =
     }
   };
 
-export const __ODataSourceService_send: ODataSourceService['send'] = async function(this: ODataSourceService, source: Record<string, unknown>, request: { url: string; method: string; values: Record<string, unknown> }) {
+export const __ODataSourceService_send: ODataSourceService['send'] = async function(this: ODataSourceService, source: {[key: string]: unknown}, request: { url: string; method: string; values: {[key: string]: unknown} }) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20_000);
     let status = 0;
@@ -141,7 +141,7 @@ export const __ODataSourceService_send: ODataSourceService['send'] = async funct
     return { url: request.url, status, ok: failure === null, body: text.slice(0, 4000), failure };
   };
 
-export const __ODataSourceService_headersFor: ODataSourceService['headersFor'] = function(this: ODataSourceService, source: Record<string, unknown>) {
+export const __ODataSourceService_headersFor: ODataSourceService['headersFor'] = function(this: ODataSourceService, source: {[key: string]: unknown}) {
     // A configured Authorization header is dropped: the auth mode owns that
     // header, so a stale pasted token can never shadow the real credential.
     // Configured headers may not impersonate the transport or an internal
@@ -150,9 +150,9 @@ export const __ODataSourceService_headersFor: ODataSourceService['headersFor'] =
     // claiming to be another. Dropped at call time, so legacy rows are safe.
     const refused = new Set(['authorization', 'host', 'cookie', 'content-length', 'transfer-encoding', 'connection', 'forwarded', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-real-ip']);
     const configured = Object.fromEntries(
-      Object.entries((source.headers as Record<string, string>) ?? {}).filter(([name]) => !refused.has(name.toLowerCase())),
+      Object.entries((source.headers as {[key: string]: string}) ?? {}).filter(([name]) => !refused.has(name.toLowerCase())),
     );
-    const headers: Record<string, string> = { accept: 'application/json', ...configured };
+    const headers: {[key: string]: string} = { accept: 'application/json', ...configured };
     const auth = this.authFor(source);
     if (auth.mode === 'bearer' && auth.secret) headers.authorization = `Bearer ${auth.secret}`;
     if (auth.mode === 'basic' && auth.secret) {

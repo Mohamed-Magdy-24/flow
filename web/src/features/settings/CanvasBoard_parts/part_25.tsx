@@ -9,8 +9,8 @@ interface CanvasBoardSimulationProps {
   board: Board;
   open: boolean;
   fields: string[];
-  inputs: Record<string, string>;
-  setInputs: (value: Record<string, string> | ((current: Record<string, string>) => Record<string, string>)) => void;
+  inputs: {[key: string]: string};
+  setInputs: (value: {[key: string]: string} | ((current: {[key: string]: string}) => {[key: string]: string})) => void;
   result: SimResult | null;
   setResult: (value: SimResult | null) => void;
   at: (id: string) => BoardNode | undefined;

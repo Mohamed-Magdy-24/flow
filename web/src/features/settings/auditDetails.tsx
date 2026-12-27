@@ -31,7 +31,7 @@ const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{
 const isStructure = (v: unknown): boolean => v !== null && typeof v === 'object';
 
 /** How many entries a structure holds, so the line can say so rather than print it. */
-const sizeOf = (v: unknown): number => (Array.isArray(v) ? v.length : Object.keys(v as Record<string, unknown>).length);
+const sizeOf = (v: unknown): number => (Array.isArray(v) ? v.length : Object.keys(v as {[key: string]: unknown}).length);
 
 /**
  * A primitive as words: a status or a type is a name, a date is a run, anything else is itself.
@@ -91,7 +91,7 @@ function valueText(v: unknown, t: TFunction, lang: string, key: string | null): 
 export function detailsOf(row: AuditEntry, t: TFunction, lang: string): ReactNode {
   const src = row.after ?? row.before;
   if (!src) return '';
-  const pairs = Object.entries(src as Record<string, unknown>).filter(([k, v]) => v !== null && v !== undefined && !HIDDEN_KEY.test(k));
+  const pairs = Object.entries(src as {[key: string]: unknown}).filter(([k, v]) => v !== null && v !== undefined && !HIDDEN_KEY.test(k));
   // Every value was null or hidden: the line is empty, not a crash on a pair that is not there.
   if (pairs.length === 0) return '';
 

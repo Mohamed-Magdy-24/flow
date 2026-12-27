@@ -61,7 +61,7 @@ async list(p: Principal, fiscalYearNumber: number): Promise<BudgetLine[]> {
   ): AppError {
     const where = `The ${line.typeCode} budget for ${line.departmentNameEn} in ${line.fiscalYear}`;
     const who = 'A GM, the CFO or the Administrator can raise it';
-    const fields: Record<string, string> = {
+    const fields: {[key: string]: string} = {
       budget: reason,
       budgetType: line.typeCode,
       budgetTypeNameEn: line.typeNameEn,

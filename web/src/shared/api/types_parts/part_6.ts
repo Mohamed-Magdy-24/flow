@@ -23,7 +23,7 @@ export interface AutomationDefinitionNode {
   labelAr: string;
   x: number;
   y: number;
-  config: Record<string, unknown>;
+  config: {[key: string]: unknown};
 }
 
 export interface AutomationDefinitionEdge {
@@ -69,7 +69,7 @@ export interface AutomationRun {
   eventId: string;
   documentId: string | null;
   status: 'queued' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'cancelled';
-  cursor: { next?: string | null; stack?: { node: string; index: number; count: number }[]; vars?: Record<string, unknown> };
+  cursor: { next?: string | null; stack?: { node: string; index: number; count: number }[]; vars?: {[key: string]: unknown} };
   depth: number;
   parentRunId: string | null;
   cancelRequestedAt: string | null;
@@ -112,8 +112,8 @@ export interface AutomationStep {
   attempt: number;
   nextAttemptAt: string | null;
   idempotencyKey: string;
-  input: Record<string, unknown>;
-  output: Record<string, unknown> | null;
+  input: {[key: string]: unknown};
+  output: {[key: string]: unknown} | null;
   error: string | null;
   reasonCode: string | null;
   waitUntil: string | null;

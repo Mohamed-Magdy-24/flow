@@ -8,7 +8,7 @@ import { PAPER_COLUMNS } from './part_3';
 import { WorkflowActionFields, WorkflowLoopFields, WorkflowTriggerFields, WorkflowWaitFields } from './part_9';
 
 export function WorkflowInspector({ node, labels, setLabels, types, people, roles, ar, fieldOptions, t, updateNode, setConfig }: PayloadDto) {
-  const cfg = node.config as Record<string, unknown>;
+  const cfg = node.config as {[key: string]: unknown};
   const label = labels[node.id] ?? { en: node.label, ar: node.label };
   const setLabel = (patch: Partial<{ en: string; ar: string }>) => setLabels((l: PayloadDto) => ({ ...l, [node.id]: { ...label, ...patch } }));
   const conditionEditor = (value: unknown, onChange: (next: unknown) => void) => {

@@ -111,7 +111,7 @@ export function RunBody({ data, lang, reasonText, onCancel, onReplay, cancelling
     },
   ];
 
-  const eventPayload = (event?.payload ?? {}) as { trigger?: Record<string, unknown>; event?: Record<string, unknown> };
+  const eventPayload = (event?.payload ?? {}) as { trigger?: {[key: string]: unknown}; event?: {[key: string]: unknown} };
   const eventText = eventPayload.event && Object.keys(eventPayload.event).length
     ? short(JSON.stringify(eventPayload.event), 200)
     : short(JSON.stringify(eventPayload.trigger ?? {}), 200);

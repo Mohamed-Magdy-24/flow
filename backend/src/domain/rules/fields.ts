@@ -103,7 +103,7 @@ export function mayReadThroughAutomation(p: Principal, scope: FieldScope): boole
  * The payload as this person may see it: the hidden keys are absent, not empty.
  * Used for the API response, the print sheet, the CSV export and the automation body alike.
  */
-export function visiblePayload(p: Principal, scope: FieldScope, payload: Record<string, unknown> | null): Record<string, unknown> | null {
+export function visiblePayload(p: Principal, scope: FieldScope, payload: {[key: string]: unknown} | null): {[key: string]: unknown} | null {
   if (payload === null) return null;
   const visible = visibleFieldKeys(p, scope, Object.keys(payload));
   return Object.fromEntries(Object.entries(payload).filter(([key]) => visible.has(key)));
@@ -115,25 +115,25 @@ export function visiblePayload(p: Principal, scope: FieldScope, payload: Record<
  * at the top of the payload, under the document, or inside its fields.
  */
 export function automationBody(
-  payload: Record<string, unknown>,
+  payload: {[key: string]: unknown},
   allowed: { visibleFields: ReadonlySet<string>; amountVisible: boolean },
-): Record<string, unknown> {
+): {[key: string]: unknown} {
   const strip = (value: unknown): unknown => {
     if (value === null || typeof value !== 'object' || Array.isArray(value)) return value;
-    const out: Record<string, unknown> = {};
-    for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    const out: {[key: string]: unknown} = {};
+    for (const [key, entry] of Object.entries(value as {[key: string]: unknown})) {
       if (key === 'amount' && !allowed.amountVisible) continue;
       if (key === 'fields' && entry !== null && typeof entry === 'object' && !Array.isArray(entry)) {
-        out.fields = Object.fromEntries(Object.entries(entry as Record<string, unknown>).filter(([k]) => allowed.visibleFields.has(k)));
+        out.fields = Object.fromEntries(Object.entries(entry as {[key: string]: unknown}).filter(([k]) => allowed.visibleFields.has(k)));
         continue;
       }
       if (key === 'payload' && entry !== null && typeof entry === 'object' && !Array.isArray(entry)) {
-        out.payload = Object.fromEntries(Object.entries(entry as Record<string, unknown>).filter(([k]) => allowed.visibleFields.has(k)));
+        out.payload = Object.fromEntries(Object.entries(entry as {[key: string]: unknown}).filter(([k]) => allowed.visibleFields.has(k)));
         continue;
       }
       out[key] = strip(entry);
     }
     return out;
   };
-  return strip(payload) as Record<string, unknown>;
+  return strip(payload) as {[key: string]: unknown};
 }

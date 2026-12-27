@@ -129,9 +129,9 @@ export interface CanvasNode {
   ownerName?: string | null;
   ownerRole: string | null;
   stepNo: number | null;
-  config: Record<string, unknown>;
+  config: {[key: string]: unknown};
   /** A true/false condition on the node, evaluated on the paper. */
-  condition: Record<string, unknown> | null;
+  condition: {[key: string]: unknown} | null;
   /**
    * For an approval node: who the rules say can hold this stage. The board used to show the role and
    * nothing else, so a stage granted to one person by name looked like a stage with no holder, and

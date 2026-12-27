@@ -7,7 +7,7 @@ import { fetchWithTimeout } from './part_14';
 import { api } from './part_21';
 
 export async function send(path: string, opts: RequestOptions): Promise<Response> {
-  const headers: Record<string, string> = {};
+  const headers: {[key: string]: string} = {};
   if (opts.body !== undefined) headers['content-type'] = 'application/json';
   const access = tokenStore.getAccess();
   if (access && !opts.anonymous) headers.authorization = `Bearer ${access}`;

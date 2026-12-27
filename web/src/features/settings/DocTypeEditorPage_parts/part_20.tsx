@@ -25,7 +25,7 @@ export function useDocTypeEditorController({
 }) {
   const { t } = useTranslation();
   const [state, setState] = useState<State | null>(creating ? EMPTY : null);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{[key: string]: string}>({});
   if (!creating && existing && !state) setState(fromType(existing));
   const set = (patch: Partial<State>) => setState((current) => current ? { ...current, ...patch } : current);
   const setSteps = (steps: AdminStep[]) => set({ steps, statuses: reconcileStatuses(state?.statuses ?? [], steps.length) });

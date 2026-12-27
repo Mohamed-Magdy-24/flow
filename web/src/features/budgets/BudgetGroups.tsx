@@ -12,8 +12,8 @@ export function BudgetGroups({
   rows: BudgetGroup[];
   editable: boolean;
   lang: string;
-  draft: Record<string, string>;
-  setDraft: (draft: Record<string, string>) => void;
+  draft: {[key: string]: string};
+  setDraft: (draft: {[key: string]: string}) => void;
   save: { isPending: boolean; mutate: (line: BudgetGroup['lines'][number]) => void };
 }) {
   const { t } = useTranslation();
@@ -56,8 +56,8 @@ function BudgetLines({
   group: BudgetGroup;
   editable: boolean;
   lang: string;
-  draft: Record<string, string>;
-  setDraft: (draft: Record<string, string>) => void;
+  draft: {[key: string]: string};
+  setDraft: (draft: {[key: string]: string}) => void;
   save: { isPending: boolean; mutate: (line: BudgetGroup['lines'][number]) => void };
 }) {
   const { t } = useTranslation();

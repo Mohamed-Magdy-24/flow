@@ -90,7 +90,7 @@ export function parseDefinition(raw: unknown): { definition: AutomationDefinitio
   const carriesPaper = triggerType !== 'webhook' && triggerType !== 'schedule';
   for (const node of definition.nodes) {
     if (node.kind !== 'action') continue;
-    const config = (node.config ?? {}) as Record<string, unknown>;
+    const config = (node.config ?? {}) as {[key: string]: unknown};
     if (config.action === 'create_paper') {
       if (config.siteFrom === 'fixed' && !config.siteId) issues.push({ code: 'definition_invalid', nodeId: node.id, detail: 'site' });
       if (config.creatorFrom === 'fixed' && !config.creatorId) issues.push({ code: 'definition_invalid', nodeId: node.id, detail: 'creator' });

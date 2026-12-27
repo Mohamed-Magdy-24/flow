@@ -42,7 +42,7 @@ function readString(text: string, at: number): { value: string; next: number } {
         i += 6;
         continue;
       }
-      const map: Record<string, string> = { '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' };
+      const map: {[key: string]: string} = { '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' };
       const decoded = map[esc];
       if (decoded === undefined) throw new CanonicalError('bad escape');
       out += decoded;

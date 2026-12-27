@@ -38,8 +38,8 @@ export function PushRuleForm({
   lang: string;
   types: AdminDocType[];
   sources: { id: string; name: string }[];
-  form: Record<string, string>;
-  setForm: (next: Record<string, string>) => void;
+  form: {[key: string]: string};
+  setForm: (next: {[key: string]: string}) => void;
   statuses: { code: string; label: string }[];
   referenceFields: { key: string; labelEn?: string }[];
   ready: boolean;

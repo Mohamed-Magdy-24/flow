@@ -5,7 +5,7 @@ import { can } from '../../domain/capabilities.js';
 import { CALL_STOPPED_BY_REVOKED_CONNECTION, CALL_STOPPED_BY_REVOKED_SHARE, type CallRecord } from '../integration-core.js';
 import { IntegrationDispatchService } from './part_0.js';
 
-export const __IntegrationDispatchService_enqueue: IntegrationDispatchService['enqueue'] = async function(this: IntegrationDispatchService, event: string, integrationId: string | null, documentId: string | null, payload: Record<string, unknown>, nodeId?: string | null, actor?: Principal) {
+export const __IntegrationDispatchService_enqueue: IntegrationDispatchService['enqueue'] = async function(this: IntegrationDispatchService, event: string, integrationId: string | null, documentId: string | null, payload: {[key: string]: unknown}, nodeId?: string | null, actor?: Principal) {
     // The automation engine carries the same fields the person who caused the event may see.
     const body = documentId && actor ? await this.automationPayload(documentId, actor, payload) : payload;
     // No person, no connection: the queue is fed only by the connections somebody may use.
@@ -92,6 +92,6 @@ export const __IntegrationDispatchService_calls: IntegrationDispatchService['cal
     });
   };
 
-export function renderTemplate(template: string, values: Record<string, unknown>): Record<string, unknown> {
+export function renderTemplate(template: string, values: {[key: string]: unknown}): {[key: string]: unknown} {
   return renderJsonTemplate(template, (path) => resolveOwnPath(values, path), { dropMissingExact: false });
 }

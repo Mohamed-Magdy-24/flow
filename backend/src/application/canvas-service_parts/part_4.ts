@@ -45,7 +45,7 @@ export const canvasInput = z
 
 export type CanvasInput = z.infer<typeof canvasInput>;
 
-export function spawnsOf(config: Record<string, unknown>): { typeCode: string; required: boolean }[] {
+export function spawnsOf(config: {[key: string]: unknown}): { typeCode: string; required: boolean }[] {
   const raw = config.spawns;
   if (!Array.isArray(raw)) return [];
   return raw

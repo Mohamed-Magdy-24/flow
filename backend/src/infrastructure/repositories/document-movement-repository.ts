@@ -32,7 +32,7 @@ export interface PaperPlace {
   currentSiteCode: string;
 }
 
-const map = (r: Record<string, unknown>): MovementRow => ({
+const map = (r: {[key: string]: unknown}): MovementRow => ({
   id: r.id as string,
   fromSiteId: (r.from_site_id as string | null) ?? null,
   fromSiteCode: (r.from_site_code as string | null) ?? null,

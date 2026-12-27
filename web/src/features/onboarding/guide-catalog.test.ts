@@ -6,8 +6,8 @@ const nobody = { can: () => false };
 const admin = { can: () => true };
 const only = (...actions: string[]) => ({ can: (a: string) => actions.includes(a) });
 
-const at = (dict: Record<string, unknown>, dotted: string): unknown =>
-  dotted.split('.').reduce<unknown>((node, part) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined), dict);
+const at = (dict: {[key: string]: unknown}, dotted: string): unknown =>
+  dotted.split('.').reduce<unknown>((node, part) => (node && typeof node === 'object' ? (node as {[key: string]: unknown})[part] : undefined), dict);
 
 describe('guide catalogue', () => {
   it('shows everyone the everyday features and no administration', () => {

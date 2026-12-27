@@ -88,7 +88,7 @@ export class PaperPermissionRepository {
   }
 }
 
-function toRow(x: Record<string, unknown>): PaperGrantRow {
+function toRow(x: {[key: string]: unknown}): PaperGrantRow {
   return {
     permission: x.permission as string,
     siteId: x.site_id as string,

@@ -21,7 +21,7 @@ export function useFactoriesPage() {
   const departments = useQuery({ queryKey: ['departments'], queryFn: queries.departments, enabled: allowed });
   const [form, setForm] = useState({ code: '', nameEn: '', nameAr: '' });
   const [dept, setDept] = useState({ siteId: '', nameEn: '', nameAr: '', managerUserId: '' });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{[key: string]: string}>({});
   const create = useMutation({
     mutationFn: () => api('/sites', { method: 'POST', body: { ...form, code: form.code.trim().toUpperCase() } }),
     onSuccess: async () => { setForm({ code: '', nameEn: '', nameAr: '' }); setErrors({}); toast('success', t('settings.saved')); await queryClient.invalidateQueries(); },
