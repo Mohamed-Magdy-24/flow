@@ -43,7 +43,7 @@ extension _DocTypeEditorFormStateParts1 on _DocTypeEditorFormState {
           'resolver': raw['resolver'] ?? 'fixed_role',
           'actionKind': '${raw['actionKind']}',
           'returnTo': '${raw['returnTo'] ?? 'creator'}',
-          'requiresSignature': raw.boolean('requiresSignature') == true,
+          'requiresSignature': PayloadDto.fromJson(raw).boolean('requiresSignature') == true,
         }),
     ];
     _fields = [
