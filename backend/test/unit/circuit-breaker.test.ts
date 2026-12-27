@@ -3,10 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { CircuitBreaker, CircuitBreakers, CircuitOpenError, isDependencyFailureStatus } from '../../src/shared/circuit-breaker.js';
 import { EtaApiClient } from '../../src/infrastructure/eta/eta-api-client.js';
 import { ODataSourceService } from '../../src/application/odata-source-service.js';
-
 const fail = () => Promise.reject(new Error('connect ECONNREFUSED'));
 const ok = () => Promise.resolve('answer');
-
 describe('circuit breaker', () => {
   it('opens after the threshold of consecutive failures and then fails without calling', async () => {
     let at = 0;
@@ -25,7 +23,6 @@ describe('circuit breaker', () => {
     await expect(breaker.run(counted)).rejects.toBeInstanceOf(CircuitOpenError);
     expect(calls).toBe(3);
   });
-
   it('a success resets the consecutive count, so intermittent failures never open it', async () => {
     const breaker = new CircuitBreaker('NAV', { failureThreshold: 3, cooldownMs: 1_000, now: () => 0 });
     await expect(breaker.run(fail)).rejects.toThrow();
@@ -35,7 +32,6 @@ describe('circuit breaker', () => {
     await expect(breaker.run(fail)).rejects.toThrow();
     expect(breaker.state).toBe('closed');
   });
-
   it('counts a returned failure result but still returns it to the caller', async () => {
     const breaker = new CircuitBreaker('ETA', { failureThreshold: 2, cooldownMs: 1_000, now: () => 0 });
     const isFailure = (status: number) => isDependencyFailureStatus(status);
@@ -47,7 +43,6 @@ describe('circuit breaker', () => {
     await expect(breaker.run(() => Promise.resolve(429), isFailure)).resolves.toBe(429);
     expect(breaker.state).toBe('open');
   });
-
   it('after the cooldown one probe runs; its success closes, its failure reopens', async () => {
     let at = 0;
     const breaker = new CircuitBreaker('ETA', { failureThreshold: 1, cooldownMs: 10_000, now: () => at });
@@ -62,7 +57,6 @@ describe('circuit breaker', () => {
     await expect(breaker.run(ok)).resolves.toBe('answer');
     expect(breaker.state).toBe('closed');
   });
-
   it('while the probe is in flight, concurrent calls still fail fast', async () => {
     let at = 0;
     const breaker = new CircuitBreaker('ETA', { failureThreshold: 1, cooldownMs: 1_000, now: () => at });

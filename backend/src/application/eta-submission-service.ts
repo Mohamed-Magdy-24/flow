@@ -9,7 +9,6 @@ import type { AuditRepository } from '../infrastructure/repositories/audit-repos
 import type { EtaRepository, EtaSubmissionRow } from '../infrastructure/repositories/eta-repository.js';
 import type { EtaApiPort } from './eta-ports.js';
 import type { EtaSettingsService } from './eta-settings-service.js';
-
 /**
  * Puts the signature inside the document, exactly where ETA expects it. The signed content is the
  * document without this section (sdk.invoicing.eta.gov.eg/documents/invoice-v1-0/), so the original
@@ -22,7 +21,6 @@ export function signedDocument(payload: string, signatureBase64: string): string
   const signatures = JSON.stringify([{ type: 'I', value: signatureBase64 }]);
   return `${body},"signatures":${signatures}}`;
 }
-
 /**
  * The submission client.
  *
@@ -35,7 +33,6 @@ export function signedDocument(payload: string, signatureBase64: string): string
  * automatically: ETA treats an identical submission within ten minutes as a duplicate and starts
  * throttling, so the decision to send again belongs to a person.
  */
-
 /** The paper, in the shape a rule's condition reads. */
 const factsOf = (row: { id: string; siteId: string; departmentId: string | null; docTypeId: string; status: string; creatorId: string; amount?: string | null; currentStep?: number | null }): PaperFacts => ({
   id: row.id,
@@ -47,7 +44,6 @@ const factsOf = (row: { id: string; siteId: string; departmentId: string | null;
   amount: row.amount === null || row.amount === undefined ? null : Number(row.amount),
   stepNo: row.currentStep ?? null,
 });
-
 export class EtaSubmissionService {
   constructor(
     private readonly pool: pg.Pool,
@@ -57,7 +53,6 @@ export class EtaSubmissionService {
     private readonly settings: EtaSettingsService,
     private readonly api: EtaApiPort,
   ) {}
-
   async submit(p: Principal, documentId: string) {
     const paper = await this.documents.get(this.pool, documentId);
     if (!paper) throw notFound('Document not found');
@@ -65,7 +60,6 @@ export class EtaSubmissionService {
     if (!can(p, 'documents.etaSubmit', paper.siteId, factsOf(paper))) {
       throw capabilityRefusal(p, 'documents.etaSubmit', 'Only finance and administration can sign and submit an e-invoice', paper.siteId, factsOf(paper));
     }
-
     const document = await this.eta.document(this.pool, documentId);
     if (!document) throw conflict('There is no invoice document for this paper yet');
     if (!document.signature) throw conflict('This document has not been signed: Flow does not submit an unsigned invoice');
@@ -73,16 +67,13 @@ export class EtaSubmissionService {
     if (document.status !== 'signed' && document.status !== 'submitted') {
       throw conflict(`This document is ${document.status} and cannot be submitted`);
     }
-
     const credentials = await this.settings.clientCredentials(paper.siteId);
     if (!credentials) {
       throw conflict('This factory has no ETA client id and secret stored: an administrator has to enter them before anything can be submitted');
     }
-
     const signed = signedDocument(document.payload, document.signature.value);
     const attempt = await this.eta.nextAttempt(this.pool, documentId);
     const requestedAt = new Date().toISOString();
-
     let result;
     try {
       result = await this.api.submit({
@@ -118,12 +109,10 @@ export class EtaSubmissionService {
       });
       throw conflict(`ETA could not be reached: ${message}`);
     }
-
     const accepted = result.accepted.find((d) => d.internalId === paper.number) ?? result.accepted[0];
     const rejected = result.rejected.find((d) => d.internalId === paper.number) ?? result.rejected[0];
     const outcome: 'accepted' | 'rejected' | 'failed' = accepted ? 'accepted' : rejected || result.httpStatus >= 400 ? 'rejected' : 'failed';
     const status: 'submitted' | 'accepted' | 'rejected' = accepted ? 'accepted' : outcome === 'rejected' ? 'rejected' : 'submitted';
-
     await this.record(documentId, {
       attempt,
       environment: credentials.environment,
@@ -137,7 +126,6 @@ export class EtaSubmissionService {
       correlationId: result.correlationId,
       requestedAt,
     });
-
     // A failure that never became a submission leaves the document exactly as it was: signed, and
     // sendable again. The attempt is written down, and the caller is told, instead of being handed a
     // 200 for a submission the authority never took.
@@ -155,7 +143,6 @@ export class EtaSubmissionService {
       });
       throw conflict(`ETA did not take the submission: ${reason}`);
     }
-
     await withTransaction(this.pool, async (tx) => {
       await this.eta.markSubmitted(tx, documentId, {
         status,

@@ -1,28 +1,22 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from './harness.js';
 import type { AutomationEngine } from '../../src/application/automation-engine.js';
-
 /**
  * Two behaviours around the paper a run raises: sending it on when the installation cannot route it
  * (refused, named, and no draft left behind), and telling the person who created it.
  */
-
 let h: Harness;
 let token = '';
-
 beforeAll(async () => {
   h = await startHarness({ AUTOMATION_BATCH: '25', AUTOMATION_WEBHOOK_PER_MINUTE: '1000' });
   token = await h.login('cfo');
 }, 240_000);
-
 afterAll(async () => {
   await h?.stop();
 });
-
 const node = (id: string, kind: string, config: Record<string, unknown>) => ({ id, kind, labelEn: id, labelAr: id, x: 0, y: 0, config });
 const edge = (from: string, to: string, when: string | null = null) => ({ from, to, when });
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 async function newWorkflow(name: string): Promise<string> {
   const created = await h.call('POST', '/automation/workflows', {
     token,
@@ -31,7 +25,6 @@ async function newWorkflow(name: string): Promise<string> {
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   return created.body.id as string;
 }
-
 async function save(id: string, nodes: unknown[], edges: { from: string; to: string; when: string | null }[]) {
   const saved = await h.call('PUT', `/automation/workflows/${id}/definition`, { token, body: { definition: { version: 1, nodes, edges } } });
   expect(saved.status, JSON.stringify(saved.body)).toBe(200);

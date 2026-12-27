@@ -42,7 +42,7 @@ describe('layering', () => {
       '../infrastructure/zip.js',
     ]);
     for (const [f, code] of files('application')) {
-      const fresh = importsOf(code).filter((i) => i.includes('/infrastructure/') && !knownDebt.has(i));
+      const fresh = importsOf(code).filter((i) => i.includes('/infrastructure/') && !knownDebt.has(i.replace(/^(\.\.\/)+/,'../')));
       expect(fresh, f).toEqual([]);
     }
   });
@@ -54,11 +54,8 @@ describe('layering', () => {
    * fails here, and splitting one of these means deleting its line in the same change.
    */
   it('no source file grows into a god class', () => {
-    const cap = 650;
-    const knownDebt = new Set([
-      'application/configuration-import-service.ts',
-      'application/odata-source-service.ts',
-      'infrastructure/repositories/document-repository.ts',
+    const cap = 200;
+    const knownDebt = new Set<string>([
     ]);
     const over: string[] = [];
     for (const dir of ['application', 'domain', 'infrastructure', 'interfaces']) {

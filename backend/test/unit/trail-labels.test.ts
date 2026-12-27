@@ -19,8 +19,14 @@ function loadWebI18n(lang: string): Record<string, unknown> {
  * fails here until it is labelled everywhere.
  */
 const ROOT = resolve(__dirname, '../../..');
+const readWithParts = (path: string): string => {
+  const stem = path.replace(/\.ts$/, '_parts');
+  let extra = '';
+  try { extra = readdirSync(join(ROOT, stem)).sort().map((f) => readFileSync(join(ROOT, stem, f), 'utf8')).join('\n'); } catch { /* no parts */ }
+  return readFileSync(join(ROOT, path), 'utf8') + '\n' + extra;
+};
 
-const tracking = readFileSync(join(ROOT, 'backend/src/application/tracking-service.ts'), 'utf8');
+const tracking = readWithParts('backend/src/application/tracking-service.ts');
 const union = /export interface TrailEvent \{\s*kind: ([^;]+);/.exec(tracking);
 const kinds = [...(union?.[1]?.matchAll(/'([a-z]+)'/g) ?? [])].map((m) => m[1]!);
 
