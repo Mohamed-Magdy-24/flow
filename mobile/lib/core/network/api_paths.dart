@@ -164,6 +164,10 @@ abstract final class ApiPaths {
   static String adminPdfTemplate(String id) => '/admin/document-types/$id/pdf-template';
   static String adminTypeCanvas(String id) => '/admin/document-types/$id/canvas';
   static const String adminCycles = '/admin/cycles';
+  static String adminCycleDraft(String id) => '/admin/cycles/$id/draft';
+  static String adminCycleVersions(String id) => '/admin/cycles/$id/versions';
+  static String adminCyclePublish(String id) => '/admin/cycles/$id/publish';
+  static String adminCycleRollback(String id, int v) => '/admin/cycles/$id/rollback/$v';
   static const String integrations = '/integrations';
   static String integrationCalls({String direction = '', String state = ''}) =>
       '/integrations/calls?${[
