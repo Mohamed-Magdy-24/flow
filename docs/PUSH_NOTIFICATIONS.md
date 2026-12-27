@@ -123,9 +123,11 @@ that notification/document; the app fetches the real content with its own sessio
   dispatch and re-register on next sign-in. No other recovery step is needed.
 - A Web Push endpoint is a URL the server POSTs to. Registrations are restricted to
   https on the default port with a public host name (no IP literals, loopback or
-  private suffixes). A public name that resolves to a private address is still
-  possible; the request carries only the encrypted payload and the VAPID header, no
-  credentials or cookies. Keep the API's egress policy in mind if that matters.
+  private suffixes). At send time the endpoint is a public destination on the pinned
+  transport: DNS answers are judged (a name resolving privately or to a metadata
+  address is refused), the socket dials only a judged address, and no redirect
+  leaves the push-service origin. The request carries only the encrypted payload
+  and the VAPID header, no credentials or cookies.
 - Delivery is best-effort by design: FCM and push services do not guarantee arrival,
   and a device offline past `PUSH_TTL_SECONDS` simply never sees that push. The in-app
   notification list remains the record.

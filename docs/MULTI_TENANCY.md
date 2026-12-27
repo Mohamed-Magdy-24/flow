@@ -9,11 +9,15 @@ and a new location is a row, not a deployment.
 ## Resolver
 
 The tenant is resolved from the **authenticated principal** (session →
-`user_sites` + role reach, `visibleSiteIds`), never from a subdomain,
-header or body field a client can forge. `runWithTenant`
+`user_sites` + role reach, the typed `siteScope` in
+`backend/src/domain/site-scope.ts`), never from a subdomain, header or
+body field a client can forge. The scope is `all`, `sites` (exactly
+these), or `allExcept` (a global allow with a factory-scoped deny — deny
+wins, in the rules evaluator's documented order). `runWithTenant`
 (`backend/src/infrastructure/db/tenant-context.ts`) carries it through
 the request; `withTransaction` pins it as transaction-local GUCs
-`app.user_id` / `app.site_ids`.
+`app.user_id` / `app.site_ids`, where `allExcept` is written `!id,id`
+and migration 113 teaches the restrictive RLS policies to read it.
 
 ## Isolation layers
 
@@ -25,7 +29,7 @@ the request; `withTransaction` pins it as transaction-local GUCs
   Honest limit: while some paths still run without a tenant context
   (jobs/bootstrap), the empty-context arm is permissive; flipping it
   to deny is the follow-up once all request paths are wrapped.
-- **Cache**: dashboard cache keys include the visible site id list and
+- **Cache**: dashboard cache keys include the typed site scope and
   department scope; writes bump a generation that invalidates entries.
   No cache key is tenant-blind.
 - **Files**: attachment keys are `<documentId>/<uuid>-<name>`; access
