@@ -37,8 +37,8 @@ extension _CycleBoardScreenStateParts1 on _CycleBoardScreenState {
             )
             .toList()
           ..sort(
-            (a, b) => ((a['stepNo'] as num?)?.toInt() ?? 0).compareTo(
-              (b['stepNo'] as num?)?.toInt() ?? 0,
+            (a, b) => ((a.number('stepNo'))?.toInt() ?? 0).compareTo(
+              (b.number('stepNo'))?.toInt() ?? 0,
             ),
           );
     final edges = _list(_canvas?['edges']);

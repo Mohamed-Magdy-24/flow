@@ -39,7 +39,7 @@ class FieldsSection extends StatelessWidget {
       _DetailRow(t('commonType'), Strings.ltr('${doc['typeCode'] ?? ''}')),
       _DetailRow(
         t('detailCreatedAt'),
-        doc['createdAt'] == null
+        !doc.hasValue('createdAt')
             ? ''
             : formatTimestamp('${doc['createdAt']}', isAr: t.isAr),
       ),

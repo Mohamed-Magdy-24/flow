@@ -11,7 +11,7 @@ class SignatureCubit extends Cubit<SignatureState> {
   /// a single-signature server has no id; it is the active one by definition.
   static String keyOf(PayloadDto item) => '${item['id'] ?? 'active'}';
   static bool isActive(PayloadDto item) =>
-      item['active'] == true || item['isActive'] == true;
+      item.boolean('active') == true || item.boolean('isActive') == true;
 
   Future<void> load() async {
     if (!isClosed) emit(state.copyWith(loading: true, clearFailure: true));

@@ -31,7 +31,7 @@ extension _ArchiveListViewStateParts2Section1 on _ArchiveListViewState {
             ),
             const SizedBox(height: Tk.s1),
             Text(
-              '${r['docDate']} · ${r['siteCode']}${r['referenceNo'] == null ? '' : ' · ${r['referenceNo']}'}',
+              '${r['docDate']} · ${r['siteCode']}${!r.hasValue('referenceNo') ? '' : ' · ${r['referenceNo']}'}',
               textDirection: TextDirection.ltr,
               style: flowText(Tk.tXs, color: Palette.subtle),
             ),

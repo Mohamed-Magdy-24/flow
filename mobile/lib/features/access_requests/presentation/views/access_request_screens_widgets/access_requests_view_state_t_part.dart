@@ -130,7 +130,7 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
                         ),
                         const SizedBox(height: Tk.s2),
                         _badges(t, _askedLabels(t, opts, r)),
-                        if (r['decisionNote'] != null)
+                        if (r.hasValue('decisionNote'))
                           Padding(
                             padding: const EdgeInsets.only(top: Tk.s2),
                             child: Text(
@@ -138,7 +138,7 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
                               style: flowText(Tk.tXs, color: Palette.muted),
                             ),
                           ),
-                        if (r['decidedByName'] != null)
+                        if (r.hasValue('decidedByName'))
                           Padding(
                             padding: const EdgeInsets.only(top: Tk.s1),
                             child: Text(

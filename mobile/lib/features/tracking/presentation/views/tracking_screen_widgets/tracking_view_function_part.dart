@@ -117,7 +117,7 @@ extension _TrackingViewParts1 on _TrackingView {
                         ),
                       ),
                       FlowBadge(
-                        waitedText(t, (r['hours'] as num?)?.toInt() ?? 0),
+                        waitedText(t, (r.number('hours'))?.toInt() ?? 0),
                         tone: Tone.warning,
                       ),
                     ],
@@ -149,7 +149,7 @@ extension _TrackingViewParts1 on _TrackingView {
             state.workload,
             t('tracking.noneHeld'),
             (r) => FlowCard(
-              onTap: r['oldestDocumentId'] == null
+              onTap: !r.hasValue('oldestDocumentId')
                   ? null
                   : () => onOpenDoc('${r['oldestDocumentId']}'),
               child: Row(
@@ -163,7 +163,7 @@ extension _TrackingViewParts1 on _TrackingView {
                           style: flowText(Tk.tMd, w: FontWeight.w600),
                         ),
                         const SizedBox(height: Tk.s1),
-                        if (r['oldestNumber'] != null ||
+                        if (r.hasValue('oldestNumber') ||
                             r['oldestHours'] is num)
                           Text(
                             '${t('tracking.oldest')}: ${[if (r['oldestNumber'] case final String number) number, if (r['oldestHours'] case final num hours) waitedText(t, hours.toInt())].join(' · ')}',

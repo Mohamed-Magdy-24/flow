@@ -16,14 +16,14 @@ extension _GraphBoardStateParts2 on _GraphBoardState {
         holders.isEmpty ? _stateLabel(node.state) : Strings.iso(holders),
       );
     } else if (node.state == CycleNodeState.completed && node.stepNo != null) {
-      final revision = (widget.doc['revision'] as num?)?.toInt() ?? 1;
+      final revision = (widget.doc.number('revision'))?.toInt() ?? 1;
       final decided = _maps(widget.doc['steps'])
           .where(
             (s) =>
-                (s['step_no'] as num?)?.toInt() == node.stepNo &&
-                (s['revision'] as num?)?.toInt() == revision &&
+                (s.number('step_no'))?.toInt() == node.stepNo &&
+                (s.number('revision'))?.toInt() == revision &&
                 s['decision'] == 'approved' &&
-                s['assignee_name'] != null,
+                s.hasValue('assignee_name'),
           )
           .firstOrNull;
       parts.add(

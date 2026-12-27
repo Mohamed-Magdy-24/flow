@@ -52,7 +52,7 @@ class AttachmentsSection extends StatelessWidget {
                           style: flowText(Tk.tSm, w: FontWeight.w500),
                         ),
                         Text(
-                          '${slot['required'] == true ? t('attachments.slotRequired') : t('attachments.slotOptional')} · ${filled ? t('attachments.slotFilled') : t('attachments.slotMissing')}',
+                          '${slot.boolean('required') == true ? t('attachments.slotRequired') : t('attachments.slotOptional')} · ${filled ? t('attachments.slotFilled') : t('attachments.slotMissing')}',
                           style: flowText(Tk.tXs, color: Palette.muted),
                         ),
                       ],

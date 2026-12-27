@@ -17,16 +17,16 @@ extension _DocumentViewParts4 on _DocumentView {
     final label = t('kind.$kind');
     return [
       label == 'kind.$kind' ? kind : label,
-      if (e['step'] != null) '${t('stageN')} ${e['step']}',
-      if (e['actor'] != null) Strings.iso('${e['actor']}'),
+      if (e.hasValue('step')) '${t('stageN')} ${e['step']}',
+      if (e.hasValue('actor')) Strings.iso('${e['actor']}'),
     ].join(' · ');
   }
 
   String _holders(List<dynamic> holders, Strings t) => holders
       .map((h) {
         final m = PayloadDto.fromDynamic(h);
-        final name = Strings.iso(m['name'] as String);
-        final on = m['onBehalfOfName'] as String?;
+        final name = Strings.iso(m.string('name')!);
+        final on = m.string('onBehalfOfName');
         return on == null
             ? name
             : '$name (${t('onBehalf')} ${Strings.iso(on)})';

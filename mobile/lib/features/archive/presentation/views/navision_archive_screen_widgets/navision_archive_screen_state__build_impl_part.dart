@@ -43,7 +43,7 @@ extension _NavisionArchiveScreenStateParts2 on _NavisionArchiveScreenState {
                   DropdownMenuItem(
                     value: s,
                     child: Text(
-                      '${t.isAr ? s['connectionNameAr'] : s['connectionNameEn']} · ${s['name']}${s['siteId'] != null ? ' · ${t.isAr ? s['siteNameAr'] ?? s['siteNameEn'] ?? '' : s['siteNameEn'] ?? s['siteNameAr'] ?? ''}' : ''} (${s['mine'] == true ? t('archive.navMine') : s['ownerName'] ?? ''})',
+                      '${t.isAr ? s['connectionNameAr'] : s['connectionNameEn']} · ${s['name']}${s.hasValue('siteId') ? ' · ${t.isAr ? s['siteNameAr'] ?? s['siteNameEn'] ?? '' : s['siteNameEn'] ?? s['siteNameAr'] ?? ''}' : ''} (${s.boolean('mine') == true ? t('archive.navMine') : s['ownerName'] ?? ''})',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

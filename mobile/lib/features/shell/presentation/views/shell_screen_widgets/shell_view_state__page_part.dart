@@ -133,7 +133,7 @@ extension _ShellViewStateParts2 on _ShellViewState {
                               ),
                             ),
                           ),
-                        if (isNotes && items.any((n) => n['readAt'] == null))
+                        if (isNotes && items.any((n) => !n.hasValue('readAt')))
                           PageIn(
                             child: Padding(
                               padding: const EdgeInsets.only(bottom: Tk.s3),

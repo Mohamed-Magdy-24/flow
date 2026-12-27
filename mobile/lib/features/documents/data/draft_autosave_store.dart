@@ -100,8 +100,8 @@ class SecureDraftAutosaveStore implements DraftAutosaveStore {
         return null;
       }
       return LocalDraft(
-        typeCode: decoded['typeCode'] as String?,
-        siteId: decoded['siteId'] as String?,
+        typeCode: decoded.string('typeCode'),
+        siteId: decoded.string('siteId'),
         summary: '${decoded['summary'] ?? ''}',
         currency: '${decoded['currency'] ?? 'EGP'}',
         values: {

@@ -87,7 +87,7 @@ class _EditGrantSheetState extends State<_EditGrantSheet> {
                 ),
             ], _sites),
             if (widget.canRoles &&
-                widget.request['capabilityKeys'] != null &&
+                widget.request.hasValue('capabilityKeys') &&
                 widget.request.list('capabilityKeys').isNotEmpty)
               _group(t('req.caps'), [
                 for (final c in widget.request.list('capabilityKeys'))

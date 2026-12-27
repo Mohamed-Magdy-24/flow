@@ -29,9 +29,9 @@ class ConversationDto {
   });
   factory ConversationDto.fromJson(PayloadDto json) => ConversationDto(
     peerName: '${json['peer_name'] ?? ''}',
-    documentNumber: json['document_number'] as String?,
-    lastBody: json['last_body'] as String?,
-    unread: (json['unread'] as num?)?.toInt() ?? 0,
+    documentNumber: json.string('document_number'),
+    lastBody: json.string('last_body'),
+    unread: (json.number('unread'))?.toInt() ?? 0,
   );
   final String peerName;
   final String? documentNumber;

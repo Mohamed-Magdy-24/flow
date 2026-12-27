@@ -9,7 +9,7 @@ extension _AccessRequestsViewStateParts2 on _AccessRequestsViewState {
     final needsTop = hasTopAsk && !_canRoles;
     final subtitle = [
       '${u['jobTitle'] ?? ''}',
-      if (u['departmentId'] != null)
+      if (u.hasValue('departmentId'))
         '${t.isAr ? u['departmentNameAr'] : u['departmentNameEn']}',
       ((u['siteCodes'] as List?) ?? const []).join(', '),
       '${u['email'] ?? ''}',

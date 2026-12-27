@@ -22,7 +22,7 @@ extension ShellCubitSavedActions on ShellCubit {
       _savedChanged(() => _shell.deleteSavedFilter(id));
 
   Future<void> openNotification(PayloadDto note) async {
-    if (note['readAt'] == null) {
+    if (!note.hasValue('readAt')) {
       try {
         await _shell.markNotificationRead('${note['id']}');
       } catch (e, st) {

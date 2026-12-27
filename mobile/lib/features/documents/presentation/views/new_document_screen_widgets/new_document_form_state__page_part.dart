@@ -43,7 +43,7 @@ extension _NewDocumentFormStateParts4 on _NewDocumentFormState {
                   items: [
                     for (final x in widget.types)
                       DropdownMenuItem(
-                        value: x['code'] as String,
+                        value: x.string('code')!,
                         child: Text(_typeName(x)),
                       ),
                   ],
@@ -65,7 +65,7 @@ extension _NewDocumentFormStateParts4 on _NewDocumentFormState {
                   items: [
                     for (final s in widget.sites)
                       DropdownMenuItem(
-                        value: s['id'] as String,
+                        value: s.string('id')!,
                         child: Text('${t.isAr ? s['nameAr'] : s['nameEn']}'),
                       ),
                   ],

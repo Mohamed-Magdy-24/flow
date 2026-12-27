@@ -121,7 +121,7 @@ extension _AccountViewStateParts2 on _AccountViewState {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      s['current'] == true
+                                      s.boolean('current') == true
                                           ? t('account.thisDevice')
                                           : t('account.sessions'),
                                       style: flowText(
@@ -130,14 +130,14 @@ extension _AccountViewStateParts2 on _AccountViewState {
                                       ),
                                     ),
                                     Text(
-                                      '${t('account.startedAt')}: ${_when(s['startedAt'] as String?)}',
+                                      '${t('account.startedAt')}: ${_when(s.string('startedAt'))}',
                                       style: flowText(
                                         Tk.tXs,
                                         color: Palette.muted,
                                       ),
                                     ),
                                     Text(
-                                      '${t('account.lastActive')}: ${_when(s['lastActiveAt'] as String?)}',
+                                      '${t('account.lastActive')}: ${_when(s.string('lastActiveAt'))}',
                                       style: flowText(
                                         Tk.tXs,
                                         color: Palette.muted,
