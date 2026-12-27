@@ -44,22 +44,22 @@ extension _TimelineSectionParts2 on TimelineSection {
                   ),
                   Expanded(
                     child: Text(
-                      _role((r.number('step_no')!).toInt()),
+                      _role((PayloadDto.fromJson(r).number('step_no')!).toInt()),
                       style: flowText(Tk.tSm, w: FontWeight.w600),
                     ),
                   ),
                   FlowBadge(
-                    !r.hasValue('decision')
+                    !PayloadDto.fromJson(r).hasValue('decision')
                         ? t('detailPendingDecision')
                         : t('detailDecision.${r['decision']}'),
-                    tone: !r.hasValue('decision') ? Tone.neutral : Tone.success,
+                    tone: !PayloadDto.fromJson(r).hasValue('decision') ? Tone.neutral : Tone.success,
                   ),
                 ],
               ),
               const SizedBox(height: Tk.s1),
               Text(
-                !r.hasValue('decision')
-                    ? (!r.hasValue('assignee_name') ||
+                !PayloadDto.fromJson(r).hasValue('decision')
+                    ? (!PayloadDto.fromJson(r).hasValue('assignee_name') ||
                               '${r['assignee_name']}'.isEmpty
                           ? t('detailNoHolder')
                           : t('detailWaitingFor')
@@ -67,13 +67,13 @@ extension _TimelineSectionParts2 on TimelineSection {
                     : '${r['assignee_name'] ?? ''}',
                 style: flowText(Tk.tSm, color: Palette.muted),
               ),
-              if (r.hasValue('decided_at'))
+              if (PayloadDto.fromJson(r).hasValue('decided_at'))
                 Text(
                   formatTimestamp('${r['decided_at']}', isAr: t.isAr),
                   textDirection: TextDirection.ltr,
                   style: flowText(Tk.tXs, color: Palette.subtle),
                 ),
-              if (r.hasValue('comment') && '${r['comment']}'.isNotEmpty)
+              if (PayloadDto.fromJson(r).hasValue('comment') && '${r['comment']}'.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: Tk.s1),
                   child: Text(
@@ -81,13 +81,13 @@ extension _TimelineSectionParts2 on TimelineSection {
                     style: flowText(Tk.tSm, height: 1.5),
                   ),
                 ),
-              if (r.boolean('signed') == true)
+              if (PayloadDto.fromJson(r).boolean('signed') == true)
                 Padding(
                   padding: const EdgeInsets.only(top: Tk.s2),
                   child: FutureBuilder<List<int>?>(
                     future: signature(
-                      (r.number('step_no')!).toInt(),
-                      (r.number('revision'))?.toInt() ?? 1,
+                      (PayloadDto.fromJson(r).number('step_no')!).toInt(),
+                      (PayloadDto.fromJson(r).number('revision'))?.toInt() ?? 1,
                     ),
                     builder: (context, snap) {
                       final bytes = snap.data;
