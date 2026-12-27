@@ -67,9 +67,9 @@ CycleGraphData graphForDocument(PayloadDto doc) {
     ),
     for (var i = 0; i < stages.length; i++)
       CycleGraphNodeData(
-        id: 'stage-${stages[i]['stepNo']}',
+        id: 'stage-${stages[i].value('stepNo')}',
         kind: 'approval',
-        label: '${stages[i]['roleCode'] ?? 'canvas.personLabel'}',
+        label: stages[i].string('roleCode') ?? 'canvas.personLabel',
         posX: 380.0 + (i % 3) * 340,
         posY: 40.0 + (i ~/ 3) * 180,
         ownerName: stages[i].string('assigneeName'),

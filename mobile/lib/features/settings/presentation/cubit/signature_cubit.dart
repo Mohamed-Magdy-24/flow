@@ -25,7 +25,7 @@ class SignatureCubit extends Cubit<SignatureState> {
 
   /// How a row is named in [SignatureState.images]. The single signature of
   /// a single-signature server has no id; it is the active one by definition.
-  static String keyOf(PayloadDto item) => '${item['id'] ?? 'active'}';
+  static String keyOf(PayloadDto item) => item.string('id') ?? 'active';
   static bool isActive(PayloadDto item) =>
       item.boolean('active') == true || item.boolean('isActive') == true;
 
@@ -47,7 +47,7 @@ class SignatureCubit extends Cubit<SignatureState> {
     final images = <String, List<int>>{};
     for (final item in items) {
       try {
-        final bytes = await _repo.signatureImage(item['id']?.toString());
+        final bytes = await _repo.signatureImage(item.string('id'));
         if (bytes != null) images[keyOf(item)] = bytes;
       } catch (e, st) {
         // A row without its picture still lists; it can be activated or removed.
@@ -118,7 +118,7 @@ class SignatureCubit extends Cubit<SignatureState> {
 
   /// Renames one signature (PATCH); its picture and active flag stay.
   Future<void> rename(PayloadDto item, String label) async {
-    final id = item['id']?.toString();
+    final id = item.string('id');
     if (id == null || label.trim().isEmpty || state.busy) return;
     emit(state.copyWith(busy: true));
     try {
@@ -134,7 +134,7 @@ class SignatureCubit extends Cubit<SignatureState> {
 
   /// Makes this the signature approvals carry.
   Future<void> activate(PayloadDto item) async {
-    final id = item['id']?.toString();
+    final id = item.string('id');
     if (id == null || isActive(item) || state.busy) return;
     emit(state.copyWith(busy: true));
     try {
@@ -152,7 +152,7 @@ class SignatureCubit extends Cubit<SignatureState> {
     if (state.busy) return;
     emit(state.copyWith(busy: true));
     try {
-      await _repo.deleteSignature(item['id']?.toString());
+      await _repo.deleteSignature(item.string('id'));
       _notice.show('account.signatureRemoved');
       await load();
     } catch (e) {

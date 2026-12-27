@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flow_mobile/core/domain/payload_dto.dart';
 import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/document_payload_rows.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_form_dto.dart';
+import 'package:flow_mobile/features/documents/presentation/dtos/new_document_payload_dto.dart';
 import 'package:flow_mobile/features/documents/presentation/dtos/new_document_validation_dto.dart';
 
 void main() {
@@ -114,6 +116,36 @@ void main() {
         ),
         isNull,
       );
+    });
+
+    test('field payload trims, drops blanks, numbers stay numbers', () {
+      final type = DocumentTypeDto.fromPayload(typePayload);
+      const values = {'reason': '  Line stopped ', 'kind': '', 'qty': '٤'};
+      final payload = newDocumentFieldPayload(
+        fields: type.fields,
+        valueOf: (key) => values[key],
+      );
+      expect(payload.string('reason'), 'Line stopped');
+      expect(payload.hasValue('kind'), isFalse);
+      expect(payload.number('qty'), 4);
+
+      final unparsed = newDocumentFieldPayload(
+        fields: type.fields,
+        valueOf: (key) => key == 'qty' ? 'many' : null,
+      );
+      expect(unparsed.string('qty'), 'many');
+    });
+
+    test('payload rows skip what is not an object row', () {
+      expect(payloadRows(null), isEmpty);
+      expect(payloadRows('nope'), isEmpty);
+      final rows = payloadRows([
+        {'id': 'a'},
+        'junk',
+        7,
+        {'id': 'b'},
+      ]);
+      expect(rows.map((row) => row.string('id')), ['a', 'b']);
     });
 
     test('site DTO reads the default location', () {

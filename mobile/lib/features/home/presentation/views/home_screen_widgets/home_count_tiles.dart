@@ -26,29 +26,31 @@ class HomeCountTiles extends StatelessWidget {
         // two on a phone, up to four on a tablet.
         final cols = (box.maxWidth / 170).floor().clamp(1, 4);
         final tileWidth = (box.maxWidth - Tk.s3 * (cols - 1)) / cols;
-        Widget tile(Widget child) => SizedBox(width: tileWidth, child: child);
         return Wrap(
           spacing: Tk.s3,
           runSpacing: Tk.s3,
           children: [
             if (dto.approver)
-              tile(
-                HomeCountTile(
+              HomeCountTileSlot(
+                width: tileWidth,
+                child: HomeCountTile(
                   label: strings('home.awaiting'),
                   value: dto.awaiting,
                   highlight: true,
                   onTap: () => onGo('approvals'),
                 ),
               ),
-            tile(
-              HomeCountTile(
+            HomeCountTileSlot(
+              width: tileWidth,
+              child: HomeCountTile(
                 label: strings('home.returned'),
                 value: dto.returned,
                 onTap: () => onGo('mine'),
               ),
             ),
-            tile(
-              HomeCountTile(
+            HomeCountTileSlot(
+              width: tileWidth,
+              child: HomeCountTile(
                 label: strings('home.inReview'),
                 value: dto.review,
                 onTap: () => onGo('mine'),
@@ -59,4 +61,20 @@ class HomeCountTiles extends StatelessWidget {
       },
     ),
   );
+}
+
+/// One tile's share of the row: the width the layout worked out, so
+/// every tile in a row is the same size.
+class HomeCountTileSlot extends StatelessWidget {
+  const HomeCountTileSlot({
+    super.key,
+    required this.width,
+    required this.child,
+  });
+
+  final double width;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(width: width, child: child);
 }

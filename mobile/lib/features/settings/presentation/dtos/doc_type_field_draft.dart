@@ -86,6 +86,16 @@ class AttachmentSlotDraft {
   });
 }
 
+/// The files a paper template may be uploaded as.
+enum TemplateFileExtension {
+  pdf,
+  png,
+  jpg,
+  jpeg;
+
+  static List<String> get allowed => [for (final e in values) e.name];
+}
+
 /// One field the server detected on an uploaded paper template.
 class TemplateFieldDto {
   const TemplateFieldDto({

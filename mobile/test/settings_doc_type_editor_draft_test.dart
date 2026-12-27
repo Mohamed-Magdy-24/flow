@@ -96,6 +96,13 @@ void main() {
       expect(draft.isValid(creating: true), isFalse);
     });
 
+    test('approval fields and template extensions have typed defaults', () {
+      expect(ApprovalField.defaults, ['amount', 'currency', 'summary']);
+      expect(DocTypeEditorDraft().approvalFields, ApprovalField.defaults);
+      expect(loadedDraft().approvalFields, ApprovalField.defaults);
+      expect(TemplateFileExtension.allowed, ['pdf', 'png', 'jpg', 'jpeg']);
+    });
+
     test('moving a row swaps it and stops at both ends', () {
       expect(DocTypeEditorDraft.moved(['a', 'b', 'c'], 0, 1), ['b', 'a', 'c']);
       expect(DocTypeEditorDraft.moved(['a', 'b'], 0, -1), ['a', 'b']);

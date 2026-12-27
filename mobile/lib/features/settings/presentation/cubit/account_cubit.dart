@@ -67,12 +67,13 @@ class AccountCubit extends Cubit<AccountState> {
 
   Future<void> _loadAvatar() async {
     final me = state.me;
-    if (me == null || me['hasAvatar'] != true || !me.hasValue('id')) {
+    final id = me?.string('id');
+    if (me == null || me.value('hasAvatar') != true || id == null) {
       if (!isClosed) emit(state.copyWith(clearAvatar: true));
       return;
     }
     try {
-      final bytes = await _repo.avatar('${me['id']}');
+      final bytes = await _repo.avatar(id);
       if (!isClosed) emit(state.copyWith(avatar: bytes));
     } catch (e, st) {
       FlowErrorLog.swallowed('account', e, st);

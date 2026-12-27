@@ -10,7 +10,7 @@ import 'package:flow_mobile/features/settings/presentation/dtos/account_dto.dart
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/account_access_card.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/account_profile_card.dart';
 import 'package:flow_mobile/features/settings/presentation/views/settings_screens_widgets/account_security_card.dart';
-import 'package:flow_mobile/features/settings/presentation/views/signature_section.dart';
+import 'package:flow_mobile/features/settings/presentation/views/signature_panel.dart';
 
 /// The loaded account page: title, then each card on its own slice of
 /// the account state.
@@ -91,7 +91,7 @@ class AccountPage extends StatelessWidget {
           },
         ),
         const SizedBox(height: Tk.s3),
-        const SignatureSection(),
+        const SignaturePanel(),
         const SizedBox(height: Tk.s3),
         AccountAccessCard(strings: strings, profile: profile),
         const SizedBox(height: Tk.s3),

@@ -64,11 +64,7 @@ class GuideCubit extends Cubit<GuideState> {
       var pending = const <String>[];
       try {
         final guides = await _profile.guideState();
-        pending = [
-          for (final role
-              in (guides['pendingGuideRoles'] as List<dynamic>? ?? const []))
-            '$role',
-        ];
+        pending = guides.strings('pendingGuideRoles');
       } catch (e, st) {
         // An older server has no guide state; the local diff still names
         // new grants, so this read must not block the Guide.

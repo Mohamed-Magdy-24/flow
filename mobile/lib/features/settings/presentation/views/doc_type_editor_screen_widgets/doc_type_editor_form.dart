@@ -59,7 +59,7 @@ class _DocTypeEditorFormState extends State<DocTypeEditorForm> {
     try {
       picked = await fp.FilePicker.pickFile(
         type: fp.FileType.custom,
-        allowedExtensions: const ['pdf', 'png', 'jpg', 'jpeg'],
+        allowedExtensions: TemplateFileExtension.allowed,
       );
     } catch (_) {
       return;

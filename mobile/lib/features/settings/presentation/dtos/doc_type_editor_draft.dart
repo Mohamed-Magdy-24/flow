@@ -7,6 +7,17 @@ import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_editor_
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_summary_dto.dart';
 import 'package:flow_mobile/features/settings/presentation/dtos/doc_type_field_draft.dart';
 
+/// The paper fields an approver always sees, unless the definition
+/// names its own set.
+enum ApprovalField {
+  amount,
+  currency,
+  summary;
+
+  static List<String> get defaults =>
+      List.unmodifiable(values.map((field) => field.name));
+}
+
 /// The whole document-type definition being edited: identity, who creates
 /// it, the approval cycle and the form fields. The form widgets only render
 /// this draft and report edits; filling it from the loaded definition,
@@ -25,7 +36,7 @@ class DocTypeEditorDraft {
   bool amountRequired = false;
   bool requiresSignature = false;
   bool allowSelfPayment = false;
-  List<String> approvalFields = const ['amount', 'currency', 'summary'];
+  List<String> approvalFields = ApprovalField.defaults;
   List<PayloadDto> statuses = const [];
   List<PayloadDto> signaturePlacements = const [];
   List<AttachmentSlotDraft> slots = [];
@@ -60,7 +71,7 @@ class DocTypeEditorDraft {
     allowSelfPayment = definition.boolean('allowSelfPayment');
     approvalFields = definition.hasValue('approvalFields')
         ? definition.strings('approvalFields')
-        : const ['amount', 'currency', 'summary'];
+        : ApprovalField.defaults;
     statuses = definition.list('statuses');
     signaturePlacements = definition.list('signaturePlacements');
     slots = [
