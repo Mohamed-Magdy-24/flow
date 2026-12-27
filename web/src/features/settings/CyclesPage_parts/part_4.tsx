@@ -65,6 +65,7 @@ export function CyclesPage() {
               active={active} labelOf={labelOf} roleName={roleName} nodeUpdate={nodeUpdate} setBranchTarget={setBranchTarget} resolverFor={resolverFor} />} />
         </div>
       </div>
+      <CycleVersionsPanel cycleId={active.id} board={editor.board} />
     </>
   );
 }
