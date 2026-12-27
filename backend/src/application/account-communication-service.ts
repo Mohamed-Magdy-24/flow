@@ -1,5 +1,5 @@
 import { forbidden } from '../shared/errors.js';
-import type { Principal } from '../domain/authorization.js';
+import { siteScope, type Principal } from '../domain/authorization.js';
 import { assertSitesInScope } from './user-scope.js';
 import { can } from '../domain/capabilities.js';
 import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
@@ -8,11 +8,11 @@ import { AccountCore } from './account-core.js';
 
 /** Outbound account communication: factory announcements and delegation requests. */
 export class AccountCommunicationService extends AccountCore {
-  /** Announcement to one factory (your own or one you can see) or, with visibility.otherFactories, everyone. */
+  /** Announcement to one factory (your own or one you can see) or, with an unrestricted site scope, everyone. A denied factory closes the everyone form. */
   async announce(p: Principal, input: { siteId?: string | undefined; title: string; body: string }): Promise<{ sent: number }> {
     if (!can(p, 'communication.announce', input.siteId)) throw forbidden('Announcements are not allowed for your account');
     if (input.siteId) assertSitesInScope(p, [input.siteId]);
-    else if (!can(p, 'visibility.otherFactories')) throw forbidden('Choose a factory');
+    else if (siteScope(p).kind !== 'all') throw forbidden('Choose a factory');
     return withTransaction(this.pool, async (tx) => {
       const me = (await tx.query('SELECT full_name FROM users WHERE id = $1', [p.id])).rows[0]?.full_name as string;
       const r = input.siteId

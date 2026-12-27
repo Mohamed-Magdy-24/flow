@@ -1,3 +1,3 @@
-export * from './automation-action-handlers_parts/part_1.js';
-export * from './automation-action-handlers_parts/part_2.js';
-export * from './automation-action-handlers_parts/part_0.js';
+export * from './automation-action-handlers/field-and-paper-actions.js';
+export * from './automation-action-handlers/webhook-action.js';
+export * from './automation-action-handlers/automation-action-handlers.js';

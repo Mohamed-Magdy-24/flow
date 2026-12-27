@@ -24,9 +24,10 @@ export function paperPermissionRoutes(app: FastifyInstance, s: Services): void {
     grants: await s.paperPermissions.forUser(requirePrincipal(req), parse(idParam, req.params).id),
   }));
 
-  app.put('/access/users/:id/paper-permissions', guard, async (req) => ({
-    grants: await s.paperPermissions.replace(requirePrincipal(req), parse(idParam, req.params).id, parse(grantList, req.body).grants),
-  }));
+  app.put('/access/users/:id/paper-permissions', guard, async (req, reply) => {
+    const outcome = await s.paperPermissions.replace(requirePrincipal(req), parse(idParam, req.params).id, parse(grantList, req.body).grants);
+    return reply.status('privilegeChangeRequestId' in outcome ? 202 : 200).send(outcome);
+  });
 
   app.get('/me/paper-permissions', guard, async (req) => ({ grants: await s.paperPermissions.mine(requirePrincipal(req)) }));
 }

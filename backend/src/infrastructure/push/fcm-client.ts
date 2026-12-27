@@ -1,6 +1,8 @@
 import { createSign } from 'node:crypto';
 import type { FcmConfig } from '../../config/push-config.js';
 import { PushSendError, type PushMessage } from '../../domain/push.js';
+import { publicDestination } from '../../domain/approved-destination.js';
+import { pinnedRequest } from '../../shared/pinned-outbound.js';
 
 export type PushFetch = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -60,15 +62,34 @@ export class FcmClient {
     private readonly config: FcmConfig,
     private readonly timeoutMs: number,
     private readonly ttlSeconds: number,
-    private readonly fetchFn: PushFetch = (url, init) => fetch(url, init),
+    private readonly fetchFn?: PushFetch,
     private readonly now: () => number = Date.now,
   ) {}
+
+  /** Fixed Google endpoints are public destinations: pinned, public DNS only, no redirect out. */
+  private async post(url: string, init: RequestInit): Promise<Response> {
+    if (this.fetchFn) return this.fetchFn(url, init);
+    const pinned = await pinnedRequest(url, {
+      destination: publicDestination(url, '/'),
+      method: init.method ?? 'POST',
+      headers: (init.headers ?? {}) as {[key: string]: string},
+      ...(typeof init.body === 'string' ? { body: init.body } : {}),
+      ...(init.signal ? { signal: init.signal } : {}),
+    });
+    return {
+      ok: pinned.ok,
+      status: pinned.status,
+      headers: new Headers(pinned.headers),
+      json: async () => JSON.parse(pinned.text) as unknown,
+      text: async () => pinned.text,
+    } as Response;
+  }
 
   private async accessToken(): Promise<string> {
     if (this.cached && this.cached.expiresAtMs > this.now() + 60_000) return this.cached.token;
     let res: Response;
     try {
-      res = await this.fetchFn(TOKEN_URL, {
+      res = await this.post(TOKEN_URL, {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
@@ -94,7 +115,7 @@ export class FcmClient {
     const accessToken = await this.accessToken();
     let res: Response;
     try {
-      res = await this.fetchFn(
+      res = await this.post(
         `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(this.config.projectId)}/messages:send`,
         {
           method: 'POST',

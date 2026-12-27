@@ -37,7 +37,9 @@ export interface Harness {
   sites: { F1: string; F2: string };
   // Test helper: each test checks its own response shape, so the body stays loosely typed.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  call: (method: string, url: string, opts?: { token?: string; body?: unknown; site?: string; raw?: boolean; headers?: Record<string, string> }) => Promise<{ status: number; body: any; headers?: Record<string, unknown> }>;
+  call: (method: string, url: string, opts?: { token?: string; body?: unknown; site?: string; raw?: boolean; headers?: Record<string, string>; keepDestinationsPending?: boolean }) => Promise<{ status: number; body: any; headers?: Record<string, unknown> }>;
+  /** Approves every pending outbound destination through the real admin route. */
+  approvePendingDestinations: (token: string) => Promise<number>;
   login: (key: string) => Promise<string>;
   stop: () => Promise<void>;
   pool: ReturnType<typeof createPool>;
@@ -75,7 +77,9 @@ export function testEnv(databaseUrl: string, overrides: Record<string, string> =
 export async function startHarness(overrides: Record<string, string> = {}): Promise<Harness> {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'flow-pg-'));
   const port = await freePort();
-  const pg = new EmbeddedPostgres({ databaseDir: path.join(dir, 'data'), user: 'flow', password: 'flow-test', port, persistent: false, onLog: () => {}, onError: () => {} });
+  // The unix socket lives in the harness temp dir, not /tmp itself, so a full
+  // /tmp (other test runs) cannot stop the database from starting.
+  const pg = new EmbeddedPostgres({ databaseDir: path.join(dir, 'data'), user: 'flow', password: 'flow-test', port, persistent: false, onLog: () => {}, onError: () => {}, postgresFlags: ['-c', `unix_socket_directories=${dir}`] });
   await pg.initialise();
   await pg.start();
   const url = `postgres://flow:flow-test@localhost:${port}/postgres`;
@@ -99,10 +103,45 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
       headers: { ...(opts.token ? { authorization: `Bearer ${opts.token}` } : {}), ...(opts.site ? { 'x-active-site': opts.site } : {}), ...(opts.headers ?? {}) },
       ...(opts.body !== undefined ? { payload: opts.body as object } : {}),
     });
+    // Fixture convention: a suite that saves a source/endpoint or publishes
+    // an automation is exercising the approved state, so pending destinations
+    // are approved through the real route right after creation. Suites that
+    // prove pending-means-zero-outbound pass keepDestinationsPending.
+    if (
+      !opts.keepDestinationsPending && opts.token && res.statusCode < 300 &&
+      ((method === 'POST' && /^\/integrations\/[^/]+\/(sources|endpoints)$/.test(url2)) ||
+        (method === 'POST' && /^\/automation\/workflows\/[^/]+\/publish$/.test(url2)) ||
+        (method === 'PUT' && /^\/automation\/workflows\/[^/]+\/definition$/.test(url2)))
+    ) {
+      await approvePendingDestinations(opts.token);
+    }
     if ((opts as { raw?: boolean }).raw) {
       return { status: res.statusCode, body: res.rawPayload as unknown, headers: res.headers } as never;
     }
     return { status: res.statusCode, body: res.body ? safeJson(res.body) : null, headers: res.headers };
+  };
+  const approvePendingDestinations = async (token: string): Promise<number> => {
+    const list = await app.inject({
+      method: 'GET',
+      url: '/api/v1/outbound-destinations?status=pending',
+      headers: { authorization: `Bearer ${token}` },
+    });
+    if (list.statusCode !== 200) {
+      // A personal-link owner cannot approve their own destination; the
+      // fixture's administrator does, as in production.
+      const admin = await login('cfo').catch(() => null);
+      return admin && admin !== token ? approvePendingDestinations(admin) : 0;
+    }
+    const items = (JSON.parse(list.body) as { items: { id: string }[] }).items;
+    for (const item of items) {
+      await app.inject({
+        method: 'POST',
+        url: `/api/v1/outbound-destinations/${item.id}/approve`,
+        headers: { authorization: `Bearer ${token}` },
+        payload: {},
+      });
+    }
+    return items.length;
   };
   const login = async (key: string): Promise<string> => {
     const r = await call('POST', '/auth/login', { body: { email: `${key}@${DOMAIN}`, password: TEST_PASSWORD } });
@@ -115,7 +154,7 @@ export async function startHarness(overrides: Record<string, string> = {}): Prom
     await pg.stop();
     await rm(dir, { recursive: true, force: true });
   };
-  return { app, ids, sites, call, login, stop, pool, services };
+  return { app, ids, sites, call, login, stop, pool, services, approvePendingDestinations };
 }
 
 function safeJson(text: string): unknown {

@@ -14,6 +14,7 @@ export class HttpIntegrationTransport implements IntegrationTransport {
 
   async attempt(input: {
     url: string;
+    destination: import('../../domain/approved-destination.js').ApprovedDestination;
     method: string;
     headers: {[key: string]: string};
     timeoutMs: number;
@@ -27,10 +28,10 @@ export class HttpIntegrationTransport implements IntegrationTransport {
       if (secret) headers.authorization = `Bearer ${secret}`;
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), input.timeoutMs);
-      // Pinned + judged: an explicitly configured endpoint may live on the LAN
-      // (audit-logged on save), but a metadata address is refused however the
-      // name resolves, and the socket dials only the judged address.
-      const res = await pinnedRequest(input.url, { policy: 'lan', method: input.method, headers, body: JSON.stringify(input.body ?? {}), signal: controller.signal, ...(this.fetchImpl ? { fetchImpl: this.fetchImpl } : {}) }).finally(() => clearTimeout(timer));
+      // Pinned to the approved destination: containment and DNS are judged
+      // per hop, a metadata address is refused however the name resolves,
+      // and the socket dials only a judged address.
+      const res = await pinnedRequest(input.url, { destination: input.destination, method: input.method, headers, body: JSON.stringify(input.body ?? {}), signal: controller.signal, ...(this.fetchImpl ? { fetchImpl: this.fetchImpl } : {}) }).finally(() => clearTimeout(timer));
       const text = res.text;
       if (res.ok) return { ok: true, status: res.status, text, latencyMs: Date.now() - started, error: null };
       return { ok: false, status: res.status, text, latencyMs: Date.now() - started, error: `HTTP ${res.status}: ${text.slice(0, 300)}` };

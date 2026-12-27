@@ -1,9 +1,8 @@
-process.env.OUTBOUND_PRIVATE_ALLOWLIST='localhost,127.0.0.1,[2001:db8::1]';
-export * from './pinned-outbound.test_parts/part_0.js';
-export * from './pinned-outbound.test_parts/part_1.js';
-export * from './pinned-outbound.test_parts/part_2.js';
-export * from './pinned-outbound.test_parts/part_3.js';
-export * from './pinned-outbound.test_parts/part_4.js';
-export * from './pinned-outbound.test_parts/part_5.js';
-export * from './pinned-outbound.test_parts/part_6.js';
-export * from './pinned-outbound.test_parts/part_7.js';
+export * from './pinned-outbound/pinned-outbound-dns-rebinding-closure.js';
+export * from './pinned-outbound/pinned-agent.js';
+export * from './pinned-outbound/address-judging-before-any-dial.js';
+export * from './pinned-outbound/fetch-seam.js';
+export * from './pinned-outbound/redirects.js';
+export * from './pinned-outbound/response-size-cap.js';
+export * from './pinned-outbound/exchange-hook-connection-bound-first.js';
+export * from './pinned-outbound/real-transport.js';

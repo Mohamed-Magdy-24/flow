@@ -8,12 +8,14 @@ import { startHarness, type Harness } from './harness.js';
  */
 let h: Harness;
 let cfo = '';
+let gm = '';
 let employee = '';
 let approver = '';
 
 beforeAll(async () => {
   h = await startHarness();
   cfo = await h.login('cfo');
+  gm = await h.login('gm');
   employee = await h.login('employee');
   approver = await h.login('deptmanager');
 }, 120_000);
@@ -70,7 +72,7 @@ describe('a deny about the paper decides the stage', () => {
     const beforeSmall = await h.call('GET', `/documents/${small}`, { token: cfo });
     expect((await h.call('POST', `/documents/${small}/approve`, { token: approver, body: { version: beforeSmall.body.version } })).status).toBe(204);
 
-    await h.call('DELETE', `/rules/${rule.body.id}`, { token: cfo });
+    { const del = await h.call('DELETE', `/rules/${rule.body.id}`, { token: cfo }); if (del.status === 202) await h.call('POST', `/privilege-changes/${del.body.privilegeChangeRequestId}/approve`, { token: gm, body: {} }); }
   });
 });
 
@@ -109,6 +111,6 @@ describe('a stage refused because a rule blocks its only holder', () => {
     expect(message).toContain('Purchases above 500 need finance');
     expect(message).toContain('600.00');
     expect(message.toLowerCase()).not.toContain('is not set');
-    await h.call('DELETE', `/rules/${rule.body.id}`, { token: cfo });
+    { const del = await h.call('DELETE', `/rules/${rule.body.id}`, { token: cfo }); if (del.status === 202) await h.call('POST', `/privilege-changes/${del.body.privilegeChangeRequestId}/approve`, { token: gm, body: {} }); }
   });
 });

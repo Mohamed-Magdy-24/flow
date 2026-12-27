@@ -1,5 +1,6 @@
 import type { Db } from '../db/pool.js';
 import { REALTIME_CHANNEL } from '../../shared/constants.js';
+import { deniedSiteIds, resolveScopeSiteIds, siteScope, type Principal } from '../../domain/authorization.js';
 
 export interface NotificationRow {
   id: string;
@@ -12,12 +13,28 @@ export interface NotificationRow {
 
 /**
  * A user may see a document-scoped notification only while they can see the document's factory:
- * cfo and gm are global, everyone else needs a user_sites row for the document's site.
- * `userRef` and `docRef` are SQL column or parameter references.
+ * cfo and gm are global, everyone else needs a user_sites row for the document's site — and a
+ * live factory-scoped deny on reaching that factory (or a hard deny) closes it again, whoever
+ * the deny is about, as long as it is about this recipient. `userRef` and `docRef` are SQL
+ * column or parameter references.
  */
 export const canSeeDocumentSql = (userRef: string, docRef: string): string => `(
-  EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${userRef} AND r.top_approver AND r.active)
-  OR EXISTS (SELECT 1 FROM user_sites us JOIN documents d ON d.site_id = us.site_id WHERE us.user_id = ${userRef} AND d.id = ${docRef}))`;
+  (EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${userRef} AND r.top_approver AND r.active)
+   OR EXISTS (SELECT 1 FROM user_sites us JOIN documents d ON d.site_id = us.site_id WHERE us.user_id = ${userRef} AND d.id = ${docRef}))
+  AND NOT EXISTS (SELECT 1 FROM access_rules ar JOIN documents d ON d.id = ${docRef}
+                   WHERE ar.effect = 'deny'
+                     AND ar.action IN ('factory.access', 'visibility.otherFactories', '*')
+                     AND (ar.expires_at IS NULL OR ar.expires_at > now())
+                     AND ((ar.resource_kind = 'factory' AND ar.resource_site_id = d.site_id)
+                          OR (ar.hard_deny AND ar.resource_kind IN ('global', 'ownFactories')))
+                     AND (ar.subject_kind = 'everyone'
+                          OR (ar.subject_kind = 'person' AND ar.subject_user_id = ${userRef})
+                          OR (ar.subject_kind = 'role' AND EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id
+                                                                    WHERE ur.user_id = ${userRef} AND r.code = ar.subject_role_code))
+                          OR (ar.subject_kind = 'factory' AND EXISTS (SELECT 1 FROM user_sites us
+                                                                       WHERE us.user_id = ${userRef} AND us.site_id = ar.subject_site_id))
+                          OR (ar.subject_kind = 'department' AND EXISTS (SELECT 1 FROM users u
+                                                                          WHERE u.id = ${userRef} AND u.department_id = ar.subject_department_id)))))`;
 
 /** Ids per pg_notify message: 100 uuids stay far under the 8000-byte payload limit. */
 export const NOTIFY_IDS_PER_CHUNK = 100;
@@ -77,26 +94,56 @@ export class NotificationRepository {
         await db.query(`SELECT pg_notify($1, $2)`, [REALTIME_CHANNEL, JSON.stringify({ userIds: chunk })]);
       }
     }
+    // Follow (#40): people following a paper are told when it moves, in the same transaction,
+    // unless this very fan-out already told them. The payload carries the update kind and the
+    // paper's public labels only — never an amount a follower may be masked from.
+    const FOLLOW_EVENTS = new Set(['awaiting_action', 'approved', 'at_purchasing', 'returned',
+      'paid', 'purchased', 'cancelled', 'document_reassigned', 'paper_transferred']);
+    const updates = items.filter((n) => n.documentId && FOLLOW_EVENTS.has(n.event));
+    if (updates.length > 0) {
+      const told = new Set(items.map((n) => n.userId));
+      const seen = new Set<string>();
+      const followerItems: typeof items = [];
+      for (const update of updates) {
+        const key = `${update.documentId}:${update.event}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const followers = await db.query<{ user_id: string }>(
+          'SELECT user_id FROM document_followers WHERE document_id = $1', [update.documentId]);
+        for (const follower of followers.rows) {
+          if (told.has(follower.user_id)) continue;
+          told.add(follower.user_id);
+          followerItems.push({
+            userId: follower.user_id, documentId: update.documentId, event: 'followed_paper_update',
+            payload: {
+              update: update.event,
+              ...(typeof update.payload.typeCode === 'string' ? { typeCode: update.payload.typeCode } : {}),
+              ...(typeof update.payload.number === 'string' ? { number: update.payload.number } : {}),
+              ...(typeof update.payload.summary === 'string' ? { summary: update.payload.summary } : {}),
+            },
+          });
+        }
+      }
+      if (followerItems.length > 0) await this.insertMany(db, followerItems);
+    }
     return r.rows.map((row) => ({ id: row.id, userId: row.user_id }));
   }
 
-  async list(db: Db, userId: string, limit: number, offset: number): Promise<{ rows: NotificationRow[]; total: number; unread: number }> {
-    // Rows about a document the user can no longer see (access removed later) are hidden, not only future ones.
-    // The user's scope (global approver, or the factories they belong to) is read once, not re-derived
-    // by two EXISTS subqueries for every notification row; page, total and unread come from that one
-    // visible set in a single query. The dummy row keeps total/unread present on an empty page.
+  async list(db: Db, p: Principal, limit: number, offset: number): Promise<{ rows: NotificationRow[]; total: number; unread: number }> {
+    // Rows about a document in a factory the account can no longer reach (access
+    // removed, or a deny that closes it) are hidden, not only future ones. The
+    // typed site scope decides, resolved to concrete ids for allExcept; the
+    // creator still sees notifications about their own papers.
+    const resolved = await resolveScopeSiteIds(db, siteScope(p));
     const r = await db.query(
-      `WITH scope AS (
-         SELECT EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id
-                         WHERE ur.user_id = $1 AND r.top_approver AND r.active) AS global,
-                COALESCE((SELECT array_agg(us.site_id) FROM user_sites us WHERE us.user_id = $1), '{}'::uuid[]) AS site_ids
-       ),
-       visible AS MATERIALIZED (
+      `WITH visible AS MATERIALIZED (
          SELECT n.id, n.document_id, n.event, n.payload, n.read_at, n.created_at
-           FROM notifications n CROSS JOIN scope
+           FROM notifications n
           WHERE n.user_id = $1
-            AND (n.document_id IS NULL OR scope.global
-                 OR EXISTS (SELECT 1 FROM documents d WHERE d.id = n.document_id AND d.site_id = ANY(scope.site_ids)))
+            AND (n.document_id IS NULL OR $4::bool
+                 OR EXISTS (SELECT 1 FROM documents d WHERE d.id = n.document_id
+                             AND (d.creator_id = $1
+                                  OR (d.site_id = ANY($5::uuid[]) AND NOT (d.site_id = ANY($6::uuid[]))))))
        ),
        page AS (SELECT * FROM visible ORDER BY created_at DESC LIMIT $2 OFFSET $3)
        SELECT p.id, p.document_id, p.event, p.payload, p.read_at, p.created_at,
@@ -104,7 +151,7 @@ export class NotificationRepository {
               (SELECT count(*)::int FROM visible WHERE read_at IS NULL) AS unread
          FROM (SELECT 1 AS one) dummy LEFT JOIN page p ON true
         ORDER BY p.created_at DESC`,
-      [userId, limit, offset],
+      [p.id, limit, offset, resolved === null, resolved ?? [], deniedSiteIds(p)],
     );
     return {
       total: r.rows[0]?.total ?? 0,

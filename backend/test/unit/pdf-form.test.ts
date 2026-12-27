@@ -1,3 +1,3 @@
-export * from './pdf-form.test_parts/part_0.js';
-export * from './pdf-form.test_parts/part_1.js';
-export * from './pdf-form.test_parts/part_2.js';
+export * from './pdf-form/scanning-printed-paper-form.js';
+export * from './pdf-form/arabic-overlay-values.js';
+export * from './pdf-form/stages-same-role-signing-form.js';

@@ -1,11 +1,13 @@
 import type pg from 'pg';
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
-import { withTransaction } from '../infrastructure/db/pool.js';
 import { can, capabilityMap } from '../domain/capabilities.js';
 import type { Principal } from '../domain/authorization.js';
 import type { ClaimScopeKind, RoleRecord } from '../domain/roles.js';
 import type { RoleRepository } from '../infrastructure/repositories/role-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
+import type { PrivilegeApplier, PrivilegeChangeService } from './privilege-change-service.js';
+import type { PendingPrivilegeOutcome } from './privilege-outcome.js';
+import { gateRoleCreate, gateRoleUpdate, rolePrivilegeApplier } from './role-privilege.js';
 
 /**
  * The role catalogue as an admin surface (migration 091). Roles are data: an administrator
@@ -40,9 +42,10 @@ const CODE_PATTERN = /^[a-z][a-z0-9_]{1,59}$/;
 
 export class RoleService {
   constructor(
-    private readonly pool: pg.Pool,
-    private readonly roles: RoleRepository,
+    readonly pool: pg.Pool,
+    readonly roles: RoleRepository,
     private readonly audit: AuditRepository,
+    private readonly privilege: PrivilegeChangeService,
   ) {}
 
   async list(p: Principal): Promise<RoleRecord[]> {
@@ -50,51 +53,61 @@ export class RoleService {
     return this.roles.list(this.pool);
   }
 
-  async create(p: Principal, input: RoleInput): Promise<RoleRecord> {
+  async create(p: Principal, input: RoleInput): Promise<RoleRecord | PendingPrivilegeOutcome> {
+    return gateRoleCreate(this, this.privilege, p, input);
+  }
+
+  /** The create itself, inside the caller's transaction: catalogue row, bundle, audit. */
+  async applyCreate(tx: pg.PoolClient, p: Principal, input: RoleInput): Promise<RoleRecord> {
     this.requireRoleAdmin(p);
     const code = input.code.trim().toLowerCase();
     if (!CODE_PATTERN.test(code)) throw invalid('Role code must be lower-case letters, digits and underscores', { code: 'format' });
     const capabilities = this.checkedCapabilities(input.capabilities);
     this.assertMayRaise(p, null, input);
-    return withTransaction(this.pool, async (tx) => {
-      if (await this.roles.byCode(tx, code)) throw conflict('A role with this code already exists', { code: 'taken' });
-      const inserted = await tx.query<{ id: string }>(
-        `INSERT INTO roles (code, name_en, name_ar, all_sites, site_wide_view, top_approver,
-                            admin_grant_only, signup_offered, claim_scope, sort_order, created_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9,
-                 COALESCE((SELECT max(sort_order) + 10 FROM roles), 100), $10)
-         RETURNING id`,
-        [code, input.nameEn.trim(), input.nameAr.trim(), input.allSites, input.siteWideView,
-         input.topApprover, input.adminGrantOnly, input.signupOffered, input.claimScope, p.id],
-      );
-      await this.writeBundle(tx, code, this.bundleFor(input, capabilities));
-      const role = (await this.roles.byCode(tx, code))!;
-      await this.audit.append(tx, { actorId: p.id, entity: 'role', entityId: inserted.rows[0]!.id, action: 'create', before: null, after: auditView(role) });
-      return role;
-    });
+    if (await this.roles.byCode(tx, code)) throw conflict('A role with this code already exists', { code: 'taken' });
+    const inserted = await tx.query<{ id: string }>(
+      `INSERT INTO roles (code, name_en, name_ar, all_sites, site_wide_view, top_approver,
+                          admin_grant_only, signup_offered, claim_scope, sort_order, created_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9,
+               COALESCE((SELECT max(sort_order) + 10 FROM roles), 100), $10)
+       RETURNING id`,
+      [code, input.nameEn.trim(), input.nameAr.trim(), input.allSites, input.siteWideView,
+       input.topApprover, input.adminGrantOnly, input.signupOffered, input.claimScope, p.id],
+    );
+    await this.writeBundle(tx, code, this.bundleFor(input, capabilities));
+    const role = (await this.roles.byCode(tx, code))!;
+    await this.audit.append(tx, { actorId: p.id, entity: 'role', entityId: inserted.rows[0]!.id, action: 'create', before: null, after: auditView(role) });
+    return role;
   }
 
-  async update(p: Principal, code: string, input: RoleUpdate): Promise<RoleRecord> {
+  async update(p: Principal, code: string, input: RoleUpdate): Promise<RoleRecord | PendingPrivilegeOutcome> {
+    return gateRoleUpdate(this, this.privilege, p, code, input);
+  }
+
+  /** The update itself, inside the caller's transaction: flags, bundle, audit. */
+  async applyUpdate(tx: pg.PoolClient, p: Principal, code: string, input: RoleUpdate): Promise<RoleRecord> {
     this.requireRoleAdmin(p);
     const capabilities = this.checkedCapabilities(input.capabilities);
-    return withTransaction(this.pool, async (tx) => {
-      const before = await this.roles.byCode(tx, code);
-      if (!before) throw notFound('Role not found');
-      if (before.isSystem && !input.active) throw invalid('A system role cannot be deactivated', { active: 'system_role' });
-      this.assertMayRaise(p, before, input);
-      await tx.query(
-        `UPDATE roles SET name_en = $2, name_ar = $3, active = $4, all_sites = $5, site_wide_view = $6,
-                top_approver = $7, admin_grant_only = $8, signup_offered = $9, claim_scope = $10,
-                updated_at = now()
-          WHERE code = $1`,
-        [code, input.nameEn.trim(), input.nameAr.trim(), input.active, input.allSites, input.siteWideView,
-         input.topApprover, input.adminGrantOnly, input.signupOffered, input.claimScope],
-      );
-      await this.writeBundle(tx, code, this.bundleFor(input, capabilities));
-      const after = (await this.roles.byCode(tx, code))!;
-      await this.audit.append(tx, { actorId: p.id, entity: 'role', entityId: before.id, action: 'update', before: auditView(before), after: auditView(after) });
-      return after;
-    });
+    const before = await this.roles.byCode(tx, code);
+    if (!before) throw notFound('Role not found');
+    if (before.isSystem && !input.active) throw invalid('A system role cannot be deactivated', { active: 'system_role' });
+    this.assertMayRaise(p, before, input);
+    await tx.query(
+      `UPDATE roles SET name_en = $2, name_ar = $3, active = $4, all_sites = $5, site_wide_view = $6,
+              top_approver = $7, admin_grant_only = $8, signup_offered = $9, claim_scope = $10,
+              updated_at = now()
+        WHERE code = $1`,
+      [code, input.nameEn.trim(), input.nameAr.trim(), input.active, input.allSites, input.siteWideView,
+       input.topApprover, input.adminGrantOnly, input.signupOffered, input.claimScope],
+    );
+    await this.writeBundle(tx, code, this.bundleFor(input, capabilities));
+    const after = (await this.roles.byCode(tx, code))!;
+    await this.audit.append(tx, { actorId: p.id, entity: 'role', entityId: before.id, action: 'update', before: auditView(before), after: auditView(after) });
+    return after;
+  }
+
+  privilegeApplier(): PrivilegeApplier {
+    return rolePrivilegeApplier(this, this.privilege);
   }
 
   /**
@@ -151,7 +164,7 @@ export class RoleService {
     if (raised) throw forbidden('Only the Administrator can make a role a top approver, all-factories, or administrator-grant-only');
   }
 
-  private requireRoleAdmin(p: Principal): void {
+  requireRoleAdmin(p: Principal): void {
     if (!can(p, 'admin.userRoles')) throw forbidden('Only a top approver can manage roles');
   }
 }

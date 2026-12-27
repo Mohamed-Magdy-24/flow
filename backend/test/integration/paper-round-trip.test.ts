@@ -46,12 +46,21 @@ async function idOf(key: string): Promise<string> {
 
 async function setAccess(userId: string, body: { typeCodes: string[]; siteIds: string[] }): Promise<void> {
   const r = await h.call('PUT', `/access/users/${userId}`, { token: tokens.cfo!, body });
-  expect(r.status).toBe(204);
+  if (r.status === 202) {
+    expect((await h.call('POST', `/privilege-changes/${r.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} })).status).toBe(200);
+  } else {
+    expect(r.status).toBe(204);
+  }
 }
 
 async function setRights(userId: string, grants: PaperGrantInput[], token: string): Promise<void> {
   const r = await h.call('PUT', `/access/users/${userId}/paper-permissions`, { token, body: { grants } });
-  expect(r.status).toBe(200);
+  if (r.status === 202) {
+    const checker = token === tokens.gm ? tokens.cfo! : tokens.gm!;
+    expect((await h.call('POST', `/privilege-changes/${r.body.privilegeChangeRequestId}/approve`, { token: checker, body: {} })).status).toBe(200);
+  } else {
+    expect(r.status).toBe(200);
+  }
 }
 
 /** A paper raised in BNF by the standard user, submitted so its paper original can travel. */

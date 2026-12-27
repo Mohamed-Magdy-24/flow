@@ -1,2 +1,2 @@
-export * from './automation-publish-refusals.test_parts/part_0.js';
-export * from './automation-publish-refusals.test_parts/part_1.js';
+export * from './automation-publish-refusals/publishing-refuses-board-canvas-already.js';
+export * from './automation-publish-refusals/publishing-refuses-board-can-only.js';

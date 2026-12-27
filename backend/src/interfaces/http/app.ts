@@ -1,1 +1,1 @@
-export * from './app_parts/part_0.js';
+export * from './app/build-app.js';

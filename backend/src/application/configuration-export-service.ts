@@ -62,7 +62,7 @@ export class ConfigurationExportService {
                 w.id AS workflow_id, w.code AS cycle_code, w.name AS cycle_name, w.terminal_state
          FROM document_types t JOIN workflows w ON w.id = t.workflow_id ORDER BY t.code`,
       ),
-      this.pool.query('SELECT ws.workflow_id, ws.step_no, ws.role_code, u.email AS assignee_email, ws.resolver, ws.action_kind, ws.return_to, ws.requires_signature FROM workflow_steps ws LEFT JOIN users u ON u.id = ws.assignee_user_id ORDER BY ws.workflow_id, ws.step_no'),
+      this.pool.query('SELECT ws.workflow_id, ws.step_no, ws.role_code, u.email AS assignee_email, ws.resolver, ws.action_kind, ws.return_to, ws.requires_signature, ws.approval_quorum FROM workflow_steps ws LEFT JOIN users u ON u.id = ws.assignee_user_id ORDER BY ws.workflow_id, ws.step_no'),
       this.pool.query(
         `SELECT u.email, u.full_name, u.locale, dep.name_en AS department_name_en, ds.code AS department_site_code,
                 COALESCE((SELECT array_agg(s2.code ORDER BY s2.code) FROM user_sites us JOIN sites s2 ON s2.id = us.site_id WHERE us.user_id = u.id), '{}') AS site_codes,
@@ -104,7 +104,7 @@ export class ConfigurationExportService {
         resolver: x.resolver as ConfigCycle['steps'][number]['resolver'],
         actionKind: x.action_kind as ConfigCycle['steps'][number]['actionKind'],
         returnTo: x.return_to as ConfigCycle['steps'][number]['returnTo'],
-        requiresSignature: x.requires_signature as boolean,
+        requiresSignature: x.requires_signature as boolean, approvalQuorum: (x.approval_quorum as number | null) ?? 1,
       });
       stepsByWorkflow.set(x.workflow_id as string, list);
     }

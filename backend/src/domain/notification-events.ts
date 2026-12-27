@@ -31,6 +31,13 @@ export const NOTIFICATION_EVENTS = [
   'paper_spawned',
   'automation_notify',
   'automation_run_failed',
+  'privilege_change_submitted',
+  'privilege_change_approved',
+  'privilege_change_rejected',
+  'privilege_change_cancelled',
+  'privilege_change_conflict',
+  'followed_paper_update',
+  'recurring_paper_created',
 ] as const;
 
 export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];

@@ -1,3 +1,3 @@
-export * from './totp-two-factor.test_parts/part_0.js';
-export * from './totp-two-factor.test_parts/part_1.js';
-export * from './totp-two-factor.test_parts/part_2.js';
+export * from './totp-two-factor/setup.js';
+export * from './totp-two-factor/totp-enrollment-and-login.js';
+export * from './totp-two-factor/recovery-codes.js';

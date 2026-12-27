@@ -112,6 +112,8 @@ export interface PdfFormPort {
 /** One outbound call to an external system, as an integration endpoint describes it. */
 export interface IntegrationTransportInput {
   url: string;
+  /** The approved registry destination governing url; the transport dials nothing else. */
+  destination: import('../domain/approved-destination.js').ApprovedDestination;
   method: string;
   headers: {[key: string]: string};
   timeoutMs: number;

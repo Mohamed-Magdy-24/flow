@@ -1,3 +1,3 @@
-export * from './integration-core_parts/part_0.js';
-export * from './integration-core_parts/part_1.js';
-export * from './integration-core_parts/part_2.js';
+export * from './integration-core/integration-core.js';
+export * from './integration-core/summaries-and-inputs.js';
+export * from './integration-core/connection-rows-and-revocation.js';

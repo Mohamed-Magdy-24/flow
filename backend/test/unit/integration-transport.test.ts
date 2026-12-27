@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HttpIntegrationTransport } from '../../src/infrastructure/integrations/http-integration-transport.js';
 import { IntegrationSecret } from '../../src/infrastructure/security/integration-secret.js';
+import { testDestination } from '../fixtures/approved-destination.js';
 
 /**
  * The outbound attempt behind the IntegrationTransport port: the sealed secret is opened on the
@@ -13,6 +14,7 @@ describe('the integration transport', () => {
     // An IP literal: the pinned transport resolves and judges before the fetch seam,
     // so a name that does not resolve would be refused before the fake fetch is reached.
     url: 'https://203.0.113.10/hook',
+    destination: testDestination('https://203.0.113.10/hook', { allowPrivate: false }),
     method: 'POST',
     headers: { 'x-source': 'flow' },
     timeoutMs: 5_000,
@@ -61,7 +63,7 @@ describe('the integration transport', () => {
       called = true;
       return new Response('credentials', { status: 200 });
     });
-    const result = await transport.attempt({ ...input, url: 'http://169.254.169.254/latest/meta-data/' });
+    const result = await transport.attempt({ ...input, url: 'http://169.254.169.254/latest/meta-data/', destination: testDestination('http://169.254.169.254/latest/meta-data/') });
     expect(result.ok).toBe(false);
     expect(result.status).toBeNull();
     expect(called).toBe(false);

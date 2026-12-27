@@ -14,7 +14,7 @@ const tok: Record<string, string> = {};
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const who of ['cfo', 'employee', 'accountant', 'deptmanager']) tok[who] = await h.login(who);
+  for (const who of ['cfo', 'gm', 'employee', 'accountant', 'deptmanager']) tok[who] = await h.login(who);
 }, 240_000);
 
 afterAll(async () => {
@@ -52,10 +52,13 @@ async function typeWithNobody(code: string): Promise<{ typeId: string; stepId: s
   });
   expect(made.status, JSON.stringify(made.body)).toBe(201);
   const me = await h.call('GET', '/me', { token: tok.employee! });
-  await h.call('PUT', `/access/users/${(me.body as { id: string }).id}`, {
+  const accessGrant = await h.call('PUT', `/access/users/${(me.body as { id: string }).id}`, {
     token: tok.cfo!,
     body: { typeCodes: [code], siteIds: [h.sites.F1] },
   });
+  if (accessGrant.status === 202) {
+    expect((await h.call('POST', `/privilege-changes/${accessGrant.body.privilegeChangeRequestId}/approve`, { token: tok.gm!, body: {} })).status).toBe(200);
+  }
   const stages = await h.call('GET', '/rules/stages', { token: tok.cfo! });
   const stage = (stages.body.items as { id: string; typeCodes: string[] }[]).find((s) => s.typeCodes.includes(code));
   expect(stage, JSON.stringify(stages.body)).toBeTruthy();
@@ -77,8 +80,19 @@ async function submitPaper(code: string, amount = '10.00'): Promise<string> {
 
 const grant = async (body: Record<string, unknown>) => {
   const rule = await h.call('POST', '/rules', { token: tok.cfo!, body });
+  // Maker-checker: an allow waits for the GM to check it; a deny lands at once.
+  if (rule.status === 202) {
+    const checked = await h.call('POST', `/privilege-changes/${rule.body.privilegeChangeRequestId}/approve`, { token: tok.gm!, body: {} });
+    expect(checked.status, JSON.stringify(checked.body)).toBe(200);
+    return checked.body.result.id as string;
+  }
   expect(rule.status, JSON.stringify(rule.body)).toBe(201);
   return rule.body.id as string;
+};
+// Deleting a deny is an expansion: the GM checks the CFO's removal.
+const removeRule = async (id: string) => {
+  const r = await h.call('DELETE', `/rules/${id}`, { token: tok.cfo! });
+  if (r.status === 202) await h.call('POST', `/privilege-changes/${r.body.privilegeChangeRequestId}/approve`, { token: tok.gm!, body: {} });
 };
 
 describe('inbox and list visibility follow holder resolution', () => {
@@ -130,16 +144,19 @@ describe('inbox and list visibility follow holder resolution', () => {
     // The all-documents list is broader than the queue: role view-scopes may still
     // list the paper; only the holder branch follows the deny.
 
-    await h.call('DELETE', `/rules/${denyId}`, { token: tok.cfo! });
+    await removeRule(denyId);
     expect(await inboxIds('accountant')).toContain(id);
   }, 120_000);
 
   it('a role holder refused by an amount deny does not see the paper, a smaller one still shows', async () => {
     const me = await h.call('GET', '/me', { token: tok.employee! });
-    await h.call('PUT', `/access/users/${(me.body as { id: string }).id}`, {
+    const accessGrant = await h.call('PUT', `/access/users/${(me.body as { id: string }).id}`, {
       token: tok.cfo!,
       body: { typeCodes: ['PR'], siteIds: [h.sites.F1] },
     });
+    if (accessGrant.status === 202) {
+      expect((await h.call('POST', `/privilege-changes/${accessGrant.body.privilegeChangeRequestId}/approve`, { token: tok.gm!, body: {} })).status).toBe(200);
+    }
     const paper = async (amount: string) => {
       const made = await h.call('POST', '/documents', {
         token: tok.employee!,
@@ -170,7 +187,7 @@ describe('inbox and list visibility follow holder resolution', () => {
     expect(queue).not.toContain(big);
     expect(queue).toContain(small);
 
-    await h.call('DELETE', `/rules/${denyId}`, { token: tok.cfo! });
+    await removeRule(denyId);
     expect(await inboxIds('deptmanager')).toContain(big);
   }, 120_000);
 });

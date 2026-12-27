@@ -1,2 +1,2 @@
-export * from './automation-workflow-repository_parts/part_0.js';
-export * from './automation-workflow-repository_parts/part_1.js';
+export * from './automation-workflow-repository/automation-workflow-repository.js';
+export * from './automation-workflow-repository/workflow-persistence.js';

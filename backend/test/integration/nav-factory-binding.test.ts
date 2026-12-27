@@ -1,3 +1,3 @@
-export * from './nav-factory-binding.test_parts/part_0.js';
-export * from './nav-factory-binding.test_parts/part_1.js';
-export * from './nav-factory-binding.test_parts/part_2.js';
+export * from './nav-factory-binding/setup.js';
+export * from './nav-factory-binding/factory-bound-connection-personal-link.js';
+export * from './nav-factory-binding/paper-hand-over-names-accounts.js';

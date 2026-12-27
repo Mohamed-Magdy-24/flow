@@ -1,3 +1,3 @@
-export * from './acceptance-core.test_parts/part_0.js';
-export * from './acceptance-core.test_parts/part_1.js';
-export * from './acceptance-core.test_parts/part_2.js';
+export * from './acceptance-core/setup.js';
+export * from './acceptance-core/acceptance-core-slots-person-stages.js';
+export * from './acceptance-core/all-factories-role-reaches-both.js';

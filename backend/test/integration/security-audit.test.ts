@@ -12,7 +12,18 @@ afterAll(async () => {
   await h?.stop();
 });
 
-const setOv = (userKey: string, overrides: unknown[]) => h.call('PUT', `/access/users/${h.ids[userKey]}/capabilities`, { token: tokens.cfo!, body: { overrides } });
+const setOv = async (userKey: string, overrides: unknown[]) => {
+  const r = await h.call('PUT', `/access/users/${h.ids[userKey]}/capabilities`, { token: tokens.cfo!, body: { overrides } });
+  if (r.status !== 202) return r;
+  const approved = await h.call('POST', `/privilege-changes/${r.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} });
+  return { ...r, status: approved.status === 200 ? 204 : approved.status };
+};
+const reactivate = async (userId: string) => {
+  const r = await h.call('PATCH', `/access/users/${userId}/status`, { token: tokens.cfo!, body: { status: 'active' } });
+  if (r.status !== 202) return r.status;
+  const approved = await h.call('POST', `/privilege-changes/${r.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} });
+  return approved.status === 200 ? 204 : approved.status;
+};
 let n = 0;
 const denied = (s: number) => { n++; expect([403, 404], `call #${n}`).toContain(s); };
 
@@ -97,7 +108,7 @@ describe('security audit: suspension is live', () => {
     const r = await h.call('PATCH', `/access/users/${h.ids.accountant}/status`, { token: tokens.cfo!, body: { status: 'disabled' } });
     expect(r.status).toBe(204);
     expect([401, 403]).toContain((await h.call('GET', '/me', { token: tokens.accountant! })).status);
-    expect((await h.call('PATCH', `/access/users/${h.ids.accountant}/status`, { token: tokens.cfo!, body: { status: 'active' } })).status).toBe(204);
+    expect(await reactivate(h.ids.accountant!)).toBe(204);
     expect((await setOv('deptmanager', [])).status).toBe(204);
     tokens.accountant = await h.login('accountant');
     expect((await h.call('GET', '/me', { token: tokens.accountant })).status).toBe(200);
@@ -107,7 +118,7 @@ describe('security audit: suspension is live', () => {
     expect((await h.call('PATCH', `/access/users/${h.ids.accountant}/status`, { token: tokens.cfo!, body: { status: 'disabled' } })).status).toBe(204);
     const plain = await h.call('GET', '/users?includeDisabled=1', { token: tokens.cfo! });
     expect(plain.status).toBe(200);
-    expect((await h.call('PATCH', `/access/users/${h.ids.accountant}/status`, { token: tokens.cfo!, body: { status: 'active' } })).status).toBe(204);
+    expect(await reactivate(h.ids.accountant!)).toBe(204);
   });
 });
 
@@ -133,7 +144,8 @@ describe('security audit: validation', () => {
 describe('security audit: shares and masking', () => {
   it('a shared document opens its files and chat read-only, and nothing else; an unshared stranger gets nothing', async () => {
     const mk = await h.call('POST', '/users', { token: tokens.cfo!, body: { email: 'sharee@flow.test', fullName: 'Sha Ree', password: TEST_PASSWORD, roleCodes: ['standard_user'], siteIds: [h.sites.F1] } });
-    expect(mk.status).toBe(201);
+    expect(mk.status).toBe(202);
+    expect((await h.call('POST', `/privilege-changes/${mk.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} })).status).toBe(200);
     const tok = (await h.call('POST', '/auth/login', { body: { email: 'sharee@flow.test', password: TEST_PASSWORD } })).body.accessToken as string;
     const d = await f1Doc();
     denied((await h.call('GET', `/documents/${d.id}/attachments`, { token: tok })).status);

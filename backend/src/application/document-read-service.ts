@@ -1,3 +1,3 @@
-export * from './document-read-service_parts/part_1.js';
-export * from './document-read-service_parts/part_2.js';
-export * from './document-read-service_parts/part_0.js';
+export * from './document-read-service/document-detail.js';
+export * from './document-read-service/cycle-graph-and-voucher.js';
+export * from './document-read-service/document-read-service.js';

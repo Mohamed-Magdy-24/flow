@@ -1,2 +1,2 @@
-export * from './eta-e2e.test_parts/part_0.js';
-export * from './eta-e2e.test_parts/part_1.js';
+export * from './eta-e2e/setup.js';
+export * from './eta-e2e/eta-path-end-to-end.js';

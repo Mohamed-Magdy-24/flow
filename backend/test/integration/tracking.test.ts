@@ -6,11 +6,18 @@ const tokens: Record<string, string> = {};
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['cfo', 'employee', 'employee2', 'factorymanager2', 'accountant']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'gm', 'employee', 'employee2', 'factorymanager2', 'accountant']) tokens[key] = await h.login(key);
 }, 180_000);
 afterAll(async () => {
   await h?.stop();
 });
+
+const setOv = async (userId: string, overrides: unknown[]) => {
+  const r = await h.call('PUT', `/access/users/${userId}/capabilities`, { token: tokens.cfo!, body: { overrides } });
+  if (r.status !== 202) return r;
+  const approved = await h.call('POST', `/privilege-changes/${r.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} });
+  return { ...r, status: approved.status === 200 ? 204 : approved.status };
+};
 
 async function submitted(): Promise<string> {
   const c = await h.call('POST', '/documents', {
@@ -51,17 +58,17 @@ describe('paper tracking is permission gated', () => {
     expect((trail.body.events as { kind: string }[]).map((e) => e.kind)).toContain('arrived');
 
     // granting the capability from the access screen opens it; denying closes it again
-    const grant = await h.call('PUT', `/access/users/${h.ids.employee2}/capabilities`, { token: tokens.cfo!, body: { overrides: [{ key: 'tracking.view', effect: 'allow' }] } });
+    const grant = await setOv(h.ids.employee2!, [{ key: 'tracking.view', effect: 'allow' }]);
     expect(grant.status).toBe(204);
     expect((await h.call('GET', '/tracking/stuck?hours=0', { token: tokens.employee2! })).status).toBe(200);
-    await h.call('PUT', `/access/users/${h.ids.employee2}/capabilities`, { token: tokens.cfo!, body: { overrides: [] } });
+    await setOv(h.ids.employee2!, []);
     expect((await h.call('GET', '/tracking/stuck?hours=0', { token: tokens.employee2! })).status).toBe(403);
   });
 
   it('after a grant only covers the factories the person can see', async () => {
     const id = await submitted(); // an F1 document
     expect((await h.call('GET', `/tracking/documents/${id}/trail`, { token: tokens.cfo! })).status).toBe(200);
-    const grant = await h.call('PUT', `/access/users/${h.ids.factorymanager2}/capabilities`, { token: tokens.cfo!, body: { overrides: [{ key: 'tracking.view', effect: 'allow' }] } });
+    const grant = await setOv(h.ids.factorymanager2!, [{ key: 'tracking.view', effect: 'allow' }]);
     expect(grant.status).toBe(204);
     const stuck = await h.call('GET', '/tracking/stuck?hours=0', { token: tokens.factorymanager2! });
     expect(stuck.status).toBe(200);
@@ -73,7 +80,7 @@ describe('paper tracking is permission gated', () => {
     // no F1 paper is counted: every oldest-document pointer is outside F1
     const f1Ids = new Set(((await h.call('GET', '/tracking/stuck?hours=0', { token: tokens.cfo! })).body.items as { id: string; siteId: string }[]).filter((i) => i.siteId === h.sites.F1).map((i) => i.id));
     expect((load.body.holders as { oldestDocumentId: string }[]).some((l) => f1Ids.has(l.oldestDocumentId))).toBe(false);
-    await h.call('PUT', `/access/users/${h.ids.factorymanager2}/capabilities`, { token: tokens.cfo!, body: { overrides: [] } });
+    await setOv(h.ids.factorymanager2!, []);
   });
 
   it('records the paper original only with tracking.paper, and shows it only with tracking.view', async () => {
@@ -83,7 +90,7 @@ describe('paper tracking is permission gated', () => {
     expect((await h.call('GET', `/tracking/documents/${id}/paper`, { token: tokens.employee! })).status).toBe(403);
     expect((await put(tokens.employee!, { holder: 'X' })).status).toBe(403);
     // viewing is not enough to write: grant tracking.view only
-    await h.call('PUT', `/access/users/${h.ids.accountant}/capabilities`, { token: tokens.cfo!, body: { overrides: [{ key: 'tracking.view', effect: 'allow' }] } });
+    await setOv(h.ids.accountant!, [{ key: 'tracking.view', effect: 'allow' }]);
     expect((await h.call('GET', `/tracking/documents/${id}/paper`, { token: tokens.accountant! })).status).toBe(200);
     expect((await put(tokens.accountant!, { holder: 'X' })).status).toBe(403);
     // the CFO holds both by default
@@ -94,9 +101,9 @@ describe('paper tracking is permission gated', () => {
     const read = await h.call('GET', `/tracking/documents/${id}/paper`, { token: tokens.accountant! });
     expect(read.body.location).toBe('Cabinet 4, shelf 2');
     // a grant of tracking.paper alone lets them write
-    await h.call('PUT', `/access/users/${h.ids.accountant}/capabilities`, { token: tokens.cfo!, body: { overrides: [{ key: 'tracking.view', effect: 'allow' }, { key: 'tracking.paper', effect: 'allow' }] } });
+    await setOv(h.ids.accountant!, [{ key: 'tracking.view', effect: 'allow' }, { key: 'tracking.paper', effect: 'allow' }]);
     expect((await put(tokens.accountant!, { holder: null, location: 'Vault 2' })).status).toBe(200);
-    await h.call('PUT', `/access/users/${h.ids.accountant}/capabilities`, { token: tokens.cfo!, body: { overrides: [] } });
+    await setOv(h.ids.accountant!, []);
     expect((await put(tokens.accountant!, { location: 'Nope' })).status).toBe(403);
     const audit = await h.pool.query(`SELECT count(*)::int AS n FROM audit_log WHERE entity_id = $1 AND action = 'paper'`, [id]);
     expect(audit.rows[0].n).toBe(2);

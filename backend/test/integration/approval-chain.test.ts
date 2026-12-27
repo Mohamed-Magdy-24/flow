@@ -1,2 +1,2 @@
-export * from './approval-chain.test_parts/part_0.js';
-export * from './approval-chain.test_parts/part_1.js';
+export * from './approval-chain/full-9-approval-chain.js';
+export * from './approval-chain/scope-access-control.js';

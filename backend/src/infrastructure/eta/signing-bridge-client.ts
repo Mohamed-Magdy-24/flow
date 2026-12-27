@@ -1,5 +1,6 @@
 import { SigningBridgeError, type SigningBridgePort, type SigningRequest, type SigningResult } from '../../application/eta-ports.js';
 import { pinnedRequest } from '../../shared/pinned-outbound.js';
+import { operatorDestination } from '../../domain/approved-destination.js';
 
 /**
  * The Flow side of the signing bridge contract (docs/eta-signing-bridge.md).
@@ -46,8 +47,10 @@ export class HttpSigningBridge implements SigningBridgePort {
     }
     let response: Response;
     try {
+      // The bridge address is operator configuration; that is its approval,
+      // and containment pins the call to that origin and path prefix.
       const pinned = await pinnedRequest(`${this.url}/sign`, {
-        policy: 'lan',
+        destination: operatorDestination(this.url as string),
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/json', authorization: `Bearer ${this.token}` },
         body: JSON.stringify({

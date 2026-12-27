@@ -8,6 +8,7 @@ afterAll(async () => { await h?.stop(); });
 describe('new account journey (the one the mobile app walks)', () => {
   it('register, see nothing, get access, see documents without custody data, get tracking.view, see custody data', async () => {
     const cfo = await h.login('cfo');
+    const gm = await h.login('gm');
     const employee = await h.login('employee');
     const doc = await h.call('POST', '/documents', { token: employee, body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Journey doc', amount: '10.00', currency: 'EGP', payload: { payee: 'x', paymentMethod: 'cash', purpose: 'x' } } });
     await h.call('POST', `/documents/${doc.body.id}/submit`, { token: employee, body: { version: doc.body.version } });
@@ -22,7 +23,9 @@ describe('new account journey (the one the mobile app walks)', () => {
     expect(me0.body.roles).toEqual(['standard_user']);
     expect(me0.body.sites).toEqual([]);
     // an admin grants factory 1 and the voucher type; the account may now file its own document
-    expect((await h.call('PUT', `/access/users/${userId}`, { token: cfo, body: { typeCodes: ['CDV'], siteIds: [h.sites.F1] } })).status).toBe(204);
+    const accessGrant = await h.call('PUT', `/access/users/${userId}`, { token: cfo, body: { typeCodes: ['CDV'], siteIds: [h.sites.F1] } });
+    expect(accessGrant.status).toBe(202);
+    expect((await h.call('POST', `/privilege-changes/${accessGrant.body.privilegeChangeRequestId}/approve`, { token: gm, body: {} })).status).toBe(200);
     const own = await h.call('POST', '/documents', { token: t, body: { typeCode: 'CDV', siteId: h.sites.F1, summary: 'Sara own voucher', amount: '5.00', currency: 'EGP', payload: { payee: 'x', paymentMethod: 'cash', purpose: 'x' } } });
     expect(own.status).toBe(201);
     await h.call('POST', `/documents/${own.body.id}/submit`, { token: t, body: { version: own.body.version } });
@@ -33,7 +36,9 @@ describe('new account journey (the one the mobile app walks)', () => {
     expect((await h.call('GET', `/tracking/documents/${own.body.id}/paper`, { token: t })).status).toBe(403);
     expect((await h.call('GET', `/tracking/documents/${own.body.id}/trail`, { token: t })).status).toBe(403);
     // the admin grants tracking.view: custody data now opens, only for the factories she can see
-    expect((await h.call('PUT', `/access/users/${userId}/capabilities`, { token: cfo, body: { overrides: [{ key: 'tracking.view', effect: 'allow' }] } })).status).toBe(204);
+    const capGrant = await h.call('PUT', `/access/users/${userId}/capabilities`, { token: cfo, body: { overrides: [{ key: 'tracking.view', effect: 'allow' }] } });
+    expect(capGrant.status).toBe(202);
+    expect((await h.call('POST', `/privilege-changes/${capGrant.body.privilegeChangeRequestId}/approve`, { token: gm, body: {} })).status).toBe(200);
     expect((await h.call('GET', `/tracking/documents/${own.body.id}/trail`, { token: t })).status).toBe(200);
     // tracking.view is by design factory-wide: she sees custody of F1 documents, never of F2
     const e2 = await h.login('employee2');

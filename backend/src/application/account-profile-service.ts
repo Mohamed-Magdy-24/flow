@@ -1,5 +1,5 @@
 import { forbidden, invalid } from '../shared/errors.js';
-import type { Principal } from '../domain/authorization.js';
+import { resolveScopeSiteIds, siteScope, type Principal } from '../domain/authorization.js';
 import { can } from '../domain/capabilities.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { AccountCore, sniffImage } from './account-core.js';
@@ -121,11 +121,12 @@ export class AccountProfileService extends AccountCore {
 
   /** A photo is visible to its owner and to accounts that share a location with the owner (or see all locations). */
   async avatar(p: Principal, userId: string): Promise<{ data: Buffer; mime: string } | null> {
+    const resolved = await resolveScopeSiteIds(this.pool, siteScope(p));
     const r = await this.pool.query(
       `SELECT u.avatar, u.avatar_mime FROM users u
        WHERE u.id = $1 AND u.avatar IS NOT NULL
-         AND ($1 = $2 OR $3::bool OR EXISTS (SELECT 1 FROM user_sites a JOIN user_sites b ON b.site_id = a.site_id WHERE a.user_id = $2 AND b.user_id = u.id))`,
-      [userId, p.id, can(p, 'visibility.otherFactories')],
+         AND ($1 = $2 OR $3::bool OR EXISTS (SELECT 1 FROM user_sites b WHERE b.user_id = u.id AND b.site_id = ANY($4::uuid[])))`,
+      [userId, p.id, resolved === null, resolved ?? []],
     );
     return r.rows[0] ? { data: r.rows[0].avatar, mime: r.rows[0].avatar_mime } : null;
   }
@@ -133,12 +134,13 @@ export class AccountProfileService extends AccountCore {
   /** What other users may see: ID, name, photo flag. Never email or roles. Only people of the caller's own locations (all locations with visibility.otherFactories). */
   async directory(p: Principal): Promise<{ id: string; publicId: string; fullName: string; hasAvatar: boolean }[]> {
     if (!can(p, 'users.viewDirectory')) throw forbidden('The staff directory is disabled for this account');
+    const resolved = await resolveScopeSiteIds(this.pool, siteScope(p));
     const r = await this.pool.query(
       `SELECT u.id, u.public_id, u.full_name, u.avatar IS NOT NULL AS has_avatar FROM users u
        WHERE u.status = 'active'
-         AND (u.id = $1 OR $2::bool OR EXISTS (SELECT 1 FROM user_sites a JOIN user_sites b ON b.site_id = a.site_id WHERE a.user_id = $1 AND b.user_id = u.id))
+         AND (u.id = $1 OR $2::bool OR EXISTS (SELECT 1 FROM user_sites b WHERE b.user_id = u.id AND b.site_id = ANY($3::uuid[])))
        ORDER BY u.full_name`,
-      [p.id, can(p, 'visibility.otherFactories')],
+      [p.id, resolved === null, resolved ?? []],
     );
     return r.rows.map((x) => ({ id: x.id, publicId: x.public_id, fullName: x.full_name, hasAvatar: x.has_avatar }));
   }

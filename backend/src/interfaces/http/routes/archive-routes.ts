@@ -1,3 +1,3 @@
-export * from './archive-routes_parts/part_0.js';
-export * from './archive-routes_parts/part_1.js';
-export * from './archive-routes_parts/part_2.js';
+export * from './archive-routes/archive-route-inputs.js';
+export * from './archive-routes/archive-item-and-navision-routes.js';
+export * from './archive-routes/archive-policy-routes.js';

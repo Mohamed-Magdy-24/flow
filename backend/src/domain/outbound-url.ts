@@ -119,7 +119,7 @@ export function isPrivateAddress(address: string): boolean {
  * Judges one outbound address as written. The URL parser has already normalised obfuscated IPv4
  * spellings (hex, octal, single-number) to dotted form, so the checks below see the real address.
  */
-export function judgeOutboundUrl(raw: string, opts?: {allowPrivate?: boolean}): OutboundUrlVerdict {
+export function judgeOutboundUrl(raw: string): OutboundUrlVerdict {
   let url: URL;
   try {
     url = new URL(raw);
@@ -137,9 +137,12 @@ export function judgeOutboundUrl(raw: string, opts?: {allowPrivate?: boolean}): 
     return { ok: false, reason: 'This address is a cloud metadata endpoint, which no source may point at' };
   }
   const warnings: string[] = [];
-  if (isPrivateAddress(host) || host === 'localhost' || (!host.includes('.') && !host.startsWith('['))) { if(!opts?.allowPrivate && !privateDestinationAllowed(host)) return {ok:false,reason:'private destination not allowlisted'}; warnings.push(WARNING_PRIVATE); } else if (!host.includes('.')) warnings.push(WARNING_PRIVATE);
+  // Private is not refused here: saving an address only registers a pending
+  // destination (see domain/approved-destination.ts). Nothing is called
+  // until an administrator approves that exact destination, and the warning
+  // is what the person saving it — and the approver — reads.
+  if (isPrivateAddress(host) || host === 'localhost' || !host.includes('.')) warnings.push(WARNING_PRIVATE);
   if (url.protocol === 'http:') warnings.push(WARNING_HTTP);
   return { ok: true, url, warning: warnings.length > 0 ? warnings.join(' ') : null };
 }
 
-export function privateDestinationAllowed(host:string,env:Record<string,string|undefined>=process.env):boolean{return (env.OUTBOUND_PRIVATE_ALLOWLIST??'').split(',').map(h=>h.trim().toLowerCase()).includes(host.toLowerCase());}

@@ -32,6 +32,8 @@ export const configStep = z
     actionKind: z.enum(['approve', 'receive_and_approve', 'subflow']),
     returnTo: z.enum(RETURN_TARGETS as unknown as [string, ...string[]]),
     requiresSignature: z.boolean(),
+    /** Distinct approvers the stage needs (#15); older files omit it and mean 1. */
+    approvalQuorum: z.number().int().min(1).max(20).default(1),
   })
   .strict()
   .refine((s) => s.actionKind === 'subflow' || s.roleCode !== null || s.assigneeEmail !== null, 'holder');

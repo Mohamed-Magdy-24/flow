@@ -10,7 +10,7 @@ const SIGNATURE = { mime: 'image/png', data: PNG.toString('base64') };
 beforeAll(async () => {
   h = await startHarness();
   departmentId = (await h.pool.query(`SELECT d.id FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.code = 'BNF' ORDER BY d.name_en LIMIT 1`)).rows[0].id;
-  for (const key of ['cfo', 'employee', 'deptmanager', 'factorymanager', 'accountant', 'supervisor', 'accountsmanager']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'gm', 'employee', 'deptmanager', 'factorymanager', 'accountant', 'supervisor', 'accountsmanager']) tokens[key] = await h.login(key);
 }, 180_000);
 
 afterAll(async () => {
@@ -51,7 +51,11 @@ async function grantEmployee(): Promise<void> {
     token: tokens.cfo!,
     body: { typeCodes: types.body.items.map((x: { code: string }) => x.code), siteIds: [h.sites.F1] },
   });
-  expect(r.status).toBe(204);
+  if (r.status === 202) {
+    expect((await h.call('POST', `/privilege-changes/${r.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} })).status).toBe(200);
+  } else {
+    expect(r.status).toBe(204);
+  }
 }
 
 async function submitted(code: string): Promise<string> {

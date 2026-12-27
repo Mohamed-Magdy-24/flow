@@ -4,7 +4,7 @@ import { Readable } from 'node:stream';
 import type { TextExtractor, ZipReader } from './ports.js';
 import { conflict, forbidden, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { scopeIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
+import { resolveScopeSiteIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 import type { ArchiveRepository, ArchiveItemRow } from '../infrastructure/repositories/archive-repository.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { AttachmentStore, StagedFile } from '../infrastructure/storage/local-attachment-store.js';
@@ -109,12 +109,12 @@ export abstract class ArchiveCore {
   }
   /** Factories whose archive the account may read: visible factories that also pass archive.view. */
   protected async readableSiteIds(p: Principal): Promise<string[]> {
-    const vis = siteScope(p);
-    const all = vis.kind==='all' ? (await this.pool.query('SELECT id FROM sites')).rows.map((r) => r.id as string) : [...scopeIds(vis)];
+    const resolved = await resolveScopeSiteIds(this.pool, siteScope(p));
+    const all = resolved ?? (await this.pool.query('SELECT id FROM sites')).rows.map((r) => r.id as string);
     return all.filter((id) => can(p, 'archive.view', id));
   }
   async createItem(p: Principal, input: NewArchiveItem): Promise<ArchiveItemRow> {
-    if (!can(p, 'archive.upload', input.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
+    if (!can(p, 'archive.upload', input.siteId) || !scopeAllowsSite(siteScope(p), input.siteId)) throw forbidden('Uploading to the archive is not allowed for your account');
     const site = await this.pool.query('SELECT id FROM sites WHERE id = $1', [input.siteId]);
     if (!site.rows[0]) throw notFound('Factory not found');
     const id = await withTransaction(this.pool, async (tx) => {
@@ -193,7 +193,7 @@ export abstract class ArchiveCore {
       [itemId, this.listCap],
     );
     return r.rows
-      .filter((x) => vis.kind==='all' || scopeAllowsSite(vis,x.site_id as string))
+      .filter((x) => scopeAllowsSite(vis,x.site_id as string))
       .map((x) => ({ documentId: x.id as string, number: x.number as string | null, summary: x.summary as string, status: x.status as string, typeCode: x.type_code as string }));
   }
 }

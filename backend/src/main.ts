@@ -186,3 +186,14 @@ every(config.push.tickMs, () =>
       .catch((err: unknown) => app.log.error({ err }, 'push dispatch failed')),
   ),
 );
+
+// Recurring papers (#54): a due rule raises one fresh draft for its owner. The slot advances
+// past missed cadences inside the sweep, so a restart never raises a backlog of copies.
+every(15 * MS_PER_MINUTE, () =>
+  runExclusive(directPool, JOB_LOCK.recurringPapers, () =>
+    services.paperExtras
+      .sweepRecurring()
+      .then((r) => { if (r.created + r.paused > 0) app.log.info(r, 'recurring papers sweep'); })
+      .catch((err: unknown) => app.log.error({ err }, 'recurring papers sweep failed')),
+  ),
+);

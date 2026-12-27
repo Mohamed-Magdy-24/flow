@@ -6,7 +6,7 @@ const tokens: Record<string, string> = {};
 
 beforeAll(async () => {
   h = await startHarness();
-  for (const key of ['cfo', 'employee']) tokens[key] = await h.login(key);
+  for (const key of ['cfo', 'gm', 'employee']) tokens[key] = await h.login(key);
 }, 180_000);
 
 afterAll(async () => {
@@ -26,8 +26,11 @@ describe('user admin', () => {
       token: tokens.cfo!,
       body: { email: 'newaccountant@test.flow.demo', fullName: 'Nadia New', password: 'Passw0rd!x', roleCodes: ['standard_user', 'accountant'], departmentId: dept.id, siteIds: [h.sites.F1] },
     });
-    expect(r.status).toBe(201);
+    // Maker-checker: the account waits bare and disabled until the GM approves its grant.
+    expect(r.status).toBe(202);
     const { id } = r.body as { id: string };
+    expect((await h.call('POST', '/auth/login', { body: { email: 'newaccountant@test.flow.demo', password: 'Passw0rd!x' } })).status).not.toBe(200);
+    expect((await h.call('POST', `/privilege-changes/${(r.body as { privilegeChangeRequestId: string }).privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} })).status).toBe(200);
 
     const login = await h.call('POST', '/auth/login', { body: { email: 'newaccountant@test.flow.demo', password: 'Passw0rd!x' } });
     expect(login.status).toBe(200);
@@ -39,7 +42,8 @@ describe('user admin', () => {
     expect(created.departmentId).toBe(dept.id);
 
     const replace = await h.call('PUT', `/users/${id}/roles`, { token: tokens.cfo!, body: { roleCodes: ['standard_user', 'purchasing_manager'] } });
-    expect(replace.status).toBe(204);
+    expect(replace.status).toBe(202);
+    expect((await h.call('POST', `/privilege-changes/${replace.body.privilegeChangeRequestId}/approve`, { token: tokens.gm!, body: {} })).status).toBe(200);
     const after = await h.call('GET', '/users', { token: tokens.cfo! });
     const updated = (after.body as { items: { id: string; roleCodes: string[] }[] }).items.find((u) => u.id === id)!;
     expect(updated.roleCodes.sort()).toEqual(['purchasing_manager', 'standard_user']);

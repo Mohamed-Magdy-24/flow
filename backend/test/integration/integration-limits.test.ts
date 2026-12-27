@@ -1,2 +1,2 @@
-export * from './integration-limits.test_parts/part_0.js';
-export * from './integration-limits.test_parts/part_1.js';
+export * from './integration-limits/per-user-connection-reaching-paper.js';
+export * from './integration-limits/revoked-token.js';

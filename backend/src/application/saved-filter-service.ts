@@ -1,7 +1,6 @@
 import type pg from 'pg';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
-import type { Principal } from '../domain/authorization.js';
-import { can } from '../domain/capabilities.js';
+import { resolveScopeSiteIds, siteScope, type Principal } from '../domain/authorization.js';
 import type { DocumentFilterParams } from '../domain/document-filters.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 
@@ -57,6 +56,7 @@ export class SavedFilterService {
   constructor(private readonly pool: pg.Pool, private readonly audit: AuditRepository) {}
 
   async list(p: Principal): Promise<SavedFilterRow[]> {
+    const resolved = await resolveScopeSiteIds(this.pool, siteScope(p));
     const r = await this.pool.query(
       `SELECT ${FILTER_COLUMNS} FROM saved_filters f JOIN users owner ON owner.id = f.user_id
        WHERE f.user_id = $1
@@ -67,7 +67,7 @@ export class SavedFilterService {
                 OR (sh.subject_kind = 'role' AND sh.subject_role = ANY($2::text[]))
                 OR (sh.subject_kind = 'site' AND ($3::boolean OR sh.subject_site_id = ANY($4::uuid[])))))
        ORDER BY f.created_at ASC, f.id`,
-      [p.id, [...p.roles], can(p, 'visibility.otherFactories'), [...p.siteIds]],
+      [p.id, [...p.roles], resolved === null, resolved ?? []],
     );
     const rows = r.rows as Omit<SavedFilterRow, 'shares'>[];
     const mine = rows.filter((row) => row.mine).map((row) => row.id);

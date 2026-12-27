@@ -60,19 +60,21 @@ export function rulesRoutes(app: FastifyInstance, s: Services): void {
 
   app.get('/rules', guardRead, async (req) => s.rules.list(requirePrincipal(req)));
 
+  // Maker-checker: an expansion waits for a checker (202, nothing applied yet);
+  // a restrictive change applies at once (201/204 as before).
   app.post('/rules', guardWrite, async (req, reply) => {
-    const created = await s.rules.create(requirePrincipal(req), parse(ruleBody, req.body));
-    return reply.status(201).send(created);
+    const outcome = await s.rules.create(requirePrincipal(req), parse(ruleBody, req.body));
+    return reply.status(outcome.status === 'pending' ? 202 : 201).send(outcome);
   });
 
   app.patch('/rules/:id', guardWrite, async (req, reply) => {
-    await s.rules.update(requirePrincipal(req), parse(idParam, req.params).id, parse(ruleBody, req.body));
-    return reply.status(204).send();
+    const outcome = await s.rules.update(requirePrincipal(req), parse(idParam, req.params).id, parse(ruleBody, req.body));
+    return outcome.status === 'pending' ? reply.status(202).send(outcome) : reply.status(204).send();
   });
 
   app.delete('/rules/:id', guardWrite, async (req, reply) => {
-    await s.rules.remove(requirePrincipal(req), parse(idParam, req.params).id);
-    return reply.status(204).send();
+    const outcome = await s.rules.remove(requirePrincipal(req), parse(idParam, req.params).id);
+    return outcome.status === 'pending' ? reply.status(202).send(outcome) : reply.status(204).send();
   });
 
   app.get('/rules/stages', guardRead, async (req) => ({ items: await s.rules.stages(requirePrincipal(req)) }));

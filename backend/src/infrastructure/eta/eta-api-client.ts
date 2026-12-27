@@ -1,6 +1,7 @@
 import type { EtaApiPort, EtaEnvironment, EtaSubmitInput, EtaSubmitResult } from '../../application/eta-ports.js';
 import { CircuitBreakers, CircuitOpenError, isDependencyFailureStatus, type CircuitBreakerOptions } from '../../shared/circuit-breaker.js';
 import { pinnedRequest } from '../../shared/pinned-outbound.js';
+import { operatorDestination, publicDestination } from '../../domain/approved-destination.js';
 /**
  * ETA's eInvoicing API, as ETA documents it (sdk.invoicing.eta.gov.eg/api/, retrieved 2026-12-14).
  *
@@ -12,8 +13,7 @@ import { pinnedRequest } from '../../shared/pinned-outbound.js';
  *   in acceptedDocuments / rejectedDocuments, and the real validation finishes asynchronously.
  * - Errors are {error: {code, message, target}}, with the correlation id in a response header.
  *
- * The secret is passed in, used for the token request and the Basic header, and never written to a
- * message, a log line or an error. Every error string that leaves this class is scrubbed first.
+ * The secret is passed in and never written to a message, log or error; every error string is scrubbed first.
  */
 export const ETA_ENDPOINTS: Readonly<Record<EtaEnvironment, { identityBaseUrl: string; apiBaseUrl: string }>> = {
   preproduction: { identityBaseUrl: 'https://id.preprod.eta.gov.eg', apiBaseUrl: 'https://api.preprod.invoicing.eta.gov.eg' },
@@ -102,7 +102,7 @@ export class EtaApiClient implements EtaApiPort {
         .run(
           () =>
             pinnedRequest(url, {
-              policy: this.customEndpoints ? 'lan' : 'public',
+              destination: this.customEndpoints ? operatorDestination(url, '/') : publicDestination(url, '/'),
               method: init.method ?? 'GET',
               headers: (init.headers ?? {}) as {[key: string]: string},
               ...(typeof init.body === 'string' ? { body: init.body } : {}),

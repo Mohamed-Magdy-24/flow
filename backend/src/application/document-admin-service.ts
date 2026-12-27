@@ -1,2 +1,2 @@
-export * from './document-admin-service_parts/part_1.js';
-export * from './document-admin-service_parts/part_0.js';
+export * from './document-admin-service/type-update-and-inputs.js';
+export * from './document-admin-service/document-admin-service.js';

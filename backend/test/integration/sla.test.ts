@@ -54,6 +54,7 @@ describe('waiting-time reminders and escalation', () => {
     const noRepeat = await h.services.sla.sweep({ remindAfterHours: 24, escalateAfterHours: 48 });
     expect(noRepeat.escalated).toBe(0);
     const audit = await h.pool.query(`SELECT action FROM audit_log WHERE entity_id = $1 AND action IN ('remind','escalate')`, [id]);
-    expect(audit.rows.map((x) => x.action).sort()).toEqual(['escalate', 'remind']);
+    // Manager notice at 24h and senior escalation at 48h are separate escalate entries.
+    expect(audit.rows.map((x) => x.action).sort()).toEqual(['escalate', 'escalate', 'remind']);
   });
 });

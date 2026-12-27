@@ -9,6 +9,9 @@
  * text. Alerting must never break the request path: every failure here is
  * swallowed after counting.
  */
+import { operatorDestination } from '../../domain/approved-destination.js';
+import { pinnedRequest } from '../../shared/pinned-outbound.js';
+
 export type AlertKind = 'server_errors' | 'auth_failures';
 
 export interface AlertSinkOptions {
@@ -25,12 +28,15 @@ const DEFAULT_WINDOW_MS = 5 * 60_000;
 const DEFAULT_COOLDOWN_MS = 15 * 60_000;
 
 async function postJson(url: string, body: string, timeoutMs: number): Promise<void> {
-  await fetch(url, {
+  // The alert webhook is operator configuration, so it is an operator
+  // destination — but still pinned: judged DNS, no redirect leaves it, and
+  // a metadata address in configuration is refused like anywhere else.
+  await pinnedRequest(url, {
+    destination: operatorDestination(url),
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body,
     signal: AbortSignal.timeout(timeoutMs),
-    redirect: 'error',
   });
 }
 

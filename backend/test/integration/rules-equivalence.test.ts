@@ -1,3 +1,3 @@
-export * from './rules-equivalence.test_parts/part_0.js';
-export * from './rules-equivalence.test_parts/part_1.js';
-export * from './rules-equivalence.test_parts/part_2.js';
+export * from './rules-equivalence/migration-and-role-equivalence.js';
+export * from './rules-equivalence/equivalence-every-shape-per-person.js';
+export * from './rules-equivalence/field-level-control-reaches-payload.js';

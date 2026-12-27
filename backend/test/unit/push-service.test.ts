@@ -1,3 +1,3 @@
-export * from './push-service.test_parts/part_0.js';
-export * from './push-service.test_parts/part_1.js';
-export * from './push-service.test_parts/part_2.js';
+export * from './push-service/setup.js';
+export * from './push-service/push-service.js';
+export * from './push-service/push-routes.js';

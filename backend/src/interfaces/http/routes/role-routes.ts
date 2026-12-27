@@ -25,10 +25,13 @@ export function roleRoutes(app: FastifyInstance, s: Services): void {
   const guard = { preHandler: authenticateWith(s, 'admin.userRoles') };
 
   app.get('/roles', guard, async (req) => ({ items: await s.roles.list(requirePrincipal(req)) }));
-  app.post('/roles', guard, async (req, reply) =>
-    reply.status(201).send(await s.roles.create(requirePrincipal(req), parse(createBody, req.body))),
-  );
-  app.put('/roles/:code', guard, async (req) =>
-    s.roles.update(requirePrincipal(req), parse(codeParam, req.params).code, parse(updateBody, req.body)),
-  );
+  // Maker-checker: an expansion waits for a checker (202, nothing applied yet).
+  app.post('/roles', guard, async (req, reply) => {
+    const outcome = await s.roles.create(requirePrincipal(req), parse(createBody, req.body));
+    return reply.status('privilegeChangeRequestId' in outcome ? 202 : 201).send(outcome);
+  });
+  app.put('/roles/:code', guard, async (req, reply) => {
+    const outcome = await s.roles.update(requirePrincipal(req), parse(codeParam, req.params).code, parse(updateBody, req.body));
+    return reply.status('privilegeChangeRequestId' in outcome ? 202 : 200).send(outcome);
+  });
 }

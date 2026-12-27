@@ -1,4 +1,6 @@
 import { can, stageDecision, capabilityDecision } from './capabilities.js';
+import { deniedSiteIds, scopeIds, siteDecision, siteScope } from './site-scope.js';
+export * from './site-scope.js';
 import type { Rule } from './rules/rule.js';
 import { ROLE, type PrincipalRoleFlags, type RoleCode } from './roles.js';
 export interface Principal {
@@ -42,18 +44,20 @@ export interface StepContext {
 export const hasRole = (p: Principal, role: RoleCode): boolean => p.roles.includes(role);
 export const hasAnyRole = (p: Principal, roles: readonly RoleCode[]): boolean => roles.some((r) => hasRole(p, r));
 /**
- * A factory is in reach when a rule allows factory.access on it (the account is assigned to it) or
- * when a rule gives the account the factories beyond its own. A deny on that reach removes the
- * reach, never the account's own factory.
+ * A factory is in reach when the rules about reaching factories allow it:
+ * assignment (factory.access) or seeing other factories
+ * (visibility.otherFactories), evaluated together so a deny that wins in the
+ * documented order removes the reach — including a factory-scoped deny on an
+ * assigned factory, and a hard deny anywhere. See siteDecision.
  */
 export function hasSiteAccess(p: Principal, siteId: string): boolean {
-  return capabilityDecision(p, 'factory.access', siteId).allowed || can(p, 'visibility.otherFactories', siteId);
+  return siteDecision(p, siteId).allowed;
 }
 /**
  * Who may act on a step (spec 2.3, 4.1). Segregation of duties: not the creator,
  * and nobody who already approved the same document at another stage.
  */
-export type StageAuthorityStep = { id?: string | null; roleCode: string | null; resolver: string; assigneeUserId?: string | null; actionKind?: string };
+export type StageAuthorityStep = { id?: string | null; stepNo?: number; roleCode: string | null; resolver: string; assigneeUserId?: string | null; actionKind?: string };
 const approvalFacts = (ctx: StepContext) => ({ ...ctx.paper, siteId: ctx.siteId, creatorId: ctx.creatorId });
 /** The account-level gate and segregation apply to direct and delegated decisions alike. */
 function mayDecide(p: Principal, ctx: StepContext, ignoreCreator = false): boolean {
@@ -115,22 +119,11 @@ export function canActOnBehalf(
   if (!mayDecide(p, ctx)) return null;
   for (const d of delegators) {
     if (d.id === ctx.creatorId) continue;
-    if (canActOnStep(d, step, ctx)) return d.id;
+    // Transferred to the delegate by name (#13): judge the delegator as the assignee.
+    const seat = ctx.assigneeId === p.id ? { ...ctx, assigneeId: d.id } : ctx;
+    if (canActOnStep(d, step, seat)) return d.id;
   }
   return null;
-}
-
-/**
- * The factories whose documents the principal may see: 'all' when they hold
- * visibility.otherFactories outright, otherwise their own factories plus any
- * factory a scoped allow override names.
- */
-export function visibleSiteIds(p: Principal): readonly string[] | 'all' {
-  if (can(p, 'visibility.otherFactories')) return 'all';
-  const extra = p.rules
-    .filter((r) => r.subject.kind === 'person' && r.action === 'visibility.otherFactories' && r.effect === 'allow' && r.resource.kind === 'factory' && r.resource.siteId !== null)
-    .map((r) => r.resource.siteId as string);
-  return [...new Set([...p.siteIds, ...extra])];
 }
 
 /** Departments the account may see: managed ones (unless departments.viewOwn is denied), plus department-scoped grants. */
@@ -150,29 +143,32 @@ export function hasAllDepartments(p: Principal, siteId: string): boolean {
 export type ViewScope =
   | { kind: 'own' }
   | { kind: 'department'; departmentIds: readonly string[] }
-  | { kind: 'site'; siteIds: readonly string[] | 'all' };
+  | { kind: 'site'; siteIds: readonly string[] | 'all'; excludedSiteIds?: readonly string[] };
 
 /** Union of the visibility granted by each of the principal's roles (spec 2.3). */
 export function viewScopes(p: Principal): ViewScope[] {
   const scopes: ViewScope[] = [{ kind: 'own' }];
+  const denied = deniedSiteIds(p);
   const deptIds = hasRole(p, ROLE.DEPT_MANAGER) || p.rules.some((r) => r.action === 'departments.viewSpecific')
     ? visibleDepartmentIds(p)
     : [];
   if (deptIds.length > 0) scopes.push({ kind: 'department', departmentIds: deptIds });
   for (const siteId of p.siteIds) {
-    if (hasAllDepartments(p, siteId)) scopes.push({ kind: 'site', siteIds: [siteId] });
+    if (!denied.includes(siteId) && hasAllDepartments(p, siteId)) scopes.push({ kind: 'site', siteIds: [siteId] });
   }
-  const globalVis = can(p, 'visibility.otherFactories');
   const siteWide = p.roleFlags?.siteWideView === true;
   const vis = siteScope(p);
-  if (globalVis) {
+  if (vis.kind === 'all') {
     scopes.push({ kind: 'site', siteIds: 'all' });
+  } else if (vis.kind === 'allExcept') {
+    // A global allow with a factory-scoped deny: every factory but the denied ones.
+    scopes.push({ kind: 'site', siteIds: 'all', excludedSiteIds: vis.excludedIds });
   } else if (siteWide) {
     // Site-wide roles see every document of the factories they can access: their own,
-    // plus any factory a scoped visibility allow names.
-    scopes.push({ kind: 'site', siteIds: vis.kind==='all' ? 'all' : scopeIds(vis) });
-  } else if (vis.kind!=='all' && scopeIds(vis).some((s) => !p.siteIds.includes(s))) {
-    // A scoped visibility allow opens exactly those factories, nothing else.
+    // plus any factory a scoped reach allow names, minus any a deny removes.
+    scopes.push({ kind: 'site', siteIds: scopeIds(vis) });
+  } else if (scopeIds(vis).some((s) => !p.siteIds.includes(s))) {
+    // A scoped reach allow opens exactly those factories, nothing else.
     scopes.push({ kind: 'site', siteIds: scopeIds(vis).filter((s) => !p.siteIds.includes(s)) });
   }
   return scopes;
@@ -188,11 +184,16 @@ export interface ViewContext {
 export function canView(p: Principal, doc: ViewContext): boolean {
   if (doc.creatorId === p.id) return true;
   if (doc.status === 'DRAFT') return false;
+  // A factory a deny decides against the account stays closed even when a
+  // department or site-wide scope would otherwise reach the paper.
+  if (deniedSiteIds(p).includes(doc.siteId)) return false;
   return viewScopes(p).some((scope) => {
     if (scope.kind === 'department') return doc.departmentId !== null && scope.departmentIds.includes(doc.departmentId);
-    if (scope.kind === 'site') return scope.siteIds === 'all' || scope.siteIds.includes(doc.siteId);
+    if (scope.kind === 'site') {
+      return scope.siteIds === 'all'
+        ? !(scope.excludedSiteIds ?? []).includes(doc.siteId)
+        : scope.siteIds.includes(doc.siteId);
+    }
     return false;
   });
 }
-
-import { siteScope, scopeIds } from './site-scope.js'; export * from './site-scope.js';

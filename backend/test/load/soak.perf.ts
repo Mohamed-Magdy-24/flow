@@ -1,3 +1,3 @@
-export * from './soak.perf_parts/part_0.js';
-export * from './soak.perf_parts/part_1.js';
-export * from './soak.perf_parts/part_2.js';
+export * from './soak/setup.js';
+export * from './soak/workers.js';
+export * from './soak/soak.js';

@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { canActOnStep, canRelay, canView, type Principal, type StepContext } from '../domain/authorization.js';
+import { canActOnStep, canRelay, canView, deniedSiteIds, type Principal, type StepContext } from '../domain/authorization.js';
 import type { DocumentRepository, DocumentRow } from '../infrastructure/repositories/document-repository.js';
 
 /**
@@ -13,6 +13,8 @@ export async function canOpenDocument(
   doc: DocumentRow,
 ): Promise<boolean> {
   if (canView(p, doc)) return true;
+  // A share, a stage or a relay never reopens a factory a deny closes.
+  if (doc.creatorId !== p.id && deniedSiteIds(p).includes(doc.siteId)) return false;
   if ((await db.query('SELECT 1 FROM document_shares WHERE document_id = $1 AND user_id = $2', [doc.id, p.id])).rows.length) return true;
   if (doc.status === 'RETURNED_TO_ADMIN' && canRelay(p, doc.siteId)) return true;
   if (doc.status !== 'IN_REVIEW') return false;

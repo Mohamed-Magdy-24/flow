@@ -1,2 +1,2 @@
-export * from './subflow.test_parts/part_0.js';
-export * from './subflow.test_parts/part_1.js';
+export * from './subflow/setup.js';
+export * from './subflow/subflow-stage-invoking-another-paper.js';

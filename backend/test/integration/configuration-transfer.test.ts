@@ -1,3 +1,3 @@
-export * from './configuration-transfer.test_parts/part_0.js';
-export * from './configuration-transfer.test_parts/part_1.js';
-export * from './configuration-transfer.test_parts/part_2.js';
+export * from './configuration-transfer/setup.js';
+export * from './configuration-transfer/configuration-export-import.js';
+export * from './configuration-transfer/makes-new-cycle-version-when.js';

@@ -8,6 +8,7 @@ import { startHarness, type Harness } from './harness.js';
  */
 let h: Harness;
 let cfo = '';
+let gm = '';
 let employee = '';
 let outsider = '';
 let docId = '';
@@ -15,6 +16,7 @@ let docId = '';
 beforeAll(async () => {
   h = await startHarness();
   cfo = await h.login('cfo');
+  gm = await h.login('gm');
   employee = await h.login('employee');
   outsider = await h.login('employee2');
   const made = await h.call('POST', '/documents', {
@@ -49,6 +51,6 @@ describe('an e-invoice the person cannot see', () => {
     const after = await h.pool.query('SELECT count(*)::int AS n FROM eta_submissions WHERE document_id = $1', [docId]);
     expect(after.rows[0].n).toBe(before.rows[0].n);
 
-    await h.call('DELETE', `/rules/${rule.body.id}`, { token: cfo });
+    { const del = await h.call('DELETE', `/rules/${rule.body.id}`, { token: cfo }); if (del.status === 202) await h.call('POST', `/privilege-changes/${del.body.privilegeChangeRequestId}/approve`, { token: gm, body: {} }); }
   });
 });

@@ -1,7 +1,7 @@
 import { conflict, forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type pg from 'pg';
-import { canRelay, canView, hasSiteAccess, type Principal } from '../domain/authorization.js';
+import { canRelay, canView, deniedSiteIds, hasSiteAccess, siteScope, type Principal } from '../domain/authorization.js';
 import { capabilityRefusal } from '../domain/capabilities.js';
 import { canOpenDocument } from './document-visibility.js';
 import * as state from '../domain/document-state.js';
@@ -143,7 +143,8 @@ export class DocumentActionsService extends DocumentSubflowCore {
       if (!(await canOpenDocument(tx, this.docs, p, doc))) throw notFound('Document not found');
       const target = await this.users.loadPrincipal(tx, toUserId);
       if (!target || toUserId === p.id) throw invalid('Choose another colleague', { userId: 'unknown' });
-      if (!target.siteIds.includes(doc.siteId) && !can(p, 'visibility.otherFactories')) throw forbidden('That colleague is outside this factory');
+      if (deniedSiteIds(target).includes(doc.siteId)) throw forbidden('That colleague is outside this factory');
+      if (!hasSiteAccess(target, doc.siteId) && siteScope(p).kind !== 'all') throw forbidden('That colleague is outside this factory');
       await tx.query('INSERT INTO document_shares (document_id, user_id, granted_by) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [id, toUserId, p.id]);
       await this.audit.append(tx, { actorId: p.id, entity: 'document', entityId: id, action: 'forward', before: null, after: { toUserId } });
       await this.notifications.insertMany(tx, [{ userId: toUserId, documentId: id, event: 'document_forwarded', payload: { typeCode: doc.typeCode } }]);

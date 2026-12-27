@@ -93,8 +93,8 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
   app.get('/access/users', guard, async (req) => ({ items: await s.accounts.listAccess(requirePrincipal(req)) }));
   app.get('/access/users/:id/capabilities', guard, async (req) => ({ overrides: await s.accounts.listCapabilityOverrides(requirePrincipal(req), parse(idParam, req.params).id) }));
   app.put('/access/users/:id/capabilities', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => {
-    await s.accounts.setCapabilityOverrides(requirePrincipal(req), parse(idParam, req.params).id, parse(capabilitiesBody, req.body).overrides);
-    return reply.status(204).send();
+    const pending = await s.accounts.setCapabilityOverrides(requirePrincipal(req), parse(idParam, req.params).id, parse(capabilitiesBody, req.body).overrides);
+    return pending ? reply.status(202).send(pending) : reply.status(204).send();
   });
   app.put('/access/users/:id', { preHandler: authenticateWith(s, 'admin.access') }, async (req, reply) => {
     // Paper rights travel on their own endpoint. Accepting them here and dropping them was a silent
@@ -102,16 +102,16 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
     if (req.body && typeof req.body === 'object' && 'paperPermissions' in (req.body as {[key: string]: unknown})) {
       throw invalid('Paper rights are set on PUT /access/users/:id/paper-permissions', { paperPermissions: 'separate_endpoint' });
     }
-    await s.accounts.setAccess(requirePrincipal(req), parse(idParam, req.params).id, parse(accessBody, req.body));
-    return reply.status(204).send();
+    const pending = await s.accounts.setAccess(requirePrincipal(req), parse(idParam, req.params).id, parse(accessBody, req.body));
+    return pending ? reply.status(202).send(pending) : reply.status(204).send();
   });
   app.patch('/access/users/:id/status', guard, async (req, reply) => {
-    await s.accounts.setStatus(requirePrincipal(req), parse(idParam, req.params).id, parse(statusBody, req.body).status);
-    return reply.status(204).send();
+    const pending = await s.accounts.setStatus(requirePrincipal(req), parse(idParam, req.params).id, parse(statusBody, req.body).status);
+    return pending ? reply.status(202).send(pending) : reply.status(204).send();
   });
   app.put('/access/users/:id/read-only', { preHandler: authenticateWith(s, 'admin.userRoles') }, async (req, reply) => {
-    await s.accounts.setReadOnly(requirePrincipal(req), parse(idParam, req.params).id, parse(readOnlyBody, req.body).readOnly);
-    return reply.status(204).send();
+    const pending = await s.accounts.setReadOnly(requirePrincipal(req), parse(idParam, req.params).id, parse(readOnlyBody, req.body).readOnly);
+    return pending ? reply.status(202).send(pending) : reply.status(204).send();
   });
   app.delete('/access/users/:id', { preHandler: authenticateWith(s, 'users.delete') }, async (req, reply) => {
     await s.accounts.deleteUser(requirePrincipal(req), parse(idParam, req.params).id);

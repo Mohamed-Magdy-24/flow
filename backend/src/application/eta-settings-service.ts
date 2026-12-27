@@ -1,2 +1,2 @@
-export * from './eta-settings-service_parts/part_1.js';
-export * from './eta-settings-service_parts/part_0.js';
+export * from './eta-settings-service/issuer-profile-and-tax-codes.js';
+export * from './eta-settings-service/eta-settings-service.js';
