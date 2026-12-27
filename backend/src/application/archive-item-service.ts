@@ -2,7 +2,7 @@ import { can } from '../domain/capabilities.js';
 import { Readable } from 'node:stream';
 import { forbidden, invalid, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { visibleSiteIds, scopeIds, siteScope, type Principal } from '../domain/authorization.js';
+import { scopeIds, siteScope, type Principal } from '../domain/authorization.js';
 import type { ArchiveItemRow, ArchiveFileRow } from '../infrastructure/repositories/archive-repository.js';
 import { uploadRefused } from '../domain/upload-policy.js';
 import { peekHead } from '../shared/peek-stream.js';

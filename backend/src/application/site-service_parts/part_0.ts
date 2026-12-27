@@ -6,7 +6,7 @@ import type { RoleRecord } from '../../domain/roles.js';
 import { claimScopeFor, isClaimedScope } from '../../domain/role-claims.js';
 import { RoleRepository } from '../../infrastructure/repositories/role-repository.js';
 import type { RoleClaimRepository } from '../../infrastructure/repositories/role-claim-repository.js';
-import { visibleSiteIds, scopeIds, scopeAllowsSite, siteScope, type Principal } from '../../domain/authorization.js';
+import { scopeIds, scopeAllowsSite, siteScope, type Principal } from '../../domain/authorization.js';
 import { assertSitesInScope } from '../user-scope.js';
 import { can } from '../../domain/capabilities.js';
 import { normalizeEmail, normalizeFullName } from '../../domain/identity-text.js';

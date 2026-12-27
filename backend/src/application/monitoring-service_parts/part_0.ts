@@ -1,7 +1,7 @@
 import { __MonitoringService_papers as __delegate_MonitoringService_papers } from './part_1.js';
 import type pg from 'pg';
 import { forbidden } from '../../shared/errors.js';
-import { visibleSiteIds, scopeIds, scopeAllowsSite, siteScope, type Principal } from '../../domain/authorization.js';
+import { scopeIds, scopeAllowsSite, siteScope, type Principal } from '../../domain/authorization.js';
 import { can } from '../../domain/capabilities.js';
 import { MONITORING_PEOPLE_LIMIT, NO_MATCH_ID } from '../../shared/constants.js';
 import { emptyCounts, addCounts, mergeMoney, moneyList } from './part_1.js';

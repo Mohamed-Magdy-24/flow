@@ -1,7 +1,7 @@
 import { can } from '../domain/capabilities.js';
 import { conflict, forbidden, notFound } from '../shared/errors.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { visibleSiteIds, scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
+import { scopeAllowsSite, siteScope, type Principal } from '../domain/authorization.js';
 import { ArchiveCore, type LinkedDocument } from './archive-core.js';
 
 /**
