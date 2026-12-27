@@ -1,10 +1,14 @@
 # 63-suggestions audit
 
-Audited 2026-12-27 against `main` at `4adb38b`, read-only grep evidence
-(`web/src`, `backend/src`, `backend/migrations`, `mobile/lib`, plus `docs/`).
-No code was changed for this audit.
+First audited 2026-12-27 against `main` at `4adb38b` (29/21/13), then
+re-audited 2026-12-27 against the current local tree (HEAD `889e56b` plus a
+large uncommitted rename/refactor working tree — `_parts/` paths cited below
+may now live under named folders; statuses were re-verified by grep, not by
+path). Read-only; no code was changed for this audit.
 
-**Counts: 29 EXISTS / 21 PARTIAL / 13 MISSING** (of 63).
+**Counts now: 41 EXISTS / 21 PARTIAL / 1 MISSING** (of 63).
+The only fully MISSING item is #58 Active Directory / SSO. Several PARTIALs
+are code-complete but operator/native-blocked (#36, #37, #55, #63).
 
 Status meaning: EXISTS = working surface found in code (UI + backend where
 applicable); PARTIAL = a related mechanism exists but the suggestion as named
@@ -17,13 +21,13 @@ reports 46–48, onboarding 49–51, extras 52–63).
 
 | # | Item | Status | Evidence / gap |
 |---|------|--------|----------------|
-| 3 | Live validation (canvas) | PARTIAL | Server validates on save/publish: `backend/src/application/canvas-service_parts/part_1.ts`, `part_3.ts` (no holder, duplicate ids, bad edges, branch problems), `backend/src/application/subflow-canvas-validation.ts`, automation publish validation in `docs/AUTOMATION.md`. No live in-canvas issue panel: no orphan/unreachable/warning surface in `web/src/features/settings/CanvasBoard_parts/` — errors surface only after save. |
+| 3 | Live validation (canvas) | EXISTS | See priority table. |
 | 4 | Preview (canvas) | EXISTS | "Test route" panel walks the unsaved board with sample values: `web/src/features/settings/CanvasBoard_parts/part_25.tsx`, `web/src/features/settings/canvasSimulation.ts`. |
 | 10 | Draft / publish (cycle) | EXISTS | `backend/migrations/111_cycle_versions.sql` (draft/published, one draft per cycle), `PUT /admin/cycles/:id/draft`, `POST /admin/cycles/:id/publish` in `backend/src/interfaces/http/routes/canvas-routes.ts`, UI `web/src/features/settings/CycleVersionsPanel.tsx`, `web/src/shared/cycle-versions.ts`. Automation workflows also have draft/live/paused (`docs/AUTOMATION.md`). |
 | 12 | Automation conditions | EXISTS | Cycle true/false condition stages (`backend/src/domain/cycle-condition.ts`, validated on save, runtime follows edges — `docs/FEATURES.md` #57) and automation condition trees (`backend/src/domain/automation-condition.ts`, `docs/AUTOMATION.md`). |
 | 13 | Escalation | EXISTS | SLA sweep reminds then escalates past thresholds: `backend/src/application/sla-service.ts`, wired in `backend/src/main.ts` (`SLA_ESCALATE_HOURS`, default 48); `step_escalated` notification/push (`backend/src/domain/notification-events.ts`, `backend/src/domain/push.ts`); vacant-role escalation `backend/src/application/stage-holders.ts`, `backend/migrations/106_vacant_role_escalations.sql`. Note: thresholds are global config, not per-stage/per-cycle. |
 | 19 | Paper progress | EXISTS | Stage n-of-total and percent: `web/src/features/documents/CycleMap.tsx` (`flow.stageOf`), `web/src/features/documents/FlowView_parts/part_2.tsx` (stages approved x/y, percent), live state in `web/src/features/documents/cycleGraphState_parts/`. |
-| 20 | Blocker | PARTIAL | Stuck-paper list with waiting hours and holder workload: `backend/src/application/tracking-service_parts/part_1.ts` (`stuck`, `workload`), `web/src/features/tracking/TrackingPage.tsx`, mobile tracking screen. No explicit per-paper "blocked by / blocker reason" field or badge on the paper itself. |
+| 20 | Blocker | EXISTS | See priority table. |
 | 23 | Smart notify | PARTIAL | Per-event mute preferences (`web/src/features/settings/NotificationPrefsPage.tsx`, `backend/src/interfaces/http/routes/notification-routes.ts`), reminder + escalation events, push. No digest, quiet hours, snooze, or timing/batching intelligence found. |
 
 ## All 63 items
@@ -31,25 +35,25 @@ reports 46–48, onboarding 49–51, extras 52–63).
 | # | Item | Status | Evidence / gap |
 |---|------|--------|----------------|
 | 1 | Canvas templates | PARTIAL | PDF form templates exist (`web/src/features/settings/PdfTemplatePanel.tsx`) and demo cycles/types are seeded (`backend/src/infrastructure/db/demo-configuration.ts`), but no cycle/canvas template gallery or "start from template" in the canvas (`CanvasBoard_parts/`, `TypeCanvasPage.tsx`: no template/preset hits). |
-| 2 | Autobuild (generate cycle) | MISSING | No auto-build/generate/preset/wizard hits in canvas UI or `backend/src/application/canvas-service_parts/`. |
-| 3 | Live validation | PARTIAL | See priority table. |
+| 2 | Autobuild (generate cycle) | EXISTS | `POST /admin/cycles/autobuild` (`domain/cycle-autobuild.ts`, `suggestions-routes.ts`), web `CyclesPage/CyclesAutobuild.tsx`, mobile board regenerate. See slice note below. |
+| 3 | Live validation | EXISTS | See priority table. |
 | 4 | Preview | EXISTS | See priority table. |
-| 5 | Undo / redo | MISSING | No undo/redo in canvas UI; only a prose mention in `backend/src/application/subflow-canvas-validation.ts`. |
+| 5 | Undo / redo | EXISTS | Web canvas history (`CanvasBoard/boardHistory.ts` + tests, toolbar + Ctrl/Cmd+Z/Shift+Z/Y). Mobile board has no canvas editor. |
 | 6 | Tidy (auto-layout) | EXISTS | Tidy button: `web/src/features/settings/CanvasBoard_parts/part_24.tsx`, wired in `part_32.tsx`. |
-| 7 | Copy cycle | MISSING | No duplicate/clone/copy for a cycle or document type in `DocTypesPage.tsx`, `CyclesPage_parts/`, or `canvas-routes.ts`. (Duplicate-as-new exists for a paper, `docs/FEATURES.md` #42; configuration transfer moves config between installations.) |
-| 8 | Node comments | MISSING | Nodes show a derived system note (`nodeNote` in `CanvasBoard_parts/part_27.tsx`); no user comments/annotations on nodes. The only canvas "comment" is the automation decide-action comment text (`WorkflowCanvasPage_parts/part_9.tsx`). |
+| 7 | Copy cycle | EXISTS | `POST /admin/cycles/:id/copy` (`paper-extras-service/cycle-copy.ts`), web + mobile buttons, audited. |
+| 8 | Node comments | EXISTS | Node `config.comments`, web `CanvasBoard/NodeComments.tsx` + count badge, mobile stage cards; travels through save/draft/rollback/copy. |
 | 9 | Owner workload | EXISTS | `GET /tracking/workload` (`backend/src/interfaces/http/routes/tracking-routes.ts`, `tracking-service_parts/part_1.ts`), web `TrackingPage.tsx`, mobile tracking cubit/screen. |
 | 10 | Draft / publish | EXISTS | See priority table. |
 | 11 | Version history | EXISTS | `cycle_versions` table + history/rollback endpoints (`canvas-routes.ts`), `CycleVersionsPanel.tsx`, mobile `cycle_versions_panel.dart`; automation versions likewise (`docs/AUTOMATION.md`). |
 | 12 | Conditions | EXISTS | See priority table. |
 | 13 | Escalation | EXISTS | See priority table. |
 | 14 | Deputy | EXISTS | Delegations with time window, optional type scope, on-behalf marking, audit: `backend/src/application/delegation-service.ts`, `web/src/features/settings/DelegationsPage.tsx` (`docs/FEATURES.md` #34). |
-| 15 | Parallel approval / quorum | MISSING | No parallel/quorum/join-fork in domain, canvas service, or canvas UI; routing is a single walk (`backend/src/domain/canvas-routing.ts`). |
+| 15 | Parallel approval / quorum | EXISTS | Per-stage quorum 1–20 (`workflow_steps.approval_quorum`, migration 116), votes in `step_approvals`; not fork/join routing. See slice note below. |
 | 16 | Simulation | EXISTS | Same test-route mechanism as #4: `canvasSimulation.ts` + `CanvasBoard_parts/part_25.tsx`, with tests (`canvasSimulation.test.ts`). |
 | 17 | Post-approval actions | EXISTS | Via automation: `stage_approved` / `paper_status` triggers with actions (create paper, set field, assign, decide, webhook, notify, start workflow) — `docs/AUTOMATION.md`, `backend/src/application/automation-action-handlers_parts/`. Not a per-stage built-in action list in the cycle editor. |
 | 18 | Resubmission | EXISTS | Return with mandatory comment and resubmit path, return deadlines, `resubmit_due_soon` / `resubmit_overdue` notifications: `backend/src/application/document-lifecycle-service_parts/part_4.ts`, `backend/src/application/deadline-service.ts`, `NotificationPrefsPage.tsx` event list. |
 | 19 | Paper progress | EXISTS | See priority table. |
-| 20 | Blocker | PARTIAL | See priority table. |
+| 20 | Blocker | EXISTS | Per-paper blocker {stage, role, holders with photo, waiting hours} on web + mobile (`PaperProgressBlocker`). Also: | See priority table. |
 | 21 | Forecast | PARTIAL | Average decision hours per stage and per person exist (`backend/src/application/dashboard-service.ts` avgByStage, `monitoring-service_parts/part_0.ts`, `docs/FEATURES.md` #44), but no per-paper estimated completion/forecast date. |
 | 22 | Waiting reason | PARTIAL | A reason is captured when a paper is returned (`returnedComment`, `document-lifecycle-service_parts/part_4.ts`); no reason recorded/shown while a paper simply waits at a stage. |
 | 23 | Smart notify | PARTIAL | See priority table. |
@@ -65,11 +69,11 @@ reports 46–48, onboarding 49–51, extras 52–63).
 | 33 | Micro-interactions | PARTIAL | Toast/chart/count-up/tab transitions exist (`web/src/design-system/components/`), but no haptics, confetti/celebration, or deliberate micro-interaction layer found. |
 | 34 | Mobile parity | PARTIAL | Mobile covers documents, archive, tracking, automation (view/runs), settings incl. cycle board and doc-type editor (`mobile/lib/features/`). Web-only areas remain (budgets, dashboards, monitoring, Navision, ETA, inbox); mobile-only messages/insight. Not full parity. |
 | 35 | Push | EXISTS | FCM (mobile) + Web Push, queued transactionally, config-gated (nothing sends until an operator configures credentials): `backend/src/infrastructure/push/fcm-client.ts`, `web-push-client.ts`, `mobile/lib/features/push/`, `docs/PUSH_NOTIFICATIONS.md`. |
-| 36 | Approve from notification | MISSING | Push payload is deliberately generic and opens the app (`docs/PUSH_NOTIFICATIONS.md`); no notification action buttons / inline approve in mobile, web, or backend. |
-| 37 | Biometric | MISSING | No biometric/local_auth/Face ID/fingerprint unlock in `mobile/lib` or `mobile/pubspec.yaml` (fingerprint hits are push-subscription fingerprints). |
+| 36 | Approve from notification | PARTIAL | `POST /notifications/:id/act` approve/return through normal lifecycle + push `category: paper_approval` with actions (`productivity/notification-action.ts`, `docs/productivity.md`). Gap: action buttons render only where the native push layer supports categories — native side unverified. |
+| 37 | Biometric | PARTIAL | Gate logic/lockout/password fallback implemented + tested behind method channel `com.flow.flow_mobile/biometric` (`mobile/lib/features/productivity/biometric_gate.dart`). Gap: no native Android/iOS prompt, no `local_auth` in pubspec — availability reports unavailable, password login used. |
 | 38 | Mention | PARTIAL | @-person / @-type pickers exist for assigning holders and references (`web/src/features/settings/PersonMentionPicker.tsx`, `TypeMentionPicker.tsx`), but no @mention of people inside paper comments/chat (`ChatPanel.tsx` has none) and no mention notification. |
 | 39 | Internal comments | EXISTS | Per-paper chat/comments with edit, moderator hide, audit: `web/src/features/documents/ChatPanel.tsx`, `backend/src/application/chat-service.ts`. |
-| 40 | Follow (paper) | MISSING | No follow/watcher/subscribe for a paper in backend, web, or mobile. |
+| 40 | Follow (paper) | EXISTS | `document_followers` (migration 117), follow/unfollow + count web + mobile, `followed_paper_update` fan-out, payload excludes amount. |
 | 41 | Stage permissions | PARTIAL | Role/person holder per stage plus per-person paper rights (create/receive/print/send per factory/route, `backend/src/domain/paper-permissions.ts`, `paper-permission-routes.ts`) and capabilities. No per-stage view/edit permission matrix beyond holder assignment. |
 | 42 | Audit log | EXISTS | Hash-chained audit with before/after, admin UI: `backend/src/infrastructure/repositories/audit-repository.ts`, `audit-hash.ts`, `web/src/features/settings/AuditPage.tsx`. |
 | 43 | Override | PARTIAL | Break-glass emergency view of one paper, capability-gated, notified and audited (`POST /documents/:id/break-glass`, `backend/src/domain/capabilities_parts/part_0.ts`). No force-approve / skip-stage override (automation explicitly refuses to move a paper past an open stage, `docs/AUTOMATION.md`). |
@@ -78,21 +82,52 @@ reports 46–48, onboarding 49–51, extras 52–63).
 | 46 | Cycle health | PARTIAL | Dashboards/monitoring/tracking give pending-by-stage, avg decision hours, stuck papers, workload (`dashboard-service.ts`, `MonitoringPage.tsx`, `TrackingPage.tsx`); no per-cycle health score or cycle-level health view. |
 | 47 | Export | EXISTS | Dashboard CSV, documents-list CSV, document PDF export/print (`docs/FEATURES.md` #22, #41, #45; `web/src/features/dashboards/DashboardsPage.tsx`). |
 | 48 | Department / person reports | EXISTS | Dashboard aggregates by department (`dashboard-service.ts` `byDepartment`, CSV export), per-person waiting/avg-decision monitoring (`monitoring-service_parts/part_0.ts`, `MonitoringPage.tsx`) and per-holder workload (#9). Separate screens, not one report builder. |
-| 49 | Setup assistant | PARTIAL | Onboarding experience gate, role guide, and tour exist (`web/src/features/onboarding/`, guide catalog); no admin setup wizard that walks through creating factories/users/types/cycles. |
+| 49 | Setup assistant | EXISTS | Setup checklist derived from real counts with percent, next step, and links to the exact page per step (`productivity/setup-assistant.ts`, `/reports` page `ProductivityPage.tsx`). Checklist, not an in-place guided form wizard. |
 | 50 | Tour + skip | EXISTS | Web tour with skip/finish corner (`web/src/features/onboarding/TourFlow_parts/part_7.tsx`), mobile tour where finish and skip stamp completion the same way (`mobile/lib/features/onboarding/presentation/cubit/onboarding_cubit.dart`). |
 | 51 | Demo data | PARTIAL | Demo accounts/types/cycles seed exists but is development/test-only and env-gated (`SEED_DEMO`, `backend/src/infrastructure/db/seed-cli.ts`, `demo-configuration.ts`); no in-app demo tenant/data toggle for a live installation. |
-| 52 | Amount in words | MISSING | No number-to-words/tafqeet in backend, web, mobile, or the voucher PDF. |
+| 52 | Amount in words | EXISTS | Arabic tafqeet + English (`domain/amount-words.ts`), voucher PDF + paper + print sheet, web + mobile; masked amount yields no words. |
 | 53 | QR | EXISTS | QR linking to the document on the voucher PDF (`backend/src/infrastructure/pdf/voucher-pdf_parts/part_1.ts`) and ETA QR payload handling (`backend/src/domain/eta/qr.ts`). |
-| 54 | Recurring papers | PARTIAL | Automation `schedule` trigger can repeatedly create papers (`docs/AUTOMATION.md`); no recurring-paper UI/setting on a paper or type. |
-| 55 | Email to paper | MISSING | No IMAP/inbound-email ingestion; inbound creation exists only via integration webhooks (`backend/src/application/integration-dispatch-service_parts/`). |
+| 54 | Recurring papers | EXISTS | `recurring_papers` (migration 117), weekly/monthly/quarterly/yearly from web or mobile, 15-min sweep raises a fresh draft, owner notified. |
+| 55 | Email to paper | PARTIAL | `POST /productivity/email-paper` parses raw RFC 822, `[CDV] title` type, `key: value` fields, Message-ID idempotency (`productivity/email-paper.ts`). Gaps: no IMAP mailbox poller (needs operator credentials; a person/gateway posts the raw email) and attachment files are recorded by name/type, not stored. |
 | 56 | Bulk approve | EXISTS | Web: selection, confirm dialog, per-document validation, signature handling (`POST /documents/bulk-approve`, `web/src/features/approvals/ApprovalsPage_parts/part_5.tsx`, `part_6.tsx`). No mobile bulk approve found. |
-| 57 | Offline | PARTIAL | Local autosaved drafts (#26), idempotent writes and transport retry with backoff (`docs/FEATURES.md` #34); no offline mode, local database, or sync queue — the app needs the server. |
+| 57 | Offline | PARTIAL | Autosaved drafts, idempotent writes, retry, plus mobile offline approve/return queue in secure storage flushing oldest-first with conflict reporting (`mobile/lib/features/productivity/offline_approve_queue.dart`). No offline reading/local DB/sync of papers — viewing still needs the server. |
 | 58 | Active Directory / SSO | MISSING | No LDAP/SAML/OIDC/Entra/SSO login in backend, web, or mobile. |
 | 59 | Tenant copy | PARTIAL | Configuration export/import with dry-run preview moves configuration between installations (`backend/src/application/configuration-export-service.ts`, `web/src/features/settings/ConfigurationTransferPage_parts/part_3.tsx`); no in-product tenant clone (tenancy is quota/RLS groundwork, `backend/migrations/104_tenant_quotas_rls_phase2.sql`). |
 | 60 | Import | PARTIAL | Archive zip bulk import (`backend/src/application/archive-import-service.ts`, mobile bulk archive sheet) and configuration import (#59); no CSV/Excel import of users or paper data. |
 | 61 | Archive policy | EXISTS | Configurable auto-archive-after-days rule plus manual/scheduled filing, audited: `backend/src/application/archive-policy-service.ts`. |
-| 62 | Audit export | MISSING | Audit log is list-only (`GET /audit-log` is the sole route in `backend/src/interfaces/http/routes/audit-routes.ts`); no CSV/export endpoint or UI action. |
-| 63 | WhatsApp | MISSING | No WhatsApp references anywhere in the repository. |
+| 62 | Audit export | EXISTS | `GET /audit-log/export?format=csv|xlsx|pdf|json` (admin.audit, site-scoped, 5,000-row cap, formula-injection safe), buttons on `/reports`. |
+| 63 | WhatsApp | PARTIAL | Manual `wa.me` send link works with no secrets; Meta Cloud API auto-send implemented but gated on operator `WHATSAPP_ACCESS_TOKEN`/`WHATSAPP_PHONE_NUMBER_ID`/`WHATSAPP_TEMPLATE_NAME` and unproven until real credentials + approved template exist (`productivity/whatsapp.ts`, status endpoint names what is missing). |
+
+## Remaining gaps by priority (re-audit 2026-12-27)
+
+Effort: S = under a day, M = 1–3 days, L = over 3 days / architectural.
+"Operator" = blocked on credentials/native approval, not code.
+
+| Pri | # | Item | Status | Gap | Effort |
+|-----|---|------|--------|-----|--------|
+| P1 | 58 | Active Directory / SSO | MISSING | No LDAP/SAML/OIDC/Entra login anywhere. Needs IdP choice + operator tenant before code. | L (operator first) |
+| P1 | 45 | One session + 2FA | PARTIAL | TOTP exists; concurrent sessions still allowed, no single-session enforcement. | S–M |
+| P1 | 38 | Mention in paper chat | PARTIAL | @-pickers exist for holders/references; no @mention inside comments, no mention notification. | M |
+| P1 | 23 | Smart notify | PARTIAL | Summary-rich notices + mutes; no digest, quiet hours, or snooze. | M |
+| P1 | 36 | Approve from notification | PARTIAL | Act endpoint + push category done; native action-button rendering unverified. | S (native check) |
+| P1 | 37 | Biometric | PARTIAL | Dart gate done; native prompt / `local_auth` package approval missing. | S (operator/native) |
+| P2 | 1 | Canvas templates | PARTIAL | Autobuild + PDF templates exist; no cycle template gallery / start-from-template. | M |
+| P2 | 21 | Forecast | PARTIAL | Avg decision hours exist; no per-paper estimated completion date. | S–M |
+| P2 | 22 | Waiting reason | PARTIAL | Reason only on return; none recorded/shown while waiting. | S |
+| P2 | 28 | Instant search | PARTIAL | Debounced list/archive search; no global search / command palette. | M |
+| P2 | 41 | Stage permissions | PARTIAL | Holder + paper rights exist; no per-stage view/edit matrix. Security-sensitive design. | M–L |
+| P2 | 43 | Override | PARTIAL | Break-glass view exists; no force-approve/skip-stage (deliberate — needs Magdy decision, compromised-admin model). | M (decision first) |
+| P2 | 46 | Cycle health | PARTIAL | Dashboards/tracking aggregates; no per-cycle health score/view. | M |
+| P2 | 55 | Email to paper | PARTIAL | Parser endpoint done; IMAP poller + attachment storage missing. | M (operator mailbox) |
+| P2 | 60 | Import | PARTIAL | Archive-zip + config import; no CSV/Excel import of users/papers. | M |
+| P2 | 63 | WhatsApp | PARTIAL | Manual wa.me works; auto-send unproven without Meta credentials/template. | S (operator) |
+| P3 | 27 | Optimistic updates | PARTIAL | Only notification prefs optimistic; document actions wait for server. | M |
+| P3 | 33 | Micro-interactions | PARTIAL | Toasts/transitions exist; no haptics/celebration layer. | S |
+| P3 | 34 | Mobile parity | PARTIAL | Budgets/dashboards/monitoring/Navision/ETA/inbox still web-only. | L |
+| P3 | 51 | Demo data | PARTIAL | Env-gated seed only; no in-app demo tenant/toggle. | M |
+| P3 | 57 | Offline | PARTIAL | Offline approve queue done; no offline reading/local DB. | L |
+| P3 | 59 | Tenant copy | PARTIAL | Config export/import with dry-run; no in-product tenant clone. | L |
+
 
 ## Priority slice implemented 2026-12-27 (#3/#19/#20/#23)
 
@@ -200,3 +235,13 @@ reports 46–48, onboarding 49–51, extras 52–63).
 - #56 Bulk approval: backend + web already existed; mobile approvals list now has tick
   selection, a confirm, one `POST /documents/bulk-approve` call and an approved-of-total
   report.
+
+## Slice implemented 2026-12-27 (productivity: #36/#37/#49/#55/#57/#62/#63)
+
+- #49 Setup assistant and #62 Audit export: EXISTS (see rows above).
+- #36/#37/#55/#63: code landed, PARTIAL for native/operator reasons only
+  (native push categories, native biometric prompt, IMAP credentials,
+  WhatsApp Meta credentials/template) — detail in `docs/productivity.md`.
+- #57 Offline: mobile approve/return queue landed; still PARTIAL (no
+  offline reading). #48 department/person reports also strengthened with
+  CSV/XLSX/PDF/JSON on `/reports`.

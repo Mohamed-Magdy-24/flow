@@ -45,11 +45,11 @@ counts = {
 }
 # Pinned 2026-12-27 at current counts; only ever lower these.
 base = {
-    'mobile_part': 0, 'extensions': 2, 'raw_index': 88,
-    'pres_part': 0, 'pres_extension': 0, 'pres_dynamic': 8, 'pres_raw_index': 26,
-    'pres_section_part_helper': 6, 'pres_widget_methods': 1,
-    'web_part': 0, 'backend_part': 0, 'web_status_literals': 64,
-    'useState': 307, 'record': 64, 'status': 109,
+    'mobile_part': 0, 'extensions': 2, 'raw_index': 83,
+    'pres_part': 0, 'pres_extension': 0, 'pres_dynamic': 0, 'pres_raw_index': 0,
+    'pres_section_part_helper': 0, 'pres_widget_methods': 0,
+    'web_part': 0, 'backend_part': 0, 'web_status_literals': 0,
+    'useState': 70, 'record': 37, 'status': 96,
 }
 print(json.dumps(counts))
 bad = {k: (v, base[k]) for k, v in counts.items() if k in base and v > base[k]}
