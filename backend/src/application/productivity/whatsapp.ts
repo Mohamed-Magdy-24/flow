@@ -1,3 +1,6 @@
+import { publicDestination } from '../../domain/approved-destination.js';
+import { pinnedRequest } from '../../shared/pinned-outbound.js';
+
 /**
  * WhatsApp notifications. Two honest routes:
  *  - a wa.me deep link a person taps to send (works today, no secrets), and
@@ -81,7 +84,8 @@ export async function sendWhatsAppTemplate(
   phone: string,
   parameters: readonly string[],
   manualMessage: string,
-  fetchImpl: FetchLike = fetch as unknown as FetchLike,
+  // Test seam only; production dials through the pinned transport below.
+  fetchImpl?: FetchLike,
 ): Promise<WhatsAppSendResult> {
   const manualLink = whatsAppLink(phone, manualMessage);
   if (!normalizePhone(phone)) return { sent: false, reason: 'invalid_phone', detail: 'Phone number is not usable', manualLink: null };
@@ -89,13 +93,29 @@ export async function sendWhatsAppTemplate(
   if (!status.configured) {
     return { sent: false, reason: 'not_configured', detail: `Missing ${status.missing.join(', ')}`, manualLink };
   }
+  // The operator-supplied id goes into the path: digits only, so it can
+  // never smuggle a different Graph path past the pinned destination.
+  if (!/^\d{1,32}$/.test(config.phoneNumberId!)) {
+    return { sent: false, reason: 'not_configured', detail: 'WHATSAPP_PHONE_NUMBER_ID is not a numeric id', manualLink };
+  }
   const payload = whatsAppTemplatePayload(config, phone, parameters)!;
+  const url = `https://graph.facebook.com/v21.0/${config.phoneNumberId}/messages`;
+  const headers = { authorization: `Bearer ${config.accessToken}`, 'content-type': 'application/json' };
   try {
-    const res = await fetchImpl(`https://graph.facebook.com/v21.0/${config.phoneNumberId}/messages`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${config.accessToken}`, 'content-type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    // Same pinned transport as every other outbound call: fixed public
+    // destination, public DNS answers only, redirects contained.
+    const res = fetchImpl
+      ? await fetchImpl(url, { method: 'POST', headers, body: JSON.stringify(payload) })
+      : await pinnedRequest(url, {
+          destination: publicDestination(url, '/'),
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+        }).then((pinned) => ({
+          ok: pinned.ok,
+          status: pinned.status,
+          json: async () => JSON.parse(pinned.text) as unknown,
+        }));
     const body = (await res.json().catch(() => null)) as { messages?: { id?: string }[] } | null;
     if (!res.ok) return { sent: false, reason: 'provider_error', detail: `WhatsApp provider answered ${res.status}`, manualLink };
     return { sent: true, providerMessageId: body?.messages?.[0]?.id ?? null };

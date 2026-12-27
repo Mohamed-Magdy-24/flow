@@ -2,10 +2,7 @@ import type pg from 'pg';
 import { conflict, forbidden, notFound, AppError } from '../shared/errors.js';
 import { can, type CapabilityKey } from '../domain/capabilities.js';
 import type { Principal } from '../domain/authorization.js';
-import {
-  PrivilegeChangeStatuses, hashSnapshot, type Classification, type PrivilegeChangeKind,
-  type PrivilegeChangeKindMap, type SettledPrivilegeChangeStatus,
-} from '../domain/privilege-change/classify.js';
+import { PrivilegeChangeStatuses, hashSnapshot, type Classification, type PrivilegeChangeKind, type PrivilegeChangeKindMap, type SettledPrivilegeChangeStatus } from '../domain/privilege-change/classify.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import type { AuditRepository } from '../infrastructure/repositories/audit-repository.js';
 import type { NotificationRepository } from '../infrastructure/repositories/notification-repository.js';
@@ -27,35 +24,36 @@ export interface ProposeInput {
 }
 
 export const CHECKER_CAPABILITY: PrivilegeChangeKindMap<readonly CapabilityKey[]> = {
-  rules: ['access.rules.manage'],
-  role: ['admin.userRoles'],
-  capability: ['admin.userRoles'],
-  'account-access': ['admin.access'],
-  'paper-permissions': ['admin.access'],
-  'access-request': ['admin.access', 'admin.userRoles'],
-  'config-import': ['admin.configTransfer'],
+  rules: ['access.rules.manage'], role: ['admin.userRoles'], capability: ['admin.userRoles'],
+  'account-access': ['admin.access'], 'paper-permissions': ['admin.access'],
+  'access-request': ['admin.access', 'admin.userRoles'], 'config-import': ['admin.configTransfer'],
 };
 
-export type PrivilegeChangeView = Omit<PrivilegeChangeRow, 'createdAt' | 'decidedAt' | 'appliedAt'> & { createdAt: string; decidedAt: string | null; appliedAt: string | null };
+/** Checker-inbox view: payload/subject/base snapshot+hash never cross the wire; diff/reasons are the judged view. */
+export type PrivilegeChangeView = Omit<PrivilegeChangeRow, 'createdAt' | 'decidedAt' | 'appliedAt' | 'payload' | 'subject' | 'baseSnapshot' | 'baseHash'>
+  & { createdAt: string; decidedAt: string | null; appliedAt: string | null };
 
-const toView = (r: PrivilegeChangeRow): PrivilegeChangeView => ({ ...r, createdAt: r.createdAt.toISOString(), decidedAt: r.decidedAt?.toISOString() ?? null, appliedAt: r.appliedAt?.toISOString() ?? null });
+const toView = (r: PrivilegeChangeRow): PrivilegeChangeView => {
+  const { payload: _payload, subject: _subject, baseSnapshot: _base, baseHash: _hash, ...rest } = r;
+  return { ...rest, createdAt: r.createdAt.toISOString(), decidedAt: r.decidedAt?.toISOString() ?? null, appliedAt: r.appliedAt?.toISOString() ?? null };
+};
 
 export class PrivilegeChangeService {
   constructor(
-    private readonly pool: pg.Pool,
-    private readonly audit: AuditRepository,
-    private readonly notifications: NotificationRepository,
-    private readonly repo: PrivilegeChangeRepository,
-    private readonly users: UserRepository,
-    private readonly appliers: Partial<PrivilegeChangeKindMap<PrivilegeApplier>>,
+    private readonly pool: pg.Pool, private readonly audit: AuditRepository,
+    private readonly notifications: NotificationRepository, private readonly repo: PrivilegeChangeRepository,
+    private readonly users: UserRepository, private readonly appliers: Partial<PrivilegeChangeKindMap<PrivilegeApplier>>,
   ) {}
 
   private capsFor(row: PrivilegeChangeRow): readonly CapabilityKey[] {
     return this.appliers[row.kind]?.checkerCapabilities(row) ?? CHECKER_CAPABILITY[row.kind];
   }
 
-  private mayCheck(p: Principal, kind: PrivilegeChangeKind): boolean {
-    return CHECKER_CAPABILITY[kind].some((cap) => can(p, cap));
+  /** Payload-specific checker caps (account-access/access-request narrow by payload), not just the kind's. */
+  private mayCheckRow(p: Principal, row: PrivilegeChangeRow): boolean { return this.capsFor(row).some((cap) => can(p, cap)); }
+  /** Anyone who could check some proposal: kind caps plus users.suspend (reactivation proposals). */
+  private mayCheckAny(p: Principal): boolean {
+    return [...new Set<CapabilityKey>([...Object.values(CHECKER_CAPABILITY).flat(), 'users.suspend'])].some((cap) => can(p, cap));
   }
 
   async proposeTx(tx: pg.PoolClient, input: ProposeInput): Promise<string> {
@@ -73,7 +71,8 @@ export class PrivilegeChangeService {
       before: input.baseSnapshot,
       after: { kind: input.kind, operation: input.operation, classification: input.classification.classification, reasons: input.classification.reasons, selfBenefit: input.classification.selfBenefit, payload: input.payload },
     });
-    const checkers = (await this.repo.checkerIds(tx, CHECKER_CAPABILITY[input.kind]))
+    const notifyCaps = this.appliers[input.kind]?.checkerCapabilities({ kind: input.kind, payload: input.payload } as PrivilegeChangeRow) ?? CHECKER_CAPABILITY[input.kind];
+    const checkers = (await this.repo.checkerIds(tx, notifyCaps))
       .filter((x) => x !== input.makerId && x !== input.beneficiaryUserId);
     if (checkers.length) {
       await this.notifications.insertMany(tx, checkers.map((userId) => ({ userId, documentId: null, event: 'privilege_change_submitted', payload: { requestId: id, kind: input.kind, operation: input.operation } })));
@@ -87,15 +86,16 @@ export class PrivilegeChangeService {
   }
 
   async list(p: Principal, filter: { status?: string; kind?: PrivilegeChangeKind; mine?: boolean }): Promise<{ items: PrivilegeChangeView[]; pending: number }> {
-    const checker = (Object.keys(CHECKER_CAPABILITY) as PrivilegeChangeKind[]).some((k) => this.mayCheck(p, k));
-    const rows = await this.repo.list(this.pool, { status: filter.status, kind: filter.kind, ...(filter.mine || !checker ? { makerId: p.id } : {}) }, 200);
-    const visible = checker && !filter.mine ? rows.filter((r) => r.makerId === p.id || this.mayCheck(p, r.kind)) : rows;
+    const checker = this.mayCheckAny(p);
+    // Transaction pins tenant GUCs: migration 115's restrictive RLS admits no row to a bare pool query under flow_app.
+    const rows = await withTransaction(this.pool, (tx) => this.repo.list(tx, { status: filter.status, kind: filter.kind, ...(filter.mine || !checker ? { makerId: p.id } : {}) }, 200));
+    const visible = checker && !filter.mine ? rows.filter((r) => r.makerId === p.id || this.mayCheckRow(p, r)) : rows;
     return { items: visible.map(toView), pending: visible.filter((r) => r.status === 'pending').length };
   }
 
   async get(p: Principal, id: string): Promise<PrivilegeChangeView> {
-    const row = await this.repo.byId(this.pool, id);
-    if (!row || (row.makerId !== p.id && !this.mayCheck(p, row.kind))) throw notFound('Privilege change not found');
+    const row = await withTransaction(this.pool, (tx) => this.repo.byId(tx, id));
+    if (!row || (row.makerId !== p.id && !this.mayCheckRow(p, row))) throw notFound('Privilege change not found');
     return toView(row);
   }
 

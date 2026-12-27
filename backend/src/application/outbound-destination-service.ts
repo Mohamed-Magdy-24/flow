@@ -38,7 +38,7 @@ export interface DestinationStore extends DestinationGate {
  * an approved destination without a database.
  */
 export interface DestinationGate {
-  ensurePending(url: string, purpose: DestinationPurpose, requestedByUserId: string | null, db?: Db): Promise<DestinationRow>;
+  ensurePending(url: string, purpose: DestinationPurpose, requestedByUserId: string | null, db?: Db, note?: string | null): Promise<DestinationRow>;
   requireApproved(url: string, purpose: DestinationPurpose, requestedByUserId?: string | null, db?: Db): Promise<ApprovedDestination>;
 }
 
@@ -84,8 +84,8 @@ export class OutboundDestinationService implements DestinationGate {
     private readonly repo: DestinationStore,
   ) {}
 
-  ensurePending(url: string, purpose: DestinationPurpose, requestedByUserId: string | null, db?: Db): Promise<DestinationRow> {
-    return this.repo.ensurePending(url, purpose, requestedByUserId, db);
+  ensurePending(url: string, purpose: DestinationPurpose, requestedByUserId: string | null, db?: Db, note?: string | null): Promise<DestinationRow> {
+    return this.repo.ensurePending(url, purpose, requestedByUserId, db, note);
   }
 
   requireApproved(url: string, purpose: DestinationPurpose, requestedByUserId: string | null = null, db?: Db): Promise<ApprovedDestination> {
@@ -106,7 +106,7 @@ export class OutboundDestinationService implements DestinationGate {
   async request(p: Principal, input: DestinationRequestInput): Promise<DestinationView> {
     const verdict = judgeOutboundUrl(input.url);
     if (!verdict.ok) throw invalid(verdict.reason, { url: 'blocked' });
-    const row = await this.repo.ensurePending(input.url, input.purpose, p.id);
+    const row = await this.repo.ensurePending(input.url, input.purpose, p.id, undefined, input.note ?? null);
     return view(row);
   }
 

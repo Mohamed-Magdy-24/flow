@@ -64,12 +64,20 @@ describe('maker-checker on rules', () => {
     });
     expect(created.status).toBe(202);
     expect(created.body.classification).toBe('expansion');
+    expect(Array.isArray(created.body.diff)).toBe(true);
+    expect(created.body.diff.length).toBeGreaterThan(0);
     expect((await why()).allowed).toBe(false);
 
     const notes = await h.call('GET', '/notifications', { token: gm });
     expect(notes.body.items.some((n: { event: string }) => n.event === 'privilege_change_submitted')).toBe(true);
     const inbox = await h.call('GET', '/privilege-changes?status=pending', { token: gm });
-    expect(inbox.body.items.some((x: { id: string }) => x.id === created.body.privilegeChangeRequestId)).toBe(true);
+    const queued = inbox.body.items.find((x: { id: string }) => x.id === created.body.privilegeChangeRequestId);
+    expect(queued).toBeTruthy();
+    // The stored payload/base never cross the wire; the diff is the judged view.
+    expect(queued).not.toHaveProperty('payload');
+    expect(queued).not.toHaveProperty('baseSnapshot');
+    expect(queued).not.toHaveProperty('baseHash');
+    expect(queued).not.toHaveProperty('subject');
     const mine = await h.call('GET', '/privilege-changes?mine=true', { token: employee });
     expect(mine.body.items).toEqual([]);
 

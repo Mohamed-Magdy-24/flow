@@ -8,13 +8,13 @@ import { withTransaction } from '../../infrastructure/db/pool.js';
 import { AccessRequestService } from './access-request-service.js';
 import { classifyPrivilegeChange } from '../../domain/privilege-change/classify.js';
 import { AccessRequestStatuses, type AccessRequestStatus } from '../../domain/account-status.js';
-import { PrivilegeOutcomeStatus } from '../privilege-outcome.js';
+import { PrivilegeOutcomeStatus, pendingOutcome, type PendingPrivilegeOutcome } from '../privilege-outcome.js';
 import type pg from 'pg';
 
 export interface AccessEdit { roleCodes?: string[] | undefined; typeCodes?: string[] | undefined; siteIds?: string[] | undefined; capabilityKeys?: string[] | undefined; note?: string | undefined }
 export type AccessApproveOutcome =
   | { status: typeof PrivilegeOutcomeStatus.Applied }
-  | { status: typeof PrivilegeOutcomeStatus.Pending; privilegeChangeRequestId: string; classification: string; reasons: readonly string[]; selfBenefit: boolean; lockoutRisk: boolean };
+  | PendingPrivilegeOutcome;
 export interface ComputedGrant {
   final: { roleCodes?: string[]; typeCodes: string[]; siteIds: string[]; capabilityKeys: string[] };
   additions: { roleCodes: string[]; typeCodes: string[]; siteIds: string[]; capabilityKeys: string[] };
@@ -44,7 +44,7 @@ export const __AccessRequestService_approve: AccessRequestService['approve'] = a
           payload: { accessRequestId: id, edit, grant: computed.final, note: edit.note ?? null },
           baseSnapshot: await this.baseSnapshot(tx, id),
         });
-        return { status: PrivilegeOutcomeStatus.Pending, privilegeChangeRequestId: requestId, classification: classification.classification, reasons: classification.reasons, selfBenefit: classification.selfBenefit, lockoutRisk: classification.lockoutRisk };
+        return pendingOutcome(requestId, classification);
       }
       await this.applyGrant(tx, p, id, req, computed.final, edit.note);
       return { status: PrivilegeOutcomeStatus.Applied };

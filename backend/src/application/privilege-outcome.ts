@@ -19,6 +19,8 @@ export interface PendingPrivilegeOutcome {
   reasons: readonly string[];
   selfBenefit: boolean;
   lockoutRisk: boolean;
+  /** The judged diff the maker is shown while it waits (web/mobile PendingOutcome). */
+  diff: Classification['diff'];
 }
 
 export const pendingOutcome = (id: string, c: Classification): PendingPrivilegeOutcome => ({
@@ -28,6 +30,7 @@ export const pendingOutcome = (id: string, c: Classification): PendingPrivilegeO
   reasons: c.reasons,
   selfBenefit: c.selfBenefit,
   lockoutRisk: c.lockoutRisk,
+  diff: c.diff,
 });
 
 export const isPendingOutcome = (x: unknown): x is PendingPrivilegeOutcome =>
