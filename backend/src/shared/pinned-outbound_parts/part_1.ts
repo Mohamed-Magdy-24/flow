@@ -17,7 +17,7 @@ export async function pinnedRequest(
   let body = options.body;
   let headers = { ...(options.headers ?? {}) };
   for (let hop = 0; ; hop += 1) {
-    const verdict = judgeOutboundUrl(current);
+    const verdict = judgeOutboundUrl(current,{allowPrivate:options.policy==='lan'});
     if (!verdict.ok) throw new OutboundRefused(verdict.reason);
     const url = verdict.url;
     const host = url.hostname.replace(/^\[|\]$/g, '');
