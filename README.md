@@ -111,7 +111,7 @@ The product surface is 45 documented business features across three clients
 ### Not built yet
 
 - SSO (sign-in is password plus optional TOTP two-step verification).
-- Push notifications (notifications are in-app and realtime while signed in).
+- Push notifications are built (Web Push subscriptions, VAPID, per-user preferences; see docs/PUSH_NOTIFICATIONS.md).
 - A supplier/customer portal.
 - Excel import and bulk user import/invites.
 - Live proof of the ETA and NAV integrations, as noted above.
@@ -123,7 +123,7 @@ The product surface is 45 documented business features across three clients
 | Backend API | Node 20+, TypeScript, Fastify 5, Zod, PostgreSQL 16 | `backend/` |
 | Web app | React 18, TypeScript, Vite, React Query, i18next | `web/` |
 | Mobile app | Flutter, flutter_bloc (Cubits), ARB localization | `mobile/` |
-| Database | PostgreSQL; 91 migrations in `backend/migrations/` | — |
+| Database | PostgreSQL; 104 migrations in `backend/migrations/` | — |
 | Deployment | One host, Docker Compose (db, migrate, api, web/nginx) | `docker-compose.yml` |
 
 The backend is layered — `domain/` (roles, capabilities, rules, workflow,
@@ -204,7 +204,7 @@ is marked as demo data.
 
 ### Mobile (Android)
 
-Needs the Flutter SDK (CI uses Flutter 3.50.1).
+Needs the Flutter SDK (CI uses Flutter 3.50.4).
 
 ```
 cd mobile
