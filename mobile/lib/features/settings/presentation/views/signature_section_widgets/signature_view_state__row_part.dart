@@ -45,7 +45,7 @@ extension _SignatureViewStateParts2 on _SignatureViewState {
             runSpacing: Tk.s1,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              if (item['id'] != null) ...[
+              if (item.hasValue('id')) ...[
                 RoundIconButton(
                   icon: LucideIcons.pencil,
                   tooltip: t('account.signatureRename'),
@@ -67,7 +67,7 @@ extension _SignatureViewStateParts2 on _SignatureViewState {
                   },
                 ),
               ],
-              if (!active && item['id'] != null)
+              if (!active && item.hasValue('id'))
                 TextButton(
                   onPressed: state.busy ? null : () => cubit.activate(item),
                   child: Text(t('account.signatureActivate')),

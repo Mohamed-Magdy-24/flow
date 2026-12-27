@@ -31,7 +31,7 @@ extension _NewDocumentFormStateParts2 on _NewDocumentFormState {
       final key = '${f['key']}';
       final raw = (_values[key]?.text ?? '').trim();
       if (raw.isEmpty) {
-        if (f['required'] == true) errors[key] = 'errors.field.required';
+        if (f.boolean('required') == true) errors[key] = 'errors.field.required';
       } else if (f['type'] == 'number' && parseLocalizedNumber(raw) == null) {
         errors[key] = 'errors.field.invalid';
       }

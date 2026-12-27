@@ -45,10 +45,10 @@ class DocCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = doc['status'] as String;
-    final step = doc['currentStep'] as num?;
+    final status = doc.string('status')!;
+    final step = doc.number('currentStep');
     final total =
-        (doc['workflowSteps'] as List?)?.length ?? (doc['stepTotal'] as num?);
+        (doc['workflowSteps'] as List?)?.length ?? (doc.number('stepTotal'));
     final amount = doc['amount'];
     return FlowCard(
       onTap: onTap,

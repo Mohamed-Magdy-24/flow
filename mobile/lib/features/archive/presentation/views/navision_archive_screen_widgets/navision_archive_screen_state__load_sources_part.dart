@@ -33,7 +33,7 @@ extension _NavisionArchiveScreenStateParts1 on _NavisionArchiveScreenState {
       if (!_isMounted) return;
       _updateState(() {
         _papers = result.list('items');
-        _truncated = result['truncated'] == true;
+        _truncated = result.boolean('truncated') == true;
         _loaded = true;
       });
     } catch (e) {

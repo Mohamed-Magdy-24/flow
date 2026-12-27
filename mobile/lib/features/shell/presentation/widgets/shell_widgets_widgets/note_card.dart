@@ -53,7 +53,7 @@ class NoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unread = note['readAt'] == null;
+    final unread = !note.hasValue('readAt');
     return FlowCard(
       onTap: onTap,
       child: Row(

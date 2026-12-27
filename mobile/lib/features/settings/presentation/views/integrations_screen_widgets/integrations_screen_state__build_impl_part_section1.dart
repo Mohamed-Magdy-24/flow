@@ -18,14 +18,14 @@ extension _IntegrationsScreenStateParts3Section1 on _IntegrationsScreenState {
                     ),
                   ),
                   FlowBadge(
-                    c['enabled'] == true
+                    c.boolean('enabled') == true
                         ? t('common.active')
                         : t('common.inactive'),
-                    tone: c['enabled'] == true ? Tone.success : Tone.neutral,
+                    tone: c.boolean('enabled') == true ? Tone.success : Tone.neutral,
                   ),
                 ],
               ),
-              if (c['siteId'] != null) ...[
+              if (c.hasValue('siteId')) ...[
                 const SizedBox(height: Tk.s2),
                 Text(
                   '${t('integrations.factory')}: ${t.isAr ? c['siteNameAr'] ?? c['siteNameEn'] ?? '' : c['siteNameEn'] ?? c['siteNameAr'] ?? ''}',

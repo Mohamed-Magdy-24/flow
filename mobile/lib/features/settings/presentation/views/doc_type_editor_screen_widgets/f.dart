@@ -9,9 +9,9 @@ class _F {
         text: ((f['options'] as List?) ?? const []).join(','),
       ),
       type = '${f['type'] ?? 'text'}',
-      required = f['required'] == true,
+      required = f.boolean('required') == true,
       labelKey = '${f['labelKey'] ?? ''}',
-      maxLength = (f['maxLength'] as num?)?.toInt();
+      maxLength = (f.number('maxLength'))?.toInt();
   final TextEditingController key, en, ar, options;
   String type;
   bool required;

@@ -6,7 +6,7 @@ extension _TimelineSectionParts1 on TimelineSection {
   String _role(int stepNo) {
     final steps = _maps(doc['workflowSteps']);
     for (final s in steps) {
-      if ((s['stepNo'] as num?)?.toInt() != stepNo) continue;
+      if ((s.number('stepNo'))?.toInt() != stepNo) continue;
       // A subflow stage is held by nobody: it waits on a linked paper of the invoked type.
       if (s['actionKind'] == 'subflow') {
         final type = s['subflowTypeCode'];
@@ -15,7 +15,7 @@ extension _TimelineSectionParts1 on TimelineSection {
             : t('canvas.subflowWaiting')
                   .replaceAll('{type}', Strings.ltr('$type'));
       }
-      return s['assigneeName'] != null
+      return s.hasValue('assigneeName')
           ? Strings.iso('${s['assigneeName']}')
           : t('roles.${s['roleCode']}');
     }

@@ -11,9 +11,9 @@ class HomeSummaryDto {
   });
 
   factory HomeSummaryDto.fromJson(PayloadDto json) => HomeSummaryDto(
-    awaiting: (json['awaiting'] as num?)?.toInt() ?? 0,
-    review: (json['review'] as num?)?.toInt() ?? 0,
-    returned: (json['returned'] as num?)?.toInt() ?? 0,
+    awaiting: (json.number('awaiting'))?.toInt() ?? 0,
+    review: (json.number('review'))?.toInt() ?? 0,
+    returned: (json.number('returned'))?.toInt() ?? 0,
     dashboard: PayloadDto.fromDynamic(json['dashboard']),
     recent: json.list('recent'),
   );

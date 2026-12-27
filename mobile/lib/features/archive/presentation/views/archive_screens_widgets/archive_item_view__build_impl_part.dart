@@ -68,9 +68,9 @@ extension _ArchiveItemViewParts2 on _ArchiveItemView {
                     row(t('type'), '${item['typeCode']}'),
                     row(t('archive.date'), '${item['docDate']}'),
                     row(t('factory'), '${item['siteCode']}'),
-                    if (item['referenceNo'] != null)
+                    if (item.hasValue('referenceNo'))
                       row(t('archive.reference'), '${item['referenceNo']}'),
-                    if (item['notes'] != null)
+                    if (item.hasValue('notes'))
                       row(t('archive.notes'), '${item['notes']}'),
                   ],
                 ),

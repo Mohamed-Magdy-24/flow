@@ -54,7 +54,7 @@ extension _HomeBodyParts2Section2 on _HomeBody {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(Tk.rXs),
                       child: LinearProgressIndicator(
-                        value: (s['count'] as num) / (maxCount as num),
+                        value: (s.number('count')!) / (maxCount as num),
                         minHeight: 4,
                         backgroundColor: Palette.surfaceMuted,
                         color: Palette.accent,

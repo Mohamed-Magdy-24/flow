@@ -21,7 +21,7 @@ Widget? guideTargetScreen(String? target, PayloadDto me) => switch (target) {
   'notifications' => const NotificationPrefsScreen(),
   'locations' => const LocationsScreen(),
   'people' || 'users' => UsersScreen(
-    myId: me['id'] as String?,
+    myId: me.string('id'),
     eff: PayloadDto.fromDynamic(me['effective']),
     roleCatalog:
         ((PayloadDto.fromDynamic(me['catalog'])['roles'] as List<dynamic>?) ??
@@ -38,7 +38,7 @@ Widget? guideTargetScreen(String? target, PayloadDto me) => switch (target) {
   'types' => const DocTypesScreen(),
   'integrations' => const IntegrationsScreen(),
   'delegations' => DelegationsScreen(
-    myId: me['id'] as String?,
+    myId: me.string('id'),
     myName: '${me['fullName'] ?? ''}',
     canManage: me['effective']?['manageDelegations'] == true,
   ),

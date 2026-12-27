@@ -16,7 +16,7 @@ extension _DocumentViewParts5Section3 on _DocumentView {
             Strings.ltr(formatMoney(doc['amount'], '${doc['currency'] ?? ''}')),
           ),
           _Row(t('creator'), Strings.iso('${doc['creatorName']}')),
-          if (doc['currentStep'] != null)
+          if (doc.hasValue('currentStep'))
             _Row(
               t('stage'),
               Strings.ltr(

@@ -10,7 +10,7 @@ final class SiteDto {
   factory SiteDto.fromJson(PayloadDto json) => SiteDto(
     id: '${json['id'] ?? ''}',
     name: '${json['name'] ?? json['nameAr'] ?? ''}',
-    code: json['code'] as String?,
+    code: json.string('code'),
   );
 
   PayloadDto toJson() =>

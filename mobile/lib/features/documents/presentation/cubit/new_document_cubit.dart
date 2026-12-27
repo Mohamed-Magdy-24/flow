@@ -100,7 +100,7 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
     try {
       final body = draft.toJson();
       final created = await _docs.create(body, idempotencyKey: _keyFor(body));
-      id = created['id'] as String;
+      id = created.string('id')!;
       if (submit) {
         await _docs.submit(
           id,

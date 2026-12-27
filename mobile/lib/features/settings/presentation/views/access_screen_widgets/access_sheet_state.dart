@@ -14,7 +14,7 @@ class _AccessSheetState extends State<_AccessSheet> {
   @override
   void initState() {
     super.initState();
-    _dept = widget.user['departmentId'] as String?;
+    _dept = widget.user.string('departmentId');
   }
 
   Future<void> _save() async {

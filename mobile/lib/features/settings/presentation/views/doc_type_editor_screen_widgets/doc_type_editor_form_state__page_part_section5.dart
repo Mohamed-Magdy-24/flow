@@ -26,7 +26,7 @@ extension _DocTypeEditorFormStateParts5Section5 on _DocTypeEditorFormState {
           ),
           if (f['confidence'] is num)
             Text(
-              ' · ${t('pdfForm.confidence').replaceAll('{percent}', '${((f['confidence'] as num) * 100).round()}')}',
+              ' · ${t('pdfForm.confidence').replaceAll('{percent}', '${((f.number('confidence')!) * 100).round()}')}',
               style: flowText(Tk.tXs, color: Palette.muted),
             ),
         ],

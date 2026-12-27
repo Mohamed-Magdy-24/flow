@@ -3,9 +3,9 @@ part of '../document_sections.dart';
 extension _TimelineSectionParts2 on TimelineSection {
   Widget _buildImpl(BuildContext context) {
     final decided = _maps(doc['steps'])
-        .where((s) => s['decision'] != null)
+        .where((s) => s.hasValue('decision'))
         .toList();
-    final pending = doc['status'] == 'IN_REVIEW' && doc['currentStep'] != null
+    final pending = doc['status'] == 'IN_REVIEW' && doc.hasValue('currentStep')
         ? [
             <String, dynamic>{
               'step_no': doc['currentStep'],
@@ -44,22 +44,22 @@ extension _TimelineSectionParts2 on TimelineSection {
                   ),
                   Expanded(
                     child: Text(
-                      _role((r['step_no'] as num).toInt()),
+                      _role((r.number('step_no')!).toInt()),
                       style: flowText(Tk.tSm, w: FontWeight.w600),
                     ),
                   ),
                   FlowBadge(
-                    r['decision'] == null
+                    !r.hasValue('decision')
                         ? t('detailPendingDecision')
                         : t('detailDecision.${r['decision']}'),
-                    tone: r['decision'] == null ? Tone.neutral : Tone.success,
+                    tone: !r.hasValue('decision') ? Tone.neutral : Tone.success,
                   ),
                 ],
               ),
               const SizedBox(height: Tk.s1),
               Text(
-                r['decision'] == null
-                    ? (r['assignee_name'] == null ||
+                !r.hasValue('decision')
+                    ? (!r.hasValue('assignee_name') ||
                               '${r['assignee_name']}'.isEmpty
                           ? t('detailNoHolder')
                           : t('detailWaitingFor')
@@ -67,13 +67,13 @@ extension _TimelineSectionParts2 on TimelineSection {
                     : '${r['assignee_name'] ?? ''}',
                 style: flowText(Tk.tSm, color: Palette.muted),
               ),
-              if (r['decided_at'] != null)
+              if (r.hasValue('decided_at'))
                 Text(
                   formatTimestamp('${r['decided_at']}', isAr: t.isAr),
                   textDirection: TextDirection.ltr,
                   style: flowText(Tk.tXs, color: Palette.subtle),
                 ),
-              if (r['comment'] != null && '${r['comment']}'.isNotEmpty)
+              if (r.hasValue('comment') && '${r['comment']}'.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: Tk.s1),
                   child: Text(
@@ -81,13 +81,13 @@ extension _TimelineSectionParts2 on TimelineSection {
                     style: flowText(Tk.tSm, height: 1.5),
                   ),
                 ),
-              if (r['signed'] == true)
+              if (r.boolean('signed') == true)
                 Padding(
                   padding: const EdgeInsets.only(top: Tk.s2),
                   child: FutureBuilder<List<int>?>(
                     future: signature(
-                      (r['step_no'] as num).toInt(),
-                      (r['revision'] as num?)?.toInt() ?? 1,
+                      (r.number('step_no')!).toInt(),
+                      (r.number('revision'))?.toInt() ?? 1,
                     ),
                     builder: (context, snap) {
                       final bytes = snap.data;

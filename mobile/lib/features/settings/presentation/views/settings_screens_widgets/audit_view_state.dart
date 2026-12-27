@@ -68,12 +68,12 @@ class _AuditViewState extends State<_AuditView> {
                     ),
                     const SizedBox(height: Tk.s1),
                     Text(
-                      r['actorName'] == null
+                      !r.hasValue('actorName')
                           ? t('audit.system')
                           : '${r['actorName']}',
                       style: flowText(Tk.tXs, color: Palette.muted),
                     ),
-                    if (r['documentNumber'] != null)
+                    if (r.hasValue('documentNumber'))
                       Text(
                         '${r['documentNumber']}',
                         textDirection: TextDirection.ltr,
