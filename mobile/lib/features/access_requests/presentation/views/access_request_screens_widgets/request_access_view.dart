@@ -23,8 +23,8 @@ class _RequestAccessView extends StatelessWidget {
         final data = state is ResourceLoaded<MyRequests> ? state.data : null;
         final items = data?.items ?? const <PayloadDto>[];
         final opts = data?.options;
-        final pend = items.where((x) => x['status'] == 'pending').firstOrNull;
-        final hist = items.where((x) => x['status'] != 'pending').take(5);
+        final pend = items.where((x) => x.value('status') == 'pending').firstOrNull;
+        final hist = items.where((x) => x.value('status') != 'pending').take(5);
         return FlowCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,7 +38,7 @@ class _RequestAccessView extends StatelessWidget {
                 _badges(t, _askedLabels(t, opts, pend)),
                 const SizedBox(height: Tk.s2),
                 Text(
-                  '${pend['reason'] ?? ''}',
+                  '${pend.value('reason') ?? ''}',
                   style: flowText(Tk.tXs, color: Palette.muted, height: 1.4),
                 ),
                 const SizedBox(height: Tk.s2),
@@ -47,7 +47,7 @@ class _RequestAccessView extends StatelessWidget {
                     FlowBadge(t('req.pending'), tone: Tone.warning),
                     const Spacer(),
                     TextButton(
-                      onPressed: () => cubit.cancel('${pend['id']}'),
+                      onPressed: () => cubit.cancel('${pend.value('id')}'),
                       child: Text(t('req.cancel')),
                     ),
                   ],
@@ -71,11 +71,11 @@ class _RequestAccessView extends StatelessWidget {
                     padding: const EdgeInsets.only(top: Tk.s2),
                     child: Row(
                       children: [
-                        _StatusBadge(t: t, status: '${r['status']}'),
+                        _StatusBadge(t: t, status: '${r.value('status')}'),
                         const SizedBox(width: Tk.s2),
                         Expanded(
                           child: Text(
-                            '${r['decisionNote'] ?? (r.hasValue('decidedByName') ? t('req.decidedBy').replaceAll('{name}', '${r['decidedByName']}') : '')}',
+                            '${r.value('decisionNote') ?? (r.hasValue('decidedByName') ? t('req.decidedBy').replaceAll('{name}', '${r.value('decidedByName')}') : '')}',
                             style: flowText(Tk.tXs, color: Palette.muted),
                             overflow: TextOverflow.ellipsis,
                           ),

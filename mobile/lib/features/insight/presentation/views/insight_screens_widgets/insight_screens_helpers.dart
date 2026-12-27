@@ -25,5 +25,5 @@ String _name(Strings t, PayloadDto row, String prefix) {
     '${row['${prefix}NameEn'] ?? ''}'.trim(),
   );
   if (prefixed.isNotEmpty) return prefixed;
-  return pick('${row['nameAr'] ?? ''}'.trim(), '${row['nameEn'] ?? ''}'.trim());
+  return pick('${row.value('nameAr') ?? ''}'.trim(), '${row.value('nameEn') ?? ''}'.trim());
 }

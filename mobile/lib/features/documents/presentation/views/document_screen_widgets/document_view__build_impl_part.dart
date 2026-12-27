@@ -25,8 +25,8 @@ extension _DocumentViewParts5 on _DocumentView {
           }
           final d = (state as ResourceLoaded<DocumentDetail>).data;
           final doc = d.doc;
-          final where = PayloadDto.fromDynamic(doc['where']);
-          final actions = PayloadDto.fromDynamic(doc['actions']);
+          final where = PayloadDto.fromDynamic(doc.value('where'));
+          final actions = PayloadDto.fromDynamic(doc.value('actions'));
           final status = doc.string('status')!;
           final cards = <Widget>[
             // The number is the paper's identity, not its title: small, mono, accent. The summary is
@@ -35,7 +35,7 @@ extension _DocumentViewParts5 on _DocumentView {
             Padding(
               padding: const EdgeInsets.only(top: Tk.s1),
               child: Text(
-                '${doc['summary']}',
+                '${doc.value('summary')}',
                 style: flowText(
                   Tk.tLg,
                   w: FontWeight.w600,
@@ -45,7 +45,7 @@ extension _DocumentViewParts5 on _DocumentView {
               ),
             ),
             if (doc.hasValue('currentStep') &&
-                (doc['workflowSteps'] as List?)?.length != null) ...[
+                (doc.value('workflowSteps') as List?)?.length != null) ...[
               const SizedBox(height: Tk.s3),
               _HeaderStrip(
                 step: (doc.number('currentStep')!).toInt(),
@@ -57,14 +57,14 @@ extension _DocumentViewParts5 on _DocumentView {
             CycleGraphSection(doc: doc, t: t),
             if (where.isNotEmpty) _Section(t('whereNow'), LucideIcons.mapPin, [
               Text(
-                '${t('stageN')} ${where['step']}',
+                '${t('stageN')} ${where.value('step')}',
                 style: flowText(Tk.tMd, w: FontWeight.w600),
               ),
               const SizedBox(height: Tk.s1),
               Text(
                 where.list('holders').isEmpty
                     ? t('noHolder')
-                    : '${t('heldBy')} ${_holders(where['holders'] as List, t)}',
+                    : '${t('heldBy')} ${_holders(where.value('holders') as List, t)}',
                 style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
               ),
             ]),
@@ -119,7 +119,7 @@ extension _DocumentViewParts5 on _DocumentView {
             StatusListSection(doc: doc, t: t),
             AttachmentsSection(
               items: d.attachments,
-              slots: (doc['attachmentSlots'] as List?) ?? const [],
+              slots: (doc.value('attachmentSlots') as List?) ?? const [],
               t: t,
               canUpload: d.eff['files.upload'] == true,
               onDownload: (a) => _downloadAttachment(context, a),

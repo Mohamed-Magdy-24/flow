@@ -18,7 +18,7 @@ counts={
  'record':cnt(r"Record<",['web/src','backend/src']),
  'status':cnt(r"status: '",['web/src','backend/src']),
 }
-base={'mobile_part':363,'extensions':152,'raw_index':1048,'payload':718,'web_part':388,'useState':483,'record':502,'status':114}
+base={'mobile_part':363,'extensions':152,'raw_index':648,'payload':718,'web_part':388,'useState':483,'record':502,'status':114}
 print(json.dumps(counts))
 bad={k:v for k,v in counts.items() if k in base and v>base[k] and k not in ('record',)}
 # record baseline definition differs (web only in audit); report only

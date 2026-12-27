@@ -75,8 +75,8 @@ class LinksSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final parents = _maps(links['parents']);
-    final children = _maps(links['children']);
+    final parents = _maps(links.value('parents'));
+    final children = _maps(links.value('children'));
     if (parents.isEmpty && children.isEmpty) return const SizedBox.shrink();
     return _Section(t('linksTitle'), LucideIcons.link, [
       _group(

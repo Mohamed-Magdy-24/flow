@@ -70,8 +70,8 @@ extension _TrackingViewParts1 on _TrackingView {
                   DropdownMenuItem(value: null, child: Text(t('allFactories'))),
                   for (final si in sites)
                     DropdownMenuItem(
-                      value: '${si['id']}',
-                      child: Text('${si['code'] ?? si['nameEn']}'),
+                      value: '${si.value('id')}',
+                      child: Text('${si.value('code') ?? si.value('nameEn')}'),
                     ),
                 ],
                 onChanged: cubit.setSite,
@@ -101,9 +101,9 @@ extension _TrackingViewParts1 on _TrackingView {
           ),
           const SizedBox(height: Tk.s3),
           _section(t, state.stuck, t('tracking.noneStuck'), (r) {
-            final role = '${r['roleCode'] ?? ''}';
+            final role = '${r.value('roleCode') ?? ''}';
             return FlowCard(
-              onTap: () => onOpenDoc('${r['id']}'),
+              onTap: () => onOpenDoc('${r.value('id')}'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -111,7 +111,7 @@ extension _TrackingViewParts1 on _TrackingView {
                     children: [
                       Expanded(
                         child: Text(
-                          '${r['number'] ?? '-'}',
+                          '${r.value('number') ?? '-'}',
                           textDirection: TextDirection.ltr,
                           style: flowText(Tk.tMd, w: FontWeight.w600),
                         ),
@@ -124,14 +124,14 @@ extension _TrackingViewParts1 on _TrackingView {
                   ),
                   const SizedBox(height: Tk.s1),
                   Text(
-                    '${r['summary'] ?? ''}',
+                    '${r.value('summary') ?? ''}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: flowText(Tk.tSm, color: Palette.muted, height: 1.5),
                   ),
                   const SizedBox(height: Tk.s1),
                   Text(
-                    '${r['typeCode'] ?? ''} · ${r['siteCode'] ?? ''} · ${t('tracking.stepN').replaceAll('{step}', '${r['step']}')}${role.isEmpty ? '' : ' · ${t('roles.$role')}'}',
+                    '${r.value('typeCode') ?? ''} · ${r.value('siteCode') ?? ''} · ${t('tracking.stepN').replaceAll('{step}', '${r.value('step')}')}${role.isEmpty ? '' : ' · ${t('roles.$role')}'}',
                     style: flowText(Tk.tXs, color: Palette.subtle),
                   ),
                 ],
@@ -151,7 +151,7 @@ extension _TrackingViewParts1 on _TrackingView {
             (r) => FlowCard(
               onTap: !r.hasValue('oldestDocumentId')
                   ? null
-                  : () => onOpenDoc('${r['oldestDocumentId']}'),
+                  : () => onOpenDoc('${r.value('oldestDocumentId')}'),
               child: Row(
                 children: [
                   Expanded(
@@ -159,21 +159,21 @@ extension _TrackingViewParts1 on _TrackingView {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${r['name']}',
+                          '${r.value('name')}',
                           style: flowText(Tk.tMd, w: FontWeight.w600),
                         ),
                         const SizedBox(height: Tk.s1),
                         if (r.hasValue('oldestNumber') ||
-                            r['oldestHours'] is num)
+                            r.value('oldestHours') is num)
                           Text(
-                            '${t('tracking.oldest')}: ${[if (r['oldestNumber'] case final String number) number, if (r['oldestHours'] case final num hours) waitedText(t, hours.toInt())].join(' · ')}',
+                            '${t('tracking.oldest')}: ${[if (r.value('oldestNumber') case final String number) number, if (r.value('oldestHours') case final num hours) waitedText(t, hours.toInt())].join(' · ')}',
                             textDirection: TextDirection.ltr,
                             style: flowText(Tk.tXs, color: Palette.subtle),
                           ),
                       ],
                     ),
                   ),
-                  FlowBadge('${r['count']}', tone: Tone.info),
+                  FlowBadge('${r.value('count')}', tone: Tone.info),
                 ],
               ),
             ),

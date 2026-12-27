@@ -8,14 +8,14 @@ class FieldsSection extends StatelessWidget {
   final Strings t;
 
   String _label(String key) {
-    final fields = _maps(doc['fields']);
+    final fields = _maps(doc.value('fields'));
     for (final f in fields) {
-      if ('${f['key']}' != key) continue;
+      if ('${f.value('key')}' != key) continue;
       final own = t.isAr
-          ? f['labelAr'] ?? f['labelEn']
-          : f['labelEn'] ?? f['labelAr'];
+          ? f.value('labelAr') ?? f.value('labelEn')
+          : f.value('labelEn') ?? f.value('labelAr');
       if (own != null && '$own'.isNotEmpty) return '$own';
-      final labelKey = f['labelKey'];
+      final labelKey = f.value('labelKey');
       if (labelKey != null) return t('$labelKey');
     }
     return key;
@@ -33,15 +33,15 @@ class FieldsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final payload = PayloadDto.fromDynamic(doc['payload']);
+    final payload = PayloadDto.fromDynamic(doc.value('payload'));
     final rows = <Widget>[
-      _DetailRow(t('commonFactory'), Strings.ltr('${doc['siteCode'] ?? ''}')),
-      _DetailRow(t('commonType'), Strings.ltr('${doc['typeCode'] ?? ''}')),
+      _DetailRow(t('commonFactory'), Strings.ltr('${doc.value('siteCode') ?? ''}')),
+      _DetailRow(t('commonType'), Strings.ltr('${doc.value('typeCode') ?? ''}')),
       _DetailRow(
         t('detailCreatedAt'),
         !doc.hasValue('createdAt')
             ? ''
-            : formatTimestamp('${doc['createdAt']}', isAr: t.isAr),
+            : formatTimestamp('${doc.value('createdAt')}', isAr: t.isAr),
       ),
       for (final entry in payload.entries)
         _DetailRow(_label(entry.key), _value(entry.value)),

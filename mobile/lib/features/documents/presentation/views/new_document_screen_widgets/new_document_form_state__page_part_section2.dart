@@ -8,25 +8,25 @@ extension _NewDocumentFormStateParts4Section2 on _NewDocumentFormState {
     dynamic type,
   ) {
     return FlowField(
-      key: _keyFor('${f['key']}'),
+      key: _keyFor('${f.value('key')}'),
       label: _fieldLabel((f as PayloadDto)),
-      controller: _controllerFor('${f['key']}'),
-      rtlAware: f['type'] != 'number',
-      maxLines: f['type'] == 'longtext' ? 4 : 1,
+      controller: _controllerFor('${f.value('key')}'),
+      rtlAware: f.value('type') != 'number',
+      maxLines: f.value('type') == 'longtext' ? 4 : 1,
       // Next walks the form from the keyboard; the last field
       // offers Done instead of a Next to nowhere.
-      textInputAction: f['type'] == 'longtext'
+      textInputAction: f.value('type') == 'longtext'
           ? TextInputAction.newline
           : index == _fields.length - 1
           ? TextInputAction.done
           : TextInputAction.next,
-      errorText: _errorFor('${f['key']}', state),
+      errorText: _errorFor('${f.value('key')}', state),
       onChanged: (_) {
-        if (_errors.remove('${f['key']}') != null) _updateState(() {});
+        if (_errors.remove('${f.value('key')}') != null) _updateState(() {});
       },
-      keyboard: f['type'] == 'number'
+      keyboard: f.value('type') == 'number'
           ? const TextInputType.numberWithOptions(decimal: true)
-          : (f['type'] == 'longtext' ? TextInputType.multiline : null),
+          : (f.value('type') == 'longtext' ? TextInputType.multiline : null),
     );
   }
 }

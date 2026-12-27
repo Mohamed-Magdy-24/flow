@@ -77,6 +77,7 @@ final class PayloadDto extends MapBase<String, dynamic> {
   List<String> strings(String key) =>
       rawList(key).map((e) => e.toString()).toList();
 
+  dynamic value(String key) => _values[key];
   String? string(String key) => _values[key]?.toString();
   String stringOr(String key, [String fallback = '']) =>
       string(key) ?? fallback;

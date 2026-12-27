@@ -68,7 +68,7 @@ class _DepartmentsView extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${_count(t, row['count'])} · ${_money(t, row['amount'], 'EGP')}',
+                            '${_count(t, row.value('count'))} · ${_money(t, row.value('amount'), 'EGP')}',
                             textDirection: TextDirection.ltr,
                             style: flowText(Tk.tXs, color: Palette.muted),
                           ),

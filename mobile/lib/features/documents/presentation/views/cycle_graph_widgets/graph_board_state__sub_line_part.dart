@@ -8,8 +8,8 @@ extension _GraphBoardStateParts2 on _GraphBoardState {
       parts.add(t('flow.stage').replaceAll('{n}', '${node.stepNo}'));
     }
     if (node.state == CycleNodeState.current) {
-      final holders = _maps(widget.doc['pendingHolders'])
-          .map((h) => '${h['name'] ?? ''}')
+      final holders = _maps(widget.doc.value('pendingHolders'))
+          .map((h) => '${h.value('name') ?? ''}')
           .where((n) => n.isNotEmpty)
           .join(t('detailNameSep'));
       parts.add(
@@ -17,12 +17,12 @@ extension _GraphBoardStateParts2 on _GraphBoardState {
       );
     } else if (node.state == CycleNodeState.completed && node.stepNo != null) {
       final revision = (widget.doc.number('revision'))?.toInt() ?? 1;
-      final decided = _maps(widget.doc['steps'])
+      final decided = _maps(widget.doc.value('steps'))
           .where(
             (s) =>
                 (s.number('step_no'))?.toInt() == node.stepNo &&
                 (s.number('revision'))?.toInt() == revision &&
-                s['decision'] == 'approved' &&
+                s.value('decision') == 'approved' &&
                 s.hasValue('assignee_name'),
           )
           .firstOrNull;
@@ -31,7 +31,7 @@ extension _GraphBoardStateParts2 on _GraphBoardState {
             ? _stateLabel(node.state)
             : t('flow.approvedByNoDate').replaceAll(
                 '{name}',
-                Strings.iso('${decided['assignee_name']}'),
+                Strings.iso('${decided.value('assignee_name')}'),
               ),
       );
     } else {

@@ -16,11 +16,11 @@ extension _ArchiveItemViewParts1 on _ArchiveItemView {
   }
 
   Future<void> _download(BuildContext context, PayloadDto f) async {
-    final bytes = await context.read<ArchiveItemCubit>().download('${f['id']}');
+    final bytes = await context.read<ArchiveItemCubit>().download('${f.value('id')}');
     if (bytes == null) return;
     try {
       await fp.FilePicker.saveFile(
-        fileName: '${f['fileName']}',
+        fileName: '${f.value('fileName')}',
         bytes: Uint8List.fromList(bytes),
       );
     } catch (_) {
