@@ -20,6 +20,17 @@ export function runWithTenant<T>(ctx: TenantContext, fn: () => T): T {
   return storage.run(ctx, fn);
 }
 
+/**
+ * The explicit system context: cross-site, role 'system'. Only named
+ * background/auth/bootstrap callers may use it (the timers in main.ts, the
+ * unauthenticated auth and webhook routes, registration, seed CLI). A
+ * transaction with no context at all is fail-closed (empty GUCs), never
+ * silently system — see withTransaction in pool.ts.
+ */
+export function runAsSystem<T>(fn: () => T): T {
+  return storage.run({ userId: 'system', siteIds: 'all', roles: ['system'] }, fn);
+}
+
 /** For the auth hook: bind the context to the rest of this request's async chain. */
 export function enterTenant(ctx: TenantContext): void {
   storage.enterWith(ctx);

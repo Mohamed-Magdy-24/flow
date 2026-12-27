@@ -36,20 +36,53 @@ extension _PushServiceRegistration on PushService {
     }
   }
 
-  Future<void> _unregister() async {
+  /// Removes this device's token from the signed-in account.
+  ///
+  /// Returns true only when the server confirmed the removal (2xx) or
+  /// reported it already gone (404); only then is the local token cleared.
+  /// Any other API or transport failure keeps — and re-persists — the
+  /// token, so the caller can show the device as still opted in and a
+  /// later retry unregisters exactly the token the server still holds.
+  Future<bool> _unregister() async {
     final token = await _store.token() ?? await _bridge.token();
-    if (token == null) return;
+    if (token == null) return true;
     try {
       await _api.delete(
         ApiPaths.pushSubscriptions,
         body: {'channel': 'fcm', 'token': token},
       );
     } on ApiException catch (e, st) {
-      // Already gone (404) or an older server: nothing left to remove.
+      // Already gone (404): nothing left to remove on the server.
       if (e.status != 404) {
         FlowErrorLog.swallowed('push:unregister', e, st);
+        await _retainToken(token);
+        return false;
       }
+    } catch (e, st) {
+      FlowErrorLog.swallowed('push:unregister', e, st);
+      await _retainToken(token);
+      return false;
     }
     await _store.setToken(null);
+    return true;
   }
+
+  /// Keeps [token] as the stored token after a failed unregister. The
+  /// token may have come from the native bridge rather than the store, so
+  /// retaining means writing it back, not merely not clearing it.
+  Future<void> _retainToken(String token) async {
+    try {
+      await _store.setToken(token);
+    } catch (e, st) {
+      FlowErrorLog.swallowed('push:unregister:retainToken', e, st);
+    }
+  }
+
+  /// The phase a failed disable returns to: the on-phase it started from,
+  /// or enabled when it started from a phase the settings switch renders
+  /// as off — the server still holds the token either way.
+  PushPhase _stillOptedInPhase(PushPhase phase) => switch (phase) {
+    PushPhase.serverNotConfigured || PushPhase.permissionDenied => phase,
+    _ => PushPhase.enabled,
+  };
 }

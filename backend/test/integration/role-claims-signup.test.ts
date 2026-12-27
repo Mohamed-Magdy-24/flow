@@ -55,9 +55,14 @@ describe('role claims at sign-up', () => {
     expect((await signup({ ...base, email: 'fm3@flow.test', roleCode: 'factory_manager', siteId: site4.body.id })).status).toBe(201);
   });
 
-  it('sign-up cannot claim roles outside the signup list, or a claimed top role', async () => {
+  it('sign-up cannot claim roles outside the signup list, or an admin-grant-only top role', async () => {
     expect((await signup({ ...base, email: 'sa@flow.test', roleCode: 'system_admin' })).status).toBe(422);
-    expect((await signup({ ...base, email: 'cfo2@flow.test', roleCode: 'cfo' })).status).toBe(409);
+    // CFO/GM are admin-grant-only: never self-claimed at sign-up, vacant or
+    // taken, and never offered in the registration options (migration 112).
+    expect((await signup({ ...base, email: 'cfo2@flow.test', roleCode: 'cfo' })).status).toBe(422);
+    expect((await signup({ ...base, email: 'gm2@flow.test', roleCode: 'gm' })).status).toBe(422);
+    expect(await roleList()).not.toContain('cfo');
+    expect(await roleList()).not.toContain('gm');
     expect((await signup({ ...base, email: 'x@flow.test', roleCode: 'super_root' })).status).toBe(422);
     expect((await signup({ ...base, email: 'fm9@flow.test', roleCode: 'factory_manager' })).status).toBe(422);
     expect((await signup({ ...base, email: 'fm10@flow.test', roleCode: 'factory_manager', siteId: '00000000-0000-0000-0000-000000000000' })).status).toBe(422);

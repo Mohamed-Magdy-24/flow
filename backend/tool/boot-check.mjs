@@ -15,6 +15,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
+import pg from 'pg';
 
 const PORT = Number(process.env.BOOT_CHECK_DB_PORT ?? 55499);
 const API_PORT = Number(process.env.BOOT_CHECK_API_PORT ?? 4599);
@@ -61,6 +62,15 @@ try {
     const p = spawn('npx', ['tsx', 'src/infrastructure/db/migrate-cli.ts'], { cwd: process.cwd(), env, stdio: ['ignore', 'inherit', 'inherit'] });
     p.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`migrations exited ${code}`))));
   });
+
+  // A real install runs the API as flow_app (migration 102), never as the owner:
+  // main.ts refuses an owner/superuser runtime in production. Set the runtime
+  // password the way ops/db-init does on a fresh volume, then boot as flow_app.
+  const owner = new pg.Client({ connectionString: databaseUrl });
+  await owner.connect();
+  await owner.query("ALTER ROLE flow_app WITH LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD 'flow-app-boot'");
+  await owner.end();
+  env.DATABASE_URL = `postgres://flow_app:flow-app-boot@127.0.0.1:${PORT}/postgres`;
 
   log('starting the server the way an install starts it');
   let output = '';

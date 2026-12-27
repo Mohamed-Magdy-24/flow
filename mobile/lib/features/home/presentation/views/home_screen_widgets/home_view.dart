@@ -1,4 +1,10 @@
-part of '../home_screen.dart';
+import 'package:flow_mobile/core/domain/payload_dto.dart';
+import 'package:flow_mobile/features/home/domain/repositories/home_repository.dart';
+import 'package:flow_mobile/features/home/presentation/cubit/home_cubit.dart';
+import 'package:flow_mobile/features/home/presentation/dtos/home_view_dto.dart';
+import 'package:flow_mobile/features/home/presentation/views/home_screen_widgets/home_body.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({
@@ -26,9 +32,16 @@ class HomeView extends StatelessWidget {
     create: (context) => HomeCubit(
       context.read<HomeRepository>(),
       approver: approver,
-      dashboards:
-          (PayloadDto.fromDynamic(me?['effective']))['dashboards'] == true,
+      dashboards: HomeViewDto.dashboardsEnabled(me),
     ),
-    child: _HomeBody(screen: this),
+    child: HomeBody(
+      me: me,
+      approver: approver,
+      sites: sites,
+      onSite: onSite,
+      onOpenDoc: onOpenDoc,
+      onGo: onGo,
+      now: now,
+    ),
   );
 }

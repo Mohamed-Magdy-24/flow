@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { runAsSystem } from '../../../infrastructure/db/tenant-context.js';
 import { z } from 'zod';
 import type { Services } from '../context.js';
 import { requirePrincipal } from '../context.js';
@@ -98,7 +99,8 @@ export function automationRoutes(app: FastifyInstance, s: Services): void {
       const { token } = parse(webhookParams, req.params);
       const headers = Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k.toLowerCase(), Array.isArray(v) ? v.join(',') : String(v ?? '')]));
       const bytes = Number(headers['content-length'] ?? 0) || Buffer.byteLength(JSON.stringify(req.body ?? {}));
-      const result = await s.automation.receiveWebhook(token, req.body, headers, bytes);
+      // Named system caller: the token is the credential; there is no principal.
+      const result = await runAsSystem(() => s.automation.receiveWebhook(token, req.body, headers, bytes));
       return reply.status(result.status === 'duplicate' ? 200 : 202).send(result);
     },
   );

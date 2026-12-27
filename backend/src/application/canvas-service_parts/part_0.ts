@@ -114,33 +114,35 @@ async saveTypeCanvas(p: Principal, docTypeId: string, input: CanvasInput): Promi
   checkKinds(input: CanvasInput, allowed: string[], which: 'cycle' | 'type'): void { return __delegate_CanvasService_checkKinds.call(this, input, allowed, which); }
   syncTypeFromCanvas(tx: pg.PoolClient, docTypeId: string): Promise<void> { return __delegate_CanvasService_syncTypeFromCanvas.call(this, tx, docTypeId); }
   stepsSignature(tx: pg.PoolClient, workflowId: string): Promise<string> { return __delegate_CanvasService_stepsSignature.call(this, tx, workflowId); }
+  // cycle_versions carries a context-required restrictive RLS policy (migration 112):
+  // its queries run in a transaction so the tenant GUCs are pinned, never as bare pool queries.
   async saveCycleDraft(p: Principal, workflowId: string, input: CanvasInput) {
     this.requireManager(p); this.checkKinds(input, ["trigger", "approval", "action", "subflow"], "cycle");
     const ids = new Set(input.nodes.map((n) => n.id));
     if (input.nodes.length === 0 || ids.size !== input.nodes.length) throw invalid("Draft needs unique nodes", { nodes: "invalid" });
     for (const e of input.edges) if (!ids.has(e.from) || !ids.has(e.to)) throw invalid("Draft edge endpoint missing", { edges: "invalid" });
-    const r = await this.pool.query("INSERT INTO cycle_versions (workflow_id, version, state, canvas, created_by) VALUES ($1, COALESCE((SELECT max(version) FROM cycle_versions WHERE workflow_id=$1),0)+1, $2, $3, $4) ON CONFLICT (workflow_id) WHERE state=$2 DO UPDATE SET canvas=EXCLUDED.canvas, created_by=EXCLUDED.created_by, created_at=now() RETURNING version, state", [workflowId, "draft", JSON.stringify(input), p.id]);
+    const r = await withTransaction(this.pool, (tx) => tx.query("INSERT INTO cycle_versions (workflow_id, version, state, canvas, created_by) VALUES ($1, COALESCE((SELECT max(version) FROM cycle_versions WHERE workflow_id=$1),0)+1, $2, $3, $4) ON CONFLICT (workflow_id) WHERE state=$2 DO UPDATE SET canvas=EXCLUDED.canvas, created_by=EXCLUDED.created_by, created_at=now() RETURNING version, state", [workflowId, "draft", JSON.stringify(input), p.id]));
     return r.rows[0];
   }
   async cycleHistory(p: Principal, workflowId: string) {
     this.requireManager(p);
-    const r = await this.pool.query("SELECT version, state, canvas, created_by, created_at, published_at FROM cycle_versions WHERE workflow_id=$1 ORDER BY version DESC", [workflowId]);
+    const r = await withTransaction(this.pool, (tx) => tx.query("SELECT version, state, canvas, created_by, created_at, published_at FROM cycle_versions WHERE workflow_id=$1 ORDER BY version DESC", [workflowId]));
     return r.rows;
   }
   async publishCycleDraft(p: Principal, workflowId: string) {
     this.requireManager(p);
-    const r = await this.pool.query("SELECT version, canvas FROM cycle_versions WHERE workflow_id=$1 AND state=$2", [workflowId, "draft"]);
+    const r = await withTransaction(this.pool, (tx) => tx.query("SELECT version, canvas FROM cycle_versions WHERE workflow_id=$1 AND state=$2", [workflowId, "draft"]));
     if (r.rows.length === 0) throw notFound("No cycle draft to publish");
     const saved = await this.saveCycle(p, workflowId, r.rows[0].canvas as CanvasInput);
-    await this.pool.query("UPDATE cycle_versions SET state=$3, published_at=now() WHERE workflow_id=$1 AND version=$2", [workflowId, r.rows[0].version, "published"]);
+    await withTransaction(this.pool, (tx) => tx.query("UPDATE cycle_versions SET state=$3, published_at=now() WHERE workflow_id=$1 AND version=$2", [workflowId, r.rows[0].version, "published"]));
     return { version: r.rows[0].version, canvas: saved };
   }
   async rollbackCycle(p: Principal, workflowId: string, version: number) {
     this.requireManager(p);
-    const r = await this.pool.query("SELECT canvas FROM cycle_versions WHERE workflow_id=$1 AND version=$2 AND state=$3", [workflowId, version, "published"]);
+    const r = await withTransaction(this.pool, (tx) => tx.query("SELECT canvas FROM cycle_versions WHERE workflow_id=$1 AND version=$2 AND state=$3", [workflowId, version, "published"]));
     if (r.rows.length === 0) throw notFound("Published cycle version not found");
     const saved = await this.saveCycle(p, workflowId, r.rows[0].canvas as CanvasInput);
-    const n = await this.pool.query("INSERT INTO cycle_versions (workflow_id, version, state, canvas, created_by, published_at) VALUES ($1, COALESCE((SELECT max(version) FROM cycle_versions WHERE workflow_id=$1),0)+1, $2, $3, $4, now()) RETURNING version", [workflowId, "published", JSON.stringify(r.rows[0].canvas), p.id]);
+    const n = await withTransaction(this.pool, (tx) => tx.query("INSERT INTO cycle_versions (workflow_id, version, state, canvas, created_by, published_at) VALUES ($1, COALESCE((SELECT max(version) FROM cycle_versions WHERE workflow_id=$1),0)+1, $2, $3, $4, now()) RETURNING version", [workflowId, "published", JSON.stringify(r.rows[0].canvas), p.id]));
     return { version: n.rows[0].version, rolledBackTo: version, canvas: saved };
   }
 }

@@ -1,0 +1,62 @@
+import 'package:flow_mobile/core/l10n/strings.dart';
+import 'package:flow_mobile/core/theme/theme.dart';
+import 'package:flow_mobile/features/home/presentation/dtos/home_view_dto.dart';
+import 'package:flow_mobile/features/home/presentation/views/home_screen_widgets/home_count_tile.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Awaiting / returned / in-review count tiles. A count that has not
+/// loaded yet shows the tile without a number, never a zero.
+class HomeCountTiles extends StatelessWidget {
+  const HomeCountTiles({
+    super.key,
+    required this.dto,
+    required this.strings,
+    required this.onGo,
+  });
+
+  final HomeViewDto dto;
+  final Strings strings;
+  final void Function(String target) onGo;
+
+  @override
+  Widget build(BuildContext context) => PageIn(
+    child: LayoutBuilder(
+      builder: (context, box) {
+        // Columns follow the available width: one on a foldable,
+        // two on a phone, up to four on a tablet.
+        final cols = (box.maxWidth / 170).floor().clamp(1, 4);
+        final tileWidth = (box.maxWidth - Tk.s3 * (cols - 1)) / cols;
+        Widget tile(Widget child) => SizedBox(width: tileWidth, child: child);
+        return Wrap(
+          spacing: Tk.s3,
+          runSpacing: Tk.s3,
+          children: [
+            if (dto.approver)
+              tile(
+                HomeCountTile(
+                  label: strings('home.awaiting'),
+                  value: dto.awaiting,
+                  highlight: true,
+                  onTap: () => onGo('approvals'),
+                ),
+              ),
+            tile(
+              HomeCountTile(
+                label: strings('home.returned'),
+                value: dto.returned,
+                onTap: () => onGo('mine'),
+              ),
+            ),
+            tile(
+              HomeCountTile(
+                label: strings('home.inReview'),
+                value: dto.review,
+                onTap: () => onGo('mine'),
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}

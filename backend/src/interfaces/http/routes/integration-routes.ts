@@ -5,6 +5,7 @@ import { requirePrincipal } from '../context.js';
 import { authenticate, authenticateWith } from '../auth-hooks.js';
 import { parse } from '../validation.js';
 import { ipRateLimitKey } from '../rate-limit-key.js';
+import { runAsSystem } from '../../../infrastructure/db/tenant-context.js';
 import { REVOKE_REASONS, endpointInput, integrationInput, mappingInput, shareInput } from '../../../application/integration-service.js';
 import { sourceInput, writeBackInput } from '../../../application/odata-source-service.js';
 
@@ -140,7 +141,8 @@ export function integrationRoutes(app: FastifyInstance, s: Services): void {
   app.post('/integrations/webhook/:token', { config: { rateLimit: { max: 120, timeWindow: '1 minute', keyGenerator: ipRateLimitKey } } }, async (req, reply) => {
     const { token } = parse(webhookParams, req.params);
     const headers = Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k.toLowerCase(), Array.isArray(v) ? v.join(',') : String(v ?? '')]));
-    const result = await s.integrations.receiveWebhook(token, req.body, headers);
+    // Named system caller: the token is the credential; there is no principal.
+    const result = await runAsSystem(() => s.integrations.receiveWebhook(token, req.body, headers));
     return reply.status(result.status === 'duplicate' ? 200 : 202).send(result);
   });
 }

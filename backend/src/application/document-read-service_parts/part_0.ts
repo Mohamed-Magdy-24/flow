@@ -111,7 +111,9 @@ async breakGlass(p: Principal, id: string, reason: string) {
     const ctx = await this.stepContext(this.pool, doc);
     // The same function the route check and the decision use, so the panel cannot name a holder the
     // submit refuses, or refuse a stage the panel says is covered.
-    const resolved = await resolveStageHolders(this.pool, { users: this.users, delegations: this.delegations }, doc, step, ctx);
+    // In a transaction so the tenant GUCs are pinned: resolveStageHolders reads sod_rules
+    // and writes vacant_role_escalations, both RLS-guarded since migration 112.
+    const resolved = await withTransaction(this.pool, (tx) => resolveStageHolders(tx, { users: this.users, delegations: this.delegations }, doc, step, ctx));
     const out: { id: string; name: string; onBehalfOfName?: string }[] = [];
     for (const holder of resolved.holders) {
       const name = await this.users.fullName(this.pool, holder.id);

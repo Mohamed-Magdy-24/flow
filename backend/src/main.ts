@@ -2,6 +2,8 @@ import { loadDotEnv } from './config/load-dotenv.js';
 import { loadConfig } from './config/env.js';
 import { composeServices } from './composition.js';
 import { createPool } from './infrastructure/db/pool.js';
+import { assertRuntimeDbRole } from './infrastructure/db/runtime-role-check.js';
+import { runAsSystem } from './infrastructure/db/tenant-context.js';
 import { JOB_LOCK, runExclusive } from './infrastructure/db/job-lock.js';
 import { buildApp } from './interfaces/http/app.js';
 import { randomInt } from 'node:crypto';
@@ -19,10 +21,16 @@ const pool = createPool(config.databaseUrl, { max: config.db.poolMax, idleTimeou
 // (PgBouncer): the lock connections go direct. The jobs themselves still run on the main pool.
 // One connection per job lock is the ceiling; eight covers every lock below with headroom.
 const directPool = createPool(config.databaseDirectUrl, { max: 8, idleTimeoutMs: config.db.idleTimeoutMs, connectTimeoutMs: config.db.connectTimeoutMs });
+// Both runtime connections must be the least-privilege role (flow_app): an owner,
+// superuser or BYPASSRLS runtime silently defeats every RLS policy, so production
+// refuses to start rather than serve traffic unscoped (see runtime-role-check.ts).
+await assertRuntimeDbRole(pool, 'DATABASE_URL', config.nodeEnv);
+await assertRuntimeDbRole(directPool, 'DATABASE_DIRECT_URL', config.nodeEnv);
 const services = composeServices(pool, config);
 // The catalog and the rules must agree before the server answers one request: a capability with no
 // rule is a right nobody can hold, and a rule naming nothing can never match.
-await assertCapabilityCoverage(pool);
+// Bootstrap is a named system caller: no principal exists yet.
+await runAsSystem(() => assertCapabilityCoverage(pool));
 
 const app = await buildApp(services, true);
 
@@ -34,8 +42,8 @@ if (config.nodeEnv === 'production' && !config.cookieSecure) {
 // unclaimed; only its hash is stored. The code goes to the setup code file when one is configured (never to the
 // logs in production); in development it is also printed, for convenience. Once the Administrator registers,
 // no code is printed again and the file is removed.
-if (!(await services.roleClaims.isClaimed(pool, ROLE.ADMINISTRATOR))) {
-  const setup = await services.setupCodes.ensure(pool, randomInt);
+if (!(await runAsSystem(() => services.roleClaims.isClaimed(pool, ROLE.ADMINISTRATOR)))) {
+  const setup = await runAsSystem(() => services.setupCodes.ensure(pool, randomInt));
   if (setup.generated) {
     if (config.setupCodeFile) {
       await writeSetupCodeFile(config.setupCodeFile, setup.generated);
@@ -71,13 +79,19 @@ process.on('SIGINT', () => void shutdown('SIGINT'));
 
 await app.listen({ port: config.port, host: config.host });
 
-/** Runs a periodic job; a run that is still going when the next tick comes is skipped, not doubled. */
+/**
+ * Runs a periodic job; a run that is still going when the next tick comes is skipped, not doubled.
+ * Every timer here is a named background caller, so each run carries the explicit
+ * system tenant context (cross-site sweeps: SLA, deadlines, integration/paper push,
+ * automation, retention, auto-archive, push dispatch, realtime tickets). A
+ * transaction without a context is fail-closed, never silently system.
+ */
 function every(intervalMs: number, job: () => Promise<unknown>): NodeJS.Timeout {
   let running = false;
   const timer = setInterval(() => {
     if (running) return;
     running = true;
-    job().finally(() => { running = false; });
+    runAsSystem(job).finally(() => { running = false; });
   }, intervalMs);
   timer.unref();
   return timer;
