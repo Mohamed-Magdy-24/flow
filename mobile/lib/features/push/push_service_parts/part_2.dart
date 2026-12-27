@@ -169,12 +169,12 @@ class PushService {
       ]) {
         if (config[key] == false) return false;
       }
-      final channels = config.value('channels');
+      final channels = config['channels'];
       if (channels is List && !channels.contains('fcm')) return false;
-      if (channels is Map && channels.value('fcm') == false) return false;
-      final fcm = config.value('fcm');
+      if (channels is Map && channels['fcm'] == false) return false;
+      final fcm = config['fcm'];
       if (fcm is Map &&
-          (fcm.value('enabled') == false || fcm.value('configured') == false)) {
+          (fcm['enabled'] == false || fcm['configured'] == false)) {
         return false;
       }
       return true;

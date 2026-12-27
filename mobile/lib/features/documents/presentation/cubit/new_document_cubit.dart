@@ -104,8 +104,8 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
       if (submit) {
         await _docs.submit(
           id,
-          created.value('version'),
-          idempotencyKey: _keyForSubmit(id, created.value('version')),
+          created['version'],
+          idempotencyKey: _keyForSubmit(id, created['version']),
         );
       }
       emit(const NewDocumentState());
@@ -118,7 +118,7 @@ class NewDocumentCubit extends Cubit<NewDocumentState> {
       Object? fields;
       if (e is ApiException) {
         final error = e.body?['error'];
-        if (error is Map) fields = error.value('fields');
+        if (error is Map) fields = error['fields'];
       }
       final fieldErrors = <String, String>{};
       if (fields is Map) {

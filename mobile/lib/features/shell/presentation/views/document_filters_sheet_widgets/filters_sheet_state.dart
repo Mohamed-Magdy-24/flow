@@ -22,9 +22,9 @@ class _FiltersSheetState extends State<_FiltersSheet> {
     for (final e in _ctls.entries) {
       e.value.text = f[e.key] ?? '';
     }
-    _creatorId = f.value('creatorId') ?? '';
-    _handlerId = f.value('handlerId') ?? '';
-    _siteId = f.value('siteId') ?? '';
+    _creatorId = f['creatorId'] ?? '';
+    _handlerId = f['handlerId'] ?? '';
+    _siteId = f['siteId'] ?? '';
   }
 
   @override
