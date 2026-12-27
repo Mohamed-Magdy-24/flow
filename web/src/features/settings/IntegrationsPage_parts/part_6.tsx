@@ -1,9 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PayloadDto } from '../../../shared/payload';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog } from '../../../design-system/components';
 import { DateText } from '../../../shared/DateText';
 
-export function IntegrationDialogs({ openCall, setOpenCall, confirmRevoke, setConfirmRevoke, revoke }: any) {
+export function IntegrationDialogs({ openCall, setOpenCall, confirmRevoke, setConfirmRevoke, revoke }: PayloadDto) {
   const { t } = useTranslation();
   return (
     <>

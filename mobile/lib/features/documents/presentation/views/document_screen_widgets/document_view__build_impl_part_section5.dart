@@ -3,8 +3,8 @@ part of '../document_screen.dart';
 extension _DocumentViewParts5Section5 on _DocumentView {
   Widget _documentViewBuildImplPartSection5(
     BuildContext context,
-    dynamic doc,
-    dynamic t,
+    PayloadDto doc,
+    Strings t,
   ) {
     return Padding(
       padding: const EdgeInsets.only(top: Tk.s4),

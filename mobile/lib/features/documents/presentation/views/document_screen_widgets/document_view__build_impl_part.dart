@@ -5,8 +5,7 @@ extension _DocumentViewParts5 on _DocumentView {
     final t = context.watch<LocaleCubit>().state;
     return Scaffold(
       appBar: _documentViewBuildImplPartSection6(context, t),
-      body: BlocBuilder<DocumentCubit, ResourceState<DocumentDetail>>(
-        builder: (context, state) {
+      body: BlocSelector<DocumentCubit, ResourceState<DocumentDetail>, ResourceState<DocumentDetail>>(selector: (state) => state, builder: (context, state) {
           if (state is ResourceLoading<DocumentDetail>) {
             return ListView(
               padding: const EdgeInsets.all(Tk.s4),
@@ -114,7 +113,7 @@ extension _DocumentViewParts5 on _DocumentView {
               t: t,
               onOpen: (id) =>
                   Navigator.of(context)
-                      .push(flowRoute((_) => DocumentScreen(id: id))),
+                      .push(flowRoute<Object?>((_) => DocumentScreen(id: id))),
             ),
             FieldsSection(doc: doc, t: t),
             StatusListSection(doc: doc, t: t),

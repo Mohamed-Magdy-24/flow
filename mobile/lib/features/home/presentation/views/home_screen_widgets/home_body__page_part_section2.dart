@@ -7,7 +7,7 @@ extension _HomeBodyParts2Section2 on _HomeBody {
     dynamic pendingTotal,
     dynamic returnedPct,
     dynamic submitted,
-    dynamic t,
+    Strings t,
   ) {
     return PageIn(
       child: FlowCard(
@@ -20,12 +20,12 @@ extension _HomeBodyParts2Section2 on _HomeBody {
               style: flowText(Tk.tXs, color: Palette.muted),
             ),
             const SizedBox(height: Tk.s3),
-            if (pending.isEmpty)
+            if ((pending.isEmpty as bool))
               Text(
                 t('home.noPending'),
                 style: flowText(Tk.tSm, color: Palette.muted),
               ),
-            for (final s in pending)
+            for (final s in (pending as List<PayloadDto>))
               Padding(
                 padding: const EdgeInsets.only(bottom: Tk.s3),
                 child: Column(
@@ -54,7 +54,7 @@ extension _HomeBodyParts2Section2 on _HomeBody {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(Tk.rXs),
                       child: LinearProgressIndicator(
-                        value: (s['count'] as num) / maxCount,
+                        value: (s['count'] as num) / (maxCount as num),
                         minHeight: 4,
                         backgroundColor: Palette.surfaceMuted,
                         color: Palette.accent,
@@ -63,9 +63,9 @@ extension _HomeBodyParts2Section2 on _HomeBody {
                   ],
                 ),
               ),
-            if (submitted != null && submitted > 0 && returnedPct != null)
+            if (submitted != null && (submitted as num) > 0 && returnedPct != null)
               Text(
-                t('home.cleanRate').replaceAll('{pct}', '${100 - returnedPct}'),
+                t('home.cleanRate').replaceAll('{pct}', '${100 - (returnedPct as num)}'),
                 style: flowText(Tk.tXs, color: Palette.muted, height: 1.5),
               ),
           ],

@@ -8,8 +8,7 @@ class _ThreadViewState extends State<_ThreadView> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<ThreadCubit, ThreadState>(
-    builder: (context, state) => _page(context, state),
+  Widget build(BuildContext context) => BlocSelector<ThreadCubit, ThreadState, ThreadState>(selector: (state) => state, builder: (context, state) => _page(context, state),
   );
 
   Widget _page(BuildContext context, ThreadState state) {
@@ -21,7 +20,7 @@ class _ThreadViewState extends State<_ThreadView> {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => context.safePop(),
+          onPressed: () => context.safePop<Object?>(),
         ),
         actions: [
           Padding(

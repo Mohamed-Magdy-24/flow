@@ -3,8 +3,7 @@ part of '../document_filters_sheet.dart';
 extension _FiltersSheetStateParts2 on _FiltersSheetState {
   Widget _buildImpl(BuildContext context) {
     final t = context.watch<LocaleCubit>().state;
-    return BlocBuilder<ShellCubit, ShellState>(
-      builder: (context, state) {
+    return BlocSelector<ShellCubit, ShellState, ShellState>(selector: (state) => state, builder: (context, state) {
         final people = {
           '': t('documents.anyPerson'),
           for (final u in state.directory) '${u['id']}': '${u['fullName']}',
@@ -112,7 +111,7 @@ extension _FiltersSheetStateParts2 on _FiltersSheetState {
                       FilledButton(
                         onPressed: () async {
                           await _cubit.applyFilters(_values());
-                          if (context.mounted) context.safePop();
+                          if (context.mounted) context.safePop<Object?>();
                         },
                         child: Text(t('documents.apply')),
                       ),
@@ -120,7 +119,7 @@ extension _FiltersSheetStateParts2 on _FiltersSheetState {
                       TextButton(
                         onPressed: () async {
                           await _cubit.clearFilters();
-                          if (context.mounted) context.safePop();
+                          if (context.mounted) context.safePop<Object?>();
                         },
                         child: Text(t('documents.clearFilters')),
                       ),

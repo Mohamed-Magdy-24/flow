@@ -4,9 +4,9 @@ extension _DocumentViewParts5Section1 on _DocumentView {
   Widget _documentViewBuildImplPartSection1(
     dynamic actions,
     BuildContext context,
-    dynamic d,
-    dynamic doc,
-    dynamic t,
+    DocumentDetail d,
+    PayloadDto doc,
+    Strings t,
   ) {
     return FlowCard(
       child: Column(

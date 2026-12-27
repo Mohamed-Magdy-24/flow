@@ -1,3 +1,4 @@
+import '../../../../core/l10n/strings.dart';
 import 'package:flow_mobile/core/router/flow_pop.dart';
 
 import 'dart:typed_data';

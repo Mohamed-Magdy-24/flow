@@ -8,11 +8,10 @@ extension _PortalViewStateParts2 on _PortalViewState {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => context.safePop(),
+          onPressed: () => context.safePop<Object?>(),
         ),
       ),
-      body: BlocBuilder<PortalCubit, ResourceState<PayloadDto>>(
-        builder: (context, state) {
+      body: BlocSelector<PortalCubit, ResourceState<PayloadDto>, ResourceState<PayloadDto>>(selector: (state) => state, builder: (context, state) {
           final connections = state is ResourceLoaded<PayloadDto>
               ? state.data.list('items')
               : const <PayloadDto>[];

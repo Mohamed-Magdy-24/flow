@@ -1,6 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+function loadWebI18n(lang: string): Record<string, unknown> {
+  const dir = join(ROOT, `web/src/i18n/${lang}_parts`);
+  const out: Record<string, unknown> = {};
+  const merge = (a: Record<string, unknown>, b: Record<string, unknown>) => { for (const [k, v] of Object.entries(b)) { if (v && typeof v === 'object' && !Array.isArray(v) && a[k] && typeof a[k] === 'object') merge(a[k] as Record<string, unknown>, v as Record<string, unknown>); else a[k] = v; } };
+  for (const f of readdirSync(dir).sort((x, y) => Number(x.match(/\d+/)![0]) - Number(y.match(/\d+/)![0]))) merge(out, JSON.parse(readFileSync(join(dir, f), 'utf8')) as Record<string, unknown>);
+  return out;
+}
 
 /**
  * Every custody-trail kind the backend can emit has a label in both apps and
@@ -18,7 +25,7 @@ const union = /export interface TrailEvent \{\s*kind: ([^;]+);/.exec(tracking);
 const kinds = [...(union?.[1]?.matchAll(/'([a-z]+)'/g) ?? [])].map((m) => m[1]!);
 
 const webKinds = (lang: 'en' | 'ar'): Record<string, string> =>
-  (JSON.parse(readFileSync(join(ROOT, `web/src/i18n/${lang}.json`), 'utf8')) as {
+  (loadWebI18n(lang) as {
     tracking: { kind: Record<string, string> };
   }).tracking.kind;
 

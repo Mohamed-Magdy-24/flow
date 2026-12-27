@@ -64,11 +64,10 @@ extension _AccessRequestsViewStateParts1 on _AccessRequestsViewState {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => context.safePop(),
+          onPressed: () => context.safePop<Object?>(),
         ),
       ),
-      body: BlocBuilder<AccessRequestsCubit, ResourceState<ApprovalInbox>>(
-        builder: (context, state) {
+      body: BlocSelector<AccessRequestsCubit, ResourceState<ApprovalInbox>, ResourceState<ApprovalInbox>>(selector: (state) => state, builder: (context, state) {
           if (state is ResourceFailed<ApprovalInbox>) {
             return FlowErrorView(message: state.failure.sentence(t));
           }

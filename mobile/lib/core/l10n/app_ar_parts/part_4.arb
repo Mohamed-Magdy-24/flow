@@ -1,0 +1,185 @@
+{
+  "capabilitiesButton": "الصلاحيات",
+  "capabilitiesTitle": "صلاحيات {name}",
+  "@capabilitiesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesNote": "غيّر ما تسمح به أدوار المنصب لهذا الشخص. الافتراضي يتبع الأدوار. معروضة فقط الصلاحيات التي يطبّقها الخادم.",
+  "capabilitiesScope": "تطبيق على",
+  "capabilitiesDefault": "الافتراضي ({state})",
+  "@capabilitiesDefault": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesHas": "مسموح",
+  "capabilitiesHasNot": "غير مسموح",
+  "capabilitiesAllow": "السماح دائمًا",
+  "capabilitiesDeny": "المنع دائمًا",
+  "capabilitiesAreaDocuments": "العمل على المستندات",
+  "capabilitiesAreaFiles": "الملفات",
+  "capabilitiesAreaVisibility": "الرؤية",
+  "capabilitiesAreaReports": "التقارير",
+  "capabilitiesAreaCommunication": "التواصل",
+  "capabilitiesAreaAdmin": "الإدارة",
+  "capabilitiesAreaArchive": "الأرشيف",
+  "capabilitiesAreaTracking": "تتبع الورق",
+  "capabilitiesAreaApprovals": "الاعتمادات",
+  "capabilitiesAreaUsers": "الحسابات",
+  "capabilitiesAreaSecurity": "الأمان",
+  "capabilitiesAreaDelegations": "التفويضات",
+  "capabilitiesNameDocumentsPay": "تسجيل الدفع",
+  "capabilitiesNameDocumentsPurchase": "إغلاق طلبات الشراء",
+  "capabilitiesNameDocumentsCancel": "إلغاء مستند قيد المراجعة",
+  "capabilitiesNameDocumentsExportPdf": "تنزيل ملف PDF للمستند",
+  "capabilitiesNameFilesUpload": "إرفاق الملفات",
+  "capabilitiesNameFilesDownload": "فتح وتنزيل الملفات",
+  "capabilitiesNameReportsDashboards": "فتح لوحات المتابعة",
+  "capabilitiesNameReportsExport": "تصدير البيانات (CSV)",
+  "capabilitiesNameVisibilityOtherFactories": "رؤية المصانع الأخرى",
+  "capabilitiesNameCommunicationModerate": "إخفاء رسائل المحادثة",
+  "capabilitiesNameCommunicationChat": "الكتابة في محادثات المستندات",
+  "capabilitiesNameCommunicationDm": "إرسال رسائل مباشرة",
+  "capabilitiesNameCommunicationDmAnyone": "مراسلة أي شخص ضمن النطاق وليس المديرين فقط",
+  "capabilitiesNameCommunicationDmCrossSite": "مراسلة أشخاص في مصانع أخرى",
+  "capabilitiesNameAdminAccess": "منح أنواع المستندات والمصانع",
+  "capabilitiesNameAdminUserRoles": "إدارة الحسابات والأدوار",
+  "capabilitiesNameAdminFactories": "إدارة المصانع",
+  "capabilitiesNameAdminDocumentTypes": "إدارة أنواع المستندات",
+  "capabilitiesNameAdminDelegations": "إعداد التفويض للآخرين",
+  "capabilitiesNameAdminAudit": "قراءة سجل التدقيق",
+  "capabilitiesNameArchiveView": "فتح الأرشيف",
+  "capabilitiesNameArchiveUpload": "الرفع إلى الأرشيف",
+  "capabilitiesNameArchiveDelete": "حذف سجلات الأرشيف",
+  "capabilitiesNameArchiveManage": "ضبط قاعدة الأرشيف وأرشفة المستندات الآن",
+  "capabilitiesNameTrackingView": "رؤية مكان المستندات ومن يحملها",
+  "capabilitiesNameArchiveCrossSearch": "البحث في الأرشيف برقم المستند المرتبط أو مورده",
+  "capabilitiesNameTrackingPaper": "تسجيل من يحمل الأصل الورقي ومكانه",
+  "archiveBulk": "إنشاء سجل لكل ملف",
+  "archiveBulkHint": "كل ملف يصبح سجلًا مستقلًا بعنوان اسم الملف.",
+  "archiveImportDone": "تم استيراد {count} سجل",
+  "@archiveImportDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveImportSummary": "تم استيراد {created}، وتخطي {duplicates} مكرر، وفشل {failed}",
+  "@archiveImportSummary": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "duplicates": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveImportDuplicate": "مؤرشف بالفعل",
+  "save": "حفظ",
+  "reqTitle": "طلبات الصلاحيات",
+  "reqSubtitle": "أشخاص يطلبون أدوارًا أو مصانع أو أنواع مستندات أو صلاحيات.",
+  "reqRequest": "اطلب صلاحيات",
+  "reqRequestTitle": "طلب صلاحيات",
+  "reqReason": "لماذا تحتاجها؟",
+  "reqReasonHint": "ملاحظة قصيرة لمن سيرد على الطلب.",
+  "reqRoles": "أدوار الاعتماد",
+  "reqTypes": "أنواع المستندات",
+  "reqSites": "المصانع",
+  "reqCaps": "الصلاحيات",
+  "reqSend": "إرسال الطلب",
+  "reqSent": "تم إرسال الطلب",
+  "reqPending": "في انتظار الرد",
+  "reqCancel": "سحب الطلب",
+  "reqCancelled": "تم سحب الطلب",
+  "reqApprove": "اعتماد كما طُلب",
+  "reqEdit": "تعديل ثم اعتماد",
+  "reqReject": "رفض",
+  "reqRejectTitle": "رفض الطلب",
+  "reqNote": "ملاحظة لمقدم الطلب (اختياري)",
+  "reqApproved": "تمت الموافقة",
+  "reqRejected": "مرفوض",
+  "reqWithdrawn": "مسحوب",
+  "reqEmpty": "لا توجد طلبات بعد.",
+  "reqHistory": "طلبات سابقة",
+  "reqAskedFor": "المطلوب",
+  "reqCurrent": "الحالي",
+  "reqNeedsTop": "هذا الطلب يتضمن أدوارًا أو صلاحيات. المدير المالي التنفيذي أو المدير العام أو المشرف العام فقط يمكنه منحها.",
+  "reqDecidedBy": "أجاب {name}",
+  "@reqDecidedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reqNothingChosen": "اختر دورًا أو مصنعًا أو نوع مستند أو صلاحية واحدة على الأقل",
+  "reqYourPending": "طلبك في انتظار الرد",
+  "navAccessRequests": "طلبات الصلاحيات",
+  "evAccessRequestSubmitted": "{sender} يطلب صلاحية وصول",
+  "@evAccessRequestSubmitted": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "evAccessRequestApproved": "تمت الموافقة على طلب الصلاحيات الخاص بك. {note}",
+  "@evAccessRequestApproved": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "evAccessRequestRejected": "تم رفض طلب الصلاحيات الخاص بك. {note}",
+  "@evAccessRequestRejected": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "capabilitiesNameDocumentsCreate": "إنشاء مستندات",
+  "capabilitiesNameDocumentsApprove": "التعامل مع خطوات الاعتماد",
+  "capabilitiesNameVisibilityPipeline": "رؤية خط الانتظار",
+  "capabilitiesNameDepartmentsViewOwn": "رؤية مستندات قسمي",
+  "capabilitiesNameDepartmentsViewSpecific": "رؤية أقسام أخرى محددة",
+  "capabilitiesNameDepartmentsViewAll": "رؤية كل الأقسام في مصانعي",
+  "capabilitiesNameReportsViewSummary": "فتح تقرير الملخص",
+  "capabilitiesNameReportsDownloadSummary": "تنزيل تقرير الملخص",
+  "capabilitiesNameDocumentsViewCreator": "رؤية من أنشأ المستند",
+  "capabilitiesNameDocumentsViewHandlers": "رؤية من تعامل مع كل خطوة",
+  "capabilitiesNameDocumentsEditAfterSubmit": "تعديل المستند أثناء المراجعة",
+  "capabilitiesNameDocumentsDeleteDraft": "حذف مسوداتي",
+  "capabilitiesNameDocumentsCreateOnBehalf": "إنشاء مستند نيابة عن شخص",
+  "capabilitiesNameDocumentsForward": "مشاركة مستند مع زميل",
+  "capabilitiesNameFilesDownloadBulk": "تنزيل كل ملفات المستند دفعة واحدة",
+  "capabilitiesNameApprovalsReassign": "تحويل خطوة إلى زميل",
+  "capabilitiesNameApprovalsBulkApprove": "اعتماد عدة مستندات معًا",
+  "capabilitiesNameArchiveDownload": "تنزيل ملفات الأرشيف",
+  "capabilitiesNameTrackingTransfer": "تسليم الأصل الورقي",
+  "capabilitiesNameTrackingCrossSite": "تتبع الورق في مصانع أخرى",
+  "capabilitiesNameTrackingReminders": "إرسال تذكيرات لحاملي المستند",
+  "capabilitiesNameUsersViewDirectory": "رؤية دليل الموظفين",
+  "capabilitiesNameSitesViewDirectory": "رؤية قائمة المصانع",
+  "capabilitiesNameUsersSuspend": "إيقاف الحسابات أو إعادة تفعيلها",
+  "capabilitiesNameUsersResetPassword": "إعادة تعيين كلمة مرور شخص",
+  "capabilitiesNameSecuritySessions": "إنهاء جلسات شخص",
+  "capabilitiesNameSecurityResetTwoFactor": "إعادة تعيين التحقق بخطوتين لشخص",
+  "capabilitiesNameSecurityOwnAudit": "قراءة سجل نشاطي",
+  "capabilitiesNameSecurityBreakGlass": "وصول طارئ لمستند واحد (السبب إلزامي ويُسجَّل)",
+  "capabilitiesNameCommunicationAnnounce": "إرسال إعلانات",
+  "capabilitiesNameDelegationsSelfRequest": "طلب تفويض",
+  "gChoose": "اختر شخصًا"
+}

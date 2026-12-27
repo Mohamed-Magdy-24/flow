@@ -9,7 +9,7 @@ extension _ArchiveItemViewParts2 on _ArchiveItemView {
         leading: RoundIconButton(
           icon: t.isAr ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
           tooltip: t('back'),
-          onPressed: () => context.safePop(),
+          onPressed: () => context.safePop<Object?>(),
         ),
         actions: [
           if (w.canDelete)
@@ -20,8 +20,7 @@ extension _ArchiveItemViewParts2 on _ArchiveItemView {
             ),
         ],
       ),
-      body: BlocBuilder<ArchiveItemCubit, ResourceState<PayloadDto>>(
-        builder: (context, state) {
+      body: BlocSelector<ArchiveItemCubit, ResourceState<PayloadDto>, ResourceState<PayloadDto>>(selector: (state) => state, builder: (context, state) {
           if (state is ResourceLoading<PayloadDto>) {
             return const Padding(
               padding: EdgeInsets.all(Tk.s4),
