@@ -44,7 +44,7 @@ extension _TimelineSectionParts2 on TimelineSection {
                   ),
                   Expanded(
                     child: Text(
-                      _role((r.number('step_no')!).toInt()),
+                      _role((PayloadDto.fromJson(r).number('step_no')!).toInt()),
                       style: flowText(Tk.tSm, w: FontWeight.w600),
                     ),
                   ),
@@ -86,8 +86,8 @@ extension _TimelineSectionParts2 on TimelineSection {
                   padding: const EdgeInsets.only(top: Tk.s2),
                   child: FutureBuilder<List<int>?>(
                     future: signature(
-                      (r.number('step_no')!).toInt(),
-                      (r.number('revision'))?.toInt() ?? 1,
+                      (PayloadDto.fromJson(r).number('step_no')!).toInt(),
+                      (PayloadDto.fromJson(r).number('revision'))?.toInt() ?? 1,
                     ),
                     builder: (context, snap) {
                       final bytes = snap.data;
