@@ -1,0 +1,117 @@
+import type pg from 'pg';
+import { forbidden, notFound } from '../../shared/errors.js';
+import type { Principal } from '../../domain/authorization.js';
+import { can } from '../../domain/capabilities.js';
+import { defaultStatuses, statusesForCycle } from '../../domain/document-statuses.js';
+import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';
+import type { DocumentStatusRepository } from '../../infrastructure/repositories/document-status-repository.js';
+import { withTransaction } from '../../infrastructure/db/pool.js';
+import { stageGrant } from '../stage-holders.js';
+import type { Canvas } from './part_3.js';
+import { TYPE_KINDS } from './part_4.js';
+import type { CanvasInput } from './part_4.js';
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+export class CanvasService {
+constructor(
+     readonly pool: pg.Pool,
+     readonly statuses: DocumentStatusRepository,
+     readonly audit: AuditRepository,
+  ) {}
+ requireManager(p: Principal): void {
+    if (!can(p, 'admin.documentTypes')) throw forbidden('Only the CFO, the GM or the Administrator can edit a cycle');
+  }
+ async versionWorkflow(tx: pg.PoolClient, actorId: string, workflowId: string, code: string, name: string, terminalState: string): Promise<string> {
+    const n = Number((await tx.query('SELECT count(*) AS n FROM workflows WHERE code LIKE $1', [`${code}\_v%`])).rows[0].n);
+    const made = await tx.query('INSERT INTO workflows (code, name, terminal_state) VALUES ($1,$2,$3) RETURNING id', [
+      `${code}_v${n + 1}`,
+      name,
+      terminalState,
+    ]);
+    const newId = made.rows[0].id as string;
+    await tx.query('UPDATE document_types SET workflow_id = $2 WHERE workflow_id = $1', [workflowId, newId]);
+    // A version nobody can see in the log is the sort of change that gets argued about later.
+    await this.audit.append(tx, { actorId, entity: 'workflow', entityId: newId, action: 'version', before: { workflowId }, after: { workflowId: newId } });
+    return newId;
+  }
+async getTypeCanvas(p: Principal, docTypeId: string): Promise<Canvas> {
+    this.requireManager(p);
+    return this.loadType(this.pool, docTypeId);
+  }
+async saveTypeCanvas(p: Principal, docTypeId: string, input: CanvasInput): Promise<Canvas> {
+    this.requireManager(p);
+    this.checkKinds(input, TYPE_KINDS, 'type');
+    return withTransaction(this.pool, async (tx) => {
+      const t = await tx.query('SELECT id FROM document_types WHERE id = $1', [docTypeId]);
+      if (t.rowCount === 0) throw notFound('Document type not found');
+      await this.writeCanvas(tx, 'type', docTypeId, input);
+      await this.syncTypeFromCanvas(tx, docTypeId);
+      // The cycle a type points at can be changed from its own canvas, so the list follows it here too.
+      const linked = await tx.query('SELECT workflow_id FROM document_types WHERE id = $1', [docTypeId]);
+      if (linked.rows[0]?.workflow_id) await this.syncTypeStatuses(tx, linked.rows[0].workflow_id as string);
+      return this.loadType(tx, docTypeId);
+    });
+  }
+ async syncTypeStatuses(tx: pg.PoolClient, workflowId: string): Promise<void> {
+    const steps = await tx.query('SELECT step_no FROM workflow_steps WHERE workflow_id = $1 ORDER BY step_no', [workflowId]);
+    const derived = defaultStatuses(steps.rows.map((row) => ({ stepNo: row.step_no as number })));
+    const types = await tx.query('SELECT id FROM document_types WHERE workflow_id = $1', [workflowId]);
+    for (const row of types.rows) {
+      const id = row.id as string;
+      const existing = await this.statuses.forType(tx, id);
+      await this.statuses.replace(tx, id, statusesForCycle(existing, derived));
+    }
+  }
+ async withStageGrants(db: pg.Pool | pg.PoolClient, canvas: Canvas, stepByNo: Map<number, string>): Promise<Canvas> {
+    const nodes = [...canvas.nodes];
+    for (const [index, node] of nodes.entries()) {
+      if (node.kind !== 'approval' || !node.stepNo) continue;
+      const stepId = stepByNo.get(node.stepNo);
+      if (!stepId) continue;
+      const grant = await stageGrant(db, stepId);
+      let personNames: string[] = [];
+      if (grant.personIds.length > 0) {
+        const people = await db.query<{ id: string; full_name: string }>('SELECT id, full_name FROM users WHERE id = ANY($1)', [grant.personIds]);
+        personNames = grant.personIds.map((id) => people.rows.find((r) => r.id === id)?.full_name ?? '?');
+      }
+      nodes[index] = { ...node, stageGrant: { stepId, roleCode: grant.roleCode, personIds: grant.personIds, personNames } };
+    }
+    return { ...canvas, nodes };
+  }
+ async loadType(db: pg.Pool | pg.PoolClient, docTypeId: string): Promise<Canvas> {
+    const nodes = await db.query('SELECT * FROM type_nodes WHERE doc_type_id = $1 ORDER BY pos_x, pos_y', [docTypeId]);
+    const edges = await db.query('SELECT from_node, to_node, NULL::text AS branch FROM type_edges WHERE doc_type_id = $1', [docTypeId]);
+    return {
+      id: docTypeId,
+      nodes: nodes.rows.map((n) => ({
+        id: n.id as string,
+        kind: n.kind as string,
+        label: n.label as string,
+        icon: n.icon as string,
+        posX: Number(n.pos_x),
+        posY: Number(n.pos_y),
+        ownerKind: 'none' as const,
+        ownerUserId: null,
+        ownerRole: null,
+        stepNo: null,
+        config: (n.config ?? {}) as Record<string, unknown>,
+        condition: null,
+        stageGrant: null,
+      })),
+      edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string, branch: null })),
+    };
+  }
+}
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+export interface CanvasService {
+  deriveSteps(tx: pg.PoolClient, workflowId: string): Promise<void>;
+  saveCycle(p: Principal, workflowId: string, input: CanvasInput): Promise<Canvas>;
+  writeCanvas(tx: pg.PoolClient, which: 'cycle' | 'type', ownerId: string, input: CanvasInput): Promise<void>;
+  listCycles(p: Principal): Promise<Array<Canvas & { code: string; name: string; nameEn: string; nameAr: string; terminalState: string; stepCount: number; docTypeCode: string | null; inUse: boolean }>>;
+  ensureCycleCanvas(workflowId: string): Promise<void>;
+  loadCycle(db: pg.Pool | pg.PoolClient, workflowId: string): Promise<Canvas>;
+  ensureTypeCanvas(docTypeId: string): Promise<void>;
+  checkKinds(input: CanvasInput, allowed: string[], which: 'cycle' | 'type'): void;
+  syncTypeFromCanvas(tx: pg.PoolClient, docTypeId: string): Promise<void>;
+  stepsSignature(tx: pg.PoolClient, workflowId: string): Promise<string>;
+}

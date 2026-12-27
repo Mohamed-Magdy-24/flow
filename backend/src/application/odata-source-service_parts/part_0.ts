@@ -1,0 +1,171 @@
+import { Agent as HttpAgent } from 'node:http';
+import { Agent as HttpsAgent } from 'node:https';
+import type pg from 'pg';
+import { conflict, forbidden } from '../../shared/errors.js';
+import { CircuitBreakers, type CircuitBreakerOptions } from '../../shared/circuit-breaker.js';
+import { type Principal } from '../../domain/authorization.js';
+import { asText, isoDate, readPage } from '../../domain/odata-records.js';
+import { can } from '../../domain/capabilities.js';
+import { withTransaction } from '../../infrastructure/db/pool.js';
+import type { AuditRepository } from '../../infrastructure/repositories/audit-repository.js';
+import type { IntegrationSecret } from '../../infrastructure/security/integration-secret.js';
+import type { IntegrationService } from '../integration-service.js';
+import type { SourceAnswer, NavArchivePaper, PullResult, SourceInput, SourceTestResult, WriteBackInput, WriteBackResult, SourceAuthMode } from './part_5.js';
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+export class ODataSourceService {
+constructor(
+     readonly pool: pg.Pool,
+     readonly audit: AuditRepository,
+     readonly secrets: IntegrationSecret,
+     readonly integrations: IntegrationService,
+    /** Seams for tests: how a hostname is resolved before a call, and the call itself. */
+     readonly net: {
+      resolveHost?: (hostname: string) => Promise<readonly string[]>;
+      fetchImpl?: typeof fetch;
+      /** Breaker tuning for source outages; defaults fail fast after 5 consecutive failures for 30 s. */
+      circuitBreaker?: CircuitBreakerOptions;
+    } = {},
+  ) {
+    this.breakers = new CircuitBreakers(net.circuitBreaker);
+  }
+ readonly breakers: CircuitBreakers;
+async createRecord(integrationId: string, sourceId: string, entitySet: string, values: Record<string, unknown>): Promise<SourceAnswer> {
+    const loaded = await this.load(integrationId, sourceId);
+    return this.send(loaded.source, { url: this.recordSetUrl(loaded.source, entitySet), method: 'POST', values });
+  }
+async updateRecord(integrationId: string, sourceId: string, entitySet: string, key: string, method: 'PATCH' | 'MERGE' | 'PUT', values: Record<string, unknown>): Promise<SourceAnswer> {
+    const loaded = await this.load(integrationId, sourceId);
+    return this.send(loaded.source, { url: this.recordUrl(loaded.source, entitySet, key), method, values });
+  }
+recordSetUrl(source: Record<string, unknown>, entitySet: string): string {
+    return `${String(source.service_url).replace(/\/+$/, '')}/${entitySet}`;
+  }
+recordUrl(source: Record<string, unknown>, entitySet: string, key: string): string {
+    const numericKey = /^-?\d+(\.\d+)?$/.test(key);
+    return `${this.recordSetUrl(source, entitySet)}(${numericKey ? key : `'${key.replace(/'/g, "''")}'`})`;
+  }
+async modules(p: Principal) {
+    if (!can(p, 'integrations.ownAccount') && !can(p, 'admin.integrations') && !can(p, 'archive.view')) return [];
+    const sources = await this.usableSources(p);
+    return sources.map((s) => ({ ...s, writable: s.mine || can(p, 'admin.integrations') }));
+  }
+ assertModuleRole(p: Principal): void {
+    if (!can(p, 'integrations.ownAccount') && !can(p, 'admin.integrations') && !can(p, 'archive.view')) {
+      throw forbidden('Navision modules are not open to your account');
+    }
+  }
+}
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+export interface ODataSourceService {
+  browseArchive(p: Principal, integrationId: string, sourceId: string, f: { q?: string; type?: string; from?: string; to?: string; limit: number; offset: number }): Promise<{ items: NavArchivePaper[]; total: number; truncated: boolean; mine: boolean; ownerName: string | null }>;
+  pull(p: Principal, integrationId: string, sourceId: string): Promise<PullResult>;
+  moduleRecords(p: Principal, integrationId: string, sourceId: string, f: { q?: string; limit: number; offset: number }): Promise<{ items: { key: string; fields: Record<string, string>; }[]; total: number; truncated: boolean; keyField: string; entitySet: string; writable: boolean; latencyMs: number; }>;
+  add(p: Principal, integrationId: string, input: SourceInput): Promise<{ id: string; warning: string | null }>;
+  callSource(url: string, init: { method?: string; headers: Record<string, string>; body?: string }, signal: AbortSignal, source?: Record<string, unknown>): Promise<{ status: number; headers: Record<string, string>; text: string }>;
+  test(p: Principal, integrationId: string, sourceId: string): Promise<SourceTestResult>;
+  moduleWrite(p: Principal, integrationId: string, sourceId: string, input: { action: 'create' | 'update' | 'delete'; key?: string; values?: Record<string, unknown> }): Promise<{ ok: boolean; status: number; body: string; latencyMs: number }>;
+  list(p: Principal, integrationId: string): Promise<{ id: string; kind: string; name: string; serviceUrl: string; entitySet: string; filter: string | null; selectFields: string | null; orderBy: string | null; top: number; keyField: string; headers: Record<string, string>; authMode: string; authUsername: string | null; authDomain: string | null; archiveTitleField: string | null; archiveDateField: string | null; archiveTypeField: string | null; hasSecret: boolean; urlWarning: string | null; }[]>;
+  rawRequest(url: string, init: { method: string; headers: Record<string, string>; body?: string }, signal: AbortSignal, agent: HttpAgent | HttpsAgent): Promise<{ status: number; headers: Record<string, string>; text: string }>;
+  usableSources(p: Principal): Promise<{ integrationId: string; sourceId: string; name: string; entitySet: string; authMode: string; connectionNameEn: string; connectionNameAr: string; mine: boolean; ownerName: string | null; siteId: string | null; siteNameEn: string | null; siteNameAr: string | null; }[]>;
+  writeBack(p: Principal, integrationId: string, sourceId: string, input: WriteBackInput): Promise<WriteBackResult>;
+  recordCall(integrationId: string, url: string, event: string, idempotencyKey: string | null, request: unknown, responseStatus: number | null, state: 'pending' | 'delivered' | 'failed' | 'dead', error: string | null, latencyMs: number | null, responseBody: string | null, attribution?: { actorId: string; ownerId: string | null; shareId: string | null }): Promise<string>;
+  send(source: Record<string, unknown>, request: { url: string; method: string; values: Record<string, unknown> }): Promise<SourceAnswer>;
+  headersFor(source: Record<string, unknown>): Record<string, string>;
+  authFor(source: Record<string, unknown>): { mode: SourceAuthMode; username: string; domain: string; secret: string | null };
+  pullUrl(source: Record<string, unknown>, top?: number): string;
+  load(integrationId: string, sourceId: string): Promise<{ source: Record<string, unknown> }>;
+}
+
+ODataSourceService.prototype.browseArchive = async function(this: ODataSourceService, p: Principal, integrationId: string, sourceId: string, f: { q?: string; type?: string; from?: string; to?: string; limit: number; offset: number }) {
+    // No archive right at all is a refusal before the connection is even
+    // looked up, as before; an unshared connection stays a 404 for a reader
+    // who holds the right, so its existence is not leaked either way.
+    if (!can(p, 'archive.view')) throw forbidden('The archive is not open to your account');
+    const usable = await this.integrations.assertUsable(p, integrationId);
+    // Scoped to the link's factory: a per-factory deny of archive.view holds.
+    if (!can(p, 'archive.view', usable.siteId ?? undefined)) throw forbidden('The archive is not open to your account');
+    const loaded = await this.load(integrationId, sourceId);
+    const source = loaded.source;
+    const pageSize = 200;
+    const url = this.pullUrl(source, pageSize);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20_000);
+    let status = 0;
+    let text = '';
+    try {
+      const res = await this.callSource(url, { headers: this.headersFor(source) }, controller.signal, source);
+      status = res.status;
+      text = res.text;
+    } catch (err) {
+      throw conflict(`Navision could not be reached: ${(err as Error).message}`);
+    } finally {
+      clearTimeout(timer);
+    }
+    if (status < 200 || status >= 300) {
+      throw conflict(
+        status === 401 || status === 403
+          ? 'Navision refused the sign-in on this connection'
+          : `Navision answered ${status}`,
+      );
+    }
+    let records: Record<string, unknown>[];
+    try {
+      records = readPage(JSON.parse(text) as unknown).records;
+    } catch {
+      throw conflict('Navision did not answer with records');
+    }
+    const pick = (record: Record<string, unknown>, configured: unknown, common: string[]): string | null => {
+      const names = [typeof configured === 'string' && configured ? configured : null, ...common].filter(Boolean) as string[];
+      for (const name of names) {
+        const value = asText(record[name]);
+        if (value) return value;
+      }
+      return null;
+    };
+    const papers: NavArchivePaper[] = records.map((record) => {
+      const fields: Record<string, string> = {};
+      for (const [name, value] of Object.entries(record)) {
+        if (name === '__metadata' || name.startsWith('@odata')) continue;
+        const textValue = asText(value) ?? (isoDate(value) ?? null);
+        if (textValue !== null) fields[name] = textValue.slice(0, 500);
+      }
+      const key = asText(record[String(source.key_field ?? 'id')]) ?? '';
+      const dateRaw = pick(record, source.archive_date_field, ['Posting_Date', 'Document_Date', 'Date', 'CreatedAt', 'Created_At']);
+      return {
+        key,
+        title: pick(record, source.archive_title_field, ['Description', 'Name', 'Summary', 'Title', 'title', 'name']) ?? key,
+        date: dateRaw ? isoDate(dateRaw) : null,
+        type: pick(record, source.archive_type_field, ['Document_Type', 'Type', 'type']) ?? String(source.entity_set),
+        fields,
+      };
+    });
+    const q = f.q?.trim().toLowerCase();
+    const filtered = papers.filter((paper) => {
+      if (f.type && paper.type.toLowerCase() !== f.type.toLowerCase()) return false;
+      if (f.from && (!paper.date || paper.date < f.from)) return false;
+      if (f.to && (!paper.date || paper.date > f.to)) return false;
+      if (q && !Object.values(paper.fields).some((v) => v.toLowerCase().includes(q)) && !paper.title.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const owner = usable.ownerId
+      ? (await this.pool.query('SELECT full_name FROM users WHERE id = $1', [usable.ownerId])).rows[0]
+      : null;
+    await withTransaction(this.pool, async (tx) => {
+      await this.audit.append(tx, {
+        actorId: p.id,
+        entity: 'integration',
+        entityId: integrationId,
+        action: 'browse_nav_archive',
+        before: null,
+        after: { sourceId, ownerUserId: usable.ownerId, mine: usable.mine, shareId: usable.shareId, records: records.length, shown: filtered.length },
+      });
+    });
+    return {
+      items: filtered.slice(f.offset, f.offset + f.limit),
+      total: filtered.length,
+      truncated: records.length >= pageSize,
+      mine: usable.mine,
+      ownerName: (owner?.full_name as string | undefined) ?? null,
+    };
+  };

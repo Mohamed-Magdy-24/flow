@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from './harness.js';
-
 /**
  * The service behind the automation screens, proved through the API a person actually uses: the
  * overview, one workflow's detail, renaming it, pausing and resuming it, archiving it, issuing and
@@ -10,22 +9,17 @@ import { startHarness, type Harness } from './harness.js';
  * None of this was exercised while the suite was green, which is why the branch coverage sat at 71%
  * with every test passing.
  */
-
 let h: Harness;
 let token = '';
-
 beforeAll(async () => {
   h = await startHarness({ AUTOMATION_BATCH: '25', AUTOMATION_WEBHOOK_PER_MINUTE: '1000' });
   token = await h.login('cfo');
 }, 240_000);
-
 afterAll(async () => {
   await h?.stop();
 });
-
 const node = (id: string, kind: string, config: Record<string, unknown>) => ({ id, kind, labelEn: id, labelAr: id, x: 0, y: 0, config });
 const edge = (from: string, to: string, when: string | null = null) => ({ from, to, when });
-
 async function newWorkflow(name: string): Promise<string> {
   const created = await h.call('POST', '/automation/workflows', {
     token,
@@ -34,53 +28,43 @@ async function newWorkflow(name: string): Promise<string> {
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   return created.body.id as string;
 }
-
 const simpleDefinition = () => ({
   version: 1,
   nodes: [node('t', 'trigger', { type: 'webhook' }), node('e', 'end', {})],
   edges: [edge('t', 'e')],
 });
-
 describe('the workflow screens', () => {
   it('reads the overview and one workflow, and answers a workflow that does not exist with a 404', async () => {
     const id = await newWorkflow('overview workflow');
     const overview = await h.call('GET', '/automation/overview', { token });
     expect(overview.status).toBe(200);
     expect(typeof overview.body).toBe('object');
-
     const detail = await h.call('GET', `/automation/workflows/${id}`, { token });
     expect(detail.status, JSON.stringify(detail.body)).toBe(200);
     expect(detail.body.id).toBe(id);
     expect(Array.isArray(detail.body.versions)).toBe(true);
     expect(Array.isArray(detail.body.tokens)).toBe(true);
-
     const missing = await h.call('GET', '/automation/workflows/00000000-0000-4000-8000-000000000000', { token });
     expect(missing.status).toBe(404);
   }, 90_000);
-
   it('renames a workflow and refuses to rename one that is not there', async () => {
     const id = await newWorkflow('before rename');
     const renamed = await h.call('PATCH', `/automation/workflows/${id}`, { token, body: { nameEn: 'after rename', nameAr: 'بعد' } });
     expect([200, 204]).toContain(renamed.status);
-
     const detail = await h.call('GET', `/automation/workflows/${id}`, { token });
     expect(detail.body.nameEn).toBe('after rename');
-
     const missing = await h.call('PATCH', '/automation/workflows/00000000-0000-4000-8000-000000000000', { token, body: { nameEn: 'x', nameAr: 'x' } });
     expect(missing.status).toBe(404);
   }, 90_000);
-
   it('pauses a live workflow, refuses to pause it twice, resumes it, and refuses to resume one that was never published', async () => {
     const id = await newWorkflow('pause and resume');
     await h.call('PUT', `/automation/workflows/${id}/definition`, { token, body: { definition: simpleDefinition() } });
     const published = await h.call('POST', `/automation/workflows/${id}/publish`, { token, body: {} });
     expect(published.status, JSON.stringify(published.body)).toBe(200);
-
     const paused = await h.call('POST', `/automation/workflows/${id}/pause`, { token, body: {} });
     expect([200, 204]).toContain(paused.status);
     const pausedTwice = await h.call('POST', `/automation/workflows/${id}/pause`, { token, body: {} });
     expect(pausedTwice.status).toBe(409);
-
     const resumed = await h.call('POST', `/automation/workflows/${id}/resume`, { token, body: {} });
     expect([200, 204]).toContain(resumed.status);
     const resumedTwice = await h.call('POST', `/automation/workflows/${id}/resume`, { token, body: {} });

@@ -29,16 +29,13 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from '../integration/harness.js';
-
 const USERS = Number(process.env.LOAD_USERS ?? 20_000);
 const DOCS = Number(process.env.LOAD_DOCS ?? 200_000);
 const ROUNDS = Number(process.env.LOAD_ROUNDS ?? 20);
-
 const envNum = (v: string | undefined, def: number): number => {
   const n = Number(v);
   return v !== undefined && Number.isFinite(n) && n >= 0 ? n : def;
 };
-
 /** When set, caps every per-operation p95 budget (deliberate-breach proof: set to 1). */
 const P95_CAP = process.env.LOAD_SLO_MAX_P95_MS === undefined ? undefined : envNum(process.env.LOAD_SLO_MAX_P95_MS, 0);
 /** Max fraction of unexpected statuses tolerated in the timed rounds. Default: none. */
@@ -48,7 +45,6 @@ const MAX_BATCH_ERROR_RATE = envNum(process.env.LOAD_SLO_MAX_BATCH_ERROR_RATE, 0
 /** Throughput floors (req/s) for the highest-concurrency batch phase. */
 const MIN_CREATE_RPS = envNum(process.env.LOAD_SLO_MIN_CREATE_RPS, 5);
 const MIN_LIST_RPS = envNum(process.env.LOAD_SLO_MIN_LIST_RPS, 20);
-
 const P95_BUDGETS: ReadonlyArray<{ match: RegExp; p95Ms: number }> = [
   { match: /^POST \/auth\/login/, p95Ms: 1500 },
   { match: /^GET \/dashboards\//, p95Ms: 1000 },
@@ -56,37 +52,31 @@ const P95_BUDGETS: ReadonlyArray<{ match: RegExp; p95Ms: number }> = [
   { match: /^GET \//, p95Ms: 750 },
 ];
 const P95_DEFAULT_MS = 1000;
-
 const p95BudgetFor = (label: string): number => {
   const base = P95_BUDGETS.find((b) => b.match.test(label))?.p95Ms ?? P95_DEFAULT_MS;
   return P95_CAP === undefined ? base : Math.min(base, P95_CAP);
 };
-
 let h: Harness;
 const rows: string[] = [];
 const sloRows: string[] = [];
 const violations: string[] = [];
-
 function checkP95(label: string, p95Ms: number): void {
   const budget = p95BudgetFor(label);
   const ok = p95Ms <= budget;
   sloRows.push(`${label.padEnd(44)} p95=${p95Ms.toFixed(1)}ms budget=${budget}ms ${ok ? 'OK' : 'BREACH'}`);
   if (!ok) violations.push(`${label}: p95 ${p95Ms.toFixed(1)}ms exceeds budget ${budget}ms`);
 }
-
 function checkErrorRate(label: string, unexpected: number, total: number, ceiling: number): void {
   const rate = total === 0 ? 0 : unexpected / total;
   const ok = rate <= ceiling;
   sloRows.push(`${label.padEnd(44)} error-rate=${(rate * 100).toFixed(1)}% ceiling=${(ceiling * 100).toFixed(1)}% ${ok ? 'OK' : 'BREACH'}`);
   if (!ok) violations.push(`${label}: error rate ${(rate * 100).toFixed(1)}% exceeds ceiling ${(ceiling * 100).toFixed(1)}% (${unexpected}/${total} unexpected statuses)`);
 }
-
 function checkThroughput(label: string, reqPerSec: number, floor: number): void {
   const ok = reqPerSec >= floor;
   sloRows.push(`${label.padEnd(44)} throughput=${reqPerSec.toFixed(0)} req/s floor=${floor} req/s ${ok ? 'OK' : 'BREACH'}`);
   if (!ok) violations.push(`${label}: throughput ${reqPerSec.toFixed(0)} req/s below floor ${floor} req/s`);
 }
-
 async function seed(): Promise<void> {
   const p = h.pool;
   const t0 = Date.now();
@@ -122,7 +112,6 @@ async function seed(): Promise<void> {
   await p.query('ANALYZE');
   rows.push(`seeded ${USERS} users, ${DOCS} documents in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 }
-
 async function time(label: string, fn: () => Promise<{ status: number }>, expectStatus = 200): Promise<void> {
   const ms: number[] = [];
   let status = 0;
@@ -139,7 +128,6 @@ async function time(label: string, fn: () => Promise<{ status: number }>, expect
   checkP95(label, pct(0.95));
   checkErrorRate(label, unexpected, ROUNDS, MAX_ERROR_RATE);
 }
-
 describe('load', () => {
   beforeAll(async () => {
     h = await startHarness();
@@ -149,7 +137,6 @@ describe('load', () => {
     await h.stop();
     console.log('\n' + rows.join('\n'));
   });
-
   it('measures hot endpoints', async () => {
     const emp = await h.login('employee');
     const cfo = await h.login('cfo');

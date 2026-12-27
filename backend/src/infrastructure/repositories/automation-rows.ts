@@ -1,20 +1,16 @@
 import type { AutomationDefinition } from '../../domain/automation-definition.js';
 import type { AutomationTriggerType } from '../../domain/automation-policy.js';
-
 /**
  * The automation tables as rows: a run and each of its steps are rows, claimed with a lease, so a
  * process that dies is resumed and a second replica cannot run the same step at the same time.
  * The queries over them live in the workflow, run and lookup repositories beside this file.
  */
-
 export type WorkflowStatus = 'draft' | 'live' | 'paused';
 export type VersionStatus = 'draft' | 'published' | 'superseded';
 export type RunStatus = 'queued' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'cancelled';
 export type StepStatus = 'pending' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'dead' | 'skipped' | 'cancelled';
 export type EventState = 'pending' | 'claimed' | 'done' | 'filtered' | 'failed';
-
-export interface WorkflowRow {
-  id: string;
+export interface WorkflowRow { id: string;
   nameEn: string;
   nameAr: string;
   siteId: string | null;
@@ -27,9 +23,7 @@ export interface WorkflowRow {
   updatedAt: Date;
   archivedAt: Date | null;
 }
-
-export interface VersionRow {
-  id: string;
+export interface VersionRow { id: string;
   workflowId: string;
   versionNo: number;
   definition: AutomationDefinition;
@@ -39,9 +33,7 @@ export interface VersionRow {
   publishedAt: Date | null;
   publishedBy: string | null;
 }
-
-export interface EventRow {
-  id: string;
+export interface EventRow { id: string;
   type: AutomationTriggerType;
   documentId: string | null;
   siteId: string | null;
@@ -52,13 +44,10 @@ export interface EventRow {
   reasonCode: string | null;
   occurredAt: Date;
 }
-
-export interface RunCursor {
-  next?: string | null;
+export interface RunCursor { next?: string | null;
   stack?: { node: string; index: number; count: number }[];
   vars?: Record<string, unknown>;
 }
-
 export interface RunRow {
   id: string;
   workflowId: string;
@@ -82,7 +71,6 @@ export interface RunRow {
   finishedAt: Date | null;
   createdAt: Date;
 }
-
 export interface StepRow {
   id: string;
   runId: string;
@@ -104,7 +92,6 @@ export interface StepRow {
   finishedAt: Date | null;
   durationMs: number | null;
 }
-
 export interface AttemptRow {
   id: string;
   stepId: string;
@@ -121,7 +108,6 @@ export interface AttemptRow {
   finishedAt: Date | null;
   durationMs: number | null;
 }
-
 export const workflowColumns = `id, name_en, name_ar, site_id, owner_user_id, acting_user_id, status, current_version_id, created_by, created_at, updated_at, archived_at`;
 export const versionColumns = `id, workflow_id, version_no, definition, status, created_by, created_at, published_at, published_by`;
 export const eventColumns = `id, type, document_id, site_id, actor_id, payload, dedupe_key, state, reason_code, occurred_at`;
@@ -130,7 +116,6 @@ export const runColumns = `r.id, r.workflow_id, r.version_id, r.event_id, r.docu
   r.error, r.reason_code, r.started_at, r.finished_at, r.created_at`;
 export const runFrom = `automation_runs r LEFT JOIN automation_versions v ON v.id = r.version_id LEFT JOIN documents d ON d.id = r.document_id`;
 export const stepColumns = `id, run_id, node_id, node_kind, loop_index, seq, status, attempt, next_attempt_at, locked_until, idempotency_key, input, output, error, reason_code, wait_until, started_at, finished_at, duration_ms`;
-
 export const mapWorkflow = (r: Record<string, unknown>): WorkflowRow => ({
   id: r.id as string,
   nameEn: r.name_en as string,
@@ -145,7 +130,6 @@ export const mapWorkflow = (r: Record<string, unknown>): WorkflowRow => ({
   updatedAt: r.updated_at as Date,
   archivedAt: (r.archived_at as Date | null) ?? null,
 });
-
 export const mapVersion = (r: Record<string, unknown>): VersionRow => ({
   id: r.id as string,
   workflowId: r.workflow_id as string,
@@ -157,7 +141,6 @@ export const mapVersion = (r: Record<string, unknown>): VersionRow => ({
   publishedAt: (r.published_at as Date | null) ?? null,
   publishedBy: (r.published_by as string | null) ?? null,
 });
-
 export const mapEvent = (r: Record<string, unknown>): EventRow => ({
   id: r.id as string,
   type: r.type as AutomationTriggerType,
@@ -170,7 +153,6 @@ export const mapEvent = (r: Record<string, unknown>): EventRow => ({
   reasonCode: (r.reason_code as string | null) ?? null,
   occurredAt: r.occurred_at as Date,
 });
-
 export const mapRun = (r: Record<string, unknown>): RunRow => ({
   id: r.id as string,
   workflowId: r.workflow_id as string,
@@ -192,7 +174,6 @@ export const mapRun = (r: Record<string, unknown>): RunRow => ({
   finishedAt: (r.finished_at as Date | null) ?? null,
   createdAt: r.created_at as Date,
 });
-
 export const mapStep = (r: Record<string, unknown>): StepRow => ({
   id: r.id as string,
   runId: r.run_id as string,
