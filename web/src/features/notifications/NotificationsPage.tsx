@@ -20,7 +20,7 @@ import { AnnouncementDialog, NotificationList } from './NotificationsContent';
  * a key or an empty card.
  */
 function noticeBody(n: NotificationItem, t: TFunction, lang: string): ReactNode {
-  const payload = (n.payload ?? {}) as Record<string, unknown>;
+  const payload = (n.payload ?? {}) as {[key: string]: unknown};
   const key = `notifications.events.${n.event}`;
   const type = t(`docTypes.${String(payload.typeCode ?? '')}`, { defaultValue: String(payload.typeCode ?? '') });
   const number = String(payload.number ?? payload.paperNumber ?? '');

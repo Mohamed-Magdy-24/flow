@@ -26,7 +26,7 @@ export function resolveOwnPath(root: unknown, path: string): unknown {
     if (isBlockedPathSegment(part)) return undefined;
     if (current === null || typeof current !== 'object') return undefined;
     if (!Object.hasOwn(current, part)) return undefined;
-    current = (current as Record<string, unknown>)[part];
+    current = (current as {[key: string]: unknown})[part];
   }
   return current;
 }
@@ -88,7 +88,7 @@ export function renderJsonTemplate(
   template: string,
   resolve: (path: string) => unknown,
   options: JsonTemplateOptions,
-): Record<string, unknown> {
+): {[key: string]: unknown} {
   const fillText = (value: string): string => value.replace(PLACEHOLDER, (_m, path: string) => text(resolve(path)));
 
   const exact = (path: string, typed: boolean): unknown => {
@@ -115,7 +115,7 @@ export function renderJsonTemplate(
       // fromEntries defines each key as data, so a "__proto__" key in the template stays a field
       // of the body instead of becoming the body's prototype.
       return Object.fromEntries(
-        Object.entries(value as Record<string, unknown>).flatMap(([key, item]) => {
+        Object.entries(value as {[key: string]: unknown}).flatMap(([key, item]) => {
           const walked = walk(item);
           return walked === DROP ? [] : [[fillText(key), walked] as const];
         }),
@@ -130,7 +130,7 @@ export function renderJsonTemplate(
     if (typeof walked !== 'object' || walked === null || Array.isArray(walked)) {
       return { value: walked === DROP ? null : walked };
     }
-    return walked as Record<string, unknown>;
+    return walked as {[key: string]: unknown};
   } catch {
     return { raw: fillText(template) };
   }

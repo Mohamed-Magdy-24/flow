@@ -31,7 +31,7 @@ export interface ImportResult {
   failed: number;
   rows: { file: string; status: 'created' | 'duplicate' | 'failed'; itemId?: string; error?: string }[];
 }
-export const MIME_BY_EXT: Record<string, string> = {
+export const MIME_BY_EXT: {[key: string]: string} = {
   pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', tif: 'image/tiff', tiff: 'image/tiff',
   txt: 'text/plain', csv: 'text/csv', doc: 'application/msword',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

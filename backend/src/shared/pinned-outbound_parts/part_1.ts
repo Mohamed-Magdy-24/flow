@@ -46,7 +46,7 @@ export async function pinnedRequest(
           ...(options.signal ? { signal: options.signal } : {}),
           redirect: 'manual',
         });
-        const fetchedHeaders: Record<string, string> = {};
+        const fetchedHeaders: {[key: string]: string} = {};
         fetched.headers.forEach((value, name) => { fetchedHeaders[name.toLowerCase()] = value; });
         const buf = await readCapped(fetched, maxResponseBytes);
         res = { status: fetched.status, ok: fetched.ok, headers: fetchedHeaders, text: buf.toString('utf8'), body: buf };

@@ -19,7 +19,7 @@ import { useCallback, useEffect, useRef } from 'react';
  * by the caller the moment the real save succeeds.
  */
 
-export type DraftValues = Record<string, string>;
+export type DraftValues = {[key: string]: string};
 
 const PREFIX = 'flow.draft.';
 export const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;

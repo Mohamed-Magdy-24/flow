@@ -59,7 +59,7 @@ export interface ConfigTransferReport {
   dryRun: boolean;
   checksum: string;
   counts: Record<ConfigTransferEntity, ConfigTransferCounts>;
-  changes: { entity: ConfigTransferEntity; key: string; action: string; detail?: Record<string, unknown> }[];
+  changes: { entity: ConfigTransferEntity; key: string; action: string; detail?: {[key: string]: unknown} }[];
   warnings: string[];
   accountsNeedingPassword: string[];
 }
@@ -130,7 +130,7 @@ export interface IntegrationEndpoint {
   direction: 'inbound' | 'outbound';
   url: string | null;
   method: string;
-  headers: Record<string, string>;
+  headers: {[key: string]: string};
   bodyTemplate: string | null;
   timeoutMs: number;
   hasSecret: boolean;
@@ -170,7 +170,7 @@ export interface IntegrationDetail {
     createdByUserId: string | null;
     idempotencyField: string;
     requiredFields: string[];
-    fieldMap: Record<string, string>;
+    fieldMap: {[key: string]: string};
     /** A push rule: the status a paper must reach, the field its code is written to, and where it goes. */
     triggerStatusCode?: string | null;
     referenceField?: string | null;

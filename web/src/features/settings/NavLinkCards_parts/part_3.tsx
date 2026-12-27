@@ -19,7 +19,7 @@ export function SourcesCard({ integration }: { integration: IntegrationDetail })
     authMode: 'basic' as 'none' | 'bearer' | 'basic' | 'ntlm', authUsername: '', authDomain: '',
     archiveTitleField: '', archiveDateField: '', archiveTypeField: '',
   });
-  const [testResult, setTestResult] = useState<Record<string, string>>({});
+  const [testResult, setTestResult] = useState<{[key: string]: string}>({});
   const testSource = useMutation({
     mutationFn: (sourceId: string) => queries.testIntegrationSource(integration.id, sourceId),
     onSuccess: (r, sourceId) => setTestResult((prev) => ({ ...prev, [sourceId]: r.message })),

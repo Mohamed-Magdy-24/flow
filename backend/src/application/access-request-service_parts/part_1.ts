@@ -120,7 +120,7 @@ export const roleCatalogue = new RoleRepository();
 
 export const ENFORCED_CAPABILITIES = new Set(CAPABILITIES.filter((c) => c.enforced).map((c) => c.key as string));
 
-export const toView = (x: Record<string, unknown>): AccessRequestView => ({
+export const toView = (x: {[key: string]: unknown}): AccessRequestView => ({
   id: x.id as string,
   status: x.status as AccessRequestView['status'],
   reason: x.reason as string,

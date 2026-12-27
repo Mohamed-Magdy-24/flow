@@ -104,7 +104,7 @@ export class EtaApiClient implements EtaApiPort {
             pinnedRequest(url, {
               policy: this.customEndpoints ? 'lan' : 'public',
               method: init.method ?? 'GET',
-              headers: (init.headers ?? {}) as Record<string, string>,
+              headers: (init.headers ?? {}) as {[key: string]: string},
               ...(typeof init.body === 'string' ? { body: init.body } : {}),
               signal: AbortSignal.timeout(this.timeoutMs),
               ...(this.fetchImpl ? { fetchImpl: this.fetchImpl } : {}),

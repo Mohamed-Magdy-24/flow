@@ -123,7 +123,7 @@ export const __DocumentCore_stepContext: DocumentCore['stepContext'] = async fun
     };
   };
 
-export const __DocumentCore_notifyStepHolders: DocumentCore['notifyStepHolders'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string, extra: Record<string, unknown> = {}) {
+export const __DocumentCore_notifyStepHolders: DocumentCore['notifyStepHolders'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string, extra: {[key: string]: unknown} = {}) {
     const step = wf.steps.find((s) => s.stepNo === stepNo);
     // Nobody holds a subflow stage, so nobody is told to act on it; the writer is told about
     // the linked paper itself when it is raised.
@@ -165,7 +165,7 @@ export const __DocumentCore_openStepDeadline: DocumentCore['openStepDeadline'] =
     return row.dueAt;
   };
 
-export const __DocumentCore_notifyRole: DocumentCore['notifyRole'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, role: string, event: string, typeCode: string, extra: Record<string, unknown> = {}) {
+export const __DocumentCore_notifyRole: DocumentCore['notifyRole'] = async function(this: DocumentCore, tx: Tx, doc: DocumentRow, role: string, event: string, typeCode: string, extra: {[key: string]: unknown} = {}) {
     const ids = await this.users.listByRoleAtSite(tx, role, doc.siteId);
     await this.notifications.insertMany(tx, ids.map((userId) => ({ userId, documentId: doc.id, event, payload: { typeCode, ...extra } })));
   };

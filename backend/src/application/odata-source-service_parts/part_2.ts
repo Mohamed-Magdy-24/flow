@@ -67,7 +67,7 @@ export const __ODataSourceService_add: ODataSourceService['add'] = async functio
     });
   };
 
-export const __ODataSourceService_callSource: ODataSourceService['callSource'] = async function(this: ODataSourceService, url: string, init: { method?: string; headers: Record<string, string>; body?: string }, signal: AbortSignal, source?: Record<string, unknown>) {
+export const __ODataSourceService_callSource: ODataSourceService['callSource'] = async function(this: ODataSourceService, url: string, init: { method?: string; headers: {[key: string]: string}; body?: string }, signal: AbortSignal, source?: {[key: string]: unknown}) {
     const auth = source ? this.authFor(source) : null;
     const method = init.method ?? 'GET';
     // Pinned outbound: resolved once per hop, every answer judged, socket
@@ -75,7 +75,7 @@ export const __ODataSourceService_callSource: ODataSourceService['callSource'] =
     // is explicit administrator configuration, audit-logged on save; metadata
     // endpoints are refused however the name resolves. The breaker wraps the
     // whole pinned exchange; a policy refusal is Flow's verdict, not an outage.
-    const run = async (): Promise<{ status: number; headers: Record<string, string>; text: string }> => {
+    const run = async (): Promise<{ status: number; headers: {[key: string]: string}; text: string }> => {
       const ntlm = auth?.mode === 'ntlm' && auth.secret && init.headers.authorization === undefined && !this.net.fetchImpl;
       return pinnedRequest(
         url,

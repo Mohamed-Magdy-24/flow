@@ -8,15 +8,15 @@
 const V3_DATE = /^\/Date\((-?\d+)([+-]\d{4})?\)\/$/;
 
 export interface ODataPage {
-  records: Record<string, unknown>[];
+  records: {[key: string]: unknown}[];
   /** The service's own address for the next page, when it pages for us. */
   next: string | null;
 }
 
 export function readPage(body: unknown): ODataPage {
-  const envelope = (body ?? {}) as Record<string, unknown>;
+  const envelope = (body ?? {}) as {[key: string]: unknown};
   const collection = Array.isArray(envelope.value) ? envelope.value : Array.isArray(envelope.results) ? envelope.results : [];
-  const records = collection.filter((x): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x));
+  const records = collection.filter((x): x is {[key: string]: unknown} => typeof x === 'object' && x !== null && !Array.isArray(x));
   const nextValue = envelope['@odata.nextLink'] ?? envelope.__next;
   return { records, next: typeof nextValue === 'string' && nextValue.length > 0 ? nextValue : null };
 }
@@ -33,7 +33,7 @@ export function valueAt(source: unknown, path: string): unknown {
       continue;
     }
     if (typeof current !== 'object') return undefined;
-    current = (current as Record<string, unknown>)[part];
+    current = (current as {[key: string]: unknown})[part];
   }
   return current;
 }

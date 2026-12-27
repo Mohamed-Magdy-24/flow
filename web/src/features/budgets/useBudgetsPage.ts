@@ -24,7 +24,7 @@ export function useBudgetsPage() {
   const apiError = useApiError();
   const queryClient = useQueryClient();
   const [year, setYear] = useState(() => new Date().getFullYear());
-  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [draft, setDraft] = useState<{[key: string]: string}>({});
   const budgets = useQuery({
     queryKey: ['budgets', year],
     queryFn: () => api<{ items: BudgetLine[] }>(`/budgets?year=${year}`),

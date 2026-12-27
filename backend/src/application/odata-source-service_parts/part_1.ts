@@ -62,7 +62,7 @@ export const __ODataSourceService_pull: ODataSourceService['pull'] = async funct
         skipped += 1;
         continue;
       }
-      const payload: Record<string, unknown> = { ...record, payload: record };
+      const payload: {[key: string]: unknown} = { ...record, payload: record };
       for (const field of (map.required_fields as string[]) ?? []) {
         if (payload[field] === undefined) throw invalid(`The record is missing ${field}`, { payload: `missing_${field}` });
       }
@@ -110,7 +110,7 @@ export const __ODataSourceService_moduleRecords: ODataSourceService['moduleRecor
     if (status < 200 || status >= 300) {
       throw conflict(status === 401 || status === 403 ? 'Navision refused the sign-in on this connection' : `Navision answered ${status}`);
     }
-    let records: Record<string, unknown>[];
+    let records: {[key: string]: unknown}[];
     try {
       records = readPage(JSON.parse(text) as unknown).records;
     } catch {
@@ -118,7 +118,7 @@ export const __ODataSourceService_moduleRecords: ODataSourceService['moduleRecor
     }
     const keyField = String(source.key_field ?? 'id');
     const items = records.map((record) => {
-      const fields: Record<string, string> = {};
+      const fields: {[key: string]: string} = {};
       for (const [name, value] of Object.entries(record)) {
         if (name === '__metadata' || name.startsWith('@odata')) continue;
         const textValue = asText(value) ?? isoDate(value) ?? null;

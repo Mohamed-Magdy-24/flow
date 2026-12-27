@@ -41,7 +41,7 @@ export function isSafePushEndpoint(value: string): boolean {
 export interface PushMessage {
   title: string;
   body: string;
-  data: Record<string, string>;
+  data: {[key: string]: string};
 }
 
 /**

@@ -54,7 +54,7 @@ export const __AutomationRunRepository_runs: AutomationRunRepository['runs'] = a
     return r.rows.map(mapRun);
   };
 
-export const __AutomationRunRepository_insertEvent: AutomationRunRepository['insertEvent'] = async function(this: AutomationRunRepository, db: Db, p: { type: string; documentId: string | null; siteId: string | null; actorId: string | null; payload: Record<string, unknown>; dedupeKey: string }) {
+export const __AutomationRunRepository_insertEvent: AutomationRunRepository['insertEvent'] = async function(this: AutomationRunRepository, db: Db, p: { type: string; documentId: string | null; siteId: string | null; actorId: string | null; payload: {[key: string]: unknown}; dedupeKey: string }) {
     const r = await db.query<{ id: string }>(
       `INSERT INTO automation_events (type, document_id, site_id, actor_id, payload, dedupe_key)
        VALUES ($1,$2,$3,$4,$5,$6)
@@ -76,7 +76,7 @@ export const __AutomationRunRepository_insertRun: AutomationRunRepository['inser
     return r.rows[0]?.id ?? null;
   };
 
-export const __AutomationRunRepository_insertStep: AutomationRunRepository['insertStep'] = async function(this: AutomationRunRepository, db: Db, p: { runId: string; nodeId: string; nodeKind: string; loopIndex: number; idempotencyKey: string; input: Record<string, unknown> }) {
+export const __AutomationRunRepository_insertStep: AutomationRunRepository['insertStep'] = async function(this: AutomationRunRepository, db: Db, p: { runId: string; nodeId: string; nodeKind: string; loopIndex: number; idempotencyKey: string; input: {[key: string]: unknown} }) {
     const r = await db.query(
       `INSERT INTO automation_steps (run_id, node_id, node_kind, loop_index, seq, idempotency_key, input, next_attempt_at)
        VALUES ($1,$2,$3,$4, COALESCE((SELECT max(seq) FROM automation_steps WHERE run_id = $1), 0) + 1, $5, $6, now())
@@ -108,7 +108,7 @@ export const __AutomationRunRepository_failStep: AutomationRunRepository['failSt
     );
   };
 
-export const __AutomationRunRepository_succeedStep: AutomationRunRepository['succeedStep'] = async function(this: AutomationRunRepository, db: Db, p: { id: string; output: Record<string, unknown> | null; durationMs: number }) {
+export const __AutomationRunRepository_succeedStep: AutomationRunRepository['succeedStep'] = async function(this: AutomationRunRepository, db: Db, p: { id: string; output: {[key: string]: unknown} | null; durationMs: number }) {
     await db.query(
       `UPDATE automation_steps SET status = 'succeeded', output = $2, duration_ms = $3, locked_until = NULL,
          error = NULL, reason_code = NULL, finished_at = now() WHERE id = $1`,

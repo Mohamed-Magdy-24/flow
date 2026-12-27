@@ -31,7 +31,7 @@ export function DocumentFormPage() {
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState(DEFAULT_CURRENCY);
   const [values, setValues] = useState<Values>({});
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{[key: string]: string}>({});
   const [hydrated, setHydrated] = useState(false);
   const [draftRestored, setDraftRestored] = useState(false);
 
@@ -62,7 +62,7 @@ export function DocumentFormPage() {
     return keys;
   }, [types.data]);
   const draftValues = useMemo(() => {
-    const out: Record<string, string> = { typeCode, siteId, currency };
+    const out: {[key: string]: string} = { typeCode, siteId, currency };
     for (const f of fields) if (f.type === 'select' || f.type === 'date') out[`field:${f.key}`] = values[f.key] ?? '';
     return out;
     // fields is derived from typeCode, already a dependency through it.

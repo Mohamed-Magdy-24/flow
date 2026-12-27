@@ -56,7 +56,7 @@ export const __ConfigurationImportService_run: ConfigurationImportService['run']
     return { ...result, dryRun: false, checksum };
   };
 
-export const __ConfigurationImportService_applyFactories: ConfigurationImportService['applyFactories'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, file: ConfigurationFile, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void) {
+export const __ConfigurationImportService_applyFactories: ConfigurationImportService['applyFactories'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, file: ConfigurationFile, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: {[key: string]: unknown}) => void) {
     const existing = new Map(
       (await tx.query('SELECT id, code, name_en, name_ar, address, active FROM sites')).rows.map((x) => [
         x.code as string,
@@ -94,7 +94,7 @@ export const __ConfigurationImportService_applyFactories: ConfigurationImportSer
     return existing;
   };
 
-export const __ConfigurationImportService_applyDepartments: ConfigurationImportService['applyDepartments'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, file: ConfigurationFile, factories: Map<string, { id: string }>, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: Record<string, unknown>) => void, warnings: string[]) {
+export const __ConfigurationImportService_applyDepartments: ConfigurationImportService['applyDepartments'] = async function(this: ConfigurationImportService, tx: pg.PoolClient, file: ConfigurationFile, factories: Map<string, { id: string }>, record: (entity: TransferEntity, key: string, action: TransferChange['action'], detail?: {[key: string]: unknown}) => void, warnings: string[]) {
     const existing = new Map<string, { id: string; nameAr: string }>();
     for (const x of (await tx.query('SELECT d.id, s.code AS site_code, d.name_en, d.name_ar FROM departments d JOIN sites s ON s.id = d.site_id')).rows) {
       existing.set(departmentKey(x.site_code as string, x.name_en as string), { id: x.id as string, nameAr: x.name_ar as string });
@@ -169,7 +169,7 @@ export const sameSteps = (a: readonly ConfigCycle['steps'][number][], b: readonl
 export const canonicalJson = (value: unknown): string =>
   JSON.stringify(value, (_key, v: unknown) => {
     if (v && typeof v === 'object' && !Array.isArray(v)) {
-      return Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)));
+      return Object.fromEntries(Object.entries(v as {[key: string]: unknown}).sort(([a], [b]) => a.localeCompare(b)));
     }
     return v;
   });

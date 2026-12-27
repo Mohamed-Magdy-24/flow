@@ -9,7 +9,7 @@ import { useToast } from '../../../design-system/components';
 export const FILTER_KEYS = ['q', 'status', 'type', 'sort', 'createdFrom', 'createdTo', 'amountMin', 'amountMax', 'currency', 'creatorId', 'handlerId', 'siteId'] as const;
 
 export function currentFilterParams(params: URLSearchParams): SavedFilter['params'] {
-  const out: Record<string, string> = {};
+  const out: {[key: string]: string} = {};
   for (const key of FILTER_KEYS) {
     const value = params.get(key);
     if (value) out[key] = value;

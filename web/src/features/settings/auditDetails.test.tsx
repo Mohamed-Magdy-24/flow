@@ -8,9 +8,9 @@ import { detailsOf } from './auditDetails';
  * own run, and a structure is a count they can open rather than a serialisation with a UUID in it.
  * The empty and the nested cases are here first, because those are the two that went wrong.
  */
-const entry = (over: Record<string, unknown> = {}) => ({ id: 'a1', at: '2026-12-14T12:33:00.000Z', action: 'x', entity: 'document', entityId: null, before: null, after: null, ...over });
+const entry = (over: {[key: string]: unknown} = {}) => ({ id: 'a1', at: '2026-12-14T12:33:00.000Z', action: 'x', entity: 'document', entityId: null, before: null, after: null, ...over });
 
-const render1 = (row: Record<string, unknown>, lang: 'en' | 'ar' = 'en') => {
+const render1 = (row: {[key: string]: unknown}, lang: 'en' | 'ar' = 'en') => {
   const { container } = render(<>{detailsOf(entry(row) as never, i18n.getFixedT(lang) as never, lang)}</>);
   return container.textContent ?? '';
 };

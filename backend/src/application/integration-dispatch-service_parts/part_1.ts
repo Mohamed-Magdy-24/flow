@@ -6,7 +6,7 @@ import { can } from '../../domain/capabilities.js';
 import { canOpenDocument } from '../document-visibility.js';
 import { IntegrationDispatchService } from './part_0.js';
 
-export const __IntegrationDispatchService_applyMapping: IntegrationDispatchService['applyMapping'] = async function(this: IntegrationDispatchService, map: Record<string, unknown>, body: Record<string, unknown>, tokenId: string, integrationId: string, callId: string | null = null) {
+export const __IntegrationDispatchService_applyMapping: IntegrationDispatchService['applyMapping'] = async function(this: IntegrationDispatchService, map: {[key: string]: unknown}, body: {[key: string]: unknown}, tokenId: string, integrationId: string, callId: string | null = null) {
     // Defence for rows written before the binding existed: a bound connection's mapping
     // never raises or touches a paper of another factory.
     const boundRow = await this.pool.query('SELECT site_id, owner_user_id FROM integrations WHERE id = $1', [integrationId]);
@@ -21,17 +21,17 @@ export const __IntegrationDispatchService_applyMapping: IntegrationDispatchServi
         && (map.site_id !== boundSiteId || map.created_by_user_id !== boundRow.rows[0]?.owner_user_id)) {
       throw invalid('A personal link raises papers only in its factory, for its owner', { siteId: 'factory_mismatch' });
     }
-    const fieldMap = (map.field_map as Record<string, string>) ?? {};
-    const mapped: Record<string, unknown> = {};
+    const fieldMap = (map.field_map as {[key: string]: string}) ?? {};
+    const mapped: {[key: string]: unknown} = {};
     for (const [from, to] of Object.entries(fieldMap)) {
       // A target written as payload.<field> fills one field of the paper's form, so an external record maps onto
       // the fields the document type defines instead of only onto the summary.
       if (to.startsWith('payload.') || to.startsWith('fields.')) {
         const prefix = to.startsWith('payload.') ? 'payload.' : 'fields.';
-        const form = (mapped.payload as Record<string, unknown> | undefined) ?? {};
+        const form = (mapped.payload as {[key: string]: unknown} | undefined) ?? {};
         form[to.slice(prefix.length)] = body[from];
         mapped.payload = form;
-        mapped.fields = { ...((mapped.fields as Record<string, unknown> | undefined) ?? {}), [to.slice(prefix.length)]: body[from] };
+        mapped.fields = { ...((mapped.fields as {[key: string]: unknown} | undefined) ?? {}), [to.slice(prefix.length)]: body[from] };
         continue;
       }
       mapped[to] = body[from];
@@ -93,7 +93,7 @@ export const __IntegrationDispatchService_applyMapping: IntegrationDispatchServi
     const schema = (type?.formSchema ?? {}) as { fields?: { key?: string; reference?: boolean }[] };
     const row = { payload: paper.payload };
     const referenceFields = new Set((schema.fields ?? []).filter((f) => f.reference === true && typeof f.key === 'string').map((f) => f.key as string));
-    const fields = (mapped.fields ?? mapped.payload ?? {}) as Record<string, unknown>;
+    const fields = (mapped.fields ?? mapped.payload ?? {}) as {[key: string]: unknown};
     const refused = Object.keys(fields).filter((k) => !isDraft && !referenceFields.has(k));
     if (refused.length > 0) {
       throw invalid('An integration may only write reference fields on a paper that has left draft', { fields: 'not_reference', refused: refused.join(',') });
@@ -141,7 +141,7 @@ export const __IntegrationDispatchService_applyMapping: IntegrationDispatchServi
     }
     const payloadFields = Object.fromEntries(Object.entries(fields).filter(([k]) => !referenceFields.has(k)));
     if (Object.keys(payloadFields).length === 0) return id;
-    const before = (row.payload ?? {}) as Record<string, unknown>;
+    const before = (row.payload ?? {}) as {[key: string]: unknown};
     const next = { ...before, ...payloadFields };
     await this.pool.query('UPDATE documents SET payload = $2, updated_at = now() WHERE id = $1', [id, JSON.stringify(next)]);
     for (const key of Object.keys(payloadFields)) {

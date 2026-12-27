@@ -43,7 +43,7 @@ export interface VoucherData {
   currency: string | null;
   creatorName: string;
   revision: number;
-  payload: Record<string, unknown>;
+  payload: {[key: string]: unknown};
   /** The type's own field labels, so a row prints the word the form used and not the stored key. */
   fields?: readonly { key: string; labelEn: string | null; labelAr: string | null; labelKey?: string; type?: string; options?: readonly string[] }[];
   payment: { reference: string; note: string | null; paidByName: string; paidAt: Date | string } | null;

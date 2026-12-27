@@ -43,7 +43,7 @@ export const __PaperPushService_dispatchDue: PaperPushService['dispatchDue'] = a
         ) RETURNING id`,
       [limit],
     );
-    const due = claimed.rows.length === 0 ? { rows: [] as Record<string, unknown>[] } : await this.pool.query(
+    const due = claimed.rows.length === 0 ? { rows: [] as {[key: string]: unknown}[] } : await this.pool.query(
       `SELECT c.id, c.attempt, c.document_id, c.request,
               m.id AS rule_id, m.integration_id, m.source_id, m.type_code, m.trigger_status_code, m.reference_field,
               m.target_entity_set, m.code_response_field, m.update_method, m.field_map,
@@ -60,7 +60,7 @@ export const __PaperPushService_dispatchDue: PaperPushService['dispatchDue'] = a
       const attempt = (row.attempt as number) ?? 1;
       const started = Date.now();
       try {
-        const outcome = await this.attempt(row as unknown as RuleRow & { document_id: string; request: Record<string, unknown> }, callId);
+        const outcome = await this.attempt(row as unknown as RuleRow & { document_id: string; request: {[key: string]: unknown} }, callId);
         pass.sent += 1;
         if (outcome.codeWritten) pass.codes += 1;
         await this.pool.query(
@@ -139,7 +139,7 @@ export interface RuleRow {
   target_entity_set: string | null;
   code_response_field: string | null;
   update_method: 'PATCH' | 'MERGE' | 'PUT';
-  field_map: Record<string, string>;
+  field_map: {[key: string]: string};
   code: string;
   name_en: string;
   name_ar: string;
@@ -154,7 +154,7 @@ export interface PushPass {
 }
 
 export interface PaperContext {
-  document: Record<string, unknown>;
-  payload: Record<string, unknown>;
-  reference: Record<string, string>;
+  document: {[key: string]: unknown};
+  payload: {[key: string]: unknown};
+  reference: {[key: string]: string};
 }

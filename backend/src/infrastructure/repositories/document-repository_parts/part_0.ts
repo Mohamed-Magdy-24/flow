@@ -102,8 +102,8 @@ async markReceived(db: Db, documentId: string, stepNo: number, revision: number,
   handlerClause(params: unknown[], handlerId: string): string { return __delegate_DocumentRepository_handlerClause.call(this, params, handlerId); }
   detail(db: Db, id: string): Promise<(DocumentRow & DetailNames) | null> { return __delegate_DocumentRepository_detail.call(this, db, id); }
   timeline(db: Db, documentId: string): Promise<{
-    steps: Record<string, unknown>[];
-    handover: Record<string, unknown>[];
+    steps: {[key: string]: unknown}[];
+    handover: {[key: string]: unknown}[];
   }> { return __delegate_DocumentRepository_timeline.call(this, db, documentId); }
   insertDraft(db: Db, p: {
       type: DocumentTypeRow;
@@ -113,7 +113,7 @@ async markReceived(db: Db, documentId: string, stepNo: number, revision: number,
       amount: string | null;
       currency: string | null;
       summary: string;
-      payload: Record<string, unknown>;
+      payload: {[key: string]: unknown};
       /** Set when an automation raises the paper; the unique column makes one paper per step. */
       automationStepId?: string | undefined;
     }): Promise<DocumentRow> { return __delegate_DocumentRepository_insertDraft.call(this, db, p); }
@@ -121,7 +121,7 @@ async markReceived(db: Db, documentId: string, stepNo: number, revision: number,
   loadWorkflow(db: Db, workflowId: string): Promise<WorkflowDefinition> { return __delegate_DocumentRepository_loadWorkflow.call(this, db, workflowId); }
   inbox(db: Db, p: Principal, activeSiteId: string | undefined, page: { limit: number; offset: number; totalCap: number }): Promise<{ items: ListItem[]; total: number; totalCapped: boolean }> { return __delegate_DocumentRepository_inbox.call(this, db, p, activeSiteId, page); }
   issueNumber(db: Db, type: DocumentTypeRow, siteId: string, siteCode: string, year: number): Promise<string> { return __delegate_DocumentRepository_issueNumber.call(this, db, type, siteId, siteCode, year); }
-  updateContent(db: Db, id: string, p: { amount: string | null; currency: string | null; summary: string; payload: Record<string, unknown> }): Promise<void> { return __delegate_DocumentRepository_updateContent.call(this, db, id, p); }
+  updateContent(db: Db, id: string, p: { amount: string | null; currency: string | null; summary: string; payload: {[key: string]: unknown} }): Promise<void> { return __delegate_DocumentRepository_updateContent.call(this, db, id, p); }
   closeStepInstance(db: Db, p: { documentId: string; stepNo: number; revision: number; assigneeId: string; decision: 'approved' | 'returned'; comment?: string | undefined; onBehalfOf?: string | null | undefined; branchSide?: 'true' | 'false' | null | undefined }): Promise<boolean> { return __delegate_DocumentRepository_closeStepInstance.call(this, db, p); }
   applyTransition(db: Db, id: string, t: Transition, opts?: { returnedComment?: string | null; submittedAt?: boolean }): Promise<void> { return __delegate_DocumentRepository_applyTransition.call(this, db, id, t, opts); }
   payment(db: Db, documentId: string): Promise<PaymentRow | null> { return __delegate_DocumentRepository_payment.call(this, db, documentId); }

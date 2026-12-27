@@ -6,7 +6,7 @@ const lang = vi.hoisted(() => ({ current: 'en' }));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, opts?: Record<string, unknown>) =>
+    t: (key: string, opts?: {[key: string]: unknown}) =>
       opts ? `${key} ${Object.values(opts).join(' ')}` : key,
     i18n: { language: lang.current },
   }),

@@ -104,7 +104,7 @@ export function useCanvasBoardController(props: Props) {
   const { board, onChange, onRefuse, readOnly, sideKinds } = props;
   const [selectedEdge, setSelectedEdge] = useState<number | null>(null);
   const [simOpen, setSimOpen] = useState(false);
-  const [simInputs, setSimInputs] = useState<Record<string, string>>({});
+  const [simInputs, setSimInputs] = useState<{[key: string]: string}>({});
   const [simResult, setSimResult] = useState<SimResult | null>(null);
   const nodeActions = useCanvasNodeActions(board, onChange, setSelectedEdge);
   const sides = useCanvasSides(sideKinds);

@@ -13,7 +13,7 @@ export const CROSS_ORIGIN_SAFE_HEADERS = new Set(['accept', 'accept-language', '
 export interface PinnedResponse {
   status: number;
   ok: boolean;
-  headers: Record<string, string>;
+  headers: {[key: string]: string};
   text: string;
   body: Buffer;
 }
@@ -21,7 +21,7 @@ export interface PinnedResponse {
 export interface PinnedOptions {
   policy: OutboundPolicy;
   method?: string;
-  headers?: Record<string, string>;
+  headers?: {[key: string]: string};
   body?: string;
   signal?: AbortSignal;
   /** Seam for tests: how a hostname is resolved (once per hop). */
@@ -75,7 +75,7 @@ export function pinnedAgent(protocol: string, addresses: readonly string[], sing
 
 export function rawOnce(
   url: URL,
-  init: { method: string; headers: Record<string, string>; body?: string },
+  init: { method: string; headers: {[key: string]: string}; body?: string },
   signal: AbortSignal | undefined,
   agent: HttpAgent | HttpsAgent,
   maxResponseBytes: number,
@@ -97,7 +97,7 @@ export function rawOnce(
         chunks.push(c);
       });
       res.on('end', () => {
-        const headers: Record<string, string> = {};
+        const headers: {[key: string]: string} = {};
         for (const [name, value] of Object.entries(res.headers)) {
           headers[name.toLowerCase()] = Array.isArray(value) ? value.join(', ') : String(value ?? '');
         }

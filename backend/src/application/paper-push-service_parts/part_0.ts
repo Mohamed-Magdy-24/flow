@@ -14,7 +14,7 @@ constructor(
      readonly references: ReferenceService,
   ) {}
  async attempt(
-    row: RuleRow & { document_id: string; request: Record<string, unknown> },
+    row: RuleRow & { document_id: string; request: {[key: string]: unknown} },
     callId: string,
   ): Promise<{ status: number; body: string; codeWritten: boolean; note: string | null }> {
     if (!row.source_id) throw new Error('The rule has no external source to write to');
@@ -48,8 +48,8 @@ constructor(
     });
     return { status: answer.status, body: answer.body, codeWritten: outcome === 'written', note: outcome === 'unchanged' ? 'The paper already carried this code' : null };
   }
- valuesFor(fieldMap: Record<string, string>, context: PaperContext): Record<string, unknown> {
-    const values: Record<string, unknown> = {};
+ valuesFor(fieldMap: {[key: string]: string}, context: PaperContext): {[key: string]: unknown} {
+    const values: {[key: string]: unknown} = {};
     for (const [from, to] of Object.entries(fieldMap)) {
       const value = valueAt(context, from);
       if (value !== undefined && value !== null) values[to] = value;
@@ -80,7 +80,7 @@ constructor(
     );
     const row = r.rows[0];
     if (!row) return null;
-    const reference: Record<string, string> = {};
+    const reference: {[key: string]: string} = {};
     for (const [key, value] of await this.references.byField(documentId)) reference[key] = value.value;
     return {
       formSchema: row.form_schema,
@@ -97,7 +97,7 @@ constructor(
           createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
           submittedAt: row.submitted_at instanceof Date ? row.submitted_at.toISOString() : row.submitted_at,
         },
-        payload: (row.payload as Record<string, unknown>) ?? {},
+        payload: (row.payload as {[key: string]: unknown}) ?? {},
         reference,
       },
     };

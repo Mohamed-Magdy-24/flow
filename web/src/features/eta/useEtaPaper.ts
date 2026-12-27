@@ -33,11 +33,11 @@ export function useEtaPaperData() {
     enabled: can('etaInvoice'),
   });
   const [receiver, setReceiver] = useState({
-    type: 'B' as 'B' | 'P' | 'F', id: '', name: '', address: {} as Record<string, string>,
+    type: 'B' as 'B' | 'P' | 'F', id: '', name: '', address: {} as {[key: string]: string},
     invoiceDate: '', paymentTerms: '',
   });
   const [lines, setLines] = useState<LineDraft[]>([{ ...EMPTY_LINE }]);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{[key: string]: string}>({});
   useEffect(() => {
     const data = state.data;
     if (!data) return;
@@ -47,7 +47,7 @@ export function useEtaPaperData() {
         id: data.receiver.receiverId,
         name: data.receiver.receiverName,
         address: Object.fromEntries(addressFields.map((field) =>
-          [field, (data.receiver as unknown as Record<string, string | null>)[field] ?? ''])) as Record<string, string>,
+          [field, (data.receiver as unknown as Record<string, string | null>)[field] ?? ''])) as {[key: string]: string},
         invoiceDate: data.receiver.invoiceDate.slice(0, 10),
         paymentTerms: data.receiver.paymentTerms ?? '',
       });

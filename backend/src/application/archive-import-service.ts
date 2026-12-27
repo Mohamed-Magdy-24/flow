@@ -75,12 +75,12 @@ export class ArchiveImportService extends ArchiveCore {
     const base = (n: string) => n.split('/').pop() ?? n;
     const files = archive.entries.filter((e) => !e.name.startsWith('__MACOSX/') && !base(e.name).startsWith('.') && base(e.name).toLowerCase() !== 'manifest.csv');
     const manifestEntry = archive.entries.find((e) => base(e.name).toLowerCase() === 'manifest.csv');
-    const manifest = new Map<string, Record<string, string>>();
+    const manifest = new Map<string, {[key: string]: string}>();
     if (manifestEntry) {
       const rows = parseCsv((await streamToBuffer(await archive.open(manifestEntry))).toString('utf8').replace(/^\uFEFF/, ''));
       const head = (rows[0] ?? []).map((h) => h.trim().toLowerCase());
       for (const r of rows.slice(1)) {
-        const rec: Record<string, string> = {};
+        const rec: {[key: string]: string} = {};
         head.forEach((h, i) => { rec[h] = (r[i] ?? '').trim(); });
         if (rec.file) manifest.set(rec.file.toLowerCase(), rec);
       }

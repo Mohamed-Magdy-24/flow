@@ -5,7 +5,7 @@ import type { DocumentRow } from '../../infrastructure/repositories/document-rep
 import { cycleGraphState } from '../../domain/cycle-graph-state.js';
 import { DocumentReadService } from './part_0.js';
 
-export const __DocumentReadService_cycleGraph: DocumentReadService['cycleGraph'] = async function(this: DocumentReadService, doc: DocumentRow, steps: readonly { stepNo: number; roleCode: string | null; assigneeUserId?: string | null; requiresSignature?: boolean }[], timelineSteps: Record<string, unknown>[], names: boolean) {
+export const __DocumentReadService_cycleGraph: DocumentReadService['cycleGraph'] = async function(this: DocumentReadService, doc: DocumentRow, steps: readonly { stepNo: number; roleCode: string | null; assigneeUserId?: string | null; requiresSignature?: boolean }[], timelineSteps: {[key: string]: unknown}[], names: boolean) {
     const nodeRows = await this.pool.query(
       'SELECT cn.id, cn.kind, cn.label, cn.icon, cn.pos_x, cn.pos_y, cn.owner_kind, cn.owner_role, cn.step_no, cn.condition, u.full_name AS owner_name FROM cycle_nodes cn LEFT JOIN users u ON u.id = cn.owner_user_id WHERE cn.workflow_id = $1 ORDER BY cn.pos_x, cn.pos_y',
       [doc.workflowId],

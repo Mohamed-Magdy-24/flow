@@ -8,7 +8,7 @@ import { KeyboardNextBar } from '../../../shared/keyboard/KeyboardNextBar';
 import { PersonSelect } from '../PersonSelect';
 import type { Values } from './part_1';
 
-type Errors = Record<string, string>;
+type Errors = {[key: string]: string};
 
 function DocumentTypeFields({ editing, typeCode, onTypeChange, siteId, setSiteId, onBehalf, setOnBehalf, types, profile, draftRestored, canCreateOnBehalf }: {
   editing: boolean; typeCode: string; onTypeChange: (value: string) => void; siteId: string; setSiteId: (value: string) => void;

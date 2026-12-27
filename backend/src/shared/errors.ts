@@ -27,7 +27,7 @@ export class AppError extends Error {
   constructor(
     readonly code: ErrorCode,
     message: string,
-    readonly fields?: Record<string, string>,
+    readonly fields?: {[key: string]: string},
     /** The code of the rule that refused the action, when a rule refused it. */
     readonly rule?: string,
     /** Why the rules refused: a rule decided, a hard deny decided, or no rule allowed the action. */
@@ -44,7 +44,7 @@ export const forbidden = (message = 'Not allowed', rule?: string, ruleReason?: '
 export const passwordChangeRequired = () =>
   new AppError('password_change_required', 'Change your password before you continue');
 export const notFound = (message = 'Not found') => new AppError('not_found', message);
-export const conflict = (message: string, fields?: Record<string, string>) => new AppError('conflict', message, fields);
-export const invalid = (message: string, fields?: Record<string, string>) =>
+export const conflict = (message: string, fields?: {[key: string]: string}) => new AppError('conflict', message, fields);
+export const invalid = (message: string, fields?: {[key: string]: string}) =>
   new AppError('validation_failed', message, fields);
 export const tooBusy = (message: string) => new AppError('too_busy', message);

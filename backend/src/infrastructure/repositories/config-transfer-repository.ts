@@ -14,7 +14,7 @@ export interface TransferChange {
   entity: TransferEntity;
   key: string;
   action: 'created' | 'updated' | 'unchanged' | 'skipped';
-  detail?: Record<string, unknown>;
+  detail?: {[key: string]: unknown};
 }
 
 export interface TransferRow {

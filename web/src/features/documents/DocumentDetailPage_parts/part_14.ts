@@ -29,7 +29,7 @@ function useWorkflowMutations(input: Inputs) {
     onError: (error) => toast('error', apiError(error)),
   });
   const run = useMutation({
-    mutationFn: ({ action, body }: { action: string; body?: Record<string, unknown> }) => api(`/documents/${input.id}/${action}`, { method: 'POST', body: { version: input.doc!.version, ...body } }),
+    mutationFn: ({ action, body }: { action: string; body?: {[key: string]: unknown} }) => api(`/documents/${input.id}/${action}`, { method: 'POST', body: { version: input.doc!.version, ...body } }),
     onSuccess: async () => { input.setDialog(null); input.setText(''); input.setRefText(''); input.setSignature(null); toast('success', t('actions.done')); await queryClient.invalidateQueries(); },
     onError: async (error) => { toast('error', apiError(error)); if (error instanceof ApiError && error.code === 'conflict') await queryClient.invalidateQueries({ queryKey: ['document', input.id] }); },
   });

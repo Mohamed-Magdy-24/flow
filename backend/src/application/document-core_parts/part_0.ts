@@ -82,7 +82,7 @@ constructor(deps: DocumentCoreDeps) {
     if (!found) throw notFound('Unknown document type');
     return found;
   }
- notifyCreator(tx: Tx, doc: DocumentRow, event: string, typeCode: string, extra: Record<string, unknown> = {}): Promise<{ id: string; userId: string }[]> {
+ notifyCreator(tx: Tx, doc: DocumentRow, event: string, typeCode: string, extra: {[key: string]: unknown} = {}): Promise<{ id: string; userId: string }[]> {
     return this.notifications.insertMany(tx, [{ userId: doc.creatorId, documentId: doc.id, event, payload: { typeCode, ...extra } }]);
   }
 
@@ -92,12 +92,12 @@ constructor(deps: DocumentCoreDeps) {
   assertRouteCanBeHeld(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, fromStepNo: number): Promise<void> { return __delegate_DocumentCore_assertRouteCanBeHeld.call(this, tx, doc, wf, fromStepNo); }
   nextStage(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, branchOverride?: 'true' | 'false'): Promise<{ next: WorkflowStep | null; branch: BranchChoice | null }> { return __delegate_DocumentCore_nextStage.call(this, tx, doc, wf, stepNo, branchOverride); }
   stepContext(db: pg.Pool | Tx, doc: DocumentRow): Promise<StepContext> { return __delegate_DocumentCore_stepContext.call(this, db, doc); }
-  notifyStepHolders(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string, extra?: Record<string, unknown>): Promise<void> { return __delegate_DocumentCore_notifyStepHolders.call(this, tx, doc, wf, stepNo, typeCode, extra); }
+  notifyStepHolders(tx: Tx, doc: DocumentRow, wf: WorkflowDefinition, stepNo: number, typeCode: string, extra?: {[key: string]: unknown}): Promise<void> { return __delegate_DocumentCore_notifyStepHolders.call(this, tx, doc, wf, stepNo, typeCode, extra); }
   automationSnapshot(doc: DocumentRow, typeCode: string | null): PaperSnapshot { return __delegate_DocumentCore_automationSnapshot.call(this, doc, typeCode); }
   openStepDeadline(tx: Tx, p: { documentId: string; revision: number; workflowId: string }, stepNo: number): Promise<Date | null> { return __delegate_DocumentCore_openStepDeadline.call(this, tx, p, stepNo); }
-  notifyRole(tx: Tx, doc: DocumentRow, role: string, event: string, typeCode: string, extra?: Record<string, unknown>): Promise<void> { return __delegate_DocumentCore_notifyRole.call(this, tx, doc, role, event, typeCode, extra); }
+  notifyRole(tx: Tx, doc: DocumentRow, role: string, event: string, typeCode: string, extra?: {[key: string]: unknown}): Promise<void> { return __delegate_DocumentCore_notifyRole.call(this, tx, doc, role, event, typeCode, extra); }
   openReturnDeadline(tx: Tx, p: { documentId: string; revision: number }): Promise<Date> { return __delegate_DocumentCore_openReturnDeadline.call(this, tx, p); }
-  validatePayload(type: DocumentTypeRow, payload: Record<string, unknown>): Record<string, unknown> { return __delegate_DocumentCore_validatePayload.call(this, type, payload); }
+  validatePayload(type: DocumentTypeRow, payload: {[key: string]: unknown}): {[key: string]: unknown} { return __delegate_DocumentCore_validatePayload.call(this, type, payload); }
   requireStepAuthority(tx: Tx, p: Principal, doc: DocumentRow, step: WorkflowStep, options?: { ignoreAssignee?: boolean }): Promise<void> { return __delegate_DocumentCore_requireStepAuthority.call(this, tx, p, doc, step, options); }
   emptyStageMessage(step: WorkflowStep): string { return __delegate_DocumentCore_emptyStageMessage.call(this, step); }
   currentStepHolderIds(db: pg.Pool | Tx, documentId: string, options?: { ignoreAssignee?: boolean }): Promise<{ doc: DocumentRow; typeCode: string; holderIds: string[] } | null> { return __delegate_DocumentCore_currentStepHolderIds.call(this, db, documentId, options); }

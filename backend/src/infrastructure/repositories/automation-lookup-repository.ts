@@ -55,7 +55,7 @@ export class AutomationLookupRepository {
     amount: string | null;
     currency: string | null;
     summary: string;
-    payload: Record<string, unknown>;
+    payload: {[key: string]: unknown};
     version: number;
     revision: number;
     approvalFields: string[];
@@ -81,7 +81,7 @@ export class AutomationLookupRepository {
       amount: (row.amount as string | null) ?? null,
       currency: (row.currency as string | null) ?? null,
       summary: row.summary as string,
-      payload: (row.payload as Record<string, unknown>) ?? {},
+      payload: (row.payload as {[key: string]: unknown}) ?? {},
       version: row.version as number,
       revision: row.revision as number,
       approvalFields: row.approval_fields as string[],
@@ -156,7 +156,7 @@ export class AutomationLookupRepository {
   /** Writes a field on a paper, from the engine, bumping the version the rest of the app locks on. */
   async updateDocumentContent(
     db: Db,
-    p: { id: string; amount?: string | null; currency?: string | null; summary?: string; payload?: Record<string, unknown> },
+    p: { id: string; amount?: string | null; currency?: string | null; summary?: string; payload?: {[key: string]: unknown} },
   ): Promise<void> {
     await db.query(
       `UPDATE documents SET

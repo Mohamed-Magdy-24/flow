@@ -9,7 +9,7 @@ import { send } from './part_18';
 import { inFlightWrites } from './part_19';
 import { api } from './part_21';
 
-export async function uploadFile<T>(path: string, file: File, fields: Record<string, string> = {}): Promise<T> {
+export async function uploadFile<T>(path: string, file: File, fields: {[key: string]: string} = {}): Promise<T> {
   // The same file sent twice at once is one upload; a second send after the
   // first settles is a deliberate new attachment and goes through.
   const key = `UPLOAD ${path} ${file.name} ${file.size} ${file.lastModified} ${JSON.stringify(fields)}`;
@@ -34,7 +34,7 @@ export async function uploadFile<T>(path: string, file: File, fields: Record<str
     } catch (err) {
       throw new ApiError(0, err instanceof TimeoutError ? 'timeout' : 'network');
     }
-    const data = (await res.json().catch(() => null)) as { error?: { code: string; fields?: Record<string, string> } } | null;
+    const data = (await res.json().catch(() => null)) as { error?: { code: string; fields?: {[key: string]: string} } } | null;
     if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'unknown', data?.error?.fields);
     return data as T;
   })();

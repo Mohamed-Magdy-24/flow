@@ -99,7 +99,7 @@ export function accountRoutes(app: FastifyInstance, s: Services): void {
   app.put('/access/users/:id', { preHandler: authenticateWith(s, 'admin.access') }, async (req, reply) => {
     // Paper rights travel on their own endpoint. Accepting them here and dropping them was a silent
     // failure: the screen would report success and the grants would stay empty.
-    if (req.body && typeof req.body === 'object' && 'paperPermissions' in (req.body as Record<string, unknown>)) {
+    if (req.body && typeof req.body === 'object' && 'paperPermissions' in (req.body as {[key: string]: unknown})) {
       throw invalid('Paper rights are set on PUT /access/users/:id/paper-permissions', { paperPermissions: 'separate_endpoint' });
     }
     await s.accounts.setAccess(requirePrincipal(req), parse(idParam, req.params).id, parse(accessBody, req.body));

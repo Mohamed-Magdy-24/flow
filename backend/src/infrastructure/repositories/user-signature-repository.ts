@@ -26,7 +26,7 @@ export interface UserSignatureMeta {
 const META_COLUMNS = 'id, label, mime, octet_length(image) AS size_bytes, is_active, created_at, updated_at';
 const FULL_COLUMNS = 'id, user_id, label, mime, image, is_active, created_at, updated_at';
 
-type Row = Record<string, unknown>;
+type Row = {[key: string]: unknown};
 
 const toMeta = (row: Row): UserSignatureMeta => ({
   id: row.id as string,
