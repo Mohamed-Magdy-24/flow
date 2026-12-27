@@ -29,7 +29,7 @@ extension _DocTypeEditorFormStateParts2 on _DocTypeEditorFormState {
       if (!_isMounted) return;
       _updateState(() {
         _templateFields = [
-          for (final f in (result.value('fields') as List? ?? const []))
+          for (final f in (result['fields'] as List? ?? const []))
             PayloadDto.fromDynamic(f as Map),
         ];
         _templateOcr = result.boolean('ocr') == true;

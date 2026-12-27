@@ -5,7 +5,7 @@ part of '../users_screen.dart';
 extension _UsersScreenParts1 on UsersScreen {
   Future<void> _account(BuildContext context, PayloadDto u, String kind) async {
     final t = context.read<LocaleCubit>().state;
-    final name = Strings.iso('${u.value('fullName')}');
+    final name = Strings.iso('${u['fullName']}');
     final icon = switch (kind) {
       'suspend' => LucideIcons.userX,
       'reactivate' => LucideIcons.userCheck,
@@ -26,11 +26,11 @@ extension _UsersScreenParts1 on UsersScreen {
     try {
       String? temp;
       if (kind == 'suspend' || kind == 'reactivate') {
-        await users.setUserStatus('${u.value('id')}', active: kind != 'suspend');
+        await users.setUserStatus('${u['id']}', active: kind != 'suspend');
       } else if (kind == 'reset') {
-        temp = await users.resetPassword('${u.value('id')}');
+        temp = await users.resetPassword('${u['id']}');
       } else {
-        await users.endUserSessions('${u.value('id')}');
+        await users.endUserSessions('${u['id']}');
       }
       users.reload();
       if (temp != null) {

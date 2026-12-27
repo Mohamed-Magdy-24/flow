@@ -25,7 +25,7 @@ extension _IntegrationsScreenStateParts1 on _IntegrationsScreenState {
     final notice = context.read<NoticeCubit>();
     try {
       await context.read<AdminRepository>().replayIntegrationCall(
-        '${call.value('id')}',
+        '${call['id']}',
       );
       notice.show('integrations.replayed');
     } catch (e) {
@@ -51,8 +51,8 @@ extension _IntegrationsScreenStateParts1 on _IntegrationsScreenState {
 
   /// The web translates the event code too, and falls back to the code when it has no wording.
   String _eventLabel(Strings t, PayloadDto call) {
-    final event = '${call.value('event') ?? ''}';
-    if (event.isEmpty) return '${call.value('endpointUrl') ?? '-'}';
+    final event = '${call['event'] ?? ''}';
+    if (event.isEmpty) return '${call['endpointUrl'] ?? '-'}';
     final key = 'integrations.eventKind.$event';
     final label = t(key);
     return label == key ? event : label;

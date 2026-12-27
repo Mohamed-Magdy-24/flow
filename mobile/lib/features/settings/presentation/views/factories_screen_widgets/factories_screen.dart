@@ -66,20 +66,20 @@ class FactoriesScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${si.value('code')} · ${t.isAr ? si.value('nameAr') : si.value('nameEn')}',
+                          '${si['code']} · ${t.isAr ? si['nameAr'] : si['nameEn']}',
                           style: flowText(Tk.tMd, w: FontWeight.w600),
                         ),
-                        if ('${si.value('address') ?? ''}'.isNotEmpty)
+                        if ('${si['address'] ?? ''}'.isNotEmpty)
                           Text(
-                            '${si.value('address')}',
+                            '${si['address']}',
                             style: flowText(Tk.tXs, color: Palette.muted),
                           ),
                       ],
                     ),
                   ),
                   FlowBadge(
-                    si.value('active') == false ? t('inactive') : t('active'),
-                    tone: si.value('active') == false ? Tone.neutral : Tone.success,
+                    si['active'] == false ? t('inactive') : t('active'),
+                    tone: si['active'] == false ? Tone.neutral : Tone.success,
                   ),
                 ],
               ),

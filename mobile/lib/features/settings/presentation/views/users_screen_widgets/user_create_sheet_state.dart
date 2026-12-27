@@ -86,12 +86,12 @@ class _UserCreateSheetState extends State<_UserCreateSheet> {
             children: [
               for (final si in widget.sites)
                 FilterChip(
-                  label: Text('${si.value('code')}'),
-                  selected: _sites.contains('${si.value('id')}'),
+                  label: Text('${si['code']}'),
+                  selected: _sites.contains('${si['id']}'),
                   onSelected: (v) => setState(
                     () => v
-                        ? _sites.add('${si.value('id')}')
-                        : _sites.remove('${si.value('id')}'),
+                        ? _sites.add('${si['id']}')
+                        : _sites.remove('${si['id']}'),
                   ),
                 ),
             ],
@@ -104,8 +104,8 @@ class _UserCreateSheetState extends State<_UserCreateSheet> {
             items: [
               for (final d in widget.depts)
                 DropdownMenuItem(
-                  value: '${d.value('id')}',
-                  child: Text(t.isAr ? '${d.value('nameAr')}' : '${d.value('nameEn')}'),
+                  value: '${d['id']}',
+                  child: Text(t.isAr ? '${d['nameAr']}' : '${d['nameEn']}'),
                 ),
             ],
             onChanged: (v) => setState(() => _dept = v),

@@ -72,10 +72,10 @@ extension _DocTypeEditorFormStateParts5 on _DocTypeEditorFormState {
                                     _steps[i]['assigneeUserId'] =
                                         _people.isEmpty
                                         ? null
-                                        : _people.first.value('id');
+                                        : _people.first['id'];
                                     _steps[i]['assigneeName'] = _people.isEmpty
                                         ? null
-                                        : _people.first.value('fullName');
+                                        : _people.first['fullName'];
                                     _steps[i]['roleCode'] = null;
                                   } else {
                                     _steps[i]['assigneeUserId'] = null;
@@ -90,7 +90,7 @@ extension _DocTypeEditorFormStateParts5 on _DocTypeEditorFormState {
                                   [
                                     if (!_people.any(
                                       (u) =>
-                                          '${u.value('id')}' ==
+                                          '${u['id']}' ==
                                           '${_steps[i]['assigneeUserId']}',
                                     ))
                                       (
@@ -98,13 +98,13 @@ extension _DocTypeEditorFormStateParts5 on _DocTypeEditorFormState {
                                         '${_steps[i]['assigneeName'] ?? _steps[i]['assigneeUserId']}',
                                       ),
                                     for (final u in _people)
-                                      ('${u.value('id')}', '${u.value('fullName')}'),
+                                      ('${u['id']}', '${u['fullName']}'),
                                   ],
                                   (v) => _updateState(() {
                                     _steps[i]['assigneeUserId'] = v;
                                     _steps[i]['assigneeName'] = _people
-                                        .where((u) => '${u.value('id')}' == v)
-                                        .map((u) => u.value('fullName'))
+                                        .where((u) => '${u['id']}' == v)
+                                        .map((u) => u['fullName'])
                                         .firstOrNull;
                                   }),
                                 )

@@ -14,9 +14,9 @@ class _AccountViewState extends State<_AccountView> {
         listenWhen: (a, b) => !identical(a.me, b.me) && b.me != null,
         listener: (context, state) {
           final me = state.me!;
-          _name.text = '${me.value('fullName') ?? ''}';
-          _job.text = '${me.value('jobTitle') ?? ''}';
-          _phone.text = '${me.value('phone') ?? ''}';
+          _name.text = '${me['fullName'] ?? ''}';
+          _job.text = '${me['jobTitle'] ?? ''}';
+          _phone.text = '${me['phone'] ?? ''}';
         },
         builder: (context, state) => _page(context, state),
       );

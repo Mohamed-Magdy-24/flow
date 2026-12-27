@@ -22,7 +22,7 @@ extension _SignatureViewStateParts2 on _SignatureViewState {
                   children: [
                     if (active) FlowBadge(t('active'), tone: Tone.success),
                     Text(
-                      '${item.value('label') ?? t('account.signatureTitle')}',
+                      '${item['label'] ?? t('account.signatureTitle')}',
                       style: flowText(Tk.tSm, w: FontWeight.w600),
                     ),
                     Text(

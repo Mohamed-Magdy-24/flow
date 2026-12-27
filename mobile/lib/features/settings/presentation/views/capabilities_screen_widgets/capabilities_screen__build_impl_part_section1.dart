@@ -32,9 +32,9 @@ extension _CapabilitiesScreenParts2Section1 on CapabilitiesScreen {
               ),
               for (final si in state.sites)
                 DropdownMenuItem(
-                  value: '${si.value('id')}',
+                  value: '${si['id']}',
                   child: Text(
-                    '${si.value('code')} · ${t.isAr ? si.value('nameAr') : si.value('nameEn')}',
+                    '${si['code']} · ${t.isAr ? si['nameAr'] : si['nameEn']}',
                   ),
                 ),
             ],
