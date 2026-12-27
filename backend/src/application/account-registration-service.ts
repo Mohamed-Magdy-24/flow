@@ -3,7 +3,6 @@ import { ROLE } from '../domain/roles.js';
 import { claimScopeFor, SETUP_CODE_ROLE } from '../domain/role-claims.js';
 import { RoleRepository } from '../infrastructure/repositories/role-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
-import { runAsSystem } from '../infrastructure/db/tenant-context.js';
 import { passwordProblems } from '../domain/password-policy.js';
 import { normalizeEmail, normalizeFullName } from '../domain/identity-text.js';
 import { AccountCore } from './account-core.js';
@@ -38,7 +37,7 @@ export class AccountRegistrationService extends AccountCore {
       // Named auth caller: sign-up is unauthenticated and reads/writes
       // site-scoped rows (department, user_sites), so it runs explicitly as
       // system instead of relying on a no-context default.
-      return await runAsSystem(() => withTransaction(this.pool, async (tx) => {
+      return await withTransaction(this.pool, async (tx) => {
         const dup = await tx.query('SELECT id FROM users WHERE lower(email) = $1', [email]);
         if (dup.rows.length) {
           const existingId = dup.rows[0].id as string;
@@ -69,7 +68,7 @@ export class AccountRegistrationService extends AccountCore {
         const guides = await markGuidesPending(tx, this.notifications, userId, { gainedRoles: [role] });
         await this.audit.append(tx, { actorId: userId, entity: 'user', entityId: userId, action: 'register', before: null, after: { email, departmentId: input.departmentId ?? null, jobTitle: input.jobTitle.trim(), roleCode: role, siteId: scope?.siteId ?? null, pendingGuideRoles: guides.pendingGuideRoles } });
         return { id: userId, publicId: r.rows[0].public_id };
-      }));
+      });
     } catch (err) {
       // Two sign-ups with the same email at the same moment: the unique email index rejects the second one.
       // It gets the same answer as an existing account, so the race does not reveal the email either.
@@ -91,12 +90,12 @@ export class AccountRegistrationService extends AccountCore {
     // Named auth caller, in one transaction so the system GUCs are pinned:
     // departments are site-scoped rows and a bare pool query carries no
     // tenant context for the restrictive RLS policy to admit.
-    const { dep, sites, claims, catalogue } = await runAsSystem(() => withTransaction(this.pool, async (tx) => ({
+    const { dep, sites, claims, catalogue } = await withTransaction(this.pool, async (tx) => ({
       dep: await tx.query(`SELECT d.id, d.site_id, s.code AS site_code, d.name_en, d.name_ar FROM departments d JOIN sites s ON s.id = d.site_id WHERE s.active ORDER BY s.code, d.name_en`),
       sites: await tx.query('SELECT id, code, name_en, name_ar FROM sites WHERE active ORDER BY code'),
       claims: await this.roleClaims.availability(tx),
       catalogue: await new RoleRepository().listActive(tx),
-    })));
+    }));
     const freeSite = (sites.rows as { id: string }[]).some((x) => !claims.takenSiteIds.includes(x.id));
     const freeDepartment = (dep.rows as { id: string }[]).some((x) => !claims.takenDepartmentIds.includes(x.id));
     // Never offer an admin-grant-only role at sign-up (Administrator excepted:
