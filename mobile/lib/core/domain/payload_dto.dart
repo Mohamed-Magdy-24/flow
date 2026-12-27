@@ -96,7 +96,7 @@ final class PayloadDto extends MapBase<String, dynamic> {
 
   /// Display-ready text for [key]; calculations stay on the DTO.
   bool hasValue(String key) => _values[key] != null;
-  List<dynamic>? list(String key) => _values[key] as List<dynamic>?;
+  List<dynamic>? rawList(String key) => _values[key] as List<dynamic>?;
   List<PayloadDto> dtos(String key) => PayloadDto.listFromJson(_values[key]);
   PayloadDto child(String key) => PayloadDto.fromJson(_values[key]);
   PayloadDto? childOrNull(String key) =>
