@@ -136,7 +136,7 @@ extension _IntegrationsScreenStateParts3 on _IntegrationsScreenState {
                         child: Row(
                           children: [
                             Icon(
-                              call.value('direction') == 'inbound'
+                              call['direction'] == 'inbound'
                                   ? LucideIcons.download
                                   : LucideIcons.upload,
                               size: 16,
@@ -154,7 +154,7 @@ extension _IntegrationsScreenStateParts3 on _IntegrationsScreenState {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   Text(
-                                    '${formatTimestamp('${call.value('createdAt')}', isAr: t.isAr)} · ${call.value('responseStatus') ?? '-'} · ${call.value('latencyMs') ?? '-'} ms',
+                                    '${formatTimestamp('${call['createdAt']}', isAr: t.isAr)} · ${call['responseStatus'] ?? '-'} · ${call['latencyMs'] ?? '-'} ms',
                                     style: flowText(
                                       Tk.tXs,
                                       color: Palette.muted,
@@ -165,8 +165,8 @@ extension _IntegrationsScreenStateParts3 on _IntegrationsScreenState {
                               ),
                             ),
                             FlowBadge(
-                              _stateLabel(t, call.value('state')),
-                              tone: _stateTone(call.value('state')),
+                              _stateLabel(t, call['state']),
+                              tone: _stateTone(call['state']),
                             ),
                           ],
                         ),

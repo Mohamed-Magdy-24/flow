@@ -38,7 +38,7 @@ class DocTypeEditorCubit extends ResourceCubit<DocTypeEditorData> {
   ) async {
     final me = await profile.me();
     var roles =
-        ((PayloadDto.fromDynamic(me.value('catalog'))['roles'] as List<dynamic>?) ??
+        ((PayloadDto.fromDynamic(me['catalog'])['roles'] as List<dynamic>?) ??
                 const [])
             .cast<String>();
     if (roles.isEmpty) roles = AppConfig.fallbackRoles;
@@ -46,7 +46,7 @@ class DocTypeEditorCubit extends ResourceCubit<DocTypeEditorData> {
     if (typeId != null) {
       final items = await admin.documentTypes();
       definition = items.firstWhere(
-        (x) => x.value('id') == typeId,
+        (x) => x['id'] == typeId,
         orElse: () => throw ApiException(404),
       );
     }

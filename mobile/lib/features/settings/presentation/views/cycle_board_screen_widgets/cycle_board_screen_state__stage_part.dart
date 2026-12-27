@@ -7,23 +7,23 @@ extension _CycleBoardScreenStateParts2 on _CycleBoardScreenState {
     List<PayloadDto> edges,
     Map<String, PayloadDto> byId,
   ) {
-    final id = _text(node.value('id'));
-    final config = (node.value('config') as Map?);
-    final condition = (node.value('condition') as Map?);
+    final id = _text(node['id']);
+    final config = (node['config'] as Map?);
+    final condition = (node['condition'] as Map?);
     final stepNo = (node.number('stepNo'))?.toInt();
-    final isSubflow = _text(node.value('kind')) == 'subflow';
+    final isSubflow = _text(node['kind']) == 'subflow';
     final subflowType = _text(config?['subflowTypeCode']);
     final holder = isSubflow
         ? '${t('canvas.kind.subflow')}${subflowType.isEmpty ? '' : ' · @${Strings.ltr(subflowType)}'}'
-        : _text(node.value('ownerName')).isNotEmpty
-        ? Strings.iso(_text(node.value('ownerName')))
-        : t('roles.${_text(node.value('ownerRole'))}');
+        : _text(node['ownerName']).isNotEmpty
+        ? Strings.iso(_text(node['ownerName']))
+        : t('roles.${_text(node['ownerRole'])}');
     String targetOf(String branch) {
       final edge = edges
-          .where((e) => _text(e.value('from')) == id && _text(e.value('branch')) == branch)
+          .where((e) => _text(e['from']) == id && _text(e['branch']) == branch)
           .firstOrNull;
       if (edge == null) return '';
-      final to = byId[_text(edge.value('to'))];
+      final to = byId[_text(edge['to'])];
       final n = (to?['stepNo'] as num?)?.toInt();
       if (n != null) return t('common.step').replaceAll('{step}', '$n');
       final label = _text(to?['label']);

@@ -4,7 +4,7 @@ extension _SignatureViewStateParts1 on _SignatureViewState {
   Strings get t => context.read<LocaleCubit>().state;
 
   Future<void> _rename(SignatureCubit cubit, PayloadDto item) async {
-    final controller = TextEditingController(text: '${item.value('label') ?? ''}');
+    final controller = TextEditingController(text: '${item['label'] ?? ''}');
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(

@@ -26,10 +26,10 @@ class GuideProgress {
 /// Every grant [me] currently holds, as `role:<code>` / `cap:<key>`.
 Set<String> grantsOf(PayloadDto me) {
   final grants = <String>{
-    for (final role in (me.value('roles') as List<dynamic>? ?? const []))
+    for (final role in (me['roles'] as List<dynamic>? ?? const []))
       'role:$role',
   };
-  final effective = me.value('effective');
+  final effective = me['effective'];
   if (effective is Map) {
     for (final entry in effective.entries) {
       if (entry.value == true) grants.add('cap:${entry.key}');
@@ -49,5 +49,5 @@ Set<String> newGrantsOf(PayloadDto me, GuideProgress progress) {
 
 /// Roles of [me], in the order the server sent them.
 List<String> rolesOf(PayloadDto me) => [
-  for (final role in (me.value('roles') as List<dynamic>? ?? const [])) '$role',
+  for (final role in (me['roles'] as List<dynamic>? ?? const [])) '$role',
 ];

@@ -81,11 +81,11 @@ class _DelegationFormState extends State<_DelegationForm> {
                     ),
                   ),
                   for (final u in form.users.where(
-                    (u) => u.value('id') != widget.myId,
+                    (u) => u['id'] != widget.myId,
                   ))
                     DropdownMenuItem(
-                      value: '${u.value('id')}',
-                      child: Text('${u.value('fullName')}'),
+                      value: '${u['id']}',
+                      child: Text('${u['fullName']}'),
                     ),
                 ],
                 onChanged: (v) => setState(() => _delegator = v),
@@ -104,8 +104,8 @@ class _DelegationFormState extends State<_DelegationForm> {
               items: [
                 for (final c in people)
                   DropdownMenuItem(
-                    value: '${c.value('id')}',
-                    child: Text('${c.value('full_name')}'),
+                    value: '${c['id']}',
+                    child: Text('${c['full_name']}'),
                   ),
               ],
               onChanged: (v) => setState(() => _delegate = v),
@@ -152,7 +152,7 @@ class _DelegationFormState extends State<_DelegationForm> {
   Widget build(BuildContext context) {
     final form = context.watch<DelegationFormCubit>().state;
     final people = widget.contacts
-        .where((c) => c.value('id') != (_delegator ?? widget.myId))
+        .where((c) => c['id'] != (_delegator ?? widget.myId))
         .toList();
     return _body(form, people);
   }

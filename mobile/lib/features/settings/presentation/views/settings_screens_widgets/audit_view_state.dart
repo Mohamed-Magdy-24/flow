@@ -63,24 +63,24 @@ class _AuditViewState extends State<_AuditView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${_name('audit.action', '${r.value('action')}')} · ${_name('audit.entity', '${r.value('entity')}')}',
+                      '${_name('audit.action', '${r['action']}')} · ${_name('audit.entity', '${r['entity']}')}',
                       style: flowText(Tk.tSm, w: FontWeight.w600),
                     ),
                     const SizedBox(height: Tk.s1),
                     Text(
                       !r.hasValue('actorName')
                           ? t('audit.system')
-                          : '${r.value('actorName')}',
+                          : '${r['actorName']}',
                       style: flowText(Tk.tXs, color: Palette.muted),
                     ),
                     if (r.hasValue('documentNumber'))
                       Text(
-                        '${r.value('documentNumber')}',
+                        '${r['documentNumber']}',
                         textDirection: TextDirection.ltr,
                         style: flowText(Tk.tXs, color: Palette.muted),
                       ),
                     Text(
-                      _when('${r.value('at')}'),
+                      _when('${r['at']}'),
                       textDirection: TextDirection.ltr,
                       style: flowText(Tk.tXs, color: Palette.subtle),
                     ),

@@ -7,15 +7,15 @@ extension _CapabilitiesScreenParts2 on CapabilitiesScreen {
       create: (context) => CapabilitiesCubit(
         context.read<AdminRepository>(),
         context.read<ProfileRepository>(),
-        userId: '${user.value('id')}',
-        roleCodes: (user.value('roleCodes') as List?) ?? const [],
+        userId: '${user['id']}',
+        roleCodes: (user['roleCodes'] as List?) ?? const [],
       ),
       child: BlocSelector<CapabilitiesCubit, CapabilitiesState, CapabilitiesState>(selector: (state) => state, builder: (context, state) {
           final cubit = context.read<CapabilitiesCubit>();
           final areas = <String, List<PayloadDto>>{};
           for (final c in state.caps) {
-            if (c.value('key') == CapabilitiesCubit.specific) continue;
-            areas.putIfAbsent('${c.value('area')}', () => []).add(c);
+            if (c['key'] == CapabilitiesCubit.specific) continue;
+            areas.putIfAbsent('${c['area']}', () => []).add(c);
           }
           return Scaffold(
             appBar: adminBar(t, context),
@@ -38,7 +38,7 @@ extension _CapabilitiesScreenParts2 on CapabilitiesScreen {
                     children: [
                       Text(
                         t('capabilities.title')
-                            .replaceAll('{name}', '${user.value('fullName')}'),
+                            .replaceAll('{name}', '${user['fullName']}'),
                         style: flowText(
                           Tk.tXl,
                           w: FontWeight.w600,
@@ -92,7 +92,7 @@ extension _CapabilitiesScreenParts2 on CapabilitiesScreen {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    t('capabilities.name.${c.value('key')}'),
+                                    t('capabilities.name.${c['key']}'),
                                     style: flowText(Tk.tSm, w: FontWeight.w600),
                                   ),
                                   const SizedBox(height: Tk.s3),
@@ -131,13 +131,13 @@ extension _CapabilitiesScreenParts2 on CapabilitiesScreen {
                                     for (final d in state.deptList)
                                       FilterChip(
                                         label: Text(
-                                          '${t.isAr ? d.value('nameAr') : d.value('nameEn')}',
+                                          '${t.isAr ? d['nameAr'] : d['nameEn']}',
                                         ),
                                         selected: state.depts.contains(
-                                          '${d.value('id')}',
+                                          '${d['id']}',
                                         ),
                                         onSelected: (v) =>
-                                            cubit.setDept('${d.value('id')}', v),
+                                            cubit.setDept('${d['id']}', v),
                                       ),
                                   ],
                                 ),

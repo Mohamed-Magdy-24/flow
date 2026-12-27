@@ -66,7 +66,7 @@ class GuideCubit extends Cubit<GuideState> {
         final guides = await _profile.guideState();
         pending = [
           for (final role
-              in (guides.value('pendingGuideRoles') as List<dynamic>? ?? const []))
+              in (guides['pendingGuideRoles'] as List<dynamic>? ?? const []))
             '$role',
         ];
       } catch (e, st) {

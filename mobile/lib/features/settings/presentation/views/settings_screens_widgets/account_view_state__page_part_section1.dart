@@ -18,9 +18,9 @@ extension _AccountViewStateParts2Section1 on _AccountViewState {
               : MemoryImage(Uint8List.fromList((avatar as List<int>))),
           child: avatar == null
               ? Text(
-                  '${me.value('fullName') ?? ''}'.trim().isEmpty
+                  '${me['fullName'] ?? ''}'.trim().isEmpty
                       ? '?'
-                      : '${me.value('fullName')}'.trim()[0].toUpperCase(),
+                      : '${me['fullName']}'.trim()[0].toUpperCase(),
                 )
               : null,
         ),
