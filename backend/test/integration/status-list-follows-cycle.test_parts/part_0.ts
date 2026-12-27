@@ -17,7 +17,7 @@ import { startHarness, testEnv, TEST_PASSWORD, type Harness } from '../harness.j
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 
-export const MIGRATIONS = path.resolve(HERE, '../../migrations');
+export const MIGRATIONS = path.resolve(HERE, '../../../migrations');
 
 export const REPAIR = path.join(MIGRATIONS, '062_status_list_follows_cycle.sql');
 
