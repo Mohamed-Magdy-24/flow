@@ -1,7 +1,6 @@
 import { can, stageDecision, capabilityDecision } from './capabilities.js';
 import type { Rule } from './rules/rule.js';
 import { ROLE, type PrincipalRoleFlags, type RoleCode } from './roles.js';
-
 export interface Principal {
   readonly id: string;
   readonly roles: readonly RoleCode[];
@@ -23,7 +22,6 @@ export interface Principal {
   /** True after an administrator's reset: only the profile and the password change are allowed until it is cleared. */
   readonly mustChangePassword?: boolean;
 }
-
 export interface StepContext {
   readonly creatorId: string;
   readonly siteId: string;
@@ -41,11 +39,8 @@ export interface StepContext {
     readonly stepNo: number | null;
   };
 }
-
 export const hasRole = (p: Principal, role: RoleCode): boolean => p.roles.includes(role);
-
 export const hasAnyRole = (p: Principal, roles: readonly RoleCode[]): boolean => roles.some((r) => hasRole(p, r));
-
 /**
  * A factory is in reach when a rule allows factory.access on it (the account is assigned to it) or
  * when a rule gives the account the factories beyond its own. A deny on that reach removes the
@@ -54,13 +49,11 @@ export const hasAnyRole = (p: Principal, roles: readonly RoleCode[]): boolean =>
 export function hasSiteAccess(p: Principal, siteId: string): boolean {
   return capabilityDecision(p, 'factory.access', siteId).allowed || can(p, 'visibility.otherFactories', siteId);
 }
-
 /**
  * Who may act on a step (spec 2.3, 4.1). Segregation of duties: not the creator,
  * and nobody who already approved the same document at another stage.
  */
 export type StageAuthorityStep = { id?: string | null; roleCode: string | null; resolver: string; assigneeUserId?: string | null; actionKind?: string };
-
 const approvalFacts = (ctx: StepContext) => ({ ...ctx.paper, siteId: ctx.siteId, creatorId: ctx.creatorId });
 
 /** The account-level gate and segregation apply to direct and delegated decisions alike. */

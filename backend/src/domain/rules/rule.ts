@@ -1,6 +1,5 @@
 import type { Condition } from './condition.js';
 import { conditionTerms } from './condition.js';
-
 /**
  * A rule is (subject, action, resource, condition, effect): who it is about, what they may do,
  * what they may do it to, when it applies, and whether it allows or refuses.
@@ -9,7 +8,6 @@ import { conditionTerms } from './condition.js';
  * and it names the rule that decided when one does.
  */
 export type SubjectKind = 'person' | 'role' | 'department' | 'factory' | 'everyone';
-
 export type ResourceKind =
   | 'global'
   | 'factory'
@@ -23,9 +21,7 @@ export type ResourceKind =
   | 'report'
   | 'screen'
   | 'route';
-
 export type RuleEffect = 'allow' | 'deny';
-
 /** The person a rule is being evaluated for. A Principal satisfies this shape. */
 export interface RulePrincipal {
   readonly id: string;
@@ -33,7 +29,6 @@ export interface RulePrincipal {
   readonly siteIds: readonly string[];
   readonly departmentId: string | null;
 }
-
 export interface RuleSubject {
   readonly kind: SubjectKind;
   readonly userId: string | null;
@@ -41,7 +36,6 @@ export interface RuleSubject {
   readonly siteId: string | null;
   readonly departmentId: string | null;
 }
-
 export interface RuleResource {
   readonly kind: ResourceKind;
   readonly siteId: string | null;
@@ -55,7 +49,6 @@ export interface RuleResource {
   /** The factory a paper is sent to, when the resource is a route between factories. */
   readonly counterpartSiteId: string | null;
 }
-
 export interface Rule {
   readonly id: string;
   /** Stable identity: the same rule keeps the same code across regenerations, so a why panel can cite it. */
@@ -78,7 +71,6 @@ export interface Rule {
   readonly origin: 'generated' | 'manual';
   readonly note: string | null;
 }
-
 /**
  * How specific a subject is. A rule on a person beats a rule on a role, a role beats a department,
  * a department beats a factory, and a factory beats a rule on everyone.
@@ -90,7 +82,6 @@ export const SUBJECT_RANK: Readonly<Record<SubjectKind, number>> = {
   factory: 2,
   everyone: 1,
 };
-
 /**
  * How narrow a resource is. A rule about one stage of a cycle beats a rule about one field, which
  * beats a rule about one paper, which beats a rule about a document type, which beats a rule about a route, a department or a factory, which beats a
@@ -110,7 +101,6 @@ export const RESOURCE_NARROWNESS: Readonly<Record<ResourceKind, number>> = {
   screen: 3,
   global: 1,
 };
-
 /**
  * The one order every evaluation uses. Compared in this sequence; the first difference decides.
  *

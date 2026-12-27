@@ -1,0 +1,162 @@
+import type pg from 'pg';
+import type { Principal } from '../../domain/authorization.js';
+import { withTransaction } from '../../infrastructure/db/pool.js';
+
+import { CanvasService } from './part_0.js';
+import type { Canvas, CanvasNode } from './part_3.js';
+import { spawnsOf } from './part_4.js';
+import type { CanvasInput } from './part_4.js';
+
+export const __CanvasService_writeCanvas: CanvasService['writeCanvas'] = async function(this: CanvasService, tx: pg.PoolClient, which: 'cycle' | 'type', ownerId: string, input: CanvasInput) {
+    const nodeTable = which === 'cycle' ? 'cycle_nodes' : 'type_nodes';
+    const edgeTable = which === 'cycle' ? 'cycle_edges' : 'type_edges';
+    const ownerColumn = which === 'cycle' ? 'workflow_id' : 'doc_type_id';
+    await tx.query(`DELETE FROM ${edgeTable} WHERE ${ownerColumn} = $1`, [ownerId]);
+    await tx.query(`DELETE FROM ${nodeTable} WHERE ${ownerColumn} = $1`, [ownerId]);
+    // The client may send ids it made up for new nodes; keep a stable index so edges can be rebuilt.
+    const idByIndex = new Map<number, string>();
+    for (const [index, node] of input.nodes.entries()) {
+      if (which === 'cycle') {
+        const r = await tx.query(
+          `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_user_id, owner_role, step_no, config, condition, spawns)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
+          [
+            ownerId, node.kind, node.label, node.icon, node.posX, node.posY,
+            // A subflow stage is held by nobody, whatever the client sent as its owner.
+            node.kind === 'subflow' ? 'none' : node.ownerKind,
+            node.kind === 'subflow' ? null : (node.ownerUserId ?? null),
+            node.kind === 'subflow' ? null : (node.ownerRole ?? null),
+            node.stepNo ?? null, JSON.stringify(node.config), node.condition ? JSON.stringify(node.condition) : null,
+            // The papers a stage raises live in their own column: that is the one the engine reads
+            // when the stage is approved, so the panel and the engine share one source of truth.
+            JSON.stringify(spawnsOf(node.config)),
+          ],
+        );
+        idByIndex.set(index, r.rows[0].id as string);
+      } else {
+        const r = await tx.query(
+          `INSERT INTO type_nodes (doc_type_id, kind, label, icon, pos_x, pos_y, config) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
+          [ownerId, node.kind, node.label, node.icon, node.posX, node.posY, JSON.stringify(node.config)],
+        );
+        idByIndex.set(index, r.rows[0].id as string);
+      }
+    }
+    const indexOf = (sentId: string): number => {
+      const bySent = input.nodes.findIndex((n) => n.id === sentId);
+      if (bySent >= 0) return bySent;
+      for (const [index, id] of idByIndex) if (id === sentId) return index;
+      return -1;
+    };
+
+    for (const edge of input.edges) {
+      const from = indexOf(edge.from);
+      const to = indexOf(edge.to);
+      if (from < 0 || to < 0) continue;
+      if (which === 'cycle') {
+        await tx.query('INSERT INTO cycle_edges (workflow_id, from_node, to_node, branch) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [ownerId, idByIndex.get(from), idByIndex.get(to), edge.branch ?? null]);
+      } else {
+        await tx.query('INSERT INTO type_edges (doc_type_id, from_node, to_node) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [ownerId, idByIndex.get(from), idByIndex.get(to)]);
+      }
+    }
+  };
+
+export const __CanvasService_listCycles: CanvasService['listCycles'] = async function(this: CanvasService, p: Principal) {
+    this.requireManager(p);
+    // The cycle's name comes from the document type it runs, in both languages, so an Arabic board
+    // never shows an English cycle name.
+    const cycles = await this.pool.query(
+      `SELECT w.id, w.code, w.name, w.terminal_state,
+              COALESCE(t.code, fallback.code) AS doc_type_code,
+              COALESCE(t.name_en, fallback.name_en) AS name_en,
+              COALESCE(t.name_ar, fallback.name_ar) AS name_ar
+       FROM workflows w
+       LEFT JOIN document_types t ON t.workflow_id = w.id
+       -- A cycle an earlier version of the type left behind has no type pointing at it, so the name is
+       -- resolved from the type whose code the cycle is built on. Without this an Arabic list shows the
+       -- English name the cycle was stored with.
+       LEFT JOIN LATERAL (
+         SELECT dt.code, dt.name_en, dt.name_ar FROM document_types dt
+         WHERE dt.code = split_part(w.code, '_', 1) OR w.code LIKE dt.code || '\_%'
+         ORDER BY dt.code LIMIT 1
+       ) fallback ON true
+       ORDER BY w.code`,
+    );
+    const out = [];
+    for (const row of cycles.rows) {
+      const canvas = await this.loadCycle(this.pool, row.id as string);
+      out.push({
+        ...canvas,
+        code: row.code as string,
+        name: row.name as string,
+        nameEn: (row.name_en as string | null) ?? (row.name as string),
+        nameAr: (row.name_ar as string | null) ?? (row.name as string),
+        docTypeCode: (row.doc_type_code as string | null) ?? null,
+        // A cycle no document type points at any more is a previous version kept for the papers
+        // that started on it. The list says so instead of showing it as a live, empty board.
+        inUse: (row.doc_type_code as string | null) !== null,
+        terminalState: row.terminal_state as string,
+        stepCount: canvas.nodes.filter((n) => n.kind === 'approval' || n.kind === 'subflow').length,
+      });
+    }
+    return out;
+  };
+
+export const __CanvasService_ensureCycleCanvas: CanvasService['ensureCycleCanvas'] = async function(this: CanvasService, workflowId: string) {
+    const have = await this.pool.query('SELECT 1 FROM cycle_nodes WHERE workflow_id = $1 LIMIT 1', [workflowId]);
+    if ((have.rowCount ?? 0) > 0) return;
+    const steps = await this.pool.query('SELECT ws.step_no, ws.role_code, ws.assignee_user_id, u.full_name AS assignee_name FROM workflow_steps ws LEFT JOIN users u ON u.id = ws.assignee_user_id WHERE ws.workflow_id = $1 ORDER BY ws.step_no', [workflowId]);
+    if (steps.rowCount === 0) return;
+    await withTransaction(this.pool, async (tx) => {
+      let previous = (
+        await tx.query(
+          `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind) VALUES ($1, 'trigger', 'canvas.triggerLabel', 'send', 40, 40, 'none') RETURNING id`,
+          [workflowId],
+        )
+      ).rows[0].id as string;
+      for (const [index, step] of steps.rows.entries()) {
+        const card = step.assignee_user_id
+          ? await tx.query(
+              `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_user_id, step_no)
+               VALUES ($1, 'approval', $2, 'user', $3, $4, 'account', $5, $6) RETURNING id`,
+              [workflowId, (step.assignee_name as string | null) ?? 'canvas.personLabel', 340 + (index % 3) * 320, 40 + Math.floor(index / 3) * 160, step.assignee_user_id as string, step.step_no as number],
+            )
+          : await tx.query(
+              `INSERT INTO cycle_nodes (workflow_id, kind, label, icon, pos_x, pos_y, owner_kind, owner_role, step_no)
+               VALUES ($1, 'approval', $2, 'check', $3, $4, 'role', $2, $5) RETURNING id`,
+              [workflowId, step.role_code as string, 340 + (index % 3) * 320, 40 + Math.floor(index / 3) * 160, step.step_no as number],
+            );
+        await tx.query('INSERT INTO cycle_edges (workflow_id, from_node, to_node) VALUES ($1,$2,$3)', [workflowId, previous, card.rows[0].id]);
+        previous = card.rows[0].id as string;
+      }
+    });
+  };
+
+export const __CanvasService_loadCycle: CanvasService['loadCycle'] = async function(this: CanvasService, db: pg.Pool | pg.PoolClient, workflowId: string) {
+    const nodes = await db.query('SELECT cn.*, u.full_name AS owner_name FROM cycle_nodes cn LEFT JOIN users u ON u.id = cn.owner_user_id WHERE cn.workflow_id = $1 ORDER BY cn.pos_x, cn.pos_y', [workflowId]);
+    const edges = await db.query('SELECT from_node, to_node, branch FROM cycle_edges WHERE workflow_id = $1', [workflowId]);
+    const runtimeSteps = await db.query<{ id: string; step_no: number }>('SELECT id, step_no FROM workflow_steps WHERE workflow_id = $1', [workflowId]);
+    const stepByNo = new Map(runtimeSteps.rows.map((r) => [r.step_no, r.id]));
+    const canvas: Canvas = {
+      id: workflowId,
+      nodes: nodes.rows.map((n) => ({
+        id: n.id as string,
+        kind: n.kind as string,
+        label: n.label as string,
+        icon: n.icon as string,
+        posX: Number(n.pos_x),
+        posY: Number(n.pos_y),
+        ownerKind: n.owner_kind as CanvasNode['ownerKind'],
+        ownerUserId: (n.owner_user_id as string | null) ?? null,
+        ownerName: (n.owner_name as string | null) ?? null,
+        ownerRole: (n.owner_role as string | null) ?? null,
+        stepNo: (n.step_no as number | null) ?? null,
+        // The papers a stage raises come back from the column the engine reads, so the panel shows
+        // exactly what will run.
+        config: { ...((n.config ?? {}) as Record<string, unknown>), spawns: (n.spawns ?? []) as unknown[] },
+        condition: (n.condition ?? null) as Record<string, unknown> | null,
+        stageGrant: null,
+      })),
+      edges: edges.rows.map((e) => ({ from: e.from_node as string, to: e.to_node as string, branch: (e.branch as 'true' | 'false' | null) ?? null })),
+    };
+    return this.withStageGrants(db, canvas, stepByNo);
+  };

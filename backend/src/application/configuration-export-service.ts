@@ -11,7 +11,6 @@ import type { DocumentStatusRepository } from '../infrastructure/repositories/do
 import type { ConfigTransferRepository } from '../infrastructure/repositories/config-transfer-repository.js';
 import { withTransaction } from '../infrastructure/db/pool.js';
 import { GLOBAL_SITE } from '../shared/constants.js';
-
 export interface ExportedConfiguration {
   file: ConfigurationFile;
   /** The exact bytes of the file, so the download and its checksum are the same thing. */
@@ -19,9 +18,7 @@ export interface ExportedConfiguration {
   checksum: string;
   transferId: string;
 }
-
 export const checksumOf = (text: string): string => createHash('sha256').update(text).digest('hex');
-
 /**
  * Writes the whole configuration out as one file: factories, departments, cycles, document types
  * with their fields and status lists, active accounts with their roles, factories, type grants and
@@ -35,7 +32,6 @@ export class ConfigurationExportService {
     private readonly statuses: DocumentStatusRepository,
     private readonly transfers: ConfigTransferRepository,
   ) {}
-
   async export(p: Principal): Promise<ExportedConfiguration> {
     if (!can(p, 'admin.configTransfer')) throw forbidden('Only a top approver can export the configuration');
     const file = await this.build();
@@ -56,7 +52,6 @@ export class ConfigurationExportService {
     });
     return { file, json, checksum, transferId };
   }
-
   private async build(): Promise<ConfigurationFile> {
     const [sites, departments, types, steps, accounts, capabilities, budgets] = await Promise.all([
       this.pool.query('SELECT code, name_en, name_ar, address, active FROM sites ORDER BY code'),
@@ -99,7 +94,6 @@ export class ConfigurationExportService {
          ORDER BY s.code, dep.name_en, t.code, b.fiscal_year`,
       ),
     ]);
-
     const stepsByWorkflow = new Map<string, ConfigCycle['steps']>();
     for (const x of steps.rows) {
       const list = stepsByWorkflow.get(x.workflow_id as string) ?? [];
@@ -114,7 +108,6 @@ export class ConfigurationExportService {
       });
       stepsByWorkflow.set(x.workflow_id as string, list);
     }
-
     const statusesByType = await this.statuses.all(this.pool);
     const emailByUserId = new Map<string, string>(
       (await this.pool.query('SELECT id, email FROM users')).rows.map((r) => [r.id as string, r.email as string]),
